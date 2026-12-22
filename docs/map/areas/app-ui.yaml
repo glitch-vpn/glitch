@@ -607,6 +607,7 @@ areas:
       - lib/core/ui/pushed_screen_presence.dart
       - lib/core/ui/keyboard_settle_guard.dart
       - lib/core/ui/pinned_edges_layout.dart
+      - lib/core/ui/centred_scroll.dart
       - lib/core/ui/placed_slots.dart
       - test/core/ui/small_phone_containers_test.dart
       - test/support/small_phone.dart

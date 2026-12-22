@@ -12,10 +12,12 @@ import '../../../app/shell/play_bar.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/centred_scroll.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../core/ui/glitch_search_field.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/pinned_edges_layout.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
@@ -106,25 +108,22 @@ class _PlayHomeState extends ConsumerState<PlayHome>
         padding: EdgeInsets.only(bottom: clearance),
         // Scrolls where a short screen or a large text size leaves no room
         // for the button.
-        child: LayoutBuilder(
-          builder:
-              (context, constraints) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Center(child: empty),
-                ),
-              ),
-        ),
+        child: CentredScroll(child: empty),
       );
     }
 
     final model = buildModel(context, loaded);
+    final tokens = context.tokens;
     return switch (layout) {
       PlayHomeLayout.phone => PinnedEdgesLayout(
         header: const PlayStatusHead(),
+        // At the ordinary text size the status keeps its place on any screen,
+        // a phone on its side too.
         bodyMinHeight:
-            PinnedEdgesLayout.minimumBody * context.tokens.metrics.scale +
-            clearance,
+            isTextEnlarged(context, tokens.typography.bodyS)
+                ? PinnedEdgesLayout.minimumBody * tokens.metrics.scale +
+                    clearance
+                : 0,
         body:
             (context, {required headerScrolls}) => _PlayPage(
               model: model,

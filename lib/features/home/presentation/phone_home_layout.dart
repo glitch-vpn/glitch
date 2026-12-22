@@ -6,15 +6,15 @@ import 'package:flutter/material.dart';
 
 import '../../../app/shell/play_bar.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/centred_scroll.dart';
 import '../../../core/ui/glitch_sheet.dart';
 
 /// The phone home of SM1, SM2, SM6 and SM7: the select column hangs from the
 /// bottom of the body, [bottomGap] above the navigation's container, and the
 /// mascot with its status centres in what is above it. The column is the
 /// button and, only when [statusBar] is given, the K4 status 8 under it; an
-/// absent bar leaves nothing reserved. A body shorter than
-/// [pinnedMinimumHeight] cannot hold the column beside the mascot, so the whole
-/// page scrolls.
+/// absent bar leaves nothing reserved. Where that leaves the mascot less than a
+/// finger takes ([pinnedMinimumHeight]), the whole page scrolls.
 class PhoneHomeLayout extends StatelessWidget {
   const PhoneHomeLayout({
     required this.hero,
@@ -32,9 +32,10 @@ class PhoneHomeLayout extends StatelessWidget {
   /// the column, with no inset, so the select button fills it.
   static const columnInset = 10.0;
 
-  /// The height above the navigation under which the column stops hanging from
-  /// the bottom: the mascot would be left less than Connect takes.
-  static const pinnedMinimumHeight = 300.0;
+  /// The least height above the navigation, at the ordinary text size, where the
+  /// column hangs from the bottom: its own 96 and 48 to press Connect in. The
+  /// column grows with the text, and this with it.
+  static const pinnedMinimumHeight = 144.0;
 
   /// Whether [width] is the shell's own column of a wide window, which the
   /// content fills.
@@ -68,9 +69,12 @@ class PhoneHomeLayout extends StatelessWidget {
             ],
           ],
         );
+        final fontSize = context.tokens.typography.label.fontSize!;
+        final textScale =
+            MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
         final pinned =
             constraints.maxHeight - bottom >=
-            pinnedMinimumHeight * metrics.scale;
+            pinnedMinimumHeight * metrics.scale * textScale;
 
         return Padding(
           padding: EdgeInsets.fromLTRB(inset, 0, inset, bottom),
@@ -79,11 +83,11 @@ class PhoneHomeLayout extends StatelessWidget {
                   ? Column(
                     children: [
                       // Centred while it fits; a large text size scrolls it.
-                      Expanded(child: _Centered(child: hero)),
+                      Expanded(child: CentredScroll(child: hero)),
                       column,
                     ],
                   )
-                  : _Centered(
+                  : CentredScroll(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       spacing: metrics.spacingMd,
@@ -94,22 +98,4 @@ class PhoneHomeLayout extends StatelessWidget {
       },
     );
   }
-}
-
-/// [child] in the middle of the height, scrolling where it is taller.
-class _Centered extends StatelessWidget {
-  const _Centered({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder:
-        (context, constraints) => SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(child: child),
-          ),
-        ),
-  );
 }
