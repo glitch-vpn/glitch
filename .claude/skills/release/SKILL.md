@@ -20,7 +20,8 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
    value is the semantic version.
 2. **Write `releases/<version>.json`** from `releases/README.md`: the security flag, `play: false`, and
    the notes in six locales (the `copywriter` agent writes them; ask the person for the highlights). A
-   security fix's notes say only «fixes a security issue». The tag fails without this file.
+   security fix's notes say only «fixes a security issue». The tag fails without this file, a test
+   tag too.
    **Update `ReleaseNotes.md`**: a new section at the top with the version and the date, summarising
    what changed since the last tag, what a user sees first. Ask the person for the highlights rather than
    inventing them. Write it as the finished product, in the present tense.
@@ -42,9 +43,11 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
    The installer compiles from the release build with `ISCC.exe` (`docs/map/release.md`, *Commands*);
    installing it needs an administrator (`docs/qa/user-checklists.md`, UC-04). CI does not compile the installer, so a
    change to `installer/inno/` is compiled with `ISCC.exe` before it is pushed.
-5. **After Play's rollout reaches everyone**, commit `play: true` in the version's file and run the
-   release workflow by hand with the version (`docs/map/release.md`, *Release notes*).
-6. **Commit** the version and the notes, as AGENTS.md says. **Tag and push only when the person asks.**
+5. **Once the app is on Google Play and a version's rollout reaches everyone**, commit `play: true` in
+   the version's file and run the release workflow by hand with the version (`docs/map/release.md`, *Release notes*).
+6. **Commit** the version and the notes, as AGENTS.md says. **Tag and push only when the person asks**, and
+   tag the commit the merge queue put on `main`: the release refuses any other. A final tag also needs the
+   signing secrets set (`docs/map/release.md`, *Channels*).
 7. **Report** the artefacts' paths and sizes, and any analysis or test warning.
 
 ## Rules

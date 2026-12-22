@@ -9,11 +9,12 @@ Cutting a release on a machine: the `release` skill.
 
 ### Channels
 
-- Google Play is the primary channel (the AAB). GitHub Releases carries the APKs, the Windows
+- GitHub Releases is the channel of v1, and Google Play follows after it (the person, 2026-11-16): a release
+  builds the AAB, `Glitch-<version>.aab`, and uploads it nowhere. GitHub Releases carries the APKs, the Windows
   installer and portable ZIP, the corresponding source archive, their SHA-256 sums and
-  `release.json` for sideloading, and the app's daily update check
+  `release.json`, and the app's daily update check
   reads that asset (`releases/latest/download/release.json`, no GitHub API). The published names are
-  `Glitch-<version>-<abi>.apk`, `Glitch-<version>.aab`, `Glitch-<version>.exe`,
+  `Glitch-<version>-<abi>.apk`, `Glitch-<version>.exe`,
   `Glitch-<version>-portable.zip` and `Glitch-<version>-sources.tar.gz`. `release.json`
   records each APK's file name, and the app downloads that name. There is no S3 upload and
   no DNS manifest.
@@ -50,15 +51,17 @@ note over the limit, fails the release.
 
 The draft release body also links the app, plugin and core tags and names their full commits, using
 the revisions exported by the source archive script. A pre-release uses the base version's notes
-file. Its published manifest and asset names keep the pre-release suffix.
+file. Its published manifest and asset names keep the pre-release suffix. A test tag is no exception, on a
+fork too: `v1.0.0-ci.1` needs `releases/1.0.0.json` in the commit it tags, and without it the run builds
+everything and fails in its last job.
 
 The Windows portable ZIP contains the Release build with an empty `portable` marker beside
 `glitch.exe`. The workflow appends an English note about the ZIP's data and key to the GitHub
 release body under Assets.
 
-`play` is `false` at the tag. When Play's rollout reaches everyone, commit `play: true` and run the
-release workflow by hand with the version (`play-available`): it rewrites that release's `release.json`,
-so a Play install is not told of a version Play lacks.
+`play` is `false` at the tag. Once the app is on Google Play and a version's rollout reaches everyone,
+commit `play: true` and run the release workflow by hand with the version (`play-available`): it rewrites
+that release's `release.json`, so a Play install is not told of a version Play lacks.
 
 A security fix's notes stay generic, in every output: `security: true` and «fixes a security issue», no
 vulnerability, place or trigger, until most users have updated (`releases/README.md`).

@@ -6,7 +6,7 @@
 domain: release
 areas:
   - id: release/workflow
-    what: The release workflow — the APK, the AAB to Play, the Windows installer and portable ZIP, the source archive, the draft release
+    what: The release workflow — the tag's checks, the APK, the AAB, the Windows installer and portable ZIP, the source archive, the draft release
     paths:
       - .github/workflows/**
       - tool/release_sources.py
