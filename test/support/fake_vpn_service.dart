@@ -22,6 +22,8 @@ import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart'
+    show RoutingPlatform;
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/server_relay.dart';
 import 'package:glitch/data/vpn/traffic_block.dart';
@@ -37,18 +39,29 @@ class FakeVpnService extends VpnService {
   FakeVpnService({
     Set<VpnEngine> engines = const {VpnEngine.xray},
     ConnectFailure? failure,
+    RoutingPlatform? platform,
     LogLevelChoice initialLogLevel = LogLevelChoice.off,
     bool drainsCoreEvents = false,
-  }) : this._(engines, failure, initialLogLevel, drainsCoreEvents, [], []);
+  }) : this._(
+         engines,
+         failure,
+         platform,
+         initialLogLevel,
+         drainsCoreEvents,
+         [],
+         [],
+       );
 
   FakeVpnService._(
     this.engines,
     this.failure,
+    RoutingPlatform? platform,
     LogLevelChoice initialLogLevel,
     bool drainsCoreEvents,
     this.logLevelsSet,
     this.verbosityHooks,
   ) : super(
+        platform: platform,
         // A real port never answers under fake time, where most tests run.
         drainCoreEvents: drainsCoreEvents ? null : () async {},
         setLogsVerbosity: (verbosity) async {

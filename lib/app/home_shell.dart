@@ -17,6 +17,7 @@ import '../data/data_providers.dart';
 import '../data/db/tables.dart';
 import '../data/live_session.dart';
 import '../data/vpn/service_resume.dart';
+import '../data/vpn/vpn_service.dart' show EngineRefused, ProxyPortInUse;
 import '../features/connection_info/application/connection_info.dart';
 import '../features/connection_info/presentation/connection_info_page.dart';
 import '../features/connection_info/presentation/tablet_info.dart';
@@ -113,7 +114,11 @@ class HomeShell extends ConsumerWidget {
     ref.listen(engineRefusalsProvider, (_, next) {
       final refusal = next.value;
       if (refusal == null) return;
-      debugPrint('Engine refused the start: ${refusal.kind.name}');
+      final kind = switch (refusal) {
+        EngineRefused(:final kind) => kind.name,
+        ProxyPortInUse() => 'proxy port in use',
+      };
+      debugPrint('Engine refused the start: $kind');
       connectFailureReporter(context)(Err(refusal));
     });
 

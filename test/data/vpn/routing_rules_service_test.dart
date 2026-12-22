@@ -82,6 +82,72 @@ Set<String> _namedApps(List<RuleGroupWithRules> groups) => {
 };
 
 void main() {
+  for (final engine in VpnEngine.values) {
+    for (final platform in RoutingPlatform.values) {
+      for (final mode in ConnectionMode.values) {
+        test(
+          '$engine $platform $mode carries only the applicable app rules',
+          () {
+            final android = platform == RoutingPlatform.android;
+            final tunnel = mode == ConnectionMode.vpn;
+            final assembled = _assemble(
+              engine: engine,
+              platform: platform,
+              preferences: preferences(
+                connectionMode: mode,
+                catchAll: CatchAll.directAll,
+              ),
+              installedApps: {'example.app'},
+              ownRules: [
+                ruleGroupWithRules(
+                  id: 1,
+                  rules: [
+                    routingRule(
+                      1,
+                      RuleKind.app,
+                      'example.app',
+                      RuleOutcome.proxy,
+                    ),
+                    routingRule(
+                      2,
+                      RuleKind.process,
+                      'example.exe',
+                      RuleOutcome.proxy,
+                    ),
+                  ],
+                ),
+              ],
+            );
+            expect(
+              assembled.routing!.mode,
+              android && tunnel ? 'proxy-all' : 'direct-all',
+            );
+            expect(
+              assembled.splitTunnelingApps,
+              android && tunnel ? ['example.app'] : isEmpty,
+            );
+            expect(assembled.ruleSupport.map((rule) => rule.support), [
+              if (android)
+                tunnel
+                    ? RuleSupportState.supported
+                    : RuleSupportState.requiresTunnel
+              else
+                RuleSupportState.notCarried,
+              android
+                  ? RuleSupportState.notCarried
+                  : RuleSupportState.supported,
+            ]);
+            if (!android) {
+              expect(assembled.routing!.tiers.single.proxy, [
+                'process:example.exe',
+              ]);
+            }
+          },
+        );
+      }
+    }
+  }
+
   group('tier order and inclusion', () {
     test('the user tier precedes the provider tier when override is on', () {
       final assembled = _assemble(

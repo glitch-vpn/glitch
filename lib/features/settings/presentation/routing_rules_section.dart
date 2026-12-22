@@ -90,7 +90,9 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
     Map<int, RuleSupportState> support,
   ) => switch (support[view.rule.id] ?? RuleSupportState.supported) {
     RuleSupportState.supported || RuleSupportState.targetMissing => false,
-    RuleSupportState.notCarried || RuleSupportState.geoFileMissing => true,
+    RuleSupportState.notCarried ||
+    RuleSupportState.requiresTunnel ||
+    RuleSupportState.geoFileMissing => true,
   };
 
   @override
@@ -1544,6 +1546,8 @@ String? _ruleRowReason({
     ),
     (_, RuleSupportState.geoFileMissing) =>
       t.settings.routing.entryLeftOut.geoMissing,
+    (_, RuleSupportState.requiresTunnel) =>
+      t.settings.routing.entryLeftOut.android,
     (_, RuleSupportState.notCarried)
         when rule.outcome != RuleOutcome.route &&
             defaultRoutingPlatform() == RoutingPlatform.android =>

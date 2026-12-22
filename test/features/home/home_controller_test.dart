@@ -2880,6 +2880,24 @@ void main() {
     expect(await settings().readConnectedServerIds(), isNull);
   });
 
+  test('a proxy start stores a login when the stored one is blank', () async {
+    await controller().addConfigs(oneServerLink);
+    final server = (await db.select(db.servers).get()).single;
+    await controller().selectServer(server.id);
+    await db
+        .update(db.appSettings)
+        .write(
+          const AppSettingsCompanion(
+            connectionMode: Value(ConnectionMode.proxy),
+            proxyLogin: Value(' '),
+            proxyPassword: Value(' '),
+          ),
+        );
+
+    expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+    expect((await settings().read()).proxy.credentials, isNotNull);
+  });
+
   test('a balancer whose group is gone reports nothing selected', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     final providerId = (await db.select(db.servers).get()).single.providerId;

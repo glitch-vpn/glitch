@@ -347,11 +347,13 @@ final engineRefusalsProvider = EngineRefusalsProvider._();
 final class EngineRefusalsProvider
     extends
         $FunctionalProvider<
-          AsyncValue<EngineRefused>,
-          EngineRefused,
-          Stream<EngineRefused>
+          AsyncValue<ReportedConnectFailure>,
+          ReportedConnectFailure,
+          Stream<ReportedConnectFailure>
         >
-    with $FutureModifier<EngineRefused>, $StreamProvider<EngineRefused> {
+    with
+        $FutureModifier<ReportedConnectFailure>,
+        $StreamProvider<ReportedConnectFailure> {
   /// Every start the core refused after the connect returned Ok.
   EngineRefusalsProvider._()
     : super(
@@ -369,17 +371,17 @@ final class EngineRefusalsProvider
 
   @$internal
   @override
-  $StreamProviderElement<EngineRefused> $createElement(
+  $StreamProviderElement<ReportedConnectFailure> $createElement(
     $ProviderPointer pointer,
   ) => $StreamProviderElement(pointer);
 
   @override
-  Stream<EngineRefused> create(Ref ref) {
+  Stream<ReportedConnectFailure> create(Ref ref) {
     return engineRefusals(ref);
   }
 }
 
-String _$engineRefusalsHash() => r'b4d9323b3c4034e28fc43795d2ef3c129ba08fb5';
+String _$engineRefusalsHash() => r'4cc1aa174b3542707fcbfc04bfd0799f8144b358';
 
 /// Read only once the library has loaded, and never an error: the service
 /// answers no versions for a core that did not start, so the page draws dashes.

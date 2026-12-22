@@ -206,6 +206,8 @@ extension ConnectFailureText on ConnectFailure {
           engines: available.map((engine) => engine.name).join(', '),
         ),
     VpnPermissionDenied() => t.connectFailure.permissionDenied,
+    ProxyPortInUse(:final port) => t.connectFailure.portInUse(port: port),
+    KillSwitchBlocksProxy() => t.connectFailure.killSwitchBlocksProxy,
     AdministratorRightsNeeded() => t.connectFailure.administratorRightsNeeded,
     ServiceNotRunning() => t.settings.killSwitch.unavailable,
     ConsentClosedAtOnce() => t.vpnConsent.alwaysOnElsewhere,
@@ -213,7 +215,8 @@ extension ConnectFailureText on ConnectFailure {
     CoreRefusedStart() ||
     StartCancelled() ||
     SwitchSessionEnded() ||
-    ReplaceRefused() => t.connectFailure.other,
+    ReplaceRefused() ||
+    AlwaysOnRequiresTunnel() => t.connectFailure.other,
     SwitchUnconfirmed() ||
     SwitchSuperseded() => t.connectFailure.switchUnconfirmed,
     SwitchRecordNotSaved() => t.storeFailure.notSaved,
