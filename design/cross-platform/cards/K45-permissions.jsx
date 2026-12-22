@@ -95,7 +95,7 @@ function VpnFacts({ density }) {
 
 const vpnDisclosureWords = { icon: VPN_DISCLOSURE.icon, title: VPN_DISCLOSURE.title, line: VPN_DISCLOSURE.line, next: VPN_DISCLOSURE.next };
 
-// The same screen opened by Kill switch's row (a proposal, #892): nothing connects after it, so the line adds why the
+// The same screen opened by Kill switch's row (approved 2026-12-22, #892): nothing connects after it, so the line adds why the
 // row leads here, and the last line names the page that opens after Android's dialog. The rest is Connect's.
 const killSwitchDisclosureWords = {
   ...vpnDisclosureWords,
@@ -516,7 +516,7 @@ XP.specs.K45 = () => (
       <Specimen caption="screen contents">{permissionSpecimen(<VpnDisclosureBody />, 'Not now')}</Specimen>
       <Specimen caption="system Android dialog — VpnService.prepare">{permissionStage(<AndroidVpnConsent />, 390, 420)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Opened by Kill switch’s row (a proposal, #892) — the same screen when the consent is missing; the line says why, the last line names the page that opens</span>
+    <span style={SPEC_HEAD}>Opened by Kill switch’s row (approved 2026-12-22, #892) — the same screen when the consent is missing; the line says why, the last line names the page that opens</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="screen contents, from Kill switch">{permissionSpecimen(<VpnDisclosureBody words={killSwitchDisclosureWords} />, 'Not now')}</Specimen>
     </div>

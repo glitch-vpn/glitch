@@ -77,7 +77,7 @@ XP.screens.OM19 = ({ theme }) =>
   phoneConnectionWith(theme, <SystemStateGroup xiaomi values={SYSTEM_STATE_SAMPLES.xiaomi} need={['battery', 'miui']} />, <AutostartGroup on />);
 XP.screens.OM20 = () => <MiuiAutostartList />;
 
-// Kill switch's row with the VPN consent missing (a proposal, #892), pressed in NM62: the disclosure with the row's reason
+// Kill switch's row with the VPN consent missing (#892), pressed in NM62: the disclosure with the row's reason
 // (OM21), Android's dialog over Settings (OM22), the system's VPN page with Glitch in its list (OM23). Not now, Back and
 // Cancel draw no frame: Settings stands as NM62. Android closing the consent before it is drawn, since another app holds
 // Always-on VPN, is OM14's toast over Settings (OM24).

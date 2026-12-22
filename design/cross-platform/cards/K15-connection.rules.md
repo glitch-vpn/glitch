@@ -178,7 +178,7 @@ Status: approved 2026-12-09 B-0186
   Android 9 and below, there is no value, and the row has only the description and ↗ (NM62): «Off» would be a guess
   (the coordinator, 2026-11-11, B-0379, as built). Rejected: the system's secure settings, which throw
   SecurityException for an app from Android 12. Back from the system settings, a connected row shows the new state.
-- Kill switch with the VPN consent missing (a proposal, #892; the person, 2026-12-22): Android's VPN page lists only the
+- Kill switch with the VPN consent missing (approved 2026-12-22, #892): Android's VPN page lists only the
   apps that hold the consent, so the row would lead to a list without Glitch. It asks first: K45's disclosure with the
   row's reason (OM21), Android's dialog (OM22), then the page (OM23). Not now, Back and Cancel return to Connection as it
   stood, the page does not open, and the next press asks again. The row itself does not change: no value or mark says the
