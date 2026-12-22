@@ -78,6 +78,10 @@ class GlitchSheet extends StatelessWidget {
   static const headerHeight = 32.0;
   static const fadeHeight = 36.0;
 
+  /// The most of the screen a footer takes, which leaves the header and the
+  /// body theirs.
+  static const footerHeightShare = 0.4;
+
   final String title;
   final Widget? body;
 
@@ -231,23 +235,35 @@ class GlitchSheet extends StatelessWidget {
                   FocusTraversalOrder(
                     order: GlitchContainerFocusOrder.footer,
                     child: Padding(
+                      // The ring room of the footer's controls sits inside
+                      // the scroll, which would clip it otherwise.
                       padding: EdgeInsets.fromLTRB(
-                        metrics.spacingMd,
-                        metrics.spacingSm - ringReach,
-                        metrics.spacingMd,
+                        metrics.spacingMd - ringReach,
+                        metrics.spacingSm - 2 * ringReach,
+                        metrics.spacingMd - ringReach,
                         0,
                       ),
-                      child: footer,
+                      // A footer that outgrows its share of a short screen
+                      // scrolls, from its end where the actions are.
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight:
+                              (media.size.height - media.viewInsets.bottom) *
+                              footerHeightShare,
+                        ),
+                        child: SingleChildScrollView(
+                          reverse: true,
+                          padding: EdgeInsets.all(ringReach),
+                          child: footer,
+                        ),
+                      ),
                     ),
                   ),
                 // The design's 16 below the content, and the system's own inset
                 // under that: the panel runs to the screen's edge. With no
                 // footer the body's ring room comes out of this gap.
                 SizedBox(
-                  height:
-                      metrics.spacingMd +
-                      media.padding.bottom -
-                      (footer == null ? ringReach : 0),
+                  height: metrics.spacingMd + media.padding.bottom - ringReach,
                 ),
               ],
             ),
