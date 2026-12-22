@@ -841,6 +841,9 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   on a 1 GB Android TV stick's first launch failed every query until a restart, although the key had been
   written. The bound stays only so that a platform channel that never answers ends in `DatabaseKeyUnavailable`.
   `test/data/db/open_slow_keystore_test.dart` holds both.
+- **A missing key is never replaced while `glitch.db` exists**: `DatabaseKey.obtain` throws
+  `DatabaseKeyUnavailable` and writes nothing. The Windows storage plugin answers null for a read that failed as
+  for an entry that is not there, and a new key would overwrite the only one that opens the file.
 - The cipher is asserted on open (`PRAGMA cipher`), not assumed: an unknown pragma is ignored
   silently, so a build that lost sqlite3mc would write every config in plaintext and say nothing.
 - A schema step sqlite refuses fails with the same generic code as every other, and the exception that

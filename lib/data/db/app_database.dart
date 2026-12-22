@@ -1094,10 +1094,12 @@ QueryExecutor openEncryptedDatabase({
 
     // A platform channel that never answers would otherwise leave every query
     // pending forever, which reads as a spinner that never resolves.
-    final key = await DatabaseKey(storage).obtain().timeout(
-      databaseKeyReadTimeout,
-      onTimeout: () => throw const DatabaseKeyUnavailable(),
-    );
+    final key = await DatabaseKey(storage)
+        .obtain(database: file)
+        .timeout(
+          databaseKeyReadTimeout,
+          onTimeout: () => throw const DatabaseKeyUnavailable(),
+        );
 
     // Opened on this isolate rather than a background one: the sqlite3mc build
     // arrives as a native asset, and resolving it from a spawned isolate races

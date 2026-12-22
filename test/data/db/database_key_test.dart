@@ -26,13 +26,34 @@ void main() {
       FlutterSecureStorage.setMockInitialValues({});
       const storage = FlutterSecureStorage();
       const key = DatabaseKey(storage);
-      final generated = await key.obtain();
+      final folder = Directory.systemTemp.createTempSync('glitch_first_key');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      final database = File(p.join(folder.path, 'glitch.db'));
+      final generated = await key.obtain(database: database);
 
       expect(base64.decode(generated), hasLength(32));
       expect(await storage.read(key: 'glitch_database_key'), generated);
-      expect(await key.obtain(), generated);
+      database.createSync();
+      expect(await key.obtain(database: database), generated);
     },
   );
+
+  test('a missing key is not replaced while a database is there', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    const storage = FlutterSecureStorage();
+    final folder = Directory.systemTemp.createTempSync('glitch_missing_key');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final database = File(p.join(folder.path, 'glitch.db'))
+      ..writeAsBytesSync([1, 2, 3]);
+
+    await expectLater(
+      const DatabaseKey(storage).obtain(database: database),
+      throwsA(isA<DatabaseKeyUnavailable>()),
+    );
+
+    expect(await storage.readAll(), isEmpty);
+    expect(database.readAsBytesSync(), [1, 2, 3]);
+  });
 
   test(
     'a portable copy creates and reopens its database with no key',
