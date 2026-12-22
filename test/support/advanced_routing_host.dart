@@ -284,6 +284,7 @@ RoutingRuleView ruleView(
   RuleOutcome outcome, {
   int groupId = 1,
   GeoRuleStatus? geoStatus,
+  bool isMalformed = false,
   RouteTarget? target,
 }) => RoutingRuleView(
   target: target,
@@ -297,6 +298,7 @@ RoutingRuleView ruleView(
     fromAppList: false,
   ),
   geoStatus: geoStatus,
+  isMalformed: isMalformed,
 );
 
 RoutingGroupView routingGroup({

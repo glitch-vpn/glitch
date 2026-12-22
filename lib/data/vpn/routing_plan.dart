@@ -354,6 +354,13 @@ String _withoutFragment(String resolver) {
   return at < 0 ? resolver : resolver.substring(0, at).trimRight();
 }
 
+/// False for a rule that matches nothing: one the session leaves out, and an
+/// `ip` value the core reads as a domain.
+bool _canAct(RoutingRule rule) =>
+    rule.kind == RuleKind.ip
+        ? isWellFormedMatcher(rule.kind, rule.value)
+        : reachesSession(rule.kind, rule.value);
+
 Map<RuleOutcome, List<PlannedRule>> _mergedRules(
   List<RuleGroupWithRules> inForce,
 ) {
@@ -369,7 +376,7 @@ Map<RuleOutcome, List<PlannedRule>> _mergedRules(
   final order = <String>[];
   for (final group in inForce) {
     for (final rule in group.rules) {
-      if (rule.value.trim().isEmpty) continue;
+      if (!_canAct(rule)) continue;
       final key = matcherKey(rule.kind, rule.value);
       final held = decided[key];
       if (held == null) {

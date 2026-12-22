@@ -796,7 +796,9 @@ parentheses do not pair, counting escaped ones (`parenthesesPair` in libglitchco
 `domain:`, `full:`, `keyword:`, `dotless:`, `geosite:`, `ext:`, `ext-domain:`, `ext-site:`).
 `isWellFormedMatcher` (`lib/data/sources/rule_values.dart`) refuses exactly those, so a user's rule is
 refused as it is entered and a provider's profile carrying one has that entry left out and counted; a `{2,5}` quantifier
-in a regexp is taken. Session assembly leaves out a stored rule that fails the same check.
+in a regexp is taken. Session assembly judges a stored rule by `reachesSession`, which hands on an
+address range the core reads as a domain. The rule list marks every stored rule `isWellFormedMatcher` refuses as invalid,
+and «What applies» lists none that cannot act.
 
 ### The geo databases are ours, not the core's
 

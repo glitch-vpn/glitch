@@ -109,6 +109,26 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
   );
 
+  testWidgets('a stored value the form would refuse says so', (tester) async {
+    await pumpRow(
+      tester,
+      mode: ShellMode.mobile,
+      support: RuleSupportState.supported,
+      view: ruleView(
+        1,
+        RuleKind.ip,
+        '010.0.0.0/8',
+        RuleOutcome.reject,
+        isMalformed: true,
+      ),
+    );
+
+    expect(
+      find.text(AppLocale.en.translations.settings.routing.invalid.other),
+      findsOneWidget,
+    );
+  });
+
   testWidgets(
     'Android keeps its own note',
     (tester) async {
