@@ -635,11 +635,11 @@ class RoutingRulesService {
   }
 
   /// `app:` returns null — it never reaches a tier, and neither does a matcher
-  /// the core would refuse the whole start over. `ip` is emitted bare; every
-  /// other kind carries its matcher prefix.
+  /// [reachesSession] stops. `ip` is emitted bare; every other kind carries its
+  /// matcher prefix.
   String? _matcher(RuleKind kind, String value) {
     final trimmed = value.trim();
-    if (!isWellFormedMatcher(kind, trimmed)) return null;
+    if (!reachesSession(kind, trimmed)) return null;
     return switch (kind) {
       RuleKind.geosite => 'geosite:$trimmed',
       RuleKind.geoip => 'geoip:$trimmed',

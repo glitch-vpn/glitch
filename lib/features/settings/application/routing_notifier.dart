@@ -13,6 +13,7 @@ import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/route_target.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/sources/rule_content.dart';
+import '../../../data/sources/rule_values.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 
 part 'routing_notifier.g.dart';
@@ -29,15 +30,23 @@ List<RuleKind> offerableKinds(Ref ref) =>
 /// and [GeoRuleStatus.unknownNoInventory] while the source behind it has not been
 /// fetched, which the row draws as calm rather than red.
 class RoutingRuleView {
-  const RoutingRuleView({required this.rule, this.geoStatus, this.target});
+  const RoutingRuleView({
+    required this.rule,
+    this.geoStatus,
+    this.isMalformed = false,
+    this.target,
+  });
 
   final RoutingRule rule;
   final GeoRuleStatus? geoStatus;
 
+  /// Whether the form would refuse the stored value as it stands.
+  final bool isMalformed;
+
   /// What a `route` rule names; null for every other outcome.
   final RouteTarget? target;
 
-  bool get isInvalid => geoStatus == GeoRuleStatus.tagMissing;
+  bool get isInvalid => isMalformed || geoStatus == GeoRuleStatus.tagMissing;
 }
 
 /// A group and its rules already joined to the geo verdict. The default group of
@@ -157,6 +166,7 @@ class RoutingController extends _$RoutingController {
               RoutingRuleView(
                 rule: rule,
                 geoStatus: recordedGeoStatus(rule),
+                isMalformed: !isWellFormedMatcher(rule.kind, rule.value),
                 target: group.targets[rule.id],
               ),
           ],

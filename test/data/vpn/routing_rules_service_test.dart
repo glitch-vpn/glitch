@@ -424,6 +424,28 @@ void main() {
       expect(assembled.routing!.tiers.single.proxy, ['domain:example.com']);
     });
 
+    test('a stored rule the form would refuse is handed to the core', () {
+      final assembled = _assemble(
+        engine: VpnEngine.mihomo,
+        platform: RoutingPlatform.desktop,
+        ownRules: [
+          ruleGroupWithRules(
+            rules: [
+              routingRule(1, RuleKind.regexp, r'^(?!a).*', RuleOutcome.reject),
+              routingRule(2, RuleKind.ip, '010.0.0.0/8', RuleOutcome.reject),
+            ],
+          ),
+        ],
+        providerRules: const [],
+        preferences: preferences(),
+      );
+
+      expect(assembled.routing!.tiers.single.block, [
+        r'regexp:^(?!a).*',
+        '010.0.0.0/8',
+      ]);
+    });
+
     test('outcomes bucket into block, direct and proxy', () {
       final assembled = _assemble(
         engine: VpnEngine.xray,

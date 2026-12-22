@@ -426,6 +426,45 @@ void main() {
       expect(content.droppedEntryCount, 1);
     });
 
+    test('counts an address range that does not read as one', () {
+      const ranges = [
+        '010.0.0.0/8',
+        '10.0.0.0/33',
+        '10.0.0/8',
+        '10.0.0.0/+8',
+        '10.0.0.01',
+        '-10.0.0.0/8',
+        '0x0a.0.0.0/8',
+        '10.0.0.1.2',
+      ];
+      final content = valueOf(
+        readProviderProfile(
+          jsonEncode({
+            'reject': ['a.example', ...ranges],
+          }),
+        ),
+      );
+
+      expect(_specs(content), [
+        (RuleKind.domain, 'a.example', RuleOutcome.reject),
+      ]);
+      expect(content.droppedEntryCount, ranges.length);
+
+      for (final range in ranges) {
+        expect(
+          failureOf(
+            parseRoutingProfile(
+              jsonEncode({
+                'reject': [range],
+              }),
+            ),
+          ),
+          isA<RoutingRuleUnclassified>(),
+          reason: range,
+        );
+      }
+    });
+
     test('counts a geo address, resolver or strategy of the wrong type', () {
       final content = valueOf(
         readProviderProfile(

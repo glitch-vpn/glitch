@@ -261,6 +261,14 @@ void main() {
         '2001:db8:0:0:0:0:0:0:1',
         'example.com',
         '10.0.0.1/8/8',
+        '010.0.0.0/8',
+        '10.0.0.01',
+        '::ffff:192.0.2.01',
+        '192.0.2.1::',
+        '10.0.0.0/+8',
+        '10.0.0.0/0x8',
+        '10.0.0.0/ 8',
+        '2001:db8::/+32',
       ]) {
         expect(isWellFormedMatcher(RuleKind.ip, value), isFalse, reason: value);
       }

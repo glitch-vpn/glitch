@@ -1536,6 +1536,7 @@ String? _ruleRowReason({
       rule.outcome == RuleOutcome.route &&
       view.target?.kind == RuleTargetKind.chain;
   return switch ((view.isInvalid, support)) {
+    _ when view.isMalformed => t.settings.routing.invalid.other,
     (true, _) =>
       rule.kind == RuleKind.geoip
           ? t.settings.routing.invalid.geoip

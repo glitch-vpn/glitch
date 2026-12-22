@@ -271,6 +271,10 @@ Result<void, RoutingProfileFailure> _classifyInto(
   return const Ok(null);
 }
 
+/// A range or a dotted number, which is never a domain, whether or not it
+/// parses as an address.
+final _numericAddress = RegExp(r'/|^\d+(?:\.\d+)+$');
+
 Result<RuleSpec, RoutingProfileFailure> _classify(
   String entry,
   RuleOutcome outcome,
@@ -292,7 +296,9 @@ Result<RuleSpec, RoutingProfileFailure> _classify(
   if (isWellFormedMatcher(RuleKind.ip, matcher)) {
     return Ok(RuleSpec(kind: RuleKind.ip, value: matcher, outcome: outcome));
   }
-  if (matcher.contains(':')) return Err(RoutingRuleUnclassified(entry));
+  if (matcher.contains(':') || _numericAddress.hasMatch(matcher)) {
+    return Err(RoutingRuleUnclassified(entry));
+  }
   return Ok(RuleSpec(kind: RuleKind.domain, value: matcher, outcome: outcome));
 }
 

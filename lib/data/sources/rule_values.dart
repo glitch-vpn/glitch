@@ -19,14 +19,24 @@ import '../geo/geo_file_tags.dart' show maximumGeoCodeLength;
 /// too, since the core fails the start over it rather than match a substring.
 /// Parentheses must pair in a `domain`, `full`, `keyword` or `regexp` value,
 /// escaped ones included: mihomo reads them when it nests a rule.
+///
+/// This judges a value as it enters; [reachesSession] judges a stored one.
 bool isWellFormedMatcher(RuleKind kind, String value) {
+  final matcher = value.trim();
+  return reachesSession(kind, matcher) &&
+      (kind != RuleKind.ip || _isAddressOrRange(matcher));
+}
+
+/// Whether a stored rule is handed to the core. It takes an `ip` value the core
+/// reads as a domain, which [isWellFormedMatcher] refuses: a rule is not left
+/// out in silence where the core can judge it.
+bool reachesSession(RuleKind kind, String value) {
   final matcher = value.trim();
   if (matcher.isEmpty) return false;
 
   return switch (kind) {
     RuleKind.geosite => _isGeositeTag(matcher),
     RuleKind.geoip => _isGeoipTag(matcher),
-    RuleKind.ip => _isAddressOrRange(matcher),
     RuleKind.regexp =>
       _compiles(matcher) &&
           !_hasLineBreak(matcher) &&
@@ -38,7 +48,9 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
           _parenthesesPair(matcher),
     RuleKind.domain ||
     RuleKind.full => _isSeparatorFree(matcher) && _parenthesesPair(matcher),
-    RuleKind.app || RuleKind.process => _isSeparatorFree(matcher),
+    RuleKind.ip ||
+    RuleKind.app ||
+    RuleKind.process => _isSeparatorFree(matcher),
   };
 }
 
@@ -319,8 +331,10 @@ bool _isAddressOrRange(String value) {
   if (slash < 0) return _isIpv4(value) || _isIpv6(value);
 
   final address = value.substring(0, slash);
-  final prefix = int.tryParse(value.substring(slash + 1));
-  if (prefix == null || prefix < 0) return false;
+  final length = value.substring(slash + 1);
+  if (!_isDigits(length)) return false;
+  final prefix = int.tryParse(length);
+  if (prefix == null) return false;
   if (_isIpv4(address)) return prefix <= 32;
   return _isIpv6(address) && prefix <= 128;
 }
@@ -370,13 +384,16 @@ bool _isIpv4(String value) {
   if (parts.length != 4) return false;
 
   return parts.every((part) {
-    if (part.isEmpty || part.length > 3) return false;
-    if (!part.codeUnits.every((unit) => unit >= _zero && unit <= _nine)) {
-      return false;
-    }
+    if (part.length > 3 || !_isDigits(part)) return false;
+    // The core reads an octet with a leading zero as part of a name.
+    if (part.length > 1 && part.startsWith('0')) return false;
     return int.parse(part) <= 255;
   });
 }
+
+bool _isDigits(String value) =>
+    value.isNotEmpty &&
+    value.codeUnits.every((unit) => unit >= _zero && unit <= _nine);
 
 /// Written out rather than taken from `InternetAddress.tryParse`, which lives
 /// in `dart:io` and would tie this layer to a platform it does not need.
@@ -392,7 +409,7 @@ bool _isIpv6(String value) {
   // A trailing IPv4 literal — `::ffff:192.0.2.1` — stands for the last two
   // groups.
   var count = groups.length;
-  if (groups.isNotEmpty && groups.last.contains('.')) {
+  if (groups.isNotEmpty && !value.endsWith('::') && groups.last.contains('.')) {
     if (!_isIpv4(groups.removeLast())) return false;
     count += 1;
   }

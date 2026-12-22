@@ -574,6 +574,23 @@ void main() {
       expect(plan.rules[RuleOutcome.proxy]!.single.from, same(low));
     });
 
+    test('a rule that cannot act is not listed', () {
+      final group = _user(
+        id: 1,
+        position: 0,
+        rules: [
+          routingRule(1, RuleKind.ip, '010.0.0.0/8', RuleOutcome.reject),
+          routingRule(2, RuleKind.keyword, 'domain:x', RuleOutcome.reject),
+          routingRule(3, RuleKind.regexp, r'^(?!a).*', RuleOutcome.reject),
+        ],
+      );
+
+      expect(
+        _plan([group]).rules[RuleOutcome.reject]!.map((rule) => rule.rule.id),
+        [3],
+      );
+    });
+
     test('process rules merge block>direct>proxy', () {
       final high = _user(
         id: 1,
