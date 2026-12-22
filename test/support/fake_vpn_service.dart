@@ -339,20 +339,35 @@ class FakeVpnService extends VpnService {
 
   void emitStats(VpnStats stats) => _stats.add(stats);
 
-  void emitSessionChange(
-    String phase, {
-    String id = '',
-    bool replayed = false,
-  }) {
+  void emitSwitching() {
     _sessionChanges.add(
-      VpnSessionChange(
-        id: id,
-        phase: phase,
+      VpnSessionChangeSwitching(
         engine: 'xray',
         from: 'xray',
-        reason: phase == 'failed' ? 'start' : null,
-        text: null,
+        at: DateTime.utc(2026),
+      ),
+    );
+  }
+
+  void emitSwitched({String id = '', bool replayed = false}) {
+    _sessionChanges.add(
+      VpnSessionChangeSwitched(
+        id: id,
+        engine: 'xray',
+        from: 'xray',
         replayed: replayed,
+        at: DateTime.utc(2026),
+      ),
+    );
+  }
+
+  void emitSwitchFailure(VpnSessionChangeReason reason, {String id = ''}) {
+    _sessionChanges.add(
+      VpnSessionChangeFailed(
+        id: id,
+        engine: 'xray',
+        from: 'xray',
+        reason: reason,
         at: DateTime.utc(2026),
       ),
     );

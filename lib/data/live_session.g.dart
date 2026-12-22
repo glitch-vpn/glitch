@@ -110,7 +110,7 @@ final class ReportedStatsProvider
   }
 }
 
-String _$reportedStatsHash() => r'259d00431bb6ba252bdcab767d1480c73b395a90';
+String _$reportedStatsHash() => r'5bca46f624f111f393782f4fd0a09fb90632fb3a';
 
 /// The newest session figures the core reported, null until its first report.
 
@@ -180,7 +180,7 @@ final class ReportedSelectionControllerProvider
 }
 
 String _$reportedSelectionControllerHash() =>
-    r'7ab39c5d9aeff4d5d0d94602910a27fba8181158';
+    r'0f31a830cdfdf4f41a8acb9a734b34c32ae5f27c';
 
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing
@@ -411,7 +411,7 @@ final class ExternalAddressesControllerProvider
 }
 
 String _$externalAddressesControllerHash() =>
-    r'47fc9e6c6f1678119b5ed1f7b6b2c98ef68b31d8';
+    r'4430fbfaf40b584624c0373e6b589d1c00d015bc';
 
 /// Exit addresses belong to one session, including under a standing tunnel.
 
@@ -643,7 +643,7 @@ final class SwitchChromeProvider extends $NotifierProvider<SwitchChrome, bool> {
   }
 }
 
-String _$switchChromeHash() => r'bc032b3979ffbc75439e98c6ad02bd635030dea8';
+String _$switchChromeHash() => r'03d2afc1b3fd55568c3c4fabf13ae7462b8e9242';
 
 /// Whether Home says «Switching» and the visor holds the loader. A change
 /// under a standing tunnel waits [switchQuiet] first, and once shown the word

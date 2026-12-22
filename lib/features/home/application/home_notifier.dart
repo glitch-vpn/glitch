@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show PingResult, VpnEngine;
+import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -311,8 +312,16 @@ class HomeController extends _$HomeController {
       if (_stopping != null || vpn.status.status != VpnStatus.connected) {
         return;
       }
-      final switched = change.phase == 'switched';
-      if (!switched && change.reason != 'start') return;
+      final bool switched;
+      switch (change) {
+        case VpnSessionChangeSwitching():
+          return;
+        case VpnSessionChangeSwitched():
+          switched = true;
+        case VpnSessionChangeFailed(:final reason):
+          if (!reason.leavesPreviousSessionRunning) return;
+          switched = false;
+      }
       final reconciliation = ref
           .read(activeConnectionProvider)
           .reconcileSwitch(change.id, switched: switched);

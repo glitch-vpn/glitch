@@ -13,6 +13,7 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
+import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_vpn_service.dart';
@@ -259,7 +260,7 @@ void main() {
         } else {
           vpn.reportedExternalIp = null;
         }
-        vpn.emitSessionChange('switched', replayed: replayed);
+        vpn.emitSwitched(replayed: replayed);
         await settle();
         starts.end(generation);
         await settle();
@@ -378,7 +379,7 @@ void main() {
         replacing: true,
         switchLinks: {id: editedLink},
       );
-      vpn.emitSessionChange('failed');
+      vpn.emitSwitchFailure(VpnSessionChangeReason.start);
       active.replaceRefused();
       starts.end(failed);
       vpn.emitExternalIp(ipv4: '198.51.100.7', ipv4Country: 'DE');
@@ -392,7 +393,7 @@ void main() {
         switchLinks: {id: editedLink},
       );
       vpn.reportedExternalIp = null;
-      vpn.emitSessionChange('switched');
+      vpn.emitSwitched();
       active.settled();
       starts.end(switched);
       vpn.emitExternalIp(ipv4: '203.0.113.9', ipv4Country: 'SE');
