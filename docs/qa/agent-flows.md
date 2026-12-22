@@ -26,7 +26,7 @@ corrected here in the same change as the report.
 | AF-08 | Settings | look, mode, rule, rule-undo, groups, dns, engine, addresses, about | app-ui, vpn, data | 20 min |
 | AF-09 | Connection info, Logs and the Inspector | counters, logs, logs-share, recording, recording-share, time-limit, in-use | app-ui, vpn | 15 min |
 | AF-10 | Diagnostics and the link to another device | check-addresses, run, report, discard, receive, send, link | app-ui, vpn, data | 15 min |
-| AF-11 | Windows' proxy setting comes back, on a VM | point, killed, killed-both, sign-out, power-off, elevated, downloaded, dialogs, deleted, script, another-client, refused, two-copies, update, uninstall | platform, vpn, release | 75 min |
+| AF-11 | Windows' proxy setting comes back, on a VM | point, session, killed, killed-both, sign-out, power-off, elevated, downloaded, dialogs, deleted, script, another-client, refused, two-copies, update, uninstall | platform, vpn, release | 90 min |
 
 Times are for the whole flow on a machine whose builds are warm; a cold build adds what the flow says.
 
@@ -1052,7 +1052,7 @@ devices», with both values kept.
   person's programs use. The release installer and the portable ZIP of the same commit; a server added for testing.
   killed, power-off, sign-out and dialogs are walked on Windows 10 too.
 - **Shell:** PowerShell on the host, and inside the machine as the console user: the setting is each account's own.
-- **Time:** 75 min.
+- **Time:** 90 min.
 
 **Setup**
 
@@ -1094,6 +1094,23 @@ SignIn, and no `glitch.exe` is left but what the section started. Each section s
 
 **Passed when** Edge goes out through the server and the address on this network opens directly; the setting stays ours
 through the reconnect and the change of server; it comes back at Disconnect, and Edge opens a site with no restart.
+
+### AF-11/session — The setting follows the session
+
+1. Run `Read-Proxy` every 100 ms into a file, with the time, then disconnect and connect. Compare the times with the
+   status on Home.
+2. Connected, open the Proxy row in Settings › Connection, set another port and close the panel.
+3. Connected, choose Proxy, then VPN, then System proxy again, waiting for Home to settle after each.
+4. Connected, quit from the tray. Start the app, connect, and quit with the window's close where Minimize on close is off.
+5. Take the port with another program (`[Net.Sockets.TcpListener]::new('127.0.0.1', <port>).Start()`) and connect.
+6. Connected in VPN mode in the installed copy, stop and start the service `GlitchVpnCore` as an administrator, and wait
+   for Home to read connected.
+7. Turn on Connect on launch, quit, and start the app.
+
+**Passed when** at step 1 the setting is ours before Home says the proxy runs, and the person's before Home says it does
+not; at step 2 it is ours at the new port; at step 3 it is the person's in Proxy and in VPN, and ours again after; at step 4 it comes back
+each time; at step 5 the start ends with «Port <port> is in use by another app» and the setting never changes; at step 6
+it never changes; at step 7 it is ours once Home says the proxy runs.
 
 ### AF-11/killed — The app is killed
 
@@ -1201,7 +1218,9 @@ Connecting after step 1 and disconnecting gives `127.0.0.1:2080` back.
    (`runas /user:`), and connect.
 3. Connect as the console user, set the policy of step 1, disconnect, remove the policy, and start the app again.
 
-**Passed when** both connects are refused with the reason, and the person's setting does not change; at step 3 Record is
+**Passed when** both connects end with «Windows refused the system proxy. Choose Proxy instead», said once, Home never
+says the proxy runs, nothing listens on the port after (`Get-NetTCPConnection -LocalPort <port> -State Listen`), and the
+person's setting does not change; a connect after step 1's policy is removed succeeds; at step 3 Record is
 True after the disconnect, and the setting comes back at the start.
 
 ### AF-11/two-copies — The installed copy and a portable one
