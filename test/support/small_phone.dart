@@ -2,9 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:ui';
-
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import 'pump_screen.dart';
@@ -45,7 +46,7 @@ Future<void> raiseKeyboard(WidgetTester tester) async {
 }
 
 /// Each widget [actions] finds scrolls into view inside what the bars and the
-/// keyboard leave, where a tap would land on it.
+/// keyboard leave, where a tap would land on it; a button says all of its label.
 Future<void> expectInReach(WidgetTester tester, Finder actions) async {
   final count = actions.evaluate().length;
   expect(count, greaterThan(0), reason: '$actions');
@@ -66,5 +67,20 @@ Future<void> expectInReach(WidgetTester tester, Finder actions) async {
     final rect = tester.getRect(action);
     expect(uncovered.expandToInclude(rect), uncovered, reason: '$action $rect');
     expect(action.hitTestable(), findsOneWidget, reason: '$action');
+    if (action.evaluate().single.widget is! GlitchButton) continue;
+    expectNothingCut(tester, action);
+  }
+}
+
+/// No text at or under [within] is cut short.
+void expectNothingCut(WidgetTester tester, Finder within) {
+  for (final text in tester.renderObjectList<RenderParagraph>(
+    find.descendant(
+      of: within,
+      matching: find.byType(RichText),
+      matchRoot: true,
+    ),
+  )) {
+    expect(text.didExceedMaxLines, isFalse, reason: text.text.toPlainText());
   }
 }

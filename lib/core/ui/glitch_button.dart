@@ -16,6 +16,7 @@ import 'glitch_interaction.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
+import 'measure_line_width.dart';
 
 export 'glitch_button_look.dart'
     show GlitchButtonSize, GlitchButtonState, GlitchButtonType;
@@ -602,7 +603,17 @@ class _ButtonBody extends StatelessWidget {
     final labelStyle =
         _compact ? tokens.typography.labelS : tokens.typography.label;
     final padding = _compact ? metrics.controlPadCompact : metrics.controlPad;
-    final height = _height(metrics);
+    final labelRoom = metrics.spacing2xs;
+    // The square stands beside a button whose label has grown, at its height.
+    final height =
+        type == GlitchButtonType.secondaryIcon
+            ? heightHoldingLine(
+              context,
+              labelStyle,
+              minimum: _height(metrics),
+              clearance: labelRoom,
+            )
+            : _height(metrics);
 
     return _OutlineBehind(
       outline: look.outline,
@@ -618,9 +629,13 @@ class _ButtonBody extends StatelessWidget {
           constraints: BoxConstraints(minHeight: height),
           duration: GlitchMotion.stateDuration,
           curve: GlitchMotion.stateCurve,
-          padding: EdgeInsets.symmetric(
-            horizontal: _square ? 0 : padding - (_drawsRing ? ringWidth : 0),
-          ),
+          padding:
+              _square
+                  ? EdgeInsets.zero
+                  : EdgeInsets.symmetric(
+                    horizontal: padding - (_drawsRing ? ringWidth : 0),
+                    vertical: labelRoom - (_drawsRing ? ringWidth : 0),
+                  ),
           foregroundDecoration:
               look.insetRing == null
                   ? null
@@ -716,14 +731,19 @@ class _ButtonBody extends StatelessWidget {
     );
   }
 
-  /// [label] over an unshown [reserveLabel], so the slot is the wider of the
-  /// two and the other face does not move the neighbours when it appears.
+  /// A [block] button has no wider to go, so its label takes the lines it needs;
+  /// another button's keeps to one. [label] stands over an unshown
+  /// [reserveLabel], so the slot is the wider of the two and the other face does
+  /// not move the neighbours when it appears.
   Widget _heldLabel(String label, TextStyle style, Color color) {
     final shown = Text(
       label,
-      maxLines: 1,
-      softWrap: false,
-      overflow: TextOverflow.ellipsis,
+      maxLines: block ? null : 1,
+      softWrap: block,
+      overflow: block ? null : TextOverflow.ellipsis,
+      textAlign: block ? TextAlign.center : null,
+      // The glyph stands at the label's left, not at its box's.
+      textWidthBasis: TextWidthBasis.longestLine,
       style: style.copyWith(color: color),
     );
     final reserve = reserveLabel;
