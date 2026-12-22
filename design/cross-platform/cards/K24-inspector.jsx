@@ -112,7 +112,7 @@ const INSPECTOR_EMPTY = { buffer: 'Nothing recorded', filtered: 'No routes' };
 // buffer itself is empty, not only what the tab and the search leave.
 function NoConnections({ phone = false, buffer = false }) {
   return (
-    <div style={{ height: phone ? 48 : 32, boxSizing: 'border-box', padding: phone ? '0 12px' : '0 16px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+    <div style={{ height: phone ? 48 : 32, boxSizing: 'border-box', padding: phone ? '0 12px' : `0 ${RECORD_PAD}`, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
       <span style={{ ...T.body, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{INSPECTOR_EMPTY[buffer ? 'buffer' : 'filtered']}</span>
     </div>
   );
@@ -150,7 +150,7 @@ function InspectorTableHead({ rule = true, compact = false, resizable = true, ha
   const columns = rule ? [...shown, 'Rule'] : shown;
   const edged = columns.slice(columns.indexOf('Host') + 1);
   return (
-    <div style={{ height: 24, boxSizing: 'border-box', padding: '0 16px', display: 'grid', gridTemplateColumns: inspectorTemplate(rule, compact), gap: INSPECTOR_GAP, alignItems: 'center', boxShadow: STRIP_LINE, flexShrink: 0 }}>
+    <div style={{ height: 24, boxSizing: 'border-box', padding: `0 ${RECORD_PAD}`, display: 'grid', gridTemplateColumns: inspectorTemplate(rule, compact), gap: INSPECTOR_GAP, alignItems: 'center', boxShadow: STRIP_LINE, flexShrink: 0 }}>
       {columns.map((label) => (
         <span key={label} style={{ ...INFO_OVERLINE, position: 'relative', alignSelf: 'stretch', display: 'flex', alignItems: 'center', minWidth: 0 }}>
           <span style={INFO_ONE_LINE}>{label}</span>
@@ -187,12 +187,12 @@ function NamedOutbound({ target, text = T.codeS, stacked = false }) {
   );
 }
 
-// A connection: 32, padding 0 16, gap 8, radius 12, code-s: the time and network in muted-fg, host:port in
+// A connection: 32, padding 0 8, gap 8, radius 12, code-s: the time and network in muted-fg, host:port in
 // strong-muted, source and inbound in fg, the outbound tag in its colour — or a named target — the rule in fg.
 function InspectorRow({ time, network, host, source, inbound, outbound, target, rule, state = 'default', showRule = true, compact = false }) {
   const cell = (text, color = 'var(--fg)') => <span style={{ ...T.codeS, color, ...INFO_ONE_LINE }}>{text}</span>;
   return (
-    <div style={{ height: 32, boxSizing: 'border-box', padding: '0 16px', borderRadius: 12, display: 'grid', gridTemplateColumns: inspectorTemplate(showRule, compact), gap: INSPECTOR_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
+    <div style={{ height: 32, boxSizing: 'border-box', padding: `0 ${RECORD_PAD}`, borderRadius: 12, display: 'grid', gridTemplateColumns: inspectorTemplate(showRule, compact), gap: INSPECTOR_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
       {cell(time, 'var(--muted-fg)')}
       {cell(network, 'var(--muted-fg)')}
       {cell(host, 'var(--strong-muted)')}
@@ -273,7 +273,7 @@ XP.specs.K24 = () => (
         <Specimen caption="the simple window, 688 · the head, the column edges (K5, K12): a hairline in every gap to the right of Host — rest, the Outbound edge under the pointer, the Host edge being dragged (proposal B-0632)">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {[null, { column: 'Rule', state: 'hover' }, { column: 'Outbound', state: 'drag' }].map((handle, i) => (
-              <Stage key={i} platform="desktop" width={SIMPLE_BODY} padding="8px 8px 0">
+              <Stage key={i} platform="desktop" width={SIMPLE_BODY} padding="8px 16px 0">
                 <InspectorTableHead compact handle={handle} />
               </Stage>
             ))}

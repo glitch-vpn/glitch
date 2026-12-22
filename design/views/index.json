@@ -94,6 +94,7 @@
         "system/F5-cards.jsx",
         "system/F18-menu.jsx",
         "system/F19-settings-group.jsx",
+        "system/F6-F12-F13-containers.jsx",
         "system/shell-layout.jsx",
         "cards/K1-window-header.jsx",
         "cards/K2-rail.jsx",

@@ -82,11 +82,11 @@
   from large system text. 780 in the K24 specimens is 1124 at a scale of about 1.44. The threshold is the width,
   not the scale or the language: what yields is decided by what does not fit.
 - Step 1. The search has less than 248 (F2: 200 of text and 48 of the field) — the toolbar becomes two lines of
-  48 (padding 8 24, 16 between the lines, height 96, a border line under it). The first: the outcome tabs at the
+  48 (padding 8 16, 16 between the lines, height 96, a border line under it). The first: the outcome tabs at the
   left edge; the recording, Clear and Share at the right, in the same places as on one line. The second: the
   search alone at the full width, over the table it narrows — as on the phone, where the tabs stand above the
-  search. At 899 it is so in all three locales that were checked: with a stopped recording the search keeps 139 in
-  Russian, 132 in German, 194 in English.
+  search. At 899 it is so in all three locales that were checked: with a stopped recording the search keeps 155 in
+  Russian, 148 in German, 210 in English.
 - Step 2. The first line is tight, and the tabs would be squeezed below 288 — Clear gives up its word: an icon-btn
   of 32 with delete_forever and the tip «Очистить», like Share beside it and Clear in the phone's header. At 749
   it is so in Russian and in German. At 780 it is not needed.

@@ -5,7 +5,7 @@
 
 // ── Desktop: header 40, rail 56 with Info active, no status bar ──
 
-// drawer: an F12 drawer at DRAWER_BOX, its scrim over the strip, the tabs and the table; the rail stays
+// drawer: an F12 drawer, its scrim over the strip, the tabs and the table; the rail stays
 // outside it. proxy: { mode } in a proxy mode, the address at the connection strip's end (K22).
 // simple (B-0632, a proposal): the 744 window — the rail with Info, the strip in two lines (K22), the subscription's
 // status bar under the body; the drawer stops at the status bar, as on the simple window's other pages.
@@ -13,8 +13,7 @@ function InfoWindow({ tab = 'logs', toolbar, details, drawer, proxy, simple = fa
   return (
     <div style={FILL}>
       <WinHeader />
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-        <Rail active="info" />
+      <DesktopBody rail={<Rail active="info" />} footed={simple} drawer={drawer}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <ConnectionStrip proxy={proxy} twoLines={simple} />
           <SettingsTabStrip tabs={INFO_TABS} active={tab} />
@@ -24,8 +23,7 @@ function InfoWindow({ tab = 'logs', toolbar, details, drawer, proxy, simple = fa
             {details}
           </div>
         </div>
-        {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
-      </div>
+      </DesktopBody>
       {simple && <StatusBar variant="desktop-collapsed" />}
     </div>
   );

@@ -8,7 +8,7 @@ moment and the Wi-Fi stays (the person, 2026-11-16). While the tunnel is up a cl
 user's routing; while it is down the «Block connections without VPN» switch on the screen decides: no internet, or out
 directly. The switch is the last
 row of the mode's block in Settings › Connection (K15, flow N step 73); while it is on, the rail carries the hotspot's
-item (`wifi_tethering`, K2) before Settings, and its screen (K37) is a settings page in the 640 column: the hotspot's
+item (`wifi_tethering`, K2) before Settings, and its screen (K37) is a settings page in the 656 column: the hotspot's
 block (the state row with its action, the network as one F19 facts row, the «Block connections without VPN» switch),
 then DEVICES. The values
 change in the «Wi-Fi network» drawer and the code that joins the network is in the «Share Wi-Fi» drawer, both over the

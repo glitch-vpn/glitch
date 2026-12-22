@@ -87,15 +87,15 @@ function HeaderBell({ unread = false, state = 'calm', plate = 'var(--surface)' }
 }
 
 // The bar is 40 (--win-header), on the desktop's 32 grid: the app's add and notifications are ghost
-// icon-btns 28, 8 apart; the window controls are 48 × 40 cells. Figma strokes sit inside the frame, so
-// the 1px rules here and on the status bar are inset shadows: a CSS border would add a pixel to the bar.
+// icon-btns 28, 8 apart; the window controls are 48 × 40 cells. No line under it: the content's panel ends at it by
+// its own surface (K2, DesktopBody).
 // The header is the desktop's only, so it opens the desktop scope of the page's tokens.
 // blocked: a dialog is open below — the bar stays outside its scrim, add and notifications are
 // disabled, the window controls stay live. unread: an announcement in the notification centre not read yet.
 function WinHeader({ blocked = false, unread = false }) {
   const appButton = blocked ? 'disabled' : 'calm';
   return (
-    <div data-platform="desktop" style={{ width: '100%', flexShrink: 0, background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)' }}>
+    <div data-platform="desktop" style={{ width: '100%', flexShrink: 0, background: 'var(--surface)' }}>
       <div
         style={{
           height: 'var(--win-header)',

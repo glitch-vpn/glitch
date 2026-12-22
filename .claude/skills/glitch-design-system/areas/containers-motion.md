@@ -78,7 +78,7 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
 - **window chrome** — top-bar 40, rail 56 and the bottom-status-bar stay outside the scrim; the drawer
   runs from the top-bar's bottom edge to the window's bottom (or the status bar), no 8 gap.
 - **panel** 536, fixed (never grows with the window), `surface`, 1 `border` on the left (an inset
-  ring that takes no width), no radius or shadow, padding 12 16 (body 504).
+  ring that takes no width; it goes on along the top-bar and, in Standard, the status bar, whose `surface` is the drawer's own: K2), no radius or shadow, padding 12 16 (body 504).
 - **header** from 48: title 16/24 at the left, ≤ 2 lines (two 24 lines); close F1 ghost icon-btn 28 at
   the right; ← `arrow_back`, ghost 28, in replaced content. **actions** (replica only) — the content's own
   F1 ghost icon-btns in the header row between the title and the close (K10's pair). The drawer opens
@@ -92,9 +92,9 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   secondary at the body's bottom.
 - **scrim** `overlay`, flat: 152 = 744 − 56 − 536 in the simple window (`SIMPLE_WINDOW`); the home body
   keeps its width and slides left under it by `SIMPLE_SLIDE`, content centred in that strip, the rest under the panel. It covers the whole body right of the rail, the drawer's own scrim taking the side;
-  the box has no overlay borders (`DRAWER_BOX`: left `--rail`, top 0, right 0, bottom 0).
-- **advanced:** the same drawer, no separate kind: it slides over the body right of the rail; box
-  `DRAWER_BOX`, full height as above; the scrim lies over the servers table and a click on
+  the box is the content's panel (`DesktopBody`, K2), whose rounded corners cut the scrim.
+- **advanced:** the same drawer, no separate kind: it slides over the body right of the rail,
+  full height as above; the scrim lies over the servers table and a click on
   it closes. After Done the drawer closes and the advanced home returns.
 - **close:** ×, Esc, scrim click. **back:** in replaced content ← returns to the previous; no «Cancel»
   button.

@@ -11,7 +11,7 @@ UIKIT.cards.F12 = () => (
             <div style={{ position: 'absolute', left: 24, top: 24, width: 372, height: 365 }}>
               <div style={{ width: 744, height: 730, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
                 <div style={{ position: 'relative', width: 744, height: 730, borderRadius: 16, overflow: 'hidden', background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ height: 40, flexShrink: '0', background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)', display: 'flex', alignItems: 'center', gap: 48 }}>
+                  <div style={{ height: 40, flexShrink: '0', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 48 }}>
                     <div style={{ flex: '1', minWidth: 0, padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <div style={{ width: 72, height: 12, borderRadius: 999, background: 'var(--strong-muted)', flexShrink: '0' }} />
                       <div style={{ display: 'flex', gap: 8 }}>
@@ -32,8 +32,8 @@ UIKIT.cards.F12 = () => (
                       </div>
                     </div>
                   </div>
-                  <div style={{ position: 'relative', flex: '1', minHeight: 0 }}>
-                    <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 56, boxSizing: 'border-box', padding: 8, background: 'var(--surface)', boxShadow: 'inset -1px 0 0 0 var(--border)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                  <div style={{ position: 'relative', flex: '1', minHeight: 0, background: 'var(--surface)' }}>
+                    <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 56, boxSizing: 'border-box', padding: 8, background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
                       <div style={{ width: 40, height: 40, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0', background: 'var(--surface2)' }}>
                         <glitch-icon name="home" size="24" style={{ color: 'var(--accent-green)' }} />
                       </div>
@@ -44,53 +44,55 @@ UIKIT.cards.F12 = () => (
                         <glitch-icon name="settings" size="24" style={{ color: 'var(--fg)' }} />
                       </div>
                     </div>
-                    <div style={{ position: 'absolute', left: 64, top: 0, bottom: 0, width: 680, transform: 'translateX(-147.5px)', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 80, gap: 24 }}>
-                      <div style={{ width: 180, height: 180, borderRadius: 999, background: 'var(--accent-bg-blue)', boxShadow: '0 0 0 1px var(--border)' }} />
-                      <div style={{ width: 120, height: 10, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                      <div style={{ width: 361, height: 12, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                      <div style={{ width: 152, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                    </div>
-                    <div style={{ position: 'absolute', left: 56, top: 0, right: 0, bottom: 0, display: 'flex' }}>
-                      <div style={{ flex: '1', minWidth: 0, background: 'var(--overlay)' }} />
-                      <div style={{ width: 536, flexShrink: '0', height: '100%', background: 'var(--surface)', boxShadow: 'inset 1px 0 0 0 var(--border)', padding: '12px 16px', display: 'flex', flexDirection: 'column' }}>
-                        <div style={{ minHeight: 48, display: 'flex', alignItems: 'center', gap: 8, flexShrink: '0' }}>
-                          <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Add configuration</span>
-                          <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                            <glitch-icon name="close" size="16" style={{ color: 'var(--fg)' }} />
-                          </div>
-                        </div>
-                        <div style={{ flex: '1', minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 4 }}>
-                          <div style={{ display: 'flex', gap: 4, flexShrink: '0' }}>
-                            <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--accent-blue)' }} />
-                            <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--accent-blue)' }} />
-                            <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--surface3)' }} />
-                            <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--surface3)' }} />
-                          </div>
-                          <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Paste a config or a subscription link</span>
-                          <div style={{ flexShrink: '0' }}>
-                            <div style={{ borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--strong-muted)', padding: '8px 12px', display: 'flex', flexDirection: 'column', font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)' }}>
-                              <span>[Interface]</span>
-                              <span>PrivateKey = qL9c</span>
-                              <span>Address = 10.8.0.2/32</span>
-                              <span>[Peer]</span>
-                              <span>...</span>
+                    <div style={{ position: 'absolute', left: 56, top: 0, right: 0, bottom: 0, overflow: 'hidden', background: 'var(--bg)', borderRadius: '16px 0 0 16px' }}>
+                      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 688, transform: 'translateX(-147.5px)', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 80, gap: 24 }}>
+                        <div style={{ width: 180, height: 180, borderRadius: 999, background: 'var(--accent-bg-blue)', boxShadow: '0 0 0 1px var(--border)' }} />
+                        <div style={{ width: 120, height: 10, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                        <div style={{ width: 361, height: 12, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                        <div style={{ width: 152, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                      </div>
+                      <div style={{ position: 'absolute', inset: 0, display: 'flex' }}>
+                        <div style={{ flex: '1', minWidth: 0, background: 'var(--overlay)' }} />
+                        <div style={{ width: 536, flexShrink: '0', height: '100%', background: 'var(--surface)', boxShadow: 'inset 1px 1px 0 0 var(--border),inset 0 -1px 0 0 var(--border)', padding: '12px 16px', display: 'flex', flexDirection: 'column' }}>
+                          <div style={{ minHeight: 48, display: 'flex', alignItems: 'center', gap: 8, flexShrink: '0' }}>
+                            <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Add configuration</span>
+                            <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                              <glitch-icon name="close" size="16" style={{ color: 'var(--fg)' }} />
                             </div>
                           </div>
-                          <div style={{ height: 24, display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0' }}>
-                            <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Supported formats</span>
-                            <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--strong-muted)' }} />
+                          <div style={{ flex: '1', minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 4 }}>
+                            <div style={{ display: 'flex', gap: 4, flexShrink: '0' }}>
+                              <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--accent-blue)' }} />
+                              <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--accent-blue)' }} />
+                              <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--surface3)' }} />
+                              <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--surface3)' }} />
+                            </div>
+                            <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Paste a config or a subscription link</span>
+                            <div style={{ flexShrink: '0' }}>
+                              <div style={{ borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--strong-muted)', padding: '8px 12px', display: 'flex', flexDirection: 'column', font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)' }}>
+                                <span>[Interface]</span>
+                                <span>PrivateKey = qL9c</span>
+                                <span>Address = 10.8.0.2/32</span>
+                                <span>[Peer]</span>
+                                <span>...</span>
+                              </div>
+                            </div>
+                            <div style={{ height: 24, display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0' }}>
+                              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Supported formats</span>
+                              <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--strong-muted)' }} />
+                            </div>
+                            <div style={{ flex: '1' }} />
+                            <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
+                              <glitch-icon name="add" size="16" style={{ color: 'var(--fg)' }} />
+                              Add
+                            </div>
+                            <div style={{ position: 'absolute', right: -8, top: 4, width: 4, height: 120, borderRadius: 999, background: 'var(--divider)', opacity: '0.6' }} />
                           </div>
-                          <div style={{ flex: '1' }} />
-                          <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
-                            <glitch-icon name="add" size="16" style={{ color: 'var(--fg)' }} />
-                            Add
-                          </div>
-                          <div style={{ position: 'absolute', right: -8, top: 4, width: 4, height: 120, borderRadius: 999, background: 'var(--divider)', opacity: '0.6' }} />
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div style={{ height: 40, flexShrink: '0', background: 'var(--surface)', boxShadow: 'inset 0 1px 0 0 var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px' }}>
+                  <div style={{ height: 40, flexShrink: '0', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
                       <div style={{ width: 52, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
                       <div style={{ width: 72, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
@@ -127,7 +129,7 @@ UIKIT.cards.F12 = () => (
             </div>
             <div style={{ position: 'absolute', left: 428, top: 84, width: 256, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>panel</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>536, fixed · surface · 1 border on the left · no radius, no shadow · padding 12 16</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>536, fixed · surface · 1 border by the shell · no radius, no shadow · padding 12 16</span>
             </div>
             <div style={{ position: 'absolute', left: 428, top: 160, width: 256, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>close</span>
@@ -161,7 +163,7 @@ UIKIT.cards.F12 = () => (
             <div style={{ position: 'absolute', left: 24, top: 24, width: 472, height: 292 }}>
               <div style={{ width: 1180, height: 730, transform: 'scale(0.4)', transformOrigin: '0 0' }}>
                 <div style={{ position: 'relative', width: 1180, height: 730, borderRadius: 16, overflow: 'hidden', background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ height: 40, flexShrink: '0', background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)', display: 'flex', alignItems: 'center', gap: 48 }}>
+                  <div style={{ height: 40, flexShrink: '0', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 48 }}>
                     <div style={{ flex: '1', minWidth: 0, padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <div style={{ width: 72, height: 12, borderRadius: 999, background: 'var(--strong-muted)', flexShrink: '0' }} />
                       <div style={{ display: 'flex', gap: 8 }}>
@@ -182,8 +184,8 @@ UIKIT.cards.F12 = () => (
                       </div>
                     </div>
                   </div>
-                  <div style={{ position: 'relative', flex: '1', minHeight: 0 }}>
-                    <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 56, boxSizing: 'border-box', padding: 8, background: 'var(--surface)', boxShadow: 'inset -1px 0 0 0 var(--border)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                  <div style={{ position: 'relative', flex: '1', minHeight: 0, background: 'var(--surface)' }}>
+                    <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 56, boxSizing: 'border-box', padding: 8, background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
                       <div style={{ width: 40, height: 40, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0', background: 'var(--surface2)' }}>
                         <glitch-icon name="home" size="24" style={{ color: 'var(--accent-green)' }} />
                       </div>
@@ -194,147 +196,149 @@ UIKIT.cards.F12 = () => (
                         <glitch-icon name="settings" size="24" style={{ color: 'var(--fg)' }} />
                       </div>
                     </div>
-                    <div style={{ position: 'absolute', left: 64, top: 0, right: 0, bottom: 0, display: 'flex' }}>
-                      <div style={{ width: 672, flexShrink: '0', padding: 12, display: 'flex', flexDirection: 'column', gap: 16, boxShadow: 'inset -1px 0 0 0 var(--border)' }}>
-                        <div style={{ height: 32, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', flexShrink: '0' }}>
-                          <glitch-icon name="search" size="16" style={{ color: 'var(--muted-fg)' }} />
-                          <div style={{ width: 140, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                        </div>
-                        <div style={{ display: 'flex', gap: 12, padding: '0 12px' }}>
-                          <div style={{ width: 60, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
-                          <div style={{ flex: '1' }} />
-                          <div style={{ width: 40, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
-                          <div style={{ width: 48, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
-                        </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 180, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                    <div style={{ position: 'absolute', left: 56, top: 0, right: 0, bottom: 0, overflow: 'hidden', background: 'var(--bg)', borderRadius: '16px 0 0 0' }}>
+                      <div style={{ position: 'absolute', inset: 0, display: 'flex' }}>
+                        <div style={{ width: 680, flexShrink: '0', padding: 16, display: 'flex', flexDirection: 'column', gap: 16, boxShadow: 'inset -1px 0 0 0 var(--border)' }}>
+                          <div style={{ height: 32, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', flexShrink: '0' }}>
+                            <glitch-icon name="search" size="16" style={{ color: 'var(--muted-fg)' }} />
+                            <div style={{ width: 140, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                          </div>
+                          <div style={{ display: 'flex', gap: 12, padding: '0 12px' }}>
+                            <div style={{ width: 60, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                             <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-yellow)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            <div style={{ width: 40, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
+                            <div style={{ width: 48, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                           </div>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'var(--surface3)', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--border)', flexShrink: '0' }} />
-                            <div style={{ width: 216, height: 8, borderRadius: 999, background: 'var(--border)', flexShrink: '0' }} />
-                            <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--border)', flexShrink: '0' }} />
-                          </div>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 252, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          </div>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 288, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-yellow)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          </div>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 208, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          </div>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 244, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          </div>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 280, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-yellow)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          </div>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 196, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          </div>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 236, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          </div>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 272, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-yellow)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          </div>
-                          <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
-                            <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 188, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ flex: '1' }} />
-                            <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
-                            <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          </div>
-                        </div>
-                      </div>
-                      <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                        <div style={{ flex: '1', minHeight: 0, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24, paddingTop: 48 }}>
-                          <div style={{ width: 152, height: 152, borderRadius: 999, background: 'var(--accent-bg-blue)', boxShadow: '0 0 0 1px var(--border)' }} />
-                          <div style={{ width: 120, height: 10, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          <div style={{ width: 200, height: 12, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                        </div>
-                        <div style={{ height: 64, flexShrink: '0', padding: '0 16px', boxShadow: 'inset 0 1px 0 0 var(--border)', display: 'flex', alignItems: 'center', gap: 12 }}>
-                          <div style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          <div style={{ flex: '1', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                            <div style={{ width: 120, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                            <div style={{ width: 200, height: 6, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div style={{ position: 'absolute', left: 56, top: 0, right: 0, bottom: 0, display: 'flex' }}>
-                      <div style={{ flex: '1', minWidth: 0, background: 'var(--overlay)' }} />
-                      <div style={{ width: 536, flexShrink: '0', height: '100%', background: 'var(--surface)', boxShadow: 'inset 1px 0 0 0 var(--border)', padding: '12px 16px', display: 'flex', flexDirection: 'column' }}>
-                        <div style={{ minHeight: 48, display: 'flex', alignItems: 'center', gap: 8, flexShrink: '0' }}>
-                          <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Add configuration</span>
-                          <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                            <glitch-icon name="close" size="16" style={{ color: 'var(--fg)' }} />
-                          </div>
-                        </div>
-                        <div style={{ flex: '1', minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 4 }}>
-                          <div style={{ display: 'flex', gap: 4, flexShrink: '0' }}>
-                            <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--accent-blue)' }} />
-                            <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--accent-blue)' }} />
-                            <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--surface3)' }} />
-                            <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--surface3)' }} />
-                          </div>
-                          <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Paste a config or a subscription link</span>
-                          <div style={{ flexShrink: '0' }}>
-                            <div style={{ borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--strong-muted)', padding: '8px 12px', display: 'flex', flexDirection: 'column', font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)' }}>
-                              <span>[Interface]</span>
-                              <span>PrivateKey = qL9c</span>
-                              <span>Address = 10.8.0.2/32</span>
-                              <span>[Peer]</span>
-                              <span>...</span>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 180, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-yellow)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            </div>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'var(--surface3)', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--border)', flexShrink: '0' }} />
+                              <div style={{ width: 216, height: 8, borderRadius: 999, background: 'var(--border)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--border)', flexShrink: '0' }} />
+                            </div>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 252, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            </div>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 288, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-yellow)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            </div>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 208, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            </div>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 244, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            </div>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 280, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-yellow)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            </div>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 196, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            </div>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 236, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            </div>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 272, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-yellow)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            </div>
+                            <div style={{ height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', flexShrink: '0', background: 'transparent', boxShadow: 'none' }}>
+                              <div style={{ width: 24, height: 16, borderRadius: 4, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 188, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ flex: '1' }} />
+                              <div style={{ width: 32, height: 8, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
+                              <div style={{ width: 48, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
                             </div>
                           </div>
-                          <div style={{ height: 24, display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0' }}>
-                            <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Supported formats</span>
-                            <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--strong-muted)' }} />
+                        </div>
+                        <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                          <div style={{ flex: '1', minHeight: 0, padding: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24, paddingTop: 48 }}>
+                            <div style={{ width: 152, height: 152, borderRadius: 999, background: 'var(--accent-bg-blue)', boxShadow: '0 0 0 1px var(--border)' }} />
+                            <div style={{ width: 120, height: 10, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            <div style={{ width: 200, height: 12, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
                           </div>
-                          <div style={{ flex: '1' }} />
-                          <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
-                            <glitch-icon name="add" size="16" style={{ color: 'var(--fg)' }} />
-                            Add
+                          <div style={{ height: 64, flexShrink: '0', padding: '0 16px', boxShadow: 'inset 0 1px 0 0 var(--border)', display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <div style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            <div style={{ flex: '1', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                              <div style={{ width: 120, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                              <div style={{ width: 200, height: 6, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ position: 'absolute', inset: 0, display: 'flex' }}>
+                        <div style={{ flex: '1', minWidth: 0, background: 'var(--overlay)' }} />
+                        <div style={{ width: 536, flexShrink: '0', height: '100%', background: 'var(--surface)', boxShadow: 'inset 1px 1px 0 0 var(--border)', padding: '12px 16px', display: 'flex', flexDirection: 'column' }}>
+                          <div style={{ minHeight: 48, display: 'flex', alignItems: 'center', gap: 8, flexShrink: '0' }}>
+                            <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Add configuration</span>
+                            <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                              <glitch-icon name="close" size="16" style={{ color: 'var(--fg)' }} />
+                            </div>
+                          </div>
+                          <div style={{ flex: '1', minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 4 }}>
+                            <div style={{ display: 'flex', gap: 4, flexShrink: '0' }}>
+                              <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--accent-blue)' }} />
+                              <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--accent-blue)' }} />
+                              <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--surface3)' }} />
+                              <div style={{ flex: '1', height: 4, borderRadius: 999, background: 'var(--surface3)' }} />
+                            </div>
+                            <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Paste a config or a subscription link</span>
+                            <div style={{ flexShrink: '0' }}>
+                              <div style={{ borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--strong-muted)', padding: '8px 12px', display: 'flex', flexDirection: 'column', font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)' }}>
+                                <span>[Interface]</span>
+                                <span>PrivateKey = qL9c</span>
+                                <span>Address = 10.8.0.2/32</span>
+                                <span>[Peer]</span>
+                                <span>...</span>
+                              </div>
+                            </div>
+                            <div style={{ height: 24, display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0' }}>
+                              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Supported formats</span>
+                              <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--strong-muted)' }} />
+                            </div>
+                            <div style={{ flex: '1' }} />
+                            <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
+                              <glitch-icon name="add" size="16" style={{ color: 'var(--fg)' }} />
+                              Add
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -360,7 +364,7 @@ UIKIT.cards.F12 = () => (
             </div>
             <div style={{ position: 'absolute', left: 528, top: 96, width: 236, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>drawer</span>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>the same drawer 536 · box is the body right of the rail: left 56, top 0, right 0, bottom 0</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>the same drawer 536 · box is the content’s panel: left 56, top 0, right 0, bottom 0</span>
             </div>
             <div style={{ position: 'absolute', left: 528, top: 172, width: 236, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>scrim over table</span>
@@ -405,7 +409,7 @@ UIKIT.cards.F12 = () => (
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A drawer never opens another drawer.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A dialog (F13) can open over it; the drawer stays under its scrim.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>The window chrome — top-bar, rail, status bar — sits outside the drawer’s scrim.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>The window chrome — top-bar, rail, status bar — sits outside the drawer’s scrim, which the rounded corners of the content’s panel cut (Cross-platform K2). The chrome is the drawer’s own surface, so the drawer’s border goes on from its left edge along the top-bar and the status bar.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>body</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -501,8 +505,8 @@ UIKIT.cards.F12 = () => (
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Kinds</span>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
-            <div style={{ position: 'relative', width: 240, height: 196, borderRadius: 8, overflow: 'hidden', background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)' }}>
-              <div style={{ height: 12, background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 4, padding: '0 4px' }}>
+            <div style={{ position: 'relative', width: 240, height: 196, borderRadius: 8, overflow: 'hidden', background: 'var(--surface)', boxShadow: '0 0 0 1px var(--border)' }}>
+              <div style={{ height: 12, background: 'var(--surface)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 4, padding: '0 4px' }}>
                 <div style={{ width: 3, height: 3, borderRadius: 999, background: 'var(--fg)', flexShrink: '0' }} />
                 <div style={{ width: 3, height: 3, borderRadius: 999, background: 'var(--fg)', flexShrink: '0' }} />
               </div>
@@ -511,6 +515,7 @@ UIKIT.cards.F12 = () => (
                 <div style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--surface3)' }} />
                 <div style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--surface3)' }} />
               </div>
+              <div style={{ position: 'absolute', left: 20, right: 0, top: 12, bottom: 12, borderRadius: '4px 0 0 4px', background: 'var(--bg)' }} />
               <div style={{ position: 'absolute', left: 24, right: 0, top: 12, bottom: 12 }}>
                 <div style={{ position: 'absolute', left: 12, top: 24, width: 48, height: 48, borderRadius: 999, background: 'var(--accent-bg-blue)' }} />
                 <div style={{ position: 'absolute', left: 8, top: 84, display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center', width: 56 }}>
@@ -518,12 +523,12 @@ UIKIT.cards.F12 = () => (
                   <div style={{ width: 52, height: 4, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
                 </div>
               </div>
-              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, background: 'var(--surface)', boxShadow: 'inset 0 1px 0 0 var(--border)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
+              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
                 <div style={{ width: 16, height: 3, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
                 <div style={{ width: 24, height: 3, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
               </div>
-              <div style={{ position: 'absolute', left: 20, top: 12, right: 0, bottom: 12, background: 'var(--overlay)' }} />
-              <div style={{ position: 'absolute', top: 12, right: 0, bottom: 12, width: 144, boxSizing: 'border-box', background: 'var(--surface)', boxShadow: 'inset 1px 0 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ position: 'absolute', left: 20, top: 12, right: 0, bottom: 12, borderRadius: '4px 0 0 4px', background: 'var(--overlay)' }} />
+              <div style={{ position: 'absolute', top: 12, right: 0, bottom: 12, width: 144, boxSizing: 'border-box', background: 'var(--surface)', boxShadow: 'inset 1px 1px 0 0 var(--border),inset 0 -1px 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0', minHeight: 12 }}>
                   <div style={{ width: 52, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                   <div style={{ flex: '1' }} />
@@ -553,8 +558,8 @@ UIKIT.cards.F12 = () => (
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform AS1–AS5</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
-            <div style={{ position: 'relative', width: 240, height: 196, borderRadius: 8, overflow: 'hidden', background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)' }}>
-              <div style={{ height: 12, background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 4, padding: '0 4px' }}>
+            <div style={{ position: 'relative', width: 240, height: 196, borderRadius: 8, overflow: 'hidden', background: 'var(--surface)', boxShadow: '0 0 0 1px var(--border)' }}>
+              <div style={{ height: 12, background: 'var(--surface)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 4, padding: '0 4px' }}>
                 <div style={{ width: 3, height: 3, borderRadius: 999, background: 'var(--fg)', flexShrink: '0' }} />
                 <div style={{ width: 3, height: 3, borderRadius: 999, background: 'var(--fg)', flexShrink: '0' }} />
               </div>
@@ -563,6 +568,7 @@ UIKIT.cards.F12 = () => (
                 <div style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--surface3)' }} />
                 <div style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--surface3)' }} />
               </div>
+              <div style={{ position: 'absolute', left: 20, right: 0, top: 12, bottom: 12, borderRadius: '4px 0 0 4px', background: 'var(--bg)' }} />
               <div style={{ position: 'absolute', left: 24, right: 0, top: 12, bottom: 12 }}>
                 <div style={{ position: 'absolute', left: 12, top: 24, width: 48, height: 48, borderRadius: 999, background: 'var(--accent-bg-blue)' }} />
                 <div style={{ position: 'absolute', left: 8, top: 84, display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center', width: 56 }}>
@@ -570,12 +576,12 @@ UIKIT.cards.F12 = () => (
                   <div style={{ width: 52, height: 4, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
                 </div>
               </div>
-              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, background: 'var(--surface)', boxShadow: 'inset 0 1px 0 0 var(--border)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
+              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
                 <div style={{ width: 16, height: 3, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
                 <div style={{ width: 24, height: 3, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
               </div>
-              <div style={{ position: 'absolute', left: 20, top: 12, right: 0, bottom: 12, background: 'var(--overlay)' }} />
-              <div style={{ position: 'absolute', top: 12, right: 0, bottom: 12, width: 144, boxSizing: 'border-box', background: 'var(--surface)', boxShadow: 'inset 1px 0 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ position: 'absolute', left: 20, top: 12, right: 0, bottom: 12, borderRadius: '4px 0 0 4px', background: 'var(--overlay)' }} />
+              <div style={{ position: 'absolute', top: 12, right: 0, bottom: 12, width: 144, boxSizing: 'border-box', background: 'var(--surface)', boxShadow: 'inset 1px 1px 0 0 var(--border),inset 0 -1px 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0', minHeight: 12 }}>
                   <div style={{ width: 52, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                   <div style={{ flex: '1' }} />
@@ -610,8 +616,8 @@ UIKIT.cards.F12 = () => (
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform AS6 · Subscription added</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
-            <div style={{ position: 'relative', width: 240, height: 196, borderRadius: 8, overflow: 'hidden', background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)' }}>
-              <div style={{ height: 12, background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 4, padding: '0 4px' }}>
+            <div style={{ position: 'relative', width: 240, height: 196, borderRadius: 8, overflow: 'hidden', background: 'var(--surface)', boxShadow: '0 0 0 1px var(--border)' }}>
+              <div style={{ height: 12, background: 'var(--surface)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 4, padding: '0 4px' }}>
                 <div style={{ width: 3, height: 3, borderRadius: 999, background: 'var(--fg)', flexShrink: '0' }} />
                 <div style={{ width: 3, height: 3, borderRadius: 999, background: 'var(--fg)', flexShrink: '0' }} />
               </div>
@@ -620,6 +626,7 @@ UIKIT.cards.F12 = () => (
                 <div style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--surface3)' }} />
                 <div style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--surface3)' }} />
               </div>
+              <div style={{ position: 'absolute', left: 20, right: 0, top: 12, bottom: 12, borderRadius: '4px 0 0 4px', background: 'var(--bg)' }} />
               <div style={{ position: 'absolute', left: 24, right: 0, top: 12, bottom: 12 }}>
                 <div style={{ position: 'absolute', left: 12, top: 24, width: 48, height: 48, borderRadius: 999, background: 'var(--accent-bg-blue)' }} />
                 <div style={{ position: 'absolute', left: 8, top: 84, display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center', width: 56 }}>
@@ -627,12 +634,12 @@ UIKIT.cards.F12 = () => (
                   <div style={{ width: 52, height: 4, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
                 </div>
               </div>
-              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, background: 'var(--surface)', boxShadow: 'inset 0 1px 0 0 var(--border)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
+              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
                 <div style={{ width: 16, height: 3, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
                 <div style={{ width: 24, height: 3, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
               </div>
-              <div style={{ position: 'absolute', left: 20, top: 12, right: 0, bottom: 12, background: 'var(--overlay)' }} />
-              <div style={{ position: 'absolute', top: 12, right: 0, bottom: 12, width: 144, boxSizing: 'border-box', background: 'var(--surface)', boxShadow: 'inset 1px 0 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ position: 'absolute', left: 20, top: 12, right: 0, bottom: 12, borderRadius: '4px 0 0 4px', background: 'var(--overlay)' }} />
+              <div style={{ position: 'absolute', top: 12, right: 0, bottom: 12, width: 144, boxSizing: 'border-box', background: 'var(--surface)', boxShadow: 'inset 1px 1px 0 0 var(--border),inset 0 -1px 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0', minHeight: 12 }}>
                   <div style={{ width: 12, height: 12, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                     <glitch-icon name="arrow_back" size="12" style={{ color: 'var(--fg)' }} />
@@ -669,8 +676,9 @@ UIKIT.cards.F12 = () => (
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform SS4, SS5, AS12</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
-            <div style={{ position: 'relative', width: 240, height: 148, borderRadius: 8, overflow: 'hidden', background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)' }}>
-              <div style={{ height: 8, background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)' }} />
+            <div style={{ position: 'relative', width: 240, height: 148, borderRadius: 8, overflow: 'hidden', background: 'var(--surface)', boxShadow: '0 0 0 1px var(--border)' }}>
+              <div style={{ height: 8, background: 'var(--surface)' }} />
+              <div style={{ position: 'absolute', left: 16, top: 8, right: 0, bottom: 0, borderRadius: '4px 0 0 0', background: 'var(--bg)' }} />
               <div style={{ position: 'absolute', left: 0, top: 8, bottom: 0, width: 16, background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, paddingTop: 4 }}>
                 <div style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--accent-blue)' }} />
                 <div style={{ width: 6, height: 6, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
@@ -694,9 +702,9 @@ UIKIT.cards.F12 = () => (
                 <div style={{ width: 32, height: 32, borderRadius: 999, background: 'var(--accent-bg-blue)' }} />
                 <div style={{ width: 40, height: 3, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
               </div>
-              <div style={{ position: 'absolute', left: 16, top: 8, right: 0, bottom: 0, background: 'var(--overlay)' }} />
+              <div style={{ position: 'absolute', left: 16, top: 8, right: 0, bottom: 0, borderRadius: '4px 0 0 0', background: 'var(--overlay)' }} />
               <div style={{ position: 'absolute', top: 8, right: 0, bottom: 0, display: 'flex' }}>
-                <div style={{ width: 108, flexShrink: '0', background: 'var(--surface)', boxShadow: 'inset 1px 0 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div style={{ width: 108, flexShrink: '0', background: 'var(--surface)', boxShadow: 'inset 1px 1px 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0', minHeight: 12 }}>
                     <div style={{ width: 52, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                     <div style={{ flex: '1' }} />

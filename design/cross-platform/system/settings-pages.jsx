@@ -16,14 +16,12 @@ function SettingsWindow({ advanced = false, tab, drawer, dialog, hotspot = false
   return (
     <div style={FILL}>
       <WinHeader blocked={Boolean(dialog)} />
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-        <Rail active="settings" mode={advanced ? 'advanced' : 'simple'} hotspot={hotspot} />
+      <DesktopBody rail={<Rail active="settings" mode={advanced ? 'advanced' : 'simple'} hotspot={hotspot} />} footed={!advanced} drawer={drawer}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <SettingsTabStrip active={tab} clear />
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>{children}</div>
         </div>
-        {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
-      </div>
+      </DesktopBody>
       {!advanced && <StatusBar variant="desktop-collapsed" connected={false} />}
       {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
     </div>
@@ -65,30 +63,33 @@ function useScrollToSection(title, past = 0) {
   return scroller;
 }
 
-// A tab whose content is one column, scrolling inside the body with the page's 24 padding: 640 from the
-// left, in the simple and the advanced window alike. `scrolled`: the body a number of px short of its end,
+// A tab whose content is one column, scrolling inside the body 24 under the tab strip and 16 from the sides: 656 from the
+// left, in the simple and the advanced window alike. A page with no strip over it passes its own `padding`, 16 at the top. `scrolled`: the body a number of px short of its end,
 // so the top cut falls between rows.
-function SettingsPage({ column = SETTINGS_COLUMN, padding = 'var(--spacing-lg)', scrolled = null, children }) {
+function SettingsPage({ column = SETTINGS_COLUMN, padding = `var(--spacing-lg) ${CONTENT_INSET}`, scrolled = null, children }) {
   const scroller = useScrollToEnd(scrolled !== null, scrolled || 0);
   return (
-    <div ref={scroller} style={{ flex: 1, minHeight: 0, ...PAGE_SCROLL }}>
-      <div style={{ boxSizing: 'border-box', padding }}>
-        <div style={{ width: column, maxWidth: '100%', display: 'flex', flexDirection: 'column', minWidth: 0 }}>{children}</div>
+    <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      <div ref={scroller} style={{ flex: 1, minHeight: 0, ...PAGE_SCROLL }}>
+        <div style={{ boxSizing: 'border-box', padding }}>
+          <div style={{ width: column, maxWidth: '100%', display: 'flex', flexDirection: 'column', minWidth: 0 }}>{children}</div>
+        </div>
       </div>
+      <OverStatusBar scroller={scroller} />
     </div>
   );
 }
 
-// Advanced Routing: the groups column (256 between 24 paddings, a border line at its right) and the
-// content column with the same 24, each scrolling on its own from its top — or the content at its end,
+// Advanced Routing: the groups column (256 between 16 paddings, a border line at its right) and the
+// content column with the same 16 at its sides, both 24 under the tab strip, each scrolling on its own from its top — or the content at its end,
 // `scrolled` px short of it, where the step is the rules.
 function GroupsTab({ groups, scrolled = null, children }) {
   const scroller = useScrollToEnd(scrolled !== null, scrolled || 0);
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
-      <div style={{ width: ORDERED_GROUPS_COLUMN + 48, flexShrink: 0, boxSizing: 'border-box', padding: 'var(--spacing-lg)', boxShadow: TABLE_RULE, ...PAGE_SCROLL }}>{groups}</div>
+      <div style={{ width: ORDERED_GROUPS_COLUMN + 32, flexShrink: 0, boxSizing: 'border-box', padding: `var(--spacing-lg) ${CONTENT_INSET}`, boxShadow: TABLE_RULE, ...PAGE_SCROLL }}>{groups}</div>
       <div ref={scroller} style={{ flex: 1, minWidth: 0, ...PAGE_SCROLL }}>
-        <div style={{ boxSizing: 'border-box', padding: 'var(--spacing-lg)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>{children}</div>
+        <div style={{ boxSizing: 'border-box', padding: `var(--spacing-lg) ${CONTENT_INSET}`, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>{children}</div>
       </div>
     </div>
   );

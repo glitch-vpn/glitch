@@ -2,7 +2,7 @@
 
 ## Window header — desktop
 
-- win-header 40, the same in simple and advanced: surface fill, a border along the bottom, top corners 16 — the window frame.
+- win-header 40, the same in simple and advanced: surface fill, no line along the bottom (K2, «The shell and the content's panel»), top corners 16 — the window frame.
   The desktop sits on a 32 grid: header 40, controls 32.
 - Logo Text on the left; add and notifications 8 apart on the right — ghost icon-btn F1 (UI-kit) 28: no fill, no ring, a fill
   only on hover and press.

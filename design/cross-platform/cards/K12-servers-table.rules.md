@@ -5,7 +5,7 @@
 - Above the table — the search with two icon-btn, and the K5 header. Columns: Server 208 (a flag of 16, gap 8, the name in row-title), ping 56 to the
   right, Protocol 120, Updated 80 to the right, code-s muted-fg, an actions cell of 64 (a star of 24, then 8, a ⋮ of 32); gap 24, padding 0 16 0
   8.
-- Server 208 is what remains in 648 inside the column of 672: 8 + 208 + 56 + 120 + 80 + 64 + 4 × 24 + 16 = 648.
+- Server 208 is what remains in 648 inside the column of 680: 8 + 208 + 56 + 120 + 80 + 64 + 4 × 24 + 16 = 648.
 - Every row has an actions cell, and Auto's is empty — the columns do not shift.
 - Column widths (B-0436): the edge of ping, Protocol and Updated can be dragged in the header; the handle sits in the gap of 24 before the column, a zone of 24
   × 24 of the header, a hairline of 1 × 12 centred on the line: border, muted-fg under the pointer, fg while dragging. The pointer on it is

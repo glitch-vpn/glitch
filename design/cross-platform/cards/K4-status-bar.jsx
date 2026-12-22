@@ -111,7 +111,7 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true, held = fal
   if (variant === 'desktop-collapsed' || variant === 'desktop-opened') {
     const opened = variant === 'desktop-opened';
     return (
-      <div style={{ position: 'relative', width: '100%', flexShrink: 0, background: 'var(--surface)', boxShadow: opened ? 'none' : 'inset 0 1px 0 0 var(--border)' }}>
+      <div style={{ position: 'relative', width: '100%', flexShrink: 0, background: 'var(--surface)' }}>
         {opened && (
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: '100%' }}>
             <StatusDetails />

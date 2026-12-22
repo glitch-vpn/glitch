@@ -38,7 +38,7 @@ function StripSlot({ gap = 8, grow = false, children }) {
   return <div style={{ display: 'flex', alignItems: 'center', gap, flex: grow ? '1 1 0' : '0 0 auto', minWidth: 0 }}>{children}</div>;
 }
 
-// advanced, under the window header across the body: 40 (the desktop's 32 grid), padding 0 24, slots 24
+// advanced, under the window header across the body: 48, padding 0 16, slots 24
 // apart, a 1 px border line under it. Values are drawn only while connected; otherwise «-» in muted-fg. `selected` false writes
 // connectionInfo.notSelected in the server slot. `ipv4State` / `ipv6State` put a family's phrase in place of
 // its address.
@@ -48,7 +48,7 @@ function StripSlot({ gap = 8, grow = false, children }) {
 // in label-s muted-fg for both modes, the shortest word, since the server's name gives way to it — and 8 after it the
 // address as K9 writes it, the link that opens the proxy's drawer.
 // `twoLines` (B-0632, a proposal): where the one line does not hold every slot whole — the simple window's 688 — the
-// strip is two lines of 24 (padding 8 24, 64 in all): the server, the time, the protocol, the traffic and the status
+// strip is two lines of 24 (padding 12 16, 72 in all): the server, the time, the protocol, the traffic and the status
 // on the first, in the one line's order; IPv4 and IPv6 alone on the second, whole, from the strip's left edge.
 function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, ipv4State, ipv6State, proxy, twoLines = false }) {
   const c = connection;
@@ -112,7 +112,7 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
   if (twoLines) {
     const line = { height: 24, display: 'flex', alignItems: 'center', gap: 24, minWidth: 0 };
     return (
-      <div style={{ height: STRIP_TWO_LINES, boxSizing: 'border-box', padding: '8px 24px', display: 'flex', flexDirection: 'column', boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
+      <div style={{ height: STRIP_TWO_LINES, boxSizing: 'border-box', padding: '12px 16px', display: 'flex', flexDirection: 'column', boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
         <div style={line}>
           {server}
           {time}
@@ -123,7 +123,7 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
     );
   }
   return (
-    <div style={{ height: STRIP_HEIGHT, boxSizing: 'border-box', padding: '0 24px', display: 'flex', alignItems: 'center', gap: 24, boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
+    <div style={{ height: STRIP_HEIGHT, boxSizing: 'border-box', padding: '0 16px', display: 'flex', alignItems: 'center', gap: 24, boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
       {server}
       {time}
       {addresses}
@@ -263,7 +263,7 @@ XP.specs.K22 = () => (
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip state="disconnected" selected={false} /></Stage>
       </Specimen>
       <Specimen caption="the status — label-s in the state's colour, connectionInfo.state">
-        <Stage platform="desktop" width={ADVANCED_BODY} padding="12px 24px" style={{ display: 'flex', gap: 24 }}>
+        <Stage platform="desktop" width={ADVANCED_BODY} padding="12px 16px" style={{ display: 'flex', gap: 24 }}>
           {Object.keys(CONNECTION_STATE).map((s) => (
             <StatusWord key={s} state={s} />
           ))}

@@ -114,7 +114,7 @@ Shared, with no card of their own:
   id).
 - `design/cross-platform/cards/K1-window-header.jsx`, `K2-rail.jsx` and `system/shell-layout.jsx`: `ScreenHeader({ title, actions })` (a pushed phone screen's header, used by K21, K23, K24; `actions` are the screen's own F1 ghost icon-btns 32 at the right edge, 16 apart so their 48 hit areas meet), `MobileNav` and
   `MOBILE_NAV_AREA` (the 120 container around the F5 pill), `ArtLayer`, `ArtGlyph`, and the frame
-  boxes `FILL`, `DRAWER_BOX`, `SIMPLE_SCRIM` (308), `DESKTOP_DIALOG_BOX`, `MOBILE_OVERLAY_BOX`,
+  boxes `FILL`, `DesktopBody` (the rail and the content's panel, K2), `CONTENT_INSET` (16), `OverStatusBar`, `SIMPLE_SCRIM` (308), `DESKTOP_DIALOG_BOX`, `MOBILE_OVERLAY_BOX`,
   `MOBILE_TOAST_BOX` and `MOBILE_TOAST_WIDTH` (the phone's toast, F8), `SimpleHome`, `AdvancedHome`,
   `MobileHome`, `Stage` (`platform="desktop"` opens the desktop scope for a card's specimen);
   `ScrolledToEnd({ short })` (a scrolled frame: the nearest scroller shows its end, or `short` px before

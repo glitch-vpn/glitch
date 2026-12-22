@@ -108,6 +108,8 @@ function Sheet({ title, icon, iconColor = 'var(--fg)', back = false, close = tru
 // ── F12 ──
 
 const DRAWER_WIDTH = 536;
+// Its left line, and the ones the desktop's shell asks for along the edges they share.
+const DRAWER_LINE = 'inset 1px var(--drawer-top-line, 0px) 0 0 var(--border), inset 0 calc(-1 * var(--drawer-foot-line, 0px)) 0 0 var(--border)';
 
 // The body's scrollbar is thin and shows only under the pointer.
 function DrawerBody({ children }) {
@@ -136,7 +138,8 @@ function DrawerBody({ children }) {
 // UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. It fills the box it is placed in
 // (the window body right of the rail, its full height): the flat overlay scrim takes what
 // the 536 panel leaves — 152 in the 744 window (SIMPLE_WINDOW), the servers table's side in the 1180 one. The panel
-// is 504 of body + 2 × 16 padding; its 1 px left border is an inset ring that takes no width: header 48 (← when `back`, the title in
+// is 504 of body + 2 × 16 padding; its 1 px left border is an inset ring that takes no width, and
+// the desktop's shell, whose surface is the drawer's own, has it go on along the edges they share (DesktopBody): header 48 (← when `back`, the title in
 // up to two lines, ×, both ghost icon-btns), a body that fills the rest and scrolls, and an optional footer. It is the
 // desktop scope of the page's tokens; K30 constrains its width to the phone viewport. `touch` keeps the scope it
 // stands in — on a tablet in landscape (K36) the drawer takes the place of every F6 sheet, at the phone's sizes:
@@ -156,7 +159,7 @@ function RightDrawer({ title = 'Add configuration', back = false, footer, action
           display: 'flex',
           flexDirection: 'column',
           background: 'var(--surface)',
-          boxShadow: 'inset 1px 0 0 0 var(--border)',
+          boxShadow: DRAWER_LINE,
           color: 'var(--fg)',
         }}
       >
@@ -361,6 +364,7 @@ Object.assign(window, {
   SHEET_CHROME,
   SHEET_FOOTER,
   RightDrawer,
+  DRAWER_LINE,
   Dialog,
   AddressScope,
   useMoreBelow,

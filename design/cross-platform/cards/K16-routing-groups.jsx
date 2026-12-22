@@ -48,10 +48,10 @@ function groupScope(group) {
   return group.servers.length ? group.servers.map(serverGroupLabel).join(', ') : NO_SERVERS;
 }
 
-// The groups column: 256 of list between the page's 24 paddings, a border line at its right; the content
-// column takes the rest with the same 24.
+// The groups column: 256 of list between the page's 16 paddings, a border line at its right; the content
+// column takes the rest with the same 16.
 const ORDERED_GROUPS_COLUMN = 256;
-const ROUTING_RIGHT_ADVANCED = DESKTOP_ADVANCED_BODY + 32 - (ORDERED_GROUPS_COLUMN + 48) - 48;
+const ROUTING_RIGHT_ADVANCED = DESKTOP_ADVANCED_BODY + 32 - (ORDERED_GROUPS_COLUMN + 32) - 32;
 
 const FAKE_IP = { label: 'Enable FakeIp', description: 'Shows domains in Routing Inspector' };
 

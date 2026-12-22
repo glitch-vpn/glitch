@@ -7,7 +7,7 @@
 - The list's label: «Choose processes» on Windows, «Choose apps» on Android. The search is F2 search «Search».
 - «Hide system apps» (Android) is an F3 checkbox, its own row under the search, at the control's height; on by default, not
   remembered: on — the apps a person can launch, off — every package.
-- Desktop — an F12 drawer in DRAWER_BOX, body 504; the footer is an F1 link «Browse…», centred (pick an exe from disk). Phone —
+- Desktop — an F12 drawer, body 504; the footer is an F1 link «Browse…», centred (pick an exe from disk). Phone —
   a sheet F6, no footer. In the App step of the «Add rule» wizard (Standard) — only the search and the rows: the list chooses the wizard's
   action; on Windows the same place has «Installed | Running» and a «Use …» row, and «Browse…» is the first row of the wizard's footer,
   12 above its segments.

@@ -80,8 +80,9 @@ def window_bg():
     rail = ('<div style="position:absolute;left:0;top:12px;bottom:12px;width:20px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px;">'
             '<div style="width:12px;height:12px;border-radius:4px;background:var(--accent-blue);"></div>'
             + bar('8px', 8) + bar('8px', 8) + '</div>')
-    return (f'<div style="height:12px;background:var(--surface);box-shadow:inset 0 -1px 0 0 var(--border);"></div>{rail}'
-            f'<div style="position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--surface);box-shadow:inset 0 1px 0 0 var(--border);'
+    return (f'<div style="position:absolute;inset:0;background:var(--surface);"></div>{rail}'
+            f'<div style="position:absolute;left:20px;right:0;top:12px;bottom:12px;border-radius:4px 0 0 4px;background:var(--bg);"></div>'
+            f'<div style="position:absolute;left:0;right:0;bottom:0;height:12px;'
             f'display:flex;align-items:center;gap:8px;padding:0 4px;">{bar("16px", 3, "var(--accent-green)")}{bar("28px", 3)}</div>')
 
 
@@ -93,7 +94,7 @@ def window_home():
 
 def drawer_panel_mini(animation=''):
     anim = f'animation:{animation};' if animation else ''
-    return (f'<div style="flex:1;min-width:0;background:var(--surface);box-shadow:inset 1px 0 0 0 var(--border);padding:4px 8px;display:flex;flex-direction:column;gap:4px;{anim}">'
+    return (f'<div style="flex:1;min-width:0;background:var(--surface);box-shadow:inset 1px 1px 0 0 var(--border),inset 0 -1px 0 0 var(--border);padding:4px 8px;display:flex;flex-direction:column;gap:4px;{anim}">'
             f'<div style="display:flex;align-items:center;gap:4px;">{bar("56px", 6, "var(--divider)")}<div style="flex:1;"></div>{icon_btn("close", 12, 12, 4)}</div>'
             f'<div style="height:40px;border-radius:4px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);"></div>{bar("70%", 4)}'
             f'<div style="flex:1;"></div>{secondary(bar("32px", 3, "var(--divider)"), height=16, radius=4)}</div>')
@@ -102,7 +103,7 @@ def drawer_panel_mini(animation=''):
 # The scrim covers the body the drawer overlays, between the top-bar and the status bar and right of the
 # rail; the panel runs its full height.
 def drawer_layer(scrim_animation='', panel_animation=''):
-    return (f'<div style="position:absolute;left:20px;top:12px;right:0;bottom:12px;{SCRIM}{scrim_animation}"></div>'
+    return (f'<div style="position:absolute;left:20px;top:12px;right:0;bottom:12px;border-radius:4px 0 0 4px;{SCRIM}{scrim_animation}"></div>'
             f'<div style="position:absolute;top:12px;right:0;bottom:12px;width:144px;display:flex;">{drawer_panel_mini(panel_animation)}</div>')
 
 

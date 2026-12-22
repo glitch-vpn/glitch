@@ -451,8 +451,8 @@ and every frame.
 - **Type:** row titles are Fira Sans 500 14 (row-title); Tektur stays on buttons, tabs and titles. A
   section card's title is label 14; the phone's screen title is display 20/28.
 - **Spacing:** use the scale only. Sections 24, a section title to its rows 12, rows 8, card
-  padding 12 in the popup and on the phone and 16 on desktop, page side padding 16 on the phone and
-  24 on desktop.
+  padding 12 in the popup and on the phone and 16 on desktop, page side padding 16 on the phone and on
+  desktop, where the content stands 16 from its panel's top and left on every screen (K2, `areas/shell.md`).
 - **Columns:** one content column per page. Controls align to the column's edge, and nothing
   floats outside it.
 - **Scroll position:** a frame shows its initial scroll position unless the step is a scrolled

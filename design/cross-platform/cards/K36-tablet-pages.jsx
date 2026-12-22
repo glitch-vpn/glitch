@@ -45,8 +45,11 @@ function TabletProviderMenu() {
 
 // ── K36: the pages ──
 
+// The settings' column on the tablet.
+const TABLET_SETTINGS_COLUMN = 640;
+
 // A page with the band: the lead and the main column under it. `main` is the main column's content; `column` holds
-// it to the desktop settings' 640 at the main column's start, so a row's toggler stays near its label.
+// it to 640 at the main column's start, so a row's toggler stays near its label.
 function TabletPage({ width = TABLET.width, active, lead, column = false, overlay, keyboard = false, unread = false, children }) {
   return (
     <TabletStage width={width} overlay={overlay} keyboard={keyboard}>
@@ -55,7 +58,7 @@ function TabletPage({ width = TABLET.width, active, lead, column = false, overla
         <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: TABLET_GUTTER }}>
           <TabletLead>{lead}</TabletLead>
           <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {column ? <div style={{ width: SETTINGS_COLUMN, maxWidth: '100%', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div> : children}
+            {column ? <div style={{ width: TABLET_SETTINGS_COLUMN, maxWidth: '100%', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div> : children}
           </div>
         </div>
       </div>
@@ -218,6 +221,7 @@ Object.assign(window, {
   TabletSettings,
   TabletInfo,
   TabletLogsToolbar,
+  TABLET_SETTINGS_COLUMN,
   TabletInspectorActions,
   TabletInspectorToolbar,
   TabletPortraitHome,

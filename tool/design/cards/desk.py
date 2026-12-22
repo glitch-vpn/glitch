@@ -13,7 +13,7 @@ def win_header(blocked=False):
     apps = f'<div style="display:flex;gap:8px;{dim}">{icon_btn("add", DESK_ICON_BTN)}{icon_btn("notifications", DESK_ICON_BTN)}</div>'
     controls = ''.join(f'<div style="width:48px;height:{WIN_HEADER}px;display:flex;align-items:center;justify-content:center;">{glyph(n, 16)}</div>'
                        for n in ('remove', 'close'))
-    return (f'<div style="height:{WIN_HEADER}px;flex-shrink:0;background:var(--surface);box-shadow:inset 0 -1px 0 0 var(--border);'
+    return (f'<div style="height:{WIN_HEADER}px;flex-shrink:0;background:var(--surface);'
             f'display:flex;align-items:center;gap:48px;">'
             f'<div style="flex:1;min-width:0;padding:0 16px;display:flex;align-items:center;justify-content:space-between;">'
             f'{bar("72px", 12, "var(--strong-muted)")}{apps}</div><div style="display:flex;">{controls}</div></div>')
@@ -26,23 +26,27 @@ def rail():
         f'{glyph(n, 24, "var(--accent-green)" if i == 0 else "var(--fg)")}</div>'
         for i, n in enumerate(('home', 'info', 'settings')))
     return (f'<div style="position:absolute;left:0;top:0;bottom:0;width:{RAIL}px;box-sizing:border-box;padding:8px;background:var(--surface);'
-            f'box-shadow:inset -1px 0 0 0 var(--border);display:flex;flex-direction:column;align-items:center;gap:8px;">{items}</div>')
+            f'display:flex;flex-direction:column;align-items:center;gap:8px;">{items}</div>')
 
 
 def status_bar():
-    return (f'<div style="height:40px;flex-shrink:0;background:var(--surface);box-shadow:inset 0 1px 0 0 var(--border);'
+    return (f'<div style="height:40px;flex-shrink:0;background:var(--surface);'
             f'display:flex;align-items:center;justify-content:space-between;padding:0 16px;">'
             f'<div style="display:flex;align-items:center;gap:24px;">{bar("52px", 8, "var(--accent-green)")}{bar("72px", 8)}{bar("88px", 8)}</div>'
             f'{bar("112px", 8)}</div>')
 
 
-BODY_LEFT = RAIL + 8  # the body stands 8 off the rail
+def content_panel(content, footed=False):
+    """The content's bg panel on the shell's surface (K2): its corner is rounded where the header meets the rail, and over
+    a status bar (footed) where the bar does."""
+    return (f'<div style="position:absolute;left:{RAIL}px;top:0;right:0;bottom:0;overflow:hidden;background:var(--bg);'
+            f'border-radius:16px 0 0 {"16px" if footed else 0};">{content}</div>')
 
 
 def home_simple(slid):
     """slid: under the drawer the body keeps its width and slides left, its content centred in the scrim's strip."""
     shift = f'transform:translateX(-{SIMPLE_SLIDE:g}px);' if slid else ''
-    return (f'<div style="position:absolute;left:{BODY_LEFT}px;top:0;bottom:0;width:{SIMPLE_WINDOW - BODY_LEFT}px;{shift}display:flex;flex-direction:column;align-items:center;padding-top:80px;gap:24px;">'
+    return (f'<div style="position:absolute;left:0;top:0;bottom:0;width:{SIMPLE_WINDOW - RAIL}px;{shift}display:flex;flex-direction:column;align-items:center;padding-top:80px;gap:24px;">'
             f'<div style="width:180px;height:180px;border-radius:999px;background:var(--accent-bg-blue);box-shadow:0 0 0 1px var(--border);"></div>'
             f'{bar("120px", 10)}{bar(f"{SELECT_BUTTON}px", 12)}{bar("152px", 8)}</div>')
 
@@ -89,25 +93,25 @@ def add_config_body(scrollbar=True, subscription=False):
             f'<div style="flex:1;"></div>{secondary("Add", icon="add", height=DESK_CONTROL)}{sb}</div>')
 
 
-def drawer_panel(title, body, back=False):
+def drawer_panel(title, body, back=False, footed=False):
+    foot = ',inset 0 -1px 0 0 var(--border)' if footed else ''
     lead = icon_btn('arrow_back', DESK_ICON_BTN) if back else ''
-    return (f'<div style="width:{DRAWER}px;flex-shrink:0;height:100%;background:var(--surface);box-shadow:inset 1px 0 0 0 var(--border);padding:12px 16px;display:flex;flex-direction:column;">'
+    return (f'<div style="width:{DRAWER}px;flex-shrink:0;height:100%;background:var(--surface);box-shadow:inset 1px 1px 0 0 var(--border){foot};padding:12px 16px;display:flex;flex-direction:column;">'
             f'<div style="min-height:48px;display:flex;align-items:center;gap:8px;flex-shrink:0;">{lead}'
             f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);">{title}</span>{icon_btn("close", DESK_ICON_BTN)}</div>'
             f'{body}</div>')
 
 
 def drawer_box(panel):
-    """The drawer fills the window body right of the rail, its full height; the scrim covers the body left of the
-    536 panel."""
-    return (f'<div style="position:absolute;left:{RAIL}px;top:0;right:0;bottom:0;display:flex;">'
+    """The drawer fills the content's panel, whose corner cuts the scrim; the scrim covers what the 536 leave."""
+    return (f'<div style="position:absolute;inset:0;display:flex;">'
             f'<div style="flex:1;min-width:0;{SCRIM}"></div>{panel}</div>')
 
 
 def window(width, header, body, footer=''):
     return (f'<div style="position:relative;width:{width}px;height:730px;border-radius:16px;overflow:hidden;background:var(--bg);'
             f'box-shadow:inset 0 0 0 1px var(--border);display:flex;flex-direction:column;">{header}'
-            f'<div style="position:relative;flex:1;min-height:0;">{body}</div>{footer}</div>')
+            f'<div style="position:relative;flex:1;min-height:0;background:var(--surface);">{body}</div>{footer}</div>')
 
 
 def dialog_layer(dialog):
@@ -117,9 +121,10 @@ def dialog_layer(dialog):
 
 
 def simple_window(drawer=True, dialog=None, subscription=False):
-    body = rail() + home_simple(slid=drawer)
+    content = home_simple(slid=drawer)
     if drawer:
-        body += drawer_box(drawer_panel('Add configuration', add_config_body(subscription=subscription)))
+        content += drawer_box(drawer_panel('Add configuration', add_config_body(subscription=subscription), footed=True))
+    body = rail() + content_panel(content, footed=True)
     html = window(SIMPLE_WINDOW, win_header(blocked=bool(dialog)), body, status_bar())
     if dialog:
         html = html[:-len('</div>')] + dialog_layer(dialog) + '</div>'
@@ -139,7 +144,7 @@ def server_rows(count, selected=1):
 
 
 def advanced_window(drawer_body=None, title='Add configuration'):
-    table = (f'<div style="width:672px;flex-shrink:0;padding:12px;display:flex;flex-direction:column;gap:16px;box-shadow:inset -1px 0 0 0 var(--border);">'
+    table = (f'<div style="width:680px;flex-shrink:0;padding:16px;display:flex;flex-direction:column;gap:16px;box-shadow:inset -1px 0 0 0 var(--border);">'
              f'<div style="height:{DESK_CONTROL}px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;gap:8px;padding:0 12px;flex-shrink:0;">'
              f'{glyph("search", 16, "var(--muted-fg)")}{bar("140px", 8)}</div>'
              f'<div style="display:flex;gap:12px;padding:0 12px;">{bar("60px", 6, "var(--divider)")}<div style="flex:1;"></div>{bar("40px", 6, "var(--divider)")}{bar("48px", 6, "var(--divider)")}</div>'
@@ -150,10 +155,10 @@ def advanced_window(drawer_body=None, title='Add configuration'):
                f'<div style="width:152px;height:152px;border-radius:999px;background:var(--accent-bg-blue);box-shadow:0 0 0 1px var(--border);"></div>'
                f'{bar("120px", 10)}{bar("200px", 12)}</div>')
     right = f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;">{connect}{footer}</div>'
-    body = rail() + f'<div style="position:absolute;left:{BODY_LEFT}px;top:0;right:0;bottom:0;display:flex;">{table}{right}</div>'
+    content = f'<div style="position:absolute;inset:0;display:flex;">{table}{right}</div>'
     if drawer_body is not None:
-        body += drawer_box(drawer_panel(title, drawer_body))
-    return window(1180, win_header(), body)
+        content += drawer_box(drawer_panel(title, drawer_body))
+    return window(1180, win_header(), rail() + content_panel(content))
 
 
 def scaled(html, width, height, scale, left, top):

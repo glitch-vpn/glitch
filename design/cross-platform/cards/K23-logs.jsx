@@ -62,11 +62,11 @@ function LogsTableHead({ component = true }) {
   return <TableHeadLine columns={columns} gap={LOG_GAP} template={logTemplate(component)} />;
 }
 
-// A log line: 32, padding 0 16, radius 12, code-s on one line each, cut with an ellipsis: the time in
+// A log line: 32, padding 0 8, radius 12, code-s on one line each, cut with an ellipsis: the time in
 // muted-fg, the level as the core writes it in its colour, the component in strong-muted, the message in fg.
 function LogRow({ time, level, component, message, state = 'default', withComponent = true }) {
   return (
-    <div style={{ height: 32, boxSizing: 'border-box', padding: '0 16px', borderRadius: 12, display: 'grid', gridTemplateColumns: logTemplate(withComponent), gap: LOG_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
+    <div style={{ height: 32, boxSizing: 'border-box', padding: `0 ${RECORD_PAD}`, borderRadius: 12, display: 'grid', gridTemplateColumns: logTemplate(withComponent), gap: LOG_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
       <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{time}</span>
       <span style={{ ...T.codeS, color: LEVEL_COLOR[level], ...INFO_ONE_LINE }}>{level}</span>
       {withComponent && <span style={{ ...T.codeS, color: 'var(--strong-muted)', ...INFO_ONE_LINE }}>{component}</span>}

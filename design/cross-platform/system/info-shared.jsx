@@ -10,11 +10,11 @@ const INFO_NOTE = { ...T.bodyS, color: 'var(--muted-fg)' };
 const INFO_CODE = { ...T.codeS, color: 'var(--fg)' };
 const STRIP_LINE = 'inset 0 -1px 0 0 var(--border)';
 
-// The advanced Info page on the desktop's 32 grid: the connection strip 40, the toolbar 48 round its 32
-// controls.
-const STRIP_HEIGHT = 40;
-// The strip in two lines of 24, padding 8 above and below, where one line does not hold its slots (B-0632).
-const STRIP_TWO_LINES = 64;
+// The advanced Info page on the desktop's 32 grid: the connection strip 48, whose one line of 16 stands 16 under the
+// window header, as far as from the page's left edge; the toolbar 48 round its 32 controls.
+const STRIP_HEIGHT = 48;
+// The strip in two lines of 24, padding 12 above and below, where one line does not hold its slots (B-0632).
+const STRIP_TWO_LINES = 72;
 const TOOLBAR_HEIGHT = 48;
 const TOOLBAR_CONTROL = 32;
 
@@ -31,17 +31,17 @@ const INFO_TABS = [
 
 // ── Shared by K23 and K24: the toolbar strip, its stream actions, the table head and a row's look ──
 
-// advanced: one 48 strip, padding 0 24, a 1 px border line under it, every control 32 on its centre line,
+// advanced: one 48 strip, padding 0 16, a 1 px border line under it, every control 32 on its centre line,
 // 12 apart: the level, the search, the icon-btns in a 32 box and Clear at the desktop's control size. The phone's toolbar stacks its lines 12 apart in the same padding and line; its search has a
 // line of its own, across the column, and the stream actions go into the screen's header. `wrap`: the desktop's
-// strip in two lines, each the 48 band of the one-line strip — padding 8 24, the lines 16 apart (K24's short line).
+// strip in two lines, each the 48 band of the one-line strip — padding 8 16, the lines 16 apart (K24's short line).
 function ToolbarStrip({ phone = false, wrap = false, children }) {
   const stacked = phone || wrap;
   return (
     <div
       style={{
         boxSizing: 'border-box',
-        padding: phone ? '12px 16px' : wrap ? '8px 24px' : '0 24px',
+        padding: phone ? '12px 16px' : wrap ? '8px 16px' : '0 16px',
         height: stacked ? undefined : TOOLBAR_HEIGHT,
         display: 'flex',
         flexDirection: stacked ? 'column' : 'row',
@@ -93,10 +93,14 @@ function ToolbarSearch({ placeholder, value, disabled = false }) {
   return <Field type="search" size="compact" placeholder={placeholder} value={value} state={value ? 'filled' : 'default'} style={{ flex: '1 1 0', minWidth: 0, opacity: disabled ? 0.4 : 1 }} />;
 }
 
-// A table's head: 24, padding 0 16 (the rows' own), overline muted-fg, a 1 px border line under it.
+// The room between a record row's edge and its text. The TV, whose page has no plate-wide controls over the table to line
+// up with, sets --record-pad to 16 on its own.
+const RECORD_PAD = 'var(--record-pad, 8px)';
+
+// A table's head: 24, the rows' own padding, overline muted-fg, a 1 px border line under it.
 function TableHeadLine({ columns, gap, template }) {
   return (
-    <div style={{ height: 24, boxSizing: 'border-box', padding: '0 16px', display: 'grid', gridTemplateColumns: template, gap, alignItems: 'center', boxShadow: STRIP_LINE, flexShrink: 0 }}>
+    <div style={{ height: 24, boxSizing: 'border-box', padding: `0 ${RECORD_PAD}`, display: 'grid', gridTemplateColumns: template, gap, alignItems: 'center', boxShadow: STRIP_LINE, flexShrink: 0 }}>
       {columns.map((label) => (
         <span key={label} style={{ ...INFO_OVERLINE, ...INFO_ONE_LINE }}>{label}</span>
       ))}
@@ -111,14 +115,16 @@ const RECORD_LOOK = {
   selected: { background: SELECTED_ROW, boxShadow: 'none' },
 };
 
-// A table's body: the head, 8, then the rows with no gap, the whole inset 8, so a row's 16 padding puts
-// its text on the toolbar's 24 inset and a row's fill stops short of the column's edges. The rows scroll
+// A table's body: the head, 8, then the rows with no gap, the whole inset the page's 16, so a row's fill stands under the
+// toolbar's controls, edge to edge, and its text 8 inside it, as in the servers table (K12). The rows scroll
 // under the head; nothing scrolls sideways.
 function RecordTable({ head, children }) {
+  const scroller = React.useRef(null);
   return (
-    <div style={{ flex: 1, minHeight: 0, minWidth: 0, boxSizing: 'border-box', padding: '8px 8px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ position: 'relative', flex: 1, minHeight: 0, minWidth: 0, boxSizing: 'border-box', padding: '8px 16px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
       {head}
-      <div style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none', display: 'flex', flexDirection: 'column' }}>{children}</div>
+      <div ref={scroller} style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none', display: 'flex', flexDirection: 'column' }}>{children}</div>
+      <OverStatusBar scroller={scroller} />
     </div>
   );
 }
@@ -169,6 +175,7 @@ Object.assign(window, {
   STRIP_LINE,
   STRIP_HEIGHT,
   STRIP_TWO_LINES,
+  RECORD_PAD,
   TOOLBAR_CONTROL,
   INFO_PHONE_COLUMN,
   NO_VALUE,

@@ -3,7 +3,7 @@ Status: approved 2026-11-30 B-0595
 
 ## servers-table
 
-- A column of 672 with a border on the right, padding 12, gap 16: search, the table header, the contents. 8 separates it from the rail.
+- A column of 680 with a border on the right, padding 16, gap 16: search, the table header, the contents. It stands at the panel's edge (K2).
 - Search is the desktop F2 search field (UI-kit), 32: a surface2 fill, no ring, radius 8; placeholder «Search by name,
   protocol or country». 8 after it, two F1 ghost icon-btn 28 on one axis: reset — update every subscription, pulse —
   ping every server, tips «Update all» and «Ping all»; while the update runs reset shows a loader in the icon's place, and

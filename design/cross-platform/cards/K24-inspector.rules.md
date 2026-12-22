@@ -38,7 +38,7 @@
 - An overline head, default widths: Time 88 · Net 32 · Host 152 · Source 136 · Inbound 64 · Outbound 160 · Rule —
   the rest, no less than 120. Beside the details column (the table at 780) Host and Source yield to it, down to
   120 each, and Outbound, down to 128. Gap 8. Outbound 160 — from the person's review (q73, B-0632, a proposal):
-  the server's name after the flag, whole. A row of 32, padding 0 16, radius 12, code-s on one line with an
+  the server's name after the flag, whole. A row of 32, padding 0 8, radius 12, code-s on one line with an
   ellipsis: the time and the network in muted-fg, host:port strong-muted, the source and the inbound fg, the
   outcome the core's tag (proxy, proxy-2, direct, block) in K16's colour: proxy accent-green, direct accent-blue,
   block and a rejection accent-pink; the rule fg.
@@ -81,7 +81,7 @@
 ## The simple window (approved 2026-12-02 B-0632)
 
 - Info in the simple window — a body of 688, the K22 strip on two lines (its rules), the K13 tabs, the toolbar —
-  the approved «short desktop toolbar» (K24, B-0577) at both steps. At 640 the search has not even 248 on one
+  the approved «short desktop toolbar» (K24, B-0577) at both steps. At 656 the search has not even 248 on one
   line, and the first line is tight for Clear with its word, so the tabs, the recording, Clear as an icon-btn and
   Share are the first line, and the search is the second at the full width (IS1, IS2).
 - The table keeps Time 88 · Net 32 · Host · Outbound · Rule. By default at 688: Host 168, Outbound 160, Rule the
@@ -104,7 +104,7 @@
 - A click on a route opens the K25 details in an F12 drawer over the page, not in a column beside it (K25's rules,
   «The simple window»).
 - Rejected: the phone's two-line rows at the full width, as on a tablet (K36) — half as many routes on screen in a
-  window with a mouse, where a row of 32 is the desktop's density, and at 640 they would also sit empty on the
+  window with a mouse, where a row of 32 is the desktop's density, and at 656 they would also sit empty on the
   right. Horizontal scrolling of the table with every column — nothing in Info scrolls sideways (K23). Dropping
   Net or Time instead of Source — a gain of 32 or 88 at the cost of the order or of QUIC, and Source in the row
   still barely differs.

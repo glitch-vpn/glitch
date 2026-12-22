@@ -265,7 +265,7 @@ XP.screens.TV32 = () => (
         <span style={{ ...T.label, color: 'var(--muted-fg)' }}>Log level</span>
         <LogLevelSegmented selected="info" />
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <div style={{ '--record-pad': '16px', display: 'flex', flexDirection: 'column' }}>
         <LogsTableHead component={false} />
         {SAMPLE_LOGS.map((r, i) => (
           <LogRow key={i} {...r} withComponent={false} />

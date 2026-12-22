@@ -2,7 +2,7 @@
 
 ## Desktop, simple
 
-- The bar is the full window width: surface fill, a border on top, padding 12 / 16. On the left, 24 apart: the session duration in code
+- The bar is the full window width: surface fill, no line on top (K2), padding 12 / 16. On the left, 24 apart: the session duration in code
   (JetBrains Mono 14/20) accent-green — only while connected; with no connection the bar starts at the provider's name; the provider's
   name is body strong-muted, subscription-info at full opacity: the text holds 4.5:1, and only the token
   (muted-fg) quiets it.
