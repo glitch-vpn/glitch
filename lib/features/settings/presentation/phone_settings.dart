@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/play_bar.dart';
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
@@ -149,7 +148,7 @@ class _Home extends ConsumerWidget {
     final blocks = [
       if (ref.watch(systemConsentsProvider).offersStatusNotification)
         const SystemStateRows(),
-      if (context.shellMode == ShellMode.mobile) const ConnectionModeBlock(),
+      const ConnectionModeBlock(),
       const AutostartBlock(),
     ];
 

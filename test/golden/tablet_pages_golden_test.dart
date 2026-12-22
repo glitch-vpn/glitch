@@ -11,16 +11,21 @@ import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/tablet_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/features/home/application/qr_scan_flow.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/features/home/presentation/tablet/tablet_home.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/features/connection_info/application/connection_info.dart';
 import 'package:glitch/features/connection_info/presentation/tablet_info.dart';
+import 'package:glitch/features/settings/presentation/proxy_panel.dart';
 import 'package:glitch/features/settings/presentation/tablet_settings.dart';
 
+import '../support/copy_button.dart';
 import '../support/fake_link_opener.dart';
+import '../support/fixtures.dart';
 import '../support/inspector_host.dart';
 import '../support/pump_screen.dart';
 import '../support/scan_flow.dart';
@@ -99,6 +104,43 @@ void main() {
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('goldens/tablet_settings_tb13_${variant.key}.png'),
+        );
+      });
+    });
+
+    // Design golden: TB19 goldens/tablet_settings_tb19
+    testWidgets('tb19 the proxy panel, ${variant.key}', (tester) async {
+      await underAndroid(() async {
+        captureClipboard((_) {});
+        await pumpTabletPage(
+          tester,
+          variant.value,
+          ShellDestination.settings,
+          const TabletPage(
+            lead: TabletSettingsSections(),
+            main: TabletSettingsDetail(),
+          ),
+          storedPreferences: preferences(
+            themeMode: variant.value.mode,
+            connectionMode: ConnectionMode.proxy,
+            proxy: const ProxySettings(
+              login: 'u5k2m9qd',
+              password: 'Xr7pQ2vLm9KdT4wz',
+            ),
+          ),
+          extraOverrides: [
+            proxyPortProbeProvider.overrideWithValue((_) async => false),
+          ],
+        );
+        await tester.tap(find.text(_labels.settings.tab.connection));
+        await pumpFrames(tester);
+        await tester.tap(find.byKey(const Key('proxy-row')));
+        await pumpFrames(tester, frames: 20);
+        await tester.tap(findIconButton(_labels.accessibility.copy).first);
+        await pumpFrames(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/tablet_settings_tb19_${variant.key}.png'),
         );
       });
     });

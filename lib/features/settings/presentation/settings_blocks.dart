@@ -9,7 +9,6 @@ import '../../../app/home_style.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/launcher_identity.dart';
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_leaving_row.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -143,9 +142,7 @@ class ConnectionBlock extends ConsumerWidget {
     final labels = translations.settings;
     final icons = tokens.icons;
 
-    // The tablet does not draw the mode, so its row follows no mode either.
     final offersKillSwitch =
-        context.shellMode != ShellMode.mobile ||
         preferences.connectionMode == ConnectionMode.vpn ||
         ref.watch(androidProxyBlockProvider);
 
