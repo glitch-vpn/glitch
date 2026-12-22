@@ -22,7 +22,9 @@ import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/data/app_folders.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
@@ -180,6 +182,34 @@ void main() {
       }
     }
   });
+
+  test(
+    'a reported block holds a connected proxy and its automatic traffic',
+    () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      for (final proxyRuns in [false, true]) {
+        final box = ProviderContainer.test(
+          overrides: [
+            connectionPhaseProvider.overrideWithValue(
+              ConnectionPhase.connected,
+            ),
+            reportedConnectedProvider.overrideWithValue(true),
+            runningProxyProvider.overrideWithValue(
+              proxyRuns
+                  ? const SessionProxy(mode: ConnectionMode.proxy, port: 10808)
+                  : null,
+            ),
+            windowsKillSwitchProvider.overrideWithValue(
+              const WindowsKillSwitchState(on: true, reported: true),
+            ),
+          ],
+        );
+        expect(box.read(windowsKillSwitchHoldsProvider), proxyRuns);
+        expect(box.read(windowsAutomaticTrafficAllowedProvider), !proxyRuns);
+      }
+    },
+  );
 
   test(
     'automatic traffic waits for the tunnel during a fallback switch',
