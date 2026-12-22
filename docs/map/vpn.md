@@ -54,7 +54,7 @@ before and that has no VPN to take over from reads the grant itself (`_lacksVpnC
 enters the VPN from a proxy, or a Connect that found a proxy mode chosen and VPN by the time it began. Without the
 grant it is `VpnConsentMissing`: the core is not asked, the running proxy and its choice stand, and the person reads
 that the permission was denied.
-A start by the system (boot, an update, a restart, the tile or the shortcut with no interface) or at launch reads the
+A start by the system (boot, an update, a restart, the tile or the shortcut with no interface) or by Connect on launch reads the
 grant if the chosen mode is VPN: without it the start is logged as «no VPN consent» and nothing is asked. It is read
 before the look at the running session and the disconnect by hand, and nothing is awaited between that look and the
 start, so what the person does meanwhile counts. A core that failed to load is logged as that, whatever the grant.
