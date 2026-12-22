@@ -67,9 +67,13 @@ and speed figures come from the same stats stream as a VPN's.
   the connect records the ids of the rows it handed over, in that order (`connectPoolFor`,
   `ConnectPool.serverIds`, stored in `app_settings.connected_server_ids` beside the selection), and
   the live server is the row whose id sits at the core's index. The record survives the process only
-  while its tunnel does: a relaunch keeps it when the core, once `initialize()` has replayed, reports
-  a session (`connected`, `connecting` or a server selection) and clears it otherwise, since the core
-  says nothing at launch when it has no tunnel. A connect whose handshake fails leaves none, and the
+  while its session does: a relaunch keeps it when the core, once `initialize()` has replayed, reports
+  a session (`connected`, `connecting` or a server selection). Android asks the plugin what kind of
+  session it holds. A tunnel clears a stored proxy. A proxy keeps the stored port, or the settings' port when
+  none was stored, and the mode is the proxy. Until the plugin answers, the session is not treated as
+  a tunnel. A Windows proxy dies with the
+  process, so its old record is stale even if the Windows service replays a tunnel. `runningProxyProvider`
+  exposes the handover and restore from `ActiveConnection`. A connect whose handshake fails leaves none, and the
   end of a session clears it. A stored row moving under a live tunnel — a delete undone, a
   refresh at relaunch — moves nothing in it. The row it names stands only while its host, port and
   protocol are the ones the core names; the report is shown under the core's own name when that
@@ -320,6 +324,10 @@ use the proxy. When going the other way, the device has no tunnel until the new 
 - A replace that fails ends as a connect that fails. Where the app refused it before the core was asked, the
   controller stops the old session. One the plugin refuses before it begins (`ReplaceRefused`) leaves the old session
   up: its record stands again, the status never moves, and nothing is told.
+- While a tunnel and a proxy take each other's place, or a session of unknown kind is replaced,
+  `ActiveConnection.heldSession` is unknown and `proxy` null, so nothing calls the device's traffic tunnelled until the
+  answer names the session that runs.
+- A replacement cancelled while it clears the stored record writes the running session's back.
 - `REPLACE_CANCELLED` ends the start's record. This also covers a disconnect initiated by the plugin when the
   notification's handler runs out of time.
 - With nothing running, `replace` is a plain connect. Connect, the system's starts and `ServiceResume` pass no
@@ -916,7 +924,7 @@ is the only call, and event 601 is the only state of the switch: `WindowsKillSwi
 (`lib/data/vpn/windows_kill_switch.dart`) holds on, the keep it is waiting for (the trial and the seconds
 left) and whether the service is there.
 The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
-connection phase. Home and the tray show the block while disconnected or after an error. Manual subscription
+connection phase and mode. When it is on, a connected proxy is still subject to the block. Manual subscription
 refreshes, first subscription fetches, pings, update checks, geo-file refreshes and diagnostics raise the
 connect-first warning in that state. Automatic traffic waits for event 601, for the service manager to report the
 service absent or stopped, or for startup to finish with the plugin holding no report, which means the switch is

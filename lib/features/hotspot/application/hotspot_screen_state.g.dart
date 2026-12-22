@@ -59,4 +59,4 @@ final class HotspotScreenStateProvider
 }
 
 String _$hotspotScreenStateHash() =>
-    r'23385bd35c9cfc9808c10f38fb4a5f806108348f';
+    r'430a661600813d141fd277536373209d2c6888c8';

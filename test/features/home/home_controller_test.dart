@@ -47,6 +47,7 @@ import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fake_windows_kill_switch.dart';
 import '../../support/fixtures.dart';
+import '../../support/gated_settings.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
 
@@ -209,6 +210,28 @@ class _FailsFirstSelectionRead extends SettingsRepository {
   }
 }
 
+class _GatedSessionWrite extends GatedPreferenceRead {
+  _GatedSessionWrite(super.db);
+
+  Future<void>? nextSessionWrite;
+
+  @override
+  Future<Result<void, RepositoryFailure>> setConnectedServerIds(
+    List<int>? serverIds, {
+    ServerSelection? selection,
+    SessionProxy? proxy,
+  }) async {
+    final gate = nextSessionWrite;
+    nextSessionWrite = null;
+    if (gate != null) await gate;
+    return super.setConnectedServerIds(
+      serverIds,
+      selection: selection,
+      proxy: proxy,
+    );
+  }
+}
+
 /// A geo pipeline that answers `buildAssets` with a fixed result and records
 /// nothing else, so a connect can be driven past geo preparation without the
 /// fetch, blob store and slice the real one needs.
@@ -307,13 +330,18 @@ void main() {
   late AppDatabase db;
   late ProviderContainer container;
   late FakeVpnService vpn;
+  late _GatedSessionWrite preferenceRead;
 
   setUp(() {
     db = AppDatabase.inMemory();
     vpn = FakeVpnService();
+    preferenceRead = _GatedSessionWrite(db);
     container = makeContainer(
       db,
-      overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        settingsRepositoryProvider.overrideWithValue(preferenceRead),
+      ],
     );
   });
 
@@ -3894,6 +3922,23 @@ void main() {
       expect(vpn.disconnects, 0);
     });
 
+    test('a mode change replaces the session and its recorded port', () async {
+      await connectedThroughFirstOfTwo();
+      await settings().setConnectionMode(ConnectionMode.proxy);
+      await settings().setProxyPort(15808);
+
+      expect(await controller().reconnect(), isA<Ok<void, ConnectFailure>>());
+      final proxy = await settings().readConnectedProxy();
+      expect(proxy?.mode, ConnectionMode.proxy);
+      expect(proxy?.port, 15808);
+
+      await settings().setConnectionMode(ConnectionMode.vpn);
+      expect(await controller().reconnect(), isA<Ok<void, ConnectFailure>>());
+      expect(await settings().readConnectedProxy(), isNull);
+      expect(vpn.replacements, hasLength(2));
+      expect(vpn.disconnects, 0);
+    });
+
     test('the record names the old session until the new one starts, and both '
         'are kept from a delete', () async {
       final servers = await connectedThroughFirstOfTwo();
@@ -3962,6 +4007,146 @@ void main() {
       expect(vpn.replacements, isEmpty);
       expect(vpn.connected!.single.rawLink, servers.first.rawLink);
     });
+
+    test('a proxy being prepared is not read as the VPN before it', () async {
+      await connectedThroughFirstOfTwo();
+      await controller().disconnect();
+      vpn.reportsSteps = true;
+      await settings().setConnectionMode(ConnectionMode.proxy);
+      container.listen(connectionPhaseProvider, (_, _) {});
+      final stored = await settings().read();
+      final gate = Completer<AppPreferences>();
+      preferenceRead.nextRead = gate.future;
+
+      final start = controller().connect();
+      await pumpEventQueue();
+      expect(
+        container.read(connectionPhaseProvider),
+        ConnectionPhase.connecting,
+      );
+      expect(container.read(runningSessionModeProvider), isNull);
+
+      gate.complete(stored);
+      await start;
+      expect(container.read(runningSessionModeProvider), ConnectionMode.proxy);
+    });
+
+    test('another server for a running proxy is one replace', () async {
+      await settings().setConnectionMode(ConnectionMode.proxy);
+      final servers = await connectedThroughFirstOfTwo();
+      container.listen(connectionPhaseProvider, (_, _) {});
+      container.listen(connectControlPhaseProvider, (_, _) {});
+      expect(container.read(connectedTunnelProvider), isFalse);
+      vpn.reportsSteps = true;
+      final stop = vpn.replacedStopGate = Completer<void>();
+
+      final pick = controller().selectServer(servers.last.id);
+      await pumpEventQueue();
+
+      expect(vpn.replacements, hasLength(1));
+      expect(
+        container.read(connectionPhaseProvider),
+        ConnectionPhase.switching,
+      );
+      expect(
+        container.read(connectControlPhaseProvider),
+        ConnectionPhase.connecting,
+      );
+      stop.complete();
+      expect(await pick, isA<Ok<void, ConnectFailure>>());
+      final active = container.read(activeConnectionProvider);
+      await active.recorded;
+      expect(vpn.disconnects, 0);
+      expect(active.handedOver, [servers.last.id]);
+      expect(active.proxy?.mode, ConnectionMode.proxy);
+      expect(
+        (await settings().readConnectedSession())?.proxy?.mode,
+        ConnectionMode.proxy,
+      );
+      expect(container.read(runningSessionModeProvider), ConnectionMode.proxy);
+    });
+
+    test('a change of mode that fails after the stop leaves nothing', () async {
+      final servers = await connectedThroughFirstOfTwo();
+      await settings().setConnectionMode(ConnectionMode.proxy);
+      vpn
+        ..reportsSteps = true
+        ..failure = const EngineStartFailed(VpnEngine.xray);
+
+      final result = await controller().reconnect();
+
+      expect(failureOf(result), isA<EngineStartFailed>());
+      expect(vpn.status.status, VpnStatus.error);
+      expect(vpn.disconnects, 0);
+      expect(container.read(connectedTunnelProvider), isFalse);
+      final active = container.read(activeConnectionProvider);
+      await active.recorded;
+      expect(vpn.replacements, hasLength(1));
+      expect(active.handedOver, isNull);
+      expect(active.proxy, isNull);
+      expect(active.carries(servers.first), isFalse);
+      expect(await settings().readConnectedSession(), isNull);
+      expect(
+        await settings().readSelection(),
+        SelectedServer(servers.first.id),
+      );
+    });
+
+    test(
+      'disconnect clears a session whose record is still being written',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        await controller().disconnect();
+        final active = container.read(activeConnectionProvider);
+        final gate = Completer<void>();
+        preferenceRead.nextSessionWrite = gate.future;
+
+        final handedOver = active.changes.firstWhere(
+          (serverIds) => serverIds?.single == servers.first.id,
+        );
+        final start = controller().connect();
+        await handedOver;
+        final stopped = controller().disconnect();
+        await pumpEventQueue();
+        gate.complete();
+        await Future.wait([start, stopped]);
+        await active.recorded;
+
+        expect(active.handedOver, isNull);
+        expect(await settings().readConnectedServerIds(), isNull);
+        expect(active.disconnectedByHand, isTrue);
+        expect(vpn.elevationAllowed, hasLength(1));
+        expect(vpn.status.status, VpnStatus.disconnected);
+      },
+    );
+
+    test(
+      'disconnect ends the running session while a replacement waits to clear '
+      'its record',
+      () async {
+        final servers = await connectedThroughFirstOfTwo();
+        final active = container.read(activeConnectionProvider);
+        final gate = Completer<void>();
+        preferenceRead.nextSessionWrite = gate.future;
+
+        final pick = controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+        expect(active.handedOver, [servers.first.id]);
+        expect(vpn.replacements, isEmpty);
+        final cleared = active.changes.firstWhere((servers) => servers == null);
+        final stopped = controller().disconnect();
+        await cleared;
+        gate.complete();
+        await Future.wait([pick, stopped]);
+        await active.recorded;
+
+        expect(active.handedOver, isNull);
+        expect(await settings().readConnectedServerIds(), isNull);
+        expect(active.disconnectedByHand, isTrue);
+        expect(vpn.replacements, isEmpty);
+        expect(vpn.status.status, VpnStatus.disconnected);
+      },
+    );
 
     test('starts nothing while no tunnel is up', () async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');

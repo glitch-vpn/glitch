@@ -160,6 +160,9 @@ void main() {
           final box = ProviderContainer.test(
             overrides: [
               connectionPhaseProvider.overrideWithValue(phase),
+              reportedConnectedProvider.overrideWithValue(
+                phase == ConnectionPhase.connected,
+              ),
               windowsKillSwitchProvider.overrideWithValue(
                 WindowsKillSwitchState(on: on, reported: true),
               ),

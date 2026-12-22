@@ -1369,6 +1369,7 @@ class HomeController extends _$HomeController {
               final recorded = await active.started(
                 pool.serverIds,
                 selection: selection,
+                proxy: preferences.sessionProxy,
                 replacing: replacing,
                 switchLinks: {
                   if (replacing)
@@ -1377,7 +1378,12 @@ class HomeController extends _$HomeController {
                 },
                 stillCurrent: stillCurrent,
               );
-              if (!stillCurrent()) return false;
+              if (!stillCurrent()) {
+                if (recorded case Ok(value: ConnectionStartRecord.recorded)) {
+                  active.replaceRefused();
+                }
+                return false;
+              }
               switch (recorded) {
                 case Err():
                   recordRefused = true;
