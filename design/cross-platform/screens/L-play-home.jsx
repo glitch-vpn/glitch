@@ -1,4 +1,4 @@
-// Area: servers | LM1–LM11, LM14, LM15, LM20–LM29, LS1–LS4, LS8–LS14, LB1 · Home with Play (flow L, approved 2026-12-01
+// Area: servers | LM1–LM11, LM14, LM15, LM20–LM27, LM29, LM30, LS1–LS4, LS8–LS14, LB1 · Home with Play (flow L, approved 2026-12-01
 // B-0605): the phone in each state of Play, the provider chosen in its head through a sheet, the search, the list scrolled
 // and a row's long press, a narrow screen, the Settings row, Reduce motion; the desktop's Standard window with the
 // providers' tree, its search and its Settings row; the tablet in portrait. Built from K42 and the TV Home's servers part (K33).
@@ -67,7 +67,7 @@ XP.screens.LM26 = () => <PlayHomePhone state="connecting" playPressed />;
 
 // Home with Play in a proxy mode (K9, K15, #34): not running, and running with the address a link in the state's place.
 XP.screens.LM27 = () => <PlayHomePhone state="disconnected" mode="proxy" />;
-XP.screens.LM28 = () => <PlayHomePhone state="connected" connected="Amsterdam 1" mode="proxy" />;
+XP.screens.LM30 = () => <PlayHomePhone state="connected" connected="Amsterdam 1" mode="proxy" />;
 XP.screens.LS13 = () => <PlayHomeDesktop state="disconnected" mode="proxy" />;
 XP.screens.LS14 = () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" mode="proxy" />;
 

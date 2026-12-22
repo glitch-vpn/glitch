@@ -68,6 +68,10 @@ design's annotations are not product copy.
 - **Glitch Dog** and **Power Comet** (`settings.connectButton.*`) are the names of the connect button's looks,
   product names like «Fast Weather» and «Easy Cam»: the same in all six locales, never translated. A look added
   later is named the same way.
+- **Proxy** and **System proxy** name the connection modes beside VPN, and a running session is named by its mode
+  wherever its state is read — Home, Info, a server's row, the tray, Android's notification — with the address where there
+  is room: «Proxy 127.0.0.1:10808». Never «Connected», «protected» or the VPN's words: a proxy carries only the apps set
+  to use it (the person, 2026-12-18). Not connected is «Proxy not running».
 - **Auto** (`serverSelection.auto.title`) selects the automatic pool for the current list. Advanced
   settings name the strategy separately for each engine.
 

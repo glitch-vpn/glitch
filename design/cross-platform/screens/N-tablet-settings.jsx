@@ -16,7 +16,7 @@ XP.screens.TB19 = () => (
     }
   >
     <ConnectionModeGroup mode="proxy" wide />
-    <ConnectionGroup />
+    <ConnectionGroup mode="proxy" />
   </TabletSettings>
 );
 

@@ -46,8 +46,8 @@
 - When the mode is not VPN, the proxy's address stands where the state is read, as an F1 link · code — as under
   the mascot (K9). Advanced — at the strip's right edge, in place of «Connected», a slot like IPv4's: «Proxy» in
   label-s muted-fg for both proxy modes — the shortest word, and the server's name yields to it — and 8 after it
-  the address (IP7). The phone — the card's first row, the label the mode's word, the value the address (IM9), and
-  «-» with no connection. The link opens the same panel: an F12 drawer on the desktop, an F6 sheet with no × on the
+  the address (IP7). The phone — the mode's word is the card's header, and the address its first row, «Address» (IM15,
+  below). The link opens the same panel: an F12 drawer on the desktop, an F6 sheet with no × on the
   phone (ProxyAccessDrawer, ProxyAccessSheet) — from Home (SS8, SM13), from the advanced mode chip (K4), and from
   here.
 - The panel — the title is the mode's word («Proxy», «System proxy»), one F19 block of value rows: Address, Login,
@@ -61,6 +61,10 @@
   same secret in two places, the password always on a screen one captures to share logs, and 40 of the table's
   height for three values. Dropping the proxy from Info entirely — Info reads the connection, and the address it
   listens on is part of it.
+- The phone's card (IM15, #34, approved 2026-12-22): no text of a proxy mode reads as protected (the person, 2026-12-18), so
+  the header says the mode's word, «Proxy», in «Connected»'s place and its green, and the address stands on a row of its own,
+  «Address». Not running — «Proxy not running» in place of «Disconnected», and «-» on the row. Connecting and an error keep
+  their words. Rejected: «Running» in the header — of what, only the row under it would say.
 
 ## The phone's card
 

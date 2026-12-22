@@ -1,4 +1,4 @@
-// Area: settings | NS1–NS29, NP1–NP42 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS31, NS35, NP1–NP44 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch, the
 // licences and the Telegram group. The window and page are system/settings-pages.jsx.
 
@@ -329,7 +329,8 @@ Object.assign(XP.screens, {
 
   // The connection mode (K15, B-0030): simple's Connection tab holds it alone; advanced keeps its connection rows
   // under it; the phone's CONNECTION starts with it. In a proxy mode the Proxy row opens the proxy's panel: the F12
-  // drawer on the desktop, the F6 sheet on the phone. In System proxy the panel is the port alone (NP35).
+  // drawer on the desktop, the F6 sheet on the phone. In System proxy the panel is the port alone (NP35). The kill
+  // switch off has no row, and simple's mode row carries its line (#34).
   NS12: () => (
     <SettingsWindow tab="connection">
       <SettingsPage>
@@ -341,6 +342,20 @@ Object.assign(XP.screens, {
     <SettingsWindow tab="connection" drawer={<ProxyDrawer copied="login" />}>
       <SettingsPage>
         <ConnectionTab mode="proxy" />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS35: () => (
+    <SettingsWindow tab="connection">
+      <SettingsPage>
+        <ConnectionTab mode="system" />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP44: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage>
+        <ConnectionTab advanced mode="system" />
       </SettingsPage>
     </SettingsWindow>
   ),

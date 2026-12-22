@@ -42,7 +42,7 @@ function PlayList({ width, selected, connected, switching = null, rows = {}, bus
 // `search` is the search inside the open provider holding text: the head, the field and the results (or, `search`
 // 'none', nothing found). `playPressed` is a finger on Play. While `state` is switching (K9) the status names
 // `selected` and the list keeps `connected` on the last confirmed server.
-function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode }) {
+function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn' }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
   return (
@@ -50,30 +50,32 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
       <MobileHeader unread={unread} />
       {!empty && <PlayStatusHead state={state} name={state === 'switching' ? selected : connected || selected} traffic={width >= 340} mode={mode} />}
       <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
-        <TvDensity.Provider value={density}>
-          {search ? (
-            <div style={{ height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12, padding: `4px var(--spacing-md) ${search === 'none' ? MOBILE_NAV_AREA : 0}px` }}>
-              <TvPaneHead name={<ProviderPickName />} options facts={<PhoneFacts width={width} />} />
-              <ProviderSearch query={search === 'none' ? NO_RESULTS_QUERY : PROVIDER_RESULTS.query} />
-              {search === 'none' ? <NoServersFound /> : <SearchResults rows={PROVIDER_RESULTS.rows} selected={selected} />}
-            </div>
-          ) : empty ? (
-            <div style={{ position: 'absolute', inset: `0 var(--spacing-md) ${MOBILE_NAV_AREA}px`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <EmptyState layout="mobile" />
-            </div>
-          ) : scrolled ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '4px var(--spacing-md) 0' }}>
-              <div style={{ paddingBottom: 4 }}>
-                <CountryStrip inView="Germany" offset={0} />
+        <LiveRowMode.Provider value={mode}>
+          <TvDensity.Provider value={density}>
+            {search ? (
+              <div style={{ height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12, padding: `4px var(--spacing-md) ${search === 'none' ? MOBILE_NAV_AREA : 0}px` }}>
+                <TvPaneHead name={<ProviderPickName />} options facts={<PhoneFacts width={width} />} />
+                <ProviderSearch query={search === 'none' ? NO_RESULTS_QUERY : PROVIDER_RESULTS.query} />
+                {search === 'none' ? <NoServersFound /> : <SearchResults rows={PROVIDER_RESULTS.rows} selected={selected} />}
               </div>
-              <TvServerList countries={TV_COUNTRIES.slice(1)} selected={selected} connected={connected} />
-            </div>
-          ) : (
-            <div style={{ padding: '4px var(--spacing-md) 0' }}>
-              <PlayList width={width} selected={selected} connected={connected} switching={state === 'switching' ? selected : null} rows={rows} busy={busy} sheetOpen={sheet} />
-            </div>
-          )}
-        </TvDensity.Provider>
+            ) : empty ? (
+              <div style={{ position: 'absolute', inset: `0 var(--spacing-md) ${MOBILE_NAV_AREA}px`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <EmptyState layout="mobile" />
+              </div>
+            ) : scrolled ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '4px var(--spacing-md) 0' }}>
+                <div style={{ paddingBottom: 4 }}>
+                  <CountryStrip inView="Germany" offset={0} />
+                </div>
+                <TvServerList countries={TV_COUNTRIES.slice(1)} selected={selected} connected={connected} />
+              </div>
+            ) : (
+              <div style={{ padding: '4px var(--spacing-md) 0' }}>
+                <PlayList width={width} selected={selected} connected={connected} switching={state === 'switching' ? selected : null} rows={rows} busy={busy} sheetOpen={sheet} />
+              </div>
+            )}
+          </TvDensity.Provider>
+        </LiveRowMode.Provider>
         {scrolled && <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 4 + 32 + 4, height: 16, background: 'linear-gradient(to top, transparent, var(--bg))', pointerEvents: 'none' }} />}
       </div>
       <PlayBar floating play={collecting ? 'disconnected' : state} disabled={collecting || empty} narrow={narrow} pressed={playPressed} />
@@ -93,7 +95,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // head and K4's bar, where a frame's sample is not the page's own (K52).
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 48;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn' }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   return (
     <div style={FILL}>
@@ -119,7 +121,9 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
                   <>
                     <TvPaneHead name={provider} options facts={facts} />
                     <TvListArea columns={false} auto={{ selected: selected === 'Auto' }} actions={{ update: 'Update', ping: true }}>
-                      <TvServerList selected={selected} connected={connected} focus={lit} />
+                      <LiveRowMode.Provider value={mode}>
+                        <TvServerList selected={selected} connected={connected} focus={lit} />
+                      </LiveRowMode.Provider>
                     </TvListArea>
                   </>
                 )}

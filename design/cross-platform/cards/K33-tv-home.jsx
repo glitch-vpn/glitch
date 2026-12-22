@@ -85,7 +85,7 @@ function TvHero({ state = 'disconnected', focus = false, navFocus = null, navDot
 // mascot.
 // `tileMenuAt` and `tileMenu` are a provider's options, opened by a long OK on its tile (TvShelf's `menuAt`, `menu`).
 // `navDot`: the navigation item with the unread dot (K46).
-function TvHome({ state = 'disconnected', focus = null, navFocus = null, navDot = null, tiles = TV_TILES, tileFocus = null, open = 'Example VPN', selected = 'Example VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, focusedTileRun = null, overlay, choice, mode, children }) {
+function TvHome({ state = 'disconnected', focus = null, navFocus = null, navDot = null, tiles = TV_TILES, tileFocus = null, open = 'Example VPN', selected = 'Example VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, focusedTileRun = null, overlay, choice, mode = 'vpn', children }) {
   return (
     <TvStage overlay={overlay}>
       <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
@@ -93,7 +93,9 @@ function TvHome({ state = 'disconnected', focus = null, navFocus = null, navDot 
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
           {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} menuAt={tileMenuAt} menu={tileMenu} focusedRun={focusedTileRun} />}
           {scrolled && !empty && <TvShelfStrip tiles={tiles} open={open} start={shelfStart} />}
-          <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <LiveRowMode.Provider value={mode}>{children}</LiveRowMode.Provider>
+          </div>
         </div>
       </div>
     </TvStage>

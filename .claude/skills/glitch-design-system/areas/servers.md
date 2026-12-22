@@ -109,7 +109,9 @@ Step rules:
     «Proxy 127.0.0.1:10808» (SS7); System proxy reads «System proxy» and the same address. On the phone the
     address is followed by the timer, below it the server's name and the traffic (SM12). Without a connection the
     line is one phrase, «Proxy not running». The mascot keeps CONNECT / DISCONNECT: the visor's label is the action,
-    one in every mode. The server-choice button and the K4 bar are as in VPN.
+    one in every mode. The server-choice button and the K4 bar are as in VPN. In the lists that mark the live server (Home
+    with Play LM30, LS14; the tablet TB38, TB39; the TV TV168, TV171) the mark reads «Proxy» or «System proxy», not
+    «Connected» (K42, #34, approved 2026-12-22). While the port is not known the status is the mode's word alone.
 13. **Advanced: the mode chip** (SP5; K4, B-0030, drafts). The last line of the details column, under the
     subscriptions' footer across a line: the chip of the connection mode — `lan` 12, the mode's word, ⌄ — and in a
     proxy mode the address for apps as the same F1 link · code as under the mascot, which opens K22's drawer with the
@@ -122,7 +124,7 @@ Step rules:
     Login, Password — the value in code-s and copy at the right of the label's line, and at the bottom a full-width F1
     secondary «Copy as URL» (`socks5://login:password@host:port`). The button itself confirms a copy (SS8 — the URL,
     SM13 — the password), no toast. Nothing is edited here: the values are set in Settings › Connection › Proxy (K15).
-    The same drawer opens from the mode chip's address (SP5) and from the address in Info (IP7, IM9).
+    The same drawer opens from the mode chip's address (SP5) and from the address in Info (IP7, IM15).
 16. **Favourites** (SS9, SM14, SP1; B-0471). A server is marked by one press of the star in its row and
     unmarked the same way: F1 icon-btn · toggle, the outline `star_outline` — not a favourite, the filled
     `star` — a favourite; the position is the glyph, not colour (as K33 and K36). Phone (SM4, SM14): a star
@@ -495,7 +497,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
 | 7 | Search (q49) | LM14, LM15, LM20–LM22, LS4, LS8, LS9 |
 
 What each frame shows: LM1 not connected (a tap on Play connects to Amsterdam 1, selected `surface3`; a tap on the provider's name in the head opens the sheet; a tap on a row selects the server;
-a tap on a country scrolls the list); LM2 connecting; LM3 connected (status, time and traffic at the top; «Connected» in place of the protocol on Amsterdam 1); LM4 error;
+a tap on a country scrolls the list); LM2 connecting; LM3 connected (status, time and traffic at the top; «Connected» in place of the protocol on Amsterdam 1, in a proxy mode the mode's word, LM30); LM4 error;
 LM5 start before the core's first status («Collecting information»; Play 0.4, not pressable); LM6 no servers (no status block, K3's empty state with «Add configuration» in the
 centre; Play 0.4); LM7 scrolled to Germany (the head, search and Auto gone, the countries strip stands under the status); LM8 a long press on Amsterdam 2 (row pressed, F18 menu
 «Remove from favourites», «Check ping»); LM9 narrow, 300 (a 360 phone at the largest screen size): Play over the bar at the right edge, rows keep ★; LM10 Settings › Interface with the row on,

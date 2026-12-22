@@ -168,7 +168,7 @@ UI-kit component goes into its card and its replica together.
 | L | Home with Play («Home with Play»; the tablet's portrait page LB1 beside them) | LS1–LS4, LS8–LS12 (744 × 730) | — | LM1–LM11, LM14, LM15, LM20–LM26 (390 × 844; LM14, LM15, LM20–LM22 at 360 × 780, LM9 and LM25 at 300 × 640) |
 | O | First run and permissions («First run and permissions», K44, K45) | OS1–OS3 | — | OM1–OM6, OM9–OM20 (and OB1–OB5 on the tablet, TV128, TV129, TV166) |
 | V | App updates (K47; not digested here) | VS1–VS4 | — | VM1–VM19 (and VB1, VB2 on the tablet, TV140–TV147) |
-| W | Window and tray (K49, Windows only) | WS1–WS4 (560 × 280, the taskbar's corner) | — | — |
+| W | Window and tray (K49, Windows only) | WS1–WS4, WS6–WS8 (560 × 280, the taskbar's corner) | — | — |
 | R | The app's own traffic (K50) | RS1–RS4 | RP1 | RM1–RM5 (and TV148–TV151) |
 | G | Autostart (K51) | — | — | GM1–GM7 (GB1 on the tablet, TV158–TV161) |
 

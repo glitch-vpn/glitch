@@ -27,9 +27,9 @@ function AddressValue({ value, state }) {
   return <span style={{ ...INFO_CODE, ...INFO_ONE_LINE }}>{value}</span>;
 }
 
-function StatusWord({ state, style }) {
+function StatusWord({ state, word = CONNECTION_STATE[state].word, style }) {
   const look = CONNECTION_STATE[state];
-  return <span style={{ ...T.labelS, color: look.color, whiteSpace: 'nowrap', ...style }}>{look.word}</span>;
+  return <span style={{ ...T.labelS, color: look.color, whiteSpace: 'nowrap', ...style }}>{word}</span>;
 }
 
 // A slot of the strip: its parts 8 apart (an icon 12 and its value 4 apart), on the strip's centre line.
@@ -195,16 +195,18 @@ const SUMMARY_NAME = { ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE };
 // under the header the rows, no fill. The session rows — addresses, traffic and duration — read «-» in
 // muted-fg without a connection, as the strip does. `selected` false: connectionInfo.notSelected instead of the rows.
 // `balancing` names the pool's size in place of one server and its country.
-// `proxy` ({ mode }, a proxy mode, K15): the first row is the mode's word and the address as K9 writes it, the link
-// that opens the proxy's sheet; «-» while the proxy is not running.
+// `proxy` ({ mode }, a proxy mode, K15): the mode's word takes «Connected»'s place in the header, in its green, and not
+// running reads K9's phrase; the first row is «Address», the address as K9 writes it, the link that opens the proxy's
+// sheet, «-» while the proxy is not running.
 function ConnectionSummaryCard({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, balancing, ipv4State, ipv6State, proxy }) {
   const c = connection;
   const live = state === 'connected';
+  const word = proxy ? { connected: connectionModeWord(proxy.mode), disconnected: PROXY_NOT_RUNNING[proxy.mode] }[state] : undefined;
   return (
-    <SettingCard icon="mobiledata_arrows" title={<StatusWord state={state} style={T.label} />}>
+    <SettingCard icon="mobiledata_arrows" title={<StatusWord state={state} word={word} style={T.label} />}>
       {selected ? (
         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          {proxy && <SummaryRow label={connectionModeWord(proxy.mode)}>{live ? <ProxyAddressLink /> : NO_VALUE}</SummaryRow>}
+          {proxy && <SummaryRow label={PROXY_ACCESS.address}>{live ? <ProxyAddressLink /> : NO_VALUE}</SummaryRow>}
           <SummaryRow label="Provider">
             <span style={SUMMARY_NAME}>{c.provider}</span>
           </SummaryRow>
@@ -280,7 +282,8 @@ XP.specs.K22 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="phone, Proxy mode — the card's first row: the mode's word and the address as a link">{infoPhoneStage(<ConnectionSummaryCard proxy={{ mode: 'proxy' }} />)}</Specimen>
+      <Specimen caption="phone, Proxy mode, running — the mode's word in «Connected»'s place, the address as a link on its own row">{infoPhoneStage(<ConnectionSummaryCard proxy={{ mode: 'proxy' }} />)}</Specimen>
+      <Specimen caption="phone, Proxy mode, not running — K9's phrase in «Disconnected»'s place">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" proxy={{ mode: 'proxy' }} />)}</Specimen>
       <Specimen caption="the address and the credentials · phone — the sheet's body: Address, Login, Password with copy, Copy as URL at the bottom; the password just copied">
         {infoPhoneStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

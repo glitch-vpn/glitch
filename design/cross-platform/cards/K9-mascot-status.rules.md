@@ -24,7 +24,7 @@ Status: approved 2026-12-03 B-0610
   and opens the touch drawer (TB38, TB39). On TV it is to read, in code-s strong-muted with no underline (TV168): the
   hero has nothing to press but Connect, and the login is read in Settings › Connection › Proxy (TV43). In Home with
   Play on the phone the address and the timer take the traffic's room, which stays in Info, as on a phone under 340
-  (LM28). Connecting, reconnecting and disconnecting keep their words after the mode's. Rejected: a second line for
+  (LM30). While the port is not known the mode's word stands alone (K42). Connecting, reconnecting and disconnecting keep their words after the mode's. Rejected: a second line for
   the address in Home with Play — the head would grow by a line when it connects and push the list.
 - The mascot (F4) keeps its CONNECT / DISCONNECT: the visor's word is the action, one in every mode, and its budget in the visor
   is 10 characters of its own cut, in six languages; the mode is a state, and the status line holds it. Rejected: «START PROXY»

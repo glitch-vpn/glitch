@@ -253,7 +253,7 @@ named in the rules of K32–K35.
   separate screen with no exit); a full-height shelf always (52 more of height, one more row, and deep in
   the list too); a hint «↑ Providers» at the bottom (it takes no focus and speaks of a remote key). **Three
   marks:** the ring is focus; `surface3` is the choice that will run (as a selected row everywhere; `check`
-  only on its provider's tile); a green dot and «Connected» in the second line's place is the node the tunnel
+  only on its provider's tile); a green dot and «Connected» (in a proxy mode «Proxy», TV168) in the second line's place is the node the tunnel
   runs through (its protocol is in Info). Under Auto chosen and Amsterdam 1 connected, both are visible.
 - **K33 options and delete (the person's review, 2026-11-19: «a server cannot be deleted on the TV»; a second round the
   same day; TV50–TV58):** the way in is a long OK. On a server of the user's own — a long OK on the row, and

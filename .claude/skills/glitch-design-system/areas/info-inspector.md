@@ -39,7 +39,7 @@ details are Details in the status bar, support is Settings › About › Support
 | 6 | Share, app names visible | IP4, IM6 |
 | 7 | Share, app names hidden | IP5, IM7 |
 | 8 | Routing Inspector, outcome filter | IP6, IM8 |
-| 9 | Proxy mode, the address and the credentials | IP7, IM9 |
+| 9 | Proxy mode, the address and the credentials | IP7, IM15 |
 
 Step rules:
 
@@ -107,13 +107,13 @@ Step rules:
    outcomes' colours: the colour stays with the records. A tab with no records is the table's head and under
    it the line «No connections» (K24). On the desktop it is Mihomo with the RULE column (IP6); on the phone
    the tabs are a line of their own across the column over the search (IM8).
-9. **Proxy mode** (IP7, IM9; B-0030, K22, the rows are drafts). When the mode is not VPN (K15), Info shows the
+9. **Proxy mode** (IP7, IM15; B-0030, K22, the rows are drafts). When the mode is not VPN (K15), Info shows the
    proxy's address as the same F1 link · code as under the mascot on Home (K9) and keeps no copy of the login and
    the password: the link opens the same panel — address, login, password and «Copy as URL» (the F12 drawer on the
    desktop, the F6 sheet on the phone; SS8, SM13). Advanced (IP7, System proxy): at the strip's right edge, in
    place of «Connected», a «Proxy» slot and the address, like IPv4; the table gives no height, the server's name
-   gives width. Phone (IM9, Proxy): the connection card's first row is the label «Proxy» and the address as its
-   value; without a connection «-». Rejected: a second strip and a section with the credentials (the first
+   gives width. Phone (IM15, Proxy; approved 2026-12-22, #34): the card's header reads «Proxy» in place of «Connected», in
+   its green, and its first row is «Address» with the address; without a connection «Proxy not running» and «-». Rejected: a second strip and a section with the credentials (the first
    drawing) — the same secret in two places, and a password always on a screen that is shared to send logs.
 
 K-card rules of the flow (from the cards in `design/cross-platform/cards/K22-connection-info.jsx` to

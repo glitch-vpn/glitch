@@ -1,4 +1,4 @@
-// Area: settings | NM1–NM62 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM46, NM48–NM64 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences, the Telegram group. The page and the pushed screen are
 // system/settings-pages.jsx.
 
@@ -82,8 +82,8 @@ Object.assign(XP.screens, {
 
   // The connection mode (K15, B-0030): simple's Connection tab holds it alone; advanced keeps its connection rows
   // under it; the phone's CONNECTION starts with it. In a proxy mode the Proxy row opens the proxy's panel: the F12
-  // drawer on the desktop, the F6 sheet on the phone.
-  NM47: () => <MobileSettings section="Connection" mode="proxy" />,
+  // drawer on the desktop, the F6 sheet on the phone. The kill switch's row stands only while Android blocks (NM50, #34).
+  NM64: () => <MobileSettings section="Connection" mode="proxy" />,
   NM49: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet copied="password" />} />,
   NM48: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet />} dialog={<AuthOffDialog />} />,
   // NM63: the port another app holds, said on its row in the panel (#34).

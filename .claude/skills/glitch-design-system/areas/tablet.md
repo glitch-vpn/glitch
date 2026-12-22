@@ -69,7 +69,7 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
   Home (K3): the mascot at 60 % and not pressable, the empty state with «Add configuration» in main, no shelf
   (TB9).
 - **K36 server row, favourite and ping:** the row is K11's row, 56: the flag, the name over K8's protocol (or
-  over «Connected» with a green dot at the tunnel's node), the ping and two F1 ghost icon-btns 32, 16
+  over «Connected» — in a proxy mode «Proxy» (TB38) — with a green dot at the tunnel's node), the ping and two F1 ghost icon-btns 32, 16
   apart — ★ favourite and `pulse` ping of this server (B-0471, B-0472). They show on every row: a finger has
   no focus that would reveal them, as on the TV. The ★ of a non-favourite is the outline `star_outline`, a
   favourite's the filled `star` (K33). At rest the outline and the pulse are `muted-fg`, a favourite's filled
