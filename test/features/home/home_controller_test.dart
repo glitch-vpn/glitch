@@ -4033,20 +4033,21 @@ void main() {
       expect(vpn.connected!.single.rawLink, servers.first.rawLink);
     });
 
-    for (final refusal in const [
-      AlwaysOnRequiresTunnel(),
-      KillSwitchBlocksProxy(),
+    for (final (refusal, afterHandover) in const [
+      (AlwaysOnRequiresTunnel(), true),
+      (KillSwitchBlocksProxy(), false),
+      (KillSwitchBlocksProxy(), true),
     ]) {
       test(
-        '${refusal.runtimeType} over a running VPN returns the choice to its '
-        'server',
+        '${refusal.runtimeType} ${afterHandover ? 'after' : 'before'} the '
+        'handover, over a running VPN, returns the choice to its server',
         () async {
           final servers = await connectedThroughFirstOfTwo();
           await settings().setConnectionMode(ConnectionMode.proxy);
-          if (refusal is KillSwitchBlocksProxy) {
-            vpn.refusalBeforeHandover = refusal;
-          } else {
+          if (afterHandover) {
             vpn.swapFailure = refusal;
+          } else {
+            vpn.refusalBeforeHandover = refusal;
           }
 
           final result = await controller().selectServer(servers.last.id);

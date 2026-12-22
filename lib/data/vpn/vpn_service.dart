@@ -918,7 +918,8 @@ class VpnService {
   /// (`docs/map/vpn.md`, *A reconnect is one replace*).
   ///
   /// [confirmStart] is asked last, with nothing left to wait for before the
-  /// core. False starts nothing, which is [Ok].
+  /// core. False starts nothing, which is [Ok]. A traffic block that came on
+  /// while it was asked still refuses a proxy.
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
@@ -1127,8 +1128,8 @@ class VpnService {
           }
         }
       }
-      if (killSwitchBlocksProxy()) return const Err(KillSwitchBlocksProxy());
       if (await declined() case final answer?) return answer;
+      if (killSwitchBlocksProxy()) return const Err(KillSwitchBlocksProxy());
       await _core.connect(
         engine: engine,
         config: config,

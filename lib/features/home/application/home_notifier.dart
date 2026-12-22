@@ -1441,6 +1441,7 @@ class HomeController extends _$HomeController {
       switch (answer) {
         case Err(failure: AlwaysOnRequiresTunnel())
             when startAccepted && _sessionIsUp:
+        case Err(failure: KillSwitchBlocksProxy()) when startAccepted:
         case Err(failure: ReplaceRefused() || SwitchFailed()):
           active.replaceRefused();
         case Err(failure: SwitchUnconfirmed(:final requestId)):
