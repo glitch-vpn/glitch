@@ -204,7 +204,9 @@ void main() {
     await tester.tap(
       find.descendant(
         of: passwordRow,
-        matching: findIconButton(words.accessibility.copy),
+        matching: findIconButton(
+          '${words.accessibility.copy}: ${words.hotspot.password}',
+        ),
       ),
     );
     await tester.pump();
