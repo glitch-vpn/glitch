@@ -171,6 +171,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   or a shortcut that says other than the state only draws it again (`QuickActionsPolicy.stale`, `requested`), and touches
   no VPN. Android starts the process for that press and says `onStartListening` first, where the tile is drawn right, so
   a press within a second of a new process's first drawing is judged by the one it corrected (`pressedOldDrawing`).
+  `GlitchApplication` draws both as each process starts: a process that died announced no phase, and Android, restarting a
+  bound tile after a crash, does not tell it to listen, so the shade would keep saying on and the first press would only
+  correct it. Where Android restarts nothing, the drawing stands until a press starts a process, as after a force stop.
   **A press asks for the consent only once it is a connect.** `VpnService.prepare` takes the VPN over from another app
   when the consent is on record, so `QuickActionsPolicy.press` and `requested` return what the press wants and
   `PressRunner` calls `prepare` for `Press.Connect` alone; no other code in the tile or the shortcut calls it. Without the
