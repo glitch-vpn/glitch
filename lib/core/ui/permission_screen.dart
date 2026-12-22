@@ -34,6 +34,7 @@ class PermissionScreen extends StatelessWidget {
     required this.notNowLabel,
     required this.onContinue,
     required this.onNotNow,
+    this.tvBackLabel,
     this.body,
     super.key,
   });
@@ -51,6 +52,9 @@ class PermissionScreen extends StatelessWidget {
   final String notNowLabel;
   final VoidCallback onContinue;
   final VoidCallback onNotNow;
+
+  /// The television's band's way back, where Back leads; Home when null.
+  final String? tvBackLabel;
 
   /// What the screen is about, between the line and what comes next.
   final Widget? body;
@@ -307,7 +311,7 @@ class _TvPermissionState extends State<_TvPermission> {
     final reach = TvLayout.focusRoom * metrics.scale;
     final body = screen.body;
     return TvScreen(
-      backLabel: context.t.navigation.home,
+      backLabel: screen.tvBackLabel ?? context.t.navigation.home,
       title: screen.title,
       child: TvFocusRoom(
         child: SingleChildScrollView(

@@ -150,6 +150,12 @@ void main() {
     );
   }
 
+  /// Continue on the disclosure the VPN access row opens.
+  Future<void> continueDisclosure(WidgetTester tester) async {
+    await tester.tap(find.text(_labels.common.kContinue));
+    await pumpFrames(tester);
+  }
+
   testWidgets('both switches off draws no permission', (tester) async {
     await pumpBlock(tester);
 
@@ -209,6 +215,7 @@ void main() {
     expect(drawn.trail, GlitchRowTrail.external);
     await tester.tap(find.text(words.vpnAccess.notAllowed));
     await pumpFrames(tester);
+    await continueDisclosure(tester);
 
     expect(consents.vpnConsentsRequested, 1);
     expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
@@ -226,6 +233,7 @@ void main() {
       find.text(_labels.settings.autostart.vpnAccess.notAllowed),
     );
     await pumpFrames(tester);
+    await continueDisclosure(tester);
 
     expect(consents.vpnConsentsRequested, 1);
     expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
@@ -248,6 +256,7 @@ void main() {
     expect(find.text(_labels.settings.autostart.unreadable), findsOneWidget);
     await tester.tap(find.text(_labels.settings.autostart.unreadable));
     await pumpFrames(tester);
+    await continueDisclosure(tester);
     expect(consents.vpnConsentsRequested, 1);
   });
 
@@ -294,6 +303,7 @@ void main() {
     expect(find.text(_labels.settings.autostart.unreadable), findsOneWidget);
     await tester.tap(find.text(_labels.settings.autostart.unreadable));
     await pumpFrames(tester);
+    await continueDisclosure(tester);
     expect(consents.vpnConsentsRequested, 1);
   });
 
@@ -327,6 +337,7 @@ void main() {
     expect(find.text(_labels.settings.autostart.unreadable), findsOneWidget);
     await tester.tap(find.text(_labels.settings.autostart.unreadable));
     await pumpFrames(tester);
+    await continueDisclosure(tester);
     expect(consents.vpnConsentsRequested, 1);
   });
 
