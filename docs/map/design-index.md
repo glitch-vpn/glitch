@@ -221,7 +221,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SS47** `design/cross-platform/screens/S-switch.jsx:52` — S Server selection · Desktop · simple · Power Comet and Reduce motion: the closed green contour stands, «Switching» under it; proposal #840
 - **SP1** `design/cross-platform/screens/S-desktop-servers.jsx:79` — S Server selection · Desktop · advanced · Home, not connected; built test/golden/goldens/advanced_home_favourites_dark.png
 - **SP2** `design/cross-platform/screens/S-desktop-servers.jsx:80` — S Server selection · Desktop · advanced · Home, connected; built test/golden/goldens/advanced_home_connected_dark.png
-- **SP32** `design/cross-platform/screens/S-desktop-servers.jsx:82` — S Server selection · Desktop · advanced · Home, connected, an IPv6 address written out in full: two lines, never cut; proposal #828
+- **SP32** `design/cross-platform/screens/S-desktop-servers.jsx:82` — S Server selection · Desktop · advanced · Home, connected, an IPv6 address written out in full: two lines, never cut; approved 2026-12-22 #828
 - **SP14** `design/cross-platform/screens/S-desktop-servers.jsx:109` — S Server selection · Desktop · advanced · Power Comet and Reduce motion, Home, not connected; built test/golden/goldens/reduce_motion_home_advanced_disconnected_dark.png
 - **SP15** `design/cross-platform/screens/S-desktop-servers.jsx:110` — S Server selection · Desktop · advanced · Power Comet and Reduce motion, Home, connecting; built test/golden/goldens/reduce_motion_home_advanced_connecting_dark.png
 - **SP16** `design/cross-platform/screens/S-desktop-servers.jsx:111` — S Server selection · Desktop · advanced · Power Comet and Reduce motion, Home, connected; built test/golden/goldens/reduce_motion_home_advanced_connected_dark.png
@@ -248,8 +248,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SP27** `design/cross-platform/screens/S-desktop-edit-config.jsx:35` — S Server selection · Desktop · advanced · Edit config saved on the connected server: toast «Applies on next connection» with Reconnect; approved 2026-12-09 B-0691
 - **SP28** `design/cross-platform/screens/S-desktop-servers.jsx:166` — S Server selection · Desktop · advanced · Home, not connected, the kill switch holds: the line 16 after the state in the details; built test/golden/goldens/home_kill_switch_held_advanced_dark.png
 - **SP29** `design/cross-platform/screens/S-proxy.jsx:17` — S Server selection · Desktop · advanced · Home, Proxy mode, not connected: «Proxy not running» in the details, the mode chip with no address; approved 2026-12-17 #34
-- **SP31** `design/cross-platform/screens/S-proxy.jsx:20` — S Server selection · Desktop · advanced · Home, System proxy mode, connected: the session's facts whole, the address beside the mode chip; proposal #828
-- **SP33** `design/cross-platform/screens/S-proxy.jsx:21` — S Server selection · Desktop · advanced · Home, System proxy mode, not connected, the kill switch holds: its line wraps under the state, and the values are whole; proposal #828
+- **SP31** `design/cross-platform/screens/S-proxy.jsx:20` — S Server selection · Desktop · advanced · Home, System proxy mode, connected: the session's facts whole, the address beside the mode chip; approved 2026-12-22 #828
+- **SP33** `design/cross-platform/screens/S-proxy.jsx:21` — S Server selection · Desktop · advanced · Home, System proxy mode, not connected, the kill switch holds: its line wraps under the state, and the values are whole; approved 2026-12-22 #828
 - **SP30** `design/cross-platform/screens/S-switch.jsx:53` — S Server selection · Desktop · advanced · The selected row and «Switching to Drexel» in the details identify the requested server.; approved 2026-12-17 #840
 - **SM9** `design/cross-platform/screens/S-phone-servers.jsx:74` — S Server selection · Mobile · Home, launch; unmarked
 - **SM1** `design/cross-platform/screens/S-phone-servers.jsx:65` — S Server selection · Mobile · Home, not connected; built test/golden/goldens/home_select_server_mobile_dark.png
@@ -331,7 +331,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NS12** `design/cross-platform/screens/N-desktop-settings.jsx:334` — N Settings · Desktop · simple · Connection mode, Proxy; approved 2026-12-22 #34
 - **NS13** `design/cross-platform/screens/N-desktop-settings.jsx:341` — N Settings · Desktop · simple · Proxy panel; approved 2026-12-17 #34
 - **NS31** `design/cross-platform/screens/N-desktop-settings.jsx:385` — N Settings · Desktop · simple · Proxy panel, the port in use — the field’s ring and the row’s second line in danger; approved 2026-12-17 #34
-- **NS36** `design/cross-platform/screens/N-desktop-settings.jsx:394` — N Settings · Desktop · simple · Proxy panel, the password left out what it cannot hold — the message line says what it takes; proposal #828
+- **NS36** `design/cross-platform/screens/N-desktop-settings.jsx:394` — N Settings · Desktop · simple · Proxy panel, the password left out what it cannot hold — the message line says what it takes; approved 2026-12-22 #828
 - **NS30** `design/cross-platform/screens/N-desktop-settings.jsx:370` — N Settings · Desktop · simple · Connection mode, Proxy with the kill switch on — «Kill switch blocks the proxy» as the mode row’s second line; approved 2026-12-17 #34
 - **NS35** `design/cross-platform/screens/N-desktop-settings.jsx:348` — N Settings · Desktop · simple · Connection mode, System proxy — the same line under it; approved 2026-12-22 #34
 - **NS14** `design/cross-platform/screens/N-desktop-settings.jsx:404` — N Settings · Desktop · simple · Wi-Fi hotspot; built test/golden/goldens/hotspot_switch_on_simple_dark.png
@@ -446,7 +446,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NM64** `design/cross-platform/screens/N-phone-settings.jsx:86` — N Settings · Mobile · Connection mode, Proxy; approved 2026-12-22 #34
 - **NM49** `design/cross-platform/screens/N-phone-settings.jsx:87` — N Settings · Mobile · Proxy panel; approved 2026-12-17 #34
 - **NM63** `design/cross-platform/screens/N-phone-settings.jsx:90` — N Settings · Mobile · Proxy panel, the port in use; approved 2026-12-17 #34
-- **NM65** `design/cross-platform/screens/N-phone-settings.jsx:92` — N Settings · Mobile · Proxy panel, the password left out what it cannot hold — the message line says what it takes; proposal #828
+- **NM65** `design/cross-platform/screens/N-phone-settings.jsx:92` — N Settings · Mobile · Proxy panel, the password left out what it cannot hold — the message line says what it takes; approved 2026-12-22 #828
 - **NM48** `design/cross-platform/screens/N-phone-settings.jsx:88` — N Settings · Mobile · Turning Auth off; approved 2026-12-17 #34
 - **NM50** `design/cross-platform/screens/N-phone-settings.jsx:93` — N Settings · Mobile · Android: block without VPN; approved 2026-12-17 #34
 - **NM62** `design/cross-platform/screens/N-phone-settings.jsx:95` — N Settings · Mobile · Kill switch — not connected: the row has no value, ↗ still opens Android’s VPN settings, after the VPN consent where it is missing (OM21); approved 2026-12-22 #892
@@ -455,7 +455,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TV41** `design/cross-platform/screens/N-tv-settings.jsx:24` — N Settings · Android TV · The Mihomo licence, a screen under the list — D-pad: on the text, ↑↓ scroll; ↑ at the start of the text — «Licences» in the bar; Back — the list on Mihomo; built test/golden/goldens/tv_settings_tv41_dark.png
 - **TV165** `design/cross-platform/screens/N-tv-settings.jsx:6` — N Settings · Android TV · About, the Telegram group — its address written out after the versions, to read, with no focus (a TV has no browser to hand it to); the D-pad on Collect diagnostics, ↑↓ the rows as in TV27; approved 2026-12-09 B-0687
 - **TB19** `design/cross-platform/screens/N-tablet-settings.jsx:23` — N Settings · Tablet · Settings › Connection, Proxy — the Proxy row opened the proxy panel in the touch drawer on the right; copying the login was confirmed by the button itself; ×, a tap on the scrim or the system back close it; approved 2026-12-17 #34
-- **TB40** `design/cross-platform/screens/N-tablet-settings.jsx:25` — N Settings · Tablet · Proxy panel, the login left out what it cannot hold — the message line says what it takes; proposal #828
+- **TB40** `design/cross-platform/screens/N-tablet-settings.jsx:25` — N Settings · Tablet · Proxy panel, the login left out what it cannot hold — the message line says what it takes; approved 2026-12-22 #828
 - **TB18** `design/cross-platform/screens/N-tablet-settings.jsx:30` — N Settings · Tablet · Settings › About, Open-source licences — the list in the drawer on the right, rows of 56; a tap on a row opens the text in the same drawer with ←; unmarked
 - **TB36** `design/cross-platform/screens/N-tablet-settings.jsx:38` — N Settings · Tablet · About, the Telegram group; approved 2026-12-09 B-0687
 - **US1** `design/cross-platform/screens/U-desktop-notifications.jsx:7` — U Notifications · Desktop · simple · A provider’s announcement; built test/golden/goldens/notification_centre_announcements_simple_dark.png

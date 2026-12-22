@@ -37,7 +37,7 @@ const keepFrame = (id, label) => ({ id, label: 'Kill switch, the keep — ' + la
 // The proxy modes (K15, #34), approved 2026-12-17, or on the later day given.
 const proxyFrame = (id, label, day = 17) => ({ id, label, status: `approved 2026-12-${day} #34` });
 // A login or a password that left a character out of what was typed (K15, #828).
-const leftOutFrame = (id, field) => ({ id, label: `Proxy panel, the ${field} left out what it cannot hold — the message line says what it takes`, status: 'proposal #828' });
+const leftOutFrame = (id, field) => ({ id, label: `Proxy panel, the ${field} left out what it cannot hold — the message line says what it takes`, status: 'approved 2026-12-22 #828' });
 const settings = {
   id: 'N',
   name: 'Settings',

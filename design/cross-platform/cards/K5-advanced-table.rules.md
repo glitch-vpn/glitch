@@ -32,7 +32,7 @@ Status: approved 2026-11-30 B-0595
 - The label is label-s muted-fg, the value code. With no connection — «-» in muted-fg; connected — values in fg, the protocol as in
   K8: «vless xhttp», vless in the K8 colour, one space, xhttp in muted-fg.
 
-## Details column: the session's facts whole at 1180 × 730 (a proposal, #828)
+## Details column: the session's facts whole at 1180 × 730 (the person, approved 2026-12-22, #828)
 
 - 1180 × 730 is the window's default and its smallest size, and there the column has 449 above a full SUBSCRIPTIONS footer and the
   mode's line (K4). Every value stands whole in it, in every mode and state, with nothing to scroll to: SP2 and SP5

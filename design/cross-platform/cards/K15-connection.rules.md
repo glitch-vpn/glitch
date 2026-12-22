@@ -62,9 +62,9 @@ Status: approved 2026-12-09 B-0186
   opens and when the field loses focus, unless its own session holds it. A taken port is stored all the same, since the
   other app may be gone by the next Connect, and the app never moves to another port by itself: the apps set to this
   one would lose it.
-- What Login and Password take (a proposal, #828): A–Z, a–z, 0–9 and - . _ ~, the characters a URL leaves as
+- What Login and Password take (the person, approved 2026-12-22, #828): A–Z, a–z, 0–9 and - . _ ~, the characters a URL leaves as
   they are, so «Copy as URL» (K22) and the value typed by hand agree. A field that leaves a character out says so on its message line, F2's warning: «Latin letters, digits and
-  - . _ ~» in warning-fg and the ring in warning-mark (NS36, NM65, TB40). A warning, not an error: the value it holds is good and
+  - . _ ~», in Russian «Латинские буквы, цифры и - . _ ~», in warning-fg and the ring in warning-mark (NS36, NM65, TB40). A warning, not an error: the value it holds is good and
   is saved. The line stays when the field loses focus, so whoever types looking at the keys still meets it, and goes when
   the field is entered again, with a new password, or as the panel closes. Its 16 are reserved under both fields, so
   nothing moves. Rejected: the words always there — two equal lines in a panel whose values are generated, read by people who never type

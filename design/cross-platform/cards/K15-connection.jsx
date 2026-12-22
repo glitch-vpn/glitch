@@ -163,7 +163,7 @@ XP.specs.K15 = () => (
           <ProxySettings density="desktop" portError={PROXY.portInUse} />
         </Stage>
       </Specimen>
-      <Specimen caption="Proxy panel · phone — the login, then the password, left a character out (a proposal, #828)">
+      <Specimen caption="Proxy panel · phone — the login, then the password, left a character out (approved 2026-12-22, #828)">
         <Stage width={PHONE_COLUMN * 2 + 56} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: PHONE_COLUMN }}><ProxySettings leftOut="login" /></div>
