@@ -29,6 +29,8 @@ const PROXY = {
   password: 'Password',
   portInUse: 'Port in use by another app',
   portRange: 'From 1024 to 65535',
+  // What a login and a password may hold, said once a character was left out.
+  characters: 'Latin letters, digits and - . _ ~',
   // Android's own lockdown: its «Block connections without VPN» keeps a proxy's traffic from leaving.
   blocked: 'Block connections without VPN is on',
   // Windows' kill switch (K15, B-0186) lets out the VPN service alone, and a proxy runs in the app.
@@ -145,11 +147,12 @@ function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'ph
 }
 
 // A value the user types and an app is given: an F19 value row, the label on its line with the row's actions at the
-// right end, 8 under it the F2 one-line field in code across the row with its message line.
+// right end, 8 under it the F2 one-line field in code across the row with its message line, always reserved. `message`:
+// the field left a character out, F2's warning — the value it holds is good and is saved.
 function ProxyValueRow({ label, value, actions, message = '' }) {
   return (
     <SettingsGroupValueRow label={label} actions={actions} control>
-      <Field type="config" singleLine state={message ? 'error' : 'filled'} value={value} message={message} />
+      <Field type="config" singleLine state={message ? 'warning' : 'filled'} value={value} message={message} />
     </SettingsGroupValueRow>
   );
 }
@@ -159,21 +162,26 @@ function ProxyValueRow({ label, value, actions, message = '' }) {
 // the moment needs another than the sample's.
 const PORT_FIELD = { width: 96, flexShrink: 0 };
 
+// What the fields hold after «ivan@home» and «P@ssw0rd!» were typed.
+const PROXY_LEFT_OUT = { login: 'ivanhome', password: 'Pssw0rd' };
+
 // The panel's body, one content in every container and at both depths: one F19 block. Port, its field at the row's end;
 // Auth, on by default; with it on, Login (copy) and Password (regenerate, copy). In System proxy (`mode`) Port stands alone
 // (proxyAsksLogin), and what was set for Proxy is kept. No footer: a field is written when it
-// loses focus, a choice at once. `copied`: 'login' or 'password'; `portError`: the port's message.
-function ProxySettings({ density = 'phone', mode = 'proxy', auth = true, copied = null, port = PROXY_SAMPLE.port, portError = '' }) {
+// loses focus, a choice at once. `copied`: 'login' or 'password'; `portError`: the port's message; `leftOut`: the field,
+// 'login' or 'password', that left a character out of what was typed.
+function ProxySettings({ density = 'phone', mode = 'proxy', auth = true, copied = null, port = PROXY_SAMPLE.port, portError = '', leftOut = null }) {
+  const credential = (id) => (leftOut === id ? { value: PROXY_LEFT_OUT[id], message: PROXY.characters } : { value: PROXY_SAMPLE[id] });
   const login = proxyAsksLogin(mode, auth);
   return (
     <SettingsGroup>
       <SettingsGroupRow density={density} label={PROXY.port} description={portError || undefined} tone="var(--danger-fg)" control={<Field type="config" singleLine messageLine={false} state={portError ? 'error' : 'filled'} value={port} style={PORT_FIELD} />} />
       {mode !== 'system' && <SettingsGroupRow density={density} label={PROXY.auth.label} control={<Toggle on={auth} />} />}
-      {login && <ProxyValueRow label={PROXY.login} value={PROXY_SAMPLE.login} actions={<IconBtn icon="copy" copied={copied === 'login'} />} />}
+      {login && <ProxyValueRow label={PROXY.login} {...credential('login')} actions={<IconBtn icon="copy" copied={copied === 'login'} />} />}
       {login && (
         <ProxyValueRow
           label={PROXY.password}
-          value={PROXY_SAMPLE.password}
+          {...credential('password')}
           actions={
             <>
               <IconBtn icon="reset" />

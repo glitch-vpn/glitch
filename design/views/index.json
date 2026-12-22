@@ -756,6 +756,7 @@
         "cards/K15-connection.jsx",
         "cards/K16-routing-outcomes.jsx",
         "cards/K16-routing-standard.jsx",
+        "cards/K16-routing-groups.jsx",
         "cards/K19-dns.jsx",
         "cards/K20-about.jsx",
         "cards/K21-phone-routing.jsx",

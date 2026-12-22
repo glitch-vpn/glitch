@@ -390,6 +390,15 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
 
+  // The password left out what it cannot hold (K15, #828): «P@ssw0rd!» was typed.
+  NS36: () => (
+    <SettingsWindow tab="connection" drawer={<ProxyDrawer leftOut="password" />}>
+      <SettingsPage>
+        <ConnectionTab mode="proxy" />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+
   // The Wi-Fi hotspot's switch (K15, K37, B-0486, Windows): the mode block's last row. On — the rail gains the
   // hotspot's screen; where Windows offers no hotspot the toggler is locked off with the reason.
   NS14: () => (
