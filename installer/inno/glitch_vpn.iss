@@ -685,8 +685,8 @@ begin
   begin
     StopService;
     Log('Service exists — updating binPath, display name and description');
-    Exec(ServiceControlTool, 'config ' + SERVICE_NAME + ' binPath= "\"' + BinPath + '\""',
-         '', SW_HIDE, ewWaitUntilTerminated, RC);
+    RunAndLog(ServiceControlTool, 'config ' + SERVICE_NAME + ' binPath= "\"' + BinPath + '\""',
+      'sc config ' + SERVICE_NAME + ' binPath');
     Exec(ServiceControlTool,
          'config ' + SERVICE_NAME + ' DisplayName= "{#ServiceDisplayName}"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
@@ -697,12 +697,12 @@ begin
   else
   begin
     Log('Creating service ' + SERVICE_NAME);
-    Exec(ServiceControlTool,
-         'create ' + SERVICE_NAME +
-         ' binPath= "\"' + BinPath + '\""' +
-         ' start= auto obj= LocalSystem' +
-         ' DisplayName= "{#ServiceDisplayName}"',
-         '', SW_HIDE, ewWaitUntilTerminated, RC);
+    RunAndLog(ServiceControlTool,
+      'create ' + SERVICE_NAME +
+      ' binPath= "\"' + BinPath + '\""' +
+      ' start= auto obj= LocalSystem' +
+      ' DisplayName= "{#ServiceDisplayName}"',
+      'sc create ' + SERVICE_NAME);
     Exec(ServiceControlTool,
          'description ' + SERVICE_NAME + ' "{#ServiceDescription}"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
@@ -728,7 +728,14 @@ begin
     'sc sdset ' + SERVICE_NAME + ' start for interactive users');
 
   Log('Starting service ' + SERVICE_NAME);
-  Exec(ServiceControlTool, 'start ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
+  { A service that was not created does not start either, so this one answer tells
+    of both. }
+  if not Exec(ServiceControlTool, 'start ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC) or (RC <> 0) then
+  begin
+    Log('Starting service ' + SERVICE_NAME + ' failed: ' + IntToStr(RC));
+    if not WizardSilent then
+      MsgBox(FmtMessage(SetupMessage(msgErrorFunctionFailed), ['sc start ' + SERVICE_NAME, IntToStr(RC)]), mbError, MB_OK);
+  end;
 end;
 
 // ---------------------------------------------------------------------------
