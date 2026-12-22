@@ -70,11 +70,27 @@ void main() {
     );
   });
 
+  test('hears the runner tell of a setting taken', () async {
+    final proxy = PlatformSystemProxy(isWindows: true);
+    var told = 0;
+    final notices = proxy.onTaken.listen((_) => told++);
+    Future<void> tell() => messenger.handlePlatformMessage(
+      systemProxyChannel.name,
+      systemProxyChannel.codec.encodeMethodCall(const MethodCall('taken')),
+      null,
+    );
+    await tell();
+    await pumpEventQueue();
+    expect(told, 1);
+    await notices.cancel();
+  });
+
   test('off Windows nothing is asked of the runner', () async {
     answerWith(() => {'outcome': 'done', 'code': 0});
     final proxy = PlatformSystemProxy(isWindows: false);
     expect(await proxy.point(10808), isA<SystemProxyUnsupported>());
     expect(await proxy.restore(), isA<SystemProxyUnsupported>());
+    expect(await proxy.onTaken.isEmpty, isTrue);
     expect(calls, isEmpty);
   });
 }

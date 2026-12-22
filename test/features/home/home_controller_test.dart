@@ -4199,6 +4199,33 @@ void main() {
       },
     );
 
+    test('a System proxy whose setting was taken reads as a plain proxy, and '
+        'still gives way to one with a login', () async {
+      await connectedThroughFirstOfTwo();
+      // System proxy is kept only on Windows.
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      vpn.reportsSteps = true;
+      container.listen(connectionPhaseProvider, (_, _) {});
+      await settings().setConnectionMode(ConnectionMode.systemProxy);
+      await controller().reconnect();
+      await pumpEventQueue();
+      expect(
+        container.read(runningProxyProvider)?.mode,
+        ConnectionMode.systemProxy,
+      );
+
+      vpn.takeSystemProxy();
+
+      expect(container.read(runningProxyProvider)?.mode, ConnectionMode.proxy);
+      expect(controller().modeStartsSession(ConnectionMode.proxy), isTrue);
+      expect(controller().modeStartsSession(ConnectionMode.vpn), isTrue);
+      expect(
+        controller().modeStartsSession(ConnectionMode.systemProxy),
+        isFalse,
+      );
+    });
+
     test('a proxy being prepared is not read as the VPN before it', () async {
       await connectedThroughFirstOfTwo();
       await controller().disconnect();

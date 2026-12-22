@@ -20,15 +20,13 @@
 
 #include <algorithm>
 #include <chrono>
-#include <condition_variable>
 #include <cstdlib>
 #include <cstring>
-#include <deque>
 #include <filesystem>
 #include <future>
-#include <mutex>
 #include <thread>
 
+#include "proxy_thread.h"
 #include "utils.h"
 
 namespace {
@@ -47,6 +45,11 @@ constexpr char kKeepSignInEntrySwitch[] = "--keep-system-proxy-sign-in=";
 constexpr wchar_t kSavedProxyKey[] = L"Software\\Glitch\\SystemProxy";
 constexpr wchar_t kSavedProxyValue[] = L"Saved";
 
+// Windows keeps the account's proxy in it and in its key Connections. Other
+// programs write either.
+constexpr wchar_t kInternetSettingsKey[] =
+    L"Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings";
+
 // Volatile, made before the record: Windows drops it when the account's registry
 // unloads at the end of its last session, and when Windows stops.
 constexpr wchar_t kThisSignInKey[] = L"Software\\Glitch\\SystemProxy\\ThisSignIn";
@@ -64,6 +67,7 @@ constexpr DWORD kTurnMilliseconds = 5000;
 // kEndSessionMilliseconds in flutter_window.cpp.
 constexpr DWORD kTurnMillisecondsAtSessionEnd = 500;
 constexpr DWORD kRetryMilliseconds = 250;
+constexpr DWORD kLookAgainMilliseconds = 3000;
 constexpr DWORD kDesktopShellMilliseconds = 5000;
 constexpr DWORD kDesktopShellCheckMilliseconds = 50;
 constexpr DWORD kSentMessageMilliseconds = 20;
@@ -678,40 +682,15 @@ OwnSystemProxy& ThisAccount() {
   return own;
 }
 
-// Runs what it is given on one thread of its own, in order.
-class ProxyThread {
- public:
-  ProxyThread() {
-    std::thread([this] { Run(); }).detach();
-  }
-
-  void Post(std::function<void()> call) {
-    {
-      std::lock_guard<std::mutex> lock(mutex_);
-      calls_.push_back(std::move(call));
-    }
-    posted_.notify_one();
-  }
-
- private:
-  void Run() {
-    for (;;) {
-      std::unique_lock<std::mutex> lock(mutex_);
-      posted_.wait(lock, [this] { return !calls_.empty(); });
-      const auto call = std::move(calls_.front());
-      calls_.pop_front();
-      lock.unlock();
-      call();
-    }
-  }
-
-  std::mutex mutex_;
-  std::condition_variable posted_;
-  std::deque<std::function<void()>> calls_;
-};
-
 ProxyThread& ThisProxyThread() {
-  static auto& thread = *new ProxyThread;
+  static auto& thread = *[] {
+    auto* const made = new ProxyThread(ThisAccount().proxy, HKEY_CURRENT_USER,
+                                       kInternetSettingsKey, kLookAgainMilliseconds);
+    std::thread([made] {
+      for (;;) made->RunOnce();
+    }).detach();
+    return made;
+  }();
   return thread;
 }
 
@@ -744,6 +723,8 @@ void WatchSystemProxy(const ProcessIdentity& app) {
 
 void PointSystemProxy(int port, SystemProxyAnswer answer) {
   ThisProxyThread().Post([port, answer = std::move(answer)] {
+    // First, so that no change after the point is missed.
+    ThisProxyThread().WatchSetting();
     answer(ThisAccount().proxy.Point(port));
   });
 }
@@ -751,6 +732,11 @@ void PointSystemProxy(int port, SystemProxyAnswer answer) {
 void RestoreSystemProxy(SystemProxyAnswer answer) {
   ThisProxyThread().Post(
       [answer = std::move(answer)] { answer(ThisAccount().proxy.Restore()); });
+}
+
+void ListenForSystemProxyTaken(std::function<void()> taken) {
+  ThisProxyThread().Post(
+      [taken = std::move(taken)] { ThisProxyThread().Listen(taken); });
 }
 
 void HoldUntil(const std::future<void>& restored, ULONGLONG deadline) {

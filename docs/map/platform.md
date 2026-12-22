@@ -421,8 +421,8 @@ In System proxy the runner points Windows' per-user proxy at the app's port and 
 leaves a person without internet after the app is gone, so the decisions are plain code over interfaces
 (`windows/runner/system_proxy.cpp`), tested with the app dying after every single change, and Windows itself
 (WinINET, the registry, processes) is in `system_proxy_windows.cpp`. Dart is `lib/data/vpn/system_proxy.dart` over
-`io.github.glitchvpn/system_proxy`: `point(port)` and `restore()`. When each is called is `docs/map/vpn.md`, *System
-proxy follows the session*.
+`io.github.glitchvpn/system_proxy`: `point(port)`, `restore()` and the runner's own `taken`. When each is called is
+`docs/map/vpn.md`, *System proxy follows the session*.
 
 - **The order of a point**: refuse, touching nothing, where the app runs as another account than the desktop's or a policy
   forbids the change, a policy that cannot be read included; start the watcher, before the lock, since Explorer can take
@@ -457,6 +457,11 @@ proxy follows the session*.
   is excepted. Windows compares text and cannot tell an address from a name, while the core can: it sends this network's
   addresses direct itself (`localNetworksDirect`, tried on both engines through a router's page, 2026-12-22). A setting
   or a record with the longer list of builds of before 2026-12-23 is still ours to put back.
+- **The setting is watched while it is ours** (`proxy_thread.h`, `registry_changes.h`): Windows tells the proxy's thread
+  of a change under the account's `Internet Settings` key, the thread reads the setting, and where it is no longer ours
+  the runner calls `taken`, once. Our own writes come from the same thread and still point at us when it looks. Windows
+  keeps the notice through a sleep, so nothing asks again on resume. While the setting is held, a watch that could not
+  be set and a read that failed are tried again every three seconds, so a change is told late rather than never.
 - **A restore** touches a connection only while it points at our port. A script, automatic detection or an exceptions list
   changed since is kept; the exceptions are compared as a set, since Windows' own dialogs move `<local>` to the end. A
   connection that cannot be listed is never taken for a deleted one: its record stays. It does nothing while the process

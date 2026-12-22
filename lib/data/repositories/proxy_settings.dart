@@ -148,6 +148,13 @@ class SessionProxy {
        _storedLogin = null,
        assert(mode != ConnectionMode.vpn, 'a tunnel has no proxy');
 
+  /// A System proxy Windows no longer points at. Its listener asks for no login.
+  const SessionProxy.leftBySystem({required this.port})
+    : mode = ConnectionMode.proxy,
+      credentials = null,
+      _authenticationReported = true,
+      _storedLogin = null;
+
   const SessionProxy._stored(this.mode, this.port, this._storedLogin)
     : credentials = null,
       _authenticationReported = false;

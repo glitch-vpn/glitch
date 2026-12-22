@@ -39,6 +39,7 @@ class SystemProxySession {
   final VpnStatusUpdate Function() _coreStatus;
   final Future<void> Function() _stopCore;
   late final StreamSubscription<VpnStatusUpdate> _coreReports;
+  StreamSubscription<void>? _takenNotices;
 
   // Synchronous, as the core's own stream is, so [status] and the stream never
   // disagree.
@@ -53,6 +54,10 @@ class SystemProxySession {
   /// that session still runs.
   int? _replacedPort;
   var _replacedRuns = false;
+
+  /// Whether that session had lost the setting, so that it does not take the
+  /// setting back where the start is refused.
+  var _replacedTaken = false;
 
   var _handovers = 0;
 
@@ -82,6 +87,15 @@ class SystemProxySession {
   /// The wait for the restore that no point has followed yet.
   Future<void>? _restoring;
 
+  var _settingTaken = false;
+  final _settingTakenChanges = StreamController<bool>.broadcast(sync: true);
+
+  /// Whether another program or the person set Windows elsewhere under the
+  /// running session, which is then a proxy like any other.
+  bool get settingTaken => _settingTaken;
+
+  Stream<bool> get onSettingTakenChanged => _settingTakenChanges.stream;
+
   VpnStatusUpdate get status => _reported;
 
   Stream<VpnStatusUpdate> get onStatusChanged => _statuses.stream;
@@ -96,9 +110,11 @@ class SystemProxySession {
     if (!_startUnderway || !_replacedRuns) {
       _replacedRuns = _isUp(_coreStatus().status);
       _replacedPort = _replacedRuns ? _wantedPort : null;
+      _replacedTaken = _settingTaken;
     }
     final samePort = port != null && port == _replacedPort;
     if (_replacedPort != null && !samePort) _reportConnecting();
+    _setSettingTaken(samePort && _replacedTaken);
     _wantedPort = port;
     _startUnderway = true;
     _ending = false;
@@ -109,11 +125,14 @@ class SystemProxySession {
 
   /// The core's answer to the start of [handover]; nothing once another start
   /// has taken over. A refused one can leave the session before it running,
-  /// which Windows then points at again.
+  /// which Windows then points at again unless it had lost the setting.
   void startAnswered(int handover, {required bool accepted}) {
     if (!_startUnderway || handover != _handovers) return;
     _startUnderway = false;
-    if (!accepted) _wantedPort = _replacedRuns ? _replacedPort : null;
+    if (!accepted) {
+      _wantedPort = _replacedRuns ? _replacedPort : null;
+      _setSettingTaken(_wantedPort != null && _replacedTaken);
+    }
     _replacedRuns = false;
     _replacedPort = null;
     final core = _coreStatus();
@@ -133,7 +152,9 @@ class SystemProxySession {
 
   void dispose() {
     unawaited(_coreReports.cancel());
+    unawaited(_takenNotices?.cancel());
     unawaited(_statuses.close());
+    unawaited(_settingTakenChanges.close());
   }
 
   Future<void> _end() async {
@@ -181,6 +202,7 @@ class SystemProxySession {
     if (_ending || _refusal != null) return;
     if (awaitsAnswer) return _hold();
     if (port == null) return _report(update);
+    if (_settingTaken && _pointedPort != port) return _report(update);
     if (identical(update, _reported) && _pointedPort == port) return;
     _hold();
     unawaited(_point(port));
@@ -219,6 +241,11 @@ class SystemProxySession {
 
   Future<void> _point(int port) async {
     if (_closing != null) return;
+    _takenNotices ??= _setting.onTaken.listen((_) {
+      if (_confirmedPort == null) return;
+      _replacedTaken = true;
+      _setSettingTaken(true);
+    });
     final point = ++_pointsSent;
     final restoresBefore = _restoresSent;
     _pointedPort = port;
@@ -243,7 +270,17 @@ class SystemProxySession {
     if (sessionLeftIt || _startUnderway || core.status != VpnStatus.connected) {
       return;
     }
-    if (refusal == null) return _report(core);
+    if (refusal == null) {
+      _setSettingTaken(switch (outcome) {
+        SystemProxyNotOurs() => true,
+        SystemProxyDone() ||
+        SystemProxyPolicyForbids() ||
+        SystemProxyAnotherAccount() ||
+        SystemProxyFailed() ||
+        SystemProxyUnsupported() => false,
+      });
+      return _report(core);
+    }
 
     debugPrint('System proxy refused: $refusal');
     await _refuse();
@@ -290,9 +327,10 @@ class SystemProxySession {
       if (!isLatest()) return;
       _restoring = null;
       switch (outcome) {
-        case SystemProxyDone() ||
-            SystemProxyNotOurs() ||
-            SystemProxyUnsupported():
+        case SystemProxyNotOurs():
+          _restoreOwed = false;
+          if (_replacedPort != null) _replacedTaken = true;
+        case SystemProxyDone() || SystemProxyUnsupported():
           _restoreOwed = false;
         // What stood there is still saved, and the next end tries again.
         case SystemProxyPolicyForbids() ||
@@ -308,6 +346,12 @@ class SystemProxySession {
         if (isLatest()) _restoring = null;
       },
     );
+  }
+
+  void _setSettingTaken(bool taken) {
+    if (taken == _settingTaken || _settingTakenChanges.isClosed) return;
+    _settingTaken = taken;
+    _settingTakenChanges.add(taken);
   }
 
   void _report(VpnStatusUpdate update) {

@@ -15,3 +15,5 @@ target_compile_definitions(system_proxy_test PRIVATE
   UNICODE _UNICODE NOMINMAX "_HAS_EXCEPTIONS=0")
 target_include_directories(system_proxy_test PRIVATE "../runner")
 add_test(NAME system_proxy COMMAND system_proxy_test)
+# A look that is never made again waits for ever.
+set_tests_properties(system_proxy PROPERTIES TIMEOUT 60)

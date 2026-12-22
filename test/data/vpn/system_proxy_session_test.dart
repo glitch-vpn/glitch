@@ -455,6 +455,28 @@ void main() {
       expect(reported, isEmpty);
     });
 
+    for (final noticed in [true, false]) {
+      test('takes back no setting another program took when it is refused, '
+          'noticed before: $noticed', () async {
+        await connected();
+        setting.takeOver(tells: noticed);
+        await pumpEventQueue();
+        core.onStart = () async => throw PlatformException(code: 'REFUSED');
+        await connect(replace: true, port: _otherPort);
+        await pumpEventQueue();
+
+        expect(setting.calls, [_port, null]);
+        expect(service.status.status, VpnStatus.connected);
+        expect(service.systemProxyTaken, isTrue);
+
+        core.onStart = null;
+        await connect(replace: true);
+        await comeUp();
+        expect(setting.calls, [_port, null]);
+        expect(service.status.status, VpnStatus.connected);
+      });
+    }
+
     test('is not answered for by a start that never took over', () async {
       await connected();
       final answer = Completer<void>();
@@ -679,22 +701,85 @@ void main() {
     setting
       ..pointOutcome = const SystemProxyNotOurs()
       ..restoreOutcome = const SystemProxyNotOurs();
+    final taken = <bool>[];
+    service.onSystemProxyTakenChanged.listen((_) {
+      expect(service.status.status, isNot(VpnStatus.connected));
+      taken.add(service.systemProxyTaken);
+    });
     await connect(replace: true);
     await comeUp();
     expect(service.status.status, VpnStatus.connected);
+    expect(taken, [true]);
 
     await service.disconnect();
     expect(service.status.status, VpnStatus.disconnected);
     expect(setting.calls.last, isNull);
+
+    setting.pointOutcome = const SystemProxyDone();
+    await connect();
+    expect(taken, [true, false]);
+  });
+
+  group('a setting taken while connected', () {
+    test('leaves the session running, and is told once', () async {
+      await connected();
+      reported.clear();
+      final taken = <bool>[];
+      service.onSystemProxyTakenChanged.listen(taken.add);
+      setting.takeOver();
+      await pumpEventQueue();
+      expect(taken, [true]);
+      expect(service.systemProxyTaken, isTrue);
+      expect(reported, isEmpty);
+      expect(setting.calls, [_port]);
+
+      await connect(replace: true);
+      await comeUp();
+      expect(taken, [true]);
+      expect(service.status.status, VpnStatus.connected);
+    });
+
+    test('during a change of server stays so when that is refused', () async {
+      await connected();
+      core.onStart = () async {
+        setting.takeOver();
+        await pumpEventQueue();
+        throw PlatformException(code: 'REFUSED');
+      };
+      await connect(replace: true);
+      await pumpEventQueue();
+      expect(service.systemProxyTaken, isTrue);
+      expect(service.status.status, VpnStatus.connected);
+    });
+
+    test('is nothing to a session that has given it back', () async {
+      await connected();
+      await connect(replace: true, mode: ConnectionMode.vpn);
+      await comeUp();
+      setting.takeOver();
+      await pumpEventQueue();
+      expect(service.systemProxyTaken, isFalse);
+    });
+
+    test('is nothing to a later point still under way', () async {
+      await connected();
+      await connect(replace: true, port: _otherPort);
+      setting.gate = Completer();
+      await comeUp();
+      setting.takeOver();
+      await pumpEventQueue();
+      expect(service.systemProxyTaken, isFalse);
+    });
   });
 
   test(
-    'a service that is disposed does not hear the core',
+    'a service that is disposed hears neither the core nor the runner',
     () async {
       await connected();
       service.dispose();
       expect(core.isHeard, isFalse);
-        core.report(VpnStatus.disconnected);
+      expect(setting.isHeard, isFalse);
+      core.report(VpnStatus.disconnected);
       await service.disconnect();
     },
   );

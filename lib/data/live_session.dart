@@ -185,15 +185,22 @@ class HandedOverServers extends _$HandedOverServers {
 }
 
 /// The proxy handed to the core, including on reattach. Read
-/// [connectionPhaseProvider] alongside it when the listener must be up.
+/// [connectionPhaseProvider] alongside it when the listener must be up. A System
+/// proxy Windows no longer points at is a plain one here, so that nothing calls
+/// it the system's; [ActiveConnection.proxy] keeps the mode it was started in.
 @Riverpod(keepAlive: true)
 class RunningProxy extends _$RunningProxy {
   @override
   SessionProxy? build() {
     final active = ref.watch(activeConnectionProvider);
-    final changes = active.changes.listen((_) => state = active.proxy);
+    final service = ref.watch(vpnServiceProvider);
+    final changes = active.changes.listen((_) => state = active.namedProxy);
+    final takenChanges = service.onSystemProxyTakenChanged.listen(
+      (_) => state = active.namedProxy,
+    );
     ref.onDispose(changes.cancel);
-    return active.proxy;
+    ref.onDispose(takenChanges.cancel);
+    return active.namedProxy;
   }
 }
 

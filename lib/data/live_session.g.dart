@@ -374,17 +374,23 @@ abstract class _$HandedOverServers extends $Notifier<List<int>?> {
 }
 
 /// The proxy handed to the core, including on reattach. Read
-/// [connectionPhaseProvider] alongside it when the listener must be up.
+/// [connectionPhaseProvider] alongside it when the listener must be up. A System
+/// proxy Windows no longer points at is a plain one here, so that nothing calls
+/// it the system's; [ActiveConnection.proxy] keeps the mode it was started in.
 
 @ProviderFor(RunningProxy)
 final runningProxyProvider = RunningProxyProvider._();
 
 /// The proxy handed to the core, including on reattach. Read
-/// [connectionPhaseProvider] alongside it when the listener must be up.
+/// [connectionPhaseProvider] alongside it when the listener must be up. A System
+/// proxy Windows no longer points at is a plain one here, so that nothing calls
+/// it the system's; [ActiveConnection.proxy] keeps the mode it was started in.
 final class RunningProxyProvider
     extends $NotifierProvider<RunningProxy, SessionProxy?> {
   /// The proxy handed to the core, including on reattach. Read
-  /// [connectionPhaseProvider] alongside it when the listener must be up.
+  /// [connectionPhaseProvider] alongside it when the listener must be up. A System
+  /// proxy Windows no longer points at is a plain one here, so that nothing calls
+  /// it the system's; [ActiveConnection.proxy] keeps the mode it was started in.
   RunningProxyProvider._()
     : super(
         from: null,
@@ -412,10 +418,12 @@ final class RunningProxyProvider
   }
 }
 
-String _$runningProxyHash() => r'd3ca2feb4c24e9a662ff2856b1f661a19bbf8c16';
+String _$runningProxyHash() => r'179bc302d4c3e447a2fc5bec14e04ed3a010c1e5';
 
 /// The proxy handed to the core, including on reattach. Read
-/// [connectionPhaseProvider] alongside it when the listener must be up.
+/// [connectionPhaseProvider] alongside it when the listener must be up. A System
+/// proxy Windows no longer points at is a plain one here, so that nothing calls
+/// it the system's; [ActiveConnection.proxy] keeps the mode it was started in.
 
 abstract class _$RunningProxy extends $Notifier<SessionProxy?> {
   SessionProxy? build();

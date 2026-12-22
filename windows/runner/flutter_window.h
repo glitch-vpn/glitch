@@ -10,7 +10,10 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "system_proxy.h"
 #include "win32_window.h"
@@ -67,15 +70,16 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       secret_clipboard_channel_;
 
-  // `point` and `restore` of Windows' proxy setting:
+  // `point` and `restore` of Windows' proxy setting, and `taken` to Dart:
   // `io.github.glitchvpn/system_proxy`, named also in
   // lib/data/vpn/system_proxy.dart.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       system_proxy_channel_;
-  // What the system proxy's thread left for the window's, by the id of the call.
+  // What the system proxy's thread left for the window's, in order: the id of a call
+  // and its outcome, or no id where another program took the setting.
   struct ProxyOutcomes {
     std::mutex mutex;
-    std::map<uint64_t, ProxyResult> done;
+    std::vector<std::pair<std::optional<uint64_t>, ProxyResult>> done;
   };
   std::shared_ptr<ProxyOutcomes> proxy_outcomes_ = std::make_shared<ProxyOutcomes>();
   // The calls not answered yet. Only the window's thread touches it.
