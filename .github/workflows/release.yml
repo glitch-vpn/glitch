@@ -161,9 +161,13 @@ jobs:
         run: |
           play=$(find build/app/intermediates -path '*merged_manifest*playRelease*' -name AndroidManifest.xml)
           github=$(find build/app/intermediates -path '*merged_manifest*githubRelease*' -name AndroidManifest.xml)
-          test -n "$play" && test -n "$github"
-          ! grep -q REQUEST_INSTALL_PACKAGES $play
-          grep -q REQUEST_INSTALL_PACKAGES $github
+          test -n "$play"
+          test -n "$github"
+          if grep -H REQUEST_INSTALL_PACKAGES $play; then
+            echo "::error::The play flavour asks to install packages"
+            exit 1
+          fi
+          grep -q REQUEST_INSTALL_PACKAGES $github || { echo "::error::The github flavour cannot install its updates"; exit 1; }
 
       - name: Name the artefacts
         run: |
