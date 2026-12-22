@@ -92,7 +92,7 @@ void main() {
 
   for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
     for (final readiness in [_ready, _notReady]) {
-      testWidgets('a running VPN with a proxy chosen is not promised back on '
+      testWidgets('a running VPN with a proxy chosen has no line on '
           '${mode.name}, ready: ${readiness.connectsOnSystemStart}', (
         tester,
       ) async {
@@ -104,9 +104,7 @@ void main() {
           connectionMode: ConnectionMode.proxy,
         );
 
-        expect(find.text(_words.appUpdate.stopsDuringInstall), findsOneWidget);
-        expect(find.text(_words.appUpdate.disconnects), findsNothing);
-        expect(find.byType(GlitchButton), findsNothing);
+        expect(find.text('none'), findsOneWidget);
       });
     }
   }

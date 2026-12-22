@@ -42,9 +42,9 @@ void openAutostartSettingFromUpdate(BuildContext context, WidgetRef ref) {
 /// The install step's line over the buttons (GM4–GM7, TV160, TV161).
 ///
 /// Nothing when the tunnel is down and a system start would not connect. On
-/// the desktop the window does not say what a system start will do. A VPN that
-/// runs while a proxy is chosen does not come back by itself on any of them:
-/// the next start is the proxy's.
+/// the desktop the window does not say what a system start will do. A chosen
+/// proxy leaves the line out, over a running VPN too: the next start is the
+/// proxy's, so neither promise of a VPN back is true.
 Widget? autostartInstallStatus(
   BuildContext context,
   WidgetRef ref, {
@@ -52,17 +52,13 @@ Widget? autostartInstallStatus(
   required SystemStartReadiness? readiness,
 }) {
   final proxyRuns = ref.watch(runningProxyProvider) != null;
-  // A VPN that is up keeps its warning, including when the chosen mode is a
-  // proxy the running session did not become.
-  final vpnRuns = vpnConnected && !proxyRuns;
   final proxyChosen =
       ref.watch(preferencesProvider).value?.sessionProxy != null;
-  if (!vpnRuns && (proxyRuns || proxyChosen)) return null;
+  if (proxyRuns || proxyChosen) return null;
   final mode = context.shellMode;
   final words = context.t.appUpdate;
   final tokens = context.tokens;
   final muted = tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg);
-  if (proxyChosen) return Text(words.stopsDuringInstall, style: muted);
   if (mode == ShellMode.desktopSimple || mode == ShellMode.desktopAdvanced) {
     return vpnConnected ? Text(words.disconnects, style: muted) : null;
   }
