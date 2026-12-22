@@ -119,50 +119,7 @@ class ConnectionStatus extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: metrics.spacingXs,
         children: [
-          ConstrainedBox(
-            constraints: statusConstraints(
-              context,
-              withDuration: session != null,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: metrics.spacingXs,
-              children: [
-                Flexible(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Flexible(
-                        child: ProxyStatusWords(
-                          status: status,
-                          statusColor:
-                              isError ? colors.dangerFg : colors.mutedFg,
-                          modeWord: modeWord,
-                          address: address,
-                          onAddress: onAddress,
-                          maxLines: session == null ? null : 1,
-                        ),
-                      ),
-                      if (collecting) CollectingDots(still: still),
-                    ],
-                  ),
-                ),
-                if (session != null)
-                  Text(
-                    session.duration,
-                    maxLines: 1,
-                    style: tokens.typography.codeS.copyWith(
-                      color:
-                          reconnecting ? colors.mutedFg : colors.accentGreenFg,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          _statusLine(context, session),
           ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: locationHeight * metrics.scale,
@@ -194,7 +151,12 @@ class ConnectionStatus extends StatelessWidget {
             ),
           if (!mode.isDesktopScope)
             SizedBox(
-              height: ConnectionStatus.trafficHeight * metrics.scale,
+              height: textRowExtent(
+                context: context,
+                designHeight: ConnectionStatus.trafficHeight * metrics.scale,
+                style: tokens.typography.codeS,
+                lines: 1,
+              ),
               child:
                   session == null || reconnecting
                       ? null
@@ -217,6 +179,76 @@ class ConnectionStatus extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+
+  Widget _statusLine(BuildContext context, SessionFigures? session) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+    ProxyStatusWords words({int? maxLines}) => ProxyStatusWords(
+      status: status,
+      statusColor: isError ? colors.dangerFg : colors.mutedFg,
+      modeWord: modeWord,
+      address: address,
+      onAddress: onAddress,
+      maxLines: maxLines,
+      alignment: WrapAlignment.center,
+    );
+    final timer =
+        session == null
+            ? null
+            : Text(
+              session.duration,
+              maxLines: 1,
+              style: tokens.typography.codeS.copyWith(
+                color: reconnecting ? colors.mutedFg : colors.accentGreenFg,
+              ),
+            );
+    final line = ConstrainedBox(
+      constraints: statusConstraints(context, withDuration: session != null),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        spacing: metrics.spacingXs,
+        children: [
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Flexible(child: words(maxLines: session == null ? null : 1)),
+                if (collecting) CollectingDots(still: still),
+              ],
+            ),
+          ),
+          if (timer != null) timer,
+        ],
+      ),
+    );
+    if (session == null || timer == null || modeWord == null) return line;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final whole = words();
+        final needed =
+            whole.widthIn(context) +
+            metrics.spacingXs +
+            measureLineWidth(
+              context,
+              session.duration,
+              tokens.typography.codeS,
+            );
+        if (needed <= constraints.maxWidth) return line;
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: metrics.spacing2xs,
+          children: [whole, timer],
+        );
+      },
     );
   }
 }
@@ -395,6 +427,7 @@ class ProxyStatusWords extends StatelessWidget {
     this.address,
     this.onAddress,
     this.maxLines,
+    this.alignment = WrapAlignment.start,
     super.key,
   });
 
@@ -405,7 +438,10 @@ class ProxyStatusWords extends StatelessWidget {
 
   /// Opens the address and the login.
   final VoidCallback? onAddress;
+
+  /// Null lets the words wrap, each of them whole, its lines at [alignment].
   final int? maxLines;
+  final WrapAlignment alignment;
 
   /// The width of the words on one line, whole.
   double widthIn(BuildContext context) {
@@ -424,28 +460,39 @@ class ProxyStatusWords extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
+    Widget yielding(Widget word) =>
+        maxLines == null ? word : Flexible(child: word);
     final words = [
       if (modeWord case final modeWord?)
-        Flexible(
-          child: Text(
+        yielding(
+          Text(
             modeWord,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
             style: tokens.typography.bodyS.copyWith(color: colors.strongMuted),
           ),
         ),
       if (address case final address?)
         ProxyAddressLink(address: address, onPressed: onAddress, compact: true),
       if (status case final status?)
-        Flexible(
-          child: Text(
+        yielding(
+          Text(
             status,
             maxLines: maxLines,
             style: tokens.typography.bodyS.copyWith(color: statusColor),
           ),
         ),
     ];
-    if (words case [Flexible(:final child)]) return child;
+    if (words case [Flexible(child: final word) || final word]) return word;
+    if (maxLines == null) {
+      return Wrap(
+        alignment: alignment,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: tokens.metrics.spacingXs,
+        runSpacing: tokens.metrics.spacing2xs,
+        children: words,
+      );
+    }
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -468,13 +515,20 @@ class ProxyAddressLink extends StatelessWidget {
   final String address;
   final VoidCallback? onPressed;
 
-  /// Centres the 24 link on a 16 line of text, which does not grow.
+  /// Centres the 24 link on a 16 line of text, which grows with the text size
+  /// alone.
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
     final linkHeight = GlitchButton.linkHeight * metrics.scale;
+    double grown(double designHeight) => textRowExtent(
+      context: context,
+      designHeight: designHeight,
+      style: context.tokens.typography.codeS,
+      lines: 1,
+    );
     final link = GlitchTapReachTarget(
       minimum: metrics.isDesktopScope ? linkHeight : metrics.iconButtonHit,
       child: GlitchButton.link(
@@ -486,10 +540,10 @@ class ProxyAddressLink extends StatelessWidget {
     );
     if (!compact) return link;
     return SizedBox(
-      height: ConnectionStatus.statusHeight * metrics.scale,
+      height: grown(ConnectionStatus.statusHeight * metrics.scale),
       child: OverflowBox(
         fit: OverflowBoxFit.deferToChild,
-        maxHeight: linkHeight,
+        maxHeight: grown(linkHeight),
         child: link,
       ),
     );

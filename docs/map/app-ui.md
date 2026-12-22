@@ -702,7 +702,8 @@ components and the containers, and this file does not repeat them.
   as a column, one choice a row; a picker never lays its tiles out itself.
 - Large text: a line of facts (the List home's status and time, a geo file's download, a routing value and its tag)
   measures its parts with `measureLineWidth` and puts what does not fit under the line, at its left edge, whole. The
-  List home's traffic leaves first, since Info has it. `measureLineWidth` keeps the widths it measured last, so a line
+  List home's traffic leaves first, since Info has it. A proxy's mode and address count in that line on both phone
+  homes, and wrap between themselves (`ProxyStatusWords`). `measureLineWidth` keeps the widths it measured last, so a line
   that a statistics tick rebuilds unchanged is not shaped again.
 - Short screens: a header over a scroll is a `PinnedEdgesLayout`. Where the pinned header would leave the body under
   `PinnedEdgesLayout.minimumBody` (144), it tells the body to scroll the header instead: a sheet keeps the handle alone
