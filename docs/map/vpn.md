@@ -320,13 +320,18 @@ use the proxy. When going the other way, the device has no tunnel until the new 
   asking the core. During a pending replacement the stored record is empty until the outcome is confirmed, so
   a restart cannot use the wrong saved row to identify a replayed endpoint. If that clear fails, the app leaves the
   previous session running and reports the storage failure before submitting any replacement.
-- A replace that fails ends as a connect that fails. Where the app refused it before the core was asked, the
-  controller stops the old session. One the plugin refuses before it begins (`ReplaceRefused`) leaves the old session
-  up: its record stands again, the status never moves, and nothing is told.
+- Two kinds of failed replace. `ConnectFailure.keepsRunningSession` marks those the running session outlives: the plugin's
+  refusal before it begins (`ReplaceRefused`), a switch that fell back to the previous session (`SwitchFailed`), a
+  record that could not be saved, Android always-on refusing a proxy (`AlwaysOnRequiresTunnel`) and the Windows
+  traffic block refusing one (`KillSwitchBlocksProxy`). The running
+  session's record, its kind and the stored choice stand again, whichever of them answered; every one but
+  `ReplaceRefused` is told once. Any other ends as a connect that fails, and where the app refused it before the core
+  was asked, the controller stops the old session.
 - While a tunnel and a proxy take each other's place, or a session of unknown kind is replaced,
   `ActiveConnection.heldSession` is unknown and `proxy` null, so nothing calls the device's traffic tunnelled until the
   answer names the session that runs.
-- A replacement cancelled while it clears the stored record writes the running session's back.
+- A refusal before the handover leaves alone the record of an earlier start still in the core, and the choice follows
+  that start's answer. A replacement cancelled while it clears the stored record writes the running session's back.
 - `REPLACE_CANCELLED` ends the start's record. This also covers a disconnect initiated by the plugin when the
   notification's handler runs out of time.
 - With nothing running, `replace` is a plain connect. Connect, the system's starts and `ServiceResume` pass no

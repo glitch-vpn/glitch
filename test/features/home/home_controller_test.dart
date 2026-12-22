@@ -2908,6 +2908,30 @@ void main() {
     expect(await settings().readConnectedServerIds(), isNull);
   });
 
+  test('always-on refuses a proxy and leaves the VPN running', () async {
+    vpn.reportsSteps = true;
+    final phases = container.listen(connectionPhaseProvider, (_, _) {});
+    addTearDown(phases.close);
+    await controller().addConfigs(oneServerLink);
+    final server = (await db.select(db.servers).get()).single;
+    await controller().selectServer(server.id);
+    expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+    await pumpEventQueue();
+    expect(container.read(connectionPhaseProvider), ConnectionPhase.connected);
+
+    await settings().setConnectionMode(ConnectionMode.proxy);
+    vpn.swapFailure = const AlwaysOnRequiresTunnel();
+
+    expect(
+      failureOf(await controller().reconnect()),
+      isA<AlwaysOnRequiresTunnel>(),
+    );
+    expect(container.read(connectionPhaseProvider), ConnectionPhase.connected);
+    expect(container.read(runningSessionModeProvider), ConnectionMode.vpn);
+    expect((await settings().read()).connectionMode, ConnectionMode.proxy);
+    expect(vpn.disconnects, 0);
+  });
+
   test('a proxy start stores a login when the stored one is blank', () async {
     await controller().addConfigs(oneServerLink);
     final server = (await db.select(db.servers).get()).single;
@@ -4007,6 +4031,106 @@ void main() {
       expect(vpn.replacements, isEmpty);
       expect(vpn.connected!.single.rawLink, servers.first.rawLink);
     });
+
+    for (final refusal in const [
+      AlwaysOnRequiresTunnel(),
+      KillSwitchBlocksProxy(),
+    ]) {
+      test(
+        '${refusal.runtimeType} over a running VPN returns the choice to its '
+        'server',
+        () async {
+          final servers = await connectedThroughFirstOfTwo();
+          await settings().setConnectionMode(ConnectionMode.proxy);
+          if (refusal is KillSwitchBlocksProxy) {
+            vpn.refusalBeforeHandover = refusal;
+          } else {
+            vpn.swapFailure = refusal;
+          }
+
+          final result = await controller().selectServer(servers.last.id);
+
+          expect(failureOf(result), same(refusal));
+          expect(vpn.disconnects, 0);
+          final active = container.read(activeConnectionProvider);
+          await active.recorded;
+          expect(active.handedOver, [servers.first.id]);
+          expect(active.proxy, isNull);
+          expect(active.carries(servers.last), isFalse);
+          expect(
+            await settings().readSelection(),
+            SelectedServer(servers.first.id),
+          );
+          expect(await settings().readConnectedServerIds(), [servers.first.id]);
+          expect(container.read(connectedTunnelProvider), isTrue);
+          expect(
+            container.read(connectionPhaseProvider),
+            ConnectionPhase.connected,
+          );
+        },
+      );
+    }
+
+    test(
+      'a refusal leaves alone the record of the start in the core',
+      () async {
+        await connectedThroughFirstOfTwo();
+        await controller().addConfigs('vless://uuid@c.example.com:443#C');
+        final servers = await db.select(db.servers).get();
+        final stop = vpn.replacedStopGate = Completer<void>();
+        final inCore = controller().selectServer(servers[1].id);
+        await pumpEventQueue();
+        expect(vpn.replacements, hasLength(1));
+
+        await settings().setConnectionMode(ConnectionMode.proxy);
+        vpn.refusalBeforeHandover = const KillSwitchBlocksProxy();
+        final pick = controller().selectServer(servers[2].id);
+        await pumpEventQueue();
+        final active = container.read(activeConnectionProvider);
+        expect(active.handedOver, [servers[1].id]);
+
+        stop.complete();
+        await inCore;
+        expect(failureOf(await pick), isA<KillSwitchBlocksProxy>());
+        await active.recorded;
+        expect(vpn.connected!.single.rawLink, servers[1].rawLink);
+        expect(active.handedOver, [servers[1].id]);
+        expect(active.carries(servers[2]), isFalse);
+        expect(await settings().readConnectedServerIds(), [servers[1].id]);
+        expect(await settings().readSelection(), SelectedServer(servers[1].id));
+      },
+    );
+
+    test(
+      'a pick that falls back after a later refusal returns the choice',
+      () async {
+        await connectedThroughFirstOfTwo();
+        await controller().addConfigs('vless://uuid@c.example.com:443#C');
+        final servers = await db.select(db.servers).get();
+        vpn.swapFailure = const SwitchFailed();
+        final answer = vpn.refusalGate = Completer<void>();
+        final inCore = controller().selectServer(servers[1].id);
+        await pumpEventQueue();
+
+        await settings().setConnectionMode(ConnectionMode.proxy);
+        vpn.refusalBeforeHandover = const KillSwitchBlocksProxy();
+        final refused = controller().selectServer(servers[2].id);
+        await pumpEventQueue();
+        answer.complete();
+        await Future.wait([inCore, refused]);
+        await pumpEventQueue();
+
+        final active = container.read(activeConnectionProvider);
+        await active.recorded;
+        expect(active.handedOver, [servers[0].id]);
+        expect(await settings().readConnectedServerIds(), [servers[0].id]);
+        expect(
+          container.read(homeControllerProvider).selectedServerId,
+          servers[0].id,
+        );
+        expect(await settings().readSelection(), SelectedServer(servers[0].id));
+      },
+    );
 
     test('a proxy being prepared is not read as the VPN before it', () async {
       await connectedThroughFirstOfTwo();

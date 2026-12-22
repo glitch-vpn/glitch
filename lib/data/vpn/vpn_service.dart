@@ -46,6 +46,10 @@ sealed class ConnectFailure {
   /// and the shell toasts that ([EngineRefused]), so a place that pressed
   /// Connect says nothing of it.
   bool get toldByStatus => false;
+
+  /// The session that was running goes on, with its servers and its place as the
+  /// stored choice. With none running it fails as any connect does.
+  bool get keepsRunningSession => false;
 }
 
 final class NothingSelected extends ConnectFailure {
@@ -126,10 +130,16 @@ final class ProxyPortInUse extends ReportedConnectFailure {
 
 final class KillSwitchBlocksProxy extends ConnectFailure {
   const KillSwitchBlocksProxy();
+
+  @override
+  bool get keepsRunningSession => true;
 }
 
 final class AlwaysOnRequiresTunnel extends ConnectFailure {
   const AlwaysOnRequiresTunnel();
+
+  @override
+  bool get keepsRunningSession => true;
 }
 
 /// A rule routes to a named server, group or chain and the core in the build
@@ -185,6 +195,9 @@ final class ReplaceRefused extends ConnectFailure {
 
   @override
   bool get toldByStatus => true;
+
+  @override
+  bool get keepsRunningSession => true;
 }
 
 /// The new engine did not start. The session that was running is still up,
@@ -193,6 +206,9 @@ final class SwitchFailed extends ConnectFailure {
   const SwitchFailed([this.server]);
 
   final String? server;
+
+  @override
+  bool get keepsRunningSession => true;
 }
 
 /// The switch ended the tunnel. Status reports the terminal reason.
@@ -206,6 +222,9 @@ final class SwitchSessionEnded extends ConnectFailure {
 /// Clearing the stored running identity failed before a switch could begin.
 final class SwitchRecordNotSaved extends ConnectFailure {
   const SwitchRecordNotSaved();
+
+  @override
+  bool get keepsRunningSession => true;
 }
 
 /// The attempted switch did not establish which session is now running.

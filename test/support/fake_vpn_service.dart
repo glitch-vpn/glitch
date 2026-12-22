@@ -106,9 +106,14 @@ class FakeVpnService extends VpnService {
   /// goes on. [refusalGate] holds that answer open.
   bool replaceRefused = false;
 
-  /// The new engine does not start. The running session stays up.
+  /// The answer of every replace that leaves the running session up, or ends it
+  /// with [SwitchSessionEnded].
   ConnectFailure? swapFailure;
   Completer<void>? refusalGate;
+
+  /// What the service itself answers before it asks `confirmStart`, as the
+  /// Windows traffic block does to a proxy.
+  ConnectFailure? refusalBeforeHandover;
 
   /// Delivers the end of a native stop separately from its acknowledgement.
   bool stopReportsLater = false;
@@ -226,6 +231,7 @@ class FakeVpnService extends VpnService {
     bool replace = false,
     Future<bool> Function()? confirmStart,
   }) async {
+    if (refusalBeforeHandover case final refused?) return Err(refused);
     if (confirmStart != null && !await confirmStart()) return const Ok(null);
     elevationAllowed.add(allowElevation);
     _startAbandoned = false;

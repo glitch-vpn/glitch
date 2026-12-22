@@ -490,9 +490,11 @@ class HomeController extends _$HomeController {
         cancelsAtStart: cancelsAtStart,
         replaces: true,
       );
-      if (result case Err(
-        failure: SwitchFailed() || ReplaceRefused() || SwitchRecordNotSaved(),
-      )) {
+      if (result case Err(:final failure) when failure.keepsRunningSession) {
+        if (wasInterrupted()) return const Ok(null);
+        // Refused before it reached the core, it can leave an earlier start
+        // there, whose answer decides what runs.
+        await _startInCore;
         if (wasInterrupted()) return const Ok(null);
         final running = active.selection;
         final restore =
@@ -1209,6 +1211,9 @@ class HomeController extends _$HomeController {
               );
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
+        case Err(failure: KillSwitchBlocksProxy() || AlwaysOnRequiresTunnel())
+            when _sessionIsUp:
+          active.preparationEnded();
         case Err(failure: ReplaceRefused()) || Err(failure: SwitchFailed()):
         case Err(failure: SwitchUnconfirmed() || SwitchSuperseded()):
         case Err(failure: SwitchRecordNotSaved()):
@@ -1398,6 +1403,8 @@ class HomeController extends _$HomeController {
       if (recordRefused) return const Err(SwitchRecordNotSaved());
       // Before the next start, which takes the record over, goes to the core.
       switch (answer) {
+        case Err(failure: AlwaysOnRequiresTunnel())
+            when startAccepted && _sessionIsUp:
         case Err(failure: ReplaceRefused() || SwitchFailed()):
           active.replaceRefused();
         case Err(failure: SwitchUnconfirmed(:final requestId)):
