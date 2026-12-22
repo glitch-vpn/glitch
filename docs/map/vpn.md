@@ -794,11 +794,17 @@ parentheses do not pair, counting escaped ones (`parenthesesPair` in libglitchco
 `internal/routing/routing.go`), and it refuses a `geoip:` or `geosite:` code outside ASCII letters, digits,
 `-` and `_`, and a `keyword:` value starting with a prefix xray reads as another matcher (`regexp:`,
 `domain:`, `full:`, `keyword:`, `dotless:`, `geosite:`, `ext:`, `ext-domain:`, `ext-site:`).
-`isWellFormedMatcher` (`lib/data/sources/rule_values.dart`) refuses exactly those, so a user's rule is
+`isWellFormedMatcher` (`lib/data/sources/rule_values.dart`) refuses those, so a user's rule is
 refused as it is entered and a provider's profile carrying one has that entry left out and counted; a `{2,5}` quantifier
-in a regexp is taken. Session assembly judges a stored rule by `reachesSession`, which hands on an
-address range the core reads as a domain. The rule list marks every stored rule `isWellFormedMatcher` refuses as invalid,
-and «What applies» lists none that cannot act.
+in a regexp is taken. A regexp must also compile in both engines (Go's `regexp` in xray, regexp2 in mihomo), which the
+core does not check before a start: `isWellFormedMatcher` refuses look-around, back-references, repeats over 1000 (nested
+ones multiplied) and the escapes and classes either engine lacks, and a few spellings both take (`\pL`, `\x{41}`, octal
+escapes, `(?i)`, a class opening with `]`, and a `[[:alpha:]]` class, which the two read differently). The check is not
+complete: the core decides. Session assembly judges a stored rule by `reachesSession`, which leaves out what this
+section's first paragraph lists but hands on a regexp only an engine can judge and an address range the core reads as a
+domain: a rule left out in silence lets its traffic past, while the core refuses the start over a regexp it cannot
+compile. The rule list marks every stored rule `isWellFormedMatcher` refuses as invalid, and «What applies» lists none
+that cannot act.
 
 ### The geo databases are ours, not the core's
 
