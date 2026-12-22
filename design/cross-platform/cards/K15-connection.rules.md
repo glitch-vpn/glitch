@@ -53,8 +53,7 @@ Status: approved 2026-12-09 B-0186
 - Windows, the kill switch on in a proxy mode (#34, approved 2026-12-17): the same warning as the mode row's second line, «Kill
   switch blocks the proxy» (NS30 simple, NP43 advanced). The block lets out the VPN service alone, and a proxy runs in
   the app, so nothing would connect. The words say the consequence, since the Kill switch row below already says it is
-  on. The mode can stay chosen: turning the switch off needs no second step. Turning the switch on while the proxy runs
-  asks as it always does, and the warning appears with it. Rejected: the modes' segments locked while the switch is
+  on. The mode can stay chosen: turning the switch off needs no second step. Rejected: the modes' segments locked while the switch is
   on — the person could not prepare the mode, and a locked segment is a look the control does not have; turning the
   switch off from the warning — the protection would go in one press (the person, 2026-12-17).
 - The port's message stands as its row's second line, in danger, with the field's ring (#34). Another app holds the port:
@@ -72,6 +71,34 @@ Status: approved 2026-12-09 B-0186
   no refused Connect has one, and the words name the place; one wording for every refusal — the three have three ways
   out; a standing line under the mode for Windows' refusal — the app learns it only when it writes, and a policy may
   change between two attempts.
+
+## The kill switch in a proxy mode (approved 2026-12-22, #34)
+
+- A proxy mode promises no protection from leaks, and the kill switch belongs to the VPN alone (the person, 2026-12-18), so
+  a proxy mode does not offer it. But the block holds until the switch is off, and Connect's toast says to turn it off, so
+  its row stands while the switch is on and only then: under the mode's block, with the warning in the mode's row (NS30
+  simple, NP43 advanced). Turned off, the row leaves in 200 ms, at once under Reduce motion, the warning with it, and the
+  focus goes to the chosen mode (NS12 simple, NP44 advanced). To turn the switch on again is to choose VPN first.
+- The phone and the tablet the same: Android's row stands only while Android reports the block (NM50), and is not there
+  otherwise (NM64, TB19).
+- Rejected: the row always there and locked while off, with a reason — a control that never does anything in this mode, which
+  System proxy's Auth was rejected for, and a switch still shown where it is not offered. No row at all, the warning ending
+  in a «Turn off» link — the protection goes in one press beside the modes (the person, 2026-12-17), and the toast «Kill
+  switch stays on after a restart» has no row to show. No row and no way out — with the switch on neither the proxy nor the
+  internet works, and Connect's toast points at nothing. A dialog on choosing a proxy mode — the block is the whole PC's and
+  another account can turn it on later, so the way out in Settings is needed all the same. The first three are played in
+  `design/explorations/34-proxy-kill-switch.html`.
+
+## The line under the mode (approved 2026-12-22, #34)
+
+- In a proxy mode, in Standard alone, the mode's row says «Apps that don't use the proxy connect directly», one line for
+  Proxy and System proxy (NS12, NS35, NM64, TB19), in body-s muted-fg where the warning stands: the row's second line, or 8
+  under the phone's segments. A warning takes its place (NS30, NM50). No segment's name says that the rest of the traffic
+  goes past the proxy, which is what a person coming from the VPN gets wrong. VPN has no line, Advanced none, since there the
+  term says it (NP44), and the TV none, where the mode is a row with its value (TV42).
+- Rejected: a line each — «Only apps set to use it», «Only apps that use Windows proxy settings»: two strings for one
+  fact, and the second does not fit the row in Russian. A word on leaks or protection — a warning on a mode the person
+  chose, and it frightens without saying what to do. No line — the names alone leave the mistake standing.
 
 ## Desktop
 
@@ -113,8 +140,8 @@ Status: approved 2026-12-09 B-0186
 
 ## Phone
 
-- The CONNECTION section is one block, an F19 settings group. In Standard it holds two rows — Kill switch and
-  Background downloads on Wi-Fi only. In Advanced: Kill switch, Share HWID with providers, Disable IPv6, Disable
+- The CONNECTION section is one block, an F19 settings group. In Standard it holds two rows — Kill switch (in Proxy only
+  while Android blocks, above) and Background downloads on Wi-Fi only. In Advanced: Kill switch, Share HWID with providers, Disable IPv6, Disable
   UDP — rows of 56 with an icon, a label, a description line and a toggle. UDP's row is in danger. Under them,
   Engine (K14, B-0411) — the engine on a second line and ›, opening an F6 sheet of the engines. Straight after it,
   its balancer strategies (K14), rows of 56 with the value on a second line and ›, opening an F6 sheet of that
@@ -140,7 +167,7 @@ Status: approved 2026-12-09 B-0186
   the server» and the names as F18 items of 48, the current one with check in accent-green. The choice applies and
   closes the sheet. The names follow the Engine row, as on the desktop: with Auto, the ones Xray-Core and Mihomo
   share; with an engine chosen, its list. Standard has no row.
-- Kill switch (B-0379, DRAFT) is the first CONNECTION row at both depths: the block icon, the label «Kill
+- Kill switch (B-0379, DRAFT) is the first CONNECTION row at both depths, in Proxy only while Android blocks: the block icon, the label «Kill
   switch», the description «Set in Android VPN settings», and on the right the state in body muted-fg — «On» or
   «Off» — and ↗ 12 (arrow_outward). The row leaves the app. There is no toggle: Android can hold traffic with no
   VPN only through its own Always-on VPN with Block connections without VPN, and the person turns those on.
@@ -211,7 +238,8 @@ Status: approved 2026-12-09 B-0186
 - Windows: an F3 toggle row «Kill switch» (block), applied at once in both directions, connected or not, with no
   Reconnect. It is the first row of the connection block — the phone's place: in simple that block holds it alone, 24
   under the mode's block, with the line «No internet while the VPN is off» (NS24); in advanced it stands over Share
-  HWID with no line, the term says it («Advanced words») (NP39). Rejected: a row of the mode's block beside the
+  HWID with no line, the term says it («Advanced words») (NP39). In a proxy mode it stands only while it is on (#34, above).
+  Rejected: a row of the mode's block beside the
   hotspot — that block says how traffic goes, this one what happens when the tunnel is down; a block of its own in
   advanced — the phone keeps it in CONNECTION, and one place on every shell is easier to find; advanced only — it is
   the client's main safety setting, which clients of this kind put in their first settings.

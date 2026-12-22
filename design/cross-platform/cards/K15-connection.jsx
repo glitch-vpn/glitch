@@ -61,10 +61,11 @@ function WifiOnlyRow({ on = false }) {
 // TLS fingerprint, whose names follow the engine. What Advanced set stays in force in Standard: the rows are
 // hidden, their values are not reset. `engine`: the Engine row's choice; `updates`: the route of the Advanced
 // row of how updates download; `killSwitch`: the state the kill switch row reads (KillSwitchRow); `probe`:
-// the stored ping address, '' for the default (ProbeAddressRow). The Advanced rows are a list, not a fragment:
+// the stored ping address, '' for the default (ProbeAddressRow). `mode` and `blocked`: in a proxy mode the kill
+// switch's row stands only while Android reports the block (#34). The Advanced rows are a list, not a fragment:
 // SettingsGroup flattens lists and draws its dividers between the rows it gets, and a fragment is one row.
 // `ownTraffic`: K50's row, last in both modes, in the place of Advanced's updates row (B-0460, a proposal).
-function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, engine = 'auto', updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false, probe = '', ownTraffic }) {
+function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, engine = 'auto', updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false, probe = '', mode = 'vpn', blocked = false, ownTraffic }) {
   const advancedRows = advanced
     ? [
         Object.keys(CONNECTION_SETTINGS).map((id) => <ConnectionRow key={id} id={id} on={values[id]} />),
@@ -76,7 +77,7 @@ function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiO
     : [];
   return (
     <SettingsGroup>
-      <KillSwitchRow on={killSwitch} />
+      {(mode === 'vpn' || blocked) && <KillSwitchRow on={killSwitch} />}
       {advancedRows}
       <WifiOnlyRow on={wifiOnly} />
       {ownTraffic || (advanced && <UpdatesRouteRow route={updates} />)}
@@ -88,17 +89,19 @@ function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiO
 // Simple has the tab for the mode alone; what advanced set below it stays in force there (B-0368).
 // `simpleGroup`: a block under the mode's in simple (K50's row, B-0460, a proposal). `killSwitch`: the kill switch's row
 // (KillSwitchDesktopRow's props; B-0186) — in simple the connection block with it alone, in advanced the connection
-// block's first row; on, it warns under a proxy mode.
+// block's first row. In a proxy mode it stands only while it is on, and the mode's row warns (#34).
 function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {}, simpleGroup, killSwitch, ...rows }) {
-  const simpleKillSwitch = killSwitch && (
+  const on = Boolean(killSwitch && killSwitch.on);
+  const shown = mode === 'vpn' || on ? killSwitch : undefined;
+  const simpleKillSwitch = shown && (
     <SettingsGroup>
-      <KillSwitchDesktopRow simple {...killSwitch} />
+      <KillSwitchDesktopRow simple {...shown} />
     </SettingsGroup>
   );
   return (
     <Sections>
-      <ConnectionModeGroup mode={mode} platform="windows" density="desktop" hotspot={hotspot} killSwitch={Boolean(killSwitch && killSwitch.on)} {...proxy} />
-      {advanced ? <ConnectionRows killSwitch={killSwitch} {...rows} /> : simpleGroup || simpleKillSwitch}
+      <ConnectionModeGroup mode={mode} platform="windows" density="desktop" hotspot={hotspot} killSwitch={on} advanced={advanced} {...proxy} />
+      {advanced ? <ConnectionRows killSwitch={shown} {...rows} /> : simpleGroup || simpleKillSwitch}
     </Sections>
   );
 }
@@ -126,7 +129,7 @@ XP.specs.K15 = () => (
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Connection mode · phone — VPN: one row / Proxy: a Proxy row with the value in force and › / Proxy, Android reports a network block — a warning under the segments">
+      <Specimen caption="Connection mode · phone — VPN: one row / Proxy: the mode's line under the segments, a Proxy row with the value in force and › / Proxy, Android reports a network block — a warning in the line's place">
         <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup /></div>
@@ -135,10 +138,11 @@ XP.specs.K15 = () => (
           </div>
         </Stage>
       </Specimen>
-      <Specimen caption="Connection mode · desktop — System proxy / Proxy with no Auth, the row under the pointer">
-        <Stage platform="desktop" width={SETTINGS_COLUMN * 2 + 56} padding={16}>
+      <Specimen caption="Connection mode · desktop — System proxy in Standard, the mode's line / the same in Advanced, no line / Proxy with no Auth, the row under the pointer">
+        <Stage platform="desktop" width={SETTINGS_COLUMN * 3 + 80} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="system" platform="windows" density="desktop" /></div>
+            <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="system" platform="windows" density="desktop" advanced /></div>
             <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="proxy" platform="windows" density="desktop" auth={false} rowState="hover" /></div>
           </div>
         </Stage>

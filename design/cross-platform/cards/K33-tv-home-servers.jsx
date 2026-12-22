@@ -29,6 +29,10 @@ const BUTTON_SLOT = { width: 'var(--icon-btn)', height: 'var(--icon-btn)', displ
 // (touch) keeps the ping before its buttons, which always stand there, so it has no empty slot to close.
 const TvListHeld = React.createContext(false);
 
+// The connection mode (K15) of the Home the list stands in: in a proxy mode the live node's row says the mode's word in
+// «Connected»'s place, the dot as it is (K42, #34). Every Home sets it from its `mode`.
+const LiveRowMode = React.createContext('vpn');
+
 const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed: 'var(--surface3)' };
 
 // On the TV a long OK on a server of the user's own (or the remote's Menu key) opens its options (Rename, Edit config, Share,
@@ -42,6 +46,7 @@ const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed:
 function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, switching = false, pinging = false, pending = false, state = 'calm', menu = null, run = null, mark = false, density, pingAbove = false }) {
   const d = useDensity(density);
   const live = focus != null || d.touch;
+  const mode = React.useContext(LiveRowMode);
   const held = React.useContext(TvListHeld) || live;
   const quiet = d.touch ? 'var(--muted-fg)' : undefined;
   const look = d.touch
@@ -57,7 +62,7 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
       {connected && (
         <span style={{ display: 'flex', alignItems: 'center', gap: 4, ...T.bodyS, color: 'var(--accent-green-fg)', whiteSpace: 'nowrap' }}>
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent-green)' }} />
-          Connected
+          {mode === 'vpn' ? 'Connected' : connectionModeWord(mode)}
         </span>
       )}
       {switching && (
@@ -305,6 +310,7 @@ Object.assign(window, {
   TvListHeld,
   TvPoolPane,
   TvServerRow,
+  LiveRowMode,
   TvAutoRow,
   TvCountryColumn,
   TvServerList,

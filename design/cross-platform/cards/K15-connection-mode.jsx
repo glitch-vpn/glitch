@@ -32,6 +32,8 @@ const PROXY = {
   blocked: 'Block connections without VPN is on',
   // Windows' kill switch (K15, B-0186) lets out the VPN service alone, and a proxy runs in the app.
   killSwitch: 'Kill switch blocks the proxy',
+  // What the segments cannot show: one line for both proxy modes, in Standard alone (#34).
+  scope: "Apps that don't use the proxy connect directly",
 };
 
 // Why Connect cannot start in a proxy mode: F8 error toasts, as every refused Connect is, each a fact and, where there is
@@ -57,19 +59,21 @@ function SettingWarning({ text }) {
 // the row's right padding, as Engine does. `wide`: the phone's block in a wider column (a tablet's 640, K36), where
 // the segments fit at the row's end, as the theme swatches do there (K14). `blocked`: Android reports the app's
 // network blocked in Proxy (lockdown); `killSwitch`: Windows' kill switch is on in a proxy mode. The warning stands 8
-// under the segments, or as the row's second line where the segments end the row.
-function ConnectionModeRow({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false, killSwitch = false }) {
+// under the segments, or as the row's second line where the segments end the row. In a proxy mode with
+// no warning PROXY.scope takes its place, in body-s muted-fg; `advanced` has none, since there the term says it.
+function ConnectionModeRow({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false, killSwitch = false, advanced = false }) {
   const options = connectionModes(platform);
   const held = killSwitch && mode !== 'vpn';
   const warning = blocked || held ? <SettingWarning text={held ? PROXY.killSwitch : PROXY.blocked} /> : undefined;
+  const line = warning || (mode !== 'vpn' && !advanced ? PROXY.scope : undefined);
   if (density === 'desktop' || wide) {
-    return <SettingsGroupRow density={density} icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} description={warning} control={<Segmented options={options} selected={mode} plate />} />;
+    return <SettingsGroupRow density={density} icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} description={line} control={<Segmented options={options} selected={mode} plate />} />;
   }
   return (
     <SettingsGroupRow icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <Segmented options={options} selected={mode} plate fill />
-        {warning}
+        {warning || (line && <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{line}</span>)}
       </div>
     </SettingsGroupRow>
   );
@@ -129,10 +133,10 @@ function HotspotSwitchRow({ on = false, unavailable = null, state }) {
 
 // The mode's block: the mode row and, in a proxy mode, the Proxy row. `platform`: windows offers System proxy and
 // the Wi-Fi hotspot's switch (`hotspot`: HotspotSwitchRow's props), the block's last row.
-function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false, killSwitch = false, auth = true, rowState, hotspot = {} }) {
+function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false, killSwitch = false, auth = true, rowState, hotspot = {}, advanced }) {
   return (
     <SettingsGroup>
-      <ConnectionModeRow mode={mode} platform={platform} density={density} wide={wide} blocked={blocked} killSwitch={killSwitch} />
+      <ConnectionModeRow mode={mode} platform={platform} density={density} wide={wide} blocked={blocked} killSwitch={killSwitch} advanced={advanced} />
       {mode !== 'vpn' && <ProxyRow mode={mode} auth={auth} density={density} state={rowState} />}
       {platform === 'windows' && <HotspotSwitchRow {...hotspot} />}
     </SettingsGroup>

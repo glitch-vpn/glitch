@@ -206,7 +206,7 @@ The tablet (K36, frames TB1–TB19, the view `#tablet`) draws Home's TV parts at
 | `data/inspector-samples.js` | The routes a recording holds after other apps were used |
 | `cards/K25-record-details.jsx` | K25, a record's details: the column beside the advanced table and the phone's sheet |
 | `cards/K31-record-share.jsx` | K31, Share logs and connections: the preview of what leaves, Hide app names, Copy and Share |
-| `screens/I-desktop-info.jsx`, `screens/I-phone-info.jsx` | IP1–IP7 and IM1–IM9: the Info page and screen, Logs, the Inspector, the details, Share |
+| `screens/I-desktop-info.jsx`, `screens/I-phone-info.jsx` | IP1–IP7, IM1–IM8 and IM15: the Info page and screen, Logs, the Inspector, the details, Share |
 | `screens/I-desktop-inspector.jsx`, `screens/I-phone-inspector.jsx` | IP8–IP11 and IM10–IM14, the recording |
 | `flows/flow-I.js` | Flow I's steps and rows of frames |
 

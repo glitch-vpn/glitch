@@ -36,9 +36,9 @@ function PhoneConnection({ advanced, values, updates, killSwitch, probe, mode = 
     <Sections>
       <Section title="Connection" gap={24}>
         {lead}
-        <ConnectionModeGroup mode={mode} {...proxy} />
+        <ConnectionModeGroup mode={mode} advanced={advanced} {...proxy} />
         {autostart}
-        <ConnectionGroup advanced={advanced} values={values} updates={updates} killSwitch={killSwitch} probe={probe} ownTraffic={ownTraffic} />
+        <ConnectionGroup advanced={advanced} values={values} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} blocked={proxy.blocked} ownTraffic={ownTraffic} />
       </Section>
       <NavGroup ids={['routing']} />
     </Sections>

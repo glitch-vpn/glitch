@@ -119,11 +119,11 @@ const TRAY_STATUS = {
 const trayStatus = (state, server = SAMPLE_TRAY_SERVER) => TRAY_STATUS[state](server);
 
 // The status's lines. In a proxy mode (K15, #34) not connected is K9's phrase, and while the proxy runs the mode's word and
-// the address stand under the server, as under the mascot.
-const trayLines = (state, server, mode = 'vpn') => {
+// the address lead and the server's bare name follows, as on Home, with no «Connected».
+const trayLines = (state, server = SAMPLE_TRAY_SERVER, mode = 'vpn') => {
   if (mode === 'vpn') return [trayStatus(state, server)];
   if (state === 'disconnected') return [PROXY_NOT_RUNNING[mode]];
-  return state === 'connected' ? [trayStatus(state, server), proxyRunning(mode)] : [trayStatus(state, server)];
+  return state === 'connected' ? [proxyRunning(mode), server] : [trayStatus(state, server)];
 };
 
 // The states the kill switch holds traffic in: no tunnel up.
@@ -296,9 +296,9 @@ XP.specs.K49 = () => (
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="tooltip · connected">{onTheme('dark', <TrayTooltip state="connected" />)}</Specimen>
       <Specimen caption="tooltip · error">{onTheme('dark', <TrayTooltip state="error" />)}</Specimen>
-      <Specimen caption="tooltip · Proxy, connected (approved 2026-12-17, #34)">{onTheme('dark', <TrayTooltip state="connected" mode="proxy" />)}</Specimen>
+      <Specimen caption="tooltip · Proxy, running: the mode and the address, then the server (approved 2026-12-22, #34)">{onTheme('dark', <TrayTooltip state="connected" mode="proxy" />)}</Specimen>
       <Specimen caption="tooltip · System proxy, not connected">{onTheme('dark', <TrayTooltip state="disconnected" mode="system" />)}</Specimen>
-      <Specimen caption="menu · System proxy, connected">{onTheme('dark', <TrayMenu state="connected" mode="system" />)}</Specimen>
+      <Specimen caption="menu · System proxy, running">{onTheme('dark', <TrayMenu state="connected" mode="system" />)}</Specimen>
       <Specimen caption="menu · Proxy, not connected, the kill switch on">{onTheme('dark', <TrayMenu state="disconnected" mode="proxy" killSwitch />)}</Specimen>
       <Specimen caption="first window close, once (WS4)">{onTheme('dark', <TrayFirstCloseNotice />)}</Specimen>
     </div>

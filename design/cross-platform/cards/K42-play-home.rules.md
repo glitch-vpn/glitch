@@ -30,7 +30,12 @@ Status: approved 2026-12-01 B-0605
 - Under the header, 12 above and 12 below, margins of 16: the K9 status line (body-s; Error in danger-fg; when connected, the session's time in code-s and in green, and on the right the traffic ↓ ↑ in code-s strong-muted) and, under it, the chosen server — a flag of 24 × 16 and the name in headline, one line with an ellipsis (F7). Under 340 the traffic leaves the status line — it would run into the margin; it is there in Info (LM25).
 - Unlike K9, the name stands in every state, rest included: there is no button for choosing a server, and Play has to say what it will connect to. Under Auto, until the core names the node, a vpn_lock of 16 stands where the flag would, and the pool reads «Balancing across 30 servers».
 - The block is part of the page, on bg, not a card: the choice is already marked by the selected row of the list (surface3). The block stays put while the list scrolls.
-- In a proxy mode the status line takes K9's words and the proxy's address as a link (LM27, LM28, LS13, LS14, #34, approved 2026-12-17); the phone's traffic gives its room to the address.
+- In a proxy mode the status line takes K9's words and the proxy's address as a link (LM27, LM30, LS13, LS14, #34, approved 2026-12-17); the phone's traffic gives its room to the address.
+- While the port is not known — Android has started the app again and the session's record is not read yet — the status on every Home is the mode's word alone, «Proxy», with no address and never «Proxy Connected» (#34, approved 2026-12-22). The address comes into its place when it is read.
+- In a proxy mode the live server's row says the mode's word, «Proxy» or «System proxy», in «Connected»'s place, the green
+  dot as it is (#34, approved 2026-12-22): the phone (LM30), the desktop (LS14), the tablet (TB38, TB39) and the TV
+  (TV168, TV171), one row on them all. Rejected: the dot alone — a state told by colour only; «Running» — it reads as the server's own
+  state.
 - Desktop: Play on the left, the session's time in the K4 band at the bottom, as in K9 on the desktop; the traffic is not written (it is in Info).
 - With no servers there is no block: there is nothing to name; the K3 empty state stands in the centre (LM6).
 
