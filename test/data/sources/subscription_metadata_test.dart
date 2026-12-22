@@ -165,6 +165,29 @@ void main() {
         'Мой VPN',
       );
     });
+
+    test('falls back to the plain filename when the extended one does not '
+        'decode', () {
+      for (final extended in [
+        "ISO-8859-1''%A3%20rates.txt",
+        "UTF-8''%FF.txt",
+        "UTF-8''%zz.txt",
+      ]) {
+        expect(
+          _title({
+            'content-disposition':
+                'attachment; filename="Rates.txt"; filename*=$extended',
+          }),
+          'Rates',
+          reason: extended,
+        );
+        expect(
+          _title({'content-disposition': 'attachment; filename*=$extended'}),
+          isNull,
+          reason: extended,
+        );
+      }
+    });
   });
 
   group('update interval', () {
