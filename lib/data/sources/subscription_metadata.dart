@@ -272,7 +272,7 @@ String? _filename(String disposition) {
     if (key == 'filename') plain = value;
   }
 
-  final name = encoded == null ? plain : _extendedValue(encoded);
+  final name = (encoded == null ? null : _extendedValue(encoded)) ?? plain;
   if (name == null) return null;
 
   final unquoted = _unquoted(name);
@@ -286,6 +286,8 @@ String? _filename(String disposition) {
       .nullIfEmpty;
 }
 
+/// Null where the escapes do not decode as UTF-8, the ISO-8859-1 form RFC 5987
+/// also allows among them.
 String? _extendedValue(String value) {
   final quote = value.indexOf("''");
   if (quote < 0) return value;
@@ -293,7 +295,9 @@ String? _extendedValue(String value) {
   try {
     return Uri.decodeComponent(value.substring(quote + 2));
   } on ArgumentError {
-    return value.substring(quote + 2);
+    return null;
+  } on FormatException {
+    return null;
   }
 }
 
