@@ -1089,10 +1089,13 @@ SignIn, and no `glitch.exe` is left but what the section started. Each section s
 
 ### AF-11/point — Connect points Windows, Disconnect puts it back
 
-1. Open a site in Edge, then one on this network by address. Reconnect, and change the server.
+1. Open a site in Edge, then the router's page by its address, `http://<gateway>/`, with a server on xray and with one on
+   mihomo. Open the same address from a program on WinINET (`(New-Object -ComObject Msxml2.XMLHTTP)`: `open`, `send`,
+   `status`). Reconnect, and change the server.
 2. Disconnect.
 
-**Passed when** Edge goes out through the server and the address on this network opens directly; the setting stays ours
+**Passed when** Edge goes out through the server; the router's page opens each time, and Connection info's Inspector
+shows it going direct; `Exceptions` reads `localhost;127.0.0.1;<local>`; the setting stays ours
 through the reconnect and the change of server; it comes back at Disconnect, and Edge opens a site with no restart.
 
 ### AF-11/session — The setting follows the session
@@ -1106,11 +1109,19 @@ through the reconnect and the change of server; it comes back at Disconnect, and
 6. Connected in VPN mode in the installed copy, stop and start the service `GlitchVpnCore` as an administrator, and wait
    for Home to read connected.
 7. Turn on Connect on launch, quit, and start the app.
+8. Connected, start a loop that takes the port as soon as it is free, change the server and minimise the window at once.
+   Repeat until the loop gets the port first.
+9. Connected, with step 1's file running, set a port another program listens at. Then, connected again in the portable
+   copy, choose VPN and answer No to Windows' prompt.
 
 **Passed when** at step 1 the setting is ours before Home says the proxy runs, and the person's before Home says it does
 not; at step 2 it is ours at the new port; at step 3 it is the person's in Proxy and in VPN, and ours again after; at step 4 it comes back
 each time; at step 5 the start ends with «Port <port> is in use by another app» and the setting never changes; at step 6
-it never changes; at step 7 it is ours once Home says the proxy runs.
+it never changes; at step 7 it is ours once Home says the proxy runs;
+at step 8 it comes back and a notice says «System proxy not running»;
+at step 9 Home does not say the proxy runs while the setting is the person's, past the 0.4 s a change of session is
+not shown: either the session ends and the setting stays the person's, or the old session goes on and Home says so
+once the setting is ours again.
 
 ### AF-11/killed — The app is killed
 
@@ -1204,11 +1215,17 @@ points at the port while connected and has its earlier flags and texts after.
 
 ### AF-11/another-client — Another client changes it meanwhile
 
-1. Set a manual proxy of `127.0.0.1:2080` in Settings, as another client would, then disconnect.
-2. Connect, turn the manual proxy off in Settings, and kill the app.
+1. Connected, set a manual proxy of `127.0.0.1:2080` in Settings, as another client would. Look at what the app calls
+   the session, change the server, look again, then disconnect.
+2. Connect, turn the manual proxy off in Settings, look at the app, and kill it.
+3. Connect, write `ProxyServer` as `127.0.0.1:2080` straight into the account's `Internet Settings` key, and look.
+4. Connect, sleep the machine and wake it; then set the proxy of step 1 and look.
+5. Connect, set the proxy of step 1, then set the app's port to one another program listens at.
 
-**Passed when** `127.0.0.1:2080` stays at step 1 and the proxy stays off at step 2, with Record False and no SignIn.
-Connecting after step 1 and disconnecting gives `127.0.0.1:2080` back.
+**Passed when** `127.0.0.1:2080` stays at step 1, and the proxy stays off at step 2, with Record False and no SignIn.
+At steps 1 to 4 Home and the tray say Proxy with the address within a second of the change, and Copy as URL gives
+`http://127.0.0.1:<port>`; before the change, and after a connect, a reconnect and a wake with no change, it is called that. At step 5
+`127.0.0.1:2080` stays. Connecting after step 1 and disconnecting gives `127.0.0.1:2080` back.
 
 ### AF-11/refused — A policy, and another account
 
