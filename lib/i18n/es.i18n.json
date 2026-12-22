@@ -43,7 +43,7 @@
     "invalidOptions": "El motor rechazó las opciones de conexión",
     "invalidConfig": "La configuración del servidor no es válida para el motor",
     "coreConflict": "Ya hay otro núcleo VPN en ejecución",
-    "adapterHeld": "El servicio del Glitch instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar",
+    "adapterHeld": "El servicio del @:appName instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar",
     "administratorRightsNeeded": "Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos",
     "tunnelNotPrepared": "El túnel no está preparado",
     "other": "No se pudo iniciar la conexión",
@@ -88,10 +88,10 @@
   },
   "logs": {
     "title": "Registros",
-    "level": "Nivel de log",
+    "level": "Nivel de registro",
     "levelHead": "Nivel",
     "levels": {
-      "off": "Off",
+      "off": "Desactivado",
       "errors": "Error",
       "info": "Info",
       "debug": "Debug"
@@ -169,16 +169,16 @@
       "switching": "Cambiando",
       "switchingTo": "Cambiando a $server"
     },
-    "killSwitchHolds": "Kill switch bloquea internet"
+    "killSwitchHolds": "El kill switch bloquea internet"
   },
   "addConfig": {
     "title": "Añadir configuración",
     "titleShort": "Añadir configuración",
     "submit": "Añadir",
-    "added": "$count añadidos",
+    "added": "Añadidos: $count",
     "duplicates": "$count ya en el grupo",
-    "rejected": "$count no se pudieron leer",
-    "unstored": "$count no se pudieron guardar",
+    "rejected": "No se pudieron leer: $count",
+    "unstored": "No se pudieron guardar: $count",
     "cryptUnsupported": "Los enlaces crypt no son compatibles",
     "unsupportedFormat": "Formato no compatible",
     "rejectedEntry": "$entry: $reason",
@@ -250,7 +250,7 @@
     }
   },
   "configImport": {
-    "unsupportedScheme": "Esquema \"$scheme\" no admitido",
+    "unsupportedScheme": "Esquema «$scheme» no admitido",
     "notAConfigLink": "Esto no es un enlace de configuración",
     "malformedLink": "No se pudo leer el enlace",
     "missingEndpoint": "El enlace no tiene dirección de servidor"
@@ -395,7 +395,7 @@
     "groupManaged": "Las reglas de «$name» se reemplazan en cada actualización",
     "ruleMissing": "Esta regla ya no existe",
     "valueEmpty": "El valor no puede estar vacío",
-    "appCannotReject": "Una regla de aplicación puede enrutar el tráfico, pero no bloquearlo",
+    "appCannotReject": "Una regla de app puede enrutar el tráfico, pero no bloquearlo",
     "entryInvalid": "«$value» no es una regla que esta app pueda aplicar"
   },
   "balancer": {
@@ -420,7 +420,7 @@
       "description": "Logotipo y botón de conexión fijos"
     },
     "minimizeToTrayOnClose": "Minimizar a la bandeja al cerrar",
-    "launchAtSignIn": "Iniciar al iniciar sesión",
+    "launchAtSignIn": "Abrir al iniciar sesión",
     "homeStyle": {
       "title": "Estilo de Inicio",
       "button": "Botón",
@@ -529,7 +529,7 @@
       },
       "scope": {
         "provider": "Servidores de $provider",
-        "all": "Cualquier servidor",
+        "all": "Todos los servidores",
         "selected": "Servidores seleccionados",
         "none": "Ningún servidor",
         "appliesToNone": "No se aplica a ningún servidor"
@@ -658,8 +658,8 @@
         "other": "$n reglas más en modo Avanzado"
       },
       "namedInTable": {
-        "one": "$n regla con servidor está en Tabla",
-        "other": "$n reglas con servidor están en Tabla"
+        "one": "$n regla con servidor está en «Tabla»",
+        "other": "$n reglas con servidor están en «Tabla»"
       },
       "adsPreset": "Anuncios y rastreadores",
       "ownServers": "Solo sus servidores",
@@ -711,7 +711,7 @@
     },
     "disableUdp": {
       "title": "Desactivar UDP",
-      "warning": "Rompe QUIC, DoH y WebRTC"
+      "warning": "QUIC, DoH y WebRTC dejan de funcionar"
     },
     "tlsFingerprint": {
       "title": "Huella TLS",
@@ -779,7 +779,7 @@
       "ownReset": "Las actualizaciones ahora van directamente",
       "proxyInvalid": "No es una dirección de proxy"
     },
-    "backgroundWifiOnly": "Descargas de fondo solo con Wi-Fi",
+    "backgroundWifiOnly": "Descargas automáticas solo con Wi-Fi",
     "about": {
       "core": "Núcleo",
       "support": "Soporte",
@@ -788,11 +788,11 @@
       "licences": {
         "title": "Licencias de código abierto",
         "backLabel": "Licencias",
-        "note": "Esta aplicación, en su conjunto, se licencia bajo GPL-3.0",
+        "note": "Esta app, en su conjunto, se distribuye bajo GPL-3.0",
         "sourceCode": "Código fuente",
         "goModules": "Módulos de Go",
         "groups": {
-          "app": "Aplicación",
+          "app": "App",
           "core": "Núcleo y motores",
           "fonts": "Fuentes e iconos",
           "packages": "Paquetes de Flutter"
@@ -820,16 +820,16 @@
       "needsRestart": "El servicio VPN necesita reiniciarse",
       "serviceNotAutomatic": "El servicio VPN no se inicia automáticamente",
       "confirm": {
-        "title": "¿Activar Kill switch?",
-        "body": "Las aplicaciones solo acceden a internet a través de la VPN, incluso después de desconectar o reiniciar. @:appName también se inicia al iniciar sesión. Si la aplicación no se abre, busca Kill switch en el menú Inicio.",
+        "title": "¿Activar el kill switch?",
+        "body": "Las apps solo acceden a internet a través de la VPN, incluso después de desconectar o reiniciar. @:appName también se abre al iniciar sesión. Si la app no se abre, busca Kill switch en el menú Inicio.",
         "action": "Activar"
       },
       "launchOff": {
-        "title": "Kill switch sigue activado tras reiniciar"
+        "title": "El kill switch sigue activado tras reiniciar"
       },
-      "connectFirst": "Kill switch activado. Conéctate primero.",
+      "connectFirst": "El kill switch está activado. Conéctate primero.",
       "keep": {
-        "title": "¿Mantener Kill switch activado?",
+        "title": "¿Mantener el kill switch activado?",
         "body": {
           "one": "Se desactiva en $n segundo si no lo mantienes.",
           "other": "Se desactiva en $n segundos si no lo mantienes."
@@ -837,7 +837,7 @@
         "turnOff": "Desactivar",
         "keep": "Mantener"
       },
-      "notKept": "Kill switch desactivado. No se mantuvo."
+      "notKept": "El kill switch está desactivado. No se mantuvo."
     },
     "notifications": {
       "announcementsOn": "$on de $total activados",
@@ -1110,7 +1110,7 @@
     "band24": "2,4 GHz",
     "band5": "5 GHz",
     "blockWithoutVpn": "Bloquear conexiones sin VPN",
-    "blockLockedByKillSwitch": "Kill switch activado",
+    "blockLockedByKillSwitch": "El kill switch está activado",
     "devices": "Dispositivos",
     "deviceCount": "$count de $max",
     "noDevices": "Ningún dispositivo conectado",
@@ -1226,7 +1226,7 @@
       "telemetryTitle": "Sin telemetría",
       "telemetryDescription": "@:appName no envía nada sobre ti. Quien gestiona el servidor ve el tráfico que pasa por él.",
       "next": "A continuación, Android pedirá permiso para la conexión.",
-      "killSwitchLine": "@:appName se conecta mediante el servicio VPN de Android. Kill switch solo funciona con las aplicaciones autorizadas a usarlo.",
+      "killSwitchLine": "@:appName se conecta mediante el servicio VPN de Android. El kill switch solo funciona con las apps que pueden usar ese servicio.",
       "killSwitchNext": "A continuación, Android pedirá permiso para la conexión y después se abrirán los ajustes de VPN."
     },
     "notifications": {
@@ -1237,7 +1237,7 @@
     }
   },
   "vpnConsent": {
-    "alwaysOnElsewhere": "Otra app está configurada como VPN siempre activa",
+    "alwaysOnElsewhere": "Otra app está configurada como VPN siempre activada",
     "vpnSettings": "Ajustes de VPN",
     "taken": "Otra app de VPN tomó el control de la conexión"
   },
@@ -1274,14 +1274,14 @@
     "openRelease": "Abrir versión",
     "allow": {
       "title": "Permitir instalaciones desde @:appName",
-      "line": "Android lo pregunta una sola vez. Activa «Permitir desde esta fuente» y vuelve."
+      "line": "Android lo pregunta una sola vez. Activa «Autorizar de esta fuente» y vuelve."
     },
     "openSettings": "Abrir ajustes",
     "tvAllow": {
       "line": "Android solo instala actualizaciones de las apps permitidas.",
-      "steps": "Abrir ajustes, activar @:appName y pulsar Atrás.",
+      "steps": "Abre los ajustes, activa @:appName y pulsa Atrás.",
       "where": "Si no se abren los ajustes",
-      "path": "Ajustes › Preferencias del dispositivo › Seguridad y restricciones › Orígenes desconocidos"
+      "path": "Ajustes › Preferencias del dispositivo › Seguridad y restricciones › Fuentes desconocidas"
     }
   }
 }
