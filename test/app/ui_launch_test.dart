@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/system_start.dart';
@@ -10,6 +12,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -236,6 +239,35 @@ void main() {
 
       expect(calls, 1);
     });
+
+    for (final (launch, connectOnLaunch) in [
+      ('Connect on launch', true),
+      ('an elevated relaunch', false),
+    ]) {
+      test('$launch decided for a proxy starts no VPN on a mode that turned '
+          'meanwhile', () async {
+        vpnConsent = () async => false;
+        await seedServer();
+        final settings = container.read(settingsRepositoryProvider);
+        await settings.setConnectOnLaunch(connectOnLaunch);
+        await settings.setConnectionMode(ConnectionMode.proxy);
+        container.listen(sessionStartProvider, (_, start) {
+          if (start == PendingStart.fresh) {
+            unawaited(settings.setConnectionMode(ConnectionMode.vpn));
+          }
+        });
+        vpn.reportsSteps = true;
+
+        await onUiLaunch(
+          container,
+          gate: gate,
+          elevatedConnect: !connectOnLaunch,
+        );
+
+        expect((await settings.read()).connectionMode, ConnectionMode.vpn);
+        expect(vpn.connected, isNull);
+      });
+    }
 
     test(
       'still being read, a Disconnect or a tunnel that came up wins',

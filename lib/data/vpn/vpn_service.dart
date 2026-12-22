@@ -179,8 +179,8 @@ final class CoreRefusedStart extends ConnectFailure {
 }
 
 /// A start that ended before it connected with nothing gone wrong: the person's
-/// Disconnect, or a resume that found a proxy mode chosen. The status reads
-/// disconnected.
+/// Disconnect, or a start with no press behind it that found the mode changed
+/// from the one it was for. The status reads disconnected.
 final class StartCancelled extends ConnectFailure {
   const StartCancelled();
 

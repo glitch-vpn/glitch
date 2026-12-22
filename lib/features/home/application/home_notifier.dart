@@ -1132,13 +1132,16 @@ class HomeController extends _$HomeController {
   /// For a start with no press behind it, the system's or the one after the
   /// service came back: the selection is read from the store here, since
   /// nothing may have restored it into state yet. [proxyRefusal] is what a
-  /// start that only a VPN can answer returns where a proxy mode is chosen.
+  /// start that only a VPN can answer returns where a proxy mode is chosen,
+  /// and [vpnRefusal] what one decided for a proxy returns where the VPN is.
   Future<Result<void, ConnectFailure>> connectStoredSelection({
     bool allowElevation = true,
     ConnectFailure? proxyRefusal,
+    ConnectFailure? vpnRefusal,
   }) => _connectSelection(
     allowElevation: allowElevation,
     proxyRefusal: proxyRefusal,
+    vpnRefusal: vpnRefusal,
   );
 
   Future<Result<void, ConnectFailure>> _connectSelection({
@@ -1146,6 +1149,7 @@ class HomeController extends _$HomeController {
     bool allowElevation = true,
     bool disclosed = true,
     ConnectFailure? proxyRefusal,
+    ConnectFailure? vpnRefusal,
   }) {
     final underway = _startUnderway;
     if (underway != null && _starts.pending) return underway;
@@ -1174,6 +1178,7 @@ class HomeController extends _$HomeController {
         allowElevation: allowElevation,
         disclosed: disclosed,
         proxyRefusal: proxyRefusal,
+        vpnRefusal: vpnRefusal,
       );
     });
   }
@@ -1214,6 +1219,7 @@ class HomeController extends _$HomeController {
     bool replaces = false,
     bool disclosed = true,
     ConnectFailure? proxyRefusal,
+    ConnectFailure? vpnRefusal,
   }) async {
     final active = ref.read(activeConnectionProvider);
     // A throw would otherwise leave the record standing with no status event
@@ -1230,6 +1236,7 @@ class HomeController extends _$HomeController {
                 replaces: replaces,
                 disclosed: disclosed,
                 proxyRefusal: proxyRefusal,
+                vpnRefusal: vpnRefusal,
               );
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
@@ -1281,6 +1288,7 @@ class HomeController extends _$HomeController {
     required bool replaces,
     required bool disclosed,
     required ConnectFailure? proxyRefusal,
+    required ConnectFailure? vpnRefusal,
   }) async {
     bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
 
@@ -1304,6 +1312,8 @@ class HomeController extends _$HomeController {
     }
     if (preferences.sessionProxy != null) {
       if (proxyRefusal != null) return Err(proxyRefusal);
+    } else if (vpnRefusal != null) {
+      return Err(vpnRefusal);
     } else if (await _lacksVpnConsent(
       active,
       replaces: replaces,

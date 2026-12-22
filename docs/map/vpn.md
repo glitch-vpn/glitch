@@ -58,6 +58,8 @@ A start by the system (boot, an update, a restart, the tile or the shortcut with
 grant if the chosen mode is VPN: without it the start is logged as «no VPN consent» and nothing is asked. It is read
 before the look at the running session and the disconnect by hand, and nothing is awaited between that look and the
 start, so what the person does meanwhile counts. A core that failed to load is logged as that, whatever the grant.
+A start decided for a proxy carries that decision (`vpnRefusal`): where the mode has become VPN by the time the start
+reads its settings, it is logged as cancelled and starts nothing.
 Always-on starts require a tunnel and are logged as declined when either proxy mode is selected.
 
 On Windows, when the installed service is running, a proxy start waits for event 601 for a bounded time before it reads the block, so a start at launch does not come up under a block the service has not reported yet. The Windows traffic block reported by event 601 refuses a proxy before handover. For a bind conflict
