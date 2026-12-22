@@ -15,8 +15,8 @@
     "undo": "Geri al",
     "refresh": "Yenile",
     "search": "Ara",
-    "fold": "Katla",
-    "unfold": "Katlamayı aç",
+    "fold": "Daralt",
+    "unfold": "Genişlet",
     "skip": "Atla",
     "next": "İleri",
     "back": "Geri",
@@ -33,7 +33,7 @@
   },
   "connectFailure": {
     "nothingSelected": "Bağlanılacak bir şey yok",
-    "noEngineCarriesGroup": "Tek bir motor $protocols protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca $engines var",
+    "noEngineCarriesGroup": "Hiçbir motor $protocols protokollerini birlikte desteklemiyor. Bu derlemede yalnızca $engines var",
     "permissionDenied": "VPN izni reddedildi. Bağlanmak için izin verin",
     "tunnelSetupFailed": "Tünel arayüzü oluşturulamadı",
     "engineStartFailed": "$engine motoru başlamadı",
@@ -43,7 +43,7 @@
     "invalidOptions": "Motor bağlantı seçeneklerini reddetti",
     "invalidConfig": "Sunucu yapılandırması motor için geçersiz",
     "coreConflict": "Başka bir VPN çekirdeği zaten çalışıyor",
-    "adapterHeld": "Yüklü Glitch'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore'u durdurun",
+    "adapterHeld": "Yüklü @:appName'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore'u durdurun",
     "administratorRightsNeeded": "Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin",
     "tunnelNotPrepared": "Tünel hazırlanmadı",
     "other": "Bağlantı başlatılamadı",
@@ -80,25 +80,25 @@
       "connected": "Bağlandı",
       "connecting": "Bağlanıyor",
       "reconnecting": "Yeniden bağlanıyor",
-      "disconnecting": "Kesiliyor",
+      "disconnecting": "Bağlantı kesiliyor",
       "disconnected": "Bağlı değil",
       "error": "Hata"
     }
   },
   "logs": {
     "title": "Günlükler",
-    "level": "Log düzeyi",
+    "level": "Günlük düzeyi",
     "levelHead": "Düzey",
     "levels": {
       "off": "Kapalı",
-      "errors": "Hata",
-      "info": "Bilgi",
+      "errors": "Error",
+      "info": "Info",
       "debug": "Debug"
     },
     "search": "Günlüklerde ara"
   },
   "inspector": {
-    "title": "Yönlendirme denetimi",
+    "title": "Yönlendirme inceleyicisi",
     "search": "Hostlarda ara",
     "networkHead": "Ağ",
     "hostHead": "Host",
@@ -237,7 +237,7 @@
   "editConfig": {
     "title": "Yapılandırmayı düzenle",
     "severalServers": {
-      "other": "$n sunucu bulundu, birini bırakın"
+      "other": "$n sunucu bulundu, yalnızca birini tutun"
     },
     "duplicate": "Zaten @:serverSelection.myOwnServers içinde",
     "discard": {
@@ -247,7 +247,7 @@
     }
   },
   "configImport": {
-    "unsupportedScheme": "\"$scheme\" şeması desteklenmiyor",
+    "unsupportedScheme": "“$scheme” şeması desteklenmiyor",
     "notAConfigLink": "Bu bir yapılandırma bağlantısı değil",
     "malformedLink": "Bağlantı okunamadı",
     "missingEndpoint": "Bağlantıda sunucu adresi yok"
@@ -260,16 +260,16 @@
     "retry": "Yeniden dene"
   },
   "providerGroup": {
-    "permanent": "\"$name\" silinemez",
+    "permanent": "“$name” silinemez",
     "nameEmpty": "Ad boş olamaz",
     "missing": "Bu grup artık mevcut değil",
     "serverNameEmpty": "Ad boş olamaz",
     "serverMissing": "Bu sunucu artık yok",
-    "serverManaged": "Sunucuları \"$name\" yönetir",
-    "serverConnected": "Şu anda \"$name\" üzerinden bağlısınız. Silmek için bağlantıyı kesin",
-    "groupConnected": "Şu anda \"$name\" içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin",
-    "serverGroupMissing": "\"$name\" geri getirilemiyor, çünkü ait olduğu grup artık yok",
-    "serverAlreadyInGroup": "\"$name\" geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var",
+    "serverManaged": "Sunucuları “$name” yönetir",
+    "serverConnected": "Şu anda “$name” üzerinden bağlısınız. Silmek için bağlantıyı kesin",
+    "groupConnected": "Şu anda “$name” içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin",
+    "serverGroupMissing": "“$name” geri getirilemiyor, çünkü ait olduğu grup artık yok",
+    "serverAlreadyInGroup": "“$name” geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var",
     "nameManaged": "Sağlayıcının adını değiştiremezsiniz"
   },
   "subscription": {
@@ -290,7 +290,7 @@
       "other": "$n gün kaldı"
     },
     "expiresOn": "$date tarihinde bitiyor",
-    "refill": "sıfırlanır $date",
+    "refill": "sıfırlanma: $date",
     "resetsOn": "sıfırlanma: $date",
     "updatedAt": "$date tarihinde güncellendi"
   },
@@ -386,11 +386,11 @@
   },
   "routingRules": {
     "groupMissing": "Bu kural grubu artık yok",
-    "groupManaged": "\"$name\" kuralları her güncellemede değiştirilir",
+    "groupManaged": "“$name” kuralları her güncellemede değiştirilir",
     "ruleMissing": "Bu kural artık yok",
     "valueEmpty": "Değer boş olamaz",
     "appCannotReject": "Uygulama kuralı trafiği yönlendirir, engelleyemez",
-    "entryInvalid": "\"$value\" bu uygulamanın uygulayabileceği bir kural değil"
+    "entryInvalid": "“$value” bu uygulamanın uygulayabileceği bir kural değil"
   },
   "balancer": {
     "xrayTitle": "Xray dengeleyici",
@@ -504,9 +504,9 @@
       "entityHint": "değer",
       "textView": {
         "block": "block",
-        "unknownType": "\"$line\" bir kural türü değil",
-        "malformed": "\"$line\" geçerli bir kural değil",
-        "appCannotBlock": "\"$line\" bir uygulama kuralıdır ve trafiği engelleyemez"
+        "unknownType": "“$line” bir kural türü değil",
+        "malformed": "“$line” geçerli bir kural değil",
+        "appCannotBlock": "“$line” bir uygulama kuralıdır ve trafiği engelleyemez"
       },
       "geo": {
         "geoip": "Geoip.dat",
@@ -528,11 +528,11 @@
         "none": "Sunucu yok",
         "appliesToNone": "Hiçbir sunucuya uygulanmaz"
       },
-      "appliesTo": "Uygulandığı yer",
+      "appliesTo": "Kapsam",
       "orderNote": "Uygulanabilen ilk grup geçerlidir",
       "fakeIp": {
-        "title": "FakeIp'i etkinleştir",
-        "description": "Alan adlarını Yönlendirme denetimi'nde gösterir"
+        "title": "FakeIp'yi etkinleştir",
+        "description": "Alan adlarını Yönlendirme inceleyicisi'nde gösterir"
       },
       "dns": {
         "title": "DNS",
@@ -565,7 +565,7 @@
         "rename": "Yeniden adlandır",
         "export": "Dışa aktar",
         "delete": "Sil",
-        "deleteTitle": "\"$name\" silinsin mi?",
+        "deleteTitle": "“$name” silinsin mi?",
         "deleteBody": "Kuralları da birlikte silinir.",
         "providerReset": "Abonelik güncellendiğinde değişiklikler sıfırlanır"
       },
@@ -673,9 +673,9 @@
         "browse": "Gözat…",
         "ruleType": "Kural türü",
         "movesHere": {
-          "bypass": "VPN dışında listesinden taşınır",
-          "through": "VPN üzerinden listesinden taşınır",
-          "block": "Engelle listesinden taşınır"
+          "bypass": "“VPN dışında” listesinden taşınır",
+          "through": "“VPN üzerinden” listesinden taşınır",
+          "block": "“Engelle” listesinden taşınır"
         }
       },
       "form": {
@@ -693,7 +693,7 @@
     },
     "dns": {
       "serverPlaceholder": "1.1.1.1",
-      "serverFormats": "Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://"
+      "serverFormats": "Desteklenen biçimler: ip (port isteğe bağlı), https://, quic://, tls://, tcp://"
     },
     "disableIpv6": {
       "title": "IPv6'yı devre dışı bırak",
@@ -725,8 +725,8 @@
       },
       "batteryUsage": {
         "title": "Pil kullanımı",
-        "unrestricted": "Sınırsız",
-        "optimized": "Optimize edildi",
+        "unrestricted": "Kısıtlanmamış",
+        "optimized": "Optimize edilmiş",
         "restricted": "Kısıtlı"
       },
       "xiaomiAutostart": "Otomatik başlatma",
@@ -747,13 +747,13 @@
       "unavailable": "Bu derlemede yok"
     },
     "mimic": {
-      "title": "Uygulama olarak gizle",
+      "title": "Başka uygulama gibi göster",
       "description": "Uygulamanın adını ve simgesini değiştirir",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
       "glitch": "@:appName",
       "confirm": {
-        "title": "Şuna geçilsin mi: $identity?",
+        "title": "$identity görünümüne geçilsin mi?",
         "body": "Uygulama kapanır. VPN açık kalır.",
         "action": "Geç",
         "proxyBody": "Uygulama kapanır. Proxy açık kalır."
@@ -918,11 +918,11 @@
     "receiveIcon": "Al",
     "linkQr": "QR kodu. Adres $address, kod $code",
     "connect": "Bağlan",
-    "disconnect": "Kes",
+    "disconnect": "Bağlantıyı kes",
     "cancelConnection": "Bağlanmayı iptal et",
     "retry": "Yeniden dene",
     "connecting": "Bağlanıyor",
-    "disconnecting": "Kesiliyor"
+    "disconnecting": "Bağlantı kesiliyor"
   },
   "tray": {
     "status": {
@@ -933,7 +933,7 @@
       "failed": "Bağlanılamadı"
     },
     "connect": "Bağlan",
-    "disconnect": "Kes",
+    "disconnect": "Bağlantıyı kes",
     "showWindow": "Pencereyi göster",
     "quit": "@:appName'ten çık",
     "tooltip": "@:appName\n$status",
@@ -1071,7 +1071,7 @@
       "bandUnavailable": "Bant, Wi-Fi bağlantınızın yanında kullanılamıyor",
       "sharingBroken": "Windows paylaşım hizmeti bozuk",
       "serviceUnavailable": "VPN hizmeti yanıt vermiyor",
-      "needsAdmin": "Yönetici hakları gerekli"
+      "needsAdmin": "Yönetici izni gerekli"
     },
     "unavailable": {
       "noAdapter": "Wi-Fi bağdaştırıcısı yok",
@@ -1161,7 +1161,7 @@
     "tvNotReached": "TV'ye ulaşılamadı",
     "scanAgain": "Yeniden tara",
     "tooLarge": "Aktarılamayacak kadar büyük",
-    "connectionLost": "Bağlantı kesildi. Tekrar deneyin",
+    "connectionLost": "Bağlantı kesildi. Yeniden deneyin",
     "unreadableData": "Veriler okunamıyor",
     "closed": "Bağlantı kapatıldı",
     "to": "Alıcı: $name",
@@ -1170,7 +1170,7 @@
     "receivingFromAnotherDevice": "Başka cihazdan alınıyor",
     "tvName": "TV",
     "noNetwork": "Ağ bağlantısı yok",
-    "noNetworkHint": "TV'yi Wi-Fi'a veya Ethernet'e bağlayın",
+    "noNetworkHint": "TV'yi Wi-Fi'ye veya Ethernet'e bağlayın",
     "sendingTo": "$name cihazına gönderiliyor",
     "sendingToAnotherDevice": "Başka cihaza gönderiliyor"
   },
@@ -1254,7 +1254,7 @@
     "openRelease": "Sürümü aç",
     "allow": {
       "title": "@:appName'ten yüklemeye izin ver",
-      "line": "Android bir kez soracak. «Bu kaynaktan izin ver» seçeneğini açıp geri dönün."
+      "line": "Android bir kez soracak. “Bu kaynaktan izin ver” seçeneğini açıp geri dönün."
     },
     "openSettings": "Ayarları aç",
     "tvAllow": {
