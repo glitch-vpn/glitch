@@ -5,18 +5,23 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/format/subscription_usage.dart';
+import '../core/utils/untrusted_input.dart';
 import 'db/app_database.dart';
 import 'server_display_name.dart';
 import 'repositories/subscription_repository.dart';
 
 /// Told on every sort and scan of a server list, so a test can see that a
 /// result window adds to neither: the rows read their own run, and the list
-/// does not rebuild. Production leaves both null.
+/// does not rebuild. Production leaves them null.
 @visibleForTesting
 void Function()? onServerListSort;
 
 @visibleForTesting
 void Function()? onServerListScan;
+
+/// Told when the text a server is searched by is built.
+@visibleForTesting
+void Function()? onServerSearchText;
 
 /// The provider's best ping, the one its row draws: the lowest of the servers
 /// that were measured, or null when none was.
@@ -62,17 +67,39 @@ List<String> queryWords(String query) {
 /// code. An empty [words] matches every server.
 bool serverMatchesQuery(SavedServer server, List<String> words) {
   if (words.isEmpty) return true;
+  return words.every((_searchTextOf[server] ??= _searchText(server)).contains);
+}
 
-  final haystack =
-      [
-        server.name,
-        serverDisplayName(server),
-        server.protocol.label,
-        server.protocol.name,
-        server.transport,
-        server.countryCode,
-      ].nonNulls.join(' ').toLowerCase();
-  return words.every(haystack.contains);
+/// Whether a search finds any of [servers].
+bool anyServerMatches(List<SavedServer> servers, List<String> words) {
+  onServerListScan?.call();
+  return servers.any((server) => serverMatchesQuery(server, words));
+}
+
+/// Each server's [_searchText], kept on the row: a list of thousands is matched
+/// on every letter. A rename or a refresh arrives as a new row, and nothing in
+/// the text depends on the language.
+final _searchTextOf = Expando<String>();
+
+String _searchText(SavedServer server) {
+  onServerSearchText?.call();
+  final name = server.name;
+  // A word can be in the drawn name and not in the stored one only where a
+  // character was dropped from it, where it was cut and ends in `…`, or where
+  // nothing was left and the address is drawn. Cleaning every one of thousands
+  // of names costs more than the rest.
+  final drawnNameDiffers =
+      name.trim().isEmpty ||
+      name.length > maximumDisplayedText ||
+      holdsUnsafeCharacter(name);
+  return [
+    name,
+    if (drawnNameDiffers) serverDisplayName(server),
+    server.protocol.label,
+    server.protocol.name,
+    server.transport,
+    server.countryCode,
+  ].nonNulls.join(' ').toLowerCase();
 }
 
 /// What a subscription has used against its cap. A subscription that hides its
