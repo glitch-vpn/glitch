@@ -395,28 +395,40 @@ class HomeController extends _$HomeController {
     }
   }
 
+  /// [consentGranted], here and on every other press that replaces a session:
+  /// Android has just granted the VPN consent for this press, which stands even
+  /// where the grant cannot be read.
   Future<Result<void, ConnectFailure>> selectServer(
     int serverId, {
     GroupKey? pickedFrom,
-  }) => _choose(SelectedServer(serverId, pickedFrom: pickedFrom));
+    bool consentGranted = false,
+  }) => _choose(
+    SelectedServer(serverId, pickedFrom: pickedFrom),
+    consentGranted: consentGranted,
+  );
 
-  Future<Result<void, ConnectFailure>> selectGroupAuto(GroupKey group) =>
-      _choose(SelectedBalancer(group));
+  Future<Result<void, ConnectFailure>> selectGroupAuto(
+    GroupKey group, {
+    bool consentGranted = false,
+  }) => _choose(SelectedBalancer(group), consentGranted: consentGranted);
 
-  Future<Result<void, ConnectFailure>> selectAllProviders() =>
-      _choose(const SelectedAllProviders());
+  Future<Result<void, ConnectFailure>> selectAllProviders({
+    bool consentGranted = false,
+  }) => _choose(const SelectedAllProviders(), consentGranted: consentGranted);
 
   /// The selection is what the tunnel runs on, so picking another node while
   /// one is up moves the tunnel onto it. Leaving it to the next connect would
   /// keep traffic on a node the user has just navigated away from.
   Future<Result<void, ConnectFailure>> _choose(
-    ServerSelection selection,
-  ) async {
+    ServerSelection selection, {
+    required bool consentGranted,
+  }) async {
     if (!startsSession(selection)) return _storeChoice(selection);
 
     late final Result<void, ConnectFailure> stored;
     final moved = await _replaceSession(
       before: () async => stored = await _storeChoice(selection),
+      consentGranted: consentGranted,
     );
     return switch (moved) {
       Err() => moved,
@@ -510,6 +522,7 @@ class HomeController extends _$HomeController {
   /// session carries. A session that is being stopped is waited for, and the
   /// new one starts fresh after it.
   Future<Result<void, ConnectFailure>> _replaceSession({
+    required bool consentGranted,
     Future<void> Function()? before,
   }) {
     final active = ref.read(activeConnectionProvider);
@@ -537,6 +550,7 @@ class HomeController extends _$HomeController {
         state.selection,
         cancelsAtStart: cancelsAtStart,
         replaces: true,
+        disclosed: consentGranted,
       );
       if (result case Err(:final failure) when failure.keepsRunningSession) {
         if (wasInterrupted()) return const Ok(null);
@@ -567,9 +581,11 @@ class HomeController extends _$HomeController {
 
   /// Puts the running session on the current selection again, for a change that
   /// only a new session picks up.
-  Future<Result<void, ConnectFailure>> reconnect() {
+  Future<Result<void, ConnectFailure>> reconnect({
+    bool consentGranted = false,
+  }) {
     unawaited(_resume.end());
-    return _replaceSession();
+    return _replaceSession(consentGranted: consentGranted);
   }
 
   Future<AddConfigOutcome> addConfigs(
@@ -1551,7 +1567,7 @@ class HomeController extends _$HomeController {
       HeldSession.tunnel || HeldSession.unreported => true,
       HeldSession.proxy || HeldSession.unknown => false,
     };
-    if (replaces ? overTunnel : disclosed) return false;
+    if (disclosed || (replaces && overTunnel)) return false;
     return await ref.read(systemPermissionReadsProvider).vpnConsent() != true;
   }
 

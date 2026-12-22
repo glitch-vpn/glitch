@@ -93,6 +93,14 @@ Future<bool> askVpnConsent(
   }
 });
 
+/// What a press does; [consentGranted] says that Android granted the consent
+/// for this very press.
+typedef _ConsentPress =
+    Future<Result<void, ConnectFailure>> Function(
+      HomeController home, {
+      required bool consentGranted,
+    });
+
 /// Runs [press] at once, or after the VPN consent where [startsSession] and the
 /// press would enter the VPN without it. Whatever runs goes on behind the
 /// question, and nothing of the press is done before the answer. Null where
@@ -107,13 +115,15 @@ Future<bool> askVpnConsent(
 /// in can close meanwhile.
 Future<Result<void, ConnectFailure>?> _throughDisclosure(
   BuildContext context,
-  Future<Result<void, ConnectFailure>> Function(HomeController home) press, {
+  _ConsentPress press, {
   bool startsSession = true,
   Future<ConnectFailure?> Function(HomeController home)? refusalAfterWait,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final home = container.read(homeControllerProvider.notifier);
-  if (!startsSession || !_consentDue(container, home)) return press(home);
+  if (!startsSession || !_consentDue(container, home)) {
+    return press(home, consentGranted: false);
+  }
 
   final starts = container.read(sessionStartProvider.notifier);
   final generation = starts.generation;
@@ -127,7 +137,7 @@ Future<Result<void, ConnectFailure>?> _throughDisclosure(
   if (!granted || !stillWanted()) return null;
   final refusal = await refusalAfterWait?.call(home);
   if (!stillWanted()) return null;
-  return refusal == null ? press(home) : Err(refusal);
+  return refusal == null ? press(home, consentGranted: true) : Err(refusal);
 }
 
 /// Whether a start needs the VPN consent and does not have it. The grant is the
@@ -151,7 +161,11 @@ Future<Result<void, ConnectFailure>> reconnectThroughDisclosure(
 ) async {
   final context = navigator?.overlay?.context;
   if (context == null || !context.mounted) return const Ok(null);
-  return await _throughDisclosure(context, (home) => home.reconnect()) ??
+  return await _throughDisclosure(
+        context,
+        (home, {required consentGranted}) =>
+            home.reconnect(consentGranted: consentGranted),
+      ) ??
       const Ok(null);
 }
 
@@ -170,15 +184,21 @@ Future<Result<void, ConnectFailure>?> selectThroughDisclosure(
       .read(homeControllerProvider.notifier)
       .startsSession(selection),
   refusalAfterWait: (home) => home.pickRefusal(selection),
-  (home) {
+  (home, {required consentGranted}) {
     if (context.mounted) onPicked?.call();
     return switch (selection) {
       SelectedServer(:final serverId, :final pickedFrom) => home.selectServer(
         serverId,
         pickedFrom: pickedFrom,
+        consentGranted: consentGranted,
       ),
-      SelectedBalancer(:final group) => home.selectGroupAuto(group),
-      SelectedAllProviders() => home.selectAllProviders(),
+      SelectedBalancer(:final group) => home.selectGroupAuto(
+        group,
+        consentGranted: consentGranted,
+      ),
+      SelectedAllProviders() => home.selectAllProviders(
+        consentGranted: consentGranted,
+      ),
     };
   },
 );
@@ -196,7 +216,10 @@ Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
   final generation = starts.generation;
   await ref.read(vpnConsentProvider.future);
   if (!context.mounted || starts.cancelledSince(generation)) return null;
-  final result = await _throughDisclosure(context, (home) => home.connect());
+  final result = await _throughDisclosure(
+    context,
+    (home, {required consentGranted}) => home.connect(),
+  );
   if (result case Err(failure: ConsentClosedAtOnce()) when context.mounted) {
     showAlwaysOnElsewhere(context);
     return null;
