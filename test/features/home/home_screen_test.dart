@@ -21,6 +21,8 @@ import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/utils/untrusted_input.dart'
+    show maximumDisplayedText;
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -1091,14 +1093,29 @@ void main() {
         reason: _labels.configImport.unsupportedScheme(scheme: 'ssr'),
       );
       final expectedProfile = _labels.routingLink.refused.profile;
-      final expectedCount = _labels.addConfig.rejected(count: 2);
+      final expectedCount = _labels.addConfig.rejected(count: 7);
       final secondEntry = _labels.addConfig.rejectedEntry(
         entry: 'vless://…',
         reason: _labels.configImport.unsupportedScheme(scheme: 'vless'),
       );
+      final spacedEntry = _labels.addConfig.rejectedEntry(
+        entry: 'Berlin 2',
+        reason: _labels.configImport.unsupportedScheme(scheme: 'ssr'),
+      );
+      final longEntry = _labels.addConfig.rejectedEntry(
+        entry: 'a…',
+        reason: _labels.configImport.unsupportedScheme(scheme: 'ssr'),
+      );
       expect(
         find.text(
-          '$expectedCount\n$expectedProfile\n$expectedEntry\n$secondEntry',
+          [
+            expectedCount,
+            expectedProfile,
+            expectedEntry,
+            secondEntry,
+            spacedEntry,
+            longEntry,
+          ].join('\n'),
         ),
         findsOneWidget,
       );
@@ -1173,13 +1190,18 @@ class _RefusingRefreshController extends HomeController {
   @override
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId,
-  ) async => const Ok(
+  ) async => Ok(
     RefreshRefusals(
       refused: [
-        UnsupportedScheme('ssr://…', 'ssr'),
-        UnsupportedScheme('vless://…', 'vless'),
+        const UnsupportedScheme('ssr://…', 'ssr'),
+        const UnsupportedScheme('vless://…', 'vless'),
+        const UnsupportedScheme('Berlin\n\u202e2', 'ssr'),
+        UnsupportedScheme('a${'\u200b' * maximumDisplayedText}b', 'ssr'),
+        const UnsupportedScheme('Berlin\n\u202e2', 'ssr'),
+        const UnsupportedScheme('Berlin\n\u202e2', 'ssr'),
+        const UnsupportedScheme('Berlin\n\u202e2', 'ssr'),
       ],
-      routingRefused: RoutingLinkProfileRefused(RoutingProfileEmpty()),
+      routingRefused: const RoutingLinkProfileRefused(RoutingProfileEmpty()),
     ),
   );
 }
