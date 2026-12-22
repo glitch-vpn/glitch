@@ -72,4 +72,24 @@ void main() {
 
     expect(globe, findsNothing);
   });
+
+  testWidgets('a code with no picture leaves the slot blank at its size', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const Center(child: CountryFlag.card(countryCode: 'zz')),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(globe, findsNothing);
+    expect(
+      tester.getSize(find.byType(CountryFlag)).width,
+      CountryFlag.cardWidth * metricsOf(tester).scale,
+    );
+  });
 }
