@@ -367,11 +367,17 @@ begin
     Log('Removed Run entry ' + RUN_VALUE_DEBUG);
 end;
 
+{ Windows' own, by its full path, as every program Setup starts. }
+function ServiceControlTool: String;
+begin
+  Result := ExpandConstant('{sys}\sc.exe');
+end;
+
 function IsServiceInstalled: Boolean;
 var
   RC: Integer;
 begin
-  if Exec('sc.exe', 'query ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC) then
+  if Exec(ServiceControlTool, 'query ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC) then
     Result := (RC = 0)
   else
     Result := False;
@@ -384,7 +390,7 @@ function StopService: Boolean;
 var RC: Integer;
 begin
   Log('Stopping service ' + SERVICE_NAME);
-  Exec('sc.exe', 'stop ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
+  Exec(ServiceControlTool, 'stop ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
   Result := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
                  '-NoProfile -NonInteractive -Command "$service = Get-Service ' + SERVICE_NAME +
                  ' -ErrorAction SilentlyContinue; if ($service) { try { ' +
@@ -398,7 +404,7 @@ procedure DeleteService;
 var RC: Integer;
 begin
   Log('Deleting service ' + SERVICE_NAME);
-  Exec('sc.exe', 'delete ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
+  Exec(ServiceControlTool, 'delete ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
   Sleep(1000);
 end;
 
@@ -673,29 +679,31 @@ var
 begin
   BinPath := ExpandConstant('{app}\glitch_vpn_core_service.exe');
 
+  { The path holds a space, so the service's record keeps it in quotes: sc takes
+    the escaped pair below as part of the value. }
   if IsServiceInstalled then
   begin
     StopService;
     Log('Service exists — updating binPath, display name and description');
-    Exec('sc.exe', 'config ' + SERVICE_NAME + ' binPath= "' + BinPath + '"',
+    Exec(ServiceControlTool, 'config ' + SERVICE_NAME + ' binPath= "\"' + BinPath + '\""',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
-    Exec('sc.exe',
+    Exec(ServiceControlTool,
          'config ' + SERVICE_NAME + ' DisplayName= "{#ServiceDisplayName}"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
-    Exec('sc.exe',
+    Exec(ServiceControlTool,
          'description ' + SERVICE_NAME + ' "{#ServiceDescription}"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
   end
   else
   begin
     Log('Creating service ' + SERVICE_NAME);
-    Exec('sc.exe',
+    Exec(ServiceControlTool,
          'create ' + SERVICE_NAME +
-         ' binPath= "' + BinPath + '"' +
+         ' binPath= "\"' + BinPath + '\""' +
          ' start= auto obj= LocalSystem' +
          ' DisplayName= "{#ServiceDisplayName}"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
-    Exec('sc.exe',
+    Exec(ServiceControlTool,
          'description ' + SERVICE_NAME + ' "{#ServiceDescription}"',
          '', SW_HIDE, ewWaitUntilTerminated, RC);
   end;
@@ -703,24 +711,24 @@ begin
   { The service SID is in the process token only after a start with this type,
     and BFE hands the kill switch's boot-time filters to the service. Create and
     update both reach this before that start. }
-  RunAndLog('sc.exe', 'sidtype ' + SERVICE_NAME + ' unrestricted',
+  RunAndLog(ServiceControlTool, 'sidtype ' + SERVICE_NAME + ' unrestricted',
     'sc sidtype ' + SERVICE_NAME + ' unrestricted');
-  RunAndLog('sc.exe', 'config ' + SERVICE_NAME + ' start= auto depend= BFE',
+  RunAndLog(ServiceControlTool, 'config ' + SERVICE_NAME + ' start= auto depend= BFE',
     'sc config ' + SERVICE_NAME + ' start= auto depend= BFE');
   { A service that dies is started again: while it is down the kill switch holds
     WSL and other guests off the network, and nothing else would restart it. }
-  RunAndLog('sc.exe', 'failure ' + SERVICE_NAME + ' reset= 86400 actions= restart/1000/restart/1000/restart/5000',
+  RunAndLog(ServiceControlTool, 'failure ' + SERVICE_NAME + ' reset= 86400 actions= restart/1000/restart/1000/restart/5000',
     'sc failure ' + SERVICE_NAME + ' restart');
 
   { Windows' default list, with the right to start it (RP) added for interactive
     users (IU): the app starts a stopped service on Connect with no administrator
     prompt. Stopping, changing and deleting stay with administrators. }
-  RunAndLog('sc.exe',
+  RunAndLog(ServiceControlTool,
     'sdset ' + SERVICE_NAME + ' D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPLOCRRC;;;IU)(A;;CCLCSWLOCRRC;;;SU)',
     'sc sdset ' + SERVICE_NAME + ' start for interactive users');
 
   Log('Starting service ' + SERVICE_NAME);
-  Exec('sc.exe', 'start ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
+  Exec(ServiceControlTool, 'start ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
 end;
 
 // ---------------------------------------------------------------------------
@@ -767,7 +775,7 @@ begin
   if ProductCode <> '' then
   begin
     Log('Removing old MSI installation: ' + ProductCode);
-    Exec('msiexec.exe', '/x' + ProductCode + ' /qn', '', SW_HIDE, ewWaitUntilTerminated, RC);
+    Exec(ExpandConstant('{sys}\msiexec.exe'), '/x' + ProductCode + ' /qn', '', SW_HIDE, ewWaitUntilTerminated, RC);
     Sleep(3000);
   end;
 end;
