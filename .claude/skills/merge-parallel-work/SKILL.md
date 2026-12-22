@@ -5,7 +5,7 @@ description: Rebasing a task's branch onto origin/main before its pull request â
 
 # Rebasing onto main
 
-Agents in worktrees each branch from the same commit on `oss`, which tracks `origin/main`. Before its
+Agents in worktrees each branch from the same commit on `main`, which tracks `origin/main`. Before its
 pull request, rebase the branch onto `origin/main`. Fold a fix to a conflict into the commit it
 belongs to (`--fixup` and an autosquash rebase). Git before 2.44 acts on `--autosquash` only with `-i`
 (`git --version` says which this is): `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>` runs

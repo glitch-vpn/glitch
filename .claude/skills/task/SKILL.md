@@ -34,7 +34,7 @@ Design: <for UI: the frames by id, the container each lives in, the measurements
 Copy: <new or changed strings: screen, intent — or "none">
 Flows: <the flow sections (AF-NN/<section>) and user checklists (UC-NN) that show this change, from the areas it touches>
 Done when: <commands to run and what each must show>
-Base: oss at <sha>
+Base: main at <sha>
 ```
 
 Read `docs/map/README.md` to name the domains and the contracts; open a domain's own file only where
@@ -172,7 +172,7 @@ and how to report:
 ```
 Card: <scratch folder>/card.md
 Domain: <domain>
-Base: oss at <sha> (reset to it if your worktree started elsewhere and has no commits)
+Base: main at <sha> (reset to it if your worktree started elsewhere and has no commits)
 Your part: <the domain's line from the card, sharpened>
 Contract: <where it is merged: commit and files>
 ```
@@ -212,7 +212,7 @@ The precommit style review still applies.
 
 ## 8. The pull request
 
-The repository is `glitch-vpn/glitch`. A task's branch comes off `main`; the local branch `oss` tracks
+The repository is `glitch-vpn/glitch`. A task's branch comes off `main`; the local `main` tracks
 `origin/main`. The builder runs the tests `dart run tool/areas.dart --files <changed files>` names,
 with `flutter test --concurrency=2`. The coordinator pushes the branch and opens the pull request with
 `gh pr create`. Before the first push the coordinator runs what CI would refuse at once: `dart run
@@ -232,7 +232,7 @@ Once CI is green, the coordinator puts it in the merge queue with `gh pr merge -
 the two jobs on the pull request rebased onto `main` with those ahead of it, then merges. Branch protection
 on `main` requires that pull request and the two CI jobs (`docs/map/release.md`, *Branch protection*).
 Several pull requests can be open at once. One the queue drops, or that conflicts after another merged, is rebased onto
-`origin/main` and pushed again (`merge-parallel-work`). After the pull request merges, bring `oss` onto
+`origin/main` and pushed again (`merge-parallel-work`). After the pull request merges, bring the local `main` onto
 `origin/main` with `git pull --rebase` (a rebase merge gives the commits new hashes), and remove the
 worktree with `cmd /c rd /s /q "\\?\<path>"` and its branch (`merge-parallel-work`, *A worktree that will not
 delete*).

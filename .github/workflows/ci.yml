@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [oss, main]
+    branches: [main]
   pull_request:
   # The merge queue runs the required checks on each group it builds.
   merge_group:
