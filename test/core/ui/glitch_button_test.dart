@@ -12,6 +12,7 @@ import 'package:glitch/core/theme/glitch_metrics.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/app_icons.dart';
+import 'package:glitch/core/ui/measure_line_width.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_button_loader.dart';
 import 'package:glitch/core/ui/glitch_button_look.dart';
@@ -724,6 +725,69 @@ void main() {
         );
       });
     }
+
+    testWidgets('a block label takes a second line, 4 clear of the edge, and '
+        'its glyph stays beside it', (tester) async {
+      await pumpScreen(
+        tester,
+        Material(
+          child: Center(
+            child: SizedBox(
+              width: 120,
+              child: GlitchButton.secondary(
+                label: _label,
+                icon: icons.add,
+                block: true,
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final label = tester.getRect(find.text(_label));
+      final context = tester.element(find.byType(GlitchButton));
+      final line = lineHeightOf(context, context.tokens.typography.label);
+      expect(
+        tester.getSize(find.byType(GlitchButton)).height,
+        2 * line + 2 * context.tokens.metrics.spacing2xs,
+      );
+      expect(label.height, 2 * line);
+      expect(
+        label.left - tester.getRect(find.byType(GlyphSlot)).right,
+        tester.element(find.byType(GlitchButton)).tokens.metrics.spacingXs,
+      );
+    });
+
+    testWidgets('large text grows a button and the square beside it alike', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpScreen(
+        tester,
+        Material(
+          child: Row(
+            children: [
+              GlitchButton.secondary(label: 'Paste', onPressed: () {}),
+              GlitchButton.secondaryIcon(
+                icon: icons.scanQr,
+                semanticLabel: 'Scan',
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+
+      final buttons = find.byType(GlitchButton);
+      final context = tester.element(buttons.first);
+      final height =
+          lineHeightOf(context, context.tokens.typography.label) +
+          2 * context.tokens.metrics.spacing2xs;
+      expect(tester.getSize(buttons.first).height, height);
+      expect(tester.getSize(buttons.last), Size.square(height));
+    });
 
     testWidgets('a block button takes the width it is given', (tester) async {
       await pumpScreen(
