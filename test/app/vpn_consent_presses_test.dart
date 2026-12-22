@@ -392,6 +392,30 @@ void main() {
       });
     }
 
+    testWidgets('a pick right after Yes finds the grant and asks nothing', (
+      tester,
+    ) async {
+      await pumpProxyWithVpnChosen(tester);
+      await pick(tester, servers.last);
+      final read = Completer<bool?>();
+      readGrant = () => read.future;
+      await answer(tester, labels.common.kContinue);
+      expect(consents.vpnConsentsRequested, 1);
+      expectProxyOnA();
+
+      final connecting = vpn.connectGate = Completer<void>();
+      read.complete(true);
+      await pumpFrames(tester);
+      expect(container.read(sessionStartProvider), PendingStart.replacing);
+      await pick(tester, servers.first);
+      expect(disclosure, findsNothing);
+
+      connecting.complete();
+      await pumpFrames(tester);
+      expect(vpn.connected?.single.name, 'A');
+      expect(vpn.preferences?.connectionMode, ConnectionMode.vpn);
+    });
+
     testWidgets('a press while the question stands is dropped, and the first '
         'one gets the answer', (tester) async {
       await pumpProxyWithVpnChosen(tester);

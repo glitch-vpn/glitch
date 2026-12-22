@@ -81,9 +81,9 @@ Future<bool> askVpnConsent(
   if (!await showVpnDisclosure(context) || !stillWanted()) return false;
   switch (await container.read(systemConsentsProvider).requestVpnConsent()) {
     case VpnConsentAnswer.granted:
-      // The provider keeps the answer it read before the dialog. The next
-      // press in this session has to see the grant.
-      container.invalidate(vpnConsentProvider);
+      // The provider keeps the answer it read before the dialog. It is read
+      // again before this press goes on, so that the next one sees the grant.
+      await container.refresh(vpnConsentProvider.future);
       return true;
     case VpnConsentAnswer.refused:
       return false;
