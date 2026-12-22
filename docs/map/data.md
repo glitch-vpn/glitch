@@ -796,10 +796,11 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   `systemProxy`; default `vpn`), `proxy_port` (10808), `proxy_auth` (on), `proxy_login` and `proxy_password` (null), and
   `connected_proxy`. `AppPreferences.connectionMode` and `AppPreferences.proxy` (`ProxySettings`) read them, and
   `SettingsRepository` writes them (`proxy_settings.dart` holds the rules). The port is 1024–65535, else
-  `setProxyPort` throws `ArgumentError`. A login and a password are stored together, trimmed, each 1–255 characters of
+  `setProxyPort` throws `ArgumentError`. A login and a password exist together, trimmed, each 1–255 characters of
   `A-Z a-z 0-9 - . _ ~` (`isValidProxyCredential`, `isProxyCredentialCharacter`): what a URL leaves as it is, so a value is
   its own percent-encoding in every language, no `:` or `&` splits it where a header or a line joins fields, and none starts
-  like a redaction mark; one character is one byte under SOCKS5's length byte. `setProxyCredentials` throws
+  like a redaction mark; one character is one byte under SOCKS5's length byte. `setProxyCredentials` writes the
+  half it is given and leaves the stored other one, minting it where none is stored; it throws
   `ArgumentError`, with no value in the message, and `ProxyCredentials` prints none. `setConnectionMode` mints both once, in the same transaction, the first
   time a proxy mode is chosen and the pair is missing or blank. `ensureProxyCredentials` does the same for a start that finds none: a 12-character login holding a digit (so it is no ordinary word
   and cutting it from a log cuts nothing else) and a 16-character password, from the hotspot's alphabet and

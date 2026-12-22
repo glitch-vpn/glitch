@@ -19,6 +19,7 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
+import 'package:glitch/core/ui/vpn_consent.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -35,7 +36,6 @@ import 'package:glitch/data/vpn/vpn_service.dart'
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/features/settings/application/kill_switch_row_focus.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/presentation/hotspot_switch_row.dart';
@@ -73,6 +73,12 @@ class _SettingsWithHeldRead extends SettingsRepository {
   /// Holds a read that already has its answer, so what is stored meanwhile is
   /// not in it.
   Completer<void>? nextAnswer;
+
+  /// While true, [watch] does not tell of what is written.
+  bool silent = false;
+
+  @override
+  Stream<AppPreferences> watch() => super.watch().where((_) => !silent);
 
   @override
   Future<AppPreferences> read() async {
@@ -627,7 +633,7 @@ void main() {
     expect(message, findsNothing);
   });
 
-  testMode('a login cut at its length names no characters', (tester) async {
+  testMode('a login cut at its length says the limit', (tester) async {
     await storeProxy();
     await pumpSettings(tester, ShellMode.desktopSimple);
     await openConnection(tester);
@@ -643,7 +649,116 @@ void main() {
       hasLength(maximumProxyCredentialLength),
     );
     expect(find.text(_proxy.characters), findsNothing);
+    expect(
+      find.text(
+        _labels.hotspot.passwordLong(max: maximumProxyCredentialLength),
+      ),
+      findsOneWidget,
+    );
   });
+
+  testMode('a pasted line break is told as any other character left out', (
+    tester,
+  ) async {
+    await storeProxy();
+    await pumpSettings(tester, ShellMode.desktopSimple);
+    await openConnection(tester);
+    await openPanel(tester);
+
+    await tester.enterText(find.byKey(_passwordKey), 'ab\ncd');
+    await tester.pump();
+    expect(fieldText(tester, _passwordKey), 'abcd');
+    expect(find.text(_proxy.characters), findsOneWidget);
+  });
+
+  for (final leaves in [false, true]) {
+    testMode('text still being composed is left alone until it is done, by '
+        'leaving the field: $leaves', (tester) async {
+      await storeProxy();
+      await pumpSettings(tester, ShellMode.desktopSimple);
+      await openConnection(tester);
+      await openPanel(tester);
+
+      const composing = TextEditingValue(
+        text: 'ivan\u3042',
+        selection: TextSelection.collapsed(offset: 5),
+        composing: TextRange(start: 4, end: 5),
+      );
+      await tester.showKeyboard(find.byKey(_loginKey));
+      tester.testTextInput.updateEditingValue(composing);
+      await tester.pump();
+      final controller =
+          tester.widget<GlitchField>(find.byKey(_loginKey)).controller;
+      expect(controller.value, composing);
+      expect(find.text(_proxy.characters), findsNothing);
+
+      if (leaves) {
+        await blur();
+      } else {
+        tester.testTextInput.updateEditingValue(
+          composing.copyWith(composing: TextRange.empty),
+        );
+      }
+      await letWritesFinish(tester);
+      expect(controller.text, 'ivan');
+      expect(find.text(_proxy.characters), findsOneWidget);
+      expect((await stored()).proxyLogin, leaves ? 'ivan' : 'proxyuser');
+    });
+  }
+
+  testMode('a new password keeps the login written just before it', (
+    tester,
+  ) async {
+    final settings = _SettingsWithHeldRead(db);
+    await storeProxy();
+    await openRunningProxyPanel(tester, settings: settings);
+    settings.silent = true;
+
+    await tester.enterText(find.byKey(_loginKey), 'edited');
+    await blur();
+    await letWritesFinish(tester);
+    await tester.tap(findIconButton(_labels.hotspot.newPassword));
+    await letWritesFinish(tester);
+
+    final row = await stored();
+    expect(row.proxyLogin, 'edited');
+    expect(row.proxyPassword, isNot('proxypass'));
+
+    settings.silent = false;
+    await settings.setProxyAuth(true);
+    await letWritesFinish(tester);
+    expect(fieldText(tester, _loginKey), 'edited');
+    expect(fieldText(tester, _passwordKey), row.proxyPassword);
+  });
+
+  for (final (field, first, original) in [
+    (_loginKey, 'edited', 'proxyuser'),
+    (_portKey, '10810', '10808'),
+  ]) {
+    testMode('an edit taken back before the store told of it is stored: '
+        '$original', (tester) async {
+      final settings = _SettingsWithHeldRead(db);
+      await storeProxy();
+      await openRunningProxyPanel(tester, settings: settings);
+      settings.silent = true;
+
+      for (final value in [first, original]) {
+        await tester.enterText(find.byKey(field), value);
+        await blur();
+        await letWritesFinish(tester);
+      }
+
+      final row = await stored();
+      expect(
+        field == _loginKey ? row.proxyLogin : '${row.proxyPort}',
+        original,
+      );
+      settings.silent = false;
+      await settings.setProxyAuth(true);
+      await letWritesFinish(tester);
+      expect(fieldText(tester, field), original);
+    });
+  }
 
   testMode('a new password replaces the one in force', (tester) async {
     await storeProxy();

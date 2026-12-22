@@ -788,8 +788,10 @@ components and the containers, and this file does not repeat them.
   program holds is stored and the row says so. System proxy's panel is the port alone. Otherwise the login
   switch is on by default; turning it off asks first. Login and password are written on blur, and the
   password is shown whole. A field that left out a character it cannot hold warns with what it takes
-  (`proxy.characters`) until it is entered again, a new password comes or the panel closes: the value left is good and is
-  saved. Closing saves any focused edit before it considers a reconnect. The port probe
+  (`proxy.characters`), and one cut at 255 with the limit (`hotspot.passwordLong`), until it is entered again, a new
+  password comes or the panel closes: the value left is good and is saved. Nothing is left out while an input method is
+  composing. A field is compared with what it last wrote, not with `preferencesProvider`, which tells of a write later than
+  the next edit can come. Closing saves any focused edit before it considers a reconnect. The port probe
   provides feedback while the panel is open. The rail stays live beside the desktop's drawer, so the panel
   can close over another page: what its close needs is taken before it opens, never from the Settings page's
   `context` or `ref`. A close calls `proxyPanelReconnectProvider`, Home's `applyProxySettings`, which waits for

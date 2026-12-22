@@ -79,7 +79,7 @@ design's annotations are not product copy.
 - **Connection mode** (`proxy.mode.*`) is VPN, Proxy or System proxy. The proxy's panel uses Auth, No auth,
   Login, the port's own words (`proxy.port.*`) and what a login and a password take (`proxy.characters`). `proxy.scope` is Standard's one line under both proxy modes: it
   names what goes past the proxy, never a leak or protection. The password's label and the new-password action reuse
-  the hotspot's «Password» and «New password»; the port's label is the record's «Port»; turning auth off
+  the hotspot's «Password», «New password» and «At most 255 characters»; the port's label is the record's «Port»; turning auth off
   uses the kill switch's «Turn off».
 
 ### How a translation reads
