@@ -1072,9 +1072,12 @@ class _DialogRoute<T> extends _ContainerRoute<T> {
                 ),
               ),
             ),
-            Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: margin),
+            SafeArea(
+              minimum: EdgeInsets.symmetric(
+                horizontal: margin,
+                vertical: margin,
+              ),
+              child: Center(
                 child: AnimatedBuilder(
                   animation: curved,
                   builder: (context, child) {

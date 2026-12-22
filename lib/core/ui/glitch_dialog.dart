@@ -132,49 +132,67 @@ class GlitchDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: metrics.spacingMd,
             children: [
-              if (head != null) head!,
-              if (icon != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    width: iconBox * metrics.scale,
-                    height: iconBox * metrics.scale,
-                    decoration: BoxDecoration(
-                      color:
-                          warning
-                              ? colors.accentBgYellow
-                              : neutral
-                              ? colors.surface2
-                              : colors.accentBgPink,
-                      borderRadius: BorderRadius.circular(metrics.roundControl),
-                    ),
-                    child: Center(
-                      child: GlyphSlot(
-                        icon: icon!,
-                        size: iconGlyph,
-                        color:
-                            warning
-                                ? colors.warningMark
-                                : neutral
-                                ? colors.fg
-                                : colors.accentPink,
+              // A short screen or large text scrolls what the card says, so
+              // the two answers stay in reach.
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: metrics.spacingMd,
+                    children: [
+                      if (head != null) head!,
+                      if (icon != null)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            width: iconBox * metrics.scale,
+                            height: iconBox * metrics.scale,
+                            decoration: BoxDecoration(
+                              color:
+                                  warning
+                                      ? colors.accentBgYellow
+                                      : neutral
+                                      ? colors.surface2
+                                      : colors.accentBgPink,
+                              borderRadius: BorderRadius.circular(
+                                metrics.roundControl,
+                              ),
+                            ),
+                            child: Center(
+                              child: GlyphSlot(
+                                icon: icon!,
+                                size: iconGlyph,
+                                color:
+                                    warning
+                                        ? colors.warningMark
+                                        : neutral
+                                        ? colors.fg
+                                        : colors.accentPink,
+                              ),
+                            ),
+                          ),
+                        ),
+                      Text(
+                        title,
+                        maxLines: GlitchContainerHeader.titleLines,
+                        overflow: TextOverflow.clip,
+                        style: tokens.typography.title.copyWith(
+                          color: colors.fg,
+                        ),
                       ),
-                    ),
+                      if (body != null)
+                        Text(
+                          body!,
+                          style: tokens.typography.body.copyWith(
+                            color: colors.mutedFg,
+                          ),
+                        ),
+                      if (scope != null) _Scope(scope: scope!),
+                      if (content != null) content!,
+                    ],
                   ),
                 ),
-              Text(
-                title,
-                maxLines: GlitchContainerHeader.titleLines,
-                overflow: TextOverflow.clip,
-                style: tokens.typography.title.copyWith(color: colors.fg),
               ),
-              if (body != null)
-                Text(
-                  body!,
-                  style: tokens.typography.body.copyWith(color: colors.mutedFg),
-                ),
-              if (scope != null) _Scope(scope: scope!),
-              if (content != null) content!,
               Row(
                 spacing: metrics.spacingSm,
                 children: [
