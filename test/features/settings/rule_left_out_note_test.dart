@@ -61,6 +61,16 @@ void main() {
     ],
   );
 
+  testWidgets('an app rule a proxy leaves out names the mode', (tester) async {
+    await pumpRow(
+      tester,
+      mode: ShellMode.mobile,
+      support: RuleSupportState.requiresTunnel,
+      view: ruleView(1, RuleKind.app, 'com.example.app', RuleOutcome.direct),
+    );
+    expect(find.text(labels.proxy), findsOneWidget);
+  });
+
   for (final (engine, name) in [
     (VpnEngine.xray, 'Xray-Core'),
     (VpnEngine.mihomo, 'Mihomo'),

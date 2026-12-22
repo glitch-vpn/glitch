@@ -255,7 +255,7 @@ void main() {
     );
     await pumpFrames(tester);
 
-    expect(find.text(labels.entryLeftOut.android), findsOneWidget);
+    expect(find.text(labels.entryLeftOut.proxy), findsOneWidget);
     expect(find.text('com.example.app'), findsOneWidget);
   });
 }

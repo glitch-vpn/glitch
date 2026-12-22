@@ -642,6 +642,7 @@
       },
       "entryLeftOut": {
         "android": "Android'de desteklenmiyor",
+        "proxy": "Proxy modunda desteklenmiyor",
         "engine": "Desteklenmiyor: $engine",
         "chainEngine": "Zincir $engine tarafından desteklenmiyor",
         "geoMissing": "Geo dosyası yok"

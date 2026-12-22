@@ -649,6 +649,7 @@
       },
       "entryLeftOut": {
         "android": "Auf Android nicht unterstützt",
+        "proxy": "Im Proxy-Modus nicht unterstützt",
         "engine": "Von $engine nicht unterstützt",
         "chainEngine": "Kette von $engine nicht unterstützt",
         "geoMissing": "Geo-Datei fehlt"

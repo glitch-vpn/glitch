@@ -1547,7 +1547,7 @@ String? _ruleRowReason({
     (_, RuleSupportState.geoFileMissing) =>
       t.settings.routing.entryLeftOut.geoMissing,
     (_, RuleSupportState.requiresTunnel) =>
-      t.settings.routing.entryLeftOut.android,
+      t.settings.routing.entryLeftOut.proxy,
     (_, RuleSupportState.notCarried)
         when rule.outcome != RuleOutcome.route &&
             defaultRoutingPlatform() == RoutingPlatform.android =>

@@ -2457,6 +2457,7 @@ class _Translations$settings$routing$entryLeftOut$ru extends Translations$settin
 
 	// Translations
 	@override String get android => 'Не поддерживается на Android';
+	@override String get proxy => 'Не поддерживается в режиме прокси';
 	@override String engine({required Object engine}) => 'Не поддерживается в ${engine}';
 	@override String chainEngine({required Object engine}) => 'Цепочка не поддерживается в ${engine}';
 	@override String get geoMissing => 'Нет geo-файла';
@@ -3182,6 +3183,7 @@ extension on TranslationsRu {
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Заменяет правило ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',
 			'settings.routing.entryLeftOut.android' => 'Не поддерживается на Android',
+			'settings.routing.entryLeftOut.proxy' => 'Не поддерживается в режиме прокси',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Не поддерживается в ${engine}',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Цепочка не поддерживается в ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Нет geo-файла',
@@ -3231,9 +3233,9 @@ extension on TranslationsRu {
 			'settings.autostart.vpnAccess.title' => 'Доступ к VPN',
 			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
 			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
-			'settings.autostart.batteryUsage.title' => 'Использование батареи',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.title' => 'Использование батареи',
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
 			'settings.autostart.batteryUsage.optimized' => 'Оптимизировано',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',

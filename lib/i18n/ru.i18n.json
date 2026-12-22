@@ -670,6 +670,7 @@
       },
       "entryLeftOut": {
         "android": "Не поддерживается на Android",
+        "proxy": "Не поддерживается в режиме прокси",
         "engine": "Не поддерживается в $engine",
         "chainEngine": "Цепочка не поддерживается в $engine",
         "geoMissing": "Нет geo-файла"
