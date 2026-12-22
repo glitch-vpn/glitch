@@ -365,15 +365,13 @@ class _FetchingKind extends StatelessWidget {
       opacity: GlitchMetrics.disabledOpacity,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingXs),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
           spacing: tokens.metrics.spacingXs,
           children: [
-            Flexible(
-              child: Text(
-                translations.subscriptionKind,
-                style: tokens.typography.title.copyWith(color: colors.fg),
-              ),
+            Text(
+              translations.subscriptionKind,
+              style: tokens.typography.title.copyWith(color: colors.fg),
             ),
             Text(
               translations.valid,

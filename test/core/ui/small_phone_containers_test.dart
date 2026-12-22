@@ -32,11 +32,13 @@ import 'package:glitch/features/home/application/qr_scan_flow.dart';
 import 'package:glitch/features/home/application/qr_scanner.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/features/settings/application/add_rule_flow.dart';
+import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/application/routing_import_flow.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch/features/settings/presentation/add_rule_wizard.dart';
 import 'package:glitch/features/settings/presentation/routing_import_panel.dart';
 import 'package:glitch/features/settings/presentation/settings_mimic.dart';
+import 'package:glitch/features/settings/presentation/standard_routing_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/diagnostics_run.dart';
@@ -46,6 +48,7 @@ import '../../support/fixtures.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
 import '../../support/small_phone.dart';
+import '../../support/standard_routing_host.dart';
 
 const _link = 'https://spellbox.io/sub/8f3ac91e2b7dasdpja';
 
@@ -263,6 +266,56 @@ void main() {
         locale: locale,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a geo file\'s bar and size go under its words, $name', (
+      tester,
+    ) async {
+      useSmallPhone(tester);
+      await pumpScreen(
+        tester,
+        Material(
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: StandardRoutingBody(onOpenMode: () {}),
+            ),
+          ),
+        ),
+        size: smallPhoneSize,
+        locale: locale,
+        overrides: standardRoutingOverrides(
+          projection: StandardProjection.read(
+            mode: CatchAll.proxyAll,
+            appKind: RuleKind.app,
+            groups: [
+              ruleGroupWithRules(
+                rules: [
+                  routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct),
+                ],
+              ),
+            ],
+          ),
+          geoipDownload: const GeoDownload(
+            received: 12 * 1024 * 1024,
+            total: 32 * 1024 * 1024,
+          ),
+        ),
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+
+      final labels = locale.translations.settings.routing;
+      final words = tester.getRect(find.text(labels.geo.downloading));
+      final size = tester.getRect(
+        find.text(labels.entryStatus.progress(done: 12, total: 32)),
+      );
+      final bar = tester.getRect(find.byType(LinearProgressIndicator));
+      expect(bar.top, greaterThanOrEqualTo(words.bottom));
+      expect(bar.left, words.left);
+      expect(bar.width, greaterThanOrEqualTo(24));
+      expect(size.center.dy, closeTo(bar.center.dy, 0.5));
     });
 
     testWidgets('a dialog over the keyboard keeps its answers in reach, '

@@ -10,6 +10,7 @@ import '../../i18n/translations.g.dart';
 import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
 import 'glyph_slot.dart';
+import 'measure_line_width.dart';
 import 'text_row_extent.dart';
 
 /// What the phone adds to K9 while a session runs: its length beside the status
@@ -239,6 +240,13 @@ class CollectingDots extends StatefulWidget {
   static const stepInterval = Duration(milliseconds: 300);
   static const steps = 4;
 
+  /// The width of the dots, shown or not.
+  static double widthIn(BuildContext context) => measureLineWidth(
+    context,
+    '.' * (steps - 1),
+    context.tokens.typography.bodyS,
+  );
+
   final bool still;
 
   @override
@@ -318,6 +326,18 @@ class TrafficFigure extends StatelessWidget {
   final IconData icon;
   final String value;
   final double gap;
+
+  /// The width of a figure of [value].
+  static double widthIn(
+    BuildContext context,
+    String value, {
+    required double gap,
+  }) {
+    final tokens = context.tokens;
+    return ConnectionStatus.trafficIconSize * tokens.metrics.scale +
+        gap +
+        measureLineWidth(context, value, tokens.typography.codeS);
+  }
 
   @override
   Widget build(BuildContext context) {

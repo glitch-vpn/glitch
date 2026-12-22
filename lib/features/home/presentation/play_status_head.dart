@@ -12,6 +12,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/select_server_button.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
@@ -25,8 +26,9 @@ import '../application/live_node.dart';
 /// traffic; under it the chosen server, its flag and its name in headline, in
 /// every state; this page has no select-server button.
 ///
-/// The traffic leaves the line on a screen under [trafficFrom], where it would
-/// run into the side padding; Info has it.
+/// The traffic leaves the line on a screen under [trafficFrom] and wherever the
+/// three do not fit; Info has it. Where the time does not fit beside the status
+/// either, it goes under it, and a status longer than the line wraps.
 ///
 /// With [play] the desktop's Standard window draws it: the button stands at the
 /// start of the two lines, there is no bottom bar, and the session's time and
@@ -94,91 +96,125 @@ class PlayStatusHead extends ConsumerWidget {
     };
     final sessionRuns = stats != null;
     // The time and traffic change every second. Only the status is announced.
+    final word = connectionStatusWord(
+      translations,
+      shown,
+      collecting: collecting,
+      reconnecting: reconnecting,
+    );
     final status = Semantics(
       liveRegion: true,
       child: Text(
-        connectionStatusWord(
-          translations,
-          shown,
-          collecting: collecting,
-          reconnecting: reconnecting,
-        ),
-        maxLines: sessionRuns ? 1 : null,
+        word,
         style: tokens.typography.bodyS.copyWith(
           color:
               phase == ConnectionPhase.error ? colors.dangerFg : colors.mutedFg,
         ),
       ),
     );
+    final blockPadding =
+        padding ??
+        EdgeInsets.symmetric(
+          horizontal: metrics.spacingMd,
+          vertical: metrics.spacingSm,
+        );
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final line = constraints.maxWidth - blockPadding.horizontal;
+        final timeText = stats == null ? '' : formatDuration(stats.durationMs);
+        final download =
+            stats == null ? '' : formatBytes(stats.downloadBytes, units);
+        final upload =
+            stats == null ? '' : formatBytes(stats.uploadBytes, units);
+        final typography = tokens.typography;
+        final statusAndTime =
+            measureLineWidth(context, word, typography.bodyS) +
+            (collecting
+                ? metrics.spacingXs + CollectingDots.widthIn(context)
+                : 0) +
+            metrics.spacingXs +
+            measureLineWidth(context, timeText, typography.codeS);
+        final timeGoesUnder = sessionRuns && statusAndTime > line;
+        double figure(String value) =>
+            TrafficFigure.widthIn(context, value, gap: metrics.spacing2xs);
         final showTraffic =
             sessionRuns &&
             !reconnecting &&
-            constraints.maxWidth >= PlayStatusHead.trafficFrom * metrics.scale;
+            constraints.maxWidth >=
+                PlayStatusHead.trafficFrom * metrics.scale &&
+            // The line's own gap stands on each side of the slack before it.
+            statusAndTime +
+                    2 * metrics.spacingXs +
+                    figure(download) +
+                    metrics.spacingMd +
+                    figure(upload) <=
+                line;
+        final timer = Text(
+          timeText,
+          maxLines: 1,
+          style: typography.codeS.copyWith(
+            // The session goes on while the link is down, but nothing passes
+            // until it is back.
+            color: reconnecting ? colors.mutedFg : colors.accentGreenFg,
+          ),
+        );
 
         return Material(
           type: MaterialType.transparency,
           child: Padding(
-            padding:
-                padding ??
-                EdgeInsets.symmetric(
-                  horizontal: metrics.spacingMd,
-                  vertical: metrics.spacingSm,
-                ),
+            padding: blockPadding,
             child: _withPlay(
               metrics.spacingMd,
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: metrics.spacing2xs,
                 children: [
-                  ConstrainedBox(
-                    constraints: ConnectionStatus.statusConstraints(
-                      context,
-                      withDuration: sessionRuns,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
+                  if (timeGoesUnder)
+                    Wrap(
                       spacing: metrics.spacingXs,
+                      runSpacing: metrics.spacing2xs,
                       children: [
-                        if (sessionRuns) status else Flexible(child: status),
+                        status,
                         if (collecting) CollectingDots(still: still),
-                        if (sessionRuns)
-                          Text(
-                            formatDuration(stats.durationMs),
-                            maxLines: 1,
-                            style: tokens.typography.codeS.copyWith(
-                              // The session goes on while the link is down, but
-                              // nothing passes until it is back.
-                              color:
-                                  reconnecting
-                                      ? colors.mutedFg
-                                      : colors.accentGreenFg,
-                            ),
-                          ),
-                        if (sessionRuns) const Spacer(),
-                        if (showTraffic)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: metrics.spacingMd,
-                            children: [
-                              TrafficFigure(
-                                icon: tokens.icons.download,
-                                value: formatBytes(stats.downloadBytes, units),
-                                gap: metrics.spacing2xs,
-                              ),
-                              TrafficFigure(
-                                icon: tokens.icons.upload,
-                                value: formatBytes(stats.uploadBytes, units),
-                                gap: metrics.spacing2xs,
-                              ),
-                            ],
-                          ),
+                        timer,
                       ],
+                    )
+                  else
+                    ConstrainedBox(
+                      constraints: ConnectionStatus.statusConstraints(
+                        context,
+                        withDuration: sessionRuns,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        spacing: metrics.spacingXs,
+                        children: [
+                          if (sessionRuns) status else Flexible(child: status),
+                          if (collecting) CollectingDots(still: still),
+                          if (sessionRuns) timer,
+                          if (showTraffic) const Spacer(),
+                          if (showTraffic)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: metrics.spacingMd,
+                              children: [
+                                TrafficFigure(
+                                  icon: tokens.icons.download,
+                                  value: download,
+                                  gap: metrics.spacing2xs,
+                                ),
+                                TrafficFigure(
+                                  icon: tokens.icons.upload,
+                                  value: upload,
+                                  gap: metrics.spacing2xs,
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
                   ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight:
