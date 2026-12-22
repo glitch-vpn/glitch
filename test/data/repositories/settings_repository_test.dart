@@ -474,6 +474,21 @@ void main() {
       expect(preferences.sessionProxy?.mode, ConnectionMode.proxy);
     });
 
+    test('a television reads the VPN whatever mode is stored', () async {
+      for (final stored in ConnectionMode.values) {
+        await repository.setConnectionMode(stored);
+
+        final television = SettingsRepository(db, television: true);
+        final preferences = await television.read();
+        expect(preferences.connectionMode, ConnectionMode.vpn);
+        expect(preferences.sessionProxy, isNull);
+        expect(
+          (await television.watch().first).connectionMode,
+          ConnectionMode.vpn,
+        );
+      }
+    });
+
     test('Windows reads a stored system proxy as a system proxy', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);

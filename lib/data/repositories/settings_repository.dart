@@ -158,12 +158,16 @@ class AppPreferences {
 }
 
 class SettingsRepository {
-  SettingsRepository(this._db);
+  SettingsRepository(this._db, {bool television = false})
+    : _television = television;
 
   static const minimumScale = 0.75;
   static const maximumScale = 1.5;
 
   final AppDatabase _db;
+
+  /// A television offers the VPN alone, whatever mode its store holds.
+  final bool _television;
 
   Stream<AppPreferences> watch() =>
       _row().watchSingle().map(_preferences).reportingReadFailures();
@@ -624,11 +628,13 @@ class SettingsRepository {
 
   /// System proxy is a Windows setting. Anywhere else the stored value is the
   /// proxy mode, and its login applies.
-  ConnectionMode _connectionModeOnThisSystem(ConnectionMode stored) =>
-      stored == ConnectionMode.systemProxy &&
-              defaultTargetPlatform != TargetPlatform.windows
-          ? ConnectionMode.proxy
-          : stored;
+  ConnectionMode _connectionModeOnThisDevice(ConnectionMode stored) {
+    if (_television) return ConnectionMode.vpn;
+    return stored == ConnectionMode.systemProxy &&
+            defaultTargetPlatform != TargetPlatform.windows
+        ? ConnectionMode.proxy
+        : stored;
+  }
 
   ProxySettings _proxyOf(Settings row) => ProxySettings(
     port: row.proxyPort,
@@ -647,7 +653,7 @@ class SettingsRepository {
       interfaceScale: row.interfaceScale,
       reduceMotion: row.reduceMotion,
       homeStyle: row.homeStyle,
-      connectionMode: _connectionModeOnThisSystem(row.connectionMode),
+      connectionMode: _connectionModeOnThisDevice(row.connectionMode),
       proxy: _proxyOf(row),
       firstRunDone: row.firstRunDone,
       notificationRationaleShownCount: row.notificationRationaleShownCount,

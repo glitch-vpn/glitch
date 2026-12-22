@@ -54,7 +54,7 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
 
-    final desktop = _desktop(context);
+    final desktop = context.shellMode.isDesktopScope;
     final segmentsEndRow = desktop || context.shellMode == ShellMode.tablet;
     final mode = preferences.connectionMode;
     final shown =
@@ -123,7 +123,7 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
   }) {
     if (mode == ConnectionMode.vpn) return null;
     final labels = context.t.proxy;
-    if (_desktop(context)) {
+    if (context.shellMode.isDesktopScope) {
       if (widget.windowsKillSwitchOn) {
         return _ModeWarning(text: labels.warning.killSwitch);
       }
@@ -171,9 +171,6 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
     );
   }
 }
-
-bool _desktop(BuildContext context) =>
-    context.shellMode.isDesktopScope && !context.shellMode.isTelevision;
 
 /// A warning beside a setting: the mark, then the words.
 class _ModeWarning extends StatelessWidget {

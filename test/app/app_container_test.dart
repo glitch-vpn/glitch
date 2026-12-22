@@ -5,7 +5,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_container.dart';
+import 'package:glitch/app/television.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 void main() {
@@ -21,6 +25,32 @@ void main() {
     );
   });
   tearDown(() => adoptUiContainer(null));
+
+  for (final television in [true, false]) {
+    test('the interface leaves the VPN stored for a start with none, '
+        'television: $television', () async {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      final stored = SettingsRepository(db);
+      await stored.setConnectionMode(ConnectionMode.proxy);
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          isTelevisionProvider.overrideWith((ref) async => television),
+          settingsRepositoryProvider.overrideWith(settingsOnThisDevice),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(isTelevisionProvider.future);
+      final mode = television ? ConnectionMode.vpn : ConnectionMode.proxy;
+      final settings = container.read(settingsRepositoryProvider);
+      expect((await settings.read()).connectionMode, mode);
+
+      await storeVpnOnTelevision(container);
+      expect((await stored.read()).connectionMode, mode);
+    });
+  }
 
   group('the system start container', () {
     test('is the running UI container, left alive afterwards', () async {
