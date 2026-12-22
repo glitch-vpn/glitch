@@ -55,7 +55,7 @@ class _PanelCommit {
   Future<void> call() => run?.call() ?? Future<void>.value();
 }
 
-/// K15's Proxy panel: one body in the desktop's drawer and the phone's sheet.
+/// K15's Proxy panel: one body in the drawer and the phone's sheet.
 /// Fields are stored when they lose focus, and at the close. A running session
 /// then takes up what was stored, once.
 Future<void> showProxyPanel(BuildContext context, WidgetRef ref) {

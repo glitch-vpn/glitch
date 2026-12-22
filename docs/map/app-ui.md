@@ -777,12 +777,13 @@ components and the containers, and this file does not repeat them.
 - Windows General has K49's separate F19 block (NS22) after the appearance rows and before
   Announcements, in both desktop shells. The switches read their values from Windows
   (`windowsTrayPreferencesProvider`); phone, tablet and TV do not draw them.
-- Connection mode (K15, NS12, NS13, NS30, NS31, NS35, NP35, NP43, NP44, NM48–NM50, NM63, NM64) is the first block of Connection on the
-  desktop, both depths, and on the phone (`ConnectionModeBlock`). The tablet and the television do not draw
-  it. The segments are VPN and Proxy, and on the desktop System proxy. A choice writes `setConnectionMode`.
+- Connection mode (K15, NS12, NS13, NS30, NS31, NS35, NP35, NP43, NP44, NM48–NM50, NM63, NM64, TB19) is the first block of Connection on the
+  desktop, both depths, and on the phone and the tablet (`ConnectionModeBlock`), whose segments stand under the label on
+  the phone and end the row elsewhere. The television offers the VPN alone and does not draw it. The segments are VPN and
+  Proxy, and on the desktop System proxy. A choice writes `setConnectionMode`.
   While a session is up, a new mode reconnects at once through the shell's listener on `connectionMode`
   (`home_shell.dart`), one replace. In a proxy mode the Proxy row opens `showProxyPanel`, a drawer on the
-  desktop and a sheet on the phone. The port is written when the field loses focus: an empty one returns to
+  desktop and the tablet and a sheet on the phone. The port is written when the field loses focus: an empty one returns to
   the number in force, one outside 1024–65535 is not stored and the row says the range, and one another
   program holds is stored and the row says so. System proxy's panel is the port alone. Otherwise the login
   switch is on by default; turning it off asks first. Login and password are written on blur, and the

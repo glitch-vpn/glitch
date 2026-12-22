@@ -21,12 +21,12 @@ import 'proxy_panel.dart';
 
 /// K15's connection-mode block: the mode, and in a proxy mode the row that
 /// opens its panel. On the desktop the Wi-Fi hotspot's switch is the block's
-/// last row. The television and the tablet do not build it.
+/// last row. The television offers the VPN alone and does not build it.
 class ConnectionModeBlock extends ConsumerStatefulWidget {
   const ConnectionModeBlock({this.windowsKillSwitchOn = false, super.key});
 
   /// Windows' kill switch is on. The desktop passes the service's report; the
-  /// phone has none.
+  /// phone and the tablet have none.
   final bool windowsKillSwitchOn;
 
   @override
@@ -55,6 +55,7 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
     if (preferences == null) return const SizedBox.shrink();
 
     final desktop = _desktop(context);
+    final segmentsEndRow = desktop || context.shellMode == ShellMode.tablet;
     final mode = preferences.connectionMode;
     final shown =
         desktop || mode != ConnectionMode.systemProxy
@@ -68,11 +69,16 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
       connectionModeFocusProvider,
       (_, _) => _segmentFocus[shown]!.requestFocus(),
     );
-    final segments = _segments(context, shown, desktop);
+    final segments = _segments(
+      context,
+      shown,
+      systemProxy: desktop,
+      fill: !segmentsEndRow,
+    );
 
     return GlitchSettingsGroup(
       children: [
-        if (desktop)
+        if (segmentsEndRow)
           GlitchSettingsRow(
             icon: tokens.icons.connectionMode,
             label: labels.mode.title,
@@ -108,8 +114,8 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
   }
 
   /// What stands with a proxy mode: the warning, or in Standard what the proxy
-  /// leaves out. The phone puts it under the segments, the desktop on the mode
-  /// row's second line.
+  /// leaves out. The phone puts it under the segments, the tablet and the desktop
+  /// on the mode row's second line.
   Widget? _note(
     BuildContext context,
     ConnectionMode mode, {
@@ -134,18 +140,19 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
 
   Widget _segments(
     BuildContext context,
-    ConnectionMode selected,
-    bool desktop,
-  ) {
+    ConnectionMode selected, {
+    required bool systemProxy,
+    required bool fill,
+  }) {
     final labels = context.t.proxy.mode;
     final choices = [
       (ConnectionMode.vpn, labels.vpn),
       (ConnectionMode.proxy, labels.proxy),
-      if (desktop) (ConnectionMode.systemProxy, labels.systemProxy),
+      if (systemProxy) (ConnectionMode.systemProxy, labels.systemProxy),
     ];
     return GlitchSegmented<ConnectionMode>(
       plate: true,
-      fill: !desktop,
+      fill: fill,
       focusNodes: _segmentFocus,
       options: [
         for (final (choice, label) in choices)

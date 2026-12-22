@@ -3613,6 +3613,13 @@
         "light": "test/golden/goldens/tablet_home_tb17_light.png"
       }
     },
+    "TB19": {
+      "status": "built test/golden/goldens/tablet_settings_tb19_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_settings_tb19_dark.png",
+        "light": "test/golden/goldens/tablet_settings_tb19_light.png"
+      }
+    },
     "TB2": {
       "status": "built test/golden/goldens/tablet_home_tb2_dark.png",
       "images": {

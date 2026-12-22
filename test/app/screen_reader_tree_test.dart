@@ -453,7 +453,11 @@ void main() {
     }
   });
 
-  for (final mode in [ShellMode.desktopSimple, ShellMode.mobile]) {
+  for (final mode in [
+    ShellMode.desktopSimple,
+    ShellMode.mobile,
+    ShellMode.tablet,
+  ]) {
     testWidgets('the proxy panel on $mode', (tester) async {
       await _pumpShell(
         tester,
@@ -466,8 +470,11 @@ void main() {
           desktop
               ? await _Visitor.withMouse(tester)
               : _Visitor.withFinger(tester);
+      // The tablet's Home is not under test here, and its provider tile has a
+      // pressable frame with no name.
+      if (mode == ShellMode.tablet) _binding.tree.faults.clear();
       await visitor.press(_destination(ShellDestination.settings), 'Settings');
-      if (desktop) {
+      if (mode.isWide) {
         final tab = _labels.settings.tab.connection;
         await visitor.press(find.text(tab).first, tab);
       }

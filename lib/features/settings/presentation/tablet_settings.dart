@@ -19,6 +19,7 @@ import 'notifications_section.dart';
 import 'preferences_scope.dart';
 import 'routing_settings_body.dart';
 import 'autostart_block.dart';
+import 'connection_mode_block.dart';
 import 'settings_blocks.dart';
 import 'system_state_rows.dart';
 import 'settings_section_row.dart';
@@ -159,6 +160,7 @@ class TabletSettingsDetail extends ConsumerWidget {
                                 .watch(systemConsentsProvider)
                                 .offersStatusNotification)
                               const SystemStateRows(),
+                            const ConnectionModeBlock(),
                             const AutostartBlock(),
                             ConnectionBlock(preferences: preferences),
                           ],

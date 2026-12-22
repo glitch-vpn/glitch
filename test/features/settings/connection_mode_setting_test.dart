@@ -14,6 +14,7 @@ import 'package:glitch/app/app_container.dart' show reconnectHomeProxy;
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/shell/shell_controller.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/app/shell/tablet_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
@@ -40,6 +41,7 @@ import 'package:glitch/features/settings/presentation/hotspot_switch_row.dart';
 import 'package:glitch/features/settings/presentation/kill_switch_row.dart';
 import 'package:glitch/features/settings/presentation/proxy_panel.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
+import 'package:glitch/features/settings/presentation/tablet_settings.dart';
 import 'package:glitch/features/settings/presentation/windows_kill_switch_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
@@ -159,7 +161,12 @@ void main() {
             : TargetPlatform.android;
     await pumpScreen(
       tester,
-      const SettingsScreen(),
+      mode == ShellMode.tablet
+          ? const TabletPage(
+            lead: TabletSettingsSections(),
+            main: TabletSettingsDetail(),
+          )
+          : const SettingsScreen(),
       mode: mode,
       hotspot: hotspot,
       overrides: overrides(
@@ -379,20 +386,37 @@ void main() {
     expect(find.text(_proxy.mode.proxy), findsOneWidget);
   });
 
-  testMode('the tablet does not draw the mode', (tester) async {
+  testMode('the tablet has VPN and Proxy, and the panel in a drawer', (
+    tester,
+  ) async {
     await pumpSettings(tester, ShellMode.tablet);
+    await openConnection(tester);
+    expect(find.text(_proxy.mode.systemProxy), findsNothing);
 
-    expect(find.text(_proxy.mode.title), findsNothing);
+    await tester.tap(find.text(_proxy.mode.proxy));
+    await letWritesFinish(tester);
+    expect((await stored()).connectionMode, ConnectionMode.proxy);
+    expect(find.text(_proxy.scope), findsOneWidget);
+
+    await openPanel(tester);
+    expect(
+      tester.getTopLeft(find.byKey(_loginKey)).dx,
+      greaterThan(tester.getSize(find.byType(TabletPage)).width / 2),
+    );
   });
 
-  for (final shell in [ShellMode.desktopAdvanced, ShellMode.mobile]) {
+  for (final shell in [
+    ShellMode.desktopAdvanced,
+    ShellMode.mobile,
+    ShellMode.tablet,
+  ]) {
     testMode('Disable IPv6 promises no leak protection in a proxy mode on '
         '${shell.name}', (tester) async {
       final ipv6 = _labels.settings.disableIpv6;
       await storeProxy(mode: ConnectionMode.vpn, advanced: true);
       await pumpSettings(tester, shell);
-      if (shell.isDesktopScope) await openConnection(tester);
-      await tester.scrollUntilVisible(find.text(ipv6.title), 200);
+      if (shell != ShellMode.mobile) await openConnection(tester);
+      await tester.ensureVisible(find.text(ipv6.title));
       expect(find.text(ipv6.description), findsOneWidget);
 
       await storeProxy(advanced: true);
@@ -999,36 +1023,43 @@ void main() {
     });
   }
 
-  testMode('the phone shows its kill switch in a proxy mode only while Android '
-      'blocks', (tester) async {
-    final blocked = StreamController<bool>.broadcast();
-    addTearDown(blocked.close);
-    await storeProxy();
-    await pumpSettings(
-      tester,
-      ShellMode.mobile,
-      lockdown: PlatformSystemKillSwitch(
-        isAndroid: true,
-        readAlwaysOn: () async => null,
-        networkBlocked: blocked.stream,
-      ),
-    );
-    final row = find.byType(KillSwitchRow);
-    expect(row, findsNothing);
+  for (final shell in [ShellMode.mobile, ShellMode.tablet]) {
+    testMode('${shell.name} shows its kill switch in a proxy mode only while '
+        'Android blocks', (tester) async {
+      final blocked = StreamController<bool>.broadcast();
+      addTearDown(blocked.close);
+      await storeProxy();
+      await pumpSettings(
+        tester,
+        shell,
+        lockdown: PlatformSystemKillSwitch(
+          isAndroid: true,
+          readAlwaysOn: () async => null,
+          networkBlocked: blocked.stream,
+        ),
+      );
+      if (shell == ShellMode.tablet) await openConnection(tester);
+      final row = find.byType(KillSwitchRow);
+      final warning = find.text(_proxy.warning.blockWithoutVpn);
+      expect(row, findsNothing);
+      expect(warning, findsNothing);
 
-    blocked.add(true);
-    await pumpFrames(tester);
-    expect(row, findsOneWidget);
+      blocked.add(true);
+      await pumpFrames(tester);
+      expect(row, findsOneWidget);
+      expect(warning, findsOneWidget);
 
-    blocked.add(false);
-    await pumpFrames(tester);
-    await pumpFrames(tester);
-    expect(row, findsNothing);
+      blocked.add(false);
+      await pumpFrames(tester);
+      await pumpFrames(tester);
+      expect(row, findsNothing);
+      expect(warning, findsNothing);
 
-    await storeProxy(mode: ConnectionMode.vpn);
-    await letWritesFinish(tester);
-    expect(row, findsOneWidget);
-  });
+      await storeProxy(mode: ConnectionMode.vpn);
+      await letWritesFinish(tester);
+      expect(row, findsOneWidget);
+    });
+  }
 
   testMode('a block Android lifts takes the lockdown seen before with it', (
     tester,

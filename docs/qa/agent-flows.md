@@ -788,7 +788,7 @@ a changed panel while connected reconnects once, on the desktop also when Home w
 the drawer closed; choosing VPN while connected reconnects at once. In Standard a proxy mode says that apps outside
 the proxy connect directly. Kill switch is not listed in a proxy mode, unless it is on (Windows) or Android blocks
 connections without VPN: then the mode warns, and turning it off removes the row. The
-tablet's and the television's Connection show no mode.
+tablet opens the panel in a drawer on the right. The television's Connection shows no mode.
 
 ### AF-08/look — Theme and language
 
