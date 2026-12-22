@@ -33,17 +33,17 @@
   },
   "connectFailure": {
     "nothingSelected": "没有可连接的服务器",
-    "noEngineCarriesGroup": "没有单个内核能同时支持 $protocols。此版本仅包含 $engines",
+    "noEngineCarriesGroup": "没有单个引擎能同时支持 $protocols。此版本仅包含 $engines",
     "permissionDenied": "VPN 权限被拒绝，请允许后再连接",
     "tunnelSetupFailed": "无法创建隧道接口",
-    "engineStartFailed": "$engine 内核未能启动",
+    "engineStartFailed": "$engine 引擎未能启动",
     "coreUnavailable": "无法加载 VPN 内核",
     "configsUnreadable": "无法读取已保存的服务器，未启动连接",
     "selectionNotSaved": "无法保存所选项，下次启动时将丢失",
     "invalidOptions": "引擎拒绝了连接选项",
     "invalidConfig": "服务器配置对该引擎无效",
     "coreConflict": "另一个 VPN 内核已在运行",
-    "adapterHeld": "已安装的 Glitch 的服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接",
+    "adapterHeld": "已安装的 @:appName 服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接",
     "administratorRightsNeeded": "连接需要管理员权限，请重新连接并允许",
     "tunnelNotPrepared": "隧道尚未准备好",
     "other": "无法开始连接",
@@ -55,9 +55,9 @@
   },
   "connectionInfo": {
     "title": "连接信息",
-    "provider": "提供方",
+    "provider": "提供商",
     "serverName": "服务器名称",
-    "country": "国家",
+    "country": "国家/地区",
     "protocol": "协议",
     "ipv4": "IPv4",
     "ipv6": "IPv6",
@@ -78,9 +78,9 @@
     },
     "state": {
       "connected": "已连接",
-      "connecting": "连接中",
-      "reconnecting": "重新连接中",
-      "disconnecting": "断开中",
+      "connecting": "正在连接",
+      "reconnecting": "正在重新连接",
+      "disconnecting": "正在断开",
       "disconnected": "未连接",
       "error": "错误"
     }
@@ -91,9 +91,9 @@
     "levelHead": "级别",
     "levels": {
       "off": "关闭",
-      "errors": "错误",
-      "info": "信息",
-      "debug": "调试"
+      "errors": "Error",
+      "info": "Info",
+      "debug": "Debug"
     },
     "search": "搜索日志"
   },
@@ -102,10 +102,10 @@
     "search": "搜索主机",
     "networkHead": "网络",
     "hostHead": "主机",
-    "startRecording": "开始录制",
+    "startRecording": "开始记录",
     "stopRecording": "停止",
     "timeLeft": "剩余 $time",
-    "nothingRecorded": "未录制任何内容",
+    "nothingRecorded": "无记录",
     "noRoutes": "无路由",
     "routes": "路由",
     "routeCount": {
@@ -214,12 +214,12 @@
     },
     "failure": {
       "title": "无法获取订阅",
-      "serverUnavailable": "服务器不可用 ($status)",
-      "tooManyRequests": "请求过多 ($status)",
+      "serverUnavailable": "服务器不可用（$status）",
+      "tooManyRequests": "请求过多（$status）",
       "timeout": "超时",
       "tls": "TLS 握手失败",
-      "notFound": "未找到 ($status)",
-      "rejected": "提供商已拒绝 ($status)",
+      "notFound": "未找到（$status）",
+      "rejected": "提供商已拒绝（$status）",
       "other": "无法获取",
       "retriedHourly": "保留后每小时重试",
       "keep": "保留"
@@ -237,7 +237,7 @@
   "editConfig": {
     "title": "编辑配置",
     "severalServers": {
-      "other": "找到 $n 台服务器，请只保留一台"
+      "other": "找到 $n 个服务器，请只保留一个"
     },
     "duplicate": "已在“@:serverSelection.myOwnServers”中",
     "discard": {
@@ -247,7 +247,7 @@
     }
   },
   "configImport": {
-    "unsupportedScheme": "不支持的协议 \"$scheme\"",
+    "unsupportedScheme": "不支持的协议“$scheme”",
     "notAConfigLink": "这不是配置链接",
     "malformedLink": "无法解析该链接",
     "missingEndpoint": "该链接没有服务器地址"
@@ -260,16 +260,16 @@
     "retry": "重试"
   },
   "providerGroup": {
-    "permanent": "无法删除「$name」",
+    "permanent": "无法删除“$name”",
     "nameEmpty": "名称不能为空",
     "missing": "该分组已不存在",
     "serverNameEmpty": "名称不能为空",
     "serverMissing": "该服务器已不存在",
     "serverManaged": "服务器由“$name”管理",
-    "serverConnected": "当前正通过「$name」连接，断开连接后即可删除",
-    "groupConnected": "当前正通过「$name」中的服务器连接，断开连接后即可删除该分组",
-    "serverGroupMissing": "「$name」无法恢复，它所属的分组已不存在",
-    "serverAlreadyInGroup": "「$name」无法恢复，相同的链接已再次存在于该分组中",
+    "serverConnected": "当前正通过“$name”连接，断开连接后即可删除",
+    "groupConnected": "当前正通过“$name”中的服务器连接，断开连接后即可删除该分组",
+    "serverGroupMissing": "“$name”无法恢复，它所属的分组已不存在",
+    "serverAlreadyInGroup": "“$name”无法恢复，相同的链接已再次存在于该分组中",
     "nameManaged": "你无法更改提供商的名称"
   },
   "subscription": {
@@ -281,7 +281,7 @@
     "unlimited": "∞",
     "expires": "到期：$date",
     "expired": "已到期",
-    "insecure": "警告：提供商使用不安全的连接 (http)",
+    "insecure": "警告：提供商使用不安全的连接（http）",
     "paymentRequired": "需要付款。请联系提供商",
     "updateFailed": "更新失败，将重试",
     "updateRejected": "提供商拒绝了此次更新",
@@ -308,7 +308,7 @@
     "myOwnServers": "我的服务器",
     "chooseProvider": "选择提供商",
     "search": {
-      "all": "按名称、协议或国家搜索",
+      "all": "按名称、协议或国家/地区搜索",
       "allServers": "搜索所有服务器",
       "inProvider": "在 $provider 中搜索"
     },
@@ -385,12 +385,12 @@
     }
   },
   "routingRules": {
-    "groupMissing": "该规则分组已不存在",
-    "groupManaged": "「$name」的规则会在每次更新时被替换",
+    "groupMissing": "该分组已不存在",
+    "groupManaged": "“$name”的规则会在每次更新时被替换",
     "ruleMissing": "该规则已不存在",
     "valueEmpty": "值不能为空",
     "appCannotReject": "应用规则只能分流流量，不能拦截",
-    "entryInvalid": "「$value」不是本应用可以使用的规则"
+    "entryInvalid": "“$value”不是本应用可以使用的规则"
   },
   "balancer": {
     "xrayTitle": "Xray 负载均衡",
@@ -504,9 +504,9 @@
       "entityHint": "值",
       "textView": {
         "block": "block",
-        "unknownType": "“$line” 不是规则类型",
-        "malformed": "“$line” 不是有效规则",
-        "appCannotBlock": "“$line” 是应用规则，无法拦截流量"
+        "unknownType": "“$line”不是规则类型",
+        "malformed": "“$line”不是有效规则",
+        "appCannotBlock": "“$line”是应用规则，无法拦截流量"
       },
       "geo": {
         "geoip": "Geoip.dat",
@@ -529,7 +529,7 @@
         "appliesToNone": "不适用于任何服务器"
       },
       "appliesTo": "适用于",
-      "orderNote": "采用第一个适用的组",
+      "orderNote": "采用第一个适用的分组",
       "fakeIp": {
         "title": "启用 FakeIp",
         "description": "在路由检查器中显示域名"
@@ -561,7 +561,7 @@
         "notSetByProvider": "提供商未设置"
       },
       "group": {
-        "new": "新建规则组",
+        "new": "新建分组",
         "rename": "重命名",
         "export": "导出",
         "delete": "删除",
@@ -573,7 +573,7 @@
         "name": "名称",
         "rules": "规则",
         "empty": "空",
-        "fromGroup": "从其他规则组复制规则",
+        "fromGroup": "从其他分组复制规则",
         "fromFile": "从文件导入",
         "fromLink": "从链接导入",
         "create": "创建"
@@ -586,7 +586,7 @@
       "preview": {
         "action": "查看适用于服务器的规则",
         "title": "生效内容",
-        "groups": "规则组",
+        "groups": "分组",
         "from": "来自 $group",
         "throughVpn": "通过 VPN",
         "bypassVpn": "绕过 VPN",
@@ -631,7 +631,7 @@
       "entryKind": {
         "site": "网站",
         "app": "应用",
-        "country": "国家",
+        "country": "国家/地区",
         "ip": "IP 地址"
       },
       "entryStatus": {
@@ -643,7 +643,7 @@
         "android": "Android 不支持",
         "proxy": "代理模式下不支持",
         "engine": "$engine 不支持",
-        "chainEngine": "$engine 不支持链",
+        "chainEngine": "$engine 不支持代理链",
         "geoMissing": "缺少 geo 文件"
       },
       "moreRules": {
@@ -700,7 +700,7 @@
     },
     "disableUdp": {
       "title": "禁用 UDP",
-      "warning": "会破坏 QUIC、DoH 和 WebRTC"
+      "warning": "会导致 QUIC、DoH 和 WebRTC 无法使用"
     },
     "tlsFingerprint": {
       "title": "TLS 指纹",
@@ -708,7 +708,7 @@
       "fromServer": "来自服务器"
     },
     "pingAddress": {
-      "title": "Ping 地址",
+      "title": "延迟测试地址",
       "description": "同时用于检测连接",
       "default": "默认",
       "custom": "自定义"
@@ -725,7 +725,7 @@
       "batteryUsage": {
         "title": "电池用量",
         "unrestricted": "无限制",
-        "optimized": "已优化",
+        "optimized": "优化",
         "restricted": "受限"
       },
       "xiaomiAutostart": "自启动",
@@ -764,7 +764,7 @@
       "direct": "直连",
       "proxy": "通过我的代理",
       "server": "通过服务器",
-      "providerReset": "更新现在通过 $provider 自动选择",
+      "providerReset": "更新现在通过“$provider 自动”进行",
       "ownReset": "更新现在直连",
       "proxyInvalid": "不是代理地址"
     },
@@ -851,7 +851,7 @@
       "geoAddress": "Geo 文件地址被拒绝",
       "resolvers": "DNS 服务器列表被拒绝",
       "domainStrategy": "域名策略被拒绝",
-      "profile": "配置文件被拒绝"
+      "profile": "路由配置被拒绝"
     }
   },
   "diagnostics": {
@@ -886,7 +886,7 @@
       "nameNotResolved": "DNS 解析失败",
       "closed": "连接已关闭",
       "notCarried": "不支持该协议",
-      "engineRefused": "内核拒绝启动",
+      "engineRefused": "引擎拒绝启动",
       "other": "连接失败"
     },
     "discard": {
@@ -1135,15 +1135,15 @@
     "sendToTv": "发送到电视",
     "receiveFromTv": "从电视接收",
     "sendToAnotherDevice": "发送到其他设备",
-    "chooseSendToTv": "在另一台设备上的 @:appName 中选择“发送到电视”，然后输入地址和代码",
-    "chooseReceiveFromTv": "在另一台设备上的 @:appName 中选择“从电视接收”，然后输入地址和代码",
+    "chooseSendToTv": "在另一台设备上的 @:appName 中选择“发送到电视”，然后输入地址和配对码",
+    "chooseReceiveFromTv": "在另一台设备上的 @:appName 中选择“从电视接收”，然后输入地址和配对码",
     "scanWithCamera": "用手机相机扫描",
     "sameNetwork": "两台设备在同一网络",
     "address": "地址",
-    "code": "代码",
+    "code": "配对码",
     "closesIn": "$time 后关闭",
-    "codeExpired": "代码已过期",
-    "newCode": "新代码",
+    "codeExpired": "配对码已过期",
+    "newCode": "新配对码",
     "send": "发送",
     "records": {
       "other": "$n 条记录"
@@ -1153,10 +1153,10 @@
     "codeSource": "显示在电视上二维码下方",
     "connect": "连接",
     "wrongCode": {
-      "other": "代码错误，还剩 $n 次机会"
+      "other": "配对码错误，还剩 $n 次机会"
     },
-    "codeExpiredHint": "代码已过期。请在电视上按“新代码”",
-    "pressNewCode": "请在电视上按“新代码”",
+    "codeExpiredHint": "配对码已过期。请在电视上按“新配对码”",
+    "pressNewCode": "请在电视上按“新配对码”",
     "tvNotReached": "无法连接电视",
     "scanAgain": "重新扫描",
     "tooLarge": "内容过大，无法传输",
@@ -1176,7 +1176,7 @@
   "scanner": {
     "title": "扫描二维码",
     "notGlitchCode": "不是 @:appName 二维码",
-    "connecting": "连接中"
+    "connecting": "正在连接"
   },
   "onboarding": {
     "addServers": {
@@ -1260,7 +1260,7 @@
       "line": "Android 只会安装来自已允许应用的更新。",
       "steps": "打开设置，开启 @:appName，然后按“返回”键。",
       "where": "如果设置未打开",
-      "path": "设置 › 设备偏好设置 › 安全性和限制 › 未知来源"
+      "path": "设置 › 设备偏好设置 › 安全和限制 › 未知来源"
     }
   }
 }

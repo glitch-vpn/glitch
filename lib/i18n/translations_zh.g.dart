@@ -147,17 +147,17 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => '没有可连接的服务器';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}。此版本仅包含 ${engines}';
+	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => '没有单个引擎能同时支持 ${protocols}。此版本仅包含 ${engines}';
 	@override String get permissionDenied => 'VPN 权限被拒绝，请允许后再连接';
 	@override String get tunnelSetupFailed => '无法创建隧道接口';
-	@override String engineStartFailed({required Object engine}) => '${engine} 内核未能启动';
+	@override String engineStartFailed({required Object engine}) => '${engine} 引擎未能启动';
 	@override String get coreUnavailable => '无法加载 VPN 内核';
 	@override String get configsUnreadable => '无法读取已保存的服务器，未启动连接';
 	@override String get selectionNotSaved => '无法保存所选项，下次启动时将丢失';
 	@override String get invalidOptions => '引擎拒绝了连接选项';
 	@override String get invalidConfig => '服务器配置对该引擎无效';
 	@override String get coreConflict => '另一个 VPN 内核已在运行';
-	@override String get adapterHeld => '已安装的 Glitch 的服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接';
+	@override String get adapterHeld => '已安装的 ${_root.appName} 服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接';
 	@override String get administratorRightsNeeded => '连接需要管理员权限，请重新连接并允许';
 	@override String get tunnelNotPrepared => '隧道尚未准备好';
 	@override String get other => '无法开始连接';
@@ -176,9 +176,9 @@ class _Translations$connectionInfo$zh extends Translations$connectionInfo$en {
 
 	// Translations
 	@override String get title => '连接信息';
-	@override String get provider => '提供方';
+	@override String get provider => '提供商';
 	@override String get serverName => '服务器名称';
-	@override String get country => '国家';
+	@override String get country => '国家/地区';
 	@override String get protocol => '协议';
 	@override String get ipv4 => 'IPv4';
 	@override String get ipv6 => 'IPv6';
@@ -216,10 +216,10 @@ class _Translations$inspector$zh extends Translations$inspector$en {
 	@override String get search => '搜索主机';
 	@override String get networkHead => '网络';
 	@override String get hostHead => '主机';
-	@override String get startRecording => '开始录制';
+	@override String get startRecording => '开始记录';
 	@override String get stopRecording => '停止';
 	@override String timeLeft({required Object time}) => '剩余 ${time}';
-	@override String get nothingRecorded => '未录制任何内容';
+	@override String get nothingRecorded => '无记录';
 	@override String get noRoutes => '无路由';
 	@override String get routes => '路由';
 	@override String routeCount({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
@@ -339,7 +339,7 @@ class _Translations$editConfig$zh extends Translations$editConfig$en {
 	// Translations
 	@override String get title => '编辑配置';
 	@override String severalServers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
-		other: '找到 ${n} 台服务器，请只保留一台',
+		other: '找到 ${n} 个服务器，请只保留一个',
 	);
 	@override String get duplicate => '已在“${_root.serverSelection.myOwnServers}”中';
 	@override late final _Translations$editConfig$discard$zh discard = _Translations$editConfig$discard$zh._(_root);
@@ -352,7 +352,7 @@ class _Translations$configImport$zh extends Translations$configImport$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String unsupportedScheme({required Object scheme}) => '不支持的协议 "${scheme}"';
+	@override String unsupportedScheme({required Object scheme}) => '不支持的协议“${scheme}”';
 	@override String get notAConfigLink => '这不是配置链接';
 	@override String get malformedLink => '无法解析该链接';
 	@override String get missingEndpoint => '该链接没有服务器地址';
@@ -379,16 +379,16 @@ class _Translations$providerGroup$zh extends Translations$providerGroup$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String permanent({required Object name}) => '无法删除「${name}」';
+	@override String permanent({required Object name}) => '无法删除“${name}”';
 	@override String get nameEmpty => '名称不能为空';
 	@override String get missing => '该分组已不存在';
 	@override String get serverNameEmpty => '名称不能为空';
 	@override String get serverMissing => '该服务器已不存在';
 	@override String serverManaged({required Object name}) => '服务器由“${name}”管理';
-	@override String serverConnected({required Object name}) => '当前正通过「${name}」连接，断开连接后即可删除';
-	@override String groupConnected({required Object name}) => '当前正通过「${name}」中的服务器连接，断开连接后即可删除该分组';
-	@override String serverGroupMissing({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在';
-	@override String serverAlreadyInGroup({required Object name}) => '「${name}」无法恢复，相同的链接已再次存在于该分组中';
+	@override String serverConnected({required Object name}) => '当前正通过“${name}”连接，断开连接后即可删除';
+	@override String groupConnected({required Object name}) => '当前正通过“${name}”中的服务器连接，断开连接后即可删除该分组';
+	@override String serverGroupMissing({required Object name}) => '“${name}”无法恢复，它所属的分组已不存在';
+	@override String serverAlreadyInGroup({required Object name}) => '“${name}”无法恢复，相同的链接已再次存在于该分组中';
 	@override String get nameManaged => '你无法更改提供商的名称';
 }
 
@@ -407,7 +407,7 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String get unlimited => '∞';
 	@override String expires({required Object date}) => '到期：${date}';
 	@override String get expired => '已到期';
-	@override String get insecure => '警告：提供商使用不安全的连接 (http)';
+	@override String get insecure => '警告：提供商使用不安全的连接（http）';
 	@override String get paymentRequired => '需要付款。请联系提供商';
 	@override String get updateFailed => '更新失败，将重试';
 	@override String get updateRejected => '提供商拒绝了此次更新';
@@ -525,12 +525,12 @@ class _Translations$routingRules$zh extends Translations$routingRules$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get groupMissing => '该规则分组已不存在';
-	@override String groupManaged({required Object name}) => '「${name}」的规则会在每次更新时被替换';
+	@override String get groupMissing => '该分组已不存在';
+	@override String groupManaged({required Object name}) => '“${name}”的规则会在每次更新时被替换';
 	@override String get ruleMissing => '该规则已不存在';
 	@override String get valueEmpty => '值不能为空';
 	@override String get appCannotReject => '应用规则只能分流流量，不能拦截';
-	@override String entryInvalid({required Object value}) => '「${value}」不是本应用可以使用的规则';
+	@override String entryInvalid({required Object value}) => '“${value}”不是本应用可以使用的规则';
 }
 
 // Path: balancer
@@ -863,15 +863,15 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	@override String get sendToTv => '发送到电视';
 	@override String get receiveFromTv => '从电视接收';
 	@override String get sendToAnotherDevice => '发送到其他设备';
-	@override String get chooseSendToTv => '在另一台设备上的 ${_root.appName} 中选择“发送到电视”，然后输入地址和代码';
-	@override String get chooseReceiveFromTv => '在另一台设备上的 ${_root.appName} 中选择“从电视接收”，然后输入地址和代码';
+	@override String get chooseSendToTv => '在另一台设备上的 ${_root.appName} 中选择“发送到电视”，然后输入地址和配对码';
+	@override String get chooseReceiveFromTv => '在另一台设备上的 ${_root.appName} 中选择“从电视接收”，然后输入地址和配对码';
 	@override String get scanWithCamera => '用手机相机扫描';
 	@override String get sameNetwork => '两台设备在同一网络';
 	@override String get address => '地址';
-	@override String get code => '代码';
+	@override String get code => '配对码';
 	@override String closesIn({required Object time}) => '${time} 后关闭';
-	@override String get codeExpired => '代码已过期';
-	@override String get newCode => '新代码';
+	@override String get codeExpired => '配对码已过期';
+	@override String get newCode => '新配对码';
 	@override String get send => '发送';
 	@override String records({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '${n} 条记录',
@@ -881,10 +881,10 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	@override String get codeSource => '显示在电视上二维码下方';
 	@override String get connect => '连接';
 	@override String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
-		other: '代码错误，还剩 ${n} 次机会',
+		other: '配对码错误，还剩 ${n} 次机会',
 	);
-	@override String get codeExpiredHint => '代码已过期。请在电视上按“新代码”';
-	@override String get pressNewCode => '请在电视上按“新代码”';
+	@override String get codeExpiredHint => '配对码已过期。请在电视上按“新配对码”';
+	@override String get pressNewCode => '请在电视上按“新配对码”';
 	@override String get tvNotReached => '无法连接电视';
 	@override String get scanAgain => '重新扫描';
 	@override String get tooLarge => '内容过大，无法传输';
@@ -911,7 +911,7 @@ class _Translations$scanner$zh extends Translations$scanner$en {
 	// Translations
 	@override String get title => '扫描二维码';
 	@override String get notGlitchCode => '不是 ${_root.appName} 二维码';
-	@override String get connecting => '连接中';
+	@override String get connecting => '正在连接';
 }
 
 // Path: onboarding
@@ -1023,9 +1023,9 @@ class _Translations$connectionInfo$state$zh extends Translations$connectionInfo$
 
 	// Translations
 	@override String get connected => '已连接';
-	@override String get connecting => '连接中';
-	@override String get reconnecting => '重新连接中';
-	@override String get disconnecting => '断开中';
+	@override String get connecting => '正在连接';
+	@override String get reconnecting => '正在重新连接';
+	@override String get disconnecting => '正在断开';
 	@override String get disconnected => '未连接';
 	@override String get error => '错误';
 }
@@ -1038,9 +1038,9 @@ class _Translations$logs$levels$zh extends Translations$logs$levels$en {
 
 	// Translations
 	@override String get off => '关闭';
-	@override String get errors => '错误';
-	@override String get info => '信息';
-	@override String get debug => '调试';
+	@override String get errors => 'Error';
+	@override String get info => 'Info';
+	@override String get debug => 'Debug';
 }
 
 // Path: home.exit
@@ -1151,12 +1151,12 @@ class _Translations$addConfig$failure$zh extends Translations$addConfig$failure$
 
 	// Translations
 	@override String get title => '无法获取订阅';
-	@override String serverUnavailable({required Object status}) => '服务器不可用 (${status})';
-	@override String tooManyRequests({required Object status}) => '请求过多 (${status})';
+	@override String serverUnavailable({required Object status}) => '服务器不可用（${status}）';
+	@override String tooManyRequests({required Object status}) => '请求过多（${status}）';
 	@override String get timeout => '超时';
 	@override String get tls => 'TLS 握手失败';
-	@override String notFound({required Object status}) => '未找到 (${status})';
-	@override String rejected({required Object status}) => '提供商已拒绝 (${status})';
+	@override String notFound({required Object status}) => '未找到（${status}）';
+	@override String rejected({required Object status}) => '提供商已拒绝（${status}）';
 	@override String get other => '无法获取';
 	@override String get retriedHourly => '保留后每小时重试';
 	@override String get keep => '保留';
@@ -1217,7 +1217,7 @@ class _Translations$serverSelection$search$zh extends Translations$serverSelecti
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get all => '按名称、协议或国家搜索';
+	@override String get all => '按名称、协议或国家/地区搜索';
 	@override String get allServers => '搜索所有服务器';
 	@override String inProvider({required Object provider}) => '在 ${provider} 中搜索';
 }
@@ -1418,7 +1418,7 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$viewMode$zh viewMode = _Translations$settings$routing$viewMode$zh._(_root);
 	@override late final _Translations$settings$routing$scope$zh scope = _Translations$settings$routing$scope$zh._(_root);
 	@override String get appliesTo => '适用于';
-	@override String get orderNote => '采用第一个适用的组';
+	@override String get orderNote => '采用第一个适用的分组';
 	@override late final _Translations$settings$routing$fakeIp$zh fakeIp = _Translations$settings$routing$fakeIp$zh._(_root);
 	@override late final _Translations$settings$routing$dns$zh dns = _Translations$settings$routing$dns$zh._(_root);
 	@override late final _Translations$settings$routing$domainStrategy$zh domainStrategy = _Translations$settings$routing$domainStrategy$zh._(_root);
@@ -1491,7 +1491,7 @@ class _Translations$settings$disableUdp$zh extends Translations$settings$disable
 
 	// Translations
 	@override String get title => '禁用 UDP';
-	@override String get warning => '会破坏 QUIC、DoH 和 WebRTC';
+	@override String get warning => '会导致 QUIC、DoH 和 WebRTC 无法使用';
 }
 
 // Path: settings.tlsFingerprint
@@ -1513,7 +1513,7 @@ class _Translations$settings$pingAddress$zh extends Translations$settings$pingAd
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Ping 地址';
+	@override String get title => '延迟测试地址';
 	@override String get description => '同时用于检测连接';
 	@override String get kDefault => '默认';
 	@override String get custom => '自定义';
@@ -1587,7 +1587,7 @@ class _Translations$settings$updates$zh extends Translations$settings$updates$en
 	@override String get direct => '直连';
 	@override String get proxy => '通过我的代理';
 	@override String get server => '通过服务器';
-	@override String providerReset({required Object provider}) => '更新现在通过 ${provider} 自动选择';
+	@override String providerReset({required Object provider}) => '更新现在通过“${provider} 自动”进行';
 	@override String get ownReset => '更新现在直连';
 	@override String get proxyInvalid => '不是代理地址';
 }
@@ -1653,7 +1653,7 @@ class _Translations$routingLink$refused$zh extends Translations$routingLink$refu
 	@override String get geoAddress => 'Geo 文件地址被拒绝';
 	@override String get resolvers => 'DNS 服务器列表被拒绝';
 	@override String get domainStrategy => '域名策略被拒绝';
-	@override String get profile => '配置文件被拒绝';
+	@override String get profile => '路由配置被拒绝';
 }
 
 // Path: diagnostics.failure
@@ -1669,7 +1669,7 @@ class _Translations$diagnostics$failure$zh extends Translations$diagnostics$fail
 	@override String get nameNotResolved => 'DNS 解析失败';
 	@override String get closed => '连接已关闭';
 	@override String get notCarried => '不支持该协议';
-	@override String get engineRefused => '内核拒绝启动';
+	@override String get engineRefused => '引擎拒绝启动';
 	@override String get other => '连接失败';
 }
 
@@ -2039,7 +2039,7 @@ class _Translations$appUpdate$tvAllow$zh extends Translations$appUpdate$tvAllow$
 	@override String get line => 'Android 只会安装来自已允许应用的更新。';
 	@override String get steps => '打开设置，开启 ${_root.appName}，然后按“返回”键。';
 	@override String get where => '如果设置未打开';
-	@override String get path => '设置 › 设备偏好设置 › 安全性和限制 › 未知来源';
+	@override String get path => '设置 › 设备偏好设置 › 安全和限制 › 未知来源';
 }
 
 // Path: settings.routing.catchAll
@@ -2126,9 +2126,9 @@ class _Translations$settings$routing$textView$zh extends Translations$settings$r
 
 	// Translations
 	@override String get block => 'block';
-	@override String unknownType({required Object line}) => '“${line}” 不是规则类型';
-	@override String malformed({required Object line}) => '“${line}” 不是有效规则';
-	@override String appCannotBlock({required Object line}) => '“${line}” 是应用规则，无法拦截流量';
+	@override String unknownType({required Object line}) => '“${line}”不是规则类型';
+	@override String malformed({required Object line}) => '“${line}”不是有效规则';
+	@override String appCannotBlock({required Object line}) => '“${line}”是应用规则，无法拦截流量';
 }
 
 // Path: settings.routing.geo
@@ -2233,7 +2233,7 @@ class _Translations$settings$routing$group$zh extends Translations$settings$rout
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get kNew => '新建规则组';
+	@override String get kNew => '新建分组';
 	@override String get rename => '重命名';
 	@override String get export => '导出';
 	@override String get delete => '删除';
@@ -2252,7 +2252,7 @@ class _Translations$settings$routing$newGroup$zh extends Translations$settings$r
 	@override String get name => '名称';
 	@override String get rules => '规则';
 	@override String get empty => '空';
-	@override String get fromGroup => '从其他规则组复制规则';
+	@override String get fromGroup => '从其他分组复制规则';
 	@override String get fromFile => '从文件导入';
 	@override String get fromLink => '从链接导入';
 	@override String get create => '创建';
@@ -2279,7 +2279,7 @@ class _Translations$settings$routing$preview$zh extends Translations$settings$ro
 	// Translations
 	@override String get action => '查看适用于服务器的规则';
 	@override String get title => '生效内容';
-	@override String get groups => '规则组';
+	@override String get groups => '分组';
 	@override String from({required Object group}) => '来自 ${group}';
 	@override String get throughVpn => '通过 VPN';
 	@override String get bypassVpn => '绕过 VPN';
@@ -2352,7 +2352,7 @@ class _Translations$settings$routing$entryKind$zh extends Translations$settings$
 	// Translations
 	@override String get site => '网站';
 	@override String get app => '应用';
-	@override String get country => '国家';
+	@override String get country => '国家/地区';
 	@override String get ip => 'IP 地址';
 }
 
@@ -2378,7 +2378,7 @@ class _Translations$settings$routing$entryLeftOut$zh extends Translations$settin
 	@override String get android => 'Android 不支持';
 	@override String get proxy => '代理模式下不支持';
 	@override String engine({required Object engine}) => '${engine} 不支持';
-	@override String chainEngine({required Object engine}) => '${engine} 不支持链';
+	@override String chainEngine({required Object engine}) => '${engine} 不支持代理链';
 	@override String get geoMissing => '缺少 geo 文件';
 }
 
@@ -2445,7 +2445,7 @@ class _Translations$settings$autostart$batteryUsage$zh extends Translations$sett
 	// Translations
 	@override String get title => '电池用量';
 	@override String get unrestricted => '无限制';
-	@override String get optimized => '已优化';
+	@override String get optimized => '优化';
 	@override String get restricted => '受限';
 }
 
@@ -2660,17 +2660,17 @@ extension on TranslationsZh {
 			'connect.disconnect' => '断开',
 			'connect.error' => '重试',
 			'connectFailure.nothingSelected' => '没有可连接的服务器',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}。此版本仅包含 ${engines}',
+			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => '没有单个引擎能同时支持 ${protocols}。此版本仅包含 ${engines}',
 			'connectFailure.permissionDenied' => 'VPN 权限被拒绝，请允许后再连接',
 			'connectFailure.tunnelSetupFailed' => '无法创建隧道接口',
-			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} 内核未能启动',
+			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} 引擎未能启动',
 			'connectFailure.coreUnavailable' => '无法加载 VPN 内核',
 			'connectFailure.configsUnreadable' => '无法读取已保存的服务器，未启动连接',
 			'connectFailure.selectionNotSaved' => '无法保存所选项，下次启动时将丢失',
 			'connectFailure.invalidOptions' => '引擎拒绝了连接选项',
 			'connectFailure.invalidConfig' => '服务器配置对该引擎无效',
 			'connectFailure.coreConflict' => '另一个 VPN 内核已在运行',
-			'connectFailure.adapterHeld' => '已安装的 Glitch 的服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接',
+			'connectFailure.adapterHeld' => '已安装的 ${_root.appName} 服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接',
 			'connectFailure.administratorRightsNeeded' => '连接需要管理员权限，请重新连接并允许',
 			'connectFailure.tunnelNotPrepared' => '隧道尚未准备好',
 			'connectFailure.other' => '无法开始连接',
@@ -2680,9 +2680,9 @@ extension on TranslationsZh {
 			'connectFailure.killSwitchBlocksProxy' => '开启断网保护时代理无法使用。请关闭它以使用代理模式',
 			'connectFailure.systemProxyRefused' => 'Windows 拒绝了系统代理。请改选“代理”',
 			'connectionInfo.title' => '连接信息',
-			'connectionInfo.provider' => '提供方',
+			'connectionInfo.provider' => '提供商',
 			'connectionInfo.serverName' => '服务器名称',
-			'connectionInfo.country' => '国家',
+			'connectionInfo.country' => '国家/地区',
 			'connectionInfo.protocol' => '协议',
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
@@ -2696,27 +2696,27 @@ extension on TranslationsZh {
 			'connectionInfo.notSelected' => '未选择服务器',
 			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '正在 ${n} 个服务器之间均衡', ), 
 			'connectionInfo.state.connected' => '已连接',
-			'connectionInfo.state.connecting' => '连接中',
-			'connectionInfo.state.reconnecting' => '重新连接中',
-			'connectionInfo.state.disconnecting' => '断开中',
+			'connectionInfo.state.connecting' => '正在连接',
+			'connectionInfo.state.reconnecting' => '正在重新连接',
+			'connectionInfo.state.disconnecting' => '正在断开',
 			'connectionInfo.state.disconnected' => '未连接',
 			'connectionInfo.state.error' => '错误',
 			'logs.title' => '日志',
 			'logs.level' => '日志级别',
 			'logs.levelHead' => '级别',
 			'logs.levels.off' => '关闭',
-			'logs.levels.errors' => '错误',
-			'logs.levels.info' => '信息',
-			'logs.levels.debug' => '调试',
+			'logs.levels.errors' => 'Error',
+			'logs.levels.info' => 'Info',
+			'logs.levels.debug' => 'Debug',
 			'logs.search' => '搜索日志',
 			'inspector.title' => '路由检查器',
 			'inspector.search' => '搜索主机',
 			'inspector.networkHead' => '网络',
 			'inspector.hostHead' => '主机',
-			'inspector.startRecording' => '开始录制',
+			'inspector.startRecording' => '开始记录',
 			'inspector.stopRecording' => '停止',
 			'inspector.timeLeft' => ({required Object time}) => '剩余 ${time}',
-			'inspector.nothingRecorded' => '未录制任何内容',
+			'inspector.nothingRecorded' => '无记录',
 			'inspector.noRoutes' => '无路由',
 			'inspector.routes' => '路由',
 			'inspector.routeCount' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${count} 条路由', ), 
@@ -2796,12 +2796,12 @@ extension on TranslationsZh {
 			'addConfig.facts.trafficReset' => '限额重置',
 			'addConfig.facts.expires' => '到期',
 			'addConfig.failure.title' => '无法获取订阅',
-			'addConfig.failure.serverUnavailable' => ({required Object status}) => '服务器不可用 (${status})',
-			'addConfig.failure.tooManyRequests' => ({required Object status}) => '请求过多 (${status})',
+			'addConfig.failure.serverUnavailable' => ({required Object status}) => '服务器不可用（${status}）',
+			'addConfig.failure.tooManyRequests' => ({required Object status}) => '请求过多（${status}）',
 			'addConfig.failure.timeout' => '超时',
 			'addConfig.failure.tls' => 'TLS 握手失败',
-			'addConfig.failure.notFound' => ({required Object status}) => '未找到 (${status})',
-			'addConfig.failure.rejected' => ({required Object status}) => '提供商已拒绝 (${status})',
+			'addConfig.failure.notFound' => ({required Object status}) => '未找到（${status}）',
+			'addConfig.failure.rejected' => ({required Object status}) => '提供商已拒绝（${status}）',
 			'addConfig.failure.other' => '无法获取',
 			'addConfig.failure.retriedHourly' => '保留后每小时重试',
 			'addConfig.failure.keep' => '保留',
@@ -2811,12 +2811,12 @@ extension on TranslationsZh {
 			'addConfig.exit.body' => '不会保存任何内容。',
 			'addConfig.exit.verb' => '停止',
 			'editConfig.title' => '编辑配置',
-			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '找到 ${n} 台服务器，请只保留一台', ), 
+			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '找到 ${n} 个服务器，请只保留一个', ), 
 			'editConfig.duplicate' => '已在“${_root.serverSelection.myOwnServers}”中',
 			'editConfig.discard.title' => '放弃更改？',
 			'editConfig.discard.body' => '服务器将保留原有配置。',
 			'editConfig.discard.verb' => '放弃',
-			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议 "${scheme}"',
+			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议“${scheme}”',
 			'configImport.notAConfigLink' => '这不是配置链接',
 			'configImport.malformedLink' => '无法解析该链接',
 			'configImport.missingEndpoint' => '该链接没有服务器地址',
@@ -2825,16 +2825,16 @@ extension on TranslationsZh {
 			'storeFailure.unreadable' => '无法打开本地数据库。',
 			'storeFailure.notSaved' => '无法写入本地数据库，此更改未保存。',
 			'storeFailure.retry' => '重试',
-			'providerGroup.permanent' => ({required Object name}) => '无法删除「${name}」',
+			'providerGroup.permanent' => ({required Object name}) => '无法删除“${name}”',
 			'providerGroup.nameEmpty' => '名称不能为空',
 			'providerGroup.missing' => '该分组已不存在',
 			'providerGroup.serverNameEmpty' => '名称不能为空',
 			'providerGroup.serverMissing' => '该服务器已不存在',
 			'providerGroup.serverManaged' => ({required Object name}) => '服务器由“${name}”管理',
-			'providerGroup.serverConnected' => ({required Object name}) => '当前正通过「${name}」连接，断开连接后即可删除',
-			'providerGroup.groupConnected' => ({required Object name}) => '当前正通过「${name}」中的服务器连接，断开连接后即可删除该分组',
-			'providerGroup.serverGroupMissing' => ({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在',
-			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '「${name}」无法恢复，相同的链接已再次存在于该分组中',
+			'providerGroup.serverConnected' => ({required Object name}) => '当前正通过“${name}”连接，断开连接后即可删除',
+			'providerGroup.groupConnected' => ({required Object name}) => '当前正通过“${name}”中的服务器连接，断开连接后即可删除该分组',
+			'providerGroup.serverGroupMissing' => ({required Object name}) => '“${name}”无法恢复，它所属的分组已不存在',
+			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '“${name}”无法恢复，相同的链接已再次存在于该分组中',
 			'providerGroup.nameManaged' => '你无法更改提供商的名称',
 			'subscription.updating' => '正在更新…',
 			'subscription.urlInvalid' => '这不是订阅地址',
@@ -2844,7 +2844,7 @@ extension on TranslationsZh {
 			'subscription.unlimited' => '∞',
 			'subscription.expires' => ({required Object date}) => '到期：${date}',
 			'subscription.expired' => '已到期',
-			'subscription.insecure' => '警告：提供商使用不安全的连接 (http)',
+			'subscription.insecure' => '警告：提供商使用不安全的连接（http）',
 			'subscription.paymentRequired' => '需要付款。请联系提供商',
 			'subscription.updateFailed' => '更新失败，将重试',
 			'subscription.updateRejected' => '提供商拒绝了此次更新',
@@ -2864,7 +2864,7 @@ extension on TranslationsZh {
 			'serverSelection.update' => '更新',
 			'serverSelection.myOwnServers' => '我的服务器',
 			'serverSelection.chooseProvider' => '选择提供商',
-			'serverSelection.search.all' => '按名称、协议或国家搜索',
+			'serverSelection.search.all' => '按名称、协议或国家/地区搜索',
 			'serverSelection.search.allServers' => '搜索所有服务器',
 			'serverSelection.search.inProvider' => ({required Object provider}) => '在 ${provider} 中搜索',
 			'serverSelection.auto.title' => '自动',
@@ -2912,12 +2912,12 @@ extension on TranslationsZh {
 			'geo.refresh.unparseable' => '下载的文件不是有效的 geo 数据库',
 			'geo.refresh.sliceUnsound' => '无法为此连接准备 geo 数据库',
 			'geo.refresh.unwritable' => '无法保存 geo 数据库',
-			'routingRules.groupMissing' => '该规则分组已不存在',
-			'routingRules.groupManaged' => ({required Object name}) => '「${name}」的规则会在每次更新时被替换',
+			'routingRules.groupMissing' => '该分组已不存在',
+			'routingRules.groupManaged' => ({required Object name}) => '“${name}”的规则会在每次更新时被替换',
 			'routingRules.ruleMissing' => '该规则已不存在',
 			'routingRules.valueEmpty' => '值不能为空',
 			'routingRules.appCannotReject' => '应用规则只能分流流量，不能拦截',
-			'routingRules.entryInvalid' => ({required Object value}) => '「${value}」不是本应用可以使用的规则',
+			'routingRules.entryInvalid' => ({required Object value}) => '“${value}”不是本应用可以使用的规则',
 			'balancer.xrayTitle' => 'Xray 负载均衡',
 			'balancer.mihomoTitle' => 'Mihomo 负载均衡',
 			'balancer.kDefault' => '默认',
@@ -2999,9 +2999,9 @@ extension on TranslationsZh {
 			'settings.routing.appPicker.loadFailed' => '无法加载已安装的应用',
 			'settings.routing.entityHint' => '值',
 			'settings.routing.textView.block' => 'block',
-			'settings.routing.textView.unknownType' => ({required Object line}) => '“${line}” 不是规则类型',
-			'settings.routing.textView.malformed' => ({required Object line}) => '“${line}” 不是有效规则',
-			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '“${line}” 是应用规则，无法拦截流量',
+			'settings.routing.textView.unknownType' => ({required Object line}) => '“${line}”不是规则类型',
+			'settings.routing.textView.malformed' => ({required Object line}) => '“${line}”不是有效规则',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '“${line}”是应用规则，无法拦截流量',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
 			'settings.routing.geo.updated' => ({required Object date}) => '更新于 ${date}',
@@ -3017,7 +3017,7 @@ extension on TranslationsZh {
 			'settings.routing.scope.none' => '无服务器',
 			'settings.routing.scope.appliesToNone' => '不适用于任何服务器',
 			'settings.routing.appliesTo' => '适用于',
-			'settings.routing.orderNote' => '采用第一个适用的组',
+			'settings.routing.orderNote' => '采用第一个适用的分组',
 			'settings.routing.fakeIp.title' => '启用 FakeIp',
 			'settings.routing.fakeIp.description' => '在路由检查器中显示域名',
 			'settings.routing.dns.title' => 'DNS',
@@ -3038,7 +3038,7 @@ extension on TranslationsZh {
 			'settings.routing.dnsServer.provider' => '提供商',
 			'settings.routing.dnsServer.custom' => '自定义',
 			'settings.routing.dnsServer.notSetByProvider' => '提供商未设置',
-			'settings.routing.group.kNew' => '新建规则组',
+			'settings.routing.group.kNew' => '新建分组',
 			'settings.routing.group.rename' => '重命名',
 			'settings.routing.group.export' => '导出',
 			'settings.routing.group.delete' => '删除',
@@ -3048,14 +3048,14 @@ extension on TranslationsZh {
 			'settings.routing.newGroup.name' => '名称',
 			'settings.routing.newGroup.rules' => '规则',
 			'settings.routing.newGroup.empty' => '空',
-			'settings.routing.newGroup.fromGroup' => '从其他规则组复制规则',
+			'settings.routing.newGroup.fromGroup' => '从其他分组复制规则',
 			'settings.routing.newGroup.fromFile' => '从文件导入',
 			'settings.routing.newGroup.fromLink' => '从链接导入',
 			'settings.routing.newGroup.create' => '创建',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已排除 ${n} 个条目', ), 
 			'settings.routing.preview.action' => '查看适用于服务器的规则',
 			'settings.routing.preview.title' => '生效内容',
-			'settings.routing.preview.groups' => '规则组',
+			'settings.routing.preview.groups' => '分组',
 			'settings.routing.preview.from' => ({required Object group}) => '来自 ${group}',
 			'settings.routing.preview.throughVpn' => '通过 VPN',
 			'settings.routing.preview.bypassVpn' => '绕过 VPN',
@@ -3088,7 +3088,7 @@ extension on TranslationsZh {
 			'settings.routing.route.missing.chain' => '未找到代理链中的服务器，流量已拦截',
 			'settings.routing.entryKind.site' => '网站',
 			'settings.routing.entryKind.app' => '应用',
-			'settings.routing.entryKind.country' => '国家',
+			'settings.routing.entryKind.country' => '国家/地区',
 			'settings.routing.entryKind.ip' => 'IP 地址',
 			'settings.routing.entryStatus.ipOnly' => '仅 IP',
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '覆盖 ${provider} 的规则',
@@ -3096,7 +3096,7 @@ extension on TranslationsZh {
 			'settings.routing.entryLeftOut.android' => 'Android 不支持',
 			'settings.routing.entryLeftOut.proxy' => '代理模式下不支持',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => '${engine} 不支持',
-			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => '${engine} 不支持链',
+			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => '${engine} 不支持代理链',
 			'settings.routing.entryLeftOut.geoMissing' => '缺少 geo 文件',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '高级模式中还有 ${n} 条规则', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条指向服务器的规则在“表格”中', ), 
@@ -3130,11 +3130,11 @@ extension on TranslationsZh {
 			'settings.disableIpv6.title' => '禁用 IPv6',
 			'settings.disableIpv6.description' => '防止 IPv6 泄露',
 			'settings.disableUdp.title' => '禁用 UDP',
-			'settings.disableUdp.warning' => '会破坏 QUIC、DoH 和 WebRTC',
+			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 无法使用',
 			'settings.tlsFingerprint.title' => 'TLS 指纹',
 			'settings.tlsFingerprint.description' => '替换服务器的指纹',
 			'settings.tlsFingerprint.fromServer' => '来自服务器',
-			'settings.pingAddress.title' => 'Ping 地址',
+			'settings.pingAddress.title' => '延迟测试地址',
 			'settings.pingAddress.description' => '同时用于检测连接',
 			'settings.pingAddress.kDefault' => '默认',
 			'settings.pingAddress.custom' => '自定义',
@@ -3148,7 +3148,7 @@ extension on TranslationsZh {
 			_ => null,
 		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
-			'settings.autostart.batteryUsage.optimized' => '已优化',
+			'settings.autostart.batteryUsage.optimized' => '优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
 			'settings.autostart.xiaomiAutostart' => '自启动',
 			'settings.autostart.unreadable' => '无法检查',
@@ -3176,7 +3176,7 @@ extension on TranslationsZh {
 			'settings.updates.direct' => '直连',
 			'settings.updates.proxy' => '通过我的代理',
 			'settings.updates.server' => '通过服务器',
-			'settings.updates.providerReset' => ({required Object provider}) => '更新现在通过 ${provider} 自动选择',
+			'settings.updates.providerReset' => ({required Object provider}) => '更新现在通过“${provider} 自动”进行',
 			'settings.updates.ownReset' => '更新现在直连',
 			'settings.updates.proxyInvalid' => '不是代理地址',
 			'settings.backgroundWifiOnly' => '仅在 Wi-Fi 下后台下载',
@@ -3235,7 +3235,7 @@ extension on TranslationsZh {
 			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
-			'routingLink.refused.profile' => '配置文件被拒绝',
+			'routingLink.refused.profile' => '路由配置被拒绝',
 			'diagnostics.title' => '诊断',
 			'diagnostics.reportTitle' => '诊断报告',
 			'diagnostics.checkAddresses' => '检测地址',
@@ -3258,7 +3258,7 @@ extension on TranslationsZh {
 			'diagnostics.failure.nameNotResolved' => 'DNS 解析失败',
 			'diagnostics.failure.closed' => '连接已关闭',
 			'diagnostics.failure.notCarried' => '不支持该协议',
-			'diagnostics.failure.engineRefused' => '内核拒绝启动',
+			'diagnostics.failure.engineRefused' => '引擎拒绝启动',
 			'diagnostics.failure.other' => '连接失败',
 			'diagnostics.discard.title' => '放弃报告？',
 			'diagnostics.discard.body' => '报告尚未保存或分享。',
@@ -3432,24 +3432,24 @@ extension on TranslationsZh {
 			'deviceLink.sendToTv' => '发送到电视',
 			'deviceLink.receiveFromTv' => '从电视接收',
 			'deviceLink.sendToAnotherDevice' => '发送到其他设备',
-			'deviceLink.chooseSendToTv' => '在另一台设备上的 ${_root.appName} 中选择“发送到电视”，然后输入地址和代码',
-			'deviceLink.chooseReceiveFromTv' => '在另一台设备上的 ${_root.appName} 中选择“从电视接收”，然后输入地址和代码',
+			'deviceLink.chooseSendToTv' => '在另一台设备上的 ${_root.appName} 中选择“发送到电视”，然后输入地址和配对码',
+			'deviceLink.chooseReceiveFromTv' => '在另一台设备上的 ${_root.appName} 中选择“从电视接收”，然后输入地址和配对码',
 			'deviceLink.scanWithCamera' => '用手机相机扫描',
 			'deviceLink.sameNetwork' => '两台设备在同一网络',
 			'deviceLink.address' => '地址',
-			'deviceLink.code' => '代码',
+			'deviceLink.code' => '配对码',
 			'deviceLink.closesIn' => ({required Object time}) => '${time} 后关闭',
-			'deviceLink.codeExpired' => '代码已过期',
-			'deviceLink.newCode' => '新代码',
+			'deviceLink.codeExpired' => '配对码已过期',
+			'deviceLink.newCode' => '新配对码',
 			'deviceLink.send' => '发送',
 			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条记录', ), 
 			'deviceLink.sentTo' => ({required Object name}) => '已发送到 ${name}',
 			'deviceLink.pressAddOnTv' => '在电视上按“添加”',
 			'deviceLink.codeSource' => '显示在电视上二维码下方',
 			'deviceLink.connect' => '连接',
-			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '代码错误，还剩 ${n} 次机会', ), 
-			'deviceLink.codeExpiredHint' => '代码已过期。请在电视上按“新代码”',
-			'deviceLink.pressNewCode' => '请在电视上按“新代码”',
+			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '配对码错误，还剩 ${n} 次机会', ), 
+			'deviceLink.codeExpiredHint' => '配对码已过期。请在电视上按“新配对码”',
+			'deviceLink.pressNewCode' => '请在电视上按“新配对码”',
 			'deviceLink.tvNotReached' => '无法连接电视',
 			'deviceLink.scanAgain' => '重新扫描',
 			'deviceLink.tooLarge' => '内容过大，无法传输',
@@ -3467,7 +3467,7 @@ extension on TranslationsZh {
 			'deviceLink.sendingToAnotherDevice' => '正在发送到其他设备',
 			'scanner.title' => '扫描二维码',
 			'scanner.notGlitchCode' => '不是 ${_root.appName} 二维码',
-			'scanner.connecting' => '连接中',
+			'scanner.connecting' => '正在连接',
 			'onboarding.addServers.title' => '添加服务器',
 			'onboarding.addServers.pasteLink' => '粘贴链接或配置',
 			'onboarding.addServers.scanDescription' => '来自提供商或其他设备',
@@ -3524,7 +3524,7 @@ extension on TranslationsZh {
 			'appUpdate.tvAllow.line' => 'Android 只会安装来自已允许应用的更新。',
 			'appUpdate.tvAllow.steps' => '打开设置，开启 ${_root.appName}，然后按“返回”键。',
 			'appUpdate.tvAllow.where' => '如果设置未打开',
-			'appUpdate.tvAllow.path' => '设置 › 设备偏好设置 › 安全性和限制 › 未知来源',
+			'appUpdate.tvAllow.path' => '设置 › 设备偏好设置 › 安全和限制 › 未知来源',
 			_ => null,
 		};
 	}
