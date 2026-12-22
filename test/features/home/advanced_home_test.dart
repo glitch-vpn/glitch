@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/format/units.dart';
+import 'package:glitch/core/format/breakable_address.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/subscriptions_footer.dart';
 import 'package:glitch/core/ui/traffic_bar.dart';
@@ -146,8 +147,8 @@ void main() {
       expect(find.text('23m 58s'), findsOneWidget);
       expect(find.text('4.2 MB'), findsOneWidget);
       expect(find.text('429 KB'), findsOneWidget);
-      expect(find.text('203.0.113.7'), findsOneWidget);
-      expect(find.text('2001:db8::1'), findsOneWidget);
+      expect(find.text(breakableAddress('203.0.113.7')), findsOneWidget);
+      expect(find.text(breakableAddress('2001:db8::1')), findsOneWidget);
 
       await tester.tap(_copyButton.first);
       await pumpFrames(tester);

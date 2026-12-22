@@ -5,12 +5,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/format/breakable_address.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glyph_slot.dart';
 import '../../../data/live_session.dart';
 import '../../../data/sources/parsed_server.dart';
 import '../../../data/vpn/vpn_service.dart';
@@ -56,7 +56,10 @@ class AdvancedDetails extends StatelessWidget {
   static const cellMinWidth = 152.0;
   static const dotSize = 8.0;
   static const dotOpacity = 0.8;
-  static const trafficGlyphSize = 12.0;
+
+  /// What an address's copy button, taller than its label, takes from the gap
+  /// above it and from the one to the value: the cell is as tall as the others.
+  static const copyOverhang = 4.0;
 
   /// The connection's phase, which colours the dot as the status line's word.
   final ConnectionPhase phase;
@@ -78,7 +81,6 @@ class AdvancedDetails extends StatelessWidget {
     final translations = context.t;
     final labels = translations.connectionInfo;
     final session = this.session;
-    final connected = session != null;
 
     final dash = _Value.text('-', muted: true);
     _Value valueOf(String? text) =>
@@ -98,16 +100,8 @@ class AdvancedDetails extends StatelessWidget {
           null => dash,
         },
       ),
-      _Cell(
-        label: labels.downloaded,
-        value: valueOf(session?.downloaded),
-        underGlyph: connected ? null : tokens.icons.download,
-      ),
-      _Cell(
-        label: labels.uploaded,
-        value: valueOf(session?.uploaded),
-        underGlyph: connected ? null : tokens.icons.upload,
-      ),
+      _Cell(label: labels.downloaded, value: valueOf(session?.downloaded)),
+      _Cell(label: labels.uploaded, value: valueOf(session?.uploaded)),
       _addressCell(context, labels.ipv4, session?.ipv4, muted: reconnecting),
       _addressCell(context, labels.ipv6, session?.ipv6, muted: reconnecting),
     ];
@@ -161,25 +155,47 @@ class AdvancedDetails extends StatelessWidget {
           )
         else
           status,
-        Table(
-          defaultColumnWidth: const IntrinsicColumnWidth(),
-          defaultVerticalAlignment: TableCellVerticalAlignment.top,
-          children: [
-            for (var row = 0; row < cells.length; row += 2)
-              TableRow(
-                children: [
-                  for (final (column, cell)
-                      in cells.sublist(row, row + 2).indexed)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        right: column == 0 ? metrics.spacingSm : 0,
-                        bottom: row + 2 < cells.length ? metrics.spacingSm : 0,
-                      ),
-                      child: cell,
-                    ),
-                ],
-              ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final pairWidth =
+                2 * cellMinWidth * metrics.scale + metrics.spacingSm;
+            final columns = constraints.maxWidth < pairWidth ? 1 : 2;
+            return Table(
+              // The last column takes what is left, and an IPv6 address longer
+              // than that takes a second line.
+              columnWidths: {
+                if (columns == 2) 0: const IntrinsicColumnWidth(),
+                columns - 1: MaxColumnWidth(
+                  FixedColumnWidth(cellMinWidth * metrics.scale),
+                  const FlexColumnWidth(),
+                ),
+              },
+              defaultVerticalAlignment: TableCellVerticalAlignment.top,
+              children: [
+                for (var row = 0; row < cells.length; row += columns)
+                  TableRow(
+                    children: [
+                      for (final (column, cell)
+                          in cells.sublist(row, row + columns).indexed)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            right:
+                                column == columns - 1 ? 0 : metrics.spacingSm,
+                            bottom: switch (row + columns) {
+                              final next when next == cells.length => 0,
+                              final next when cells[next].copyLabel != null =>
+                                metrics.spacingSm -
+                                    copyOverhang * metrics.scale,
+                              _ => metrics.spacingSm,
+                            },
+                          ),
+                          child: cell,
+                        ),
+                    ],
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -201,7 +217,10 @@ class AdvancedDetails extends StatelessWidget {
     },
     value: switch (address) {
       null => _Value.text('-', muted: true),
-      ExternalAddressReported(:final value) => _Value.text(value, muted: muted),
+      ExternalAddressReported(:final value) => _Value.address(
+        value,
+        muted: muted,
+      ),
       _ => _Value.note(address.localized(context.t)),
     },
   );
@@ -213,7 +232,6 @@ class _Cell extends StatelessWidget {
     required this.value,
     this.copyLabel,
     this.copyText,
-    this.underGlyph,
   });
 
   final String label;
@@ -222,7 +240,6 @@ class _Cell extends StatelessWidget {
   /// Where the label carries a copy mark.
   final String? copyLabel;
   final String? copyText;
-  final IconData? underGlyph;
 
   @override
   Widget build(BuildContext context) {
@@ -237,11 +254,15 @@ class _Cell extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: metrics.spacingXs,
+        spacing:
+            copyLabel == null
+                ? metrics.spacingXs
+                : metrics.spacingXs -
+                    AdvancedDetails.copyOverhang * metrics.scale,
         children: [
           Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: metrics.spacingXs,
+            spacing: metrics.spacing2xs,
             children: [
               Text(
                 label,
@@ -251,6 +272,8 @@ class _Cell extends StatelessWidget {
                 GlitchButton.icon(
                   icon: tokens.icons.copy,
                   semanticLabel: copyLabel!,
+                  dense: true,
+                  glyphSize: GlitchButton.denseGlyphSize,
                   confirmsCopy: true,
                   onPressed:
                       copyText == null
@@ -261,12 +284,6 @@ class _Cell extends StatelessWidget {
             ],
           ),
           value,
-          if (underGlyph != null)
-            GlyphSlot(
-              icon: underGlyph!,
-              size: AdvancedDetails.trafficGlyphSize,
-              color: colors.mutedFg,
-            ),
         ],
       ),
     );
@@ -280,6 +297,14 @@ class _Value extends StatelessWidget {
     : protocol = null,
       rawLink = null,
       transport = null,
+      wraps = false,
+      note = false;
+
+  const _Value.address(this.text, {this.muted = false})
+    : protocol = null,
+      rawLink = null,
+      transport = null,
+      wraps = true,
       note = false;
 
   const _Value.protocol(
@@ -288,6 +313,7 @@ class _Value extends StatelessWidget {
     this.transport, {
     this.muted = false,
   }) : text = '',
+       wraps = false,
        note = false;
 
   const _Value.note(this.text)
@@ -295,6 +321,7 @@ class _Value extends StatelessWidget {
       protocol = null,
       rawLink = null,
       transport = null,
+      wraps = false,
       note = true;
 
   final String text;
@@ -302,6 +329,9 @@ class _Value extends StatelessWidget {
   final ServerProtocol? protocol;
   final String? rawLink;
   final String? transport;
+
+  /// An address longer than its cell takes another line.
+  final bool wraps;
   final bool note;
 
   @override
@@ -327,8 +357,9 @@ class _Value extends StatelessWidget {
       );
     }
     return Text(
-      text,
-      maxLines: 1,
+      wraps ? breakableAddress(text) : text,
+      maxLines: wraps ? null : 1,
+      semanticsLabel: wraps ? text : null,
       style: tokens.typography.code.copyWith(color: color),
     );
   }

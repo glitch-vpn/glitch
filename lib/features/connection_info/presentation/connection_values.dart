@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/connection_status_text.dart';
 import '../../../core/theme/glitch_colors.dart';
+import '../../../core/format/breakable_address.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
@@ -80,7 +81,7 @@ class AddressValue extends StatelessWidget {
     };
     final breakLine = wraps && reading is AddressReported;
     return Text(
-      breakLine ? _withBreakOpportunities(text) : text,
+      breakLine ? breakableAddress(text) : text,
       maxLines: breakLine ? null : 1,
       softWrap: breakLine,
       overflow: breakLine ? TextOverflow.clip : TextOverflow.ellipsis,
@@ -89,20 +90,6 @@ class AddressValue extends StatelessWidget {
       semanticsLabel: text,
     );
   }
-}
-
-/// Break opportunities between the characters of an address, so a line that
-/// cannot hold it continues on the next line instead of cutting it. An
-/// address is one token, so it breaks only when it is wider than the line.
-String _withBreakOpportunities(String text) {
-  if (text.length < 2) return text;
-  final buffer = StringBuffer(text[0]);
-  for (var index = 1; index < text.length; index++) {
-    buffer
-      ..write('\u200B')
-      ..write(text[index]);
-  }
-  return buffer.toString();
 }
 
 /// A session figure in code-s `fg`.
