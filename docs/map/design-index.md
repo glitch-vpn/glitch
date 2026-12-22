@@ -42,7 +42,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 ## Cards
 
 - **K1** `design/cross-platform/cards/K1-window-header.jsx:207` — Window and header — win-header simple / advanced / under a dialog, the phone header; rules `design/cross-platform/cards/K1-window-header.rules.md`; unmarked
-- **K2** `design/cross-platform/cards/K2-rail.jsx:136` — Rail — 56 in advanced and simple, quick-theme-toggler; rules `design/cross-platform/cards/K2-rail.rules.md`; proposal #904
+- **K2** `design/cross-platform/cards/K2-rail.jsx:136` — Rail — 56 in advanced and simple, quick-theme-toggler; rules `design/cross-platform/cards/K2-rail.rules.md`; approved 2026-12-22 #904
 - **K3** `design/cross-platform/cards/K3-empty-state.jsx:23` — Empty state — No servers; rules `design/cross-platform/cards/K3-empty-state.rules.md`; unmarked
 - **K4** `design/cross-platform/cards/K4-status-bar.jsx:216` — bottom-status-bar — subscription status and the advanced footer; rules `design/cross-platform/cards/K4-status-bar.rules.md`; unmarked
 - **K5** `design/cross-platform/cards/K5-advanced-table.jsx:173` — Advanced — the server table’s header and the connection details; rules `design/cross-platform/cards/K5-advanced-table.rules.md`; approved 2026-11-30 B-0595
