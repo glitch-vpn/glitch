@@ -20,7 +20,6 @@ import 'app/reduce_motion.dart';
 import 'app/system_bars.dart';
 import 'app/system_start.dart';
 import 'app/ui_launch.dart';
-import 'app/television.dart';
 import 'app/window_seen.dart';
 import 'app/windows_tray.dart';
 import 'core/l10n/plural_resolvers.dart';
@@ -66,9 +65,9 @@ Future<void> main([List<String> arguments = const []]) async {
     }
     if (reveal) await revealDesktopWindow();
   }
-  // Read before the first frame, so a television never draws the phone's shell
-  // first, and a weak device never starts what Reduce motion then stops.
-  await container.read(isTelevisionProvider.future);
+  unawaited(storeVpnOnTelevision(container));
+  // Read before the first frame, so a weak device never starts what Reduce
+  // motion then stops.
   await container.read(isWeakDeviceProvider.future);
   await container.read(systemAnimationsDisabledProvider.notifier).firstAnswer;
   unawaited(
