@@ -249,10 +249,15 @@ the fork through a `replace` to its worktree in the core's `go.mod` (or a scratc
 built on this machine with mingw into `<core worktree>/build_output/ffi/windows` — `libglitchcore.dll`,
 `glitch_vpn_core_service.exe` (`-tags service`) and Wintun's `wintun.dll`, with the Makefile's tags and
 ldflags — and the app built with `LIBGLITCHCORE_LOCAL=<core worktree>/build_output/ffi`; a plugin change
-through a `pubspec_overrides.yaml` naming its worktree, never committed. Tags, CI and the pin bump come
-once the feature has passed the walk (a tag of the core, the plugin or the fork is cut only on a commit
-whose CI is green). The tag is a step of its own, after the run named CI reads success for that very commit, job
-by job: `gh run list` mixes other workflows with CI, and a tag pushed in the same command as a glance at the Wiki's
+through a `pubspec_overrides.yaml` naming its worktree, never committed. Releases and the pin bump come
+once the feature has passed the walk. A change of the core or the plugin, the plugin's release commit
+included, reaches `main` through a pull request and the merge queue (`gh pr merge --rebase`;
+`docs/map/release.md`, *The core's and the plugin's `main`*), and a tag goes only on a commit whose CI is
+green: in those two the queue's `merge_group` run for that very commit
+(`gh run list -R <repository> --workflow ci.yml --event merge_group --commit <sha>`), which a commit in
+the middle of a pull request does not have; in a fork the run of its push. The tag is a step of its own,
+after that run reads success, job by job: `gh run list` without those filters mixes other workflows with
+CI, and a tag pushed in the same command as a glance at the Wiki's
 run left the core an empty `v0.2.50` on a red commit (2026-12-17). A release of the sing-tun fork starts by merging upstream's newest release into `glitch`;
 a fork patch that upstream now carries is dropped, not kept beside it (the person, 2026-11-23), in one release for everything it needed; a fix the walk turns up
 goes into the same local build, not a release of its own (the person, 2026-11-18).

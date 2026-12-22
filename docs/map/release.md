@@ -281,6 +281,17 @@ gh api --method POST repos/glitch-vpn/glitch/rulesets --input - <<'EOF'
 EOF
 ```
 
+### The core's and the plugin's `main`
+
+`glitch-vpn/libglitchcore` and `glitch-vpn/glitch_vpn_core_plugin` take the same settings and ruleset as
+above, with their own required checks. The core requires `Core CI`, a job that answers for every other:
+a pull request runs gofmt and the module notices check, and the queue's `merge_group` run runs everything,
+two groups at a time at most (`max_entries_to_build`). The plugin requires `Analyze and test` and
+`ffigen bindings match pinned header`, which run on the pull request and on the group.
+
+The queue's run is the only one on the commit it puts on `main`. The core's release workflow runs no
+tests: it builds a tagged commit only if that commit has a successful `merge_group` run of `ci.yml`.
+
 ## Map
 
 Areas: `docs/map/areas/release.yaml`.

@@ -27,9 +27,10 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
 `libglitchcore_sha256` in the plugin's `pubspec.yaml`. How unreleased core work builds: AGENTS.md,
 *A build does not run what it did not generate*.
 
-A push to the core's `main` starts more than one workflow (`CI`, `Wiki`, at times `Build toolchain image`), so the
-green run a tag waits for is the `CI` workflow's on that commit, picked by name and head SHA: the newest run on `main`
-may be `Wiki`, which passes in seconds (2026-12-07).
+A tag of the core or the plugin needs a green run of the `CI` workflow on that commit with the event `merge_group`: the
+merge queue tests the commit that lands on `main`, under the same SHA. A green run on the pull request is not that run (the
+core's checks only the format and the module notices there), and the newest run on `main` may be `Wiki`, which passes in
+seconds (2026-12-07).
 
 ### What «connected» means
 
