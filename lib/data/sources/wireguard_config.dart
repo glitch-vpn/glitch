@@ -1,7 +1,13 @@
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:math';
+
+import '../db/tables.dart' show RuleKind;
 import 'link_syntax.dart';
+import 'rule_values.dart';
+import 'share_link.dart';
 
 class WireguardConfig {
   const WireguardConfig({
@@ -15,8 +21,7 @@ class WireguardConfig {
   final bool isAmnezia;
 }
 
-/// Mirrors the core's INI reader (`internal/awgconfig/awgconfig.go:130`).
-const _amneziaOnlyKeys = {
+const _amneziaOnlyKeys = [
   'jc',
   'jmin',
   'jmax',
@@ -34,72 +39,105 @@ const _amneziaOnlyKeys = {
   'i4',
   'i5',
   'itime',
-};
+];
 
 /// Reads only the endpoint and the AmneziaWG marker rather than the whole INI:
-/// the raw text goes to the core untouched, which does the complete parse.
+/// the raw text goes to the core untouched, which does the complete parse. The
+/// endpoint is the one the core connects to, read as its
+/// `internal/awgconfig/awgconfig.go` does; the two must move together.
 WireguardConfig? readWireguardIni(String ini) {
-  var section = '';
-  var isAmnezia = false;
-  String? host;
-  int? port;
+  final (:interface, :peers) = _readSections(ini);
+  if (peers.isEmpty) return null;
+
+  final endpoint = splitHostPort(_primaryPeer(peers)['endpoint'] ?? '');
+  if (endpoint == null) return null;
+  final (host, portText) = endpoint;
+  final port = parseDecimal(portText);
+  if (host.isEmpty || port == null || !isValidPort(port)) return null;
+  return WireguardConfig(
+    host: host,
+    port: port,
+    isAmnezia: _amneziaOnlyKeys.any(interface.containsKey),
+  );
+}
+
+/// The core's `ParseINI`: a repeated key keeps its last value, and the keys of
+/// a section that is neither `[Interface]` nor `[Peer]` are ignored.
+({Map<String, String> interface, List<Map<String, String>> peers})
+_readSections(String ini) {
+  final interface = <String, String>{};
+  final peers = <Map<String, String>>[];
+  Map<String, String>? section;
 
   for (final rawLine in ini.split('\n')) {
-    final line = rawLine.trim();
+    final line = trimLikeGo(rawLine);
     if (line.isEmpty || line.startsWith('#') || line.startsWith(';')) continue;
 
-    if (line.startsWith('[')) {
-      section = line.toLowerCase();
-      continue;
-    }
-
-    final eq = line.indexOf('=');
-    if (eq <= 0) continue;
-    final key = line.substring(0, eq).trim().toLowerCase();
-    final value = line.substring(eq + 1).trim();
-
-    if (_amneziaOnlyKeys.contains(key)) {
-      isAmnezia = true;
-      continue;
-    }
-
-    if (key == 'endpoint' && section.contains('peer') && host == null) {
-      final endpoint = _splitHostPort(value);
-      if (endpoint != null) {
-        host = endpoint.$1;
-        port = endpoint.$2;
+    if (line.startsWith('[') && line.endsWith(']')) {
+      switch (_lowerLikeGo(line.replaceAll(_sectionEdges, ''))) {
+        case 'interface':
+          section = interface;
+        case 'peer':
+          peers.add(section = {});
+        default:
+          section = null;
       }
+      continue;
     }
-  }
 
-  if (host == null || port == null) return null;
-  return WireguardConfig(host: host, port: port, isAmnezia: isAmnezia);
+    final equals = line.indexOf('=');
+    if (equals < 0) continue;
+    final key = _lowerLikeGo(trimLikeGo(line.substring(0, equals)));
+    section?[key] = trimLikeGo(line.substring(equals + 1));
+  }
+  return (interface: interface, peers: peers);
 }
 
-(String, int)? _splitHostPort(String value) {
-  final trimmed = value.trim();
-  if (trimmed.isEmpty) return null;
-
-  String hostPart;
-  String portPart;
-
-  if (trimmed.startsWith('[')) {
-    final close = trimmed.indexOf(']');
-    if (close < 0 || close + 2 > trimmed.length || trimmed[close + 1] != ':') {
-      return null;
+/// The core's `PrimaryPeer`: the peer with the widest IPv4 route wins, then
+/// the one with the widest IPv6 route, a default route of either family coming
+/// first; of equal peers it is the last.
+Map<String, String> _primaryPeer(List<Map<String, String>> peers) {
+  var primary = peers.first;
+  var primaryRank = _routeRank(primary);
+  for (final peer in peers.skip(1)) {
+    final rank = _routeRank(peer);
+    if (!_ranksAhead(primaryRank, rank)) {
+      primary = peer;
+      primaryRank = rank;
     }
-    hostPart = trimmed.substring(1, close);
-    portPart = trimmed.substring(close + 2);
-  } else {
-    final colon = trimmed.lastIndexOf(':');
-    if (colon <= 0) return null;
-    hostPart = trimmed.substring(0, colon);
-    portPart = trimmed.substring(colon + 1);
   }
-
-  final port = int.tryParse(portPart);
-  if (hostPart.isEmpty || port == null || !isValidPort(port)) {
-    return null;
-  }
-  return (hostPart, port);
+  return primary;
 }
+
+List<int> _routeRank(Map<String, String> peer) {
+  var ipv4 = _noRoute;
+  var ipv6 = _noRoute;
+  for (final part in (peer['allowedips'] ?? '').split(',')) {
+    final prefix = trimLikeGo(part);
+    final slash = prefix.lastIndexOf('/');
+    if (slash < 0 || !isWellFormedMatcher(RuleKind.ip, prefix)) continue;
+    final bits = int.parse(prefix.substring(slash + 1));
+    if (prefix.contains(':')) {
+      ipv6 = min(ipv6, bits);
+    } else {
+      ipv4 = min(ipv4, bits);
+    }
+  }
+  return [ipv4 == 0 ? 0 : 1, ipv6 == 0 ? 0 : 1, ipv4, ipv6];
+}
+
+bool _ranksAhead(List<int> rank, List<int> other) {
+  for (var index = 0; index < rank.length; index++) {
+    if (rank[index] != other[index]) return rank[index] < other[index];
+  }
+  return false;
+}
+
+/// Narrower than any prefix length.
+const _noRoute = 1 << 29;
+
+final _sectionEdges = RegExp(r'^[\[\] \t]+|[\[\] \t]+$');
+
+/// Go lowers `İ` to a plain `i`, Dart to an `i` and a combining dot.
+String _lowerLikeGo(String value) =>
+    value.replaceAll('\u0130', 'i').toLowerCase();

@@ -118,7 +118,7 @@ ShareLinkSplit splitShareLink(String link) {
 
   final slash = rest.indexOf('/');
   final hostPort = slash < 0 ? rest : rest.substring(0, slash);
-  final split = _splitHostPort(hostPort);
+  final split = splitHostPort(hostPort);
   final host = split?.$1 ?? hostPort.replaceAll(_bracketsAtEdges, '');
   final portText = split?.$2 ?? '';
   if (host.isEmpty) return endpoint;
@@ -147,7 +147,7 @@ ShareLinkSplit splitShareLink(String link) {
 final _bracketsAtEdges = RegExp(r'^[\[\]]+|[\[\]]+$');
 
 /// Go's `net.SplitHostPort`, null where it fails.
-(String, String)? _splitHostPort(String hostPort) {
+(String, String)? splitHostPort(String hostPort) {
   final lastColon = hostPort.lastIndexOf(':');
   if (lastColon < 0) return null;
 

@@ -78,8 +78,9 @@ LinkParseResult parseLink(String input, {String? wireguardConfigName}) {
 
   if (isRawWireguardConfig(trimmed)) {
     return _parseWireguardIni(
-      trimmed,
-      rawLink: wireguardConfigName == null ? null : input,
+      // A file keeps its end. Its start is read as a link's is, so the address
+      // shown and the one the core dials come from the same text.
+      wireguardConfigName == null ? trimmed : input.trimLeft(),
       wireguardConfigName: wireguardConfigName,
     );
   }
@@ -284,7 +285,7 @@ LinkParseResult _parseAwgLink(String link) {
   }
 
   final ini = decodeBase64Flexible(payload);
-  if (ini == null) {
+  if (ini == null || _encodedByteOrderMark.hasMatch(payload)) {
     return LinkFailed(MalformedLink(redactEntry(link), 'undecodable payload'));
   }
 
@@ -295,22 +296,27 @@ LinkParseResult _parseAwgLink(String link) {
   );
 }
 
+/// The base64 of a leading byte order mark. Dart drops the mark as it decodes,
+/// while the core keeps it and so does not read the section it stands before.
+final _encodedByteOrderMark = RegExp(r'^\s*77u[/_]');
+
 LinkParseResult _parseWireguardIni(
   String ini, {
   String? rawLink,
   String? name,
   String? wireguardConfigName,
 }) {
+  final stored = rawLink ?? ini;
   final config = readWireguardIni(ini);
   if (config == null) {
-    return LinkFailed(MissingEndpoint(redactEntry(rawLink ?? ini)));
+    return LinkFailed(MissingEndpoint(redactEntry(stored)));
   }
 
   final (name: displayName, :countryCode) = splitCountryFlag(name ?? '');
 
   return LinkParsed(
     ParsedServer(
-      rawLink: rawLink ?? ini.trim(),
+      rawLink: stored,
       protocol:
           config.isAmnezia
               ? ServerProtocol.amneziaWg

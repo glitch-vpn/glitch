@@ -88,7 +88,10 @@ A provider is a source of servers, and every server came from one:
    the same way (`share_link.dart`, `share_link_server.dart`), not through `Uri`: the userinfo runs to
    the last `@` before the query, and one holding `/` or `@` is read only as bare base64 of a login (or of
    a 32-byte WireGuard key), else the link is refused, so the app names the host the core dials. A
-   WireGuard link keeps the INI path's naming: any AmneziaWG key makes it `awg`, otherwise `wg`. Import rejects
+   WireGuard link keeps the INI path's naming: any AmneziaWG key makes it `awg`, otherwise `wg`. An INI is read
+   as the core's `ParseINI` and `PrimaryPeer` read it (`wireguard_config.dart`): exact section names, the last
+   value of a repeated key, and of several peers the one with the widest route, so the host shown is the one
+   the core dials. Import rejects
    `socks4://` and `socks4a://` (counted as a provider's own unread
    line), an `https` proxy asking to skip verification, a login that is neither `user:pass` nor its
    base64. An `http(s)://` line is a server only in the strict shape of a proxy link (explicit port, empty
