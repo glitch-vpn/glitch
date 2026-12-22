@@ -86,10 +86,11 @@ const MOBILE_STATUS = {
   type4: { fill: '36%', barColor: 'var(--accent-green)', traffic: '7.2 GB / 20 GB', trafficColor: 'var(--muted-fg)', note: 'expires on 24.08', noteColor: 'var(--muted-fg)' },
 };
 
+// The ones running low stand first.
 const SUBSCRIPTION_ROWS = [
   { name: 'Example VPN', fill: '80%', color: 'var(--accent-yellow)', traffic: '16 GB / 20 GB', trafficColor: 'var(--warning-fg)', note: 'refill 12.08', noteColor: 'var(--warning-fg)' },
-  { name: 'Eazy VPN', fill: '25%', color: 'var(--accent-green)', traffic: '5 GB / 20 GB', trafficColor: 'var(--accent-green-fg)', note: 'refill 30.08', noteColor: 'var(--muted-fg)' },
   { name: 'Not A VPN', fill: '100%', color: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger-fg)', note: 'expires in 3 days', noteColor: 'var(--danger-fg)' },
+  { name: 'Eazy VPN', fill: '25%', color: 'var(--accent-green)', traffic: '5 GB / 20 GB', trafficColor: 'var(--accent-green-fg)', note: 'refill 30.08', noteColor: 'var(--muted-fg)' },
 ];
 
 function SubscriptionsHeader({ count }) {
@@ -142,10 +143,7 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true, held = fal
             </div>
           ))}
         </div>
-        <div style={{ padding: '0 var(--spacing-xs)', display: 'flex', gap: 48, ...T.bodyS, color: 'var(--strong-muted)' }}>
-          <span>4 more</span>
-          <span>nothing running low</span>
-        </div>
+        <div style={{ padding: '0 var(--spacing-xs)', ...T.bodyS, color: 'var(--strong-muted)' }}>4 more</div>
       </div>
     );
   }

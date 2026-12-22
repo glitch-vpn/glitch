@@ -56,10 +56,11 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 // ── Desktop advanced: AdvancedHome's geometry with the servers in the table ──
 
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
-// DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
+// DRAWER_BOX, its scrim over the table, as AdvancedHome places it. Between Connect and the details there is no gap: the 16
+// F4 keeps under the dog is the room between them (K5).
 // favourites: the Favourites group's lines, after Auto, or 'empty' for its head alone. switchingTo: the server the
-// `switching` state goes to, which the details name.
-function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo }) {
+// `switching` state goes to, which the details name. ipv6: the exit's address, where the frame's is not K5's sample.
+function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, ipv6 }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -74,9 +75,9 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
             </div>
           </div>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-            <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
+            <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <HomeConnect state={state} width={151.9} />
-              <AdvancedDetails state={state} killSwitch={killSwitch} mode={mode} switchingTo={switchingTo} />
+              <AdvancedDetails state={state} killSwitch={killSwitch} mode={mode} switchingTo={switchingTo} ipv6={ipv6} />
             </div>
             <div style={{ flexShrink: 0, padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
               <StatusBar variant="advanced-mode" />

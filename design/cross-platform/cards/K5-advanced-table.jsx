@@ -113,8 +113,8 @@ const CONNECTED_DETAILS = {
 };
 
 // The status line says what K9 says under the button, by `state`: disconnected a grey dot and «Not connected»,
-// connecting a yellow dot and «Connecting», error a pink dot and «Error» — each with every value «-» in muted-fg and
-// download and upload icons under the traffic values, since no session stands yet. Connected (29:10305): a green dot
+// connecting a yellow dot and «Connecting», error a pink dot and «Error» — each with every value «-» in muted-fg,
+// since no session stands yet. Connected (29:10305): a green dot
 // and the server's place, values in fg and the protocol in its K8 colour. There is never a user location (K9).
 const DETAILS_STATUS = {
   disconnected: { dot: 'var(--divider)', word: 'Not connected' },
@@ -131,20 +131,22 @@ const DETAILS_STATUS = {
 // `mode`: in a proxy mode (K15) the state at rest is K9's phrase, «Proxy not running».
 // `switching` (K9): the green dot and the session's values stay while the tunnel is up, and
 // the line, which holds the server's place while connected, names the one it goes to, `switchingTo`.
-function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'vpn', switchingTo }) {
+// `ipv6`: another exit address than the sample's; one longer than its cell takes a second line.
+// The copy button is 24 beside a label of 16: it takes 4 from the gap above it and 4 from the gap to the value, so the
+// addresses' cells are as tall as the others.
+function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'vpn', switchingTo, ipv6 = CONNECTED_DETAILS.ipv6 }) {
   const connected = state === 'connected' || state === 'switching';
   const held = state === 'reconnecting';
   const holds = killSwitch && (state === 'disconnected' || state === 'error');
   const status = DETAILS_STATUS[state] || DETAILS_STATUS.disconnected;
   const d = connected || held ? CONNECTED_DETAILS : {};
-  const cell = (label, value, { copy, icon } = {}) => (
-    <div style={{ minWidth: 152, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', alignItems: 'flex-start', color: 'var(--muted-fg)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
+  const cell = (label, value, { copy } = {}) => (
+    <div style={{ minWidth: 152, marginTop: copy ? -4 : 0, display: 'flex', flexDirection: 'column', gap: copy ? 'var(--spacing-2xs)' : 'var(--spacing-xs)', alignItems: 'flex-start', color: 'var(--muted-fg)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2xs)' }}>
         <span style={T.labelS}>{label}</span>
-        {copy && <Icon name="copy" size={12} />}
+        {copy && <IconBtn icon="copy" dense glyph={12} state={connected || held ? 'calm' : 'disabled'} />}
       </div>
-      <span style={{ ...T.code, color: connected ? 'var(--fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{connected || held ? value : '-'}</span>
-      {icon && !connected && !held && <Icon name={icon} size={12} />}
+      <span style={{ ...T.code, color: connected ? 'var(--fg)' : 'var(--muted-fg)', ...(copy ? { ...TOKEN_WRAP, maxWidth: '100%' } : { whiteSpace: 'nowrap' }) }}>{connected || held ? value : '-'}</span>
     </div>
   );
   return (
@@ -156,13 +158,13 @@ function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'v
         </div>
         {holds && <KillSwitchNote />}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, max-content)', gap: 'var(--spacing-sm)', alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr)', gap: 'var(--spacing-sm)', alignItems: 'start' }}>
         {cell('Duration', d.duration)}
         {cell('Protocol', d.protocol)}
-        {cell('Downloaded', d.downloaded, { icon: 'download' })}
-        {cell('Uploaded', d.uploaded, { icon: 'upload' })}
-        {cell('ip v4', d.ipv4, { copy: true })}
-        {cell('ip v6', d.ipv6, { copy: true })}
+        {cell('Downloaded', d.downloaded)}
+        {cell('Uploaded', d.uploaded)}
+        {cell('IPv4', d.ipv4, { copy: true })}
+        {cell('IPv6', d.ipv6 && ipv6, { copy: true })}
       </div>
     </div>
   );

@@ -27,10 +27,29 @@ Status: approved 2026-11-30 B-0595
   notification.connecting; the status under the button on Home writes it without one, and one state would read as two
   spellings); «Not connected» until connecting ends (the button is already yellow, and the
   details would argue with it); the server's name while connecting, as when connected (the dot alone would say there is no session).
-- A grid of 2 columns, cells from 152, gap 12: Duration | Protocol; Downloaded | Uploaded; ip v4 | ip v6 with a copy icon 12,
-  8 from the label. With no connection, under Downloaded and Uploaded — download / upload icons at 12.
+- A grid of 2 columns, cells from 152, gap 12: Duration | Protocol; Downloaded | Uploaded; IPv4 | IPv6, each with copy after its
+  label, an F1 icon-btn · dense 24 with the glyph 12 (disabled while there is no address).
 - The label is label-s muted-fg, the value code. With no connection — «-» in muted-fg; connected — values in fg, the protocol as in
   K8: «vless xhttp», vless in the K8 colour, one space, xhttp in muted-fg.
+
+## Details column: the session's facts whole at 1180 × 730 (a proposal, #828)
+
+- 1180 × 730 is the window's default and its smallest size, and there the column has 449 above a full SUBSCRIPTIONS footer and the
+  mode's line (K4). Every value stands whole in it, in every mode and state, with nothing to scroll to: SP2 and SP5
+  connected, SP31 in System proxy, SP1 and SP29 at rest.
+- What gives way is empty room. Under Connect there is no gap of the column's own: the 16 that F4 keeps under the dog is the
+  room above the state's line (−24). The copy button's 24 adds nothing to its row: 4 come from the gap above the label
+  and 4 from the gap to the value, so an address's cell is as tall as the others.
+- With no connection Downloaded and Uploaded hold «-» alone, as the other values do: the download and upload icons under
+  them said the label again and made the column 20 taller at rest than connected, so the addresses moved at every connect.
+- An IPv6 address longer than its cell (228) takes a second line and is never cut at the edge (SP32). The kill switch's line wraps under
+  a long state (SP33). Each adds 20, and the values are still whole; only the column's bottom padding scrolls.
+- The window at an interface scale above 1 keeps its size, so there the column scrolls.
+- Rejected: two subscriptions in place of three (−32) — a provider close to its end leaves Home while the room over the state stands
+  empty. The footer's last line dropped (−28) — «nothing running low» is said nowhere else, and alone it does not
+  hold a long address. The rows' padding cut to 4 (−24) — the block reads as a dense table beside the servers'. The chip
+  moved into the state's row — it puts the window's mode beside the server's state, rejected in K4. A smaller
+  dog — Connect is the screen's one focal point, and its size is F4's on this shell.
 
 ## Details column
 
