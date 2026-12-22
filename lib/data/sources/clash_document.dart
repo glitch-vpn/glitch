@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:yaml/yaml.dart';
 
+import '../../core/utils/untrusted_input.dart';
 import 'link_parser.dart';
 import 'link_syntax.dart';
 import 'parse_failure.dart';
@@ -104,6 +105,21 @@ bool _nestsPast(Object? root, int limit) {
 LinkParseResult _clashProxy(Object? proxy) {
   if (proxy is! Map<Object?, Object?>) {
     return const LinkFailed(MalformedLink(_unnamed, 'not a proxy mapping'));
+  }
+
+  if (_isPastLinkLength(proxy)) {
+    final name = proxy['name'];
+    return LinkFailed(
+      MalformedLink(
+        _text(
+              name is String
+                  ? clippedToLength(name, maximum: maximumDisplayedText)
+                  : name,
+            ) ??
+            _unnamed,
+        'too long',
+      ),
+    );
   }
 
   final name = _text(proxy['name']);
@@ -454,11 +470,38 @@ String _tag(String? name) =>
 String _base64Url(String value) =>
     base64Url.encode(utf8.encode(value)).replaceAll('=', '');
 
-String? _text(Object? value) {
-  if (value == null) return null;
-  final text = value.toString().trim();
-  return text.isEmpty ? null : text;
+/// Whether [proxy], written out, is longer than a link may be. Every alias
+/// counts in full, since the link repeats the text it stands for, and a
+/// collection counts its entries before they are walked, so the walk ends at
+/// the limit.
+bool _isPastLinkLength(Map<Object?, Object?> proxy) {
+  final pending = <Object?>[proxy];
+  var length = 0;
+
+  while (pending.isNotEmpty) {
+    final node = pending.removeLast();
+    length += switch (node) {
+      String() => node.length,
+      List() => node.length,
+      Map() => node.length,
+      _ => 0,
+    };
+    if (length > maximumLinkLength) return true;
+    if (node is Map) {
+      pending.addAll(node.values);
+    } else if (node is List) {
+      pending.addAll(node);
+    }
+  }
+  return false;
 }
+
+/// Null for a sequence or a mapping: its aliases share one node, and writing it
+/// out repeats that node for every alias.
+String? _text(Object? value) => switch (value) {
+  String() || num() || bool() => value.toString().trim().nullIfEmpty,
+  _ => null,
+};
 
 int? _port(Object? value) {
   final port = value is int ? value : int.tryParse(_text(value) ?? '');
