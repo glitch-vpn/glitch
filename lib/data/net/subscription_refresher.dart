@@ -613,15 +613,11 @@ class SubscriptionRefresher {
     final header = parseMetadataHeaders(response.headers);
     final status = response.status;
     if (status is StatusCode && (status.value == 200 || status.value == 402)) {
-      final body = await parseBytesOnWorker(
+      final parsed = await parseBytesOnWorker(
         response.body,
-        parseSubscriptionBody,
+        _bodyReaderFor(response.headers),
         allowMalformed: true,
       );
-      final parsed =
-          body != null && !_signed(response.headers, body.metadata)
-              ? withoutSignedOnlyServers(body)
-              : body;
       if (parsed == null) {
         // Whatever the worker could not finish — a body the parsers choke on, an
         // isolate that would not spawn — reads as a response that did not
@@ -678,6 +674,16 @@ class SubscriptionRefresher {
     );
   }
 }
+
+/// Reads a body that came with [headers]. Top-level, so the function sent to the
+/// worker holds the headers alone and not the refresher.
+SubscriptionBody Function(String) _bodyReaderFor(Map<String, String> headers) =>
+    (text) {
+      final body = parseSubscriptionBody(text);
+      return _signed(headers, body.metadata)
+          ? body
+          : withoutSignedOnlyServers(body);
+    };
 
 /// Whether a provider vouches for the answer: a subscription header, or a
 /// metadata line in the body. `Content-Disposition` is generic HTTP, so it may
