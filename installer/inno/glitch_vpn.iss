@@ -28,6 +28,8 @@
 #ifndef MyAppVersion
   #define MyAppVersion "0.0.0"
 #endif
+; A file's version resource holds numbers only: a candidate's "-rc.1" is left out of it.
+#define MyAppNumericVersion Copy(MyAppVersion, 1, Pos("-", MyAppVersion + "-") - 1)
 #ifndef SourceDir
   #define SourceDir "..\..\build\windows\x64\runner\Release"
 #endif
@@ -59,7 +61,7 @@ OutputDir={#OutputPath}
 OutputBaseFilename=Glitch-setup
 SetupIconFile=..\..\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
-VersionInfoVersion={#MyAppVersion}
+VersionInfoVersion={#MyAppNumericVersion}
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoProductName={#MyAppName}
 Compression=lzma2/ultra64

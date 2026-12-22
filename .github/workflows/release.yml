@@ -41,7 +41,9 @@ jobs:
     steps:
       - name: The tag names a version
         run: |
-          pattern='^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
+          # The app's update check reads no leading zero.
+          number='(0|[1-9][0-9]*)'
+          pattern="^v$number\.$number\.$number(-(rc|ci)\.[1-9][0-9]*)?\$"
           [[ "$GITHUB_REF_NAME" =~ $pattern ]] || { echo "::error::Not a release tag: $GITHUB_REF_NAME"; exit 1; }
 
       # Whether each secret is set, never its value.
@@ -102,7 +104,7 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          sed -i "s/^version: .*/version: ${VERSION%%-*}+${RUN_NUMBER}/" pubspec.yaml
+          sed -i "s/^version: .*/version: ${VERSION}+${RUN_NUMBER}/" pubspec.yaml
           grep '^version:' pubspec.yaml
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -219,7 +221,7 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          sed -i "s/^version: .*/version: ${VERSION%%-*}+${RUN_NUMBER}/" pubspec.yaml
+          sed -i "s/^version: .*/version: ${VERSION}+${RUN_NUMBER}/" pubspec.yaml
           grep '^version:' pubspec.yaml
 
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
@@ -247,7 +249,7 @@ jobs:
           MSYS2_ARG_CONV_EXCL: '*'
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DMyAppVersion=${VERSION%%-*}" installer/inno/glitch_vpn.iss
+          "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DMyAppVersion=${VERSION}" installer/inno/glitch_vpn.iss
           mkdir -p dist
           cp build/installers/inno/Glitch-setup.exe "dist/Glitch-${VERSION}.exe"
 

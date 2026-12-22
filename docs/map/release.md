@@ -20,9 +20,19 @@ Cutting a release on a machine: the `release` skill.
   no DNS manifest.
 - A release is cut by pushing a tag, `v<version>`; CI builds the artefacts and attaches them to a
   draft GitHub release whose body comes from the version's notes (*Release notes*), and the workflow
-  sends nothing anywhere else. A tag with a `-` suffix is a pre-release. The AAB and Play's «What's new»
+  sends nothing anywhere else. The AAB and Play's «What's new»
   are workflow artefacts; nothing uploads them to Play. `pubspec.yaml`'s
   `version:` is the semantic version; the build number is CI's run number.
+- A tag is `v<version>`, a release candidate `v<version>-rc.<n>` or a test tag `v<version>-ci.<n>`; the first
+  job refuses any other. The two with a suffix make a pre-release. The version the app shows and compares is the
+  tag's, suffix included: Android's `versionName`, the Windows executable, the installer and every asset name. The
+  numeric file versions of the executable and the installer leave the suffix out.
+- The run number orders the builds: a final tagged after its candidate has the higher `versionCode`, which
+  Android needs to install it over the candidate. A re-run keeps its number, so a final that failed before a
+  later candidate was tagged is tagged anew, not re-run.
+- A candidate's page is a GitHub pre-release, and `releases/latest` leaves those out: the update check offers it
+  to nobody. A candidate's install is offered the final, and takes a later candidate by hand. Until a first
+  final is published the address answers 404, and a check the user asks for reports that it failed.
 - A tag is built only from a commit the merge queue passed: `release.yml`'s first job asks for a successful
   `merge_group` run of `ci.yml` on it, a pre-release tag's commit included, and nothing builds without
   one. A fork has no queue, so there the step is skipped.
