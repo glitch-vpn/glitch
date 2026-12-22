@@ -369,7 +369,7 @@ String? _appRuleLeftOut(WidgetRef ref, Translations t, StandardEntry entry) {
   final states = ref.watch(ruleSupportProvider).states;
   for (final id in entry.ruleIds) {
     if (states[id] == RuleSupportState.requiresTunnel) {
-      return t.settings.routing.entryLeftOut.android;
+      return t.settings.routing.entryLeftOut.proxy;
     }
   }
   return null;

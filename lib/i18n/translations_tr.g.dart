@@ -2378,6 +2378,7 @@ class _Translations$settings$routing$entryLeftOut$tr extends Translations$settin
 
 	// Translations
 	@override String get android => 'Android\'de desteklenmiyor';
+	@override String get proxy => 'Proxy modunda desteklenmiyor';
 	@override String engine({required Object engine}) => 'Desteklenmiyor: ${engine}';
 	@override String chainEngine({required Object engine}) => 'Zincir ${engine} tarafından desteklenmiyor';
 	@override String get geoMissing => 'Geo dosyası yok';
@@ -3096,6 +3097,7 @@ extension on TranslationsTr {
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '${provider} kuralını geçersiz kılar',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android\'de desteklenmiyor',
+			'settings.routing.entryLeftOut.proxy' => 'Proxy modunda desteklenmiyor',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Desteklenmiyor: ${engine}',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Zincir ${engine} tarafından desteklenmiyor',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo dosyası yok',
@@ -3145,9 +3147,9 @@ extension on TranslationsTr {
 			'settings.autostart.vpnAccess.title' => 'VPN erişimi',
 			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
 			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
-			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
 			'settings.autostart.batteryUsage.unrestricted' => 'Sınırsız',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edildi',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',

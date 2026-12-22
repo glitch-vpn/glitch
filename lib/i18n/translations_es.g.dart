@@ -2396,6 +2396,7 @@ class _Translations$settings$routing$entryLeftOut$es extends Translations$settin
 
 	// Translations
 	@override String get android => 'No compatible con Android';
+	@override String get proxy => 'No compatible con el modo Proxy';
 	@override String engine({required Object engine}) => 'No compatible con ${engine}';
 	@override String chainEngine({required Object engine}) => 'Cadena no compatible con ${engine}';
 	@override String get geoMissing => 'Falta el archivo geo';
@@ -3116,6 +3117,7 @@ extension on TranslationsEs {
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Anula la regla de ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'No compatible con Android',
+			'settings.routing.entryLeftOut.proxy' => 'No compatible con el modo Proxy',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'No compatible con ${engine}',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Cadena no compatible con ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Falta el archivo geo',
@@ -3165,9 +3167,9 @@ extension on TranslationsEs {
 			'settings.autostart.vpnAccess.title' => 'Acceso a VPN',
 			'settings.autostart.vpnAccess.allowed' => 'Permitido',
 			'settings.autostart.vpnAccess.notAllowed' => 'No permitido',
-			'settings.autostart.batteryUsage.title' => 'Uso de batería',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.title' => 'Uso de batería',
 			'settings.autostart.batteryUsage.unrestricted' => 'Sin restricciones',
 			'settings.autostart.batteryUsage.optimized' => 'Optimizado',
 			'settings.autostart.batteryUsage.restricted' => 'Restringido',

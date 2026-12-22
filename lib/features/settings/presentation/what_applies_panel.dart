@@ -364,7 +364,7 @@ class _PreviewBody extends ConsumerWidget {
                     support.states[plannedRule.rule.id] ==
                         RuleSupportState.requiresTunnel)
                   Text(
-                    t.settings.routing.entryLeftOut.android,
+                    t.settings.routing.entryLeftOut.proxy,
                     style: tokens.typography.bodyS.copyWith(
                       color: colors.mutedFg,
                     ),

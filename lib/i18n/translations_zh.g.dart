@@ -2377,6 +2377,7 @@ class _Translations$settings$routing$entryLeftOut$zh extends Translations$settin
 
 	// Translations
 	@override String get android => 'Android 不支持';
+	@override String get proxy => '代理模式下不支持';
 	@override String engine({required Object engine}) => '${engine} 不支持';
 	@override String chainEngine({required Object engine}) => '${engine} 不支持链';
 	@override String get geoMissing => '缺少 geo 文件';
@@ -3095,6 +3096,7 @@ extension on TranslationsZh {
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '覆盖 ${provider} 的规则',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android 不支持',
+			'settings.routing.entryLeftOut.proxy' => '代理模式下不支持',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => '${engine} 不支持',
 			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => '${engine} 不支持链',
 			'settings.routing.entryLeftOut.geoMissing' => '缺少 geo 文件',
@@ -3144,9 +3146,9 @@ extension on TranslationsZh {
 			'settings.autostart.vpnAccess.title' => 'VPN 权限',
 			'settings.autostart.vpnAccess.allowed' => '已允许',
 			'settings.autostart.vpnAccess.notAllowed' => '未允许',
-			'settings.autostart.batteryUsage.title' => '电池用量',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.title' => '电池用量',
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '已优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',

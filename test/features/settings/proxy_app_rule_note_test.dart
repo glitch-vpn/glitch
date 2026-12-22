@@ -97,9 +97,7 @@ void main() {
 
     expect(find.text('com.example.app'), findsOneWidget);
     expect(
-      find.text(
-        AppLocale.en.translations.settings.routing.entryLeftOut.android,
-      ),
+      find.text(AppLocale.en.translations.settings.routing.entryLeftOut.proxy),
       findsOneWidget,
     );
   });

@@ -649,6 +649,7 @@
       },
       "entryLeftOut": {
         "android": "No compatible con Android",
+        "proxy": "No compatible con el modo Proxy",
         "engine": "No compatible con $engine",
         "chainEngine": "Cadena no compatible con $engine",
         "geoMissing": "Falta el archivo geo"
