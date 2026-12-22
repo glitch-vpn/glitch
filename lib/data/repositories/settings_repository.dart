@@ -317,28 +317,40 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setProxyAuth(bool auth) =>
       _write(AppSettingsCompanion(proxyAuth: Value(auth)));
 
-  /// Both are stored trimmed, together. Throws [ArgumentError] for a login or a
+  /// Stores what is given, trimmed, and leaves the stored other half as it is,
+  /// or mints it where none is stored. Throws [ArgumentError] for a login or a
   /// password that [isValidProxyCredential] refuses, the
   /// empty ones included: the fields check before they write.
   Future<Result<void, RepositoryFailure>> setProxyCredentials({
-    required String login,
-    required String password,
+    String? login,
+    String? password,
   }) {
-    final trimmedLogin = login.trim();
-    final trimmedPassword = password.trim();
+    final trimmedLogin = login?.trim();
+    final trimmedPassword = password?.trim();
     // The values stay out of the message: an error is logged and reported.
-    if (!isValidProxyCredential(trimmedLogin)) {
+    if (trimmedLogin != null && !isValidProxyCredential(trimmedLogin)) {
       throw ArgumentError('not a proxy login', 'login');
     }
-    if (!isValidProxyCredential(trimmedPassword)) {
+    if (trimmedPassword != null && !isValidProxyCredential(trimmedPassword)) {
       throw ArgumentError('not a proxy password', 'password');
     }
-    return _write(
-      AppSettingsCompanion(
-        proxyLogin: Value(trimmedLogin),
-        proxyPassword: Value(trimmedPassword),
-      ),
-    );
+    return guardedWrite(() async {
+      await _db.transaction(() async {
+        final stored = _proxyOf(await _row().getSingle()).credentials;
+        await (_db.update(_db.appSettings)
+          ..where((s) => s.id.equals(settingsRowId))).write(
+          AppSettingsCompanion(
+            proxyLogin: Value(
+              trimmedLogin ?? stored?.login ?? mintProxyLogin(),
+            ),
+            proxyPassword: Value(
+              trimmedPassword ?? stored?.password ?? mintProxyPassword(),
+            ),
+          ),
+        );
+      });
+      return const Ok(null);
+    });
   }
 
   Future<Result<void, RepositoryFailure>> setStartWithSystem(bool enabled) =>

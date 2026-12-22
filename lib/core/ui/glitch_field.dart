@@ -83,6 +83,7 @@ class GlitchField extends StatefulWidget {
     this.singleValue = false,
     this.obscured = false,
     this.byteLimit,
+    this.inputFormatters = const [],
     this.onChanged,
     this.onSubmitted,
     this.onCancelled,
@@ -153,6 +154,7 @@ class GlitchField extends StatefulWidget {
        actionsOutside = false,
        obscured = false,
        byteLimit = null,
+       inputFormatters = const [],
        onCancelled = null,
        configEditor = true;
 
@@ -274,6 +276,10 @@ class GlitchField extends StatefulWidget {
   /// limit the ring takes the warning tone and the counter its words (F2,
   /// «Character limit»).
   final int? byteLimit;
+
+  /// Run before the field's own, so they see a pasted line break that
+  /// [singleValue] then drops.
+  final List<TextInputFormatter> inputFormatters;
   final ValueChanged<String>? onChanged;
 
   /// Enter, and the rename's check.
@@ -679,6 +685,7 @@ class _Editor extends StatelessWidget {
       textInputAction:
           field.singleValue ? TextInputAction.done : field.textInputAction,
       inputFormatters: [
+        ...field.inputFormatters,
         if (field.singleValue) FilteringTextInputFormatter.deny(_lineBreak),
         if (field.byteLimit case final limit?) _ByteLimit(limit),
       ],

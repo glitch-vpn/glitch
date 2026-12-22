@@ -24,6 +24,8 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
 import '../../../data/repositories/proxy_settings.dart';
+import '../../../data/repositories/repository_failure.dart';
+import '../../../data/repositories/settings_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_reconnect.dart';
 
@@ -106,6 +108,39 @@ String proxyCredentialFieldText(String value) {
       : kept;
 }
 
+/// Leaves in a field what [keep] allows. Text an input method is still composing
+/// stays as it is until it is done with.
+class _KeptText extends TextInputFormatter {
+  _KeptText(this.keep, {this.onLeftOut});
+
+  final String Function(String) keep;
+
+  /// Told the whole text something was left out of.
+  final ValueChanged<String>? onLeftOut;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (!newValue.composing.isCollapsed) return newValue;
+    final typed = newValue.text;
+    final kept = keep(typed);
+    if (kept == typed) return newValue;
+    onLeftOut?.call(typed);
+    final caret = math.max(0, newValue.selection.end);
+    return TextEditingValue(
+      text: kept,
+      selection: TextSelection.collapsed(
+        offset: keep(typed.substring(0, caret)).length,
+      ),
+    );
+  }
+}
+
+/// Why a login or a password holds less than was entered.
+enum _LeftOut { characters, length }
+
 class _ProxyPanel extends ConsumerStatefulWidget {
   const _ProxyPanel({required this.commit});
 
@@ -129,23 +164,41 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
   var _portTaken = false;
   var _probeSerial = 0;
 
-  /// The fields that left a character out since they were last entered.
-  final _leftOut = <TextEditingController>{};
+  /// The fields that left something out since they were last entered.
+  final _leftOut = <TextEditingController, _LeftOut>{};
 
-  /// The proxy the preferences hold, which a blur compares before it writes.
-  ProxySettings get _stored =>
-      ref.read(preferencesProvider).value?.proxy ?? const ProxySettings();
+  /// What each field last took from the store or wrote to it. A field that still
+  /// holds it has nothing to write. [preferencesProvider] cannot say that: it
+  /// brings a write after the next edit can be made.
+  late final Map<TextEditingController, String> _saved;
+
+  late final _portText = _KeptText(proxyPortFieldText);
+  late final _loginText = _credentialText(_login);
+  late final _passwordText = _credentialText(_password);
 
   @override
   void initState() {
     super.initState();
-    final proxy = _stored;
+    final proxy =
+        ref.read(preferencesProvider).value?.proxy ?? const ProxySettings();
     _port = TextEditingController(text: '${proxy.port}');
     _login = TextEditingController(text: proxy.login ?? '');
     _password = TextEditingController(text: proxy.password ?? '');
+    _saved = {
+      for (final field in [_port, _login, _password]) field: field.text,
+    };
     _portFocus = FocusNode()..addListener(_portBlurred);
-    _loginFocus = FocusNode()..addListener(_loginFocusChanged);
-    _passwordFocus = FocusNode()..addListener(_passwordFocusChanged);
+    _loginFocus =
+        FocusNode()..addListener(
+          () => _credentialFocusChanged(_login, focused: _loginFocus.hasFocus),
+        );
+    _passwordFocus =
+        FocusNode()..addListener(
+          () => _credentialFocusChanged(
+            _password,
+            focused: _passwordFocus.hasFocus,
+          ),
+        );
     widget.commit.run = _commitAll;
     unawaited(_probe(proxy.port));
   }
@@ -175,62 +228,60 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
     if (!_portFocus.hasFocus) unawaited(_commitPort());
   }
 
-  void _loginFocusChanged() {
-    if (_loginFocus.hasFocus) {
-      setState(() => _leftOut.remove(_login));
+  void _credentialFocusChanged(
+    TextEditingController field, {
+    required bool focused,
+  }) {
+    if (focused) {
+      setState(() => _leftOut.remove(field));
     } else {
-      unawaited(_commitCredentials(savePassword: false));
-    }
-  }
-
-  void _passwordFocusChanged() {
-    if (_passwordFocus.hasFocus) {
-      setState(() => _leftOut.remove(_password));
-    } else {
-      unawaited(_commitCredentials(saveLogin: false));
+      unawaited(_commitCredential(field));
     }
   }
 
   Future<void> _commitAll() async {
-    // Both writes read their fields before the closing route can dispose them.
+    // Every write reads its field before the closing route can dispose it.
     await Future.wait([
       _commitPort(checkAvailability: false),
-      _commitCredentials(),
+      _commitCredential(_login),
+      _commitCredential(_password),
     ]);
   }
 
-  /// Leaves in the field what [keep] allows, the caret where it was among it.
-  void _filter(TextEditingController field, String Function(String) keep) {
-    final typed = field.text;
-    final kept = keep(typed);
-    if (kept == typed) return;
-    final caret = math.max(0, field.selection.end);
-    field.value = TextEditingValue(
-      text: kept,
-      selection: TextSelection.collapsed(
-        offset: keep(typed.substring(0, caret)).length,
-      ),
+  _KeptText _credentialText(TextEditingController field) => _KeptText(
+    proxyCredentialFieldText,
+    onLeftOut: (typed) {
+      if (!mounted) return;
+      setState(
+        () =>
+            _leftOut[field] =
+                typed.codeUnits.every(isProxyCredentialCharacter)
+                    ? _LeftOut.length
+                    : _LeftOut.characters,
+      );
+    },
+  );
+
+  /// Ends what an input method was still composing in [field]: leaving a field
+  /// passes no formatter.
+  void _endComposing(TextEditingController field, _KeptText kept) {
+    field.value = kept.formatEditUpdate(
+      field.value,
+      field.value.copyWith(composing: TextRange.empty),
     );
   }
 
-  void _filterCredential(TextEditingController field) {
-    if (!field.text.codeUnits.every(isProxyCredentialCharacter)) {
-      setState(() => _leftOut.add(field));
-    }
-    _filter(field, proxyCredentialFieldText);
-  }
-
   Future<void> _commitPort({bool checkAvailability = true}) async {
-    final stored = _stored.port;
-    final text = _port.text;
-    if (text.isEmpty) {
-      _port.text = '$stored';
+    _endComposing(_port, _portText);
+    final saved = _saved[_port]!;
+    if (_port.text.isEmpty) {
+      _port.text = saved;
       if (mounted) setState(() => _portOutOfRange = false);
-      if (checkAvailability) await _probe(stored);
+      if (checkAvailability) await _probe(int.parse(saved));
       return;
     }
-    final port = int.tryParse(text);
-    if (port == null || !isValidProxyPort(port)) {
+    final port = int.parse(_port.text);
+    if (!isValidProxyPort(port)) {
       if (mounted) {
         setState(() {
           _portOutOfRange = true;
@@ -240,19 +291,36 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
       return;
     }
     if (mounted) setState(() => _portOutOfRange = false);
-    if (port != stored) {
-      final report = repositoryFailureReporter(context);
-      final result = await ref
-          .read(settingsRepositoryProvider)
-          .setProxyPort(port);
-      report(result);
-      if (!mounted) return;
-      if (result is Err) {
-        _port.text = '$stored';
-        return;
-      }
+    if ('$port' != saved) {
+      final stored = await _save(
+        _port,
+        '$port',
+        (settings) => settings.setProxyPort(port),
+      );
+      if (!mounted || !stored) return;
     }
     if (checkAvailability) await _probe(port);
+  }
+
+  /// Shows [value] in [field] and writes it. A refused write puts back what the
+  /// field had saved before. Answers whether it was stored.
+  Future<bool> _save(
+    TextEditingController field,
+    String value,
+    Future<Result<void, RepositoryFailure>> Function(SettingsRepository) write,
+  ) async {
+    final before = _saved[field]!;
+    final report = repositoryFailureReporter(context);
+    _saved[field] = value;
+    if (field.text != value) field.text = value;
+    final result = await write(ref.read(settingsRepositoryProvider));
+    report(result);
+    if (result is Ok) return true;
+    if (mounted && _saved[field] == value) {
+      _saved[field] = before;
+      if (field.text == value) field.text = before;
+    }
+    return false;
   }
 
   Future<void> _probe(int port) async {
@@ -269,45 +337,24 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
     setState(() => _portTaken = taken);
   }
 
-  Future<void> _commitCredentials({
-    bool saveLogin = true,
-    bool savePassword = true,
-  }) async {
-    final stored = _stored;
-    final storedLogin = stored.login ?? '';
-    final storedPassword = stored.password ?? '';
-    final login =
-        saveLogin ? _credentialOrStored(_login, storedLogin) : storedLogin;
-    final password =
-        savePassword
-            ? _credentialOrStored(_password, storedPassword)
-            : storedPassword;
-    if (!isValidProxyCredential(login) || !isValidProxyCredential(password)) {
-      if (saveLogin) _login.text = storedLogin;
-      if (savePassword) _password.text = storedPassword;
-      return;
-    }
-    if (login == storedLogin && password == storedPassword) return;
-    final report = repositoryFailureReporter(context);
-    final result = await ref
-        .read(settingsRepositoryProvider)
-        .setProxyCredentials(login: login, password: password);
-    report(result);
-    if (!mounted) return;
-    if (result case Err()) {
-      if (saveLogin && _login.text == login) _login.text = storedLogin;
-      if (savePassword && _password.text == password) {
-        _password.text = storedPassword;
-      }
-    }
+  Future<void> _commitCredential(TextEditingController field) async {
+    _endComposing(field, field == _login ? _loginText : _passwordText);
+    final saved = _saved[field]!;
+    final draft = field.text;
+    if (draft.isEmpty) field.text = saved;
+    if (draft.isEmpty || draft == saved) return;
+    await _saveCredential(field, draft);
   }
 
-  String _credentialOrStored(TextEditingController field, String stored) {
-    final draft = field.text;
-    if (isValidProxyCredential(draft)) return draft;
-    field.text = stored;
-    return stored;
-  }
+  Future<bool> _saveCredential(TextEditingController field, String value) =>
+      _save(
+        field,
+        value,
+        (settings) =>
+            field == _login
+                ? settings.setProxyCredentials(login: value)
+                : settings.setProxyCredentials(password: value),
+      );
 
   Future<void> _setLogin(bool on) async {
     if (!on) {
@@ -329,19 +376,8 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
   }
 
   Future<void> _newPassword() async {
-    final login = _stored.login;
-    if (login == null || !isValidProxyCredential(login)) return;
-    final password = mintProxyPassword();
-    final report = repositoryFailureReporter(context);
-    final result = await ref
-        .read(settingsRepositoryProvider)
-        .setProxyCredentials(login: login, password: password);
-    report(result);
-    if (!mounted) return;
-    if (result is Ok) {
-      setState(() => _leftOut.remove(_password));
-      if (!_passwordFocus.hasFocus) _password.text = password;
-    }
+    setState(() => _leftOut.remove(_password));
+    await _saveCredential(_password, mintProxyPassword());
   }
 
   Widget _panel(BuildContext context) {
@@ -382,7 +418,7 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
                   portMessage == null
                       ? GlitchFieldTone.none
                       : GlitchFieldTone.error,
-              onChanged: (_) => _filter(_port, proxyPortFieldText),
+              inputFormatters: [_portText],
             ),
           ),
         ),
@@ -416,8 +452,8 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
               minLines: 1,
               singleValue: true,
               tone: _credentialTone(_login),
-              message: _leftOut.contains(_login) ? labels.characters : null,
-              onChanged: (_) => _filterCredential(_login),
+              message: _leftOutMessage(context, _login),
+              inputFormatters: [_loginText],
             ),
           ),
         if (login)
@@ -449,8 +485,8 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
               minLines: 1,
               singleValue: true,
               tone: _credentialTone(_password),
-              message: _leftOut.contains(_password) ? labels.characters : null,
-              onChanged: (_) => _filterCredential(_password),
+              message: _leftOutMessage(context, _password),
+              inputFormatters: [_passwordText],
             ),
           ),
       ],
@@ -460,25 +496,29 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
   /// The value a field holds is good and is saved, so what it left out is a
   /// warning.
   GlitchFieldTone _credentialTone(TextEditingController field) =>
-      _leftOut.contains(field) ? GlitchFieldTone.warning : GlitchFieldTone.none;
+      _leftOut.containsKey(field)
+          ? GlitchFieldTone.warning
+          : GlitchFieldTone.none;
+
+  String? _leftOutMessage(BuildContext context, TextEditingController field) =>
+      switch (_leftOut[field]) {
+        _LeftOut.characters => context.t.proxy.characters,
+        _LeftOut.length => context.t.hotspot.passwordLong(
+          max: maximumProxyCredentialLength,
+        ),
+        null => null,
+      };
 
   /// A stored value the user is not editing replaces what the field shows, so
   /// a new password appears, and a refused write does not stay on screen.
   void _showStored(ProxySettings proxy) {
-    if (!_portFocus.hasFocus &&
-        !_portOutOfRange &&
-        _port.text != '${proxy.port}') {
-      _port.text = '${proxy.port}';
-    }
-    if (!_loginFocus.hasFocus &&
-        isValidProxyCredential(_login.text) &&
-        _login.text != (proxy.login ?? '')) {
-      _login.text = proxy.login ?? '';
-    }
-    if (!_passwordFocus.hasFocus &&
-        isValidProxyCredential(_password.text) &&
-        _password.text != (proxy.password ?? '')) {
-      _password.text = proxy.password ?? '';
-    }
+    if (!_portFocus.hasFocus && !_portOutOfRange) _take(_port, '${proxy.port}');
+    if (!_loginFocus.hasFocus) _take(_login, proxy.login ?? '');
+    if (!_passwordFocus.hasFocus) _take(_password, proxy.password ?? '');
+  }
+
+  void _take(TextEditingController field, String stored) {
+    _saved[field] = stored;
+    if (field.text != stored) field.text = stored;
   }
 }

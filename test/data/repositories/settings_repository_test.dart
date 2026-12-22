@@ -542,6 +542,25 @@ void main() {
       );
     });
 
+    test('store one half beside the other', () async {
+      await repository.setProxyCredentials(login: 'alice', password: 's3cret');
+      await repository.setProxyCredentials(login: 'bob');
+      await repository.setProxyCredentials(password: 'other');
+
+      expect(
+        (await repository.read()).proxy.credentials,
+        const ProxyCredentials(login: 'bob', password: 'other'),
+      );
+    });
+
+    test('mint the half that is not stored', () async {
+      await repository.setProxyCredentials(login: 'alice');
+
+      final credentials = (await repository.read()).proxy.credentials;
+      expect(credentials?.login, 'alice');
+      expect(credentials?.password, isNotEmpty);
+    });
+
     test('refuse a login or a password that is empty or has a space', () async {
       await repository.setProxyCredentials(login: 'alice', password: 's3cret');
 
