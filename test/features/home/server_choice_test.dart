@@ -4,6 +4,7 @@
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/utils/untrusted_input.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/server_display_name.dart';
 import 'package:glitch/data/server_choice.dart';
@@ -110,6 +111,32 @@ void main() {
 
     test('matches everything when it is empty', () {
       expect(serverMatchesQuery(server, queryWords('  ')), isTrue);
+    });
+
+    test('matches a name too long to draw whole by what is drawn', () {
+      final long = savedServer(2, 'a' * (maximumDisplayedText + 4));
+
+      expect(
+        serverMatchesQuery(long, queryWords(serverDisplayName(long))),
+        isTrue,
+      );
+    });
+
+    test('builds what a server is searched by once, and again for a renamed '
+        'one', () {
+      var built = 0;
+      onServerSearchText = () => built++;
+      addTearDown(() => onServerSearchText = null);
+      final stored = savedServer(2, 'Rotterdam');
+
+      expect(serverMatchesQuery(stored, queryWords('rotterdam')), isTrue);
+      expect(serverMatchesQuery(stored, queryWords('vless')), isTrue);
+      expect(built, 1);
+
+      final renamed = stored.copyWith(name: 'Utrecht');
+      expect(serverMatchesQuery(renamed, queryWords('utrecht')), isTrue);
+      expect(serverMatchesQuery(renamed, queryWords('rotterdam')), isFalse);
+      expect(built, 2);
     });
   });
 

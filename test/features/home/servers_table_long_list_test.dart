@@ -85,8 +85,8 @@ void main() {
     timeout: const Timeout(Duration(minutes: 5)),
   );
 
-  testWidgets('a search whose only match is the last server scans each group '
-      'at most twice, and a rebuild none', (tester) async {
+  testWidgets('a search over names already built reads only the rows in view, '
+      'and a rebuild neither sorts nor scans a group', (tester) async {
     final reads = [0];
     final servers = [
       for (var index = 0; index < 600; index++)
@@ -113,21 +113,26 @@ void main() {
     }
 
     final words = queryWords('n0599');
-    reads[0] = 0;
     for (final server in servers) {
       serverMatchesQuery(server, words);
     }
-    final onePass = reads[0];
 
     reads[0] = 0;
     await tester.enterText(find.byType(EditableText), 'n0599');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(CountryFlag), findsOneWidget);
-    // The match is the group's last server: the group shows and its rows are
-    // ranked, which is two scans, and the rows in view read their names.
-    expect(reads[0], lessThanOrEqualTo(onePass * 2 + 20));
+    // The match is the group's last server, and only its row reads its name.
+    expect(reads[0], lessThan(20));
 
+    var sorts = 0;
+    var scans = 0;
+    onServerListSort = () => sorts++;
+    onServerListScan = () => scans++;
+    addTearDown(() {
+      onServerListSort = null;
+      onServerListScan = null;
+    });
     reads[0] = 0;
     await advancedHomeContainer(
       tester,
@@ -135,6 +140,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(reads[0], lessThan(20));
+    expect((sorts, scans), (0, 0));
   });
 
   testWidgets('a refused ping of every server drops the held order', (
@@ -325,8 +331,8 @@ String? _serverNameIn(Element root) {
   return name;
 }
 
-/// A server that counts how often its name is read, which every match of a
-/// search does.
+/// A server that counts how often its name is read, which building what a
+/// search matches and drawing a row do.
 class _ReadCounted extends SavedServer {
   _ReadCounted(SavedServer base, this.reads)
     : super(

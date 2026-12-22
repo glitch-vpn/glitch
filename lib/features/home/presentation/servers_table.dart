@@ -168,7 +168,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// user's own configs has no head to draw until it holds one.
   bool _showsGroup(ServerGroup group, List<String> words) =>
       words.isNotEmpty
-          ? group.servers.any((server) => serverMatchesQuery(server, words))
+          ? anyServerMatches(group.servers, words)
           : group.kind != ServerGroupKind.user || group.members.isNotEmpty;
 
   void _keepShown(List<ServerGroup> groups, List<String> words) {
