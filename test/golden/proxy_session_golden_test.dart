@@ -24,6 +24,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:glitch/features/connection_info/application/connection_info.dart';
 import 'package:glitch/features/connection_info/presentation/connection_info_page.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/advanced_details.dart';
 import 'package:glitch/features/home/presentation/connection_mode_line.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -67,6 +68,7 @@ void main() {
     ConnectionPhase? phase,
     ConnectionMode connectionMode = ConnectionMode.proxy,
     bool killSwitch = false,
+    String ipv6 = '2001:db8:381:76cb::',
   }) async {
     final preferences = fixtures.preferences(
       connectionMode: connectionMode,
@@ -101,7 +103,10 @@ void main() {
         ...homeOverrides(
           vpn: service,
           groups: groups,
-          subscriptions: homeSubscriptions(),
+          // The advanced column's footer at its full height.
+          subscriptions: homeSubscriptions(
+            many: mode == ShellMode.desktopAdvanced,
+          ),
           preferences: preferences,
         ),
         statusBarMomentProvider.overrideWithValue(tvMoment),
@@ -110,7 +115,7 @@ void main() {
         ),
         if (live != null) liveConnectionProvider.overrideWithValue(live),
         runningProxyProvider.overrideWithValue(
-          connected
+          connected && connectionMode != ConnectionMode.vpn
               ? SessionProxy.withReportedLogin(
                 mode: connectionMode,
                 port: 10808,
@@ -126,7 +131,31 @@ void main() {
     service.emit(VpnStatus.connected);
     await pumpFrames(tester);
     service.emitStats(VpnStats.now(4404019, 439398, 1438000));
+    service.emitExternalIp(ipv4: '198.51.100.43', ipv6: ipv6);
     await pumpFrames(tester);
+  }
+
+  /// K5: at the window's smallest size nothing of the session's facts is under
+  /// the footer's edge.
+  void expectFactsWhole(WidgetTester tester) {
+    final room = tester.getRect(
+      find.ancestor(
+        of: find.byType(AdvancedDetails),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    final facts = tester.getRect(find.byType(AdvancedDetails));
+    expect(facts.bottom, lessThanOrEqualTo(room.bottom));
+    for (final text
+        in find
+            .descendant(
+              of: find.byType(AdvancedDetails),
+              matching: find.byType(RichText),
+            )
+            .evaluate()) {
+      final right = tester.getRect(find.byWidget(text.widget)).right;
+      expect(right, lessThanOrEqualTo(room.right));
+    }
   }
 
   Future<void> showRefusal(WidgetTester tester, String message) async {
@@ -139,7 +168,7 @@ void main() {
   }
 
   Future<void> openAccess(WidgetTester tester, {bool copied = false}) async {
-    captureClipboard((_) {});
+    captureSecretClipboard((_) {});
     await tester.tap(find.text(_address));
     await pumpFrames(tester);
     if (!copied) return;
@@ -264,13 +293,14 @@ void main() {
     }, variant: _windows);
 
     // Design golden: SS42 goldens/proxy_session_ss42
-    testWidgets('SS42 system proxy not running ${variant.key}', (tester) async {
+    testWidgets('SS42 system proxy refused ${variant.key}', (tester) async {
       await pumpProxyHome(
         tester,
         mode: ShellMode.desktopSimple,
         variant: variant.value,
         connectionMode: ConnectionMode.systemProxy,
       );
+      await showRefusal(tester, words.connectFailure.systemProxyRefused);
       expect(find.text(words.proxy.systemNotRunning), findsOneWidget);
       await capture(tester, 'proxy_session_ss42_${variant.key}');
     }, variant: _windows);
@@ -332,6 +362,7 @@ void main() {
         connected: true,
       );
       expect(find.text(_address), findsOneWidget);
+      expectFactsWhole(tester);
       await capture(tester, 'proxy_session_sp5_${variant.key}');
     }, variant: _windows);
 
@@ -363,7 +394,51 @@ void main() {
       );
       expect(find.text(words.proxy.notRunning), findsOneWidget);
       expect(find.text(_address), findsNothing);
+      expectFactsWhole(tester);
       await capture(tester, 'proxy_session_sp29_${variant.key}');
+    }, variant: _windows);
+
+    // Design golden: SP31 goldens/proxy_session_sp31
+    testWidgets('SP31 system proxy ${variant.key}', (tester) async {
+      await pumpProxyHome(
+        tester,
+        mode: ShellMode.desktopAdvanced,
+        variant: variant.value,
+        connected: true,
+        connectionMode: ConnectionMode.systemProxy,
+      );
+      expect(find.text(_address), findsOneWidget);
+      expectFactsWhole(tester);
+      await capture(tester, 'proxy_session_sp31_${variant.key}');
+    }, variant: _windows);
+
+    // Design golden: SP32 goldens/proxy_session_sp32
+    testWidgets('SP32 long IPv6 ${variant.key}', (tester) async {
+      await pumpProxyHome(
+        tester,
+        mode: ShellMode.desktopAdvanced,
+        variant: variant.value,
+        connected: true,
+        connectionMode: ConnectionMode.vpn,
+        ipv6: '2001:db8:381:76cb:be24:11ff:fe4f:2b1c',
+      );
+      expectFactsWhole(tester);
+      await capture(tester, 'proxy_session_sp32_${variant.key}');
+    }, variant: _windows);
+
+    // Design golden: SP33 goldens/proxy_session_sp33
+    testWidgets('SP33 kill switch holds ${variant.key}', (tester) async {
+      await pumpProxyHome(
+        tester,
+        mode: ShellMode.desktopAdvanced,
+        variant: variant.value,
+        connectionMode: ConnectionMode.systemProxy,
+        killSwitch: true,
+      );
+      expect(find.text(words.proxy.systemNotRunning), findsOneWidget);
+      expect(find.text(words.home.killSwitchHolds), findsOneWidget);
+      expectFactsWhole(tester);
+      await capture(tester, 'proxy_session_sp33_${variant.key}');
     }, variant: _windows);
 
     // Design golden: LM27 goldens/proxy_session_lm27

@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
@@ -31,6 +32,7 @@ import 'package:glitch/data/vpn/vpn_service.dart' show ConnectFailure;
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/link_lost.dart';
+import 'package:glitch/features/home/presentation/advanced_details.dart';
 import 'package:glitch/features/home/presentation/connection_mode_line.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
@@ -135,7 +137,7 @@ void main() {
     tester,
   ) async {
     String? copied;
-    captureClipboard((text) => copied = text);
+    captureSecretClipboard((text) => copied = text);
     final vpn =
         FakeVpnService()
           ..proxyCredentials = const ProxyCredentials(
@@ -225,7 +227,7 @@ void main() {
     tester,
   ) async {
     String? copied;
-    captureClipboard((text) => copied = text);
+    captureSecretClipboard((text) => copied = text);
     final vpn = FakeVpnService();
     await pumpHome(
       tester,
@@ -497,6 +499,78 @@ void main() {
       final address = tester.getRect(find.text(_address));
       expect(line.contains(address.topLeft), isTrue);
       expect(line.contains(address.bottomRight), isTrue);
+    });
+  }
+
+  // The smallest window at the largest interface scale.
+  for (final locale in AppLocale.values) {
+    testWidgets('every fact is whole at 1.5 in ${locale.languageCode}', (
+      tester,
+    ) async {
+      Future<void> pumpAdvanced(FakeVpnService vpn) => pumpHome(
+        tester,
+        mode: ShellMode.desktopAdvanced,
+        root: const HomeShell(animate: false),
+        scale: 1.5,
+        locale: locale,
+        overrides: [
+          ...homeOverrides(
+            vpn: vpn,
+            groups: homeGroups(),
+            preferences: proxyPreferences(),
+          ),
+          homeControllerProvider.overrideWith(
+            () => SelectedHomeController(const SelectedServer(11)),
+          ),
+          runningProxyProvider.overrideWithValue(
+            const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+          ),
+        ],
+      );
+      void expectWhole() {
+        final column = tester.getRect(
+          find.ancestor(
+            of: find.byType(AdvancedDetails),
+            matching: find.byType(SingleChildScrollView),
+          ),
+        );
+        final facts = find.descendant(
+          of: find.descendant(
+            of: find.byType(AdvancedDetails),
+            matching: find.byType(Table),
+          ),
+          matching: find.byType(RichText),
+        );
+        for (final fact in facts.evaluate()) {
+          final paragraph = fact.renderObject! as RenderParagraph;
+          final right =
+              paragraph.localToGlobal(Offset(paragraph.size.width, 0)).dx;
+          final text = paragraph.text.toPlainText();
+          expect(right, lessThanOrEqualTo(column.right), reason: text);
+          expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+          expect(
+            paragraph.getMaxIntrinsicWidth(double.infinity) <=
+                    paragraph.size.width + 0.01 ||
+                paragraph.maxLines != 1,
+            isTrue,
+            reason: '$text is cut',
+          );
+        }
+      }
+
+      final vpn = FakeVpnService();
+      await pumpAdvanced(vpn);
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+      // No address yet, and then the longest.
+      expectWhole();
+      vpn.emitStats(VpnStats.now(4404019, 439398, 143800000));
+      vpn.emitExternalIp(
+        ipv4: '198.51.100.143',
+        ipv6: '2001:db8:3812:76cb:9f21:6d0e:44aa:1b2c',
+      );
+      await pumpFrames(tester);
+      expectWhole();
     });
   }
 

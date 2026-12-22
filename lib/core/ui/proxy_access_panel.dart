@@ -13,6 +13,7 @@ import '../../i18n/translations.g.dart';
 import '../l10n/proxy_session.dart';
 import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
+import '../utils/secret_clipboard.dart';
 import 'glitch_button.dart';
 import 'glitch_container_route.dart';
 import 'glitch_settings_group.dart';
@@ -97,13 +98,8 @@ class _ProxyAccessUrlButton extends ConsumerWidget {
       confirmsCopy: true,
       block: true,
       onPressed:
-          () => Clipboard.setData(
-            ClipboardData(
-              text: proxyAccessUrl(
-                address: address,
-                credentials: running.credentials,
-              ),
-            ),
+          () => copySecret(
+            proxyAccessUrl(address: address, credentials: running.credentials),
           ),
     );
   }
@@ -119,8 +115,8 @@ class _CopyRow extends StatelessWidget {
   final String label;
   final String value;
 
-  /// Drawn, and never read out: another app's service can read what a screen
-  /// reader is given.
+  /// Copied as a secret, and drawn but never read out: another app's service
+  /// can read what a screen reader is given.
   final bool secret;
 
   @override
@@ -133,7 +129,11 @@ class _CopyRow extends StatelessWidget {
           icon: tokens.icons.copy,
           semanticLabel: '${context.t.accessibility.copy}: $label',
           confirmsCopy: true,
-          onPressed: () => Clipboard.setData(ClipboardData(text: value)),
+          onPressed:
+              () =>
+                  secret
+                      ? copySecret(value)
+                      : Clipboard.setData(ClipboardData(text: value)),
         ),
       ],
       child: ExcludeSemantics(

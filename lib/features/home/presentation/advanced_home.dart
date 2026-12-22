@@ -111,8 +111,9 @@ class AdvancedHome extends ConsumerWidget {
                     Expanded(
                       child: SingleChildScrollView(
                         padding: EdgeInsets.all(metrics.spacingMd),
+                        // The room above the state's line is what F4 keeps
+                        // under the dog.
                         child: Column(
-                          spacing: metrics.spacingLg,
                           children: [
                             HomeConnect(
                               phase: phase,

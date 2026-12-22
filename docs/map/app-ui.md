@@ -1519,7 +1519,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   configs with no servers draws no header. The details read
   the live node (`liveNode`, `data/live_session.dart`, the one reader of it for the select-server
   button, the info panel and these details), and an address's copy is an F1 icon button that confirms
-  itself.
+  itself. At 1180×730 every value stands above a full footer and the mode line in every mode and state (K5): the
+  column has no gap under Connect, the dense copy button takes its extra 8 from the gaps around the label, and a long
+  IPv6 wraps (`breakableAddress`). `proxy_session_golden_test.dart` measures it at the column's tallest (SP31–SP33).
+  Where a larger interface scale leaves no room for two values side by side they stand in one column.
   **Favourites and a server's options** (B-0471, `servers_table.dart`): every server line ends in an actions
   cell (`TableColumns.actionsWidth`, 64: the star, 8, the ⋮) that Auto's line leaves empty. The star is
   `GlitchButton.toggle`, F1's two-position icon-btn, and the ⋮ the F18 `serverMenu` (`server_actions.dart`:

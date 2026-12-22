@@ -3445,6 +3445,27 @@
         "light": "test/golden/goldens/share_server_advanced_light.png"
       }
     },
+    "SP31": {
+      "status": "built test/golden/goldens/proxy_session_sp31_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_sp31_dark.png",
+        "light": "test/golden/goldens/proxy_session_sp31_light.png"
+      }
+    },
+    "SP32": {
+      "status": "built test/golden/goldens/proxy_session_sp32_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_sp32_dark.png",
+        "light": "test/golden/goldens/proxy_session_sp32_light.png"
+      }
+    },
+    "SP33": {
+      "status": "built test/golden/goldens/proxy_session_sp33_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/proxy_session_sp33_dark.png",
+        "light": "test/golden/goldens/proxy_session_sp33_light.png"
+      }
+    },
     "SP5": {
       "status": "built test/golden/goldens/proxy_session_sp5_dark.png",
       "images": {
