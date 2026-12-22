@@ -9,7 +9,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../core/result.dart';
 import '../data/data_providers.dart';
 import '../data/vpn/service_resume.dart';
-import '../data/vpn/vpn_service.dart' show ConnectFailure;
+import '../data/vpn/vpn_service.dart' show ConnectFailure, StartCancelled;
 import '../features/home/application/home_notifier.dart';
 import '../features/settings/application/routing_reconnect.dart';
 import 'slang_notice_push_texts.dart';
@@ -41,7 +41,10 @@ Future<Result<void, ConnectFailure>> Function() connectHomeUnattended(
 ) =>
     () => ref
         .read(homeControllerProvider.notifier)
-        .connectStoredSelection(allowElevation: false);
+        .connectStoredSelection(
+          allowElevation: false,
+          proxyRefusal: const StartCancelled(),
+        );
 
 ProviderContainer? _uiContainer;
 

@@ -16,8 +16,8 @@ import 'windows_service_presence.dart';
 
 part 'service_resume.g.dart';
 
-/// Connects the stored selection with no administrator prompt. The data layer
-/// never imports the home: the composition root wires this to it
+/// Resumes the stored selection in VPN mode with no administrator prompt.
+/// The composition root wires this to Home
 /// (`lib/app/app_container.dart`), and where nothing is wired it does nothing.
 @Riverpod(keepAlive: true)
 Future<Result<void, ConnectFailure>> Function() unattendedConnect(Ref ref) =>
@@ -156,9 +156,10 @@ class ServiceResume extends _$ServiceResume {
         final sessionUp =
             status.status == VpnStatus.connected ||
             status.status == VpnStatus.connecting;
-        if (result case Err(
-          :final failure,
-        ) when !sessionUp && !isEngineRefusal(status)) {
+        if (result case Err(:final failure)
+            when failure is! StartCancelled &&
+                !sessionUp &&
+                !isEngineRefusal(status)) {
           _tell(failure);
         }
         return;
