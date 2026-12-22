@@ -66,7 +66,8 @@ const autostartReady = (on, platform, states) => on && AUTOSTART_PLATFORM_NEEDS[
 
 // VPN access, the one row under the switch: its glyph and label, the state read from the system as the second line.
 // Granted is a fact in muted-fg, not a target. Missing is warning-fg — the colour of what keeps the tunnel from coming
-// back, as the update window then says — and the whole row is the way to grant it, ↗: Android's dialog.
+// back, as the update window then says — and the whole row is the way to grant it, ↗: K45's disclosure as at Connect, then Android's
+// dialog (#898).
 // `status`: granted or missing; `state` the row's F19 look, which a TV's row sets under the D-pad.
 function AutostartNeedRow({ id = 'vpn', status = 'granted', density, state }) {
   const need = AUTOSTART_NEEDS[id];
@@ -120,7 +121,7 @@ function AutostartGroup({ connect = false, on = false, states = AUTOSTART_STATES
 
 // The TV's rows in Connection's plain list (K35): Connect on launch, then Start automatically, OK toggles each in place;
 // under it, while it is on, VPN access, the TV's one need, indented to the switch's label so the list reads it as the
-// switch's — OK on it, missing, opens Android's dialog. `focus`: 'connect', 'autostart' or 'vpn'.
+// switch's — OK on it, missing, opens the disclosure (TV129), then Android's dialog. `focus`: 'connect', 'autostart' or 'vpn'.
 const TV_NEED_INDENT = 28;
 
 function TvAutostartRows({ connect = false, on = false, states = AUTOSTART_STATES.granted, focus = null }) {
