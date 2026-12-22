@@ -90,18 +90,26 @@ void main() {
     await pumpFrames(tester);
   }
 
-  testWidgets('a running VPN keeps its warning when a proxy is chosen', (
-    tester,
-  ) async {
-    await pumpLine(
-      tester,
-      mode: ShellMode.mobile,
-      vpnConnected: true,
-      connectionMode: ConnectionMode.proxy,
-    );
+  for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    for (final readiness in [_ready, _notReady]) {
+      testWidgets('a running VPN with a proxy chosen is not promised back on '
+          '${mode.name}, ready: ${readiness.connectsOnSystemStart}', (
+        tester,
+      ) async {
+        await pumpLine(
+          tester,
+          mode: mode,
+          vpnConnected: true,
+          readiness: readiness,
+          connectionMode: ConnectionMode.proxy,
+        );
 
-    expect(find.text(_words.appUpdate.stopsDuringInstall), findsOneWidget);
-  });
+        expect(find.text(_words.appUpdate.stopsDuringInstall), findsOneWidget);
+        expect(find.text(_words.appUpdate.disconnects), findsNothing);
+        expect(find.byType(GlitchButton), findsNothing);
+      });
+    }
+  }
 
   testWidgets('a session of unknown kind keeps the warning: it can be a VPN', (
     tester,
