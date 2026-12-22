@@ -132,6 +132,7 @@ class _ModeChip extends StatelessWidget {
             pressed: colors.surface,
             ring: open ? colors.fg : colors.strongMuted,
             focus: GlitchSurfaceFocus.outside,
+            semanticLabel: context.t.proxy.mode.title,
             onTap: toggle,
             decoration:
                 (fill, _) => BoxDecoration(

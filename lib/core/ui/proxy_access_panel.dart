@@ -64,10 +64,15 @@ class _ProxyAccessRows extends ConsumerWidget {
       children: [
         _CopyRow(label: translations.deviceLink.address, value: address),
         if (credentials != null) ...[
-          _CopyRow(label: translations.proxy.login, value: credentials.login),
+          _CopyRow(
+            label: translations.proxy.login,
+            value: credentials.login,
+            secret: true,
+          ),
           _CopyRow(
             label: translations.hotspot.password,
             value: credentials.password,
+            secret: true,
           ),
         ],
       ],
@@ -105,10 +110,18 @@ class _ProxyAccessUrlButton extends ConsumerWidget {
 }
 
 class _CopyRow extends StatelessWidget {
-  const _CopyRow({required this.label, required this.value});
+  const _CopyRow({
+    required this.label,
+    required this.value,
+    this.secret = false,
+  });
 
   final String label;
   final String value;
+
+  /// Drawn, and never read out: another app's service can read what a screen
+  /// reader is given.
+  final bool secret;
 
   @override
   Widget build(BuildContext context) {
@@ -118,14 +131,17 @@ class _CopyRow extends StatelessWidget {
       actions: [
         GlitchButton.icon(
           icon: tokens.icons.copy,
-          semanticLabel: context.t.accessibility.copy,
+          semanticLabel: '${context.t.accessibility.copy}: $label',
           confirmsCopy: true,
           onPressed: () => Clipboard.setData(ClipboardData(text: value)),
         ),
       ],
-      child: Text(
-        value,
-        style: tokens.typography.codeS.copyWith(color: tokens.colors.fg),
+      child: ExcludeSemantics(
+        excluding: secret,
+        child: Text(
+          value,
+          style: tokens.typography.codeS.copyWith(color: tokens.colors.fg),
+        ),
       ),
     );
   }

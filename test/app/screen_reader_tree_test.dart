@@ -9,6 +9,7 @@ import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsData;
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -19,11 +20,14 @@ import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart';
+import 'package:glitch/features/home/presentation/connection_mode_line.dart';
 import 'package:glitch/features/settings/application/settings_section.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../support/fake_vpn_service.dart';
@@ -263,13 +267,14 @@ Future<void> _pumpShell(
   required ShellMode mode,
   required bool advanced,
   ConnectionMode connectionMode = ConnectionMode.vpn,
+  FakeVpnService? vpn,
 }) {
   return pumpHome(
     tester,
     mode: mode,
     overrides: [
       ...homeOverrides(
-        vpn: FakeVpnService(),
+        vpn: vpn ?? FakeVpnService(),
         preferences: preferences(
           desktopAdvanced: advanced,
           connectionMode: connectionMode,
@@ -514,6 +519,80 @@ void main() {
       await visitor.leave('the proxy panel');
     });
   }
+
+  testWidgets('the mode chip and the address of a running proxy', (
+    tester,
+  ) async {
+    final vpn =
+        FakeVpnService()
+          ..proxyCredentials = const ProxyCredentials(
+            login: 'proxyuser',
+            password: 'proxypass',
+          );
+    await _pumpShell(
+      tester,
+      mode: ShellMode.desktopAdvanced,
+      advanced: true,
+      connectionMode: ConnectionMode.proxy,
+      vpn: vpn,
+    );
+    final active = ProviderScope.containerOf(
+      tester.element(find.byType(ConnectionModeLine)),
+    ).read(activeConnectionProvider);
+    await tester.runAsync(() async {
+      await active.started([
+        1,
+      ], proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10808));
+      vpn.emit(VpnStatus.connected);
+      active.settled();
+      await active.recorded;
+    });
+    await pumpFrames(tester);
+    final visitor = await _Visitor.withMouse(tester);
+
+    final chip = find.descendant(
+      of: find.byType(ConnectionModeLine),
+      matching: find.text(_labels.proxy.mode.proxy),
+    );
+    final heard = tester.getSemantics(chip).getSemanticsData();
+    expect(heard.flagsCollection.isButton, isTrue);
+    expect(heard.label, contains(_labels.proxy.mode.title));
+    expect(heard.label, contains(_labels.proxy.mode.proxy));
+
+    await visitor.press(chip, 'the mode chip');
+    await visitor.look('the mode menu');
+    await visitor.leave('the mode menu', menu: true);
+
+    await visitor.press(find.text('127.0.0.1:10808'), 'the address');
+    expect(find.text('proxypass'), findsOneWidget);
+    await visitor.look('the access panel');
+    for (final secret in ['proxyuser', 'proxypass']) {
+      expect(
+        find.semantics.byPredicate(
+          (node) => [
+            node.label,
+            node.value,
+            node.hint,
+            node.tooltip,
+          ].any((heard) => heard.contains(secret)),
+        ),
+        findsNothing,
+        reason: secret,
+      );
+    }
+    for (final row in [
+      _labels.deviceLink.address,
+      _labels.proxy.login,
+      _labels.hotspot.password,
+    ]) {
+      expect(find.bySemanticsLabel(row), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('${_labels.accessibility.copy}: $row'),
+        findsOneWidget,
+      );
+    }
+    await visitor.leave('the access panel');
+  });
 
   testWidgets('a remote round Home on the television', (tester) async {
     await pumpHomeOver(tester);
