@@ -16,6 +16,7 @@ import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/utils/open_url.dart';
+import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -153,18 +154,20 @@ Future<bool> refreshProvider(
   if (result case Ok(:final value) when value.isNotEmpty) {
     toasts?.show(
       type: GlitchToastType.warning,
-      // The toast ends at its sixth line, so what matters most comes first.
+      // The toast is cut at its last line, so what matters most comes first.
       message: [
         if (value.refused.isNotEmpty)
           translations.addConfig.rejected(count: value.refused.length),
         if (value.routingRefused case final profile?)
           profile.localized(translations),
-        for (final failure in value.refused)
+        for (final failure in value.refused.take(GlitchToast.maxLines))
           translations.addConfig.rejectedEntry(
-            entry: failure.entry,
+            entry: displayedText(
+              clippedToLength(failure.entry, maximum: maximumDisplayedText),
+            ),
             reason: failure.localized(translations),
           ),
-      ].join('\n'),
+      ].take(GlitchToast.maxLines).join('\n'),
     );
   }
   return switch (result) {
