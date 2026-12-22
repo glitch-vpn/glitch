@@ -269,16 +269,13 @@
     "serverConnected": "Şu anda “$name” üzerinden bağlısınız. Silmek için bağlantıyı kesin",
     "groupConnected": "Şu anda “$name” içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin",
     "serverGroupMissing": "“$name” geri getirilemiyor, çünkü ait olduğu grup artık yok",
-    "serverAlreadyInGroup": "“$name” geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var",
-    "nameManaged": "Sağlayıcının adını değiştiremezsiniz"
+    "serverAlreadyInGroup": "“$name” geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var"
   },
   "subscription": {
     "updating": "Güncelleniyor…",
     "urlInvalid": "Bu bir abonelik adresi değil",
     "limit": "Sınır: $value",
     "limitReached": "Sınır (doldu): $value",
-    "limitResets": "Sınır sıfırlanır: $date",
-    "unlimited": "∞",
     "expires": "Bitiş: $date",
     "expired": "Süresi doldu",
     "insecure": "Uyarı: sağlayıcı güvensiz bağlantı (http) kullanıyor",
@@ -364,9 +361,7 @@
     "nothingRunningLow": "azalan yok"
   },
   "duration": {
-    "hours": "sa",
-    "minutes": "dk",
-    "seconds": "sn"
+    "hours": "sa"
   },
   "url": {
     "schemeUnsupported": "Yalnızca http ve https adresleri desteklenir"
@@ -658,7 +653,6 @@
       "removed": {
         "other": "$n kural kaldırıldı"
       },
-      "dragToReorder": "Sıralamak için sürükleyin",
       "splitTunneling": "Bölünmüş tünelleme",
       "appCount": {
         "one": "$n uygulama",
@@ -734,7 +728,6 @@
       "on": "Açık",
       "off": "Kapalı"
     },
-    "comingSoon": "Henüz kullanılamıyor",
     "tab": {
       "general": "Genel",
       "connection": "Bağlantı",
@@ -913,10 +906,6 @@
     "showAddress": "Adresi göster",
     "hideAddress": "Adresi gizle",
     "moreOptions": "Diğer seçenekler",
-    "removeServer": "Sunucuyu kaldır",
-    "sendIcon": "Gönder",
-    "receiveIcon": "Al",
-    "linkQr": "QR kodu. Adres $address, kod $code",
     "connect": "Bağlan",
     "disconnect": "Bağlantıyı kes",
     "cancelConnection": "Bağlanmayı iptal et",

@@ -272,16 +272,13 @@
     "serverConnected": "You're connected through \"$name\". Disconnect to delete it",
     "groupConnected": "You're connected through a server in \"$name\". Disconnect to delete the group",
     "serverGroupMissing": "\"$name\" cannot be brought back because its group is gone",
-    "serverAlreadyInGroup": "\"$name\" cannot be brought back because the same link is in the group again",
-    "nameManaged": "You can't change the provider's name"
+    "serverAlreadyInGroup": "\"$name\" cannot be brought back because the same link is in the group again"
   },
   "subscription": {
     "updating": "Updating…",
     "urlInvalid": "This is not a subscription address",
     "limit": "Limit: $value",
     "limitReached": "Limit (reached): $value",
-    "limitResets": "Limit resets on: $date",
-    "unlimited": "∞",
     "expires": "Expires: $date",
     "expired": "Expired",
     "insecure": "Warning: the provider uses an insecure connection (http)",
@@ -370,9 +367,7 @@
     "nothingRunningLow": "nothing running low"
   },
   "duration": {
-    "hours": "h",
-    "minutes": "m",
-    "seconds": "s"
+    "hours": "h"
   },
   "url": {
     "schemeUnsupported": "Only http and https addresses are supported"
@@ -668,7 +663,6 @@
         "one": "Rule removed",
         "other": "$n rules removed"
       },
-      "dragToReorder": "Drag to reorder",
       "splitTunneling": "Split tunneling",
       "appCount": {
         "one": "$n app",
@@ -744,7 +738,6 @@
       "on": "On",
       "off": "Off"
     },
-    "comingSoon": "Not available yet",
     "tab": {
       "general": "General",
       "connection": "Connection",
@@ -928,10 +921,6 @@
     "showAddress": "Show address",
     "hideAddress": "Hide address",
     "moreOptions": "More options",
-    "removeServer": "Remove server",
-    "sendIcon": "Send",
-    "receiveIcon": "Receive",
-    "linkQr": "QR code. Address $address, code $code",
     "connect": "Connect",
     "disconnect": "Disconnect",
     "cancelConnection": "Cancel connection",

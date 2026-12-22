@@ -269,16 +269,13 @@
     "serverConnected": "当前正通过“$name”连接，断开连接后即可删除",
     "groupConnected": "当前正通过“$name”中的服务器连接，断开连接后即可删除该分组",
     "serverGroupMissing": "“$name”无法恢复，它所属的分组已不存在",
-    "serverAlreadyInGroup": "“$name”无法恢复，相同的链接已再次存在于该分组中",
-    "nameManaged": "你无法更改提供商的名称"
+    "serverAlreadyInGroup": "“$name”无法恢复，相同的链接已再次存在于该分组中"
   },
   "subscription": {
     "updating": "正在更新…",
     "urlInvalid": "这不是订阅地址",
     "limit": "限额：$value",
     "limitReached": "限额（已用尽）：$value",
-    "limitResets": "限额重置：$date",
-    "unlimited": "∞",
     "expires": "到期：$date",
     "expired": "已到期",
     "insecure": "警告：提供商使用不安全的连接（http）",
@@ -364,9 +361,7 @@
     "nothingRunningLow": "没有即将用尽的"
   },
   "duration": {
-    "hours": "时",
-    "minutes": "分",
-    "seconds": "秒"
+    "hours": "时"
   },
   "url": {
     "schemeUnsupported": "仅支持 http 和 https 地址"
@@ -658,7 +653,6 @@
       "removed": {
         "other": "已移除 $n 条规则"
       },
-      "dragToReorder": "拖动以重新排序",
       "splitTunneling": "分流",
       "appCount": {
         "other": "$n 个应用"
@@ -733,7 +727,6 @@
       "on": "开启",
       "off": "关闭"
     },
-    "comingSoon": "尚不可用",
     "tab": {
       "general": "常规",
       "connection": "连接",
@@ -912,10 +905,6 @@
     "showAddress": "显示地址",
     "hideAddress": "隐藏地址",
     "moreOptions": "更多选项",
-    "removeServer": "移除服务器",
-    "sendIcon": "发送",
-    "receiveIcon": "接收",
-    "linkQr": "二维码。地址 $address，代码 $code",
     "connect": "连接",
     "disconnect": "断开",
     "cancelConnection": "取消连接",

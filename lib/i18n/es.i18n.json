@@ -272,16 +272,13 @@
     "serverConnected": "Estás conectado a través de «$name»: desconéctate para eliminarlo",
     "groupConnected": "Estás conectado a través de un servidor de «$name»: desconéctate para eliminar el grupo",
     "serverGroupMissing": "«$name» no se puede recuperar: su grupo ya no existe",
-    "serverAlreadyInGroup": "«$name» no se puede recuperar: el mismo enlace está de nuevo en el grupo",
-    "nameManaged": "No puedes cambiar el nombre del proveedor"
+    "serverAlreadyInGroup": "«$name» no se puede recuperar: el mismo enlace está de nuevo en el grupo"
   },
   "subscription": {
     "updating": "Actualizando…",
     "urlInvalid": "Esta no es una dirección de suscripción",
     "limit": "Límite: $value",
     "limitReached": "Límite (alcanzado): $value",
-    "limitResets": "El límite se restablece: $date",
-    "unlimited": "∞",
     "expires": "Vence: $date",
     "expired": "Vencida",
     "insecure": "Aviso: el proveedor usa una conexión insegura (http)",
@@ -370,9 +367,7 @@
     "nothingRunningLow": "nada por agotarse"
   },
   "duration": {
-    "hours": "h",
-    "minutes": "min",
-    "seconds": "s"
+    "hours": "h"
   },
   "url": {
     "schemeUnsupported": "Solo se admiten direcciones http y https"
@@ -668,7 +663,6 @@
         "one": "Regla eliminada",
         "other": "$n reglas eliminadas"
       },
-      "dragToReorder": "Arrastra para reordenar",
       "splitTunneling": "Túnel dividido",
       "appCount": {
         "one": "$n app",
@@ -744,7 +738,6 @@
       "on": "Activado",
       "off": "Desactivado"
     },
-    "comingSoon": "Aún no disponible",
     "tab": {
       "general": "General",
       "connection": "Conexión",
@@ -928,10 +921,6 @@
     "showAddress": "Mostrar dirección",
     "hideAddress": "Ocultar dirección",
     "moreOptions": "Más opciones",
-    "removeServer": "Quitar servidor",
-    "sendIcon": "Enviar",
-    "receiveIcon": "Recibir",
-    "linkQr": "Código QR. Dirección $address, código $code",
     "connect": "Conectar",
     "disconnect": "Desconectar",
     "cancelConnection": "Cancelar conexión",
