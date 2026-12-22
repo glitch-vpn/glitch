@@ -80,6 +80,60 @@ void main() {
     expect(builds, lessThan(80));
   });
 
+  testWidgets('a rebuild reads keys only as far as the built rows', (
+    tester,
+  ) async {
+    var reads = 0;
+    Widget list(int count) => MaterialApp(
+      home: CustomScrollView(
+        slivers: [
+          GlitchLazySliver(
+            itemCount: count,
+            gap: 0,
+            itemExtent: 40,
+            itemKey: (index) {
+              reads++;
+              return ValueKey(index);
+            },
+            itemBuilder: (_, index) => Text('$index'),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(list(_rows));
+    reads = 0;
+    await tester.pumpWidget(list(_rows - 1));
+    expect(reads, lessThan(200));
+  });
+
+  testWidgets('a rebuild looks for no key for a row that has none', (
+    tester,
+  ) async {
+    var reads = 0;
+    Widget list(int count) => MaterialApp(
+      home: CustomScrollView(
+        slivers: [
+          GlitchLazySliver(
+            itemCount: count,
+            gap: 0,
+            itemExtent: 40,
+            itemKey: (index) {
+              reads++;
+              return index.isEven ? null : ValueKey(index);
+            },
+            itemBuilder: (_, index) => Text('$index'),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(list(_rows));
+    reads = 0;
+    await tester.pumpWidget(list(_rows - 1));
+    expect(reads, lessThan(200));
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+  });
+
   testWidgets('rows of one height with a gap end where the last row does', (
     tester,
   ) async {
