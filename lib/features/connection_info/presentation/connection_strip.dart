@@ -29,13 +29,13 @@ class ConnectionStrip extends ConsumerWidget {
   const ConnectionStrip({this.selection = ConnectionSelection.none, super.key});
 
   /// The strip's height on one line.
-  static const height = 40.0;
+  static const height = 48.0;
 
   /// One line of the two-line strip, in design pixels.
   static const lineHeight = 24.0;
 
-  /// The strip's height in two lines: [lineHeight] twice and 8 above and below.
-  static const twoLinesHeight = 64.0;
+  /// The strip's height in two lines: [lineHeight] twice and 12 above and below.
+  static const twoLinesHeight = 72.0;
 
   /// The width, in design pixels, from which every slot stands on one line.
   static const oneLineWidth = 1000.0;
@@ -135,8 +135,8 @@ class ConnectionStrip extends ConsumerWidget {
                 height: twoLinesHeight * metrics.scale,
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: metrics.spacingLg,
-                    vertical: metrics.spacingXs,
+                    horizontal: metrics.spacingMd,
+                    vertical: metrics.spacingSm,
                   ),
                   child: Column(
                     children: [
@@ -172,7 +172,7 @@ class ConnectionStrip extends ConsumerWidget {
             return SizedBox(
               height: height * metrics.scale,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: metrics.spacingLg),
+                padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
                 child: Row(
                   spacing: metrics.spacingLg,
                   children: [

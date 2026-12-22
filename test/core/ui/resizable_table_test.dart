@@ -161,7 +161,7 @@ void main() {
       final layout = TableColumnLayout.resolve(
         columns: columns,
         widths: const TableColumnWidths(),
-        tableWidth: 772,
+        tableWidth: 756,
         reservedWidth: InspectorColumns.reservedWidth(
           const GlitchMetrics(density: GlitchDensity.desktop),
           columns.length,

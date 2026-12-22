@@ -409,8 +409,8 @@ class TabletLogsToolbar extends StatelessWidget {
   }
 }
 
-/// The desktop's table: the head, 8, then the rows, the whole inset 8 so a
-/// row's 16 padding lands on the toolbar's 24.
+/// The desktop's table: the head, 8, then the rows, the whole inset the page's
+/// 16, so a row's fill stands under the toolbar's controls, edge to edge.
 class _LogsTable extends StatelessWidget {
   const _LogsTable({
     required this.lines,
@@ -427,9 +427,9 @@ class _LogsTable extends StatelessWidget {
     final metrics = context.tokens.metrics;
     return Padding(
       padding: EdgeInsets.fromLTRB(
+        metrics.spacingMd,
         metrics.spacingXs,
-        metrics.spacingXs,
-        metrics.spacingXs,
+        metrics.spacingMd,
         0,
       ),
       child: Column(
@@ -491,7 +491,7 @@ class LogsTableHead extends StatelessWidget {
           lines: 1,
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+          padding: EdgeInsets.symmetric(horizontal: recordRowPadding(metrics)),
           child: Row(
             spacing: metrics.spacingLg,
             children: [
@@ -522,7 +522,8 @@ BoxDecoration _rowFill(BuildContext context, Color fill) => BoxDecoration(
   borderRadius: BorderRadius.circular(context.tokens.metrics.roundCard),
 );
 
-/// A table line: 32, padding 0 16, code-s on one line each with an ellipsis.
+/// A table line: 32, [recordRowPadding], code-s on one line each with an
+/// ellipsis.
 /// [lifted] is the remote's focus, which takes the `surface2` fill.
 class LogRow extends StatelessWidget {
   static const height = 32.0;
@@ -571,7 +572,7 @@ class LogRow extends StatelessWidget {
       onTap: onTap,
       decoration: (fill, _) => _rowFill(context, fill),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+        padding: EdgeInsets.symmetric(horizontal: recordRowPadding(metrics)),
         child: Row(
           spacing: metrics.spacingLg,
           children: [

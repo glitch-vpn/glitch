@@ -128,7 +128,7 @@ void main() {
         final search = tester.getRect(find.byType(GlitchSearchField));
         expect(search.top, greaterThanOrEqualTo(lineHeight));
         expect(search.left, tester.getRect(tabs()).left);
-        expect(search.width, width - 48);
+        expect(search.width, width - 32);
         expect(
           tester.widget<GlitchButton>(clearButton(locale)).label,
           isNotNull,
@@ -136,9 +136,9 @@ void main() {
       });
     }
 
-    testWidgets('749 keeps the tabs whole by turning Clear into an icon '
+    testWidgets('733 keeps the tabs whole by turning Clear into an icon '
         '($locale)', (tester) async {
-      await pumpTab(tester, locale, 749);
+      await pumpTab(tester, locale, 733);
 
       expect(tester.takeException(), isNull);
       expect(toolbarSize(tester).height, 2 * lineHeight);
@@ -192,9 +192,9 @@ void main() {
     });
   }
 
-  testWidgets('at 749 Tab reaches Clear, Share and the search, and a tick '
+  testWidgets('at 733 Tab reaches Clear, Share and the search, and a tick '
       'keeps Clear', (tester) async {
-    await pumpTab(tester, AppLocale.de, 749);
+    await pumpTab(tester, AppLocale.de, 733);
     final clear = clearButton(AppLocale.de);
     final clearState = tester.state(clear);
 

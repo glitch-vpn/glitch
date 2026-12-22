@@ -52,100 +52,97 @@ class AdvancedHome extends ConsumerWidget {
     final hasServers = anyServers(groups);
     final collecting = ref.watch(homeCollectingProvider);
 
-    return Padding(
-      padding: EdgeInsets.only(left: metrics.spacingXs),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final tableMinimum = ServersTable.minimumWidth(metrics);
-          final detailsMinimum =
-              connectSlotWidth * metrics.scale + 2 * metrics.spacingMd;
-          final preferredDetailsWidth = math.min(
-            detailsWidth * metrics.scale,
-            constraints.maxWidth - ServersTable.preferredWidth(metrics),
-          );
-          final detailsColumnWidth = math.max(
-            0.0,
-            math.min(
-              math.max(detailsMinimum, preferredDetailsWidth),
-              constraints.maxWidth - tableMinimum,
-            ),
-          );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tableMinimum = ServersTable.minimumWidth(metrics);
+        final detailsMinimum =
+            connectSlotWidth * metrics.scale + 2 * metrics.spacingMd;
+        final preferredDetailsWidth = math.min(
+          detailsWidth * metrics.scale,
+          constraints.maxWidth - ServersTable.preferredWidth(metrics),
+        );
+        final detailsColumnWidth = math.max(
+          0.0,
+          math.min(
+            math.max(detailsMinimum, preferredDetailsWidth),
+            constraints.maxWidth - tableMinimum,
+          ),
+        );
 
-          final tableWidth = math.max(
-            constraints.maxWidth - detailsColumnWidth,
-            tableMinimum,
-          );
+        final tableWidth = math.max(
+          constraints.maxWidth - detailsColumnWidth,
+          tableMinimum,
+        );
 
-          return Row(
-            children: [
-              Expanded(
-                // The column's right rule is drawn over its edge and takes no
-                // width from the table.
-                child: DecoratedBox(
-                  position: DecorationPosition.foreground,
-                  decoration: BoxDecoration(
-                    border: Border(
-                      right: BorderSide(
-                        color: tokens.colors.border,
-                        width: metrics.scale,
-                      ),
-                    ),
-                  ),
-                  // A frame narrower than the columns need clips the table at
-                  // its edge instead of painting past it.
-                  child: ClipRect(
-                    child: OverflowBox(
-                      alignment: Alignment.topLeft,
-                      minWidth: tableWidth,
-                      maxWidth: tableWidth,
-                      child: const ServersTable(),
+        return Row(
+          children: [
+            Expanded(
+              // The column's right rule is drawn over its edge and takes no
+              // width from the table.
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  border: Border(
+                    right: BorderSide(
+                      color: tokens.colors.border,
+                      width: metrics.scale,
                     ),
                   ),
                 ),
+                // A frame narrower than the columns need clips the table at
+                // its edge instead of painting past it.
+                child: ClipRect(
+                  child: OverflowBox(
+                    alignment: Alignment.topLeft,
+                    minWidth: tableWidth,
+                    maxWidth: tableWidth,
+                    child: const ServersTable(),
+                  ),
+                ),
               ),
-              SizedBox(
-                width: detailsColumnWidth,
-                child: GlitchFocusGroup(
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: EdgeInsets.all(metrics.spacingMd),
-                          child: Column(
-                            spacing: metrics.spacingLg,
-                            children: [
-                              HomeConnect(
-                                phase: phase,
-                                dimmed: !hasServers || collecting,
-                                animate: animate,
-                                slotWidth: connectSlotWidth,
-                                onPressed:
-                                    collecting
-                                        ? null
-                                        : () => pressConnect(
-                                          context,
-                                          ref,
-                                          onAddConfig:
-                                              () => showAddConfig(context, ref),
-                                        ),
-                              ),
-                              const SizedBox(
-                                width: double.infinity,
-                                child: ConnectedDetails(),
-                              ),
-                            ],
-                          ),
+            ),
+            SizedBox(
+              width: detailsColumnWidth,
+              child: GlitchFocusGroup(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.all(metrics.spacingMd),
+                        child: Column(
+                          spacing: metrics.spacingLg,
+                          children: [
+                            HomeConnect(
+                              phase: phase,
+                              dimmed: !hasServers || collecting,
+                              animate: animate,
+                              slotWidth: connectSlotWidth,
+                              onPressed:
+                                  collecting
+                                      ? null
+                                      : () => pressConnect(
+                                        context,
+                                        ref,
+                                        onAddConfig:
+                                            () => showAddConfig(context, ref),
+                                      ),
+                            ),
+                            const SizedBox(
+                              width: double.infinity,
+                              child: ConnectedDetails(),
+                            ),
+                          ],
                         ),
                       ),
-                      const _SubscriptionsFooterHost(),
-                    ],
-                  ),
+                    ),
+                    const _SubscriptionsFooterHost(),
+                  ],
                 ),
               ),
-            ],
-          );
-        },
-      ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

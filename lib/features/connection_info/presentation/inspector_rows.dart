@@ -21,6 +21,7 @@ import '../../../data/vpn/session_records.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_controller.dart';
 import '../application/inspector_recording.dart';
+import 'info_toolbar.dart';
 
 /// K24's columns, by the id their widths are stored under. Time and network
 /// hold their content's width. Host, source, inbound and outbound are the
@@ -88,7 +89,7 @@ class InspectorColumns {
 
   /// What a row's width holds besides the columns: its padding and the gaps.
   static double reservedWidth(GlitchMetrics metrics, int columnCount) =>
-      2 * metrics.spacingMd + (columnCount - 1) * metrics.spacingXs;
+      2 * recordRowPadding(metrics) + (columnCount - 1) * metrics.spacingXs;
 }
 
 /// A connection's address as the core writes it: an IPv6 host in brackets.
@@ -169,7 +170,7 @@ class InspectorTableHead extends StatelessWidget {
 
     return GlitchTableHead(
       gap: metrics.spacingXs,
-      padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+      padding: EdgeInsets.symmetric(horizontal: recordRowPadding(metrics)),
       resizable: resizable,
       captions: {
         InspectorColumns.time: caption(translations.record.time),
@@ -184,8 +185,8 @@ class InspectorTableHead extends StatelessWidget {
   }
 }
 
-/// A connection in K24's table: 32, padding 0 16, radius 12, code-s on one
-/// line. The time and network are `muted-fg`, the host `strong-muted`, the
+/// A connection in K24's table: 32, [recordRowPadding], radius 12, code-s on
+/// one line. The time and network are `muted-fg`, the host `strong-muted`, the
 /// source, inbound and rule `fg`.
 class InspectorRow extends StatelessWidget {
   const InspectorRow({
@@ -262,7 +263,7 @@ class InspectorRow extends StatelessWidget {
           lines: textLines,
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+          padding: EdgeInsets.symmetric(horizontal: recordRowPadding(metrics)),
           child: Row(
             spacing: metrics.spacingXs,
             children: [

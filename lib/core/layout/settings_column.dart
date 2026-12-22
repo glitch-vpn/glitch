@@ -4,4 +4,7 @@
 
 /// The one column of a desktop settings-like page, in the simple and the
 /// advanced window alike, before the interface scale (K13).
-const settingsColumnWidth = 640.0;
+const settingsColumnWidth = 656.0;
+
+/// The tablet's settings column, before the interface scale (K36).
+const tabletSettingsColumnWidth = 640.0;

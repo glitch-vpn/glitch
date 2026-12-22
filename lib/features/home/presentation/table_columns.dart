@@ -73,7 +73,7 @@ class TableColumns {
   /// resizable ones: the outer padding, a line's own padding, the actions cell and
   /// the gutters between the four columns.
   static double reservedWidth(GlitchMetrics metrics) =>
-      2 * metrics.spacingSm +
+      2 * metrics.spacingMd +
       metrics.spacingXs +
       actionsCell(metrics) +
       metrics.spacingMd +

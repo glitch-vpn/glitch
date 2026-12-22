@@ -4,9 +4,18 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/search_fits_beside.dart';
+
+/// The room between the edge of a record row of a table (Logs, the Routing
+/// Inspector) and its text: 8 on the desktop, where the row's fill stands under
+/// the toolbar's controls (K23), and 16 on the television.
+double recordRowPadding(GlitchMetrics metrics) =>
+    metrics.density == GlitchDensity.desktop
+        ? metrics.spacingXs
+        : metrics.spacingMd;
 
 /// The desktop's toolbar line of an Info tab, the logs' and the inspector's:
 /// [children] in a row at least [height] high. A border under the line is
@@ -29,7 +38,7 @@ class InfoToolbar extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: height * metrics.scale),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: metrics.spacingLg),
+        padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
         child: Row(spacing: metrics.spacingSm, children: children),
       ),
     );

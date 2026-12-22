@@ -62,9 +62,9 @@ class GlitchTabStrip<T> extends StatelessWidget {
           inline
               ? EdgeInsets.zero
               : EdgeInsets.fromLTRB(
-                metrics.spacingLg,
+                metrics.spacingMd,
                 metrics.spacing2xs + clearance,
-                metrics.spacingLg,
+                metrics.spacingMd,
                 metrics.spacing2xs,
               ),
       child: LayoutBuilder(
