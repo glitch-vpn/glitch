@@ -106,6 +106,12 @@ No item here has been walked yet.
 ### UC-08 Cut a release on GitHub
 
 - **Run after changes in:** release
-- **Steps:** Push a test tag on a fork without secrets, then on the main repository.
-- **Look for:** the fork's run skips the signed jobs and still builds; the main run attaches the APK
-  and the installer to a draft release and uploads the AAB to Play's internal track.
+- **Steps:** Pick a commit that holds the notes file of the tag's base version (`releases/1.0.0.json` for
+  `v1.0.0-ci.1`); on the main repository it is one the merge queue put on `main`. Push the test tag on a
+  fork without secrets, then on the main repository. Delete both drafts and tags afterwards.
+- **Look for:** both runs are green, and each warns that its APKs are signed with a throwaway key. Each
+  leaves a draft pre-release with an APK per ABI, the installer, the portable ZIP, the source archive,
+  `SHA256SUMS.txt` and `release.json`. The AAB is among the run's artefacts and goes nowhere else:
+  Google Play comes after v1.
+- **On a final tag also:** the run compares each APK's certificate with the release key's and is green. A
+  final tag with a signing secret missing fails in its first job.
