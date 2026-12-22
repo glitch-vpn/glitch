@@ -1994,6 +1994,8 @@ class _Translations$onboarding$vpnDisclosure$de extends Translations$onboarding$
 	@override String get telemetryTitle => 'Keine Telemetrie';
 	@override String get telemetryDescription => '${_root.appName} sendet keinerlei Nutzerdaten. Wer den Server betreibt, sieht den Datenverkehr, den er überträgt.';
 	@override String get next => 'Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll.';
+	@override String get killSwitchLine => '${_root.appName} verbindet über den VPN-Dienst von Android. Kill Switch funktioniert nur für Apps, die ihn nutzen dürfen.';
+	@override String get killSwitchNext => 'Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll, dann öffnen sich die VPN-Einstellungen.';
 }
 
 // Path: onboarding.notifications
@@ -3502,6 +3504,8 @@ extension on TranslationsDe {
 			'onboarding.vpnDisclosure.telemetryTitle' => 'Keine Telemetrie',
 			'onboarding.vpnDisclosure.telemetryDescription' => '${_root.appName} sendet keinerlei Nutzerdaten. Wer den Server betreibt, sieht den Datenverkehr, den er überträgt.',
 			'onboarding.vpnDisclosure.next' => 'Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll.',
+			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} verbindet über den VPN-Dienst von Android. Kill Switch funktioniert nur für Apps, die ihn nutzen dürfen.',
+			'onboarding.vpnDisclosure.killSwitchNext' => 'Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll, dann öffnen sich die VPN-Einstellungen.',
 			'onboarding.notifications.title' => 'Benachrichtigungen',
 			'onboarding.notifications.line' => 'Verbindungsstatus, Ankündigungen, Ablauf von Abos und App-Updates.',
 			'onboarding.notifications.next' => 'Als Nächstes fragt Android, ob Benachrichtigungen erlaubt werden sollen.',

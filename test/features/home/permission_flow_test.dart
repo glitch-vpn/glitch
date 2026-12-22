@@ -12,6 +12,7 @@ import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/permission_screen.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/vpn/vpn_consent_question.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/vpn/vpn_service.dart';

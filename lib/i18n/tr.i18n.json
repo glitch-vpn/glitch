@@ -1203,7 +1203,9 @@
       "routeDescription": "Hangi trafiğin geçeceğine yönlendirme kuralları karar verir.",
       "telemetryTitle": "Telemetri yok",
       "telemetryDescription": "@:appName hakkınızda hiçbir şey göndermez. Trafiği, sunucuyu işleten kişi görebilir.",
-      "next": "Ardından Android bağlantıya izin vermenizi isteyecek."
+      "next": "Ardından Android bağlantıya izin vermenizi isteyecek.",
+      "killSwitchLine": "@:appName, Android'in VPN hizmeti üzerinden bağlanır. Kill switch yalnızca bu hizmete izin verilen uygulamalar için çalışır.",
+      "killSwitchNext": "Ardından Android bağlantıya izin vermenizi isteyecek, sonra VPN ayarları açılacak."
     },
     "notifications": {
       "title": "Bildirimler",

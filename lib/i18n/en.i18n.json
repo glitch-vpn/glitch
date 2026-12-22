@@ -1223,7 +1223,9 @@
       "routeDescription": "Your routing rules decide which traffic.",
       "telemetryTitle": "No telemetry",
       "telemetryDescription": "@:appName reports nothing about you. Whoever runs the server sees the traffic it carries.",
-      "next": "Android asks you to allow the connection next."
+      "next": "Android asks you to allow the connection next.",
+      "killSwitchLine": "@:appName connects through Android's VPN service. Kill switch works only for apps allowed to use it.",
+      "killSwitchNext": "Android asks you to allow the connection next, then its VPN settings open."
     },
     "notifications": {
       "title": "Notifications",

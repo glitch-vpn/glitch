@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/ui/vpn_consent.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
@@ -19,7 +20,6 @@ import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/features/home/presentation/edit_config_panel.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
-import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/features/home/presentation/server_actions.dart';
 import 'package:glitch/i18n/translations.g.dart';
 

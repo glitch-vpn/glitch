@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/ui/vpn_consent.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
 
@@ -17,6 +18,9 @@ import '../support/tablet_harness.dart';
 // `permission_flow_test.dart` drives.
 
 Widget _vpnDisclosure() => const VpnDisclosureScreen();
+
+Widget _killSwitchDisclosure() =>
+    const VpnDisclosureScreen(asker: VpnConsentAsker.killSwitchRow);
 
 Widget _rationale({required bool again}) =>
     NotificationRationaleScreen(again: again);
@@ -55,6 +59,40 @@ void main() {
       await expectFrame(
         tester,
         'permission_vpn_disclosure_tablet_${variant.key}',
+      );
+    });
+
+    // Design golden: OM21 goldens/permission_vpn_disclosure_kill_switch_mobile
+    testWidgets('om21 kill switch VPN disclosure, phone, ${variant.key}', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        framed(underStatusBar(_killSwitchDisclosure())),
+        variant: variant.value,
+      );
+
+      await expectFrame(
+        tester,
+        'permission_vpn_disclosure_kill_switch_mobile_${variant.key}',
+      );
+    });
+
+    // OM21's words in OB3's column.
+    testWidgets('om21 kill switch VPN disclosure, tablet, ${variant.key}', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        framed(_killSwitchDisclosure()),
+        mode: ShellMode.tablet,
+        size: tabletPortrait,
+        variant: variant.value,
+      );
+
+      await expectFrame(
+        tester,
+        'permission_vpn_disclosure_kill_switch_tablet_${variant.key}',
       );
     });
 

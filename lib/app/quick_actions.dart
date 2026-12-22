@@ -10,12 +10,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/utils/untrusted_input.dart';
 import '../data/data_providers.dart';
+import '../data/vpn/vpn_consent_question.dart';
 import '../data/db/tables.dart' show ConnectionMode;
 import '../data/live_session.dart';
 import '../data/repositories/server_group.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
-import '../features/home/application/permission_schedule.dart';
 import '../i18n/translations.g.dart';
 
 part 'quick_actions.g.dart';

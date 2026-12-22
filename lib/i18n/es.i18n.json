@@ -1223,7 +1223,9 @@
       "routeDescription": "Qué tráfico, lo deciden las reglas de enrutamiento.",
       "telemetryTitle": "Sin telemetría",
       "telemetryDescription": "@:appName no envía nada sobre ti. Quien gestiona el servidor ve el tráfico que pasa por él.",
-      "next": "A continuación, Android pedirá permiso para la conexión."
+      "next": "A continuación, Android pedirá permiso para la conexión.",
+      "killSwitchLine": "@:appName se conecta mediante el servicio VPN de Android. Kill switch solo funciona con las aplicaciones autorizadas a usarlo.",
+      "killSwitchNext": "A continuación, Android pedirá permiso para la conexión y después se abrirán los ajustes de VPN."
     },
     "notifications": {
       "title": "Notificaciones",

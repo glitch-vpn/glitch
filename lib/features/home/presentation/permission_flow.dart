@@ -12,86 +12,16 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/always_on_vpn_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/permission_screen.dart';
+import '../../../core/ui/vpn_consent.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/autostart_permissions.dart';
-import '../../../data/vpn/system_consents.dart';
+import '../../../data/vpn/vpn_consent_question.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/permission_schedule.dart';
-
-/// K45's VPN disclosure, OM6, OB3 and TV129: a screen of its own right before
-/// Android's consent. True only for Continue; Not now and Back leave it false.
-Future<bool> showVpnDisclosure(BuildContext context) async {
-  final consented = await pushPermissionScreen<bool>(
-    context,
-    (_) => const VpnDisclosureScreen(),
-  );
-  return consented ?? false;
-}
-
-/// What the disclosure's route shows; Continue pops true, the other ways false.
-class VpnDisclosureScreen extends StatelessWidget {
-  const VpnDisclosureScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t;
-    final labels = t.onboarding.vpnDisclosure;
-    final icons = context.tokens.icons;
-    return PermissionScreen(
-      icon: icons.vpnLock,
-      title: labels.title,
-      subtitle: labels.line,
-      systemNote: labels.next,
-      continueLabel: t.common.kContinue,
-      notNowLabel: t.common.notNow,
-      onContinue: () => Navigator.of(context).pop(true),
-      onNotNow: () => Navigator.of(context).pop(false),
-      body: PermissionFacts(
-        facts: [
-          PermissionFact(
-            icon: icons.routing,
-            title: labels.routeTitle,
-            description: labels.routeDescription,
-          ),
-          PermissionFact(
-            icon: icons.shieldLock,
-            title: labels.telemetryTitle,
-            description: labels.telemetryDescription,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Asks for Android's VPN consent through the disclosure, and answers whether
-/// it was granted; false at once while the question already stands. Android's
-/// OK takes the tunnel from another app that has it, so its dialog is not
-/// raised once [stillWanted] is false. One it closes at once shows the
-/// always-on toast.
-Future<bool> askVpnConsent(
-  BuildContext context,
-  ProviderContainer container, {
-  required bool Function() stillWanted,
-}) => container.read(vpnConsentQuestionProvider.notifier).ask(() async {
-  if (!await showVpnDisclosure(context) || !stillWanted()) return false;
-  switch (await container.read(systemConsentsProvider).requestVpnConsent()) {
-    case VpnConsentAnswer.granted:
-      // The provider keeps the answer it read before the dialog. It is read
-      // again before this press goes on, so that the next one sees the grant.
-      await container.refresh(vpnConsentProvider.future);
-      return true;
-    case VpnConsentAnswer.refused:
-      return false;
-    case VpnConsentAnswer.closedAtOnce:
-      if (context.mounted) showAlwaysOnElsewhere(context);
-      return false;
-  }
-});
 
 /// What a press does; [consentGranted] says that Android granted the consent
 /// for this very press.

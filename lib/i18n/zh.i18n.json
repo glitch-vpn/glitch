@@ -1202,7 +1202,9 @@
       "routeDescription": "具体哪些流量，由路由规则决定。",
       "telemetryTitle": "无遥测",
       "telemetryDescription": "@:appName 不会上报任何关于你的信息。运营服务器的一方可以看到其承载的流量。",
-      "next": "接下来 Android 会请求你允许连接。"
+      "next": "接下来 Android 会请求你允许连接。",
+      "killSwitchLine": "@:appName 通过 Android 的 VPN 服务连接。断网保护仅适用于获准使用该服务的应用。",
+      "killSwitchNext": "接下来 Android 会请求你允许连接，然后打开 VPN 设置。"
     },
     "notifications": {
       "title": "通知",
