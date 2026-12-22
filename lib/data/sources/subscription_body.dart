@@ -24,10 +24,11 @@ typedef SubscriptionBody =
 /// lines and no servers.
 SubscriptionBody withoutSignedOnlyServers(SubscriptionBody body) {
   if (body.signedOnly.isEmpty) return body;
+  final signedOnly = Set<ParsedServer>.identity()..addAll(body.signedOnly);
   return (
     servers: [
       for (final server in body.servers)
-        if (!body.signedOnly.contains(server)) server,
+        if (!signedOnly.contains(server)) server,
     ],
     failures: [
       ...body.failures,

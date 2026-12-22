@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -252,6 +253,26 @@ void main() {
       ]);
       expect(body.failures.single, isA<UnsupportedScheme>());
       expect(body.failures.single.entry, 'http://…');
+    });
+
+    test('is dropped at a cost that grows with the body, not its square', () {
+      const lines = 1000;
+      final read = parseSubscriptionBody(
+        [for (var index = 0; index < lines; index++) 'http://h$index.example:1']
+            .join('\n'),
+      );
+      final signedOnly = _CountedReads(read.signedOnly);
+
+      final body = withoutSignedOnlyServers((
+        servers: read.servers,
+        failures: read.failures,
+        metadata: read.metadata,
+        signedOnly: signedOnly,
+      ));
+
+      expect(body.servers, isEmpty);
+      expect(body.failures, hasLength(lines));
+      expect(signedOnly.reads, lessThanOrEqualTo(4 * lines));
     });
 
     test('a captive portal page is no server', () {
@@ -564,4 +585,16 @@ proxies:
       });
     }
   });
+}
+
+class _CountedReads<E> extends UnmodifiableListView<E> {
+  _CountedReads(super.source);
+
+  int reads = 0;
+
+  @override
+  E operator [](int index) {
+    reads++;
+    return super[index];
+  }
 }
