@@ -430,7 +430,7 @@ class HomeController extends _$HomeController {
   }) async {
     if (!startsSession(selection)) return _storeChoice(selection);
 
-    late final Result<void, ConnectFailure> stored;
+    Result<void, ConnectFailure> stored = const Ok(null);
     final moved = await _replaceSession(
       before: () async => stored = await _storeChoice(selection),
       consentGranted: consentGranted,
@@ -540,15 +540,21 @@ class HomeController extends _$HomeController {
         stopping == null &&
         (ref.read(vpnServiceProvider).status.status == VpnStatus.connected ||
             ref.read(sessionStartProvider) == PendingStart.replacing);
-    if (ref.read(sessionStartProvider) != PendingStart.replacing) {
-      _choiceBeforeReplace = state.selection;
-    }
+    final takesOver = ref.read(sessionStartProvider) == PendingStart.replacing;
+    if (!takesOver) _choiceBeforeReplace = state.selection;
     return _startUnderway = _asOneStart(replaces: replacing, (
       cancelsAtStart,
     ) async {
       bool wasInterrupted() =>
           !ref.mounted || starts.cancelledSince(cancelsAtStart);
 
+      // Over a session that outlived the app, a pick can come before the stored
+      // choice, which a refusal puts back.
+      if (state.selection == null) {
+        await _selectionRestore;
+        if (!ref.mounted) return const Ok(null);
+        if (!takesOver) _choiceBeforeReplace = state.selection;
+      }
       await before?.call();
       await active.restored;
       await stopping;
