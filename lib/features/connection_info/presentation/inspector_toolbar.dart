@@ -75,7 +75,7 @@ class InspectorToolbar extends ConsumerWidget {
     );
 
     return _ToolbarLayout(
-      padding: metrics.spacingLg,
+      padding: metrics.spacingMd,
       gap: metrics.spacingSm,
       line: textRowExtent(
         context: context,

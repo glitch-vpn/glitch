@@ -241,7 +241,7 @@ class InspectorTable extends StatelessWidget {
           if (records.isEmpty)
             InspectorNoRoutes(
               height: InspectorRow.height,
-              inset: metrics.spacingMd,
+              inset: recordRowPadding(metrics),
               bufferIsEmpty: state.count == 0,
             )
           else
@@ -287,9 +287,9 @@ class InspectorView extends ConsumerWidget {
       type: MaterialType.transparency,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
+          metrics.spacingMd,
           metrics.spacingXs,
-          metrics.spacingXs,
-          metrics.spacingXs,
+          metrics.spacingMd,
           0,
         ),
         child: InspectorTable(

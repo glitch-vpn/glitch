@@ -434,12 +434,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
           FocusTraversalOrder(
             order: const NumericFocusOrder(0),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                metrics.spacingSm,
-                metrics.spacingSm,
-                metrics.spacingSm,
-                metrics.spacingMd,
-              ),
+              padding: EdgeInsets.all(metrics.spacingMd),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: metrics.spacingMd,
@@ -485,7 +480,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                           slivers: [
                             SliverPadding(
                               padding: EdgeInsets.symmetric(
-                                horizontal: metrics.spacingSm,
+                                horizontal: metrics.spacingMd,
                               ),
                               sliver: GlitchLazySliver(
                                 itemCount: lines.length,

@@ -119,7 +119,7 @@ class TabletSettingsDetail extends ConsumerWidget {
             .request(SettingsSection.interface);
         final frame = ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: settingsColumnWidth * metrics.scale,
+            maxWidth: tabletSettingsColumnWidth * metrics.scale,
           ),
           child:
               shown == SettingsSection.routing && preferences.desktopAdvanced

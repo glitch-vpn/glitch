@@ -42,7 +42,7 @@ import 'updates_panel.dart';
 
 enum _Tab { general, connection, routing, about }
 
-/// K13's desktop page: the tab strip over one 640 column at the page's left
+/// K13's desktop page: the tab strip over one 656 column at the page's left
 /// padding, in either desktop shell, each section one F19 block.
 class DesktopSettings extends ConsumerStatefulWidget {
   const DesktopSettings({
@@ -153,7 +153,8 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
   }
 }
 
-/// A tab's one column, scrolling inside the body with the page's 24 padding.
+/// A tab's one column, scrolling inside the body 24 under the tab strip and 16
+/// from the panel's sides (K2).
 class _TabPage extends StatelessWidget {
   const _TabPage({required this.child, super.key});
 
@@ -165,7 +166,10 @@ class _TabPage extends StatelessWidget {
 
     return GlitchRevealKeyboardFocus(
       child: SingleChildScrollView(
-        padding: EdgeInsets.all(metrics.spacingLg),
+        padding: EdgeInsets.symmetric(
+          horizontal: metrics.spacingMd,
+          vertical: metrics.spacingLg,
+        ),
         child: Align(
           alignment: Alignment.topLeft,
           child: ConstrainedBox(

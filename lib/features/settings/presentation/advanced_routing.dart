@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/glitch_loader.dart';
@@ -124,7 +125,7 @@ class _Loaded extends ConsumerWidget {
       );
     }
 
-    final column = groupsColumnWidth(tokens.metrics.scale);
+    final column = groupsColumnWidth(tokens.metrics);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -133,12 +134,7 @@ class _Loaded extends ConsumerWidget {
           child: GlitchFocusGroup(
             child: GlitchRevealKeyboardFocus(
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  tokens.metrics.spacingLg,
-                  tokens.metrics.spacingLg,
-                  tokens.metrics.spacingSm,
-                  tokens.metrics.spacingLg,
-                ),
+                padding: _columnPadding(tokens.metrics),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -168,7 +164,7 @@ class _Loaded extends ConsumerWidget {
               child: CustomScrollView(
                 slivers: [
                   SliverPadding(
-                    padding: EdgeInsets.all(tokens.metrics.spacingLg),
+                    padding: _columnPadding(tokens.metrics),
                     sliver: content,
                   ),
                 ],
@@ -180,8 +176,15 @@ class _Loaded extends ConsumerWidget {
     );
   }
 
-  static double groupsColumnWidth(double scale) =>
-      (AdvancedRouting.groupsColumn + 24 + 12) * scale;
+  /// Both columns stand 24 under the tab strip and 16 from their sides (K2).
+  static EdgeInsets _columnPadding(GlitchMetrics metrics) =>
+      EdgeInsets.symmetric(
+        horizontal: metrics.spacingMd,
+        vertical: metrics.spacingLg,
+      );
+
+  static double groupsColumnWidth(GlitchMetrics metrics) =>
+      AdvancedRouting.groupsColumn * metrics.scale + 2 * metrics.spacingMd;
 }
 
 /// Padding the phone's routing screen puts inside the page scroll.

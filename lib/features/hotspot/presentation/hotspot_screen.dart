@@ -44,7 +44,12 @@ class HotspotScreen extends ConsumerWidget {
         type: MaterialType.transparency,
         child: GlitchRevealKeyboardFocus(
           child: SingleChildScrollView(
-            padding: EdgeInsets.all(metrics.spacingLg),
+            padding: EdgeInsets.fromLTRB(
+              metrics.spacingMd,
+              metrics.spacingMd,
+              metrics.spacingMd,
+              metrics.spacingLg,
+            ),
             child: Align(
               alignment: Alignment.topLeft,
               child: ConstrainedBox(

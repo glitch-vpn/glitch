@@ -93,9 +93,9 @@ class PlayHomeDesktop extends ConsumerWidget {
         autofocus: true,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            metrics.spacingLg,
             metrics.spacingMd,
-            metrics.spacingLg,
+            metrics.spacingMd,
+            metrics.spacingMd,
             0,
           ),
           child: Column(

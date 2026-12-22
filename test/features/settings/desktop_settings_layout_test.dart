@@ -81,7 +81,7 @@ void main() {
     );
     final group = firstGroup(tester);
 
-    expect(group.left, strip.left + metrics(tester).spacingLg);
+    expect(group.left, strip.left + metrics(tester).spacingMd);
     expect(group.width, settingsColumnWidth);
   });
 
