@@ -2,10 +2,10 @@
 
 // ── K23: logs ──
 
-// setLogsVerbosity: Off −1 (the default), Errors 0, Info 1 (with warnings), Debug 2.
+// setLogsVerbosity: Off −1 (the default), Error 0, Info 1 (with warnings), Debug 2.
 const LOG_LEVELS = [
   { id: 'off', label: 'Off' },
-  { id: 'errors', label: 'Errors' },
+  { id: 'errors', label: 'Error' },
   { id: 'info', label: 'Info' },
   { id: 'debug', label: 'Debug' },
 ];

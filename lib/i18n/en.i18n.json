@@ -92,7 +92,7 @@
     "levelHead": "Level",
     "levels": {
       "off": "Off",
-      "errors": "Errors",
+      "errors": "Error",
       "info": "Info",
       "debug": "Debug"
     },

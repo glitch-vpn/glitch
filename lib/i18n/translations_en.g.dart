@@ -1906,8 +1906,8 @@ class Translations$logs$levels$en {
 	/// en: 'Off'
 	String get off => 'Off';
 
-	/// en: 'Errors'
-	String get errors => 'Errors';
+	/// en: 'Error'
+	String get errors => 'Error';
 
 	/// en: 'Info'
 	String get info => 'Info';
@@ -4560,7 +4560,7 @@ extension on Translations {
 			'logs.level' => 'Log level',
 			'logs.levelHead' => 'Level',
 			'logs.levels.off' => 'Off',
-			'logs.levels.errors' => 'Errors',
+			'logs.levels.errors' => 'Error',
 			'logs.levels.info' => 'Info',
 			'logs.levels.debug' => 'Debug',
 			'logs.search' => 'Search logs',
