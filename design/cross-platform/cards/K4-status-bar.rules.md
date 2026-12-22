@@ -35,7 +35,8 @@
   subscriptions — «none yet».
 - With subscriptions — rows the full column width, 392, all text body-s: the name up to 80 and yields first (cut with
   an ellipsis), the bar takes the rest, then the amount, a note from 96 at the right edge — no narrower than its word, the word is not
-  cut. Top right, «Manage all» with a chevron 12; at the bottom «4 more» and «nothing running low».
+  cut. The ones running low stand first, three rows at most. Top right, «Manage all» with a chevron 12; at the bottom
+  «4 more», and «nothing running low» where no subscription is.
 
 ## Advanced: the mode chip (B-0030, #34, approved 2026-12-17)
 
