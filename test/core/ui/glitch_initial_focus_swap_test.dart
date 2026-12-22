@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
 
 import '../../support/pump_screen.dart';
@@ -92,4 +93,49 @@ void main() {
       );
     });
   }
+
+  testWidgets('a body swapped into a short sheet leaves the focus off the '
+      'footer that scrolls with it', (tester) async {
+    final body = ValueNotifier(0);
+    addTearDown(body.dispose);
+    await pumpScreen(
+      tester,
+      const Scaffold(body: Center(child: Text('home'))),
+      size: const Size(390, 200),
+    );
+    final footer = GlitchButton.secondary(
+      label: 'Add',
+      block: true,
+      onPressed: () {},
+    );
+    unawaited(
+      showGlitchPanel<void>(
+        tester.element(find.text('home')),
+        mode: ShellMode.mobile,
+        rebuildOn: body,
+        builder:
+            (context) => GlitchPanelContent(
+              title: 'Title',
+              bodyKey: body.value,
+              onBack: () {},
+              body:
+                  body.value == 0
+                      ? const TextField()
+                      : const Text('the second step'),
+              footer: footer,
+              footerWhenShort: footer,
+            ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    body.value = 1;
+    await tester.pumpAndSettle();
+    expect(find.text('the second step'), findsOneWidget);
+    expect(
+      FocusManager.instance.primaryFocus!.context!
+          .findAncestorWidgetOfExactType<GlitchButton>(),
+      isNull,
+    );
+  });
 }

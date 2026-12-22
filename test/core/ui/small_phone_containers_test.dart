@@ -6,15 +6,23 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/launcher_identity.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/theme/glitch_effects.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_container_header.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
+import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_segmented.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
+import 'package:glitch/core/ui/measure_line_width.dart';
+import 'package:glitch/core/ui/pinned_edges_layout.dart';
 import 'package:glitch/core/ui/thumbnails/thumbnail_tile.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -100,6 +108,7 @@ Future<void> _openAddConfig(
     locale.translations.addConfig.submit,
   );
   await tester.ensureVisible(add);
+  await pumpFrames(tester);
   await tester.tap(add);
   await pumpFrames(tester);
   fetching.complete(
@@ -133,6 +142,23 @@ Future<void> _openAddRule(WidgetTester tester, AppLocale locale) async {
   await pumpFrames(tester);
 }
 
+/// Every text of [container] stands whole on lines of its own height.
+void _expectWholeLines(WidgetTester tester, Type container) {
+  for (final text in tester.renderObjectList<RenderParagraph>(
+    find.descendant(
+      of: find.byType(container),
+      matching: find.byType(RichText),
+    ),
+  )) {
+    expect(
+      text.size.height,
+      // An icon's box is not a whole number of pixels.
+      greaterThan(text.getMinIntrinsicHeight(text.size.width) - 1),
+      reason: text.text.toPlainText(),
+    );
+  }
+}
+
 Future<void> _openMimic(WidgetTester tester, AppLocale locale) async {
   useSmallPhone(tester);
   await pumpScreen(
@@ -153,6 +179,7 @@ Future<void> _openMimic(WidgetTester tester, AppLocale locale) async {
     ),
     size: smallPhoneSize,
     locale: locale,
+    // The row reads the app in use before it opens the sheet.
     tickersEnabled: true,
   );
   await tester.tap(find.text(locale.translations.settings.mimic.title));
@@ -225,6 +252,47 @@ void main() {
       await expectAllInReach();
     });
 
+    testWidgets('the keyboard takes the header of Add configuration away and '
+        'leaves the field, Paste and a way down to Add, $name', (tester) async {
+      await _openAddConfig(tester, locale);
+      await raiseKeyboard(tester);
+
+      final editor = tester.widget<EditableText>(find.byType(EditableText));
+      expect(editor.focusNode.hasFocus, isTrue, reason: 'the caret stays');
+      final sheet = tester.getRect(find.byType(GlitchSheet));
+      final field = tester.getRect(find.byType(GlitchField));
+      final context = tester.element(find.byType(GlitchField));
+      final metrics = context.tokens.metrics;
+      expect(
+        field.top - sheet.top,
+        closeTo(
+          metrics.spacingXs +
+              GlitchSheet.handleHeight * metrics.scale +
+              metrics.spacingSm,
+          0.5,
+        ),
+      );
+      expect(
+        field.height,
+        GlitchField.minimumCodeLines *
+                lineHeightOf(context, context.tokens.typography.code) +
+            2 * GlitchField.textVerticalPadding * metrics.scale,
+      );
+      final labels = locale.translations.addConfig;
+      final paste = find.widgetWithText(
+        GlitchButton,
+        locale.translations.accessibility.paste,
+      );
+      expect(paste.hitTestable(), findsOneWidget);
+
+      await expectInReach(tester, _buttonsIn(GlitchSheet));
+      await expectInReach(
+        tester,
+        find.widgetWithText(GlitchButton, labels.submit),
+      );
+      await expectInReach(tester, find.text(labels.title));
+    });
+
     testWidgets('a failed fetch keeps Delete and Keep in reach, $name', (
       tester,
     ) async {
@@ -232,10 +300,10 @@ void main() {
       await expectInReach(tester, _buttonsIn(GlitchSheet));
     });
 
-    testWidgets('a routing profile keeps its name and Add in reach, $name', (
-      tester,
-    ) async {
+    testWidgets('a routing profile keeps its name and Add in reach and its '
+        'lines apart, $name', (tester) async {
       await _openRoutingImport(tester, locale);
+      _expectWholeLines(tester, RoutingImportBody);
       await expectInReach(tester, find.byType(TextField));
       await expectInReach(tester, _buttonsIn(GlitchSheet));
     });
@@ -301,6 +369,8 @@ void main() {
             total: 32 * 1024 * 1024,
           ),
         ),
+        // Riverpod rebuilds the async rows on a ticker, and the page's loader
+        // never settles.
         settle: false,
         tickersEnabled: true,
       );
@@ -325,6 +395,11 @@ void main() {
       await tester.binding.handlePopRoute();
       await pumpFrames(tester);
 
+      expect(
+        tester.testTextInput.isVisible,
+        isFalse,
+        reason: 'the dialog takes the caret, and the keyboard goes with it',
+      );
       await expectInReach(tester, _buttonsIn(GlitchDialog));
       expect(
         PrimaryScrollController.of(
@@ -354,4 +429,153 @@ void main() {
       );
     });
   }
+
+  group('a sheet as the keyboard goes', () {
+    const size = Size(390, 640);
+    const keyboard = 440.0;
+
+    Future<void> openForm(WidgetTester tester) async {
+      final input = TextEditingController();
+      addTearDown(input.dispose);
+      await pumpPanelHost(tester, size: size);
+      await showPanelOverHost(
+        tester,
+        builder:
+            (_) => GlitchPanelContent(
+              title: 'Form',
+              body: Column(
+                children: [
+                  GlitchField(
+                    type: GlitchFieldType.appInput,
+                    controller: input,
+                  ),
+                  const SizedBox(height: 900),
+                ],
+              ),
+            ),
+      );
+    }
+
+    Future<void> setKeyboard(WidgetTester tester, double height) async {
+      tester.view.viewInsets = FakeViewPadding(bottom: height);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('keeps the field first in view under the returned header', (
+      tester,
+    ) async {
+      await openForm(tester);
+      await setKeyboard(tester, keyboard);
+      expect(find.text('Form').hitTestable(), findsNothing);
+
+      await setKeyboard(tester, 0);
+      final header = tester.getRect(find.byType(GlitchContainerHeader));
+      final field = tester.getRect(find.byType(GlitchField));
+      final metrics = tester.element(find.byType(GlitchField)).tokens.metrics;
+      expect(field.top - header.bottom, closeTo(metrics.spacingSm, 0.5));
+    });
+
+    testWidgets('stays where the person scrolled it while still short', (
+      tester,
+    ) async {
+      await openForm(tester);
+      await setKeyboard(tester, keyboard);
+      // A touch outside the field would take the caret from it.
+      await tester.drag(find.byType(GlitchField), const Offset(0, -150));
+      await tester.pumpAndSettle();
+      final position =
+          tester
+              .state<ScrollableState>(
+                find
+                    .descendant(
+                      of: find.byType(CustomScrollView),
+                      matching: find.byType(Scrollable),
+                    )
+                    .first,
+              )
+              .position;
+      final scrolled = position.pixels;
+
+      await setKeyboard(tester, keyboard - 20);
+      expect(find.text('Form').hitTestable(), findsNothing);
+      expect(position.pixels, scrolled);
+    });
+  });
+
+  testWidgets('a footer that scrolls leaves a hovered primary whole', (
+    tester,
+  ) async {
+    useSmallPhone(tester);
+    await pumpPanelHost(tester, size: smallPhoneSize);
+    await showPanelOverHost(
+      tester,
+      builder:
+          (_) => GlitchPanelContent(
+            title: 'Title',
+            body: const Text('Body'),
+            footer: Column(
+              children: [
+                for (var index = 0; index < 5; index++)
+                  GlitchButton.primary(
+                    label: 'Action $index',
+                    block: true,
+                    onPressed: () {},
+                  ),
+              ],
+            ),
+          ),
+    );
+    final viewport = tester.getRect(find.byType(SingleChildScrollView).last);
+    final first = tester.getRect(_buttonsIn(GlitchSheet).first);
+    final reach = GlitchEffects.buttonPrimaryHoveredReach;
+    expect(first.left - viewport.left, greaterThanOrEqualTo(reach));
+    expect(first.top - viewport.top, greaterThanOrEqualTo(reach));
+    expect(viewport.right - first.right, greaterThanOrEqualTo(reach));
+
+    await tester.ensureVisible(_buttonsIn(GlitchSheet).last);
+    await tester.drag(
+      find.byType(SingleChildScrollView).last,
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
+    final last = tester.getRect(_buttonsIn(GlitchSheet).last);
+    expect(viewport.bottom - last.bottom, greaterThanOrEqualTo(reach));
+  });
+
+  testWidgets('a header that scrolled is pinned again once it is shorter', (
+    tester,
+  ) async {
+    final headerHeight = StateProvider<double>((ref) => 100);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              height: 200,
+              child: PinnedEdgesLayout(
+                bodyMinHeight: PinnedEdgesLayout.minimumBody,
+                header: Consumer(
+                  builder:
+                      (context, ref, _) =>
+                          SizedBox(height: ref.watch(headerHeight)),
+                ),
+                body:
+                    (context, {required headerScrolls}) =>
+                        Text(headerScrolls ? 'scrolls' : 'pinned'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('scrolls'), findsOneWidget);
+
+    ProviderScope.containerOf(tester.element(find.byType(PinnedEdgesLayout)))
+        .read(headerHeight.notifier)
+        .state = 40;
+    await tester.pumpAndSettle();
+    expect(find.text('pinned'), findsOneWidget);
+  });
 }

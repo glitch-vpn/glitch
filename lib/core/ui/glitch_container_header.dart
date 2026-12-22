@@ -386,8 +386,19 @@ class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
             : FocusTraversalGroup.of(
               context,
             ).findFirstFocus(scope, ignoreCurrentFocus: true);
-    final inBody = !bodyOnly || (first?.ancestors.contains(_body) ?? false);
+    final inBody = !bodyOnly || _isInBody(first);
     _place(first == null || first == scope || !inBody ? _fallback : first);
+  }
+
+  /// A short sheet scrolls its header and its footer in the body, where they
+  /// keep the order they have outside it.
+  bool _isInBody(FocusNode? node) {
+    if (node == null || !node.ancestors.contains(_body)) return false;
+    return switch (FocusTraversalOrder.maybeOf(node.context!)) {
+      GlitchContainerFocusOrder.header ||
+      GlitchContainerFocusOrder.footer => false,
+      _ => true,
+    };
   }
 
   void _place(FocusNode node) {

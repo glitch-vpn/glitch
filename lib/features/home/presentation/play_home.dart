@@ -16,6 +16,7 @@ import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../core/ui/glitch_search_field.dart';
+import '../../../core/ui/pinned_edges_layout.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
@@ -119,14 +120,16 @@ class _PlayHomeState extends ConsumerState<PlayHome>
 
     final model = buildModel(context, loaded);
     return switch (layout) {
-      PlayHomeLayout.phone => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const PlayStatusHead(),
-          Expanded(
-            child: _PlayPage(
+      PlayHomeLayout.phone => PinnedEdgesLayout(
+        header: const PlayStatusHead(),
+        bodyMinHeight:
+            PinnedEdgesLayout.minimumBody * context.tokens.metrics.scale +
+            clearance,
+        body:
+            (context, {required headerScrolls}) => _PlayPage(
               model: model,
               handlers: handlers,
+              statusScrolls: headerScrolls,
               topKey: _topKey,
               leadingExtent: () => listLeadingExtent,
               query: searchQuery,
@@ -135,8 +138,6 @@ class _PlayHomeState extends ConsumerState<PlayHome>
               pickOpen: _pickOpen,
               onPick: () => unawaited(_pick()),
             ),
-          ),
-        ],
       ),
       PlayHomeLayout.portrait => PlayHomePortrait(
         model: model,
@@ -166,6 +167,7 @@ class _PlayPage extends ConsumerWidget {
   const _PlayPage({
     required this.model,
     required this.handlers,
+    required this.statusScrolls,
     required this.topKey,
     required this.leadingExtent,
     required this.query,
@@ -177,6 +179,9 @@ class _PlayPage extends ConsumerWidget {
 
   final ProviderServersModel model;
   final ProviderServersHandlers handlers;
+
+  /// The screen is too short to pin the status, so it opens the top block.
+  final bool statusScrolls;
 
   /// Names the top block, whose height the list's offsets are counted from.
   final GlobalKey topKey;
@@ -210,30 +215,40 @@ class _PlayPage extends ConsumerWidget {
     final stripExtent = CountryStrip.heightIn(context) + 2 * metrics.spacing2xs;
 
     final top = SliverToBoxAdapter(
-      child: Padding(
+      child: Column(
         key: topKey,
-        // K42 draws 12 between Auto and the strip, 4 of which the pinned
-        // strip's own room above its tabs already holds.
-        padding: EdgeInsets.fromLTRB(
-          metrics.spacingMd,
-          metrics.spacing2xs,
-          metrics.spacingMd,
-          hasStrip ? metrics.spacingSm - metrics.spacing2xs : metrics.spacingSm,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: metrics.spacingSm,
-          children: [
-            ProviderTopBlock(
-              model: model,
-              handlers: handlers,
-              searching: searching,
-              onSearch: onSearch,
-              onPick: onPick,
-              pickOpen: pickOpen,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // A place of its own while the status is pinned, so the search under
+          // it keeps its caret as the keyboard rises.
+          statusScrolls ? const PlayStatusHead() : const SizedBox.shrink(),
+          Padding(
+            // K42 draws 12 between Auto and the strip, 4 of which the pinned
+            // strip's own room above its tabs already holds.
+            padding: EdgeInsets.fromLTRB(
+              metrics.spacingMd,
+              metrics.spacing2xs,
+              metrics.spacingMd,
+              hasStrip
+                  ? metrics.spacingSm - metrics.spacing2xs
+                  : metrics.spacingSm,
             ),
-          ],
-        ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: metrics.spacingSm,
+              children: [
+                ProviderTopBlock(
+                  model: model,
+                  handlers: handlers,
+                  searching: searching,
+                  onSearch: onSearch,
+                  onPick: onPick,
+                  pickOpen: pickOpen,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
     final bottom = SliverToBoxAdapter(

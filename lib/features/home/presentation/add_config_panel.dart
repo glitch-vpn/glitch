@@ -205,6 +205,7 @@ Future<void> showAddConfigPanel(
         bodyKey: content.bodyKey,
         body: content.body!,
         footer: footer,
+        footerWhenShort: content.footerWhenShort,
       ).withInputHeld(
         flow.inputHeld,
         onTransitionEnded: flow.endInputTransition,

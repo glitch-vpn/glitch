@@ -22,6 +22,10 @@ class GlitchEffects {
   /// one insets itself by as much.
   static const buttonPrimaryReach = 3.0;
 
+  /// How far it reaches under the pointer, the most a button is drawn past its
+  /// edge; a scroll that clips to its box leaves a button as much.
+  static const buttonPrimaryHoveredReach = 5.0;
+
   List<BoxShadow> get buttonPrimary => _accentAberration(
     pink: const Offset(-buttonPrimaryReach, 0),
     blue: const Offset(0, -buttonPrimaryReach),
@@ -29,9 +33,9 @@ class GlitchEffects {
   );
 
   List<BoxShadow> get buttonPrimaryHovered => _accentAberration(
-    pink: const Offset(-5, 0),
-    blue: const Offset(0, -5),
-    green: const Offset(5, 5),
+    pink: const Offset(-buttonPrimaryHoveredReach, 0),
+    blue: const Offset(0, -buttonPrimaryHoveredReach),
+    green: const Offset(buttonPrimaryHoveredReach, buttonPrimaryHoveredReach),
   );
 
   List<BoxShadow> get buttonPrimaryPressed => _accentAberration(

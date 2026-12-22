@@ -124,7 +124,7 @@ void main() {
         connected: true,
         linkLost: true,
       );
-      final head = find.byType(PlayStatusHead).last;
+      final head = find.byType(PlayStatusHead);
       Rect line(String text) => tester.getRect(
         find.descendant(of: head, matching: find.textContaining(text)),
       );
@@ -141,6 +141,23 @@ void main() {
         expect(time.top, greaterThanOrEqualTo(status.bottom));
         expect(time.left, status.left);
       }
+    });
+
+    testWidgets('the List home scrolls its status away with the list, $name', (
+      tester,
+    ) async {
+      useSmallPhone(tester);
+      await pumpPlayHome(
+        tester,
+        locale: locale,
+        size: smallPhoneSize,
+        connected: true,
+      );
+      final head = find.byType(PlayStatusHead);
+      final before = tester.getTopLeft(head).dy;
+      await tester.drag(head, const Offset(0, -80));
+      await pumpFrames(tester);
+      expect(tester.getTopLeft(head).dy, lessThan(before - 40));
     });
 
     testWidgets('the List home with nothing added keeps Add in reach, $name', (

@@ -2,13 +2,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+import '../theme/glitch_effects.dart';
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_body_swaps.dart';
 import 'glitch_container_header.dart';
 import 'glitch_container_motion.dart';
+import 'glitch_field.dart';
 import 'glitch_panel_body_budget.dart';
 import 'glitch_refresh_indicator.dart';
 import 'keyboard_focus.dart';
@@ -46,7 +53,9 @@ class GlitchSheetDragScope extends InheritedWidget {
 }
 
 /// F6, the panel of a sheet: a handle, a header, a body that scrolls under a
-/// fade once it outgrows the sheet, and a footer pinned below it. The scrim, the
+/// fade once it outgrows the sheet, and a footer pinned below it. On a short
+/// sheet, whose body would keep less than [PinnedEdgesLayout.minimumBody], the
+/// header scrolls away with the body and the handle alone stays. The scrim, the
 /// size limits and the motion belong to the route that shows it
 /// (`showGlitchSheet`).
 class GlitchSheet extends StatelessWidget {
@@ -58,6 +67,7 @@ class GlitchSheet extends StatelessWidget {
     this.iconColor,
     this.onBack,
     this.footer,
+    this.footerWhenShort,
     this.showClose = false,
     this.bodyKey,
     this.focusesField = true,
@@ -99,6 +109,9 @@ class GlitchSheet extends StatelessWidget {
   /// Actions pinned under a scrolling body; a stepper keeps its own in [body].
   final Widget? footer;
 
+  /// See `GlitchPanelContent.footerWhenShort`.
+  final Widget? footerWhenShort;
+
   /// A phone has no ×: it closes by swipe, back or the scrim. A browser, a
   /// desktop and a phone UI running on a desktop always have one.
   final bool showClose;
@@ -125,42 +138,45 @@ class GlitchSheet extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final ringReach = GlitchFocusRing.reach(metrics);
+    final footerRoom = _FooterScroll.roomIn(metrics);
     final media = MediaQuery.of(context);
     final drag = GlitchSheetDragScope.maybeOf(context);
 
-    final grabZone = Padding(
-      padding: EdgeInsets.fromLTRB(
-        metrics.spacingMd,
-        metrics.spacingXs,
-        metrics.spacingMd,
-        0,
+    Widget draggable(Widget child) =>
+        drag == null
+            ? child
+            : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onVerticalDragStart: drag.onStart,
+              onVerticalDragUpdate: drag.onUpdate,
+              onVerticalDragEnd: drag.onEnd,
+              child: child,
+            );
+
+    final handle = Padding(
+      padding: EdgeInsets.only(
+        top: metrics.spacingXs,
+        bottom: metrics.spacingSm - ringReach,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Container(
-              width: handleWidth * metrics.scale,
-              height: handleHeight * metrics.scale,
-              decoration: BoxDecoration(
-                color: colors.divider.withValues(alpha: handleOpacity),
-                borderRadius: BorderRadius.circular(metrics.roundPill),
-              ),
-            ),
+      child: Center(
+        child: Container(
+          width: handleWidth * metrics.scale,
+          height: handleHeight * metrics.scale,
+          decoration: BoxDecoration(
+            color: colors.divider.withValues(alpha: handleOpacity),
+            borderRadius: BorderRadius.circular(metrics.roundPill),
           ),
-          SizedBox(height: metrics.spacingSm),
-          GlitchContainerHeader(
-            title: title,
-            minHeight: headerHeight,
-            showClose: showClose,
-            icon: icon,
-            iconColor: iconColor,
-            onBack: onBack,
-            actions: actions,
-          ),
-        ],
+        ),
       ),
+    );
+    final header = GlitchContainerHeader(
+      title: title,
+      minHeight: headerHeight,
+      showClose: showClose,
+      icon: icon,
+      iconColor: iconColor,
+      onBack: onBack,
+      actions: actions,
     );
 
     return Semantics(
@@ -187,70 +203,48 @@ class GlitchSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                draggable(handle),
                 Flexible(
                   child: PinnedEdgesLayout(
                     footerMaxHeight:
                         (media.size.height - media.viewInsets.bottom) *
                         footerHeightShare,
-                    header:
-                        drag == null
-                            ? grabZone
-                            : GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onVerticalDragStart: drag.onStart,
-                              onVerticalDragUpdate: drag.onUpdate,
-                              onVerticalDragEnd: drag.onEnd,
-                              child: grabZone,
-                            ),
-                    body: GlitchContainerBody(
-                      child: Padding(
-                        // Ring room by `GlitchFocusRing.roomForSlivers`: the
-                        // sheet's content height is its own, so the room
-                        // comes out of the gaps around the body and the
-                        // budget below; the drawer's box has a fixed height
-                        // and overflows into its header's and footer's
-                        // padding instead.
+                    footerScrollsWithHeader: footerWhenShort != null,
+                    // The body stands between the gap under the header with
+                    // its ring room and the ring room under it.
+                    bodyMinHeight:
+                        PinnedEdgesLayout.minimumBody * metrics.scale +
+                        metrics.spacingSm +
+                        ringReach,
+                    header: draggable(
+                      Padding(
                         padding: EdgeInsets.fromLTRB(
-                          metrics.spacingMd - ringReach,
-                          metrics.spacingSm - ringReach,
-                          metrics.spacingMd - ringReach,
+                          metrics.spacingMd,
+                          ringReach,
+                          metrics.spacingMd,
                           0,
                         ),
-                        child: LayoutBuilder(
-                          builder:
-                              (context, constraints) =>
-                                  GlitchPanelBodyBudget.fromConstraints(
-                                    // The ring room is not the body's to fill.
-                                    constraints: constraints.deflate(
-                                      EdgeInsets.symmetric(vertical: ringReach),
-                                    ),
-                                    child: _FadingBody(
-                                      bodyKey: bodyKey,
-                                      onRefresh: onRefresh,
-                                      scrollController: scrollController,
-                                      slivers: GlitchFocusRing.roomForSlivers(
-                                        slivers ??
-                                            [SliverToBoxAdapter(child: body)],
-                                        metrics,
-                                      ),
-                                    ),
-                                  ),
-                        ),
+                        child: header,
                       ),
                     ),
+                    body:
+                        (context, {required headerScrolls}) => _SheetBody(
+                          sheet: this,
+                          header: headerScrolls ? header : null,
+                        ),
                     footer:
                         footer == null
                             ? null
                             : FocusTraversalOrder(
                               order: GlitchContainerFocusOrder.footer,
                               child: Padding(
-                                // The ring room of the footer's controls sits
-                                // inside the scroll, which would clip it
-                                // otherwise.
+                                // The room round the footer's controls sits
+                                // inside the scroll, which would clip what
+                                // they draw past their edge otherwise.
                                 padding: EdgeInsets.fromLTRB(
-                                  metrics.spacingMd - ringReach,
-                                  metrics.spacingSm - 2 * ringReach,
-                                  metrics.spacingMd - ringReach,
+                                  metrics.spacingMd - footerRoom,
+                                  metrics.spacingSm - ringReach - footerRoom,
+                                  metrics.spacingMd - footerRoom,
                                   0,
                                 ),
                                 child: _FooterScroll(child: footer!),
@@ -258,17 +252,131 @@ class GlitchSheet extends StatelessWidget {
                             ),
                   ),
                 ),
-                // The design's 16 below the content, less the ring room above
-                // it, and the system's own inset under that: the panel runs to
-                // the screen's edge.
+                // The design's 16 below the content, less the footer's room
+                // above it, and the system's own inset under that: the panel
+                // runs to the screen's edge.
                 SizedBox(
-                  height: metrics.spacingMd + media.padding.bottom - ringReach,
+                  height: metrics.spacingMd + media.padding.bottom - footerRoom,
                 ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The scroll of [sheet]'s content, which opens with [header] on a short sheet
+/// and ends with the sheet's `footerWhenShort` there.
+class _SheetBody extends StatelessWidget {
+  const _SheetBody({required this.sheet, required this.header});
+
+  final GlitchSheet sheet;
+
+  /// Null while the header is pinned.
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    final ringReach = GlitchFocusRing.reach(metrics);
+    final scrolledFooter = header == null ? null : sheet.footerWhenShort;
+    final bodyEndsSheet = sheet.footer == null || scrolledFooter != null;
+
+    // The header's and the footer's places are kept while the two are pinned, so
+    // the content between them keeps its state, and a field its focus, as the
+    // keyboard rises.
+    final slivers = GlitchFocusRing.roomForSlivers([
+      _HeaderSliver(
+        child:
+            header == null
+                ? null
+                : Padding(
+                  padding: EdgeInsets.only(bottom: metrics.spacingSm),
+                  child: header,
+                ),
+      ),
+      ...sheet.slivers ?? [SliverToBoxAdapter(child: sheet.body)],
+      SliverToBoxAdapter(
+        child:
+            scrolledFooter == null
+                ? null
+                : Padding(
+                  padding: EdgeInsets.only(top: metrics.spacingSm),
+                  child: FocusTraversalOrder(
+                    order: GlitchContainerFocusOrder.footer,
+                    child: scrolledFooter,
+                  ),
+                ),
+      ),
+    ], metrics);
+
+    return GlitchContainerBody(
+      child: Padding(
+        // Ring room by `GlitchFocusRing.roomForSlivers`: the sheet's content
+        // height is its own, so the room comes out of the gaps around the body
+        // and the budget below; the drawer's box has a fixed height and
+        // overflows into its header's and footer's padding instead.
+        padding: EdgeInsets.fromLTRB(
+          metrics.spacingMd - ringReach,
+          header == null ? metrics.spacingSm - ringReach : 0,
+          metrics.spacingMd - ringReach,
+          // The panel's bottom gap leaves out the footer's room, which is more
+          // than the body's.
+          bodyEndsSheet ? _FooterScroll.roomIn(metrics) - ringReach : 0,
+        ),
+        child: LayoutBuilder(
+          builder:
+              (context, constraints) => GlitchPanelBodyBudget.fromConstraints(
+                // The ring room is not the body's to fill.
+                constraints: constraints.deflate(
+                  EdgeInsets.symmetric(vertical: ringReach),
+                ),
+                child: _FieldUnderHandle(
+                  room: header == null ? null : constraints.maxHeight,
+                  child: _FadingBody(
+                    bodyKey: sheet.bodyKey,
+                    onRefresh: sheet.onRefresh,
+                    scrollController: sheet.scrollController,
+                    // A short body would lose the one row in hand to the fade.
+                    fades: header == null,
+                    slivers: slivers,
+                  ),
+                ),
+              ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The place of a short sheet's header at the top of its scroll. When the header
+/// is pinned again, the scroll moves back by the height it took here, so the
+/// line that stood first in view still does.
+class _HeaderSliver extends SingleChildRenderObjectWidget {
+  const _HeaderSliver({required super.child});
+
+  @override
+  _RenderHeaderSliver createRenderObject(BuildContext context) =>
+      _RenderHeaderSliver();
+}
+
+class _RenderHeaderSliver extends RenderSliverToBoxAdapter {
+  double _extent = 0;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final pastExtent = _extent;
+    _extent = geometry!.scrollExtent;
+    if (child != null || pastExtent == 0 || constraints.scrollOffset == 0) {
+      return;
+    }
+    final scrolled =
+        constraints.precedingScrollExtent + constraints.scrollOffset;
+    geometry = SliverGeometry(
+      scrollOffsetCorrection: -math.min(pastExtent, scrolled),
     );
   }
 }
@@ -341,12 +449,19 @@ class _FooterScroll extends StatelessWidget {
 
   final Widget child;
 
+  /// What the footer's controls draw past their edge at most, the focus ring or
+  /// the primary's hover.
+  static double roomIn(GlitchMetrics metrics) => math.max(
+    GlitchFocusRing.reach(metrics),
+    GlitchEffects.buttonPrimaryHoveredReach * metrics.scale,
+  );
+
   @override
   Widget build(BuildContext context) => _FadeOverMore(
     child: GlitchRevealKeyboardFocus(
       child: SingleChildScrollView(
         primary: false,
-        padding: EdgeInsets.all(GlitchFocusRing.reach(context.tokens.metrics)),
+        padding: EdgeInsets.all(roomIn(context.tokens.metrics)),
         child: child,
       ),
     ),
@@ -354,11 +469,12 @@ class _FooterScroll extends StatelessWidget {
 }
 
 /// A fade into `surface` over the bottom edge of the scrolling [child] while
-/// more of its content lies below.
+/// more of its content lies below and it is [shown].
 class _FadeOverMore extends StatefulWidget {
-  const _FadeOverMore({required this.child});
+  const _FadeOverMore({required this.child, this.shown = true});
 
   final Widget child;
+  final bool shown;
 
   @override
   State<_FadeOverMore> createState() => _FadeOverMoreState();
@@ -406,7 +522,7 @@ class _FadeOverMoreState extends State<_FadeOverMore> {
             child: widget.child,
           ),
         ),
-        if (_moreBelow)
+        if (_moreBelow && widget.shown)
           Positioned(
             left: 0,
             right: 0,
@@ -443,12 +559,14 @@ class _FadingBody extends StatelessWidget {
     required this.bodyKey,
     required this.onRefresh,
     required this.scrollController,
+    required this.fades,
   });
 
   final List<Widget> slivers;
   final Object? bodyKey;
   final Future<void> Function()? onRefresh;
   final ScrollController? scrollController;
+  final bool fades;
 
   static Widget _eased({required bool reduced, required Widget child}) =>
       reduced
@@ -478,6 +596,7 @@ class _FadingBody extends StatelessWidget {
       slivers: slivers,
     );
     return _FadeOverMore(
+      shown: fades,
       child: _eased(
         reduced: reduced,
         child: AnimatedSwitcher(
@@ -507,4 +626,87 @@ class _FadingBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Scrolls the field that holds the caret up to the handle of a short sheet,
+/// which shows it whole with what stands under it: as the caret comes to it and
+/// as the sheet gets shorter, never as the keyboard goes and gives room back.
+/// [room] is the short sheet's scroll height, null while the header is pinned.
+class _FieldUnderHandle extends StatefulWidget {
+  const _FieldUnderHandle({required this.room, required this.child});
+
+  final double? room;
+  final Widget child;
+
+  @override
+  State<_FieldUnderHandle> createState() => _FieldUnderHandleState();
+}
+
+class _FieldUnderHandleState extends State<_FieldUnderHandle> {
+  FocusNode? _revealed;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_focusMoved);
+  }
+
+  @override
+  void didUpdateWidget(_FieldUnderHandle oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final room = widget.room;
+    if (room != null && room < (oldWidget.room ?? double.infinity)) _reveal();
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_focusMoved);
+    super.dispose();
+  }
+
+  void _focusMoved() {
+    if (FocusManager.instance.primaryFocus != _revealed) _reveal();
+  }
+
+  void _reveal() {
+    _revealed = FocusManager.instance.primaryFocus;
+    if (widget.room == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scrollToField();
+    });
+  }
+
+  void _scrollToField() {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused == null ||
+        focused.findAncestorWidgetOfExactType<EditableText>() == null ||
+        focused.findAncestorStateOfType<_FieldUnderHandleState>() != this) {
+      return;
+    }
+    // The box round the text, where the focus is in one.
+    var field = focused;
+    focused.visitAncestorElements((element) {
+      if (element.widget is! GlitchField) return element != context;
+      field = element;
+      return false;
+    });
+    final target = field.findRenderObject()!;
+    final position = Scrollable.of(field).position;
+    final offset =
+        RenderAbstractViewport.of(target).getOffsetToReveal(target, 0).offset -
+        GlitchFocusRing.reach(context.tokens.metrics);
+    unawaited(
+      position.moveTo(
+        offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+        duration:
+            MediaQuery.disableAnimationsOf(context)
+                ? null
+                : GlitchContainerMotion.step,
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
