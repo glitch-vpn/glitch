@@ -104,24 +104,13 @@ class HomeShell extends ConsumerWidget {
     // A press decides in its own tap whether the consent is there.
     ref.listen(vpnConsentProvider, (_, _) {});
 
-    // A chosen mode applies at once to a session that runs or is being
-    // started. While service recovery waits there is none, and the resume reads
-    // the mode when it starts.
     ref.listen(
       preferencesProvider.select(
         (preferences) => preferences.value?.connectionMode,
       ),
       (previous, chosen) {
         if (previous == null || chosen == null || previous == chosen) return;
-        if (ref.read(serviceResumeProvider) != ServiceResumeState.none &&
-            !ref.read(sessionStartProvider).underway) {
-          return;
-        }
-        final home = ref.read(homeControllerProvider.notifier);
-        if (!home.modeStartsSession(chosen)) return;
-        final navigator = Navigator.of(context, rootNavigator: true);
-        final report = connectFailureReporter(context);
-        unawaited(reconnectThroughDisclosure(navigator).then(report));
+        applyChosenMode(context, ref, chosen);
       },
     );
 

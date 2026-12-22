@@ -4222,6 +4222,69 @@ void main() {
       expect(container.read(runningSessionModeProvider), ConnectionMode.proxy);
     });
 
+    test('a VPN that is stopping keeps its word, whatever mode is chosen '
+        'next', () async {
+      await connectedThroughFirstOfTwo();
+      container.listen(statusModeProvider, (_, _) {});
+      await settings().setConnectionMode(ConnectionMode.proxy);
+
+      vpn.emit(VpnStatus.disconnecting);
+      await pumpEventQueue();
+      expect(container.read(statusModeProvider), ConnectionMode.vpn);
+
+      vpn.emit(VpnStatus.disconnected);
+      await pumpEventQueue();
+      expect(container.read(statusModeProvider), ConnectionMode.proxy);
+    });
+
+    for (final (running, chosen) in [
+      (ConnectionMode.proxy, ConnectionMode.vpn),
+      (ConnectionMode.vpn, ConnectionMode.proxy),
+    ]) {
+      test('a ${running.name} being replaced keeps its word until it stops, '
+          'with ${chosen.name} chosen', () async {
+        await settings().setConnectionMode(running);
+        await connectedThroughFirstOfTwo();
+        vpn.emit(VpnStatus.connected);
+        container.listen(statusModeProvider, (_, _) {});
+        await settings().setConnectionMode(chosen);
+        final stop = vpn.replacedStopGate = Completer<void>();
+
+        final change = controller().reconnect();
+        await pumpEventQueue();
+        expect(vpn.replacements, hasLength(1));
+        expect(container.read(statusModeProvider), running);
+
+        vpn.emit(VpnStatus.connecting);
+        await pumpEventQueue();
+        expect(container.read(statusModeProvider), chosen);
+
+        vpn.emit(VpnStatus.connected);
+        await pumpEventQueue();
+        expect(container.read(statusModeProvider), chosen);
+
+        stop.complete();
+        expect(await change, isA<Ok<void, ConnectFailure>>());
+        expect(container.read(statusModeProvider), chosen);
+      });
+    }
+
+    // Android can end the process as soon as the start has answered.
+    test(
+      'a start that has answered has recorded the login of its proxy',
+      () async {
+        await connectedThroughFirstOfTwo();
+        await controller().disconnect();
+        await settings().setConnectionMode(ConnectionMode.proxy);
+        final proxy = (await settings().read()).proxy;
+        vpn.proxyCredentials = proxy.credentials;
+
+        expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+        final recorded = await settings().readConnectedProxy();
+        expect(recorded?.withLoginOf(proxy).credentials, proxy.credentials);
+      },
+    );
+
     for (final granted in [true, false, null]) {
       late int consentReads;
       ProviderContainer withConsent() => makeContainer(

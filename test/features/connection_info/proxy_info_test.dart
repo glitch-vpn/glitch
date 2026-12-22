@@ -19,6 +19,7 @@ import 'package:glitch/features/connection_info/presentation/connection_summary_
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart' as fixtures;
+import '../../support/pressable_height.dart';
 import '../../support/pump_screen.dart';
 
 void main() {
@@ -36,6 +37,14 @@ void main() {
     stats: null,
     ipv4: const AddressReported('198.51.100.43'),
     ipv6: const AddressUnavailable(AddressPhrase.pending),
+  );
+
+  ConnectionInfo infoIn(ConnectionPhase phase) => ConnectionInfo(
+    phase: phase,
+    node: connected.node,
+    stats: null,
+    ipv4: const AddressUnavailable(AddressPhrase.absent),
+    ipv6: const AddressUnavailable(AddressPhrase.absent),
   );
 
   testWidgets('the strip replaces the status with the address', (tester) async {
@@ -120,15 +129,9 @@ void main() {
       settle: false,
       tickersEnabled: true,
       overrides: [
-        connectionInfoProvider(ConnectionSelection.none).overrideWithValue(
-          ConnectionInfo(
-            phase: ConnectionPhase.disconnected,
-            node: connected.node,
-            stats: null,
-            ipv4: const AddressUnavailable(AddressPhrase.absent),
-            ipv6: const AddressUnavailable(AddressPhrase.absent),
-          ),
-        ),
+        connectionInfoProvider(
+          ConnectionSelection.none,
+        ).overrideWithValue(infoIn(ConnectionPhase.disconnected)),
         preferencesProvider.overrideWith(
           (ref) => Stream.value(
             fixtures.preferences(connectionMode: ConnectionMode.proxy),
@@ -167,5 +170,83 @@ void main() {
     expect(find.text(words.proxy.mode.proxy), findsOneWidget);
     expect(find.text(words.connectionInfo.state.connected), findsNothing);
     expect(find.byType(ProxyAddressLink), findsNothing);
+  });
+
+  testWidgets('the strip says that the chosen proxy is not running', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const ConnectionStrip(),
+      mode: ShellMode.desktopAdvanced,
+      size: const Size(1124, 48),
+      // The stored mode arrives by a stream, which live tickers deliver.
+      settle: false,
+      tickersEnabled: true,
+      overrides: [
+        connectionInfoProvider(
+          ConnectionSelection.none,
+        ).overrideWithValue(infoIn(ConnectionPhase.disconnected)),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            fixtures.preferences(connectionMode: ConnectionMode.systemProxy),
+          ),
+        ),
+        connectionPhaseProvider.overrideWithValue(ConnectionPhase.disconnected),
+        runningProxyProvider.overrideWithValue(null),
+      ],
+    );
+    await pumpFrames(tester);
+
+    expect(find.text(words.proxy.systemNotRunning), findsOneWidget);
+    expect(find.text(words.connectionInfo.state.disconnected), findsNothing);
+  });
+
+  testWidgets('the strip says Switching while the server changes', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const ConnectionStrip(),
+      mode: ShellMode.desktopAdvanced,
+      size: const Size(1124, 48),
+      overrides: [
+        connectionInfoProvider(
+          ConnectionSelection.none,
+        ).overrideWithValue(infoIn(ConnectionPhase.switching)),
+        connectionPhaseProvider.overrideWithValue(ConnectionPhase.switching),
+        runningProxyProvider.overrideWithValue(
+          const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+        ),
+      ],
+    );
+
+    expect(find.text(words.home.status.switching), findsOneWidget);
+    expect(find.text(address), findsNothing);
+  });
+
+  // Bounds a golden cannot see.
+  testWidgets('the address on the phone card takes a press 48 high', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const Align(
+        alignment: Alignment.topCenter,
+        child: ConnectionSummaryCard(),
+      ),
+      mode: ShellMode.mobile,
+      overrides: [
+        connectionInfoProvider(
+          ConnectionSelection.none,
+        ).overrideWithValue(connected),
+        connectionPhaseProvider.overrideWithValue(connected.phase),
+        runningProxyProvider.overrideWithValue(
+          const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+        ),
+      ],
+    );
+
+    expect(pressableHeight(tester, find.byType(ProxyAddressLink)), 48);
   });
 }

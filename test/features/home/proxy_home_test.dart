@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
@@ -21,10 +22,12 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
+import 'package:glitch/data/vpn/vpn_service.dart' show ConnectFailure;
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/link_lost.dart';
@@ -41,6 +44,7 @@ import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart' as fixtures;
 import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
+import '../../support/pressable_height.dart';
 import '../../support/tv_harness.dart';
 
 const _password = 'sample-secret-1';
@@ -339,11 +343,73 @@ void main() {
     });
   }
 
-  // A turned or unfolded phone takes the tablet's Home. No golden shows it or the television in a proxy mode.
-  for (final shell in [ShellMode.tablet, ShellMode.television]) {
-    testWidgets('the hero of the ${shell.name} names a running proxy', (
+  // A turned or unfolded phone takes the tablet's Home, which no golden shows in a proxy mode.
+  testWidgets('the tablet names a running proxy', (tester) async {
+    final vpn = FakeVpnService();
+    await pumpHome(
       tester,
-    ) async {
+      mode: ShellMode.tablet,
+      root: const HomeShell(animate: false),
+      overrides: [
+        ...homeOverrides(
+          vpn: vpn,
+          groups: homeGroups(),
+          preferences: proxyPreferences(),
+        ),
+        runningProxyProvider.overrideWithValue(
+          const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+        ),
+      ],
+    );
+    expect(find.text(words.proxy.notRunning), findsOneWidget);
+
+    vpn.emit(VpnStatus.connected);
+    await pumpFrames(tester);
+    expect(find.text(words.connectionInfo.state.connected), findsNothing);
+    expect(find.byType(ProxyAddressLink), findsOneWidget);
+  });
+
+  // Bounds a golden cannot see.
+  for (final (shell, homeStyle, height) in [
+    (ShellMode.mobile, HomeStyle.button, 48),
+    (ShellMode.mobile, HomeStyle.list, 48),
+    (ShellMode.tablet, HomeStyle.button, 48),
+    (ShellMode.desktopSimple, HomeStyle.list, 24),
+  ]) {
+    testWidgets('the address takes a press $height high on the ${shell.name} '
+        'with ${homeStyle.name}', (tester) async {
+      final vpn = FakeVpnService();
+      await pumpHome(
+        tester,
+        mode: shell,
+        root: const HomeShell(animate: false),
+        overrides: [
+          ...homeOverrides(
+            vpn: vpn,
+            groups: homeGroups(),
+            preferences: proxyPreferences(homeStyle: homeStyle),
+          ),
+          homeControllerProvider.overrideWith(
+            () => SelectedHomeController(const SelectedServer(11)),
+          ),
+          runningProxyProvider.overrideWithValue(
+            const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+          ),
+        ],
+      );
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+
+      expect(pressableHeight(tester, find.byType(ProxyAddressLink)), height);
+      await tester.tap(find.byType(ProxyAddressLink));
+      await pumpFrames(tester);
+      expect(find.text(words.deviceLink.address), findsOneWidget);
+    });
+  }
+
+  for (final shell in [ShellMode.mobile, ShellMode.tablet]) {
+    testWidgets('Connect keeps its lower edge over the address on the '
+        '${shell.name}', (tester) async {
       final vpn = FakeVpnService();
       await pumpHome(
         tester,
@@ -360,53 +426,77 @@ void main() {
           ),
         ],
       );
-      expect(find.text(words.proxy.notRunning), findsOneWidget);
-
       vpn.emit(VpnStatus.connected);
       await pumpFrames(tester);
-      expect(find.text(words.connectionInfo.state.connected), findsNothing);
-      expect(find.text(_address), findsOneWidget);
-      expect(
-        find.byType(ProxyAddressLink),
-        shell == ShellMode.tablet ? findsOneWidget : findsNothing,
-      );
+
+      final connect = tester.getRect(find.byType(ConnectButton));
+      final address = tester.getCenter(find.byType(ProxyAddressLink));
+      await tester.tapAt(Offset(address.dx, connect.bottom - 1));
+      await pumpFrames(tester);
+
+      expect(find.text(words.deviceLink.address), findsNothing);
+      expect(vpn.disconnects, 1);
     });
   }
 
-  // Bounds a golden cannot see.
-  for (final (homeStyle, name) in [
-    (HomeStyle.button, 'under the mascot'),
-    (HomeStyle.list, 'on Home with Play'),
-  ]) {
-    testWidgets('the address $name takes a finger 48 high', (tester) async {
-      final vpn = FakeVpnService();
-      await pumpHome(
+  testWidgets('the panel stays while the server changes', (tester) async {
+    final phase = ValueNotifier(ConnectionPhase.connected);
+    addTearDown(phase.dispose);
+    await pumpHome(
+      tester,
+      mode: ShellMode.desktopSimple,
+      root: const HomeShell(animate: false),
+      overrides: [
+        ...homeOverrides(
+          vpn: FakeVpnService(),
+          preferences: proxyPreferences(),
+        ),
+        connectionPhaseProvider.overrideWith((ref) {
+          phase.addListener(ref.invalidateSelf);
+          ref.onDispose(() => phase.removeListener(ref.invalidateSelf));
+          return phase.value;
+        }),
+        runningProxyProvider.overrideWithValue(
+          const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+        ),
+      ],
+    );
+    await tester.tap(find.byType(ProxyAddressLink));
+    await pumpFrames(tester);
+
+    phase.value = ConnectionPhase.switching;
+    await pumpFrames(tester);
+    expect(find.text(words.deviceLink.address), findsOneWidget);
+  });
+
+  // The advanced column at its narrowest, which a larger interface scale gives it.
+  for (final locale in AppLocale.values) {
+    testWidgets('the mode line holds both in ${locale.languageCode} at its '
+        'narrowest', (tester) async {
+      await pumpScreen(
         tester,
-        mode: ShellMode.mobile,
-        root: const HomeShell(animate: false),
+        const Align(alignment: Alignment.topLeft, child: ConnectionModeLine()),
+        mode: ShellMode.desktopAdvanced,
+        size: const Size(184, 200),
+        locale: locale,
+        // One frame lays the line out.
+        settle: false,
         overrides: [
-          ...homeOverrides(
-            vpn: vpn,
-            groups: homeGroups(),
-            preferences: proxyPreferences(homeStyle: homeStyle),
-          ),
+          connectionPhaseProvider.overrideWithValue(ConnectionPhase.connected),
           runningProxyProvider.overrideWithValue(
-            const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+            const SessionProxy(mode: ConnectionMode.systemProxy, port: 10808),
           ),
+          homeCollectingProvider.overrideWithValue(false),
+          linkLostProvider.overrideWithValue(false),
         ],
       );
-      vpn.emit(VpnStatus.connected);
-      await pumpFrames(tester);
+      await tester.pump();
 
-      final center = tester.getCenter(find.byType(ProxyAddressLink));
-      for (final below in [-20.0, 0.0, 20.0]) {
-        await tester.tapAt(center.translate(0, below));
-        await pumpFrames(tester);
-        expect(find.text(words.deviceLink.address), findsOneWidget);
-        await tester.binding.handlePopRoute();
-        await pumpFrames(tester, frames: 16);
-        expect(find.text(words.deviceLink.address), findsNothing);
-      }
+      expect(tester.takeException(), isNull);
+      final line = tester.getRect(find.byType(ConnectionModeLine));
+      final address = tester.getRect(find.text(_address));
+      expect(line.contains(address.topLeft), isTrue);
+      expect(line.contains(address.bottomRight), isTrue);
     });
   }
 
@@ -543,6 +633,58 @@ void main() {
     expect(vpnRow.checked, isTrue);
     expect(proxyRow.checked, isFalse);
   });
+
+  for (final (picked, reconnects) in [
+    (ConnectionMode.proxy, 1),
+    (ConnectionMode.vpn, 0),
+  ]) {
+    testWidgets('picking ${picked.name} over a VPN that a stored proxy did not '
+        'replace asks $reconnects times', (tester) async {
+      final vpn = FakeVpnService();
+      final database = inMemoryStore();
+      final active = ActiveConnection(vpn, SettingsRepository(database));
+      final chosen = proxyPreferences();
+      await tester.runAsync(() async {
+        await active.restored;
+        await active.started([1]);
+        vpn.emit(VpnStatus.connected);
+        active.settled();
+        await active.recorded;
+      });
+      final home = _CountingReconnects();
+      await pumpHome(
+        tester,
+        mode: ShellMode.desktopAdvanced,
+        root: const HomeShell(animate: false),
+        overrides: [
+          ...homeOverrides(
+            vpn: vpn,
+            db: database,
+            active: active,
+            preferences: chosen,
+          ),
+          homeControllerProvider.overrideWith(() => home),
+        ],
+      );
+      final chip = find.descendant(
+        of: find.byType(ConnectionModeLine),
+        matching: find.text(words.proxy.mode.vpn),
+      );
+      await tester.tap(chip);
+      await pumpFrames(tester);
+      await tester.tap(
+        find.widgetWithText(
+          GlitchMenuRow,
+          picked == ConnectionMode.vpn
+              ? words.proxy.mode.vpn
+              : words.proxy.mode.proxy,
+        ),
+      );
+      await pumpFrames(tester);
+
+      expect(home.reconnects, reconnects);
+    });
+  }
 
   testWidgets('the chip shows the stored mode and a listening address', (
     tester,
@@ -686,6 +828,18 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+}
+
+class _CountingReconnects extends HomeController {
+  var reconnects = 0;
+
+  @override
+  Future<Result<void, ConnectFailure>> reconnect({
+    bool consentGranted = false,
+  }) async {
+    reconnects++;
+    return const Ok(null);
+  }
 }
 
 class _RefusingSettings extends SettingsRepository {

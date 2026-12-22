@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 /// the target's own line is lower than its hit area. `GlitchHitArea` reaches
 /// only as far as every parent's bounds do; here the reach is this widget's
 /// bounds, so it wraps the line and the room around it that nothing else takes.
+/// A line near an edge of that room keeps the whole reach: it moves inwards.
 class GlitchTapReach extends SingleChildRenderObjectWidget {
   const GlitchTapReach({required Widget child, super.key})
     : super(child: child);
@@ -49,11 +50,16 @@ class _RenderTapReach extends RenderProxyBox {
         target.getTransformTo(this),
         Offset.zero & target.size,
       );
-      final reach = Rect.fromCenter(
-        center: drawn.center,
-        width: max(drawn.width, target.minimum),
-        height: max(drawn.height, target.minimum),
+      final reachSize = Size(
+        max(drawn.width, target.minimum),
+        max(drawn.height, target.minimum),
       );
+      final reach =
+          Offset(
+            _within(drawn.center.dx, reachSize.width, size.width),
+            _within(drawn.center.dy, reachSize.height, size.height),
+          ) &
+          reachSize;
       if (reach.contains(position)) {
         // The target sees the touch at its centre, wherever it fell.
         final center = target.size.center(Offset.zero);
@@ -68,6 +74,10 @@ class _RenderTapReach extends RenderProxyBox {
     return super.hitTest(result, position: position);
   }
 }
+
+/// A span longer than [room] starts at its edge.
+double _within(double center, double extent, double room) =>
+    (center - extent / 2).clamp(0.0, max(0.0, room - extent));
 
 class _RenderTapReachTarget extends RenderProxyBox {
   _RenderTapReachTarget(this.minimum);

@@ -40,7 +40,7 @@ Future<void> showProxyAccess(BuildContext context) async {
 }
 
 SessionProxy? _listeningProxy(WidgetRef ref, ConnectionMode mode) {
-  if (ref.watch(connectionPhaseProvider) != ConnectionPhase.connected) {
+  if (!ref.watch(connectionPhaseProvider).carriesSession) {
     return null;
   }
   final running = ref.watch(runningProxyProvider);

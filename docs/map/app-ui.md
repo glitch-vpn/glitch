@@ -1112,7 +1112,8 @@ components and the containers, and this file does not repeat them.
   layout growing. It reaches only as far as every parent's own bounds do, since a parent drops a pointer
   outside its size before the child sees it: a row that holds an icon-btn is as tall as the area, and the
   8 a hit area adds on a side lie inside the row's bounds. Where the row cannot grow, `GlitchTapReach` wraps the row
-  with its margins and `GlitchTapReachTarget` the control, and the reach is the wrapper's bounds.
+  with its margins and `GlitchTapReachTarget` the control. The reach stays inside the wrapper's bounds, moving inwards at an
+  edge so that it keeps its size.
 - **A `Tooltip`, a menu or any other `OverlayPortal` stands where its semantics are kept.** The portal's overlay child
   always has a semantics node, and only the anchor's own node names it. Under `ExcludeSemantics` or `excludeSemantics: true`
   there is no such node, and of two portals that merge into one node one loses its name (flutter/flutter#197102). Windows'
@@ -1296,15 +1297,19 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   Home reads its line through `watchHomeStatusLine`: `proxy.notRunning` or `proxy.systemNotRunning` as the whole
   status; the mode before Connecting, Switching, Reconnecting, Disconnecting and an error; and while the proxy runs the
   mode and the address, or the mode alone while the port is not known. The address is an F1 link · code
-  (`ProxyAddressLink`); the television's is text, since its hero has nothing to press but Connect. The link's 48 is
-  higher than the 16 line it stands on, so `GlitchTapReach` around the line and its margins brings a touch to it. Home
-  with Play drops its traffic in a proxy mode.
+  (`ProxyAddressLink`), whose 48 is higher than the 16 line it stands on, so `GlitchTapReach` around the line and its
+  margins brings a touch to it. Home with Play drops its traffic in a proxy mode. The television reads every mode as the
+  VPN, so none of this is drawn there. Info's strip and card say `proxy.notRunning` too, and while the server changes
+  the strip says Switching, with no address.
 - The address opens one panel (`showProxyAccess`), a drawer on a wide shell and a sheet on the phone, with the running
-  address and the login that listener asks for; the panel removes its rows and copy controls when the listener stops.
-  Copy as URL requires known authentication. The password is copied from that panel and is never a tooltip, a
-  notification, a semantics label or a log line. The advanced column ends in the mode chip (`ConnectionModeLine`), which
-  names the mode of the status and checks it in its menu. A pick stores the mode, and the shell that watches the stored
-  mode asks to replace the session. If that is refused, Home still names the session that is up.
+  address and the login that listener asks for; the panel stays through a server change and removes its
+  rows and copy controls when the session ends.
+  Copy as URL requires known authentication and names `http://`: under `socks5://` a program may resolve names itself,
+  past the proxy. The login and the password are drawn in that panel and copied from it, and are never a tooltip, a
+  notification, in the semantics tree or a log line: a screen reader has the row's label and a copy button that names it. The advanced column ends in the mode chip (`ConnectionModeLine`), which
+  names the mode of the status and checks it in its menu; in a column too narrow for both the address stands under it. A pick stores the mode, and the shell that watches the stored
+  mode asks to replace the session. If that is refused, Home still names the session that is up, and picking the
+  stored mode again asks once more (`applyChosenMode`).
 - The live server's row says the mode's word by its green dot in every list (`ConnectedMark`). The tray leads with the
   mode and the address (`tray.proxy`, `tray.systemProxy`) and gives the server's bare name under it, in the menu and in
   the tooltip, where the name is what is shortened (`maximumTrayTooltip`). The Android notification takes the same line as
