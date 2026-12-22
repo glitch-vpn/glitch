@@ -28,7 +28,7 @@
 ## The screen (HS1–HS8, HP1, HP2)
 
 - While the switch is on, the rail shows a wifi_tethering item before Settings (K2), in simple and in
-  advanced; it opens the screen. The layout is a settings page: a column of 640 at the left, an inset of 24,
+  advanced; it opens the screen. The layout is a settings page: a column of 656 at the left, an inset of 16 (K2),
   F19 blocks 24 apart; in simple, the status bar at the bottom, as everywhere. No title, as on Home and Info:
   the rail item names the place.
 - The first block is the hotspot itself: a state row, then the network as one F19 facts row. The state row is

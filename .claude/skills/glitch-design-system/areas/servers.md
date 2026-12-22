@@ -409,7 +409,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   Rejected: «Connecting…» (the notification's word; the status under the button has no ellipsis).
 - **K12 table:** over it the search with its two icon-btns (K5) and the K5 head. Columns: Server 208 (flag 16,
   gap 8, name in row-title), ping 56 to the right, Protocol 120, Updated 80 to the right in code-s `muted-fg`,
-  an actions cell 64 (`TABLE_ACTIONS`: the star 24, 8 after it the ⋮ 32); gap 24, padding 0 16 0 8 — 648 inside the 672 column: 8 + 208 + 56 + 120 + 80 + 64 + 4 × 24 + 16 = 648.
+  an actions cell 64 (`TABLE_ACTIONS`: the star 24, 8 after it the ⋮ 32); gap 24, padding 0 16 0 8 — 648 inside the 680 column: 8 + 208 + 56 + 120 + 80 + 64 + 4 × 24 + 16 = 648.
   **Column widths (B-0436):** the edge of ping, Protocol and Updated can be dragged in the head. The handle is
   in the 24 gap before the column: a 24 × 24 zone of the head with a 1 × 12 hairline centred on the line —
   `border` at rest, `muted-fg` under the pointer, `fg` while dragging; the cursor on it is `col-resize`.

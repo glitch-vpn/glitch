@@ -130,7 +130,7 @@ XP.screens.TB10 = () => (
 // TB11 Settings › Interface: the sections in the lead, the phone's INTERFACE block in the 640 column.
 XP.screens.TB11 = () => (
   <TabletSettings section="interface">
-    <InterfaceGroup column={SETTINGS_COLUMN} />
+    <InterfaceGroup column={TABLET_SETTINGS_COLUMN} />
   </TabletSettings>
 );
 // TB12 Settings › Routing, Standard: the phone's Routing screen as a section, the column scrolling on its own.
@@ -150,7 +150,7 @@ XP.screens.TB13 = () => (
       </RightDrawer>
     }
   >
-    <InterfaceGroup column={SETTINGS_COLUMN} />
+    <InterfaceGroup column={TABLET_SETTINGS_COLUMN} />
   </TabletSettings>
 );
 

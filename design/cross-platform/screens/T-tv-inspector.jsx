@@ -36,7 +36,7 @@ function TvInspectorBody({ recording, time, count, rows = [], focus = null, tabF
         {tabFocus === null ? tabs : <TvSegmentFocus index={tabFocus} width={72}>{tabs}</TvSegmentFocus>}
         <TvRecordingControl recording={recording} time={time} count={count} focus={focus === 'recording'} />
       </div>
-      <div style={{ margin: '0 -8px', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ '--record-pad': '16px', margin: '0 -16px', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         <InspectorTable rule={false} resizable={false} rows={idle ? [] : rows.slice(-TV_INSPECTOR_ROWS)} />
       </div>
     </div>

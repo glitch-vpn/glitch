@@ -134,13 +134,14 @@ UIKIT.cards.F14 = () => (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>drawer · 200 / 200ms</span>
         <div style={{ position: 'relative', width: 240, height: 152, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden' }}>
-          <div style={{ height: 12, background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)' }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'var(--surface)' }} />
           <div style={{ position: 'absolute', left: 0, top: 12, bottom: 12, width: 20, background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, paddingTop: 4 }}>
             <div style={{ width: 12, height: 12, borderRadius: 4, background: 'var(--accent-blue)' }} />
             <div style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
             <div style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
           </div>
-          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, background: 'var(--surface)', boxShadow: 'inset 0 1px 0 0 var(--border)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
+          <div style={{ position: 'absolute', left: 20, right: 0, top: 12, bottom: 12, borderRadius: '4px 0 0 4px', background: 'var(--bg)' }} />
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
             <div style={{ width: 16, height: 3, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
             <div style={{ width: 28, height: 3, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
           </div>
@@ -154,9 +155,9 @@ UIKIT.cards.F14 = () => (
             <div style={{ width: '60%', height: 5, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
             <div style={{ width: '70%', height: 5, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
           </div>
-          <div style={{ position: 'absolute', left: 20, top: 12, right: 0, bottom: 12, background: 'var(--overlay)', animation: 'ct-d-drawer-scrim 4s cubic-bezier(0.32,0.72,0,1) infinite' }} />
+          <div style={{ position: 'absolute', left: 20, top: 12, right: 0, bottom: 12, borderRadius: '4px 0 0 4px', background: 'var(--overlay)', animation: 'ct-d-drawer-scrim 4s cubic-bezier(0.32,0.72,0,1) infinite' }} />
           <div style={{ position: 'absolute', top: 12, right: 0, bottom: 12, width: 144, display: 'flex' }}>
-            <div style={{ flex: '1', minWidth: 0, background: 'var(--surface)', boxShadow: 'inset 1px 0 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 4, animation: 'ct-d-drawer 4s cubic-bezier(0.32,0.72,0,1) infinite' }}>
+            <div style={{ flex: '1', minWidth: 0, background: 'var(--surface)', boxShadow: 'inset 1px 1px 0 0 var(--border),inset 0 -1px 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 4, animation: 'ct-d-drawer 4s cubic-bezier(0.32,0.72,0,1) infinite' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <div style={{ width: 56, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                 <div style={{ flex: '1' }} />
@@ -177,13 +178,14 @@ UIKIT.cards.F14 = () => (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>dialog over a drawer</span>
         <div style={{ position: 'relative', width: 240, height: 152, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden' }}>
-          <div style={{ height: 12, background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)' }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'var(--surface)' }} />
           <div style={{ position: 'absolute', left: 0, top: 12, bottom: 12, width: 20, background: 'var(--surface)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, paddingTop: 4 }}>
             <div style={{ width: 12, height: 12, borderRadius: 4, background: 'var(--accent-blue)' }} />
             <div style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
             <div style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
           </div>
-          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, background: 'var(--surface)', boxShadow: 'inset 0 1px 0 0 var(--border)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
+          <div style={{ position: 'absolute', left: 20, right: 0, top: 12, bottom: 12, borderRadius: '4px 0 0 4px', background: 'var(--bg)' }} />
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 12, display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
             <div style={{ width: 16, height: 3, borderRadius: 999, background: 'var(--accent-green)', flexShrink: '0' }} />
             <div style={{ width: 28, height: 3, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
           </div>
@@ -197,9 +199,9 @@ UIKIT.cards.F14 = () => (
             <div style={{ width: '60%', height: 5, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
             <div style={{ width: '70%', height: 5, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
           </div>
-          <div style={{ position: 'absolute', left: 20, top: 12, right: 0, bottom: 12, background: 'var(--overlay)' }} />
+          <div style={{ position: 'absolute', left: 20, top: 12, right: 0, bottom: 12, borderRadius: '4px 0 0 4px', background: 'var(--overlay)' }} />
           <div style={{ position: 'absolute', top: 12, right: 0, bottom: 12, width: 144, display: 'flex' }}>
-            <div style={{ flex: '1', minWidth: 0, background: 'var(--surface)', boxShadow: 'inset 1px 0 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ flex: '1', minWidth: 0, background: 'var(--surface)', boxShadow: 'inset 1px 1px 0 0 var(--border),inset 0 -1px 0 0 var(--border)', padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: 4 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <div style={{ width: 56, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                 <div style={{ flex: '1' }} />

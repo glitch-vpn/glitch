@@ -94,13 +94,14 @@ const LIST_GAP = 'calc(var(--control) - 32px)';
 // desktop (--round-card).
 const CARD = { boxSizing: 'border-box', borderRadius: 'var(--round-card)', background: 'var(--surface)', color: 'var(--fg)', minWidth: 0 };
 const SET_SURFACE = { background: 'var(--surface)' };
-// The desktop Settings pages — General, Connection, Routing in Standard, About — are one 640 column at the
-// page's left edge, in the simple and the advanced window alike.
-const SETTINGS_COLUMN = 640;
-const DESKTOP_ADVANCED_BODY = 1072;
+// The desktop Settings pages — General, Connection, Routing in Standard, About — are one 656 column at the
+// page's left edge, in the simple and the advanced window alike: the simple window's body less 16 either side.
+const SETTINGS_COLUMN = 656;
+// The advanced window's body less the same 16 either side.
+const DESKTOP_ADVANCED_BODY = 1092;
 const PHONE_COLUMN = 358;
 const SET_DRAWER_BODY = 504;
-const STAGE_SIMPLE = SETTINGS_COLUMN + 48;
+const STAGE_SIMPLE = SETTINGS_COLUMN + 32;
 
 const stageFor = (width, child, padding = 16, height) => (
   <Stage width={width} height={height} padding={padding}>

@@ -3,19 +3,19 @@
 ## Tabs
 
 - The tabs are K14 segments (Segmented tabs): one row in a surface3 ring of 1px, radius 8, a tab of 32 (--tab), padding 0 12,
-  an icon of 16 and a label of 14/20, 8 apart (Tektur stays on the tabs); the row is as wide as the labels, inset 24 from the left.
+  an icon of 16 and a label of 14/20, 8 apart (Tektur stays on the tabs); the row is as wide as the labels, inset 16 from the left.
   A label is never cut: when the labels do not fit whole in the body (simple with a panel open), the tabs show
   icons only (32×32, --tab), and the label is the tooltip and the aria-label; as soon as there is room, the icon and the label return.
 - The selected one is the K14 green plate: an accent-bg-green fill, the icon and the label accent-green; the others strong-muted, and under
   the pointer a surface2 fill. The same component on the Info page (Logs, Routing Inspector).
-- The tab strip is 40: the row centred, padding 4 24 — the page's side inset; there is no line under the strip — the row is itself one
-  sign. On the settings pages (clear) there is an inset of 12 under the window header (--spacing-sm, the page's own inset; the Info
-  page's strip has none). Simple has no Connection tab.
+- The tab strip is 40: the row centred, padding 4 16 — the page's side inset; there is no line under the strip — the row is itself one
+  sign. On the settings pages (clear) there is an inset of 12 under the window header, so the tabs stand 16 from it, as from the left (K2); the Info
+  page's strip has none. Simple has no Connection tab.
 
 ## Desktop rows
 
-- The pages General, Connection, Routing and About are one column of 640 at the left edge, in simple and in advanced, with a page inset of
-  24. Each section is one F19 group block (`SettingsGroup`, a surface fill, no ring, radius 8): rows of 40, 48 with a
+- The pages General, Connection, Routing and About are one column of 656 at the left edge, in simple and in advanced, with a page inset of
+  16 at the sides and 24 under the tabs. Each section is one F19 group block (`SettingsGroup`, a surface fill, no ring, radius 8): rows of 40, 48 with a
   second line (density desktop, padding 4 12), and between them a border line inset 12. The control sits at the row's right inset
   — 12 from the block's edge: a toggle, segments, theme tiles, a dropdown; a tall control (the scale) grows its own
   row.

@@ -2,7 +2,7 @@
 
 ## Level and toolbar
 
-- The toolbar is one strip of 48, padding 0 24, a border line along the bottom; every control is 32, on one axis, 12 apart: «Log level», label
+- The toolbar is one strip of 48, padding 0 16, a border line along the bottom; every control is 32, on one axis, 12 apart: «Log level», label
   muted-fg, and Segmented K14 «Off | Errors | Info | Debug» at a height of 32, an F2 compact search «Search logs» on all the width
   left, a ghost icon-btn pause in a box of 32, F1 secondary 32 «Clear» with delete_forever, a ghost icon-btn share in a box of 32.
 - The levels are setLogsVerbosity: Off −1 (the default: no logs), Errors 0, Info 1 (with warnings), Debug 2. The selected one
@@ -14,9 +14,9 @@
 ## Table
 
 - A header of 24, overline muted-fg, a border line along the bottom: Time 88 · Level 56 · Component 136 · Message — the rest; gap 24,
-  padding 0 16, as the rows. The table is inset 8 from the edges: the rows' text sits on the toolbar's inset of 24, and a row's fill does not
-  meet the edge. On TV there is no Component column (K35, TV32): the message needs the width, and the component goes with «Send».
-- A row of 32, padding 0 16, radius 12, code-s, each value one line with an ellipsis: the time muted-fg, the level as
+  padding 0 8, as the rows. The table is inset 16, the page's: a row's fill stands under the toolbar's controls, edge to edge,
+  and its text 8 inside it, as in the servers table (K12). On TV there is no Component column (K35, TV32): the message needs the width, and the component goes with «Send».
+- A row of 32, padding 0 8, radius 12, code-s, each value one line with an ellipsis: the time muted-fg, the level as
   the core writes it, in lowercase and in its own colour — error danger, warning accent-yellow, info accent-blue, debug
   strong-muted; the component strong-muted, the message fg.
 - The rows sit one under another with no gap, on bg, no zebra; hover is surface; the selected one is a surface3 fill with no ring, and under

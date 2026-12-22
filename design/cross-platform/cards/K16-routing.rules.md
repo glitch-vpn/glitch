@@ -92,7 +92,7 @@
 
 ## Advanced
 
-- The groups column is 256 between insets of 24, with a border line on the right. At the top, the settings
+- The groups column is 256 between insets of 16, with a border line on the right. At the top, the settings
   outside the groups, as column rows with padding 0 12 (the controls end where the groups' toggles end): Catch
   All 40 with direct | proxy, Enable FakeIp — the label, under it the description (it wraps, and it is not cut),
   a checkbox. 12 below, a border separator of 1px, and 12 below that, the groups.

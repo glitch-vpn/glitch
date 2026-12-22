@@ -1,6 +1,6 @@
 // Area: notify | HS1–HS8, HP1, HP2 · The Wi-Fi hotspot's frames on the desktop, simple and advanced; Windows only. The rail
 // carries the hotspot's screen while its switch in Settings › Connection is on (K15, frames NS14, NS15, NP36); the
-// screen is a settings-like page in the 640 column (K37), with the bottom-status-bar under it on simple. Its panels —
+// screen is a settings-like page in the 656 column (K37), with the bottom-status-bar under it on simple. Its panels —
 // the network's and Share Wi-Fi — are F12 drawers over the screen itself.
 
 // The window: header, the rail with the hotspot's screen active, the page; simple keeps its status bar, which reads
@@ -9,13 +9,11 @@ function HotspotWindow({ advanced = false, connected = true, drawer, children })
   return (
     <div style={FILL}>
       <WinHeader />
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-        <Rail active="hotspot" mode={advanced ? 'advanced' : 'simple'} hotspot />
+      <DesktopBody rail={<Rail active="hotspot" mode={advanced ? 'advanced' : 'simple'} hotspot />} footed={!advanced} drawer={drawer}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <SettingsPage>{children}</SettingsPage>
+          <SettingsPage padding={`${CONTENT_INSET} ${CONTENT_INSET} var(--spacing-lg)`}>{children}</SettingsPage>
         </div>
-        {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
-      </div>
+      </DesktopBody>
       {!advanced && <StatusBar variant="desktop-collapsed" connected={connected} />}
     </div>
   );

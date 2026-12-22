@@ -18,8 +18,8 @@ empty home (K3).
 Shell cards, from flow S's K-card rules:
 
 
-- **K2 rail:** 56 wide, full height under the window header, padding 8; `surface`, a `border` line at
-  the right, no blur. Advanced has three destinations (home, `mobiledata_arrows` Info, settings), simple
+- **K2 rail:** 56 wide, full height under the window header, padding 8; `surface`, no line,
+  no blur. Advanced has three destinations (home, `mobiledata_arrows` Info, settings), simple
   two (home, settings; simple has no Info screen, a move to simple from Info opens home). On Windows, while the Wi-Fi hotspot's switch is on (K15), one more item, `wifi_tethering`, stands before settings (K37, flow H): three in simple, four in advanced. Items are 40
   squares, radius 8, 8 apart, icon 24; active — a `surface2` fill and the icon `accent-green`, inactive
   — the icon `fg`; no ring. The rail does not expand: no labels, always 56. At the bottom, 8 in, centred, the
@@ -27,6 +27,14 @@ Shell cards, from flow S's K-card rules:
   (`enable-light`: `main-dark-theme` and `light_mode`; `enable-dark`: `main-light-theme` and
   `dark_mode`; those two colours do not depend on the active theme). On the phone the F5 bottom
   navigation stands in a 120 container instead, always three items.
+- **The shell and the content's panel** (K2's rules; `DesktopBody` in `system/shell-layout.jsx`; #904, the person, 2026-12-22): on the
+  desktop the window header, the rail and Standard's status bar are one `surface` with no line between them or towards the content.
+  The content is a `bg` panel, its corner rounded at `--round-dialog` 16 where two of them meet: the top left always, the bottom left over
+  the status bar. Every screen of both modes stands 16 from the panel's top, left and right (`CONTENT_INSET`); 24 stays between
+  a tab strip and the page's first block. Exceptions: the centred Homes, and the advanced Home's details column with its own 16. Scrolling
+  content fades into `bg`, 36, over the status bar while there is more below (`OverStatusBar`), and under the header on a page with no
+  strip (K37); not at the window's edge in Advanced. A drawer's scrim is cut by the corners, and its line goes on along the
+  header and the status bar.
 - **K9 status** (with the kill switch holding and no tunnel up, one more line, «Internet blocked by kill switch»: Flow S step 29, SS36–SS38, SP28, SM54; `areas/settings.md`, K15): desktop simple — under the mascot, centred: the status in body-s `muted-fg`, 8 under
   it the server's name in headline 20/28 `fg`; mobile — «Connected» in body-s `muted-fg`, 8 on the
   timer code-s `accent-green`, 8 under it the name in headline, 8 under that the traffic in code-s

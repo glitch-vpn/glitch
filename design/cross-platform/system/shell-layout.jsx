@@ -6,12 +6,66 @@
 // ── The boxes overlays stand in ──
 const FILL = { position: 'relative', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--bg)', color: 'var(--fg)', overflow: 'hidden' };
 
-// The right drawer's placement, the same in both desktop modes: the box is the window body right of
-// the rail, and the panel runs its full height, from the top bar's bottom edge to the status bar or
-// the window's bottom edge. The drawer's own scrim covers the body left of the panel.
-const DRAWER_BOX = { position: 'absolute', left: 'var(--rail)', top: 0, right: 0, bottom: 0, display: 'flex' };
+// ── The desktop's body: the rail and the content's panel ──
 
-// The simple window is 744 wide: settings' 640 column whole between the rail's 56 and 24 either side.
+// How far the content stands from its panel's top and left edges, the same on every desktop screen (K2).
+const CONTENT_INSET = 'var(--spacing-md)';
+
+// The window header, the rail and Standard's status bar are one surface with no line towards the content, which is a bg
+// panel on it. The panel's corner is rounded where two of them meet: the top left, and with a status bar under it
+// (`footed`) the bottom left.
+// drawer: the F12 drawer, the same in both desktop modes. It fills the panel, which cuts its scrim by the corner, and
+// stands on the shell's own surface, so its line goes on along the edges it shares with the shell: the header's, and the
+// status bar's.
+// Content scrolling over the status bar fades into bg while there is more below (OverStatusBar): a surface card cut by a
+// surface bar with no line between them would read as one with it.
+const PanelFooted = React.createContext(false);
+
+function DesktopBody({ rail, footed = false, drawer, children }) {
+  return (
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', background: 'var(--surface)' }}>
+      {rail}
+      <div
+        style={{
+          position: 'relative',
+          flex: 1,
+          minWidth: 0,
+          display: 'flex',
+          overflow: 'hidden',
+          background: 'var(--bg)',
+          borderRadius: `var(--round-dialog) 0 0 ${footed ? 'var(--round-dialog)' : 0}`,
+          '--drawer-top-line': '1px',
+          '--drawer-foot-line': footed ? '1px' : '0px',
+        }}
+      >
+        <PanelFooted.Provider value={footed}>{children}</PanelFooted.Provider>
+        {drawer && <div style={{ position: 'absolute', inset: 0, display: 'flex' }}>{drawer}</div>}
+      </div>
+    </div>
+  );
+}
+
+// The fade at the foot of the scrolling box `scroller`, over Standard's status bar alone, while rows hide below: the lists'
+// own (MoreBelow, 36), laid over the box by its parent, which is positioned.
+function OverStatusBar({ scroller }) {
+  const footed = React.useContext(PanelFooted);
+  const [more, setMore] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!footed || !el) return undefined;
+    const measure = () => setMore(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+    measure();
+    const timer = setTimeout(measure, 250);
+    el.addEventListener('scroll', measure);
+    return () => {
+      clearTimeout(timer);
+      el.removeEventListener('scroll', measure);
+    };
+  });
+  return footed && more ? <MoreBelow /> : null;
+}
+
+// The simple window is 744 wide: settings' 656 column whole between the rail's 56 and 16 either side.
 const SIMPLE_WINDOW = 744;
 // The drawer leaves the simple window a 152 scrim (744 − rail 56 − panel 536), and the home body is not
 // narrowed to it: it keeps its width and slides left, by what centres its content (the select button's
@@ -54,18 +108,16 @@ function ScrolledToEnd({ short = 0, children }) {
 
 // No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and
 // centres the mascot and the empty state in it.
-// drawer: the F12 drawer at DRAWER_BOX. With it the body keeps its width and slides left by
+// drawer: the F12 drawer. With it the body keeps its width and slides left by
 // SIMPLE_SLIDE, the empty state whole, its button too; what the strip does not hold lies under the
 // panel. dialog: an F13 dialog over everything under the top bar.
 function SimpleHome({ drawer, dialog }) {
   return (
     <div style={FILL}>
       <WinHeader blocked={Boolean(dialog)} />
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-        <Rail active="home" mode="simple" />
+      <DesktopBody rail={<Rail active="home" mode="simple" />} drawer={drawer}>
         <div
           style={{
-            marginLeft: 8,
             transform: drawer ? `translateX(-${SIMPLE_SLIDE}px)` : undefined,
             flex: 1,
             minWidth: 0,
@@ -80,23 +132,21 @@ function SimpleHome({ drawer, dialog }) {
           <ConnectBtn dimmed />
           <EmptyState layout="desktop" />
         </div>
-        {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
-      </div>
+      </DesktopBody>
       {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
     </div>
   );
 }
 
-// drawer: the same F12 drawer as simple, at DRAWER_BOX; its scrim lies over the servers table, and
+// drawer: the same F12 drawer as simple; its scrim lies over the servers table, and
 // the details column stays drawn under the panel.
 function AdvancedHome({ drawer }) {
   return (
     <div style={FILL}>
       <WinHeader />
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-        <Rail active="home" />
-        <div style={{ marginLeft: 8, flex: 1, minWidth: 0, display: 'flex' }}>
-          <div style={{ width: SERVERS_TABLE, flexShrink: 0, boxSizing: 'border-box', padding: 'var(--spacing-sm)', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', boxShadow: TABLE_RULE }}>
+      <DesktopBody rail={<Rail active="home" />} drawer={drawer}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex' }}>
+          <div style={{ width: SERVERS_TABLE, flexShrink: 0, boxSizing: 'border-box', padding: CONTENT_INSET, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', boxShadow: TABLE_RULE }}>
             <Field type="search" />
             <ServersTableHead />
             <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -112,8 +162,7 @@ function AdvancedHome({ drawer }) {
             <ModeLine />
           </div>
         </div>
-        {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
-      </div>
+      </DesktopBody>
     </div>
   );
 }
@@ -148,7 +197,9 @@ function Stage({ width, height, padding = 0, platform, children, style }) {
 
 Object.assign(window, {
   FILL,
-  DRAWER_BOX,
+  CONTENT_INSET,
+  DesktopBody,
+  OverStatusBar,
   SIMPLE_WINDOW,
   SIMPLE_SLIDE,
   DESKTOP_DIALOG_BOX,

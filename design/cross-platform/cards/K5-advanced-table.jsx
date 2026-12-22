@@ -2,12 +2,12 @@
 // connection details. Its rules: K5-advanced-table.rules.md.
 
 // ── Advanced: servers-table head and details ──
-// Advanced 1180: rail 56 + gap 8 + servers table 672 + the details column, which takes the rest (444;
+// Advanced 1180: rail 56 + servers table 680 + the details column, which takes the rest (444;
 // its content stays 392 at padding 16).
-const SERVERS_TABLE = 672;
+const SERVERS_TABLE = 680;
 const ADVANCED_COLUMN = 392;
 
-// The table column's right rule is inset, so the column keeps 648 inside its padding 12.
+// The table column's right rule is inset, so the column keeps 648 inside its padding 16.
 const TABLE_RULE = 'inset -1px 0 0 0 var(--border)';
 
 // The actions cell every server line keeps at its end (K12): the favourite, a dense icon-btn 24, and 8 after it the
@@ -174,13 +174,13 @@ XP.specs.K5 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="top of servers-table — F2 search (UI-kit), two icon-btn, the header, 648">
-        <Stage width={672} padding={12} platform="desktop" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Stage width={SERVERS_TABLE} padding={16} platform="desktop" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <ServersToolbar />
           <ServersTableHead />
         </Stage>
       </Specimen>
       <Specimen caption="the toolbar — Ping all runs: pulse is F1's stop, «Stop ping, 1,800 of 4,241» (proposal #725), 648">
-        <Stage width={672} padding={12} platform="desktop">
+        <Stage width={SERVERS_TABLE} padding={16} platform="desktop">
           <ServersToolbar pinging />
         </Stage>
       </Specimen>

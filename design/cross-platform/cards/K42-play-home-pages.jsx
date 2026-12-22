@@ -84,8 +84,8 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
   );
 }
 
-// The desktop's Standard window: the window header and the rail as they are, the page at 24 from the rail and the
-// window's edge, the K4 bar at the bottom as in Standard. The status heads the page with Play at its left; under it the
+// The desktop's Standard window: the window header and the rail as they are, the page at 16 from the rail, the
+// header and the window's edge, the K4 bar at the bottom as in Standard. The status heads the page with Play at its left; under it the
 // TV Home's servers part at the remote's density in a mouse's hands (`pointer`): at the left the search across every
 // server over the providers' tree, the open provider's countries under it; at the right the head with ⋮, Auto with
 // Update and Ping all beside it, and the servers. `hover` lights a row under the pointer: its ★ and ping come up, as under
@@ -93,16 +93,15 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // the results in the servers' place, or, `search` 'none', nothing found. `playFocus` puts the keyboard's focus on Play,
 // `playHover` the pointer. `provider`, `tiles`, `facts` and `allowance` put another sample in the tree, the open provider's
 // head and K4's bar, where a frame's sample is not the page's own (K52).
-const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 48;
+const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 32;
 
 function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn' }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   return (
     <div style={FILL}>
       <WinHeader />
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-        <Rail active="home" mode="simple" />
-        <div style={{ flex: 1, minWidth: 0, minHeight: 0, boxSizing: 'border-box', padding: '16px var(--spacing-lg) 0', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', overflow: 'hidden' }}>
+      <DesktopBody rail={<Rail active="home" mode="simple" />} footed>
+        <div style={{ flex: 1, minWidth: 0, minHeight: 0, boxSizing: 'border-box', padding: `${CONTENT_INSET} ${CONTENT_INSET} 0`, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', overflow: 'hidden' }}>
           <PlayStatusHead layout="desktop" state={state} name={connected || selected} play={state === 'collecting' ? { disabled: true } : { state, focus: playFocus, hover: playHover }} mode={mode} />
           <TvDensity.Provider value={{ name: 'pointer', main: STANDARD_COLUMN, lead: 0, mascot: 0 }}>
             <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 'var(--spacing-md)' }}>
@@ -131,7 +130,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
             </div>
           </TvDensity.Provider>
         </div>
-      </div>
+      </DesktopBody>
       <StatusBar variant="desktop-collapsed" connected={state === 'connected'} allowance={allowance} />
     </div>
   );

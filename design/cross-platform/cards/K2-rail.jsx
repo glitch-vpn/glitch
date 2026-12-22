@@ -61,7 +61,6 @@ function Rail({ active = 'home', mode = 'advanced', themeTarget = 'light', hotsp
         alignItems: 'center',
         gap: 'var(--spacing-xs)',
         background: 'var(--surface)',
-        borderRight: '1px solid var(--border)',
         flexShrink: 0,
       }}
     >
@@ -119,8 +118,28 @@ function MobileNav({ active = 'home', floating = false }) {
   );
 }
 
+// The shell with a stand-in for a page's first block, 16 from the panel's top and left.
+const ShellSpecimen = ({ advanced = false, drawer }) => (
+  <Stage width={480} height={320} platform="desktop" style={{ borderRadius: 'var(--round-dialog)' }}>
+    <div style={FILL}>
+      <WinHeader />
+      <DesktopBody rail={<Rail mode={advanced ? 'advanced' : 'simple'} />} footed={!advanced} drawer={drawer}>
+        <div style={{ flex: 1, padding: CONTENT_INSET }}>
+          <div style={{ height: 'var(--control)', borderRadius: 'var(--round-control)', background: 'var(--surface2)' }} />
+        </div>
+      </DesktopBody>
+      {!advanced && <div style={{ height: 48, flexShrink: 0, background: 'var(--surface)' }} />}
+    </div>
+  </Stage>
+);
+
 XP.specs.K2 = () => (
   <Spec>
+    <div style={{ display: 'flex', gap: 24 }}>
+      <Specimen caption="the shell and the content's panel · Standard — two corners, the status bar at the foot"><ShellSpecimen /></Specimen>
+      <Specimen caption="Advanced — one corner"><ShellSpecimen advanced /></Specimen>
+      <Specimen caption="Standard, a drawer open — the scrim cut by the corners, the line along the shell"><ShellSpecimen drawer={<div style={{ flex: 1, display: 'flex' }}><div style={{ flex: 1, background: 'var(--overlay)' }} /><div style={{ width: 256, background: 'var(--surface)', boxShadow: DRAWER_LINE }} /></div>} /></Specimen>
+    </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
         columns={['advanced', 'simple']}
@@ -150,7 +169,7 @@ XP.specs.K2 = () => (
         rows={[{ label: 'quick-theme-toggler', cells: [<QuickThemeToggler target="light" />, <QuickThemeToggler target="dark" />] }]}
       />
     </div>
-    <SpecRules columns={3} rules={rulesFrom('cards/K2-rail.rules.md')} />
+    <SpecRules columns={4} rules={rulesFrom('cards/K2-rail.rules.md')} />
   </Spec>
 );
 

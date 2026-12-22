@@ -2,8 +2,8 @@
 
 ## The advanced strip
 
-- Under the window's header, the full width of the body 1124 (1180 − the rail's 56): height 40 — the desktop's grid
-  of 32, padding 0 24, slots 24 apart on one axis, a border line of 1px along the bottom. No vertical lines and no
+- Under the window's header, the full width of the body 1124 (1180 − the rail's 56): height 48, padding 0 16 —
+  its line of 16 stands 16 under the header, as far as from the left (K2) — slots 24 apart on one axis, a border line of 1px along the bottom. No vertical lines and no
   separator marks between the slots.
 - The slots: a flag 16×12, the server's name in body-s fg and the country in body-s muted-fg, 8 apart; avg_time 12
   and the session's time in code-s; «IPv4» and «IPv6» — each its own slot, a label-s muted-fg label 8 before the
@@ -17,13 +17,13 @@
 ## The strip in the simple window (approved 2026-12-02 B-0632)
 
 - In the simple window Info stands in a body of 688 (744 − the rail's 56), and one line of slots does not fit:
-  without the server's name the slots and their gaps take about 820. The strip becomes two lines of 24 (padding 8
-  24, height 64, a border line along the bottom). The first is the server, the time, the protocol, the traffic and
+  without the server's name the slots and their gaps take about 820. The strip becomes two lines of 24 (padding 12
+  16, height 72, a border line along the bottom). The first is the server, the time, the protocol, the traffic and
   the status, in the one line's order. The second is IPv4 and IPv6 alone, from the strip's left edge. The threshold
   is the width: where one line holds every slot whole, the strip is one line (the Table window, 1124).
 - Why the addresses go down: an address is a value one checks by eye, and it is not cut with an ellipsis (F2,
   «Width and wrapping»). An IPv6 can run to 39 characters (about 280). On their own line both addresses are whole
-  even in the worst case (about 480 of 640). The first line, with the other slots, keeps about 170 for the
+  even in the worst case (about 480 of 656). The first line, with the other slots, keeps about 185 for the
   server's name, and the name yields with an ellipsis, as always. The specimen: K22, «688 — the longest IPv6».
 - It follows the approved «short desktop toolbar» (K24, B-0577) on the same page: what does not fit on one line
   wraps to a second line at the full width. The threshold is the width, not the language or the scale.
@@ -31,7 +31,7 @@
   come here to read it. Dropping the addresses from the strip in simple — the same page loses what it is opened
   for during support. Addresses in a tip over the server — a value one copies, hidden behind a hover. A strip that
   scrolls sideways — nothing on the page scrolls sideways. Traffic on the second line with the addresses — with
-  the longest IPv6 the line does not fit (about 655 of 640).
+  the longest IPv6 the line has nothing left (about 655 of 656).
 
 ## Addresses and status
 

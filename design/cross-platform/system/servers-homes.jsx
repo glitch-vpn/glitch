@@ -11,7 +11,7 @@ const SEARCH_ALL = 'Search by name, protocol or country';
 const MASCOT_TOP = 82;
 const SELECT_BUTTON_WIDTH = 361;
 
-// drawer: the F12 drawer at DRAWER_BOX, above the status bar. The body keeps its width and slides left
+// drawer: the F12 drawer, above the status bar. The body keeps its width and slides left
 // by SIMPLE_SLIDE, as SimpleHome does: the stack stays whole, the select button too, and what the 152
 // scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30). With Power Comet as
 // Connect (K40) the stack is shorter than the mascot's and stands in the body's centre, so the window is not half empty.
@@ -24,11 +24,9 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
   return (
     <div style={FILL}>
       <WinHeader unread={unread} blocked={Boolean(dialog)} />
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-        <Rail active="home" mode="simple" />
+      <DesktopBody rail={<Rail active="home" mode="simple" />} footed drawer={drawer}>
         <div
           style={{
-            marginLeft: 8,
             transform: drawer ? `translateX(-${SIMPLE_SLIDE}px)` : undefined,
             flex: 1,
             minWidth: 0,
@@ -45,8 +43,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
           <ConnectionStatus state={state} location={selection.title} mode={mode} killSwitch={killSwitch} />
           <SelectServerBtn variant="desktop" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
         </div>
-        {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
-      </div>
+      </DesktopBody>
       <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'switching' || state === 'reconnecting'} held={state === 'reconnecting'} allowance={allowance} duration={duration} />
       {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
     </div>
@@ -55,8 +52,8 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 
 // ── Desktop advanced: AdvancedHome's geometry with the servers in the table ──
 
-// The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
-// DRAWER_BOX, its scrim over the table, as AdvancedHome places it. Between Connect and the details there is no gap: the 16
+// The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer,
+// its scrim over the table, as AdvancedHome places it. Between Connect and the details there is no gap: the 16
 // F4 keeps under the dog is the room between them (K5).
 // favourites: the Favourites group's lines, after Auto, or 'empty' for its head alone. switchingTo: the server the
 // `switching` state goes to, which the details name. ipv6: the exit's address, where the frame's is not K5's sample.
@@ -64,10 +61,9 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
-      <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-        <Rail active="home" />
-        <div style={{ marginLeft: 8, flex: 1, minWidth: 0, display: 'flex' }}>
-          <div style={{ width: SERVERS_TABLE, flexShrink: 0, boxSizing: 'border-box', padding: 'var(--spacing-sm) var(--spacing-sm) 0', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', boxShadow: TABLE_RULE }}>
+      <DesktopBody rail={<Rail active="home" />} drawer={drawer}>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex' }}>
+          <div style={{ width: SERVERS_TABLE, flexShrink: 0, boxSizing: 'border-box', padding: `${CONTENT_INSET} ${CONTENT_INSET} 0`, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', boxShadow: TABLE_RULE }}>
             <ServersToolbar placeholder={SEARCH_ALL} />
             <ServersTableHead />
             <div style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' }}>
@@ -85,8 +81,7 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
             <ModeLine mode={mode} running={state === 'connected' || state === 'switching'} state={modeMenu ? 'open' : 'default'} />
           </div>
         </div>
-        {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
-      </div>
+      </DesktopBody>
     </div>
   );
 }

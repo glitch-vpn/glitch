@@ -6,7 +6,7 @@ Part of the `glitch-design-system` skill; read `../SKILL.md` first. The pages wi
 the bottom navigation; simple's rail has no Info. Simple has no info screen of its own: connection
 details are Details in the status bar, support is Settings › About › Support (flow D).
 
-- **Advanced:** rail 56 with Info active, no status bar. Body 1124 (1180 − 56): the K22 strip 40, the K13 tabs
+- **Advanced:** rail 56 with Info active, no status bar. Body 1124 (1180 − 56): the K22 strip 48, the K13 tabs
   «Logs | Routing Inspector» 40, the toolbar 48, then the table to the window's bottom, scrolling on
   its own. A click on a row opens the K25 details column at the right — an advanced inline panel like
   K5's details column, not a drawer: the table narrows to 780 beside the 344 column (a `border` line on
@@ -43,7 +43,7 @@ details are Details in the status bar, support is Settings › About › Support
 
 Step rules:
 
-1. **Connection info.** The K22 strip, 40, under the window header across the body: flag, «Amsterdam 1» and
+1. **Connection info.** The K22 strip, 48, under the window header across the body: flag, «Amsterdam 1» and
    «Netherlands», the session timer, «IPv4» and «IPv6» — each its own slot with a label-s `muted-fg`
    label before the value, the K8 protocol «vless xhttp», downloaded and uploaded with 12 icons, and at
    the right edge the status in label-s, «Connected» in `accent-green`. Slots 24 apart, no vertical
@@ -119,7 +119,7 @@ Step rules:
 K-card rules of the flow (from the cards in `design/cross-platform/cards/K22-connection-info.jsx` to
 `K31-record-share.jsx`):
 
-- **K22 strip:** across the 1124 body under the window header; 40 (the desktop's 32 grid), padding 0 24, slots 24 apart on one
+- **K22 strip:** across the 1124 body under the window header; 48, padding 0 16, slots 24 apart on one
   axis, a 1px `border` line under it. Flag 16×12, server name body-s `fg` and country body-s
   `muted-fg` 8 apart; `avg_time` 12 and the session time code-s; «IPv4» and «IPv6» each a slot, label
   label-s `muted-fg` 8 before the code-s value; the K8 protocol; `arrow_downward` 12 and downloaded,
@@ -144,7 +144,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K22-con
   reads «-» in `muted-fg`, as in the strip and K5. A balancer pool —
   «Balancing across 4 servers» (`connectionInfo.live.balancing`) in place of the server name, no
   country. No server selected — «Server not selected» body `muted-fg`.
-- **K23 level and toolbar:** one 48 strip, padding 0 24, a `border` line under it; every control 32 on
+- **K23 level and toolbar:** one 48 strip, padding 0 16, a `border` line under it; every control 32 on
   one axis, 12 apart: «Log level» label `muted-fg` and the K14 Segmented, the F2 compact search «Search
   logs» across the remaining width, icon-btn pause, F1 secondary «Clear» (32, the desktop's control height) with
   `delete_forever`, icon-btn `share`. Levels are `setLogsVerbosity`: Off −1 (the default: no logs),
@@ -154,8 +154,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K22-con
   leaves, «Hide app names», Copy and Share. The search narrows rows by component and message; it has no
   warning or error.
 - **K23 table:** head 24, overline `muted-fg`, a `border` line under it: Time 88, Level 56, Component
-  136, Message the rest; gap 24, padding 0 16 like the rows. On the TV there is no Component column (K35, TV32): the width is for the message, and the component leaves with «Send». The table is inset 8 from the edges so a
-  selected row's ring does not touch the edge. Row 32, padding 0 16, radius 12, code-s, each value one
+  136, Message the rest; gap 24, padding 0 8 like the rows. On the TV there is no Component column (K35, TV32): the width is for the message, and the component leaves with «Send». The table is inset 16, the page's: a row's
+  fill stands under the toolbar's controls, its text 8 inside. Row 32, padding 0 8, radius 12, code-s, each value one
   line with an ellipsis: time `muted-fg`, the level as the core writes it, lower case, in its colour;
   component `strong-muted`, message `fg`. Rows stacked with no gap on `bg`, no zebra; hover `surface`;
   selected `surface3` with no ring, the height unchanged and the pointer leaving it as it is. The list scrolls under the head;

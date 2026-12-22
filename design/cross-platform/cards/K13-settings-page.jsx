@@ -12,15 +12,15 @@ const SETTINGS_TABS = [
 // The strip at the top of the body: K14's segmented control as tabs (`tabs`) — one row in a 1 px surface3
 // ring, radius 8, each tab 32 (--tab) with its icon 16 and its label in label (Tektur stays on tabs), the
 // chosen one the picked green, hover surface2 — hugging its labels at the left, between the page's side
-// padding 24. The strip is 40 (--tab-strip), the row centred in it. `clear` (the settings pages) stands it
-// clear of the window header by the page's own 12 (--spacing-sm); the Info page's strip sits under its own
+// padding 16. The strip is 40 (--tab-strip), the row centred in it. `clear` (the settings pages) stands it
+// clear of the window header, so the row stands 16 under it, as far as from the page's left edge; the Info page's strip sits under its own
 // connection strip and has none. `tabs`: SETTINGS_TABS on both desktop modes; simple's Connection holds the connection mode alone (K15). `hover` names a
 // tab under the pointer. `iconsOnly`: the body is too narrow for the labels whole (a drawer open on the simple
 // desktop), so the tabs show their icons alone, each label its tooltip and accessible name; the labels come
 // back as soon as they fit.
 function SettingsTabStrip({ tabs = SETTINGS_TABS, active = 'general', hover = null, clear = false, iconsOnly = false }) {
   return (
-    <div style={{ height: clear ? 'calc(var(--tab-strip) + var(--spacing-sm))' : 'var(--tab-strip)', boxSizing: 'border-box', padding: clear ? 'calc(var(--spacing-sm) + 4px) 24px 4px' : '4px 24px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+    <div style={{ height: clear ? 'calc(var(--tab-strip) + var(--spacing-sm))' : 'var(--tab-strip)', boxSizing: 'border-box', padding: clear ? 'calc(var(--spacing-sm) + 4px) var(--spacing-md) 4px' : '4px var(--spacing-md)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
       <Segmented tabs options={tabs.map((tab) => ({ id: tab.id, label: tab.label, icon: tab.icon }))} selected={active} hover={hover} iconsOnly={iconsOnly} />
     </div>
   );
