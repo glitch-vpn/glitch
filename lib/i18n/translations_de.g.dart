@@ -850,6 +850,7 @@ class _Translations$proxy$de extends Translations$proxy$en {
 
 	// Translations
 	@override late final _Translations$proxy$mode$de mode = _Translations$proxy$mode$de._(_root);
+	@override String get scope => 'Apps ohne Proxy verbinden sich direkt';
 	@override String get auth => 'Authentifizierung';
 	@override String get noAuth => 'Keine Authentifizierung';
 	@override String get login => 'Benutzername';
@@ -3434,6 +3435,7 @@ extension on TranslationsDe {
 			'proxy.mode.vpn' => 'VPN',
 			'proxy.mode.proxy' => 'Proxy',
 			'proxy.mode.systemProxy' => 'Systemproxy',
+			'proxy.scope' => 'Apps ohne Proxy verbinden sich direkt',
 			'proxy.auth' => 'Authentifizierung',
 			'proxy.noAuth' => 'Keine Authentifizierung',
 			'proxy.login' => 'Benutzername',

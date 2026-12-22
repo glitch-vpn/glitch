@@ -52,6 +52,7 @@ class GlitchSegmented<T> extends SegmentedSwitch {
     this.plate = false,
     this.enabled = true,
     this.code = false,
+    this.focusNodes,
     super.key,
   }) : tabs = false,
        iconsOnly = false;
@@ -70,6 +71,7 @@ class GlitchSegmented<T> extends SegmentedSwitch {
        plate = false,
        enabled = true,
        code = false,
+       focusNodes = null,
        tabs = true;
 
   static const defaultItemWidth = 88.0;
@@ -97,6 +99,9 @@ class GlitchSegmented<T> extends SegmentedSwitch {
   /// Sets the labels in `code-s`, for config identifiers such as Domain
   /// Strategy's values.
   final bool code;
+
+  /// The node of each choice, for a caller that moves the focus onto one.
+  final Map<T, FocusNode>? focusNodes;
 
   /// Set by [GlitchSegmented.tabs]: tab-sized segments with their icons.
   final bool tabs;
@@ -209,6 +214,7 @@ class GlitchSegmented<T> extends SegmentedSwitch {
                 : grown(column ? tokens.metrics.control : rowHeight),
         minWidth: minWidth,
         column: column,
+        focusNode: focusNodes?[option.value],
         onTap: () => onSelected(option.value),
       );
     }
@@ -276,6 +282,7 @@ class _Segment extends StatelessWidget {
     required this.height,
     required this.minWidth,
     required this.column,
+    required this.focusNode,
     required this.onTap,
   });
 
@@ -294,6 +301,7 @@ class _Segment extends StatelessWidget {
   /// The choice is a row of a column: its label at the left, wrapping, and a
   /// check at the right while chosen.
   final bool column;
+  final FocusNode? focusNode;
   final VoidCallback onTap;
 
   static const iconSize = 16.0;
@@ -341,6 +349,7 @@ class _Segment extends StatelessWidget {
           hovered: selected ? picked.fill : hover,
           pressed: selected ? picked.fill : press,
           enabled: enabled,
+          focusNode: focusNode,
           onTap: enabled ? onTap : null,
           decoration: (fill, _) => BoxDecoration(color: fill),
           child: ConstrainedBox(

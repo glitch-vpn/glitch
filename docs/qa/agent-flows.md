@@ -785,7 +785,9 @@ AF-01/proxy connects. It does not open these screens.
 **Passed when** the segments are VPN and Proxy, and System proxy on Windows; the panel shows the port and,
 except in System proxy, the login, with the password visible; a taken port is told on the port row; closing
 a changed panel while connected reconnects once, on the desktop also when Home was opened from the rail before
-the drawer closed; choosing VPN while connected reconnects at once. The
+the drawer closed; choosing VPN while connected reconnects at once. In Standard a proxy mode says that apps outside
+the proxy connect directly. Kill switch is not listed in a proxy mode, unless it is on (Windows) or Android blocks
+connections without VPN: then the mode warns, and turning it off removes the row. The
 tablet's and the television's Connection show no mode.
 
 ### AF-08/look — Theme and language

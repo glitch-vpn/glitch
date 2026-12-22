@@ -1111,6 +1111,7 @@
       "proxy": "Proxy",
       "systemProxy": "Sistem proxy'si"
     },
+    "scope": "Proxy kullanmayan uygulamalar doğrudan bağlanır",
     "auth": "Kimlik doğrulama",
     "noAuth": "Kimlik doğrulama yok",
     "login": "Kullanıcı adı",

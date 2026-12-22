@@ -419,6 +419,12 @@ areas:
       - lib/features/settings/presentation/balancer_strategy_panel.dart
       - lib/features/settings/presentation/ping_address_panel.dart
       - lib/features/settings/presentation/connection_mode_block.dart
+      - lib/features/settings/application/android_proxy_block.dart
+      - lib/features/settings/application/android_proxy_block.g.dart
+      - lib/features/settings/application/connection_mode_focus.dart
+      - lib/features/settings/application/connection_mode_focus.g.dart
+      - lib/core/ui/glitch_leaving_row.dart
+      - test/core/ui/glitch_leaving_row_test.dart
       - lib/features/settings/presentation/proxy_panel.dart
       - test/features/settings/connection_mode_setting_test.dart
       - test/features/settings/ping_address_setting_test.dart
@@ -433,7 +439,7 @@ areas:
       - test/golden/goldens/settings_simple_*
       - test/golden/goldens/settings_advanced_*
       - test/golden/goldens/settings_connection_*
-      - test/golden/goldens/settings_mode_proxy_*
+      - test/golden/goldens/settings_mode_*
       - test/golden/goldens/settings_proxy_*
       - test/golden/goldens/settings_system_proxy_*
       - test/golden/goldens/settings_balancer_*
@@ -453,7 +459,7 @@ areas:
       - flutter test test/features/settings/windows_kill_switch_test.dart test/features/settings/launch_off_toast_test.dart test/golden/kill_switch_windows_golden_test.dart test/golden/kill_switch_launch_golden_test.dart
       - flutter test test/features/settings/autostart_block_test.dart test/features/settings/battery_offer_test.dart test/features/settings/system_state_rows_test.dart test/golden/autostart_golden_test.dart
       - flutter test test/features/settings/settings_mimic_test.dart test/golden/settings_mimic_golden_test.dart
-      - flutter test test/golden/settings_golden_test.dart test/golden/notifications_golden_test.dart test/features/settings/notifications_section_test.dart test/features/settings/updates_setting_test.dart test/features/settings/updates_server_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/phone_engine_setting_test.dart test/features/settings/interface_choices_test.dart test/features/settings/reduce_motion_row_test.dart test/features/settings/home_style_rows_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/desktop_settings_layout_test.dart test/features/settings/settings_overflow_test.dart test/features/settings/tls_fingerprint_setting_test.dart test/features/settings/applies_on_next_connection_test.dart test/features/settings/kill_switch_row_test.dart test/features/settings/ping_address_setting_test.dart test/features/settings/connection_mode_setting_test.dart test/golden/ping_address_golden_test.dart
+      - flutter test test/golden/settings_golden_test.dart test/golden/notifications_golden_test.dart test/features/settings/notifications_section_test.dart test/features/settings/updates_setting_test.dart test/features/settings/updates_server_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/phone_engine_setting_test.dart test/features/settings/interface_choices_test.dart test/features/settings/reduce_motion_row_test.dart test/features/settings/home_style_rows_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/desktop_settings_layout_test.dart test/features/settings/settings_overflow_test.dart test/features/settings/tls_fingerprint_setting_test.dart test/features/settings/applies_on_next_connection_test.dart test/features/settings/kill_switch_row_test.dart test/features/settings/ping_address_setting_test.dart test/features/settings/connection_mode_setting_test.dart test/core/ui/glitch_leaving_row_test.dart test/golden/ping_address_golden_test.dart
     checks: [AF-01/shells, AF-08/look, AF-08/mode, AF-08/engine, AF-08/addresses]
     checklists: [UC-01, UC-02]
 

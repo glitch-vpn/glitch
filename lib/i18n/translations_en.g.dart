@@ -1536,6 +1536,9 @@ class Translations$proxy$en {
 	// Translations
 	late final Translations$proxy$mode$en mode = Translations$proxy$mode$en.internal(_root);
 
+	/// en: 'Apps that don't use the proxy connect directly'
+	String get scope => 'Apps that don\'t use the proxy connect directly';
+
 	/// en: 'Auth'
 	String get auth => 'Auth';
 
@@ -5264,6 +5267,7 @@ extension on Translations {
 			'proxy.mode.vpn' => 'VPN',
 			'proxy.mode.proxy' => 'Proxy',
 			'proxy.mode.systemProxy' => 'System proxy',
+			'proxy.scope' => 'Apps that don\'t use the proxy connect directly',
 			'proxy.auth' => 'Auth',
 			'proxy.noAuth' => 'No auth',
 			'proxy.login' => 'Login',

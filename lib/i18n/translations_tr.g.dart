@@ -840,6 +840,7 @@ class _Translations$proxy$tr extends Translations$proxy$en {
 
 	// Translations
 	@override late final _Translations$proxy$mode$tr mode = _Translations$proxy$mode$tr._(_root);
+	@override String get scope => 'Proxy kullanmayan uygulamalar doğrudan bağlanır';
 	@override String get auth => 'Kimlik doğrulama';
 	@override String get noAuth => 'Kimlik doğrulama yok';
 	@override String get login => 'Kullanıcı adı';
@@ -3414,6 +3415,7 @@ extension on TranslationsTr {
 			'proxy.mode.vpn' => 'VPN',
 			'proxy.mode.proxy' => 'Proxy',
 			'proxy.mode.systemProxy' => 'Sistem proxy\'si',
+			'proxy.scope' => 'Proxy kullanmayan uygulamalar doğrudan bağlanır',
 			'proxy.auth' => 'Kimlik doğrulama',
 			'proxy.noAuth' => 'Kimlik doğrulama yok',
 			'proxy.login' => 'Kullanıcı adı',

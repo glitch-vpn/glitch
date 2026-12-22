@@ -6,13 +6,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/home_style.dart';
+import '../../../app/reduce_motion.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/launcher_identity.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_leaving_row.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../data/db/tables.dart' show ConnectionMode;
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/android_proxy_block.dart';
+import '../application/connection_mode_focus.dart';
 import 'balancer_strategy_panel.dart';
 import 'kill_switch_row.dart';
 import 'ping_address_panel.dart';
@@ -137,115 +143,133 @@ class ConnectionBlock extends ConsumerWidget {
     final labels = translations.settings;
     final icons = tokens.icons;
 
-    return GlitchSettingsGroup(
-      children: [
-        const KillSwitchRow(),
-        // Advanced's settings keep their values in Standard.
-        if (preferences.desktopAdvanced) ...[
-          SettingToggleRow(
-            icon: icons.shareHwid,
-            label: labels.hwid.title,
-            description: labels.hwid.description,
-            value: preferences.shareHwid,
-            write:
-                (repository) => repository.setShareHwid(!preferences.shareHwid),
-          ),
-          SettingToggleRow(
-            icon: icons.disableIpv6,
-            label: labels.disableIpv6.title,
-            appliesOnNextConnection: true,
-            description: labels.disableIpv6.description,
-            value: preferences.disableIpv6,
-            write:
-                (repository) =>
-                    repository.setDisableIpv6(!preferences.disableIpv6),
-          ),
-          SettingToggleRow(
-            icon: icons.disableUdp,
-            label: labels.disableUdp.title,
-            appliesOnNextConnection: true,
-            description: labels.disableUdp.warning,
-            descriptionColor: tokens.colors.dangerFg,
-            value: preferences.disableUdp,
-            write:
-                (repository) =>
-                    repository.setDisableUdp(!preferences.disableUdp),
-          ),
-          GlitchSettingsRow(
-            icon: icons.engine,
-            label: labels.engine.title,
-            value: engineModeName(translations, preferences.engineMode),
-            trail: GlitchRowTrail.link,
-            onTap:
-                () => showEnginePanel(
-                  context,
-                  ref,
-                  current: preferences.engineMode,
+    // The tablet does not draw the mode, so its row follows no mode either.
+    final offersKillSwitch =
+        context.shellMode != ShellMode.mobile ||
+        preferences.connectionMode == ConnectionMode.vpn ||
+        ref.watch(androidProxyBlockProvider);
+
+    return GlitchLeavingRow(
+      shown: offersKillSwitch,
+      still: ref.watch(reduceMotionProvider),
+      onFocusLost:
+          () => ref.read(connectionModeFocusProvider.notifier).request(),
+      row: const KillSwitchRow(),
+      builder:
+          (context, killSwitch) => GlitchSettingsGroup(
+            children: [
+              if (killSwitch != null) killSwitch,
+              // Advanced's settings keep their values in Standard.
+              if (preferences.desktopAdvanced) ...[
+                SettingToggleRow(
+                  icon: icons.shareHwid,
+                  label: labels.hwid.title,
+                  description: labels.hwid.description,
+                  value: preferences.shareHwid,
+                  write:
+                      (repository) =>
+                          repository.setShareHwid(!preferences.shareHwid),
                 ),
-          ),
-          for (final engine in strategyEnginesShown(preferences.engineMode))
-            GlitchSettingsRow(
-              icon: icons.vpnLock,
-              label: balancerTitle(engine, translations),
-              value: balancerStrategyText(
-                currentBalancerStrategy(engine, preferences),
-                translations,
-              ),
-              trail: GlitchRowTrail.link,
-              onTap:
-                  () => showBalancerStrategyPanel(
-                    context,
-                    ref,
-                    engine: engine,
-                    current: currentBalancerStrategy(engine, preferences),
-                  ),
-            ),
-          GlitchSettingsRow(
-            icon: icons.shieldLock,
-            label: labels.tlsFingerprint.title,
-            value:
-                tlsFingerprintInForce(
+                SettingToggleRow(
+                  icon: icons.disableIpv6,
+                  label: labels.disableIpv6.title,
+                  appliesOnNextConnection: true,
+                  description: labels.disableIpv6.description,
+                  value: preferences.disableIpv6,
+                  write:
+                      (repository) =>
+                          repository.setDisableIpv6(!preferences.disableIpv6),
+                ),
+                SettingToggleRow(
+                  icon: icons.disableUdp,
+                  label: labels.disableUdp.title,
+                  appliesOnNextConnection: true,
+                  description: labels.disableUdp.warning,
+                  descriptionColor: tokens.colors.dangerFg,
+                  value: preferences.disableUdp,
+                  write:
+                      (repository) =>
+                          repository.setDisableUdp(!preferences.disableUdp),
+                ),
+                GlitchSettingsRow(
+                  icon: icons.engine,
+                  label: labels.engine.title,
+                  value: engineModeName(translations, preferences.engineMode),
+                  trail: GlitchRowTrail.link,
+                  onTap:
+                      () => showEnginePanel(
+                        context,
+                        ref,
+                        current: preferences.engineMode,
+                      ),
+                ),
+                for (final engine in strategyEnginesShown(
                   preferences.engineMode,
-                  preferences.tlsFingerprint,
-                ) ??
-                labels.tlsFingerprint.fromServer,
-            trail: GlitchRowTrail.link,
-            onTap: () => showTlsFingerprintPanel(context, ref, preferences),
-          ),
-          GlitchSettingsRow(
-            icon: icons.measurePing,
-            label: labels.pingAddress.title,
-            value: preferences.effectiveProbeAddress,
-            address: true,
-            description: labels.pingAddress.description,
-            trail: GlitchRowTrail.link,
-            onTap:
-                () => showPingAddressPanel(
-                  context,
-                  ref,
-                  stored: preferences.probeAddress,
+                ))
+                  GlitchSettingsRow(
+                    icon: icons.vpnLock,
+                    label: balancerTitle(engine, translations),
+                    value: balancerStrategyText(
+                      currentBalancerStrategy(engine, preferences),
+                      translations,
+                    ),
+                    trail: GlitchRowTrail.link,
+                    onTap:
+                        () => showBalancerStrategyPanel(
+                          context,
+                          ref,
+                          engine: engine,
+                          current: currentBalancerStrategy(engine, preferences),
+                        ),
+                  ),
+                GlitchSettingsRow(
+                  icon: icons.shieldLock,
+                  label: labels.tlsFingerprint.title,
+                  value:
+                      tlsFingerprintInForce(
+                        preferences.engineMode,
+                        preferences.tlsFingerprint,
+                      ) ??
+                      labels.tlsFingerprint.fromServer,
+                  trail: GlitchRowTrail.link,
+                  onTap:
+                      () => showTlsFingerprintPanel(context, ref, preferences),
                 ),
-          ),
-        ],
-        SettingToggleRow(
-          // K15 draws this row with the glyph of Info (`mobiledata_arrows`).
-          icon: icons.info,
-          label: labels.backgroundWifiOnly,
-          value: preferences.backgroundWifiOnly,
-          write:
-              (repository) => repository.setBackgroundWifiOnly(
-                !preferences.backgroundWifiOnly,
+                GlitchSettingsRow(
+                  icon: icons.measurePing,
+                  label: labels.pingAddress.title,
+                  value: preferences.effectiveProbeAddress,
+                  address: true,
+                  description: labels.pingAddress.description,
+                  trail: GlitchRowTrail.link,
+                  onTap:
+                      () => showPingAddressPanel(
+                        context,
+                        ref,
+                        stored: preferences.probeAddress,
+                      ),
+                ),
+              ],
+              SettingToggleRow(
+                // K15 draws this row with the glyph of Info (`mobiledata_arrows`).
+                icon: icons.info,
+                label: labels.backgroundWifiOnly,
+                value: preferences.backgroundWifiOnly,
+                write:
+                    (repository) => repository.setBackgroundWifiOnly(
+                      !preferences.backgroundWifiOnly,
+                    ),
               ),
-        ),
-        if (preferences.desktopAdvanced)
-          GlitchSettingsRow(
-            icon: icons.download,
-            label: labels.updates.title,
-            value: updateRouteLabel(translations, preferences),
-            trail: GlitchRowTrail.link,
-            onTap: () => showUpdatesPanel(context),
+              if (preferences.desktopAdvanced)
+                GlitchSettingsRow(
+                  icon: icons.download,
+                  label: labels.updates.title,
+                  value: updateRouteLabel(translations, preferences),
+                  trail: GlitchRowTrail.link,
+                  onTap: () => showUpdatesPanel(context),
+                ),
+            ],
           ),
-      ],
     );
   }
 }
