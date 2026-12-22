@@ -115,8 +115,8 @@ class _Translations$common$tr extends Translations$common$en {
 	@override String get undo => 'Geri al';
 	@override String get refresh => 'Yenile';
 	@override String get search => 'Ara';
-	@override String get fold => 'Katla';
-	@override String get unfold => 'Katlamayı aç';
+	@override String get fold => 'Daralt';
+	@override String get unfold => 'Genişlet';
 	@override String get skip => 'Atla';
 	@override String get next => 'İleri';
 	@override String get back => 'Geri';
@@ -147,7 +147,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => 'Bağlanılacak bir şey yok';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca ${engines} var';
+	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Hiçbir motor ${protocols} protokollerini birlikte desteklemiyor. Bu derlemede yalnızca ${engines} var';
 	@override String get permissionDenied => 'VPN izni reddedildi. Bağlanmak için izin verin';
 	@override String get tunnelSetupFailed => 'Tünel arayüzü oluşturulamadı';
 	@override String engineStartFailed({required Object engine}) => '${engine} motoru başlamadı';
@@ -157,7 +157,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get invalidOptions => 'Motor bağlantı seçeneklerini reddetti';
 	@override String get invalidConfig => 'Sunucu yapılandırması motor için geçersiz';
 	@override String get coreConflict => 'Başka bir VPN çekirdeği zaten çalışıyor';
-	@override String get adapterHeld => 'Yüklü Glitch\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun';
+	@override String get adapterHeld => 'Yüklü ${_root.appName}\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun';
 	@override String get administratorRightsNeeded => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin';
 	@override String get tunnelNotPrepared => 'Tünel hazırlanmadı';
 	@override String get other => 'Bağlantı başlatılamadı';
@@ -199,7 +199,7 @@ class _Translations$logs$tr extends Translations$logs$en {
 
 	// Translations
 	@override String get title => 'Günlükler';
-	@override String get level => 'Log düzeyi';
+	@override String get level => 'Günlük düzeyi';
 	@override String get levelHead => 'Düzey';
 	@override late final _Translations$logs$levels$tr levels = _Translations$logs$levels$tr._(_root);
 	@override String get search => 'Günlüklerde ara';
@@ -212,7 +212,7 @@ class _Translations$inspector$tr extends Translations$inspector$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Yönlendirme denetimi';
+	@override String get title => 'Yönlendirme inceleyicisi';
 	@override String get search => 'Hostlarda ara';
 	@override String get networkHead => 'Ağ';
 	@override String get hostHead => 'Host';
@@ -339,7 +339,7 @@ class _Translations$editConfig$tr extends Translations$editConfig$en {
 	// Translations
 	@override String get title => 'Yapılandırmayı düzenle';
 	@override String severalServers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
-		other: '${n} sunucu bulundu, birini bırakın',
+		other: '${n} sunucu bulundu, yalnızca birini tutun',
 	);
 	@override String get duplicate => 'Zaten ${_root.serverSelection.myOwnServers} içinde';
 	@override late final _Translations$editConfig$discard$tr discard = _Translations$editConfig$discard$tr._(_root);
@@ -352,7 +352,7 @@ class _Translations$configImport$tr extends Translations$configImport$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String unsupportedScheme({required Object scheme}) => '"${scheme}" şeması desteklenmiyor';
+	@override String unsupportedScheme({required Object scheme}) => '“${scheme}” şeması desteklenmiyor';
 	@override String get notAConfigLink => 'Bu bir yapılandırma bağlantısı değil';
 	@override String get malformedLink => 'Bağlantı okunamadı';
 	@override String get missingEndpoint => 'Bağlantıda sunucu adresi yok';
@@ -379,16 +379,16 @@ class _Translations$providerGroup$tr extends Translations$providerGroup$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String permanent({required Object name}) => '"${name}" silinemez';
+	@override String permanent({required Object name}) => '“${name}” silinemez';
 	@override String get nameEmpty => 'Ad boş olamaz';
 	@override String get missing => 'Bu grup artık mevcut değil';
 	@override String get serverNameEmpty => 'Ad boş olamaz';
 	@override String get serverMissing => 'Bu sunucu artık yok';
-	@override String serverManaged({required Object name}) => 'Sunucuları "${name}" yönetir';
-	@override String serverConnected({required Object name}) => 'Şu anda "${name}" üzerinden bağlısınız. Silmek için bağlantıyı kesin';
-	@override String groupConnected({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin';
-	@override String serverGroupMissing({required Object name}) => '"${name}" geri getirilemiyor, çünkü ait olduğu grup artık yok';
-	@override String serverAlreadyInGroup({required Object name}) => '"${name}" geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var';
+	@override String serverManaged({required Object name}) => 'Sunucuları “${name}” yönetir';
+	@override String serverConnected({required Object name}) => 'Şu anda “${name}” üzerinden bağlısınız. Silmek için bağlantıyı kesin';
+	@override String groupConnected({required Object name}) => 'Şu anda “${name}” içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin';
+	@override String serverGroupMissing({required Object name}) => '“${name}” geri getirilemiyor, çünkü ait olduğu grup artık yok';
+	@override String serverAlreadyInGroup({required Object name}) => '“${name}” geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var';
 	@override String get nameManaged => 'Sağlayıcının adını değiştiremezsiniz';
 }
 
@@ -416,7 +416,7 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 		other: '${n} gün kaldı',
 	);
 	@override String expiresOn({required Object date}) => '${date} tarihinde bitiyor';
-	@override String refill({required Object date}) => 'sıfırlanır ${date}';
+	@override String refill({required Object date}) => 'sıfırlanma: ${date}';
 	@override String resetsOn({required Object date}) => 'sıfırlanma: ${date}';
 	@override String updatedAt({required Object date}) => '${date} tarihinde güncellendi';
 }
@@ -526,11 +526,11 @@ class _Translations$routingRules$tr extends Translations$routingRules$en {
 
 	// Translations
 	@override String get groupMissing => 'Bu kural grubu artık yok';
-	@override String groupManaged({required Object name}) => '"${name}" kuralları her güncellemede değiştirilir';
+	@override String groupManaged({required Object name}) => '“${name}” kuralları her güncellemede değiştirilir';
 	@override String get ruleMissing => 'Bu kural artık yok';
 	@override String get valueEmpty => 'Değer boş olamaz';
 	@override String get appCannotReject => 'Uygulama kuralı trafiği yönlendirir, engelleyemez';
-	@override String entryInvalid({required Object value}) => '"${value}" bu uygulamanın uygulayabileceği bir kural değil';
+	@override String entryInvalid({required Object value}) => '“${value}” bu uygulamanın uygulayabileceği bir kural değil';
 }
 
 // Path: balancer
@@ -684,11 +684,11 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get receiveIcon => 'Al';
 	@override String linkQr({required Object address, required Object code}) => 'QR kodu. Adres ${address}, kod ${code}';
 	@override String get connect => 'Bağlan';
-	@override String get disconnect => 'Kes';
+	@override String get disconnect => 'Bağlantıyı kes';
 	@override String get cancelConnection => 'Bağlanmayı iptal et';
 	@override String get retry => 'Yeniden dene';
 	@override String get connecting => 'Bağlanıyor';
-	@override String get disconnecting => 'Kesiliyor';
+	@override String get disconnecting => 'Bağlantı kesiliyor';
 }
 
 // Path: tray
@@ -700,7 +700,7 @@ class _Translations$tray$tr extends Translations$tray$en {
 	// Translations
 	@override late final _Translations$tray$status$tr status = _Translations$tray$status$tr._(_root);
 	@override String get connect => 'Bağlan';
-	@override String get disconnect => 'Kes';
+	@override String get disconnect => 'Bağlantıyı kes';
 	@override String get showWindow => 'Pencereyi göster';
 	@override String get quit => '${_root.appName}\'ten çık';
 	@override String tooltip({required Object status}) => '${_root.appName}\n${status}';
@@ -888,7 +888,7 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	@override String get tvNotReached => 'TV\'ye ulaşılamadı';
 	@override String get scanAgain => 'Yeniden tara';
 	@override String get tooLarge => 'Aktarılamayacak kadar büyük';
-	@override String get connectionLost => 'Bağlantı kesildi. Tekrar deneyin';
+	@override String get connectionLost => 'Bağlantı kesildi. Yeniden deneyin';
 	@override String get unreadableData => 'Veriler okunamıyor';
 	@override String get closed => 'Bağlantı kapatıldı';
 	@override String to({required Object name}) => 'Alıcı: ${name}';
@@ -897,7 +897,7 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	@override String get receivingFromAnotherDevice => 'Başka cihazdan alınıyor';
 	@override String get tvName => 'TV';
 	@override String get noNetwork => 'Ağ bağlantısı yok';
-	@override String get noNetworkHint => 'TV\'yi Wi-Fi\'a veya Ethernet\'e bağlayın';
+	@override String get noNetworkHint => 'TV\'yi Wi-Fi\'ye veya Ethernet\'e bağlayın';
 	@override String sendingTo({required Object name}) => '${name} cihazına gönderiliyor';
 	@override String get sendingToAnotherDevice => 'Başka cihaza gönderiliyor';
 }
@@ -1025,7 +1025,7 @@ class _Translations$connectionInfo$state$tr extends Translations$connectionInfo$
 	@override String get connected => 'Bağlandı';
 	@override String get connecting => 'Bağlanıyor';
 	@override String get reconnecting => 'Yeniden bağlanıyor';
-	@override String get disconnecting => 'Kesiliyor';
+	@override String get disconnecting => 'Bağlantı kesiliyor';
 	@override String get disconnected => 'Bağlı değil';
 	@override String get error => 'Hata';
 }
@@ -1038,8 +1038,8 @@ class _Translations$logs$levels$tr extends Translations$logs$levels$en {
 
 	// Translations
 	@override String get off => 'Kapalı';
-	@override String get errors => 'Hata';
-	@override String get info => 'Bilgi';
+	@override String get errors => 'Error';
+	@override String get info => 'Info';
 	@override String get debug => 'Debug';
 }
 
@@ -1417,7 +1417,7 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$geo$tr geo = _Translations$settings$routing$geo$tr._(_root);
 	@override late final _Translations$settings$routing$viewMode$tr viewMode = _Translations$settings$routing$viewMode$tr._(_root);
 	@override late final _Translations$settings$routing$scope$tr scope = _Translations$settings$routing$scope$tr._(_root);
-	@override String get appliesTo => 'Uygulandığı yer';
+	@override String get appliesTo => 'Kapsam';
 	@override String get orderNote => 'Uygulanabilen ilk grup geçerlidir';
 	@override late final _Translations$settings$routing$fakeIp$tr fakeIp = _Translations$settings$routing$fakeIp$tr._(_root);
 	@override late final _Translations$settings$routing$dns$tr dns = _Translations$settings$routing$dns$tr._(_root);
@@ -1470,7 +1470,7 @@ class _Translations$settings$dns$tr extends Translations$settings$dns$en {
 
 	// Translations
 	@override String get serverPlaceholder => '1.1.1.1';
-	@override String get serverFormats => 'Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://';
+	@override String get serverFormats => 'Desteklenen biçimler: ip (port isteğe bağlı), https://, quic://, tls://, tcp://';
 }
 
 // Path: settings.disableIpv6
@@ -1568,7 +1568,7 @@ class _Translations$settings$mimic$tr extends Translations$settings$mimic$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Uygulama olarak gizle';
+	@override String get title => 'Başka uygulama gibi göster';
 	@override String get description => 'Uygulamanın adını ve simgesini değiştirir';
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
@@ -1866,7 +1866,7 @@ class _Translations$hotspot$reason$tr extends Translations$hotspot$reason$en {
 	@override String get bandUnavailable => 'Bant, Wi-Fi bağlantınızın yanında kullanılamıyor';
 	@override String get sharingBroken => 'Windows paylaşım hizmeti bozuk';
 	@override String get serviceUnavailable => 'VPN hizmeti yanıt vermiyor';
-	@override String get needsAdmin => 'Yönetici hakları gerekli';
+	@override String get needsAdmin => 'Yönetici izni gerekli';
 }
 
 // Path: hotspot.unavailable
@@ -2027,7 +2027,7 @@ class _Translations$appUpdate$allow$tr extends Translations$appUpdate$allow$en {
 
 	// Translations
 	@override String get title => '${_root.appName}\'ten yüklemeye izin ver';
-	@override String get line => 'Android bir kez soracak. «Bu kaynaktan izin ver» seçeneğini açıp geri dönün.';
+	@override String get line => 'Android bir kez soracak. “Bu kaynaktan izin ver” seçeneğini açıp geri dönün.';
 }
 
 // Path: appUpdate.tvAllow
@@ -2127,9 +2127,9 @@ class _Translations$settings$routing$textView$tr extends Translations$settings$r
 
 	// Translations
 	@override String get block => 'block';
-	@override String unknownType({required Object line}) => '"${line}" bir kural türü değil';
-	@override String malformed({required Object line}) => '"${line}" geçerli bir kural değil';
-	@override String appCannotBlock({required Object line}) => '"${line}" bir uygulama kuralıdır ve trafiği engelleyemez';
+	@override String unknownType({required Object line}) => '“${line}” bir kural türü değil';
+	@override String malformed({required Object line}) => '“${line}” geçerli bir kural değil';
+	@override String appCannotBlock({required Object line}) => '“${line}” bir uygulama kuralıdır ve trafiği engelleyemez';
 }
 
 // Path: settings.routing.geo
@@ -2180,8 +2180,8 @@ class _Translations$settings$routing$fakeIp$tr extends Translations$settings$rou
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'FakeIp\'i etkinleştir';
-	@override String get description => 'Alan adlarını Yönlendirme denetimi\'nde gösterir';
+	@override String get title => 'FakeIp\'yi etkinleştir';
+	@override String get description => 'Alan adlarını Yönlendirme inceleyicisi\'nde gösterir';
 }
 
 // Path: settings.routing.dns
@@ -2238,7 +2238,7 @@ class _Translations$settings$routing$group$tr extends Translations$settings$rout
 	@override String get rename => 'Yeniden adlandır';
 	@override String get export => 'Dışa aktar';
 	@override String get delete => 'Sil';
-	@override String deleteTitle({required Object name}) => '"${name}" silinsin mi?';
+	@override String deleteTitle({required Object name}) => '“${name}” silinsin mi?';
 	@override String get deleteBody => 'Kuralları da birlikte silinir.';
 	@override String get providerReset => 'Abonelik güncellendiğinde değişiklikler sıfırlanır';
 }
@@ -2445,8 +2445,8 @@ class _Translations$settings$autostart$batteryUsage$tr extends Translations$sett
 
 	// Translations
 	@override String get title => 'Pil kullanımı';
-	@override String get unrestricted => 'Sınırsız';
-	@override String get optimized => 'Optimize edildi';
+	@override String get unrestricted => 'Kısıtlanmamış';
+	@override String get optimized => 'Optimize edilmiş';
 	@override String get restricted => 'Kısıtlı';
 }
 
@@ -2457,7 +2457,7 @@ class _Translations$settings$mimic$confirm$tr extends Translations$settings$mimi
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String title({required Object identity}) => 'Şuna geçilsin mi: ${identity}?';
+	@override String title({required Object identity}) => '${identity} görünümüne geçilsin mi?';
 	@override String get body => 'Uygulama kapanır. VPN açık kalır.';
 	@override String get action => 'Geç';
 	@override String get proxyBody => 'Uygulama kapanır. Proxy açık kalır.';
@@ -2608,9 +2608,9 @@ class _Translations$settings$routing$wizard$movesHere$tr extends Translations$se
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get bypass => 'VPN dışında listesinden taşınır';
-	@override String get through => 'VPN üzerinden listesinden taşınır';
-	@override String get block => 'Engelle listesinden taşınır';
+	@override String get bypass => '“VPN dışında” listesinden taşınır';
+	@override String get through => '“VPN üzerinden” listesinden taşınır';
+	@override String get block => '“Engelle” listesinden taşınır';
 }
 
 // Path: settings.about.licences.groups
@@ -2647,8 +2647,8 @@ extension on TranslationsTr {
 			'common.undo' => 'Geri al',
 			'common.refresh' => 'Yenile',
 			'common.search' => 'Ara',
-			'common.fold' => 'Katla',
-			'common.unfold' => 'Katlamayı aç',
+			'common.fold' => 'Daralt',
+			'common.unfold' => 'Genişlet',
 			'common.skip' => 'Atla',
 			'common.next' => 'İleri',
 			'common.back' => 'Geri',
@@ -2661,7 +2661,7 @@ extension on TranslationsTr {
 			'connect.disconnect' => 'KES',
 			'connect.error' => 'TEKRAR DENE',
 			'connectFailure.nothingSelected' => 'Bağlanılacak bir şey yok',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca ${engines} var',
+			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Hiçbir motor ${protocols} protokollerini birlikte desteklemiyor. Bu derlemede yalnızca ${engines} var',
 			'connectFailure.permissionDenied' => 'VPN izni reddedildi. Bağlanmak için izin verin',
 			'connectFailure.tunnelSetupFailed' => 'Tünel arayüzü oluşturulamadı',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} motoru başlamadı',
@@ -2671,7 +2671,7 @@ extension on TranslationsTr {
 			'connectFailure.invalidOptions' => 'Motor bağlantı seçeneklerini reddetti',
 			'connectFailure.invalidConfig' => 'Sunucu yapılandırması motor için geçersiz',
 			'connectFailure.coreConflict' => 'Başka bir VPN çekirdeği zaten çalışıyor',
-			'connectFailure.adapterHeld' => 'Yüklü Glitch\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun',
+			'connectFailure.adapterHeld' => 'Yüklü ${_root.appName}\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun',
 			'connectFailure.administratorRightsNeeded' => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin',
 			'connectFailure.tunnelNotPrepared' => 'Tünel hazırlanmadı',
 			'connectFailure.other' => 'Bağlantı başlatılamadı',
@@ -2699,18 +2699,18 @@ extension on TranslationsTr {
 			'connectionInfo.state.connected' => 'Bağlandı',
 			'connectionInfo.state.connecting' => 'Bağlanıyor',
 			'connectionInfo.state.reconnecting' => 'Yeniden bağlanıyor',
-			'connectionInfo.state.disconnecting' => 'Kesiliyor',
+			'connectionInfo.state.disconnecting' => 'Bağlantı kesiliyor',
 			'connectionInfo.state.disconnected' => 'Bağlı değil',
 			'connectionInfo.state.error' => 'Hata',
 			'logs.title' => 'Günlükler',
-			'logs.level' => 'Log düzeyi',
+			'logs.level' => 'Günlük düzeyi',
 			'logs.levelHead' => 'Düzey',
 			'logs.levels.off' => 'Kapalı',
-			'logs.levels.errors' => 'Hata',
-			'logs.levels.info' => 'Bilgi',
+			'logs.levels.errors' => 'Error',
+			'logs.levels.info' => 'Info',
 			'logs.levels.debug' => 'Debug',
 			'logs.search' => 'Günlüklerde ara',
-			'inspector.title' => 'Yönlendirme denetimi',
+			'inspector.title' => 'Yönlendirme inceleyicisi',
 			'inspector.search' => 'Hostlarda ara',
 			'inspector.networkHead' => 'Ağ',
 			'inspector.hostHead' => 'Host',
@@ -2812,12 +2812,12 @@ extension on TranslationsTr {
 			'addConfig.exit.body' => 'Hiçbir şey kaydedilmeyecek.',
 			'addConfig.exit.verb' => 'Durdur',
 			'editConfig.title' => 'Yapılandırmayı düzenle',
-			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu bulundu, birini bırakın', ), 
+			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu bulundu, yalnızca birini tutun', ), 
 			'editConfig.duplicate' => 'Zaten ${_root.serverSelection.myOwnServers} içinde',
 			'editConfig.discard.title' => 'Değişiklikler silinsin mi?',
 			'editConfig.discard.body' => 'Sunucu mevcut yapılandırmasını korur.',
 			'editConfig.discard.verb' => 'Sil',
-			'configImport.unsupportedScheme' => ({required Object scheme}) => '"${scheme}" şeması desteklenmiyor',
+			'configImport.unsupportedScheme' => ({required Object scheme}) => '“${scheme}” şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
 			'configImport.malformedLink' => 'Bağlantı okunamadı',
 			'configImport.missingEndpoint' => 'Bağlantıda sunucu adresi yok',
@@ -2826,16 +2826,16 @@ extension on TranslationsTr {
 			'storeFailure.unreadable' => 'Yerel veritabanı açılamadı.',
 			'storeFailure.notSaved' => 'Yerel veritabanına yazılamadı, bu yüzden bu değişiklik kaydedilmedi.',
 			'storeFailure.retry' => 'Yeniden dene',
-			'providerGroup.permanent' => ({required Object name}) => '"${name}" silinemez',
+			'providerGroup.permanent' => ({required Object name}) => '“${name}” silinemez',
 			'providerGroup.nameEmpty' => 'Ad boş olamaz',
 			'providerGroup.missing' => 'Bu grup artık mevcut değil',
 			'providerGroup.serverNameEmpty' => 'Ad boş olamaz',
 			'providerGroup.serverMissing' => 'Bu sunucu artık yok',
-			'providerGroup.serverManaged' => ({required Object name}) => 'Sunucuları "${name}" yönetir',
-			'providerGroup.serverConnected' => ({required Object name}) => 'Şu anda "${name}" üzerinden bağlısınız. Silmek için bağlantıyı kesin',
-			'providerGroup.groupConnected' => ({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin',
-			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" geri getirilemiyor, çünkü ait olduğu grup artık yok',
-			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var',
+			'providerGroup.serverManaged' => ({required Object name}) => 'Sunucuları “${name}” yönetir',
+			'providerGroup.serverConnected' => ({required Object name}) => 'Şu anda “${name}” üzerinden bağlısınız. Silmek için bağlantıyı kesin',
+			'providerGroup.groupConnected' => ({required Object name}) => 'Şu anda “${name}” içindeki bir sunucu üzerinden bağlısınız. Grubu silmek için bağlantıyı kesin',
+			'providerGroup.serverGroupMissing' => ({required Object name}) => '“${name}” geri getirilemiyor, çünkü ait olduğu grup artık yok',
+			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '“${name}” geri getirilemiyor, çünkü aynı bağlantı grupta yeniden var',
 			'providerGroup.nameManaged' => 'Sağlayıcının adını değiştiremezsiniz',
 			'subscription.updating' => 'Güncelleniyor…',
 			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
@@ -2852,7 +2852,7 @@ extension on TranslationsTr {
 			'subscription.ended' => 'Bu abonelik sona erdi',
 			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} gün kaldı', ), 
 			'subscription.expiresOn' => ({required Object date}) => '${date} tarihinde bitiyor',
-			'subscription.refill' => ({required Object date}) => 'sıfırlanır ${date}',
+			'subscription.refill' => ({required Object date}) => 'sıfırlanma: ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'sıfırlanma: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
 			'serverSelection.favourites' => 'Favoriler',
@@ -2914,11 +2914,11 @@ extension on TranslationsTr {
 			'geo.refresh.sliceUnsound' => 'Geo veritabanı bu bağlantı için hazırlanamadı',
 			'geo.refresh.unwritable' => 'Geo veritabanı kaydedilemedi',
 			'routingRules.groupMissing' => 'Bu kural grubu artık yok',
-			'routingRules.groupManaged' => ({required Object name}) => '"${name}" kuralları her güncellemede değiştirilir',
+			'routingRules.groupManaged' => ({required Object name}) => '“${name}” kuralları her güncellemede değiştirilir',
 			'routingRules.ruleMissing' => 'Bu kural artık yok',
 			'routingRules.valueEmpty' => 'Değer boş olamaz',
 			'routingRules.appCannotReject' => 'Uygulama kuralı trafiği yönlendirir, engelleyemez',
-			'routingRules.entryInvalid' => ({required Object value}) => '"${value}" bu uygulamanın uygulayabileceği bir kural değil',
+			'routingRules.entryInvalid' => ({required Object value}) => '“${value}” bu uygulamanın uygulayabileceği bir kural değil',
 			'balancer.xrayTitle' => 'Xray dengeleyici',
 			'balancer.mihomoTitle' => 'Mihomo dengeleyici',
 			'balancer.kDefault' => 'Varsayılan',
@@ -3000,9 +3000,9 @@ extension on TranslationsTr {
 			'settings.routing.appPicker.loadFailed' => 'Yüklü uygulamalar yüklenemedi',
 			'settings.routing.entityHint' => 'değer',
 			'settings.routing.textView.block' => 'block',
-			'settings.routing.textView.unknownType' => ({required Object line}) => '"${line}" bir kural türü değil',
-			'settings.routing.textView.malformed' => ({required Object line}) => '"${line}" geçerli bir kural değil',
-			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '"${line}" bir uygulama kuralıdır ve trafiği engelleyemez',
+			'settings.routing.textView.unknownType' => ({required Object line}) => '“${line}” bir kural türü değil',
+			'settings.routing.textView.malformed' => ({required Object line}) => '“${line}” geçerli bir kural değil',
+			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '“${line}” bir uygulama kuralıdır ve trafiği engelleyemez',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
 			'settings.routing.geo.geosite' => 'Geosite.dat',
 			'settings.routing.geo.updated' => ({required Object date}) => 'Güncellendi ${date}',
@@ -3017,10 +3017,10 @@ extension on TranslationsTr {
 			'settings.routing.scope.selected' => 'Seçili sunucular',
 			'settings.routing.scope.none' => 'Sunucu yok',
 			'settings.routing.scope.appliesToNone' => 'Hiçbir sunucuya uygulanmaz',
-			'settings.routing.appliesTo' => 'Uygulandığı yer',
+			'settings.routing.appliesTo' => 'Kapsam',
 			'settings.routing.orderNote' => 'Uygulanabilen ilk grup geçerlidir',
-			'settings.routing.fakeIp.title' => 'FakeIp\'i etkinleştir',
-			'settings.routing.fakeIp.description' => 'Alan adlarını Yönlendirme denetimi\'nde gösterir',
+			'settings.routing.fakeIp.title' => 'FakeIp\'yi etkinleştir',
+			'settings.routing.fakeIp.description' => 'Alan adlarını Yönlendirme inceleyicisi\'nde gösterir',
 			'settings.routing.dns.title' => 'DNS',
 			'settings.routing.dns.servers' => 'VPN üzerinden DNS',
 			'settings.routing.dns.directServers' => 'VPN\'i atlayan DNS',
@@ -3043,7 +3043,7 @@ extension on TranslationsTr {
 			'settings.routing.group.rename' => 'Yeniden adlandır',
 			'settings.routing.group.export' => 'Dışa aktar',
 			'settings.routing.group.delete' => 'Sil',
-			'settings.routing.group.deleteTitle' => ({required Object name}) => '"${name}" silinsin mi?',
+			'settings.routing.group.deleteTitle' => ({required Object name}) => '“${name}” silinsin mi?',
 			'settings.routing.group.deleteBody' => 'Kuralları da birlikte silinir.',
 			'settings.routing.group.providerReset' => 'Abonelik güncellendiğinde değişiklikler sıfırlanır',
 			'settings.routing.newGroup.name' => 'Ad',
@@ -3115,9 +3115,9 @@ extension on TranslationsTr {
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} ekle',
 			'settings.routing.wizard.browse' => 'Gözat…',
 			'settings.routing.wizard.ruleType' => 'Kural türü',
-			'settings.routing.wizard.movesHere.bypass' => 'VPN dışında listesinden taşınır',
-			'settings.routing.wizard.movesHere.through' => 'VPN üzerinden listesinden taşınır',
-			'settings.routing.wizard.movesHere.block' => 'Engelle listesinden taşınır',
+			'settings.routing.wizard.movesHere.bypass' => '“VPN dışında” listesinden taşınır',
+			'settings.routing.wizard.movesHere.through' => '“VPN üzerinden” listesinden taşınır',
+			'settings.routing.wizard.movesHere.block' => '“Engelle” listesinden taşınır',
 			'settings.routing.form.type' => 'Tür',
 			'settings.routing.form.value' => 'Değer',
 			'settings.routing.form.action' => 'Eylem',
@@ -3127,7 +3127,7 @@ extension on TranslationsTr {
 			'settings.routing.filter.errors' => 'Hatalar',
 			'settings.routing.filter.unsupported' => 'Desteklenmeyen',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
-			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (bağlantı noktası isteğe bağlı), https://, quic://, tls://, tcp://',
+			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (port isteğe bağlı), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableIpv6.description' => 'IPv6 sızıntılarını önler',
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
@@ -3148,8 +3148,8 @@ extension on TranslationsTr {
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.batteryUsage.unrestricted' => 'Sınırsız',
-			'settings.autostart.batteryUsage.optimized' => 'Optimize edildi',
+			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',
+			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
@@ -3163,12 +3163,12 @@ extension on TranslationsTr {
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'OTOMATİK',
 			'settings.engine.unavailable' => 'Bu derlemede yok',
-			'settings.mimic.title' => 'Uygulama olarak gizle',
+			'settings.mimic.title' => 'Başka uygulama gibi göster',
 			'settings.mimic.description' => 'Uygulamanın adını ve simgesini değiştirir',
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => _root.appName,
-			'settings.mimic.confirm.title' => ({required Object identity}) => 'Şuna geçilsin mi: ${identity}?',
+			'settings.mimic.confirm.title' => ({required Object identity}) => '${identity} görünümüne geçilsin mi?',
 			'settings.mimic.confirm.body' => 'Uygulama kapanır. VPN açık kalır.',
 			'settings.mimic.confirm.action' => 'Geç',
 			'settings.mimic.confirm.proxyBody' => 'Uygulama kapanır. Proxy açık kalır.',
@@ -3285,18 +3285,18 @@ extension on TranslationsTr {
 			'accessibility.receiveIcon' => 'Al',
 			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR kodu. Adres ${address}, kod ${code}',
 			'accessibility.connect' => 'Bağlan',
-			'accessibility.disconnect' => 'Kes',
+			'accessibility.disconnect' => 'Bağlantıyı kes',
 			'accessibility.cancelConnection' => 'Bağlanmayı iptal et',
 			'accessibility.retry' => 'Yeniden dene',
 			'accessibility.connecting' => 'Bağlanıyor',
-			'accessibility.disconnecting' => 'Kesiliyor',
+			'accessibility.disconnecting' => 'Bağlantı kesiliyor',
 			'tray.status.notConnected' => 'Bağlı değil',
 			'tray.status.connecting' => ({required Object server}) => 'Bağlanılıyor: ${server}…',
 			'tray.status.switching' => ({required Object server}) => '${server} sunucusuna geçiliyor',
 			'tray.status.connected' => ({required Object server}) => 'Bağlı: ${server}',
 			'tray.status.failed' => 'Bağlanılamadı',
 			'tray.connect' => 'Bağlan',
-			'tray.disconnect' => 'Kes',
+			'tray.disconnect' => 'Bağlantıyı kes',
 			'tray.showWindow' => 'Pencereyi göster',
 			'tray.quit' => '${_root.appName}\'ten çık',
 			'tray.tooltip' => ({required Object status}) => '${_root.appName}\n${status}',
@@ -3383,7 +3383,7 @@ extension on TranslationsTr {
 			'hotspot.reason.bandUnavailable' => 'Bant, Wi-Fi bağlantınızın yanında kullanılamıyor',
 			'hotspot.reason.sharingBroken' => 'Windows paylaşım hizmeti bozuk',
 			'hotspot.reason.serviceUnavailable' => 'VPN hizmeti yanıt vermiyor',
-			'hotspot.reason.needsAdmin' => 'Yönetici hakları gerekli',
+			'hotspot.reason.needsAdmin' => 'Yönetici izni gerekli',
 			'hotspot.unavailable.noAdapter' => 'Wi-Fi bağdaştırıcısı yok',
 			'hotspot.unavailable.hardware' => 'Wi-Fi bağdaştırıcısı desteklemiyor',
 			'hotspot.unavailable.noConnection' => 'İnternet bağlantısı yok',
@@ -3454,7 +3454,7 @@ extension on TranslationsTr {
 			'deviceLink.tvNotReached' => 'TV\'ye ulaşılamadı',
 			'deviceLink.scanAgain' => 'Yeniden tara',
 			'deviceLink.tooLarge' => 'Aktarılamayacak kadar büyük',
-			'deviceLink.connectionLost' => 'Bağlantı kesildi. Tekrar deneyin',
+			'deviceLink.connectionLost' => 'Bağlantı kesildi. Yeniden deneyin',
 			'deviceLink.unreadableData' => 'Veriler okunamıyor',
 			'deviceLink.closed' => 'Bağlantı kapatıldı',
 			'deviceLink.to' => ({required Object name}) => 'Alıcı: ${name}',
@@ -3463,7 +3463,7 @@ extension on TranslationsTr {
 			'deviceLink.receivingFromAnotherDevice' => 'Başka cihazdan alınıyor',
 			'deviceLink.tvName' => 'TV',
 			'deviceLink.noNetwork' => 'Ağ bağlantısı yok',
-			'deviceLink.noNetworkHint' => 'TV\'yi Wi-Fi\'a veya Ethernet\'e bağlayın',
+			'deviceLink.noNetworkHint' => 'TV\'yi Wi-Fi\'ye veya Ethernet\'e bağlayın',
 			'deviceLink.sendingTo' => ({required Object name}) => '${name} cihazına gönderiliyor',
 			'deviceLink.sendingToAnotherDevice' => 'Başka cihaza gönderiliyor',
 			'scanner.title' => 'QR kodunu tara',
@@ -3520,7 +3520,7 @@ extension on TranslationsTr {
 			'appUpdate.tryAgain' => 'Yeniden dene',
 			'appUpdate.openRelease' => 'Sürümü aç',
 			'appUpdate.allow.title' => '${_root.appName}\'ten yüklemeye izin ver',
-			'appUpdate.allow.line' => 'Android bir kez soracak. «Bu kaynaktan izin ver» seçeneğini açıp geri dönün.',
+			'appUpdate.allow.line' => 'Android bir kez soracak. “Bu kaynaktan izin ver” seçeneğini açıp geri dönün.',
 			'appUpdate.openSettings' => 'Ayarları aç',
 			'appUpdate.tvAllow.line' => 'Android yalnızca izin verdiğiniz uygulamalardan güncelleme yükler.',
 			'appUpdate.tvAllow.steps' => 'Ayarları açın, ${_root.appName}\'i etkinleştirin ve Geri\'ye basın.',
