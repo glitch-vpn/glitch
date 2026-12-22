@@ -53,6 +53,12 @@ before and that has no VPN to take over from reads the grant itself (`_lacksVpnC
 enters the VPN from a proxy, or a Connect that found a proxy mode chosen and VPN by the time it began. Without the
 grant it is `VpnConsentMissing`: the core is not asked, the running proxy and its choice stand, and the person reads
 that the permission was denied.
+A start by the system (boot, an update, a restart, the tile or the shortcut with no interface) or at launch reads the
+grant if the chosen mode is VPN: without it the start is logged as «no VPN consent» and nothing is asked. It is read
+before the look at the running session and the disconnect by hand, and nothing is awaited between that look and the
+start, so what the person does meanwhile counts. A core that failed to load is logged as that, whatever the grant.
+Always-on starts require a tunnel and are logged as declined when either proxy mode is selected.
+
 On Windows, when the installed service is running, a proxy start waits for event 601 for a bounded time before it reads the block, so a start at launch does not come up under a block the service has not reported yet. The Windows traffic block reported by event 601 refuses a proxy before handover. For a bind conflict
 both engines report `[engine] Port in use: 127.0.0.1:<port>` on the status stream. The app gives that
 port its own failure and leaves the choice of another port to the user. The engines use their in-process

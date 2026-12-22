@@ -75,7 +75,9 @@ bool _everyPermissionGranted({
 Future<SystemStartReadiness> systemStartReadiness(Ref ref) async {
   final preferences = await ref.watch(preferencesProvider.future);
   final television = await ref.watch(isTelevisionProvider.future);
-  final consent = await ref.watch(vpnConsentProvider.future);
+  final consent =
+      preferences.sessionProxy != null ||
+      await ref.watch(vpnConsentProvider.future) == true;
   final battery = await ref.watch(batteryStateProvider.future);
   final notifications = await ref.watch(notificationPermissionProvider.future);
   final xiaomi = await ref.watch(xiaomiAutostartProvider.future);
