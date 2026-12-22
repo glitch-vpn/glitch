@@ -13,6 +13,7 @@ import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/core/ui/thumbnails/thumbnail_tile.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/presentation/home_connect.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
@@ -45,7 +46,26 @@ void main() {
         size: smallPhoneSize,
         statusBar: false,
       );
-      await expectInReach(tester, find.byType(GlitchButton));
+      final labels = locale.translations;
+      for (final (title, onward) in [
+        (labels.onboarding.addServers.title, labels.common.skip),
+        (labels.settings.homeStyle.title, labels.common.next),
+        (labels.onboarding.mode.title, labels.common.done),
+      ]) {
+        expect(find.text(title), findsOneWidget);
+        for (final tile
+            in tester
+                .widgetList<ThumbnailTile>(find.byType(ThumbnailTile))
+                .toList()) {
+          final name = find.text(tile.label);
+          await expectInReach(tester, name);
+          expectNothingCut(tester, name);
+        }
+        await expectInReach(tester, find.byType(GlitchButton));
+        await tester.tap(find.widgetWithText(GlitchButton, onward));
+        await pumpFrames(tester);
+      }
+      expect(find.byKey(homeReached), findsOneWidget);
     });
 
     for (final (screen, widget) in [
@@ -180,4 +200,44 @@ void main() {
       );
     });
   }
+
+  group('a phone on its side at the ordinary text size', () {
+    const size = Size(844, 390);
+    const bars = FakeViewPadding(top: 24, bottom: 24);
+
+    testWidgets('Home keeps the server choice under a Connect that scrolls', (
+      tester,
+    ) async {
+      useSystemBars(tester, bars);
+      await pumpHomeOver(
+        tester,
+        size: size,
+        mode: ShellMode.mobile,
+        root: const HomeShell(animate: false),
+        selection: const SelectedServer(11),
+      );
+      final select = find.byType(SelectServerButton);
+      expect(select.hitTestable(), findsOneWidget);
+      final place = tester.getRect(select);
+
+      await tester.ensureVisible(find.byType(HomeConnect));
+      await pumpFrames(tester);
+      expect(tester.getRect(select), place);
+      expect(place.top - bars.top - 56, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('the List home keeps its status over the list', (tester) async {
+      useSystemBars(tester, bars);
+      await pumpPlayHome(tester, size: size);
+      final head = find.byType(PlayStatusHead);
+      final place = tester.getRect(head);
+
+      await tester.dragFrom(
+        Offset(size.width / 2, place.bottom + 24),
+        const Offset(0, -80),
+      );
+      await pumpFrames(tester);
+      expect(tester.getRect(head), place);
+    });
+  });
 }
