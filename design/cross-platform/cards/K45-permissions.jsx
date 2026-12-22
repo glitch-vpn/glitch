@@ -325,8 +325,8 @@ const VPN_TAKEN_TOAST = { tone: 'warning', title: 'Another VPN app took over the
 // Asked only where there is a reason: on the next open after the system stopped a tunnel that was up with no Disconnect,
 // no revoke and no error — the process was killed in the background. The action names what it opens: Android's
 // exemption request while the app is Optimized, the app's own battery page while it is Restricted (the request cannot
-// lift a restriction), and on a Xiaomi already Unrestricted the app's info page, where MIUI keeps Autostart and its
-// Battery saver. Elsewhere, Unrestricted and still stopped, nothing is left to offer, and no toast is shown.
+// lift a restriction), and on a Xiaomi already Unrestricted MIUI's App info, for its Battery row. Elsewhere,
+// Unrestricted and still stopped, nothing is left to offer, and no toast is shown.
 const SYSTEM_STOPPED_TOAST = { tone: 'warning', title: 'The system stopped the VPN in the background', action: 'Battery usage' };
 
 // REQUEST_IGNORE_BATTERY_OPTIMIZATIONS's dialog, as Android 12–15 words it. A TV has none: the intent resolves to a
@@ -351,7 +351,7 @@ function AndroidBatteryRequest() {
 // What the system holds for the app, read on every return to it, as rows at the head of Settings › Connection: the
 // status notification (OM13's row), Battery usage, and on a Xiaomi (MIUI, HyperOS) MIUI's Autostart. Each row's value
 // is the system's state and its ↗ opens where it is changed, granted or not: the app's notification settings, the
-// exemption request (Optimized) or the app's battery page (Unrestricted, Restricted), the app's info page on a Xiaomi.
+// exemption request (Optimized) or the app's battery page (Unrestricted, Restricted), MIUI's list of autostart (OM20).
 // The value is muted-fg — a choice, not a fault — until something needs it: a state that keeps the system from
 // starting or keeping the tunnel while the user asked it to (`need`) reads warning-fg, as K51's rows do.
 // The words are the built strings of K51 (settings.autostart.*).
@@ -385,54 +385,58 @@ const SYSTEM_STATE_SAMPLES = {
   xiaomi: { notifications: 'On', battery: 'Optimized', miui: "Can't be checked" },
 };
 
-// MIUI's App info page, where the Autostart row's ↗ and the Xiaomi toast lead: the system's chrome, not the app's, drawn
-// on the theme's tokens so the frame reads in each theme. MIUI keeps Autostart as a switch and its own Battery saver as a
-// row here, one page for both; its words are MIUI 14's as remembered, to be checked on the Redmi when it is walked.
+// MIUI's list «Background autostart» in its Security app, where the Autostart row's ↗ leads (OM20): the system's chrome,
+// not the app's, drawn on the theme's tokens so the frame reads in each theme. Laid out as the Redmi shows it (MIUI
+// V140): the title, Search and the menu; the apps allowed to start, then the ones that are not, each with a switch. The
+// other apps' names and marks are made up.
+const MIUI_AUTOSTART_APPS = {
+  allowed: [['Daily Notes', 'edit_note'], ['Mail Desk', 'mail'], ['Parcel Post', 'box'], ['Podcast Box', 'play_arrow']],
+  denied: [['Budget Book', 'receipt_long'], ['City Transit', 'route'], ['Glitch'], ['Market Basket', 'cart'], ['Recipe Shelf', 'bookmark'], ['Step Chart', 'chart']],
+};
+
 function MiuiSwitch({ on }) {
   return (
-    <span style={{ width: 44, height: 24, borderRadius: 999, background: on ? 'var(--accent-blue)' : 'var(--surface3)', position: 'relative', flexShrink: 0 }}>
-      <span style={{ position: 'absolute', top: 3, left: on ? 23 : 3, width: 18, height: 18, borderRadius: 999, background: 'var(--bg)' }} />
+    <span style={{ width: 48, height: 28, borderRadius: 999, background: on ? 'var(--accent-blue)' : 'var(--surface3)', position: 'relative', flexShrink: 0 }}>
+      <span style={{ position: 'absolute', top: 4, left: on ? 24 : 4, width: 20, height: 20, borderRadius: 999, background: 'var(--bg)' }} />
     </span>
   );
 }
 
-function MiuiRow({ label, value, on }) {
+function MiuiAppRow({ name, glyph, on }) {
   return (
-    <div style={{ minHeight: 56, padding: '0 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
-      <span style={{ flex: 1, fontSize: 16, lineHeight: '24px', color: 'var(--fg)' }}>{label}</span>
-      {value && <span style={{ fontSize: 14, lineHeight: '20px', color: 'var(--muted-fg)' }}>{value}</span>}
-      {on != null ? <MiuiSwitch on={on} /> : <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />}
+    <div style={{ height: 60, padding: '0 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
+      <span style={{ width: 36, height: 36, borderRadius: 8, overflow: 'hidden', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        {glyph ? <Icon name={glyph} size={16} color="var(--muted-fg)" /> : <img alt="" src="./assets/images/mimic/glitch-vpn.svg" width="36" height="36" style={{ display: 'block' }} />}
+      </span>
+      <span style={{ flex: 1, fontSize: 16, lineHeight: '24px', fontWeight: 500, color: 'var(--fg)' }}>{name}</span>
+      <MiuiSwitch on={on} />
     </div>
   );
 }
 
-function MiuiAppInfo() {
+function MiuiAppGroup({ caption, apps, on }) {
+  return (
+    <div>
+      <div style={{ padding: '0 24px 8px', fontSize: 14, lineHeight: '20px', fontWeight: 500, color: 'var(--muted-fg)' }}>{caption}</div>
+      {apps.map(([name, glyph]) => <MiuiAppRow key={name} name={name} glyph={glyph} on={on} />)}
+    </div>
+  );
+}
+
+function MiuiAutostartList() {
   return (
     <div style={{ ...FILL, background: 'var(--bg)', fontFamily: ANDROID_FONT }}>
       <IosStatusBar plate="var(--bg)" />
-      <div style={{ height: 56, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 16 }}>
+      <div style={{ height: 56, padding: '0 24px', display: 'flex', alignItems: 'center', gap: 24 }}>
         <Icon name="arrow_back" size={24} color="var(--fg)" />
-        <span style={{ fontSize: 20, lineHeight: '28px', color: 'var(--fg)' }}>App info</span>
+        <span style={{ flex: 1 }} />
+        <Icon name="search" size={24} color="var(--fg)" />
+        <Icon name="more_vert" size={24} color="var(--fg)" />
       </div>
-      <div style={{ padding: '16px 24px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
-        <span style={{ width: 56, height: 56, borderRadius: 16, background: 'var(--accent-bg-blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="glitch_icon" size={32} color="var(--accent-blue-fg)" />
-        </span>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontSize: 20, lineHeight: '28px', color: 'var(--fg)' }}>Glitch</span>
-          <span style={{ fontSize: 14, lineHeight: '20px', color: 'var(--muted-fg)' }}>Version 1.4.0</span>
-        </div>
-      </div>
-      <MiuiRow label="Autostart" on={false} />
-      <MiuiRow label="Notifications" />
-      <MiuiRow label="Permissions" />
-      <MiuiRow label="Battery saver" value="MIUI Battery saver" />
-      <MiuiRow label="Data usage" />
-      <MiuiRow label="Storage" />
-      <div style={{ marginTop: 'auto', borderTop: '1px solid var(--surface3)', height: 64, display: 'flex' }}>
-        {['Force stop', 'Uninstall'].map((action) => (
-          <span key={action} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, lineHeight: '20px', color: 'var(--fg)' }}>{action}</span>
-        ))}
+      <div style={{ padding: '8px 24px 16px', fontSize: 32, lineHeight: '40px', fontWeight: 300, color: 'var(--fg)' }}>Background autostart</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <MiuiAppGroup caption="4 apps can start in the background" apps={MIUI_AUTOSTART_APPS.allowed} on />
+        <MiuiAppGroup caption="25 apps can't start in the background" apps={MIUI_AUTOSTART_APPS.denied} on={false} />
       </div>
     </div>
   );
@@ -514,5 +518,5 @@ Object.assign(window, {
   AndroidBatteryRequest,
   SystemStateGroup,
   SYSTEM_STATE_SAMPLES,
-  MiuiAppInfo,
+  MiuiAutostartList,
 });

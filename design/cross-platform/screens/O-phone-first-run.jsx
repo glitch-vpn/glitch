@@ -1,7 +1,7 @@
 // Area: onboarding | OM1–OM20 · The first run and the permission screens on the phone (flow O, B-0611, B-0151): the three
 // steps (K44), the steps after a provider's import link, the VPN disclosure before Android's consent and the dialog after
 // it (K45), the notifications' rationale, Android's prompt, the rationale after a refusal and the Settings row that stays;
-// the VPN refused by Android or taken by another app, Battery usage after a stop by the system, and MIUI's page.
+// the VPN refused by Android or taken by another app, Battery usage after a stop by the system, and MIUI's list of autostart.
 
 // The first run: Add servers with nothing yet (OM1) and with Example VPN added through K7 (OM2), Home style (OM3),
 // Settings mode (OM4); opened by a provider's import link, the steps start at Home style, one of two (OM5).
@@ -58,7 +58,7 @@ XP.screens.OM15 = () => toastOverPhoneHome(VPN_TAKEN_TOAST);
 // toast's action, Android's exemption request over Home (OM17); Settings › Connection with what the system holds at its
 // head, stock Android (OM18), and a Xiaomi with Start automatically on (OM19): the battery and Autostart read warning-fg
 // there, and the block under the switch keeps only VPN access, since the rest stands at the head (K51, q160);
-// MIUI's App info, where a Xiaomi's Autostart row and toast lead (OM20).
+// MIUI's list «Background autostart», where a Xiaomi's Autostart row leads (OM20).
 const phoneConnectionWith = (theme, lead, autostart) => (
   <MobileSettings section="Connection" past={-12} general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled theme={theme} />} connectionLead={lead} autostart={autostart} />
 );
@@ -75,4 +75,4 @@ XP.screens.OM17 = () => (
 XP.screens.OM18 = ({ theme }) => phoneConnectionWith(theme, <SystemStateGroup values={SYSTEM_STATE_SAMPLES.stock} />);
 XP.screens.OM19 = ({ theme }) =>
   phoneConnectionWith(theme, <SystemStateGroup xiaomi values={SYSTEM_STATE_SAMPLES.xiaomi} need={['battery', 'miui']} />, <AutostartGroup on />);
-XP.screens.OM20 = () => <MiuiAppInfo />;
+XP.screens.OM20 = () => <MiuiAutostartList />;
