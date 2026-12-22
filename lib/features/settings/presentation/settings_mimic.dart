@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/launcher_identity.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -12,12 +13,13 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/thumbnails/thumbnail_tile.dart';
+import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
 
 /// K14's Mimic to app, a value row on the phone and the tablet naming the app in
 /// use; its tiles open in a sheet (NM59), and a tile other than the one in use
 /// asks first in a dialog over the sheet (NM60).
-class SettingsMimic extends StatefulWidget {
+class SettingsMimic extends ConsumerStatefulWidget {
   const SettingsMimic({
     required this.readIdentity,
     required this.selectIdentity,
@@ -30,10 +32,10 @@ class SettingsMimic extends StatefulWidget {
   static const artworkSize = 32.0;
 
   @override
-  State<SettingsMimic> createState() => _SettingsMimicState();
+  ConsumerState<SettingsMimic> createState() => _SettingsMimicState();
 }
 
-class _SettingsMimicState extends State<SettingsMimic> {
+class _SettingsMimicState extends ConsumerState<SettingsMimic> {
   LauncherIdentity? _selected;
   bool _busy = true;
   bool _failed = false;
@@ -143,7 +145,10 @@ class _SettingsMimicState extends State<SettingsMimic> {
     final confirmed = await showGlitchDialog(
       panel,
       title: labels.title(identity: name),
-      body: labels.body,
+      body:
+          ref.read(sessionReadsAsProxyProvider)
+              ? labels.proxyBody
+              : labels.body,
       cancel: panel.t.common.cancel,
       verb: labels.action,
       icon: panel.tokens.icons.disguise,
