@@ -1131,15 +1131,21 @@ class HomeController extends _$HomeController {
 
   /// For a start with no press behind it, the system's or the one after the
   /// service came back: the selection is read from the store here, since
-  /// nothing may have restored it into state yet.
+  /// nothing may have restored it into state yet. [proxyRefusal] is what a
+  /// start that only a VPN can answer returns where a proxy mode is chosen.
   Future<Result<void, ConnectFailure>> connectStoredSelection({
     bool allowElevation = true,
-  }) => _connectSelection(allowElevation: allowElevation);
+    ConnectFailure? proxyRefusal,
+  }) => _connectSelection(
+    allowElevation: allowElevation,
+    proxyRefusal: proxyRefusal,
+  );
 
   Future<Result<void, ConnectFailure>> _connectSelection({
     Future<bool>? previousAttempt,
     bool allowElevation = true,
     bool disclosed = true,
+    ConnectFailure? proxyRefusal,
   }) {
     final underway = _startUnderway;
     if (underway != null && _starts.pending) return underway;
@@ -1167,6 +1173,7 @@ class HomeController extends _$HomeController {
         cancelsAtStart: cancelsAtStart,
         allowElevation: allowElevation,
         disclosed: disclosed,
+        proxyRefusal: proxyRefusal,
       );
     });
   }
@@ -1206,6 +1213,7 @@ class HomeController extends _$HomeController {
     bool allowElevation = true,
     bool replaces = false,
     bool disclosed = true,
+    ConnectFailure? proxyRefusal,
   }) async {
     final active = ref.read(activeConnectionProvider);
     // A throw would otherwise leave the record standing with no status event
@@ -1221,6 +1229,7 @@ class HomeController extends _$HomeController {
                 allowElevation: allowElevation,
                 replaces: replaces,
                 disclosed: disclosed,
+                proxyRefusal: proxyRefusal,
               );
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
@@ -1271,6 +1280,7 @@ class HomeController extends _$HomeController {
     required bool allowElevation,
     required bool replaces,
     required bool disclosed,
+    required ConnectFailure? proxyRefusal,
   }) async {
     bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
 
@@ -1292,12 +1302,13 @@ class HomeController extends _$HomeController {
     } on StoreFailure {
       return const Err(ConfigsUnreadable());
     }
-    if (preferences.sessionProxy == null &&
-        await _lacksVpnConsent(
-          active,
-          replaces: replaces,
-          disclosed: disclosed,
-        )) {
+    if (preferences.sessionProxy != null) {
+      if (proxyRefusal != null) return Err(proxyRefusal);
+    } else if (await _lacksVpnConsent(
+      active,
+      replaces: replaces,
+      disclosed: disclosed,
+    )) {
       // The next Connect reads the grant again and shows the disclosure.
       if (ref.mounted) ref.invalidate(vpnConsentProvider);
       return const Err(VpnConsentMissing());
