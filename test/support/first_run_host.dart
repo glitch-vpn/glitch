@@ -12,6 +12,7 @@ import 'package:glitch/app/first_run/first_run_import_launch.dart';
 import 'package:glitch/app/os_link_listener.dart';
 import 'package:glitch/app/os_link_source.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
@@ -90,6 +91,11 @@ Future<FirstRunSettings> pumpFirstRun(
   WidgetTester tester, {
   ShellMode mode = ShellMode.mobile,
   ThemeVariant variant = ThemeVariant.dark,
+  AppLocale locale = AppLocale.en,
+  Size? size,
+
+  /// False where the test gives the view its own system bars.
+  bool statusBar = true,
   List<ProviderWithServers> groups = const [],
   HomeStyle homeStyle = HomeStyle.button,
   bool advanced = false,
@@ -112,16 +118,18 @@ Future<FirstRunSettings> pumpFirstRun(
     advanced: advanced,
   );
   addTearDown(settings.close);
-  await pumpHome(
-    tester,
-    root: underStatusBar(
+  final gate =
       links == null
           ? const FirstRunGate(child: SizedBox(key: homeReached))
           : OsLinkListener(
             readLink: (raw) async => incomingLinkFrom(raw),
             child: const FirstRunGate(child: SizedBox(key: homeReached)),
-          ),
-    ),
+          );
+  await pumpHome(
+    tester,
+    root: statusBar ? underStatusBar(gate) : gate,
+    size: size,
+    locale: locale,
     mode: mode,
     variant: variant,
     overrides: [
