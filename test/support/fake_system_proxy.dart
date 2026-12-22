@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:glitch/data/vpn/system_proxy.dart';
 
 /// A system whose proxy setting a test reads as [pointedAt], with the answers it
@@ -15,15 +17,39 @@ class FakeSystemProxy implements SystemProxy {
   SystemProxyOutcome pointOutcome;
   SystemProxyOutcome restoreOutcome;
 
+  bool pointThrows = false;
+
   /// The port the system points at; null while the person's own setting stands.
   int? pointedAt;
 
   /// Every call in order: the port of a point, null for a restore.
   final List<int?> calls = [];
 
+  /// Holds the calls made while it is set until it completes. They take effect
+  /// and answer in the order sent, as the runner's do.
+  Completer<void>? gate;
+  Future<void>? _earlierCalls;
+
+  Future<SystemProxyOutcome> _inOrder(SystemProxyOutcome Function() answer) {
+    final earlier = _earlierCalls;
+    final held = gate?.future;
+    final answered = () async {
+      await earlier;
+      await held;
+      return answer();
+    }();
+    _earlierCalls = answered;
+    return answered;
+  }
+
   @override
-  Future<SystemProxyOutcome> point(int port) async {
+  Future<SystemProxyOutcome> point(int port) {
     calls.add(port);
+    if (pointThrows) throw StateError('no answer');
+    return _inOrder(() => _point(port));
+  }
+
+  SystemProxyOutcome _point(int port) {
     switch (pointOutcome) {
       case SystemProxyDone():
         pointedAt = port;
@@ -40,8 +66,12 @@ class FakeSystemProxy implements SystemProxy {
   }
 
   @override
-  Future<SystemProxyOutcome> restore() async {
+  Future<SystemProxyOutcome> restore() {
     calls.add(null);
+    return _inOrder(_restore);
+  }
+
+  SystemProxyOutcome _restore() {
     switch (restoreOutcome) {
       case SystemProxyDone() || SystemProxyNotOurs():
         pointedAt = null;

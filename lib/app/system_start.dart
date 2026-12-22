@@ -16,6 +16,7 @@ import '../data/db/tables.dart';
 import '../data/repositories/store_failure.dart';
 import '../data/vpn/autostart_permissions.dart';
 import '../data/vpn/session_records.dart';
+import '../data/vpn/system_proxy_session.dart';
 import '../data/vpn/vpn_service.dart';
 import '../features/home/application/home_notifier.dart';
 import 'app_container.dart';
@@ -312,5 +313,6 @@ String _failureAfterAcceptance(VpnStatusUpdate update) {
   // The core's reason can quote a link.
   final reason = update.reason?.trim();
   if (reason == null || reason.isEmpty) return _connectFailed();
+  if (reason == systemProxyRefusedReason) return _connectFailed(reason);
   return _connectFailed(engineRefusalKindOf(reason).name);
 }

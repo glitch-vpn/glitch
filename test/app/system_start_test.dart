@@ -16,6 +16,7 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/automatic_start_repository.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/vpn/system_proxy_session.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
@@ -464,6 +465,24 @@ void main() {
         ]);
       },
     );
+
+    test('a session Windows was not pointed at says so', () async {
+      await seedServer();
+
+      await onVpnSystemStart(
+        VpnSystemStart.restart,
+        connect: (_) async {
+          vpn.emit(VpnStatus.connecting);
+          vpn.emit(VpnStatus.error, reason: systemProxyRefusedReason);
+          return const Ok(null);
+        },
+      );
+
+      expect(await recorded(), [
+        'did not connect by itself (service restart): '
+            'the connect failed: system proxy refused',
+      ]);
+    });
 
     test('records a failed connect by its kind', () async {
       await seedServer();

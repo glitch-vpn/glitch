@@ -30,6 +30,7 @@ const _failures = <ConnectFailure>[
   TunnelSetupFailed(),
   CoreRefusedStart(),
   EngineStartFailed(VpnEngine.mihomo),
+  SystemProxyRefused(),
 ];
 
 const _addresses = <ExternalAddress>[

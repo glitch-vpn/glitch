@@ -36,6 +36,8 @@ import 'route_targets.dart';
 import 'routing_rules_service.dart';
 import 'session_records.dart';
 import 'server_relay.dart';
+import 'system_proxy.dart';
+import 'system_proxy_session.dart';
 import 'traffic_block.dart';
 import 'windows_service_presence.dart';
 
@@ -126,6 +128,12 @@ final class ProxyPortInUse extends ReportedConnectFailure {
   const ProxyPortInUse(this.port);
 
   final int port;
+}
+
+/// Windows was not pointed at the proxy: a policy, an app that runs as another
+/// account, or a setting that could not be written. The session was ended.
+final class SystemProxyRefused extends ReportedConnectFailure {
+  const SystemProxyRefused();
 }
 
 final class KillSwitchBlocksProxy extends ConnectFailure {
@@ -398,6 +406,7 @@ class VpnService {
     InstalledAppsSource? installedAppsSource,
     bool useWindowsService = true,
     WindowsServicePresenceSource? installedServicePresence,
+    SystemProxy? systemProxy,
     Duration serviceStartTimeout = const Duration(seconds: 15),
     Duration trafficBlockReportTimeout = const Duration(seconds: 2),
     Future<void> Function()? initializeCore,
@@ -420,6 +429,7 @@ class VpnService {
        _setConnectionInspector =
            setConnectionInspector ?? GlitchVpnCore.setConnectionInspector,
        _installedServicePresence = installedServicePresence,
+       _systemProxy = systemProxy,
        _serviceStartTimeout = serviceStartTimeout,
        _trafficBlockReportTimeout = trafficBlockReportTimeout,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
@@ -438,6 +448,21 @@ class VpnService {
   /// release copy on Windows. A portable copy and a debug build run the core in
   /// their own process, which needs the administrator whatever the service is.
   final WindowsServicePresenceSource? _installedServicePresence;
+
+  /// Set only on Windows, the one system whose proxy setting the app changes.
+  final SystemProxy? _systemProxy;
+  late final SystemProxySession? _systemProxySession = switch (_systemProxy) {
+    null => null,
+    final setting => SystemProxySession(
+      setting: setting,
+      coreStatuses: _core.onStatusChanged,
+      coreStatus: () => _core.status,
+      stopCore: () async {
+        await _core.disconnect();
+        await _waitForStop(() => _core.status, _core.onStatusChanged);
+      },
+    ),
+  };
 
   /// How long a connect waits for the service to start.
   final Duration _serviceStartTimeout;
@@ -484,7 +509,10 @@ class VpnService {
 
   Stream<void> get onLinkVerdicts => _verdictCache.onCached;
 
-  Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
+  /// The core's status, except that a System proxy session is connected only
+  /// once Windows points at it ([SystemProxySession]).
+  Stream<VpnStatusUpdate> get onStatusChanged =>
+      _systemProxySession?.onStatusChanged ?? _core.onStatusChanged;
 
   /// Event 601, including the replay when a status port is registered. A
   /// disconnect does not end it: the block outlives the session.
@@ -520,8 +548,11 @@ class VpnService {
 
   /// Every [isEngineRefusal] the plugin reports.
   Stream<ReportedConnectFailure> get onEngineRefused =>
-      _core.onStatusChanged.where(isEngineRefusal).map((update) {
+      onStatusChanged.where(isEngineRefusal).map((update) {
         final reason = update.reason!.trim();
+        if (reason == systemProxyRefusedReason) {
+          return const SystemProxyRefused();
+        }
         if (_proxyPortFromReason(reason) case final port?) {
           return ProxyPortInUse(port);
         }
@@ -792,7 +823,9 @@ class VpnService {
     }
   }
 
-  VpnStatusUpdate get status => _core.status;
+  VpnStatusUpdate get status => _systemProxySession?.status ?? _core.status;
+
+  void dispose() => _systemProxySession?.dispose();
 
   /// The session the Android service holds, including across a relaunch.
   /// Null off Android, while none is held, or when the read fails.
@@ -926,7 +959,8 @@ class VpnService {
   /// (`docs/map/vpn.md`, *A reconnect is one replace*).
   ///
   /// [confirmStart] is asked last, with nothing left to wait for before the
-  /// core. False starts nothing, which is [Ok]. A traffic block that came on
+  /// core but Windows' proxy setting, where the running session has to give it
+  /// back. False starts nothing, which is [Ok]. A traffic block that came on
   /// while it was asked still refuses a proxy.
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
@@ -1082,6 +1116,9 @@ class VpnService {
     final config = servers.map((s) => s.rawLink).join('\n');
     final effectiveStrategy = servers.length > 1 ? strategy : '';
 
+    final systemProxy = _systemProxySession;
+    int? handover;
+    var accepted = false;
     try {
       var assembled = const AssembledRouting();
       if (preferences != null) {
@@ -1137,6 +1174,12 @@ class VpnService {
         }
       }
       if (await declined() case final answer?) return answer;
+      if (systemProxy != null) {
+        handover = await systemProxy.handOver(
+          port: proxy?.mode == ConnectionMode.systemProxy ? proxy?.port : null,
+        );
+        if (abandoned() case final answer?) return answer;
+      }
       if (killSwitchBlocksProxy()) return const Err(KillSwitchBlocksProxy());
       await _core.connect(
         engine: engine,
@@ -1159,6 +1202,7 @@ class VpnService {
         allowElevation: elevationAllowed,
         replace: replace,
       );
+      accepted = true;
     } on PlatformException catch (error) {
       switch (error.code) {
         case 'REPLACE_CANCELLED':
@@ -1191,6 +1235,10 @@ class VpnService {
       return Err(_connectFailureOf(error, engine));
     } catch (error) {
       return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));
+    } finally {
+      if (handover != null) {
+        systemProxy?.startAnswered(handover, accepted: accepted);
+      }
     }
     return const Ok(null);
   }
@@ -1227,20 +1275,28 @@ class VpnService {
 
   Future<void> disconnect() async {
     _connectGeneration++;
+    if (_systemProxySession case final systemProxy?) await systemProxy.end();
     await _core.disconnect();
   }
 
   /// The stop call is acknowledged before the engine and tunnel come down.
-  Future<void> waitForStop() async {
-    if (status.status != VpnStatus.disconnecting) return;
+  Future<void> waitForStop() => _waitForStop(() => status, onStatusChanged);
+
+  Future<void> _waitForStop(
+    VpnStatusUpdate Function() currentStatus,
+    Stream<VpnStatusUpdate> changes,
+  ) async {
+    if (currentStatus().status != VpnStatus.disconnecting) return;
     try {
-      await onStatusChanged
+      await changes
           .where((update) => update.status != VpnStatus.disconnecting)
           .timeout(GlitchVpnCore.stopReportLimit)
           .first;
     } on TimeoutException {
       // The plugin checks a stop that outlived its report window.
-      if (status.status == VpnStatus.disconnecting) await _core.disconnect();
+      if (currentStatus().status == VpnStatus.disconnecting) {
+        await _core.disconnect();
+      }
     }
   }
 
@@ -1260,6 +1316,9 @@ class VpnService {
     StreamSubscription<VpnStatusUpdate>? reports;
     var quitBudgetExpired = false;
     Future<void> requestAndWait() async {
+      if (_systemProxySession case final systemProxy?) {
+        await systemProxy.close();
+      }
       // The replay selects the core transport and registers the status
       // callback before telling us whether the service already has a tunnel.
       if (await ready case Err()) return;

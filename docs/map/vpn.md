@@ -71,6 +71,33 @@ port its own failure and leaves the choice of another port to the user. The engi
 exit diallers for the exit-IP echo and liveness checks in either session type. A proxy session's traffic
 and speed figures come from the same stats stream as a VPN's.
 
+### System proxy follows the session
+
+`SystemProxySession` (`lib/data/vpn/system_proxy_session.dart`) makes every call of `SystemProxy`, for `VpnService`
+alone; Home, the tray and the installer never decide where Windows points. How Windows is changed and what puts it back
+once the app is gone is `docs/map/platform.md`, *The system proxy*.
+
+- On Windows `VpnService.status` and `onStatusChanged` are its relay of the core's. A System proxy session whose
+  listener is up reads connecting until Windows points at it, so nothing may read the plugin's status past `VpnService`.
+  It reads connecting again from the moment a change of the port or the mode gives the setting back.
+- The rule: `connected` in System proxy points; `connecting` with the same mode and port leaves the setting; anything
+  else restores. A session of another mode makes no call.
+- A point waits for the core's answer to the start as well as for `connected`: until then a `connected` can be the
+  replaced session's.
+- `disconnect` and `stopForQuit` restore before they ask the core to stop, and wait two seconds at most
+  (`restoreLimit`); the restore goes on past that, and the next end asks again. A quit waits once. Nothing is pointed
+  once it has begun.
+- A change of server keeps the setting. A change of the port or the mode restores after `confirmStart`, before the core
+  stops the old listener; the new port is pointed at once it is served. Where the core refuses the replace and the old
+  session runs on, Windows points at it again, and the session reads connected once that is confirmed.
+  Only the start that handed over last answers for the handover.
+- A point that is refused or fails restores, stops the core and ends the session in `error` with
+  `systemProxyRefusedReason`, which `onEngineRefused` tells as `SystemProxyRefused`. It reads connecting until the core
+  has stopped, then the error. A call that throws is a failed one. `notOurs` is no failure: the session goes on.
+- A point answered after its session ended is undone by one more restore, unless a later point has been sent.
+- A restore that failed is tried again at the next end or start in another mode.
+- The Windows service coming back starts a VPN, which touches the setting only where a restore is still owed.
+
 ### Reattach, and what the core owns
 
 - `initialize()` is idempotent and runs on every UI restore: it re-registers the FFI callbacks after
@@ -1048,6 +1075,8 @@ Areas: `docs/map/areas/vpn.yaml`.
   `availableEngines`, `checkLinks`, `ensureLinkVerdicts`, `measurePings`, `updateNotificationTexts`,
   `registerSystemStartHandler`; the one class that holds `GlitchVpnCore`. It registers no
   disconnect-pressed handler: the plugin's default stands.
+- `lib/data/vpn/system_proxy_session.dart` — `SystemProxySession`, when Windows points at a System proxy session;
+  `lib/data/vpn/system_proxy.dart` is the call to the runner.
 - `lib/data/vpn/diagnostics.dart` — the types of a diagnostics run (`DiagnosticsProgress`,
   `ServerCheck`, `DiagnosticFailure`, `DiagnosticsRun`, `DiagnosticsStarter`).
 - `lib/data/vpn/diagnostics_report.dart` — `DiagnosticsReport.of`: a run as the JSON file the user saves,

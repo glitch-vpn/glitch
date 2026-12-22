@@ -421,7 +421,8 @@ In System proxy the runner points Windows' per-user proxy at the app's port and 
 leaves a person without internet after the app is gone, so the decisions are plain code over interfaces
 (`windows/runner/system_proxy.cpp`), tested with the app dying after every single change, and Windows itself
 (WinINET, the registry, processes) is in `system_proxy_windows.cpp`. Dart is `lib/data/vpn/system_proxy.dart` over
-`io.github.glitchvpn/system_proxy`: `point(port)` and `restore()`.
+`io.github.glitchvpn/system_proxy`: `point(port)` and `restore()`. When each is called is `docs/map/vpn.md`, *System
+proxy follows the session*.
 
 - **The order of a point**: refuse, touching nothing, where the app runs as another account than the desktop's or a policy
   forbids the change, a policy that cannot be read included; start the watcher, before the lock, since Explorer can take
@@ -475,7 +476,7 @@ leaves a person without internet after the app is gone, so the decisions are pla
 
 | What ends | Who restores |
 |---|---|
-| The session (disconnect, an error's end, quit) | Dart, through `restore()`; the window's end once more |
+| The session (disconnect, an error's end, a point that failed, a change of the port or the mode, quit) | Dart, through `restore()`; the window's end once more |
 | The app's process, killed or crashed | The watcher, `glitch.exe --watch-system-proxy=<process>`, with no window and no engine |
 | The app and the watcher together, or an elevated app the watcher may not wait for | The next start of any copy, before its window; else the next sign-in |
 | The Windows session | The runner at `WM_ENDSESSION`, while it asks Dart, four seconds for both; a point under way stops waiting and writes nothing more, and a later one is refused. What does not make it is the watcher's and the sign-in entry's. `WM_QUERYENDSESSION` changes nothing, since another program may still stop the sign-out. The watcher is set to end after the app |
