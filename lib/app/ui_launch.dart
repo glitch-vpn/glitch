@@ -116,7 +116,11 @@ Future<void> connectNotedLaunch(
       // decline a press the person already made.
       if (!hasServer || tunnelUp) return;
       if (initialized case Err()) return;
-      await automaticConnect(container, connect);
+      await automaticConnect(
+        container,
+        connect,
+        connectionMode: preferences.connectionMode,
+      );
       return;
     }
     const trigger = AutomaticStartTrigger.connectOnLaunch;
@@ -144,6 +148,7 @@ Future<void> connectNotedLaunch(
       container,
       trigger: trigger,
       connect: connect,
+      connectionMode: preferences.connectionMode,
     );
   });
 }

@@ -196,6 +196,7 @@ Future<void> _onVpnSystemStart(
       container,
       trigger: trigger,
       connect: connect,
+      connectionMode: preferences.connectionMode,
       systemStart: start,
     );
   });
@@ -209,9 +210,12 @@ AutomaticStartTrigger triggerFor(VpnSystemStart start) => switch (start) {
   VpnSystemStart.quickAction => AutomaticStartTrigger.quickAction,
 };
 
+/// [connectionMode] is the mode the start was decided on. One decided for a
+/// proxy asked nothing about the VPN consent, so it never starts a VPN.
 Future<Result<void, ConnectFailure>> automaticConnect(
   ProviderContainer container,
   AutomaticConnect? connect, {
+  required ConnectionMode connectionMode,
   VpnSystemStart? systemStart,
 }) {
   if (connect != null) return connect(container);
@@ -222,6 +226,10 @@ Future<Result<void, ConnectFailure>> automaticConnect(
             systemStart == VpnSystemStart.alwaysOn
                 ? const AlwaysOnRequiresTunnel()
                 : null,
+        vpnRefusal:
+            connectionMode == ConnectionMode.vpn
+                ? null
+                : const StartCancelled(),
       );
 }
 
@@ -246,6 +254,7 @@ Future<void> connectAndRecordAutomaticStart(
   ProviderContainer container, {
   required AutomaticStartTrigger trigger,
   required AutomaticConnect? connect,
+  required ConnectionMode connectionMode,
   VpnSystemStart? systemStart,
 }) async {
   final vpn = container.read(vpnServiceProvider);
@@ -262,6 +271,7 @@ Future<void> connectAndRecordAutomaticStart(
     final result = await automaticConnect(
       container,
       connect,
+      connectionMode: connectionMode,
       systemStart: systemStart,
     );
     final String? reason;
