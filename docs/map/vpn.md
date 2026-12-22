@@ -344,6 +344,8 @@ use the proxy. When going the other way, the device has no tunnel until the new 
 - While a tunnel and a proxy take each other's place, or a session of unknown kind is replaced,
   `ActiveConnection.heldSession` is unknown and `proxy` null, so nothing calls the device's traffic tunnelled until the
   answer names the session that runs.
+- `confirmStart` can wait seconds for the start before it, so the Windows traffic block is read once more after it. A
+  proxy refused there gives the running session its record back.
 - A refusal before the handover leaves alone the record of an earlier start still in the core, and the choice follows
   that start's answer. A replacement cancelled while it clears the stored record writes the running session's back.
 - `REPLACE_CANCELLED` ends the start's record. This also covers a disconnect initiated by the plugin when the

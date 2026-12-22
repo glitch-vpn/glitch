@@ -309,6 +309,41 @@ void main() {
       },
     );
 
+    test(
+      'a traffic block reported during the handover refuses a proxy',
+      () async {
+        TrafficBlockEvent? reported;
+        when(() => core.trafficBlock).thenAnswer((_) => reported);
+        final service = _Build(
+          const {VpnEngine.xray},
+          core: core,
+          isWindows: true,
+        );
+        final result = await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+          preferences: preferences(
+            connectionMode: ConnectionMode.proxy,
+            proxy: proxy,
+          ),
+          confirmStart: () async {
+            reported = TrafficBlockEvent.tryParse(
+              '{"on":true,"localNetworks":true}',
+            );
+            return true;
+          },
+        );
+        expect(
+          result,
+          isA<Err<void, ConnectFailure>>().having(
+            (error) => error.failure,
+            'failure',
+            isA<KillSwitchBlocksProxy>(),
+          ),
+        );
+      },
+    );
+
     test('a blank login is not handed to the core', () async {
       final service = _Build(
         const {VpnEngine.xray},
