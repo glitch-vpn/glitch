@@ -1,5 +1,5 @@
 # K2 · Rail — rules under the card
-Status: proposal #904
+Status: approved 2026-12-22 #904
 
 ## Rail — desktop
 
