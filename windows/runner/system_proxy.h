@@ -116,6 +116,8 @@ class ProxyHost {
   virtual bool PolicyForbids() = 0;
   // By policy the account's own settings are not in use, nor read or written.
   virtual bool SettingsArePerMachine() = 0;
+  // Whether a program answers at 127.0.0.1:|port|. Also when Windows cannot say.
+  virtual bool PortIsServed(int port) = 0;
   virtual ProcessIdentity Self() = 0;
   virtual ProcessState StateOf(const ProcessIdentity& process) = 0;
   // Empty when the process does not run or may not be opened.

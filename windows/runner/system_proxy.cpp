@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cwchar>
 #include <set>
+#include <utility>
 
 namespace {
 
@@ -17,17 +18,17 @@ constexpr int kRestoreAttempts = 3;
 // Windows deletes the sign-in entry within a second of running it.
 constexpr int kSignInEntryChecks = 12;
 
-// What the proxy is not asked for:
-// - <local>, names without a dot: they are this network's own, and the server
-//   at the other end cannot resolve them. Last, where Windows' own dialogs
-//   put it.
-// - localhost and 127.*: services of this computer. At the far end they would
-//   mean the server itself.
-// - 10.*, 172.16.* to 172.31.*, 192.168.*: routers, printers and office
-//   machines, which the server cannot reach. Windows matches text, so a public
-//   name such as 10.example.com goes past the proxy with them.
-// - 169.254.*: devices that gave themselves an address, with no router.
-constexpr wchar_t kExceptions[] =
+// What programs do not ask the proxy for: this computer, and names without a dot
+// (<local>), which are this network's own and mean nothing at the server's end.
+// Last, where Windows' own dialogs put it. No pattern of addresses is here:
+// Windows matches text and cannot tell an address from a name, while the core can,
+// and sends this network's addresses direct itself. 127.0.0.1 is for programs that
+// do not skip it by themselves: xray cannot reach it.
+constexpr wchar_t kExceptions[] = L"localhost;127.0.0.1;<local>";
+
+// The list of an earlier build, whose setting can still be waiting for its
+// restore.
+constexpr wchar_t kExceptionsWithAddresses[] =
     L"localhost;127.*;10.*;172.16.*;172.17.*;172.18.*;172.19.*;"
     L"172.20.*;172.21.*;172.22.*;172.23.*;172.24.*;172.25.*;172.26.*;172.27.*;"
     L"172.28.*;172.29.*;172.30.*;172.31.*;192.168.*;169.254.*;<local>";
@@ -40,17 +41,19 @@ ProxySetting SettingFor(int port) {
   return {PROXY_TYPE_DIRECT | PROXY_TYPE_PROXY, AddressOf(port), kExceptions, L""};
 }
 
-// Windows' own dialogs rewrite an address as http://host:port, or as one
-// scheme=host:port per protocol. One entry at our port is enough: it is dead
-// once the app is gone.
-bool PointsAt(const ProxySetting& setting, int port) {
-  if (!(setting.flags & PROXY_TYPE_PROXY)) return false;
+// The address every entry of the manual proxy in use names. Empty where two differ:
+// a point writes one address, so that setting is another program's. Windows' own
+// dialogs rewrite it as http://host:port, or as one scheme=host:port per protocol.
+std::wstring OnlyAddressIn(const ProxySetting& setting) {
+  if (!(setting.flags & PROXY_TYPE_PROXY)) return {};
+  std::optional<std::wstring> address;
   size_t start = 0;
   while (start < setting.server.size()) {
     const size_t end =
         std::min(setting.server.find_first_of(L"; ", start), setting.server.size());
     std::wstring entry = setting.server.substr(start, end - start);
     start = end + 1;
+    if (entry.empty()) continue;
     if (const auto scheme = entry.find(L'='); scheme != std::wstring::npos) {
       entry.erase(0, scheme + 1);
     }
@@ -58,9 +61,24 @@ bool PointsAt(const ProxySetting& setting, int port) {
       entry.erase(0, scheme + 3);
     }
     if (!entry.empty() && entry.back() == L'/') entry.pop_back();
-    if (entry == AddressOf(port)) return true;
+    if (address && *address != entry) return {};
+    address = std::move(entry);
   }
-  return false;
+  return address.value_or(std::wstring());
+}
+
+bool PointsAt(const ProxySetting& setting, int port) {
+  return OnlyAddressIn(setting) == AddressOf(port);
+}
+
+// Whether it names a port of this computer that nothing answers at.
+bool PointsAtADeadPort(const ProxySetting& setting, ProxyHost& host) {
+  constexpr wchar_t kThisComputer[] = L"127.0.0.1:";
+  const auto address = OnlyAddressIn(setting);
+  if (address.rfind(kThisComputer, 0) != 0) return false;
+  const long port =
+      std::wcstol(address.c_str() + std::wcslen(kThisComputer), nullptr, 10);
+  return !host.PortIsServed(static_cast<int>(port));
 }
 
 // The order and the separators are not the person's edit: Windows' dialogs
@@ -76,13 +94,19 @@ std::set<std::wstring> ExceptionsIn(const std::wstring& text) {
   return exceptions;
 }
 
+bool AreOurExceptions(const std::wstring& text) {
+  const auto exceptions = ExceptionsIn(text);
+  return exceptions == ExceptionsIn(kExceptions) ||
+         exceptions == ExceptionsIn(kExceptionsWithAddresses);
+}
+
 // |before|, with what the person set since Point: a script, automatic detection,
 // or an exceptions list that is no longer the one Point wrote.
 ProxySetting PutBack(const ProxySetting& now, const ProxySetting& before) {
   ProxySetting result = before;
   result.flags |= now.flags & (PROXY_TYPE_AUTO_PROXY_URL | PROXY_TYPE_AUTO_DETECT);
   if (now.flags & PROXY_TYPE_AUTO_PROXY_URL) result.script = now.script;
-  if (ExceptionsIn(now.exceptions) != ExceptionsIn(kExceptions)) {
+  if (!AreOurExceptions(now.exceptions)) {
     result.exceptions = now.exceptions;
   }
   return result;
@@ -99,13 +123,14 @@ ProxySetting WithoutDeadAddress(ProxySetting setting, int port) {
   return setting;
 }
 
-// Whether |setting| is what a point wrote. A record that lost its port is told by
-// the exceptions, which no other program writes.
-bool IsOurs(const ProxySetting& setting, const SavedProxy& saved) {
+// Whether |setting| is what a point wrote. Where the record lost its port, it is
+// ours at |own_port|, this process's last, or with our exceptions at a port nobody
+// serves: another client can write the same exceptions, and its proxy is served.
+bool IsOurs(const ProxySetting& setting, const SavedProxy& saved,
+            const std::optional<int>& own_port, ProxyHost& host) {
   if (saved.port) return PointsAt(setting, saved.port);
-  return (setting.flags & PROXY_TYPE_PROXY) &&
-         setting.server.find(L"127.0.0.1:") != std::wstring::npos &&
-         ExceptionsIn(setting.exceptions) == ExceptionsIn(kExceptions);
+  if (own_port && PointsAt(setting, *own_port)) return true;
+  return AreOurExceptions(setting.exceptions) && PointsAtADeadPort(setting, host);
 }
 
 // The default connection first. With the others unlisted it is the only one.
@@ -207,7 +232,7 @@ ProxyResult SystemProxy::Restore() {
 }
 
 ProxyResult SystemProxy::RestoreWhere(const OwnerTest& may_restore) {
-  pointed_port_.reset();
+  const auto own_port = std::exchange(pointed_port_, std::nullopt);
   // Without a turn it goes on all the same, since a person left at a dead port is
   // the worse harm, but leaves the record to whoever takes a turn next: another
   // process may be writing one.
@@ -255,7 +280,7 @@ ProxyResult SystemProxy::RestoreWhere(const OwnerTest& may_restore) {
         }
       }
       if (host_.SettingsArePerMachine()) return {ProxyOutcome::kPolicyForbids};
-      if (!error && !IsOurs(now, *record)) {
+      if (!error && !IsOurs(now, *record, own_port, host_)) {
         if (entry.connection.empty() && !default_put_back) {
           result.outcome = ProxyOutcome::kNotOurs;
         }
@@ -265,7 +290,7 @@ ProxyResult SystemProxy::RestoreWhere(const OwnerTest& may_restore) {
         error = settings_.Write(entry.connection, PutBack(now, entry.setting));
       }
       if (!error) error = settings_.Read(entry.connection, &now);
-      if (!error && IsOurs(now, *record)) error = ERROR_INVALID_DATA;
+      if (!error && IsOurs(now, *record, own_port, host_)) error = ERROR_INVALID_DATA;
       if (!error && entry.connection.empty()) default_put_back = true;
       if (error && !failure && !is_deleted(entry.connection)) failure = error;
     }
