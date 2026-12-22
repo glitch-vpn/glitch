@@ -366,6 +366,7 @@ class _FetchingKind extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingXs),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: tokens.metrics.spacingXs,
           children: [
             Flexible(
               child: Text(

@@ -387,7 +387,7 @@ class _ImportRuleRow extends StatelessWidget {
 class _KindChip extends StatelessWidget {
   const _KindChip({required this.label});
 
-  static const _height = 24.0;
+  static const _minimumHeight = 24.0;
 
   final String label;
 
@@ -397,7 +397,7 @@ class _KindChip extends StatelessWidget {
     final metrics = tokens.metrics;
 
     return Container(
-      height: _height * metrics.scale,
+      constraints: BoxConstraints(minHeight: _minimumHeight * metrics.scale),
       padding: EdgeInsets.symmetric(horizontal: metrics.spacingXs),
       decoration: BoxDecoration(
         color: tokens.colors.surface3,

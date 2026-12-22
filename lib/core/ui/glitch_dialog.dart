@@ -136,6 +136,7 @@ class GlitchDialog extends StatelessWidget {
               // the two answers stay in reach.
               Flexible(
                 child: SingleChildScrollView(
+                  primary: false,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: metrics.spacingMd,
