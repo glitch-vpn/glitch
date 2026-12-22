@@ -9,7 +9,9 @@ import 'package:glitch/app/system_start.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/repositories/automatic_start_repository.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -63,17 +65,74 @@ void main() {
     },
   );
 
+  test('always-on declines a proxy and lets a VPN through', () {
+    for (final mode in [ConnectionMode.proxy, ConnectionMode.systemProxy]) {
+      expect(
+        automaticDecline(
+          systemStart: VpnSystemStart.alwaysOn,
+          connectOnLaunch: false,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: true,
+          connectionMode: mode,
+        ),
+        alwaysOnRequiresTunnelReason,
+      );
+    }
+    expect(
+      automaticDecline(
+        systemStart: VpnSystemStart.alwaysOn,
+        connectOnLaunch: false,
+        hasServer: true,
+        tunnelAlreadyUp: false,
+        disconnectedByHand: true,
+        connectionMode: ConnectionMode.vpn,
+      ),
+      isNull,
+    );
+  });
+
+  test('a missing VPN consent declines last', () {
+    for (final connectOnLaunch in [false, true]) {
+      expect(
+        automaticDecline(
+          systemStart: VpnSystemStart.boot,
+          connectOnLaunch: connectOnLaunch,
+          hasServer: true,
+          tunnelAlreadyUp: false,
+          disconnectedByHand: false,
+          vpnConsentMissing: true,
+        ),
+        connectOnLaunch ? 'no VPN consent' : 'Connect on launch is off',
+      );
+    }
+  });
+
   group('onVpnSystemStart', () {
     late AppDatabase db;
     late FakeVpnService vpn;
     late ProviderContainer container;
+    late bool vpnConsent;
+    late int consentReads;
 
     setUp(() {
+      vpnConsent = true;
+      consentReads = 0;
       db = AppDatabase.inMemory();
       vpn = FakeVpnService();
       container = makeContainer(
         db,
-        overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          systemPermissionReadsProvider.overrideWithValue(
+            SystemPermissionReads(
+              vpnConsent: () async {
+                consentReads++;
+                return vpnConsent;
+              },
+            ),
+          ),
+        ],
       );
       adoptUiContainer(container);
       addTearDown(() => adoptUiContainer(null));
@@ -105,6 +164,58 @@ void main() {
           await container.read(automaticStartRepositoryProvider).watch().first;
       return [for (final start in starts) start.message];
     }
+
+    test('records an always-on proxy decline and starts no engine', () async {
+      await seedServer();
+      await container
+          .read(settingsRepositoryProvider)
+          .setConnectionMode(ConnectionMode.proxy);
+      expect(await connectFor(VpnSystemStart.alwaysOn), 0);
+      expect(await recorded(), [
+        'did not connect by itself (always-on): Android always-on requires a VPN tunnel',
+      ]);
+    });
+
+    test('a background quick action declines a VPN without consent', () async {
+      await seedServer();
+      vpnConsent = false;
+      await onVpnSystemStart(VpnSystemStart.quickAction);
+
+      expect(consentReads, 1);
+      expect(vpn.connected, isNull);
+      expect(await recorded(), [
+        'did not connect by itself (tile or shortcut): no VPN consent',
+      ]);
+    });
+
+    test(
+      'a background quick action starts a proxy without reading consent',
+      () async {
+        await seedServer();
+        await container
+            .read(settingsRepositoryProvider)
+            .setConnectionMode(ConnectionMode.proxy);
+        vpn.reportsSteps = true;
+        await onVpnSystemStart(VpnSystemStart.quickAction);
+
+        expect(consentReads, 0);
+        expect(vpn.preferences?.connectionMode, ConnectionMode.proxy);
+        expect(await recorded(), ['connected by itself: tile or shortcut']);
+      },
+    );
+
+    test(
+      'a background quick action starts VPN with an existing grant',
+      () async {
+        await seedServer();
+        vpn.reportsSteps = true;
+        await onVpnSystemStart(VpnSystemStart.quickAction);
+
+        expect(consentReads, isPositive);
+        expect(vpn.preferences?.connectionMode, ConnectionMode.vpn);
+        expect(await recorded(), ['connected by itself: tile or shortcut']);
+      },
+    );
 
     test(
       'connects always-on when a server is saved and the tunnel is down',
@@ -257,6 +368,18 @@ void main() {
         ]);
       },
     );
+
+    test('a boot names the core that did not start, not the consent', () async {
+      vpn.unavailable = true;
+      vpnConsent = false;
+      await seedServer();
+      await container.read(settingsRepositoryProvider).setConnectOnLaunch(true);
+
+      expect(await connectFor(VpnSystemStart.boot), 0);
+      expect(await recorded(), [
+        'did not connect by itself (boot): the connect failed: CoreUnavailable',
+      ]);
+    });
 
     test('declines when the core does not start', () async {
       vpn.unavailable = true;

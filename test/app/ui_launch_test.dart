@@ -9,6 +9,8 @@ import 'package:glitch/app/ui_launch.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:hand_disconnect/hand_disconnect.dart';
@@ -190,6 +192,74 @@ void main() {
     expect(await recorded(), [
       'did not connect by itself (connect on launch): disconnected by hand',
     ]);
+  });
+
+  group('the VPN consent', () {
+    late Future<bool?> Function() vpnConsent;
+
+    setUp(() {
+      container = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          systemPermissionReadsProvider.overrideWithValue(
+            SystemPermissionReads(vpnConsent: () => vpnConsent()),
+          ),
+        ],
+      );
+    });
+
+    for (final granted in [false, null]) {
+      test('read as $granted declines a VPN launch', () async {
+        vpnConsent = () async => granted;
+        await seedServer();
+        await enableConnectOnLaunch();
+
+        await onUiLaunch(container, gate: gate, connect: countConnect());
+
+        expect(calls, 0);
+        expect(await recorded(), [
+          'did not connect by itself (connect on launch): no VPN consent',
+        ]);
+      });
+    }
+
+    test('is not read for a proxy', () async {
+      vpnConsent = () async => throw StateError('the consent was read');
+      await seedServer();
+      await enableConnectOnLaunch();
+      await container
+          .read(settingsRepositoryProvider)
+          .setConnectionMode(ConnectionMode.proxy);
+
+      await onUiLaunch(container, gate: gate, connect: countConnect());
+
+      expect(calls, 1);
+    });
+
+    test(
+      'still being read, a Disconnect or a tunnel that came up wins',
+      () async {
+        await seedServer();
+        await enableConnectOnLaunch();
+        final active = container.read(activeConnectionProvider);
+        for (final (event, reason) in [
+          (active.stoppedByUser, 'disconnected by hand'),
+          (() => vpn.emit(VpnStatus.connected), 'a tunnel already up'),
+        ]) {
+          vpnConsent = () async {
+            event();
+            return true;
+          };
+          await onUiLaunch(container, gate: gate, connect: countConnect());
+          expect(calls, 0);
+          expect(
+            await recorded(),
+            contains('did not connect by itself (connect on launch): $reason'),
+          );
+        }
+      },
+    );
   });
 
   test('records that the core did not start', () async {

@@ -14,6 +14,7 @@ import '../core/result.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
 import '../data/repositories/store_failure.dart';
+import '../data/vpn/autostart_permissions.dart';
 import '../data/vpn/session_records.dart';
 import '../data/vpn/vpn_service.dart';
 import '../features/home/application/home_notifier.dart';
@@ -30,14 +31,21 @@ typedef AutomaticConnect =
 /// more than one is true. Null when it connects. [systemStart] null is an
 /// interface launch, where Connect on launch decides. Always-on, a service
 /// restart and a press on the tile or the shortcut connect whatever that
-/// switch says.
+/// switch says. [vpnConsentMissing] is [needsVpnConsent]'s answer, last so that
+/// a start that would not connect with the consent is not logged for it.
 String? automaticDecline({
   VpnSystemStart? systemStart,
   required bool hasServer,
   required bool tunnelAlreadyUp,
   required bool disconnectedByHand,
   required bool connectOnLaunch,
+  ConnectionMode connectionMode = ConnectionMode.vpn,
+  bool vpnConsentMissing = false,
 }) {
+  if (systemStart == VpnSystemStart.alwaysOn &&
+      connectionMode != ConnectionMode.vpn) {
+    return alwaysOnRequiresTunnelReason;
+  }
   final connectOnLaunchDecides = switch (systemStart) {
     null || VpnSystemStart.boot || VpnSystemStart.update => true,
     VpnSystemStart.alwaysOn ||
@@ -46,14 +54,28 @@ String? automaticDecline({
   };
   if (!hasServer) return 'no server';
   if (tunnelAlreadyUp) return 'a tunnel already up';
-  if (!connectOnLaunchDecides) return null;
-  if (disconnectedByHand) return 'disconnected by hand';
-  if (!connectOnLaunch) return 'Connect on launch is off';
-  return null;
+  if (connectOnLaunchDecides) {
+    if (disconnectedByHand) return 'disconnected by hand';
+    if (!connectOnLaunch) return 'Connect on launch is off';
+  }
+  return vpnConsentMissing ? 'no VPN consent' : null;
 }
+
+/// Whether a start with nobody in front of it lacks Android's VPN consent. A
+/// read that did not answer counts as missing. Android grants the consent of
+/// the app it always starts itself.
+Future<bool> needsVpnConsent(
+  ProviderContainer container,
+  ConnectionMode mode, {
+  VpnSystemStart? systemStart,
+}) async =>
+    mode == ConnectionMode.vpn &&
+    systemStart != VpnSystemStart.alwaysOn &&
+    await container.read(systemPermissionReadsProvider).vpnConsent() != true;
 
 String connectFailedReason(ConnectFailure failure) => switch (failure) {
   StartCancelled() => 'cancelled',
+  AlwaysOnRequiresTunnel() => alwaysOnRequiresTunnelReason,
   _ => _connectFailed('${failure.runtimeType}'),
 };
 
@@ -135,6 +157,14 @@ Future<void> _onVpnSystemStart(
       await applyStoredLocale(preferences.localeCode);
     }
     final hasServer = await anySavedServer(container);
+    final vpnConsentMissing =
+        initialized is Ok &&
+        await needsVpnConsent(
+          container,
+          preferences.connectionMode,
+          systemStart: start,
+        );
+    // Nothing is awaited from here to the start.
     final tunnelUp = switch (initialized) {
       Ok() => tunnelAlreadyUp(container.read(vpnServiceProvider)),
       Err() => false,
@@ -146,6 +176,8 @@ Future<void> _onVpnSystemStart(
       tunnelAlreadyUp: tunnelUp,
       disconnectedByHand: active.disconnectedByHand,
       connectOnLaunch: preferences.connectOnLaunch,
+      connectionMode: preferences.connectionMode,
+      vpnConsentMissing: vpnConsentMissing,
     );
     if (reason != null) {
       await recordAutomaticStart(container, trigger: trigger, reason: reason);
@@ -164,6 +196,7 @@ Future<void> _onVpnSystemStart(
       container,
       trigger: trigger,
       connect: connect,
+      systemStart: start,
     );
   });
 }
@@ -178,12 +211,18 @@ AutomaticStartTrigger triggerFor(VpnSystemStart start) => switch (start) {
 
 Future<Result<void, ConnectFailure>> automaticConnect(
   ProviderContainer container,
-  AutomaticConnect? connect,
-) {
+  AutomaticConnect? connect, {
+  VpnSystemStart? systemStart,
+}) {
   if (connect != null) return connect(container);
   return container
       .read(homeControllerProvider.notifier)
-      .connectStoredSelection();
+      .connectStoredSelection(
+        proxyRefusal:
+            systemStart == VpnSystemStart.alwaysOn
+                ? const AlwaysOnRequiresTunnel()
+                : null,
+      );
 }
 
 /// Writes one automatic start. A store error is the kind only: the text of a
@@ -207,6 +246,7 @@ Future<void> connectAndRecordAutomaticStart(
   ProviderContainer container, {
   required AutomaticStartTrigger trigger,
   required AutomaticConnect? connect,
+  VpnSystemStart? systemStart,
 }) async {
   final vpn = container.read(vpnServiceProvider);
   final outcome = Completer<VpnStatusUpdate>();
@@ -219,7 +259,11 @@ Future<void> connectAndRecordAutomaticStart(
     }
   });
   try {
-    final result = await automaticConnect(container, connect);
+    final result = await automaticConnect(
+      container,
+      connect,
+      systemStart: systemStart,
+    );
     final String? reason;
     switch (result) {
       case Err(:final failure):

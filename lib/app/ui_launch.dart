@@ -72,7 +72,8 @@ Future<void> onUiLaunch(
   );
 }
 
-/// Connects for a launch already [UiLaunchGate.note]d, and only once.
+/// Connects for a launch already [UiLaunchGate.note]d, and only once. Without
+/// the VPN consent it starts nothing and is logged for it.
 Future<void> connectNotedLaunch(
   ProviderContainer container, {
   UiLaunchGate? gate,
@@ -102,6 +103,10 @@ Future<void> connectNotedLaunch(
     // the core did not start.
     await active.restored;
     final hasServer = await anySavedServer(container);
+    final vpnConsentMissing =
+        initialized is Ok &&
+        await needsVpnConsent(container, preferences.connectionMode);
+    // Nothing is awaited from here to the start.
     final tunnelUp = switch (initialized) {
       Ok() => tunnelAlreadyUp(container.read(vpnServiceProvider)),
       Err() => false,
@@ -120,6 +125,7 @@ Future<void> connectNotedLaunch(
       tunnelAlreadyUp: tunnelUp,
       disconnectedByHand: active.disconnectedByHand,
       connectOnLaunch: true,
+      vpnConsentMissing: vpnConsentMissing,
     );
     if (reason != null) {
       await recordAutomaticStart(container, trigger: trigger, reason: reason);
