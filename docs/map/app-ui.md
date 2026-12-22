@@ -686,6 +686,12 @@ components and the containers, and this file does not repeat them.
   true only when the verb was chosen. The panel widgets (`GlitchSheet`, `GlitchDrawer`, `GlitchDialog`)
   hold the anatomy; the route holds the scrim, the size limits and F14's motion. The drawer's surface
   fills its region, and its content ends above the system's bottom inset, as the sheet's does.
+- Both containers keep their answers in reach on a small phone at large text: `GlitchDialog` scrolls what it says
+  above its two answers, its route keeps the card clear of the bars and the keyboard, and `GlitchSheet` divides the
+  room its route gives it in `PinnedEdgesLayout`, where a footer past `GlitchSheet.footerHeightShare` scrolls. Neither
+  scroll is the route's primary one: a dialog over a sheet would attach both to one controller.
+  `test/core/ui/small_phone_containers_test.dart` opens them at 320×480, text 2.0, with the bars and the keyboard; a
+  new container with actions gets a case there.
 - Share (K29) is the F18 menu item of a server of the user's own, and of none a provider gave. The picker
   swaps its content to `ShareServerBody` with ← (`showServerSelection`); a table row opens the same body
   in a container of its own without ← (`showShareServer`). The link is the server's `rawLink` and holds

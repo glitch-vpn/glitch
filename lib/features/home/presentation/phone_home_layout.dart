@@ -86,6 +86,7 @@ class PhoneHomeLayout extends StatelessWidget {
                   : _Centered(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
+                      spacing: metrics.spacingMd,
                       children: [hero, column],
                     ),
                   ),

@@ -812,7 +812,10 @@ class _InsetAvoider extends StatelessWidget {
       builder: (context, constraints) {
         final maxHeight = math.min(
           constraints.maxHeight * maxHeightShare,
-          constraints.maxHeight - keyboardHeight - statusBarHeight,
+          math.max(
+            0.0,
+            constraints.maxHeight - keyboardHeight - statusBarHeight,
+          ),
         );
 
         return Padding(
@@ -1054,6 +1057,7 @@ class _DialogRoute<T> extends _ContainerRoute<T> {
       reverseCurve: Curves.easeIn,
     );
     final margin = desktop ? 0.0 : context.tokens.metrics.spacingMd;
+    final media = MediaQuery.of(context);
 
     return ContainerRegionFrame(
       region: ContainerRegion.dialog,
@@ -1072,12 +1076,17 @@ class _DialogRoute<T> extends _ContainerRoute<T> {
                 ),
               ),
             ),
-            SafeArea(
-              minimum: EdgeInsets.symmetric(
-                horizontal: margin,
-                vertical: margin,
-              ),
-              child: Center(
+            Positioned.fill(
+              child: CustomSingleChildLayout(
+                delegate: _CentredInReach(
+                  margin: margin,
+                  covered: EdgeInsets.fromLTRB(
+                    media.padding.left,
+                    media.padding.top,
+                    media.padding.right,
+                    math.max(media.padding.bottom, media.viewInsets.bottom),
+                  ),
+                ),
                 child: AnimatedBuilder(
                   animation: curved,
                   builder: (context, child) {
@@ -1103,6 +1112,49 @@ class _DialogRoute<T> extends _ContainerRoute<T> {
       ),
     );
   }
+}
+
+/// A dialog's card at the middle of the screen, as tall as what the system bars
+/// and the keyboard leave uncovered, and moved off the middle only as far as one
+/// of them reaches it.
+class _CentredInReach extends SingleChildLayoutDelegate {
+  const _CentredInReach({required this.margin, required this.covered});
+
+  /// The least room round the card.
+  final double margin;
+
+  /// What the system draws over, from each edge.
+  final EdgeInsets covered;
+
+  EdgeInsets get _outside => EdgeInsets.fromLTRB(
+    math.max(margin, covered.left),
+    math.max(margin, covered.top),
+    math.max(margin, covered.right),
+    math.max(margin, covered.bottom),
+  );
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen().deflate(_outside);
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    double place(double extent, double child, double before, double after) =>
+        math.max(
+          before,
+          math.min((extent - child) / 2, extent - after - child),
+        );
+
+    final outside = _outside;
+    return Offset(
+      place(size.width, childSize.width, outside.left, outside.right),
+      place(size.height, childSize.height, outside.top, outside.bottom),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_CentredInReach oldDelegate) =>
+      oldDelegate.margin != margin || oldDelegate.covered != covered;
 }
 
 /// Tells a held panel's owner when what moved has stopped: the route it is in
