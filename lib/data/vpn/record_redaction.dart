@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
@@ -141,6 +142,7 @@ const _proxyMark = '<proxy>';
 const _otherMark = '<other>';
 const _linkMark = '<link>';
 const _hostMark = '<host>';
+const _userMark = '<user>';
 
 /// A dotted host name: labels, then a letter-only or punycode top label.
 final _hostName = RegExp(
@@ -156,7 +158,19 @@ const _fileExtensions = {
   'list', 'ini', 'toml', 'bin', 'apk', 'dylib', 'sqlite',
 };
 
-final _url = RegExp(r'[A-Za-z][A-Za-z0-9+.\-]*://[^\s"\x27<>`]+');
+/// The scheme's length is bounded, so a long run of letters is read once. A
+/// backslash at the end escapes the quote that follows and is no part of the link.
+final _url = RegExp(
+  r'[A-Za-z][A-Za-z0-9+.\-]{0,31}://[^\s"\x27<>`]*[^\s"\x27<>`\\]',
+);
+
+/// The account's name in a path under Windows' `Users`, which may hold spaces
+/// where a separator or the text's end follows it. With forward slashes a drive
+/// stands before it, so an address's own `/users/` is not one.
+final _accountInPath = RegExp(
+  r'((?:(?<![A-Za-z])[A-Za-z]:[\\/]+|\\)Users[\\/]+)(?:[^\\/:*?"<>|\r\n]+(?=[\\/]|$)|[^\s\\/:*?"<>|]+)',
+  caseSensitive: false,
+);
 final _uuid = RegExp(
   r'\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b',
 );
@@ -168,8 +182,11 @@ final _ipv4 = RegExp(
 );
 
 /// A run of hex digits and colons with at least one colon. A time of day is one
-/// too, so a match is an address only when it has `::` or five colons.
-final _ipv6 = RegExp(r'[0-9A-Fa-f:]*:[0-9A-Fa-f:.]*[0-9A-Fa-f:]');
+/// too, so a match is an address only when it has `::` or five colons. It starts where the
+/// run does, so a long run with no colon is read once.
+final _ipv6 = RegExp(
+  r'(?<![0-9A-Fa-f:])[0-9A-Fa-f:]*:[0-9A-Fa-f:.]*[0-9A-Fa-f:]',
+);
 
 final _appInParentheses = RegExp(r'(?<=:\d{1,5})\([^()\n]*\)');
 
@@ -210,8 +227,11 @@ final _shareLinkScheme = RegExp(
   caseSensitive: false,
 );
 
+/// A quote may be escaped, in JSON that is a string of another JSON. One with
+/// more backslashes than the opening quote is a part of the value, and a value
+/// that no quote closes runs to the text's end.
 final _secretField = RegExp(
-  r'(?<![A-Za-z])((?:private|public|preshared|pre-shared|secret|auth)?[_-]?(?:key|password|passwd|pass|token|secret|psk|pbk|authorization|auth)["\x27]?\s*[:=]\s*)(?:"[^"]*"|\x27[^\x27]*\x27|(?:Bearer|Basic|Token)\s+[^\s,;"\x27&]+|[^\s,;"\x27&]+)',
+  r'(?<![A-Za-z])((?:private|public|preshared|pre-shared|secret|auth)?[_-]?(?:key|password|passwd|pass|token|secret|psk|pbk|authorization|auth)\\*["\x27]?\s*[:=]\s*)(?:(\\*)(["\x27])[\s\S]*?(?:(?<!\\)(?!\2\\)\\*\3|$)|(?:Bearer|Basic|Token)\s+[^\s,;"\x27&]+|[^\s,;"\x27&]+)',
   caseSensitive: false,
 );
 
@@ -252,26 +272,19 @@ class _NameTrie {
   final List<_TrieNode?> _asciiRoot = List<_TrieNode?>.filled(128, null);
   Map<int, _TrieNode>? _nonAsciiRoot;
 
-  /// Replaces every leftmost, longest match bounded by [isBoundaryBefore] and
-  /// [isBoundaryAfter] with [replacement]. Returns [input] unchanged when
-  /// nothing matches.
-  String replaceAll(
-    String input,
-    String replacement, {
-    required bool Function(String text, int start) isBoundaryBefore,
-    required bool Function(String text, int end) isBoundaryAfter,
-  }) {
-    final length = input.length;
-    StringBuffer? out;
-    var lastCopied = 0;
+  /// Every leftmost, longest match in [text] with no letter or digit at either
+  /// side of it.
+  List<_Span> matchesIn(String text) {
+    final length = text.length;
+    final matches = <_Span>[];
     var i = 0;
 
     while (i < length) {
-      if (!isBoundaryBefore(input, i)) {
+      if (!_nameMayStart(text, i)) {
         i++;
         continue;
       }
-      final first = input.codeUnitAt(i);
+      final first = text.codeUnitAt(i);
       var node = first < 128 ? _asciiRoot[first] : _nonAsciiRoot?[first];
       if (node == null) {
         i++;
@@ -279,36 +292,65 @@ class _NameTrie {
       }
 
       var bestEnd = -1;
-      if (node.isTerminal && isBoundaryAfter(input, i + 1)) {
+      if (node.isTerminal && _nameMayEnd(text, i + 1)) {
         bestEnd = i + 1;
       }
       var j = i + 1;
       while (j < length) {
         final children = node!.children;
         if (children == null) break;
-        node = children[input.codeUnitAt(j)];
+        node = children[text.codeUnitAt(j)];
         if (node == null) break;
         j++;
-        if (node.isTerminal && isBoundaryAfter(input, j)) {
+        if (node.isTerminal && _nameMayEnd(text, j)) {
           bestEnd = j;
         }
       }
 
       if (bestEnd != -1) {
-        out ??= StringBuffer();
-        out.write(input.substring(lastCopied, i));
-        out.write(replacement);
-        lastCopied = bestEnd;
+        matches.add((start: i, end: bestEnd, mark: _proxyMark));
         i = bestEnd;
       } else {
         i++;
       }
     }
-
-    if (out == null) return input;
-    out.write(input.substring(lastCopied));
-    return out.toString();
+    return matches;
   }
+}
+
+/// A part of a text and what stands in its place.
+typedef _Span = ({int start, int end, String mark});
+
+String _replaceSpans(String text, List<_Span> spans) {
+  if (spans.isEmpty) return text;
+  final out = StringBuffer();
+  var copied = 0;
+  for (final span in spans) {
+    out
+      ..write(text.substring(copied, span.start))
+      ..write(span.mark);
+    copied = span.end;
+  }
+  out.write(text.substring(copied));
+  return out.toString();
+}
+
+/// [spans] in order and apart. One inside another goes with it; two that only
+/// overlap become one, and read as a server's name.
+List<_Span> _mergedSpans(List<_Span> spans) {
+  spans.sort((a, b) {
+    final byStart = a.start.compareTo(b.start);
+    return byStart != 0 ? byStart : b.end.compareTo(a.end);
+  });
+  final merged = <_Span>[];
+  for (final span in spans) {
+    if (merged.isEmpty || span.start >= merged.last.end) {
+      merged.add(span);
+    } else if (span.end > merged.last.end) {
+      merged.last = (start: merged.last.start, end: span.end, mark: _proxyMark);
+    }
+  }
+  return merged;
 }
 
 class _TrieNode {
@@ -316,10 +358,10 @@ class _TrieNode {
   Map<int, _TrieNode>? children;
 }
 
-bool _proxyBoundaryBefore(String text, int start) =>
+bool _nameMayStart(String text, int start) =>
     start == 0 || !_isAsciiAlnum(text.codeUnitAt(start - 1));
 
-bool _proxyBoundaryAfter(String text, int end) =>
+bool _nameMayEnd(String text, int end) =>
     end == text.length || !_isAsciiAlnum(text.codeUnitAt(end));
 
 RegExp? _nonPlainHostPatternOf(Set<String> hosts) {
@@ -356,6 +398,16 @@ RegExp? _credentialPatternOf(Iterable<ProxyCredentials> credentials) {
 /// Drops what follows a word in square brackets, nested brackets included:
 /// mihomo writes `GROUP[leaf]`, and a leaf is the name of a server.
 String _dropBracketedNames(String value) {
+  final closings = <int, int>{};
+  final open = <int>[];
+  for (final bracket in RegExp(r'[\[\]]').allMatches(value)) {
+    if (bracket[0] == '[') {
+      open.add(bracket.start);
+    } else if (open.isNotEmpty) {
+      closings[open.removeLast()] = bracket.start;
+    }
+  }
+  if (closings.isEmpty) return value;
   final out = StringBuffer();
   var index = 0;
   while (index < value.length) {
@@ -363,14 +415,9 @@ String _dropBracketedNames(String value) {
     if (character == '[' &&
         index > 0 &&
         _nameCharacter.hasMatch(value[index - 1])) {
-      var depth = 0;
-      var end = index;
-      for (; end < value.length; end++) {
-        if (value[end] == '[') depth++;
-        if (value[end] == ']' && --depth == 0) break;
-      }
-      if (end < value.length) {
-        index = end + 1;
+      final closing = closings[index];
+      if (closing != null) {
+        index = closing + 1;
         continue;
       }
     }
@@ -471,6 +518,11 @@ class RecordRedactor {
   /// which decides whether an outbound reads as the pool.
   final Set<String> _poolProxyNames;
 
+  late final int _longestStoredHost = _storedHosts.fold(
+    0,
+    (longest, host) => math.max(longest, host.length),
+  );
+
   late final _NameTrie? _proxyTrie =
       _proxyNames.isEmpty ? null : _NameTrie(_proxyNames);
 
@@ -545,7 +597,7 @@ class RecordRedactor {
   /// group that the core resolved.
   /// [hideAppNames] is as for [log].
   SharedConnection connection(VpnConnEvent event, {bool hideAppNames = true}) {
-    final rule = _hideStoredHosts(event.rule);
+    final rule = _hideStoredHosts(_hideAccount(event.rule));
     return SharedConnection._(
       at: event.at,
       engine: event.engine,
@@ -572,18 +624,7 @@ class RecordRedactor {
     if (_maskEverything && raw.isNotEmpty) {
       return _serverMark;
     }
-    final proxyTrie = _proxyTrie;
-    var out =
-        proxyTrie == null
-            ? raw
-            : proxyTrie.replaceAll(
-              raw,
-              _proxyMark,
-              isBoundaryBefore: _proxyBoundaryBefore,
-              isBoundaryAfter: _proxyBoundaryAfter,
-            );
-    out = _dropBracketedNames(out);
-    out = out.replaceAllMapped(_url, (m) => _urlHead(m[0]!));
+    var out = _dropBracketedNames(_hideNamesLinksAndAccounts(raw));
     out = _hideStoredHosts(out);
     out = out.replaceAll(_uuid, _idMark);
     if (hideAppNames) out = _hideApps(out);
@@ -603,6 +644,35 @@ class RecordRedactor {
     return out;
   }
 
+  /// The three are found in the text as it came and cut together: a provider
+  /// chooses a server's name, and one that spells a part of a link or of a path
+  /// would otherwise hide the rest of it from the other patterns.
+  String _hideNamesLinksAndAccounts(String raw) => _replaceSpans(
+    raw,
+    _mergedSpans([
+      ..._namesIn(raw),
+      for (final match in _url.allMatches(raw)) _linkSpan(match),
+      for (final match in _accountInPath.allMatches(raw))
+        (
+          start: match.start + match[1]!.length,
+          end: match.end,
+          mark: _userMark,
+        ),
+    ]),
+  );
+
+  List<_Span> _namesIn(String text) => _proxyTrie?.matchesIn(text) ?? const [];
+
+  _Span _linkSpan(Match match) {
+    final link = _withoutClosingBrackets(match[0]!);
+    final head = _urlHead(link);
+    return (
+      start: match.start,
+      end: match.start + link.length,
+      mark: _replaceSpans(head, _namesIn(head)),
+    );
+  }
+
   /// Last, so the patterns above see the text as it came; a mark already
   /// written stays.
   String _cutCredentials(String value) {
@@ -614,6 +684,9 @@ class RecordRedactor {
           (match) => match[0]!.startsWith('<') ? match[0]! : _secretMark,
         );
   }
+
+  String _hideAccount(String value) =>
+      value.replaceAllMapped(_accountInPath, (m) => '${m[1]}$_userMark');
 
   /// Which apps a user runs is theirs: the process behind a connection and a
   /// rule that matches one are masked.
@@ -638,7 +711,11 @@ class RecordRedactor {
         if (token.length < _minHostLength) return token;
         final lower = token.toLowerCase();
         if (_storedHosts.contains(lower)) return _serverMark;
-        var dot = lower.indexOf('.');
+        // No longer suffix can be a stored host.
+        var dot = lower.indexOf(
+          '.',
+          math.max(0, lower.length - _longestStoredHost - 1),
+        );
         while (dot >= 0) {
           final start = dot + 1;
           if (lower.length - start < _minHostLength) break;
@@ -671,19 +748,29 @@ class RecordRedactor {
 
 /// A URL keeps its scheme, host and port: userinfo, path, query and fragment
 /// are where a link carries its credentials and names. Userinfo runs to the
-/// last `@`, as the core's own scrubbing reads it, and a share link is dropped
-/// whole.
+/// last `@` before the first `/`, `?` or `#`. An `@` after it leaves open where
+/// the host stands, so none is kept. A share link is dropped whole.
 String _urlHead(String url) {
   final scheme = url.indexOf('://');
   if (_shareLinkScheme.hasMatch(url.substring(0, scheme))) return _linkMark;
+  final prefix = url.substring(0, scheme + 3);
   final rest = url.substring(scheme + 3);
-  final authority = rest.substring(rest.lastIndexOf('@') + 1);
-  var end = authority.length;
-  for (final stop in ['/', '?', '#']) {
-    final at = authority.indexOf(stop);
-    if (at >= 0 && at < end) end = at;
+  final authority = rest.split(RegExp('[/?#]')).first;
+  final loginEnd = rest.lastIndexOf('@');
+  if (loginEnd > authority.length) return '$prefix$_hostMark';
+  return '$prefix${authority.substring(loginEnd + 1)}';
+}
+
+/// [link] without the brackets at its end that nothing in it opens: they close
+/// what stands around the link, as in mihomo's `GROUP[leaf]`.
+String _withoutClosingBrackets(String link) {
+  var end = link.length;
+  var unopened = ']'.allMatches(link).length - '['.allMatches(link).length;
+  while (unopened > 0 && link[end - 1] == ']') {
+    end--;
+    unopened--;
   }
-  return '${url.substring(0, scheme + 3)}${authority.substring(0, end)}';
+  return link.substring(0, end);
 }
 
 /// The lines as plain text, one per line, oldest first as given.

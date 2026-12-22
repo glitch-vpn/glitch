@@ -208,8 +208,8 @@ void main() {
       expect(out, contains('tcp:<ip>'));
     });
 
-    test('userinfo ends at the last at-sign, even over a slash', () {
-      final out = _message('GET https://user:p/w@api.example.org:8443/x ok');
+    test('userinfo ends at the last at-sign before the path', () {
+      final out = _message('GET https://user:p@w@api.example.org:8443/x ok');
       expect(out, 'GET https://api.example.org:8443 ok');
     });
 
@@ -239,6 +239,177 @@ void main() {
       }
       expect(out, contains('"password": <redacted>'));
     });
+
+    test('a server name inside a link does not keep the rest of it', () {
+      final redactor = RecordRedactor(
+        serverHosts: {},
+        subscriptionHosts: {},
+        proxyNames: {'DE', '443', 'vless', 'News https://news.example.org/a'},
+        poolProxyNames: {},
+      );
+      String message(String raw) => redactor.log(_line(raw)).message.value;
+
+      expect(
+        message('GET https://sub.example.org/DE/made-up-path ok'),
+        'GET https://sub.example.org ok',
+      );
+      expect(
+        message('bad trojan://pw@h.example.org:443?sid=ab end'),
+        'bad <link> end',
+      );
+      expect(
+        message('bad vless://id@h.example.org:80?sid=ab end'),
+        'bad <link> end',
+      );
+      expect(
+        message('dial News https://news.example.org/a now'),
+        'dial <proxy> now',
+      );
+    });
+
+    test('a server name that spells a part of a link leaves none of it', () {
+      for (final name in [
+        'https://sub.example.org',
+        'https:',
+        '//sub.example.org',
+        'org/made',
+      ]) {
+        final redactor = RecordRedactor(
+          serverHosts: {},
+          subscriptionHosts: {},
+          proxyNames: {name},
+          poolProxyNames: {},
+        );
+        final out =
+            redactor
+                .log(_line('GET https://sub.example.org/made/up-path?a=b ok'))
+                .message
+                .value;
+        for (final leaked in ['up-path', 'a=b']) {
+          expect(out, isNot(contains(leaked)), reason: name);
+        }
+        expect(out, allOf(startsWith('GET '), endsWith(' ok')), reason: name);
+      }
+    });
+
+    test('an at-sign after the first slash, ? or # keeps no host', () {
+      for (final link in [
+        'https://a.example.org/x?user=ada@made-up',
+        'https://ada:p?w@a.example.org/x',
+        'https://ada:p/w@a.example.org:8443/x',
+        'https://a.example.org/users/ada@made-up/feed',
+        'https://a.example.org/@ada/feed',
+        'https://ada:pw@a.example.org/@made-up',
+        'https://a.example.org#ada@made-up',
+      ]) {
+        expect(_message('GET $link ok'), 'GET https://<host> ok', reason: link);
+      }
+    });
+
+    test('a leaf that is a link goes with its brackets', () {
+      expect(
+        _message('match using GROUP[https://a.example.org/x] ok'),
+        'match using GROUP ok',
+      );
+    });
+
+    test('a secret in escaped JSON is masked', () {
+      final out = _message(r'body {\"password\":\"hunter two\",\"port\":1}');
+      expect(out, isNot(contains('hunter')));
+      expect(out, isNot(contains('two')));
+      expect(out, contains('port'));
+    });
+
+    test('a secret cut off before its closing quote goes to the end', () {
+      for (final (line, masked) in [
+        (r'body {\"password\":\"hunter two', r'body {\"password\":<redacted>'),
+        (r'body {\"password\":\"hunter\', r'body {\"password\":<redacted>'),
+        ('body {"password":"hunter, two', 'body {"password":<redacted>'),
+        ("token: 'hunter two", 'token: <redacted>'),
+        (
+          r'{"body":"{\"password\":\"hunter two","port":1}',
+          r'{"body":"{\"password\":<redacted>,"port":1}',
+        ),
+      ]) {
+        expect(_message(line), masked);
+      }
+    });
+
+    test('a secret with an escaped quote inside goes whole', () {
+      for (final (line, masked) in [
+        (
+          r'{"password":"ab\"cd, ef","port":1}',
+          '{"password":<redacted>,"port":1}',
+        ),
+        (
+          r'{\"password\":\"ab\\\"cd, ef\",\"port\":1}',
+          r'{\"password\":<redacted>,\"port\":1}',
+        ),
+        (r"'token': 'ab\'cd ef', 'port': 1", "'token': <redacted>, 'port': 1"),
+        (
+          r'{"password":"see https://a.example.org/x\" ab","port":1}',
+          '{"password":<redacted>,"port":1}',
+        ),
+      ]) {
+        expect(_message(line), masked);
+      }
+    });
+
+    test('the account name in a path is masked', () {
+      for (final (path, masked) in [
+        (
+          r'no geo file in C:\Users\Ada Example\AppData\Local\geo',
+          r'no geo file in C:\Users\<user>\AppData\Local\geo',
+        ),
+        (
+          r'open "C:\\Users\\ada\\AppData\\geo": denied',
+          r'open "C:\\Users\\<user>\\AppData\\geo": denied',
+        ),
+        (
+          'GET https://a.example.org/users/ada/made-up',
+          'GET https://a.example.org',
+        ),
+        ('stat C:/Users/ada/geo.dat', 'stat C:/Users/<user>/geo.dat'),
+        (r'stat c:\users\ada: denied', r'stat c:\users\<user>: denied'),
+        (r'no folder C:\Users\Ada Example', r'no folder C:\Users\<user>'),
+      ]) {
+        expect(_message(path), masked);
+      }
+      final shared = _redactor.connection(
+        _connection(rule: r'ProcessPath C:\Users\ada\app.exe'),
+        hideAppNames: false,
+      );
+      expect(shared.rule.value, r'ProcessPath C:\Users\<user>\app.exe');
+    });
+
+    test(
+      'a server name that spells a part of a path leaves the account out',
+      () {
+        for (final name in [
+          'Users',
+          'Ada',
+          'C',
+          'Example',
+          r'Users\Ada',
+          r'C:\Users',
+        ]) {
+          final redactor = RecordRedactor(
+            serverHosts: {},
+            subscriptionHosts: {},
+            proxyNames: {name},
+            poolProxyNames: {},
+          );
+          final out =
+              redactor
+                  .log(_line(r'open C:\Users\Ada Example\AppData\geo'))
+                  .message
+                  .value;
+          expect(out, isNot(contains('Ada')), reason: name);
+          expect(out, isNot(contains('Example')), reason: name);
+          expect(out, endsWith(r'\AppData\geo'), reason: name);
+        }
+      },
+    );
 
     test('the app behind a connection is masked in logs and rules', () {
       final out = _message(
@@ -577,6 +748,39 @@ void main() {
         expect(forbidden.hasMatch('var fileLogging = true;'), isTrue);
       },
     );
+  });
+
+  test('one very long line is read in time that follows its length', () {
+    final redactor = RecordRedactor(
+      serverHosts: {'node1.vpn-example.net'},
+      subscriptionHosts: {},
+      proxyNames: {'DE Node'},
+      poolProxyNames: {},
+    );
+    for (final piece in [
+      'a',
+      'a.',
+      'ab ',
+      r'\Users\',
+      r'C:\Users\ada ',
+      'https://a.example.org/x ',
+      'https://',
+      'x[',
+      'https://a@b/',
+      r'https://\\',
+      'password="ab',
+      r'\"password\":\"ab\\\"',
+      r'key:\',
+      "token: 'a\\",
+    ]) {
+      final watch = Stopwatch()..start();
+      redactor.log(_line(piece * (100000 ~/ piece.length)));
+      expect(
+        watch.elapsed,
+        lessThan(const Duration(seconds: 5)),
+        reason: piece,
+      );
+    }
   });
 
   test('scale: 4000 servers with prefix hosts and names over 2x2000 lines', () {

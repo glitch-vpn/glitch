@@ -257,7 +257,7 @@ and speed figures come from the same stats stream as a VPN's.
   `VpnConnEvent` as they are; Share and Copy JSON take only `SharedLogLine` and `SharedConnection`,
   which `RecordRedactor` (`record_redaction.dart`) makes, bar the `ReceivedLogLine` of a report a TV sent, which is that TV's own redaction read back, its constructor spelling out each unsafe character of the received text so no instance holds a raw one: the source is dropped, a stored server's
   or subscription's host is `<server>`, IP literals, URL userinfo, paths and queries, UUIDs, keys and
-  tokens are removed, share links are dropped whole, the app behind a connection is masked unless the caller passes
+  tokens are removed, the account's name in a Windows path is `<user>`, share links are dropped whole, the app behind a connection is masked unless the caller passes
   `hideAppNames: false` (Share's switch; every other redaction stays whatever it is), and an
   outbound goes out as a tag of the core's own, else as a placeholder, never the name of a server or
   group. The destination host and the rule stay. mihomo names a proxy by its link's `#remark`, and
