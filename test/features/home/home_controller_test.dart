@@ -4311,6 +4311,35 @@ void main() {
       }
     }
 
+    test('a pick a disconnect cancelled before the stored choice was read '
+        'leaves a newer one', () async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B\n'
+        'vless://uuid@c.example.com:443#C',
+      );
+      final servers = await db.select(db.servers).get();
+      await controller().selectServer(servers[0].id);
+      final reattached =
+          FakeVpnService()
+            ..reportedStatus = VpnStatusUpdate.now(VpnStatus.connected);
+      final held = makeContainer(
+        db,
+        overrides: [vpnServiceProvider.overrideWithValue(reattached)],
+      );
+      final home = held.read(homeControllerProvider.notifier);
+
+      final cancelled = home.selectServer(servers[1].id);
+      final stop = home.disconnect();
+      final newer = home.selectServer(servers[2].id);
+      expect(held.read(homeControllerProvider).selectedServerId, servers[2].id);
+      await Future.wait([cancelled, stop, newer]);
+      await pumpEventQueue();
+
+      expect(held.read(homeControllerProvider).selectedServerId, servers[2].id);
+      expect(await settings().readSelection(), SelectedServer(servers[2].id));
+      expect(reattached.replacements, isEmpty);
+    });
+
     test('a proxy edit starts nothing once the VPN is chosen, its consent '
         'granted', () async {
       await settings().setConnectionMode(ConnectionMode.proxy);
