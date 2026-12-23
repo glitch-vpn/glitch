@@ -195,7 +195,11 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     return false;
   }
 
-  Future<void> pickServer(SavedServer server, Object listed) async {
+  Future<void> pickServer(
+    SavedServer server,
+    Object listed, {
+    VoidCallback? onPicked,
+  }) async {
     await pickThroughDisclosure(
       context,
       ref,
@@ -203,6 +207,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         server.id,
         pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
       ),
+      onPicked: onPicked,
     );
   }
 
@@ -451,6 +456,15 @@ Object openTileId(
         ? stored
         : autoTileId;
 
+/// [onPicked] runs as the pick takes the old choice's place, without waiting
+/// for the switch of server, and not at all where the consent is refused.
+typedef PickServer =
+    Future<void> Function(
+      SavedServer server,
+      Object listed, {
+      VoidCallback? onPicked,
+    });
+
 /// What the page's parts do, and the state they draw over.
 class ProviderServersHandlers {
   const ProviderServersHandlers({
@@ -472,7 +486,7 @@ class ProviderServersHandlers {
   final Future<void> Function(Object listed) update;
   final Future<void> Function(Object listed) pingAll;
   final Future<void> Function(Object listed) pickAuto;
-  final Future<void> Function(SavedServer server, Object listed) pickServer;
+  final PickServer pickServer;
   final Future<void> Function() refreshEverySubscription;
 
   /// Opens the rename of a server's row, or closes it with null.
@@ -487,23 +501,22 @@ class ProviderServersHandlers {
   final ScrollController countryScroll;
   final ValueListenable<String?> countryInView;
 
-  ProviderServersHandlers copyWith({
-    Future<void> Function(SavedServer server, Object listed)? pickServer,
-  }) => ProviderServersHandlers(
-    update: update,
-    pingAll: pingAll,
-    pickAuto: pickAuto,
-    pickServer: pickServer ?? this.pickServer,
-    refreshEverySubscription: refreshEverySubscription,
-    rename: rename,
-    renamingServerId: renamingServerId,
-    failedUpdateId: failedUpdateId,
-    scrollToCountry: scrollToCountry,
-    onUserScroll: onUserScroll,
-    listScroll: listScroll,
-    countryScroll: countryScroll,
-    countryInView: countryInView,
-  );
+  ProviderServersHandlers copyWith({PickServer? pickServer}) =>
+      ProviderServersHandlers(
+        update: update,
+        pingAll: pingAll,
+        pickAuto: pickAuto,
+        pickServer: pickServer ?? this.pickServer,
+        refreshEverySubscription: refreshEverySubscription,
+        rename: rename,
+        renamingServerId: renamingServerId,
+        failedUpdateId: failedUpdateId,
+        scrollToCountry: scrollToCountry,
+        onUserScroll: onUserScroll,
+        listScroll: listScroll,
+        countryScroll: countryScroll,
+        countryInView: countryInView,
+      );
 }
 
 /// What the page draws, worked out once per build.
