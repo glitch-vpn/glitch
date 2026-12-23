@@ -52,9 +52,9 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
-    if (mode == ShellMode.desktopAdvanced) {
-      await tester.tap(find.text(_labels.settings.tab.connection));
-    } else {
+    await tester.tap(find.text(_labels.settings.tab.connection));
+    await pumpFrames(tester);
+    if (mode == ShellMode.mobile) {
       await tester.ensureVisible(find.text(_labels.settings.updates.title));
     }
     await pumpFrames(tester);

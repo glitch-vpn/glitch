@@ -446,6 +446,8 @@ areas:
       - test/features/settings/updates_setting_test.dart
       - test/features/settings/updates_server_test.dart
       - test/golden/settings_golden_test.dart
+      - test/golden/goldens/settings_home_mobile_*
+      - test/golden/goldens/settings_home_advanced_mobile_*
       - test/golden/goldens/settings_mobile_*
       - test/golden/goldens/settings_simple_*
       - test/golden/goldens/settings_advanced_*

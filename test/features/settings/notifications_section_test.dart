@@ -11,6 +11,7 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -45,6 +46,7 @@ void main() {
     subscriptions = SubscriptionRepository(db);
     settings = SettingsRepository(db);
     consents = FakeSystemConsents(
+      allowed: true,
       channels: {
         NoticeChannel.vpnStatus: ChannelSound.silent,
         NoticeChannel.announcements: ChannelSound.off,
@@ -60,6 +62,9 @@ void main() {
     settingsRepositoryProvider.overrideWithValue(settings),
     subscriptionRepositoryProvider.overrideWithValue(subscriptions),
     systemConsentsProvider.overrideWithValue(consents),
+    notificationPermissionProvider.overrideWith(
+      (ref) async => consents.allowed,
+    ),
     availableEnginesProvider.overrideWith(
       (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
     ),
@@ -91,6 +96,10 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
+    if (mode == ShellMode.mobile) {
+      await tester.tap(find.text(_labels.notificationCentre.title));
+      await pumpFrames(tester);
+    }
   }
 
   Future<void> reveal(WidgetTester tester, String text) async {
@@ -264,6 +273,33 @@ void main() {
 
       expect(consents.channelsOpened, [NoticeChannel.announcements]);
     });
+
+    screenTest(
+      'the phone offers VPN status once and shows a denied permission',
+      (tester) async {
+        consents.allowed = false;
+        await pumpSettings(tester, ShellMode.mobile);
+        final status = find.widgetWithText(
+          GlitchSettingsRow,
+          _labels.notification.channel,
+        );
+        expect(status, findsOneWidget);
+        expect(
+          find.descendant(
+            of: status,
+            matching: find.text(_labels.settings.notifications.off),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text(_labels.settings.autostart.batteryUsage.title),
+          findsNothing,
+        );
+        await tester.tap(status);
+        await pumpFrames(tester);
+        expect(consents.channelsOpened, [NoticeChannel.vpnStatus]);
+      },
+    );
 
     screenTest('read again when the app returns from the system', (
       tester,

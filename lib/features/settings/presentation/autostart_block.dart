@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
@@ -19,10 +20,10 @@ import '../../../i18n/translations.g.dart';
 import '../application/autostart_row_found.dart';
 import 'autostart_needs.dart';
 import 'setting_toggle_row.dart';
+import 'system_state_rows.dart';
 
-/// K51's block (GM1–GM3, GB1, OM19): Connect on launch, then Start
-/// automatically, and, only while that is on, VPN access. VPN status, battery
-/// usage and Autostart stand at the head of Connection.
+/// K51's switches and VPN access. A missing notification permission also
+/// appears here on the phone, where the update link lands (GM8).
 class AutostartBlock extends ConsumerWidget {
   const AutostartBlock({super.key});
 
@@ -35,6 +36,12 @@ class AutostartBlock extends ConsumerWidget {
     final icons = context.tokens.icons;
     final consent = ShownPermission.from(ref.watch(vpnConsentProvider));
     final on = preferences.startWithSystem;
+    final notifications =
+        on &&
+                context.shellMode == ShellMode.mobile &&
+                ref.watch(systemConsentsProvider).offersStatusNotification
+            ? ShownPermission.from(ref.watch(notificationPermissionProvider))
+            : null;
 
     return GlitchSettingsGroup(
       children: [
@@ -47,6 +54,16 @@ class AutostartBlock extends ConsumerWidget {
                   repository.setConnectOnLaunch(!preferences.connectOnLaunch),
         ),
         _StartAutomaticallyRow(on: on),
+        if (notifications != null &&
+            !notifications.pending &&
+            notifications.value != true)
+          vpnStatusRow(
+            context,
+            ref,
+            notifications,
+            null,
+            icon: icons.notifications,
+          ),
         if (on && !consent.pending)
           _NeedRow(
             icon: icons.vpnLock,
@@ -109,10 +126,11 @@ class _StartAutomaticallyRow extends ConsumerStatefulWidget {
 
 class _StartAutomaticallyRowState extends ConsumerState<_StartAutomaticallyRow>
     with SingleTickerProviderStateMixin {
-  /// Leaves the section title above the row the link opened.
+  /// Keep some context above the row the link opened.
   static const _foundAlignment = 0.15;
 
   final _rowKey = GlobalKey();
+  final _focus = FocusNode(debugLabel: 'Start automatically');
   late final AnimationController _foundFade;
   Timer? _foundHold;
   ScrollPosition? _scroll;
@@ -147,6 +165,7 @@ class _StartAutomaticallyRowState extends ConsumerState<_StartAutomaticallyRow>
   void dispose() {
     _scroll?.isScrollingNotifier.removeListener(_clearFoundOnUserScroll);
     _foundHold?.cancel();
+    _focus.dispose();
     _foundFade.dispose();
     super.dispose();
   }
@@ -170,6 +189,7 @@ class _StartAutomaticallyRowState extends ConsumerState<_StartAutomaticallyRow>
       return;
     }
     if (_foundHoldStarted) return;
+    ref.read(autostartRowFoundProvider.notifier).shown();
     _foundHoldStarted = true;
     _foundFade.value = 0;
     _reveal();
@@ -184,6 +204,7 @@ class _StartAutomaticallyRowState extends ConsumerState<_StartAutomaticallyRow>
   void _reveal() {
     final row = _rowKey.currentContext;
     if (row == null || !row.mounted) return;
+    _focus.requestFocus();
     _bringingIntoView = true;
     Scrollable.ensureVisible(row, alignment: _foundAlignment);
     _bringingIntoView = false;
@@ -214,6 +235,7 @@ class _StartAutomaticallyRowState extends ConsumerState<_StartAutomaticallyRow>
       },
       child: GlitchSettingsRow(
         key: _rowKey,
+        focusNode: _focus,
         icon: context.tokens.icons.startWithSystem,
         label: labels.title,
         description: labels.description,

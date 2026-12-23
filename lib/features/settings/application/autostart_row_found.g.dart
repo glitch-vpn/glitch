@@ -20,7 +20,7 @@ final class AutostartRowFoundProvider
         argument: null,
         retry: null,
         name: r'autostartRowFoundProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -41,7 +41,7 @@ final class AutostartRowFoundProvider
   }
 }
 
-String _$autostartRowFoundHash() => r'bfb2c7cdabc9f481470f8a903e5f9199ca38996e';
+String _$autostartRowFoundHash() => r'a9b20bc6c964a4893edc6dbd0b84fb2a80fd836b';
 
 abstract class _$AutostartRowFound extends $Notifier<AutostartRowHighlight> {
   AutostartRowHighlight build();

@@ -15,10 +15,13 @@ import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/vpn/autostart_permissions.dart';
 import '../../../data/vpn/system_consents.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/announcement_switches.dart';
+import 'autostart_needs.dart';
 import 'setting_toggle_row.dart';
+import 'system_state_rows.dart';
 
 /// Writes the opposite of [provider]'s switch.
 Future<void> toggleAnnouncement(
@@ -57,10 +60,13 @@ String announcementsValue(Translations t, AnnouncementsSummary summary) =>
 /// K46's Notifications section (UM9, US9) as children of a column: the app's
 /// notices, then on Android the system's side of them.
 List<Widget> notificationsSection(BuildContext context, WidgetRef ref) => [
-  GlitchSection(
-    title: context.t.notificationCentre.title,
-    children: const [NotificationsBlock()],
-  ),
+  if (context.shellMode == ShellMode.mobile)
+    const NotificationsBlock()
+  else
+    GlitchSection(
+      title: context.t.notificationCentre.title,
+      children: const [NotificationsBlock()],
+    ),
   if (ref.watch(systemConsentsProvider).offersStatusNotification)
     GlitchSection(
       title: context.t.settings.notifications.systemSection,
@@ -226,9 +232,24 @@ class _SystemNotificationsBlockState
           onTap: () => consents.openChannelSettings(channel),
         );
 
+    final permission =
+        context.shellMode == ShellMode.mobile
+            ? ShownPermission.from(ref.watch(notificationPermissionProvider))
+            : null;
+    const status = NoticeChannel.vpnStatus;
     return GlitchSettingsGroup(
       children: [
-        row(NoticeChannel.vpnStatus, icons.vpnLock, t.notification.channel),
+        if (permission != null && !permission.pending)
+          vpnStatusRow(
+            context,
+            ref,
+            permission,
+            _sounds[status],
+            icon: icons.vpnLock,
+            sound: _value(t, status),
+          )
+        else
+          row(status, icons.vpnLock, t.notification.channel),
         row(
           NoticeChannel.announcements,
           icons.notifications,

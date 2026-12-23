@@ -54,6 +54,10 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
+    if (mode == ShellMode.mobile) {
+      await tester.tap(find.text(_labels.settings.tab.connection));
+      await pumpFrames(tester);
+    }
   }
 
   Future<void> openConnectionSelect(WidgetTester tester) async {

@@ -66,6 +66,7 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
+    await tester.tap(find.text(_labels.settings.tab.connection));
     await pumpFrames(tester);
   }
 

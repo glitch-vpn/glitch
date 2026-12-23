@@ -11,6 +11,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
+import 'package:glitch/features/settings/presentation/tablet_settings.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
@@ -60,7 +61,9 @@ void main() {
   }) async {
     await pumpScreen(
       tester,
-      const SettingsScreen(),
+      mode == ShellMode.tablet
+          ? const TabletSettingsDetail()
+          : const SettingsScreen(),
       mode: mode,
       overrides: settingsOverrides(
         db,
@@ -75,6 +78,10 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
+    if (mode == ShellMode.mobile) {
+      await tester.tap(find.text(_labels.settings.interfaceSection));
+      await pumpFrames(tester);
+    }
   }
 
   Future<void> open(WidgetTester tester, String row) async {

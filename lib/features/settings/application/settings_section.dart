@@ -6,8 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'settings_section.g.dart';
 
-/// The sections of Settings where a lead column lists them and a main column
-/// draws the one shown: K35 on the television, K36 on the tablet.
+/// Settings destinations shared by the phone, tablet and television.
 enum SettingsSection { interface, connection, routing, notifications, about }
 
 /// The sections of Settings, in the order the lead lists them.
@@ -20,16 +19,17 @@ List<SettingsSection> settingsSections(Ref ref) => [
   SettingsSection.about,
 ];
 
-/// The section asked for: the one the D-pad stands on in the lead, the one a tap
-/// chose, or the one last shown. It stays while Settings is out of the tree, so
-/// a window that turns from the tablet's layout to the phone's and back, or
-/// leaves Settings for Home, finds the section open.
+/// A tap, a link or the D-pad chooses the section. A resize keeps that choice.
+/// Entering Settings from another phone tab or going Back to the list clears it.
+/// The tablet and television keep the selection between tabs.
 @Riverpod(keepAlive: true)
 class RequestedSettingsSection extends _$RequestedSettingsSection {
+  /// The phone shows the list until a section is requested. A wider layout
+  /// shows the first section beside its list in that case.
   @override
-  SettingsSection build() => SettingsSection.interface;
+  SettingsSection? build() => null;
 
-  void request(SettingsSection section) => state = section;
+  void request(SettingsSection? section) => state = section;
 }
 
 /// The section the main column draws: the one asked for while it is listed, the
@@ -38,5 +38,7 @@ class RequestedSettingsSection extends _$RequestedSettingsSection {
 SettingsSection shownSettingsSection(Ref ref) {
   final sections = ref.watch(settingsSectionsProvider);
   final requested = ref.watch(requestedSettingsSectionProvider);
-  return sections.contains(requested) ? requested : sections.first;
+  return requested != null && sections.contains(requested)
+      ? requested
+      : sections.first;
 }

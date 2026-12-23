@@ -63,10 +63,11 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
-    if (mode == ShellMode.desktopAdvanced) {
+    if (mode != ShellMode.desktopSimple) {
       await tester.tap(find.text(_labels.settings.tab.connection));
       await pumpFrames(tester);
-    } else if (advanced) {
+    }
+    if (mode == ShellMode.mobile && advanced) {
       await tester.ensureVisible(find.text(_ping.title));
       await pumpFrames(tester);
     }
