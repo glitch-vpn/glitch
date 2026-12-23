@@ -4,10 +4,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_motion.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/play_button.dart';
+import 'package:glitch/core/ui/held_key_filter.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -50,7 +52,7 @@ void main() {
       ConnectionPhase.connecting: words.cancelConnection,
       ConnectionPhase.connected: words.disconnect,
       ConnectionPhase.switching: words.disconnect,
-      ConnectionPhase.disconnecting: words.disconnecting,
+      ConnectionPhase.disconnecting: words.connect,
       ConnectionPhase.error: words.retry,
     };
     for (final entry in expected.entries) {
@@ -68,7 +70,19 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('a tap calls back, except while disconnecting', (tester) async {
+  testWidgets('a held key is one press', (tester) async {
+    var taps = 0;
+    await pump(tester, onPressed: () => taps++);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    for (final (index, key) in activationKeys.indexed) {
+      await tester.sendKeyDownEvent(key);
+      await tester.sendKeyRepeatEvent(key);
+      await tester.sendKeyUpEvent(key);
+      expect(taps, index + 1, reason: key.keyLabel);
+    }
+  });
+
+  testWidgets('a tap calls back, also while disconnecting', (tester) async {
     var taps = 0;
     await pump(tester, onPressed: () => taps++);
     await tester.tap(find.byType(PlayButton));
@@ -87,8 +101,8 @@ void main() {
       phase: ConnectionPhase.disconnecting,
       onPressed: () => taps++,
     );
-    await tester.tap(find.byType(PlayButton), warnIfMissed: false);
-    expect(taps, 2);
+    await tester.tap(find.byType(PlayButton));
+    expect(taps, 3);
   });
 
   testWidgets('with no handler nothing is taken and the button is dimmed', (

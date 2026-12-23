@@ -112,6 +112,8 @@ void main() {
           'serverName',
           'requiresVpnConsent',
           'connectOverStop',
+          'connectWaits',
+          'sessionEnding',
           'words',
         ]),
       );
@@ -197,10 +199,11 @@ void main() {
       expect(app.read(statusPhaseProvider), ConnectionPhase.switching);
       expect(published.last['switching'], english.home.status.switching);
 
-      starts.stop();
+      starts.stop(reported: VpnStatus.connected);
       await app.pump();
       expect(published.last['switching'], isNull);
-      expect(published.last['connectOverStop'], isTrue);
+      expect(published.last['connectOverStop'], isFalse);
+      expect(published.last['sessionEnding'], isTrue);
     });
 
     test('nothing goes while the groups are loading', () async {

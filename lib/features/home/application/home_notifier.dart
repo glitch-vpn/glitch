@@ -570,9 +570,11 @@ class HomeController extends _$HomeController {
         if (!takesOver) _choiceBeforeReplace = state.selection;
       }
       await before?.call();
+      final askedFor = state.selection;
       await active.restored;
-      await stopping;
+      if (!await _stopDone(stopping, cancelsAtStart)) return const Ok(null);
       if (wasInterrupted()) return const Ok(null);
+      if (stopping != null && _fellBackFrom(askedFor)) return const Ok(null);
       final result = await _startTunnel(
         state.selection,
         cancelsAtStart: cancelsAtStart,
@@ -1300,10 +1302,11 @@ class HomeController extends _$HomeController {
     final underway = _startUnderway;
     if (underway != null && _starts.pending) return underway;
     final stopping = _stopping;
+    final askedFor = state.selection;
     return _startUnderway = _asOneStart(replaces: false, (
       cancelsAtStart,
     ) async {
-      await stopping;
+      if (!await _stopDone(stopping, cancelsAtStart)) return const Ok(null);
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       if (previousAttempt != null && await previousAttempt && _sessionIsUp) {
         // The attempt this press took over from was cancelled before it could
@@ -1317,7 +1320,9 @@ class HomeController extends _$HomeController {
         await (_selectionRestore ?? _readSelection());
       }
       await _settleDefault();
-      if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
+      if (_starts.cancelledSince(cancelsAtStart) || _fellBackFrom(askedFor)) {
+        return const Ok(null);
+      }
       return _startTunnel(
         state.selection,
         cancelsAtStart: cancelsAtStart,
@@ -1327,6 +1332,37 @@ class HomeController extends _$HomeController {
         vpnRefusal: vpnRefusal,
       );
     });
+  }
+
+  /// Waits for [stopping]. False when it failed and left its session up, which
+  /// answers the start that waited: the choice goes back to what that session
+  /// runs on, and whoever asked for the stop reports the failure.
+  Future<bool> _stopDone(Future<void>? stopping, int cancelsAtStart) async {
+    try {
+      await stopping;
+      return true;
+    } catch (_) {
+      if (!ref.mounted) return false;
+      if (!_sessionIsUp) return true;
+      final running = ref.read(activeConnectionProvider).selection;
+      if (running != null &&
+          running != state.selection &&
+          !_starts.cancelledSince(cancelsAtStart)) {
+        await _select(running);
+      }
+      return false;
+    }
+  }
+
+  /// Whether the choice a waiting start was asked for has gone and the app put
+  /// another in its place. A pick made meanwhile takes the start over instead.
+  bool _fellBackFrom(ServerSelection? askedFor) =>
+      askedFor != null && !(state.selection?.sameSessionAs(askedFor) ?? false);
+
+  /// Ends a start that waits for a stop when nothing is left of the choice it
+  /// was asked for. Whoever asked for the stop reports how that goes.
+  void _endWaitingStart() {
+    if (_stopping != null && _starts.pending) _endSession().ignore();
   }
 
   /// Holds [start] as the start under way until it answers, unless another
@@ -1528,6 +1564,33 @@ class HomeController extends _$HomeController {
     if (!stillCurrent()) return const Ok(null);
     active.preparing(pool.serverIds);
 
+    // From here on a delete of these servers is refused. One made since the
+    // configs were read leaves a pool that has to be built again.
+    final Set<int> saved;
+    try {
+      saved = {
+        for (final group
+            in await ref.read(configRepositoryProvider).loadProviders())
+          for (final server in group.servers) server.id,
+      };
+    } on StoreFailure {
+      return const Err(ConfigsUnreadable());
+    }
+    if (!stillCurrent()) return const Ok(null);
+    if (!saved.containsAll(pool.serverIds)) {
+      return _connect(
+        selection,
+        active,
+        cancelsAtStart: cancelsAtStart,
+        allowElevation: allowElevation,
+        replaces: replaces,
+        disclosed: disclosed,
+        proxyRefusal: proxyRefusal,
+        vpnRefusal: vpnRefusal,
+        proxyMode: proxyMode,
+      );
+    }
+
     final scope = serverScopeOf(selection, pool);
     final inForce = groupsInForce(groups: ruleGroups, scope: scope);
 
@@ -1693,8 +1756,10 @@ class HomeController extends _$HomeController {
     return geo;
   }
 
-  Future<void> disconnect() =>
-      _endSessionAs((active) => active.stoppedByUser());
+  Future<void> disconnect() {
+    ref.read(activeConnectionProvider).disconnectAsked();
+    return _endSessionAs((active) => active.stoppedByUser());
+  }
 
   /// Another VPN app took the tunnel. The session ends, and this process
   /// does not remember a disconnect the user asked for.
@@ -1731,10 +1796,7 @@ class HomeController extends _$HomeController {
     final vpn = ref.read(vpnServiceProvider);
     // The start call returns once the core accepts it, so a start the core is
     // still making shows only in the status.
-    final reported = vpn.status;
-    final startUnfinished =
-        reported.status == VpnStatus.connecting || reported.switching != null;
-    final stopAsked = starts.stop(startUnfinished: startUnfinished);
+    final stopAsked = starts.stop(reported: vpn.status.status);
     final active = ref.read(activeConnectionProvider);
     try {
       await vpn.disconnect();
@@ -1760,6 +1822,7 @@ class HomeController extends _$HomeController {
       return;
     }
     if (!ref.mounted) return;
+    if (!_isConnectable(selection, groups)) _endWaitingStart();
     if (!_storeMayKeep(selection, groups)) {
       await _select(null);
       await _settleDefault();
@@ -1827,6 +1890,7 @@ class HomeController extends _$HomeController {
     }
     if (_isConnectable(pinned, groups)) return;
 
+    _endWaitingStart();
     _endResumeOnFallback();
     state = state.withSelection(stored);
     await _dropUnreachableSelection();

@@ -719,7 +719,6 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get cancelConnection => 'Отменить подключение';
 	@override String get retry => 'Повторить';
 	@override String get connecting => 'Подключение';
-	@override String get disconnecting => 'Отключение';
 }
 
 // Path: tray
@@ -3357,7 +3356,6 @@ extension on TranslationsRu {
 			'accessibility.cancelConnection' => 'Отменить подключение',
 			'accessibility.retry' => 'Повторить',
 			'accessibility.connecting' => 'Подключение',
-			'accessibility.disconnecting' => 'Отключение',
 			'tray.status.notConnected' => 'Не подключено',
 			'tray.status.connecting' => ({required Object server}) => 'Подключение к ${server}…',
 			'tray.status.switching' => ({required Object server}) => 'Переключение на ${server}',

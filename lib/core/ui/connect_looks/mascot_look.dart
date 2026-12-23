@@ -250,8 +250,7 @@ class _HeadsetRing extends StatelessWidget {
           Positioned.fill(child: child),
           // Mounted only while the keyboard stands on it: most desktops
           // never Tab here, so nothing is baked for them.
-          if (state.focus == ConnectFocus.keyboard &&
-              state.phase != ConnectionPhase.disconnecting)
+          if (state.focus == ConnectFocus.keyboard)
             Positioned.fill(child: visorRing),
         ],
       );

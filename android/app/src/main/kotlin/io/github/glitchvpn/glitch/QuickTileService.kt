@@ -25,6 +25,10 @@ import android.service.quicksettings.TileService
  */
 class QuickTileService : TileService() {
     private var lastDrawn: TileFace? = null
+
+    // What the shade showed as Android began to listen, null where an earlier process drew something else.
+    private var shownAtStart: TileFace? = null
+    private var untoldAtStart = false
     private var correctedAt: Long? = null
 
     override fun onTileAdded() {
@@ -34,7 +38,11 @@ class QuickTileService : TileService() {
     override fun onStartListening() {
         lastDrawn = null
         listening = this
-        if (!drawnByThisProcess && saysOtherThanTheState()) correctedAt = SystemClock.elapsedRealtime()
+        val face = face()
+        val shown = shown()
+        shownAtStart = lastInShade ?: face.takeUnless { shown != null && QuickActionsPolicy.stale(shown, face) }
+        untoldAtStart = lastInShade == null && shown != null && QuickActionsPolicy.untold(shown)
+        correctedAt = if (shownAtStart == face && !untoldAtStart) null else SystemClock.elapsedRealtime()
         render()
     }
 
@@ -53,30 +61,46 @@ class QuickTileService : TileService() {
     }
 
     override fun onClick() {
-        val onOldDrawing = saysOtherThanTheState() ||
-            QuickActionsPolicy.pressedOldDrawing(correctedAt, SystemClock.elapsedRealtime())
+        val corrected = QuickActionsPolicy.pressedOldDrawing(correctedAt, SystemClock.elapsedRealtime())
         correctedAt = null
-        if (onOldDrawing) {
+        val publication = QuickActions.publication(this)
+        val phase = QuickActions.phase
+        val appRuns = QuickActions.appRuns
+        val decided = when {
+            corrected && untoldAtStart -> QuickActionsPolicy.pressUntold(publication, phase, appRuns)
+            corrected -> QuickActionsPolicy.pressOn(shownAtStart, publication, phase, appRuns)
+            else -> QuickActionsPolicy.pressOn(lastDrawn, publication, phase, appRuns)
+        }
+        if (decided == Press.Nothing) {
             lastDrawn = null
             render()
             QuickActions.updateShortcut(this)
             return
         }
         // The direction is what the person saw when pressing; a locked phone runs it after the unlock.
-        val decided = QuickActionsPolicy.press(QuickActions.publication(this), QuickActions.phase)
-        if (decided == Press.Nothing) return
         val wantConnect = decided == Press.Connect
         if (isLocked) unlockAndRun { press(wantConnect) } else press(wantConnect)
     }
 
     private fun press(wantConnect: Boolean) {
-        val press = QuickActionsPolicy.requested(wantConnect, QuickActions.publication(this), QuickActions.phase)
+        val press = QuickActionsPolicy.requested(
+            wantConnect,
+            QuickActions.publication(this),
+            QuickActions.phase,
+            QuickActions.appRuns,
+        )
         QuickActions.perform(this, press, ::openApp)
     }
 
-    private fun saysOtherThanTheState(): Boolean {
-        val tile = qsTile ?: return false
-        val shown = TileShown(
+    private fun face() = QuickActionsPolicy.tile(
+        QuickActions.publication(this),
+        QuickActions.phase,
+        QuickActions.disguised(this),
+    )
+
+    private fun shown(): TileShown? {
+        val tile = qsTile ?: return null
+        return TileShown(
             tint = when (tile.state) {
                 Tile.STATE_ACTIVE -> TileTint.Active
                 Tile.STATE_INACTIVE -> TileTint.Inactive
@@ -84,12 +108,6 @@ class QuickTileService : TileService() {
             },
             subtitle = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) tile.subtitle?.toString() else null,
         )
-        val face = QuickActionsPolicy.tile(
-            QuickActions.publication(this),
-            QuickActions.phase,
-            QuickActions.disguised(this),
-        )
-        return QuickActionsPolicy.stale(shown, face)
     }
 
     private fun openApp(launch: Intent) {
@@ -106,7 +124,7 @@ class QuickTileService : TileService() {
     private fun render() {
         val tile = qsTile ?: return
         val disguised = QuickActions.disguised(this)
-        val face = QuickActionsPolicy.tile(QuickActions.publication(this), QuickActions.phase, disguised)
+        val face = face()
         if (face == lastDrawn) return
         lastDrawn = face
         tile.state = when (face.tint) {
@@ -126,14 +144,15 @@ class QuickTileService : TileService() {
             },
         )
         tile.updateTile()
-        drawnByThisProcess = true
+        lastInShade = face
     }
 
     companion object {
         @Volatile private var listening: QuickTileService? = null
 
-        // False until the first drawing: what the shade shows then was drawn before the process ended.
-        private var drawnByThisProcess = false
+        // Null until the first drawing: what the shade shows then was drawn before the process ended. It outlives
+        // the service, which Android binds again for each press.
+        private var lastInShade: TileFace? = null
         private val handler = Handler(Looper.getMainLooper())
 
         /**

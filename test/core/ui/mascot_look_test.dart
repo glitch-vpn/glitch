@@ -4,6 +4,7 @@
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
@@ -14,6 +15,7 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch/glitch_animator.dart';
 import 'package:glitch/core/ui/glitch_loader.dart';
+import 'package:glitch/core/ui/visor_focus_ring.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -31,6 +33,7 @@ void main() {
         look: const MascotLook(),
         slotWidth: MascotLook.defaultWidth,
         animate: false,
+        seed: 3,
         onPressed: () {},
       ),
     ),
@@ -61,6 +64,17 @@ void main() {
     await press.up();
     await tester.pumpAndSettle();
     expect(visor(tester), 0.0);
+  });
+
+  testWidgets("a keyboard's focus rings the visor in every phase", (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    for (final phase in ConnectionPhase.values) {
+      await pump(tester, phase: phase);
+      expect(find.byType(VisorFocusRing), findsOneWidget, reason: phase.name);
+    }
   });
 
   testWidgets('a press dragged off the button clears it', (tester) async {

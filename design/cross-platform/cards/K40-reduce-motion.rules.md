@@ -102,7 +102,7 @@ Status: approved 2026-12-03 B-0610
   accent-blue-fg.
 - Connecting (and disconnecting, if it is drawn): the contour is closed and yellow, the sign is yellow, both
   warning-mark. While connecting, a press stops the attempt, and the pointer and the press behave as in the
-  other states (q80, B-0610, K9); while disconnecting, a press is not taken. What shows connecting is the
+  other states (q80, B-0610, K9); while disconnecting, a press connects once the stop is done. What shows connecting is the
   yellow itself and the word Connecting in K9; there is no F1 loader on the button. This is how it is with
   Reduce motion; outside the mode a comet runs in place of the contour (B-0620).
 - Connected: the contour is closed and green — accent-green-fg, and the sign is the same accent-green-fg.

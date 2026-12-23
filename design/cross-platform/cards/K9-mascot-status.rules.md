@@ -119,8 +119,9 @@ Status: approved 2026-12-03 B-0610
   motion the frame stands in gold and the bars are at full height — the aim shows by the focus ring, and under the pointer by the
   pointer itself. A tap stops the attempt. Reconnecting is the same. Connecting reads as a yellow dog, a gold frame and
   the word Connecting in K9, directly under it.
-- Disconnecting (a fraction of a second): no look takes a press, and the pointer and the focus change nothing in the visor or the
-  outline; the label is Disconnecting, unavailable.
+- Disconnecting (a fraction of a second): a press is a Connect that waits for the stop and reads Connecting meanwhile; a
+  press more takes it back to Disconnecting. The pointer changes nothing in the visor or the outline, and the focus
+  only draws its ring; the label is Connect.
 - The screen reader (q81): the label is the action, as in the other states. Connecting — Cancel connection (Russian «Отменить
   подключение»), on all three looks; reconnecting — Disconnect (Russian «Отключить»): the session is running. The pointer's tip on the
   desktop is the same word. The K9 status line announces the state — a polite live region; the label does not repeat it.

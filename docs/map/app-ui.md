@@ -502,7 +502,7 @@ components and the containers, and this file does not repeat them.
   own rows, a provider's rows and Auto. A row with a long action fires it once OK has been held for
   `kLongPressTimeout` and the release that ends it chooses nothing; a row with none (a provider's server, Auto)
   chooses on the release however long OK was held. The page cancels the press when the focus moves, so a held OK
-  never chooses the row the arrow took it to. `TvKeyMap` swallows the key repeats of OK (above), so a
+  never chooses the row the arrow took it to. `TvKeyMap` swallows the key repeats of OK (`HeldKeyFilter`), so a
   long OK that moved the focus into the menu does not press Rename. The menu is `GlitchRowMenu`
   opened by `GlitchMenuController.open(focusFirst: true)`, since a remote's hold is no key the anchor reads as the
   keyboard, anchored on the row inside its right padding (`TvLongOkMenu`, with items on own rows only), with `ownServerMenu`,
@@ -1218,8 +1218,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 - **The button** is `PlayButton` (`core/ui/play_button.dart`), K42's Lens look, drawn from the phase and `linkLostProvider`. Its glyph is painted, not an icon: a triangle and a square of four points that morph over `GlitchMotion.stateDuration` on `stateCurve`, the colours following and the error's break fading in; `still` (Reduce motion) or the system's animations switch draws a change at once.
   `HomePlayButton` wires it: a tap disconnects a connected tunnel, **ends an attempt that is still connecting**
   (`HomeController.disconnect`), and otherwise connects, which settles Auto across every provider where nothing is chosen
-  (`HomeController.connect`); it takes nothing while disconnecting. `pressConnect` ends a connect too, for the Homes that call it.
-  The mascot's and Power Comet's `ConnectButton` still blocks a tap while busy (B-0610). Its label is the action
+  (`HomeController.connect`); while disconnecting the tap
+  is a Connect that waits for the stop. `pressConnect` ends a connect too, for the Homes that call it.
+  A held key is one press on it and on `ConnectButton` (`HeldKeyFilter`, `core/ui/held_key_filter.dart`). Its label is the action
   (`accessibility.*`); the state is told by the status word, a polite live region of its own: the time and the traffic beside it
   change every second and are not announced.
 - **Reconnecting** is derived, not reported: `linkLostProvider` is true while the session is connected and `VpnStats.linkUp` reads
@@ -1291,8 +1292,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   reads the same status as Home and names the running node during the quiet window. A failure or
   cancel clears Switching immediately. The new server's
   name is shown from the pick. The row the session was on keeps Connected (`carriedServerProvider`); the row
-  it is moving to shows `SwitchingMark` once the word is up. A press cancels by disconnecting. While that stop
-  runs the button reads Connect, and the press connects once the stop is done.
+  it is moving to shows `SwitchingMark` once the word is up. A press cancels by disconnecting. While a stop
+  runs the press connects once it is done; the status says Disconnecting, or Not connected after a cancel of a
+  start still connecting.
 - **A proxy session** (`proxyStatusLine`). Nothing in a proxy mode reads as protected, so its mode's word stands
   wherever the VPN says Connected (the person, 2026-12-18). `statusModeProvider` says which mode the words take: the
   session's own until it has stopped, and the chosen one with none up or while Android has not said what runs. Every
@@ -1325,7 +1327,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   puts its Play button beside it instead of the mascot.
 - **Connect and its looks.** Connect on Home is one control, `ConnectButton` (`core/ui/connect_button.dart`), wearing
   a `ConnectLook` (`core/ui/connect_look.dart`). Behaviour lives only in the control: what a tap does in each phase
-  (while connecting it ends the attempt, B-0610; only disconnecting takes none), hover and press (handed to the look
+  (while connecting it ends the attempt, B-0610; while disconnecting it is a Connect that waits for the stop), hover and press (handed to the look
   except while disconnecting), a keyboard's and a remote's focus, the screen-reader words (`accessibility.*`), the dimmed opacity, the repaint boundary
   round the look's art, and F1's round ring for a look whose layout gives a `focusRingRadius`. A look draws: `layout`
   says the art's size, its vertical padding and that radius (null where the look draws its own focus mark, as the

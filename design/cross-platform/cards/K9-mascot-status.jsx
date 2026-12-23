@@ -177,7 +177,7 @@ const STOP_SPEECH = [
   ['Power Comet', 'reconnecting', 'the power glyph, the outline 2 wider', 'Disconnect', 'Отключить'],
   ['Play', 'connecting', 'stop, the outline 1 wider (pointer) or 2 (press)', 'Cancel connection', 'Отменить подключение'],
   ['Play', 'reconnecting', 'stop', 'Disconnect', 'Отключить'],
-  ['every look', 'disconnecting', 'does not press, nothing changes', 'Disconnecting, unavailable', 'Отключение, недоступна'],
+  ['every look', 'disconnecting', 'a press connects once the stop is done; only the focus ring shows', 'Connect', 'Подключить'],
 ];
 
 function StopSpeechTable() {

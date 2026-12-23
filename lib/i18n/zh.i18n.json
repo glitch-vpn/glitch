@@ -911,8 +911,7 @@
     "disconnect": "断开",
     "cancelConnection": "取消连接",
     "retry": "重试",
-    "connecting": "正在连接",
-    "disconnecting": "正在断开"
+    "connecting": "正在连接"
   },
   "tray": {
     "status": {

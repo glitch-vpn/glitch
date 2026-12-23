@@ -15,6 +15,7 @@ import 'data_providers.dart';
 import 'db/app_database.dart';
 import 'db/tables.dart' show ConnectionMode;
 import 'repositories/active_connection.dart';
+import 'repositories/config_repository.dart' show ProviderWithServers;
 import 'repositories/proxy_settings.dart';
 import 'server_display_name.dart';
 import 'sources/parsed_server.dart';
@@ -340,10 +341,20 @@ enum PendingStart {
   /// A session that takes the place of the running one.
   replacing,
 
-  /// A replace a disconnect ended, until the core has been told to stop.
-  cancelled;
+  /// An unfinished start that a disconnect ended, until the core has stopped.
+  cancelled,
 
-  bool get underway => this == fresh || this == replacing;
+  /// An established session that a disconnect is ending, until the core has
+  /// stopped. Its tunnel can still stand.
+  ending,
+
+  /// A session pressed for while the one before it is still being stopped. It
+  /// waits for that stop, so what the core reports can be the old session.
+  afterStop;
+
+  bool get stopping => this == cancelled || this == ending;
+
+  bool get underway => this == fresh || this == replacing || this == afterStop;
 }
 
 /// The start under way, from the press or the pick to the core's answer. The
@@ -354,6 +365,10 @@ enum PendingStart {
 @Riverpod(keepAlive: true)
 class SessionStart extends _$SessionStart {
   int _generation = 0;
+
+  /// What the stop behind an [PendingStart.afterStop] ends, for a press that
+  /// takes that start back.
+  PendingStart _stopBehind = PendingStart.cancelled;
 
   @override
   PendingStart build() => PendingStart.none;
@@ -367,7 +382,17 @@ class SessionStart extends _$SessionStart {
   /// session's place.
   int begin({required bool replaces}) {
     _generation++;
-    state = replaces ? PendingStart.replacing : PendingStart.fresh;
+    state =
+        replaces
+            ? PendingStart.replacing
+            : switch (state) {
+              PendingStart.cancelled ||
+              PendingStart.ending ||
+              PendingStart.afterStop => PendingStart.afterStop,
+              PendingStart.none ||
+              PendingStart.fresh ||
+              PendingStart.replacing => PendingStart.fresh,
+            };
     return _generation;
   }
 
@@ -382,29 +407,40 @@ class SessionStart extends _$SessionStart {
   /// Returns the generation after the cancel, for what ends its session after
   /// a wait to tell with [cancelledSince] whether a later start took over, and
   /// to [end] the cancel with. A fresh start becomes [PendingStart.none]: the
-  /// generation is what a later start checks, and no stop is under way.
+  /// generation is what a later start checks, and no stop of its own is under
+  /// way.
   int cancel() {
     _generation++;
     state = switch (state) {
       PendingStart.replacing ||
       PendingStart.cancelled => PendingStart.cancelled,
-      PendingStart.fresh || PendingStart.none => PendingStart.none,
+      PendingStart.ending => PendingStart.ending,
+      PendingStart.fresh ||
+      PendingStart.afterStop ||
+      PendingStart.none => PendingStart.none,
     };
     return _generation;
   }
 
-  /// Keeps an unfinished start or plugin-reported switch in
-  /// [PendingStart.cancelled] until [end], so a Connect pressed while the stop
-  /// runs is taken as a new start.
-  int stop({bool startUnfinished = false}) {
+  /// Keeps what it ends until [end], so a Connect pressed while the stop runs
+  /// is taken as a new start: [PendingStart.ending] for an established
+  /// session, [PendingStart.cancelled] for a start still connecting.
+  /// [reported] is the core's status as the stop is asked.
+  int stop({required VpnStatus reported}) {
     _generation++;
-    state = switch (state) {
-      PendingStart.fresh ||
-      PendingStart.replacing ||
-      PendingStart.cancelled => PendingStart.cancelled,
-      PendingStart.none =>
-        startUnfinished ? PendingStart.cancelled : PendingStart.none,
+    state = switch ((reported, state)) {
+      (VpnStatus.connected, _) => PendingStart.ending,
+      (VpnStatus.disconnecting, PendingStart.cancelled) =>
+        PendingStart.cancelled,
+      (VpnStatus.disconnecting, PendingStart.afterStop) => _stopBehind,
+      // A stop this process did not ask for: the tunnel can still stand.
+      (VpnStatus.disconnecting, _) => PendingStart.ending,
+      (VpnStatus.connecting, _) => PendingStart.cancelled,
+      (VpnStatus.disconnected || VpnStatus.error, PendingStart.none) =>
+        PendingStart.none,
+      (VpnStatus.disconnected || VpnStatus.error, _) => PendingStart.cancelled,
     };
+    if (state.stopping) _stopBehind = state;
     return _generation;
   }
 }
@@ -416,13 +452,12 @@ ConnectionPhase connectionPhase(Ref ref) {
   final resume = ref.watch(serviceResumeProvider);
   final waiting = resume == ServiceResumeState.waiting;
   final start = ref.watch(sessionStartProvider);
-  // A cancel of a start that has not finished: the stop is its own phase, so
-  // a Connect pressed now is not read as a second cancel.
-  if (start == PendingStart.cancelled) return ConnectionPhase.disconnecting;
-  // The plugin can still report the old change while a new Connect awaits its stop.
-  if (start == PendingStart.fresh && reported?.switching != null) {
-    return ConnectionPhase.connecting;
-  }
+  // The stop is its own phase, so a Connect pressed now is not read as a
+  // second Disconnect.
+  if (start.stopping) return ConnectionPhase.disconnecting;
+  // The plugin can still report the old session while a new Connect awaits its
+  // stop.
+  if (start == PendingStart.afterStop) return ConnectionPhase.connecting;
   final preparing = start.underway || waiting;
   // From the pick, and for a change the plugin reports on its own (a client
   // that attached while one was open). A fallback to a stop and a start is
@@ -475,7 +510,9 @@ class SwitchChrome extends _$SwitchChrome {
     final switching = phase == ConnectionPhase.switching;
     final standing = ref.watch(reportedConnectedProvider);
     ref.listen(sessionStartProvider, (_, next) {
-      if (next == PendingStart.cancelled || next == PendingStart.fresh) {
+      if (next.stopping ||
+          next == PendingStart.afterStop ||
+          next == PendingStart.fresh) {
         dismiss();
       }
     });
@@ -525,7 +562,7 @@ class SwitchChrome extends _$SwitchChrome {
 }
 
 /// The phase Home's status line reads. A quiet change still reads Connected;
-/// a cancel that has not finished reads Not connected, so the press is Connect.
+/// a cancel of a start that has not finished reads Not connected.
 @riverpod
 ConnectionPhase statusPhase(Ref ref) {
   final chrome = ref.watch(switchChromeProvider);
@@ -597,6 +634,42 @@ class CarriedServer extends _$CarriedServer {
       _ => servers?.singleOrNull,
     };
   }
+}
+
+/// What the session a stop is ending runs on, held until the stop is done: the
+/// selection can move on meanwhile, and the core's report goes before it.
+@Riverpod(keepAlive: true)
+class EndingConnection extends _$EndingConnection {
+  LiveConnection? _latched;
+
+  @override
+  LiveConnection? build() {
+    if (ref.watch(connectionPhaseProvider) != ConnectionPhase.disconnecting) {
+      return _latched = null;
+    }
+    if (_latched case final ending?) return ending;
+
+    final (:servers, :live) = ref.watch(carriedConnectionProvider);
+    final groups = ref.watch(configGroupsProvider).value ?? const [];
+    return _latched =
+        live is LiveUnreported ? _handedOverConnection(servers, groups) : live;
+  }
+}
+
+LiveConnection? _handedOverConnection(
+  List<int>? servers,
+  List<ProviderWithServers> groups,
+) {
+  if (servers == null || servers.isEmpty) return null;
+  if (servers.length > 1) return LiveBalancedPool(servers.length);
+  for (final group in groups) {
+    for (final server in group.servers) {
+      if (server.id == servers.single) {
+        return LiveSavedServer(provider: group.provider, server: server);
+      }
+    }
+  }
+  return null;
 }
 
 /// The node the tunnel is on, or the one the selection points at while it is

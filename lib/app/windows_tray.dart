@@ -127,8 +127,8 @@ TrayMenu trayMenu(
     ConnectionPhase.disconnecting => (
       WindowsTrayIcon.connected,
       running,
-      true,
       false,
+      connection.hasServers,
     ),
     ConnectionPhase.connecting => (
       WindowsTrayIcon.connecting,
@@ -181,7 +181,9 @@ TrayConnection trayConnection(Ref ref) {
   final home = ref.watch(homeControllerProvider);
   final selected = selectionIn(groups, home);
   final node = liveNode(
-    live: ref.watch(displayedLiveConnectionProvider),
+    live:
+        ref.watch(endingConnectionProvider) ??
+        ref.watch(displayedLiveConnectionProvider),
     selectedProvider: selected.provider,
     selectedServer: selected.server,
     balancerSelected: home.balanced,
@@ -466,14 +468,6 @@ class _WindowsTray {
   Future<void> _connect() async {
     if (_close.quitting) return;
     final connection = _ref.read(trayConnectionProvider);
-    if (_ref.read(sessionStartProvider) == PendingStart.cancelled) {
-      final result = await _ref.read(homeControllerProvider.notifier).connect();
-      if (result case Err()) {
-        _failed = true;
-        _refresh();
-      }
-      return;
-    }
     if (connection.phase == ConnectionPhase.connecting ||
         connection.phase == ConnectionPhase.switching) {
       await _disconnect();
@@ -481,6 +475,7 @@ class _WindowsTray {
     }
     if (!connection.hasServers ||
         (connection.phase != ConnectionPhase.disconnected &&
+            connection.phase != ConnectionPhase.disconnecting &&
             connection.phase != ConnectionPhase.error)) {
       return;
     }

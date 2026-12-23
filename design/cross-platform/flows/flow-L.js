@@ -30,7 +30,7 @@ const playLabels = {
   LM20: 'Search inside the provider — «Amst»: Auto and the countries strip have given way to the results, K11 rows by ping; Amsterdam 1 is selected (surface3); the keyboard is down (Done)',
   LM21: 'Search inside the provider, nothing found — «Tokyo»: the K3 heading «No servers found» in the middle of the results\' place',
   LM22: 'The providers\' sheet, the K10 search over all servers — «United»: the providers have given way to results under country headings, with the provider and the protocol on the second line; a tap selects the server, shows its provider and closes the sheet',
-  LM23: 'Disconnecting — a yellow contour and the play sign: it already says what comes next; a tap is not taken; the status «Disconnecting»',
+  LM23: 'Disconnecting — a yellow contour and the play sign: it already says what comes next; a tap connects once the stop is done; the status «Disconnecting»',
   LM24: 'Reconnecting after a drop — a yellow contour and stop, and a tap stops the attempts; the status «Reconnecting», the session time in muted-fg',
   LM25: 'A narrow screen at 300, connected — Stop floats over the bar at the right edge: a green contour, a green square',
   LS1: 'Desktop Standard, not connected — Play at the start of the status block; on the left the search and the providers\' tree, with Example VPN\'s countries under it; a click on Play connects to Amsterdam 1',

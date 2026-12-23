@@ -1222,9 +1222,6 @@ class Translations$accessibility$en {
 
 	/// en: 'Connecting'
 	String get connecting => 'Connecting';
-
-	/// en: 'Disconnecting'
-	String get disconnecting => 'Disconnecting';
 }
 
 // Path: tray
@@ -5106,7 +5103,6 @@ extension on Translations {
 			'accessibility.cancelConnection' => 'Cancel connection',
 			'accessibility.retry' => 'Retry',
 			'accessibility.connecting' => 'Connecting',
-			'accessibility.disconnecting' => 'Disconnecting',
 			'tray.status.notConnected' => 'Not connected',
 			'tray.status.connecting' => ({required Object server}) => 'Connecting to ${server}…',
 			'tray.status.switching' => ({required Object server}) => 'Switching to ${server}',

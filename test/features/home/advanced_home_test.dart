@@ -91,7 +91,7 @@ void main() {
       await tester.pump();
       final fallback = tester.widget<ConnectButton>(button).phase;
 
-      final stopping = starts.stop();
+      final stopping = starts.stop(reported: VpnStatus.connecting);
       await tester.pump();
       final cancelling = tester.widget<ConnectButton>(button).phase;
       vpn.emit(VpnStatus.disconnected);

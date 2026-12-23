@@ -688,7 +688,6 @@ class _Translations$accessibility$de extends Translations$accessibility$en {
 	@override String get cancelConnection => 'Verbindung abbrechen';
 	@override String get retry => 'Erneut versuchen';
 	@override String get connecting => 'Verbinde';
-	@override String get disconnecting => 'Trenne';
 }
 
 // Path: tray
@@ -3291,7 +3290,6 @@ extension on TranslationsDe {
 			'accessibility.cancelConnection' => 'Verbindung abbrechen',
 			'accessibility.retry' => 'Erneut versuchen',
 			'accessibility.connecting' => 'Verbinde',
-			'accessibility.disconnecting' => 'Trenne',
 			'tray.status.notConnected' => 'Nicht verbunden',
 			'tray.status.connecting' => ({required Object server}) => 'Verbindung mit ${server} wird hergestellt…',
 			'tray.status.switching' => ({required Object server}) => 'Wechsel zu ${server}',

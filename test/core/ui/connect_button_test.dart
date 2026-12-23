@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/connect_look.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/core/ui/held_key_filter.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -77,7 +78,7 @@ void main() {
     final expected = {
       ConnectionPhase.disconnected: words.connect,
       ConnectionPhase.connecting: words.cancelConnection,
-      ConnectionPhase.disconnecting: words.disconnecting,
+      ConnectionPhase.disconnecting: words.connect,
       ConnectionPhase.connected: words.disconnect,
       ConnectionPhase.switching: words.disconnect,
       ConnectionPhase.error: words.retry,
@@ -95,7 +96,20 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('a tap calls back, also while connecting, not while '
+  testWidgets('a held key is one press', (tester) async {
+    var taps = 0;
+    await pump(tester, RecordingConnectLook(), onPressed: () => taps++);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    for (final (index, key) in activationKeys.indexed) {
+      await tester.sendKeyDownEvent(key);
+      await tester.sendKeyRepeatEvent(key);
+      await tester.sendKeyRepeatEvent(key);
+      await tester.sendKeyUpEvent(key);
+      expect(taps, index + 1, reason: key.keyLabel);
+    }
+  });
+
+  testWidgets('a tap calls back, also while connecting and '
       'disconnecting', (tester) async {
     var taps = 0;
     final look = RecordingConnectLook();
@@ -119,7 +133,7 @@ void main() {
       onPressed: () => taps++,
     );
     await tester.tap(box);
-    expect(taps, 2);
+    expect(taps, 3);
   });
 
   testWidgets(
@@ -205,28 +219,26 @@ void main() {
       await pointer.up();
     });
 
-    testWidgets('neither hover nor press while disconnecting', (tester) async {
-      // A remote's node keeps the control enabled while it is blocked, so the
-      // pointer is still seen by it.
-      final focus = FocusNode();
-      addTearDown(focus.dispose);
-      final look = RecordingConnectLook();
-      await pump(
-        tester,
-        look,
-        phase: ConnectionPhase.disconnecting,
-        remoteFocus: focus,
-        onPressed: () {},
-      );
-      final center = tester.getCenter(box);
+    testWidgets(
+      'neither hover nor press while disconnecting, which stays as drawn',
+      (tester) async {
+        final look = RecordingConnectLook();
+        await pump(
+          tester,
+          look,
+          phase: ConnectionPhase.disconnecting,
+          onPressed: () {},
+        );
+        final center = tester.getCenter(box);
 
-      final pointer = await hoverAt(tester, center);
-      await pointer.down(center);
-      await tester.pump();
-      expect(look.last.hovered, isFalse);
-      expect(look.last.pressed, isFalse);
-      await pointer.up();
-    });
+        final pointer = await hoverAt(tester, center);
+        await pointer.down(center);
+        await tester.pump();
+        expect(look.last.hovered, isFalse);
+        expect(look.last.pressed, isFalse);
+        await pointer.up();
+      },
+    );
 
     testWidgets('a keyboard\'s focus', (tester) async {
       final look = RecordingConnectLook();
@@ -260,14 +272,14 @@ void main() {
     });
   });
 
-  testWidgets('a remote keeps its focus and OK presses while connecting, '
-      'and presses nothing while disconnecting', (tester) async {
+  testWidgets('a remote keeps its focus and OK presses while connecting '
+      'and disconnecting', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
     var presses = 0;
     for (final (phase, expected) in [
       (ConnectionPhase.connecting, 1),
-      (ConnectionPhase.disconnecting, 1),
+      (ConnectionPhase.disconnecting, 2),
     ]) {
       await pump(
         tester,

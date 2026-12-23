@@ -270,7 +270,7 @@ focusWidth, focusHover, hover, still })`; the card's states are idle, connecting
 | state | dog | visor frame | lens | label |
 |---|---|---|---|---|
 | idle | `accent-bg-blue` | `brand-blue` | `accent-bg-blue` | CONNECT |
-| connecting / disconnecting | `accent-bg-yellow` | `brand-gold` | `accent-bg-yellow` | loader; connecting takes a press that stops it (the app, K9), disconnecting none |
+| connecting / disconnecting | `accent-bg-yellow` | `brand-gold` | `accent-bg-yellow` | loader; connecting takes a press that stops it (the app, K9), disconnecting one that connects once the stop is done |
 | connected, light themes | `accent-bg-green`, live glitch-art layer in `accent-bg-green` over it | `brand-green` | `accent-bg-green` | DISCONNECT |
 | connected, dark | only the live glitch-art layer in `fg` | `brand-green` | `accent-bg-green` | DISCONNECT |
 | error / offline | `accent-bg-pink` | `danger` | `accent-bg-pink` | RETRY |
@@ -313,7 +313,7 @@ focusWidth, focusHover, hover, still })`; the card's states are idle, connecting
   a loop while the focus stands (a twitching word on a screen watched for long pulls the eye, as the rejected bell
   sway did, K1); a still glitch shadow for the whole focus (no longer a hover, a new kind of label). On the desktop
   and on a tablet with a keyboard the focus is the ring alone: there the real hover exists under a mouse.
-- **Connecting under the pointer, a press and the focus** (approved 2026-12-03, q80, B-0610; K9's rules): a press while connecting or reconnecting stops the attempt. The mascot keeps its loader and takes its ordinary hover and focus — the frame cycles, on the TV the focus plays it; `still`: the frame in its gold, only the focus ring shows the aim. No word in the visor (CANCEL there was rejected, q80). Disconnecting takes no press. The kit's bottom row of cells; the replica's `ConnectBtn` takes `reconnecting` as connecting's look. The extension takes it when its connect can be cancelled.
+- **Connecting under the pointer, a press and the focus** (approved 2026-12-03, q80, B-0610; K9's rules): a press while connecting or reconnecting stops the attempt. The mascot keeps its loader and takes its ordinary hover and focus — the frame cycles, on the TV the focus plays it; `still`: the frame in its gold, only the focus ring shows the aim. No word in the visor (CANCEL there was rejected, q80). Disconnecting takes a press that connects once the stop is done, and its look does not change but for the focus ring. The kit's bottom row of cells; the replica's `ConnectBtn` takes `reconnecting` as connecting's look. The extension takes it when its connect can be cancelled.
 - Replica only: padding 24 at D 217, 16 below; `dimmed` (no-servers home) is 60 %.
 - **`still` — the still mascot** (the app's Reduce motion, K40, B-0618; approved 2026-12-02, q66; `areas/shell.md`): the same mascot, the same size and place, the same colours, and nothing moves in any state. The extension has no such mode; the variant lives in the card so the app takes it from here, and Reduce motion only stops the mascot — it swaps nothing.
   - Idle and error as always (nothing moved in them): CONNECT and RETRY in the visor. Connecting: the loader's four bars stand at full height 12, its first frame, before the bars began to shrink; a press stops the attempt (K9).

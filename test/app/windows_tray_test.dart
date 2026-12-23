@@ -153,8 +153,8 @@ void main() {
       ConnectionPhase.disconnecting,
       WindowsTrayIcon.connected,
       'Connected to Amsterdam 2',
-      'Disconnect',
-      false,
+      'Connect',
+      true,
     ),
     (
       ConnectionPhase.error,

@@ -785,6 +785,7 @@ areas:
     what: The connect button, the mascot, the status line under it and the glitch animator
     paths:
       - lib/core/ui/connect_button.dart
+      - lib/core/ui/held_key_filter.dart
       - lib/core/ui/play_button.dart
       - test/core/ui/play_button_test.dart
       - test/golden/play_button_golden_test.dart

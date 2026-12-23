@@ -9,6 +9,7 @@ import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'connect_look.dart';
 import 'glitch_interaction.dart';
+import 'held_key_filter.dart';
 import 'keyboard_focus.dart';
 
 /// Connect on Home, whatever it wears: all the behaviour, with the [look]
@@ -30,15 +31,6 @@ class ConnectButton extends StatefulWidget {
 
   /// F4's `dimmed`, drawn on the no-servers home.
   static const dimmedOpacity = 0.6;
-
-  /// What a tap does while [blocked] (disconnecting): nothing, except that a
-  /// remote's focus needs a handler to keep it, since a control with none
-  /// would drop the focus.
-  static VoidCallback? tapWhile({
-    required bool blocked,
-    required bool hasRemote,
-    required VoidCallback? onPressed,
-  }) => blocked ? (hasRemote ? () {} : null) : onPressed;
 
   final ConnectionPhase phase;
 
@@ -80,7 +72,7 @@ class _ConnectButtonState extends State<ConnectButton> {
     ConnectionPhase.switching => translations.accessibility.disconnect,
     ConnectionPhase.error => translations.accessibility.retry,
     ConnectionPhase.connecting => translations.accessibility.cancelConnection,
-    ConnectionPhase.disconnecting => translations.accessibility.disconnecting,
+    ConnectionPhase.disconnecting ||
     ConnectionPhase.disconnected => translations.accessibility.connect,
   };
 
@@ -88,14 +80,10 @@ class _ConnectButtonState extends State<ConnectButton> {
   Widget build(BuildContext context) {
     final look = widget.look;
     final remote = widget.remoteFocus;
-    // A press ends a connect in progress, so connecting answers hover, press
-    // and focus like every state; only disconnecting takes none (K9).
-    final blocked = widget.phase == ConnectionPhase.disconnecting;
-    final onTap = ConnectButton.tapWhile(
-      blocked: blocked,
-      hasRemote: remote != null,
-      onPressed: widget.onPressed,
-    );
+    // A press ends a connect in progress, so connecting answers hover and
+    // press like every state. Disconnecting takes a press too, and its look
+    // stays as it is under it (K9).
+    final looksStill = widget.phase == ConnectionPhase.disconnecting;
     final layout = look.layout(
       slotWidth: widget.slotWidth,
       scale: context.tokens.metrics.scale,
@@ -104,8 +92,8 @@ class _ConnectButtonState extends State<ConnectButton> {
       phase: widget.phase,
       reconnecting: widget.reconnecting,
       layout: layout,
-      hovered: _hovered && !blocked,
-      pressed: _pressed && !blocked,
+      hovered: _hovered && !looksStill,
+      pressed: _pressed && !looksStill,
       focus: focus,
       hasRemote: remote != null,
       animate: widget.animate,
@@ -123,43 +111,45 @@ class _ConnectButtonState extends State<ConnectButton> {
           child: Semantics(
             button: true,
             label: _semanticLabel(context.t),
-            enabled: onTap != null,
+            enabled: widget.onPressed != null,
             child: GlitchKeyboardFocus(
               includeSemantics: false,
               builder:
-                  (context, keyboardFocused) => InkWell(
-                    focusNode: remote,
-                    customBorder: look.hitShape,
-                    onTap: onTap,
-                    mouseCursor: glitchClickCursor,
-                    overlayColor: const WidgetStatePropertyAll(
-                      Colors.transparent,
-                    ),
-                    onHighlightChanged:
-                        (value) => setState(() => _pressed = value),
-                    onHover: (value) => setState(() => _hovered = value),
-                    child:
-                        remote == null
-                            ? _ConnectBody(
-                              look: look,
-                              state: lookState(
-                                keyboardFocused
-                                    ? ConnectFocus.keyboard
-                                    : ConnectFocus.none,
-                              ),
-                            )
-                            : ListenableBuilder(
-                              listenable: remote,
-                              builder:
-                                  (context, _) => _ConnectBody(
-                                    look: look,
-                                    state: lookState(
-                                      remote.hasPrimaryFocus
-                                          ? ConnectFocus.remote
-                                          : ConnectFocus.none,
+                  (context, keyboardFocused) => HeldKeyFilter(
+                    child: InkWell(
+                      focusNode: remote,
+                      customBorder: look.hitShape,
+                      onTap: widget.onPressed,
+                      mouseCursor: glitchClickCursor,
+                      overlayColor: const WidgetStatePropertyAll(
+                        Colors.transparent,
+                      ),
+                      onHighlightChanged:
+                          (value) => setState(() => _pressed = value),
+                      onHover: (value) => setState(() => _hovered = value),
+                      child:
+                          remote == null
+                              ? _ConnectBody(
+                                look: look,
+                                state: lookState(
+                                  keyboardFocused
+                                      ? ConnectFocus.keyboard
+                                      : ConnectFocus.none,
+                                ),
+                              )
+                              : ListenableBuilder(
+                                listenable: remote,
+                                builder:
+                                    (context, _) => _ConnectBody(
+                                      look: look,
+                                      state: lookState(
+                                        remote.hasPrimaryFocus
+                                            ? ConnectFocus.remote
+                                            : ConnectFocus.none,
+                                      ),
                                     ),
-                                  ),
-                            ),
+                              ),
+                    ),
                   ),
             ),
           ),

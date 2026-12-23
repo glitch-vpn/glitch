@@ -512,7 +512,7 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
   The glyph is always the contour's colour — they never disagree.
 - **States.** Rest: the neutral 1 `border` ring (the pill's), `play_arrow` in `accent-blue-fg`. Connecting: a closed contour and `stop` in `warning-mark`; a tap cancels the attempt
   (q53; the mascot's and Power Comet's Connect do the same, B-0610, K9). Connected: a closed contour and `stop` in `accent-green-fg`; a tap disconnects. Disconnecting: a
-  closed contour and `play_arrow` in `warning-mark` (the glyph already says what comes next); a tap is not accepted. Error: a `danger` contour with one 56° break at the top right (the `border` ring
+  closed contour and `play_arrow` in `warning-mark` (the glyph already says what comes next); a tap connects once the stop is done. Error: a `danger` contour with one 56° break at the top right (the `border` ring
   shows in the break), `play_arrow` in `danger-fg`; a tap retries to the same server. The break is the only form that tells an error without colour. Reconnecting after a drop: as connecting —
   yellow contour and `stop`; a tap stops the attempts and disconnects; the status line tells it apart («Reconnecting», the session time in `muted-fg`: the session runs, there is no traffic).
   No servers, and before the core's first status: the rest look at 0.4 (F1 disabled), not pressable.
@@ -528,7 +528,7 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
 - **Connecting and reconnecting take the pointer, a press and the focus** as every other state (B-0610, approved 2026-12-03, q80–q81; K9 holds the cross-look rule): a tap stops the attempt. Frames LS12 (pointer), LM26 (finger). The screen reader's label while connecting is Cancel connection («Отменить подключение»), one on every look; reconnecting is Disconnect («Отключить», K9).
 - **Pointer and focus.** Cursor (desktop): the contour 1 wider inward, at rest the ring is `divider` 2. Press (touch and cursor): the contour 2 wider, the ring `divider` 3. The ground does not change (K40's grammar).
   Keyboard focus: the F1 ring (`focus`, 2) 2 outside the round edge, the same in every state: focus outside, state inside.
-- **Screen reader.** The label is the action, as the mascot's words: Connect, Disconnect, Retry; while connecting Cancel connection (q81); while disconnecting Disconnecting, unavailable. With no servers and before the status: Connect, unavailable.
+- **Screen reader.** The label is the action, as the mascot's words: Connect, Disconnect, Retry; while connecting Cancel connection (q81); while disconnecting Connect. With no servers and before the status: Connect, unavailable.
   The desktop's cursor hint is the same word. The state is told by the status line at the top of the page, a polite live region: Not connected, Connecting, Connected, Disconnecting, Error, Reconnecting.
   The button does not repeat it in its label (every change would sound twice). «Reconnecting» and the labels are drafts for the copywriter; Connect, Disconnect, Retry, Connecting, Disconnecting are in `lib/i18n`.
 - **The new `stop` glyph** (Material Symbols Rounded, fill 1, cropped to 24 × 24) is in the design's font; the app gets it through `icons-sync` with the button.

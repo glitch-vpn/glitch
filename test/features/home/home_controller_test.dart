@@ -9,6 +9,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/windows_tray.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/ping_runs.dart';
@@ -2421,7 +2422,7 @@ void main() {
         final picked = controller().selectServer(servers.last.id);
         await pumpEventQueue();
         expect(vpn.elevationAllowed, hasLength(1));
-        expect(container.read(sessionStartProvider), PendingStart.fresh);
+        expect(container.read(sessionStartProvider), PendingStart.afterStop);
 
         stopGate.complete();
         await Future.wait([stopping, connecting, picked]);
@@ -2431,6 +2432,154 @@ void main() {
         expect(vpn.connected?.single.name, 'B');
         expect(vpn.status.status, VpnStatus.connected);
       });
+
+      for (final (name, wait) in [
+        (
+          'a Connect',
+          () async {
+            await controller().selectServer(servers.last.id);
+            return controller().connect();
+          },
+        ),
+        (
+          'a pick over a Connect',
+          () {
+            unawaited(controller().connect());
+            return controller().selectServer(servers.last.id);
+          },
+        ),
+      ]) {
+        test('$name that waits ends when its server is deleted', () async {
+          final waiting = wait();
+          await pumpEventQueue();
+          expect(
+            container.read(connectionPhaseProvider),
+            ConnectionPhase.connecting,
+          );
+
+          final deleted = await controller().deleteServer(servers.last.id);
+          expect(deleted, isA<Ok<SavedServer, RepositoryFailure>>());
+          expect(
+            container.read(connectionPhaseProvider),
+            ConnectionPhase.disconnecting,
+          );
+          stopGate.complete();
+          await stopping;
+          expect(await waiting, isA<Ok<void, ConnectFailure>>());
+          await pumpEventQueue();
+
+          expect(vpn.elevationAllowed, hasLength(1));
+          expect(vpn.status.status, VpnStatus.disconnected);
+          expect(
+            container.read(activeConnectionProvider).disconnectedByHand,
+            isTrue,
+          );
+          expect(
+            container.read(homeControllerProvider).selection,
+            const SelectedAllProviders(),
+          );
+        });
+      }
+
+      test('a Connect that waits ends when its group is emptied', () async {
+        final group = ProviderGroupKey(servers.first.providerId);
+        await controller().selectGroupAuto(group);
+        final waiting = controller().connect();
+        await pumpEventQueue();
+        // The session's own server cannot be deleted while it runs.
+        container.read(activeConnectionProvider).ended();
+        vpn.reportedSelection = null;
+        for (final server in servers) {
+          await controller().deleteServer(server.id);
+        }
+        expect(await db.select(db.servers).get(), isEmpty);
+        expect(
+          container.read(connectionPhaseProvider),
+          ConnectionPhase.disconnecting,
+        );
+        stopGate.complete();
+        await stopping;
+
+        expect(await waiting, isA<Ok<void, ConnectFailure>>());
+        expect(vpn.elevationAllowed, hasLength(1));
+      });
+
+      for (final (name, change) in [
+        ('server', () => controller().selectServer(servers.last.id)),
+        ('mode', () => controller().reconnect()),
+      ]) {
+        test('a $name change over a Connect that waits meets a stop that '
+            'failed', () async {
+          final connecting = controller().connect();
+          final changed = change();
+          final failed = expectLater(stopping, throwsStateError);
+          stopGate.completeError(StateError('the stop failed'));
+          await failed;
+
+          expect(await connecting, isA<Ok<void, ConnectFailure>>());
+          expect(await changed, isA<Ok<void, ConnectFailure>>());
+          expect(container.read(sessionStartProvider), PendingStart.none);
+          expect(vpn.elevationAllowed, hasLength(1));
+          expect(
+            container.read(activeConnectionProvider).disconnectedByHand,
+            isTrue,
+          );
+          expect(
+            container.read(connectionPhaseProvider),
+            ConnectionPhase.connected,
+          );
+          expect(
+            container.read(homeControllerProvider).selection,
+            SelectedServer(servers.first.id),
+          );
+        });
+      }
+
+      test('the tray goes on naming the server being stopped', () async {
+        final names = <String?>[];
+        container.listen(trayConnectionProvider, (_, next) {
+          if (next.phase == ConnectionPhase.disconnecting) {
+            names.add(next.server);
+          }
+        });
+        await pumpEventQueue();
+        // The server list is read by now.
+        names.clear();
+        await controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+        expect(container.read(trayConnectionProvider).server, 'A');
+
+        stopGate.complete();
+        await stopping;
+        await pumpEventQueue();
+        expect(names, everyElement('A'));
+        expect(container.read(trayConnectionProvider).server, 'B');
+      });
+
+      test(
+        'servers deleted after their configs were read do not start',
+        () async {
+          await controller().selectAllProviders();
+          final gate = vpn.linkCheckGate = Completer<void>();
+          final connecting = controller().connect();
+          stopGate.complete();
+          await stopping;
+          await pumpEventQueue();
+          expect(vpn.checkedLinkBatches, isNotEmpty);
+
+          for (final server in servers) {
+            expect(
+              await controller().deleteServer(server.id),
+              isA<Ok<SavedServer, RepositoryFailure>>(),
+            );
+          }
+          gate.complete();
+
+          expect(await connecting, isA<Err<void, ConnectFailure>>());
+          expect(vpn.elevationAllowed, hasLength(1));
+          expect(container.read(activeConnectionProvider).isLive, isFalse);
+        },
+      );
 
       test('a second Disconnect ends the pick that waits', () async {
         final connecting = controller().connect();

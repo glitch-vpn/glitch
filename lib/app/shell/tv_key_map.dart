@@ -5,6 +5,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../core/ui/held_key_filter.dart';
 import '../../core/ui/tv_focus.dart';
 
 /// The remote's keys for every route under it: the arrows move the focus in
@@ -42,25 +43,14 @@ class TvKeyMap extends StatelessWidget {
       SingleActivator(key): const ActivateIntent(),
   };
 
-  /// A repeat of OK is no second press: Android sends one from half a second
-  /// on while the key is held, and a long OK that has moved the focus on would
-  /// otherwise activate what it moved to.
-  static KeyEventResult _swallowSelectRepeat(FocusNode _, KeyEvent event) =>
-      event is KeyRepeatEvent && tvSelectKeys.contains(event.logicalKey)
-          ? KeyEventResult.handled
-          : KeyEventResult.ignored;
-
   @override
   Widget build(BuildContext context) =>
       enabled
           ? Shortcuts(
             shortcuts: _shortcuts,
-            child: Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              onKeyEvent: _swallowSelectRepeat,
-              child: child,
-            ),
+            // A long OK that has moved the focus on would otherwise activate
+            // what it moved to.
+            child: HeldKeyFilter(keys: tvSelectKeys, child: child),
           )
           : child;
 }

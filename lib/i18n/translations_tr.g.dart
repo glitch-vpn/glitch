@@ -679,7 +679,6 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get cancelConnection => 'Bağlanmayı iptal et';
 	@override String get retry => 'Yeniden dene';
 	@override String get connecting => 'Bağlanıyor';
-	@override String get disconnecting => 'Bağlantı kesiliyor';
 }
 
 // Path: tray
@@ -3271,7 +3270,6 @@ extension on TranslationsTr {
 			'accessibility.cancelConnection' => 'Bağlanmayı iptal et',
 			'accessibility.retry' => 'Yeniden dene',
 			'accessibility.connecting' => 'Bağlanıyor',
-			'accessibility.disconnecting' => 'Bağlantı kesiliyor',
 			'tray.status.notConnected' => 'Bağlı değil',
 			'tray.status.connecting' => ({required Object server}) => 'Bağlanılıyor: ${server}…',
 			'tray.status.switching' => ({required Object server}) => '${server} sunucusuna geçiliyor',
