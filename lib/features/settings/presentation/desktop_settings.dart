@@ -30,6 +30,7 @@ import 'notifications_section.dart';
 import 'balancer_strategy_panel.dart';
 import '../application/connection_mode_focus.dart';
 import '../application/kill_switch_row_focus.dart';
+import '../application/settings_section.dart';
 import 'connection_mode_block.dart';
 import 'share_hwid_row.dart';
 import 'windows_kill_switch_row.dart';
@@ -64,6 +65,7 @@ class DesktopSettings extends ConsumerStatefulWidget {
 
 class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
   _Tab _selected = _Tab.general;
+  final _notifications = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +97,19 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
       }
     }
 
+    // «Notification settings» asks for the section General ends with.
+    if (ref.watch(requestedSettingsSectionProvider) ==
+        SettingsSection.notifications) {
+      _selected = _Tab.general;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(requestedSettingsSectionProvider.notifier).request(null);
+        if (_notifications.currentContext case final section?) {
+          Scrollable.ensureVisible(section);
+        }
+      });
+    }
+
     final tabs = [
       GlitchTab(
         id: _Tab.general,
@@ -118,6 +133,7 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
       _Tab.general => _GeneralTab(
         preferences: widget.preferences,
         advanced: advanced,
+        notificationsKey: _notifications,
       ),
       _Tab.connection => _ConnectionTab(
         preferences: widget.preferences,
@@ -187,7 +203,13 @@ class _TabPage extends StatelessWidget {
 }
 
 class _GeneralTab extends ConsumerWidget {
-  const _GeneralTab({required this.preferences, required this.advanced});
+  const _GeneralTab({
+    required this.preferences,
+    required this.advanced,
+    required this.notificationsKey,
+  });
+
+  final Key notificationsKey;
 
   final AppPreferences preferences;
   final bool advanced;
@@ -261,7 +283,14 @@ class _GeneralTab extends ConsumerWidget {
         ),
         if (supportsWindowsTray)
           _WindowAndTraySettings(connectOnLaunch: preferences.connectOnLaunch),
-        ...notificationsSection(context, ref),
+        KeyedSubtree(
+          key: notificationsKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: tokens.metrics.spacingLg,
+            children: notificationsSection(context, ref),
+          ),
+        ),
       ],
     );
   }
