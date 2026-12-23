@@ -689,6 +689,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (ModalRoute.of(context)?.isCurrent != true) return;
     // The menu holds the focus on its own items, outside the hub.
     if (_openMenu != null) return;
+    if (_heldOverPage) return;
     if (_landing case final landing? when _hub.isMounted(landing)) {
       // The row stops being lifted, so its name runs again.
       setState(() => _landing = null);
@@ -703,6 +704,15 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (_hub.current != null) return;
     final entry = _entry;
     if (_hub.isMounted(entry)) _hub.go(entry);
+  }
+
+  /// Something over the page holds the focus, a toast with an action, and gives
+  /// it back by itself (K35).
+  bool get _heldOverPage {
+    final held = FocusManager.instance.primaryFocus;
+    final heldIn = held is FocusScopeNode ? null : held?.context;
+    return heldIn != null &&
+        heldIn.findAncestorStateOfType<_TvHomeState>() == null;
   }
 
   void _onFocusMoved() {
