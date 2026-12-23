@@ -31,8 +31,6 @@ areas:
     what: The Windows installer — the app, the LocalSystem service, the glitch scheme, removal
     paths:
       - installer/**
-      - assets/banner.bmp
-      - assets/dialog.bmp
       - test/tool/installer_test.dart
     tests:
       - flutter test test/tool/installer_test.dart
