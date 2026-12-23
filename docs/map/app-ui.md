@@ -1300,7 +1300,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `GeoPipeline.buildAssets` and calls `VpnService.connect` (`docs/map/README.md`, *Routing reaches the
   engine*). A geo build that fails still connects, with an empty folder, and warns: the warning is a
   structured `GeoPipelineFailure` on a signal of its own that the screen listens to, because
-  `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`.
+  `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`. A build that a user's `block` or
+  `proxy` rule needs refuses the connect instead (`GeoNotReady`), and only the refusal is told.
 - **K9** (`core/ui/connection_status.dart`) is the line under the mascot: the status word
   (`connectionInfo.state.*`, and `home.status.notConnected` for disconnected; `danger` on an error), and
   under it the live node's name. The app holds no place text, only a server's name and country code, so the

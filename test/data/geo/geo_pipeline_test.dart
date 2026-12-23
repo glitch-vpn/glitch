@@ -1184,6 +1184,20 @@ void main() {
       );
     });
 
+    test('stops once a later start has taken over', () async {
+      final keep = makeVersion('bbb');
+      makeVersion('aaa');
+      makeVersion('ccc');
+      var asked = 0;
+
+      await pipeline.pruneStale(
+        keep: keep.path,
+        stillCurrent: () => asked++ == 0,
+      );
+
+      expect(versionDirs(), hasLength(2));
+    });
+
     test('a null keep clears them all', () async {
       makeVersion('aaa');
       makeVersion('bbb');

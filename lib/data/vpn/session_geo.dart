@@ -14,7 +14,7 @@ class SessionGeo {
     required this.inputs,
     required this.included,
     this.assets,
-    this.buildFailed = false,
+    this.failure,
   });
 
   final GeoInputs inputs;
@@ -25,13 +25,14 @@ class SessionGeo {
   /// Null when nothing was built.
   final GeoAssets? assets;
 
-  /// The pipeline could not produce the files the rules reference.
-  final bool buildFailed;
+  /// Why the pipeline could not produce the files the rules reference. Null
+  /// when it did, or was not asked.
+  final GeoPipelineFailure? failure;
 
   /// A user's `block` or `proxy` rule without its file would leave traffic
   /// unguarded, so a failed build refuses the connect when one needs the file.
   bool get refusesConnect =>
-      buildFailed &&
+      failure != null &&
       [
         ...inputs.geoip,
         ...inputs.geosite,
@@ -74,10 +75,10 @@ Future<SessionGeo> prepareSessionGeo({
       included: groupsInForce,
       assets: value,
     ),
-    Err() => SessionGeo(
+    Err(:final failure) => SessionGeo(
       inputs: inputs,
       included: groupsInForce,
-      buildFailed: true,
+      failure: failure,
     ),
   };
 }

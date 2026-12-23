@@ -73,7 +73,7 @@ void main() {
     expect(pipeline.builds, 0);
   });
 
-  test('says the build failed when the files cannot be built', () async {
+  test('says why the files cannot be built', () async {
     final pipeline = _Pipeline(const Err(GeoAssetsUnwritable()));
 
     final geo = await prepareSessionGeo(
@@ -82,6 +82,7 @@ void main() {
     );
 
     expect(geo.assets, isNull);
+    expect(geo.failure, isA<GeoAssetsUnwritable>());
     expect(geo.refusesConnect, isTrue);
   });
 }

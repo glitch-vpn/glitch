@@ -106,7 +106,8 @@ class _FakePipeline implements GeoPipeline {
   }) => throw UnimplementedError();
 
   @override
-  Future<void> pruneStale({String? keep}) => throw UnimplementedError();
+  Future<void> pruneStale({String? keep, bool Function()? stillCurrent}) =>
+      throw UnimplementedError();
 
   @override
   Future<GeoHold> settleHeld(

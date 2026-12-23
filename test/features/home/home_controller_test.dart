@@ -241,9 +241,9 @@ class _GatedSessionWrite extends GatedPreferenceRead {
 /// nothing else, so a connect can be driven past geo preparation without the
 /// fetch, blob store and slice the real one needs.
 class _FakeGeoPipeline implements GeoPipeline {
-  _FakeGeoPipeline(this._result, {this.gate});
+  _FakeGeoPipeline(this.result, {this.gate});
 
-  final Result<GeoAssets, GeoPipelineFailure> _result;
+  Result<GeoAssets, GeoPipelineFailure> result;
 
   /// Holds the build open until it completes.
   final Completer<void>? gate;
@@ -254,11 +254,17 @@ class _FakeGeoPipeline implements GeoPipeline {
     List<GeoFileTags> geositeFiles = const [],
   }) async {
     await gate?.future;
-    return _result;
+    return result;
   }
 
   @override
-  Future<void> pruneStale({String? keep}) async => keptVersions.add(keep);
+  Future<void> pruneStale({String? keep, bool Function()? stillCurrent}) async {
+    keptVersions.add(keep);
+    pruneIsCurrent = stillCurrent;
+  }
+
+  /// Whether the start behind the last prune still stands.
+  bool Function()? pruneIsCurrent;
 
   /// The folder each prune of the versions spared, in order.
   final keptVersions = <String?>[];
@@ -2813,6 +2819,9 @@ void main() {
 
       expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
       expect(pipeline.keptVersions, ['/geo/v1']);
+      expect(pipeline.pruneIsCurrent!(), isTrue);
+      await home.disconnect();
+      expect(pipeline.pruneIsCurrent!(), isFalse);
     });
 
     test('a tag the built file holds reaches the core in its file\'s '
@@ -2835,7 +2844,11 @@ void main() {
       final refused = isA<Err<void, ConnectFailure>>().having(
         (result) => result.failure,
         'failure',
-        isA<TunnelSetupFailed>(),
+        isA<GeoNotReady>().having(
+          (failure) => failure.cause,
+          'cause',
+          isA<GeoSourceNotFetched>(),
+        ),
       );
 
       Future<void> reseed(List<RuleOutcome> outcomes) async {
@@ -2959,13 +2972,236 @@ void main() {
         expect(connected.vpn.geoRuleIdsWithoutFile, isEmpty);
       });
 
-      test('the shell is warned', () async {
-        final connected = await connectWith(failed);
+      test(
+        'the shell is warned of a session that runs without a rule',
+        () async {
+          await reseed([RuleOutcome.direct]);
+
+          final connected = await connectWith(failed);
+
+          expect(connected.result, isA<Ok<void, ConnectFailure>>());
+          expect(
+            connected.container.read(geoPrepWarningProvider),
+            greaterThan(0),
+          );
+        },
+      );
+
+      for (final outcome in [RuleOutcome.reject, RuleOutcome.route]) {
+        test(
+          'a connect refused for a ${outcome.name} rule warns the shell of nothing',
+          () async {
+            await reseed([outcome]);
+
+            final connected = await connectWith(failed);
+
+            expect(connected.result, isA<Err<void, ConnectFailure>>());
+            expect(connected.container.read(geoPrepWarningProvider), 0);
+          },
+        );
+      }
+    });
+
+    group('over a running session', () {
+      const failed = Err<GeoAssets, GeoPipelineFailure>(GeoSourceNotFetched(1));
+      late _FakeGeoPipeline pipeline;
+      late ProviderContainer running;
+      late HomeController home;
+
+      Future<void> seed(RuleOutcome outcome) async {
+        await db.delete(db.rules).go();
+        await _seedUserGeoRules(db, outcomes: [outcome]);
+      }
+
+      /// Connected with no rule in play, as before a geo rule is first added.
+      setUp(() async {
+        await db.delete(db.rules).go();
+        vpn.reportsSteps = true;
+        pipeline = _FakeGeoPipeline(failed);
+        running = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(vpn),
+            geoPipelineProvider.overrideWithValue(pipeline),
+          ],
+        );
+        home = running.read(homeControllerProvider.notifier);
+        await home.selectServer(serverId);
+        expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
+        await pumpEventQueue();
+      });
+
+      Future<void> expectStillRunning() async {
+        await pumpEventQueue();
+        final active = running.read(activeConnectionProvider);
+        expect(vpn.disconnects, 0);
+        expect(vpn.replacements, isEmpty);
+        expect(vpn.status.status, VpnStatus.connected);
+        expect(active.handedOver, [serverId]);
+        expect(active.selection, SelectedServer(serverId));
+        expect(await settings().readConnectedServerIds(), [serverId]);
+        expect(
+          running.read(homeControllerProvider).selection,
+          SelectedServer(serverId),
+        );
+        expect(pipeline.keptVersions, isEmpty);
+        expect(pipeline.pruned, isEmpty);
+        expect(running.read(geoPrepWarningProvider), 0);
+      }
+
+      test(
+        'a reconnect refused for its geo files leaves the session, and carries '
+        'the block rule once they are there',
+        () async {
+          await seed(RuleOutcome.reject);
+
+          final refused = await home.reconnect();
+
+          expect(
+            failureOf(refused),
+            isA<GeoNotReady>().having(
+              (failure) => failure.cause,
+              'cause',
+              isA<GeoSourceNotFetched>(),
+            ),
+          );
+          await expectStillRunning();
+
+          pipeline.result = const Ok(holding);
+          expect(await home.reconnect(), isA<Ok<void, ConnectFailure>>());
+          await pumpEventQueue();
+
+          expect(vpn.replacements, hasLength(1));
+          expect(vpn.disconnects, 0);
+          final rule = vpn.groups.expand((group) => group.rules).single;
+          expect(rule.outcome, RuleOutcome.reject);
+          expect(rule.value, 'gabcdef012345_tag0');
+          expect(pipeline.keptVersions, ['/geo/v1']);
+          expect(pipeline.pruned, hasLength(1));
+        },
+      );
+
+      test('a reconnect with a rule that cannot be built deletes no geo '
+          'version', () async {
+        await seed(RuleOutcome.route);
+        pipeline.result = const Ok(lacking);
+
+        expect(failureOf(await home.reconnect()), isA<RuleUnbuildable>());
+
+        await expectStillRunning();
+      });
+
+      test('a switch the core rolled back deletes no geo version', () async {
+        await seed(RuleOutcome.reject);
+        pipeline.result = const Ok(holding);
+        vpn.swapFailure = const SwitchFailed();
+
+        expect(failureOf(await home.reconnect()), isA<SwitchFailed>());
+
+        await expectStillRunning();
+      });
+
+      test('a pick refused for its geo files returns the choice to the running '
+          'server', () async {
+        await seed(RuleOutcome.reject);
+        await home.addConfigs('vless://uuid@b.example.com:443#B');
+        final other = (await db.select(db.servers).get()).last;
+        expect(other.id, isNot(serverId));
 
         expect(
-          connected.container.read(geoPrepWarningProvider),
-          greaterThan(0),
+          failureOf(await home.selectServer(other.id)),
+          isA<GeoNotReady>(),
         );
+
+        await expectStillRunning();
+        expect(await settings().readSelection(), SelectedServer(serverId));
+      });
+
+      for (final switched in [true, false]) {
+        test(
+          'a pick refused for its geo files after an unconfirmed switch '
+          'leaves the choice to the late answer, switched: $switched',
+          () async {
+            await home.addConfigs(
+              'vless://uuid@b.example.com:443#B\nvless://uuid@c.example.com:443#C',
+            );
+            final servers = await db.select(db.servers).get();
+            final requested = servers.firstWhere(
+              (server) => server.name == 'B',
+            );
+            final refused = servers.firstWhere((server) => server.name == 'C');
+            vpn.swapFailure = const SwitchUnconfirmed(requestId: 'change');
+            await home.selectServer(requested.id);
+            vpn.swapFailure = null;
+            await seed(RuleOutcome.reject);
+
+            expect(
+              failureOf(await home.selectServer(refused.id)),
+              isA<GeoNotReady>(),
+            );
+            if (switched) {
+              vpn.emitSwitched(id: 'change');
+            } else {
+              vpn.emitSwitchFailure(VpnSessionChangeReason.start, id: 'change');
+            }
+            await pumpEventQueue();
+
+            final confirmed = switched ? requested.id : serverId;
+            expect(vpn.disconnects, 0);
+            expect(running.read(activeConnectionProvider).handedOver, [
+              confirmed,
+            ]);
+            expect(
+              running.read(homeControllerProvider).selection,
+              SelectedServer(confirmed),
+            );
+            expect(await settings().readSelection(), SelectedServer(confirmed));
+          },
+        );
+      }
+
+      group('that is a proxy', () {
+        late ProxySettings started;
+
+        setUp(() async {
+          await settings().setConnectionMode(ConnectionMode.proxy);
+          expect(await home.reconnect(), isA<Ok<void, ConnectFailure>>());
+          await pumpEventQueue();
+          vpn.replacements.clear();
+          started = (await settings().read()).proxy;
+        });
+
+        test('a reconnect refused for its geo files leaves it', () async {
+          await seed(RuleOutcome.reject);
+
+          expect(failureOf(await home.reconnect()), isA<GeoNotReady>());
+
+          await expectStillRunning();
+          expect(
+            running.read(activeConnectionProvider).proxy?.mode,
+            ConnectionMode.proxy,
+          );
+        });
+
+        for (final (outcome, built) in const [
+          (RuleOutcome.reject, failed),
+          (RuleOutcome.route, Ok<GeoAssets, GeoPipelineFailure>(lacking)),
+        ]) {
+          test('new settings of the proxy refused for a ${outcome.name} rule '
+              'end it, since the old listener does not have them', () async {
+            await seed(outcome);
+            pipeline.result = built;
+            await settings().setProxyPort(15808);
+
+            expect(await home.applyProxySettings(started), isA<Err>());
+            await pumpEventQueue();
+
+            expect(vpn.disconnects, 1);
+            expect(vpn.status.status, VpnStatus.disconnected);
+            expect(running.read(activeConnectionProvider).handedOver, isNull);
+            expect(await settings().readConnectedSession(), isNull);
+          });
+        }
       });
     });
   });

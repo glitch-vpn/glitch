@@ -129,7 +129,11 @@ class HomeShell extends ConsumerWidget {
     ref.listen(connectionPhaseProvider, (previous, next) {
       if (next == ConnectionPhase.connected &&
           previous != ConnectionPhase.connected) {
-        dismissEndedConnectFailures(context);
+        // A change refused over a session goes back to Connected as well, and
+        // why it did not take hold is still true there.
+        if (previous != ConnectionPhase.switching) {
+          dismissEndedConnectFailures(context);
+        }
         unawaited(offerNotificationRationale(context, ref));
       }
     });

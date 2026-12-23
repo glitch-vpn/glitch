@@ -419,7 +419,11 @@ use the proxy. When going the other way, the device has no tunnel until the new 
 - Two kinds of failed replace. `ConnectFailure.keepsRunningSession` marks those the running session outlives: the plugin's
   refusal before it begins (`ReplaceRefused`), a switch that fell back to the previous session (`SwitchFailed`), a
   record that could not be saved, Android always-on refusing a proxy (`AlwaysOnRequiresTunnel`), the Windows
-  traffic block refusing one (`KillSwitchBlocksProxy`) and a VPN with no consent (`VpnConsentMissing`). The running
+  traffic block refusing one (`KillSwitchBlocksProxy`), a VPN with no consent (`VpnConsentMissing`), geo files a user's
+  rule needs and the app does not have ready (`GeoNotReady`) and a rule no session can be built with
+  (`RuleUnbuildable`). A rule that cannot be applied yet does not cost the person the session they had. New settings of
+  the running proxy are the exception (`applyProxySettings`): refused for either, they end it, since a login just turned
+  on must not be believed in force on the old listener. The running
   session's record, its kind and the stored choice stand again, whichever of them answered; every one but
   `ReplaceRefused` is told once. Any other ends as a connect that fails, and where the app refused it before the core
   was asked, the controller stops the old session.
@@ -909,8 +913,10 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   by design. Create it on the app's side before connecting.
 - **A new folder per version.** mihomo memoises geo matchers per folder and clears them only when the
   path changes, so files rewritten in place keep serving the old data until the process restarts.
-  `GeoPipeline` builds a content-versioned folder before connect; `pruneStale` deletes old ones, for the start that
-  is still current and never a staging folder younger than an hour, which another start may be building. The
+  `GeoPipeline` builds a content-versioned folder before connect; `pruneStale` deletes old ones once the core
+  has taken the start that is still current, since a session kept over a refusal or rolled back to runs on the old
+  folder. It stops once a later start begins, which can take up any of them, and never deletes a staging folder
+  younger than an hour, which another start may be building. The
   name holds a format number raised whenever what is written changes, and a folder is reused only
   if its records carry exactly the namespaces of the files asked for: one that does not is built
   again.
@@ -927,11 +933,12 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   Only the rule goes, never the geo set. A file that will not parse still fails the build
   (`GeoDatUnparseable`), and the routing screen keeps marking the missing tag. When the build fails
   and the session carries a `block` or `proxy` rule of the user's own that names a tag of a file that
-  failed (`GeoFileTags.userMustHoldTags`), the connect is refused (`TunnelSetupFailed`, the shell warned): a
-  `block` rule must not run silently gone, and a `proxy` rule gone would let its traffic reach a later
-  `direct` tier or the direct catch-all and leave the tunnel. Any other geo rule in that state, a
+  failed (`GeoFileTags.userMustHoldTags`), the connect is refused (`GeoNotReady`, which says why
+  and keeps a running session): a `block` rule must not run silently gone, and a `proxy` rule gone would let its
+  traffic reach a later `direct` tier or the direct catch-all and leave the tunnel. Any other geo rule in that state, a
   user's `direct` rule or a provider's, is left out of the session, and `geoRuleIdsWithoutFile` names
-  it for `ruleSupport` (`geoFileMissing`); the shell is warned.
+  it for `ruleSupport` (`geoFileMissing`); the shell is warned of the session that runs without it, never of a connect
+  that was refused.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so
   each file's records are renamed into a namespace of their own, `g<32 hex>_<TAG>`: the first 32 hex
   digits of the source's SHA-256 (`geoNamespaceOf`), written upper-case in the file. The name comes
