@@ -129,6 +129,19 @@ Status: approved 2026-12-01 B-0593
   leave from under the ring; «Hide system apps» as a switch — it filters the view, it is not a setting, as
   on the phone.
 
+## Ads and trackers waits for its geo file
+
+- Approved 2026-12-23, #1001; K16 «A rule that waits for its geo file». The row's second line is «Downloading…» with the bar and the
+  size (TV181), then the reason in danger-fg if the file did not come (TV183). The D-pad stays where it is
+  through both, and OK works the switch all along.
+- After a failure OK turns the preset off and OK again turns it on and fetches the file. There is no Refresh: a row does
+  one thing. Rejected: Refresh reached with → — nothing on a row is walked with ←→; a row of its own under the
+  preset — the list would shift under the D-pad, and it costs the same two presses.
+- The toast comes seconds after the press, when the person may be somewhere else. It still takes the focus, as the person
+  decided (below; TV182), but only once the remote has been still for a second, so an OK on its way does not land on
+  «Reconnect», and not over a choice in place, the typing overlay or Split tunneling: it waits for them to
+  close. OK and Back return the focus to the row it was taken from.
+
 ## A toast with an action
 
 - The person's decision (2026-11-17). An edit that applies on the next connection — Routing mode and DNS

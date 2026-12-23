@@ -17,7 +17,23 @@ const STANDARD_ENTRIES = [
   { kind: 'ip', value: '10.0.0.0/8' },
 ];
 
+// The geo file the ads preset waits for (K16, EntryStatus), on its way and after it did not come.
+const ADS_FILE = {
+  downloading: { status: 'downloading', done: 1, total: 2 },
+  failed: { status: 'failed' },
+};
+
 const BLOCK_ENTRIES = [{ kind: 'site', value: 'doubleclick.net' }];
+
+// Two rules that wait for one geo file: in Standard the preset and Russia, in Advanced two geosite rules. `file` is
+// the state both show; left out, the file is there.
+const waitingEntries = (file) => STANDARD_ENTRIES.map((entry) => (entry.kind === 'country' ? { kind: 'country', value: entry.value, code: entry.code, ...file } : entry));
+const waitingRules = (file) => [
+  { type: 'geosite', value: 'category-ads-all', outcome: 'reject', file },
+  { type: 'geosite', value: 'category-ru', outcome: 'direct', file },
+  { type: 'domain', value: 'youtube.com', outcome: 'proxy' },
+  { type: 'ip/cidr', value: '192.168.0.0/16', outcome: 'direct' },
+];
 
 const STANDARD_PROVIDERS = [
   {
@@ -161,6 +177,9 @@ const MOBILE_RULES_SELECTED = [{ ...MOBILE_RULES[0], checked: true }, MOBILE_RUL
 Object.assign(window, {
   PROXY_SAMPLE,
   STANDARD_ENTRIES,
+  ADS_FILE,
+  waitingEntries,
+  waitingRules,
   BLOCK_ENTRIES,
   STANDARD_PROVIDERS,
   COUNTRIES,

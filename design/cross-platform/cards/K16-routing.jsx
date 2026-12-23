@@ -29,6 +29,21 @@ XP.specs.K16 = () => (
           />
         ))}
       </Specimen>
+      <Specimen caption="a rule and its geo file · phone, desktop — started / coming / not there / did not come">
+        {[stageFor, desktopStageFor].map((stage, i) => (
+          <React.Fragment key={i}>
+            {stage(PHONE_COLUMN + 32, (
+              <SettingsGroup>
+                <PresetRow status="downloading" total={null} />
+                <PresetRow {...ADS_FILE.downloading} />
+                <PresetRow status="missing" />
+                <PresetRow {...ADS_FILE.failed} refresh={i ? 'hover' : undefined} />
+                <EntryRow kind="country" value="Turkey" flag="tr" {...ADS_FILE.failed} />
+              </SettingsGroup>
+            ))}
+          </React.Fragment>
+        ))}
+      </Specimen>
       <Specimen caption="toolbar · «Add rule» and the segments overflow (simple, panel open, column 370) — they drop under the button, left">
         {stageFor(370 + 32, <RoutingToolbar />)}
       </Specimen>

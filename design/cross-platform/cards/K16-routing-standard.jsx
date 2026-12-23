@@ -25,13 +25,24 @@ function EntryMark({ kind, value, flag, code }) {
   return <Icon name={ENTRY_KIND[kind].icon} size={16} color="var(--fg)" />;
 }
 
-// An entry's status line. downloading: «Downloading…» with a 4 bar and the size; ipOnly: the geo file has
+// What a rule says of the geo file it waits for, K17's words for a file: downloading — it is coming; missing — it is
+// not there and nothing brings it; failed — the last download gave nothing, the reason from geo.refresh.*. A rule whose
+// file is there says nothing.
+const GEO_FILE_STATE = {
+  downloading: { text: 'Downloading…', style: SET_DESCRIPTION },
+  missing: { text: 'Not downloaded yet', style: SET_DESCRIPTION },
+  failed: { text: 'The geo database could not be downloaded', style: SET_DANGER },
+};
+const FILE_TO_FETCH = ['missing', 'failed'];
+
+// An entry's status line. downloading: «Downloading…» with a 4 bar and the size, the words alone until the size is known
+// (`total` null); missing, failed: GEO_FILE_STATE, wrapping, never cut; ipOnly: the geo file has
 // no category for the country, so only its addresses match; unsupported: the entry is left out of the
 // connection, `reason` saying why (RULE_LEFT_OUT); overrides: a provider's rule disagrees and the priority lets this one win.
 // `under`: the words, a bar of 24 and the size do not fit one line, so the bar and the size go under the words; nothing
 // is cut.
 function EntryStatus({ status, reason, done = 12, total = 32, under = false }) {
-  if (status === 'downloading') {
+  if (status === 'downloading' && total !== null) {
     return (
       <div style={{ minHeight: 16, display: 'flex', alignItems: 'center', gap: under ? '4px 8px' : 8, flexWrap: under ? 'wrap' : undefined, minWidth: 0 }}>
         <span style={{ ...SET_DESCRIPTION, ...(under ? { width: '100%' } : { whiteSpace: 'nowrap' }) }}>Downloading…</span>
@@ -42,6 +53,7 @@ function EntryStatus({ status, reason, done = 12, total = 32, under = false }) {
       </div>
     );
   }
+  if (GEO_FILE_STATE[status]) return <span style={{ ...GEO_FILE_STATE[status].style, minWidth: 0, overflowWrap: 'break-word' }}>{GEO_FILE_STATE[status].text}</span>;
   const line = {
     ipOnly: { text: 'IP only', style: SET_WARNING },
     unsupported: { text: reason, style: SET_DESCRIPTION },
@@ -57,11 +69,13 @@ function EntryStatus({ status, reason, done = 12, total = 32, under = false }) {
 // connection). `grouped`: the phone's row of an F19 group — padding 0 12, square; the block draws the fill
 // and the lines.
 const GROUPED_ROW = { padding: '0 12px', borderRadius: 0 };
+// A row whose second line may wrap: the room a two-line row has above and below, kept as it grows.
+const WRAPPING_ROW = { padding: 'calc((var(--control) - 24px) / 2) 12px' };
 const ROW_TINT = { hover: 'var(--surface2)', pressed: 'var(--surface3)' };
 
 function ListRow({ lead, tall = false, grouped = false, state = 'calm', trailing, children, style }) {
   return (
-    <div style={{ height: tall ? LIST_ROW_TALL : LIST_ROW, boxSizing: 'border-box', padding: '0 8px 0 12px', borderRadius: 8, background: ROW_TINT[state] || 'transparent', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...(grouped ? GROUPED_ROW : null), ...style }}>
+    <div style={{ minHeight: tall ? LIST_ROW_TALL : LIST_ROW, boxSizing: 'border-box', padding: '0 8px 0 12px', borderRadius: 8, background: ROW_TINT[state] || 'transparent', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...(grouped ? GROUPED_ROW : null), ...style }}>
       {lead !== undefined && <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{lead}</span>}
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>{children}</div>
       {trailing}
@@ -90,10 +104,17 @@ function RemoveSlot() {
   );
 }
 
-function EntryRow({ kind, value, flag, code, status, state, under, ...progress }) {
+// Refresh, K17's glyph and act, before the row's own control: a row whose file is not there fetches it again. Standard
+// has no Geo files row, so the row that needs the file is where a person asks for it.
+function RefreshSlot({ status, state }) {
+  return FILE_TO_FETCH.includes(status) ? <IconBtn icon="reset" state={state} /> : null;
+}
+
+// `refresh`: the state of the row's Refresh.
+function EntryRow({ kind, value, flag, code, status, state, under, refresh, ...progress }) {
   const dim = status === 'unsupported' ? 0.4 : 1;
   return (
-    <ListRow tall={Boolean(status)} grouped state={state} lead={<span style={{ display: 'flex', opacity: dim }}><EntryMark kind={kind} value={value} flag={flag} code={code} /></span>} trailing={<RemoveSlot />} style={under ? { padding: '8px 12px' } : undefined}>
+    <ListRow tall={Boolean(status)} grouped state={state} lead={<span style={{ display: 'flex', opacity: dim }}><EntryMark kind={kind} value={value} flag={flag} code={code} /></span>} trailing={<><RefreshSlot status={status} state={refresh} /><RemoveSlot /></>} style={under ? { padding: '8px 12px' } : status === 'failed' ? WRAPPING_ROW : undefined}>
       <ValueLine value={value} tag={ENTRY_KIND[kind].tag} dim={dim} under={under} />
       {status && <EntryStatus status={status} under={under} {...progress} />}
     </ListRow>
@@ -115,10 +136,12 @@ function MoreRulesLine({ count = 3 }) {
 
 const ADS_PRESET = 'Ads and trackers';
 
-function PresetRow({ on = true }) {
+// The preset waits for a geo file as a country does: `status` is GEO_FILE_STATE's, the second line under its label.
+function PresetRow({ on = true, status, refresh, ...progress }) {
   return (
-    <ListRow grouped lead={<Icon name="block" size={16} color="var(--fg)" />} trailing={<Toggle on={on} />}>
-      <span style={{ ...SET_LABEL, ...ONE_LINE }}>{ADS_PRESET}</span>
+    <ListRow tall={Boolean(status)} grouped lead={<Icon name="block" size={16} color="var(--fg)" />} trailing={<><RefreshSlot status={status} state={refresh} /><Toggle on={on} /></>} style={status === 'failed' ? WRAPPING_ROW : undefined}>
+      <span style={{ ...SET_LABEL, minWidth: 0, overflowWrap: 'break-word' }}>{ADS_PRESET}</span>
+      {status && <EntryStatus status={status} {...progress} />}
     </ListRow>
   );
 }
@@ -202,11 +225,11 @@ function RoutingToolbar({ form = 'desktop', mode = 'proxy', modeForm }) {
   );
 }
 
-// Block's rows: the preset first, then the entries, in one F19 block.
-function BlockRows({ ads = true, block = BLOCK_ENTRIES }) {
+// Block's rows: the preset first, then the entries, in one F19 block. `adsFile`: PresetRow's status and progress.
+function BlockRows({ ads = true, adsFile, block = BLOCK_ENTRIES }) {
   return (
     <SettingsGroup>
-      <PresetRow on={ads} />
+      <PresetRow on={ads} {...adsFile} />
       {block.map((e) => <EntryRow key={e.value} {...e} />)}
     </SettingsGroup>
   );
@@ -219,7 +242,7 @@ function BlockRows({ ads = true, block = BLOCK_ENTRIES }) {
 // surface: a group is a thing with its own content. A provider's group applies on its provider's servers
 // alone and the user's rules on all servers; a stored «All servers» is not shown here. `dns`: DnsStandard's
 // props.
-function StandardRouting({ form = 'desktop', mode = 'proxy', entries = STANDARD_ENTRIES, block = BLOCK_ENTRIES, ads = true, providers = STANDARD_PROVIDERS, openProvider = 'glitch', priority = 'mine', more = 3, dns = {}, modeForm }) {
+function StandardRouting({ form = 'desktop', mode = 'proxy', entries = STANDARD_ENTRIES, block = BLOCK_ENTRIES, ads = true, adsFile, providers = STANDARD_PROVIDERS, openProvider = 'glitch', priority = 'mine', more = 3, dns = {}, modeForm }) {
   return (
     <Sections>
       <RoutingToolbar form={form} mode={mode} modeForm={modeForm} />
@@ -227,7 +250,7 @@ function StandardRouting({ form = 'desktop', mode = 'proxy', entries = STANDARD_
         <EntryRows entries={entries} />
       </Section>
       <Section title="Block">
-        <BlockRows ads={ads} block={block} />
+        <BlockRows ads={ads} adsFile={adsFile} block={block} />
       </Section>
       <Section title="Provider rules">
         {providers.map((p) => (
@@ -248,6 +271,8 @@ Object.assign(window, {
   LIST_TITLE,
   ADS_PRESET,
   ENTRY_KIND,
+  GEO_FILE_STATE,
+  EntryStatus,
   ROW_TINT,
   ListRow,
   EntryRow,

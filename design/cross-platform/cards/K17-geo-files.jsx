@@ -14,10 +14,10 @@ const META_LINE = { display: 'flex', alignItems: 'center', gap: 12, minHeight: 1
 // or ends.
 function GeodatStatus({ state, updated = '02.08.2026 14:01', size = '32 MB', done = 12, total = 32 }) {
   const text = {
-    missing: { words: 'Not downloaded yet', style: SET_DESCRIPTION },
-    loaded: { words: `Updated ${updated}`, style: SET_DESCRIPTION },
-    downloading: { words: 'Downloading…', style: SET_DESCRIPTION },
-    failed: { words: 'The geo database could not be downloaded', style: SET_DANGER },
+    missing: GEO_FILE_STATE.missing,
+    loaded: { text: `Updated ${updated}`, style: SET_DESCRIPTION },
+    downloading: GEO_FILE_STATE.downloading,
+    failed: GEO_FILE_STATE.failed,
   }[state];
   const amount = { loaded: size, downloading: `${done} MB / ${total} MB` }[state];
   return (
@@ -28,7 +28,7 @@ function GeodatStatus({ state, updated = '02.08.2026 14:01', size = '32 MB', don
         )}
       </div>
       <div style={META_LINE}>
-        <span style={{ ...text.style, flex: 1, ...ONE_LINE }}>{text.words}</span>
+        <span style={{ ...text.style, flex: 1, ...ONE_LINE }}>{text.text}</span>
         {amount && <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{amount}</span>}
       </div>
     </div>
@@ -66,9 +66,9 @@ function Geodat({ file = 'geoip', state = 'missing', builtIn = false, ...status 
 
 const GEO_FILES_ROW = { icon: 'public', title: 'Geo files' };
 
-// What the row holds: «Not downloaded yet» while either file is missing, else «Updated» with the older of
-// the two dates.
-const GEO_FILES_VALUE = { missing: 'Not downloaded yet', loaded: 'Updated 02.08.2026 14:01' };
+// What the row holds: «Downloading…» while either file is coming, «Not downloaded yet» while either is missing, else
+// «Updated» with the older of the two dates.
+const GEO_FILES_VALUE = { downloading: GEO_FILE_STATE.downloading.text, missing: GEO_FILE_STATE.missing.text, loaded: 'Updated 02.08.2026 14:01' };
 
 // Geo files (advanced and the phone): a row of the selected group's section that opens its panel. Desktop:
 // K16's DisclosureRow with the value before › 12. Phone (`phone`): an F19 row of the group's block, the
@@ -132,6 +132,7 @@ XP.specs.K17 = () => (
             <SplitTunnelingLink />
             <GeoFilesRow />
             <GeoFilesRow value={GEO_FILES_VALUE.missing} />
+            <GeoFilesRow value={GEO_FILES_VALUE.downloading} />
           </div>
         ))}
       </Specimen>

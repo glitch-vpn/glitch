@@ -194,11 +194,13 @@ function TvInterfaceBody({ focus = null, reduceMotion = false, theme = 'Dark', c
   );
 }
 
-function TvRoutingBody({ focus = null, mode = 'proxy', ads = true, apps = '3 apps', dns = 'Automatic' }) {
+// `adsFile`: the state of the geo file the preset waits for (K16, EntryStatus), the row's second line, with no Refresh: a row does
+// one thing, and off and on again fetches the file.
+function TvRoutingBody({ focus = null, mode = 'proxy', ads = true, adsFile, apps = '3 apps', dns = 'Automatic' }) {
   return (
     <TvList>
       <TvListRow on={focus === 'mode'}>{tvRow({ icon: 'route', label: 'Routing mode', value: ROUTING_MODES.find((m) => m.id === mode).label, trail: 'link' })}</TvListRow>
-      <TvListRow on={focus === 'ads'}>{tvRow({ icon: 'block', label: ADS_PRESET, control: <Toggle on={ads} /> })}</TvListRow>
+      <TvListRow on={focus === 'ads'}>{tvRow({ icon: 'block', label: ADS_PRESET, value: adsFile && <EntryStatus {...adsFile} />, control: <Toggle on={ads} /> })}</TvListRow>
       <TvListRow on={focus === 'split'}>{tvRow({ icon: 'category_search', label: 'Split tunneling', value: apps, trail: 'link' })}</TvListRow>
       <TvListRow on={focus === 'dns'}>{tvRow({ icon: 'dns', label: 'DNS server', value: dns, trail: 'link' })}</TvListRow>
     </TvList>
@@ -375,6 +377,8 @@ XP.specs.K35 = () => (
           tvSettingsCell('interface · focus language', <TvInterfaceBody focus="language" />),
           tvSettingsCell('connection · focus TLS fingerprint', <TvConnectionBody focus="fingerprint" />),
           tvSettingsCell('routing · focus DNS server', <TvRoutingBody focus="dns" />),
+          tvSettingsCell('ads and trackers · the file is coming', <TvRoutingBody focus="ads" adsFile={ADS_FILE.downloading} />),
+          tvSettingsCell('ads and trackers · it did not come', <TvRoutingBody focus="ads" adsFile={ADS_FILE.failed} />),
           tvSettingsCell('announcements · focus SecureNet VPN', <TvNotificationsBody focus="SecureNet VPN" />),
           tvSettingsCell('about · focus diagnostics', <TvAboutBody focus="diagnostics" />),
           tvSettingsCell('info · focus logs', <TvInfoLinks focus="logs" />),

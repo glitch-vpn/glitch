@@ -150,6 +150,26 @@ XP.screens.TV44 = () => (
   </TvPage>
 );
 
+// A preset whose geo file is still coming (K16, #1001). TV181 Ads and trackers just turned on, the D-pad where it was; TV182
+// the file is there, the tunnel up: TV44's toast; TV183 it did not come, the D-pad still on the row.
+const TvRoutingPage = ({ overlay, ...body }) => (
+  <TvPage active="settings" lead={<TvSectionList active="routing" />} overlay={overlay}>
+    <TvRoutingBody {...body} />
+  </TvPage>
+);
+
+XP.screens.TV181 = () => <TvRoutingPage focus="ads" adsFile={ADS_FILE.downloading} />;
+XP.screens.TV182 = () => (
+  <TvRoutingPage
+    overlay={
+      <TvToastLayer>
+        <ReconnectToast remote />
+      </TvToastLayer>
+    }
+  />
+);
+XP.screens.TV183 = () => <TvRoutingPage focus="ads" adsFile={ADS_FILE.failed} />;
+
 // TV26 Announcements: a toggler per provider, a plain list; the D-pad on the second row.
 XP.screens.TV26 = () => (
   <TvSettingsPage active="notifications">

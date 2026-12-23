@@ -1,4 +1,4 @@
-// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106, TV107, TV119, TV120, TV174, TV175 · Android TV, Settings, the
+// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106, TV107, TV119, TV120, TV174, TV175, TV181–TV183 · Android TV, Settings, the
 // diagnostics and Info: flow T's row of frames and their labels, drawn by screens/T-tv-settings.jsx.
 // The strings are the design's documentation.
 
@@ -21,6 +21,9 @@ const labels = {
   38: 'Diagnostics, step 2, the run — D-pad: Stop in focus (OK — stop and go to the result); ← «Settings»: that also stops and leads to the result; Back — the same',
   39: 'OK on DNS server — the K19 choice in place, under «Routing» and a title; Custom last, its own address on the second line. D-pad: ↑↓ the servers and Custom; OK on a ready one applies and returns to the DNS server row (with the tunnel up — a toast, TV44); OK on Custom — the typing overlay (TV46); Back and ← — to the row with no change',
   44: 'Toast K16 after Ads and trackers, the tunnel up — at the bottom of the safe area under the rows of the plain list. D-pad: focus straight on «Reconnect» in the toast, the arrows do not take it away; OK — reconnect, the toast leaves, focus on the Ads and trackers row; Back — close the toast without reconnecting, focus on the same row. The same after the in-place choice of Routing mode and DNS server — when it has returned to the row',
+  181: 'Ads and trackers just turned on, its geo file is coming — «Downloading…», the bar and the size as the row’s second line. No toast yet. D-pad: stays on the row; ↑↓ and ← as in TV25; OK turns the preset off and the line goes',
+  182: 'The geo file is there, the tunnel up — the line is gone and TV44’s toast holds the D-pad on «Reconnect». It waits for the remote to be still for a second, and for a choice in place, the typing overlay or Split tunneling to close. D-pad: as TV44; OK and Back return it to the row it was on',
+  183: 'The geo file did not come — the reason in danger as the row’s second line; no toast, the preset stays on. D-pad: stays on the row; OK turns the preset off, OK again turns it on and fetches the file',
   45: 'Diagnostics, step 1, OK on a check address — the K34 typing overlay over TV37: the screen under a scrim, a «Check addresses» panel with the field in focus sits on the system keyboard. D-pad: on the keyboard; ← → move the caret, where the D-pad is on the field; ↑ ↓ nowhere. Done writes and closes, focus — on that address’s row; the first Back hides the keyboard (TV48)',
   46: 'DNS server in place, OK on Custom, no address of its own yet — the typing overlay over the page: «DNS server», an empty field with a placeholder, under it the K19 format line. D-pad: on the keyboard. Done (or Save with no keyboard) with an address that can be read selects Custom and returns to the DNS server row in Routing; on an empty one — as Cancel: to the Custom row, the choice does not change; the first Back hides the keyboard, the second — as Cancel',
   47: 'DNS server, Done or Save with an address that cannot be read — the overlay stays: a danger ring and «Not a DNS server address» in the message line, the keyboard in place (after Save it comes back on its own); typing clears the error. The first Back hides the keyboard, the second or Cancel close: Custom is not selected, the saved address is the previous one',
@@ -44,11 +47,12 @@ const status = {
   TV46: 'approved 2026-12-01 B-0593', TV47: 'approved 2026-12-01 B-0593', TV25: 'approved 2026-12-01 B-0593',
   TV107: 'approved 2026-12-01 B-0593', TV62: 'approved 2026-12-01 B-0593', TV44: 'approved 2026-12-01 B-0593',
   TV174: 'approved 2026-12-23 #933',
+  TV181: 'approved 2026-12-23 #1001', TV182: 'approved 2026-12-23 #1001', TV183: 'approved 2026-12-23 #1001',
   TV26: 'approved 2026-12-01 B-0593', TV27: 'approved 2026-12-01 B-0593',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
-  { name: 'Android TV · Settings, diagnostics and Info', size: '960 × 540', note: 'K35: a section is a plain list, the choice opens in place; the bar with the back button on the screens — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 93, 119, 120, 24, 106, 175, 66, 25, 107, 39, 46, 47, 60, 61, 67, 68, 62, 44, 26, 27, 37, 45, 48, 38, 28, 31, 174, 32, 36].map(frame) },
+  { name: 'Android TV · Settings, diagnostics and Info', size: '960 × 540', note: 'K35: a section is a plain list, the choice opens in place; the bar with the back button on the screens — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 93, 119, 120, 24, 106, 175, 66, 25, 107, 39, 46, 47, 60, 61, 67, 68, 62, 44, 181, 182, 183, 26, 27, 37, 45, 48, 38, 28, 31, 174, 32, 36].map(frame) },
 );
