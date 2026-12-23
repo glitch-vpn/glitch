@@ -1,13 +1,10 @@
-// Area: shell | K49 · The window and the tray on Windows (approved 2026-12-05 B-0147, q113): what closing the window does and the start at
-// sign-in, two switches in Settings › General; the tray's icon in its four states, its tooltip, its menu on a right click
+// Area: shell | K49 · The window and the tray on Windows (approved 2026-12-05 B-0147, q113): window and startup switches
+// in Settings › General, the tray's icon in its four states, its tooltip, its menu on a right click
 // — the status, Connect or Disconnect, Show window, Quit — and the one notice the first close gives. The menu, the
 // tooltip and the notice are Windows' own chrome, drawn at Windows' geometry on the theme's tokens so the frame reads in
 // each theme, as K45 draws Android's dialogs. Its rules: K49-tray.rules.md.
 
-// ── The two switches ──
-
-// Both are F3 toggle rows of the desktop's General, in a block of their own after the app's look. No description: each
-// label names its behaviour (rules, «Rows»). Drafts until the copywriter.
+// ── Window and startup switches ──
 const TRAY_SWITCHES = {
   close: { icon: 'download', label: 'Minimize to tray on close' },
   start: { icon: 'power_settings_new', label: 'Launch at sign-in' },
@@ -22,11 +19,12 @@ function LaunchAtStartRow({ on = false, state }) {
 }
 
 // `hover`: the row under the pointer, `close` or `start`.
-function WindowSwitches({ close = true, start = false, hover = null }) {
+function WindowSwitches({ close = true, start = false, connect = false, hover = null }) {
   return (
     <SettingsGroup>
       <TrayCloseRow on={close} state={hover === 'close' ? 'hover' : undefined} />
       <LaunchAtStartRow on={start} state={hover === 'start' ? 'hover' : undefined} />
+      <ConnectOnLaunchRow density="desktop" on={connect} showDescription={false} />
     </SettingsGroup>
   );
 }
@@ -302,9 +300,9 @@ XP.specs.K49 = () => (
       <Specimen caption="menu · Proxy, not connected, the kill switch on">{onTheme('dark', <TrayMenu state="disconnected" mode="proxy" killSwitch />)}</Specimen>
       <Specimen caption="first window close, once (WS4)">{onTheme('dark', <TrayFirstCloseNotice />)}</Specimen>
     </div>
-    <span style={SPEC_HEAD}>Settings › General — two switches in their own block after the app's look (NS22)</span>
+    <span style={SPEC_HEAD}>Settings › General — window and startup switches after the app's look (NS22)</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="default: to tray — on, launch with the system — off">{onTheme('dark', <div style={{ width: 568 }}><WindowSwitches /></div>)}</Specimen>
+      <Specimen caption="defaults for installed and portable copies">{onTheme('dark', <div style={{ width: 568 }}><WindowSwitches /></div>)}</Specimen>
     </div>
     <SpecRules columns={3} rules={rulesFrom('cards/K49-tray.rules.md')} />
   </Spec>

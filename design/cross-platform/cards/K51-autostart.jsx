@@ -1,13 +1,11 @@
-// Area: settings | K51 · Start automatically (B-0672, a proposal): the switch that lets the system start the
+// Area: settings | K51 · Start automatically (approved 2026-12-07 B-0672): the switch that lets the system start the
 // app — at power-on on the phone, the tablet and the TV, at sign-in on Windows (K49), and an in-app update counts as such a
 // start — and, only while it is on, what it needs from the system, each with the state read from it and the way to grant
 // what is missing; the update window's lines that follow from it. Its rules: K51-autostart.rules.md.
 
 // ── K51: the switch and what it needs ──
 
-// The strings are drafts for the copywriter. Alone, the switch brings back the tunnel that was up before the system's
-// start and otherwise does nothing; with Connect on launch on it connects at every start (AUTOSTART_CASES). The
-// description names the system's start alone, the same on every device (the person, 2026-12-07, q127): an in-app update
+// The description names the system's start alone, the same on every device (the person, 2026-12-07, q127): an in-app update
 // is a start the switch helps, and the update window says so. «With the device», not «when it turns on»: a phone or a
 // tablet starts the app after the first unlock, when the keystore releases the database's key; a TV, with no lock, at
 // power-on.
@@ -25,7 +23,7 @@ const CONNECT_ON_LAUNCH = { icon: 'play_arrow', label: 'Connect on launch', desc
 
 // What the two switches do together, by who started the app (the person, 2026-12-07): the table on the card.
 const AUTOSTART_CASES = [
-  { label: 'Start automatically', system: 'Restores the VPN that was on; Windows opens the app in the tray', user: 'Nothing' },
+  { label: 'Start automatically', system: 'Starts the app. At Windows sign-in it stays disconnected in the tray.', user: 'Nothing' },
   { label: 'Connect on launch', system: 'The system does not start the app', user: 'Connects' },
   { label: 'Both', system: 'Connects, even if the VPN was off', user: 'Connects' },
 ];
@@ -98,9 +96,9 @@ function AutostartSwitchRow({ on = false, density, state }) {
   return <SettingsGroupRow density={density} icon={AUTOSTART.icon} label={AUTOSTART.label} description={AUTOSTART.description} control={<Toggle on={on} />} state={state} />;
 }
 
-// Connect on launch's row: the glyph, the label, its one line, the F3 toggler; the whole row toggles.
-function ConnectOnLaunchRow({ on = false, density, state }) {
-  return <SettingsGroupRow density={density} icon={CONNECT_ON_LAUNCH.icon} label={CONNECT_ON_LAUNCH.label} description={CONNECT_ON_LAUNCH.description} control={<Toggle on={on} />} state={state} />;
+// K49 omits the description to match the other switches in Windows General.
+function ConnectOnLaunchRow({ on = false, density, state, showDescription = true }) {
+  return <SettingsGroupRow density={density} icon={CONNECT_ON_LAUNCH.icon} label={CONNECT_ON_LAUNCH.label} description={showDescription ? CONNECT_ON_LAUNCH.description : undefined} control={<Toggle on={on} />} state={state} />;
 }
 
 // The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the
@@ -231,7 +229,7 @@ XP.specs.K51 = () => (
     <span style={SPEC_HEAD}>Two switches together — who started the app · approved 2026-12-07 B-0672</span>
     <Stage width={920} padding={16}>
       <SpecGrid
-        columns={['system: device power-on, Windows sign-in; an in-app update too', 'the user opened the app']}
+        columns={['Android startup or update, Windows sign-in', 'the user opened the app']}
         labelWidth={160}
         colWidth={360}
         align="start"

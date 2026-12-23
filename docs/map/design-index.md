@@ -87,9 +87,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K46** `design/cross-platform/cards/K46-notification-history.jsx:551` — Notification centre with history — providers’ announcements and the app’s notices (a version, a subscription ending), Clear all, notification settings, channels and the Android notification, the centre on TV; rules `design/cross-platform/cards/K46-notification-history.rules.md`; approved 2026-12-04 B-0651
 - **K47** `design/cross-platform/cards/K47-app-update.jsx:491` — App updates — a new-version window by the install source, and its variant for a security fix, the About row with Check now, one switch in Notifications, a GitHub build updating itself on Android (B-0149); rules `design/cross-platform/cards/K47-app-update.rules.md`; approved 2026-12-04 B-0149
 - **K48** `design/cross-platform/cards/K48-notice-links.jsx:92` — Plain markup and links in a notice — italic, bold, https and http links, the full address before it opens, a warning with the host and the address, a QR on TV, plain text in the sheet; rules `design/cross-platform/cards/K48-notice-links.rules.md`; approved 2026-12-04 B-0651
-- **K49** `design/cross-platform/cards/K49-tray.jsx:282` — Window and tray (Windows) — the Minimize to tray on close and Launch at sign-in switches, the tray icon in four states, a tooltip, the right-click menu, the notice the first time the window closes; rules `design/cross-platform/cards/K49-tray.rules.md`; approved 2026-12-05 B-0147
+- **K49** `design/cross-platform/cards/K49-tray.jsx:280` — Window and tray (Windows) — the Minimize to tray on close, Launch at sign-in and Connect on launch switches, the tray icon in four states, a tooltip, the right-click menu, the notice the first time the window closes; rules `design/cross-platform/cards/K49-tray.rules.md`; approved 2026-12-05 B-0147
 - **K50** `design/cross-platform/cards/K50-own-traffic.jsx:140` — The app’s own traffic — one path for updates, the release check and server names: a row at both depths, a choice with one exception open, a not-answering toast and the row it found (B-0460); rules `design/cross-platform/cards/K50-own-traffic.rules.md`; approved 2026-12-05 B-0460
-- **K51** `design/cross-platform/cards/K51-autostart.jsx:185` — Autostart — a Start automatically switch in Connection, off by default; under it, while it is on, permissions with the state from the system and the way to grant them; two rows of the update window (B-0672); rules `design/cross-platform/cards/K51-autostart.rules.md`; approved 2026-12-07 B-0672
+- **K51** `design/cross-platform/cards/K51-autostart.jsx:183` — Autostart — a Start automatically switch in Connection, off by default; under it, while it is on, permissions with the state from the system and the way to grant them; two rows of the update window (B-0672); rules `design/cross-platform/cards/K51-autostart.rules.md`; approved 2026-12-07 B-0672
 - **K52** `design/cross-platform/cards/K52-repository-banner.jsx:122` — Repository banner, social preview and README screens — made-up configuration links behind the glitch mark, under the background’s veil; a banner looping in dark and light, a still frame, a 1280 × 640 preview, and phone, computer and TV screens in device frames (B-0685); rules `design/cross-platform/cards/K52-repository-banner.rules.md`; proposal B-0685
 - **K53** `design/cross-platform/cards/K53-quick-actions.jsx:212` — Quick actions (Android) — the Quick Settings tile in four states, the three icons proposed for it, and Connect or Disconnect on a long press of the app’s icon (#35); rules `design/cross-platform/cards/K53-quick-actions.rules.md`; approved 2026-12-17 #35
 
@@ -320,7 +320,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NS17** `design/cross-platform/screens/N-desktop-settings.jsx:46` — N Settings · Desktop · simple · Interface per K43 — Advanced settings off in its own block, Home style thumbnails in place (Button selected, the pointer over Table) and Connect button (Glitch Dog), Interface scale is a select; built test/golden/goldens/settings_simple_dark.png
 - **NS18** `design/cross-platform/screens/N-desktop-settings.jsx:60` — N Settings · Desktop · simple · Interface per K43 — Home style: List — no Connect button row; built test/golden/goldens/settings_list_simple_dark.png
 - **NS21** `design/cross-platform/screens/N-desktop-settings.jsx:53` — N Settings · Desktop · simple · Interface per K43 — pressing the Interface scale select — four scales, 1 marked; the choice closes the list, the scale changes afterwards; built test/golden/goldens/settings_scale_select_simple_dark.png
-- **NS22** `design/cross-platform/screens/N-desktop-settings.jsx:76` — N Settings · Desktop · simple · Window and tray (K49, flow W) — «Minimize to tray on close» on and «Launch at sign-in» off, in their own block after the app’s look; the page scrolled to the last blocks, the pointer over the second; built test/golden/goldens/settings_windows_tray_simple_dark.png
+- **NS22** `design/cross-platform/screens/N-desktop-settings.jsx:76` — N Settings · Desktop · simple · Window and tray (K49, flow W) — «Minimize to tray on close» on, «Launch at sign-in» and «Connect on launch» off, in their own block after the app’s look; the page scrolled to the last blocks, the pointer over the second; built test/golden/goldens/settings_windows_tray_simple_dark.png
 - **NS8** `design/cross-platform/screens/N-desktop-settings.jsx:6` — N Settings · Desktop · simple · Language; built test/golden/goldens/settings_language_simple_dark.png
 - **NS9** `design/cross-platform/screens/N-desktop-settings.jsx:16` — N Settings · Desktop · simple · Mode; unmarked
 - **NS2** `design/cross-platform/screens/N-desktop-settings.jsx:90` — N Settings · Desktop · simple · Routing, Standard; unmarked
@@ -1799,27 +1799,27 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K49-tray.jsx`
 
-- `TrayCloseRow` :16 — used by K49, NS22, NS26, NP40
-- `LaunchAtStartRow` :20 — used by K49, NS22, NS26, NP40
-- `WindowSwitches` :25 — `hover`: the row under the pointer, `close` or `start`. — used by K49, NS22, NS26, NP40
-- `trayOutline` :56 — used by K49, K53, WS1, WS2, WS3, WS4, WS6, WS7, WS8, QM1
-- `TrayFill` :83 — used by K49, WS1, WS2, WS3, WS4, WS6, WS7, WS8
-- `TrayIcon` :88 — `zoom` enlarges a specimen. — used by K49, WS1, WS2, WS3, WS4, WS6, WS7, WS8
-- `trayStatus` :119 — used by K15, K49, WS1, WS2, WS3, WS6, WS7, WS8
-- `trayLines` :123 — The status's lines. — used by K15, K49, WS1, WS2, WS3, WS6, WS7, WS8
-- `trayHolds` :130 — The states the kill switch holds traffic in: no tunnel up. — used by K15, K49, WS1, WS2, WS3, WS6, WS7, WS8
-- `trayAction` :134 — What the menu holds in each state: the status, greyed; Connect or Disconnect — Disconnect also cancels a connecting attempt; Show window; Quit, after a separ… — used by K15, K49, WS1, WS2, WS7
-- `TrayMenuItem` :136 — used by K15, K49, WS1, WS2, WS7
-- `TrayMenuSeparator` :156 — used by K15, K49, WS1, WS2, WS7
-- `TrayMenu` :161 — Windows' popup menu (TrackPopupMenu) as Windows 11 draws it: radius 8, padding 4, items 28 with the check column's 32 before the label, Segoe UI 12. — used by K15, K49, WS1, WS2, WS7
-- `TrayTooltip` :177 — The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186). — used by K15, K49, WS3, WS6, WS8
-- `TrayFirstCloseNotice` :191 — used by K49, WS4
-- `OtherTrayIcon` :207 — Another app's icon in the tray: a neutral plate, so the eye goes to ours. — used by WS1, WS2, WS3, WS4, WS6, WS7, WS8
-- `TraySlot` :211 — A slot of the tray: 24 × 40, a `surface2` plate under the pointer or while its menu is open. — used by WS1, WS2, WS3, WS4, WS6, WS7, WS8
-- `Taskbar` :222 — The right end of Windows 11's taskbar: the overflow's chevron, two other apps, Glitch's icon, the clock. — used by WS1, WS2, WS3, WS4, WS6, WS7, WS8
-- `TrayCorner` :239 — A frame of the desktop's corner: the wallpaper (`bg`), the taskbar, and what stands over it. — used by WS1, WS2, WS3, WS4, WS6, WS7, WS8
-- `TrayIconRow` :258 — One taskbar theme's four icons, at 16 as the tray shows them and at 64 to read the form. — used by K49
-- `onTheme` :276 — used by K49
+- `TrayCloseRow` :13 — used by K49, NS22, NS26, NP40
+- `LaunchAtStartRow` :17 — used by K49, NS22, NS26, NP40
+- `WindowSwitches` :22 — `hover`: the row under the pointer, `close` or `start`. — used by K49, NS22, NS26, NP40
+- `trayOutline` :54 — used by K49, K53, WS1, WS2, WS3, WS4, WS6, WS7, WS8, QM1
+- `TrayFill` :81 — used by K49, WS1, WS2, WS3, WS4, WS6, WS7, WS8
+- `TrayIcon` :86 — `zoom` enlarges a specimen. — used by K49, WS1, WS2, WS3, WS4, WS6, WS7, WS8
+- `trayStatus` :117 — used by K15, K49, WS1, WS2, WS3, WS6, WS7, WS8
+- `trayLines` :121 — The status's lines. — used by K15, K49, WS1, WS2, WS3, WS6, WS7, WS8
+- `trayHolds` :128 — The states the kill switch holds traffic in: no tunnel up. — used by K15, K49, WS1, WS2, WS3, WS6, WS7, WS8
+- `trayAction` :132 — What the menu holds in each state: the status, greyed; Connect or Disconnect — Disconnect also cancels a connecting attempt; Show window; Quit, after a separ… — used by K15, K49, WS1, WS2, WS7
+- `TrayMenuItem` :134 — used by K15, K49, WS1, WS2, WS7
+- `TrayMenuSeparator` :154 — used by K15, K49, WS1, WS2, WS7
+- `TrayMenu` :159 — Windows' popup menu (TrackPopupMenu) as Windows 11 draws it: radius 8, padding 4, items 28 with the check column's 32 before the label, Segoe UI 12. — used by K15, K49, WS1, WS2, WS7
+- `TrayTooltip` :175 — The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186). — used by K15, K49, WS3, WS6, WS8
+- `TrayFirstCloseNotice` :189 — used by K49, WS4
+- `OtherTrayIcon` :205 — Another app's icon in the tray: a neutral plate, so the eye goes to ours. — used by WS1, WS2, WS3, WS4, WS6, WS7, WS8
+- `TraySlot` :209 — A slot of the tray: 24 × 40, a `surface2` plate under the pointer or while its menu is open. — used by WS1, WS2, WS3, WS4, WS6, WS7, WS8
+- `Taskbar` :220 — The right end of Windows 11's taskbar: the overflow's chevron, two other apps, Glitch's icon, the clock. — used by WS1, WS2, WS3, WS4, WS6, WS7, WS8
+- `TrayCorner` :237 — A frame of the desktop's corner: the wallpaper (`bg`), the taskbar, and what stands over it. — used by WS1, WS2, WS3, WS4, WS6, WS7, WS8
+- `TrayIconRow` :256 — One taskbar theme's four icons, at 16 as the tray shows them and at 64 to read the form. — used by K49
+- `onTheme` :274 — used by K49
 
 ### `design/cross-platform/cards/K5-advanced-table.jsx`
 
@@ -1844,17 +1844,17 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K51-autostart.jsx`
 
-- `autostartWord` :41 — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 69 more (1 cards, 80 frames)
-- `autostartReady` :62 — The tunnel comes back by itself only when the switch is on and every need of the platform reads granted: an unread state counts as not granted. — used by GM4, GM5
-- `AutostartNeedRow` :69 — Permissions under Start automatically show the state read from Android on the second line. — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 69 more (1 cards, 80 frames)
-- `AutostartHead` :88 — The head of Settings › Connection (K45's SystemStateGroup) as the switch sees it: VPN status, Battery usage and on a Xiaomi Autostart, each with the system's… — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 66 more (1 cards, 77 frames)
-- `AutostartSwitchRow` :97 — The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3 toggler; the whole row toggles. — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 69 more (1 cards, 80 frames)
-- `ConnectOnLaunchRow` :102 — Connect on launch's row: the glyph, the label, its one line, the F3 toggler; the whole row toggles. — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 69 more (1 cards, 80 frames)
-- `AutostartGroup` :109 — The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the tunnel starts without a tap on Connect. — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 66 more (1 cards, 77 frames)
-- `TvAutostartRows` :125 — used by K51, TV175, TV158, TV159
-- `AutostartUpdateLine` :159 — used by K51, GM4, GM5, GM7, TV160
-- `AutostartUpdateWindow` :173 — The window at its Install step, Android's installer dismissed, as Install opens it again. — used by K51, GM4, GM5, GM7
-- `autostartColumn` :180 — used by K51
+- `autostartWord` :39 — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 69 more (1 cards, 80 frames)
+- `autostartReady` :60 — The tunnel comes back by itself only when the switch is on and every need of the platform reads granted: an unread state counts as not granted. — used by GM4, GM5
+- `AutostartNeedRow` :67 — Permissions under Start automatically show the state read from Android on the second line. — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 69 more (1 cards, 80 frames)
+- `AutostartHead` :86 — The head of Settings › Connection (K45's SystemStateGroup) as the switch sees it: VPN status, Battery usage and on a Xiaomi Autostart, each with the system's… — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 66 more (1 cards, 77 frames)
+- `AutostartSwitchRow` :95 — The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3 toggler; the whole row toggles. — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 69 more (1 cards, 80 frames)
+- `ConnectOnLaunchRow` :100 — K49 omits the description to match the other switches in Windows General. — used by K49, K51, NS22, NS26, NP40, NM1, NM69, NM51, NM52, NM53, NM54, NM55 and 73 more (2 cards, 83 frames)
+- `AutostartGroup` :107 — The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the tunnel starts without a tap on Connect. — used by K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 66 more (1 cards, 77 frames)
+- `TvAutostartRows` :123 — used by K51, TV175, TV158, TV159
+- `AutostartUpdateLine` :157 — used by K51, GM4, GM5, GM7, TV160
+- `AutostartUpdateWindow` :171 — The window at its Install step, Android's installer dismissed, as Install opens it again. — used by K51, GM4, GM5, GM7
+- `autostartColumn` :178 — used by K51
 
 ### `design/cross-platform/cards/K52-repository-banner-motion.js`
 

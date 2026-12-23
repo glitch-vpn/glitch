@@ -140,6 +140,7 @@
         "screens/W-desktop-tray.jsx",
         "cards/K53-quick-actions.jsx",
         "screens/Q-phone-quick-actions.jsx",
+        "cards/K51-autostart.jsx",
         "cards/K52-repository-banner-motion.js",
         "cards/K52-repository-banner.jsx"
       ]
