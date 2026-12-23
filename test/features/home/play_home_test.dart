@@ -321,6 +321,25 @@ void main() {
     expect(find.text('Frankfurt 1'), findsWidgets);
   });
 
+  testWidgets('the open provider picked again keeps its search', (
+    tester,
+  ) async {
+    await pumpPlayHome(tester);
+    await tester.enterText(find.byType(EditableText), 'Amst');
+    await pumpFrames(tester);
+
+    await tester.tap(inHead('Example VPN'));
+    await pumpFrames(tester, frames: 14);
+    await tester.tap(find.text('Example VPN').last);
+    await pumpFrames(tester, frames: 14);
+
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'Amst',
+    );
+    expect(find.text('Frankfurt 1'), findsNothing);
+  });
+
   testWidgets('the head opens the providers and a pick shows that provider', (
     tester,
   ) async {

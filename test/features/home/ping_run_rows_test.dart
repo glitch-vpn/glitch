@@ -469,12 +469,14 @@ class _ProviderListState extends ConsumerState<_ProviderList> {
   final _list = ScrollController();
   final _countries = ScrollController();
   final _inView = ValueNotifier<String?>(null);
+  final _search = TextEditingController();
 
   @override
   void dispose() {
     _list.dispose();
     _countries.dispose();
     _inView.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -512,6 +514,10 @@ class _ProviderListState extends ConsumerState<_ProviderList> {
                 .measureGroupPings(listed as GroupKey),
         pickAuto: (_) async {},
         pickServer: (_, _) async {},
+        pickFoundServer: (_, _) async {},
+        openTile: (_) {},
+        searchText: _search,
+        onSearch: (_) {},
         refreshEverySubscription: () async {},
         rename: (_) {},
         renamingServerId: null,

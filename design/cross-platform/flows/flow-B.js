@@ -4,7 +4,7 @@
 
 const tabletSteps = [
   { n: '1', name: 'When, and the grid', rule: 'K36. The tablet layout is a window from 840 wide and from 480 high; otherwise (portrait, a phone on its side, a split screen) it is the phone\'s shell. The frame is 1280 × 800, the system bars are 24, and the side margins are 24. The TV grid: a band of 56 (the logo; F5 at the top, Add, QR, the bell), lead 320 and main 888. Under 1024, lead 240, the mascot at D 168, countries 160.' },
-  { n: '2', name: 'Home by touch', rule: 'K36, TB1–TB10. Home\'s parts from the TV, at touch density: rows of 56, icon-btn 32 with a hit area of 48, no focus rings; a tap where the TV has focus. The shelf is paged by a swipe and then stands; the list and the countries column scroll on their own. ★ and the ping are on every row; a long press opens the row\'s F18 menu; the provider\'s ⋮ is in the head, and also by a long press on the tile. There is no «+» tile: Add and QR are in the band.' },
+  { n: '2', name: 'Home by touch', rule: 'K36, TB1–TB10, TB42, TB43. Home\'s parts from the TV, at touch density: rows of 56, icon-btn 32 with a hit area of 48, no focus rings; a tap where the TV has focus. The shelf is paged by a swipe and then stands; the list and the countries column scroll on their own. ★ and the ping are on every row; a long press opens the row\'s F18 menu; the provider\'s ⋮ is in the head, and also by a long press on the tile. There is no «+» tile: Add and QR are in the band. A search stands under the head (TB42, TB43).' },
   { n: '3', name: 'Settings, Info and containers', rule: 'K36, TB11–TB15, TB24. Settings is the section list in the lead and the section in main, the phone\'s F19 blocks in a column of 640; Routing is a section. Info is the K22 card in the lead, and the Logs and Routing Inspector tabs with the phone\'s stream actions and rows in main; on Routing Inspector, where the pause would be, recording stands (the status, and Start recording or Stop), and the outcome tabs and the search are one line under them (TB24). Every F6 sheet is an F12 drawer on the right, at touch reach; with the keyboard up the drawer ends above it. As they are: the K30 notification centre, the F13 dialog, the F8 toast.' },
   { n: '4', name: 'Portrait and a small screen', rule: 'K36, TB16, TB17, TB25. Portrait is the phone\'s shell, the content in a column of at most 500, centred (the width of the F6 sheet), the header and the navigation full width. Landscape 960 × 600 is the same grid, with lead 240, the mascot at D 168 and the countries column at 160; in main at 648 the Routing Inspector tab row, with recording, Clear and Share, fits in Russian (TB25).' },
 ];
@@ -47,6 +47,8 @@ const tabletLabels = {
   38: 'Home, Proxy mode, connected — the address for apps is a link in the state\'s place; a tap opens what an app needs (TB39); the server\'s row says «Proxy»',
   39: 'Home, Proxy mode, the address open — Address, Login, Password with copy and Copy as URL in the touch drawer on the right; ×, the scrim or back closes it',
   41: 'Info on a server whose certificate is not checked — TB14, K8’s mark after the protocol in the K22 card',
+  42: 'Search inside the open provider, the keyboard up — the shelf and the head give way to the results',
+  43: 'Search across every server from the Auto tile — results by country, each naming its provider',
 };
 
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
@@ -62,6 +64,7 @@ const status = {
   TB30: 'approved 2026-12-02 B-0630', TB31: 'approved 2026-12-02 B-0630', TB32: 'approved 2026-12-02 B-0630', TB33: 'approved 2026-12-02 B-0630',
   TB34: 'approved 2026-12-09 B-0691', TB35: 'approved 2026-12-09 B-0691',
   TB41: 'approved 2026-12-23 #933',
+  TB42: 'approved 2026-12-23 #69', TB43: 'approved 2026-12-23 #69',
   TB37: 'approved 2026-12-17 #34', TB38: 'approved 2026-12-22 #34', TB39: 'approved 2026-12-22 #34',
 };
 
@@ -77,6 +80,7 @@ XP.flows.B = {
   steps: tabletSteps,
   rows: [
     { name: 'Tablet · Home, landscape', size: '1280 × 800', note: 'K36; Home\'s parts are K33 at touch density.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(1, 10).map(tabletFrame) },
+    { name: 'Tablet · Home, search', size: '1280 × 800', note: 'K36, K42’s search on the tablet, #69.', w: '1280px', h: '800px', r: '16px', frames: [42, 43].map(tabletFrame) },
     { name: 'Tablet · Home, Power Comet and Reduce motion', size: '1280 × 800', note: 'K40: the still logo and Power Comet at 160 (Connect\'s own look; the mode no longer puts it in place of the mascot, B-0618), B-0579; approved 2026-11-30 (q32), the button redrawn flat at the person\'s note the same day (B-0599).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(20, 23).map(tabletFrame) },
     { name: 'Tablet · Home, Reduce motion', size: '1280 × 800', note: 'K40: the still logo and the still mascot, F4 still at D 217, B-0618; approved 2026-12-02 (q66).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(26, 29).map(tabletFrame) },
     { name: 'Tablet · Home, the link lost', size: '1280 × 800', note: 'K9 «Reconnecting», B-0630, a proposal: the mascot at D 217 and Power Comet at 160 in connecting\'s look, in motion and still.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(30, 33).map(tabletFrame) },

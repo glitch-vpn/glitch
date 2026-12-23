@@ -10,10 +10,13 @@ import '../../../core/layout/tablet_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/empty_state.dart';
+import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import 'country_server_list.dart';
+import 'held_server_order.dart';
 import 'pool_pane.dart';
 import 'provider_servers.dart';
 import 'shelf_tiles.dart';
@@ -103,15 +106,12 @@ class ProviderListArea extends ConsumerWidget {
         controller: handlers.listScroll,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          SliverFixedExtentList(
-            itemExtent: serverExtent + metrics.listGap,
-            delegate: SliverChildBuilderDelegate(
-              (context, index) => Padding(
-                padding: EdgeInsets.only(bottom: metrics.listGap),
-                child: rows.row(context, ref, matches[index]),
-              ),
-              childCount: matches.length,
-            ),
+          GlitchLazySliver(
+            itemCount: matches.length,
+            gap: metrics.listGap,
+            itemExtent: serverExtent,
+            itemBuilder:
+                (context, index) => rows.row(context, ref, matches[index]),
           ),
           SliverToBoxAdapter(child: room),
         ],
@@ -182,6 +182,70 @@ class _PullToRefresh extends StatelessWidget {
                       ),
                     ),
               ),
+    );
+  }
+}
+
+/// The servers of every provider that match the query, by ping, each country
+/// under its head and each row naming its provider where the protocol stands.
+class EveryServerResults extends ConsumerWidget {
+  const EveryServerResults({
+    required this.groups,
+    required this.query,
+    required this.model,
+    required this.handlers,
+    required this.rankedByPing,
+    super.key,
+  });
+
+  final List<ServerGroup> groups;
+  final String query;
+  final ProviderServersModel model;
+  final ProviderServersHandlers handlers;
+  final RankedByPing rankedByPing;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metrics = context.tokens.metrics;
+    final (:ranked, :groupOf) = serversMatchingEverywhere(
+      groups,
+      query,
+      rankedByPing,
+    );
+    if (ranked.isEmpty) {
+      return Center(
+        child: EmptyState(
+          title: context.t.serverSelection.noResults,
+          mode: context.shellMode,
+        ),
+      );
+    }
+
+    final rowsOf = {
+      for (final group in groupOf.values.toSet())
+        group.key: ProviderServerRows.watch(
+          ref,
+          model: model,
+          handlers: handlers,
+          group: group,
+          acrossProviders: true,
+        ),
+    };
+
+    return CountryServerList(
+      layout: CountryListLayout(
+        countries: countriesOf(ranked, Localizations.localeOf(context)),
+        scale: metrics.scale,
+        rowHeight: serverRowExtent(context),
+        headHeight: CountryHead.listHeightIn(context),
+      ),
+      controller: handlers.listScroll,
+      rowBuilder:
+          (context, server) =>
+              rowsOf[groupOf[server.id]!.key]!.row(context, ref, server),
+      room: 0,
+      physics: const AlwaysScrollableScrollPhysics(),
+      keysReachEveryRow: true,
     );
   }
 }

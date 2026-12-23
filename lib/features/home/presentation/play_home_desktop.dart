@@ -6,11 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/choice_rows.dart';
-import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -22,7 +19,6 @@ import '../application/home_notifier.dart';
 import 'country_server_list.dart';
 import 'held_server_order.dart';
 import 'home_play_button.dart';
-import 'open_provider_tile.dart';
 import 'play_status_head.dart';
 import 'pool_pane.dart';
 import 'provider_list_area.dart';
@@ -39,12 +35,12 @@ import 'tablet/tablet_country_column.dart';
 /// row, in the servers' place.
 ///
 /// Ctrl+F puts the caret in the search and Esc clears it.
-class PlayHomeDesktop extends ConsumerWidget {
+class PlayHomeDesktop extends StatelessWidget {
   const PlayHomeDesktop({
     required this.groups,
     required this.model,
     required this.handlers,
-    required this.query,
+    required this.searchText,
     required this.searchController,
     required this.onSearch,
     required this.rankedByPing,
@@ -59,23 +55,18 @@ class PlayHomeDesktop extends ConsumerWidget {
   final ProviderServersHandlers handlers;
 
   /// The text of the search across every server.
-  final String query;
+  final TextEditingController searchText;
   final GlitchSearchController searchController;
   final ValueChanged<String> onSearch;
 
   /// The page's held order of a list's servers.
   final RankedByPing rankedByPing;
 
-  bool get _searching => query.trim().isNotEmpty;
+  bool get _searching => searchText.text.trim().isNotEmpty;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
-
-    void openProvider(Object id) {
-      searchController.clear(refocus: false);
-      ref.read(openProviderTileProvider.notifier).open(id);
-    }
 
     // The scope keeps focus that leaves the field inside the page, so the keys
     // still reach the bindings after a click elsewhere on it.
@@ -118,6 +109,7 @@ class PlayHomeDesktop extends ConsumerWidget {
                             placeholder:
                                 context.t.serverSelection.search.allServers,
                             controller: searchController,
+                            text: searchText,
                             onChanged: onSearch,
                           ),
                           Expanded(
@@ -125,7 +117,7 @@ class PlayHomeDesktop extends ConsumerWidget {
                               model: model,
                               handlers: handlers,
                               collapsed: _searching,
-                              onOpen: openProvider,
+                              onOpen: handlers.openTile,
                             ),
                           ),
                         ],
@@ -134,16 +126,11 @@ class PlayHomeDesktop extends ConsumerWidget {
                     Expanded(
                       child:
                           _searching
-                              ? _Results(
+                              ? EveryServerResults(
                                 groups: groups,
-                                query: query,
+                                query: searchText.text,
                                 model: model,
-                                handlers: handlers.copyWith(
-                                  pickServer: (server, listed) async {
-                                    await handlers.pickServer(server, listed);
-                                    openProvider(listed);
-                                  },
-                                ),
+                                handlers: handlers,
                                 rankedByPing: rankedByPing,
                               )
                               : _Pane(model: model, handlers: handlers),
@@ -358,68 +345,6 @@ class _Pane extends ConsumerWidget {
         SizedBox(height: metrics.spacingXs),
         Expanded(child: ProviderListArea(model: model, handlers: handlers)),
       ],
-    );
-  }
-}
-
-/// The servers of every provider that match the query, by ping, each country
-/// under its head and each row naming its provider where the protocol stands.
-class _Results extends ConsumerWidget {
-  const _Results({
-    required this.groups,
-    required this.query,
-    required this.model,
-    required this.handlers,
-    required this.rankedByPing,
-  });
-
-  final List<ServerGroup> groups;
-  final String query;
-  final ProviderServersModel model;
-  final ProviderServersHandlers handlers;
-  final RankedByPing rankedByPing;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final metrics = context.tokens.metrics;
-    final (:ranked, :groupOf) = serversMatchingEverywhere(
-      groups,
-      query,
-      rankedByPing,
-    );
-    if (ranked.isEmpty) {
-      return Center(
-        child: EmptyState(
-          title: context.t.serverSelection.noResults,
-          mode: context.shellMode,
-        ),
-      );
-    }
-
-    final rowsOf = {
-      for (final group in groupOf.values.toSet())
-        group.key: ProviderServerRows.watch(
-          ref,
-          model: model,
-          handlers: handlers,
-          group: group,
-          namesProvider: true,
-        ),
-    };
-
-    return CountryServerList(
-      layout: CountryListLayout(
-        countries: countriesOf(ranked, Localizations.localeOf(context)),
-        scale: metrics.scale,
-        rowHeight: serverRowExtent(context),
-        headHeight: CountryHead.listHeightIn(context),
-      ),
-      controller: handlers.listScroll,
-      rowBuilder:
-          (context, server) =>
-              rowsOf[groupOf[server.id]!.key]!.row(context, ref, server),
-      room: 0,
-      physics: const AlwaysScrollableScrollPhysics(),
     );
   }
 }

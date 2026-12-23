@@ -266,6 +266,14 @@ components and the containers, and this file does not repeat them.
   pane's facts, its Update and Ping all running, and its empty pool are `pool_pane.dart`'s, which `TvHome` draws from too;
   the numbers the two grids share (the band, a tile's height and gap, the fade, the thumb, the gutter, the column gap) are
   `TvLayout`'s, which `TabletLayout` reads.
+  Its pane has the search, which the television has not (`OpenTileSearchField`, under the head): inside the open provider
+  (`serversMatchingIn`, `ProviderListArea.found`), and on Auto's tile across every server (`EveryServerResults`, which the
+  desktop's Home with Play draws too; a pick there opens its provider only once it is accepted, `pickFoundServer`). The shell
+  keeps the page's size under the keyboard, so while the field is typed in over it the shelf and the head are hidden, out of the
+  focus order too, and the lists end above the keyboard. The list is built by `TabletHome` and handed down whole: `_Main` reads
+  the keyboard's inset, which changes on every frame of its climb, and must not filter or rank again. In a short window the
+  list keeps two rows, and the head, the warning, the search and Auto scroll in the room left over it. The lead and the main column are
+  separate traversal groups, or Connect takes turns with the rows by height.
   `TabletShell` is the band (the logo over the lead, the F5 pill inline, Add, QR and `HeaderBell`) above a `TabletPage`, and
   seats the right drawer between the status bar and the keyboard (`ContainerRegionInset`, TB15). The shelf's row bleeds to the
   screen's edge over the page's padding, and its thumb floats under the tiles, taking no room (`TabletShelf`).
@@ -1215,7 +1223,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 
 - **No Home feature lives in one Home only.** What Home shows of a provider's servers (the head and its actions, Auto, the
   countries, the server rows, the star, the long-press menu, the update and ping runs, the search, the empty pool) is built once,
-  in `provider_servers.dart` (`ProviderServersState`, which also holds the search text and drops it when another provider opens) and
+  in `provider_servers.dart` (`ProviderServersState`, which also holds the search's text: one controller that the field draws and the list is filtered by,
+  replaced by an empty one when the open tile changes, however it changed) and
   the parts it draws from (`PoolPaneHead`, `ProviderListArea` with `CountryServerList` and the countries column, `ShelfTile`,
   `ServerChoiceRow`, `pool_pane.dart`), and every Home
   that lists servers draws from them: the television's, the tablet's, Home with Play's. A fact of the head that does not fit its
@@ -1260,7 +1269,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `ProviderListArea` with the servers at the pointer's density (`ServerRowEnd.pointer`, read off
   `isDesktopScope`: the ★ and the pulse that pings this server come up under the cursor; no ⋮,
   the options are on a right click). A search
-  (`_allQuery`, held by `PlayHome`, apart from the phone's search inside a provider) replaces the right side with its results by
+  (`_allText`, held by `PlayHome`, apart from the phone's search inside a provider) replaces the right side with its results by
   country, a row naming its provider; a click on a result picks the server, opens its provider and clears the search, and so does a
   click on a provider in the tree. Ctrl+F (Cmd+F) puts the caret in the search (`GlitchSearchController.focus`) and Esc clears it: `CallbackShortcuts`
   over a `FocusScope`, which keeps focus that leaves the field inside the page.

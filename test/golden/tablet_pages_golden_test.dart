@@ -241,7 +241,8 @@ void main() {
         );
         await _pumpSteps(tester);
         await tester.enterText(
-          find.byType(TextField),
+          // The drawer's field, over the Home's search.
+          find.byType(TextField).last,
           'https://spellbox.io/sub/8f3ac91e2b7dasdpja',
         );
         await _pumpSteps(tester);

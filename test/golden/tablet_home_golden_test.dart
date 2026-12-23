@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/ui/glitch_search_field.dart';
+import 'package:glitch/features/home/presentation/tablet/tablet_shelf.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -14,6 +16,7 @@ import '../support/fixtures.dart';
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
 import '../support/tablet_harness.dart';
+import '../support/tv_harness.dart';
 
 // Flow B's Home as K36 draws it, 1280×800 in the two themes. The choice in
 // force is Example VPN's Auto; connected, the tunnel runs through Amsterdam 1.
@@ -119,6 +122,46 @@ void main() {
     );
     await longPress(tester, find.text('Amsterdam 2'));
     expect(find.text(_labels.serverSelection.serverMenu.checkPing), findsOne);
+  });
+
+  // Design golden: TB42 goldens/tablet_home_tb42
+  _frames('tb42', 'a search in the provider over the keyboard', (
+    tester,
+    variant,
+  ) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      connected: true,
+      liveServerId: 11,
+      keyboard: true,
+    );
+    await tester.tap(find.byType(GlitchSearchField));
+    await pumpFrames(tester);
+    await typeOnKeyboard(tester, 'am');
+  });
+
+  // Design golden: TB43 goldens/tablet_home_tb43
+  _frames('tb43', 'a search across every server on Auto', (
+    tester,
+    variant,
+  ) async {
+    await pumpTabletHome(
+      tester,
+      variant: variant,
+      connected: true,
+      liveServerId: 11,
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TabletShelf),
+        matching: find.text(_labels.serverSelection.auto.title),
+      ),
+    );
+    await pumpFrames(tester);
+    await tester.tap(find.byType(GlitchSearchField));
+    await pumpFrames(tester);
+    await typeOnKeyboard(tester, '1');
   });
 
   // The smallest landscape the layout takes: the lead at 240, the countries at

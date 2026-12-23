@@ -16,13 +16,15 @@ class GlitchSearchController {
   void focus() => _field?._focusNode.requestFocus();
 }
 
-/// F2's search over a list. The field owns the text; the caller hears each
-/// change. [controller] empties that text without replacing the field.
+/// F2's search over a list. The field owns the text unless the caller gives it
+/// as [text], and the caller hears each change. [controller] empties that text
+/// without replacing the field.
 class GlitchSearchField extends StatefulWidget {
   const GlitchSearchField({
     required this.placeholder,
     required this.onChanged,
     this.controller,
+    this.text,
     this.compact = false,
     this.enabled = true,
     super.key,
@@ -31,6 +33,10 @@ class GlitchSearchField extends StatefulWidget {
   final String placeholder;
   final ValueChanged<String> onChanged;
   final GlitchSearchController? controller;
+
+  /// The text of a search that outlives its field, so that what the field shows
+  /// is what the caller filters by.
+  final TextEditingController? text;
 
   /// The 32 search of a phone toolbar, where every control of the row has one
   /// height.
@@ -44,8 +50,10 @@ class GlitchSearchField extends StatefulWidget {
 }
 
 class _GlitchSearchFieldState extends State<GlitchSearchField> {
-  final _controller = TextEditingController();
+  late final _ownText = TextEditingController();
   final _focusNode = FocusNode();
+
+  TextEditingController get _text => widget.text ?? _ownText;
 
   @override
   void initState() {
@@ -66,13 +74,13 @@ class _GlitchSearchFieldState extends State<GlitchSearchField> {
   @override
   void dispose() {
     if (widget.controller?._field == this) widget.controller?._field = null;
-    _controller.dispose();
+    if (widget.text == null) _ownText.dispose();
     _focusNode.dispose();
     super.dispose();
   }
 
   void _clear({required bool refocus}) {
-    clearSearchText(_controller, widget.onChanged);
+    clearSearchText(_text, widget.onChanged);
     // The tap that clears lands outside the field, which drops the caret.
     if (refocus) _focusNode.requestFocus();
   }
@@ -82,7 +90,7 @@ class _GlitchSearchFieldState extends State<GlitchSearchField> {
     type: GlitchFieldType.search,
     compact: widget.compact,
     enabled: widget.enabled,
-    controller: _controller,
+    controller: _text,
     focusNode: _focusNode,
     placeholder: widget.placeholder,
     onChanged: widget.onChanged,

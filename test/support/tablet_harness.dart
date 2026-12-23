@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -40,20 +41,26 @@ final tabletClockEpoch = DateTime.utc(2026, 11, 26, 12);
 /// The height of the system keyboard the tablet's frames draw (TB15).
 const tabletKeyboardHeight = 320.0;
 
-/// [child] between the system's bars, with the keyboard up where [keyboard] is.
-Widget betweenTabletBars(Widget child, {bool keyboard = false}) => Builder(
+/// [child] between the system's bars, with the keyboard up where [keyboard] is,
+/// or as high as [keyboardHeight] says, which a test moves frame by frame.
+Widget betweenTabletBars(
+  Widget child, {
+  bool keyboard = false,
+  ValueListenable<double>? keyboardHeight,
+}) => ValueListenableBuilder(
+  valueListenable:
+      keyboardHeight ??
+      AlwaysStoppedAnimation(keyboard ? tabletKeyboardHeight : 0.0),
   builder:
-      (context) => MediaQuery(
+      (context, height, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(
           padding: tabletSystemBars,
           viewPadding: tabletSystemBars,
-          viewInsets:
-              keyboard
-                  ? const EdgeInsets.only(bottom: tabletKeyboardHeight)
-                  : EdgeInsets.zero,
+          viewInsets: EdgeInsets.only(bottom: height),
         ),
-        child: child,
+        child: child!,
       ),
+  child: child,
 );
 
 /// The window of an 800 by 1280 tablet in portrait, where the phone's shell
@@ -86,6 +93,7 @@ Widget tabletShell({
 Future<FakeVpnService> pumpTabletHome(
   WidgetTester tester, {
   List<ProviderWithServers>? groups,
+  Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider>? subscriptions,
   ServerSelection? selection = const SelectedBalancer(ProviderGroupKey(2)),
   ThemeVariant variant = ThemeVariant.dark,
@@ -95,6 +103,7 @@ Future<FakeVpnService> pumpTabletHome(
   bool unread = false,
   bool reduceMotion = false,
   bool keyboard = false,
+  ValueListenable<double>? keyboardHeight,
   ConnectionPhase? phase,
   int? liveServerId,
   Size? size,
@@ -104,6 +113,7 @@ Future<FakeVpnService> pumpTabletHome(
 }) => pumpHomeOver(
   tester,
   groups: groups,
+  groupsStream: groupsStream,
   subscriptions: subscriptions,
   selection: selection,
   variant: variant,
@@ -116,7 +126,11 @@ Future<FakeVpnService> pumpTabletHome(
   db: db,
   extraOverrides: extraOverrides,
   preferences: preferences,
-  root: betweenTabletBars(tabletShell(unread: unread), keyboard: keyboard),
+  root: betweenTabletBars(
+    tabletShell(unread: unread),
+    keyboard: keyboard,
+    keyboardHeight: keyboardHeight,
+  ),
   mode: ShellMode.tablet,
   size: size,
 );

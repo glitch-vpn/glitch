@@ -79,8 +79,12 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   /// The tile whose last Update failed; the warning stays under its head.
   Object? failedUpdateId;
 
-  /// The text of the search inside the open provider.
-  String searchQuery = '';
+  /// The text of the search over the open tile, which its field draws and the
+  /// list is filtered by. A tile that takes the open one's place gets an empty
+  /// one.
+  var _searchText = TextEditingController();
+
+  String get searchQuery => _searchText.text;
 
   /// What stands in the scroll before the list's first head: nothing where the
   /// list is the whole scroll, the page's top block where the list is its
@@ -113,7 +117,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   void initState() {
     super.initState();
     listScroll.addListener(_followList);
-    ref.listenManual(openProviderTileProvider, (_, _) => searchQuery = '');
   }
 
   @override
@@ -121,6 +124,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     listScroll.dispose();
     countryScroll.dispose();
     countryInView.dispose();
+    _searchText.dispose();
     super.dispose();
   }
 
@@ -128,10 +132,11 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
 
   void rename(int? serverId) => setState(() => renamingServerId = serverId);
 
-  void search(String query) => setState(() {
-    searchQuery = query;
-    releaseHeldOrder();
-  });
+  void _search(String _) => setState(releaseHeldOrder);
+
+  /// Shows [id]'s servers on the page.
+  void openTile(Object id) =>
+      ref.read(openProviderTileProvider.notifier).open(id);
 
   /// The country whose head is at the top of the list names the country in view.
   void _followList() {
@@ -177,7 +182,11 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     return false;
   }
 
-  Future<void> pickServer(SavedServer server, Object listed) async {
+  Future<void> pickServer(
+    SavedServer server,
+    Object listed, {
+    VoidCallback? onPicked,
+  }) async {
     await pickThroughDisclosure(
       context,
       ref,
@@ -185,8 +194,14 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         server.id,
         pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
       ),
+      onPicked: onPicked,
     );
   }
+
+  /// Picks a server found across the providers and, once the pick is accepted,
+  /// opens the provider it was found in.
+  Future<void> pickFoundServer(SavedServer server, Object listed) =>
+      pickServer(server, listed, onPicked: () => openTile(listed));
 
   Future<void> pickAuto(Object listed) async {
     await pickThroughDisclosure(context, ref, switch (listed) {
@@ -223,6 +238,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     pingAll: pingAll,
     pickAuto: pickAuto,
     pickServer: pickServer,
+    pickFoundServer: pickFoundServer,
+    openTile: openTile,
+    searchText: _searchText,
+    onSearch: _search,
     refreshEverySubscription:
         () => refreshEverySubscription(context, _controller),
     rename: rename,
@@ -242,6 +261,20 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   /// theme's colours and the locale's words, and the layout bakes the row
   /// height and the locale.
   ProviderServersModel buildModel(
+    BuildContext context,
+    List<ServerGroup> ordered,
+  ) {
+    final next = _modelOf(context, ordered);
+    if (model case final last? when last.openId != next.openId) {
+      final left = _searchText;
+      _searchText = TextEditingController();
+      // The field of the tile that was open holds it until this frame is built.
+      WidgetsBinding.instance.addPostFrameCallback((_) => left.dispose());
+    }
+    return model = next;
+  }
+
+  ProviderServersModel _modelOf(
     BuildContext context,
     List<ServerGroup> ordered,
   ) {
@@ -273,7 +306,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     if (sameFacts &&
         home.selection == _cachedSelection &&
         stored == _cachedStored) {
-      return model = cached;
+      return cached;
     }
 
     if (sameFacts) {
@@ -302,7 +335,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         textScaler,
         locale,
       );
-      return model = next;
+      return next;
     }
 
     final tiles = shelfTiles(
@@ -333,7 +366,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       textScaler,
       locale,
     );
-    return model = next;
+    return next;
   }
 
   ServerGroup? _groupOf(List<ServerGroup> ordered, Object openId) =>
@@ -430,6 +463,10 @@ class ProviderServersHandlers {
     required this.pingAll,
     required this.pickAuto,
     required this.pickServer,
+    required this.pickFoundServer,
+    required this.openTile,
+    required this.searchText,
+    required this.onSearch,
     required this.refreshEverySubscription,
     required this.rename,
     required this.renamingServerId,
@@ -445,6 +482,15 @@ class ProviderServersHandlers {
   final Future<void> Function(Object listed) pingAll;
   final Future<void> Function(Object listed) pickAuto;
   final Future<void> Function(SavedServer server, Object listed) pickServer;
+
+  /// Picks a result of a search across the providers and opens its provider.
+  final Future<void> Function(SavedServer server, Object listed)
+  pickFoundServer;
+  final ValueChanged<Object> openTile;
+
+  /// The text of the open tile's search, and what hears each change of it.
+  final TextEditingController searchText;
+  final ValueChanged<String> onSearch;
   final Future<void> Function() refreshEverySubscription;
 
   /// Opens the rename of a server's row, or closes it with null.
@@ -458,24 +504,6 @@ class ProviderServersHandlers {
   final ScrollController listScroll;
   final ScrollController countryScroll;
   final ValueListenable<String?> countryInView;
-
-  ProviderServersHandlers copyWith({
-    Future<void> Function(SavedServer server, Object listed)? pickServer,
-  }) => ProviderServersHandlers(
-    update: update,
-    pingAll: pingAll,
-    pickAuto: pickAuto,
-    pickServer: pickServer ?? this.pickServer,
-    refreshEverySubscription: refreshEverySubscription,
-    rename: rename,
-    renamingServerId: renamingServerId,
-    failedUpdateId: failedUpdateId,
-    scrollToCountry: scrollToCountry,
-    onUserScroll: onUserScroll,
-    listScroll: listScroll,
-    countryScroll: countryScroll,
-    countryInView: countryInView,
-  );
 }
 
 /// What the page draws, worked out once per build.
@@ -726,7 +754,7 @@ class ProviderServerRows {
     required this.liveServerId,
     required this.switchingTo,
     required this.pingButton,
-    required this.namesProvider,
+    required this.acrossProviders,
     required this.ownerOf,
   });
 
@@ -736,7 +764,7 @@ class ProviderServerRows {
     required ProviderServersHandlers handlers,
     required ServerGroup group,
     bool pingButton = true,
-    bool namesProvider = false,
+    bool acrossProviders = false,
   }) {
     final live = ref.watch(liveConnectionProvider);
     final phase = ref.watch(connectionPhaseProvider);
@@ -768,7 +796,7 @@ class ProviderServerRows {
               : null,
       switchingTo: announced ? home.selectedServerId : null,
       pingButton: pingButton,
-      namesProvider: namesProvider,
+      acrossProviders: acrossProviders,
       ownerOf: {
         for (final member in group.members) member.server.id: member.owner,
       },
@@ -788,9 +816,9 @@ class ProviderServerRows {
   /// and the star.
   final bool pingButton;
 
-  /// The row names the server's provider where its protocol stands, as the
-  /// results of a search across providers do.
-  final bool namesProvider;
+  /// The rows are the results of a search across providers: each names its
+  /// provider where its protocol stands, and a pick opens that provider.
+  final bool acrossProviders;
 
   /// Each member's owner, built once for the list rather than once per row.
   final Map<int, ConfigProvider> ownerOf;
@@ -808,7 +836,7 @@ class ProviderServerRows {
       transport: server.transport,
       countryCode: server.countryCode,
       provider:
-          namesProvider || group.kind.namesOwnerOnRows
+          acrossProviders || group.kind.namesOwnerOnRows
               ? providerDisplayName(translations, ownerOf[server.id]!)
               : null,
       serverId: server.id,
@@ -842,7 +870,12 @@ class ProviderServerRows {
         renameServer(context, ref, server.id, name);
       },
       onRenameCancelled: () => handlers.rename(null),
-      onTap: () => unawaited(handlers.pickServer(server, group.key)),
+      onTap:
+          () => unawaited(
+            acrossProviders
+                ? handlers.pickFoundServer(server, group.key)
+                : handlers.pickServer(server, group.key),
+          ),
     );
   }
 }
@@ -899,7 +932,6 @@ class ProviderTopBlock extends StatelessWidget {
     required this.model,
     required this.handlers,
     required this.searching,
-    required this.onSearch,
     required this.onPick,
     required this.pickOpen,
     this.actions = PaneActions.icons,
@@ -912,7 +944,6 @@ class ProviderTopBlock extends StatelessWidget {
 
   /// The search inside the provider holds text, so Auto gives way to results.
   final bool searching;
-  final ValueChanged<String> onSearch;
   final VoidCallback onPick;
   final bool pickOpen;
   final PaneActions actions;
@@ -937,12 +968,10 @@ class ProviderTopBlock extends StatelessWidget {
         if (handlers.failedUpdateId == model.openId)
           GlitchContentWarning(text: translations.subscription.updateFailed),
         if (group != null && group.servers.isNotEmpty)
-          GlitchSearchField(
+          OpenTileSearchField(
             key: ValueKey(model.openId),
-            placeholder: translations.serverSelection.search.inProvider(
-              provider: serverGroupTitle(translations, group),
-            ),
-            onChanged: onSearch,
+            model: model,
+            handlers: handlers,
           ),
         if (!searching && providerOffersAuto(model))
           ProviderAutoRow(
@@ -951,6 +980,40 @@ class ProviderTopBlock extends StatelessWidget {
             trailingWidth: autoTrailingWidth,
           ),
       ],
+    );
+  }
+}
+
+/// The search over the open tile's servers: inside a provider, or across every
+/// server on Auto's tile. A tile with no server to search has none. The caller
+/// keys it by [ProviderServersModel.openId], so a tile's caret and focus are its
+/// own, as its text is.
+class OpenTileSearchField extends StatelessWidget {
+  const OpenTileSearchField({
+    required this.model,
+    required this.handlers,
+    super.key,
+  });
+
+  final ProviderServersModel model;
+  final ProviderServersHandlers handlers;
+
+  @override
+  Widget build(BuildContext context) {
+    final translations = context.t;
+    final search = translations.serverSelection.search;
+    final group = model.openGroup;
+
+    if (model.openServers.isEmpty) return const SizedBox.shrink();
+    return GlitchSearchField(
+      placeholder:
+          group == null
+              ? search.allServers
+              : search.inProvider(
+                provider: serverGroupTitle(translations, group),
+              ),
+      text: handlers.searchText,
+      onChanged: handlers.onSearch,
     );
   }
 }

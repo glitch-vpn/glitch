@@ -25,7 +25,6 @@ class PlayHomePortrait extends StatelessWidget {
     required this.model,
     required this.handlers,
     required this.query,
-    required this.onSearch,
     required this.rankedByPing,
     required this.pickOpen,
     required this.onPick,
@@ -37,7 +36,6 @@ class PlayHomePortrait extends StatelessWidget {
 
   /// The text of the search inside the open provider.
   final String query;
-  final ValueChanged<String> onSearch;
 
   /// The page's held order of a list's servers.
   final RankedByPing rankedByPing;
@@ -83,7 +81,6 @@ class PlayHomePortrait extends StatelessWidget {
                   model: model,
                   handlers: handlers,
                   searching: searching,
-                  onSearch: onSearch,
                   onPick: onPick,
                   pickOpen: pickOpen,
                   actions: PaneActions.labelled,

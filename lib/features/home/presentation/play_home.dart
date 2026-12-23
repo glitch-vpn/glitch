@@ -59,9 +59,9 @@ class _PlayHomeState extends ConsumerState<PlayHome>
   /// The providers' sheet is up, which the head's arrow shows.
   bool _pickOpen = false;
 
-  /// The desktop's search across every server: its text, and the field it
-  /// clears and takes the caret in.
-  String _allQuery = '';
+  /// The desktop's search across every server: its text, which its field draws
+  /// and the results are filtered by, and what clears it and puts the caret in.
+  final _allText = TextEditingController();
   final _allSearch = GlitchSearchController();
 
   /// Names the page's top block, which stands in the scroll before the first
@@ -71,10 +71,20 @@ class _PlayHomeState extends ConsumerState<PlayHome>
   @override
   double get listLeadingExtent => _heightOf(_topKey);
 
-  void _searchAll(String query) => setState(() {
-    _allQuery = query;
-    releaseHeldOrder();
-  });
+  @override
+  void dispose() {
+    _allText.dispose();
+    super.dispose();
+  }
+
+  void _searchAll(String _) => setState(releaseHeldOrder);
+
+  /// The provider opens in the place of the desktop's results.
+  @override
+  void openTile(Object id) {
+    _allSearch.clear(refocus: false);
+    super.openTile(id);
+  }
 
   Future<void> _pick() async {
     setState(() => _pickOpen = true);
@@ -132,7 +142,6 @@ class _PlayHomeState extends ConsumerState<PlayHome>
               topKey: _topKey,
               leadingExtent: () => listLeadingExtent,
               query: searchQuery,
-              onSearch: search,
               rankedByPing: rankedByPing,
               pickOpen: _pickOpen,
               onPick: () => unawaited(_pick()),
@@ -142,7 +151,6 @@ class _PlayHomeState extends ConsumerState<PlayHome>
         model: model,
         handlers: handlers,
         query: searchQuery,
-        onSearch: search,
         rankedByPing: rankedByPing,
         pickOpen: _pickOpen,
         onPick: () => unawaited(_pick()),
@@ -151,7 +159,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
         groups: loaded,
         model: model,
         handlers: handlers,
-        query: _allQuery,
+        searchText: _allText,
         searchController: _allSearch,
         onSearch: _searchAll,
         rankedByPing: rankedByPing,
@@ -170,7 +178,6 @@ class _PlayPage extends ConsumerWidget {
     required this.topKey,
     required this.leadingExtent,
     required this.query,
-    required this.onSearch,
     required this.rankedByPing,
     required this.pickOpen,
     required this.onPick,
@@ -190,7 +197,6 @@ class _PlayPage extends ConsumerWidget {
 
   /// The text of the search inside the open provider.
   final String query;
-  final ValueChanged<String> onSearch;
 
   /// The page's held order of a list's servers.
   final RankedByPing rankedByPing;
@@ -240,7 +246,6 @@ class _PlayPage extends ConsumerWidget {
                   model: model,
                   handlers: handlers,
                   searching: searching,
-                  onSearch: onSearch,
                   onPick: onPick,
                   pickOpen: pickOpen,
                 ),
