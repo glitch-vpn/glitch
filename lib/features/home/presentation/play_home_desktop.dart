@@ -6,11 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/choice_rows.dart';
-import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -134,7 +131,7 @@ class PlayHomeDesktop extends ConsumerWidget {
                     Expanded(
                       child:
                           _searching
-                              ? _Results(
+                              ? EveryServerResults(
                                 groups: groups,
                                 query: query,
                                 model: model,
@@ -358,68 +355,6 @@ class _Pane extends ConsumerWidget {
         SizedBox(height: metrics.spacingXs),
         Expanded(child: ProviderListArea(model: model, handlers: handlers)),
       ],
-    );
-  }
-}
-
-/// The servers of every provider that match the query, by ping, each country
-/// under its head and each row naming its provider where the protocol stands.
-class _Results extends ConsumerWidget {
-  const _Results({
-    required this.groups,
-    required this.query,
-    required this.model,
-    required this.handlers,
-    required this.rankedByPing,
-  });
-
-  final List<ServerGroup> groups;
-  final String query;
-  final ProviderServersModel model;
-  final ProviderServersHandlers handlers;
-  final RankedByPing rankedByPing;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final metrics = context.tokens.metrics;
-    final (:ranked, :groupOf) = serversMatchingEverywhere(
-      groups,
-      query,
-      rankedByPing,
-    );
-    if (ranked.isEmpty) {
-      return Center(
-        child: EmptyState(
-          title: context.t.serverSelection.noResults,
-          mode: context.shellMode,
-        ),
-      );
-    }
-
-    final rowsOf = {
-      for (final group in groupOf.values.toSet())
-        group.key: ProviderServerRows.watch(
-          ref,
-          model: model,
-          handlers: handlers,
-          group: group,
-          namesProvider: true,
-        ),
-    };
-
-    return CountryServerList(
-      layout: CountryListLayout(
-        countries: countriesOf(ranked, Localizations.localeOf(context)),
-        scale: metrics.scale,
-        rowHeight: serverRowExtent(context),
-        headHeight: CountryHead.listHeightIn(context),
-      ),
-      controller: handlers.listScroll,
-      rowBuilder:
-          (context, server) =>
-              rowsOf[groupOf[server.id]!.key]!.row(context, ref, server),
-      room: 0,
-      physics: const AlwaysScrollableScrollPhysics(),
     );
   }
 }

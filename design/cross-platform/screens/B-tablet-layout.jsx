@@ -1,13 +1,15 @@
-// Area: tablet | TB1–TB17, TB20–TB33, TB37–TB39, TB41 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
+// Area: tablet | TB1–TB17, TB20–TB33, TB37–TB39, TB41–TB43 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
 // list and its detail with the drawer for every sheet, the portrait home in the phone's shell and the small landscape.
 // Built from K36 and Home's TV parts (K33) at touch density. As on the TV, the choice in force is Example VPN's Auto;
 // connected, the tunnel runs through its node Amsterdam 1.
 
-// Home's main column: the open tile's head with the provider's ⋮, and its servers beside the countries column.
+// Home's main column: the open tile's head with the provider's ⋮, the search inside it (K42's field) and its servers
+// beside the countries column.
 function TabletHomeList({ connected = null, head = {}, list = {}, area = {} }) {
   return (
     <>
       <TabletHead name="Example VPN" facts={<SubscriptionFacts updating={head.busy === 'update'} />} {...head} />
+      <ProviderSearch />
       <TvListArea {...area}>
         <TvServerList connected={connected} {...list} />
       </TvListArea>
@@ -59,6 +61,7 @@ XP.screens.TB3 = () => (
 XP.screens.TB4 = () => (
   <TabletHome state="connected" open="favourites">
     <TvPaneHead name="Favourites" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>4 servers</span>} />
+    <ProviderSearch provider="Favourites" />
     <TvListArea columns={false} auto={TV_FAVOURITES_AUTO}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {TV_FAVOURITES.map((s) => (
@@ -73,6 +76,7 @@ XP.screens.TB4 = () => (
 XP.screens.TB5 = () => (
   <TabletHome state="connected" open="auto">
     <TvPaneHead name="Auto" update="Update all" facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>Balancing across 142 servers</span>} />
+    <Field type="search" placeholder="Search all servers" />
     <TvListArea columns={false} end>
       <div style={{ flex: 1, minWidth: 0 }}>
         <TvAutoRow />
@@ -207,7 +211,7 @@ XP.screens.TB15 = () => (
 XP.screens.TB16 = () => <TabletPortraitHome state="connected" />;
 
 // TB17 the smallest landscape the layout takes, 960 × 600: the lead at 240 with the mascot at D 168, the countries
-// at 160; the list keeps Auto and about four servers.
+// at 160; the list keeps Auto and about two servers.
 XP.screens.TB17 = () => (
   <TabletHome width={TABLET_COMPACT.width} state="connected">
     <TabletHomeList connected="Amsterdam 1" />
@@ -324,4 +328,23 @@ XP.screens.TB33 = () => (
       </TabletHome>
     </ConnectLookOn>
   </ReduceMotionOn>
+);
+
+// TB42 (#69) the search inside the open provider, typed: the keyboard is up, the shelf and the head give their room to
+// the results, the flat list by ping of K42; the field's placeholder names the provider once it is cleared.
+XP.screens.TB42 = () => (
+  <TabletHome state="connected" keyboard typing>
+    <ProviderSearch query={PROVIDER_RESULTS.query} />
+    <SearchResults rows={PROVIDER_RESULTS.rows} selected="Amsterdam 1" />
+  </TabletHome>
+);
+
+// TB43 (#69) the Auto tile, where every provider is chosen: its field searches every server, and the results, by country
+// with the provider in each row, stand in Auto's place.
+XP.screens.TB43 = () => (
+  <TabletHome state="connected" open="auto">
+    <TvPaneHead name="Auto" update="Update all" facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>Balancing across 142 servers</span>} />
+    <Field type="search" state="filled" value={ALL_RESULTS_QUERY} placeholder="Search all servers" />
+    <SearchResults countries={ALL_RESULTS} />
+  </TabletHome>
 );

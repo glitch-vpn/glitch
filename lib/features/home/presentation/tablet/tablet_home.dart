@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,77 +59,51 @@ class _TabletHomeState extends ConsumerState<TabletHome>
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: tablet.gutter,
       children: [
-        SizedBox(
-          width: tablet.lead,
-          child: Center(
-            child: HomeHero(
-              dimmed: empty,
-              animate: widget.animate,
-              slotWidth: tablet.mascotWidth,
-              width: tablet.lead,
-              onChooseServer: selectEveryProvider,
-              onAddConfig: widget.onAddConfig,
+        // Each column is walked whole: the hero's Connect stands beside the
+        // main column's rows, which would take turns with it by height.
+        FocusTraversalGroup(
+          child: SizedBox(
+            width: tablet.lead,
+            child: Center(
+              child: HomeHero(
+                dimmed: empty,
+                animate: widget.animate,
+                slotWidth: tablet.mascotWidth,
+                width: tablet.lead,
+                onChooseServer: selectEveryProvider,
+                onAddConfig: widget.onAddConfig,
+              ),
             ),
           ),
         ),
         Expanded(
-          child:
-              empty
-                  ? Center(
-                    child: EmptyState(
-                      title: context.t.home.empty.title,
-                      description: context.t.home.empty.description,
-                      actionLabel: context.t.home.empty.action,
-                      mode: ShellMode.tablet,
-                      onAction: widget.onAddConfig,
-                    ),
-                  )
-                  : settled && model != null
-                  ? _Main(
-                    model: model,
-                    handlers: handlers,
-                    countryWidth: tablet.countryWidth,
-                  )
-                  : switch (groups.error) {
-                    final Object error => Center(
-                      child: StoreFailureCard(error: error),
-                    ),
-                    null => const SizedBox.shrink(),
-                  },
-        ),
-      ],
-    );
-  }
-}
-
-/// The shelf, and under it the open tile's head and servers.
-class _Main extends ConsumerWidget {
-  const _Main({
-    required this.model,
-    required this.handlers,
-    required this.countryWidth,
-  });
-
-  final ProviderServersModel model;
-  final ProviderServersHandlers handlers;
-  final double countryWidth;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: TabletLayout.of(context).edge,
-      children: [
-        TabletShelf(
-          tiles: model.tiles,
-          openId: model.openId,
-          onOpen: ref.read(openProviderTileProvider.notifier).open,
-        ),
-        Expanded(
-          child: _Pane(
-            model: model,
-            handlers: handlers,
-            countryWidth: countryWidth,
+          child: FocusTraversalGroup(
+            child:
+                empty
+                    ? Center(
+                      child: EmptyState(
+                        title: context.t.home.empty.title,
+                        description: context.t.home.empty.description,
+                        actionLabel: context.t.home.empty.action,
+                        mode: ShellMode.tablet,
+                        onAction: widget.onAddConfig,
+                      ),
+                    )
+                    : settled && model != null
+                    ? _Main(
+                      model: model,
+                      handlers: handlers,
+                      countryWidth: tablet.countryWidth,
+                      query: searchQuery,
+                      onSearch: search,
+                      rankedByPing: rankedByPing,
+                    )
+                    : switch (groups.error) {
+                      final Object error => Center(
+                        child: StoreFailureCard(error: error),
+                      ),
+                      null => const SizedBox.shrink(),
+                    },
           ),
         ),
       ],
@@ -135,38 +111,154 @@ class _Main extends ConsumerWidget {
   }
 }
 
-/// The open tile's head, its warning, its Auto and its servers.
-class _Pane extends StatelessWidget {
-  const _Pane({
+/// The shelf, and under it the open tile's head, search and servers.
+///
+/// The shell keeps the page's size under the system keyboard, so while the
+/// search is typed in, the shelf and the head give their room to the results
+/// and the lists end above the keyboard. They stay until the keyboard is down,
+/// also when a press on a result has already taken the caret.
+class _Main extends ConsumerStatefulWidget {
+  const _Main({
     required this.model,
     required this.handlers,
     required this.countryWidth,
+    required this.query,
+    required this.onSearch,
+    required this.rankedByPing,
   });
 
   final ProviderServersModel model;
   final ProviderServersHandlers handlers;
   final double countryWidth;
+  final String query;
+  final ValueChanged<String> onSearch;
+  final RankedByPing rankedByPing;
+
+  @override
+  ConsumerState<_Main> createState() => _MainState();
+}
+
+class _MainState extends ConsumerState<_Main> {
+  bool _searchFocused = false;
+  bool _typing = false;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final translations = context.t;
-    final id = model.openId;
+    final tablet = TabletLayout.of(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    _typing = keyboard > 0 && (_typing || _searchFocused);
+    final covered =
+        _typing
+            ? math.max(
+              0.0,
+              keyboard - MediaQuery.viewPaddingOf(context).bottom - tablet.edge,
+            )
+            : 0.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProviderPaneHead(
-          model: model,
-          handlers: handlers,
-          actions: PaneActions.labelled,
+        Offstage(
+          offstage: _typing,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: tablet.edge),
+            child: TabletShelf(
+              tiles: widget.model.tiles,
+              openId: widget.model.openId,
+              onOpen: ref.read(openProviderTileProvider.notifier).open,
+            ),
+          ),
         ),
-        SizedBox(height: tokens.metrics.spacingSm),
-        if (handlers.failedUpdateId == id) ...[
-          GlitchContentWarning(text: translations.subscription.updateFailed),
+        Expanded(
+          child: _Pane(
+            model: widget.model,
+            handlers: widget.handlers,
+            countryWidth: widget.countryWidth,
+            query: widget.query,
+            onSearch: widget.onSearch,
+            onSearchFocus:
+                (focused) => setState(() => _searchFocused = focused),
+            rankedByPing: widget.rankedByPing,
+            typing: _typing,
+            covered: covered,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The open tile's head, its warning, its search, its Auto and its servers, or
+/// the search's results in their place.
+class _Pane extends ConsumerWidget {
+  const _Pane({
+    required this.model,
+    required this.handlers,
+    required this.countryWidth,
+    required this.query,
+    required this.onSearch,
+    required this.onSearchFocus,
+    required this.rankedByPing,
+    required this.typing,
+    required this.covered,
+  });
+
+  final ProviderServersModel model;
+  final ProviderServersHandlers handlers;
+  final double countryWidth;
+  final String query;
+  final ValueChanged<String> onSearch;
+  final ValueChanged<bool> onSearchFocus;
+  final RankedByPing rankedByPing;
+
+  /// The search is typed in over the keyboard: the head gives up its room.
+  final bool typing;
+
+  /// How much of the page's foot the keyboard covers.
+  final double covered;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final translations = context.t;
+    final id = model.openId;
+    final group = model.openGroup;
+    final searching = query.trim().isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Offstage(
+          offstage: typing,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ProviderPaneHead(
+                model: model,
+                handlers: handlers,
+                actions: PaneActions.labelled,
+              ),
+              SizedBox(height: tokens.metrics.spacingSm),
+              if (handlers.failedUpdateId == id) ...[
+                GlitchContentWarning(
+                  text: translations.subscription.updateFailed,
+                ),
+                SizedBox(height: tokens.metrics.spacingSm),
+              ],
+            ],
+          ),
+        ),
+        if (model.openServers.isNotEmpty) ...[
+          Focus(
+            key: ValueKey(id),
+            canRequestFocus: false,
+            skipTraversal: true,
+            onFocusChange: onSearchFocus,
+            child: OpenTileSearchField(model: model, onChanged: onSearch),
+          ),
           SizedBox(height: tokens.metrics.spacingSm),
         ],
-        if (providerOffersAuto(model)) ...[
+        if (!searching && providerOffersAuto(model)) ...[
           ProviderAutoRow(
             model: model,
             handlers: handlers,
@@ -175,11 +267,33 @@ class _Pane extends StatelessWidget {
           SizedBox(height: tokens.metrics.listGap),
         ],
         Expanded(
-          child: ProviderListArea(
-            model: model,
-            handlers: handlers,
-            countryWidth: countryWidth,
-          ),
+          child:
+              searching && group == null
+                  ? EveryServerResults(
+                    groups: model.groups.values.toList(),
+                    query: query,
+                    model: model,
+                    handlers: handlers.copyWith(
+                      pickServer: (server, listed) async {
+                        await handlers.pickServer(server, listed);
+                        ref
+                            .read(openProviderTileProvider.notifier)
+                            .open(listed);
+                      },
+                    ),
+                    rankedByPing: rankedByPing,
+                    bottomRoom: covered,
+                  )
+                  : ProviderListArea(
+                    model: model,
+                    handlers: handlers,
+                    countryWidth: countryWidth,
+                    bottomRoom: covered,
+                    found:
+                        searching && group != null
+                            ? serversMatchingIn(group, query, rankedByPing)
+                            : null,
+                  ),
         ),
       ],
     );

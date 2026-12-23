@@ -3957,6 +3957,20 @@
         "light": "test/golden/goldens/tablet_info_tb41_light.png"
       }
     },
+    "TB42": {
+      "status": "built test/golden/goldens/tablet_home_tb42_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb42_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb42_light.png"
+      }
+    },
+    "TB43": {
+      "status": "built test/golden/goldens/tablet_home_tb43_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb43_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb43_light.png"
+      }
+    },
     "TB6": {
       "status": "built test/golden/goldens/tablet_home_tb6_dark.png",
       "images": {

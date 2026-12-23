@@ -38,7 +38,7 @@ Status: approved 2026-12-01 B-0477
   head and its servers, with the country column. Nothing slides away: the shelf and the head stay, and the list
   and the country column each scroll on their own — a finger reaches the shelf from anywhere, so nothing is
   gained by hiding it (on TV it slid off to give the list height under the D-pad). At a height of 800 the list
-  holds about seven rows.
+  holds about six rows.
 - The shelf scrolls on a swipe. A tile is 152 × 72 (140 on TV): in a column of 888 five tiles sit whole and a
   sixth is cut about in half, into the fade at the screen's edge — that is what says there are more. The
   scroller under the shelf shows only while the row moves under the finger, like the system scrollbar (TB8);
@@ -50,6 +50,16 @@ Status: approved 2026-12-01 B-0477
   every subscription, as on the phone (K10, K11): the indicator circle above the list, under the head. An empty
   Home (K3): the mascot at 60% and not pressable, the empty state with «Add configuration» in main, no shelf
   (TB9).
+
+## Search (TB42, TB43)
+
+- The F2 search under the open tile's head, as on the phone (K42): «Search in <provider>» inside a provider,
+  «Search all servers» on the Auto tile, where no provider is chosen. A query hides Auto and the countries column;
+  a provider's results are a flat list by ping, every server's stand by country with the provider in each row. A
+  tap on a result there picks the server and opens its provider with an empty search. A tile with no server has
+  no field.
+- While the field is typed in over the system keyboard the shelf and the head give their room to the results,
+  which end above the keyboard; both come back when the keyboard is down. The page itself keeps its size (TB15).
 
 ## A server row, Favourites and ping
 
@@ -78,7 +88,7 @@ Status: approved 2026-12-01 B-0477
   row at rest; on a tablet the band also holds Add, QR and the bell, and the top has nowhere else for them:
   the shelf runs to the screen's edge, the head holds Update, Ping all and ⋮, and on Android the bell and Add
   stand at the top right. A band above main would stay for three icons, and the list would gain no row; the
-  list here does not slide away anyway and holds about seven rows at 800. The grid is the same as TV (lead and
+  list here does not slide away anyway and holds about six rows at 800. The grid is the same as TV (lead and
   main; B-0478 builds it with one code), and where the pill sits is a parameter of the layout.
 - Rejected: the phone's pill at the bottom — it hangs over the list's last rows and the end of the country
   column, and in landscape the bottom centre sits between the palms, farthest from the thumbs; a desktop rail

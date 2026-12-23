@@ -14,6 +14,7 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
 | row | size | frames |
 |---|---|---|
 | Home, landscape | 1280 × 800 | TB1–TB10 |
+| Home, search (#69, approved 2026-12-23): under the head, inside the provider or across every server on Auto; over the keyboard the shelf and the head give way | 1280 × 800 | TB42, TB43 |
 | Settings, Info and containers | 1280 × 800 | TB11–TB15, TB24 |
 | portrait | 800 × 1280 | TB16 |
 | small landscape | 960 × 600 | TB17, TB25 |
@@ -57,7 +58,7 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
   of tiles, the open tile's head and its servers with the countries column. Nothing scrolls away: the shelf
   and the head stand, and the list and the countries column scroll each on its own — a finger reaches the
   shelf from anywhere, so there is no reason to hide it (on the TV it went away to give height to the list
-  under the D-pad). At 800 high the list holds about seven rows. The shelf is swiped. The tile is 152 × 72
+  under the D-pad). At 800 high the list holds about six rows. The shelf is swiped. The tile is 152 × 72
   (140 on the TV): in the 888 column five tiles whole and the sixth cut about half into the fade at the
   screen's edge — that is what says there is more. The thumb under the shelf shows only while the row moves
   under a finger, like the system scrollbar (TB8); at rest there is none. There is no «+» tile: Add and QR
@@ -90,7 +91,7 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
   the band holds Add, QR and the bell too and they have nowhere else to stand at the top: the shelf runs to
   the screen's edge, the head is taken by Update, Ping all and ⋮, and on Android the bell and Add stand at
   the top right. A band over main would stay for three glyphs and the list would gain no row; and the list
-  here does not go away and holds about seven rows at 800. The TV's grid is the same (lead and main, B-0478
+  here does not go away and holds about six rows at 800. The TV's grid is the same (lead and main, B-0478
   builds it from one code), the pill's place is a layout parameter. Rejected: the phone's bottom pill (it
   hangs over the last rows of the list and the end of the countries column, and in landscape the bottom of
   the centre is between the palms, farthest from the big thumbs); the desktop's rail sized for touch (56,

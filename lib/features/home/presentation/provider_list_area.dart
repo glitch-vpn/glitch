@@ -12,8 +12,10 @@ import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import 'country_server_list.dart';
+import 'held_server_order.dart';
 import 'pool_pane.dart';
 import 'provider_servers.dart';
 import 'shelf_tiles.dart';
@@ -182,6 +184,77 @@ class _PullToRefresh extends StatelessWidget {
                       ),
                     ),
               ),
+    );
+  }
+}
+
+/// The servers of every provider that match the query, by ping, each country
+/// under its head and each row naming its provider where the protocol stands.
+class EveryServerResults extends ConsumerWidget {
+  const EveryServerResults({
+    required this.groups,
+    required this.query,
+    required this.model,
+    required this.handlers,
+    required this.rankedByPing,
+    this.bottomRoom = 0,
+    super.key,
+  });
+
+  final List<ServerGroup> groups;
+  final String query;
+  final ProviderServersModel model;
+  final ProviderServersHandlers handlers;
+  final RankedByPing rankedByPing;
+
+  /// What covers the page's foot: a bar floating over it, or the keyboard.
+  final double bottomRoom;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metrics = context.tokens.metrics;
+    final (:ranked, :groupOf) = serversMatchingEverywhere(
+      groups,
+      query,
+      rankedByPing,
+    );
+    if (ranked.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: bottomRoom),
+        child: Center(
+          child: EmptyState(
+            title: context.t.serverSelection.noResults,
+            mode: context.shellMode,
+          ),
+        ),
+      );
+    }
+
+    final rowsOf = {
+      for (final group in groupOf.values.toSet())
+        group.key: ProviderServerRows.watch(
+          ref,
+          model: model,
+          handlers: handlers,
+          group: group,
+          namesProvider: true,
+        ),
+    };
+
+    return CountryServerList(
+      layout: CountryListLayout(
+        countries: countriesOf(ranked, Localizations.localeOf(context)),
+        scale: metrics.scale,
+        rowHeight: serverRowExtent(context),
+        headHeight: CountryHead.listHeightIn(context),
+      ),
+      controller: handlers.listScroll,
+      rowBuilder:
+          (context, server) =>
+              rowsOf[groupOf[server.id]!.key]!.row(context, ref, server),
+      room: 0,
+      physics: const AlwaysScrollableScrollPhysics(),
+      trailing: [SliverToBoxAdapter(child: SizedBox(height: bottomRoom))],
     );
   }
 }

@@ -79,8 +79,14 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   /// The tile whose last Update failed; the warning stays under its head.
   Object? failedUpdateId;
 
-  /// The text of the search inside the open provider.
-  String searchQuery = '';
+  String _query = '';
+
+  /// The tile the search's text was typed over.
+  Object? _searchedTile;
+
+  /// The text of the search over the open tile. A tile that took the open one's
+  /// place has a field of its own, which starts empty.
+  String get searchQuery => _searchedTile == model?.openId ? _query : '';
 
   /// What stands in the scroll before the list's first head: nothing where the
   /// list is the whole scroll, the page's top block where the list is its
@@ -113,7 +119,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   void initState() {
     super.initState();
     listScroll.addListener(_followList);
-    ref.listenManual(openProviderTileProvider, (_, _) => searchQuery = '');
+    ref.listenManual(openProviderTileProvider, (_, _) => _query = '');
   }
 
   @override
@@ -129,7 +135,8 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   void rename(int? serverId) => setState(() => renamingServerId = serverId);
 
   void search(String query) => setState(() {
-    searchQuery = query;
+    _query = query;
+    _searchedTile = model?.openId;
     releaseHeldOrder();
   });
 
@@ -937,11 +944,9 @@ class ProviderTopBlock extends StatelessWidget {
         if (handlers.failedUpdateId == model.openId)
           GlitchContentWarning(text: translations.subscription.updateFailed),
         if (group != null && group.servers.isNotEmpty)
-          GlitchSearchField(
+          OpenTileSearchField(
             key: ValueKey(model.openId),
-            placeholder: translations.serverSelection.search.inProvider(
-              provider: serverGroupTitle(translations, group),
-            ),
+            model: model,
             onChanged: onSearch,
           ),
         if (!searching && providerOffersAuto(model))
@@ -951,6 +956,38 @@ class ProviderTopBlock extends StatelessWidget {
             trailingWidth: autoTrailingWidth,
           ),
       ],
+    );
+  }
+}
+
+/// The search over the open tile's servers: inside a provider, or across every
+/// server on Auto's tile. A tile with no server to search has none, so the
+/// caller keys it by [ProviderServersModel.openId] to start a tile's text empty.
+class OpenTileSearchField extends StatelessWidget {
+  const OpenTileSearchField({
+    required this.model,
+    required this.onChanged,
+    super.key,
+  });
+
+  final ProviderServersModel model;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final translations = context.t;
+    final search = translations.serverSelection.search;
+    final group = model.openGroup;
+
+    if (model.openServers.isEmpty) return const SizedBox.shrink();
+    return GlitchSearchField(
+      placeholder:
+          group == null
+              ? search.allServers
+              : search.inProvider(
+                provider: serverGroupTitle(translations, group),
+              ),
+      onChanged: onChanged,
     );
   }
 }

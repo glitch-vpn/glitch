@@ -266,6 +266,11 @@ components and the containers, and this file does not repeat them.
   pane's facts, its Update and Ping all running, and its empty pool are `pool_pane.dart`'s, which `TvHome` draws from too;
   the numbers the two grids share (the band, a tile's height and gap, the fade, the thumb, the gutter, the column gap) are
   `TvLayout`'s, which `TabletLayout` reads.
+  Its pane has the search, which the television has not (`OpenTileSearchField`, under the head): inside the open provider
+  (`serversMatchingIn`, `ProviderListArea.found`), and on Auto's tile across every server (`EveryServerResults`, which the
+  desktop's Home with Play draws too). The shell keeps the page's size under the keyboard, so while the field is typed in
+  over it the shelf and the head are offstage and the lists end above the keyboard. The lead and the main column are
+  separate traversal groups, or Connect takes turns with the rows by height.
   `TabletShell` is the band (the logo over the lead, the F5 pill inline, Add, QR and `HeaderBell`) above a `TabletPage`, and
   seats the right drawer between the status bar and the keyboard (`ContainerRegionInset`, TB15). The shelf's row bleeds to the
   screen's edge over the page's padding, and its thumb floats under the tiles, taking no room (`TabletShelf`).

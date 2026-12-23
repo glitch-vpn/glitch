@@ -6,9 +6,10 @@
 
 // Home is the TV's one page at touch density: the hero (TvHero, no logo — the band holds it) in the lead, the shelf
 // and the open tile's head and servers in the main. Nothing scrolls away: the shelf and the head stand, and the
-// list and the countries column each scroll on their own under the head — about seven rows of 56 at 1280 × 800.
+// list and the countries column each scroll on their own under the head — about six rows of 56 at 1280 × 800.
+// `typing` is the search typed in over the keyboard: no shelf.
 // `scroll`, `swiping` and `press` are the shelf's (TvShelf); `empty` is K3's no-servers home.
-function TabletHome({ width = TABLET.width, state = 'disconnected', tiles = TV_TILES, open = 'Example VPN', selected = 'Example VPN', scroll = null, swiping = false, press = null, empty = false, unread = false, overlay, keyboard = false, mode = 'vpn', children }) {
+function TabletHome({ width = TABLET.width, state = 'disconnected', tiles = TV_TILES, open = 'Example VPN', selected = 'Example VPN', scroll = null, swiping = false, press = null, empty = false, unread = false, overlay, keyboard = false, typing = false, mode = 'vpn', children }) {
   return (
     <TabletStage width={width} overlay={overlay} keyboard={keyboard}>
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: TABLET_EDGE }}>
@@ -16,7 +17,7 @@ function TabletHome({ width = TABLET.width, state = 'disconnected', tiles = TV_T
         <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: TABLET_GUTTER }}>
           <TvHero state={state} empty={empty} head={false} mode={mode} />
           <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: TABLET_EDGE }}>
-            {!empty && <TvShelf tiles={tiles} open={open} selected={selected} add={false} scroll={scroll} swiping={swiping} press={press} />}
+            {!empty && !typing && <TvShelf tiles={tiles} open={open} selected={selected} add={false} scroll={scroll} swiping={swiping} press={press} />}
             <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <LiveRowMode.Provider value={mode}>{children}</LiveRowMode.Provider>
             </div>
