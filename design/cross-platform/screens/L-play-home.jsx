@@ -1,4 +1,4 @@
-// Area: servers | LM1–LM11, LM14, LM15, LM20–LM27, LM29–LM31, LS1–LS4, LS8–LS14, LB1 · Home with Play (flow L, approved 2026-12-01
+// Area: servers | LM1–LM11, LM14, LM15, LM20–LM27, LM29–LM31, LM36–LM39, LS1–LS4, LS8–LS14, LS17–LS19, LB1–LB3 · Home with Play (flow L, approved 2026-12-01
 // B-0605): the phone in each state of Play, the provider chosen in its head through a sheet, the search, the list scrolled
 // and a row's long press, a narrow screen, the Settings row, Reduce motion; the desktop's Standard window with the
 // providers' tree, its search and its Settings row; the tablet in portrait. Built from K42 and the TV Home's servers part (K33).
@@ -84,3 +84,18 @@ XP.screens.LM29 = () => <PlayHomePhone state="switching" selected="Amsterdam 3" 
 
 // The tablet in portrait across its width: the countries as the tablet's column beside the servers (LB1).
 XP.screens.LB1 = () => <PlayHomePortrait state="connected" />;
+
+// The kill switch holds traffic (K15, #1021): its line after the state, not connected and after an error, on each shell; beside the
+// provider's geo files that did not come (K4), and on a page with no servers.
+const PLAY_WINDOW_USE = { name: 'Example VPN', fill: '62.5%', barColor: 'var(--accent-green)', trafficColor: 'var(--muted-fg)', traffic: '12.5 GB / 20 GB', note: 'resets on: 12.08.2026 22:30', noteColor: 'var(--muted-fg)' };
+Object.assign(XP.screens, {
+  LM36: () => <PlayHomePhone killSwitch />,
+  LM37: () => <PlayHomePhone state="error" killSwitch />,
+  LM38: () => <PlayHomePhone width={360} state="error" killSwitch geoFiles="failed" geoFit="figures" />,
+  LM39: () => <SmallPhone><PlayHomePhone width={320} narrow killSwitch geoFiles="failed" geoFit="note" /></SmallPhone>,
+  LS17: () => <PlayHomeDesktop killSwitch />,
+  LS18: () => <PlayHomeDesktop state="error" killSwitch facts={<SubscriptionFacts geoFiles="failed" />} allowance={PLAY_WINDOW_USE} />,
+  LS19: () => <PlayHomeDesktop empty killSwitch />,
+  LB2: () => <PlayHomePortrait state="disconnected" connected={null} killSwitch />,
+  LB3: () => <PlayHomePortrait state="error" connected={null} killSwitch facts={<SubscriptionFacts geoFiles="failed" />} />,
+});

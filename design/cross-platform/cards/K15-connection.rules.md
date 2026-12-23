@@ -307,7 +307,9 @@ Status: approved 2026-12-09 B-0186
 - Home while it holds (flow S, step 29): with no tunnel up — not connected, or after an error — «Internet blocked by
   kill switch», block 12 and body-s in strong-muted, takes the first empty line under K9's status: not connected the
   empty name line (SS36, SM54), after an error a 16 line of its own under the server on the desktop (SS37) and the
-  traffic line on the phone, the tablet and the TV; in advanced 16 after the state in the K5 details, wrapping under it in a longer language (SP28). Nothing
+  traffic line on the phone, the tablet and the TV; in advanced 16 after the state in the K5 details, wrapping under it in a longer language (SP28).
+  In Home with Play the line under the status is the server's in every state, so it stands 16 after the state there too
+  (K42, #1021). Nothing
   moves: the line stands where K9 keeps room, except the desktop's error. Rejected: warning-fg (yellow is connecting on
   Home, and the setting doing its job is not a fault); a ContentWarning card (a second focal point beside Connect); a
   link to the setting (it invites turning protection off, and Connect, the screen's one action, ends the state); the

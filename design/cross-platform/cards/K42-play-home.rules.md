@@ -37,8 +37,25 @@ Status: approved 2026-12-01 B-0605
   dot as it is (#34, approved 2026-12-22): the phone (LM30), the desktop (LS14) and the tablet (TB38, TB39). The TV has
   the VPN alone (K15), so its row says «Connected». Rejected: the dot alone — a state told by colour only; «Running» — it reads as the server's own
   state.
+- The kill switch holds traffic (K15, #1021: LM36–LM39, LS17–LS19, LB2, LB3): not connected or after an error,
+  «Internet blocked by kill switch» stands on the status line, 16 after the state, as in the K5 details. That room is empty
+  whenever nothing is connected (the phone's time and traffic have it while connected, the desktop's status line never fills it), so
+  the server and the list stand still on every connect and disconnect. In German, the longest of the six, the line needs 304 of
+  the 328 a phone of 360 has; where it does not fit — 320, a large text size — it goes under the state, at the left edge, 4 below,
+  and wraps, never cut, as the time does (#909). The state keeps its word and its colour; a screen reader hears the state, then the
+  line. In a proxy mode it stands after «Proxy not running» the same way.
+- Beside the provider's geo files that did not come (K4, #1012) both stand, each in its own place: the kill switch in the status
+  block, the files in the provider's head (LM38, LM39, LS18, LB3).
+- With no servers there is still a line to say while the kill switch holds: the state and the kill switch's line stand alone at
+  the block's place, over K3's empty state, with no Play and no server (LS19); otherwise a person whose first subscription cannot be
+  fetched has no reason on the page.
+- Rejected for the kill switch's line, played side by side in `design/explorations/1021-kill-switch-list-home.html`: a line of its own
+  under the server — the list moves 20 on a phone and 12 on the desktop on every connect and disconnect, under a finger about to
+  pick a server, and the reason stands apart from its state; the line in the state's place — «Not connected» and «Error» are gone,
+  and only Play's colour tells a refused connect from a rest; a room of 20 kept for it always — an empty line for everyone
+  whose kill switch is off. Not drawn, since K15 has rejected them on every Home: a warning card, and a link to the setting.
 - Desktop: Play on the left, the session's time in the K4 band at the bottom, as in K9 on the desktop; the traffic is not written (it is in Info).
-- With no servers there is no block: there is nothing to name; the K3 empty state stands in the centre (LM6).
+- With no servers there is no block: there is nothing to name; the K3 empty state stands in the centre (LM6). While the kill switch holds, its line stands there (below, LS19).
 
 ## The list on the phone
 
