@@ -31,12 +31,21 @@ FailureReport<ConnectFailure> connectFailureReporter(BuildContext context) {
     context,
     (failure, translations) => failure.localized(translations),
     (_) => GlitchToastType.error,
+    topic: (failure) => failure.endsOnceConnected ? _noSession : null,
   );
   return (result) {
     if (result case Err(:final failure) when failure.toldByStatus) return;
     report(result);
   };
 }
+
+/// The toasts that say why there is no session.
+const _noSession = 'no session';
+
+/// Takes away the toasts of [connectFailureReporter] that a connected session
+/// has made untrue.
+void dismissEndedConnectFailures(BuildContext context) =>
+    GlitchToastMessenger.maybeOf(context)?.dismissTopic(_noSession);
 
 FailureReport<GeoRefreshFailure> geoRefreshFailureReporter(
   BuildContext context,
@@ -52,8 +61,9 @@ FailureReport<GeoRefreshFailure> geoRefreshFailureReporter(
 FailureReport<F> _reporter<F extends Object>(
   BuildContext context,
   String Function(F failure, Translations translations) localize,
-  GlitchToastType Function(F failure) toastType,
-) {
+  GlitchToastType Function(F failure) toastType, {
+  String? Function(F failure)? topic,
+}) {
   final toasts = GlitchToastMessenger.maybeOf(context);
   final translations = context.t;
 
@@ -65,6 +75,7 @@ FailureReport<F> _reporter<F extends Object>(
         toasts?.show(
           type: toastType(failure),
           message: localize(failure, translations),
+          topic: topic?.call(failure),
         );
     }
   };

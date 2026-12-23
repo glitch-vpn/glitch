@@ -549,7 +549,8 @@ class GlitchToastMessenger {
   /// replaces the one before it, except that a toast with no action waits
   /// behind one that holds the D-pad; one with an action has no timeout. A null
   /// [duration] is [GlitchToast.timeout] of the toast's laid-out lines on the
-  /// desktop and the television, and the phone's 3 s or 5 s.
+  /// desktop and the television, and the phone's 3 s or 5 s. [topic] names what
+  /// the toast is about, for [dismissTopic].
   void show({
     required GlitchToastType type,
     String? title,
@@ -558,6 +559,7 @@ class GlitchToastMessenger {
     VoidCallback? onAction,
     VoidCallback? onDiscard,
     Duration? duration,
+    String? topic,
   }) {
     _host.add(
       _ToastMessage(
@@ -573,9 +575,13 @@ class GlitchToastMessenger {
         iconColor: null,
         remote: onTelevision,
         duration: duration,
+        topic: topic,
       ),
     );
   }
+
+  /// Takes away every toast raised with [topic], those behind the newest too.
+  void dismissTopic(String topic) => _host.dismissTopic(topic);
 
   /// Raises [GlitchToast.pushed]: the toast of a notice that arrived while the
   /// app is on screen. A press runs [onTap] and closes it; on the television it
@@ -621,8 +627,10 @@ class _ToastMessage {
     required this.remote,
     required this.duration,
     this.onDiscard,
+    this.topic,
   });
 
+  final String? topic;
   final GlitchToastType type;
   final String? title;
   final String? message;
@@ -712,6 +720,13 @@ class _ToastHost {
     if (waiting != null && message.remote) {
       _waiting = null;
       _show(waiting);
+    }
+  }
+
+  void dismissTopic(String topic) {
+    if (_waiting?.topic == topic) _waiting = null;
+    for (final message in messages.value) {
+      if (message.topic == topic) dismiss(message);
     }
   }
 
