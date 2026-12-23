@@ -147,6 +147,7 @@ void main() {
         );
 
         expect(handed, isTrue);
+        expect(seen!.title, 'glitch-logs-20261207T171100Z.txt');
         final file = seen!.files!.single;
         expect(file.mimeType, textPlainMimeType);
         expect(p.dirname(file.path), p.join(cache.path, recordsShareFolder));

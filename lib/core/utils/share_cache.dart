@@ -89,7 +89,11 @@ Future<bool> shareCachedFile({
   final file = File(p.join(folder.path, name));
   await file.writeAsBytes(bytes, flush: true);
   final result = await (shareSheet ?? systemShareSheet)(
-    ShareParams(files: [XFile(file.path, mimeType: mimeType)]),
+    ShareParams(
+      // Windows offers no app for a share without a title.
+      title: name,
+      files: [XFile(file.path, mimeType: mimeType)],
+    ),
   );
   return result.status != ShareResultStatus.dismissed;
 }
