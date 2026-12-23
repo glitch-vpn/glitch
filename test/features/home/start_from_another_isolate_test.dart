@@ -21,6 +21,7 @@ import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnSessionKind;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
+import 'package:hand_disconnect/hand_disconnect.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/provider_container.dart';
@@ -66,10 +67,25 @@ class _Isolate {
 /// On Android the interface and a start with no interface, from the tile, the
 /// boot or a restart, are two isolates over one store and one core.
 void main() {
+  final messenger =
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+
   late AppDatabase db;
   late int serverId;
 
+  /// The process's own memory, which every isolate in it reads and writes.
+  late bool disconnectedByHand;
+
   setUp(() async {
+    disconnectedByHand = false;
+    messenger.setMockMethodCallHandler(handDisconnectChannel, (call) async {
+      if (call.method == 'read') return disconnectedByHand;
+      disconnectedByHand = call.arguments as bool;
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(handDisconnectChannel, null),
+    );
     db = AppDatabase.inMemory();
     addTearDown(db.close);
     final seed = _Isolate(db);
@@ -249,6 +265,82 @@ void main() {
       expect(opened.active.handedOver, isNull);
       expect(opened.active.proxy, isNull);
       expect(await storedSession(), isNull);
+    });
+  });
+
+  group('a system start that Disconnect cancelled', () {
+    late _Isolate tile;
+
+    setUp(() async {
+      tile = await isolate();
+      // What VpnService makes of the plugin's SYSTEM_START_CANCELLED.
+      tile.vpn.failure = const StartCancelled();
+    });
+
+    Future<void> expectNothingStarted(
+      Future<Result<void, ConnectFailure>> starting,
+    ) async {
+      expect(await starting, isA<Ok<void, ConnectFailure>>());
+      await tile.active.recorded;
+      expect(tile.askedTheCore, isFalse);
+      expect(tile.active.handedOver, isNull);
+    }
+
+    test('while it prepared leaves the disconnect remembered', () async {
+      final interface = await isolate();
+      final preparation = tile.settings.gate = Completer<void>();
+      final starting = tile.home.connectStoredSelection();
+      await pumpEventQueue();
+
+      await interface.home.disconnect();
+      tile.vpn.startStands = false;
+      expect(disconnectedByHand, isTrue);
+      preparation.complete();
+
+      await expectNothingStarted(starting);
+      expect(tile.active.isLive, isFalse);
+      expect(disconnectedByHand, isTrue);
+      expect(await storedSession(), isNull);
+    });
+
+    test('before it reached Home leaves the disconnect remembered', () async {
+      final interface = await isolate();
+      await interface.home.disconnect();
+      tile.vpn.startStands = false;
+
+      await expectNothingStarted(tile.home.connectStoredSelection());
+      expect(disconnectedByHand, isTrue);
+      expect(await storedSession(), isNull);
+    });
+
+    test('leaves the record of the session connected after it', () async {
+      final interface = await isolate();
+      final preparation = tile.settings.gate = Completer<void>();
+      final starting = tile.home.connectStoredSelection();
+      await pumpEventQueue();
+      await interface.home.disconnect();
+      tile.vpn.startStands = false;
+
+      expect(await interface.home.connect(), isA<Ok<void, ConnectFailure>>());
+      await interface.active.recorded;
+      preparation.complete();
+
+      await expectNothingStarted(starting);
+      expect(disconnectedByHand, isFalse);
+      expect((await storedSession())?.serverIds, [serverId]);
+    });
+
+    test('by its own isolate while the plugin was asked leaves the disconnect '
+        'remembered', () async {
+      final answer = tile.vpn.startStandsGate = Completer<void>();
+      final starting = tile.home.connectStoredSelection();
+      await pumpEventQueue();
+
+      await tile.home.disconnect();
+      answer.complete();
+
+      await expectNothingStarted(starting);
+      expect(disconnectedByHand, isTrue);
     });
   });
 }

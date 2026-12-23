@@ -876,6 +876,10 @@ class VpnService {
   /// Null off Android, while none is held, or when the read fails.
   Future<VpnSessionKind?> sessionKind() => GlitchVpnCore.sessionKind();
 
+  /// Whether the Android system start this runs in still stands. False once a
+  /// disconnect has cancelled it. True outside such a start.
+  Future<bool> systemStartStands() => GlitchVpnCore.systemStartStands();
+
   /// Credentials reported by the plugin for a proxy started in this isolate.
   ProxyCredentials? get proxyCredentials {
     final reported = _core.proxyCredentials;
