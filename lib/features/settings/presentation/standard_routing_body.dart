@@ -19,19 +19,19 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/glyph_slot.dart';
-import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/vpn/routing_rules_service.dart' show RuleSupportState;
 import '../../../core/l10n/country_names.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
-import '../application/geo_settings_controller.dart';
 import '../application/rule_support.dart';
 import '../application/standard_routing.dart';
 import 'add_rule_wizard.dart';
+import 'geo_file_wait_line.dart';
 import 'routing_changes.dart';
 import 'standard_dns_section.dart';
 import 'standard_routing_rows.dart';
@@ -234,9 +234,15 @@ class _AdsPresetRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final wait =
+        projection.adsAwaitGeoFile
+            ? watchGeoFileWait(ref, projection.adsRuleIds)
+            : null;
 
     return StandardRow(
       grouped: true,
+      tall: wait != null,
+      wraps: wait is GeoFileFailed,
       lead: GlyphSlot(
         icon: tokens.icons.blocked,
         size: 16,
@@ -251,14 +257,38 @@ class _AdsPresetRow extends ConsumerWidget {
       content: [
         Text(
           context.t.settings.routing.adsPreset,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
         ),
+        if (wait != null) GeoFileWaitLine(wait: wait),
       ],
-      trailing: GlitchRowToggle(value: projection.adsBlocked),
+      trailing: _withRefresh(
+        context,
+        wait,
+        ruleIds: projection.adsRuleIds,
+        control: GlitchRowToggle(value: projection.adsBlocked),
+      ),
     );
   }
+}
+
+/// [control] with Refresh before it when [wait] is for a file nothing brings,
+/// at the row's own gap from where the control is drawn, [overhang] past its
+/// place.
+Widget _withRefresh(
+  BuildContext context,
+  GeoFileWait? wait, {
+  required List<int> ruleIds,
+  required Widget control,
+  double overhang = 0,
+}) {
+  final metrics = context.tokens.metrics;
+  return wait is GeoFileFailed || wait is GeoFileNotDownloaded
+      ? Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: metrics.spacingSm - overhang * metrics.scale,
+        children: [GeoFileRefresh(ruleIds: ruleIds), control],
+      )
+      : control;
 }
 
 /// The installed app's artwork for an `app` entry; null for any other kind and
@@ -300,15 +330,9 @@ class _EntryRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    final download =
-        entry.awaitingGeoFile
-            ? ref.watch(
-              geoSettingsControllerProvider(
-                groupId: projection.defaultGroupId,
-                geoipUrl: projection.geoipUrl,
-                geositeUrl: projection.geositeUrl,
-              ).select((state) => state.value?.geoip.download),
-            )
+    final wait =
+        entry.awaitingGeoFile && !entry.geoFileMissing
+            ? watchGeoFileWait(ref, entry.ruleIds)
             : null;
 
     final name = switch (entry.kind) {
@@ -329,8 +353,7 @@ class _EntryRow extends ConsumerWidget {
         t.settings.routing.entryLeftOut.geoMissing,
       ),
       _ when leftOut != null => _StatusText(leftOut),
-      StandardEntry(awaitingGeoFile: true) when download != null =>
-        _DownloadStatus(download: download),
+      _ when wait != null => GeoFileWaitLine(wait: wait),
       StandardEntry(ipOnly: true, kind: StandardEntryKind.country) =>
         _StatusText(t.settings.routing.entryStatus.ipOnly, warning: true),
       _ when overridden != null => _StatusText(
@@ -343,6 +366,7 @@ class _EntryRow extends ConsumerWidget {
     return StandardRow(
       grouped: true,
       tall: status != null,
+      wraps: wait is GeoFileFailed,
       lead: Opacity(
         opacity: entry.geoFileMissing ? 0.4 : 1,
         child: EntryMark(
@@ -351,7 +375,13 @@ class _EntryRow extends ConsumerWidget {
           icon: _appIcon(ref, entry),
         ),
       ),
-      trailing: RemoveSlot(onRemove: () => _remove(context, ref)),
+      trailing: _withRefresh(
+        context,
+        wait,
+        ruleIds: entry.ruleIds,
+        overhang: RemoveSlot.overhang,
+        control: RemoveSlot(onRemove: () => _remove(context, ref)),
+      ),
       content: [
         StandardValueLine(
           value: name,
@@ -393,87 +423,6 @@ class _StatusText extends StatelessWidget {
       style: tokens.typography.bodyS.copyWith(
         color: warning ? tokens.colors.warningFg : tokens.colors.mutedFg,
       ),
-    );
-  }
-}
-
-/// «Downloading…», a 4 bar and the size, while the geo file a country waits for
-/// is being fetched. Where the three do not fit one line, the bar and the size
-/// go under the words together (K16).
-class _DownloadStatus extends StatelessWidget {
-  const _DownloadStatus({required this.download});
-
-  static const _barMinWidth = 24.0;
-  static const _barMaxWidth = 160.0;
-  static const _barHeight = 4.0;
-  static const _lineHeight = 16.0;
-
-  final GeoDownload download;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final metrics = tokens.metrics;
-    final scale = metrics.scale;
-    final words = context.t.settings.routing.geo.downloading;
-    final wordsStyle = tokens.typography.bodyS.copyWith(color: colors.mutedFg);
-    final wordsText = Text(words, style: wordsStyle);
-    final total = download.total;
-    if (total == null || total <= 0) return wordsText;
-
-    const megabyte = 1024 * 1024;
-    final sizeText = context.t.settings.routing.entryStatus.progress(
-      done: download.received ~/ megabyte,
-      total: total ~/ megabyte,
-    );
-    final sizeStyle = tokens.typography.codeS.copyWith(color: colors.mutedFg);
-    final barAndSize = [
-      Flexible(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: _barMinWidth * scale,
-            maxWidth: _barMaxWidth * scale,
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(metrics.roundPill),
-            child: LinearProgressIndicator(
-              value: (download.received / total).clamp(0, 1),
-              minHeight: _barHeight * scale,
-              backgroundColor: colors.surface3,
-              color: colors.accentGreen,
-            ),
-          ),
-        ),
-      ),
-      Text(sizeText, style: sizeStyle),
-    ];
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final oneLine =
-            measureLineWidth(context, words, wordsStyle) +
-                _barMinWidth * scale +
-                measureLineWidth(context, sizeText, sizeStyle) +
-                2 * metrics.spacingXs <=
-            constraints.maxWidth;
-        return oneLine
-            ? ConstrainedBox(
-              constraints: BoxConstraints(minHeight: _lineHeight * scale),
-              child: Row(
-                spacing: metrics.spacingXs,
-                children: [wordsText, ...barAndSize],
-              ),
-            )
-            : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: metrics.spacing2xs,
-              children: [
-                wordsText,
-                Row(spacing: metrics.spacingXs, children: barAndSize),
-              ],
-            );
-      },
     );
   }
 }

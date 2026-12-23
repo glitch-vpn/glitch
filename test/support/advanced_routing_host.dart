@@ -284,6 +284,7 @@ RoutingRuleView ruleView(
   RuleOutcome outcome, {
   int groupId = 1,
   GeoRuleStatus? geoStatus,
+  bool geoFileHeld = true,
   bool isMalformed = false,
   RouteTarget? target,
 }) => RoutingRuleView(
@@ -295,6 +296,10 @@ RoutingRuleView ruleView(
     value: value,
     outcome: outcome,
     sortIndex: id,
+    geoTagPresent:
+        geoFileHeld && (kind == RuleKind.geoip || kind == RuleKind.geosite)
+            ? true
+            : null,
     fromAppList: false,
   ),
   geoStatus: geoStatus,
@@ -556,47 +561,45 @@ List<ProviderWithServers> sampleProviders() => [
 ];
 
 /// The default group's geo files in the states K17 draws: the built-in address
-/// as a placeholder with a download running, and an address of the user's own
-/// whose last refresh failed. Work's are read-only, one loaded and one not.
-GeoSettingsState _geoState(int groupId) => switch (groupId) {
-  1 => GeoSettingsState(
-    geoip: const GeoSourceView(
-      url: defaultGeoipUrl,
-      builtIn: true,
-      fetchedAt: null,
-      bytes: null,
-      refusedTooLarge: false,
-      download: GeoDownload(
-        received: 12 * 1024 * 1024,
-        total: 32 * 1024 * 1024,
+/// as a placeholder with [geoipDownload] running, and an address of the user's
+/// own whose last download failed. Work's are read-only, one loaded and one not.
+GeoSettingsState _geoState(int groupId, {GeoDownload? geoipDownload}) =>
+    switch (groupId) {
+      1 => GeoSettingsState(
+        geoip: GeoSourceView(
+          url: defaultGeoipUrl,
+          builtIn: true,
+          fetchedAt: null,
+          bytes: null,
+          refusedTooLarge: false,
+          download: geoipDownload,
+        ),
+        geosite: const GeoSourceView(
+          url: 'https://cdn.example.com/geosite.dat',
+          fetchedAt: null,
+          bytes: null,
+          refusedTooLarge: false,
+          download: null,
+          failure: GeoRefreshUnreachable(),
+        ),
       ),
-    ),
-    geosite: const GeoSourceView(
-      url: 'https://cdn.example.com/geosite.dat',
-      fetchedAt: null,
-      bytes: null,
-      refusedTooLarge: false,
-      download: null,
-      failure: GeoRefreshUnreachable(),
-    ),
-  ),
-  _ => GeoSettingsState(
-    geoip: GeoSourceView(
-      url: defaultGeoipUrl,
-      fetchedAt: DateTime(2026, 8, 2, 14, 1),
-      bytes: 32 * 1024 * 1024,
-      refusedTooLarge: false,
-      download: null,
-    ),
-    geosite: const GeoSourceView(
-      url: defaultGeositeUrl,
-      fetchedAt: null,
-      bytes: null,
-      refusedTooLarge: false,
-      download: null,
-    ),
-  ),
-};
+      _ => GeoSettingsState(
+        geoip: GeoSourceView(
+          url: defaultGeoipUrl,
+          fetchedAt: DateTime(2026, 8, 2, 14, 1),
+          bytes: 32 * 1024 * 1024,
+          refusedTooLarge: false,
+          download: null,
+        ),
+        geosite: const GeoSourceView(
+          url: defaultGeositeUrl,
+          fetchedAt: null,
+          bytes: null,
+          refusedTooLarge: false,
+          download: null,
+        ),
+      ),
+    };
 
 /// Everything the Routing page reads, as plain values: the groups, the
 /// preferences, each group's geo cards and the recording repository.
@@ -609,6 +612,9 @@ List<Override> advancedRoutingOverrides({
   ProfileFiles? files,
   List<ProviderWithServers>? providers,
   EngineMode engineMode = EngineMode.auto,
+
+  /// A download of the default group's geoip file.
+  GeoDownload? geoipDownload,
 }) => [
   profileFilesProvider.overrideWithValue(files ?? FakeProfileFiles()),
   ruleRepositoryProvider.overrideWithValue(repository),
@@ -621,7 +627,11 @@ List<Override> advancedRoutingOverrides({
       groupId: id,
       geoipUrl: null,
       geositeUrl: null,
-    ).overrideWith(() => StaticGeoSettingsController((_, _) => _geoState(id))),
+    ).overrideWith(
+      () => StaticGeoSettingsController(
+        (_, _) => _geoState(id, geoipDownload: geoipDownload),
+      ),
+    ),
   serverGroupChoicesProvider.overrideWithValue(sampleServerGroupChoices()),
   configGroupsProvider.overrideWith(
     (ref) => Stream.value(providers ?? sampleProviders()),

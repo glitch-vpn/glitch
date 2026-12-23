@@ -27,6 +27,7 @@ import 'package:glitch/core/ui/thumbnails/thumbnail_tile.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/sources/import_link.dart';
@@ -40,7 +41,6 @@ import 'package:glitch/features/home/application/qr_scan_flow.dart';
 import 'package:glitch/features/home/application/qr_scanner.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/features/settings/application/add_rule_flow.dart';
-import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/application/routing_import_flow.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch/features/settings/presentation/add_rule_wizard.dart';
@@ -353,18 +353,20 @@ void main() {
         size: smallPhoneSize,
         locale: locale,
         overrides: standardRoutingOverrides(
-          projection: StandardProjection.read(
-            mode: CatchAll.proxyAll,
-            appKind: RuleKind.app,
-            groups: [
-              ruleGroupWithRules(
-                rules: [
-                  routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct),
-                ],
-              ),
-            ],
-          ),
-          geoipDownload: const GeoDownload(
+          groups: [
+            ruleGroupWithRules(
+              rules: [
+                routingRule(
+                  1,
+                  RuleKind.geoip,
+                  'ru',
+                  RuleOutcome.direct,
+                  geoFileHeld: false,
+                ),
+              ],
+            ),
+          ],
+          geoipTransfer: const GeoTransfer(
             received: 12 * 1024 * 1024,
             total: 32 * 1024 * 1024,
           ),

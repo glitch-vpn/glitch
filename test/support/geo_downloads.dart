@@ -1,0 +1,131 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
+import 'package:glitch/data/geo/geo_fetch_result.dart';
+import 'package:glitch/data/geo/geo_file_waits.dart';
+import 'package:glitch/data/geo/geo_group_fetcher.dart';
+import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/geo/geo_refresh_failure.dart';
+import 'package:glitch/data/geo/geo_wanted_tags.dart';
+import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/net/update_routes.dart';
+import 'package:glitch/data/repositories/geo_repository.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+
+import 'results.dart';
+
+/// What the rules of [groups] say of their files, each file as [downloads] has
+/// it, with no stream that outlives the tree.
+Override geoFileWaitsOverride(
+  List<RuleGroupWithRules> groups,
+  GeoDownloads downloads,
+) => geoFileWaitsProvider.overrideWith(
+  (ref) => Stream.value(GeoFileWaits.read(groups, downloads)),
+);
+
+/// The store's record that the file of [url] is held with [tags].
+Future<void> holdGeoFile(
+  AppDatabase db,
+  String url,
+  GeoTagKind kind,
+  Iterable<String> tags,
+) async {
+  final geo = GeoRepository(db);
+  final source = valueOf(await geo.ensureSource(url));
+  valueOf(
+    await geo.recordFetch(
+      source.id,
+      sha256: 'held',
+      bytes: 1,
+      at: DateTime.utc(2026, 12, 23),
+      tags: [
+        for (final tag in tags)
+          GeoTagSpec(kind: kind, tag: tag, entries: 1, bytes: 1),
+      ],
+    ),
+  );
+}
+
+/// The downloads of [db]'s rules, each held on its way until the test lands or
+/// fails it.
+class HeldGeoDownloads implements GeoPipeline {
+  HeldGeoDownloads(this.db) : rules = RuleRepository(db);
+
+  final AppDatabase db;
+  final RuleRepository rules;
+
+  /// Every download asked for, in order.
+  final List<String> asked = [];
+  final Map<String, Completer<bool>> _ends = {};
+
+  late final GeoGroupFetcher fetcher = GeoGroupFetcher(
+    pipeline: this,
+    rules: rules,
+    geo: GeoRepository(db),
+    nowUtc: () => DateTime.utc(2026, 12, 23),
+  );
+
+  List<Override> get overrides => [
+    appDatabaseProvider.overrideWithValue(db),
+    ...dataOverrides,
+  ];
+
+  /// [overrides] for a harness that brings [db] itself.
+  List<Override> get dataOverrides => [
+    ruleRepositoryProvider.overrideWithValue(rules),
+    geoPipelineProvider.overrideWithValue(this),
+    geoGroupFetcherProvider.overrideWithValue(fetcher),
+  ];
+
+  void land(String url) => _ends.remove(url)!.complete(true);
+
+  void fail(String url) => _ends.remove(url)!.complete(false);
+
+  @override
+  final GeoDownloads downloads = GeoDownloads();
+
+  @override
+  Future<GeoHold> settleHeld(
+    String url,
+    GeoTagKind kind, {
+    required List<RuleGroupWithRules> groups,
+  }) async =>
+      GeoFileWaits.read(await rules.loadGroups(), downloads).file(url) == null
+          ? GeoHold.current
+          : GeoHold.needsDownload;
+
+  @override
+  Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
+    String url,
+    GeoTagKind kind, {
+    required UpdateOwner owner,
+  }) async {
+    asked.add(url);
+    downloads.progress(url, const GeoTransfer(received: 1, total: 4));
+    final landed = await (_ends[url] = Completer()).future;
+    if (!landed) {
+      downloads.finish(url, failure: const GeoRefreshUnreachable());
+      return const Ok(GeoTransportFailed(1, TransportFailure.unreachable));
+    }
+    await holdGeoFile(
+      db,
+      url,
+      kind,
+      geoTagsWantedByUrl(await rules.loadGroups())[url] ?? const {},
+    );
+    downloads.finish(url);
+    return const Ok(GeoFetched(1, sha256: 'held', bytes: 1));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}

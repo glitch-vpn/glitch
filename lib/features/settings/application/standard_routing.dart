@@ -10,6 +10,7 @@ import '../../../core/result.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/geo/geo_file_waits.dart' show waitsForGeoFile;
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/sources/dns_editor_text.dart';
@@ -65,7 +66,7 @@ class StandardEntry {
   /// connection.
   final bool geoFileMissing;
 
-  /// A country whose tags no geo file has been read for yet.
+  /// A country one of whose tags no geo file held carries yet.
   final bool awaitingGeoFile;
 
   String get key => '${kind.name}:$value';
@@ -82,6 +83,7 @@ class StandardProjection {
     required this.listed,
     required this.blocked,
     required this.adsRuleIds,
+    required this.adsAwaitGeoFile,
     required this.hiddenRuleCount,
     required this.appCount,
     required this.defaultGroupId,
@@ -101,6 +103,9 @@ class StandardProjection {
 
   /// The ids of the rules making the ads preset; empty when it is off.
   final List<int> adsRuleIds;
+
+  /// The preset is on and no geo file held carries its tag yet.
+  final bool adsAwaitGeoFile;
   final int hiddenRuleCount;
 
   /// The apps the default group names, whichever list they are in: what Split
@@ -164,11 +169,13 @@ class StandardProjection {
 
     final entries = _entries(mine.rules, appKind);
     final adsRuleIds = <int>[];
+    var adsAwaitGeoFile = false;
     for (final rule in mine.rules) {
       if (rule.kind == RuleKind.geosite &&
           rule.outcome == RuleOutcome.reject &&
           rule.value.trim().toLowerCase() == adsGeositeTag) {
         adsRuleIds.add(rule.id);
+        adsAwaitGeoFile = adsAwaitGeoFile || waitsForGeoFile(rule);
       }
     }
     // Entries in the list this mode does not draw are not shown either, so
@@ -222,6 +229,7 @@ class StandardProjection {
         appKind: appKind,
       ),
       adsRuleIds: adsRuleIds,
+      adsAwaitGeoFile: adsAwaitGeoFile,
       hiddenRuleCount: hidden,
       appCount:
           entries.where((entry) => entry.kind == StandardEntryKind.app).length,
@@ -291,7 +299,9 @@ class StandardProjection {
               outcome: rule.outcome,
               ruleIds: [rule.id, if (category != null) category.id],
               geoFileMissing: rule.geoTagPresent == false,
-              awaitingGeoFile: rule.geoTagPresent == null,
+              awaitingGeoFile:
+                  waitsForGeoFile(rule) ||
+                  (category != null && waitsForGeoFile(category)),
               ipOnly: category == null || category.geoTagPresent == false,
             ),
           );

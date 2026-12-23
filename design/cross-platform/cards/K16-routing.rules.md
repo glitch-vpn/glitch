@@ -88,7 +88,7 @@ there yet. It comes in a second, in half a minute, or not at all.
   switch is on and nothing is dimmed or blocked. The line stands only while a file is coming: with the file
   already there, turning a rule on shows nothing.
 - There — the line goes, and the toast «Applies on next connection» comes then, not at the press (NS38, NM71, TB45,
-  TV182). So «Reconnect» can always do what it says. Any other change made while a file is coming waits for it, and one
+  TV182). So «Reconnect» can always do what it says. Any other change made while a file for this connection is coming waits for it, and one
   toast speaks for them all.
 - It did not come — the reason from geo.refresh.* in danger-fg in the same line, wrapping, never cut. In Standard the
   row gets Refresh, K17's F1 ghost reset, before the switch or the × (NS39, NM72, TB46): Standard has no Geo files row. No
@@ -103,8 +103,9 @@ there yet. It comes in a second, in half a minute, or not at all.
   row picks up the same progress.
 - Leaving and coming back — the download is the app's, not the screen's: the row shows where it stands. The toast comes over
   whatever screen is open. With the app in the background it waits, as every toast does (F8).
-- Not connected — the same lines, and no toast after. Whether to show one is judged when the file arrives: a session that
-  is up by then and lacks the rule gets it.
+- Not connected — the same lines, and no toast after. The toast belongs to the session the change was made under: a
+  Disconnect or a new connection ends the wait.
+- In a group that is switched off a rule fetches nothing and says nothing. Switching the group on fetches at once.
 - Advanced — under the rule's row, where a left-out reason stands: «Downloading…» in muted with no bar, or the reason in
   danger-fg with no ring, the row not dimmed (NP45, NP46, NM73, NM74). The Geo files row says «Downloading…» too, and the
   bar and Refresh are in its panel (K17). A group can hold dozens of such rules, and a moving bar under each is noise.

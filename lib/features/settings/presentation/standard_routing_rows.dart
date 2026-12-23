@@ -51,6 +51,7 @@ class StandardRow extends StatelessWidget {
     this.lead,
     this.trailing,
     this.tall = false,
+    this.wraps = false,
     this.grouped = false,
     this.endsAtBlockInset = false,
     this.onTap,
@@ -61,6 +62,10 @@ class StandardRow extends StatelessWidget {
   final List<Widget> content;
   final Widget? trailing;
   final bool tall;
+
+  /// The second line may take several, so the row keeps the room a two-line one
+  /// has above and below as it grows.
+  final bool wraps;
   final bool grouped;
   final bool endsAtBlockInset;
   final VoidCallback? onTap;
@@ -72,7 +77,9 @@ class StandardRow extends StatelessWidget {
     // At the ordinary text size the row's least height holds its lines; larger
     // ones grow it and need room of their own.
     final room =
-        isTextEnlarged(context, tokens.typography.bodyS)
+        wraps
+            ? (metrics.control - 24 * metrics.scale) / 2
+            : isTextEnlarged(context, tokens.typography.bodyS)
             ? metrics.spacingXs
             : metrics.spacing2xs;
 
@@ -285,6 +292,9 @@ class RemoveSlot extends StatelessWidget {
   static const slotSize = 32.0;
   static const glyphSize = 12.0;
 
+  /// The glyph's own inset in its slot, which reaches into the row's padding.
+  static const overhang = (slotSize - glyphSize) / 2;
+
   final VoidCallback onRemove;
 
   @override
@@ -293,8 +303,7 @@ class RemoveSlot extends StatelessWidget {
     final scale = tokens.metrics.scale;
 
     return Transform.translate(
-      // The glyph's own inset in its slot is what reaches into the padding.
-      offset: Offset((slotSize - glyphSize) / 2 * scale, 0),
+      offset: Offset(overhang * scale, 0),
       child: Semantics(
         button: true,
         label: context.t.settings.routing.group.delete,

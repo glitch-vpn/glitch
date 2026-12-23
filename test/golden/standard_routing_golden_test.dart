@@ -10,9 +10,10 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_defaults.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/vpn/installed_apps_source.dart';
 import 'package:glitch/features/settings/application/app_picker_controller.dart';
-import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -20,63 +21,71 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../support/fixtures.dart';
 import '../support/fixed_app_picker.dart';
+import '../support/geo_downloads.dart';
 import '../support/pump_screen.dart';
-import '../support/geo_settings_host.dart';
 
 const _telegram = 'org.telegram.messenger';
+
+final _groups = [
+  ruleGroupWithRules(
+    dnsServers: '["https://dns.nextdns.io/3f9a1c"]',
+    rules: [
+      routingRule(1, RuleKind.domain, 'sberbank.ru', RuleOutcome.direct),
+      routingRule(2, RuleKind.app, _telegram, RuleOutcome.direct),
+      routingRule(
+        3,
+        RuleKind.geoip,
+        'ru',
+        RuleOutcome.direct,
+        geoFileHeld: false,
+      ),
+      routingRule(4, RuleKind.geosite, 'ru', RuleOutcome.direct),
+      routingRule(5, RuleKind.domain, 'youtube.com', RuleOutcome.direct),
+      routingRule(6, RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
+      routingRule(7, RuleKind.domain, 'doubleclick.net', RuleOutcome.reject),
+      routingRule(8, RuleKind.geosite, 'category-ru', RuleOutcome.direct),
+      routingRule(9, RuleKind.keyword, 'ads', RuleOutcome.reject),
+      routingRule(10, RuleKind.regexp, r'^x\d+\.example$', RuleOutcome.proxy),
+    ],
+  ),
+  ruleGroupWithRules(
+    id: 2,
+    provider: true,
+    providerId: 1,
+    name: 'Example VPN',
+    position: 1,
+    rules: [
+      routingRule(
+        11,
+        RuleKind.domain,
+        'youtube.com',
+        RuleOutcome.proxy,
+        groupId: 2,
+      ),
+      routingRule(12, RuleKind.geoip, 'ru', RuleOutcome.direct, groupId: 2),
+      routingRule(
+        13,
+        RuleKind.ip,
+        '192.168.0.0/16',
+        RuleOutcome.direct,
+        groupId: 2,
+      ),
+    ],
+  ),
+  ruleGroupWithRules(
+    id: 3,
+    provider: true,
+    providerId: 2,
+    name: 'Mug VPN',
+    position: 2,
+    enabled: false,
+  ),
+];
 
 final _projection = StandardProjection.read(
   mode: CatchAll.proxyAll,
   appKind: RuleKind.app,
-  groups: [
-    ruleGroupWithRules(
-      dnsServers: '["https://dns.nextdns.io/3f9a1c"]',
-      rules: [
-        routingRule(1, RuleKind.domain, 'sberbank.ru', RuleOutcome.direct),
-        routingRule(2, RuleKind.app, _telegram, RuleOutcome.direct),
-        routingRule(3, RuleKind.geoip, 'ru', RuleOutcome.direct),
-        routingRule(4, RuleKind.geosite, 'ru', RuleOutcome.direct),
-        routingRule(5, RuleKind.domain, 'youtube.com', RuleOutcome.direct),
-        routingRule(6, RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
-        routingRule(7, RuleKind.domain, 'doubleclick.net', RuleOutcome.reject),
-        routingRule(8, RuleKind.geosite, 'category-ru', RuleOutcome.direct),
-        routingRule(9, RuleKind.keyword, 'ads', RuleOutcome.reject),
-        routingRule(10, RuleKind.regexp, r'^x\d+\.example$', RuleOutcome.proxy),
-      ],
-    ),
-    ruleGroupWithRules(
-      id: 2,
-      provider: true,
-      providerId: 1,
-      name: 'Example VPN',
-      position: 1,
-      rules: [
-        routingRule(
-          11,
-          RuleKind.domain,
-          'youtube.com',
-          RuleOutcome.proxy,
-          groupId: 2,
-        ),
-        routingRule(12, RuleKind.geoip, 'ru', RuleOutcome.direct, groupId: 2),
-        routingRule(
-          13,
-          RuleKind.ip,
-          '192.168.0.0/16',
-          RuleOutcome.direct,
-          groupId: 2,
-        ),
-      ],
-    ),
-    ruleGroupWithRules(
-      id: 3,
-      provider: true,
-      providerId: 2,
-      name: 'Mug VPN',
-      position: 2,
-      enabled: false,
-    ),
-  ],
+  groups: _groups,
 );
 
 final _emptyProjection = StandardProjection.read(
@@ -106,10 +115,12 @@ const _pickerApps = [
   ),
 ];
 
-const _download = GeoDownload(
-  received: 12 * 1024 * 1024,
-  total: 32 * 1024 * 1024,
-);
+/// The file with the countries' addresses, on its way.
+final _downloads =
+    GeoDownloads()..progress(
+      defaultGeoipUrl,
+      const GeoTransfer(received: 12 * 1024 * 1024, total: 32 * 1024 * 1024),
+    );
 
 List<Override> _overrides(
   ThemeVariant variant,
@@ -128,30 +139,7 @@ List<Override> _overrides(
   standardRoutingProvider.overrideWith((ref) => Stream.value(projection)),
   installedAppLabelProvider(_telegram).overrideWith((ref) async => 'Telegram'),
   appPickerControllerProvider.overrideWith(() => FixedAppPicker(_pickerApps)),
-  geoSettingsControllerProvider(
-    groupId: 1,
-    geoipUrl: null,
-    geositeUrl: null,
-  ).overrideWith(
-    () => StaticGeoSettingsController(
-      (_, _) => const GeoSettingsState(
-        geoip: GeoSourceView(
-          url: 'https://example.com/geoip.dat',
-          fetchedAt: null,
-          bytes: null,
-          refusedTooLarge: false,
-          download: _download,
-        ),
-        geosite: GeoSourceView(
-          url: 'https://example.com/geosite.dat',
-          fetchedAt: null,
-          bytes: null,
-          refusedTooLarge: false,
-          download: null,
-        ),
-      ),
-    ),
-  ),
+  geoFileWaitsOverride(_groups, _downloads),
   availableEnginesProvider.overrideWith(
     (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
   ),

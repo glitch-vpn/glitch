@@ -20,6 +20,7 @@ import '../../../../data/db/tables.dart';
 import '../../../../data/repositories/repository_failure.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/standard_routing.dart';
+import '../geo_file_wait_line.dart';
 import '../routing_changes.dart';
 import '../standard_dns_section.dart';
 import 'tv_choice_host.dart';
@@ -74,6 +75,10 @@ class _Routing extends ConsumerWidget {
     final t = context.t.settings.routing;
     final preferences = ref.watch(preferencesProvider).value;
     final host = TvChoiceHost.of(context);
+    final adsWait =
+        projection.adsAwaitGeoFile
+            ? watchGeoFileWait(ref, projection.adsRuleIds)
+            : null;
 
     return TvList(
       children: [
@@ -88,6 +93,7 @@ class _Routing extends ConsumerWidget {
         TvSettingsRow(
           icon: tokens.icons.blocked,
           label: t.adsPreset,
+          detail: adsWait == null ? null : GeoFileWaitLine(wait: adsWait),
           control: GlitchRowToggle(value: projection.adsBlocked),
           onSelect: () => _toggleAds(context, ref),
         ),

@@ -30,6 +30,7 @@ import '../../../core/ui/search_fits_beside.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/route_target.dart';
 import '../../../data/repositories/rule_repository.dart' show RemovedRule;
@@ -43,6 +44,7 @@ import '../application/routing_notifier.dart';
 import '../application/rule_support.dart';
 import '../application/rule_view_mode_controller.dart';
 import '../../../core/ui/route_target_line.dart';
+import 'geo_file_wait_line.dart';
 import 'routing_changes.dart';
 import 'rule_form_sheet.dart';
 import 'rule_labels.dart';
@@ -610,6 +612,14 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
               ),
             )
             : _RoutedTargetNames.empty;
+    final files =
+        widget.rules.any((view) => waitsForGeoFile(view.rule))
+            ? ref.watch(
+              geoFileWaitsProvider.select(
+                (waits) => _RuleFiles(waits.value, widget.rules),
+              ),
+            )
+            : _RuleFiles.there;
     final textScaler = MediaQuery.textScalerOf(context);
     final scale = tokens.metrics.scale;
     final locale = Localizations.localeOf(context);
@@ -627,6 +637,7 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
           showCheckboxes: widget.showCheckboxes,
           support: widget.support,
           engines: widget.engines,
+          files: files,
           names: names,
           locale: locale,
           textDirection: textDirection,
@@ -641,6 +652,7 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
                 support:
                     widget.support[view.rule.id] ?? RuleSupportState.supported,
                 engine: widget.engines[view.rule.id],
+                file: files[view.rule.id],
                 showCheckbox: widget.showCheckboxes,
                 availableWidth: width,
                 appLabel:
@@ -667,6 +679,7 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
               support:
                   widget.support[view.rule.id] ?? RuleSupportState.supported,
               engine: widget.engines[view.rule.id],
+              file: files[view.rule.id],
               appLabel:
                   view.rule.kind == RuleKind.app
                       ? labels[view.rule.value]
@@ -700,6 +713,38 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
               ?.target,
     );
   }
+}
+
+/// What the rows say of the geo files they wait for, by rule id. How far a
+/// download has come is not said here, so its progress rebuilds and measures
+/// nothing.
+final class _RuleFiles {
+  _RuleFiles(GeoFileWaits? waits, List<RoutingRuleView> rules)
+    : _byRule = {
+        if (waits != null)
+          for (final view in rules)
+            if (waitsForGeoFile(view.rule))
+              if (waits.ofRules([view.rule.id]) case final wait?)
+                view.rule.id:
+                    wait is GeoFileComing
+                        ? const GeoFileComing(received: 0)
+                        : wait,
+      };
+
+  static final there = _RuleFiles(null, const []);
+
+  final Map<int, GeoFileWait> _byRule;
+
+  static const _equality = MapEquality<int, GeoFileWait>();
+
+  GeoFileWait? operator [](int ruleId) => _byRule[ruleId];
+
+  @override
+  bool operator ==(Object other) =>
+      other is _RuleFiles && _equality.equals(_byRule, other._byRule);
+
+  @override
+  int get hashCode => _equality.hash(_byRule);
 }
 
 /// What a row's height reads from the stored groups: the provider's name and
@@ -763,6 +808,7 @@ final class _RuleExtentInputs {
     required this.showCheckboxes,
     required this.support,
     required this.engines,
+    required this.files,
     required this.names,
     required this.locale,
     required this.textDirection,
@@ -776,6 +822,7 @@ final class _RuleExtentInputs {
   final bool showCheckboxes;
   final Map<int, RuleSupportState> support;
   final Map<int, VpnEngine> engines;
+  final _RuleFiles files;
   final _RoutedTargetNames names;
   final Locale locale;
   final TextDirection textDirection;
@@ -795,6 +842,7 @@ final class _RuleExtentInputs {
       textDirection == other.textDirection &&
       textScaler == other.textScaler &&
       names == other.names &&
+      files == other.files &&
       _rules.equals(rules, other.rules) &&
       _labels.equals(labels, other.labels) &&
       _support.equals(support, other.support) &&
@@ -809,6 +857,7 @@ final class _RuleExtentInputs {
     textDirection,
     textScaler,
     names,
+    files,
     _rules.hash(rules),
     _labels.hash(labels),
     _support.hash(support),
@@ -859,6 +908,7 @@ class RuleRow extends ConsumerWidget {
     required this.view,
     required this.support,
     required this.engine,
+    this.file,
     required this.checked,
     required this.showCheckbox,
     required this.onToggle,
@@ -891,6 +941,7 @@ class RuleRow extends ConsumerWidget {
     required RoutingRuleView view,
     required RuleSupportState support,
     required VpnEngine? engine,
+    GeoFileWait? file,
     required bool showCheckbox,
     required double availableWidth,
     String? appLabel,
@@ -1081,11 +1132,12 @@ class RuleRow extends ConsumerWidget {
       support: support,
       engine: engine,
     );
+    final note = reason ?? (file == null ? null : geoFileWaitText(t, file));
     final reasonHeight =
-        reason == null
+        note == null
             ? 0.0
             : measureText(
-                  reason,
+                  note,
                   bodyStyle,
                   math.max(
                     0.0,
@@ -1105,6 +1157,10 @@ class RuleRow extends ConsumerWidget {
 
   /// The engine that judged the rule; names who ignores it.
   final VpnEngine? engine;
+
+  /// The geo file the rule waits for, said under the row where a reason for
+  /// leaving it out would stand, the row neither dimmed nor ringed.
+  final GeoFileWait? file;
   final bool checked;
   final bool showCheckbox;
   final VoidCallback onToggle;
@@ -1124,6 +1180,7 @@ class RuleRow extends ConsumerWidget {
     final shownValue =
         rule.kind == RuleKind.app ? (appLabel ?? rule.value) : rule.value;
     final targetGone = _isTargetMissing(view, support);
+    final file = this.file;
     final dimmed =
         support != RuleSupportState.supported &&
         support != RuleSupportState.targetMissing;
@@ -1133,6 +1190,7 @@ class RuleRow extends ConsumerWidget {
       support: support,
       engine: engine,
     );
+    final note = reason ?? (file == null ? null : geoFileWaitText(t, file));
 
     final tag = SizedBox(
       width: kindColumn * scale,
@@ -1249,7 +1307,7 @@ class RuleRow extends ConsumerWidget {
             ),
             child: Align(alignment: Alignment.centerLeft, child: line),
           ),
-          if (reason case final text?)
+          if (note case final text?)
             Padding(
               padding: EdgeInsets.only(
                 left:
@@ -1263,6 +1321,8 @@ class RuleRow extends ConsumerWidget {
                   color:
                       view.isInvalid || targetGone
                           ? colors.dangerFg
+                          : reason == null && file != null
+                          ? geoFileWaitColor(context, file)
                           : colors.mutedFg,
                 ),
               ),
