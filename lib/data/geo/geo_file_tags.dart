@@ -53,6 +53,9 @@ const _codeByteLimit = 127;
 /// written, since no file could hold it.
 const maximumGeoCodeLength = _codeByteLimit - _namespaceLength;
 
+/// The longest code of a rule moved into its file's namespace.
+const maximumNamespacedGeoCodeLength = _codeByteLimit;
+
 /// The namespace a file's tags carry in the merged file and in the rules sent
 /// to the core: `g`, the first 32 hex digits (128 bits) of the file's SHA-256
 /// and `_`. It comes from the content, not from a place in a list, because xray

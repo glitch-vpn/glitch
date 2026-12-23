@@ -238,23 +238,62 @@ List<RuleGroupWithRules> resolveGeoRules(
   ];
 }
 
-/// The `route` rules of [before] that [after], the same groups run through
-/// [resolveGeoRules], no longer holds. A route names where traffic goes, so one
-/// whose geo matcher has no code to resolve to must refuse the connect: left
-/// out, its site would fall to the catch-all, which is direct under direct-all.
-List<RoutingRule> unresolvedRouteRules(
+/// The rules of [before] that must refuse the connect, since the session would
+/// run without them: a `route` rule that [after], the same groups run through
+/// [resolveGeoRules], no longer holds, and a `route` rule or any rule of a
+/// provider's group that makes no matcher. Left out, their sites would fall to
+/// the catch-all, which is direct under direct-all. A geo rule of another
+/// outcome that lost its code is not one: [geoRuleIdsWithoutFile] and
+/// `validateGeoRules` answer for it.
+List<RoutingRule> unbuildableRules(
   List<RuleGroupWithRules> before,
   List<RuleGroupWithRules> after,
 ) {
-  final kept = {
+  final resolved = {
     for (final group in after)
-      for (final rule in group.rules) rule.id,
+      for (final rule in group.rules) rule.id: rule,
   };
+  bool isUnbuildable(RuleGroupWithRules group, RoutingRule rule) {
+    final isRoute = rule.outcome == RuleOutcome.route;
+    if (!isRoute && group.group.providerId == null) return false;
+    if (rule.kind == RuleKind.app || rule.value.trim().isEmpty) return false;
+    return switch (resolved[rule.id]) {
+      null => isRoute,
+      final kept => _matcherOf(kept) == null,
+    };
+  }
+
   return [
     for (final group in before)
       for (final rule in group.rules)
-        if (rule.outcome == RuleOutcome.route && !kept.contains(rule.id)) rule,
+        if (isUnbuildable(group, rule)) rule,
   ];
+}
+
+/// What a tier holds for [rule], whose geo code already stands in its file's
+/// namespace. `app:` is null — it never reaches a tier, and neither does a
+/// matcher [reachesSession] stops. `ip` is emitted bare; every other kind
+/// carries its matcher prefix.
+String? _matcherOf(RoutingRule rule) {
+  final value = rule.value.trim();
+  if (!reachesSession(
+    rule.kind,
+    value,
+    longestGeoCode: maximumNamespacedGeoCodeLength,
+  )) {
+    return null;
+  }
+  return switch (rule.kind) {
+    RuleKind.geosite => 'geosite:$value',
+    RuleKind.geoip => 'geoip:$value',
+    RuleKind.domain => 'domain:$value',
+    RuleKind.full => 'full:$value',
+    RuleKind.keyword => 'keyword:$value',
+    RuleKind.regexp => 'regexp:$value',
+    RuleKind.process => 'process:$value',
+    RuleKind.ip => value,
+    RuleKind.app => null,
+  };
 }
 
 /// The ids of the `geoip:` and `geosite:` rules of [included] whose group's file
@@ -578,7 +617,7 @@ class RoutingRulesService {
     final routed = <({String to, List<String> match})>[];
 
     for (final rule in rules) {
-      final matcher = _matcher(rule.kind, rule.value);
+      final matcher = _matcherOf(rule);
       if (matcher == null) continue;
       switch (rule.outcome) {
         case RuleOutcome.reject:
@@ -633,25 +672,6 @@ class RoutingRulesService {
     return _supported(rule.kind, engine, platform)
         ? RuleSupportState.supported
         : RuleSupportState.notCarried;
-  }
-
-  /// `app:` returns null — it never reaches a tier, and neither does a matcher
-  /// [reachesSession] stops. `ip` is emitted bare; every other kind carries its
-  /// matcher prefix.
-  String? _matcher(RuleKind kind, String value) {
-    final trimmed = value.trim();
-    if (!reachesSession(kind, trimmed)) return null;
-    return switch (kind) {
-      RuleKind.geosite => 'geosite:$trimmed',
-      RuleKind.geoip => 'geoip:$trimmed',
-      RuleKind.domain => 'domain:$trimmed',
-      RuleKind.full => 'full:$trimmed',
-      RuleKind.keyword => 'keyword:$trimmed',
-      RuleKind.regexp => 'regexp:$trimmed',
-      RuleKind.process => 'process:$trimmed',
-      RuleKind.ip => trimmed,
-      RuleKind.app => null,
-    };
   }
 
   String _modeFor(CatchAll catchAll) => switch (catchAll) {
