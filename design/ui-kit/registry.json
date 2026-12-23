@@ -4,7 +4,7 @@
     {"id": "S2", "label": "Type, geometry, icons, wrapping"},
     {"id": "S3", "label": "One screen in four themes — home, connected"},
     {"id": "F1", "label": "Buttons — 7 types × 6 states, “copied”, compact, desktop sizes; icon-btn ghost and tonal"},
-    {"id": "F2", "label": "Fields — 5 types × 7 states, desktop search and compact; config wraps on tokens and grows with its content, the config editor numbers lines and highlights INI, YAML and JSON, one line — only a short value that fits whole"},
+    {"id": "F2", "label": "Fields — 4 types × 7 states, desktop search and compact; config wraps on tokens and grows with its content, the config editor numbers lines and highlights INI, YAML and JSON, one line — only a short value that fits whole"},
     {"id": "F3", "label": "Toggler, checkbox and radio"},
     {"id": "F16", "label": "Toggler — motion"},
     {"id": "F4", "label": "connect-btn — the mascot from the extension's code"},
@@ -19,7 +19,6 @@
     {"id": "F12", "label": "Drawer — the app desktop's right panel: anatomy, kinds, limits"},
     {"id": "F13", "label": "Dialog — anatomy, kinds, limits"},
     {"id": "F14", "label": "Containers — motion"},
-    {"id": "F15", "label": "Code field — sign-in and 2FA"},
     {"id": "F18", "label": "Menu ⋮ — anatomy, kinds, limits"},
     {"id": "F19", "label": "Settings group — section block, rows, tall row, value row, summary row, states"},
     {"id": "F20", "label": "Camera — “Scan QR code” sheet: image, aim frame, message line, no access"}
@@ -60,7 +59,6 @@
     "ui-kit/drawer.jsx",
     "ui-kit/dialog.jsx",
     "ui-kit/container-motion.jsx",
-    "ui-kit/code-field.jsx",
     "ui-kit/menu.jsx",
     "ui-kit/settings-group.jsx",
     "ui-kit/camera.jsx"

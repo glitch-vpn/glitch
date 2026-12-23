@@ -8,11 +8,11 @@ UIKIT.cards.F8 = () => (
         <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div role="status" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--accent-yellow)', borderLeftWidth: 8, borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-              <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)' }}>30% off the yearly plan</span>
+              <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)' }}>Maintenance on Sunday</span>
               <glitch-icon name="close" size="12" style={{ color: 'var(--muted-fg)' }} />
             </div>
-            <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Until Sunday. The discount applies at checkout.</span>
-            <div style={{ alignSelf: 'flex-start', height: 32, padding: '0 12px', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>View plans</div>
+            <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Servers may drop for a few minutes after 02:00.</span>
+            <div style={{ alignSelf: 'flex-start', height: 32, padding: '0 12px', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Read more</div>
             <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 2 }}>
               <div style={{ height: '100%', width: '60%', background: 'var(--divider)' }} />
             </div>
@@ -41,7 +41,7 @@ UIKIT.cards.F8 = () => (
         <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div role="status" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--accent-yellow)', borderLeftWidth: 8, borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-              <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)' }}>Payment went through</span>
+              <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)' }}>Subscription updated</span>
               <glitch-icon name="close" size="12" style={{ color: 'var(--muted-fg)' }} />
             </div>
             <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 2 }}>
@@ -57,7 +57,7 @@ UIKIT.cards.F8 = () => (
           <div style={{ borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--surface3)' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif" }}>Free trial is ending</span>
+                <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif" }}>Subscription ends soon</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: '0', height: 16 }}>
                   <span style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', flexShrink: '0' }}>
                     <span style={{ position: 'absolute', width: 12, height: 12, borderRadius: 12, background: 'var(--accent-pink)', opacity: '0.5', animation: 'nt-pulse 0.9s ease-in-out infinite' }} />
@@ -66,7 +66,7 @@ UIKIT.cards.F8 = () => (
                   <glitch-icon name="close" size="12" style={{ color: 'var(--muted-fg)' }} />
                 </div>
               </div>
-              <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>2 days left. Subscribe so you do not lose premium.</span>
+              <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>2 days left. Renew it with your provider.</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 32 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>2 h ago</span>
@@ -106,7 +106,7 @@ UIKIT.cards.F8 = () => (
           <div style={{ borderRadius: 12, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--surface3)', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--surface3)' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif" }}>Payment went through</span>
+                <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif" }}>Subscription updated</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: '0', height: 16 }}>
                   <span style={{ width: 16, height: 16 }} />
                   <glitch-icon name="close" size="12" style={{ color: 'var(--muted-fg)' }} />
@@ -221,10 +221,10 @@ UIKIT.cards.F8 = () => (
             <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "500 14px 'Fira Mono',monospace", flexShrink: '0' }}>G</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, flex: '1' }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Glitch</span>
-              <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif" }}>30% off the yearly plan</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Until Sunday. The discount applies at checkout.</span>
+              <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif" }}>Maintenance on Sunday</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Servers may drop for a few minutes after 02:00.</span>
               <div style={{ marginTop: 4 }}>
-                <div style={{ alignSelf: 'flex-start', height: 32, padding: '0 12px', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>View plans</div>
+                <div style={{ alignSelf: 'flex-start', height: 32, padding: '0 12px', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Read more</div>
               </div>
             </div>
           </div>

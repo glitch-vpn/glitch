@@ -18,8 +18,7 @@ constexpr wchar_t kGlitchInstanceMutex[] = L"Local\\GlitchDesktopInstance";
 // lib/core/client_name.dart, app_name in
 // android/app/src/main/res/values/strings.xml, MyAppName in
 // installer/inno/glitch_vpn.iss, FileDescription and ProductName in Runner.rc,
-// kRunValue in windows_tray.cpp, the title in web/index.html, name in
-// web/manifest.json, and CFBundleDisplayName and CFBundleName in
+// kRunValue in windows_tray.cpp, and CFBundleDisplayName and CFBundleName in
 // ios/Runner/Info.plist.
 constexpr wchar_t kGlitchWindowTitle[] = L"Glitch";
 

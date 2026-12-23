@@ -55,9 +55,6 @@ class GlitchTypography {
   /// Ping, chips, inline values, timers.
   TextStyle get codeS => _mono(12, 16, FontWeight.w400);
 
-  /// The digits of a one-cell-per-digit code field.
-  TextStyle get codeL => _mono(20, 28, FontWeight.w500);
-
   /// Badge text.
   TextStyle get micro => _fira(10, 12, FontWeight.w500);
 

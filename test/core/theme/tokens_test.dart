@@ -211,12 +211,7 @@ void main() {
   test('every code role draws without contextual alternates, which '
       'gap a `>` that a `:` or `]` follows', () {
     const typography = GlitchTypography();
-    final roles = [
-      typography.code,
-      typography.codeS,
-      typography.codeL,
-      typography.connectLabel,
-    ];
+    final roles = [typography.code, typography.codeS, typography.connectLabel];
 
     for (final role in roles) {
       expect(role.fontFamily, 'JetBrains Mono');
@@ -263,7 +258,6 @@ void main() {
       ('bodyS', (t) => t.bodyS, fira, 400, 12, 16, 0),
       ('code', (t) => t.code, mono, 400, 14, 20, 0.03),
       ('codeS', (t) => t.codeS, mono, 400, 12, 16, 0),
-      ('codeL', (t) => t.codeL, mono, 500, 20, 28, 0),
       ('micro', (t) => t.micro, fira, 500, 10, 12, 0),
     ];
 

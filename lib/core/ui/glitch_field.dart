@@ -19,9 +19,9 @@ import 'glitch_interaction.dart';
 import 'glyph_slot.dart';
 import 'measure_line_width.dart';
 
-/// F2's five field types. `appInput`, `search` and `rename` are set in body;
-/// `code` and `config` in code, placeholder included.
-enum GlitchFieldType { appInput, search, rename, code, config }
+/// F2's four field types. `appInput`, `search` and `rename` are set in body;
+/// `config` in code, placeholder included.
+enum GlitchFieldType { appInput, search, rename, config }
 
 /// What the caller knows about the value; the ring carries it, the words go on
 /// the message line. Only `warning` and `error` carry a hue, so a value that
@@ -57,7 +57,7 @@ void clearSearchText(
   onChanged?.call('');
 }
 
-/// The app's one text field (F2): five types, the tones and a compact search.
+/// The app's one text field (F2): four types, the tones and a compact search.
 /// A config shows its value whole, wrapping onto further lines.
 ///
 /// Hover is the field's own. The box is painted here, with the
@@ -304,9 +304,7 @@ class _GlitchFieldState extends State<GlitchField> {
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
   bool get _isSearch => widget.type == GlitchFieldType.search;
-  bool get _codeStyle =>
-      widget.type == GlitchFieldType.code ||
-      widget.type == GlitchFieldType.config;
+  bool get _codeStyle => widget.type == GlitchFieldType.config;
   bool get _hasMessageLine => widget.messageLine && !_isSearch;
 
   @override

@@ -4,7 +4,7 @@
 
 # Writes the generated UI-kit cards: each card's jsx file in design/ui-kit/, and the generated ct-
 # keyframes into design/tokens.css. Idempotent: a second run changes nothing.
-#   python tool/design/cards/apply.py F6 F12 F13 F14 F15 F16 F17 F18 F19 F20
+#   python tool/design/cards/apply.py F6 F12 F13 F14 F16 F17 F18 F19 F20
 
 import importlib
 import os
@@ -24,7 +24,6 @@ FILES = {
     'F12': 'drawer.jsx',
     'F13': 'dialog.jsx',
     'F14': 'container-motion.jsx',
-    'F15': 'code-field.jsx',
     'F16': 'toggler-motion.jsx',
     'F17': 'bottom-nav-motion.jsx',
     'F18': 'menu.jsx',

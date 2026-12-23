@@ -55,7 +55,6 @@ void main() {
     'display': typography.display,
   };
   final monoRoles = <String, TextStyle>{
-    'codeL': typography.codeL,
     'connectLabel': typography.connectLabel,
   };
 

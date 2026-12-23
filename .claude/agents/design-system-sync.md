@@ -88,7 +88,7 @@ Russian rule text faithfully, without paraphrasing it into new rules.
 6. **Typography**
    - The role table: role, font, weight, size / line height, tracking or case, use.
    - The rules: one style per field, line heights only from the table, the mapping of old sizes,
-     the exceptions (code-l, the mascot label, the logo).
+     the exceptions (the mascot label, the logo).
 7. **Icons**
    - The GlitchIcons font and `<glitch-icon name size>`.
    - The sizing rule and its ratio.

@@ -34,7 +34,6 @@ final _roles = <String, TextStyle Function(GlitchTypography)>{
   'bodyS': (t) => t.bodyS,
   'code': (t) => t.code,
   'codeS': (t) => t.codeS,
-  'codeL': (t) => t.codeL,
   'micro': (t) => t.micro,
   'connectLabel': (t) => t.connectLabel,
 };
