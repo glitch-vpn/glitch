@@ -123,13 +123,17 @@ the menu; the menu runs with `TPM_RETURNCMD`, so a `WM_COMMAND` sent to it choos
 keyboard (arrows, then Enter). Closing is the main window's `WM_CLOSE`, the same as the header's ×.
 
 
-1. In Settings › General, check that Minimize to tray on close starts on and Launch at sign-in
-   starts off on a fresh Windows profile. Connect to the test server.
+1. On a fresh Windows profile, open Settings › General. Minimize to tray on close starts on.
+   Launch at sign-in and Connect on launch follow it, both off. Connect to the test server.
 2. Close the window, check for the Windows notification, then left-click the tray icon. Close a
    second time and check that the notification does not repeat.
 3. Right-click the tray icon. Check the server status and Disconnect, Show window and Quit Glitch
    VPN. Disconnect, then reconnect from the menu. Quit from the menu and repeat by turning off
    Minimize to tray on close and using the window's close button.
+4. With the Windows service running, leave Launch at sign-in off. Turn on Connect on launch,
+   quit and start Glitch again. Check that it connects to the selected server. In the other
+   desktop mode, turn Connect on launch off, quit and start again. Check that it stays off
+   and Glitch stays disconnected. Launch at sign-in stays off throughout.
 
 **Passed when** a close to the tray leaves the connection up, both quit paths end it, and the icon,
 tooltip and actions follow the connection on both light and dark Windows taskbars. Use UC-05 for a
