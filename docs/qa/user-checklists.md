@@ -32,7 +32,7 @@ No item here has been walked yet.
 ### UC-01 The English and the Russian read right, and every locale fits
 
 - **Run after changes in:** copy, app-ui
-- **Steps:** Settings → each language in turn. Walk the screens and sheets the task touched in the
+- **Steps:** Settings › General › Language, each language in turn. Walk the screens and sheets the task touched in the
   phone, the simple and the advanced shell.
 - **Look for:** a label cut, wrapped mid-word or set smaller than its neighbours; English where the
   locale has a settled word; one thing called two ways; a sentence where a settings UI would use a
@@ -42,7 +42,12 @@ No item here has been walked yet.
 
 - **Run after changes in:** app-ui, platform
 - **Steps:** home, the server sheet, add config, settings; in DarkTheme and a light theme, at the
-  largest system font.
+  largest system font. In Settings open Interface, Notifications, Connection and Routing in both modes.
+  Try the header arrow and the system Back gesture. Check that the list keeps its position and that Play
+  stays reachable with the List home. With a keyboard, check that Back focuses the link you opened and More rules
+  focuses Advanced settings. Check VPN status under Notifications and Battery usage under Connection. Deny
+  notifications and turn on Start automatically. The VPN status warning below it disappears when you grant
+  permission or turn the switch off.
 - **Look for:** presses answer at once; targets are easy to hit; sheets hug their content and drag
   closed; Back lands where you expect; nothing cut.
 

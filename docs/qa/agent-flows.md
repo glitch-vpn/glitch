@@ -23,7 +23,7 @@ corrected here in the same change as the report.
 | AF-05 | The Windows kill switch holds, on a VM | on, crash, service-stop, service-start, network, app-killed, resume, off | platform, vpn | 40 min |
 | AF-06 | Adding and removing configurations | link, several, config-text, subscription, refused, outside, details, remove | app-ui, data | 15 min |
 | AF-07 | Choosing a server | server, auto, search, favourites, ping, share, edit, delete | app-ui, data, vpn | 12 min |
-| AF-08 | Settings | look, mode, rule, rule-undo, groups, dns, engine, addresses, about | app-ui, vpn, data | 20 min |
+| AF-08 | Settings | sections, look, mode, rule, rule-undo, groups, dns, engine, addresses, about | app-ui, vpn, data | 20 min |
 | AF-09 | Connection info, Logs and the Inspector | counters, logs, logs-share, recording, recording-share, time-limit, in-use | app-ui, vpn | 15 min |
 | AF-10 | Diagnostics and the link to another device | check-addresses, run, report, discard, receive, send, link | app-ui, vpn, data | 15 min |
 | AF-11 | Windows' proxy setting comes back, on a VM | point, session, killed, killed-both, sign-out, power-off, elevated, downloaded, dialogs, deleted, script, another-client, refused, two-copies, update, uninstall | platform, vpn, release | 90 min |
@@ -241,7 +241,7 @@ on reopening. Nothing prints when the inspector is turned off, so the console is
 
 ### AF-02/connect — Connect
 
-1. Pick the test server. Where the change concerns one engine, set it first in Settings › Engine (advanced
+1. Pick the test server. Where the change concerns one engine, set it first in Settings › Connection › Engine (advanced
    settings on); the engine that ran shows only in the core's log, under Info › Logs with a level above Off.
 2. Press connect.
 
@@ -339,7 +339,7 @@ Needs a server chosen on Home and the VPN consent given (`AF-02/consent`); the p
    from the notification before unlocking: nothing connects). An outside `adb shell am start -n
    <package>/io.github.glitchvpn.glitch.MainActivity --ez io.github.glitchvpn.glitch.CONNECT true` connects nothing. After
    a declined consent opened by a press, reopen the app from Recents: it does not go on to Connect.
-6. Switch the launcher identity to Weather in Settings, and look at the shade at once, then every second for 5 s: the
+6. Switch the launcher identity to Weather in Settings › Interface, and look at the shade at once, then every second for 5 s: the
    tile reads `STATE_UNAVAILABLE`, named as the launcher is (Fast Weather) with a plain ring, never Glitch's name or
    mask; later its component is disabled and the dump holds no shortcut. Back to Glitch, the
    shortcut returns by itself; so does the tile on MIUI, and where it does not, add it again from the shade's editor
@@ -379,7 +379,7 @@ UI), and under always-on VPN the system start does not tear the tunnel down or l
 **Setup**
 
 1. AF-01's Setup, or AF-02's Setup when walked on the phone.
-2. Add a rule naming a `geosite:` tag to the user's group: Settings › Routing expands in place; past the
+2. Add a rule naming a `geosite:` tag to the user's group: open Settings › Routing. Past the
    provider's group and the geo cards, the user's group has Add rule (kind `geosite`, the value, the
    outcome, the check).
 
@@ -589,7 +589,7 @@ or so after it; the filters' file does not name Glitch.
 
 1. Install and start the app as AF-02's Setup does. On a fresh install press Skip, then Next, choose Advanced and press
    Done.
-2. In Settings › Language choose English: the steps name controls by their English text.
+2. In Settings › General › Language choose English: the steps name controls by their English text.
 3. Start the fake provider and forward its port: `adb -s <serial> reverse tcp:18580 tcp:18580`.
 4. Make up three links to `192.0.2.31`, `.32` and `.33`:
    `vless://00000000-0000-4000-8000-000000000001@192.0.2.31:443?type=tcp&security=tls&sni=walk1.example#Walk%201`,
@@ -695,7 +695,7 @@ leaves the row; Delete takes it away and leaves the other providers as they were
 
 1. AF-06's Setup, then its `link`, `several` and `subscription` sections.
 
-Home's style is Button (Settings › Home style). The providers stand in the order of their pings, so list them before
+Home's style is Button (Settings › Interface › Home style). The providers stand in the order of their pings, so list them before
 pressing a More options.
 
 **Ready when** «Choose a provider», opened from Home's server row, lists My own servers and Northwind Fake.
@@ -776,15 +776,32 @@ and Undo brings it back in its place.
 
 **Setup**
 
-1. AF-06's Setup and its `subscription` section; Settings › Advanced settings on.
+1. AF-06's Setup and its `subscription` section; Settings › General › Advanced settings on.
 
 The Settings list is scrolled with `adb shell input swipe`, and a field that checks its value does so once the sheet's
 title is tapped (`marionette`, *Traps on the phone*).
 
-**Ready when** Settings lists General, Interface, Connection, Routing and About.
+**Ready when** Settings shows General, then Interface, Notifications, Connection and Routing, then About.
 
 **Afterwards:** put Language, App theme, Engine, Download updates and Ping address back; delete the groups and rules the
 sections made; disconnect; then AF-06's.
+
+### AF-08/sections — Phone navigation
+
+1. Check the four links in Standard and Advanced. Open each, use the header arrow and repeat with Android Back.
+2. In Connection scroll to Ping address, open the sheet and dismiss it. Return to the list.
+3. With at least one notice in the centre, open the bell and choose Notification settings from its menu.
+   Open VPN status and return from Android.
+4. In Standard with extra routing rules, scroll Advanced settings out of view. Open Routing and tap More rules.
+5. Deny notifications and enable Start automatically. Follow the update window's link to Connection.
+   Go Back immediately, reopen Connection and turn the switch off, then on. Grant notifications and return.
+6. Where the window can resize, widen it to the tablet layout, select Interface, then narrow it again.
+
+**Passed when** each link opens its own screen. Back restores the list position and keyboard focus to its link.
+More rules reveals and focuses Advanced settings. The sheet keeps the row in view. Reopening Connection leaves
+Start automatically unhighlighted. VPN status warns just below it only while it is on and permission is missing.
+The bar stays on Settings with Play in the same place in List mode. Notifications shows VPN status once.
+Battery usage and Xiaomi Autostart stay in Connection. Both width changes keep the selected section.
 
 ### AF-08/mode — Connection mode and the proxy panel
 
@@ -804,7 +821,8 @@ tablet opens the panel in a drawer on the right. The television's Connection sho
 
 ### AF-08/look — Theme and language
 
-1. Press App theme; choose Light Neutral. Press Language; choose Deutsch; then English again.
+1. Open Settings › Interface › App theme and choose Light Neutral. Go back to General and choose Deutsch
+   under Language, then English again.
 2. Stop the app (`adb shell am force-stop <package>`) and start it; screenshot Settings.
 
 **Passed when** each choice repaints the whole screen at once, and both are kept after the restart.
@@ -859,7 +877,7 @@ the dialog says its rules go with it; and the group is gone with the others kept
 
 Needs a connection: add the subscription for testing, choose its Auto and connect (`AF-02/consent`).
 
-1. Press Engine; choose Mihomo. Disconnect and connect on Home.
+1. Open Settings › Connection › Engine and choose Mihomo. Disconnect and connect on Home.
 2. Info › Logs, Debug; `adb shell curl -s https://example.com`; Pause; press a line that starts with `[TCP]`. Then
    Resume and Off.
 3. Put Engine back to Auto.
@@ -870,11 +888,11 @@ Needs a connection: add the subscription for testing, choose its Auto and connec
 
 Scenario `provider-a`.
 
-1. Press Download updates, Through my proxy; type `not a proxy`; tap the description. Replace it with
+1. Open Settings › Connection › Download updates, Through my proxy; type `not a proxy`; tap the description. Replace it with
    `http://127.0.0.1:9`; tap the description; close the sheet.
 2. On Home open Northwind Fake; press Update. Read the toast and the provider's log.
 3. Put Download updates back to Direct and press Update again.
-4. Press Ping address, Custom; type `ftp://example.com`; press Save. Replace it with
+4. Open Settings › Connection › Ping address, Custom; type `ftp://example.com`; press Save. Replace it with
    `https://www.gstatic.com/generate_204`; press Save. Put Default back.
 
 **Passed when** the bad proxy reads «Not a proxy address»; through the dead one the toast says «1 subscription couldn't be
@@ -898,7 +916,7 @@ its text.
 
 **Setup**
 
-1. AF-06's Setup; add the subscription for testing. Settings › Engine on Auto, and no rules of your own.
+1. AF-06's Setup; add the subscription for testing. Settings › Connection › Engine on Auto, and no rules of your own.
 2. Choose the subscription's own Auto and connect (`AF-02/consent`): every section goes through its servers. The app then
    asks about notifications: press Not now.
 

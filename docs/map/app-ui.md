@@ -281,8 +281,8 @@ components and the containers, and this file does not repeat them.
   its app as `GlitchApp` does.
 - **The tablet's Settings and Info** (`tablet_settings.dart`, `tablet_info.dart`) are a `TabletPage`: a lead and a main column.
   Settings lists the sections in the lead (`TabletSettingsSections`, over `SettingsSection`,
-  `settingsSectionsProvider`, `requestedSettingsSectionProvider` and the `shownSettingsSectionProvider` drawn from it, with `SettingsSectionRow` for each row, so both shells list the same
-  sections in the same order) and draws the shown one's blocks as the phone does, from `settings_blocks.dart`
+  `settingsSectionsProvider`, `requestedSettingsSectionProvider` and the `shownSettingsSectionProvider` drawn from it, with `SettingsSectionRow` for each row in the same
+  order as the television) and draws the shown one's blocks as the phone does, from `settings_blocks.dart`
   (`InterfaceBlock`, `ConnectionBlock`, and `AboutTab`, which the phone's About section draws too); Routing is a section, with no screen
   pushed. Info keeps K22's card in the lead and, in the main column, the Logs and Routing Inspector tabs with the stream's
   actions (`LogsStreamActions`, `InspectorStreamActions`), the one-line `TabletLogsToolbar` or `TabletInspectorToolbar` (the Inspector's recording stands on the tab line, with its
@@ -804,11 +804,20 @@ components and the containers, and this file does not repeat them.
 
 ### Settings in two depths
 
-- The page is K13: on the desktop a `GlitchTabStrip` over one column — General, Connection,
-  Routing, About, which shows its icons alone (the label a tooltip and semantic label) when the labels do not fit whole, as with a drawer open on the simple desktop; DNS is part of Routing, not a tab — and on the phone a home of F19 blocks with Routing as a
-  screen of its own, drawn in place under the bottom navigation with its own ← header (`PhoneSettings`). The usage mode is
-  the Advanced settings switch (`AdvancedSettingsRow`, K43): the phone's and the tablet's General block (`GeneralBlock`)
-  ahead of Interface, the desktop General tab's first block with the rows it reveals. Home style and Connect button are
+- On the desktop K13 has a `GlitchTabStrip` over one column with General, Connection, Routing and About.
+  When the labels do not fit, as with a drawer open on the simple desktop, the strip shows only icons
+  and keeps each name as a tooltip and semantic label. DNS belongs to Routing.
+- On the phone `PhoneSettings` shows General (Language and Advanced settings), one F19 group of links to
+  Interface, Notifications, Connection and Routing, then About (NM1, NM69). Each link opens a `GlitchPushedScreen`
+  with the same bottom bar and Play. The header and system Back restore the list's scroll position and
+  focus the section link. Routing's More rules link brings Advanced settings into view and focuses it.
+  Each section scrolls separately. A sheet leaves its section mounted.
+  `requestedSettingsSectionProvider` holds the selection across width changes. With no request the phone
+  shows the list and the tablet shows Interface. About stays on the phone list. The notification centre asks
+  for Notifications and the update window asks for Connection before revealing Start automatically.
+  Entering Settings from another bottom bar tab opens the list.
+- Advanced settings (`AdvancedSettingsRow`, K43) switches the usage mode in General (`GeneralBlock`)
+  on the phone and tablet. The desktop shows the switch and the rows it reveals in General's first block. Home style and Connect button are
   value rows (`home_style_rows.dart`) over `homeStyleProvider` and `connectLookChoiceProvider`; a tap opens their
   thumbnails (`core/ui/thumbnails/`) in the F6 sheet without × on the phone or the F12 drawer where the window is wide
   (NM54, NM55, NS19, NS20), and a pick applies and closes, the current one only closes. Table is offered on the desktop
@@ -863,16 +872,17 @@ components and the containers, and this file does not repeat them.
 - Start automatically and Connect on launch (K51, GM1–GM3, GB1, TV158, TV159) are an F19
   block of their own above the connection block on the phone and the tablet, and the first rows of the
   television's Connection list. Connect on launch has no description. While Start automatically is on, the
-  phone and the tablet list VPN access only, and the television lists it indented to the switch's label.
-  VPN status, battery usage and, on Xiaomi, Autostart stand at the head of Connection. A granted read is muted
-  and not a target. A missing
-  or unreadable read is warning-coloured and opens the grant. The update window's install line
-  (`autostart_update_line.dart`) follows whether a system start connects: Start automatically and Connect
-  on launch on, and the permissions granted. An up tunnel then reconnects, and otherwise stops during the
+  phone and tablet list VPN access, and the television indents it to the switch's label. Battery usage and
+  Xiaomi Autostart lead Connection. The phone keeps VPN status in Notifications. While Start automatically
+  is on and the notification permission is denied or unreadable, the phone also shows VPN status in warning
+  directly under the switch (GM8). The tablet keeps it at the head of Connection. Each opens its system page.
+  The update window's install line (`autostart_update_line.dart`) follows whether a system start connects.
+  Both switches must be on and the permissions granted. An up tunnel then reconnects, and otherwise stops during the
   install with the way to the setting. A down tunnel says it connects after the install when a system start
   connects, and says nothing otherwise. The phone's and the tablet's name is a link that opens
-  Settings on Connection with the switch found (GM6); the television prints the path and does not
-  focus it. While a proxy runs or is chosen there is no line: the next start is the proxy's, so nothing brings a VPN back.
+  Settings on Connection and highlights the switch (GM6). Leaving the screen ends the highlight.
+  The television prints the path without focusing it. While a proxy runs or is chosen the window omits
+  the line because the next start brings up the proxy.
   The desktop window says the tunnel pauses and reconnects while it is up, and says
   nothing while it is down.
 - The TLS fingerprint (K15, NP19, NM28; Advanced only, on the Connection tab and the phone's CONNECTION group) writes
@@ -1079,7 +1089,7 @@ components and the containers, and this file does not repeat them.
   carries the ring and publishes its hover and press (`GlitchInteraction`) for the toggle to read. A
   settings row leaves that toggle unfocused, so the row's ring is the only one. The tests find a ring
   through `test/support/focus_ring.dart`.
-- Settings other than the advanced routing page are one `SingleChildScrollView`, built whole: a lazy list leaves the controls past its cache
+- Each settings page except Advanced Routing uses one `SingleChildScrollView`, built whole: a lazy list leaves the controls past its cache
   edge unbuilt, so Tab skips them or lands on stops that draw nothing. Flutter's traversal scrolls a
   stop only when it lies past the viewport's end, so `GlitchRevealKeyboardFocus` (`keyboard_focus.dart`) scrolls the stop Tab brings
   in from outside the list (or wraps to) into view. A long screen that must stay lazy scrolls to the
@@ -1627,10 +1637,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   when `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is held and the app is not already exempt; otherwise,
   and for Restricted, the app's battery page. A Xiaomi already unrestricted opens the app's info page.
   Unrestricted on stock Android shows no toast. The television is not asked.
-- Settings › Connection leads with VPN status (On or Off: notifications enabled for the app, and, once
-  the channel exists, not blocked; before the channel exists, the app-level setting), Battery usage
-  and, on Xiaomi, Autostart (OM18, OB5, OM19). Each opens its system page. The value turns warning
-  while Start automatically needs that permission. Under the switch only VPN access stays.
+- Settings › Connection leads with Battery usage and, on Xiaomi, Autostart (OM18, OM19).
+  The tablet also shows VPN status there (OB5). Each opens its system page. The value turns warning
+  while Start automatically needs that permission. For the phone's warning under the switch see GM8 above.
 - Settings › Notifications (K46: UM9, UM14, US9, US10, TV131, TV132) is `NotificationsBlock`: App updates and
   Subscription ending as stored switches (`appUpdateChecks`, `endingNotices`, on by default; the first also governs
   B-0149's daily check, and `NoticeRepository.recordEnding` and `recordEnded` make nothing while the second is off),
@@ -1640,7 +1649,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   0.4, while each provider's own `announce_enabled` stays as it was. The phone and the tablet add System notifications
   under it (`SystemNotificationsBlock`): a row for each of the four Android channels with the system's Sound, Silent or
   Off from `SystemConsents.channelSounds`, read again on resume, whose tap opens that channel's page
-  (`openChannelSettings`); VPN status in it replaces the old Status notification row.
+  (`openChannelSettings`). On the phone the VPN status row also reflects the app permission (OM13).
+  It reads Off if the app or channel is blocked, On before the channel exists if allowed, and otherwise
+  shows the channel sound. An unreadable permission keeps its own warning. The tablet keeps its channel rows.
 
 ### Dates and deadlines
 
