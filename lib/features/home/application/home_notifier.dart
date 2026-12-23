@@ -1622,11 +1622,10 @@ class HomeController extends _$HomeController {
     }
 
     final scope = serverScopeOf(selection, pool);
-    final inForce = groupsInForce(groups: ruleGroups, scope: scope);
 
     final SessionGeo geo;
     final List<RuleGroupWithRules> resolved;
-    switch (await _prepareGeo(inForce)) {
+    switch (await _prepareGeo(ruleGroups, scope)) {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
@@ -1777,16 +1776,17 @@ class HomeController extends _$HomeController {
       ConnectFailure
     >
   >
-  _prepareGeo(List<RuleGroupWithRules> groupsInForce) async {
+  _prepareGeo(List<RuleGroupWithRules> groups, ServerScope scope) async {
     final geo = await prepareSessionGeo(
       pipeline: () => ref.read(geoPipelineProvider),
-      groupsInForce: groupsInForce,
+      groups: groups,
+      scope: scope,
     );
     final failure = geo.failure;
     if (failure != null && geo.refusesConnect) return Err(GeoNotReady(failure));
 
-    final resolved = geo.resolve(groupsInForce);
-    final unbuildable = unbuildableRules(groupsInForce, resolved);
+    final resolved = geo.resolve();
+    final unbuildable = unbuildableRules(geo.included, resolved);
     if (unbuildable.isNotEmpty) {
       return Err(RuleUnbuildable(unbuildable.first.value));
     }

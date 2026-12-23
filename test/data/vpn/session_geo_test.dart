@@ -7,6 +7,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/session_geo.dart';
 
 import '../../support/fixtures.dart';
@@ -53,7 +54,8 @@ void main() {
 
     final geo = await prepareSessionGeo(
       pipeline: () => pipeline,
-      groupsInForce: [geoRuleGroup],
+      scope: const ProviderServers(1),
+      groups: [geoRuleGroup],
     );
 
     expect(geo.assets?.directory, '/geo/v1');
@@ -61,12 +63,37 @@ void main() {
     expect(pipeline.builds, 1);
   });
 
+  test('a scoped-out default shares its address without its rules', () async {
+    const address = 'https://example.test/shared.dat';
+    final groups = [
+      ruleGroupWithRules(
+        geoipUrl: address,
+        serverGroupIds: {1},
+        rules: [routingRule(1, RuleKind.geoip, 'de', RuleOutcome.reject)],
+      ),
+      ruleGroupWithRules(
+        id: 2,
+        provider: true,
+        providerId: 2,
+        rules: [routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.direct)],
+      ),
+    ];
+    final geo = await prepareSessionGeo(
+      pipeline: () => _Pipeline(_built),
+      groups: groups,
+      scope: const ProviderServers(2),
+    );
+    expect(geo.inputs.geoip.single.url, address);
+    expect(geo.inputs.geoip.single.tags, {'ru'});
+  });
+
   test('builds nothing when no geo rule is in force', () async {
     final pipeline = _Pipeline(_built);
 
     final geo = await prepareSessionGeo(
       pipeline: () => pipeline,
-      groupsInForce: [plainGroup],
+      scope: const ProviderServers(1),
+      groups: [plainGroup],
     );
 
     expect(geo.assets, isNull);
@@ -78,7 +105,8 @@ void main() {
 
     final geo = await prepareSessionGeo(
       pipeline: () => pipeline,
-      groupsInForce: [blockingGroup],
+      scope: const ProviderServers(1),
+      groups: [blockingGroup],
     );
 
     expect(geo.assets, isNull);

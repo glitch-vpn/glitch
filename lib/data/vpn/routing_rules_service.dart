@@ -8,10 +8,10 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../db/app_database.dart';
 import '../db/tables.dart';
-import '../geo/geo_defaults.dart';
 import '../geo/geo_file_tags.dart';
 import '../geo/geo_file_waits.dart' show connectNeedsGeoFile;
 import '../geo/geo_rule_validation.dart';
+import '../geo/geo_wanted_tags.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../sources/rule_values.dart';
@@ -170,25 +170,17 @@ class GeoInputs {
   final Map<int, int> geositeFileOfGroup;
 }
 
-/// The geo files and the tags taken from each across [included]. A group's
-/// `geoip:`/`geosite:` tags, read by [geoRuleTag] and deduplicated, come from
-/// the file that group names; a group naming none reads the file
-/// [_resolveGeoUrl] settles on. Groups naming the same file share one entry,
-/// and a half no rule references has none. A group's tags are looked up in its
-/// own file only: two files that both carry a tag keep it apart.
-GeoInputs resolveGeoInputs(List<RuleGroupWithRules> included) {
-  final geoip = _geoFiles(
-    included,
-    RuleKind.geoip,
-    (group) => group.geoipUrl,
-    defaultGeoipUrl,
+/// Only [included] contributes tags. An enabled default group still supplies
+/// the shared addresses in [allGroups] when its rules exclude this session.
+GeoInputs resolveGeoInputs(
+  List<RuleGroupWithRules> included, {
+  Iterable<RuleGroupWithRules>? allGroups,
+}) {
+  final addressOf = geoAddresses(
+    (allGroups ?? included).map((entry) => entry.group),
   );
-  final geosite = _geoFiles(
-    included,
-    RuleKind.geosite,
-    (group) => group.geositeUrl,
-    defaultGeositeUrl,
-  );
+  final geoip = _geoFiles(included, RuleKind.geoip, addressOf);
+  final geosite = _geoFiles(included, RuleKind.geosite, addressOf);
   return GeoInputs(
     geoip: geoip.files,
     geosite: geosite.files,
@@ -357,10 +349,8 @@ GeoFileSlice? _builtFileOf(
 ({List<GeoFileTags> files, Map<int, int> fileOfGroup}) _geoFiles(
   List<RuleGroupWithRules> included,
   RuleKind kind,
-  String? Function(RuleGroup group) url,
-  String fallback,
+  String Function(RuleGroup group, RuleKind kind) addressOf,
 ) {
-  final shared = _resolveGeoUrl(included, url, fallback);
   final tagsByUrl = <String, Set<String>>{};
   final userMustHoldTagsByUrl = <String, Set<String>>{};
   final urlOfGroup = <int, String>{};
@@ -375,8 +365,7 @@ GeoFileSlice? _builtFileOf(
     }
     if (tags.isEmpty) continue;
 
-    final own = url(group.group)?.trim();
-    final file = own == null || own.isEmpty ? shared : own;
+    final file = addressOf(group.group, kind);
     urlOfGroup[group.group.id] = file;
     tagsByUrl.putIfAbsent(file, () => {}).addAll(tags);
     userMustHoldTagsByUrl.putIfAbsent(file, () => {}).addAll(mustHoldTags);
@@ -396,24 +385,6 @@ GeoFileSlice? _builtFileOf(
         key: urls.indexOf(value),
     },
   );
-}
-
-String _resolveGeoUrl(
-  List<RuleGroupWithRules> included,
-  String? Function(RuleGroup group) url,
-  String fallback,
-) {
-  for (final group in included) {
-    if (group.group.isDefault) {
-      final userUrl = url(group.group)?.trim();
-      if (userUrl != null && userUrl.isNotEmpty) return userUrl;
-    }
-  }
-  // An emptied field is the settings card's way of saying "the built-in one",
-  // which is what it draws in place of a blank. Reading it as "no geo file"
-  // would drop every geo rule at connect while the card still showed an
-  // address — and leave the download it names looking unreferenced.
-  return fallback;
 }
 
 /// Turns the stored rule groups into the shapes `connect()` takes. Pure and

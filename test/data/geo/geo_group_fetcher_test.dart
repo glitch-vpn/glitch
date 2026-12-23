@@ -15,6 +15,7 @@ import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
@@ -341,6 +342,93 @@ void main() {
       expect(pipeline.refreshed, [defaultGeoipUrl]);
     });
   });
+
+  for (final schedule in [true, false]) {
+    test('switching off a group skips its queued file during a '
+        '${schedule ? "tick" : "settle"}', () async {
+      final pipeline = _RecordingPipeline()..gate = Completer<void>();
+      final downloads = GeoGroupFetcher(
+        pipeline: pipeline,
+        rules: harness.rules,
+        geo: geo,
+        nowUtc: () => harness.now,
+      );
+      await addUserRule(RuleKind.geoip, 'ru');
+      await addUserRule(RuleKind.geosite, 'ru');
+      if (schedule) {
+        downloads.scheduleUserGroups();
+      } else {
+        final subscription = downloads.watchRules();
+        addTearDown(subscription.cancel);
+      }
+      await pumpEventQueue();
+      expect(pipeline.refreshed, [defaultGeoipUrl]);
+      valueOf(
+        await harness.rules.setGroupEnabled(
+          await harness.rules.defaultGroupId(),
+          false,
+        ),
+      );
+      pipeline.gate!.complete();
+      await downloads.idle;
+      expect(pipeline.refreshed, [defaultGeoipUrl]);
+    });
+  }
+
+  for (final (interval, failure)
+      in <(String, Result<GeoFetchResult, GeoPipelineFailure>)>[
+        ('hour', const Ok(GeoTransportFailed(0, TransportFailure.unreachable))),
+        ('twelve hours', const Err(GeoDatUnparseable(0))),
+      ]) {
+    test(
+      'turning a provider group back on retries on mobile data within the $interval',
+      () async {
+        const url = 'https://shared.example.com/geoip.dat';
+        final pipeline = _RecordingPipeline()..answer = failure;
+        final downloads = GeoGroupFetcher(
+          pipeline: pipeline,
+          rules: harness.rules,
+          geo: geo,
+          nowUtc: () => harness.now,
+          backgroundAllowed: () async => backgroundOpen,
+        );
+        final providerId = await harness.create();
+        valueOf(
+          await harness.rules.replaceProviderGroup(
+            providerId,
+            const RuleGroupContent(
+              geoipUrl: url,
+              rules: [
+                RuleSpec(
+                  kind: RuleKind.geoip,
+                  value: 'ru',
+                  outcome: RuleOutcome.direct,
+                ),
+              ],
+            ),
+          ),
+        );
+        final group = (await harness.rules.loadGroups()).firstWhere(
+          (entry) => entry.group.providerId == providerId,
+        );
+        final watching = downloads.watchRules();
+        addTearDown(watching.cancel);
+        Future<void> settle() async {
+          await pumpEventQueue();
+          await downloads.idle;
+        }
+
+        await settle();
+        expect(pipeline.refreshed, [url]);
+        backgroundOpen = false;
+        valueOf(await harness.rules.setGroupEnabled(group.group.id, false));
+        await settle();
+        valueOf(await harness.rules.setGroupEnabled(group.group.id, true));
+        await settle();
+        expect(pipeline.refreshed, [url, url]);
+      },
+    );
+  }
 
   test('two groups that name one address fetch it once', () async {
     const url = 'https://shared.example.com/geoip.dat';
@@ -936,6 +1024,7 @@ class _RecordingPipeline implements GeoPipeline {
 
   /// Holds every download until it completes.
   Completer<void>? gate;
+  Result<GeoFetchResult, GeoPipelineFailure> answer = Ok(GeoNotModified(0));
 
   @override
   Future<GeoHold> settleHeld(
@@ -956,7 +1045,7 @@ class _RecordingPipeline implements GeoPipeline {
     refreshed.add(url);
     owners[url] = owner;
     await gate?.future;
-    return Ok(GeoNotModified(0));
+    return answer;
   }
 
   @override
