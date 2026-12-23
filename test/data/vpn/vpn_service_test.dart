@@ -1244,6 +1244,13 @@ void main() {
       },
     );
 
+    test("reports another app's VPN as its own failure", () async {
+      final failure = await failureFor('ANOTHER_VPN_ACTIVE');
+
+      expect(failure, isA<AnotherVpnActive>());
+      expect((failure as ConnectFailure).toldByStatus, isTrue);
+    });
+
     test('names the Windows service that is not running', () async {
       expect(await failureFor('SERVICE_NOT_RUNNING'), isA<ServiceNotRunning>());
       // The service went away during a start the person pressed.
