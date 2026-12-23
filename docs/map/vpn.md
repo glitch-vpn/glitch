@@ -122,8 +122,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   session it holds. A tunnel clears a stored proxy. A proxy keeps the stored port when known. Until
   the plugin answers, the session is not treated as a tunnel. A session that a headless start brings up after the
   interface opened is taken on the same way when it is reported connecting or connected (`adoptReported`), unless the
-  interface has a start of its own by then. Its proxy's login can be stored later than that, and then stays unknown to
-  this interface. A Windows proxy dies with the process,
+  interface has a start of its own by then. Its proxy's login is stored later than that, so the
+  record is read once more when the session is reported connected. A Windows proxy dies with the process,
   so its old record is stale even if the Windows service replays a tunnel. `runningProxyProvider`
   exposes the handover and restore from `ActiveConnection`. After a start settles, `ActiveConnection`
   retains the plugin's reported proxy credentials in memory and stores their digest with the session record, never
