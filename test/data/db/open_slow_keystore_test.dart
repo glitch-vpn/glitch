@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/database_key.dart';
@@ -14,6 +13,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:sqlite3/sqlite3.dart';
+
+import 'fake_key_protection.dart';
 
 class _SupportDirectory extends Fake
     with MockPlatformInterfaceMixin
@@ -24,43 +25,6 @@ class _SupportDirectory extends Fake
 
   @override
   Future<String?> getApplicationSupportPath() async => path;
-}
-
-/// A keystore that answers after [delay], as a first read on a slow device
-/// does.
-class _SlowStorage extends Fake implements FlutterSecureStorage {
-  _SlowStorage(this.delay);
-
-  final Duration delay;
-  final values = <String, String>{};
-
-  @override
-  Future<String?> read({
-    required String key,
-    IOSOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    MacOsOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {
-    await Future<void>.delayed(delay);
-    return values[key];
-  }
-
-  @override
-  Future<void> write({
-    required String key,
-    required String? value,
-    IOSOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    MacOsOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {
-    values[key] = value!;
-  }
 }
 
 void main() {
@@ -81,77 +45,90 @@ void main() {
   });
 
   /// Runs the first query against a store whose keystore answers after
-  /// [keystoreDelay] and returns what it failed with, or null.
-  Object? firstQueryFailure(Duration keystoreDelay) {
+  /// [keystoreDelay] and returns what it failed with, or null. The files are
+  /// real, so real time passes while they are read and the fake clock moves
+  /// only to the timers the keystore's calls leave.
+  Future<Object?> firstQueryFailure(Duration keystoreDelay) async {
     Object? failure;
     var settled = false;
-    fakeAsync((async) {
+    final clock = FakeAsync();
+    clock.run((_) {
       final db = AppDatabase(
-        openEncryptedDatabase(storage: _SlowStorage(keystoreDelay)),
+        openEncryptedDatabase(
+          keyProtection: FakeKeyProtection(delay: keystoreDelay),
+        ),
       );
       db
           .select(db.providers)
           .get()
           .then<void>((_) {}, onError: (Object error) => failure = error)
           .whenComplete(() => settled = true);
-      async.elapse(keystoreDelay + const Duration(seconds: 1));
-      async.flushMicrotasks();
     });
-    expect(settled, isTrue);
+    while (!settled) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      clock.flushMicrotasks();
+      final waits = [
+        for (final timer in clock.pendingTimers)
+          if (timer.duration != databaseKeyReadTimeout) timer.duration,
+      ];
+      if (waits.isNotEmpty) clock.elapse(waits.first);
+    }
     return failure;
   }
 
-  test('a keystore slower than 10 s still opens the store', () {
-    expect(firstQueryFailure(const Duration(seconds: 15)), isNull);
+  test('a keystore slower than 10 s still opens the store', () async {
+    expect(await firstQueryFailure(const Duration(seconds: 15)), isNull);
   });
 
-  test('a keystore that never answers ends in DatabaseKeyUnavailable', () {
+  test('a keystore that never answers names the timeout', () async {
     expect(
-      firstQueryFailure(databaseKeyReadTimeout * 2),
-      isA<DatabaseKeyUnavailable>(),
+      await firstQueryFailure(databaseKeyReadTimeout * 2),
+      isA<DatabaseKeyUnavailable>().having(
+        (failure) => failure.reason,
+        'reason',
+        'timeout',
+      ),
     );
   });
 
-  test(
-    'an installed copy opens its database with the key from secure storage',
-    () async {
-      FlutterSecureStorage.setMockInitialValues({});
-      const storage = FlutterSecureStorage();
-      final database = AppDatabase(openEncryptedDatabase(storage: storage));
-      try {
-        await database.select(database.providers).getSingle();
-      } finally {
-        await database.close();
-      }
+  test('an installed copy opens its database with the sealed key', () async {
+    final protection = FakeKeyProtection();
+    final database = AppDatabase(
+      openEncryptedDatabase(keyProtection: protection),
+    );
+    try {
+      await database.select(database.providers).getSingle();
+    } finally {
+      await database.close();
+    }
 
-      final key = await storage.read(key: 'glitch_database_key');
-      expect(base64.decode(key!), hasLength(32));
-      final databaseFile = File(p.join(dir.path, 'glitch.db'));
+    final databaseFile = File(p.join(dir.path, 'glitch.db'));
+    final key = await DatabaseKey(protection).obtain(database: databaseFile);
+    expect(base64.decode(key), hasLength(32));
+    expect(
+      databaseFile.readAsBytesSync().sublist(0, 15),
+      isNot('SQLite format 3'.codeUnits),
+    );
+
+    final locked = sqlite3.open(databaseFile.path);
+    try {
       expect(
-        databaseFile.readAsBytesSync().sublist(0, 15),
-        isNot('SQLite format 3'.codeUnits),
+        () => locked.select('SELECT name FROM providers'),
+        throwsA(isA<SqliteException>()),
       );
+    } finally {
+      locked.close();
+    }
 
-      final locked = sqlite3.open(databaseFile.path);
-      try {
-        expect(
-          () => locked.select('SELECT name FROM providers'),
-          throwsA(isA<SqliteException>()),
-        );
-      } finally {
-        locked.close();
-      }
-
-      final opened = sqlite3.open(databaseFile.path)
-        ..execute("PRAGMA key = '$key'");
-      try {
-        expect(
-          opened.select('SELECT name FROM providers').single['name'],
-          manualProviderDefaultName,
-        );
-      } finally {
-        opened.close();
-      }
-    },
-  );
+    final opened = sqlite3.open(databaseFile.path)
+      ..execute("PRAGMA key = '$key'");
+    try {
+      expect(
+        opened.select('SELECT name FROM providers').single['name'],
+        manualProviderDefaultName,
+      );
+    } finally {
+      opened.close();
+    }
+  });
 }

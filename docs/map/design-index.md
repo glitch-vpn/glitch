@@ -59,7 +59,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K17** `design/cross-platform/cards/K17-geo-files.jsx:112` — Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the Geo files row with its value and the body of its panel; rules `design/cross-platform/cards/K17-geo-files.rules.md`; unmarked
 - **K18** `design/cross-platform/cards/K18-split-tunneling.jsx:162` — Split tunneling — the rule’s kind, an app row, running processes on Windows, a typed name and a file, the drawer and the sheet; rules `design/cross-platform/cards/K18-split-tunneling.rules.md`; unmarked
 - **K19** `design/cross-platform/cards/K19-dns.jsx:217` — DNS — a routing group’s row with its value and its panel: servers, Domain Strategy, the default group’s own records; Standard: the DNS server section in Routing; rules `design/cross-platform/cards/K19-dns.rules.md`; unmarked
-- **K20** `design/cross-platform/cards/K20-about.jsx:300` — About — versions, copying and the way into Support diagnostics, open-source licences; rules `design/cross-platform/cards/K20-about.rules.md`; unmarked
+- **K20** `design/cross-platform/cards/K20-about.jsx:299` — About — versions, copying and the way into Support diagnostics, open-source licences; rules `design/cross-platform/cards/K20-about.rules.md`; unmarked
 - **K21** `design/cross-platform/cards/K21-phone-routing.jsx:240` — Routing on the phone — the screen header, a row that opens, Advanced, a rule, an outcome that is a server; rules `design/cross-platform/cards/K21-phone-routing.rules.md`; approved 2026-12-23 #963
 - **K22** `design/cross-platform/cards/K22-connection-info.jsx:238` — Connection details — the advanced strip and the phone’s card: server, time, addresses, protocol, traffic, status; rules `design/cross-platform/cards/K22-connection-info.rules.md`; unmarked
 - **K23** `design/cross-platform/cards/K23-logs.jsx:112` — Logs — level, toolbar, table, a row; on the phone a row on two lines; rules `design/cross-platform/cards/K23-logs.rules.md`; unmarked
@@ -1237,14 +1237,14 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `CommunityAddressRow` :75 — The TV's row for the group (B-0687): an F19 value row to read, with no focus — «Telegram group» over the address in code-s strong-muted, for the phone's Tele… — used by K35, TV165, TV27, TV143
 - `AboutTab` :85 — The desktop About tab: the versions, Support, Receive from TV and the links' block, 24 apart, in the page's column. — used by K20, NS7, NS10, NS11, NS23, NP7, NP38, DS1, DS2, DS3, DS4, DS5 and 9 more (1 cards, 20 frames)
 - `AboutPhone` :99 — The phone's ABOUT section: the versions, then Support, Receive from TV and the links' block, 24 apart, one F19 block each. — used by K20, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58, NM59 and 68 more (1 cards, 79 frames)
-- `licenceGroupsFor` :178 — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
-- `LicencesNote` :199 — The line at the top of the list: the shipped app links GPL-3.0 engines, so as distributed it is a GPL-3.0 combined work, while its own sources stay MPL-2.0 (… — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
-- `LicenceRow` :219 — One component: its name over its licence, › 12 — an F19 link row; a tap opens the licence's text as the next step of the same container. — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
-- `LicencesList` :225 — The list: the note, then one section per group — an overline over one F19 block — 24 apart, from the top of the container's body. — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
-- `LicenceText` :239 — One licence's text: the paragraphs in body strong-muted, wrapping in full, 12 apart; never a field, never cut. — used by K20, NS10, NS11, NM44, NM45, NM46, TV41, TB18
-- `ScrolledToLicence` :250 — Starts the nearest scroller at the row of `name`, so the cut falls between rows. — used by NM44, NM45, NM46
-- `LicencesDrawer` :269 — The container. — used by NS10, NS11, TB18
-- `LicencesSheet` :284 — The phone: the F6 sheet without × (swipe, back, scrim), description in the header, up to 80 % (675); the body scrolls under the 36 fade. — used by NM44, NM45, NM46
+- `licenceGroupsFor` :177 — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
+- `LicencesNote` :198 — The line at the top of the list: the shipped app links GPL-3.0 engines, so as distributed it is a GPL-3.0 combined work, while its own sources stay MPL-2.0 (… — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
+- `LicenceRow` :218 — One component: its name over its licence, › 12 — an F19 link row; a tap opens the licence's text as the next step of the same container. — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
+- `LicencesList` :224 — The list: the note, then one section per group — an overline over one F19 block — 24 apart, from the top of the container's body. — used by K20, NS10, NS11, NM44, NM45, NM46, TV40, TB18
+- `LicenceText` :238 — One licence's text: the paragraphs in body strong-muted, wrapping in full, 12 apart; never a field, never cut. — used by K20, NS10, NS11, NM44, NM45, NM46, TV41, TB18
+- `ScrolledToLicence` :249 — Starts the nearest scroller at the row of `name`, so the cut falls between rows. — used by NM44, NM45, NM46
+- `LicencesDrawer` :268 — The container. — used by NS10, NS11, TB18
+- `LicencesSheet` :283 — The phone: the F6 sheet without × (swipe, back, scrim), description in the header, up to 80 % (675); the body scrolls under the 36 fade. — used by NM44, NM45, NM46
 
 ### `design/cross-platform/cards/K21-phone-routing.jsx`
 

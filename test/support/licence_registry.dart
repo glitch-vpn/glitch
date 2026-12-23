@@ -42,7 +42,6 @@ const packagesWithLicence = <String, String>{
   'file_selector': 'BSD-3-Clause',
   'flutter': 'BSD-3-Clause',
   'flutter_riverpod': 'MIT',
-  'flutter_secure_storage': 'BSD-3-Clause',
   'flutter_svg': 'MIT',
   'intl': 'BSD-3-Clause',
   'package_info_plus': 'BSD-3-Clause',

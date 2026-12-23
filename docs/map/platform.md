@@ -332,8 +332,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   or a clock that ticks on a `Timer` reads `TickerMode.valuesOf(context)` (the comet's orbit timer, the
   recording's countdown) rather than the provider, so nothing below the root asks whether the window is seen.
   The VPN, the tray and the core do not read it.
-- The Windows runner's version resource supplies the company and product names for the database
-  and secure storage folder (`docs/map/data.md`, *The encrypted database*).
+- The Windows runner's version resource supplies the company and product names for the folder of
+  the database and its key (`docs/map/data.md`, *The encrypted database*).
 - **`ensureAdmin()` returning false is not an error**: UAC launched an elevated process and this one
   is about to exit. Code that carries on unelevated is the bug. A declined prompt is
   `ELEVATION_REQUIRED` from `connect()`, and the status reason starts with `admin rights are
@@ -585,6 +585,7 @@ Areas: `docs/map/areas/platform.yaml`.
 
 - `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/kotlin/**/MainActivity.kt`,
   `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
+- `packages/database_key/` — the Android keystore side of the database's key (`docs/map/data.md`, *The encrypted database*).
 - `packages/hand_disconnect/` — process memory of a disconnect the user asked for.
 - `packages/process_end/` — the boot count, the process id and a takeover flag stored while a tunnel is up.
 - `packages/television/` — whether the device is a television.

@@ -154,7 +154,6 @@ const LICENCE_GROUPS = [
       { name: 'file_selector', licence: 'BSD-3-Clause' },
       { name: 'flutter', licence: 'BSD-3-Clause' },
       { name: 'flutter_riverpod', licence: 'MIT' },
-      { name: 'flutter_secure_storage', licence: 'BSD-3-Clause' },
       { name: 'flutter_svg', licence: 'MIT' },
       { name: 'intl', licence: 'BSD-3-Clause' },
       { name: 'package_info_plus', licence: 'BSD-3-Clause' },

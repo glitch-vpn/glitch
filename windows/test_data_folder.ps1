@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Checks the Windows data folder from the executable's version resource, which
-# leaves the database and secure storage unopened.
+# leaves the database and its key unopened.
 
 param(
     [Parameter(Mandatory)]

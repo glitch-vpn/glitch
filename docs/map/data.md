@@ -738,12 +738,11 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
 
 ### The encrypted database
 
-- On Windows, the database and the secure storage's `flutter_secure_storage.dat` use the roaming application
+- On Windows, the database and its key, in the folder `database_key`, use the roaming application
   support folder. `windows/runner/Runner.rc` supplies the company and product names for
   `%APPDATA%\app.glitch.vpn.debug\Glitch` in a Debug or Profile build and
-  `%APPDATA%\app.glitch.vpn\Glitch` in Release. The storage's file is sealed with
-  DPAPI for the Windows account, so a copy of the folder opens on no other account. An entry an older storage left
-  in Credential Manager is moved into the file at the first read.
+  `%APPDATA%\app.glitch.vpn\Glitch` in Release. The key is sealed with
+  DPAPI for the Windows account, so a copy of the folder opens on no other account.
 - Drift owns the schema, the migrations and the queries. Every schema change bumps `schemaVersion`
   and ships a migration and a migration test; the SQL of an existing migration never changes.
 - **A stored enum value the code no longer names is migrated, not read.** `EnumNameConverter` throws on a
@@ -839,12 +838,13 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   for as long as a record that carries it can be shown; `vpnStoredRecordsProvider` tells it. The `always-on` start stays
   Android's always-on VPN; `tile or shortcut` (`AutomaticStartTrigger.quickAction`) is its own trigger for the tile and
   the shortcut.
-- Key material of an installed copy never lands in a plain column: secure storage or an encrypted column.
+- Key material of an installed copy never lands in a plain column or file: an encrypted column, or `database_key/sealed` for the
+  database's own key.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement
   stringifies with the key in it, and one on a write stringifies with the bound `raw_link`, a whole
-  config, AmneziaWG private key included. The key lives only in `flutter_secure_storage` (the Android
-  Keystore, DPAPI), which is what makes a stolen `glitch.db` inert; logging it undoes that.
+  config, AmneziaWG private key included. The key lives only in `database_key/sealed`, sealed by the Android
+  Keystore or DPAPI, which is what makes a stolen `glitch.db` inert; logging it undoes that.
   A portable copy's database has no key (the person, 2026-12-15), so anyone with the drive can read it;
   a password the user sets comes as a card of its own.
 - So the statement never leaves its closure — `setup:` turns the exception into
@@ -858,12 +858,32 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   release build and lands in logcat. `test/data/repositories/store_failure_test.dart` holds both.
 - **The key read waits `databaseKeyReadTimeout` (60 s), because a failed open is never retried.** drift's
   `LazyDatabase` keeps the first open's failed future for the life of the process, so a read abandoned at 10 s
-  on a 1 GB Android TV stick's first launch failed every query until a restart, although the key had been
+  on a 1 GB Android TV stick's first launch failed every query until a restart or Retry, although the key had been
   written. The bound stays only so that a platform channel that never answers ends in `DatabaseKeyUnavailable`.
   `test/data/db/open_slow_keystore_test.dart` holds both.
-- **A missing key is never replaced while `glitch.db` exists**: `DatabaseKey.obtain` throws
-  `DatabaseKeyUnavailable` and writes nothing. The Windows storage plugin answers null for a read that failed as
-  for an entry that is not there, and a new key would overwrite the only one that opens the file.
+- **A read of the key never writes, and the key is made only when no key and no `glitch.db` exist.** Losing it loses
+  every server and subscription. `DatabaseKey.obtain` takes a file for missing only when the system says that the file
+  or its folder is not there and the data folder is (`_isAbsence`): Dart's `PathNotFoundException` stands for a dead
+  network path too; every other failure is a `DatabaseKeyUnavailable` with an error code in the log, nothing touched,
+  and Retry and the next start read again. `KeyProtection` (`key_protection.dart`) only seals and opens: DPAPI through
+  FFI on Windows, in an isolate of its own, `packages/database_key` on Android, where every
+  sealing makes a keystore key of its own, named in the sealed bytes: no lock, no key replaced by another engine's, and
+  calls run side by side, so one that hangs holds up neither the timeout nor a Retry. No library: `flutter_secure_storage` deletes its Windows file on one failed read, in 4.2.2 of
+  its Windows part too (read on 2026-12-23).
+- **`database_key/sealed` is published by renaming a finished folder, so it is never replaced.** The sealed bytes are
+  opened again first, and no system renames a folder over one that is not empty: of two engines that start at once,
+  one publishes and the other opens what is there. An empty folder, as a sync client leaves, is removed first. The key
+  is published before the database is made, so an engine that finds a database looks for the key once more before it
+  calls it missing, and one that sealed a new key meanwhile writes nothing. The file is flushed, its folder's rename is
+  not: a sudden power cut can still lose the key.
+- **Every Android engine that opens the database needs the key's channel**, the core plugin's headless one for a system start and a
+  Disconnect as well as the activity's and the background refresh's. It is a Flutter plugin for that, which each
+  `FlutterEngine(context)` registers by itself; a channel set up in `MainActivity` would leave the others with `DatabaseKeyUnavailable`.
+- What the key survives: a changed or removed screen lock (the keystore's key asks for no authentication) and a Windows
+  password its owner changes. A local account's password that an administrator resets locks DPAPI until the old one is
+  back, and the key waits; a domain account's keys are recovered by its domain controller. Files copied to another phone
+  or account do not open: Android backs up nothing, and servers move by the device link. DPAPI binds to the account and
+  not to the PC: a roaming profile takes the account's DPAPI keys along, and the files can open on another PC there.
 - The cipher is asserted on open (`PRAGMA cipher`), not assumed: an unknown pragma is ignored
   silently, so a build that lost sqlite3mc would write every config in plaintext and say nothing.
 - `sqlite3` stays at 3.9.2 or later: with the cipher library of 3.4.0 to 3.9.1, on F2FS, which many
@@ -1078,7 +1098,7 @@ Areas: `docs/map/areas/data.yaml`.
 ### Where it is
 
 - `lib/data/db/` — `app_database.dart` (`openEncryptedDatabase`, the migrations), `tables.dart`,
-  `database_key.dart`, `schema_versions.dart` (generated by `drift_dev schema steps`);
+  `database_key.dart`, `key_protection.dart`, `schema_versions.dart` (generated by `drift_dev schema steps`);
   `drift_schemas/` the dumps.
 - `lib/data/sources/` — `link_parser.dart` (`parseLink`), `link_label.dart` (`relabelLink`: the link a share sends, with the
   name the user gave; a VMess JSON payload is rewritten as text in `vmess_link.dart`, so every other byte survives), `config_blob.dart` (`parseConfigBlob`,

@@ -32,6 +32,18 @@ void main() {
       );
     });
 
+    test('logs why the key did not come', () {
+      reportReadFailure(
+        const DatabaseKeyUnavailable('UnrecoverableKeyException'),
+        StackTrace.empty,
+      );
+
+      expect(
+        printed.join('\n'),
+        contains('DatabaseKeyUnavailable(UnrecoverableKeyException)'),
+      );
+    });
+
     test('falls back to an unreadable store for anything else', () {
       expect(
         reportReadFailure(const _NoisyError(), StackTrace.empty),

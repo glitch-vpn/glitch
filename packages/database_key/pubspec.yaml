@@ -1,0 +1,19 @@
+name: database_key
+description: The Android keystore side of the database key, for every engine of the process.
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: ^3.7.2
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.github.glitchvpn.database_key
+        pluginClass: DatabaseKeyPlugin
