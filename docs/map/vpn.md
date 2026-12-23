@@ -437,7 +437,8 @@ use the proxy. When going the other way, the device has no tunnel until the new 
 - With nothing running, `replace` is a plain connect. Connect, the system's starts and `ServiceResume` pass no
   replace: a session that is up after all keeps running. On Android it can be another isolate's, the interface's or a
   headless start's, over the same store, so `confirmStart` gives the start up before it writes its own record over that
-  session's, and one that fails earlier clears no record. A session that comes up after that look is the plugin's `BUSY`.
+  session's, and one that fails earlier clears no record. It does the same for a system start that a disconnect has
+  cancelled (`systemStartStands`): the disconnect stays remembered, and the record is that of whatever runs by then. A session that comes up after that look is the plugin's `BUSY`.
 - What waits for a session's end sees none here: the rows kept for the old session (`pendingRemoval`) are swept
   once the new one is connected, bar what that one carries.
 
