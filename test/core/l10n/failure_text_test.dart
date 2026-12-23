@@ -31,6 +31,7 @@ const _failures = <ConnectFailure>[
   TunnelSetupFailed(),
   RouteTargetsNotInBuild(),
   CoreRefusedStart(),
+  AnotherVpnActive(),
   EngineStartFailed(VpnEngine.mihomo),
   SystemProxyRefused(),
 ];
@@ -122,6 +123,7 @@ void main() {
       EngineRefusalKind.administratorRightsNeeded:
           labels.administratorRightsNeeded,
       EngineRefusalKind.tunnelNotPrepared: labels.tunnelNotPrepared,
+      EngineRefusalKind.anotherVpnActive: t.vpnConsent.taken,
       EngineRefusalKind.other: labels.other,
       EngineRefusalKind.startFailed: labels.other,
     };

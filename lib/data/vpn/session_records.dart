@@ -288,6 +288,10 @@ enum EngineRefusalKind {
   coreConflict,
   adapterHeld,
   tunnelNotPrepared,
+
+  /// Android restarted the service while an app's VPN was up, and the restart
+  /// takes none over.
+  anotherVpnActive,
   administratorRightsNeeded,
   other,
 }
@@ -313,6 +317,9 @@ EngineRefusalKind engineRefusalKindOf(String reason) {
     return EngineRefusalKind.coreConflict;
   }
   if (text.startsWith('invalid opts')) return EngineRefusalKind.invalidOptions;
+  if (text == 'preparetunnel error: another_vpn_active') {
+    return EngineRefusalKind.anotherVpnActive;
+  }
   if (text.startsWith('invalid config')) return EngineRefusalKind.invalidConfig;
   if (text.startsWith('adapter held')) return EngineRefusalKind.adapterHeld;
   if (text.startsWith('admin rights are required')) {

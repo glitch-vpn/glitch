@@ -264,8 +264,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   `UNSUPPORTED_STRATEGY`, `UNSUPPORTED_DOMAIN_STRATEGY`, `RELATIVE_GEO_PATH`,
   `ELEVATION_REQUIRED`, `SERVICE_NOT_RUNNING`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
   `CONSENT_CLOSED_AT_ONCE`) and the engine start codes. The service maps `DENIED`,
-  `CONSENT_CLOSED_AT_ONCE`, `ELEVATION_REQUIRED`, `SERVICE_NOT_RUNNING` and the engine start codes, and
-  the rest read as `CoreRefusedStart`; `BUSY` alone, which sets no status, is a `TunnelSetupFailed`.
+  `CONSENT_CLOSED_AT_ONCE`, `ELEVATION_REQUIRED`, `SERVICE_NOT_RUNNING`, `ANOTHER_VPN_ACTIVE` (a restart that
+  found another VPN, `AnotherVpnActive`) and the engine start codes, and the rest read as `CoreRefusedStart`; `BUSY` alone, which sets no status, is a `TunnelSetupFailed`.
   Any code with the message `service stopped` is `ServiceNotRunning` too: the service went away during the start.
   `DENIED` is the user cancelling the consent. `CONSENT_CLOSED_AT_ONCE` is Android closing it before
   drawing it, which is another app set as always-on. `showAlwaysOnElsewhere` shows that toast, and a
@@ -273,7 +273,7 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   the administrator prompt declined. A status reason that starts with `admin rights are required`
   is the same refusal. The shell toasts every refusal that sets a status from it, so
   `connectFailureReporter` leaves out a thrown failure whose `toldByStatus` is true
-  (`AdministratorRightsNeeded`, `EngineStartFailed`, `CoreRefusedStart`) and the person reads one message,
+  (`AdministratorRightsNeeded`, `EngineStartFailed`, `AnotherVpnActive`, `CoreRefusedStart`) and the person reads one message,
   for a connect from the tray or at launch as well.
 - `VpnService.setInspector(on:)` wraps `setConnectionInspector`, which is opt-in, drives the Routing
   Inspector alone: it is on only while a recording the person started runs (`InspectorRecording`,

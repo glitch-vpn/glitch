@@ -214,6 +214,7 @@ extension ConnectFailureText on ConnectFailure {
     ServiceNotRunning() => t.settings.killSwitch.unavailable,
     ConsentClosedAtOnce() => t.vpnConsent.alwaysOnElsewhere,
     TunnelSetupFailed() => t.connectFailure.tunnelSetupFailed,
+    AnotherVpnActive() => t.vpnConsent.taken,
     CoreRefusedStart() ||
     StartCancelled() ||
     SwitchSessionEnded() ||
@@ -245,6 +246,7 @@ extension ConnectFailureText on ConnectFailure {
       EngineRefusalKind.administratorRightsNeeded =>
         t.connectFailure.administratorRightsNeeded,
       EngineRefusalKind.tunnelNotPrepared => t.connectFailure.tunnelNotPrepared,
+      EngineRefusalKind.anotherVpnActive => t.vpnConsent.taken,
     },
     CoreUnavailable() => t.connectFailure.coreUnavailable,
     ConfigsUnreadable() => t.connectFailure.configsUnreadable,
