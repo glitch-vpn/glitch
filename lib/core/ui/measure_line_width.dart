@@ -19,6 +19,7 @@ double measureLineWidth(BuildContext context, String text, TextStyle style) {
     direction: Directionality.of(context),
     scaler: MediaQuery.textScalerOf(context),
     locale: Localizations.maybeLocaleOf(context),
+    unbroken: false,
   );
   return _lineWidths.widthOf(line);
 }
@@ -30,6 +31,9 @@ typedef _Line =
       TextDirection direction,
       TextScaler scaler,
       Locale? locale,
+
+      /// The width of the longest unbreakable part instead of the whole line.
+      bool unbroken,
     });
 
 final _lineWidths = _LineWidths();
@@ -41,8 +45,9 @@ class _LineWidths {
     PaintingBinding.instance.systemFonts.addListener(_widths.clear);
   }
 
-  /// More than one screen measures at once.
-  static const _capacity = 64;
+  /// More than one screen measures at once, and a settings page holds up to
+  /// three texts a row.
+  static const _capacity = 256;
 
   /// From the line asked for longest ago to the latest.
   final _widths = <_Line, double>{};
@@ -60,9 +65,12 @@ class _LineWidths {
       textDirection: line.direction,
       textScaler: line.scaler,
       locale: line.locale,
-      maxLines: 1,
+      maxLines: line.unbroken ? null : 1,
     )..layout();
-    final width = painter.width.ceilToDouble();
+    final width =
+        line.unbroken
+            ? painter.minIntrinsicWidth
+            : painter.width.ceilToDouble();
     painter.dispose();
     return width;
   }
@@ -73,22 +81,20 @@ class _LineWidths {
 bool isTextEnlarged(BuildContext context, TextStyle style) =>
     MediaQuery.textScalerOf(context).scale(style.fontSize!) > style.fontSize!;
 
-/// The least width that keeps the text's longest unbreakable part whole.
+/// The least width that keeps the text's longest unbreakable part whole, kept
+/// as [measureLineWidth] keeps its own.
 double measureUnbrokenWidth(
   BuildContext context,
   String text,
   TextStyle style,
-) {
-  final painter = TextPainter(
-    text: TextSpan(text: text, style: _paintedStyle(context, style)),
-    textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
-    locale: Localizations.maybeLocaleOf(context),
-  )..layout();
-  final width = painter.minIntrinsicWidth;
-  painter.dispose();
-  return width;
-}
+) => _lineWidths.widthOf((
+  text: text,
+  style: _paintedStyle(context, style),
+  direction: Directionality.of(context),
+  scaler: MediaQuery.textScalerOf(context),
+  locale: Localizations.maybeLocaleOf(context),
+  unbroken: true,
+));
 
 /// [style] as a `Text` in [context] paints it, bold under the system's bold
 /// text.

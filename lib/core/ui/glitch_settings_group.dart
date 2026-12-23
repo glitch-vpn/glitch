@@ -5,7 +5,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
@@ -16,6 +15,7 @@ import 'glitch_surface.dart';
 import 'glitch_toggle.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
+import 'leading_texts_line.dart';
 import 'measure_line_width.dart';
 import 'control_semantics.dart';
 
@@ -243,7 +243,8 @@ class GlitchSettingsGroupSliver extends StatelessWidget {
 /// and the description wrap and are never cut; the chosen [value] is the
 /// second line under the label, not a column at the right.
 /// The control moves below the texts if it leaves too little width for a word
-/// of the label.
+/// of them, and the texts move under the glyph and the trail if a word needs
+/// the whole line.
 ///
 /// [child] is a large control — theme swatches, the scale, Mimic's tiles — and
 /// makes the row a tall one of the same block, never a card of its own.
@@ -405,26 +406,34 @@ class GlitchSettingsRow extends StatelessWidget {
               ),
             );
     final control = this.control;
-    final line =
-        control == null
-            ? Row(children: [leading, Expanded(child: texts), trailing])
-            : _SettingsControlLine(
-              minimumTitleWidth: measureUnbrokenWidth(
-                context,
-                label,
-                titleStyle,
-              ),
-              gap: inset,
-              textDirection: Directionality.of(context),
-              children: [
-                leading,
-                texts,
-                enabled && onTap != null
-                    ? _ControlUnderRowRing(child: control)
-                    : control,
-                trailing,
-              ],
-            );
+    final noteStyle = tokens.typography.bodyS;
+    final longestWord = [
+      (label, titleStyle),
+      // An address wraps at its own tokens, so it holds no line open.
+      if (value case final text? when !address) (text, noteStyle),
+      if (description case final note?) (note, noteStyle),
+    ].fold(
+      0.0,
+      (longest, text) =>
+          math.max(longest, measureUnbrokenWidth(context, text.$1, text.$2)),
+    );
+    final line = LeadingTextsLine(
+      minimumTextsWidth: longestWord,
+      gap: inset,
+      textDirection: Directionality.of(context),
+      children: [
+        leading,
+        texts,
+        switch (control) {
+          null => const SizedBox.shrink(),
+          _ when enabled && onTap != null => _ControlUnderRowRing(
+            child: control,
+          ),
+          _ => control,
+        },
+        trailing,
+      ],
+    );
 
     final content =
         tall
@@ -511,156 +520,6 @@ class GlitchSettingsRow extends StatelessWidget {
       child: row,
     );
   }
-}
-
-/// A settings row's line with a control: the glyph, the texts, the control and
-/// the trail, in that order. The control is measured here, since its width is
-/// its own, and takes a line under the texts where it would leave the title
-/// less than [minimumTitleWidth].
-class _SettingsControlLine extends MultiChildRenderObjectWidget {
-  const _SettingsControlLine({
-    required this.minimumTitleWidth,
-    required this.gap,
-    required this.textDirection,
-    required super.children,
-  });
-
-  final double minimumTitleWidth;
-  final double gap;
-  final TextDirection textDirection;
-
-  @override
-  _RenderSettingsControlLine createRenderObject(BuildContext context) =>
-      _RenderSettingsControlLine(minimumTitleWidth, gap, textDirection);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderSettingsControlLine renderObject,
-  ) => renderObject.configure(minimumTitleWidth, gap, textDirection);
-}
-
-class _SettingsLineParentData extends ContainerBoxParentData<RenderBox> {}
-
-class _RenderSettingsControlLine extends RenderBox
-    with
-        ContainerRenderObjectMixin<RenderBox, _SettingsLineParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _SettingsLineParentData> {
-  _RenderSettingsControlLine(
-    this._minimumTitleWidth,
-    this._gap,
-    this._textDirection,
-  );
-
-  double _minimumTitleWidth;
-  double _gap;
-  TextDirection _textDirection;
-
-  void configure(
-    double minimumTitleWidth,
-    double gap,
-    TextDirection direction,
-  ) {
-    if (_minimumTitleWidth == minimumTitleWidth &&
-        _gap == gap &&
-        _textDirection == direction) {
-      return;
-    }
-    _minimumTitleWidth = minimumTitleWidth;
-    _gap = gap;
-    _textDirection = direction;
-    markNeedsLayout();
-  }
-
-  @override
-  void setupParentData(RenderBox child) {
-    if (child.parentData is! _SettingsLineParentData) {
-      child.parentData = _SettingsLineParentData();
-    }
-  }
-
-  Size _layout(
-    BoxConstraints constraints,
-    ChildLayouter layout, {
-    required bool place,
-  }) {
-    final leading = firstChild!;
-    final texts = childAfter(leading)!;
-    final control = childAfter(texts)!;
-    final trailing = lastChild!;
-    final width = constraints.maxWidth;
-    final loose = constraints.loosen();
-    final leadingSize = layout(leading, loose);
-    final controlSize = layout(control, loose);
-    final trailingSize = layout(trailing, loose);
-    final headingWidth = width - leadingSize.width - trailingSize.width;
-    final inlineWidth = headingWidth - _gap - controlSize.width;
-    final below = inlineWidth < _minimumTitleWidth;
-    final textsSize = layout(
-      texts,
-      loose.tighten(width: math.max(0, below ? headingWidth : inlineWidth)),
-    );
-    final headingHeight = math.max(
-      textsSize.height,
-      math.max(leadingSize.height, trailingSize.height),
-    );
-    final height = constraints.constrainHeight(
-      below
-          ? headingHeight + _gap + controlSize.height
-          : math.max(headingHeight, controlSize.height),
-    );
-    if (place) {
-      void position(RenderBox child, double start, double top) {
-        final left =
-            _textDirection == TextDirection.ltr
-                ? start
-                : width - start - child.size.width;
-        (child.parentData! as _SettingsLineParentData).offset = Offset(
-          left,
-          top,
-        );
-      }
-
-      final lineHeight = below ? headingHeight : height;
-      position(leading, 0, (lineHeight - leadingSize.height) / 2);
-      position(texts, leadingSize.width, (lineHeight - textsSize.height) / 2);
-      position(
-        trailing,
-        width - trailingSize.width,
-        (lineHeight - trailingSize.height) / 2,
-      );
-      position(
-        control,
-        width - controlSize.width - (below ? 0 : trailingSize.width),
-        below ? headingHeight + _gap : (height - controlSize.height) / 2,
-      );
-    }
-    return Size(width, height);
-  }
-
-  @override
-  void performLayout() =>
-      size = _layout(constraints, ChildLayoutHelper.layoutChild, place: true);
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) =>
-      _layout(constraints, ChildLayoutHelper.dryLayoutChild, place: false);
-
-  @override
-  double computeMinIntrinsicHeight(double width) =>
-      getDryLayout(BoxConstraints(maxWidth: width)).height;
-
-  @override
-  double computeMaxIntrinsicHeight(double width) =>
-      computeMinIntrinsicHeight(width);
-
-  @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      defaultHitTestChildren(result, position: position);
 }
 
 /// The row draws the keyboard's ring whenever it can be tapped, with or

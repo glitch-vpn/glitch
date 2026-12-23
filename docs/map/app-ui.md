@@ -705,7 +705,10 @@ components and the containers, and this file does not repeat them.
   fit its half on one line it stands them one above the other, the right one (the verb) on top. Tab and a remote follow
   the screen; a dialog opens on Cancel either way.
 - Large text: `ThumbnailTiles` measures its names and, where one does not fit its tile on one line, stands the whole set
-  as a column, one choice a row; a picker never lays its tiles out itself.
+  as a column, one choice a row; a picker never lays its tiles out itself. A captioned set does the same for a word of a caption
+  wider than its tile, and a word the picture leaves no room for takes the row under it
+  (`LeadingTextsLine`, which a settings row shares).
+- Large text: an F18 menu row takes a second line for its label.
 - Large text: a line of facts (the List home's status and time, a geo file's download, a routing value and its tag)
   measures its parts with `measureLineWidth` and puts what does not fit under the line, at its left edge, whole. The
   List home's traffic leaves first, since Info has it. A proxy's mode and address count in that line on both phone
@@ -1014,7 +1017,9 @@ components and the containers, and this file does not repeat them.
   rail's theme toggle, which are not F1 types and stay private to their bars.
 - **A settings row never cuts its text** (`GlitchSettingsRow`, F19). The label, the chosen `value` and the description wrap
   and grow the row. The value is the second line under the label. The row measures its control during layout
-  and puts it below the texts, aligned to the end, if the longest word of the label needs more width. A name of a
+  and puts it below the texts, aligned to the end, if the longest word of the label, value or description needs more
+  width. Where the glyph and the chevron alone leave less than that word, the texts stand under them across the row.
+  A word wider than the row still breaks: the type is never made smaller. A name of a
   server, provider, device or app in a list row keeps its one line (F7); that is not settings text.
 - `GlitchSurface` owns hover and press for any control that paints its own fills, and `GlyphSlot`
   places any icon in a flow (`docs/code-style.md` §1.6, §2.1). Writing either by hand is a review
@@ -1796,6 +1801,7 @@ shows again. Where the preferences end in an error the gate shows `HomeShell`, w
 nothing. `firstRunStepsFor` is the steps' one list: Add servers, Home style and Settings mode, the television
 only the first, a launch through an import link without the first (`FirstRunImportLaunch`, which `OsLinkListener`
 marks when a provider's import or several servers arrive from outside; a link the person scans does not).
+- A step opens at its top, whatever the step before it was scrolled to.
 - Add servers reaches the top bar's own entry points (`showAddConfig`, `showQrScanner`), so what it adds is stored as
   anywhere else, and the block above its rows is the stored groups. Skip stands while nothing is stored and goes on to Home style, like Next, and the television's one step ends the
   first run; once something is stored the action is Next. Home style and Settings mode write as the choice is made
