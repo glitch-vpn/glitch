@@ -161,6 +161,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get adapterHeld => 'Yüklü ${_root.appName}\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun';
 	@override String get administratorRightsNeeded => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin';
 	@override String get tunnelNotPrepared => 'Tünel hazırlanmadı';
+	@override String get tunnelLost => 'VPN tüneli kaldırıldı. Yeniden bağlanın';
 	@override String get other => 'Bağlantı başlatılamadı';
 	@override String couldNotSwitch({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.';
 	@override String get switchUnconfirmed => 'Sunucu değişikliği doğrulanamadı';
@@ -2666,6 +2667,7 @@ extension on TranslationsTr {
 			'connectFailure.adapterHeld' => 'Yüklü ${_root.appName}\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun',
 			'connectFailure.administratorRightsNeeded' => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin',
 			'connectFailure.tunnelNotPrepared' => 'Tünel hazırlanmadı',
+			'connectFailure.tunnelLost' => 'VPN tüneli kaldırıldı. Yeniden bağlanın',
 			'connectFailure.other' => 'Bağlantı başlatılamadı',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.',
 			'connectFailure.switchUnconfirmed' => 'Sunucu değişikliği doğrulanamadı',
@@ -3136,9 +3138,9 @@ extension on TranslationsTr {
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
 			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
-			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			'settings.autostart.on' => 'Açık',

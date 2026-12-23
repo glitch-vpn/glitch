@@ -161,6 +161,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get adapterHeld => 'El servicio del ${_root.appName} instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar';
 	@override String get administratorRightsNeeded => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos';
 	@override String get tunnelNotPrepared => 'El túnel no está preparado';
+	@override String get tunnelLost => 'Se eliminó el túnel VPN. Vuelve a conectar';
 	@override String get other => 'No se pudo iniciar la conexión';
 	@override String couldNotSwitch({required Object server}) => 'No se pudo cambiar. Sigue en ${server}.';
 	@override String get switchUnconfirmed => 'No se pudo confirmar el cambio de servidor';
@@ -2686,6 +2687,7 @@ extension on TranslationsEs {
 			'connectFailure.adapterHeld' => 'El servicio del ${_root.appName} instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar',
 			'connectFailure.administratorRightsNeeded' => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos',
 			'connectFailure.tunnelNotPrepared' => 'El túnel no está preparado',
+			'connectFailure.tunnelLost' => 'Se eliminó el túnel VPN. Vuelve a conectar',
 			'connectFailure.other' => 'No se pudo iniciar la conexión',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'No se pudo cambiar. Sigue en ${server}.',
 			'connectFailure.switchUnconfirmed' => 'No se pudo confirmar el cambio de servidor',
@@ -3156,9 +3158,9 @@ extension on TranslationsEs {
 			'settings.autostart.batteryUsage.title' => 'Uso de batería',
 			'settings.autostart.batteryUsage.unrestricted' => 'Sin restricciones',
 			'settings.autostart.batteryUsage.optimized' => 'Optimizado',
-			'settings.autostart.batteryUsage.restricted' => 'Restringido',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.restricted' => 'Restringido',
 			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
 			'settings.autostart.unreadable' => 'No se puede comprobar',
 			'settings.autostart.on' => 'Activado',

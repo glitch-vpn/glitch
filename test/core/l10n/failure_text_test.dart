@@ -123,6 +123,7 @@ void main() {
       EngineRefusalKind.administratorRightsNeeded:
           labels.administratorRightsNeeded,
       EngineRefusalKind.tunnelNotPrepared: labels.tunnelNotPrepared,
+      EngineRefusalKind.tunnelLost: labels.tunnelLost,
       EngineRefusalKind.anotherVpnActive: t.vpnConsent.taken,
       EngineRefusalKind.other: labels.other,
       EngineRefusalKind.startFailed: labels.other,

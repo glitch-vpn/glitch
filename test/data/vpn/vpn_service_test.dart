@@ -148,6 +148,9 @@ void main() {
 
   setUp(() {
     core = _CoreSpy();
+    when(
+      () => core.status,
+    ).thenReturn(VpnStatusUpdate.now(VpnStatus.disconnected));
     answerConnectWith(null);
     GlitchVpnCore.debugCheckLinksJsonProvider = stubCheckLinksJson(
       (link, _) => defaultStubVerdict(link),
@@ -1485,6 +1488,44 @@ void main() {
       expect(refusals.single.detail.value, isNot(contains('Premium')));
     });
   });
+
+  for (final (attachedOver, before, kind) in [
+    (
+      VpnStatus.disconnected,
+      [VpnStatus.connecting, VpnStatus.connected],
+      EngineRefusalKind.tunnelLost,
+    ),
+    // A session that was up before this process listened.
+    (VpnStatus.connected, <VpnStatus>[], EngineRefusalKind.tunnelLost),
+    // A start that failed before this process listened reads as no session up.
+    (VpnStatus.disconnected, <VpnStatus>[], EngineRefusalKind.other),
+    (VpnStatus.connecting, <VpnStatus>[], EngineRefusalKind.other),
+    (VpnStatus.connected, [VpnStatus.connecting], EngineRefusalKind.other),
+  ]) {
+    test('a tunnel lost over ${attachedOver.name} after '
+        '${before.map((status) => status.name)} reads ${kind.name}', () async {
+      when(() => core.status).thenReturn(VpnStatusUpdate.now(attachedOver));
+      final statuses = StreamController<VpnStatusUpdate>.broadcast();
+      when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
+      final refusals = <EngineRefused>[];
+      VpnService(
+        core: core,
+      ).onEngineRefused.cast<EngineRefused>().listen(refusals.add);
+
+      for (final status in before) {
+        statuses.add(VpnStatusUpdate.now(status));
+      }
+      statuses.add(
+        VpnStatusUpdate.now(
+          VpnStatus.error,
+          reason: '[Mihomo] Tunnel lost: its routes are gone',
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(refusals.single.kind, kind);
+    });
+  }
 
   test('a stopped service is no refusal of the engine', () async {
     final statuses = StreamController<VpnStatusUpdate>.broadcast();

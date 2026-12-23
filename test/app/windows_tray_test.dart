@@ -323,6 +323,28 @@ void main() {
     expect(menu.actionEnabled, isTrue);
   });
 
+  test('a lost tunnel fits the tooltip beside the kill switch', () async {
+    for (final locale in AppLocale.values) {
+      final menu = trayMenu(
+        (
+          phase: ConnectionPhase.error,
+          reconnecting: false,
+          server: null,
+          poolSize: null,
+          hasServers: true,
+        ),
+        await locale.build(),
+        tunnelLost: true,
+        holdsTraffic: true,
+      );
+      expect(
+        menu.tooltip.length,
+        lessThanOrEqualTo(maximumTrayTooltip),
+        reason: locale.languageCode,
+      );
+    }
+  });
+
   test('the tray names the live server and falls back to the selection', () {
     final provider = subscriptionProvider(2, 'Provider');
     final selected = savedServer(1, 'Selected', providerId: 2);
@@ -494,6 +516,7 @@ void main() {
     late List<String> windowCalls;
     late List<String> trayCalls;
     late List<Map<Object?, Object?>> trayUpdates;
+    late List<Map<Object?, Object?>> notices;
 
     setUp(() {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
@@ -504,6 +527,7 @@ void main() {
       windowCalls = [];
       trayCalls = [];
       trayUpdates = [];
+      notices = [];
       messenger.setMockMethodCallHandler(_windowManagerChannel, (call) async {
         windowCalls.add(call.method);
         return null;
@@ -527,6 +551,9 @@ void main() {
         trayCalls.add(call.method);
         if (call.method == 'update') {
           trayUpdates.add(call.arguments as Map<Object?, Object?>);
+        }
+        if (call.method == 'showNotice') {
+          notices.add(call.arguments as Map<Object?, Object?>);
         }
         return switch (call.method) {
           'update' when !hasIcon => throw PlatformException(code: 'NO_ICON'),
@@ -820,6 +847,36 @@ void main() {
         expect(container.read(serviceResumeProvider), ServiceResumeState.none);
         vpn.stopReported.complete();
         await left;
+      });
+    }
+
+    for (final onScreen in [true, false]) {
+      test('a lost tunnel is named until the next connect, '
+          'the window on screen: $onScreen', () async {
+        final container = await start(appOnScreen: () => onScreen);
+        final phase = container.read(_phaseProvider.notifier);
+        final lost = words.connectFailure.tunnelLost;
+
+        phase.report(ConnectionPhase.connected);
+        vpn.emit(VpnStatus.connected);
+        await pumpEventQueue();
+        phase.report(ConnectionPhase.error);
+        vpn.loseTunnel();
+        await pumpEventQueue();
+        expect(trayUpdates.last['status'], lost);
+        expect(trayUpdates.last['tooltip'], 'Glitch\n$lost');
+        expect(notices, [
+          if (!onScreen) {'title': words.tray.status.failed, 'body': lost},
+        ]);
+
+        // The next failure is not this loss.
+        phase.report(ConnectionPhase.connecting);
+        vpn.emit(VpnStatus.connecting);
+        phase.report(ConnectionPhase.error);
+        vpn.emit(VpnStatus.error, reason: 'service stopped');
+        await pumpEventQueue();
+        expect(trayUpdates.last['status'], words.tray.status.failed);
+        expect(notices, hasLength(onScreen ? 0 : 1));
       });
     }
 

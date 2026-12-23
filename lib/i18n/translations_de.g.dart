@@ -161,6 +161,7 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String get adapterHeld => 'Der Dienst des installierten ${_root.appName} belegt den VPN-Adapter. Zum Verbinden GlitchVpnCore beenden';
 	@override String get administratorRightsNeeded => 'Zum Verbinden sind Administratorrechte nötig. Erneut verbinden und zulassen';
 	@override String get tunnelNotPrepared => 'Der Tunnel wurde nicht vorbereitet';
+	@override String get tunnelLost => 'Der VPN-Tunnel wurde entfernt. Erneut verbinden';
 	@override String get other => 'Die Verbindung konnte nicht gestartet werden';
 	@override String couldNotSwitch({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.';
 	@override String get switchUnconfirmed => 'Serverwechsel konnte nicht bestätigt werden';
@@ -2686,6 +2687,7 @@ extension on TranslationsDe {
 			'connectFailure.adapterHeld' => 'Der Dienst des installierten ${_root.appName} belegt den VPN-Adapter. Zum Verbinden GlitchVpnCore beenden',
 			'connectFailure.administratorRightsNeeded' => 'Zum Verbinden sind Administratorrechte nötig. Erneut verbinden und zulassen',
 			'connectFailure.tunnelNotPrepared' => 'Der Tunnel wurde nicht vorbereitet',
+			'connectFailure.tunnelLost' => 'Der VPN-Tunnel wurde entfernt. Erneut verbinden',
 			'connectFailure.other' => 'Die Verbindung konnte nicht gestartet werden',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Serverwechsel konnte nicht bestätigt werden',
@@ -3156,9 +3158,9 @@ extension on TranslationsDe {
 			'settings.autostart.batteryUsage.title' => 'Akkunutzung',
 			'settings.autostart.batteryUsage.unrestricted' => 'Uneingeschränkt',
 			'settings.autostart.batteryUsage.optimized' => 'Optimiert',
-			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Nicht prüfbar',
 			'settings.autostart.on' => 'An',

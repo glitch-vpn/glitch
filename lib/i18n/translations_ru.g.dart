@@ -161,6 +161,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get adapterHeld => 'Служба установленного ${_root.appName} занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться';
 	@override String get administratorRightsNeeded => 'Для подключения нужны права администратора. Подключитесь снова и разрешите';
 	@override String get tunnelNotPrepared => 'Туннель не подготовлен';
+	@override String get tunnelLost => 'VPN-туннель отключили. Подключитесь снова';
 	@override String get other => 'Не удалось начать подключение';
 	@override String couldNotSwitch({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.';
 	@override String get switchUnconfirmed => 'Не удалось подтвердить смену сервера';
@@ -2752,6 +2753,7 @@ extension on TranslationsRu {
 			'connectFailure.adapterHeld' => 'Служба установленного ${_root.appName} занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться',
 			'connectFailure.administratorRightsNeeded' => 'Для подключения нужны права администратора. Подключитесь снова и разрешите',
 			'connectFailure.tunnelNotPrepared' => 'Туннель не подготовлен',
+			'connectFailure.tunnelLost' => 'VPN-туннель отключили. Подключитесь снова',
 			'connectFailure.other' => 'Не удалось начать подключение',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Не удалось подтвердить смену сервера',
@@ -3222,9 +3224,9 @@ extension on TranslationsRu {
 			'settings.autostart.batteryUsage.title' => 'Использование батареи',
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
 			'settings.autostart.batteryUsage.optimized' => 'С оптимизацией',
-			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
 			'settings.autostart.unreadable' => 'Не удаётся проверить',
 			'settings.autostart.on' => 'Вкл',
