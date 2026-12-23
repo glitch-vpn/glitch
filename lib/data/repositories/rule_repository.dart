@@ -103,6 +103,9 @@ class RuleRepository {
     }
     if (_groupUpdates == null) {
       _startWatchingGroups();
+    } else if (_latestGroups == null && !_loadingGroups) {
+      // The last read failed, and nothing else reads before the next write.
+      unawaited(_refreshWatchedGroups());
     }
     controller.onResume = () {
       if (_missedWhilePaused.remove(controller)) {
@@ -1242,6 +1245,8 @@ class RuleRepository {
         try {
           final groups = await _loadGroups();
           if (_groupWatchers.isEmpty) return;
+          // A write has overtaken this read, and the next one holds it.
+          if (_reloadGroupsPending) continue;
           _latestGroups = groups;
           for (final watcher in [..._groupWatchers]) {
             if (watcher.isPaused) {

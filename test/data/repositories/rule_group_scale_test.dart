@@ -21,10 +21,12 @@ import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/rule_content.dart';
 
 import '../../support/geo_dat_fixtures.dart';
+import '../../support/held_rule_reads.dart';
 import '../../support/results.dart';
 
 class _RecordingInterceptor extends QueryInterceptor {
@@ -99,28 +101,6 @@ class _RecordingInterceptor extends QueryInterceptor {
       }
     }
     return executor.runBatched(statements);
-  }
-}
-
-class _GatedRuleGroupsInterceptor extends QueryInterceptor {
-  _GatedRuleGroupsInterceptor({required this.shouldHold, required this.gate});
-
-  final bool Function() shouldHold;
-  final Future<void> Function() gate;
-
-  @override
-  Future<List<Map<String, Object?>>> runSelect(
-    QueryExecutor executor,
-    String statement,
-    List<Object?> args,
-  ) async {
-    if (shouldHold() &&
-        (statement.contains('FROM "rule_groups"') ||
-            statement.contains('FROM rule_groups')) &&
-        statement.contains('LEFT OUTER JOIN')) {
-      await gate();
-    }
-    return executor.runSelect(statement, args);
   }
 }
 
@@ -307,15 +287,8 @@ void main() {
     test(
       'a watcher joining during a reload does not receive stale pre-write groups',
       () async {
-        final gate = Completer<void>();
-        var holdRuleGroupsRead = false;
-        final interceptor = _GatedRuleGroupsInterceptor(
-          shouldHold: () => holdRuleGroupsRead,
-          gate: () => gate.future,
-        );
-        final db = AppDatabase(
-          NativeDatabase.memory().interceptWith(interceptor),
-        );
+        final reads = HeldRuleReads();
+        final db = reads.database;
         addTearDown(db.close);
         final rules = RuleRepository(db);
         final defaultGroupId = await rules.defaultGroupId();
@@ -329,7 +302,7 @@ void main() {
         expect(firstEmissions, [0]);
 
         // Write a rule, then hold the triggered reload mid-flight.
-        holdRuleGroupsRead = true;
+        reads.hold();
         valueOf(
           await rules.addRule(
             groupId: defaultGroupId,
@@ -348,12 +321,89 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
         expect(lateEmissions, isEmpty);
 
-        holdRuleGroupsRead = false;
-        gate.complete();
+        reads.release();
         await Future<void>.delayed(const Duration(milliseconds: 40));
         expect(lateEmissions, [1]);
       },
     );
+
+    test(
+      'a read that a later write has overtaken is given to nobody',
+      () async {
+        final reads = HeldRuleReads();
+        final db = reads.database;
+        addTearDown(db.close);
+        final rules = RuleRepository(db);
+        final defaultGroupId = await rules.defaultGroupId();
+        Future<void> block(String site) async => valueOf(
+          await rules.addRule(
+            groupId: defaultGroupId,
+            kind: RuleKind.domain,
+            value: site,
+            outcome: RuleOutcome.reject,
+          ),
+        );
+        final emissions = <int>[];
+        final sub = rules.watchGroups().listen(
+          (groups) => emissions.add(groups.single.rules.length),
+        );
+        addTearDown(sub.cancel);
+        await pumpEventQueue();
+        expect(emissions, [0]);
+
+        reads.hold();
+        await block('one.example');
+        await pumpEventQueue();
+        expect(reads.held, 1);
+        await block('two.example');
+        final joined = rules.watchGroups().first;
+        reads.release();
+
+        expect((await joined).single.rules, hasLength(2));
+        expect(emissions, [0, 2]);
+      },
+    );
+
+    test('a watcher that joins after a read has failed gets a read of its own, '
+        'or the failure', () async {
+      final reads = HeldRuleReads();
+      final db = reads.database;
+      addTearDown(db.close);
+      final rules = RuleRepository(db);
+      final defaultGroupId = await rules.defaultGroupId();
+      final emissions = <int>[];
+      final failures = <Object>[];
+      final sub = rules.watchGroups().listen(
+        (groups) => emissions.add(groups.single.rules.length),
+        onError: failures.add,
+      );
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+
+      reads.refuses = true;
+      valueOf(
+        await rules.addRule(
+          groupId: defaultGroupId,
+          kind: RuleKind.domain,
+          value: 'one.example',
+          outcome: RuleOutcome.reject,
+        ),
+      );
+      await pumpEventQueue();
+      expect(failures, [isA<StoreFailure>()]);
+
+      await expectLater(
+        rules.watchGroups().first.timeout(const Duration(seconds: 5)),
+        throwsA(isA<StoreFailure>()),
+      );
+      reads.refuses = false;
+      final joined = await rules.watchGroups().first.timeout(
+        const Duration(seconds: 5),
+      );
+
+      expect(joined.single.rules, hasLength(1));
+      expect(emissions, [0, 1]);
+    });
   });
 
   group('mixed-case geo tag matching', () {
