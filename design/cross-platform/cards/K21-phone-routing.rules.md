@@ -69,6 +69,8 @@ Status: approved 2026-12-23 #963
   the name in danger, and under the row the reason in body-s danger from the value's column.
 - An error — a danger ring, the reason under the row in body-s danger from the value's column. The budget is that
   column's width, and the error is not cut.
+- A rule whose geo file is coming, or did not come (#1001) — «Downloading…» in muted, or the reason in danger-fg, in the
+  same place under the row, the row at full strength (K16; NM73, NM74).
 - A rule that does not reach the connection (Unsupported) — the row's content at 0.4, and under the row, from the
   value's column, the reason in body-s muted: «Not supported on Android» for a provider's process rule, «Geo file
   missing» for a geo rule with no file (drafts).

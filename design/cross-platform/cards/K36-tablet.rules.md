@@ -143,4 +143,4 @@ Status: approved 2026-12-01 B-0477
   instead of a bottom one.
 - As it stands: the K30 notification centre is already a right drawer on every shell (in the touch scope, like
   the others); an F13 dialog is 358, centred, as on the phone; an F8 toast is the phone's, 358, 16 under the
-  status bar, centred on the screen. In portrait everything is the phone's: F6 sheets, up to 500, centred.
+  status bar, centred on the screen (TB45). In portrait everything is the phone's: F6 sheets, up to 500, centred.

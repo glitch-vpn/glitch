@@ -44,9 +44,10 @@ const RULE_LEFT_OUT = { android: 'Not supported on Android', geoFile: 'Geo file 
 // is SELECTED_ROW with no ring, under the pointer too. `message` marks it invalid: a danger ring, and the reason under the row in body-s
 // danger, F2's reserved line, written to the budget of the row's width past the checkbox and never cut.
 // `unsupported`, the reason a rule is left out (RULE_LEFT_OUT), dims the row to 0.4 and says it under the row
-// in muted-fg. A named outcome (`outcome` route, its `target`) is written by RuleOutcome; a target that is
+// in muted-fg. `file`, the state of the geo file the rule waits for (GEO_FILE_STATE), stands there in its own words, the
+// row neither dimmed nor ringed: the rule is right, its file is not here yet. A named outcome (`outcome` route, its `target`) is written by RuleOutcome; a target that is
 // gone comes with its ROUTE_MISSING `message`.
-function RuleRow({ type, value, outcome, target, state = 'default', message, checked = false, unsupported = null }) {
+function RuleRow({ type, value, outcome, target, state = 'default', message, checked = false, unsupported = null, file = null }) {
   const row = (
     <div
       style={{
@@ -69,12 +70,12 @@ function RuleRow({ type, value, outcome, target, state = 'default', message, che
       <RuleActions />
     </div>
   );
-  const note = message || unsupported;
+  const note = message || unsupported || GEO_FILE_STATE[file]?.text;
   if (!note) return row;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {row}
-      <span style={{ ...(message ? SET_DANGER : SET_DESCRIPTION), minHeight: 16, padding: '0 8px 0 40px' }}>{note}</span>
+      <span style={{ ...(message ? SET_DANGER : file ? GEO_FILE_STATE[file].style : SET_DESCRIPTION), minHeight: 16, padding: '0 8px 0 40px' }}>{note}</span>
     </div>
   );
 }
@@ -249,15 +250,15 @@ function RulesCard({ view = 'table', rows = SAMPLE_RULES, selected = 0 }) {
 // and DNS as rows of one list with no gap between them. Each shows its value and opens a drawer, so the
 // page never grows under a row: Applies to (AppliesToDrawer), Split tunneling (SplitTunnelingDrawer), Geo
 // files (GeoFilesDrawer) and DNS (DnsDrawer).
-// `menu`: the ⋮ menu open, `profile` a provider's profile state (RoutingGroupHeader).
-function AdvancedGroupHead({ group = groupById('mine'), menu = null, profile }) {
+// `menu`: the ⋮ menu open, `profile` a provider's profile state (RoutingGroupHeader), `geoFiles` the Geo files row's value.
+function AdvancedGroupHead({ group = groupById('mine'), menu = null, profile, geoFiles }) {
   return (
     <>
       <RoutingGroupHeader group={group} menu={menu} profile={profile} />
       <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <AppliesToRow group={group} />
         <SplitTunnelingLink />
-        <GeoFilesRow />
+        <GeoFilesRow value={geoFiles} />
         <DnsSectionRow group={group} />
       </div>
     </>

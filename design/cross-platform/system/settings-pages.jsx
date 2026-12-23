@@ -10,8 +10,8 @@ const PAGE_SCROLL = { overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'n
 // ── Desktop: header 40, rail 56, the tab strip, the tab, on simple the bottom-status-bar ──
 
 // dialog: an F13 dialog over everything under the top bar, the drawer included. `hotspot`: the rail carries the
-// Wi-Fi hotspot's screen (K37), its switch being on.
-function SettingsWindow({ advanced = false, tab, drawer, dialog, hotspot = false, children }) {
+// Wi-Fi hotspot's screen (K37), its switch being on. `connected`: the status bar's state. `toast`: an F8 toast over the window.
+function SettingsWindow({ advanced = false, tab, drawer, dialog, toast, connected = false, hotspot = false, children }) {
   return (
     <div style={FILL}>
       <WinHeader blocked={Boolean(dialog)} />
@@ -21,8 +21,9 @@ function SettingsWindow({ advanced = false, tab, drawer, dialog, hotspot = false
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>{children}</div>
         </div>
       </DesktopBody>
-      {!advanced && <StatusBar variant="desktop-collapsed" connected={false} />}
+      {!advanced && <StatusBar variant="desktop-collapsed" connected={connected} />}
       {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
+      {toast && <div style={DESKTOP_TOAST_BOX}>{toast}</div>}
     </div>
   );
 }
@@ -99,10 +100,10 @@ const TABLE_RULES = [SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, IN
 // Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected`
 // chosen), the selected group's head and rows, and 24 under them its Rules section. `menu` is the group's
 // ⋮, `profile` a provider's profile state.
-function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, selected = 'mine', menu = null, profile, scrolled = null }) {
+function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, selected = 'mine', menu = null, profile, geoFiles, scrolled = null }) {
   return (
     <GroupsTab groups={<OrderedGroupsList selected={selected} />} scrolled={scrolled}>
-      <AdvancedGroupHead group={groupById(selected)} menu={menu} profile={profile} />
+      <AdvancedGroupHead group={groupById(selected)} menu={menu} profile={profile} geoFiles={geoFiles} />
       <div style={{ marginTop: 'var(--spacing-sm)' }}>
         <RulesCard view={view} rows={rows} selected={picked} />
       </div>
@@ -231,9 +232,9 @@ function MobileScreen({ title, scrolled = false, section = null, sheet, dialog, 
 // and Spotify sits in Through VPN, the opposite list.
 const SHEET_APPS = [{ ...ANDROID_APPS[0], checked: true }, { ...ANDROID_APPS[3], checked: true }, ANDROID_APPS[2], { name: 'Spotify', id: 'com.spotify.music', conflict: 'proxy' }];
 
-const PhoneRouting = ({ sheet, scrolled = false }) => (
-  <MobileScreen title="Routing" sheet={sheet} scrolled={scrolled}>
-    <StandardRouting form="phone" />
+const PhoneRouting = ({ sheet, toast, scrolled = false, ...routing }) => (
+  <MobileScreen title="Routing" sheet={sheet} toast={toast} scrolled={scrolled}>
+    <StandardRouting form="phone" {...routing} />
   </MobileScreen>
 );
 

@@ -78,6 +78,42 @@
   group has its own content. Priority under them is a block of one row, and the segments in it are a surface2
   plate with no ring.
 
+## A rule that waits for its geo file
+
+Approved 2026-12-23, #1001. Ads and trackers, a country, and in Advanced a geosite or geoip rule need a file that may not be
+there yet. It comes in a second, in half a minute, or not at all.
+
+- Coming — the rule's second line is «Downloading…» with the bar and the size, on Ads and trackers as on a country's
+  record (NS37, NM70, TB44, TV181). Until the size is known the words stand alone. The row grows as for any status, the
+  switch is on and nothing is dimmed or blocked. The line stands only while a file is coming: with the file
+  already there, turning a rule on shows nothing.
+- There — the line goes, and the toast «Applies on next connection» comes then, not at the press (NS38, NM71, TB45,
+  TV182). So «Reconnect» can always do what it says. Any other change made while a file is coming waits for it, and one
+  toast speaks for them all.
+- It did not come — the reason from geo.refresh.* in danger-fg in the same line, wrapping, never cut. In Standard the
+  row gets Refresh, K17's F1 ghost reset, before the switch or the × (NS39, NM72, TB46): Standard has no Geo files row. No
+  toast: the session runs as it did. The rule stays on. An automatic retry shows «Downloading…» again, and Refresh does so
+  at once.
+- Not there and nothing bringing it — after a restart, or with background downloads held: «Not downloaded yet» in muted, K17's word,
+  with the same Refresh. «Geo file missing» stays for a file that is there and has no such country.
+- Two rules, one file — each waiting row shows the same line with the same numbers, and Refresh on either row
+  fetches for both. A country that waits for both files adds their sizes up; while one size is not known, the words alone.
+- Turned off or removed while the file comes — the line goes at once with no toast, since the session never had the
+  rule; a held change to something else then gets its toast. The download is not stopped: turned on again, the
+  row picks up the same progress.
+- Leaving and coming back — the download is the app's, not the screen's: the row shows where it stands. The toast comes over
+  whatever screen is open. With the app in the background it waits, as every toast does (F8).
+- Not connected — the same lines, and no toast after. Whether to show one is judged when the file arrives: a session that
+  is up by then and lacks the rule gets it.
+- Advanced — under the rule's row, where a left-out reason stands: «Downloading…» in muted with no bar, or the reason in
+  danger-fg with no ring, the row not dimmed (NP45, NP46, NM73, NM74). The Geo files row says «Downloading…» too, and the
+  bar and Refresh are in its panel (K17). A group can hold dozens of such rules, and a moving bar under each is noise.
+- On the TV the focus stays on the row (K35).
+- Rejected: an F1 loader in place of the switch — it hides the state and the way to turn it off, and says nothing of how long;
+  a loader beside it — a second way to say what the bar says; the toast at the press with Reconnect inactive — a
+  message that asks for what cannot be done; a toast for the start or the failure — the row already says it, and a
+  toast leaves in seconds; turning the switch back off after a failure — it undoes the person's choice.
+
 ## Add rule
 
 - An F12 drawer on the desktop, an F6 sheet with no × on the phone. The title «Add rule». The step indicator is

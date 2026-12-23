@@ -51,12 +51,13 @@ const MOBILE_RULE_TYPE = 72;
 // the F3 checkbox and a checked row is SELECTED_ROW with no ring; at rest there are no checkboxes.
 // `message`: the danger ring and the reason under the row in body-s danger, from the value's column, written
 // to that column's budget and never cut. `unsupported`: the reason the rule is left out (RULE_LEFT_OUT) — the
-// row's content at 0.4 and the reason under it in body-s muted-fg.
+// row's content at 0.4 and the reason under it in body-s muted-fg. `file`: the state of the geo file the rule waits
+// for (GEO_FILE_STATE), in the same place, the row at full strength.
 // A named outcome (route, its `target`) is written by RuleOutcome, at most 128 wide, a name cut with an
 // ellipsis; a chain's hops stand one per 16 line.
 const MOBILE_RULE_TARGET = 128;
 
-function PhoneRuleRow({ type, value, outcome, target, message, unsupported = null, checked = false, selecting = false }) {
+function PhoneRuleRow({ type, value, outcome, target, message, unsupported = null, file = null, checked = false, selecting = false }) {
   const firstLine = { marginTop: 8, flexShrink: 0 };
   const dim = unsupported ? 0.4 : 1;
   const row = (
@@ -88,13 +89,13 @@ function PhoneRuleRow({ type, value, outcome, target, message, unsupported = nul
       )}
     </div>
   );
-  const note = message || unsupported;
+  const note = message || unsupported || GEO_FILE_STATE[file]?.text;
   if (!note) return row;
   const lead = 12 + (selecting ? 24 + 8 : 0) + MOBILE_RULE_TYPE + 8;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
       {row}
-      <span style={{ ...(message ? SET_DANGER : SET_DESCRIPTION), minHeight: 16, paddingLeft: lead }}>{note}</span>
+      <span style={{ ...(message ? SET_DANGER : file ? GEO_FILE_STATE[file].style : SET_DESCRIPTION), minHeight: 16, paddingLeft: lead }}>{note}</span>
     </div>
   );
 }
@@ -192,14 +193,14 @@ function RuleSheet({ edit = false, ...rule }) {
 // left the line that it applies nowhere — then one F19 block: Applies to, Split tunneling, Geo files and DNS,
 // each with its value as the second line and › 12, and each opening a sheet (AppliesToSheet,
 // Split tunneling's sheet, GeoFilesSheet, DnsSheet).
-function PhoneGroupSection({ group, menu = null, profile }) {
+function PhoneGroupSection({ group, menu = null, profile, geoFiles }) {
   return (
     <section data-section={groupName(group)} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       <RoutingGroupHeader group={group} menu={menu} profile={profile} />
       <SettingsGroup>
         <AppliesToRow group={group} phone />
         <SplitTunnelingLink phone />
-        <GeoFilesRow phone />
+        <GeoFilesRow phone value={geoFiles} />
         <DnsSectionRow group={group} phone />
       </SettingsGroup>
     </section>
@@ -212,13 +213,13 @@ function PhoneGroupSection({ group, menu = null, profile }) {
 // «RULES» with «Table | Text» on the overline's line. Table: «Add rule» and the filter chips, or the
 // selection bar, then the rows; adding and editing go through RuleSheet. Text: the editor. A long press
 // selects.
-function PhoneRoutingAdvanced({ view = 'table', rules = MOBILE_RULES, filter = 'all', groups = ROUTING_GROUPS, selected = 'mine', menu = null, profile }) {
+function PhoneRoutingAdvanced({ view = 'table', rules = MOBILE_RULES, filter = 'all', groups = ROUTING_GROUPS, selected = 'mine', menu = null, profile, geoFiles }) {
   const picked = rules.filter((r) => r.checked).length;
   return (
     <Sections>
       <UngroupedSettings phone />
       <OrderedGroupsList groups={groups} selected={selected} phone />
-      <PhoneGroupSection group={groupById(selected)} menu={menu} profile={profile} />
+      <PhoneGroupSection group={groupById(selected)} menu={menu} profile={profile} geoFiles={geoFiles} />
       <Section title="Rules" trailing={<ViewToggle view={view} />}>
         {view === 'text' ? (
           <RulesTextEditor />
@@ -269,7 +270,7 @@ XP.specs.K21 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="rule · phone — at rest / selected / cleared during a selection / invalid / does not apply on Android / a long value wraps">
+      <Specimen caption="rule · phone — at rest / selected / cleared during a selection / invalid / does not apply on Android / a long value wraps / its geo file is coming / did not come">
         {phoneStage(
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <PhoneRuleRow type="app" value="Telegram" outcome="proxy" />
@@ -278,6 +279,8 @@ XP.specs.K21 = () => (
             <PhoneRuleRow {...INVALID_RULE} />
             <PhoneRuleRow type="process" value="telegram.exe" outcome="proxy" unsupported={RULE_LEFT_OUT.android} />
             <PhoneRuleRow {...LONG_RULE} />
+            <PhoneRuleRow type="geosite" value="category-ads-all" outcome="reject" file="downloading" />
+            <PhoneRuleRow type="geosite" value="category-ads-all" outcome="reject" file="failed" />
           </div>,
         )}
       </Specimen>

@@ -1,4 +1,4 @@
-// Area: settings | NS1–NS31, NS35, NP1–NP44 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS31, NS35, NS37–NS39, NP1–NP46 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch, the
 // licences and the Telegram group. The window and page are system/settings-pages.jsx.
 
@@ -92,6 +92,40 @@ Object.assign(XP.screens, {
       <SettingsPage>
         <StandardRouting />
       </SettingsPage>
+    </SettingsWindow>
+  ),
+  // A rule whose geo file is still coming (K16, #1001). NS37 Ads and trackers just turned on, Russia waiting for the same
+  // file; NS38 the file is there, the tunnel up: the lines are gone and K16's toast has come; NS39 it did not come. NP45 and
+  // NP46 the same two rules in Advanced, on their way and failed.
+  NS37: () => (
+    <SettingsWindow tab="routing" connected>
+      <SettingsPage>
+        <StandardRouting entries={waitingEntries(ADS_FILE.downloading)} adsFile={ADS_FILE.downloading} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS38: () => (
+    <SettingsWindow tab="routing" connected toast={<ReconnectToast />}>
+      <SettingsPage>
+        <StandardRouting entries={waitingEntries()} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS39: () => (
+    <SettingsWindow tab="routing" connected>
+      <SettingsPage>
+        <StandardRouting entries={waitingEntries(ADS_FILE.failed)} adsFile={ADS_FILE.failed} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP45: () => (
+    <SettingsWindow advanced tab="routing">
+      <AdvancedRoutingTab rows={waitingRules('downloading')} geoFiles={GEO_FILES_VALUE.downloading} />
+    </SettingsWindow>
+  ),
+  NP46: () => (
+    <SettingsWindow advanced tab="routing">
+      <AdvancedRoutingTab rows={waitingRules('failed')} geoFiles={GEO_FILES_VALUE.missing} />
     </SettingsWindow>
   ),
   NS3: () => (
