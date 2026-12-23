@@ -100,6 +100,7 @@ Future<FakeVpnService> pumpTabletHome(
   Size? size,
   AppDatabase? db,
   List<Override> extraOverrides = const [],
+  AppPreferences? preferences,
 }) => pumpHomeOver(
   tester,
   groups: groups,
@@ -114,6 +115,7 @@ Future<FakeVpnService> pumpTabletHome(
   liveServerId: liveServerId,
   db: db,
   extraOverrides: extraOverrides,
+  preferences: preferences,
   root: betweenTabletBars(tabletShell(unread: unread), keyboard: keyboard),
   mode: ShellMode.tablet,
   size: size,

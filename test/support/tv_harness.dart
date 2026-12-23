@@ -26,6 +26,7 @@ import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/subscription_status.dart';
@@ -196,6 +197,7 @@ Future<FakeVpnService> pumpHomeOver(
   Widget? root,
   ShellMode mode = ShellMode.television,
   Size? size,
+  AppPreferences? preferences,
 }) async {
   final service = vpn ?? FakeVpnService();
   final shown = groups ?? homeGroups();
@@ -226,6 +228,7 @@ Future<FakeVpnService> pumpHomeOver(
         groupsStream: groupsStream,
         subscriptions: subscriptions ?? homeSubscriptions(),
         noticesStream: noticesStream,
+        preferences: preferences,
       ),
       statusBarMomentProvider.overrideWithValue(tvMoment),
       if (selection != null)

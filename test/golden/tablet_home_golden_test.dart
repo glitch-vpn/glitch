@@ -4,9 +4,13 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/connection_status.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../support/fixtures.dart';
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
 import '../support/tablet_harness.dart';
@@ -30,6 +34,41 @@ void _frames(
   variants: goldenVariants,
 );
 
+Future<void> _pumpProxyHome(
+  WidgetTester tester,
+  ThemeVariant variant, {
+  bool connected = false,
+}) async {
+  const settings = ProxySettings(
+    login: 'u5k2m9qd',
+    password: 'Xr7pQ2vLm9KdT4wz',
+  );
+  final stored = preferences(
+    themeMode: variant.mode,
+    lightPalette: LightPalette.neutral,
+    connectionMode: ConnectionMode.proxy,
+    proxy: settings,
+  );
+  await pumpTabletHome(
+    tester,
+    variant: variant,
+    connected: connected,
+    liveServerId: connected ? 11 : null,
+    preferences: stored,
+    extraOverrides: [
+      runningProxyProvider.overrideWithValue(
+        connected
+            ? SessionProxy.withReportedLogin(
+              mode: ConnectionMode.proxy,
+              port: 10808,
+              credentials: settings.credentials,
+            )
+            : null,
+      ),
+    ],
+  );
+}
+
 void main() {
   setUpAll(() async {
     await loadAppFonts();
@@ -50,6 +89,24 @@ void main() {
       unread: true,
       liveServerId: 11,
     );
+  });
+
+  // Design golden: TB37 goldens/tablet_home_tb37
+  _frames('tb37', 'Proxy mode, not running', (tester, variant) async {
+    await _pumpProxyHome(tester, variant);
+  });
+
+  // Design golden: TB38 goldens/tablet_home_tb38
+  _frames('tb38', 'Proxy mode, connected', (tester, variant) async {
+    await _pumpProxyHome(tester, variant, connected: true);
+  });
+
+  // Design golden: TB39 goldens/tablet_home_tb39
+  _frames('tb39', 'Proxy mode, the address open', (tester, variant) async {
+    await _pumpProxyHome(tester, variant, connected: true);
+    await tester.tap(find.byType(ProxyAddressLink));
+    await pumpFrames(tester);
+    expect(find.text(_labels.proxy.copyAsUrl), findsOne);
   });
 
   // Design golden: TB6 goldens/tablet_home_tb6
