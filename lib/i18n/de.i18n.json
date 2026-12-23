@@ -295,7 +295,8 @@
     "expiresOn": "läuft am $date ab",
     "refill": "Reset $date",
     "resetsOn": "Reset am: $date",
-    "updatedAt": "Aktualisiert am $date"
+    "updatedAt": "Aktualisiert am $date",
+    "geoFilesNotDownloaded": "Noch nicht heruntergeladen"
   },
   "serverSelection": {
     "favourites": "Favoriten",

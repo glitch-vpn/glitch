@@ -120,10 +120,12 @@ class HomeScreen extends ConsumerWidget {
     if (!groups.hasValue && !groups.hasError) return const SizedBox.shrink();
 
     if (hasServers) {
+      final statusBar = _phoneStatusBar(context, ref);
       return PhoneHomeLayout(
         hero: connect,
         selectButton: const _SelectionColumn(),
-        statusBar: _phoneStatusBar(context, ref),
+        statusBar: statusBar,
+        note: statusBar == null ? watchGeoFilesInUse(ref, context) : null,
       );
     }
 

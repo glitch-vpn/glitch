@@ -68,6 +68,7 @@ void main() {
               appKind: RuleKind.app,
             ),
           ),
+      geoFileWaits: files.waits,
       extraOverrides: files.dataOverrides,
     );
     await startSession(

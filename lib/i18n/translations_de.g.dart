@@ -421,6 +421,7 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String refill({required Object date}) => 'Reset ${date}';
 	@override String resetsOn({required Object date}) => 'Reset am: ${date}';
 	@override String updatedAt({required Object date}) => 'Aktualisiert am ${date}';
+	@override String get geoFilesNotDownloaded => 'Noch nicht heruntergeladen';
 }
 
 // Path: serverSelection
@@ -2866,6 +2867,7 @@ extension on TranslationsDe {
 			'subscription.refill' => ({required Object date}) => 'Reset ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'Reset am: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Aktualisiert am ${date}',
+			'subscription.geoFilesNotDownloaded' => 'Noch nicht heruntergeladen',
 			'serverSelection.favourites' => 'Favoriten',
 			'serverSelection.noResults' => 'Keine Server gefunden',
 			'serverSelection.serverMenu.addFavourite' => 'Zu Favoriten hinzufügen',
@@ -3157,9 +3159,9 @@ extension on TranslationsDe {
 			'settings.autostart.batteryUsage.title' => 'Akkunutzung',
 			'settings.autostart.batteryUsage.unrestricted' => 'Uneingeschränkt',
 			'settings.autostart.batteryUsage.optimized' => 'Optimiert',
-			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Nicht prüfbar',
 			'settings.autostart.on' => 'An',

@@ -418,6 +418,7 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String refill({required Object date}) => 'sıfırlanma: ${date}';
 	@override String resetsOn({required Object date}) => 'sıfırlanma: ${date}';
 	@override String updatedAt({required Object date}) => '${date} tarihinde güncellendi';
+	@override String get geoFilesNotDownloaded => 'Henüz indirilmedi';
 }
 
 // Path: serverSelection
@@ -2846,6 +2847,7 @@ extension on TranslationsTr {
 			'subscription.refill' => ({required Object date}) => 'sıfırlanma: ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'sıfırlanma: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
+			'subscription.geoFilesNotDownloaded' => 'Henüz indirilmedi',
 			'serverSelection.favourites' => 'Favoriler',
 			'serverSelection.noResults' => 'Sunucu bulunamadı',
 			'serverSelection.serverMenu.addFavourite' => 'Favorilere ekle',
@@ -3137,9 +3139,9 @@ extension on TranslationsTr {
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
 			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
-			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			'settings.autostart.on' => 'Açık',
