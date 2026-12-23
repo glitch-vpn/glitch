@@ -122,6 +122,9 @@ threshold or limit that decides it. It brings the facts and the question to `arc
 proposes; a reviewer checks the proposal where the conditions above hold, and the person decides (the person,
 2026-12-22, #887). An agent that measures reports numbers and draws no conclusion from them.
 
+Where the way to solve a task is not known yet, the architect finds it, whatever the size, and only then a
+builder starts. The coordinator does not fill the gap with a solution of its own (the person, 2026-12-23).
+
 Start with the existing mechanism. Choose the simplest change that meets today's requirements. Limit scope,
 prefer deletion and a single owner of each fact, and minimize mutable state. No speculative extension
 points, parallel paths or unrelated redesigns. Each extra mechanism needs a concrete case that breaks
@@ -184,6 +187,11 @@ Contract: <where it is merged: commit and files>
 
 What a brief adds, when it adds anything:
 
+- **Hand over the problem, not a solution.** The coordinator does not think up how a task is solved: that is the
+  work of the agent that takes it. A brief carries the problem, the person's own words, who it is for, the
+  constraints and what done means. The coordinator's own idea stays out of it, also as an example or a hint, and an
+  open question of design asks for several answers that differ in kind. What the person decided is a constraint and
+  is named as theirs (the person, 2026-12-23, after two briefs that had already drawn the guide's page).
 - **Pin every fact the agent would look up** — a stored value's mapping, a setter's name, a file's
   place — and cap its reads. An agent that spends ten quiet minutes reading before its first write
   trips the stream watchdog and stalls with nothing written. Ask for incremental writes. If a previous
