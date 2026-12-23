@@ -697,6 +697,7 @@ class _Translations$tray$tr extends Translations$tray$en {
 	@override late final _Translations$tray$firstClose$tr firstClose = _Translations$tray$firstClose$tr._(_root);
 	@override String proxy({required Object address}) => 'Proxy ${address}';
 	@override String systemProxy({required Object address}) => 'Sistem proxy\'si ${address}';
+	@override String get signInNeedsAdministrator => 'VPN bağlı değil. Yönetici izni gerekiyor';
 }
 
 // Path: notification
@@ -3284,6 +3285,7 @@ extension on TranslationsTr {
 			'tray.firstClose.body' => 'Çıkmak için tepsi simgesinin menüsünü kullanın.',
 			'tray.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'tray.systemProxy' => ({required Object address}) => 'Sistem proxy\'si ${address}',
+			'tray.signInNeedsAdministrator' => 'VPN bağlı değil. Yönetici izni gerekiyor',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',

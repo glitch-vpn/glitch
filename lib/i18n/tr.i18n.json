@@ -932,7 +932,8 @@
       "body": "Çıkmak için tepsi simgesinin menüsünü kullanın."
     },
     "proxy": "Proxy $address",
-    "systemProxy": "Sistem proxy'si $address"
+    "systemProxy": "Sistem proxy'si $address",
+    "signInNeedsAdministrator": "VPN bağlı değil. Yönetici izni gerekiyor"
   },
   "notification": {
     "title": "@:appName",

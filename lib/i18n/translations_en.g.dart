@@ -1255,6 +1255,9 @@ class Translations$tray$en {
 
 	/// en: 'System proxy $address'
 	String systemProxy({required Object address}) => 'System proxy ${address}';
+
+	/// en: 'VPN isn't connected. Administrator rights needed'
+	String get signInNeedsAdministrator => 'VPN isn\'t connected. Administrator rights needed';
 }
 
 // Path: notification
@@ -5117,6 +5120,7 @@ extension on Translations {
 			'tray.firstClose.body' => 'To quit, use the tray icon\'s menu.',
 			'tray.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'tray.systemProxy' => ({required Object address}) => 'System proxy ${address}',
+			'tray.signInNeedsAdministrator' => 'VPN isn\'t connected. Administrator rights needed',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',

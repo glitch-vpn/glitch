@@ -64,10 +64,11 @@ String? automaticDecline({
     if (!connectOnLaunch) return 'Connect on launch is off';
   }
   if (vpnConsentMissing) return noVpnConsentReason;
-  return needsAdministrator ? 'no administrator rights' : null;
+  return needsAdministrator ? noAdministratorRightsReason : null;
 }
 
 const noVpnConsentReason = 'no VPN consent';
+const noAdministratorRightsReason = 'no administrator rights';
 
 /// Whether a start with nobody in front of it lacks Android's VPN consent. A
 /// read that did not answer counts as missing. Android grants the consent of

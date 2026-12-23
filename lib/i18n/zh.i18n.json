@@ -931,7 +931,8 @@
       "body": "要退出，请使用托盘图标的菜单。"
     },
     "proxy": "代理 $address",
-    "systemProxy": "系统代理 $address"
+    "systemProxy": "系统代理 $address",
+    "signInNeedsAdministrator": "VPN 未连接。需要管理员权限"
   },
   "notification": {
     "title": "@:appName",

@@ -697,6 +697,7 @@ class _Translations$tray$zh extends Translations$tray$en {
 	@override late final _Translations$tray$firstClose$zh firstClose = _Translations$tray$firstClose$zh._(_root);
 	@override String proxy({required Object address}) => '代理 ${address}';
 	@override String systemProxy({required Object address}) => '系统代理 ${address}';
+	@override String get signInNeedsAdministrator => 'VPN 未连接。需要管理员权限';
 }
 
 // Path: notification
@@ -3283,6 +3284,7 @@ extension on TranslationsZh {
 			'tray.firstClose.body' => '要退出，请使用托盘图标的菜单。',
 			'tray.proxy' => ({required Object address}) => '代理 ${address}',
 			'tray.systemProxy' => ({required Object address}) => '系统代理 ${address}',
+			'tray.signInNeedsAdministrator' => 'VPN 未连接。需要管理员权限',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',

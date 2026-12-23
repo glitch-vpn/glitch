@@ -947,7 +947,8 @@
       "body": "Zum Beenden das Menü des Infobereichssymbols verwenden."
     },
     "proxy": "Proxy $address",
-    "systemProxy": "Systemproxy $address"
+    "systemProxy": "Systemproxy $address",
+    "signInNeedsAdministrator": "VPN nicht verbunden. Administratorrechte erforderlich"
   },
   "notification": {
     "title": "@:appName",

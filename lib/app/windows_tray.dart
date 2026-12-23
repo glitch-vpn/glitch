@@ -21,6 +21,7 @@ import '../features/home/application/link_lost.dart';
 import '../features/home/application/live_node.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
+import 'quick_actions.dart';
 import 'windows_tray_settings.dart';
 
 part 'windows_tray.g.dart';
@@ -318,6 +319,13 @@ class _WindowsTray {
       }) ??
       false;
 
+  /// A sign-in launch opens no window, so only the tray can say why the VPN
+  /// is off.
+  Future<void> _noticeNeedsAdministrator() async {
+    if (!_ref.mounted || _ref.read(appOnScreenProvider)()) return;
+    await _showNotice(title: '', body: t.tray.signInNeedsAdministrator);
+  }
+
   /// A System proxy session that ends unasked sends every program direct at
   /// once, and a window out of sight shows nobody its end.
   void _noticeProxyLost(ConnectionPhase phase) {
@@ -426,6 +434,12 @@ class _WindowsTray {
       _ref.listen(windowsKillSwitchHoldsProvider, (_, _) => _refresh());
       _ref.listen(statusModeProvider, (_, _) => _refresh());
       await _publish();
+      unawaited(
+        _ref
+            .read(launchNeedsAdministratorProvider)
+            .future
+            .then((_) => _reportErrors(_noticeNeedsAdministrator)),
+      );
     });
     return _hasIcon;
   }

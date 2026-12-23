@@ -107,6 +107,57 @@ final class LaunchLacksConsentProvider
 String _$launchLacksConsentHash() =>
     r'4580a2fef8a84d7ae1e50dd3d9dd08c05b24a18c';
 
+/// Completes when a launch at sign-in declined Connect on launch for want of
+/// administrator rights.
+
+@ProviderFor(launchNeedsAdministrator)
+final launchNeedsAdministratorProvider = LaunchNeedsAdministratorProvider._();
+
+/// Completes when a launch at sign-in declined Connect on launch for want of
+/// administrator rights.
+
+final class LaunchNeedsAdministratorProvider
+    extends
+        $FunctionalProvider<Completer<void>, Completer<void>, Completer<void>>
+    with $Provider<Completer<void>> {
+  /// Completes when a launch at sign-in declined Connect on launch for want of
+  /// administrator rights.
+  LaunchNeedsAdministratorProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'launchNeedsAdministratorProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$launchNeedsAdministratorHash();
+
+  @$internal
+  @override
+  $ProviderElement<Completer<void>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Completer<void> create(Ref ref) {
+    return launchNeedsAdministrator(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Completer<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Completer<void>>(value),
+    );
+  }
+}
+
+String _$launchNeedsAdministratorHash() =>
+    r'db0c715e3c51bb37c4a58f450afe86e4ba973873';
+
 /// A press on the tile or the shortcut that needs Android's consent opens the
 /// app and asks it to connect. A launch that lacks the consent asks the same
 /// way, unless the question has stood in this process already. Each request is

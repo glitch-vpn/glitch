@@ -706,6 +706,7 @@ class _Translations$tray$de extends Translations$tray$en {
 	@override late final _Translations$tray$firstClose$de firstClose = _Translations$tray$firstClose$de._(_root);
 	@override String proxy({required Object address}) => 'Proxy ${address}';
 	@override String systemProxy({required Object address}) => 'Systemproxy ${address}';
+	@override String get signInNeedsAdministrator => 'VPN nicht verbunden. Administratorrechte erforderlich';
 }
 
 // Path: notification
@@ -3304,6 +3305,7 @@ extension on TranslationsDe {
 			'tray.firstClose.body' => 'Zum Beenden das Menü des Infobereichssymbols verwenden.',
 			'tray.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'tray.systemProxy' => ({required Object address}) => 'Systemproxy ${address}',
+			'tray.signInNeedsAdministrator' => 'VPN nicht verbunden. Administratorrechte erforderlich',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'VPN-Status',
 			'notification.connecting' => 'Verbindung wird hergestellt…',

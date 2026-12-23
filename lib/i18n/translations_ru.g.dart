@@ -737,6 +737,7 @@ class _Translations$tray$ru extends Translations$tray$en {
 	@override late final _Translations$tray$firstClose$ru firstClose = _Translations$tray$firstClose$ru._(_root);
 	@override String proxy({required Object address}) => 'Прокси ${address}';
 	@override String systemProxy({required Object address}) => 'Системный прокси ${address}';
+	@override String get signInNeedsAdministrator => 'VPN не подключён. Нужны права администратора';
 }
 
 // Path: notification
@@ -3370,6 +3371,7 @@ extension on TranslationsRu {
 			'tray.firstClose.body' => 'Чтобы выйти, откройте меню значка в трее.',
 			'tray.proxy' => ({required Object address}) => 'Прокси ${address}',
 			'tray.systemProxy' => ({required Object address}) => 'Системный прокси ${address}',
+			'tray.signInNeedsAdministrator' => 'VPN не подключён. Нужны права администратора',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',

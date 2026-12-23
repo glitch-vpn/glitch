@@ -387,6 +387,7 @@ bool WindowsTray::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
   switch (LOWORD(lparam)) {
     case NIN_SELECT:
     case NIN_KEYSELECT:
+    case NIN_BALLOONUSERCLICK:
       SendMessageW(window_, kGlitchVpnRestoreMessage, 0, 0);
       break;
     case WM_CONTEXTMENU:
