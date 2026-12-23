@@ -150,24 +150,23 @@ function GroupHeader({ name, count, expanded = true, chip = 'default', mine = fa
 // since they come from several. Its head is a group's without what belongs to a provider: no reset (nothing to
 // refresh) and no ⋮; pulse pings them, tooltip «Ping all». Favourites has an Auto like a provider's, over its servers,
 // and the table chooses a group's Auto by its Automatic chip, so the head carries the chip (`chip` 'selected' while
-// the tunnel follows it). The ⋮'s slot stays empty, so its pulse and chip stand in the providers' columns. With none the head stands alone, «No favourites» in the count's place, with no chevron,
-// pulse or chip. A line unstarred here (`unmarked`) keeps its place with the outline star until Home is left or the
+// the tunnel follows it). The ⋮'s slot stays empty, so its pulse and chip stand in the providers' columns. A line unstarred here (`unmarked`) keeps its place with the outline star until Home is left or the
 // group is folded, so the lines under the pointer do not move and the same star undoes it.
-function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, empty = false, chip = 'default', pinging = false }) {
+function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, chip = 'default', pinging = false }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <div style={{ height: GROUP_HEAD, boxSizing: 'border-box', padding: '0 16px 0 0', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, color: 'var(--fg)' }}>
         <span style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          {!empty && <Icon name={expanded ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={12} />}
+          <Icon name={expanded ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={12} />
         </span>
         <span style={{ ...T.label, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>Favourites</span>
-        <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{empty ? 'No favourites' : serverCount(rows.length)}</span>
+        <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{serverCount(rows.length)}</span>
         <span style={{ flex: 1, minWidth: 0, height: 1, background: 'var(--border)' }} />
-        {!empty && <IconBtn icon="pulse" stop={pinging} />}
-        {!empty && <AutoChip state={chip} />}
-        {!empty && <span style={{ width: MENU_ANCHOR_BOX, flexShrink: 0 }} />}
+        <IconBtn icon="pulse" stop={pinging} />
+        <AutoChip state={chip} />
+        <span style={{ width: MENU_ANCHOR_BOX, flexShrink: 0 }} />
       </div>
-      {!empty && expanded && rows.map((r) => <TableRow key={r.name} {...r} favourite={!r.unmarked} />)}
+      {expanded && rows.map((r) => <TableRow key={r.name} {...r} favourite={!r.unmarked} />)}
     </div>
   );
 }
@@ -190,12 +189,12 @@ const GROUP_GAP = 8;
 
 // K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. `inUse` names the
 // group the connection runs through, Favourites too; `collapsed` lists the groups drawn as their header only. `favourites`: the
-// Favourites group's lines, 'empty' for its head alone, null to leave it out of a specimen.
+// Favourites group's lines, null to leave it out of a specimen.
 function ServersTableBody({ groups = TABLE_GROUPS, inUse = null, collapsed = [], autoSelected = false, favourites = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_GAP, minWidth: 0 }}>
       <TableAutoRow selected={autoSelected} />
-      {favourites && <FavouritesGroup empty={favourites === 'empty'} rows={favourites === 'empty' ? [] : favourites} expanded={!collapsed.includes(FAVOURITES)} chip={inUse === FAVOURITES ? 'selected' : 'default'} />}
+      {favourites && <FavouritesGroup rows={favourites} expanded={!collapsed.includes(FAVOURITES)} chip={inUse === FAVOURITES ? 'selected' : 'default'} />}
       {groups.map((g) => (
         <TableGroup key={g.name} {...g} chip={inUse === g.name ? 'selected' : 'default'} expanded={!collapsed.includes(g.name)} />
       ))}
@@ -229,7 +228,6 @@ XP.specs.K12 = () => (
             specRow('Favourites', serverTableStage(<FavouritesGroup expanded={false} />)),
             specRow('Favourites · in use', serverTableStage(<FavouritesGroup expanded={false} chip="selected" />)),
             specRow('Favourites · the server is selected here', serverTableStage(<FavouritesGroup rows={FAVOURITE_TABLE_ROWS.slice(0, 2).map((r, i) => (i === 1 ? { ...r, selected: true } : r))} />)),
-            specRow('Favourites · empty', serverTableStage(<FavouritesGroup empty />)),
             specRow('expanded', serverTableStage(<GroupHeader name="SecureNet Pro" count="30 servers" />)),
             specRow('collapsed', serverTableStage(<GroupHeader name="PrivacyLink" count="35 servers" expanded={false} />)),
             specRow('in use', serverTableStage(<GroupHeader name="StreamGuard VPN" count="50 servers" chip="selected" />)),

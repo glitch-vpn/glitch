@@ -65,19 +65,18 @@ function ProviderRow({ name, ping, mine = false, choice = false, state, selected
 // K10 — Favourites (B-0471), the row after Auto in Home's choice: `star` 16 centred in the lead column, as Auto's
 // vpn_lock, «Favourites» over the count, the best ping and the chevron that opens them (K11). Favourites has an Auto
 // like a provider's, over its servers: while that Auto is the choice the row is `selected`, as a provider's row is
-// while its Auto is, and so it is while the choice is a server picked from the favourites. With none it stays in its place, «No favourites» in the count's, with no ping and no chevron:
-// there is nothing to open, so the row takes no hover or press either.
+// while its Auto is, and so it is while the choice is a server picked from the favourites.
 const FAVOURITES_FACTS = { count: '4 servers', ping: 24 };
 
-function FavouritesRow({ count = FAVOURITES_FACTS.count, ping = FAVOURITES_FACTS.ping, empty = false, state, selected = false }) {
+function FavouritesRow({ count = FAVOURITES_FACTS.count, ping = FAVOURITES_FACTS.ping, state, selected = false }) {
   return (
-    <ChoiceListRow state={empty ? 'default' : state} selected={!empty && selected}>
+    <ChoiceListRow state={state} selected={selected}>
       <span style={{ width: 32, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name="star" size={16} />
       </span>
-      <TwoLines title="Favourites" sub={<span style={ROW_META}>{empty ? 'No favourites' : count}</span>} />
-      {!empty && <Ping ms={ping} />}
-      <TrailingSlot>{!empty && <Icon name="arrow_forward_ios" size={12} />}</TrailingSlot>
+      <TwoLines title="Favourites" sub={<span style={ROW_META}>{count}</span>} />
+      <Ping ms={ping} />
+      <TrailingSlot><Icon name="arrow_forward_ios" size={12} /></TrailingSlot>
     </ChoiceListRow>
   );
 }
@@ -105,7 +104,7 @@ function ListHeadActions({ refreshing = false, pinging = false, pingState = 'cal
 // of the current selection (or 'Auto'); `menu` opens one provider's ⋮, `renaming` edits one. `auto`
 // false leaves out Auto across all providers, which a routing rule's target cannot be (K16). The
 // container's header carries the two icon-btns of `ListHeadActions`, only where the list is Home's.
-// `favourites` draws the Favourites row after Auto, only in Home's list: 'some', or 'empty' for none; `selected`
+// `favourites` draws the Favourites row after Auto, only in Home's list. `selected`
 // 'Favourites' is its Auto chosen, or a server picked from them: the choice carries the group it was picked from.
 function ProviderList({ providers = PROVIDERS, selected = 'Example VPN', menu = null, renaming = null, auto = true, touch = false, favourites = null }) {
   return (
@@ -113,7 +112,7 @@ function ProviderList({ providers = PROVIDERS, selected = 'Example VPN', menu = 
       <Field type="search" placeholder="Search by name, protocol or country" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
         {auto && <AutoRow selected={selected === 'Auto'} />}
-        {favourites && <FavouritesRow empty={favourites === 'empty'} selected={selected === FAVOURITES} />}
+        {favourites && <FavouritesRow selected={selected === FAVOURITES} />}
         {providers.map((p) => (
           <ProviderRow key={p.name} {...p} selected={selected === p.name} menuOpen={menu === p.name} rename={renaming === p.name} touch={touch} />
         ))}
@@ -160,7 +159,6 @@ XP.specs.K10 = () => (
           specRow('Auto · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow selected /></Stage>),
           ...LIST_STATES.map((s) => specRow(`Favourites · ${s}`, drawerStage(<FavouritesRow state={s} />))),
           specRow('Favourites · selected', drawerStage(<FavouritesRow selected />)),
-          specRow('Favourites · empty', drawerStage(<FavouritesRow empty />)),
           ...LIST_STATES.map((s) => specRow(`provider · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} state={s} /></Stage>)),
           specRow('provider · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected /></Stage>),
           specRow('selected · hover', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected state="hover" /></Stage>),

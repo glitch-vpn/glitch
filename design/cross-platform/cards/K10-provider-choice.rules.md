@@ -1,4 +1,5 @@
 # K10 · Choosing a provider — rules under the card
+Status: approved 2026-12-23 #968
 
 ## What it holds
 
@@ -49,9 +50,15 @@
   UX). In the open favourites that server's row is selected (SM22); on its provider neither the provider row nor the
   server row is selected — one choice, one path. The same server, chosen under its own provider, selects the provider,
   as before.
-- Empty — the row stays in its place: «No favourites» where the count was, no ping and no chevron; there is nothing to open, so
-  the row does not press and does not highlight. Rejected: hiding the row while it is empty (the providers' place jumps with the first
-  star, and TV and the tablet always keep the tile); opening an empty list (a tap for a line the meta already says).
+- The first star puts Favourites after Auto, moving each provider one place. Keep it while open, chosen or in use
+  by the session. An outline star in the open list restores the mark. The star on each server introduces the
+  feature, so a row with nothing to open would only take space.
+- My own servers appears with the first server. Keep the group while open or while Undo can restore its last
+  server. A subscription with no servers keeps its place and its Update action. Adding a group leaves
+  an explicitly opened tile in place.
+- When the focused group disappears, focus Auto. If the list has no Auto row, focus the search field.
+- An outlined star keeps a row available to mark again. Only marked servers count towards Favourites'
+  Auto, which needs at least two. The same rule applies on the shelf and in the table.
 
 ## States
 

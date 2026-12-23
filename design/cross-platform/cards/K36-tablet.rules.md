@@ -44,7 +44,7 @@ Status: approved 2026-12-01 B-0477
   scroller under the shelf shows only while the row moves under the finger, like the system scrollbar (TB8);
   at rest there is none. No «+» tile: Add and QR stand in the band, as in the phone's header, and at the end
   of a shelf of ten subscriptions a «+» would be four swipes in. The order is the TV's: Auto, Favourites,
-  providers by last use.
+  providers by last use. K10 decides which groups appear. A tile that disappears leaves Auto open.
 - A provider's options (Account, Support, Details, Send to TV, Delete — the F18 menu, K10) are the ⋮ in the
   head, after Update and Ping all, and the same menu on a long press on a tile. Pulling the list down updates
   every subscription, as on the phone (K10, K11): the indicator circle above the list, under the head. An empty

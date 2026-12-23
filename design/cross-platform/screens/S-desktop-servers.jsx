@@ -7,7 +7,7 @@
 // provider's, over its servers (SS14, SP11). A server picked from the favourites keeps Favourites selected, not
 // its provider (SS15, SP12). The homes are system/servers-homes.jsx.
 
-// favourites: 'empty' when the last favourite has been unstarred (SS13); selected 'Favourites' is its Auto chosen (SS14)
+// favourites: null when the last favourite has been unstarred (SS13); selected 'Favourites' is its Auto chosen (SS14)
 // or a server picked from them (SS15).
 const ProviderDrawer = ({ favourites = 'some', selected = 'Example VPN' }) => (
   <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
@@ -71,7 +71,7 @@ Object.assign(XP.screens, {
   SS10: () => <SimpleServerHome drawer={<ServerDrawer hover={PICKED_SERVER} menu={PICKED_SERVER} />} />,
   SS11: () => <SimpleServerHome drawer={<ServerDrawer pinging={PICKED_SERVER} />} />,
   SS12: () => <SimpleServerHome drawer={<FavouritesDrawer servers={LAST_UNMARKED} hover={LAST_UNMARKED[0].name} />} />,
-  SS13: () => <SimpleServerHome drawer={<ProviderDrawer favourites="empty" />} />,
+  SS13: () => <SimpleServerHome drawer={<ProviderDrawer favourites={null} />} />,
   SS14: () => <SimpleServerHome state="connected" selection={FAVOURITES_AUTO} drawer={<ProviderDrawer selected={FAVOURITES_TITLE} />} />,
   SS15: () => <SimpleServerHome state="connected" selection={FROM_FAVOURITES} drawer={<ProviderDrawer selected={FAVOURITES_TITLE} />} />,
   SS16: () => <SimpleServerHome drawer={<OwnServersDrawer menu={OWN_SENT} />} />,
@@ -89,7 +89,7 @@ Object.assign(XP.screens, {
   SP7: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => hovering(g, 'Drexel', { menuOpen: true }))} />,
   SP8: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => pinging(g, 'Drexel'))} />,
   SP9: () => <AdvancedServerHome groups={UNSTARRED_GROUPS} favourites={[{ ...FAVOURITE_TABLE_ROWS[0], unmarked: true, state: 'hover' }]} />,
-  SP10: () => <AdvancedServerHome groups={UNSTARRED_GROUPS} favourites="empty" />,
+  SP10: () => <AdvancedServerHome groups={UNSTARRED_GROUPS} favourites={null} />,
   SP11: () => <AdvancedServerHome connected inUse={FAVOURITES_TITLE} />,
   SP12: () => <AdvancedServerHome favourites={PICKED_IN_FAVOURITES} />,
   // SP13: My own servers at the table's top, Home router's ⋮ open: Send to TV after Share (B-0559).

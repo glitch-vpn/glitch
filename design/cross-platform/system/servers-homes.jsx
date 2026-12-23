@@ -55,7 +55,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer,
 // its scrim over the table, as AdvancedHome places it. Between Connect and the details there is no gap: the 16
 // F4 keeps under the dog is the room between them (K5).
-// favourites: the Favourites group's lines, after Auto, or 'empty' for its head alone. switchingTo: the server the
+// favourites: the Favourites group's lines, after Auto. switchingTo: the server the
 // `switching` state goes to, which the details name. ipv6: the exit's address, where the frame's is not K5's sample. session: K5's.
 function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6 }) {
   return (
