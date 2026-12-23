@@ -231,8 +231,11 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   has answered (`lib/main.dart`). Android calls the handler when it starts the tunnel with no app
   session — always-on, a restart after the process died, boot, or a replaced package — on the running
   UI's container when the isolate has one (`adoptUiContainer`, so the home shows the connection and the
-  database opens once), and on a container of its own in a fresh isolate when no UI is up. Always-on and
-  a sticky restart connect. Boot and a replaced package connect when Connect on launch is on.
+  database opens once), and on a container of its own in a fresh isolate when no UI is up. A Disconnect that
+  reaches that isolate during the start runs on the same container (`withSystemStartContainer`): an isolate never
+  opens the database twice, since a write that waits for its other connection blocks the thread that would let go,
+  the service's with it.
+  Always-on and a sticky restart connect. Boot and a replaced package connect when Connect on launch is on.
   A restart follows a process that died with a session up, a tunnel or a proxy, about a second later. The plugin asks for none after a session
   was ended by hand, wherever in the stop the process died, nor a second one unless the first stayed connected for
   60 s. It never takes the VPN from another app: with any VPN network up `connect()` throws `ANOTHER_VPN_ACTIVE`.

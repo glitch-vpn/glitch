@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,6 +88,44 @@ void main() {
 
       expect(version, '1.2.3');
       expect(() => used.read(appVersionProvider), throwsStateError);
+    });
+
+    test('is shared by bodies that overlap, until the last returns', () async {
+      final firstEnds = Completer<void>();
+      final secondEnds = Completer<void>();
+      final first = withSystemStartContainer((c) async {
+        await firstEnds.future;
+        return c;
+      });
+      final second = withSystemStartContainer((c) async {
+        await secondEnds.future;
+        return c;
+      });
+
+      firstEnds.complete();
+      final used = await first;
+      expect(used.read(appVersionProvider), '1.2.3');
+      secondEnds.complete();
+      expect(await second, same(used));
+      expect(() => used.read(appVersionProvider), throwsStateError);
+
+      final next = await withSystemStartContainer((c) async => c);
+      expect(next, isNot(same(used)));
+    });
+
+    test('that could not be built is built again for the next', () async {
+      addTearDown(() => headlessContainerForTesting = null);
+      headlessContainerForTesting = () async => throw StateError('no platform');
+      await expectLater(
+        withSystemStartContainer((c) async => c),
+        throwsStateError,
+      );
+      headlessContainerForTesting = null;
+
+      final version = await withSystemStartContainer(
+        (c) async => c.read(appVersionProvider),
+      );
+      expect(version, '1.2.3');
     });
   });
 }
