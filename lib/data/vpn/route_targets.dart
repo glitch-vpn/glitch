@@ -9,7 +9,9 @@ import '../db/tables.dart';
 import '../repositories/active_connection.dart';
 import '../repositories/config_repository.dart';
 import '../repositories/route_target.dart';
+import '../repositories/route_target_names.dart';
 import '../repositories/rule_repository.dart';
+import '../sources/link_label.dart';
 import '../sources/link_parser.dart';
 import '../sources/parsed_server.dart';
 import 'engine_support.dart';
@@ -138,11 +140,15 @@ routeTargetLinks(
   final firstHops = <int>{};
   final laterHops = <int>{};
   final groupMembers = <int>{};
+  final counted = <_StoredTarget>{};
   for (final group in groups) {
     for (final rule in group.rules) {
       if (rule.outcome != RuleOutcome.route) continue;
       final stored = group.targets[rule.id];
-      if (stored == null) continue;
+      if (stored == null ||
+          !counted.add((owner: group.group.providerId, target: stored))) {
+        continue;
+      }
       final target = lookup.settled(group, stored);
       switch (target.kind) {
         case RuleTargetKind.server:
@@ -204,12 +210,7 @@ ResolvedRoutes resolveRoutes({
     return VpnRouteServer(id: 's$id', link: parsed.rawLink);
   }
 
-  void settle(RuleGroupWithRules group, RoutingRule rule) {
-    final stored = group.targets[rule.id];
-    if (stored == null) {
-      faultOfRule[rule.id] = RouteFault.missing;
-      return;
-    }
+  void settle(RuleGroupWithRules group, RoutingRule rule, RouteTarget stored) {
     final target = lookup.settled(group, stored);
 
     switch (target.kind) {
@@ -269,7 +270,11 @@ ResolvedRoutes resolveRoutes({
           faultOfRule[rule.id] = RouteFault.missing;
           return;
         }
+        // Two names of a profile may stand for one server, and one server may be
+        // stored under two names. The core dials no server through itself.
         final carried =
+            {for (final hop in parsed) linkWithoutName(hop.rawLink)}.length ==
+                parsed.length &&
             engineCarriesFirstHop(engine, parsed.first, verdicts) &&
             parsed
                 .skip(1)
@@ -293,9 +298,28 @@ ResolvedRoutes resolveRoutes({
     }
   }
 
+  // A profile may hold thousands of rules on one target. A target over the
+  // core's caps stays over them, since places are only ever taken.
+  final settledRule = <_StoredTarget, int>{};
   for (final group in groups) {
     for (final rule in group.rules) {
-      if (rule.outcome == RuleOutcome.route) settle(group, rule);
+      if (rule.outcome != RuleOutcome.route) continue;
+      final stored = group.targets[rule.id];
+      if (stored == null) {
+        faultOfRule[rule.id] = RouteFault.missing;
+        continue;
+      }
+      final first = settledRule.putIfAbsent((
+        owner: group.group.providerId,
+        target: stored,
+      ), () => rule.id);
+      if (first == rule.id) {
+        settle(group, rule, stored);
+      } else if (targetOfRule[first] case final id?) {
+        targetOfRule[rule.id] = id;
+      } else {
+        faultOfRule[rule.id] = faultOfRule[first]!;
+      }
     }
   }
 
@@ -310,8 +334,15 @@ ResolvedRoutes resolveRoutes({
   );
 }
 
+/// A rule's target as stored, and the provider of the group that holds the rule,
+/// which decides whose names it may use.
+typedef _StoredTarget = ({int? owner, RouteTarget target});
+
 class _ServerLookup {
-  _ServerLookup(List<ProviderWithServers> providers, this._parse) {
+  _ServerLookup(
+    List<ProviderWithServers> providers,
+    LinkParseResult Function(String) parse,
+  ) : _parse = _parsingOnce(parse) {
     for (final provider in providers) {
       _byProvider[provider.provider.id] = provider.servers;
       for (final saved in provider.servers) {
@@ -325,29 +356,43 @@ class _ServerLookup {
   final _parsed = <int, ParsedServer?>{};
   final LinkParseResult Function(String) _parse;
 
-  /// Turns a name only one server has into that server: a group of one would
-  /// take a place under the core's cap and stay out of the engine's choice.
-  RouteTarget settled(RuleGroupWithRules group, RouteTarget target) {
-    if (target.kind != RuleTargetKind.providerName) return target;
-    return switch (membersOf(group, target)) {
-      [final only] => RouteTarget.server(serverId: only.id, name: only.name),
-      _ => target,
-    };
+  /// A connect hands over a bare parser, and every rule of a profile asks for
+  /// the flags of the same few links.
+  static LinkParseResult Function(String) _parsingOnce(
+    LinkParseResult Function(String) parse,
+  ) {
+    final results = <String, LinkParseResult>{};
+    return (link) => results[link] ??= parse(link);
   }
 
+  /// Turns the names of [target] into servers. A name only one server has is
+  /// that server: a group of one would take a place under the core's cap and
+  /// stay out of the engine's choice.
+  RouteTarget settled(RuleGroupWithRules group, RouteTarget target) =>
+      withNamedServers(target, _namedAmong(group, target), parse: _parse);
+
   /// The servers a provider's group or a name stands for in a rule of [group].
-  /// The user's group may use any provider's names, as a copy of its rules
-  /// does; a provider's group only its own.
-  List<SavedServer> membersOf(RuleGroupWithRules group, RouteTarget target) {
-    final servers = _byProvider[target.providerId] ?? const <SavedServer>[];
-    if (target.kind == RuleTargetKind.group) return servers;
+  List<SavedServer> membersOf(RuleGroupWithRules group, RouteTarget target) =>
+      target.kind == RuleTargetKind.group
+          ? _serversOf(target.providerId)
+          : serversNamed(
+            target.name,
+            _namedAmong(group, target),
+            parse: _parse,
+          );
+
+  /// The servers the names of [target] are looked up among. The user's group
+  /// may use any provider's names, as a copy of its rules does; a provider's
+  /// group only its own.
+  List<SavedServer> _namedAmong(RuleGroupWithRules group, RouteTarget target) {
     final owner = group.group.providerId;
-    if (owner != null && owner != target.providerId) return const [];
-    return [
-      for (final saved in servers)
-        if (saved.name == target.name) saved,
-    ];
+    return owner == null || owner == target.providerId
+        ? _serversOf(target.providerId)
+        : const [];
   }
+
+  List<SavedServer> _serversOf(int? providerId) =>
+      _byProvider[providerId] ?? const [];
 
   /// The link of a stored server as the core reads it, null when it is gone
   /// or its link no longer parses.

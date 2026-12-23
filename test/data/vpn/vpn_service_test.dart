@@ -1626,6 +1626,47 @@ void main() {
       expect(service.sessionPoolNames, isNot(contains('Berlin')));
     });
 
+    test('a connect adds the servers a shared name of a route stands '
+        'for', () async {
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      service.rememberStored(providers: const [], subscriptionHosts: const {});
+      final servers = [
+        for (final id in [1, 2])
+          savedServer(id, 'Edge').copyWith(
+            host: 'edge$id.example.net',
+            rawLink: 'vless://uuid@edge$id.example.net:443?security=tls#Edge',
+          ),
+      ];
+      await service.connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+        preferences: preferences(),
+        groups: [
+          ruleGroupWithRules(
+            rules: [
+              routingRule(1, RuleKind.domain, 'a.example', RuleOutcome.route),
+            ],
+            targets: const {
+              1: RouteTarget.providerName(providerId: 1, name: 'Edge'),
+            },
+          ),
+        ],
+        providers: [
+          ProviderWithServers(
+            provider: subscriptionProvider(1, 'Remote'),
+            servers: servers,
+          ),
+        ],
+      );
+
+      final text =
+          service.recordRedactor
+              .text('dial edge2.example.net:443 using Edge')
+              .value;
+      expect(text, isNot(contains('edge2.example.net')));
+      expect(text, isNot(contains('Edge')));
+    });
+
     test('a stored remark masks text but never steers the verdict', () async {
       final service = _Build(const {VpnEngine.mihomo}, core: core);
       final stored = ProviderWithServers(

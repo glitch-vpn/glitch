@@ -215,6 +215,7 @@ areas:
       - lib/data/repositories/subscription_repository.dart
       - lib/data/repositories/rule_repository.dart
       - lib/data/repositories/route_target.dart
+      - lib/data/repositories/route_target_names.dart
       - lib/data/repositories/geo_repository.dart
       - lib/data/repositories/settings_repository.dart
       - lib/data/repositories/proxy_settings.dart

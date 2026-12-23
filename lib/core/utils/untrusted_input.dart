@@ -335,17 +335,19 @@ bool _portOrNothing(String tail) =>
 ///
 /// [maximum] counts code units rather than characters, because that is what
 /// sqlite's own length check counts.
-String clampedForDisplay(String value, {required int maximum}) {
+String clampedForDisplay(String value, {required int maximum}) =>
+    clippedToLength(cleanedForDisplay(value), maximum: maximum);
+
+/// [value] as [clampedForDisplay] draws it, at its whole length: what two names
+/// are compared by, since two long ones may be cut to the same text.
+String cleanedForDisplay(String value) {
   final buffer = StringBuffer();
   for (final rune in value.runes) {
     if (_isFormat(rune)) continue;
     buffer.writeCharCode(_isControl(rune) ? _space : rune);
   }
 
-  return clippedToLength(
-    buffer.toString().replaceAll(_whitespaceRun, ' ').trim(),
-    maximum: maximum,
-  );
+  return buffer.toString().replaceAll(_whitespaceRun, ' ').trim();
 }
 
 /// [value] cut to at most [maximum] code units, ending in `…` when it was cut.
