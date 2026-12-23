@@ -26,9 +26,8 @@
   Undo on TV would take focus and cost a Back after every delete (the person's decision, 2026-11-19).
 - Where focus lands, the moment the dialog closes. After a server — the row that took its place, the next
   one (TV53); the last in the list — the row above; the last in its country — the first row of the next
-  country. The last of one's own servers — the My own servers tile leaves the shelf, focus on the tile that
-  took its place. After a provider — its tile leaves, focus on the one that took its place, its servers
-  already under the shelf (TV57); the last before «+» — the previous tile, not «+». The last configuration
+  country. After the last of one's own servers, focus returns to the open tile until the
+  person leaves it. After a provider is deleted, focus and the open list return to Auto (TV57). The last configuration
   gone — empty Home (K3) with Add configuration in focus (TV54, the same Home as TV6). The provider of the
   choice in force deleted — a choice that can no longer be reached resets, as on the phone and the desktop.
 - Rejected: a visible ⋮ on one's own server row, on Auto and in the open tile's head (the first drawing) —

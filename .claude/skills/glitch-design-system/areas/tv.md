@@ -168,8 +168,7 @@ named in the rules of K32–K35.
   the provider of the choice in force — a `check` 16 at the end of its name. Auto across all providers
   opens one row Auto and nothing under it (#735). Favourites is a flat
   list of the favourites of all providers, the provider as the second line, with no countries column. Its Auto
-  is pinned under the head with the ping button beside it (TV81). An empty Favourites is one line «No favourites» in body `muted-fg`, no
-  illustration.
+  is pinned under the head with the ping button beside it (TV81). Group visibility follows K10 (servers.md, step 20).
 - **K33 many subscriptions (TV34, TV35):** chosen: one shelf of full-size tiles, however many there are.
   Beyond the key line — one and a half tiles from the left edge — the focus stands still and the row moves
   under it: the eye does not chase the ring, a cut tile shows on both sides of the focus, and at the ends the
@@ -281,9 +280,8 @@ named in the rules of K32–K35.
   there F13 is followed by the toast «Server deleted» with Undo (SM23, K11).
 - **K33 where the focus lands:** at once, as the dialog closes. After a server — on the row that took its place,
   that is the next one (TV53); the last in the list deleted — on the row above it; the last in its country — on the
-  first row of the next country. The last own server deleted — the My own servers tile leaves the shelf, the focus on
-  the tile that took its place. After a provider — its tile leaves, the focus on the one that took its place, its
-  servers already under the shelf (TV57); the last tile before «+» deleted — on the previous one, not on «+». The
+  first row of the next country. After the last own server the open tile keeps focus.
+  After a provider is deleted the shelf opens Auto and puts focus there (TV57). The
   last configuration gone — the empty Home (K3) with Add configuration in focus (TV54, the same Home as TV6). A
   deleted provider of the choice in force: the choice that can no longer be reached is reset, as on the phone and the
   desktop.

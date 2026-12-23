@@ -19,7 +19,7 @@ Status: approved 2026-12-03 B-0611
 ## The steps
 
 - Add servers: the mascot at rest and not pressable, as on the empty Home (K3); F19 rows open K7: Paste link or config — step 1 with the clipboard read; Scan QR code — the F20 sheet. There is no «from another device» row: the phone receives a config from another device only by a Share code (K29), and the same scanner reads it — the row's description says so («From a provider or another device»). Rejected: a third row leading to the same scanner.
-- After K7, what was added stands above the rows in a block of its own: a glyph, the name, the number of servers, the green check of a done thing; the rows stay, for a second provider.
+- My own servers appears with its first server. After K7, what was added stands above the rows in a block of its own: a glyph, the name, the number of servers, the green check of a done thing; the rows stay, for a second provider.
 - Home style: K43's thumbnails drawn larger — ×2 on the phone and the tablet (88 × 176), ×1.75 on the desktop (140 × 98) — in the picker's large tiles (PickerTile grow), which share the column equally; under the name, a body-s muted-fg line of what a newcomer cannot yet read off the picture. The set is fixed (two or three Homes), so the tiles can stretch, unlike Settings, where the list grows (K43). Rejected: the 96 tiles from Settings (on an empty page they look forgotten); reduced frames of Home (K43: noise).
 - Settings mode: the Advanced settings switch (K43) as two choices with radios in one F19 block — Standard and Advanced, one line each. Rejected: one switch on the page (half the page empty, and it is not obvious what off means).
 

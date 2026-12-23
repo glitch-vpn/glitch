@@ -33,7 +33,8 @@
   provider of the choice in force does; the same while a server chosen in the favourites list is the
   selection: the choice remembers where it was made, and the check does not move to that server's provider
   tile (the person's decision, 2026-11-17: highlighting what the person did not choose is bad UX; flow S,
-  step 22). Empty favourites — one row «No favourites», body muted, no picture.
+  step 22). Group visibility follows K10. The open list keeps an unstarred row in reach of the remote until
+  another tile opens. If the open or focused group disappears, Auto takes its place and the focus.
 
 ## Many subscriptions (TV34, TV35)
 

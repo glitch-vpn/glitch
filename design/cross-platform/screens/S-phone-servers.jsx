@@ -81,7 +81,7 @@ Object.assign(XP.screens, {
   SM15: () => <MobileServerHome sheet={<ServerSheet longPress={PICKED_SERVER} />} />,
   SM16: () => <MobileServerHome sheet={<ServerSheet pinging={PICKED_SERVER} />} />,
   SM17: () => <MobileServerHome sheet={<FavouritesSheet servers={LAST_UNMARKED} />} />,
-  SM18: () => <MobileServerHome sheet={<ProviderSheet favourites="empty" />} />,
+  SM18: () => <MobileServerHome sheet={<ProviderSheet favourites={null} />} />,
   SM19: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} />,
   SM20: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} sheet={<FavouritesSheet selected="Auto" />} />,
   SM21: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<ProviderSheet selected={FAVOURITES_TITLE} />} />,

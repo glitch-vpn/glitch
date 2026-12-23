@@ -372,13 +372,10 @@ XP.screens.TV56 = () => (
 
 const TILES_WITHOUT_SPEEDY = TV_TILES.filter((tile) => tile.id !== 'SpeedyVPN');
 
-// TV57 SpeedyVPN deleted: its tile has left the shelf and the ring stands on the tile that took its place, My own
-// servers, whose servers are already below. No toast: a provider is not brought back by Undo.
+// TV57 SpeedyVPN deleted. The remote returns to Auto without changing the connected server.
 XP.screens.TV57 = () => (
-  <TvHome state="connected" tiles={TILES_WITHOUT_SPEEDY} tileFocus="My own servers" open="My own servers">
-    <OwnPoolPane columns={false} auto={OWN_AUTO}>
-      <TvOwnList />
-    </OwnPoolPane>
+  <TvHome state="connected" tiles={TILES_WITHOUT_SPEEDY} tileFocus="auto" open="auto">
+    <AutoTilePane end />
   </TvHome>
 );
 

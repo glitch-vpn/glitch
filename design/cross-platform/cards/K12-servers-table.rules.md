@@ -1,4 +1,5 @@
 # K12 · The advanced servers table — rules under the card
+Status: approved 2026-12-23 #968
 
 ## Columns
 
@@ -64,8 +65,10 @@
   group is selected only there.
 - A star cleared in Favourites leaves the row in place with an outline, until Home is left or the group is collapsed:
   rows under the pointer do not jump, and the same star brings it back.
-- Empty — one header: «Favourites» and «No favourites» where the count was, no chevron, no pulse and no chip; the group does not hide, and its
-  place after Auto stays.
+- K10 decides which groups appear. The first star adds a folded header so the row under the pointer
+  moves down just one place. Fold the last outlined row away and the group leaves with it unless
+  chosen or in use. Deleting the last outlined server has the same effect. When a focused group leaves,
+  the keyboard goes to Auto or, without an Auto row, to search.
 
 ## The Automatic chip
 
