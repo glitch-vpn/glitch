@@ -43,7 +43,10 @@ class _SlowPreparation extends SettingsRepository {
 /// One isolate of the app's process: its own providers and its own plugin over
 /// the store and the native core that all of them share.
 class _Isolate {
-  _Isolate(AppDatabase db) : settings = _SlowPreparation(db) {
+  /// The core replays what runs once [replay] completes.
+  _Isolate(AppDatabase db, {Completer<void>? replay})
+    : settings = _SlowPreparation(db) {
+    vpn.initializing = replay;
     container = makeContainer(
       db,
       overrides: [
@@ -224,6 +227,62 @@ void main() {
         });
       }
     }
+
+    test('is known with its server and port when its record was stored before '
+        'the core had replayed it', () async {
+      final replay = Completer<void>();
+      final opened = _Isolate(db, replay: replay);
+      await pumpEventQueue();
+
+      await SettingsRepository(db).setConnectedServerIds([
+        serverId,
+      ], proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10900));
+      opened.vpn
+        ..reportedSessionKind = VpnSessionKind.proxy
+        ..emit(VpnStatus.connected);
+      replay.complete();
+      await opened.active.restored;
+
+      expect(opened.active.heldSession, HeldSession.proxy);
+      expect(opened.active.handedOver, [serverId]);
+      expect(opened.active.proxy?.port, 10900);
+    });
+
+    test('has the login its isolate stored after the core began to '
+        'connect', () async {
+      final settings = SettingsRepository(db);
+      await settings.setConnectionMode(ConnectionMode.proxy);
+      final credentials = (await settings.read()).proxy.credentials!;
+      final opened = await isolate();
+      await settings.setConnectedServerIds([
+        serverId,
+      ], proxy: const SessionProxy(mode: ConnectionMode.proxy, port: 10900));
+      opened.vpn
+        ..reportedSessionKind = VpnSessionKind.proxy
+        ..emit(VpnStatus.connecting);
+      await pumpEventQueue();
+      expect(opened.active.proxy?.port, 10900);
+      expect(opened.active.proxy?.canCopyUrl, isFalse);
+
+      await settings.setConnectedServerIds(
+        [serverId],
+        proxy: SessionProxy.withReportedLogin(
+          mode: ConnectionMode.proxy,
+          port: 10900,
+          credentials: credentials,
+        ),
+      );
+      opened.vpn.emit(VpnStatus.connected);
+      await pumpEventQueue();
+
+      expect(opened.active.handedOver, [serverId]);
+      expect(opened.active.proxy?.canCopyUrl, isTrue);
+      expect(opened.active.proxy?.credentials, credentials);
+      expect(
+        opened.container.read(runningProxyProvider)?.credentials,
+        credentials,
+      );
+    });
 
     late _Isolate opened;
     late Completer<void> answer;
