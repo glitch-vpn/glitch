@@ -36,10 +36,10 @@ function ConnectionRows({ mode = 'vpn', values = CONNECTION_DEFAULTS, fingerprin
 }
 
 // The same setting as a row of the phone's CONNECTION group: icon, label and toggle, its one line under
-// the label — the description in muted-fg, or the danger note in danger. `mode` as ConnectionRows'.
-function ConnectionRow({ id, mode = 'vpn', on = CONNECTION_DEFAULTS[id] }) {
+// the label — the description in muted-fg, or the danger note in danger. `mode` as ConnectionRows'. `density`: the TV's plain list takes the desktop's (K35).
+function ConnectionRow({ id, mode = 'vpn', on = CONNECTION_DEFAULTS[id], density }) {
   const s = CONNECTION_SETTINGS[id];
-  return <SettingsGroupRow icon={s.icon} label={s.label} description={connectionSettingLine(id, mode)} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={on} />} />;
+  return <SettingsGroupRow density={density} icon={s.icon} label={s.label} description={connectionSettingLine(id, mode)} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={on} />} />;
 }
 
 // ── K15: the kill switch on the phone ──

@@ -661,6 +661,7 @@
         "cards/K15-connection-tls-ping.jsx",
         "cards/K15-connection-mode.jsx",
         "cards/K15-connection-kill-switch.jsx",
+        "cards/K15-connection.jsx",
         "cards/K16-routing-outcomes.jsx",
         "cards/K16-routing-standard.jsx",
         "cards/K16-routing-add-rule.jsx",

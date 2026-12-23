@@ -1,4 +1,4 @@
-// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106, TV107, TV119, TV120 · Android TV, Settings,
+// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106, TV107, TV119, TV120, TV175 · Android TV, Settings,
 // the diagnostics and Info (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info are
 // pages with the navigation; a section is a plain list, and a choice opens in place in its column; what opens from them
 // as more than a choice is a screen whose band names the page Back returns to (K32). Flow N's TV row, TV40, TV41 and TV165, is in
@@ -244,6 +244,13 @@ XP.screens.TV28 = () => (
       <MoreBelow />
     </div>
   </TvScreen>
+);
+
+// TV175 (#934) Settings › Connection, the D-pad on Share HWID with providers, the switch on by default.
+XP.screens.TV175 = () => (
+  <TvSettingsPage active="connection">
+    <TvConnectionBody focus="hwid" autostart={<TvAutostartRows />} ownTraffic={<OwnTrafficDesktopRow />} />
+  </TvSettingsPage>
 );
 
 // TV31 Info: the logs and the Routing Inspector in the lead under the navigation, where Settings keeps its sections,
