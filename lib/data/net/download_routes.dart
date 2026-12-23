@@ -7,6 +7,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show PingResult;
 import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart' show isLocalHost;
 import '../db/tables.dart' show ProviderKind, UpdateRouteChoice;
+import '../geo/geo_defaults.dart' show isBuiltInGeoAddress;
 import '../repositories/config_repository.dart';
 import '../repositories/server_group.dart';
 import '../repositories/server_selection.dart';
@@ -23,14 +24,17 @@ import 'update_routes.dart';
 /// The routes a download tries, as the user chose them.
 ///
 /// `directly` is one route; under Standard it is followed by the owner's
-/// servers when it does not connect, a provider's through that provider's and
-/// the user's through the user's, so a provider's address never reaches another
-/// provider's server. `proxy` is one route and never falls back. `server` goes
-/// through the chosen server, or the best of the chosen pool by ping, and tries
-/// the next one when a server does not connect: it carries every download of
-/// every owner, and never falls back to a direct one. An address on the user's
-/// own network is offered no server under any choice.
-class DownloadRoutes implements UpdateRoutes {
+/// servers when it fails, the best by ping, a provider's through that
+/// provider's and the user's through the user's, so a provider's address never
+/// reaches another provider's server. A built-in geo address says nothing of the
+/// user or of a provider, so any server may carry the user's download of it:
+/// theirs first, then the others, none pinged, each download taking up after the
+/// servers that failed the one before or answered it with no file. `proxy` is one
+/// route and never falls back. `server` goes through the chosen server, or the
+/// best of the chosen pool by ping, and tries the next one when a server fails: it
+/// carries every download of every owner, and never falls back to a direct one. An
+/// address on the user's own network is offered no server under any choice.
+class DownloadRoutes extends UpdateRoutes {
   DownloadRoutes({
     required SettingsRepository settings,
     required ConfigRepository configs,
@@ -59,8 +63,17 @@ class DownloadRoutes implements UpdateRoutes {
   /// of one refresh measure it once.
   final _rankings = <String, ({DateTime at, Future<List<String>> links})>{};
 
+  /// The server a built-in geo download last failed through, empty before any
+  /// has.
+  var _builtInGeoFailedThrough = '';
+
+  /// The server the last download of each built-in address went through, absent
+  /// when it went through none.
+  final _builtInGeoWentThrough = <Uri, String>{};
+
   @override
   Stream<UpdateRoute> attempts(UpdateOwner owner, Uri url) async* {
+    _builtInGeoWentThrough.remove(url);
     final AppPreferences preferences;
     try {
       await _resetter.launched;
@@ -75,7 +88,15 @@ class DownloadRoutes implements UpdateRoutes {
         yield const DirectUpdates();
         if (routingDepthOf(preferences) == RoutingDepth.standard &&
             !isLocalHost(url.host)) {
-          yield* _throughBest(await _serversOwnedBy(owner), preferences);
+          if (owner is UserOwner && isBuiltInGeoAddress(url)) {
+            yield* _throughAnyServerInTurn(url, preferences.engineMode);
+          } else {
+            final owned = await _serversOwnedBy(owner);
+            yield* _through(
+              await _ranked(owned, preferences),
+              preferences.engineMode,
+            );
+          }
         }
       case UpdateRouteChoice.proxy:
         yield switch (ProxyAddress.parse(preferences.updateProxy ?? '')) {
@@ -125,24 +146,52 @@ class DownloadRoutes implements UpdateRoutes {
     yield* _through(links, preferences.engineMode);
   }
 
-  Stream<UpdateRoute> _throughBest(
-    List<String> links,
-    AppPreferences preferences,
-  ) async* {
-    yield* _through(await _ranked(links, preferences), preferences.engineMode);
-  }
-
-  /// A relay per server, the next only when the one before it did not connect:
-  /// a route is asked for again only after its download failed, which is when
-  /// its relay stops being handed out.
-  Stream<UpdateRoute> _through(
-    List<String> links,
+  /// Every saved server, the user's own first, beginning after the one a
+  /// download last failed through: servers that cannot reach the address do not
+  /// stand in front of the others for ever, and one that carried it stays first.
+  Stream<UpdateRoute> _throughAnyServerInTurn(
+    Uri url,
     EngineMode engineMode,
   ) async* {
+    final groups = await _groups();
+    final links =
+        {
+          ..._linksOf(
+            groups.where((group) => group.provider.kind == ProviderKind.manual),
+          ),
+          ..._linksOf(groups),
+        }.toList();
+    final start = links.indexOf(_builtInGeoFailedThrough) + 1;
+    yield* _through(
+      [...links.skip(start), ...links.take(start)],
+      engineMode,
+      onTaken: (link) => _builtInGeoWentThrough[url] = link,
+      onFailed: (link) => _builtInGeoFailedThrough = link,
+    );
+  }
+
+  @override
+  void broughtNoFile(Uri url) {
+    if (_builtInGeoWentThrough[url] case final link?) {
+      _builtInGeoFailedThrough = link;
+    }
+  }
+
+  /// A relay per server, the next only when the one before it failed: a route
+  /// is asked for again only after its download failed, which is when its relay
+  /// stops being handed out.
+  Stream<UpdateRoute> _through(
+    Iterable<String> links,
+    EngineMode engineMode, {
+    void Function(String link)? onTaken,
+    void Function(String link)? onFailed,
+  }) async* {
     for (final link in links.take(maximumServerAttempts)) {
       final route = await _relays.routeThrough(link, engineMode);
+      onTaken?.call(link);
       yield route;
       _relays.discard(route);
+      onFailed?.call(link);
     }
   }
 
@@ -154,13 +203,18 @@ class DownloadRoutes implements UpdateRoutes {
     }
   }
 
-  Future<List<String>> _serversOwnedBy(UpdateOwner owner) async => [
-    for (final group in await _groups())
-      if (switch (owner) {
+  Future<List<String>> _serversOwnedBy(UpdateOwner owner) async => _linksOf(
+    (await _groups()).where(
+      (group) => switch (owner) {
         ProviderOwner(:final providerId) => group.provider.id == providerId,
         UserOwner() => group.provider.kind == ProviderKind.manual,
-      })
-        for (final server in group.servers) server.rawLink,
+      },
+    ),
+  );
+
+  List<String> _linksOf(Iterable<ProviderWithServers> groups) => [
+    for (final group in groups)
+      for (final server in group.servers) server.rawLink,
   ];
 
   /// The links that answer, fastest first. Nothing answers when the core refuses

@@ -46,7 +46,7 @@ typedef _Login = ({String user, String password});
 
 /// Routes handed out one at a time, as the download asks for the next, with a
 /// count of how many it was asked for and for whom.
-class _Sequence implements UpdateRoutes {
+class _Sequence extends UpdateRoutes {
   _Sequence(this.routes);
 
   final List<UpdateRoute> routes;
@@ -64,7 +64,7 @@ class _Sequence implements UpdateRoutes {
 }
 
 /// A route the test changes between two downloads.
-class _SwitchableRoutes implements UpdateRoutes {
+class _SwitchableRoutes extends UpdateRoutes {
   _SwitchableRoutes(this.route);
 
   UpdateRoute route;
@@ -810,31 +810,34 @@ void main() {
         }
       });
 
-      test('is an answer for a geo file, 403 or not', () async {
-        final scratch = await Directory.systemTemp.createTemp('update_route');
-        addTearDown(() => scratch.delete(recursive: true));
-        for (final status in ['403 Forbidden', '200 OK']) {
-          final routes = _Sequence([
-            const DirectUpdates(),
-            const DirectUpdates(),
-          ]);
-          final geo = GeoTransport(
-            version: 'test',
-            routes: routes,
-            stallTimeout: const Duration(milliseconds: 300),
-          );
-          addTearDown(geo.close);
+      test(
+        'is an answer for a geo file only when the status refuses it',
+        () async {
+          final scratch = await Directory.systemTemp.createTemp('update_route');
+          addTearDown(() => scratch.delete(recursive: true));
+          for (final (status, asked) in [('403 Forbidden', 1), ('200 OK', 2)]) {
+            final routes = _Sequence([
+              const DirectUpdates(),
+              const DirectUpdates(),
+            ]);
+            final geo = GeoTransport(
+              version: 'test',
+              routes: routes,
+              stallTimeout: const Duration(milliseconds: 300),
+            );
+            addTearDown(geo.close);
 
-          final result = await geo.fetch(
-            await stallingAfter(status),
-            owner: const UserOwner(),
-            destination: File(p.join(scratch.path, 'geoip.dat')),
-          );
+            final result = await geo.fetch(
+              await stallingAfter(status),
+              owner: const UserOwner(),
+              destination: File(p.join(scratch.path, 'geoip.dat')),
+            );
 
-          expect(result, isA<GeoHttpFailed>(), reason: status);
-          expect(routes.offered, 1, reason: status);
-        }
-      });
+            expect(result, isA<GeoHttpFailed>(), reason: status);
+            expect(routes.offered, asked, reason: status);
+          }
+        },
+      );
     });
 
     test('goes on to the next route for a digest too', () async {

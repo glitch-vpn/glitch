@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/net/download_routes.dart';
 import 'package:glitch/data/net/server_relay_routes.dart';
 import 'package:glitch/data/net/update_route.dart';
@@ -308,6 +309,154 @@ void main() {
         const DirectUpdates(),
         const UnusableUpdateRoute(),
         isA<RelayedUpdates>(),
+      ]);
+    });
+  });
+
+  group('downloading a built-in geo file directly', () {
+    final builtInFiles = [
+      for (final address in [defaultGeoipUrl, defaultGeositeUrl]) ...[
+        Uri.parse(address),
+        Uri.parse('$address.sha256'),
+      ],
+    ];
+
+    Future<void> deleteOwnServers() =>
+        (db.delete(db.servers)..where((s) => s.providerId.equals(ownId))).go();
+
+    test(
+      'comes through a subscription\'s server when nothing else connects and '
+      'the user has none of their own',
+      () async {
+        await deleteOwnServers();
+
+        for (final file in builtInFiles) {
+          final carriedBy = await attemptAcross(
+            routes.attempts(const UserOwner(), file),
+            (route) async => (
+              outcome: route,
+              routeFailed: route is DirectUpdates,
+            ),
+          );
+
+          expect(carriedBy, isA<RelayedUpdates>(), reason: '$file');
+          expect(hostsRelayed().toSet(), {'alpha-1.example.com'});
+        }
+      },
+    );
+
+    test(
+      'tries the user\'s own servers first, three in all, and pings none',
+      () async {
+        final attempts = await tried(const UserOwner(), builtInFiles.first);
+
+        expect(attempts, hasLength(1 + DownloadRoutes.maximumServerAttempts));
+        expect(attempts.first, const DirectUpdates());
+        expect(hostsRelayed(), [
+          'own-1.example.com',
+          'own-2.example.com',
+          'alpha-1.example.com',
+        ]);
+        expect(vpn.pingedLinks, isEmpty);
+      },
+    );
+
+    test('begins the next download after the servers that failed', () async {
+      for (var download = 0; download < 3; download++) {
+        await tried(const UserOwner(), builtInFiles.first);
+        now = now.add(ServerRelayRoutes.reuseWindow);
+      }
+
+      expect(hostsRelayed(), [
+        'own-1.example.com',
+        'own-2.example.com',
+        'alpha-1.example.com',
+        'alpha-2.example.com',
+        'alpha-3.example.com',
+        'alpha-4.example.com',
+        'beta-1.example.com',
+        'own-1.example.com',
+        'own-2.example.com',
+      ]);
+    });
+
+    test(
+      'begins the next download with the server that carried the last one',
+      () async {
+        Future<void> carriedBySecondServer() =>
+            routes
+                .attempts(const UserOwner(), builtInFiles.first)
+                .take(3)
+                .drain();
+
+        await carriedBySecondServer();
+        now = now.add(ServerRelayRoutes.reuseWindow);
+        vpn.relayLinks.clear();
+        await carriedBySecondServer();
+
+        expect(hostsRelayed(), ['own-2.example.com', 'alpha-1.example.com']);
+      },
+    );
+
+    test('begins the next download behind the server that answered with no '
+        'file', () async {
+      Future<void> answeredByFirstServer(Uri file) =>
+          routes.attempts(const UserOwner(), file).take(2).drain();
+
+      await answeredByFirstServer(builtInFiles.first);
+      routes.broughtNoFile(builtInFiles.first);
+      now = now.add(ServerRelayRoutes.reuseWindow);
+      vpn.relayLinks.clear();
+      await answeredByFirstServer(builtInFiles.last);
+
+      expect(hostsRelayed(), ['own-2.example.com']);
+    });
+
+    test('blames no server for what the direct route answered', () async {
+      await routes
+          .attempts(const UserOwner(), builtInFiles.first)
+          .take(2)
+          .drain<void>();
+      await routes.attempts(const UserOwner(), builtInFiles.first).first;
+      routes.broughtNoFile(builtInFiles.first);
+      now = now.add(ServerRelayRoutes.reuseWindow);
+      vpn.relayLinks.clear();
+      await routes
+          .attempts(const UserOwner(), builtInFiles.first)
+          .take(2)
+          .drain<void>();
+
+      expect(hostsRelayed(), ['own-1.example.com']);
+    });
+
+    test('is one direct route in Advanced', () async {
+      await goAdvanced();
+
+      expect(await tried(const UserOwner(), builtInFiles.first), [
+        const DirectUpdates(),
+      ]);
+    });
+
+    test(
+      'never offers another geo address a server of a provider that does not '
+      'own it',
+      () async {
+        await deleteOwnServers();
+        final typed = Uri.parse('https://geo.example.com/geoip.dat');
+
+        expect(await tried(const UserOwner(), typed), [const DirectUpdates()]);
+        await tried(ProviderOwner(alphaId), typed);
+        expect(hostsRelayed(), everyElement(startsWith('alpha-')));
+        expect(await tried(ProviderOwner(emptyId), typed), [
+          const DirectUpdates(),
+        ]);
+      },
+    );
+
+    test('keeps a provider that names the built-in address to its own '
+        'servers', () async {
+      expect(await tried(ProviderOwner(emptyId), builtInFiles.first), [
+        const DirectUpdates(),
       ]);
     });
   });

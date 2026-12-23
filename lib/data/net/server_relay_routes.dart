@@ -53,7 +53,7 @@ class ServerRelayRoutes {
   }
 
   /// Stops handing out the relay [route] came from, after a download through it
-  /// did not connect, so the next request opens another. The relay stays open for
+  /// failed, so the next request opens another. The relay stays open for
   /// any other download on it, and a route already replaced changes nothing.
   void discard(UpdateRoute route) {
     for (final entry in _held.entries.toList()) {

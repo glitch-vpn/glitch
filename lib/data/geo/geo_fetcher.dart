@@ -89,19 +89,27 @@ class GeoFetcher {
         lastModified: revalidate ? source.lastModified : null,
         onProgress: onProgress,
       );
-      switch (result) {
-        case GeoHttpNotModified():
-          return _confirmed(source.id);
-        case GeoHttpFailed(:final failure):
-          return GeoTransportFailed(source.id, failure);
-        case GeoHttpTooLarge(:final bytes):
-          return _refuse(source.id, bytes);
-        case GeoHttpBody():
-          // Only a digest sidecar is read into memory, never a `.dat`.
-          return GeoTransportFailed(source.id, TransportFailure.unreachable);
-        case GeoHttpDownloaded():
-          return await _store(source.id, kind, wanted, result);
+      final outcome = switch (result) {
+        GeoHttpNotModified() => await _confirmed(source.id),
+        GeoHttpFailed(:final failure) => GeoTransportFailed(source.id, failure),
+        GeoHttpTooLarge(:final bytes) => await _refuse(source.id, bytes),
+        // Only a digest sidecar is read into memory, never a `.dat`.
+        GeoHttpBody() => GeoTransportFailed(
+          source.id,
+          TransportFailure.unreachable,
+        ),
+        GeoHttpDownloaded() => await _store(source.id, kind, wanted, result),
+      };
+      switch (outcome) {
+        case GeoTransportFailed() || GeoUnparseable():
+          _transport.broughtNoFile(url);
+        case GeoFetched() ||
+            GeoNotModified() ||
+            GeoRefusedTooLarge() ||
+            GeoStoreFailed():
+          break;
       }
+      return outcome;
     } finally {
       await _blobs.discard(download);
     }

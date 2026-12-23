@@ -86,6 +86,12 @@ final class GeoHttpFailed extends GeoHttpResult {
 /// mirrors the subscription transport — manual redirect loop, no automatic
 /// following, stall and total timeouts — but the body ceiling is [maximumGeoBytes]
 /// and the `Content-Length` is checked before a byte of body is read.
+///
+/// A route that does not bring the file has failed at whatever hop it broke, a
+/// redirect's host or a body cut short included, and the next one starts from
+/// the first address. A status other than `200`, a file over the ceiling, a
+/// redirect the policy refuses and a disk that cannot take the file are not the
+/// route's: no other is tried.
 class GeoTransport {
   GeoTransport({
     required String version,
@@ -176,6 +182,8 @@ class GeoTransport {
     }
   }
 
+  void broughtNoFile(Uri url) => _routes.broughtNoFile(url);
+
   void close() => _clients.close();
 
   Future<GeoHttpResult> _fetch(
@@ -210,11 +218,12 @@ class GeoTransport {
   }) async {
     RouteAttempt<GeoHttpResult> answered(GeoHttpResult outcome) => (
       outcome: outcome,
-      failedToConnect: false,
+      routeFailed: false,
     );
 
     var current = url;
-    var responded = false;
+    // A refusing status stands even when its error body never ends.
+    var serverRefused = false;
     for (var hop = 0; ; hop++) {
       HttpClientRequest? request;
       if (!routeMayCarry(route, current)) {
@@ -238,7 +247,6 @@ class GeoTransport {
         }
 
         final response = await request.close().timeout(_stallTimeout);
-        responded = true;
 
         if (isFollowedRedirect(response.statusCode)) {
           final next = redirectTarget(
@@ -260,6 +268,7 @@ class GeoTransport {
           return answered(const GeoHttpNotModified());
         }
         if (status != HttpStatus.ok) {
+          serverRefused = true;
           await response.drain<void>().timeout(_stallTimeout);
           return answered(const GeoHttpFailed(TransportFailure.unreachable));
         }
@@ -310,7 +319,7 @@ class GeoTransport {
         request?.abort();
         return (
           outcome: GeoHttpFailed(_transportFailure(error)),
-          failedToConnect: !responded,
+          routeFailed: !serverRefused && error is! FileSystemException,
         );
       }
     }

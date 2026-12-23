@@ -14,7 +14,7 @@ import 'update_routes.dart';
 /// behind it, `proxy` is the user's proxy, which needs no core. `server` has no
 /// route, so that download fails and the foreground makes it: an explicit choice
 /// never falls back to a direct download.
-class BackgroundUpdateRoutes implements UpdateRoutes {
+class BackgroundUpdateRoutes extends UpdateRoutes {
   BackgroundUpdateRoutes(this._settings);
 
   final SettingsRepository _settings;

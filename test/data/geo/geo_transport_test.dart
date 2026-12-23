@@ -9,10 +9,21 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/geo/geo_transport.dart';
+import 'package:glitch/data/net/update_route.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:path/path.dart' as p;
 
 const _smallCap = 4096;
+
+/// Two routes that both dial the network as it is, so a server tells the second
+/// attempt from the first by its own count.
+class _TwoRoutes extends UpdateRoutes {
+  const _TwoRoutes();
+
+  @override
+  Stream<UpdateRoute> attempts(UpdateOwner owner, Uri url) =>
+      Stream.fromIterable(const [DirectUpdates(), DirectUpdates()]);
+}
 
 void main() {
   final servers = <HttpServer>[];
@@ -60,10 +71,12 @@ void main() {
     Duration stallTimeout = const Duration(seconds: 5),
     Duration totalTimeout = const Duration(minutes: 1),
     int maximumBytes = _smallCap,
+    UpdateRoutes? routes,
   }) {
     final client = GeoTransport(
       version: '9.9.9',
       platform: 'testos',
+      routes: routes,
       stallTimeout: stallTimeout,
       totalTimeout: totalTimeout,
       maximumBytes: maximumBytes,
@@ -409,6 +422,122 @@ void main() {
           reason: location,
         );
       }
+    });
+  });
+
+  group('another route', () {
+    test('is tried from the first address when the host a redirect leads to '
+        'is closed', () async {
+      final closed = await HttpServer.bind('127.0.0.1', 0);
+      final closedAddress = urlOf(closed);
+      await closed.close(force: true);
+      final assets = await serve((request) {
+        request.response
+          ..add(const [1, 2, 3])
+          ..close();
+      });
+      var asked = 0;
+      final server = await serve((request) {
+        request.response.redirect(++asked == 1 ? closedAddress : urlOf(assets));
+      });
+
+      final result = await download(
+        transport(routes: const _TwoRoutes()),
+        urlOf(server),
+      );
+
+      expect(bytesOf(result), [1, 2, 3]);
+      expect(asked, 2);
+    });
+
+    test('is tried when the body stops before its end', () async {
+      var asked = 0;
+      final server = await serve((request) {
+        if (++asked > 1) {
+          request.response
+            ..add(const [1, 2, 3])
+            ..close();
+          return;
+        }
+        request.response
+          ..headers.chunkedTransferEncoding = true
+          ..bufferOutput = false;
+        request.response
+          ..add(const [9])
+          ..flush();
+      });
+
+      final result = await download(
+        transport(
+          routes: const _TwoRoutes(),
+          stallTimeout: const Duration(milliseconds: 400),
+        ),
+        urlOf(server),
+      );
+
+      expect(bytesOf(result), [1, 2, 3]);
+    });
+
+    test('is not tried after a 404, even one whose body never ends', () async {
+      var asked = 0;
+      final server = await serve((request) {
+        asked++;
+        request.response
+          ..statusCode = HttpStatus.notFound
+          ..headers.chunkedTransferEncoding = true
+          ..bufferOutput = false;
+        request.response
+          ..add(const [0x61])
+          ..flush();
+      });
+
+      final result = await download(
+        transport(
+          routes: const _TwoRoutes(),
+          stallTimeout: const Duration(milliseconds: 400),
+        ),
+        urlOf(server),
+      );
+
+      expect(result, isA<GeoHttpFailed>());
+      expect(asked, 1);
+    });
+
+    test('is not tried for a file that is too large', () async {
+      var asked = 0;
+      final server = await serve((request) {
+        asked++;
+        request.response
+          ..add(Uint8List(_smallCap + 1))
+          ..close();
+      });
+
+      final result = await download(
+        transport(routes: const _TwoRoutes()),
+        urlOf(server),
+      );
+
+      expect(result, isA<GeoHttpTooLarge>());
+      expect(asked, 1);
+    });
+
+    test('is not tried when the file cannot be written', () async {
+      var asked = 0;
+      final server = await serve((request) {
+        asked++;
+        request.response
+          ..add(const [1])
+          ..close();
+      });
+
+      final result = await transport(routes: const _TwoRoutes()).fetch(
+        urlOf(server),
+        owner: const UserOwner(),
+        destination: File(scratch.path),
+      );
+
+      expect(result, isA<GeoHttpFailed>());
+      expect(asked, 1);
     });
   });
 

@@ -7,3 +7,14 @@ const defaultGeoipUrl =
 
 const defaultGeositeUrl =
     'https://github.com/v2fly/domain-list-community/releases/download/20260711103457/dlc.dat';
+
+/// Whether [url] is one of the two addresses the app brings itself, or the
+/// digest published beside it.
+bool isBuiltInGeoAddress(Uri url) => _builtInGeoAddresses.contains('$url');
+
+const _builtInGeoAddresses = {
+  defaultGeoipUrl,
+  '$defaultGeoipUrl.sha256',
+  defaultGeositeUrl,
+  '$defaultGeositeUrl.sha256',
+};
