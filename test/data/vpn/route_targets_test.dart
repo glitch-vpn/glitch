@@ -3,11 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch/data/db/app_database.dart' show RoutingRule;
+import 'package:glitch/core/utils/untrusted_input.dart';
+import 'package:glitch/data/db/app_database.dart' show RoutingRule, SavedServer;
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/route_target.dart';
+import 'package:glitch/data/repositories/route_target_names.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/sources/link_label.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
@@ -335,6 +338,207 @@ void main() {
     });
   });
 
+  group('the names of a profile', () {
+    SavedServer flagged(
+      int id,
+      String name,
+      String flag, {
+      String? countryCode,
+      bool pendingRemoval = false,
+    }) => savedServer(
+      id,
+      name,
+      countryCode: countryCode,
+      pendingRemoval: pendingRemoval,
+    ).copyWith(
+      rawLink: relabelLink(
+        xrayCarriedLink('vless', '$name$id'),
+        name,
+        countryCode: flag,
+      ),
+    );
+
+    ResolvedRoutes resolve(
+      RouteTarget target,
+      List<SavedServer> servers, {
+      int ownerProviderId = 1,
+      int matchers = 1,
+    }) => _resolve(
+      {
+        for (var id = 1; id <= matchers; id++)
+          _route(id, 'd$id.example'): target,
+      },
+      VpnEngine.xray,
+      verdicts: stubLinkVerdicts([
+        for (final server in servers) server.rawLink,
+      ]),
+      providers: [
+        ProviderWithServers(provider: manualProvider, servers: servers),
+      ],
+      ownerProviderId: ownerProviderId,
+    );
+    RouteTarget named(String name) =>
+        RouteTarget.providerName(providerId: 1, name: name);
+    RouteTarget chainOf(List<String> names) =>
+        RouteTarget.namedChain(providerId: 1, names: names);
+
+    test('match with the flag of the link, or with none written', () {
+      final servers = [
+        flagged(1, 'amsterdam', 'nl'),
+        flagged(2, 'berlin', 'de', countryCode: 'nl'),
+      ];
+      String? idOf(String name) =>
+          resolve(named(name), servers).targetOfRule[1];
+
+      expect(idOf('🇳🇱 amsterdam'), 's1');
+      expect(idOf('amsterdam 🇳🇱'), 's1');
+      expect(idOf('amsterdam'), 's1');
+      expect(idOf('🇩🇪 amsterdam'), isNull);
+      expect(
+        idOf('🇳🇱 berlin'),
+        isNull,
+        reason: 'the country learned from the exit is not the flag',
+      );
+      expect(idOf('Amsterdam'), isNull);
+      expect(idOf('🇳🇱'), isNull);
+      expect(
+        resolve(named('🇩🇪 amsterdam'), servers).faultOf(1),
+        RouteFault.missing,
+      );
+    });
+
+    test('written with no flag stand for every server of that name', () {
+      final servers = [flagged(1, 'edge', 'nl'), flagged(2, 'edge', 'de')];
+
+      expect(resolve(named('edge'), servers).targets.groups.single.servers, [
+        's1',
+        's2',
+      ]);
+      expect(resolve(named('🇩🇪 edge'), servers).targetOfRule[1], 's2');
+    });
+
+    test('never stand for a server waiting for removal', () {
+      final leaving = flagged(1, 'edge', 'nl', pendingRemoval: true);
+      final staying = flagged(2, 'edge', 'nl');
+
+      expect(resolve(named('edge'), [leaving, staying]).targetOfRule[1], 's2');
+      expect(resolve(named('edge'), [leaving]).faultOf(1), RouteFault.missing);
+      expect(
+        resolve(chainOf(['berlin', 'edge']), [
+          flagged(3, 'berlin', 'de'),
+          leaving,
+        ]).faultOf(1),
+        RouteFault.missing,
+      );
+    });
+
+    test('are compared at their whole length', () {
+      final longest = 'n' * maximumDisplayedText;
+      SavedServer called(String name) =>
+          savedServer(1, 'edge').copyWith(name: name);
+      bool matches(String written, String stored) =>
+          resolve(named(written), [called(stored)]).targetOfRule.isNotEmpty;
+
+      expect(matches(longest, longest), isTrue);
+      expect(matches('$longest one', '$longest two'), isFalse);
+      expect(matches('$longest one', '$longest one'), isFalse);
+      expect(matches(displayedText('$longest one'), '$longest two'), isFalse);
+    });
+
+    test('are looked up once in a set of servers', () {
+      final servers = [flagged(1, 'edge', 'nl')];
+
+      expect(serversNamed('🇳🇱 edge', servers), hasLength(1));
+      expect(
+        serversNamed('🇳🇱 edge', servers),
+        same(serversNamed('🇳🇱 edge', servers)),
+      );
+    });
+
+    test('that stand for one server under two names make no chain', () {
+      final berlin = flagged(1, 'berlin', 'de');
+      final renamed = flagged(2, 'spare', 'de').copyWith(
+        rawLink: relabelLink(berlin.rawLink, 'spare', countryCode: 'de'),
+      );
+      final routes = resolve(chainOf(['berlin', 'spare']), [berlin, renamed]);
+
+      expect(routes.faultOf(1), RouteFault.notCarried);
+      expect(routes.targets.isEmpty, isTrue);
+    });
+
+    test('hold when the key behind a name changes', () {
+      expect(
+        resolve(named('🇳🇱 edge'), [flagged(1, 'edge', 'nl')]).targetOfRule[1],
+        's1',
+      );
+      expect(
+        resolve(named('🇳🇱 edge'), [flagged(9, 'edge', 'nl')]).targetOfRule[1],
+        's9',
+      );
+    });
+
+    test('make one chain of the first server each stands for', () {
+      final servers = [
+        flagged(1, 'berlin', 'de'),
+        flagged(2, 'edge', 'nl'),
+        flagged(3, 'edge', 'nl'),
+      ];
+      final routes = resolve(
+        chainOf(['berlin', '🇳🇱 edge']),
+        servers,
+        matchers: 20,
+      );
+
+      expect(routes.targets.chains.single.hops, ['s1', 's2']);
+      expect(routes.targetOfRule, {for (var id = 1; id <= 20; id++) id: 'c1'});
+      expect(routes.faultOfRule, isEmpty);
+      expect(routes.targets.validationError(), isNull);
+    });
+
+    test('never shorten a chain or send it through one server twice', () {
+      final servers = [flagged(1, 'berlin', 'de'), flagged(2, 'edge', 'nl')];
+      final missing = resolve(chainOf(['berlin', 'oslo']), servers);
+      final repeated = resolve(chainOf(['berlin', '🇩🇪 berlin']), servers);
+
+      expect(missing.faultOf(1), RouteFault.missing);
+      expect(repeated.faultOf(1), RouteFault.notCarried);
+      expect(missing.targets.isEmpty && repeated.targets.isEmpty, isTrue);
+    });
+
+    test('of a chain never reach another provider\'s servers', () {
+      final routes = resolve(chainOf(['berlin', 'edge']), [
+        flagged(1, 'berlin', 'de'),
+        flagged(2, 'edge', 'nl'),
+      ], ownerProviderId: 2);
+
+      expect(routes.faultOf(1), RouteFault.missing);
+      expect(routes.targets.isEmpty, isTrue);
+    });
+
+    test('that several servers share take the core\'s places for groups', () {
+      final servers = [
+        for (var id = 1; id <= 34; id++) savedServer(id, 'n${(id + 1) ~/ 2}'),
+      ];
+      final routes = _resolve(
+        {
+          for (var name = 1; name <= 17; name++)
+            _route(name, 'd$name.example'): named('n$name'),
+        },
+        VpnEngine.xray,
+        verdicts: stubLinkVerdicts([
+          for (final server in servers) server.rawLink,
+        ]),
+        providers: [
+          ProviderWithServers(provider: manualProvider, servers: servers),
+        ],
+        ownerProviderId: 1,
+      );
+
+      expect(routes.targets.groups, hasLength(VpnRouteTargets.maxGroups));
+      expect(routes.faultOfRule, {17: RouteFault.notCarried});
+    });
+  });
+
   group('a chain', () {
     for (final engine in VpnEngine.values) {
       test('keeps its hops in order on ${engine.name}', () {
@@ -623,7 +827,7 @@ void main() {
 
       expect(routes.targets.groups.single.id, 'n1');
       expect(routes.targets.groups.single.servers, ['s1', 's5']);
-      expect(routes.targetOfRule.values.toSet(), {'n1'});
+      expect(routes.targetOfRule, {for (var id = 1; id <= 20; id++) id: 'n1'});
       expect(routes.faultOfRule, isEmpty);
     });
 

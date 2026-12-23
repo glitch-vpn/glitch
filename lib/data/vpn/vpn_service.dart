@@ -1099,7 +1099,12 @@ class VpnService {
     _sessionEngineChoice = engine;
     _knowSession(
       pool: servers,
-      named: [...targets.named, ...targets.firstHops, ...targets.laterHops],
+      named: [
+        ...targets.named,
+        ...targets.firstHops,
+        ...targets.laterHops,
+        ...targets.groupMembers,
+      ],
     );
     if (providers.isNotEmpty && _rememberedProviders == null) {
       rememberStored(

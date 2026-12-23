@@ -13,9 +13,14 @@ import 'package:glitch/features/connection_info/application/inspector_controller
 import 'package:glitch/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/route_target.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch/data/vpn/route_targets.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -26,6 +31,7 @@ import '../../support/inspector_host.dart';
 import '../../support/inspector_tab.dart';
 import '../../support/link_verdicts.dart';
 import '../../support/pump_screen.dart';
+import '../../support/results.dart';
 import '../../support/settle_recorded_frame.dart';
 
 Future<void> _flush() => settleRecordedFrame();
@@ -325,41 +331,62 @@ void main() {
     expect(targets.of('x'), isNull);
   });
 
-  test('a session found running names a chain several rules share', () {
-    const chain = RouteTarget.chain([
-      RouteHop(serverId: 5, label: 'amsterdam'),
-      RouteHop(serverId: 6, label: 'helsinki'),
-    ]);
-    final servers = [
-      savedServer(5, 'amsterdam', providerId: 3),
-      savedServer(6, 'helsinki', providerId: 3),
-    ];
-    final providers = [
-      ProviderWithServers(
-        provider: subscriptionProvider(3, 'Example VPN'),
-        servers: servers,
+  test('a session found running names a chain several rules share', () async {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    final configs = ConfigRepository(
+      db,
+      ActiveConnection(FakeVpnService(), SettingsRepository(db)),
+    );
+    final providerId = await db
+        .into(db.providers)
+        .insert(
+          ProvidersCompanion.insert(
+            name: 'Example VPN',
+            kind: ProviderKind.subscription,
+          ),
+        );
+    valueOf(
+      await configs.refreshServers(providerId, [
+        for (final name in ['amsterdam', 'helsinki'])
+          parsedServer(xrayCarriedLink('vless', name)),
+      ], isConnected: (_) => false),
+    );
+    valueOf(
+      await RuleRepository(db).replaceProviderGroup(
+        providerId,
+        RuleGroupContent(
+          rules: [
+            for (final domain in ['a.example', 'b.example'])
+              RuleSpec(
+                kind: RuleKind.domain,
+                value: domain,
+                outcome: RuleOutcome.route,
+                routeNames: const ['amsterdam', 'helsinki'],
+              ),
+          ],
+        ),
       ),
-    ];
-    final groups = [
-      ruleGroupWithRules(
-        rules: [
-          for (final id in [4, 9])
-            routingRule(id, RuleKind.domain, 'd$id.example', RuleOutcome.route),
-        ],
-        targets: const {4: chain, 9: chain},
-      ),
-    ];
+    );
+
+    final providers = await configs.loadProviders();
     final settled = resolveRoutes(
-      groups: groups,
+      groups: await RuleRepository(db).loadGroups(),
       providers: providers,
       engine: VpnEngine.xray,
       verdicts: stubLinkVerdicts([
-        for (final server in servers) server.rawLink,
+        for (final provider in providers)
+          for (final server in provider.servers) server.rawLink,
       ]),
     );
-    final targets = InspectorTargets(providers: providers, ruleGroups: groups);
+    // The app started again reads the rules anew.
+    final targets = InspectorTargets(
+      providers: await configs.loadProviders(),
+      ruleGroups: await RuleRepository(db).loadGroups(),
+    );
 
     expect(settled.targets.chains, hasLength(1));
+    expect(settled.targetOfRule, hasLength(2));
     for (final id in settled.targetOfRule.values) {
       final outcome = routeOutcomeOf(
         connectionEvent(
@@ -370,7 +397,13 @@ void main() {
         ),
         poolNames: const {},
       );
-      expect(targets.of((outcome as NamedTargetOutcome).coreId), chain);
+      expect(
+        targets.of((outcome as NamedTargetOutcome).coreId),
+        RouteTarget.namedChain(
+          providerId: providerId,
+          names: const ['amsterdam', 'helsinki'],
+        ),
+      );
     }
   });
 }
