@@ -786,7 +786,11 @@ class ActiveConnection implements CarriedServers {
       if (_recordedThisProcess) return;
 
       if (_sessionIsUp && _service.proxyCanOutliveInterface) {
-        await _restoreAndroid(stored, stillWanted: () => !_recordedThisProcess);
+        // A headless start can have stored its record during the replay.
+        await _restoreAndroid(
+          await _settings.readConnectedSession(),
+          stillWanted: () => !_recordedThisProcess,
+        );
       } else if (_sessionIsUp && stored?.proxy == null) {
         _record(stored);
       } else if (stored != null) {
@@ -818,10 +822,22 @@ class ActiveConnection implements CarriedServers {
       _replaced == null &&
       _sessionIsUp;
 
+  /// Whether the running proxy's login is still to be read from its record.
+  bool get _proxyLacksLogin =>
+      _held == HeldSession.proxy &&
+      _replaced == null &&
+      _proxy?.canCopyUrl == false &&
+      _service.status.status == VpnStatus.connected;
+
   /// Takes on a session another isolate started, once it is reported connecting
-  /// or connected. That isolate stores the record before it asks the core.
+  /// or connected. That isolate stores the record before it asks the core, and
+  /// a proxy's login only after the core has taken the start.
   Future<void> adoptReported() async {
-    if (!_sessionIsUnaccounted) return;
+    if (_sessionIsUnaccounted) await _adopt();
+    if (_proxyLacksLogin) await _completeProxy();
+  }
+
+  Future<void> _adopt() async {
     await restored;
     if (!_sessionIsUnaccounted) return;
     ConnectedSession? stored;
@@ -831,6 +847,20 @@ class ActiveConnection implements CarriedServers {
       stored = null;
     }
     await _restoreAndroid(stored, stillWanted: () => _sessionIsUnaccounted);
+  }
+
+  Future<void> _completeProxy() async {
+    final ConnectedSession? stored;
+    try {
+      stored = await _settings.readConnectedSession();
+    } on StoreFailure {
+      return;
+    }
+    final storedProxy = stored?.proxy;
+    if (storedProxy == null) return;
+    final proxy = await _withStoredLogin(storedProxy);
+    if (!_proxyLacksLogin || !proxy.canCopyUrl) return;
+    _record(_withStoredProxy(stored, proxy));
   }
 
   /// Settings that cannot be read cost the proxy its login alone.
