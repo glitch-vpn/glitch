@@ -238,6 +238,7 @@ areas:
       - test/support/stored_notices.dart
       - test/data/repositories/rule_repository_test.dart
       - test/data/repositories/rule_group_scale_test.dart
+      - test/support/held_rule_reads.dart
       - test/data/repositories/rule_repository_groups_test.dart
       - test/data/repositories/rule_repository_text_test.dart
       - test/data/repositories/rule_route_target_test.dart
