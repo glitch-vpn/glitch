@@ -42,6 +42,12 @@ class _FakeGeoTransport implements GeoTransport {
   bool digestCalled = false;
   Uri? digestUrl;
 
+  /// The addresses whose route brought no file.
+  final broughtNothing = <Uri>[];
+
+  @override
+  void broughtNoFile(Uri url) => broughtNothing.add(url);
+
   @override
   Future<GeoHttpResult> fetch(
     Uri url, {
@@ -270,6 +276,52 @@ void main() {
   });
 
   group('what the transport returns', () {
+    for (final (answer, script, brought) in [
+      (
+        'a refusing status',
+        (_FakeGeoTransport transport) =>
+            transport.result = const GeoHttpFailed(
+              TransportFailure.unreachable,
+            ),
+        false,
+      ),
+      (
+        'a page in the file\'s place',
+        (_FakeGeoTransport transport) =>
+            transport.body = Uint8List.fromList(
+              '<html>blocked</html>'.codeUnits,
+            ),
+        false,
+      ),
+      (
+        'the file',
+        (_FakeGeoTransport transport) =>
+            transport.body = datOf([record('ru', entries: 2)]),
+        true,
+      ),
+      (
+        'an unchanged file',
+        (_FakeGeoTransport transport) =>
+            transport.result = const GeoHttpNotModified(),
+        true,
+      ),
+    ]) {
+      test(
+        '$answer ${brought ? 'keeps the route' : 'is told to the '
+                'routes'}',
+        () async {
+          script(transport);
+
+          await fetch(await ensure(), wanted: {'ru'});
+
+          expect(
+            transport.broughtNothing,
+            brought ? isEmpty : [Uri.parse(url)],
+          );
+        },
+      );
+    }
+
     test('a 304 is reported as not modified', () async {
       final source = await ensure();
       transport.result = const GeoHttpNotModified();

@@ -62,15 +62,22 @@ bool routeAnswersFromUsersNetwork(UpdateRoute route) => switch (route) {
 
 /// The routes one download of [url] tries for [UpdateOwner], one after another.
 ///
-/// A route is produced only when the one before it failed to connect, so the
+/// A route is produced only when the one before it failed, so the
 /// rest cost nothing when the first carries the download. The stream yields at
 /// least one route.
-abstract interface class UpdateRoutes {
+abstract class UpdateRoutes {
+  const UpdateRoutes();
+
   Stream<UpdateRoute> attempts(UpdateOwner owner, Uri url);
+
+  /// The last route a download of [url] took answered, but not with the file: a
+  /// refusing status or a page in its place. Nothing for routes that never
+  /// change.
+  void broughtNoFile(Uri url) {}
 }
 
 /// One route for every download.
-class FixedUpdateRoute implements UpdateRoutes {
+class FixedUpdateRoute extends UpdateRoutes {
   const FixedUpdateRoute(this.route);
 
   final UpdateRoute route;
@@ -80,13 +87,13 @@ class FixedUpdateRoute implements UpdateRoutes {
       Stream.value(route);
 }
 
-/// What one attempt came to. [failedToConnect] is true only when no response
-/// arrived over the route; once a server answered, whatever the answer and
-/// however the body ended, the next route is not tried.
-typedef RouteAttempt<T> = ({T outcome, bool failedToConnect});
+/// What one attempt came to. [routeFailed] is true when the next route is to be
+/// tried. Which failures are the route's is the transport's to say; what the
+/// server answered is never one.
+typedef RouteAttempt<T> = ({T outcome, bool routeFailed});
 
-/// Runs [attempt] on each of [routes] until one connects, and returns what the
-/// last one came to.
+/// Runs [attempt] on each of [routes] until one does not fail, and returns what
+/// the last one came to.
 Future<T> attemptAcross<T>(
   Stream<UpdateRoute> routes,
   Future<RouteAttempt<T>> Function(UpdateRoute route) attempt,
@@ -94,7 +101,7 @@ Future<T> attemptAcross<T>(
   RouteAttempt<T>? last;
   await for (final route in routes) {
     last = await attempt(route);
-    if (!last.failedToConnect) break;
+    if (!last.routeFailed) break;
   }
   return last!.outcome;
 }

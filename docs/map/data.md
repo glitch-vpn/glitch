@@ -560,11 +560,16 @@ break device counting when a provider moves domains.
 - **A download goes the way the user chose** (`app_settings.update_route`, `update_proxy`, the four
   `update_*` selection columns; B-0315, B-0359). Both transports take an `UpdateRoutes`, which a download
   asks for its routes once, with its owner (`UpdateOwner`) and its address, and tries them in turn
-  (`attemptAcross`; `RoutedHttpClient` builds the `HttpClient` of each route). The next route is tried
-  only when no response arrived over the one before: a failed dial, a TLS failure, or a timeout before
-  the status line. Once a response is in, whatever it is and however its body ends (a `403` whose body
-  stalls included), the download is that answer's and no other route is offered; a redirect the policy
-  refuses is an answer too, and the last failure is the result. `DownloadRoutes` reads the stored choice at
+  (`attemptAcross`; `RoutedHttpClient` builds the `HttpClient` of each route). Which failures send a
+  download on to the next route is the transport's. A subscription's: only when no response arrived over
+  the one before (a failed dial, a TLS failure, a timeout before the status line); once a response is
+  in, whatever it is and however its body ends (a `403` whose body stalls included), the download is
+  that answer's. A geo file's: whenever the route did not bring the file, at whatever hop it broke, a
+  redirect's host that is closed (GitHub serves a release's file from another one) and a body cut short
+  or stalled included, and the next route starts from the first address; a status other than `200`, a
+  file over the ceiling and a disk that cannot take it are not the route's, and a file that is no geo
+  database is judged after the transport. For both, a redirect the policy refuses is an answer, and the
+  last failure is the result. `DownloadRoutes` reads the stored choice at
   each download, so a change reaches the next one. `directly` dials the network as it is, ignoring the
   platform's proxy variables; on Android the app's own package is outside the tunnel (`docs/map/vpn.md`),
   so that is the device's own network whether or not a tunnel is up. `proxy` dials the address stored
@@ -578,7 +583,7 @@ break device counting when a provider moves domains.
   (`maximumServerAttempts`); none alive is `UnusableUpdateRoute`. A server is reached through a loopback
   relay the core opens for its link (`ServerRelayRoutes`, the route `RelayedUpdates`): kept for 45
   seconds, inside the 60 the core keeps an unused one, one open shared by downloads made together. A
-  relay that is replaced, or whose download did not connect, is retired, never closed on the spot: a
+  relay that is replaced, or whose download failed, is retired, never closed on the spot: a
   download may still hold its connection and the core closes it once it has been idle. The next request
   closes the retired relays that have been retired for as long as the core keeps an idle one, so they do
   not hold one of the core's few slots, and closing the routes closes the rest. The ranking of a pool is kept as long as a relay, so one refresh
@@ -586,13 +591,20 @@ break device counting when a provider moves domains.
   the download, and a chosen proxy whose stored address reads as none, or a server no relay opens
   through, is `UnusableUpdateRoute`, which dials nothing. **Standard** (`routingDepthOf`:
   `app_settings.desktop_advanced` false, on both platforms) adds a fallback to `directly`: after a
-  download that did not connect, the owner's servers by ping, at most three, stopping at the first
-  answer, and an owner with none leaves the failure as it was. The owner is the provider for its
-  subscription, its `fallback-url`, its `autorouting` profile and the geo files its group names, and the
-  user for the groups made from a routing link and the geo addresses the user typed (a subscription is
-  always a provider's, and the user's servers are the ones of «My configs»). So under Standard's
-  fallback a provider's address never reaches another provider's server or the user's. An explicit
-  «Through a server» is not held to that: it carries every download of every owner through the chosen
+  download the direct route failed, the owner's servers by ping, at most three, stopping at the first
+  that does not fail, and an owner with none leaves the failure as it was. The owner is the provider for
+  its subscription, its `fallback-url`, its `autorouting` profile and the geo files its group names, and
+  the user for the groups made from a routing link and the geo addresses the user typed (a subscription
+  is always a provider's, and the user's servers are the ones of «My configs»). So under Standard's
+  fallback a provider's address never reaches another provider's server or the user's. The two built-in
+  geo addresses and their `.sha256` (`isBuiltInGeoAddress`), when they are the user's to download, may go
+  through any saved server, since they are the same for everybody and carry no token: the user's own
+  first, then the others in their stored order, at most three in one download and none pinged for the
+  sake of the route. A later download takes up after the servers that failed or answered with something
+  that is no file (a `403`, a block page; `UpdateRoutes.broughtNoFile`), so three that cannot bring
+  it do not stand in front of the rest, and one that carried it stays first; the place is kept
+  while the app runs. An address the user typed, a routing link's and a provider's keep to their owner.
+  An explicit «Through a server» is not held to that: it carries every download of every owner through the chosen
   server, so over plain `http` that server sees the subscription address, token included. That is the
   accepted property of choosing a server, and nothing here guards it. An address on the user's own
   network (`isLocalHost`: the private and loopback addresses, a name of one label such as `nas`, and

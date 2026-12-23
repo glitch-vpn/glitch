@@ -140,7 +140,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           outcome: FetchResponse.failed(
             const TransportFailed(TransportFailure.unreachable),
           ),
-          failedToConnect: false,
+          routeFailed: false,
         );
       }
       trail.add(current);
@@ -180,7 +180,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
               outcome: FetchResponse.failed(
                 const TransportFailed(TransportFailure.unreachable),
               ),
-              failedToConnect: false,
+              routeFailed: false,
             );
           }
           current = next;
@@ -211,7 +211,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
             headers: headers,
             body: body,
           ),
-          failedToConnect: false,
+          routeFailed: false,
         );
       } on Object catch (error) {
         request?.abort();
@@ -219,7 +219,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           outcome: FetchResponse.failed(
             TransportFailed(_transportFailure(error)),
           ),
-          failedToConnect: !responded,
+          routeFailed: !responded,
         );
       }
     }
