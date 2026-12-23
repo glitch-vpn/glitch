@@ -1019,7 +1019,8 @@ advanced table's lines and of the desktop drawer's server rows.
 A shared widget does not wrap itself for the television's D-pad, import a `tv_` file or ask the shell
 (`isTelevision`). What a remote needs of it is one contract, `RemoteControls`: `stop` makes a control a stop
 for the D-pad (label, radius, enabled, autofocus, focus node, a key passthrough tried before OK, a builder
-told whether the remote is on it, and what OK runs), and `type` types a field's value (label, initial text,
+told whether the remote is on it, and what OK runs), `sideways` lets ← and → walk two controls that stand side
+by side, and `type` types a field's value (label, initial text,
 a commit that answers `RemoteTypingWritten`, `RemoteTypingLeftAlone` or `RemoteTypingRefused`). A shared
 widget takes an optional `RemoteControls? remote`, hands it each control a remote can stand on, and draws
 the control as it is when `remote` is null; every other thing it needs (a `lifted` flag, a `rowBuilder`)

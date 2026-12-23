@@ -30,6 +30,9 @@ class FakeRemoteControls implements RemoteControls {
   }
 
   @override
+  Widget sideways(Widget pair) => pair;
+
+  @override
   Future<bool> type(
     BuildContext context, {
     required String label,

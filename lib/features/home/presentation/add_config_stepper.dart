@@ -658,6 +658,34 @@ class _FetchFailedActions extends StatelessWidget {
     final metrics = tokens.metrics;
     final translations = context.t.addConfig.failure;
 
+    final buttons = GlitchButtonPair(
+      leading: _wrapForRemote(
+        context,
+        remote,
+        context.t.home.delete,
+        onDelete,
+        GlitchButton.secondary(
+          label: context.t.home.delete,
+          icon: tokens.icons.delete,
+          block: true,
+          onPressed: onDelete,
+        ),
+        autofocus: false,
+      ),
+      trailing: _wrapForRemote(
+        context,
+        remote,
+        translations.keep,
+        onKeep,
+        GlitchButton.secondary(
+          label: translations.keep,
+          icon: tokens.icons.check,
+          block: true,
+          onPressed: onKeep,
+        ),
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingXs,
@@ -683,33 +711,10 @@ class _FetchFailedActions extends StatelessWidget {
             ],
           ),
         ),
-        GlitchButtonPair(
-          leading: _wrapForRemote(
-            context,
-            remote,
-            context.t.home.delete,
-            onDelete,
-            GlitchButton.secondary(
-              label: context.t.home.delete,
-              icon: tokens.icons.delete,
-              block: true,
-              onPressed: onDelete,
-            ),
-            autofocus: false,
-          ),
-          trailing: _wrapForRemote(
-            context,
-            remote,
-            translations.keep,
-            onKeep,
-            GlitchButton.secondary(
-              label: translations.keep,
-              icon: tokens.icons.check,
-              block: true,
-              onPressed: onKeep,
-            ),
-          ),
-        ),
+        switch (remote) {
+          final remote? => remote.sideways(buttons),
+          null => buttons,
+        },
       ],
     );
   }
