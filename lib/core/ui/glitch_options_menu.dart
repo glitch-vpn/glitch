@@ -15,6 +15,7 @@ import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'selectable_button_semantics.dart';
 import 'keyboard_focus.dart';
+import 'measure_line_width.dart';
 
 /// One entry of an F18 menu.
 class GlitchMenuItem {
@@ -39,7 +40,7 @@ class GlitchMenuItem {
 }
 
 /// F18's panel on its own, hugging its items between [minWidth] and
-/// [maxWidth]. The ⋮ menu places it under its anchor; a field's suggestions and
+/// [maxWidth], or up to the screen's gutters at an enlarged text size. The ⋮ menu places it under its anchor; a field's suggestions and
 /// a chip's menu place it under themselves.
 ///
 /// The panel draws its rows' keyboard ring itself: a row's neighbours paint
@@ -61,8 +62,8 @@ class GlitchMenuPanel extends StatefulWidget {
   /// its items, and never under [minWidth].
   final double? width;
 
-  /// How many rows show before the panel scrolls inside; null grows with its
-  /// items.
+  /// The height, in one-line rows, at which the panel scrolls inside; null grows
+  /// with its items.
   final int? visibleRows;
 
   @override
@@ -71,6 +72,15 @@ class GlitchMenuPanel extends StatefulWidget {
 
 class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
   final _focusedRow = LayerLink();
+
+  /// The focused row's height, which a label on two lines makes taller.
+  final _focusedRowHeight = ValueNotifier<double?>(null);
+
+  @override
+  void dispose() {
+    _focusedRowHeight.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +105,10 @@ class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
               widget.width == null
                   ? BoxConstraints(
                     minWidth: GlitchMenuPanel.minWidth * scale,
-                    maxWidth: GlitchMenuPanel.maxWidth * scale,
+                    maxWidth:
+                        isTextEnlarged(context, tokens.typography.label)
+                            ? double.infinity
+                            : GlitchMenuPanel.maxWidth * scale,
                   )
                   : BoxConstraints.tightFor(
                     width: math.max(
@@ -106,6 +119,7 @@ class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
           child: IntrinsicWidth(
             child: _FocusedRow(
               link: _focusedRow,
+              height: _focusedRowHeight,
               child: Stack(
                 children: [
                   Padding(
@@ -133,22 +147,28 @@ class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
                         builder: (context, constraints) {
                           final ringWidth =
                               constraints.maxWidth - 2 * padding + 2 * reach;
-                          final ringHeight =
-                              tokens.metrics.menuItem + 2 * reach;
-                          return CompositedTransformFollower(
-                            link: _focusedRow,
-                            showWhenUnlinked: false,
-                            offset: Offset(-reach, -reach),
-                            child: OverflowBox(
-                              alignment: Alignment.topLeft,
-                              minWidth: ringWidth,
-                              maxWidth: ringWidth,
-                              minHeight: ringHeight,
-                              maxHeight: ringHeight,
-                              child: GlitchFocusRing(
-                                radius: tokens.metrics.roundControl,
-                              ),
-                            ),
+                          return ValueListenableBuilder(
+                            valueListenable: _focusedRowHeight,
+                            builder: (context, height, _) {
+                              final ringHeight =
+                                  (height ?? tokens.metrics.menuItem) +
+                                  2 * reach;
+                              return CompositedTransformFollower(
+                                link: _focusedRow,
+                                showWhenUnlinked: false,
+                                offset: Offset(-reach, -reach),
+                                child: OverflowBox(
+                                  alignment: Alignment.topLeft,
+                                  minWidth: ringWidth,
+                                  maxWidth: ringWidth,
+                                  minHeight: ringHeight,
+                                  maxHeight: ringHeight,
+                                  child: GlitchFocusRing(
+                                    radius: tokens.metrics.roundControl,
+                                  ),
+                                ),
+                              );
+                            },
                           );
                         },
                       ),
@@ -166,9 +186,14 @@ class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
 
 /// Hands the panel's ring layer to the row that holds the keyboard's focus.
 class _FocusedRow extends InheritedWidget {
-  const _FocusedRow({required this.link, required super.child});
+  const _FocusedRow({
+    required this.link,
+    required this.height,
+    required super.child,
+  });
 
   final LayerLink link;
+  final ValueNotifier<double?> height;
 
   @override
   bool updateShouldNotify(_FocusedRow oldWidget) => link != oldWidget.link;
@@ -218,68 +243,80 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
     final tone = widget.danger ? colors.dangerFg : colors.fg;
     final glyph = widget.icon;
     final gap = tokens.metrics.spacingSm;
-    final panelLink =
-        context.dependOnInheritedWidgetOfExactType<_FocusedRow>()?.link;
-    assert(panelLink != null, 'a menu row belongs in a GlitchMenuPanel');
+    final labelStyle = tokens.typography.label.copyWith(color: tone);
+    // Enlarged text takes a second line, where the design's one-line budget no
+    // longer holds the label.
+    final wraps = isTextEnlarged(context, labelStyle);
+    final panel = context.dependOnInheritedWidgetOfExactType<_FocusedRow>();
+    assert(panel != null, 'a menu row belongs in a GlitchMenuPanel');
 
     final row = GlitchKeyboardFocus(
-      builder:
-          (context, focused) => CompositedTransformTarget(
-            link: focused ? panelLink! : _idleLink,
-            child: GlitchSurface(
-              calm: colors.surface2,
-              onTap: widget.onTap,
-              autofocus: widget.autofocus,
-              focus: GlitchSurfaceFocus.none,
-              decoration:
-                  (fill, _) => BoxDecoration(
-                    color: fill,
-                    borderRadius: BorderRadius.circular(
-                      tokens.metrics.roundControl,
-                    ),
+      builder: (context, focused) {
+        if (focused) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) panel!.height.value = this.context.size!.height;
+          });
+        }
+        return CompositedTransformTarget(
+          link: focused ? panel!.link : _idleLink,
+          child: GlitchSurface(
+            calm: colors.surface2,
+            onTap: widget.onTap,
+            autofocus: widget.autofocus,
+            focus: GlitchSurfaceFocus.none,
+            decoration:
+                (fill, _) => BoxDecoration(
+                  color: fill,
+                  borderRadius: BorderRadius.circular(
+                    tokens.metrics.roundControl,
                   ),
-              child: SizedBox(
-                height: tokens.metrics.menuItem,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: gap),
-                  child: Row(
-                    children: [
-                      if (glyph != null || widget.reserveIconSlot) ...[
-                        if (glyph != null)
-                          GlyphSlot(
-                            icon: glyph,
-                            size: GlitchMenuRow.iconSize,
-                            color: tone,
-                          )
-                        else
-                          SizedBox.square(
-                            dimension: GlitchMenuRow.iconSize * scale,
-                          ),
-                        SizedBox(width: gap),
-                      ],
-                      Expanded(
-                        child: Text(
-                          widget.label,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                          style: tokens.typography.label.copyWith(color: tone),
-                        ),
-                      ),
-                      if (widget.checked == true) ...[
-                        SizedBox(width: gap),
+                ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: tokens.metrics.menuItem),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: gap,
+                  vertical: wraps ? tokens.metrics.spacing2xs : 0,
+                ),
+                child: Row(
+                  children: [
+                    if (glyph != null || widget.reserveIconSlot) ...[
+                      if (glyph != null)
                         GlyphSlot(
-                          icon: tokens.icons.check,
+                          icon: glyph,
                           size: GlitchMenuRow.iconSize,
-                          color: colors.accentGreenFg,
+                          color: tone,
+                        )
+                      else
+                        SizedBox.square(
+                          dimension: GlitchMenuRow.iconSize * scale,
                         ),
-                      ],
+                      SizedBox(width: gap),
                     ],
-                  ),
+                    Expanded(
+                      child: Text(
+                        widget.label,
+                        maxLines: wraps ? 2 : 1,
+                        softWrap: wraps,
+                        overflow: TextOverflow.ellipsis,
+                        style: labelStyle,
+                      ),
+                    ),
+                    if (widget.checked == true) ...[
+                      SizedBox(width: gap),
+                      GlyphSlot(
+                        icon: tokens.icons.check,
+                        size: GlitchMenuRow.iconSize,
+                        color: colors.accentGreenFg,
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
           ),
+        );
+      },
     );
     return Semantics(button: true, checked: widget.checked, child: row);
   }
