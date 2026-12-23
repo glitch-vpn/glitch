@@ -22,7 +22,8 @@ PIXEL_PROPERTIES = {
     'outlineOffset',
 }
 PIXELS = re.compile(r'-?\d+(\.\d+)?px')
-ATTRIBUTE_NAMES = {'class': 'className', 'for': 'htmlFor'}
+# The parser lower-cases a name, and SVG's keep their capitals.
+ATTRIBUTE_NAMES = {'class': 'className', 'for': 'htmlFor', 'viewbox': 'viewBox'}
 # Characters a reader cannot see, written as escapes rather than as themselves.
 INVISIBLE = '\u00a0\u2007\u202f\u200b\u200c\u200d\u2060\u2028\u2029\ufeff'
 # The first line of a generated card's file names its generator; design_index.py reads it back.

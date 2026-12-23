@@ -8,15 +8,20 @@ SCRIM = 'background:var(--overlay);'
 
 
 def win_header(blocked=False):
-    """App top bar: logo · add · notifications, then the window controls. Blocked: a dialog is open."""
+    """The app's window header (K1): the wordmark over the middle of the page, 56 in for the rail; at the end add, notifications,
+    24, and Windows' minimise and close, 46 wide with a glyph of 10. Blocked: a dialog is open."""
     dim = 'opacity:0.4;' if blocked else ''
-    apps = f'<div style="display:flex;gap:8px;{dim}">{icon_btn("add", DESK_ICON_BTN)}{icon_btn("notifications", DESK_ICON_BTN)}</div>'
-    controls = ''.join(f'<div style="width:48px;height:{WIN_HEADER}px;display:flex;align-items:center;justify-content:center;">{glyph(n, 16)}</div>'
-                       for n in ('remove', 'close'))
-    return (f'<div style="height:{WIN_HEADER}px;flex-shrink:0;background:var(--surface);'
-            f'display:flex;align-items:center;gap:48px;">'
-            f'<div style="flex:1;min-width:0;padding:0 16px;display:flex;align-items:center;justify-content:space-between;">'
-            f'{bar("72px", 12, "var(--strong-muted)")}{apps}</div><div style="display:flex;">{controls}</div></div>')
+    apps = ''.join(f'<div style="width:{DESK_ICON_BTN}px;height:{DESK_ICON_BTN}px;display:flex;align-items:center;justify-content:center;">'
+                   f'{glyph(name, 16, "var(--strong-muted)")}</div>' for name in ('add', 'notifications'))
+    controls = ''.join(f'<div style="width:46px;height:{WIN_HEADER}px;display:flex;align-items:center;justify-content:center;">'
+                       f'<svg width="10" height="10" viewBox="0 0 10 10" style="display:block;color:var(--fg);">'
+                       f'<path d="{path}" stroke="currentColor" fill="none"></path></svg></div>'
+                       for path in ('M0 4.5h10', 'M.5 .5l9 9M9.5 .5l-9 9'))
+    return (f'<div style="position:relative;height:{WIN_HEADER}px;flex-shrink:0;background:var(--surface);'
+            f'display:flex;align-items:center;justify-content:flex-end;">'
+            f'<div style="position:absolute;left:{RAIL}px;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;">'
+            f'{bar("72px", 12, "var(--strong-muted)")}</div>'
+            f'<div style="display:flex;gap:8px;margin-right:24px;{dim}">{apps}</div>{controls}</div>')
 
 
 def rail():

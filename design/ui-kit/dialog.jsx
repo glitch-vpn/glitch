@@ -237,25 +237,27 @@ UIKIT.cards.F13 = () => (
             <div style={{ position: 'absolute', left: 24, top: 24, width: 372, height: 365 }}>
               <div style={{ width: 744, height: 730, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
                 <div style={{ position: 'relative', width: 744, height: 730, borderRadius: 16, overflow: 'hidden', background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ height: 40, flexShrink: '0', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 48 }}>
-                    <div style={{ flex: '1', minWidth: 0, padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ position: 'relative', height: 40, flexShrink: '0', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                    <div style={{ position: 'absolute', left: 56, right: 0, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <div style={{ width: 72, height: 12, borderRadius: 999, background: 'var(--strong-muted)', flexShrink: '0' }} />
-                      <div style={{ display: 'flex', gap: 8, opacity: '0.4' }}>
-                        <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                          <glitch-icon name="add" size="16" style={{ color: 'var(--fg)' }} />
-                        </div>
-                        <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                          <glitch-icon name="notifications" size="16" style={{ color: 'var(--fg)' }} />
-                        </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, marginRight: 24, opacity: '0.4' }}>
+                      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <glitch-icon name="add" size="16" style={{ color: 'var(--strong-muted)' }} />
+                      </div>
+                      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <glitch-icon name="notifications" size="16" style={{ color: 'var(--strong-muted)' }} />
                       </div>
                     </div>
-                    <div style={{ display: 'flex' }}>
-                      <div style={{ width: 48, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <glitch-icon name="remove" size="16" style={{ color: 'var(--fg)' }} />
-                      </div>
-                      <div style={{ width: 48, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <glitch-icon name="close" size="16" style={{ color: 'var(--fg)' }} />
-                      </div>
+                    <div style={{ width: 46, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <svg width="10" height="10" viewBox="0 0 10 10" style={{ display: 'block', color: 'var(--fg)' }}>
+                        <path d="M0 4.5h10" stroke="currentColor" fill="none" />
+                      </svg>
+                    </div>
+                    <div style={{ width: 46, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <svg width="10" height="10" viewBox="0 0 10 10" style={{ display: 'block', color: 'var(--fg)' }}>
+                        <path d="M.5 .5l9 9M9.5 .5l-9 9" stroke="currentColor" fill="none" />
+                      </svg>
                     </div>
                   </div>
                   <div style={{ position: 'relative', flex: '1', minHeight: 0, background: 'var(--surface)' }}>
