@@ -61,6 +61,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 See [SECURITY.md](SECURITY.md).
 
+## Privacy
+
+See [PRIVACY.md](PRIVACY.md).
+
 ## Community
 
 [Telegram](https://t.me/glitch_vpn_client)
