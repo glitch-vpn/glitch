@@ -169,9 +169,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   the notification's `ACTION_DISCONNECT`, which also cancels a start the plugin is still preparing: a second press while
   connecting cancels, from the tile and the shortcut alike. A press while the session is being ended goes to the
   running app over the channel (`stopUnderWay`), which holds the Connect until the stop is done and takes it back at a
-  press more, whatever the plugin reports by then; with no app running the tile takes no press then, since the pinned
-  plugin ignores a start over a session it holds. The plugin's branch `854-tile-press` keeps such a press until the stop is
-  done, and the app sends it once that version is pinned. The session's state is the plugin's own
+  press more, whatever the plugin reports by then. With no app running a press on a tile that offers a connect goes to the
+  plugin's service, which keeps it until the core says the session is over and then connects, once however many presses
+  came. The tile reads Disconnecting until that start begins, then Connecting. A press on Disconnecting takes nothing
+  back, and the notification has no Disconnect until that start begins. The session's state is the plugin's own
   `GlitchVpnService.phase`, read from any thread; a lost link (`LinkLost`) draws as Connecting does and a press then
   disconnects. The plugin announces each change, and the stop of the service whatever ended it (the tile, the shortcut,
   the notification, the app, another VPN's takeover), with the explicit broadcast `com.glitch_vpn.core.SESSION_PHASE`,

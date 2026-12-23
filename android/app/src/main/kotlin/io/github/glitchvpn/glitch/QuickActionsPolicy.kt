@@ -121,9 +121,8 @@ object QuickActionsPolicy {
     }
 
     /**
-     * Whether the session is being ended, or a Connect still waits for that. A press then goes to the app,
-     * which holds a Connect until the stop is done; the plugin's own start does nothing over a session it
-     * still holds.
+     * Whether the session is being ended, or a Connect still waits for that. A press then goes to the app
+     * where it runs, which holds a Connect until the stop is done and takes it back at a press more.
      */
     fun stopUnderWay(publication: QuickPublication?, phase: SessionPhase): Boolean =
         publication?.connectOverStop == true ||
@@ -210,15 +209,14 @@ object QuickActionsPolicy {
 
     /**
      * A tap on the tile. A connect under way is cancelled, as Home's button does. While the session is being
-     * ended the tap connects where [appRuns], since only the app can hold it until the stop is done.
+     * ended the tap connects: the app holds it until the stop is done, or the plugin's service with no app.
      */
-    fun press(publication: QuickPublication?, phase: SessionPhase, appRuns: Boolean): Press {
+    fun press(publication: QuickPublication?, phase: SessionPhase): Press {
         if (publication != null && !publication.hasServer) return Press.Nothing
         if (publication == null && !connectionLive(phase)) return Press.Nothing
         return when (shownPhase(publication, phase)) {
-            SessionPhase.Idle -> Press.Connect
+            SessionPhase.Idle, SessionPhase.Disconnecting -> Press.Connect
             SessionPhase.Connecting, SessionPhase.Connected, SessionPhase.LinkLost -> Press.Disconnect
-            SessionPhase.Disconnecting -> if (appRuns) Press.Connect else Press.Nothing
         }
     }
 
@@ -233,19 +231,19 @@ object QuickActionsPolicy {
      * A tap on the tile as [drawn], which the state can have left behind: a tap on Connected never connects,
      * though the session is being ended by then.
      */
-    fun pressOn(drawn: TileFace?, publication: QuickPublication?, phase: SessionPhase, appRuns: Boolean): Press =
+    fun pressOn(drawn: TileFace?, publication: QuickPublication?, phase: SessionPhase): Press =
         when (val offered = drawn?.let(::offeredBy) ?: Press.Nothing) {
             Press.Nothing -> Press.Nothing
-            else -> requested(offered == Press.Connect, publication, phase, appRuns)
+            else -> requested(offered == Press.Connect, publication, phase)
         }
 
     /** Whether a drawing of an earlier process could be any of the dim ones: only its second line tells them apart. */
     fun untold(shown: TileShown): Boolean = shown.tint == TileTint.Inactive && shown.subtitle.isNullOrEmpty()
 
     /** A tap on an [untold] drawing, which may have said Connecting: it connects only where nothing runs or is being ended. */
-    fun pressUntold(publication: QuickPublication?, phase: SessionPhase, appRuns: Boolean): Press {
+    fun pressUntold(publication: QuickPublication?, phase: SessionPhase): Press {
         val nothingRuns = phase == SessionPhase.Idle && !stopUnderWay(publication, phase)
-        return requested(nothingRuns, publication, phase, appRuns)
+        return requested(nothingRuns, publication, phase)
     }
 
     /**
@@ -256,9 +254,8 @@ object QuickActionsPolicy {
         wantConnect: Boolean,
         publication: QuickPublication?,
         phase: SessionPhase,
-        appRuns: Boolean,
     ): Press {
         val wanted = if (wantConnect) Press.Connect else Press.Disconnect
-        return press(publication, phase, appRuns).takeIf { it == wanted } ?: Press.Nothing
+        return press(publication, phase).takeIf { it == wanted } ?: Press.Nothing
     }
 }
