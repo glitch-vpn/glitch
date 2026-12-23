@@ -1,0 +1,5 @@
+// Area: servers | S-33 · Server selection, flow S's step 33: Home while a provider's geo files are still coming (#1012). The strings are the design's documentation.
+
+XP.flows.S.steps.push(
+  { n: '33', name: 'Home, a provider\'s geo files are still coming', rule: 'K4 «Geo files of the provider», #1012. A provider\'s rules may need files that come a second to a minute after the subscription, or not at all. The provider\'s own line says «Geo files Downloading…» where the date stands (SM64, SM65, SS49; Home with Play LM32, LS15; the table SP35; the tablet TB47; the TV TV184), «Not downloaded yet» with Refresh if they did not come (SM66, SS50, LM33, LS16, SP36, TB48, TV185), over the server\'s button where there is no line (SM67). On a narrow phone or at a large text size the traffic\'s bar goes first, then the note takes a line of its own (SM74, SM75, LM34, LM35). The files\' arrival over a running session brings the toast «Applies on next connection» (SM73, SS55, TB49, TV186). Connect works all along and raises no toast about the files.' },
+);

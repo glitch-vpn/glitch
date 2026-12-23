@@ -33,15 +33,23 @@ function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', busy = 
 
 const FACT = { ...T.bodyS, color: 'var(--muted-fg)', flexShrink: 0 };
 
-function SubscriptionFacts({ used = 12.5, limit = 20, expires = '01.08.2026', updated = 'Updated at 13:04', updating = false }) {
+// geoFiles: the provider's geo files are coming or did not come (K4's GeoFilesNote): the note stands in the dates' place. Its
+// Refresh is the provider's Update, which every pane with this head has.
+function SubscriptionFacts({ used = 12.5, limit = 20, expires = '01.08.2026', updated = 'Updated at 13:04', updating = false, geoFiles }) {
   return (
     <>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
         <TrafficBar width={64} fill={`${(used / limit) * 100}%`} color="var(--accent-green)" />
         <span style={{ ...T.codeS, color: 'var(--strong-muted)' }}>{`${used} / ${limit} GB`}</span>
       </span>
-      <span style={FACT}>{`Expires: ${expires}`}</span>
-      <span style={FACT}>{updating ? 'Updating…' : updated}</span>
+      {geoFiles ? (
+        <GeoFilesNote state={geoFiles} />
+      ) : (
+        <>
+          <span style={FACT}>{`Expires: ${expires}`}</span>
+          <span style={FACT}>{updating ? 'Updating…' : updated}</span>
+        </>
+      )}
     </>
   );
 }

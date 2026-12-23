@@ -75,6 +75,9 @@
 - Outline against fill, not colour: from three metres the same star in muted-fg cannot be told from an
   inactive button, and outline against fill reads with no colour (the person's decision; star_outline in the
   font beside star). OK on ★ swaps outline for fill and back, at once.
+- The provider's geo files still coming, or not here (#1012): K4's note in the dates' place, after the traffic (TV184,
+  TV185). It takes no focus and moves nothing; Update, → from Auto, fetches them again. The rest, the toast and its focus
+  (TV186) included: K4 «Geo files of the provider».
 
 ## A list without focus, and the end (B-0565, B-0564; the person's review, 2026-11-24)
 

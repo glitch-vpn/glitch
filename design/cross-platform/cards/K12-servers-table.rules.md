@@ -50,6 +50,8 @@ Status: approved 2026-12-23 #968
   choice in Standard (K10) is ordered by last use, not the table.
 - in use — the group the connection goes through: only its chip in selected shows it. The group itself has no fill and no
   ring, like the others, and it stays in its place.
+- The provider's geo files still coming, or not here: K4's note in the count's place, a long name giving way to it (SP35,
+  SP36; K4 «Geo files of the provider», #1012).
 
 ## Favourites (B-0471)
 

@@ -1,5 +1,5 @@
 // Area: shell | K4 · bottom-status-bar: the traffic bar, the desktop status row and its details, the subscriptions' status bar,
-// the advanced footer, the connection mode's chip and line. Its rules: K4-status-bar.rules.md.
+// the advanced footer, the connection mode's chip and line, and the note on a provider's geo files. Its rules: K4-status-bar.rules.md.
 
 // ── bottom-status-bar (11:6747) ──
 function TrafficBar({ fill, color, width, grow }) {
@@ -21,10 +21,35 @@ function TrafficBar({ fill, color, width, grow }) {
   );
 }
 
+// A provider's geo files that its rules wait for (#1012): K17's name of the thing in strong-muted and its state, 8 apart, told
+// apart by colour — «Downloading…» while they come (coming), «Not downloaded yet» in danger-fg once the last try gave nothing
+// (failed) or in muted-fg while nothing brings them (missing), as in GEO_FILE_STATE. `refresh` puts Refresh after a state that is not coming, where the
+// place has no Refresh of the provider's own. `name` leads with the provider where nothing beside the note names it. `wraps`: a
+// line shorter than the note, at a large text size, where the state goes under the name with its Refresh.
+const GEO_NOTE_STATE = {
+  coming: { text: 'Downloading…', color: 'var(--muted-fg)' },
+  missing: { text: 'Not downloaded yet', color: 'var(--muted-fg)' },
+  failed: { text: 'Not downloaded yet', color: 'var(--danger-fg)' },
+};
+
+function GeoFilesNote({ state = 'coming', refresh = false, name, wraps = false, style }) {
+  const note = GEO_NOTE_STATE[state];
+  return (
+    <span role="status" style={{ ...T.bodyS, display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flexShrink: 0, ...(wraps ? { minWidth: 0, flexShrink: 1, flexWrap: 'wrap', rowGap: 4 } : null), ...style }}>
+      {name && <span style={{ color: 'var(--fg)' }}>{name}</span>}
+      <span style={{ color: 'var(--strong-muted)' }}>Geo files</span>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: note.color }}>
+        {note.text}
+        {refresh && state !== 'coming' && <IconBtn icon="reset" dense style={{ margin: '-4px 0' }} />}
+      </span>
+    </span>
+  );
+}
+
 // The subscription the desktop row names: its provider, its traffic and when the allowance comes back.
 const DESKTOP_ALLOWANCE = { name: 'Example VPN', fill: '100%', barColor: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger-fg)', note: 'resets on: 12.08.2026 22:30', noteColor: 'var(--warning-fg)' };
 
-function DesktopStatusRow({ opened, connected, held = false, allowance = DESKTOP_ALLOWANCE, duration = '23m 58s' }) {
+function DesktopStatusRow({ opened, connected, held = false, allowance = DESKTOP_ALLOWANCE, duration = '23m 58s', geoFiles }) {
   return (
     <div style={{ padding: 'var(--spacing-sm) var(--spacing-md)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', whiteSpace: 'nowrap' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
@@ -33,7 +58,7 @@ function DesktopStatusRow({ opened, connected, held = false, allowance = DESKTOP
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <TrafficBar width={100} fill={allowance.fill} color={allowance.barColor} />
           <span style={{ ...T.bodyS, color: allowance.trafficColor }}>{allowance.traffic}</span>
-          <span style={{ ...T.bodyS, color: allowance.noteColor }}>{allowance.note}</span>
+          {geoFiles ? <GeoFilesNote state={geoFiles} refresh style={{ marginLeft: 16 }} /> : <span style={{ ...T.bodyS, color: allowance.noteColor }}>{allowance.note}</span>}
         </div>
       </div>
       <div style={{ padding: 'var(--spacing-xs)', borderRadius: 'var(--round-control)', display: 'flex', alignItems: 'center', gap: 'var(--spacing-2xs)', color: 'var(--strong-muted)' }}>
@@ -107,7 +132,9 @@ function SubscriptionsHeader({ count }) {
 // (K9's Reconnecting), keeps the duration running in muted-fg. `duration` is the session's time (K9: it starts from nothing on
 // each server). allowance: the subscription the bar shows, in
 // DESKTOP_ALLOWANCE's shape (the phone's leaves out the name), where a frame's sample is not the variant's own (K52).
-function StatusBar({ variant = 'desktop-collapsed', connected = true, held = false, allowance, duration }) {
+// geoFiles: GeoFilesNote's state, in the date's place. `geoFit`: how the phone's line holds the note where the bar would fall
+// under 48: `figures`, the bar gone and its figures left; `lines`, the note on a line of its own under the traffic.
+function StatusBar({ variant = 'desktop-collapsed', connected = true, held = false, allowance, duration, geoFiles, geoFit }) {
   if (variant === 'desktop-collapsed' || variant === 'desktop-opened') {
     const opened = variant === 'desktop-opened';
     return (
@@ -117,7 +144,7 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true, held = fal
             <StatusDetails />
           </div>
         )}
-        <DesktopStatusRow opened={opened} connected={connected} held={held} allowance={allowance} duration={duration} />
+        <DesktopStatusRow opened={opened} connected={connected} held={held} allowance={allowance} duration={duration} geoFiles={geoFiles} />
       </div>
     );
   }
@@ -150,12 +177,12 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true, held = fal
   const m = allowance || MOBILE_STATUS[variant] || MOBILE_STATUS['mobile-refill'];
   return (
     <div style={{ width: 500, maxWidth: '100%', padding: 'var(--spacing-xs)', boxSizing: 'border-box', display: 'flex', alignItems: 'center' }}>
-      <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-lg)', whiteSpace: 'nowrap' }}>
-        <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
-          <TrafficBar grow fill={m.fill} color={m.barColor} />
+      <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-lg)', whiteSpace: 'nowrap', ...(geoFit === 'lines' ? { flexDirection: 'column', alignItems: 'stretch', gap: 'var(--spacing-2xs)' } : null) }}>
+        <div style={{ flex: geoFit === 'lines' ? 'none' : '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
+          {geoFit !== 'figures' && <TrafficBar grow fill={m.fill} color={m.barColor} />}
           <span style={{ ...T.bodyS, color: m.trafficColor }}>{m.traffic}</span>
         </div>
-        <span style={{ ...T.bodyS, color: m.noteColor }}>{m.note}</span>
+        {geoFiles ? <GeoFilesNote state={geoFiles} refresh wraps={geoFit === 'lines'} /> : <span style={{ ...T.bodyS, color: m.noteColor }}>{m.note}</span>}
       </div>
     </div>
   );
@@ -228,6 +255,9 @@ XP.specs.K4 = () => (
         rows={[
           { label: 'mobile-refill', cells: [<Stage><StatusBar variant="mobile-refill" /></Stage>] },
           { label: 'type4', cells: [<Stage><StatusBar variant="type4" /></Stage>] },
+          { label: 'geo files coming', cells: [<Stage><StatusBar variant="type4" geoFiles="coming" /></Stage>] },
+          { label: 'did not come', cells: [<Stage><StatusBar variant="type4" geoFiles="failed" /></Stage>] },
+          { label: 'nothing brings them', cells: [<Stage><StatusBar variant="type4" geoFiles="missing" /></Stage>] },
         ]}
       />
       <SpecGrid
@@ -259,6 +289,7 @@ XP.specs.K4 = () => (
 Object.assign(window, {
   TrafficBar,
   StatusBar,
+  GeoFilesNote,
   SubscriptionsFooter,
   ModeChip,
   ModeLine,

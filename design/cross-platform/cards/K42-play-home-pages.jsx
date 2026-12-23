@@ -5,14 +5,19 @@
 
 // The open provider's facts in a phone's column: the traffic and the expiry. «Updated at» is left out — at 358 it would
 // be cut — and the Update button's loader says an update runs; under 340 the expiry goes too.
-function PhoneFacts({ width }) {
+// geoFiles: K4's GeoFilesNote in the expiry's place; the head's own Refresh is beside the name. geoFit: where the three do not
+// fit, `figures`, the bar gone, or `note`, the note alone, its state under the name if it must.
+function PhoneFacts({ width, geoFiles, geoFit }) {
   return (
     <>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-        <TrafficBar width={64} fill="62.5%" color="var(--accent-green)" />
-        <span style={{ ...T.codeS, color: 'var(--strong-muted)' }}>12.5 / 20 GB</span>
-      </span>
-      {width >= 340 && <span style={{ ...T.bodyS, color: 'var(--muted-fg)', flexShrink: 0 }}>Expires: 01.08.2026</span>}
+      {geoFit !== 'note' && (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          {geoFit !== 'figures' && <TrafficBar width={64} fill="62.5%" color="var(--accent-green)" />}
+          <span style={{ ...T.codeS, color: 'var(--strong-muted)' }}>12.5 / 20 GB</span>
+        </span>
+      )}
+      {geoFiles && <GeoFilesNote state={geoFiles} wraps={geoFit === 'note'} />}
+      {width >= 340 && !geoFiles && <span style={{ ...T.bodyS, color: 'var(--muted-fg)', flexShrink: 0 }}>Expires: 01.08.2026</span>}
     </>
   );
 }
@@ -20,11 +25,11 @@ function PhoneFacts({ width }) {
 // The phone's list: the open provider's head, its name with the arrow that opens the providers' sheet (`sheetOpen` while
 // it is up), the search inside this provider, its Auto, the countries strip and the servers by country. `rows` overrides
 // a row's props by name (a long press's state and menu).
-function PlayList({ width, selected, connected, switching = null, rows = {}, busy = null, sheetOpen = false }) {
+function PlayList({ width, selected, connected, switching = null, rows = {}, busy = null, sheetOpen = false, geoFiles, geoFit }) {
   const countries = TV_COUNTRIES.map((c) => ({ ...c, rows: c.rows.map((r) => ({ ...r, ...rows[r.name] })) }));
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <TvPaneHead name={<ProviderPickName open={sheetOpen} />} options busy={busy} facts={<PhoneFacts width={width} />} />
+      <TvPaneHead name={<ProviderPickName open={sheetOpen} />} options busy={busy} facts={<PhoneFacts width={width} geoFiles={geoFiles} geoFit={geoFit} />} />
       <ProviderSearch />
       <TvAutoRow selected={selected === 'Auto'} />
       <CountryStrip />
@@ -42,7 +47,7 @@ function PlayList({ width, selected, connected, switching = null, rows = {}, bus
 // `search` is the search inside the open provider holding text: the head, the field and the results (or, `search`
 // 'none', nothing found). `playPressed` is a finger on Play. While `state` is switching (K9) the status names
 // `selected` and the list keeps `connected` on the last confirmed server.
-function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn', wraps = false }) {
+function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn', wraps = false, geoFiles, geoFit }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
   return (
@@ -71,7 +76,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
               </div>
             ) : (
               <div style={{ padding: '4px var(--spacing-md) 0' }}>
-                <PlayList width={width} selected={selected} connected={connected} switching={state === 'switching' ? selected : null} rows={rows} busy={busy} sheetOpen={sheet} />
+                <PlayList width={width} selected={selected} connected={connected} switching={state === 'switching' ? selected : null} rows={rows} busy={busy} sheetOpen={sheet} geoFiles={geoFiles} geoFit={geoFit} />
               </div>
             )}
           </TvDensity.Provider>

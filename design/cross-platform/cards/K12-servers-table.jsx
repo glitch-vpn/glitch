@@ -129,14 +129,16 @@ function AutoChip({ state = 'default' }) {
 // the loader while the fetch runs) and pulse (measure the group's pings), F1 ghost icon-btns 28, the
 // chip and ⋮; gap 12. `pinging`: the group's Ping all runs and pulse is F1's stop, the gauge at the group's share,
 // tooltip «Stop ping, 1,800 of 4,241», which ends it (K8, proposal #725); `pingState` is the stop's own state.
-function GroupHeader({ name, count, expanded = true, chip = 'default', mine = false, menuOpen = false, refreshing = false, pinging = false, pingState = 'calm' }) {
+// `geoFiles`: the provider's geo files are coming or did not come (K4's GeoFilesNote), in the count's place, a long
+// name giving way to it.
+function GroupHeader({ name, count, expanded = true, chip = 'default', mine = false, menuOpen = false, refreshing = false, pinging = false, pingState = 'calm', geoFiles }) {
   return (
     <div style={{ height: GROUP_HEAD, boxSizing: 'border-box', padding: '0 16px 0 0', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, color: 'var(--fg)' }}>
       <span style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name={expanded ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={12} />
       </span>
-      <span style={{ ...T.label, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{name}</span>
-      <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{count}</span>
+      <span style={{ ...T.label, color: 'var(--strong-muted)', whiteSpace: 'nowrap', ...(geoFiles ? { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' } : null) }}>{name}</span>
+      {geoFiles ? <GeoFilesNote state={geoFiles} /> : <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{count}</span>}
       <span style={{ flex: 1, minWidth: 0, height: 1, background: 'var(--border)' }} />
       {!mine && <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />}
       <IconBtn icon="pulse" stop={pinging} state={pingState} />
@@ -174,10 +176,10 @@ function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, chip = 
 // K12 — a provider group: the header and, expanded, its 32 lines. The group the connection runs
 // through is told by its selected chip alone: the group itself takes no fill or ring. `waiting`: its Ping all runs —
 // the header's stop, and the lines it names, not measured yet, keep the loader at the ping column's edge.
-function TableGroup({ name, count, expanded = true, chip = 'default', mine = false, rows = [], menuOpen = false, refreshing = false, waiting = null }) {
+function TableGroup({ name, count, expanded = true, chip = 'default', mine = false, rows = [], menuOpen = false, refreshing = false, waiting = null, geoFiles }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <GroupHeader name={name} count={count} expanded={expanded} chip={chip} mine={mine} menuOpen={menuOpen} refreshing={refreshing} pinging={Boolean(waiting)} />
+      <GroupHeader name={name} count={count} expanded={expanded} chip={chip} mine={mine} menuOpen={menuOpen} refreshing={refreshing} pinging={Boolean(waiting)} geoFiles={geoFiles} />
       {expanded && rows.map((r) => <TableRow key={r.name} options={mine} {...r} pinging={Boolean(r.pinging || (waiting && waiting.includes(r.name)))} />)}
     </div>
   );

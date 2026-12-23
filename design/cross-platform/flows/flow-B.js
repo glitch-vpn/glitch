@@ -49,6 +49,9 @@ const tabletLabels = {
   41: 'Info on a server whose certificate is not checked — TB14, K8’s mark after the protocol in the K22 card',
   42: 'Search inside the open provider, the keyboard up — the shelf and the head give way to the results',
   43: 'Search across every server from the Auto tile — results by country, each naming its provider',
+  47: 'Geo files coming, not connected — «Geo files Downloading…» after the traffic in the provider\'s head, the dates giving way; a tap on the mascot connects without those rules',
+  48: 'Geo files did not come, connected — «Not downloaded yet»; a tap on Update fetches them again',
+  49: 'Geo files are there, connected without the rules — the dates are back, the toast «Applies on next connection»; a tap on Reconnect applies them',
 };
 
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
@@ -65,6 +68,7 @@ const status = {
   TB34: 'approved 2026-12-09 B-0691', TB35: 'approved 2026-12-09 B-0691',
   TB41: 'approved 2026-12-23 #933',
   TB42: 'approved 2026-12-23 #69', TB43: 'approved 2026-12-23 #69',
+  TB47: 'approved 2026-12-23 #1012', TB48: 'approved 2026-12-23 #1012', TB49: 'approved 2026-12-23 #1012',
   TB37: 'approved 2026-12-17 #34', TB38: 'approved 2026-12-22 #34', TB39: 'approved 2026-12-22 #34',
 };
 
@@ -85,6 +89,7 @@ XP.flows.B = {
     { name: 'Tablet · Home, Reduce motion', size: '1280 × 800', note: 'K40: the still logo and the still mascot, F4 still at D 217, B-0618; approved 2026-12-02 (q66).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(26, 29).map(tabletFrame) },
     { name: 'Tablet · Home, the link lost', size: '1280 × 800', note: 'K9 «Reconnecting», B-0630, a proposal: the mascot at D 217 and Power Comet at 160 in connecting\'s look, in motion and still.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(30, 33).map(tabletFrame) },
     { name: 'Tablet · Home, Proxy mode', size: '1280 × 800', note: 'K9, K15, K22, K42, #34, approved 2026-12-17, the server’s row 2026-12-22: flow S step 30.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(37, 39).map(tabletFrame) },
+    { name: 'Tablet · Home, a provider\'s geo files still coming', size: '1280 × 800', note: 'K4 «Geo files of the provider», #1012: flow S step 33.', w: '1280px', h: '800px', r: '16px', frames: [47, 48, 49].map(tabletFrame) },
     { name: 'Tablet · Edit config', size: '1280 × 800', note: 'B-0691, a proposal: an own server\'s options and K7\'s editor in the touch drawer (flow S step 28, the K7 rules).', w: '1280px', h: '800px', r: '16px', frames: [34, 35].map(tabletFrame) },
     { name: 'Tablet · Settings, Info and containers', size: '1280 × 800', note: 'K36; the blocks are the phone\'s (K13–K21, K22, K23), the drawer is F12 touch.', w: '1280px', h: '800px', r: '16px', frames: [...tabletRange(11, 14), 41, 15, 24].map(tabletFrame) },
     { name: 'Tablet · portrait', size: '800 × 1280', note: 'K36: the phone\'s shell.', w: '800px', h: '1280px', r: '16px', frames: [tabletFrame(16)] },
