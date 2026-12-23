@@ -1611,7 +1611,10 @@ class HomeController extends _$HomeController {
     final scope = serverScopeOf(selection, pool);
     final inForce = groupsInForce(groups: ruleGroups, scope: scope);
 
-    final geo = await _prepareGeo(groupsInForce: inForce);
+    final geo = await _prepareGeo(
+      groupsInForce: inForce,
+      stillCurrent: stillCurrent,
+    );
 
     if (geo.refusesConnect) {
       return const Err(TunnelSetupFailed());
@@ -1757,9 +1760,11 @@ class HomeController extends _$HomeController {
   /// and prunes the versions it replaces. A build that fails leaves the path
   /// empty and warns the shell, and a rule whose file is missing is left out of
   /// the session. A user's `block` or `proxy` rule without its file refuses the
-  /// connect.
+  /// connect. A preparation that is no longer current prunes nothing, since the
+  /// one that took over can be building beside it.
   Future<SessionGeo> _prepareGeo({
     required List<RuleGroupWithRules> groupsInForce,
+    required bool Function() stillCurrent,
   }) async {
     final geo = await prepareSessionGeo(
       pipeline: () => ref.read(geoPipelineProvider),
@@ -1773,6 +1778,7 @@ class HomeController extends _$HomeController {
     if (assets.unreadable.isNotEmpty) {
       ref.read(geoPrepWarningProvider.notifier).raise();
     }
+    if (!stillCurrent()) return geo;
     final pipeline = ref.read(geoPipelineProvider);
     unawaited(pipeline.pruneStale(keep: assets.directory));
     unawaited(

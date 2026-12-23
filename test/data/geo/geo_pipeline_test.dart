@@ -1163,6 +1163,27 @@ void main() {
       expect(versionDirs().map((d) => p.basename(d.path)), ['bbb']);
     });
 
+    test('leaves a folder still being built, which another start can own, and '
+        'clears one a crash left', () async {
+      String building(Duration ago) {
+        final begun = DateTime.now().subtract(ago).microsecondsSinceEpoch;
+        return 'aaa.$begun-0.tmp';
+      }
+
+      final keep = makeVersion('bbb');
+      final underWay = building(const Duration(minutes: 5));
+      makeVersion(underWay);
+      makeVersion(building(const Duration(hours: 2)));
+      makeVersion('ccc.tmp');
+
+      await pipeline.pruneStale(keep: keep.path);
+
+      expect(
+        versionDirs().map((d) => p.basename(d.path)),
+        unorderedEquals(['bbb', underWay]),
+      );
+    });
+
     test('a null keep clears them all', () async {
       makeVersion('aaa');
       makeVersion('bbb');

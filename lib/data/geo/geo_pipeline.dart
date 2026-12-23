@@ -447,7 +447,7 @@ class GeoPipeline {
 
     // Built in a sibling staging directory and swapped into place, so a reused
     // version is always a complete pair: a crash mid-build leaves only the
-    // staging directory, which prune removes.
+    // staging directory, which a later prune removes.
     final staging = Directory(
       p.join(versions.path, '$version.${uniqueTempSuffix()}.tmp'),
     );
@@ -488,7 +488,7 @@ class GeoPipeline {
       try {
         if (await staging.exists()) await staging.delete(recursive: true);
       } on Object {
-        // Best-effort: a leftover staging directory is removed by the next prune.
+        // Best-effort: a later prune removes a leftover staging directory.
       }
     }
 
@@ -533,8 +533,9 @@ class GeoPipeline {
   }
 
   /// Deletes every version directory except [keep] — its basename or full path
-  /// — so an inactive version stops occupying disk. Called on disconnect and at
-  /// startup by the shell; safe before any pair has been built.
+  /// — so an inactive version stops occupying disk. A staging directory younger
+  /// than an hour can belong to a build under way, here or in another isolate,
+  /// and is left. Safe before any pair has been built.
   Future<void> pruneStale({String? keep}) async {
     final versions = Directory(
       p.join((await _cacheDirectory()).path, 'geo', 'versions'),
@@ -543,9 +544,12 @@ class GeoPipeline {
 
     final kept = keep == null ? null : p.basename(keep);
     await for (final entry in versions.list()) {
-      if (entry is Directory && p.basename(entry.path) != kept) {
-        await entry.delete(recursive: true);
+      if (entry is! Directory) continue;
+      final name = p.basename(entry.path);
+      if (name == kept || isTempNameWithin(const Duration(hours: 1), name)) {
+        continue;
       }
+      await entry.delete(recursive: true);
     }
   }
 

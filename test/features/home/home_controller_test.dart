@@ -258,7 +258,10 @@ class _FakeGeoPipeline implements GeoPipeline {
   }
 
   @override
-  Future<void> pruneStale({String? keep}) async {}
+  Future<void> pruneStale({String? keep}) async => keptVersions.add(keep);
+
+  /// The folder each prune of the versions spared, in order.
+  final keptVersions = <String?>[];
 
   @override
   Future<GeoHold> settleHeld(
@@ -2786,6 +2789,31 @@ void main() {
       hasGeosite: false,
       geoipFiles: [GeoFileSlice(namespace: 'gabcdef012345_', tags: <String>{})],
     );
+
+    test('a preparation a disconnect ended deletes no other version', () async {
+      final gate = Completer<void>();
+      final pipeline = _FakeGeoPipeline(const Ok(holding), gate: gate);
+      final held = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          geoPipelineProvider.overrideWithValue(pipeline),
+        ],
+      );
+      final home = held.read(homeControllerProvider.notifier);
+      await home.selectServer(serverId);
+      final stalled = home.connect();
+      await pumpEventQueue();
+      await home.disconnect();
+      gate.complete();
+      await stalled;
+      await pumpEventQueue();
+      expect(pipeline.keptVersions, isEmpty);
+      expect(pipeline.pruned, isEmpty);
+
+      expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
+      expect(pipeline.keptVersions, ['/geo/v1']);
+    });
 
     test('a tag the built file holds reaches the core in its file\'s '
         'namespace', () async {
