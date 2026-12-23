@@ -13,10 +13,13 @@
     <!-- Removed legacy GET_TASKS/USAGE_STATS -->
 
     <!-- The QR scanner reads the camera and records nothing. The camera plugin's own manifest also asks
-         for the microphone and, below API 29, storage, and marks a camera as required. -->
+         for the microphone and, below API 29, storage, and marks a camera as required. It names no target
+         SDK, so the merger takes it for an app old enough to read storage without asking and adds that
+         permission too, for every Android version. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:node="replace" />
 
     <!-- One APK serves phones and Android TV: a television has no touchscreen and declares leanback. -->

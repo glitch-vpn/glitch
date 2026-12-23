@@ -47,9 +47,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   our own rather than `app_links`: no dependency, no licence to check, and the Windows runner needs
   the same channel anyway.
 - **The camera is the one permission the QR scanner adds.** The camera plugin's own manifest also
-  declares `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE` and a required camera feature; the app manifest
-  removes the first two (`tools:node="remove"`) and makes the feature optional, so the merged manifest
-  asks for the camera alone and the store still lists a phone without one. After a refusal the system
+  declares `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE` and a required camera feature, and the merger adds
+  `READ_EXTERNAL_STORAGE` for a library that asks to write and names no target SDK. The app manifest
+  removes all three permissions (`tools:node="remove"`) and makes the feature optional, so the merged
+  manifest asks for the camera alone and the store still lists a phone without one; `release.yml` fails a
+  build that asks for storage. A file the person picks comes through the system's document picker, which
+  needs no permission. After a refusal the system
   stops showing its dialog, which the camera plugin cannot tell from a first refusal:
   `MainActivity`'s channel `io.github.glitchvpn/camera` answers `canAskAgain` and opens the app's settings
   page (the QR bullet of `docs/map/app-ui.md`).
