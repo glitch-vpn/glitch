@@ -169,7 +169,7 @@ Walk on the test VM using a test server and test credentials. Repeat on xray and
 2. Change the server, then replace a running VPN with Proxy and back. Watch the status, port, traffic
    counters and exit IP. Repeat with System proxy using explicit clients at the same port without credentials.
 3. Occupy the chosen port with a test listener and connect. Release the port, enable the Windows kill switch
-   and try again. End the app process during a proxy session, then relaunch with Connect on launch off.
+   and try again. End the app process during a proxy session, then relaunch.
 4. While the proxy is listening, press the address under the connect button and on Info, and copy the
    address, the login and the URL. Read the tray tooltip and its menu. With nothing listening, read the
    status on the button home, Play and the advanced details, and change the mode from the chip at the
@@ -200,15 +200,16 @@ Needs `AF-01/connect` first.
 **Passed when** the restarted app reads connected, with the same server and external IP, without a
 new connect.
 
-### AF-01/inspector — The Routing Inspector turns off on leaving
+### AF-01/inspector — A recording goes on when its screen is left
 
 Advanced shell only.
 
-1. Open the Routing Inspector while connected; make traffic (on the phone `adb shell curl <url>`); leave it.
-2. Make more traffic while away from it, then open it again.
+1. While connected, open the Routing Inspector and press Start recording; open a site; leave the Inspector.
+2. Open another site while away from it, then open the Inspector again.
+3. Press Stop and open a third site.
 
-**Passed when** connections made while it is open appear, and those made while away from it do not appear
-on reopening. Nothing prints when the inspector is turned off, so the console is no evidence.
+**Passed when** the first two sites are listed and the clock went on counting down while the screen was closed, and the
+third site is not listed.
 
 ## AF-02 The Android app on the phone or the emulator
 
@@ -1111,18 +1112,17 @@ through the reconnect and the change of server; it comes back at Disconnect, and
 5. Take the port with another program (`[Net.Sockets.TcpListener]::new('127.0.0.1', <port>).Start()`) and connect.
 6. Connected in VPN mode in the installed copy, stop and start the service `GlitchVpnCore` as an administrator, and wait
    for Home to read connected.
-7. Turn on Connect on launch, quit, and start the app.
-8. Connected, start a loop that takes the port as soon as it is free, change the server and minimise the window at once.
+7. Connected, start a loop that takes the port as soon as it is free, change the server and minimise the window at once.
    Repeat until the loop gets the port first.
-9. Connected, with step 1's file running, set a port another program listens at. Then, connected again in the portable
+8. Connected, with step 1's file running, set a port another program listens at. Then, connected again in the portable
    copy, choose VPN and answer No to Windows' prompt.
 
 **Passed when** at step 1 the setting is ours before Home says the proxy runs, and the person's before Home says it does
 not; at step 2 it is ours at the new port; at step 3 it is the person's in Proxy and in VPN, and ours again after; at step 4 it comes back
 each time; at step 5 the start ends with «Port <port> is in use by another app» and the setting never changes; at step 6
-it never changes; at step 7 it is ours once Home says the proxy runs;
-at step 8 it comes back and a notice says «System proxy not running»;
-at step 9 Home does not say the proxy runs while the setting is the person's, past the 0.4 s a change of session is
+it never changes;
+at step 7 it comes back and a notice says «System proxy not running»;
+at step 8 Home does not say the proxy runs while the setting is the person's, past the 0.4 s a change of session is
 not shown: either the session ends and the setting stays the person's, or the old session goes on and Home says so
 once the setting is ours again.
 
@@ -1159,10 +1159,10 @@ setting ours, or has disconnected with the setting back, never connected with th
 ### AF-11/power-off — The power is cut
 
 1. Ten seconds after connecting, `Stop-VM -TurnOff` on the host. Start the machine and sign in; do not start the app.
-2. Turn on launch at sign-in and Connect on launch, connect, cut the power and sign in. Read the setting once the app
-   has connected and a minute has passed. Compare `Record`'s process start with the time RunOnce ran
+2. Turn on launch at sign-in, connect, cut the power and sign in. Choose Connect in the tray's menu as soon as the icon
+   shows, and read the setting once the app has connected and a minute has passed. Compare `Record`'s process start with the time RunOnce ran
    (Shell-Core 9707): the step counts only when the app pointed first, so repeat it until it did.
-3. Turn both off, connect, cut the power, and before the sign-in deny the console user writing to
+3. Turn it off, connect, cut the power, and before the sign-in deny the console user writing to
    `Internet Settings\Connections` in its loaded registry. Sign in, read `SignIn` after half a minute, allow the writing
    again, and sign out and in.
 
