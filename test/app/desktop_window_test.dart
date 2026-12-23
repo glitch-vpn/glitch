@@ -7,6 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/desktop_window.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/utils/platform_channels.dart';
+import 'package:window_manager/window_manager.dart';
+
+import '../support/window_manager_channel.dart';
 
 /// The client area `window_manager` gives the bounds at [ratio], in physical
 /// pixels: it truncates logical × ratio for the size, truncates the minimum to
@@ -128,6 +132,107 @@ void main() {
       await resizes.add(ShellMode.desktopAdvanced);
 
       expect(applied, [ShellMode.desktopSimple, ShellMode.desktopAdvanced]);
+    });
+  });
+
+  group('a resize keeps the window on its screen', () {
+    late TestWidgetsFlutterBinding binding;
+
+    setUp(() {
+      binding = TestWidgetsFlutterBinding.ensureInitialized();
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    });
+
+    // What a test's platform reports: the plugin reads it past the test view.
+    const ratio = 3.0;
+
+    /// Resizes a window standing at [at] on a screen whose [workArea] the
+    /// runner reports to the advanced shell, and answers where the plugin was
+    /// told to move it, in physical pixels.
+    Future<Offset?> moved({
+      required Offset at,
+      required List<int>? workArea,
+      bool workAreaFails = false,
+    }) async {
+      expect(windowManager.getDevicePixelRatio(), ratio);
+      Map<dynamic, dynamic>? sent;
+      final messenger = binding.defaultBinaryMessenger;
+      mockWindowManager((call) async {
+        if (call.method == 'setBounds') sent = call.arguments as Map;
+        if (call.method != 'getBounds') return null;
+        return {
+          'x': at.dx / ratio,
+          'y': at.dy / ratio,
+          'width': ShellMode.desktopSimple.frame.width,
+          'height': ShellMode.desktopSimple.frame.height,
+        };
+      });
+      messenger.setMockMethodCallHandler(deviceChannel, (_) async {
+        if (workAreaFails) throw PlatformException(code: 'unavailable');
+        return workArea;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(deviceChannel, null),
+      );
+
+      await resizeToShell(ShellMode.desktopAdvanced);
+
+      expect(sent, contains('width'));
+      final x = sent!['x'] as double?;
+      if (x == null) return null;
+      return Offset(
+        (x * ratio).truncateToDouble(),
+        ((sent!['y'] as double) * ratio).truncateToDouble(),
+      );
+    }
+
+    // The advanced frame is 3540 physical pixels wide, 3558 with the resize
+    // border and the whole-logical minimum; 8 may hang past either side.
+    test('moving it no further than it overflows', () async {
+      expect(
+        await moved(at: const Offset(1000, 55), workArea: [0, 0, 4000, 3000]),
+        const Offset(450, 55),
+      );
+    });
+
+    test('leaving one that fits where it is', () async {
+      expect(
+        await moved(at: const Offset(100, 40), workArea: [0, 0, 4000, 3000]),
+        isNull,
+      );
+    });
+
+    test('clear of a taskbar on a screen left of the primary', () async {
+      expect(
+        await moved(
+          at: const Offset(-4500, -20),
+          workArea: [-3900, 0, 0, 3000],
+        ),
+        const Offset(-3908, 0),
+      );
+    });
+
+    test('keeping the axis the screen cannot hold', () async {
+      expect(
+        await moved(at: const Offset(300, -30), workArea: [0, 0, 3000, 3000]),
+        const Offset(300, 0),
+      );
+    });
+
+    test('sizing it where it stands when the screen is unknown', () async {
+      expect(
+        await moved(
+          at: const Offset(900, 900),
+          workArea: null,
+          workAreaFails: true,
+        ),
+        isNull,
+      );
+    });
+
+    test('leaving a maximised or minimised one alone', () async {
+      expect(await moved(at: const Offset(900, 900), workArea: null), isNull);
     });
   });
 }

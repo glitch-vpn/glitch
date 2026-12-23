@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../core/layout/shell_mode.dart';
+import '../core/utils/platform_channels.dart';
 import '../i18n/translations.g.dart';
 
 /// Read through `defaultTargetPlatform`, so a test can stand in for either.
@@ -136,14 +138,77 @@ final _resizes = WindowResizes(_applyFrame);
 Future<void> resizeToShell(ShellMode mode) => _resizes.add(mode);
 
 /// Switching shells resets the window to the new shell's frame, whatever size
-/// it had been dragged to.
+/// it had been dragged to, and keeps it on the screen it is on.
 Future<void> _applyFrame(ShellMode mode) async {
   if (!hasDesktopWindow) return;
 
   final bounds = _boundsFor(mode);
   await windowManager.setMinimumSize(bounds.minimum);
-  await windowManager.setSize(bounds.size);
+  // One call for both, so the window never crosses onto a neighbouring screen
+  // on the way.
+  await windowManager.setBounds(
+    null,
+    size: bounds.size,
+    position: await _positionOnScreenIfKnown(bounds),
+  );
 }
+
+/// A window whose place cannot be found out still takes its size, where it
+/// stands: the minimum has changed by then.
+Future<Offset?> _positionOnScreenIfKnown(WindowBounds bounds) async {
+  try {
+    return await _positionOnScreen(bounds);
+  } catch (error) {
+    debugPrint('window placement failed: ${_describe(error)}');
+    return null;
+  }
+}
+
+/// Where the window has to go to be whole on its screen at [bounds], or null to
+/// leave it where it is. The runner reports the screen's work area as left, top,
+/// right and bottom in physical pixels, and none for a maximised or minimised
+/// window.
+Future<Offset?> _positionOnScreen(WindowBounds bounds) async {
+  if (defaultTargetPlatform != TargetPlatform.windows) return null;
+  final area = await deviceChannel.invokeListMethod<int>('windowWorkArea');
+  if (area == null) return null;
+
+  final [left, top, right, bottom] = area;
+  final ratio = windowManager.getDevicePixelRatio();
+  final current = await windowManager.getBounds();
+  final x = (current.left * ratio).round();
+  final y = (current.top * ratio).round();
+  // The size the plugin and the minimum together give the window.
+  int physical(double size, double minimum) => math.max(
+    (size * ratio).truncate(),
+    (minimum.truncate() * ratio).truncate(),
+  );
+
+  // The resize border is invisible, so it may hang past the screen's sides and
+  // bottom.
+  final keptX = _keptInside(
+    x,
+    physical(bounds.size.width, bounds.minimum.width),
+    left - _resizeBorder,
+    right + _resizeBorder,
+  );
+  final keptY = _keptInside(
+    y,
+    physical(bounds.size.height, bounds.minimum.height),
+    top,
+    bottom + _resizeBorder,
+  );
+  if (keptX == x && keptY == y) return null;
+
+  // Half a pixel away from zero, which the plugin truncates back to the whole.
+  double logical(int pixel) => (pixel + (pixel < 0 ? -0.5 : 0.5)) / ratio;
+  return Offset(logical(keptX), logical(keptY));
+}
+
+/// [start] moved as little as holds [extent] between [low] and [high]; an extent
+/// longer than that stays where it starts.
+int _keptInside(int start, int extent, int low, int high) =>
+    extent > high - low ? start : start.clamp(low, high - extent);
 
 Future<void> startWindowDrag() async {
   if (hasDesktopWindow) await windowManager.startDragging();

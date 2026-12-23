@@ -3,11 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/window_seen.dart';
+
+import '../support/window_manager_channel.dart';
 
 /// Counts the frames a ticker under it asks for, which stop while its
 /// [TickerMode] is off.
@@ -189,16 +190,8 @@ void main() {
   desktopTest('a window that opens behind another starts out of front', (
     tester,
   ) async {
-    const channel = MethodChannel('window_manager');
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
+    mockWindowManager(
       (call) async => call.method == 'isFocused' ? false : null,
-    );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        null,
-      ),
     );
 
     final container = ProviderContainer();
@@ -228,19 +221,10 @@ void main() {
     tester,
   ) async {
     var focusedQueries = 0;
-    const channel = MethodChannel('window_manager');
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
-      call,
-    ) async {
+    mockWindowManager((call) async {
       if (call.method == 'isFocused') focusedQueries += 1;
       return call.method == 'isFocused' ? true : null;
     });
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        null,
-      ),
-    );
 
     final container = await pumpApp(tester);
     container.read(windowInFrontProvider);

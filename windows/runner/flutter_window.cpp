@@ -50,6 +50,24 @@ std::string VpnServicePresence() {
   }
 }
 
+// Left, top, right and bottom of the work area on the window's monitor, in
+// physical pixels; null while the window is maximised or minimised, when it is
+// not the app's to place.
+flutter::EncodableValue WorkAreaOfWindow(HWND window) {
+  MONITORINFO monitor = {sizeof(monitor)};
+  if (::IsZoomed(window) || ::IsIconic(window) ||
+      !::GetMonitorInfoW(
+          ::MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) {
+    return flutter::EncodableValue();
+  }
+  const RECT& area = monitor.rcWork;
+  return flutter::EncodableValue(flutter::EncodableList{
+      flutter::EncodableValue(static_cast<int>(area.left)),
+      flutter::EncodableValue(static_cast<int>(area.top)),
+      flutter::EncodableValue(static_cast<int>(area.right)),
+      flutter::EncodableValue(static_cast<int>(area.bottom))});
+}
+
 // Longer than the app waits for the answer (lib/data/vpn/vpn_service.dart), so
 // only a service that hangs on its way up is given up here.
 constexpr ULONGLONG kServiceStartLimitMs = 30000;
@@ -183,6 +201,10 @@ bool FlutterWindow::OnCreate() {
       [this](const flutter::MethodCall<flutter::EncodableValue>& call,
              std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
                  result) {
+        if (call.method_name() == "windowWorkArea") {
+          result->Success(WorkAreaOfWindow(GetHandle()));
+          return;
+        }
         if (call.method_name() != "systemAnimationsDisabled") {
           result->NotImplemented();
           return;

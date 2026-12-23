@@ -71,6 +71,7 @@ areas:
       - lib/app/windows_tray.g.dart
       - lib/app/windows_tray_settings.dart
       - lib/app/windows_tray_settings.g.dart
+      - test/support/window_manager_channel.dart
       - test/app/desktop_window_test.dart
       - test/app/window_seen_test.dart
       - test/app/windows_tray_test.dart
