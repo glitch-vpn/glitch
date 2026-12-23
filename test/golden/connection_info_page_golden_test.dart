@@ -42,6 +42,7 @@ void main() {
     ThemeVariant variant, {
     bool showWindowChrome = false,
     LogLevelChoice initialLogLevel = LogLevelChoice.off,
+    ConnectionInfo? info,
   }) async {
     final vpn = FakeVpnService(initialLogLevel: initialLogLevel)
       ..loggedLines.addAll(sampleLogs);
@@ -88,7 +89,7 @@ void main() {
         ...inspectorOverrides(vpn, clock: () => now),
         connectionInfoProvider(
           ConnectionSelection.none,
-        ).overrideWithValue(connectedInfo()),
+        ).overrideWithValue(info ?? connectedInfo()),
       ],
       settle: false,
       // The tabs and the open record are widget state, which a tap drives.
@@ -107,6 +108,37 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile('goldens/info_mobile_${variant.key}.png'),
+      );
+    });
+
+    // IM16 and IP14: a server whose certificate is not checked.
+    // Design golden: IM16 goldens/info_unverified_mobile
+    testWidgets('info phone unverified ${variant.key}', (tester) async {
+      await pumpPage(
+        tester,
+        ShellMode.mobile,
+        variant.value,
+        info: connectedUnverifiedInfo(),
+      );
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile('goldens/info_unverified_mobile_${variant.key}.png'),
+      );
+    });
+
+    // Design golden: IP14 goldens/info_unverified_advanced
+    testWidgets('info logs unverified ${variant.key}', (tester) async {
+      await pumpPage(
+        tester,
+        ShellMode.desktopAdvanced,
+        variant.value,
+        info: connectedUnverifiedInfo(),
+      );
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile(
+          'goldens/info_unverified_advanced_${variant.key}.png',
+        ),
       );
     });
 

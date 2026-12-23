@@ -3,7 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/core/format/deadline.dart';
 import 'package:glitch/core/format/subscription_usage.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -227,6 +229,40 @@ void main() {
       ),
       mode: ShellMode.desktopSimple,
     );
+
+    testWidgets('widens the protocol column to hold the certificate mark', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        const Align(
+          alignment: Alignment.bottomCenter,
+          child: SubscriptionStatusDetails(
+            ipv4: '203.0.113.7',
+            ipv6: '2001:db8:381:76cb::',
+            downloaded: '4.2 MB',
+            uploaded: '429.1 KB',
+            protocol: ServerProtocol.hysteria2,
+            rawLink: 'hysteria2://p@h:443?insecure=1',
+          ),
+        ),
+        mode: ShellMode.desktopSimple,
+        locale: AppLocale.ru,
+      );
+
+      for (final text in ['hysteria2', 'TLS без проверки']) {
+        expect(
+          tester
+              .renderObject<RenderParagraph>(
+                find.text(text, findRichText: true),
+              )
+              .didExceedMaxLines,
+          isFalse,
+          reason: text,
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('gives each address a copy control', (tester) async {
       final copied = <String>[];

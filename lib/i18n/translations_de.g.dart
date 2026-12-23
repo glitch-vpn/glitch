@@ -459,6 +459,7 @@ class _Translations$serverSelection$de extends Translations$serverSelection$en {
 	@override late final _Translations$serverSelection$shareRows$de shareRows = _Translations$serverSelection$shareRows$de._(_root);
 	@override String get change => 'Ändern';
 	@override String get unencrypted => 'ungesichert';
+	@override String get tlsUnverified => 'TLS ungeprüft';
 	@override late final _Translations$serverSelection$table$de table = _Translations$serverSelection$table$de._(_root);
 }
 
@@ -2898,6 +2899,7 @@ extension on TranslationsDe {
 			'serverSelection.shareRows.config' => 'Konfiguration',
 			'serverSelection.change' => 'Ändern',
 			'serverSelection.unencrypted' => 'ungesichert',
+			'serverSelection.tlsUnverified' => 'TLS ungeprüft',
 			'serverSelection.table.server' => 'Server',
 			'serverSelection.table.ping' => 'Ping',
 			'serverSelection.table.updated' => 'Stand',
@@ -3155,9 +3157,9 @@ extension on TranslationsDe {
 			'settings.autostart.batteryUsage.unrestricted' => 'Uneingeschränkt',
 			'settings.autostart.batteryUsage.optimized' => 'Optimiert',
 			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',
-			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Nicht prüfbar',
 			'settings.autostart.on' => 'An',
 			'settings.autostart.off' => 'Aus',

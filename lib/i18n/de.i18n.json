@@ -350,6 +350,7 @@
     },
     "change": "Ändern",
     "unencrypted": "ungesichert",
+    "tlsUnverified": "TLS ungeprüft",
     "table": {
       "server": "Server",
       "ping": "Ping",

@@ -152,10 +152,12 @@ LinkParseResult _proxyLinkOf(String trimmed, ShareLinkParts parts) {
   );
 }
 
-bool _skipsVerification(Map<String, String> query) => _skipVerificationKeys.any(
-  (key) =>
-      const {'1', 'true'}.contains(trimLikeGo(query[key] ?? '').toLowerCase()),
-);
+bool _skipsVerification(Map<String, String> query) =>
+    _skipVerificationKeys.any((key) => _isSet(query[key]));
+
+/// The core's `flagSet`.
+bool _isSet(String? value) =>
+    const {'1', 'true'}.contains(trimLikeGo(value ?? '').toLowerCase());
 
 /// `proxylink.credentials`: a userinfo with no `:` has to be the base64 of one
 /// that has.
@@ -409,6 +411,52 @@ bool isUnencryptedProxyLink(ServerProtocol protocol, String rawLink) =>
     proxyLinkProtection(protocol, rawLink).isUnencrypted;
 
 String _linkOption(String? value) => trimLikeGo(value ?? '').toLowerCase();
+
+/// Whether [rawLink] has the core connect without checking the server's
+/// certificate, as `mihomoconfig`'s `hysteria2Proxy`, `tuicProxy` and
+/// `applyCertChecks` read it; the xray engine refuses such a link. A link that pins the
+/// certificate or names the one to verify is still checked, and REALITY
+/// authenticates the server by its key.
+bool skipsCertificateCheck(ServerProtocol protocol, String rawLink) {
+  switch (protocol) {
+    case ServerProtocol.hysteria2:
+      // This converter reads one spelling, untrimmed.
+      final query = firstQueryValues(rawLinkQuery(rawLink));
+      return const {'1', 'true'}.contains(query['insecure']?.toLowerCase()) &&
+          (query['pinSHA256'] ?? '').isEmpty;
+    case ServerProtocol.tuic:
+      // mihomo skips the check on a TUIC link that sends no server name.
+      final query = firstQueryValues(rawLinkQuery(rawLink));
+      return (_skipsVerification(query) || _isSet(query['disable_sni'])) &&
+          !_pinsCertificate(query);
+    case ServerProtocol.anytls:
+      return _skipsUnpinned(firstQueryValues(rawLinkQuery(rawLink)));
+    case ServerProtocol.vless || ServerProtocol.vmess:
+      final parameters = proxyLinkParameters(protocol, rawLink);
+      return parameters != null &&
+          _linkOption(parameters['security']) == 'tls' &&
+          _skipsUnpinned(parameters);
+    case ServerProtocol.trojan:
+      final parameters = firstQueryValues(rawLinkQuery(rawLink));
+      return _linkOption(parameters['security']) != 'reality' &&
+          _skipsUnpinned(parameters);
+    case ServerProtocol.shadowsocks ||
+        ServerProtocol.socks ||
+        ServerProtocol.http ||
+        ServerProtocol.wireguard ||
+        ServerProtocol.amneziaWg:
+      return false;
+  }
+}
+
+bool _skipsUnpinned(Map<String, String> query) =>
+    _skipsVerification(query) && !_pinsCertificate(query);
+
+bool _pinsCertificate(Map<String, String> query) {
+  final pin = query['pcs'] ?? '';
+  return trimLikeGo(pin.isEmpty ? query['hpkp'] ?? '' : pin).isNotEmpty ||
+      trimLikeGo(query['vcn'] ?? '').isNotEmpty;
+}
 
 /// WireGuard's three reserved header bytes, written as `a,b,c` or as the base64
 /// of the three bytes; null when they are neither.

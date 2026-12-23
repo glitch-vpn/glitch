@@ -8,6 +8,7 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/time/clock.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
+import '../support/connection_info_fixtures.dart';
 import '../support/inspector_host.dart';
 import '../support/golden_frames.dart';
 import '../support/pump_screen.dart';
@@ -85,6 +86,12 @@ void main() {
   // Design golden: TV31 goldens/tv_info_tv31
   _frames('tv31', 'Info', (tester, variant) async {
     await pumpTvInfo(tester, variant: variant);
+  });
+
+  // TV174: TV31 on a server whose certificate is not checked.
+  // Design golden: TV174 goldens/tv_info_tv174
+  _frames('tv174', 'Info on an unverified server', (tester, variant) async {
+    await pumpTvInfo(tester, variant: variant, info: connectedUnverifiedInfo());
   });
 
   // TV32: Logs opened from Info, the D-pad gone up from the level to the way

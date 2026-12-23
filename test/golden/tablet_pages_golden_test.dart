@@ -23,6 +23,7 @@ import 'package:glitch/features/connection_info/presentation/tablet_info.dart';
 import 'package:glitch/features/settings/presentation/proxy_panel.dart';
 import 'package:glitch/features/settings/presentation/tablet_settings.dart';
 
+import '../support/connection_info_fixtures.dart';
 import '../support/copy_button.dart';
 import '../support/fake_link_opener.dart';
 import '../support/fixtures.dart';
@@ -188,6 +189,28 @@ void main() {
           tester,
           rowText: 'connection reset by peer',
           frame: 'tb14',
+        );
+      });
+    });
+
+    // Design golden: TB41 goldens/tablet_info_tb41
+    testWidgets('tb41 Info on an unverified server, ${variant.key}', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTabletPage(
+          tester,
+          variant.value,
+          ShellDestination.info,
+          const TabletPage(
+            lead: TabletInfoLead(selection: ConnectionSelection.none),
+            main: TabletInfoMain(),
+          ),
+          info: connectedUnverifiedInfo(),
+        );
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/tablet_info_tb41_${variant.key}.png'),
         );
       });
     });

@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/badges/protocol_line.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
@@ -60,6 +61,26 @@ void main() {
     await pumpFrames(tester);
 
     expect(find.text('Rename'), findsOneWidget);
+  });
+
+  testWidgets('a list row carries no certificate mark', (tester) async {
+    await pumpScreen(
+      tester,
+      Center(
+        child: ServerChoiceRow(
+          name: 'Alpha',
+          protocol: ServerProtocol.hysteria2,
+          rawLink: 'hysteria2://p@h:443?insecure=1',
+          serverId: 1,
+          pingMilliseconds: 40,
+          onTap: () {},
+        ),
+      ),
+      mode: ShellMode.mobile,
+    );
+
+    expect(find.byType(ProtocolLine), findsOneWidget);
+    expect(find.byType(TlsUnverifiedMark), findsNothing);
   });
 
   testWidgets('a short provider line ellipsises the provider and keeps the '

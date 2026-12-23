@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/badges/protocol_line.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -85,6 +86,143 @@ void main() {
       protocolAccent(colors, ServerProtocol.shadowsocks),
       colors.strongMuted,
     );
+  });
+
+  group('the unverified certificate mark', () {
+    const link = 'hysteria2://p@h:443?insecure=1';
+
+    Future<void> pumpLine(
+      WidgetTester tester, {
+      required bool marks,
+      String rawLink = link,
+    }) => pumpScreen(
+      tester,
+      Center(
+        child: ProtocolLine(
+          protocol: ServerProtocol.hysteria2,
+          rawLink: rawLink,
+          marksUnverifiedTls: marks,
+        ),
+      ),
+    );
+
+    testWidgets('stands after the line, in muted-fg', (tester) async {
+      await pumpLine(tester, marks: true);
+
+      final colors = tester.element(find.byType(ProtocolLine)).tokens.colors;
+      expect(
+        tester.widget<Text>(find.text('TLS unverified')).style!.color,
+        colors.mutedFg,
+      );
+      expect(
+        tester.getTopLeft(find.byType(TlsUnverifiedMark)).dx,
+        greaterThan(
+          tester.getTopRight(find.text('hysteria2', findRichText: true)).dx,
+        ),
+      );
+      expect(find.byType(UnencryptedMark), findsNothing);
+    });
+
+    testWidgets('is read by a screen reader', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpLine(tester, marks: true);
+
+      expect(find.bySemanticsLabel(RegExp('TLS unverified')), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('is left off a line that does not ask and a checked link', (
+      tester,
+    ) async {
+      await pumpLine(tester, marks: false);
+      expect(find.byType(TlsUnverifiedMark), findsNothing);
+
+      await pumpLine(tester, marks: true, rawLink: 'hysteria2://p@h:443');
+      expect(find.byType(TlsUnverifiedMark), findsNothing);
+    });
+
+    testWidgets('gives way to the unencrypted mark', (tester) async {
+      await pumpScreen(
+        tester,
+        const Center(
+          child: ProtocolLine(
+            protocol: ServerProtocol.vless,
+            rawLink: 'vless://id@h:443?insecure=1',
+            marksUnverifiedTls: true,
+          ),
+        ),
+      );
+
+      expect(find.byType(UnencryptedMark), findsOneWidget);
+      expect(find.byType(TlsUnverifiedMark), findsNothing);
+    });
+
+    // The confirmation's Name row on a 320 phone has 264; K8's longest line
+    // with the Russian mark needs 274.
+    testWidgets('keeps the Russian mark and the server name on a 320 phone, '
+        'where the transport yields', (tester) async {
+      await pumpScreen(
+        tester,
+        const Center(
+          child: SizedBox(
+            width: 264,
+            child: ProtocolLine.withLeading(
+              protocol: ServerProtocol.vmess,
+              rawLink:
+                  'vmess://id@h:443?security=tls&type=httpupgrade&insecure=1',
+              transport: 'httpupgrade',
+              marksUnverifiedTls: true,
+              leading: Text(
+                'Helsinki 2',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        ),
+        locale: AppLocale.ru,
+      );
+
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text('TLS без проверки'))
+            .didExceedMaxLines,
+        isFalse,
+      );
+      expect(
+        tester.getSize(find.text('Helsinki 2')).width,
+        greaterThanOrEqualTo(52),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('keeps its word where a long line yields to it', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        const Center(
+          child: SizedBox(
+            width: 200,
+            child: ProtocolLine(
+              protocol: ServerProtocol.vmess,
+              rawLink:
+                  'vmess://id@h:443?security=tls&type=httpupgrade&insecure=1',
+              transport: 'httpupgrade',
+              marksUnverifiedTls: true,
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text('TLS unverified'))
+            .didExceedMaxLines,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('the unencrypted mark', () {

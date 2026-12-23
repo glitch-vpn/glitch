@@ -29,6 +29,23 @@ ConnectionInfo connectedInfo({
   ipv6: const AddressReported('2001:db8:381:76cb::'),
 );
 
+/// The session on a server whose link turns the certificate check off.
+ConnectionInfo connectedUnverifiedInfo() {
+  final info = connectedInfo();
+  return ConnectionInfo(
+    phase: info.phase,
+    node: const LiveNode(
+      name: 'Helsinki 2',
+      countryCode: 'fi',
+      protocol: ServerProtocol.hysteria2,
+      rawLink: 'hysteria2://fake@203.0.113.60:8443?insecure=1',
+    ),
+    stats: info.stats,
+    ipv4: info.ipv4,
+    ipv6: info.ipv6,
+  );
+}
+
 /// A core log line [second] seconds into the sample's minute.
 VpnLog sampleLogLine(
   int second,

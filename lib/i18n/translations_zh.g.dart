@@ -454,6 +454,7 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 	@override late final _Translations$serverSelection$shareRows$zh shareRows = _Translations$serverSelection$shareRows$zh._(_root);
 	@override String get change => '更改';
 	@override String get unencrypted => '未加密';
+	@override String get tlsUnverified => 'TLS 未验证';
 	@override late final _Translations$serverSelection$table$zh table = _Translations$serverSelection$table$zh._(_root);
 }
 
@@ -2877,6 +2878,7 @@ extension on TranslationsZh {
 			'serverSelection.shareRows.config' => '配置',
 			'serverSelection.change' => '更改',
 			'serverSelection.unencrypted' => '未加密',
+			'serverSelection.tlsUnverified' => 'TLS 未验证',
 			'serverSelection.table.server' => '服务器',
 			'serverSelection.table.ping' => '延迟',
 			'serverSelection.table.updated' => '更新',
@@ -3134,9 +3136,9 @@ extension on TranslationsZh {
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
-			'settings.autostart.xiaomiAutostart' => '自启动',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.xiaomiAutostart' => '自启动',
 			'settings.autostart.unreadable' => '无法检查',
 			'settings.autostart.on' => '开启',
 			'settings.autostart.off' => '关闭',

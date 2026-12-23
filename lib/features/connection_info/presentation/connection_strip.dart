@@ -105,6 +105,7 @@ class ConnectionStrip extends ConsumerWidget {
         protocol: protocol,
         rawLink: node?.rawLink,
         transport: node?.transport,
+        marksUnverifiedTls: true,
       ),
       null => null,
     };
@@ -162,6 +163,9 @@ class ConnectionStrip extends ConsumerWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             if (constraints.maxWidth < oneLineWidth * metrics.scale) {
+              // A proxy's address makes the status wide, and the standard
+              // window then holds the line only with its slots closer.
+              final gap = isProxy ? metrics.spacingSm : metrics.spacingLg;
               return SizedBox(
                 height: twoLinesHeight * metrics.scale,
                 child: Padding(
@@ -172,16 +176,25 @@ class ConnectionStrip extends ConsumerWidget {
                   child: Column(
                     children: [
                       _StripLine(
+                        gap: gap,
                         children: [
-                          Expanded(child: _ServerSlot(node: node)),
-                          sessionTime,
-                          if (protocol != null) protocol,
-                          downloaded,
-                          uploaded,
+                          Expanded(
+                            child: _ServerAndFigures(
+                              node: node,
+                              gap: gap,
+                              children: [
+                                sessionTime,
+                                if (protocol != null) Flexible(child: protocol),
+                                downloaded,
+                                uploaded,
+                              ],
+                            ),
+                          ),
                           status,
                         ],
                       ),
                       _StripLine(
+                        gap: metrics.spacingLg,
                         children: [
                           labelled(
                             translations.connectionInfo.ipv4,
@@ -208,46 +221,25 @@ class ConnectionStrip extends ConsumerWidget {
                   spacing: metrics.spacingLg,
                   children: [
                     Expanded(
-                      // The name takes what the other slots leave; they are
-                      // held to the strip's width, so a strip too narrow for
-                      // them takes the name's room first and then shrinks the
-                      // addresses.
-                      child: LayoutBuilder(
-                        builder:
-                            (context, box) => Row(
-                              spacing: metrics.spacingLg,
-                              children: [
-                                Expanded(child: _ServerSlot(node: node)),
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: math.max(
-                                      0,
-                                      box.maxWidth - metrics.spacingLg,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    spacing: metrics.spacingLg,
-                                    children: [
-                                      sessionTime,
-                                      labelled(
-                                        translations.connectionInfo.ipv4,
-                                        info.ipv4,
-                                        whole: false,
-                                      ),
-                                      labelled(
-                                        translations.connectionInfo.ipv6,
-                                        info.ipv6,
-                                        whole: false,
-                                      ),
-                                      if (protocol != null) protocol,
-                                      downloaded,
-                                      uploaded,
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
+                      child: _ServerAndFigures(
+                        node: node,
+                        gap: metrics.spacingLg,
+                        children: [
+                          sessionTime,
+                          labelled(
+                            translations.connectionInfo.ipv4,
+                            info.ipv4,
+                            whole: false,
+                          ),
+                          labelled(
+                            translations.connectionInfo.ipv6,
+                            info.ipv6,
+                            whole: false,
+                          ),
+                          if (protocol != null) protocol,
+                          downloaded,
+                          uploaded,
+                        ],
                       ),
                     ),
                     status,
@@ -262,11 +254,57 @@ class ConnectionStrip extends ConsumerWidget {
   }
 }
 
-/// One of the two-line strip's 24 lines: [children] on its centre line, 24
+/// The server's name, which takes what [children] leave. They are held to the
+/// line's width less [nameMinWidth], so a strip too narrow for them takes the
+/// name's room down to that and then shrinks the ones that can.
+class _ServerAndFigures extends StatelessWidget {
+  const _ServerAndFigures({
+    required this.node,
+    required this.gap,
+    required this.children,
+  });
+
+  /// The flag, the gap and a few letters of the name.
+  static const nameMinWidth = 84.0;
+
+  final LiveNode? node;
+  final double gap;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    return LayoutBuilder(
+      builder:
+          (context, box) => Row(
+            spacing: gap,
+            children: [
+              Expanded(child: _ServerSlot(node: node)),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: math.max(
+                    0,
+                    box.maxWidth - gap - nameMinWidth * metrics.scale,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: gap,
+                  children: children,
+                ),
+              ),
+            ],
+          ),
+    );
+  }
+}
+
+/// One of the two-line strip's 24 lines: [children] on its centre line, [gap]
 /// apart.
 class _StripLine extends StatelessWidget {
-  const _StripLine({required this.children});
+  const _StripLine({required this.gap, required this.children});
 
+  final double gap;
   final List<Widget> children;
 
   @override
@@ -274,7 +312,7 @@ class _StripLine extends StatelessWidget {
     final metrics = context.tokens.metrics;
     return SizedBox(
       height: ConnectionStrip.lineHeight * metrics.scale,
-      child: Row(spacing: metrics.spacingLg, children: children),
+      child: Row(spacing: gap, children: children),
     );
   }
 }

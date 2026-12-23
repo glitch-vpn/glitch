@@ -141,6 +141,7 @@ List<Widget> serverConfirmRows(
         protocol: link.server.protocol,
         rawLink: link.server.rawLink,
         transport: details.transport,
+        marksUnverifiedTls: true,
         leading: Text(
           name ?? details.name,
           maxLines: 1,

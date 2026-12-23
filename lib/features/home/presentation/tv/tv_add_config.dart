@@ -763,6 +763,7 @@ class _TvServerListRow extends StatelessWidget {
                       protocol: server.protocol,
                       rawLink: server.rawLink,
                       transport: displayedIncomingTransport(server),
+                      marksUnverifiedTls: true,
                     ),
                     control: ConstrainedBox(
                       constraints: BoxConstraints(

@@ -135,6 +135,7 @@ class ConnectionSummaryCard extends ConsumerWidget {
               protocol: protocol,
               rawLink: node.rawLink,
               transport: node.transport,
+              marksUnverifiedTls: true,
             ),
             null => const NoValue(),
           },

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/utils/picked_text_file.dart';
 import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/core/ui/badges/protocol_line.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/send_to_tv_step.dart';
@@ -41,6 +42,11 @@ const _longLink =
     '&flow=xtls-rprx-vision&spx=%2Fexample%2Fpath%2Fthat%2Fgoes%2Fon%2Fand%2Fon'
     '&ech=AEn%2BDQBFSwAgACBeJAN3kSMu9Kz5xH7fK4gqQ1cT2wPzVnYbRlXoUhJmE0sAEAAEAAEAC3B1YmxpYy5leGFtcGxl'
     '#Example%20Frankfurt%201';
+
+/// A link that turns the certificate check off.
+const _unverifiedServer =
+    'hysteria2://fake@203.0.113.60:8443?sni=www.example.com&insecure=1'
+    '#Helsinki%202';
 
 /// A Server block with name and protocol, address, SNI and path.
 const _serverWithPath =
@@ -174,9 +180,7 @@ void main() {
     'tv85',
     'a subscription link from outside',
     (tester, receiver) async {},
-    incoming: incomingImportFrom(
-      'glitch://import/${base64Text(tvAddedLink)}',
-    ),
+    incoming: incomingImportFrom('glitch://import/${base64Text(tvAddedLink)}'),
   );
 
   // TV86: a server link from outside, Add in the band, Server a reading stop.
@@ -187,6 +191,29 @@ void main() {
     (tester, receiver) async {},
     incoming: incomingImportFrom(
       'glitch://import/${base64Text(_serverWithPath)}',
+    ),
+  );
+
+  testWidgets('a received list marks the server that skips the certificate '
+      'check', (tester) async {
+    final receiver = FakeConfigReceiver();
+    await pumpTvAdd(tester, receiver: receiver);
+    await _receive(
+      tester,
+      receiver,
+      '$_unverifiedServer\nvless://id@nl.example.net:443?security=tls#Amsterdam',
+    );
+
+    expect(find.byType(TlsUnverifiedMark), findsOneWidget);
+  });
+
+  // Design golden: TV173 goldens/tv_add_tv173
+  _frames(
+    'tv173',
+    'a server link that skips the certificate check',
+    (tester, receiver) async {},
+    incoming: incomingImportFrom(
+      'glitch://import/${base64Text(_unverifiedServer)}',
     ),
   );
 

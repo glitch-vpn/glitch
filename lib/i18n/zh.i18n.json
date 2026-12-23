@@ -344,6 +344,7 @@
     },
     "change": "更改",
     "unencrypted": "未加密",
+    "tlsUnverified": "TLS 未验证",
     "table": {
       "server": "服务器",
       "ping": "延迟",
