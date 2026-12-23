@@ -738,12 +738,12 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
 
 ### The encrypted database
 
-- On Windows, the database and the `.secure` files of the secure storage use the roaming application
+- On Windows, the database and the secure storage's `flutter_secure_storage.dat` use the roaming application
   support folder. `windows/runner/Runner.rc` supplies the company and product names for
   `%APPDATA%\app.glitch.vpn.debug\Glitch` in a Debug or Profile build and
-  `%APPDATA%\app.glitch.vpn\Glitch` in Release. The AES key that encrypts those files is not in the
-  folder: it is one Credential Manager entry that every build shares, since the plugin's
-  `windows/CMakeLists.txt` derives its name from the executable's name, the same in every mode.
+  `%APPDATA%\app.glitch.vpn\Glitch` in Release. The storage's file is sealed with
+  DPAPI for the Windows account, so a copy of the folder opens on no other account. An entry an older storage left
+  in Credential Manager is moved into the file at the first read.
 - Drift owns the schema, the migrations and the queries. Every schema change bumps `schemaVersion`
   and ships a migration and a migration test; the SQL of an existing migration never changes.
 - **A stored enum value the code no longer names is migrated, not read.** `EnumNameConverter` throws on a

@@ -197,8 +197,7 @@ After the standard question the uninstaller shows a window of its own with one b
 Yes and No: the two windows differ in width, so two presses on one place would answer both. Ticked, it removes
 `Glitch` under `app.glitch.vpn` and `app.glitch.vpn.debug` in the
 running account's `%APPDATA%` and `%LOCALAPPDATA%`, each parent folder only when it is then empty, and
-`HKCU\Software\Glitch` with its `Debug` subkey; the Credential Manager entry that holds the database's key stays,
-since every build shares it. `HKCU\Software\Glitch` also stays while its `SystemProxy` record does: a portable copy
+`HKCU\Software\Glitch` with its `Debug` subkey. The database's key goes with its folder. `HKCU\Software\Glitch` also stays while its `SystemProxy` record does: a portable copy
 that is connected needs it. A silent uninstall does not ask and keeps everything. An uninstaller elevated with
 another account's credentials resolves those folders to that account, so `desktop_user_is_current.ps1` compares it
 with the owner of the session's desktop shell, and when they differ, or cannot be told apart, nothing is asked and
