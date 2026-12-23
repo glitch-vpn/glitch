@@ -391,7 +391,7 @@ void main() {
     });
   }
 
-  // A turned or unfolded phone takes the tablet's Home, which no golden shows in a proxy mode.
+  // A turned or unfolded phone takes the tablet's Home.
   testWidgets('the tablet names a running proxy', (tester) async {
     final vpn = FakeVpnService();
     await pumpHome(
@@ -418,14 +418,18 @@ void main() {
   });
 
   // Bounds a golden cannot see.
-  for (final (shell, homeStyle, height) in [
-    (ShellMode.mobile, HomeStyle.button, 48),
-    (ShellMode.mobile, HomeStyle.list, 48),
-    (ShellMode.tablet, HomeStyle.button, 48),
-    (ShellMode.desktopSimple, HomeStyle.list, 24),
+  for (final (shell, homeStyle, height, selected) in [
+    (ShellMode.mobile, HomeStyle.button, 48, true),
+    (ShellMode.mobile, HomeStyle.list, 48, true),
+    (ShellMode.tablet, HomeStyle.button, 48, true),
+    // With no server to name the status is its lowest.
+    (ShellMode.tablet, HomeStyle.button, 48, false),
+    (ShellMode.desktopSimple, HomeStyle.list, 24, true),
   ]) {
     testWidgets('the address takes a press $height high on the ${shell.name} '
-        'with ${homeStyle.name}', (tester) async {
+        'with ${homeStyle.name}${selected ? '' : ' and no server'}', (
+      tester,
+    ) async {
       final vpn = FakeVpnService();
       await pumpHome(
         tester,
@@ -437,9 +441,10 @@ void main() {
             groups: homeGroups(),
             preferences: proxyPreferences(homeStyle: homeStyle),
           ),
-          homeControllerProvider.overrideWith(
-            () => SelectedHomeController(const SelectedServer(11)),
-          ),
+          if (selected)
+            homeControllerProvider.overrideWith(
+              () => SelectedHomeController(const SelectedServer(11)),
+            ),
           runningProxyProvider.overrideWithValue(
             const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
           ),
@@ -448,6 +453,7 @@ void main() {
       vpn.emit(VpnStatus.connected);
       await pumpFrames(tester);
 
+      expect(find.text('Amsterdam 1'), selected ? findsWidgets : findsNothing);
       expect(pressableHeight(tester, find.byType(ProxyAddressLink)), height);
       await tester.tap(find.byType(ProxyAddressLink));
       await pumpFrames(tester);
