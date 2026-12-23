@@ -1,4 +1,4 @@
-// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86, TV152–TV157 · Android TV, the device link (K34): adding a config without a
+// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86, TV152–TV157, TV173 · Android TV, the device link (K34): adding a config without a
 // keyboard, and sending the diagnostics report or the logs to another device of the user's. Every screen's band
 // names the page Back returns to (K32, TvBack).
 
@@ -153,6 +153,9 @@ XP.screens.TV86 = () => (
     <LinkConfirm kind="server" height="auto" fingerprint={false} action={false} />
   </TvScreen>
 );
+
+// TV173 (#933) TV86 with a link that turns the certificate check off: K8's mark after the protocol.
+XP.screens.TV173 = () => <ReceivedConfirm kind="server" server={LINKED_UNVERIFIED} />;
 
 // TV22 the code closed: the time ran out; a new code holds the focus.
 XP.screens.TV22 = () => (

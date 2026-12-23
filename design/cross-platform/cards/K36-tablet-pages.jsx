@@ -105,10 +105,10 @@ function TabletSettings({ width, section = 'interface', overlay, more = false, c
 // toolbar on one line, the phone's two-line rows (K23, K24) under it. A record opens its details in the drawer.
 // `actions` the line's end: Logs' pause, Clear and Share, or the Inspector's recording, Clear and Share
 // (TabletInspectorActions). `lang` the tabs' words (INSPECTOR_WORDS).
-function TabletInfo({ width, tab = 'logs', toolbar, actions = <PhoneStreamActions />, lang = 'en', overlay, children }) {
+function TabletInfo({ width, tab = 'logs', toolbar, actions = <PhoneStreamActions />, lang = 'en', overlay, connection, children }) {
   const words = INSPECTOR_WORDS[lang];
   return (
-    <TabletPage width={width} active="info" overlay={overlay} lead={<ConnectionSummaryCard state="connected" />}>
+    <TabletPage width={width} active="info" overlay={overlay} lead={<ConnectionSummaryCard state="connected" connection={connection} />}>
       <div style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', gap: PHONE_ACTION_GAP, flexShrink: 0 }}>
         <Segmented tabs options={INFO_TABS.map((t) => ({ id: t.id, label: words[t.id], icon: t.icon }))} selected={tab} />
         <span style={{ flex: 1 }} />

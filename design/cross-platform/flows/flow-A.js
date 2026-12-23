@@ -21,7 +21,7 @@ const addConfig = {
       { id: 'AM35', label: 'Step 2.2, the caret in the field — the sheet’s header has scrolled away, the handle stays, and the field and Paste stand above the keyboard', status: 'approved 2026-12-22 #909' },
     ] },
     { name: 'Desktop · simple — links and details', size: '744 × 730', note: 'A link from outside, a Routing link, the details in step 4 and from the provider’s menu. Details from the menu are on Home with servers (SS1): the provider list is in the drawer, and Details replaces it with ←.', w: '744px', h: '730px', r: '16px', frames: [
-      { id: 'AS8', label: 'A link from outside · a subscription' }, { id: 'AS14', label: 'A link from outside · one server' }, { id: 'AS17', label: 'A link from outside · a subscription over http' }, { id: 'AS15', label: 'A link from outside · step 3, the address hidden' },
+      { id: 'AS8', label: 'A link from outside · a subscription' }, { id: 'AS14', label: 'A link from outside · one server' }, { id: 'AS27', label: 'A link from outside · a server whose certificate is not checked', status: 'approved 2026-12-23 #933' }, { id: 'AS17', label: 'A link from outside · a subscription over http' }, { id: 'AS15', label: 'A link from outside · step 3, the address hidden' },
       { id: 'AS9', label: 'A Routing link · the group’s name' }, { id: 'AS10', label: 'Step 4 · the subscription’s details' },
       { id: 'AS11', label: 'The provider’s menu · Details' }, { id: 'AS12', label: 'Details from the menu · the address revealed, copied' }, { id: 'AS18', label: 'Moving the subscription · confirmation' }, { id: 'AS19', label: 'Moving the subscription · a local address, refused' }, { id: 'AS20', label: 'Moving the subscription · it arrived over http' },
     ] },
@@ -46,7 +46,7 @@ const addConfig = {
     ] },
     { name: 'Mobile — links and details', size: '390 × 844', note: 'Everything is in a sheet F6 with no ×, up to 675; long content scrolls under a fade.', w: '390px', h: '844px', r: '0px', frames: [
       { id: 'AM10', label: 'A link from outside · a subscription' },
-      { id: 'AM16', label: 'A link from outside · one server' }, { id: 'AM20', label: 'A link from outside · a subscription over http' }, { id: 'AM17', label: 'A link from outside · step 3, the address hidden' },
+      { id: 'AM16', label: 'A link from outside · one server' }, { id: 'AM36', label: 'A link from outside · a server whose certificate is not checked', status: 'approved 2026-12-23 #933' }, { id: 'AM20', label: 'A link from outside · a subscription over http' }, { id: 'AM17', label: 'A link from outside · step 3, the address hidden' },
       { id: 'AM11', label: 'A Routing link · the group’s name' }, { id: 'AM12', label: 'Step 4 · the subscription’s details' },
       { id: 'AM13', label: 'The provider’s menu · Details' }, { id: 'AM14', label: 'Details from the menu · choosing a TLS fingerprint' }, { id: 'AM21', label: 'Moving the subscription · confirmation' }, { id: 'AM22', label: 'Moving the subscription · a local address, refused' }, { id: 'AM23', label: 'Moving the subscription · it arrived over http' },
     ] },

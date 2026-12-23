@@ -1,4 +1,4 @@
-// Area: add | AM10–AM14, AM16, AM17, AM20–AM23 · Flow A on the phone around the stepper (K7), in the F6 sheet without ×: a
+// Area: add | AM10–AM14, AM16, AM17, AM20–AM23, AM36 · Flow A on the phone around the stepper (K7), in the F6 sheet without ×: a
 // glitch:// link opened from outside, a routing link that adds a rule group of the user's own, a subscription's
 // details after step 4 and behind Details in the provider's menu, and a provider moving a subscription to another
 // address. What these frames share with the desktop's is system/add-shared.jsx.
@@ -43,6 +43,7 @@ Object.assign(XP.screens, {
   AM14: () => <MobileServerHome sheet={<DetailsSheet select="open" />} />,
   AM20: () => <MobileHome sheet={<AddSheet><LinkConfirm kind="subscription" insecure /></AddSheet>} />,
   AM16: () => <MobileHome sheet={<AddSheet><LinkConfirm kind="server" /></AddSheet>} />,
+  AM36: () => <MobileHome sheet={<AddSheet><LinkConfirm kind="server" server={LINKED_UNVERIFIED} /></AddSheet>} />,
   AM21: () => <MobileServerHome sheet={<MoveSheet />} />,
   AM22: () => <MobileServerHome sheet={<MoveSheet refused />} />,
   AM23: () => <MobileServerHome sheet={<MoveSheet insecure />} />,

@@ -1,4 +1,4 @@
-// Area: tablet | TB1–TB17, TB20–TB33, TB37–TB39 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
+// Area: tablet | TB1–TB17, TB20–TB33, TB37–TB39, TB41 · The app on an Android tablet (flow B): Home in landscape at a finger's density, Settings and Info as a
 // list and its detail with the drawer for every sheet, the portrait home in the phone's shell and the small landscape.
 // Built from K36 and Home's TV parts (K33) at touch density. As on the TV, the choice in force is Example VPN's Auto;
 // connected, the tunnel runs through its node Amsterdam 1.
@@ -156,8 +156,8 @@ XP.screens.TB13 = () => (
 
 // TB14 Info › Logs: the K22 card in the lead; the tabs with the stream's actions, the toolbar on one line, the
 // phone's two-line rows across the main column.
-XP.screens.TB14 = () => (
-  <TabletInfo tab="logs" toolbar={<TabletLogsToolbar />}>
+const TabletInfoLogs = ({ connection }) => (
+  <TabletInfo tab="logs" toolbar={<TabletLogsToolbar />} connection={connection}>
     <PhoneRecordList>
       {[...SAMPLE_LOGS, ...SAMPLE_LOGS].map((r, i) => (
         <PhoneLogRow key={i} {...r} />
@@ -165,6 +165,11 @@ XP.screens.TB14 = () => (
     </PhoneRecordList>
   </TabletInfo>
 );
+
+XP.screens.TB14 = () => <TabletInfoLogs />;
+
+// TB41 (#933) TB14 on a server whose certificate is not checked: K8's mark in the card's Protocol row.
+XP.screens.TB41 = () => <TabletInfoLogs connection={CONNECTION_UNVERIFIED} />;
 
 // TB24 Info › Routing Inspector while a recording runs: the recording, Clear and Share at the tabs' line's end, where
 // Logs' pause, Clear and Share stand; the outcome tabs and the search on one line under it, as Logs' level and search.

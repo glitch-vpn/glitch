@@ -88,7 +88,7 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
     <>
       {selected && (
         <StripSlot>
-          <ProtocolLine transport={c.transport} network={c.network} />
+          <ProtocolLine transport={c.transport} network={c.network} unverified={c.unverified} />
         </StripSlot>
       )}
       <StripSlot gap={4}>
@@ -220,7 +220,7 @@ function ConnectionSummaryCard({ state = 'connected', connection = CONNECTION_SA
             </SummaryRow>
           )}
           <SummaryRow label="Protocol">
-            <ProtocolLine transport={c.transport} network={c.network} />
+            <ProtocolLine transport={c.transport} network={c.network} unverified={c.unverified} />
           </SummaryRow>
           <SummaryRow label="IPv4">{live ? <AddressValue value={c.ipv4} state={ipv4State} /> : NO_VALUE}</SummaryRow>
           <SummaryRow label="IPv6">{live ? <AddressValue value={c.ipv6} state={ipv6State} /> : NO_VALUE}</SummaryRow>

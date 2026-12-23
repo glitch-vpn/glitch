@@ -1,4 +1,4 @@
-// Area: info | IM1–IM8, IM15 · Connection info on the phone: the Info screen is the connection card and two link cards; Logs and the
+// Area: info | IM1–IM8, IM15, IM16 · Connection info on the phone: the Info screen is the connection card and two link cards; Logs and the
 // Routing Inspector are pushed screens, and a record's details and Share are F6 sheets. The Routing Inspector's
 // recording is I-phone-inspector.jsx.
 
@@ -7,14 +7,14 @@
 const INFO_PAGE_SCROLL = { overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' };
 
 // proxy: { mode } in a proxy mode, the card's header and first row (K22). links: the link rows' second lines (NavGroup).
-function InfoMain({ proxy, links }) {
+function InfoMain({ proxy, links, connection }) {
   return (
     <div style={FILL}>
       <MobileHeader />
       <div style={{ flex: 1, minHeight: 0, ...INFO_PAGE_SCROLL }}>
         <div style={{ boxSizing: 'border-box', padding: `var(--spacing-md) var(--spacing-md) calc(${MOBILE_NAV_AREA}px + var(--spacing-lg))`, display: 'flex', flexDirection: 'column', gap: 24 }}>
           <span style={{ ...T.display, color: 'var(--fg)' }}>Connection info</span>
-          <ConnectionSummaryCard proxy={proxy} />
+          <ConnectionSummaryCard proxy={proxy} connection={connection} />
           <NavGroup ids={['logs', 'inspector']} values={links} />
         </div>
       </div>
@@ -74,6 +74,7 @@ const PhoneInspector = ({ filter = 'all', selected = null, sheet, recording = 's
 Object.assign(XP.screens, {
   IM1: () => <InfoMain />,
   IM15: () => <InfoMain proxy={{ mode: 'proxy' }} />,
+  IM16: () => <InfoMain connection={CONNECTION_UNVERIFIED} />,
   IM2: () => <PhoneLogs />,
   IM3: () => <PhoneLogs selected={STATS_ROW} sheet={<LogDetails log={SAMPLE_LOGS[STATS_ROW]} container="sheet" />} />,
   IM4: () => <PhoneInspector />,

@@ -117,6 +117,17 @@ const LINKED = {
   },
 };
 
+// A link of the user's own server with a certificate of its own making: it turns the certificate check off (K8, #933).
+const LINKED_UNVERIFIED = {
+  name: 'Helsinki 2',
+  protocol: { transport: 'hysteria2', unverified: true },
+  settings: [
+    ['Address', '203.0.113.60:8443'],
+    ['SNI', 'www.example.com'],
+  ],
+  fingerprint: 'From the settings',
+};
+
 const MOVE_FROM = { host: 'https://sub.securenet.io/' };
 const MOVE_FROM_HTTP = { host: 'http://sub.securenet.io/' };
 const MOVE_TO = { host: 'https://sub.securenet.net/' };
@@ -194,6 +205,7 @@ Object.assign(window, {
   SAMPLE_THREE_LINKS,
   SAMPLE_DUPLICATE_LINK,
   LINKED,
+  LINKED_UNVERIFIED,
   MOVE_FROM,
   MOVE_FROM_HTTP,
   MOVE_TO,

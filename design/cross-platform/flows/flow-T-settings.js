@@ -1,4 +1,4 @@
-// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106, TV107, TV119, TV120, TV175 · Android TV, Settings, the
+// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106, TV107, TV119, TV120, TV174, TV175 · Android TV, Settings, the
 // diagnostics and Info: flow T's row of frames and their labels, drawn by screens/T-tv-settings.jsx.
 // The strings are the design's documentation.
 
@@ -13,6 +13,7 @@ const labels = {
   27: 'Settings, About — a plain list: versions to read, with no focus, then the Telegram group\'s address, also with no focus; Collect diagnostics and Open-source licences — rows with ›. D-pad: on Collect diagnostics, OK — diagnostics (TV37); ↓ — Open-source licences, OK — their screen (TV40, flow N); ← the sections',
   28: 'Diagnostics, step 3, the result — D-pad: «Send» in focus, OK — the «Send to another device» link (TV29); ← «Settings» in the bar; ↓ the list (scroll); Back or «Settings» — «Discard the report?»',
   31: 'Info — D-pad: the rows Logs and Routing Inspector — in the lead under the navigation, like the Settings sections; ↑↓ through them, OK opens; ↑ from Logs — navigation; card K22 in main does not take focus',
+  174: '#933 — TV31 on a server whose certificate is not checked: K8’s mark after the protocol in the K22 card, which takes no focus. D-pad: as TV31',
   175: '#934 — Settings › Connection, the D-pad on Share HWID with providers: K15’s row, on by default, between Start automatically and TLS fingerprint. D-pad: OK — toggle in place, the focus stays, no toast; ↑ — Start automatically; ↓ — TLS fingerprint; ← and Back — the sections',
   32: 'Logs, the D-pad has moved up into the bar — D-pad: focus on «Info» (OK = Back — to Info, focus on the Logs row); → Send (the device link, TV33); ↓ the level (←→ Off / Errors / Info / Debug), then the rows, scrolling. The screen opens with focus on the level',
   36: 'Routing Inspector — D-pad: the screen opens on the outcome tab in effect (All); ←→ the tabs, the list follows at once; ↓ the rows, scrolling; ↑ — the bar: «Info», → Send (the device link, with «Hide app names», as TV33); Back — Info',
@@ -42,11 +43,12 @@ const status = {
   TV106: 'approved 2026-12-01 B-0593', TV66: 'approved 2026-12-01 B-0593', TV39: 'approved 2026-12-01 B-0593',
   TV46: 'approved 2026-12-01 B-0593', TV47: 'approved 2026-12-01 B-0593', TV25: 'approved 2026-12-01 B-0593',
   TV107: 'approved 2026-12-01 B-0593', TV62: 'approved 2026-12-01 B-0593', TV44: 'approved 2026-12-01 B-0593',
+  TV174: 'approved 2026-12-23 #933',
   TV26: 'approved 2026-12-01 B-0593', TV27: 'approved 2026-12-01 B-0593',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
-  { name: 'Android TV · Settings, diagnostics and Info', size: '960 × 540', note: 'K35: a section is a plain list, the choice opens in place; the bar with the back button on the screens — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 93, 119, 120, 24, 106, 175, 66, 25, 107, 39, 46, 47, 60, 61, 67, 68, 62, 44, 26, 27, 37, 45, 48, 38, 28, 31, 32, 36].map(frame) },
+  { name: 'Android TV · Settings, diagnostics and Info', size: '960 × 540', note: 'K35: a section is a plain list, the choice opens in place; the bar with the back button on the screens — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 93, 119, 120, 24, 106, 175, 66, 25, 107, 39, 46, 47, 60, 61, 67, 68, 62, 44, 26, 27, 37, 45, 48, 38, 28, 31, 174, 32, 36].map(frame) },
 );

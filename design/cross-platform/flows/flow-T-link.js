@@ -1,4 +1,4 @@
-// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86, TV152–TV157 · Android TV, the device link and adding a config without a
+// Area: tv | TV18–TV22, TV29, TV30, TV33, TV49, TV69–TV72, TV84–TV86, TV152–TV157, TV173 · Android TV, the device link and adding a config without a
 // keyboard: flow T's row of frames and their labels, drawn by screens/T-tv-link.jsx.
 // The strings are the design's documentation.
 
@@ -13,6 +13,7 @@ const labels = {
   155: 'B-0670 (approved 2026-12-06) — the text of a config sent by Send to TV holds several server links: the same confirmation as TV152–TV154, the Server block became a list. Above the list an overline with the K10 count «7 servers» (the row is already there), it stays put while the list scrolls; a server row is F19: the name over the K8 protocol (with an unencrypted mark on socks), the address in code-s on the right, wrapping on tokens and not cut. No keys, UUIDs, passwords or link text: the room can see the screen. A fade at the bottom — there are rows further on. D-pad: focus on Add (OK — add every server and return to Home); ↓ the first row; ← «Home» in the bar; Back or «Home» — «Stop adding?», as TV21',
   156: 'B-0670 (approved 2026-12-06) — the D-pad went through the list to the last server: each row is a reading stop (a fill and a ring, OK does nothing), the list scrolls, holding the focused row above the fade; at the end the fade leaves, the count stays at the top. D-pad: ↑↓ the rows; ↑ from the first — Add; ← «Home» in the bar; Back or «Home» — «Stop adding?»',
   157: 'B-0675 (a proposal, second round) — TV155 with the security word in the K8 protocol line, on the longest cases: «vless reality xhttp» on a long name, «trojan tls httpupgrade», «vless tls ws», «vmess tls grpc» — the security word in the protocol’s colour, the transport in muted-fg; hysteria2 and ss with no word (the protocol itself sets the protection); VLESS with no TLS and no VLESS encryption («Office») — no word, with an unencrypted mark, like socks. No row is cut: beside the address (up to half the width) the protocol line has 250, the longest needs 158. The rules are on K8, the security word. D-pad: as TV155',
+  173: '#933 — TV86 with a link that turns the certificate check off: K8’s mark after the protocol, muted-fg. The mark takes no focus and OK on Add adds the server as any other. D-pad: as TV86',
   84: 'Subscription added, step 4 of K7 (B-0574) — two columns as in TV63: in the lead the K7 summary and the masked subscription address (no reveal and no copy, always in view, they do not take focus), in main the TV63 blocks (Updates, Routing profile, DNS), a Done button at the right edge of the bar (as Send on TV28). Rejected: one column in main with Done at the bottom — focus on Done took the summary and the address off the top of the screen, and the remote could not scroll back to them. D-pad: focus on Done (OK — Home); ← «Home» in the bar; ↓ Update, ↓ Interval (←→ select at once), ↓ Routing profile (a reading stop), ↓ DNS; Back — Home',
   85: 'An outside subscription link (B-0574) — the K7 confirmation for TV: in main a masked subscription line with no reveal and no copy (as on TV63: nowhere to copy to, the screen is the whole room; for http — a yellow frame and a warning), an Add button at the right edge of the bar. Until the screen has drawn, input is held, so a stray OK does not add the link. D-pad: focus on Add (OK — the subscription loads); ← «Home» in the bar; Back or «Home» — close without adding',
   86: 'An outside server link (B-0574) — the K7 confirmation for TV: in main only the Server block (no Connection and no TLS fingerprint — on TV that is a shared setting, TV66), as a reading stop when the fields are long; an Add button at the right edge of the bar, so Name and Address are in view from the top of the screen. D-pad: focus on Add (OK — add the server and return to Home); ↓ the Server block (a stop for reading and scrolling); ← «Home» in the bar; Back or «Home» — close without adding',
@@ -36,11 +37,11 @@ const status = {
   TV72: 'approved 2026-11-24 B-0473', TV84: 'approved 2026-11-27 B-0574', TV85: 'approved 2026-11-27 B-0574', TV86: 'approved 2026-11-27 B-0574',
   TV152: 'approved 2026-12-06 B-0648', TV153: 'approved 2026-12-06 B-0648', TV154: 'approved 2026-12-06 B-0648',
   TV155: 'approved 2026-12-06 B-0670', TV156: 'approved 2026-12-06 B-0670',
-  TV157: 'approved 2026-12-07 B-0675',
+  TV157: 'approved 2026-12-07 B-0675', TV173: 'approved 2026-12-23 #933',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
-  { name: 'Android TV · device link and add a config', size: '960 × 540', note: 'K34; the bar with the back button — K32.', w: '960px', h: '540px', r: '0px', frames: [18, 20, 49, 19, 71, 21, 152, 153, 154, 155, 156, 157, 84, 85, 86, 22, 69, 29, 72, 30, 70, 33].map(frame) },
+  { name: 'Android TV · device link and add a config', size: '960 × 540', note: 'K34; the bar with the back button — K32.', w: '960px', h: '540px', r: '0px', frames: [18, 20, 49, 19, 71, 21, 152, 153, 154, 155, 156, 157, 84, 85, 86, 173, 22, 69, 29, 72, 30, 70, 33].map(frame) },
 );

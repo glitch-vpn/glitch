@@ -131,15 +131,16 @@ const DETAILS_STATUS = {
 // `mode`: in a proxy mode (K15) the state at rest is K9's phrase, «Proxy not running».
 // `switching` (K9): the green dot and the session's values stay while the tunnel is up, and
 // the line, which holds the server's place while connected, names the one it goes to, `switchingTo`.
+// `session`: another session's `place` and `protocol` than the sample's.
 // `ipv6`: another exit address than the sample's; one longer than its cell takes a second line.
 // The copy button is 24 beside a label of 16: it takes 4 from the gap above it and 4 from the gap to the value, so the
 // addresses' cells are as tall as the others.
-function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'vpn', switchingTo, ipv6 = CONNECTED_DETAILS.ipv6 }) {
+function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'vpn', switchingTo, session = CONNECTED_DETAILS, ipv6 = CONNECTED_DETAILS.ipv6 }) {
   const connected = state === 'connected' || state === 'switching';
   const held = state === 'reconnecting';
   const holds = killSwitch && (state === 'disconnected' || state === 'error');
   const status = DETAILS_STATUS[state] || DETAILS_STATUS.disconnected;
-  const d = connected || held ? CONNECTED_DETAILS : {};
+  const d = connected || held ? { ...CONNECTED_DETAILS, ...session } : {};
   const cell = (label, value, { copy } = {}) => (
     <div style={{ minWidth: 152, marginTop: copy ? -4 : 0, display: 'flex', flexDirection: 'column', gap: copy ? 'var(--spacing-2xs)' : 'var(--spacing-xs)', alignItems: 'flex-start', color: 'var(--muted-fg)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2xs)' }}>
@@ -154,7 +155,7 @@ function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'v
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px var(--spacing-md)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', minWidth: 0 }}>
           <span style={{ width: 8, height: 8, borderRadius: 999, background: status.dot, opacity: 0.8, flexShrink: 0 }} />
-          <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{mode !== 'vpn' && state === 'disconnected' ? PROXY_NOT_RUNNING[mode] : state === 'switching' ? `${status.word} ${switchingTo}` : status.word}</span>
+          <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{mode !== 'vpn' && state === 'disconnected' ? PROXY_NOT_RUNNING[mode] : state === 'switching' ? `${status.word} ${switchingTo}` : state === 'connected' ? d.place : status.word}</span>
         </div>
         {holds && <KillSwitchNote />}
       </div>
