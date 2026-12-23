@@ -25,6 +25,7 @@ import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
+import 'autostart_block.dart';
 import 'notifications_section.dart';
 import 'balancer_strategy_panel.dart';
 import '../application/connection_mode_focus.dart';
@@ -258,7 +259,8 @@ class _GeneralTab extends ConsumerWidget {
             const ReduceMotionRow(),
           ],
         ),
-        if (supportsWindowsTray) const _WindowAndTraySettings(),
+        if (supportsWindowsTray)
+          _WindowAndTraySettings(connectOnLaunch: preferences.connectOnLaunch),
         ...notificationsSection(context, ref),
       ],
     );
@@ -267,7 +269,9 @@ class _GeneralTab extends ConsumerWidget {
 
 /// NS22's separate block in Windows Settings › General.
 class _WindowAndTraySettings extends ConsumerWidget {
-  const _WindowAndTraySettings();
+  const _WindowAndTraySettings({required this.connectOnLaunch});
+
+  final bool connectOnLaunch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -326,6 +330,7 @@ class _WindowAndTraySettings extends ConsumerWidget {
                       );
                     },
           ),
+        ConnectOnLaunchRow(enabled: connectOnLaunch),
       ],
     );
   }

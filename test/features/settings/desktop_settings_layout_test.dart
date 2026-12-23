@@ -23,6 +23,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
+import '../../support/settings_host.dart';
 
 final _labels = AppLocale.en.buildSync();
 
@@ -168,6 +169,36 @@ void main() {
       expect(valueOf(signIn), isTrue);
     },
   );
+
+  for (final mode in [ShellMode.desktopSimple, ShellMode.desktopAdvanced]) {
+    testWidgets(
+      'Windows General toggles Connect on launch in ${mode.name}',
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+      (tester) async {
+        final settings = SettingsRepository(db);
+        await settings.setDesktopAdvanced(mode == ShellMode.desktopAdvanced);
+        await pumpScreen(
+          tester,
+          const SettingsScreen(),
+          mode: mode,
+          overrides: settingsStoreOverrides(db, repository: settings),
+          // Keep the preferences stream live across both writes.
+          settle: false,
+          tickersEnabled: true,
+        );
+        await pumpFrames(tester);
+
+        final connect = find.text(_labels.settings.connectOnLaunch);
+        expect(connect, findsOneWidget);
+        await tester.ensureVisible(connect);
+        for (final enabled in [true, false]) {
+          await tester.tap(connect);
+          await pumpFrames(tester);
+          expect((await settings.read()).connectOnLaunch, enabled);
+        }
+      },
+    );
+  }
 
   testWidgets('Android General has no Windows tray rows', (tester) async {
     await pumpSettings(tester, ShellMode.mobile);

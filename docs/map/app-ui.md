@@ -834,9 +834,11 @@ components and the containers, and this file does not repeat them.
   `showBalancerStrategyPanel` (NP30, NM40): the F12 drawer or the F6 sheet without ×, titled «Xray balancer» or
   «Mihomo balancer», the engine's strategies as `StandardChoiceRow`s. A pick writes through `chooseBalancerStrategy`
   and closes, with no Save.
-- Windows General has K49's separate F19 block (NS22) after the appearance rows and before
-  Announcements, in both desktop shells. The switches read their values from Windows
-  (`windowsTrayPreferencesProvider`); phone, tablet and TV do not draw them.
+- Windows General has a separate F19 block after the appearance rows and before Notifications
+  in both desktop shells (K49, K51, NS22). Minimize to tray on close and Launch at sign-in read
+  from Windows (`windowsTrayPreferencesProvider`). Directly below, `ConnectOnLaunchRow` shares
+  the phone and tablet's `connectOnLaunch` preference, off by default. A portable copy keeps it
+  in its own database. Launch at sign-in alone opens Glitch in the tray without connecting.
 - Connection mode (K15, NS12, NS13, NS30, NS31, NS35, NP35, NP43, NP44, NM48–NM50, NM63–NM65, NS36, TB19, TB40) is the first block of Connection on the
   desktop, both depths, and on the phone and the tablet (`ConnectionModeBlock`), whose segments stand under the label on
   the phone and end the row elsewhere. The television offers the VPN alone and does not draw it. The segments are VPN and

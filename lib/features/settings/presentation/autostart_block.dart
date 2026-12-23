@@ -22,6 +22,20 @@ import 'autostart_needs.dart';
 import 'setting_toggle_row.dart';
 import 'system_state_rows.dart';
 
+class ConnectOnLaunchRow extends StatelessWidget {
+  const ConnectOnLaunchRow({required this.enabled, super.key});
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => SettingToggleRow(
+    icon: context.tokens.icons.connectOnLaunch,
+    label: context.t.settings.connectOnLaunch,
+    value: enabled,
+    write: (repository) => repository.setConnectOnLaunch(!enabled),
+  );
+}
+
 /// K51's switches and VPN access. A missing notification permission also
 /// appears here on the phone, where the update link lands (GM8).
 class AutostartBlock extends ConsumerWidget {
@@ -45,14 +59,7 @@ class AutostartBlock extends ConsumerWidget {
 
     return GlitchSettingsGroup(
       children: [
-        SettingToggleRow(
-          icon: icons.connectOnLaunch,
-          label: labels.connectOnLaunch,
-          value: preferences.connectOnLaunch,
-          write:
-              (repository) =>
-                  repository.setConnectOnLaunch(!preferences.connectOnLaunch),
-        ),
+        ConnectOnLaunchRow(enabled: preferences.connectOnLaunch),
         _StartAutomaticallyRow(on: on),
         if (notifications != null &&
             !notifications.pending &&
