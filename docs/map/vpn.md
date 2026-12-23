@@ -303,7 +303,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   the reason (`engineRefusalKindOf`) and carries the reason redacted with the hosts and proxy names of
   the last connect, and the engine that connect chose (null for a session older than the process). A
   start the core accepts and then refuses throws nothing: the reason arrives on the status stream
-  alone, and the shell toasts it by its kind (`failure_text.dart`), logging the kind only.
+  alone, and the shell toasts it by its kind (`failure_text.dart`), logging the kind only. A toast that says why there is
+  no session goes once one is connected (`ConnectFailure.endsOnceConnected`, `dismissEndedConnectFailures`).
 - `VpnConnEvent` carries the source address and is not scrubbed by the core. Screens draw `VpnLog` and
   `VpnConnEvent` as they are; Share and Copy JSON take only `SharedLogLine` and `SharedConnection`,
   which `RecordRedactor` (`record_redaction.dart`) makes, bar the `ReceivedLogLine` of a report a TV sent, which is that TV's own redaction read back, its constructor spelling out each unsafe character of the received text so no instance holds a raw one: the source is dropped, a stored server's
