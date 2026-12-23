@@ -44,6 +44,7 @@ class _FakePipeline implements GeoPipeline {
   onRefresh;
   final Future<void>? gate;
   int calls = 0;
+  final asked = <String>[];
   final owners = <UpdateOwner>[];
 
   @override
@@ -67,6 +68,7 @@ class _FakePipeline implements GeoPipeline {
     required UpdateOwner owner,
   }) async {
     calls++;
+    asked.add(url);
     owners.add(owner);
     publish(url, const GeoTransfer(received: 0));
     try {
@@ -101,6 +103,9 @@ class _FakePipeline implements GeoPipeline {
   @override
   Future<void> pruneStale({String? keep, bool Function()? stillCurrent}) =>
       throw UnimplementedError();
+
+  @override
+  Future<GeoSource?> heldSource(String url) => throw UnimplementedError();
 
   @override
   Future<GeoHold> settleHeld(
@@ -146,7 +151,7 @@ void main() {
     expect(state.geoip.url, defaultGeoipUrl);
     expect(state.geoip.fetchedAt, isNull);
     expect(state.geoip.bytes, isNull);
-    expect(state.geoip.download, isNull);
+    expect(state.geoip.download.coming, isFalse);
   });
 
   test('a source cut down to nothing reports the size of the file at its '
@@ -261,14 +266,14 @@ void main() {
 
       final pending = container.read(args.notifier).refresh(GeoTagKind.ip);
       await Future<void>.delayed(Duration.zero);
-      expect(container.read(args).value!.geoip.download, isNotNull);
+      expect(container.read(args).value!.geoip.download.coming, isTrue);
 
       gate.complete();
       final outcome = await pending;
 
       expect(outcome, isA<Ok<void, KillSwitchHolding>>());
       final settled = container.read(args).value!;
-      expect(settled.geoip.download, isNull);
+      expect(settled.geoip.download.coming, isFalse);
       expect(settled.geoip.fetchedAt!.isAtSameMomentAs(landed), isTrue);
       expect(settled.geoip.bytes, 1);
       expect(pipeline.calls, 1);
@@ -304,14 +309,14 @@ void main() {
     final pending = container.read(args.notifier).refresh(GeoTagKind.ip);
     await Future<void>.delayed(Duration.zero);
 
-    final download = container.read(args).value!.geoip.download;
+    final download = container.read(args).value!.geoip.download.transfer;
     expect(download, isNotNull);
     expect(download!.received, 20);
     expect(download.total, 32);
 
     gate.complete();
     await pending;
-    expect(container.read(args).value!.geoip.download, isNull);
+    expect(container.read(args).value!.geoip.download.coming, isFalse);
   });
 
   group('a refresh the user asks for', () {
@@ -368,6 +373,45 @@ void main() {
       expect(await ownersOfRefreshIn(groupId), [const UserOwner()]);
     });
 
+    test('takes the default group\'s file for a group that names none, as the '
+        'user\'s own', () async {
+      valueOf(
+        await RuleRepository(
+          db,
+        ).setUserGeoUrls(geoipUrl: url, geositeUrl: null),
+      );
+      final providerId = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      final groupId = await db
+          .into(db.ruleGroups)
+          .insert(RuleGroupsCompanion.insert(providerId: Value(providerId)));
+      final pipeline = _FakePipeline(const Ok(GeoNotModified(1)));
+      final container = makeContainer(
+        db,
+        overrides: [geoPipelineProvider.overrideWithValue(pipeline)],
+      );
+      final args = geoSettingsControllerProvider(
+        groupId: groupId,
+        geoipUrl: null,
+        geositeUrl: null,
+      );
+      container.listen(args, (_, _) {});
+      final card = (await container.read(args.future)).geoip;
+      expect(card.url, url);
+      expect(card.inherited, isTrue);
+
+      await container.read(args.notifier).refresh(GeoTagKind.ip);
+
+      expect(pipeline.asked, [url]);
+      expect(pipeline.owners, [const UserOwner()]);
+    });
+
     test('downloads nothing for a group that is gone', () async {
       expect(await ownersOfRefreshIn(999), isEmpty);
     });
@@ -392,19 +436,19 @@ void main() {
       await container.read(args.future);
 
       await pipeline.publishAndSettle(geoipUrl, const GeoTransfer(received: 0));
-      expect(container.read(args).value!.geoip.download!.received, 0);
+      expect(container.read(args).value!.geoip.download.transfer!.received, 0);
 
       await pipeline.publishAndSettle(
         geoipUrl,
         const GeoTransfer(received: 12, total: 48),
       );
-      final download = container.read(args).value!.geoip.download!;
+      final download = container.read(args).value!.geoip.download.transfer!;
       expect(download.received, 12);
       expect(download.total, 48);
-      expect(container.read(args).value!.geosite.download, isNull);
+      expect(container.read(args).value!.geosite.download.coming, isFalse);
 
       await pipeline.publishAndSettle(geoipUrl, null);
-      expect(container.read(args).value!.geoip.download, isNull);
+      expect(container.read(args).value!.geoip.download.coming, isFalse);
     });
 
     test('reads the source again when it ends, for its new date and '
@@ -424,7 +468,7 @@ void main() {
       await pipeline.publishAndSettle(geoipUrl, null);
 
       final card = container.read(args).value!.geoip;
-      expect(card.download, isNull);
+      expect(card.download.coming, isFalse);
       expect(card.fetchedAt!.isAtSameMomentAs(landed), isTrue);
       expect(card.bytes, 1);
     });
@@ -439,9 +483,9 @@ void main() {
 
       final state = await container.read(args.future);
 
-      expect(state.geosite.download!.received, 7);
-      expect(state.geosite.download!.total, isNull);
-      expect(state.geoip.download, isNull);
+      expect(state.geosite.download.transfer!.received, 7);
+      expect(state.geosite.download.transfer!.total, isNull);
+      expect(state.geoip.download.coming, isFalse);
     });
 
     test('drops a tap on the card instead of queueing behind it', () async {
@@ -463,7 +507,7 @@ void main() {
 
       expect(outcome, isA<Ok<void, KillSwitchHolding>>());
       expect(pipeline.calls, 0);
-      expect(container.read(args).value!.geoip.download!.received, 3);
+      expect(container.read(args).value!.geoip.download.transfer!.received, 3);
     });
   });
 
@@ -497,7 +541,7 @@ void main() {
       final pending = container.read(args.notifier).refresh(GeoTagKind.ip);
       await Future<void>.delayed(Duration.zero);
 
-      final download = container.read(args).value!.geoip.download;
+      final download = container.read(args).value!.geoip.download.transfer;
       expect(download!.received, 8);
       expect(download.total, isNull);
 
@@ -534,10 +578,10 @@ void main() {
 
       expect(outcome, isA<Ok<void, KillSwitchHolding>>());
       expect(
-        container.read(args).value!.geoip.failure,
+        container.read(args).value!.geoip.download.failure,
         isA<GeoRefreshTooLarge>(),
       );
-      expect(container.read(args).value!.geoip.download, isNull);
+      expect(container.read(args).value!.geoip.download.coming, isFalse);
     },
   );
 

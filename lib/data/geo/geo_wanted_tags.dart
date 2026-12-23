@@ -33,14 +33,18 @@ Map<String, Set<String>> geoTagsWantedByUrl(
 }
 
 /// The address a group's `geoip:` or `geosite:` rules read: its own, else the
-/// one the default group of [allGroups] names, else the built-in one.
+/// [inheritedGeoAddress].
 String Function(RuleGroup group, RuleKind kind) geoAddresses(
   Iterable<RuleGroup> allGroups,
-) {
+) =>
+    (group, kind) =>
+        _named(_urlOf(group, kind)) ?? inheritedGeoAddress(allGroups, kind);
+
+/// The address a group that names none reads: the one the default group of
+/// [allGroups] names, else the built-in one.
+String inheritedGeoAddress(Iterable<RuleGroup> allGroups, RuleKind kind) {
   final shared = allGroups.where((group) => group.isDefault).firstOrNull;
-  return (group, kind) =>
-      _named(_urlOf(group, kind)) ??
-      _named(shared == null ? null : _urlOf(shared, kind)) ??
+  return _named(shared == null ? null : _urlOf(shared, kind)) ??
       (kind == RuleKind.geoip ? defaultGeoipUrl : defaultGeositeUrl);
 }
 

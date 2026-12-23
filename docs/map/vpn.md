@@ -1009,11 +1009,11 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   `geoFileWaitsProvider` (`GeoFileWaits`) reads it for the rules: which wait for a file (`waitsForGeoFile`, the verdict
   `geoTagPresent` still null), and what one, several or a whole group say. A screen watches that and starts no watcher of its own.
 - **The held file follows the rules.** `GeoGroupFetcher.watchRules` (held by the refresh scheduler while it runs) settles
-  every group's addresses at start and settles an address again when its wanted categories, kind, owner or dial permission change (a failed download is retried on the scheduler's tick or a provider refresh, not on the next write; the
-  tick takes a held file that lacks a category a rule reads without waiting for the twelve hours). A change to what the
-  user's own groups read goes at once, past a file that was no geo list; the start and a provider's new rules wait for the
+  every group's addresses at start and settles an address again when its wanted categories, kind, owner or dial permission change or a rule starts to wait for it (a failed download is retried on the scheduler's tick or a provider refresh, not on the next write; the
+  tick takes a held file that lacks a category a rule reads without waiting for the twelve hours). A rule the user
+  adds or changes goes at once, past a file that was no geo list and though another group already waits for the same category; the start and a provider's new rules wait for the
   network the user allows, and an address whose download did not come through is left alone by the schedule for an hour
-  (`geoUnreachableInterval`): `GeoPipeline.settleHeld`
+  (`geoUnreachableInterval`). Both are asked before each file of a batch. `GeoPipeline.settleHeld`
   cuts a code no rule reads any more out of the held file in place, with no network, and reports
   `needsDownload` when a code a rule reads is not held, the address was never fetched, or a file
   refused for size is under the ceiling now; an address a rule reads is then downloaded (a provider's address
@@ -1021,6 +1021,8 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   what cuts a file held whole and fetches a row refused below the ceiling. `validateGeoRules` reads a listed code the held file lacks as `GeoRuleStatus.notHeld`,
   recorded on the rule like an unfetched file (unverified), not as a missing tag.
   A group naming no address reads the default group's, else the built-in one, and that address is settled too.
+  A source whose bytes are gone from the cache is forgotten where it is met (`GeoPipeline.heldSource`: a settle, a tick, a
+  connect), so its rules wait for the file and it is fetched again.
   A code still waiting at connect counts as a file without the tag: a user's `block` or `proxy` rule on it
   refuses the connect (`GeoTagWaiting`), a `direct` or provider rule is left out and named in
   `ruleSupport` (`GeoFileSlice.waiting`), and the shell is warned.

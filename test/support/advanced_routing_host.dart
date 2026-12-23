@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
@@ -563,24 +564,23 @@ List<ProviderWithServers> sampleProviders() => [
 /// The default group's geo files in the states K17 draws: the built-in address
 /// as a placeholder with [geoipDownload] running, and an address of the user's
 /// own whose last download failed. Work's are read-only, one loaded and one not.
-GeoSettingsState _geoState(int groupId, {GeoDownload? geoipDownload}) =>
+GeoSettingsState _geoState(int groupId, {GeoTransfer? geoipDownload}) =>
     switch (groupId) {
       1 => GeoSettingsState(
         geoip: GeoSourceView(
           url: defaultGeoipUrl,
-          builtIn: true,
+          inherited: true,
           fetchedAt: null,
           bytes: null,
           refusedTooLarge: false,
-          download: geoipDownload,
+          download: GeoDownloadState(transfer: geoipDownload),
         ),
         geosite: const GeoSourceView(
           url: 'https://cdn.example.com/geosite.dat',
           fetchedAt: null,
           bytes: null,
           refusedTooLarge: false,
-          download: null,
-          failure: GeoRefreshUnreachable(),
+          download: GeoDownloadState(failure: GeoRefreshUnreachable()),
         ),
       ),
       _ => GeoSettingsState(
@@ -589,14 +589,12 @@ GeoSettingsState _geoState(int groupId, {GeoDownload? geoipDownload}) =>
           fetchedAt: DateTime(2026, 8, 2, 14, 1),
           bytes: 32 * 1024 * 1024,
           refusedTooLarge: false,
-          download: null,
         ),
         geosite: const GeoSourceView(
           url: defaultGeositeUrl,
           fetchedAt: null,
           bytes: null,
           refusedTooLarge: false,
-          download: null,
         ),
       ),
     };
@@ -614,7 +612,7 @@ List<Override> advancedRoutingOverrides({
   EngineMode engineMode = EngineMode.auto,
 
   /// A download of the default group's geoip file.
-  GeoDownload? geoipDownload,
+  GeoTransfer? geoipDownload,
 }) => [
   profileFilesProvider.overrideWithValue(files ?? FakeProfileFiles()),
   ruleRepositoryProvider.overrideWithValue(repository),

@@ -8,9 +8,12 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_blob_store.dart';
+import 'package:glitch/data/geo/geo_file_tags.dart';
+import 'package:glitch/data/geo/geo_file_waits.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/geo/geo_transport.dart';
 import 'package:glitch/data/net/update_routes.dart';
@@ -18,6 +21,7 @@ import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
 
 import 'package:glitch/data/sources/rule_content.dart';
+import 'package:path/path.dart' as p;
 
 import '../../support/geo_dat_fixtures.dart';
 import '../../support/geo_stack.dart';
@@ -306,7 +310,7 @@ void main() {
         serve();
         windowsAutomaticTrafficAllowed = false;
         start();
-        stack.groupFetcher.scheduleDefaultGroup(onlyDue: true);
+        stack.groupFetcher.scheduleUserGroups();
         await settle();
         expect(server.requests, isEmpty);
         expect(
@@ -317,7 +321,7 @@ void main() {
         await watching!.cancel();
         windowsAutomaticTrafficAllowed = true;
         start();
-        stack.groupFetcher.scheduleDefaultGroup(onlyDue: true);
+        stack.groupFetcher.scheduleUserGroups();
         await settle();
         expect(server.requests, hasLength(1));
         expect(await heldTags(), {'ru'});
@@ -375,6 +379,53 @@ void main() {
 
         expect(server.requests, hasLength(1));
         expect(await heldTags(), {'ru'});
+      },
+    );
+
+    test('a file whose bytes are gone is waited for and fetched '
+        'again', () async {
+      await read('ru');
+      serve();
+      start();
+      await settle();
+      await watching!.cancel();
+      server.requests.clear();
+      await Directory(p.join(stack.cache.path, 'geo')).delete(recursive: true);
+
+      windowsAutomaticTrafficAllowed = false;
+      start();
+      await settle();
+      final rule = (await harness.rules.loadGroups()).single.rules.single;
+      expect(waitsForGeoFile(rule), isTrue);
+      expect(server.requests, isEmpty);
+
+      windowsAutomaticTrafficAllowed = true;
+      serve();
+      stack.groupFetcher.scheduleUserGroups();
+      await settle();
+      expect(server.requests, hasLength(1));
+      expect(await heldBytes(), datOf([record('ru', entries: 4)]));
+    });
+
+    test(
+      'a connect that finds the bytes gone leaves the rule waiting',
+      () async {
+        await read('ru');
+        serve();
+        await fetch();
+        await Directory(
+          p.join(stack.cache.path, 'geo'),
+        ).delete(recursive: true);
+
+        final built = await stack.pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(url: url.toString(), tags: const {'ru'}),
+          ],
+        );
+
+        expect(built, isA<Err<GeoAssets, GeoPipelineFailure>>());
+        final rule = (await harness.rules.loadGroups()).single.rules.single;
+        expect(waitsForGeoFile(rule), isTrue);
       },
     );
 

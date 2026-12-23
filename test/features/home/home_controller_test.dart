@@ -271,6 +271,9 @@ class _FakeGeoPipeline implements GeoPipeline {
   final keptVersions = <String?>[];
 
   @override
+  Future<GeoSource?> heldSource(String url) => throw UnimplementedError();
+
+  @override
   Future<GeoHold> settleHeld(
     String url,
     GeoTagKind kind, {

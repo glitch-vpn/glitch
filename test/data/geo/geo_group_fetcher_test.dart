@@ -71,27 +71,28 @@ void main() {
     ),
   );
 
+  /// A provider whose group names no address of its own.
+  Future<void> addProviderReadingRussia() async => valueOf(
+    await harness.rules.replaceProviderGroup(
+      await harness.create(),
+      const RuleGroupContent(
+        rules: [
+          RuleSpec(
+            kind: RuleKind.geoip,
+            value: 'ru',
+            outcome: RuleOutcome.direct,
+          ),
+        ],
+      ),
+    ),
+  );
+
   Future<void> settleWatch() async {
     for (var round = 0; round < 5; round++) {
       await Future<void>.delayed(const Duration(milliseconds: 40));
       await fetcher.idle;
     }
   }
-
-  test('a group the user switched off is fetched like any other', () async {
-    final server = await userGeoServer();
-    valueOf(
-      await harness.rules.setGroupEnabled(
-        await harness.rules.defaultGroupId(),
-        false,
-      ),
-    );
-
-    fetcher.scheduleDefaultGroup();
-    await fetcher.idle;
-
-    expect(server.requests, isNotEmpty);
-  });
 
   test(
     'a group made from a link dials nothing the link would be refused',
@@ -101,7 +102,7 @@ void main() {
         ScriptedResponse(status: 200, body: geoip, headers: const {}),
       );
       final db = harness.db;
-      await db
+      final groupId = await db
           .into(db.ruleGroups)
           .insert(
             RuleGroupsCompanion.insert(
@@ -109,8 +110,16 @@ void main() {
               geoipUrl: Value(server.url('/geoip.dat').toString()),
             ),
           );
+      valueOf(
+        await harness.rules.addRule(
+          groupId: groupId,
+          kind: RuleKind.geoip,
+          value: 'ru',
+          outcome: RuleOutcome.direct,
+        ),
+      );
 
-      fetcher.scheduleImportedGroups();
+      fetcher.scheduleUserGroups();
       await fetcher.idle;
 
       expect(server.requests, isEmpty);
@@ -119,9 +128,9 @@ void main() {
 
   test('an address the user typed stays dialled whatever it is', () async {
     final server = await userGeoServer();
+    await addUserRule(RuleKind.geoip, 'ru');
 
-    fetcher.scheduleImportedGroups();
-    fetcher.scheduleDefaultGroup();
+    fetcher.scheduleUserGroups();
     await fetcher.idle;
 
     expect(server.requests, hasLength(1));
@@ -130,16 +139,16 @@ void main() {
   test('a file checked within the interval is left to the next tick', () async {
     final server = await userGeoServer();
     await addUserRule(RuleKind.geoip, 'ru');
-    fetcher.scheduleDefaultGroup(onlyDue: true);
+    fetcher.scheduleUserGroups();
     await fetcher.idle;
     expect(server.requests, hasLength(1));
 
-    fetcher.scheduleDefaultGroup(onlyDue: true);
+    fetcher.scheduleUserGroups();
     await fetcher.idle;
     expect(server.requests, hasLength(1));
 
     harness.now = harness.now.add(geoRecheckInterval);
-    fetcher.scheduleDefaultGroup(onlyDue: true);
+    fetcher.scheduleUserGroups();
     await fetcher.idle;
     expect(server.requests.length, greaterThan(1));
   });
@@ -150,7 +159,7 @@ void main() {
     setUp(() async {
       server = await userGeoServer();
       await addUserRule(RuleKind.geoip, 'ru');
-      fetcher.scheduleDefaultGroup(onlyDue: true);
+      fetcher.scheduleUserGroups();
       await fetcher.idle;
       server.requests.clear();
     });
@@ -161,7 +170,7 @@ void main() {
     };
 
     Future<void> tick() async {
-      fetcher.scheduleDefaultGroup(onlyDue: true);
+      fetcher.scheduleUserGroups();
       await fetcher.idle;
     }
 
@@ -234,7 +243,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 40));
         await fresh.idle;
       }
-      fresh.scheduleDefaultGroup(onlyDue: true);
+      fresh.scheduleUserGroups();
       await fresh.idle;
     }
 
@@ -284,25 +293,74 @@ void main() {
       await addUserRule(RuleKind.geoip, 'ru');
       backgroundOpen = false;
 
-      fetcher.scheduleDefaultGroup(onlyDue: true);
+      fetcher.scheduleUserGroups();
       await fetcher.idle;
       expect(server.requests, isEmpty);
 
       backgroundOpen = true;
-      fetcher.scheduleDefaultGroup(onlyDue: true);
+      fetcher.scheduleUserGroups();
       await fetcher.idle;
       expect(server.requests, hasLength(1));
     });
 
-    test('a download the user started never waits', () async {
-      final server = await userGeoServer();
+    test('a file whose turn comes on another network waits', () async {
+      final pipeline = _RecordingPipeline()..gate = Completer<void>();
+      final ticking = GeoGroupFetcher(
+        pipeline: pipeline,
+        rules: harness.rules,
+        geo: geo,
+        nowUtc: () => harness.now,
+        backgroundAllowed: () async => backgroundOpen,
+      );
+      await addUserRule(RuleKind.geoip, 'ru');
+      await addUserRule(RuleKind.geosite, 'ru');
+
+      ticking.scheduleUserGroups();
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(pipeline.refreshed, [defaultGeoipUrl]);
       backgroundOpen = false;
+      pipeline.gate!.complete();
+      await ticking.idle;
 
-      fetcher.scheduleDefaultGroup();
-      await fetcher.idle;
-
-      expect(server.requests, hasLength(1));
+      expect(pipeline.refreshed, [defaultGeoipUrl]);
     });
+  });
+
+  test('two groups that name one address fetch it once', () async {
+    const url = 'https://shared.example.com/geoip.dat';
+    final pipeline = _RecordingPipeline();
+    final ticking = GeoGroupFetcher(
+      pipeline: pipeline,
+      rules: harness.rules,
+      geo: geo,
+      nowUtc: () => harness.now,
+    );
+    valueOf(
+      await harness.rules.setUserGeoUrls(geoipUrl: url, geositeUrl: null),
+    );
+    final db = harness.db;
+    final linked = await db
+        .into(db.ruleGroups)
+        .insert(
+          RuleGroupsCompanion.insert(
+            name: const Value('Linked'),
+            geoipUrl: const Value(url),
+          ),
+        );
+    await addUserRule(RuleKind.geoip, 'ru');
+    valueOf(
+      await harness.rules.addRule(
+        groupId: linked,
+        kind: RuleKind.geoip,
+        value: 'us',
+        outcome: RuleOutcome.direct,
+      ),
+    );
+
+    ticking.scheduleUserGroups();
+    await ticking.idle;
+
+    expect(pipeline.refreshed, [url]);
   });
 
   group('watching the rules with background downloads off', () {
@@ -366,7 +424,7 @@ void main() {
     setUp(() async {
       server = await userGeoServer(answer: ScriptedResponse.empty(500));
       await addUserRule(RuleKind.geoip, 'ru');
-      fetcher.scheduleDefaultGroup(onlyDue: true);
+      fetcher.scheduleUserGroups();
       await fetcher.idle;
       server.requests.clear();
       server.script(
@@ -376,12 +434,12 @@ void main() {
 
     test('is left alone by the ticks for an hour', () async {
       harness.now = harness.now.add(const Duration(minutes: 45));
-      fetcher.scheduleDefaultGroup(onlyDue: true);
+      fetcher.scheduleUserGroups();
       await fetcher.idle;
       expect(server.requests, isEmpty);
 
       harness.now = harness.now.add(const Duration(minutes: 15));
-      fetcher.scheduleDefaultGroup(onlyDue: true);
+      fetcher.scheduleUserGroups();
       await fetcher.idle;
       expect(server.requests, hasLength(1));
     });
@@ -423,6 +481,57 @@ void main() {
     await settleWatch();
 
     expect(server.requests.length, greaterThan(asked));
+  });
+
+  test('a rule turned off and on fetches again a file another group still '
+      'waits for', () async {
+    final server = await userGeoServer(answer: ScriptedResponse.empty(500));
+    await addProviderReadingRussia();
+    final watching = fetcher.watchRules();
+    addTearDown(watching.cancel);
+    await addUserRule(RuleKind.geoip, 'ru');
+    await settleWatch();
+    server.requests.clear();
+
+    final own = (await harness.rules.loadGroups()).firstWhere(
+      (entry) => entry.group.isDefault,
+    );
+    valueOf(await harness.rules.deleteRule(own.rules.single.id));
+    await settleWatch();
+    expect(server.requests, isEmpty);
+    await addUserRule(RuleKind.geoip, 'ru');
+    await settleWatch();
+
+    expect(server.requests, hasLength(1));
+  });
+
+  test('an address the user changes fetches its own file and no '
+      'other', () async {
+    final pipeline = _RecordingPipeline();
+    final watched = GeoGroupFetcher(
+      pipeline: pipeline,
+      rules: harness.rules,
+      geo: geo,
+      nowUtc: () => harness.now,
+      backgroundAllowed: () async => false,
+    );
+    await addUserRule(RuleKind.geoip, 'ru');
+    final watching = watched.watchRules();
+    addTearDown(watching.cancel);
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    await watched.idle;
+    expect(pipeline.refreshed, isEmpty);
+
+    valueOf(
+      await harness.rules.setUserGeoUrls(
+        geoipUrl: 'https://user.example.com/geoip.dat',
+        geositeUrl: defaultGeositeUrl,
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    await watched.idle;
+
+    expect(pipeline.refreshed, ['https://user.example.com/geoip.dat']);
   });
 
   test('a category a provider\'s refresh brings waits for the network the '
@@ -486,7 +595,7 @@ void main() {
     test('fetches at once a file that was no geo list', () async {
       final server = await userGeoServer(answer: notAGeoList);
       await addUserRule(RuleKind.geoip, 'ru');
-      fetcher.scheduleDefaultGroup(onlyDue: true);
+      fetcher.scheduleUserGroups();
       await fetcher.idle;
       final url = server.url('/geoip.dat').toString();
       expect(stack.pipeline.downloads.of(url).failure, isNotNull);
@@ -512,14 +621,16 @@ void main() {
 
   test('a failed fetch keeps the file already held', () async {
     final server = await userGeoServer();
-    fetcher.scheduleDefaultGroup();
+    await addUserRule(RuleKind.geoip, 'ru');
+    fetcher.scheduleUserGroups();
     await fetcher.idle;
     final held = (await geo.sources()).single.sha256;
     expect(held, isNotNull);
 
     server.script(ScriptedResponse.empty(500));
     server.script(ScriptedResponse.empty(500));
-    fetcher.scheduleDefaultGroup();
+    harness.now = harness.now.add(geoRecheckInterval);
+    fetcher.scheduleUserGroups();
     await fetcher.idle;
 
     expect((await geo.sources()).single.sha256, held);
@@ -593,19 +704,30 @@ void main() {
       expect(pipeline.owners, {providerGeoip: ProviderOwner(providerId)});
     });
 
-    test('are the user\'s for the addresses the user typed', () async {
-      recording.scheduleDefaultGroup();
-      await recording.idle;
+    test(
+      'are the user\'s for the addresses the user typed and for a group made '
+      'from a link',
+      () async {
+        for (final url in [userGeoip, linkedGeoip]) {
+          valueOf(
+            await harness.rules.addRule(
+              groupId: await groupNaming(url),
+              kind: RuleKind.geoip,
+              value: 'ru',
+              outcome: RuleOutcome.direct,
+            ),
+          );
+        }
 
-      expect(pipeline.owners, {userGeoip: const UserOwner()});
-    });
+        recording.scheduleUserGroups();
+        await recording.idle;
 
-    test('are the user\'s for a group made from a link', () async {
-      recording.scheduleImportedGroups();
-      await recording.idle;
-
-      expect(pipeline.owners, {linkedGeoip: const UserOwner()});
-    });
+        expect(pipeline.owners, {
+          userGeoip: const UserOwner(),
+          linkedGeoip: const UserOwner(),
+        });
+      },
+    );
 
     test('are the group\'s own while the rules are watched', () async {
       for (final url in [providerGeoip, linkedGeoip, userGeoip]) {
@@ -688,7 +810,7 @@ void main() {
           'it', () async {
         await addUserRule(RuleKind.geosite, 'category-ads-all');
 
-        ticking.scheduleDefaultGroup(onlyDue: true);
+        ticking.scheduleUserGroups();
         await ticking.idle;
 
         expect(pipeline.refreshed, [defaultGeositeUrl]);
@@ -698,7 +820,7 @@ void main() {
       test('fetches nothing on the tick when no rule reads it', () async {
         await addUserRule(RuleKind.domain, 'example.org');
 
-        ticking.scheduleDefaultGroup(onlyDue: true);
+        ticking.scheduleUserGroups();
         await ticking.idle;
 
         expect(pipeline.refreshed, isEmpty);
@@ -794,6 +916,9 @@ class _RecordingPipeline implements GeoPipeline {
     await gate?.future;
     return Ok(GeoNotModified(0));
   }
+
+  @override
+  Future<GeoSource?> heldSource(String url) async => null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();

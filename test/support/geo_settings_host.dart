@@ -14,7 +14,6 @@ const _emptySource = GeoSourceView(
   fetchedAt: null,
   bytes: null,
   refusedTooLarge: false,
-  download: null,
 );
 
 /// Both geo cards unfetched, whatever addresses the group was built for.

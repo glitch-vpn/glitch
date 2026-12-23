@@ -145,11 +145,7 @@ class RefreshScheduler {
     final now = _nowUtc();
     // A provider's files ride on its own refresh; the user's groups have none.
     final allowed = _windowsAutomaticTrafficAllowed?.call() ?? true;
-    if (allowed) {
-      _geoFetcher
-        ?..scheduleDefaultGroup(onlyDue: true)
-        ..scheduleImportedGroups(onlyDue: true);
-    }
+    if (allowed) _geoFetcher?.scheduleUserGroups();
     final due = allowed ? await _dueProviderIds(now) : const <int>[];
     for (final providerId in due) {
       if (!(_windowsAutomaticTrafficAllowed?.call() ?? true)) break;

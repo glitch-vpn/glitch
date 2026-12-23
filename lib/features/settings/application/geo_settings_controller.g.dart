@@ -10,28 +10,25 @@ part of 'geo_settings_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// Backs the Geoip.dat / Geosite.dat cards inside a routing rule group, keyed by
 /// the group and its two stored URLs. It reads each source's last-fetch time and
-/// size and re-fetches on demand: a card carries a [GeoDownload] while the
-/// pipeline transfers its address, whoever started it, fed by the transport's
-/// per-chunk progress. The URLs are editable only through [setUrl], which always
-/// writes the user's own group — a delivered group's addresses are read-only.
+/// size, follows the download of its address in the pipeline, and re-fetches on
+/// demand. The URLs are editable only through [setUrl], which always writes the
+/// user's own group — a delivered group's addresses are read-only.
 
 @ProviderFor(GeoSettingsController)
 final geoSettingsControllerProvider = GeoSettingsControllerFamily._();
 
 /// Backs the Geoip.dat / Geosite.dat cards inside a routing rule group, keyed by
 /// the group and its two stored URLs. It reads each source's last-fetch time and
-/// size and re-fetches on demand: a card carries a [GeoDownload] while the
-/// pipeline transfers its address, whoever started it, fed by the transport's
-/// per-chunk progress. The URLs are editable only through [setUrl], which always
-/// writes the user's own group — a delivered group's addresses are read-only.
+/// size, follows the download of its address in the pipeline, and re-fetches on
+/// demand. The URLs are editable only through [setUrl], which always writes the
+/// user's own group — a delivered group's addresses are read-only.
 final class GeoSettingsControllerProvider
     extends $AsyncNotifierProvider<GeoSettingsController, GeoSettingsState> {
   /// Backs the Geoip.dat / Geosite.dat cards inside a routing rule group, keyed by
   /// the group and its two stored URLs. It reads each source's last-fetch time and
-  /// size and re-fetches on demand: a card carries a [GeoDownload] while the
-  /// pipeline transfers its address, whoever started it, fed by the transport's
-  /// per-chunk progress. The URLs are editable only through [setUrl], which always
-  /// writes the user's own group — a delivered group's addresses are read-only.
+  /// size, follows the download of its address in the pipeline, and re-fetches on
+  /// demand. The URLs are editable only through [setUrl], which always writes the
+  /// user's own group — a delivered group's addresses are read-only.
   GeoSettingsControllerProvider._({
     required GeoSettingsControllerFamily super.from,
     required ({int groupId, String? geoipUrl, String? geositeUrl})
@@ -70,14 +67,13 @@ final class GeoSettingsControllerProvider
 }
 
 String _$geoSettingsControllerHash() =>
-    r'258f261a6749d04030bbcdf174119141417b1fb0';
+    r'4bdba47b7d6e6ba95bbb1a62a4af880cb3b5b7e7';
 
 /// Backs the Geoip.dat / Geosite.dat cards inside a routing rule group, keyed by
 /// the group and its two stored URLs. It reads each source's last-fetch time and
-/// size and re-fetches on demand: a card carries a [GeoDownload] while the
-/// pipeline transfers its address, whoever started it, fed by the transport's
-/// per-chunk progress. The URLs are editable only through [setUrl], which always
-/// writes the user's own group — a delivered group's addresses are read-only.
+/// size, follows the download of its address in the pipeline, and re-fetches on
+/// demand. The URLs are editable only through [setUrl], which always writes the
+/// user's own group — a delivered group's addresses are read-only.
 
 final class GeoSettingsControllerFamily extends $Family
     with
@@ -99,10 +95,9 @@ final class GeoSettingsControllerFamily extends $Family
 
   /// Backs the Geoip.dat / Geosite.dat cards inside a routing rule group, keyed by
   /// the group and its two stored URLs. It reads each source's last-fetch time and
-  /// size and re-fetches on demand: a card carries a [GeoDownload] while the
-  /// pipeline transfers its address, whoever started it, fed by the transport's
-  /// per-chunk progress. The URLs are editable only through [setUrl], which always
-  /// writes the user's own group — a delivered group's addresses are read-only.
+  /// size, follows the download of its address in the pipeline, and re-fetches on
+  /// demand. The URLs are editable only through [setUrl], which always writes the
+  /// user's own group — a delivered group's addresses are read-only.
 
   GeoSettingsControllerProvider call({
     required int groupId,
@@ -119,10 +114,9 @@ final class GeoSettingsControllerFamily extends $Family
 
 /// Backs the Geoip.dat / Geosite.dat cards inside a routing rule group, keyed by
 /// the group and its two stored URLs. It reads each source's last-fetch time and
-/// size and re-fetches on demand: a card carries a [GeoDownload] while the
-/// pipeline transfers its address, whoever started it, fed by the transport's
-/// per-chunk progress. The URLs are editable only through [setUrl], which always
-/// writes the user's own group — a delivered group's addresses are read-only.
+/// size, follows the download of its address in the pipeline, and re-fetches on
+/// demand. The URLs are editable only through [setUrl], which always writes the
+/// user's own group — a delivered group's addresses are read-only.
 
 abstract class _$GeoSettingsController
     extends $AsyncNotifier<GeoSettingsState> {

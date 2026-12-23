@@ -233,6 +233,27 @@ class GeoPipeline {
     };
   }
 
+  /// The stored source of [url]. One whose bytes are gone from the cache is
+  /// forgotten, so its rules wait for a download as if it had never been fetched.
+  Future<GeoSource?> heldSource(String url) async {
+    final source = await _repository.sourceByUrl(url);
+    if (source?.sha256 == null || await _bytesOf(source!) != null) {
+      return source;
+    }
+    return null;
+  }
+
+  /// The held file of [source], null when it holds none or, the source being
+  /// forgotten then, when its bytes are gone.
+  Future<File?> _bytesOf(GeoSource source) async {
+    final held = source.sha256;
+    if (held == null) return null;
+    final blob = await _blobs.fileFor(held);
+    if (await blob.exists()) return blob;
+    await _repository.forgetHeld(source);
+    return null;
+  }
+
   /// Brings the held file of [url] in line with what the rules read from it
   /// without touching the network: a category no rule reads any more is cut out
   /// of the file in place, and one it lacks is reported for a download to bring.
@@ -249,7 +270,7 @@ class GeoPipeline {
     GeoTagKind kind, {
     required List<RuleGroupWithRules> groups,
   }) async {
-    final source = await _repository.sourceByUrl(url);
+    final source = await heldSource(url);
     final held = source?.sha256;
     if (source == null || held == null) {
       return _refusedBeyondCeiling(source)
@@ -281,13 +302,10 @@ class GeoPipeline {
       return GeoHold.current;
     }
 
-    final blob = await _blobs.fileFor(held);
-    if (!await blob.exists()) return GeoHold.needsDownload;
-
     final scratch = await _blobs.createScratch();
     try {
       final reduction = await reduceGeoFile(
-        source: blob,
+        source: await _blobs.fileFor(held),
         destination: scratch,
         wanted: wanted,
         kind: kind,
@@ -561,8 +579,8 @@ class GeoPipeline {
         continue;
       }
 
-      final blob = await _blobs.fileFor(sha);
-      if (!await blob.exists()) {
+      final blob = await _bytesOf(source);
+      if (blob == null) {
         final cause = GeoBlobMissing(source.id);
         unreadable.add(cause);
         requested.add(null);
