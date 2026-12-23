@@ -273,7 +273,7 @@ void main() {
                     groups: groups,
                   ),
                 ),
-            extraOverrides: [geoFileWaitsOverride(groups, downloads(file))],
+            geoFileWaits: geoFileWaitsOverride(groups, downloads(file)),
           );
           await downTo(tester, 'tv section SettingsSection.routing');
           await pressKeys(tester, const [

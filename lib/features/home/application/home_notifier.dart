@@ -44,6 +44,7 @@ import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
 import '../../../data/server_display_name.dart';
+import 'provider_geo_files.dart';
 
 part 'home_notifier.g.dart';
 
@@ -813,6 +814,17 @@ class HomeController extends _$HomeController {
     );
   }
 
+  /// Fetches the geo files the provider's rules wait for at once: its answer
+  /// can be long in coming, and the files are at addresses of their own.
+  void _fetchAwaitedGeoFiles(int providerId) {
+    final awaited = geoAddressesAwaitedBy(
+      ref.read(geoFileWaitsProvider).value,
+      providerId,
+    );
+    if (awaited.isEmpty) return;
+    unawaited(ref.read(geoGroupFetcherProvider).refreshRead(awaited));
+  }
+
   /// Goes through the scheduler so the response's `Retry-After` is recorded.
   /// Answers with what the response refused. The address a relocation would
   /// move to stays off this answer: it reaches the move panel, masked until the
@@ -827,6 +839,7 @@ class HomeController extends _$HomeController {
       return const Ok(RefreshRefusals.empty);
     }
 
+    _fetchAwaitedGeoFiles(providerId);
     state = state.copyWith(refreshing: {...state.refreshing, providerId});
     try {
       final refreshed = await ref

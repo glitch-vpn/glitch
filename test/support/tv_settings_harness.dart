@@ -105,6 +105,7 @@ Future<void> pumpTvSettings(
   AppLocale locale = AppLocale.en,
   AppUpdateView appUpdate = const AppUpdateView(),
   List<Override> extraOverrides = const [],
+  Override? geoFileWaits,
   AppDatabase? db,
   List<NoticeItem> notices = const [],
   Stream<List<NoticeItem>>? noticesStream,
@@ -166,6 +167,7 @@ Future<void> pumpTvSettings(
         preferencesStream: preferencesStream,
         notices: notices,
         noticesStream: noticesStream,
+        geoFileWaits: geoFileWaits,
       ),
       standardRoutingProvider.overrideWith(
         (ref) =>

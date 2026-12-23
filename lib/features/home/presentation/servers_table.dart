@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,6 +25,7 @@ import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../core/ui/empty_state.dart';
+import '../../../core/ui/geo_files_note.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
@@ -37,6 +40,7 @@ import '../../../core/ui/server_row_actions.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/repositories/table_column_widths.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
@@ -47,6 +51,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import 'connect_press.dart';
 import '../application/live_node.dart';
+import '../application/provider_geo_files.dart';
 import '../../../data/server_choice.dart';
 import 'add_config_panel.dart';
 import '../../../core/ui/choice_rows.dart';
@@ -593,6 +598,10 @@ class _GroupTable extends ConsumerWidget {
       child: _GroupHeader(
         name: name,
         count: translations.serverSelection.serverCount(n: members.length),
+        geoFileWait:
+            provider == null
+                ? null
+                : ref.watch(providerGeoFilesProvider(provider.id)),
         folded: folded,
         inert: inert,
         rename: switch (onRenameProvider) {
@@ -731,8 +740,9 @@ class _ServerRow extends ConsumerWidget {
   }
 }
 
-/// K12's group header: the fold chevron, the name and its count, a rule
-/// across what is left, then what the group has of the pulse, the refresh, the
+/// K12's group header: the fold chevron, the name and its count, or K4's note
+/// while the provider's rules wait for their [geoFileWait], a rule across what is
+/// left, then what the group has of the pulse, the refresh, the
 /// «Automatic» chip and the menu. A group without a provider's row, Favourites,
 /// leaves out what belongs to a provider and names its pulse «Ping all»; with
 /// nothing to show it is [inert]: no chevron and no press.
@@ -745,6 +755,7 @@ class _GroupHeader extends StatelessWidget {
     required this.pingLabel,
     required this.onToggle,
     required this.onMeasurePings,
+    this.geoFileWait,
     this.inert = false,
     this.rename,
     this.chipSelected = false,
@@ -757,6 +768,7 @@ class _GroupHeader extends StatelessWidget {
   static const chevronBox = 32.0;
   final String name;
   final String count;
+  final GeoFileWait? geoFileWait;
   final bool folded;
   final bool inert;
 
@@ -801,16 +813,22 @@ class _GroupHeader extends StatelessWidget {
       spacing: metrics.spacingSm,
       children: [
         chevron,
-        Text(
-          name,
-          maxLines: 1,
-          style: tokens.typography.label.copyWith(color: colors.strongMuted),
+        Flexible(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tokens.typography.label.copyWith(color: colors.strongMuted),
+          ),
         ),
-        Text(
-          count,
-          maxLines: 1,
-          style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
-        ),
+        if (geoFileWait case final wait?)
+          GeoFilesNote(wait: wait)
+        else
+          Text(
+            count,
+            maxLines: 1,
+            style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
+          ),
       ],
     );
 
@@ -830,23 +848,42 @@ class _GroupHeader extends StatelessWidget {
                   onCancelled: rename.onCancelled,
                 ),
               ),
-            ] else ...[
-              if (inert)
-                label
-              else
-                GlitchTapTarget(
-                  focus: GlitchSurfaceFocus.outside,
-                  radius: metrics.roundControl,
-                  onTap: onToggle,
-                  child: label,
-                ),
+            ] else
               Expanded(
-                child: SizedBox(
-                  height: metrics.scale,
-                  child: ColoredBox(color: colors.border),
+                child: LayoutBuilder(
+                  builder:
+                      (context, constraints) => Row(
+                        spacing: metrics.spacingSm,
+                        children: [
+                          // The rule takes what the label leaves, and a long
+                          // name gives way before the label outgrows the line.
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: math.max(
+                                0,
+                                constraints.maxWidth - metrics.spacingSm,
+                              ),
+                            ),
+                            child:
+                                inert
+                                    ? label
+                                    : GlitchTapTarget(
+                                      focus: GlitchSurfaceFocus.outside,
+                                      radius: metrics.roundControl,
+                                      onTap: onToggle,
+                                      child: label,
+                                    ),
+                          ),
+                          Expanded(
+                            child: SizedBox(
+                              height: metrics.scale,
+                              child: ColoredBox(color: colors.border),
+                            ),
+                          ),
+                        ],
+                      ),
                 ),
               ),
-            ],
             if (onRefresh case final onRefresh?)
               Tooltip(
                 message: context.t.accessibility.update,

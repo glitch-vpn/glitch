@@ -190,7 +190,11 @@ class HomeShell extends ConsumerWidget {
     final statusBar =
         context.shellMode == ShellMode.desktopSimple &&
                 ref.watch(statusBarSubscriptionProvider) != null
-            ? SubscriptionStatusHost(mode: context.shellMode)
+            ? SubscriptionStatusHost(
+              mode: context.shellMode,
+              underProviderHead:
+                  playLayout != null && destination == ShellDestination.home,
+            )
             : null;
 
     if (context.shellMode.isTelevision) {

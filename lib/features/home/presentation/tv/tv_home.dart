@@ -46,6 +46,7 @@ import '../../application/home_notifier.dart';
 import '../connect_press.dart';
 import '../../application/link_lost.dart';
 import '../../application/live_node.dart';
+import '../../application/provider_geo_files.dart';
 import '../../application/subscription_status.dart';
 import '../held_server_order.dart';
 import '../ping_all_button.dart';
@@ -1342,6 +1343,10 @@ class _Pane extends ConsumerWidget {
       everyServerCount: model.allServers.length,
       now: now,
       updating: updating,
+      geoFiles:
+          provider == null
+              ? null
+              : ref.watch(providerGeoFilesProvider(provider.id)),
     );
 
     return Column(
