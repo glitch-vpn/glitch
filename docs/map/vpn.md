@@ -953,9 +953,9 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   93 characters, are sliced and counted (`isGeoCodeTag`), so a tag xray could not seek (a Kelvin
   sign that lower-cases to `k`) is never taken and every code stays under 128 bytes. Two sources of
   different content sharing one namespace fail the build. A group naming no geo file reads the
-  default group's address,
-  else the built-in one, whether it is the user's or a provider's, and never another provider's. A
-  rule is read by `geoRuleTag` (`!` and `@attribute` off) in the slice, the set and the routing
+  enabled default group's address even when its rules exclude the session's servers. Where the
+  default group is off or names no file, the built-in file is used. No group inherits another
+  provider's address. A rule is read by `geoRuleTag` (`!` and `@attribute` off) in the slice, the set and the routing
   screen alike. The plain `CN` of the file is the empty one the app injects, since mihomo loads that
   list to validate the file. Both engines were run on a file written this way (the core's router
   built and routed on xray, the rules parsed and matched on mihomo), with `!`, `@attribute` and an
@@ -1011,8 +1011,10 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 - **The held file follows the rules.** `GeoGroupFetcher.watchRules` (held by the refresh scheduler while it runs) settles
   every group's addresses at start and settles an address again when its wanted categories, kind, owner or dial permission change or a rule starts to wait for it (a failed download is retried on the scheduler's tick or a provider refresh, not on the next write; the
   tick takes a held file that lacks a category a rule reads without waiting for the twelve hours). A rule the user
-  adds, changes or switches on goes at once, past a file that was no geo list and though another group already waits for the same category; the start and a provider's new rules wait for the
-  network the user allows, and an address whose download did not come through is left alone by the schedule for an hour
+  adds, changes or switches on goes at once, including when they switch a provider's group back on.
+  Each queued file is checked again against the groups still on before its download starts.
+  Downloads at startup and for new rules from a provider wait for the network the user allows.
+  After a failed transfer the schedule leaves the address alone for an hour
   (`geoUnreachableInterval`). Both are asked before each file of a batch. `GeoPipeline.settleHeld`
   cuts a code no rule reads any more out of the held file in place, with no network, and reports
   `needsDownload` when a code a rule reads is not held, the address was never fetched, or a file

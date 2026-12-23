@@ -5,6 +5,7 @@
 import '../../core/result.dart';
 import '../geo/geo_pipeline.dart';
 import '../repositories/rule_repository.dart' show RuleGroupWithRules;
+import 'routing_plan.dart';
 import 'routing_rules_service.dart';
 
 /// What a session's geo build leaves for the connect: the folder, and the tags
@@ -38,13 +39,12 @@ class SessionGeo {
         ...inputs.geosite,
       ].any((file) => file.userMustHoldTags.isNotEmpty);
 
-  List<RuleGroupWithRules> resolve(List<RuleGroupWithRules> groups) =>
-      resolveGeoRules(
-        groups,
-        inputs: inputs,
-        geoipFiles: assets?.geoipFiles ?? const [],
-        geositeFiles: assets?.geositeFiles ?? const [],
-      );
+  List<RuleGroupWithRules> resolve() => resolveGeoRules(
+    included,
+    inputs: inputs,
+    geoipFiles: assets?.geoipFiles ?? const [],
+    geositeFiles: assets?.geositeFiles ?? const [],
+  );
 
   Set<int> get ruleIdsWithoutFile => geoRuleIdsWithoutFile(
     included,
@@ -54,16 +54,16 @@ class SessionGeo {
   );
 }
 
-/// Slices the geo tags [groupsInForce] reference out of their source files into
-/// a versioned directory. No geo rule in play builds nothing, and [pipeline] is
-/// not asked for.
+/// Builds the files this [scope] reads, using the same addresses as the loader.
 Future<SessionGeo> prepareSessionGeo({
   required GeoPipeline Function() pipeline,
-  required List<RuleGroupWithRules> groupsInForce,
+  required List<RuleGroupWithRules> groups,
+  required ServerScope scope,
 }) async {
-  final inputs = resolveGeoInputs(groupsInForce);
+  final included = groupsInForce(groups: groups, scope: scope);
+  final inputs = resolveGeoInputs(included, allGroups: groups);
   if (inputs.geoip.isEmpty && inputs.geosite.isEmpty) {
-    return SessionGeo(inputs: inputs, included: groupsInForce);
+    return SessionGeo(inputs: inputs, included: included);
   }
   final built = await pipeline().buildAssets(
     geoipFiles: inputs.geoip,
@@ -72,12 +72,12 @@ Future<SessionGeo> prepareSessionGeo({
   return switch (built) {
     Ok(:final value) => SessionGeo(
       inputs: inputs,
-      included: groupsInForce,
+      included: included,
       assets: value,
     ),
     Err(:final failure) => SessionGeo(
       inputs: inputs,
-      included: groupsInForce,
+      included: included,
       failure: failure,
     ),
   };

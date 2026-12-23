@@ -124,11 +124,10 @@ class GeoGroupFetcher {
   /// gave: the person asked. An address no rule reads is left alone.
   Future<void> refreshRead(Set<String> urls) async {
     try {
-      final addresses = _watchedAddressesOf(await _rules.loadGroups());
-      await _downloadAll({
-        for (final MapEntry(key: url, value: target) in addresses.entries)
-          if (target.download && urls.contains(url)) url: target,
-      }, background: false);
+      await _whileExpected(
+        urls.toList(),
+        (url) => _downloadIfRead(url, background: false),
+      );
     } on Object {
       // What the row says of the file is the answer.
     }
@@ -147,6 +146,7 @@ class GeoGroupFetcher {
   StreamSubscription<void> watchRules() {
     Map<String, _WatchedGeoAddress>? settled;
     var own = const <_ReadingRule>{};
+    var disabled = const <int>{};
     var waited = const <_ReadingRule>{};
     return _rules.watchGroups().listen((groups) {
       final current = _watchedAddressesOf(groups);
@@ -154,8 +154,9 @@ class GeoGroupFetcher {
       final asked = {
         if (settled != null)
           for (final wait in waiting)
-            if (wait.group.providerId == null &&
-                !own.contains(_readingOf(wait)))
+            if (disabled.contains(wait.group.id) ||
+                (wait.group.providerId == null &&
+                    !own.contains(_readingOf(wait))))
               wait.url,
       };
       final toSettle = {
@@ -167,10 +168,14 @@ class GeoGroupFetcher {
             url: target,
       };
       settled = current;
+      disabled = {
+        for (final entry in groups)
+          if (!entry.group.enabled) entry.group.id,
+      };
       own = _ownRulesOf(groups);
       waited = {for (final wait in waiting) _readingOf(wait)};
       if (toSettle.isNotEmpty) {
-        _track(_settle(groups, toSettle, asked: asked));
+        _track(_settle(toSettle, asked: asked));
       }
     }, onError: (Object _) {});
   }
@@ -216,45 +221,60 @@ class GeoGroupFetcher {
         naming: naming,
         allowed: allowed,
       );
-      await _downloadAll({
-        for (final MapEntry(key: url, value: target) in addresses.entries)
-          if (target.download &&
-              (!background || await _backgroundTryAllowed(url)) &&
-              (!onlyDue || await _due(url, target.kind, target.wanted)))
-            url: target,
-      }, background: background);
+      await _whileExpected(
+        [
+          for (final MapEntry(key: url, value: target) in addresses.entries)
+            if (target.download &&
+                (!background || await _backgroundTryAllowed(url)) &&
+                (!onlyDue || await _due(url, target.kind, target.wanted)))
+              url,
+        ],
+        (url) => _downloadIfRead(
+          url,
+          background: background,
+          naming: naming,
+          allowed: allowed,
+        ),
+      );
     } on Object {
       // A background fetch reaches no caller; the file stands as it was.
     }
   }
 
-  /// Downloads [targets] one after another, each shown as coming until its own
-  /// is over. A [background] one is let through when its turn comes: the network
-  /// can have changed since the first.
-  Future<void> _downloadAll(
-    Map<String, _WatchedGeoAddress> targets, {
+  /// A group can be switched off or its address replaced while the previous
+  /// file downloads. Check who still reads each file when its turn comes.
+  Future<void> _downloadIfRead(
+    String url, {
     required bool background,
-  }) {
-    final urls = targets.keys.toList();
-    return _whileExpected(urls, (index) async {
-      final url = urls[index];
-      if (!(_windowsAutomaticTrafficAllowed?.call() ?? true)) return;
-      if (background && !await _backgroundTryAllowed(url)) return;
-      await _download(url, targets[url]!.kind, owner: targets[url]!.owner);
-    });
+    bool Function(RuleGroup group)? naming,
+    bool Function(String url) Function(RuleGroupWithRules entry)? allowed,
+  }) async {
+    if (background && !await _backgroundTryAllowed(url)) return;
+    final current =
+        _watchedAddressesOf(
+          await _rules.loadGroups(),
+          naming: naming,
+          allowed: allowed,
+        )[url];
+    if (current == null ||
+        !current.download ||
+        !(_windowsAutomaticTrafficAllowed?.call() ?? true)) {
+      return;
+    }
+    await _download(url, current.kind, owner: current.owner);
   }
 
   /// Runs [work] for each of [urls] in turn. Every one of them is shown as
   /// coming from now on, and until its own turn is over.
   Future<void> _whileExpected(
     List<String> urls,
-    Future<void> Function(int index) work,
+    Future<void> Function(String url) work,
   ) async {
     final downloads = _pipeline.downloads..expect(urls);
     var over = 0;
     try {
       while (over < urls.length) {
-        await work(over);
+        await work(urls[over]);
         downloads.release(urls[over++]);
       }
     } finally {
@@ -354,47 +374,32 @@ class GeoGroupFetcher {
   }
 
   Future<void> _settle(
-    List<RuleGroupWithRules> groups,
     Map<String, _WatchedGeoAddress> addresses, {
     required Set<String> asked,
   }) async {
-    Future<void> settle(String url) => _settleAddress(
-      url,
-      addresses[url]!,
-      groups: groups,
-      background: !asked.contains(url),
-    );
+    Future<void> settle(String url) async {
+      final groups = await _rules.loadGroups();
+      final target = _watchedAddressesOf(groups)[url];
+      if (target == null) return;
+      final hold = await _pipeline.settleHeld(url, target.kind, groups: groups);
+      if (hold == GeoHold.needsDownload &&
+          target.download &&
+          addresses[url]!.download) {
+        await _downloadIfRead(url, background: !asked.contains(url));
+      }
+    }
 
     try {
       final read = [
         for (final MapEntry(key: url, value: target) in addresses.entries)
           if (target.download) url,
       ];
-      await _whileExpected(read, (index) => settle(read[index]));
+      await _whileExpected(read, settle);
       for (final url in addresses.keys) {
         if (!addresses[url]!.download) await settle(url);
       }
     } on Object {
       // A background settle reaches no caller; the files stand as they were.
-    }
-  }
-
-  Future<void> _settleAddress(
-    String address,
-    _WatchedGeoAddress target, {
-    required List<RuleGroupWithRules> groups,
-    required bool background,
-  }) async {
-    final hold = await _pipeline.settleHeld(
-      address,
-      target.kind,
-      groups: groups,
-    );
-    if (hold == GeoHold.needsDownload &&
-        target.download &&
-        (!background || await _backgroundTryAllowed(address)) &&
-        (_windowsAutomaticTrafficAllowed?.call() ?? true)) {
-      await _download(address, target.kind, owner: target.owner);
     }
   }
 
