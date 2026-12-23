@@ -20,6 +20,7 @@ Glitch is a VPN client.
 ## Features
 
 - VLESS (Reality, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS, WireGuard and AmneziaWG
+- Wi-Fi hotspot that shares the VPN with your other devices (Windows)
 - Remnawave subscriptions
 - Logs and a Routing Inspector
 - Three Home layouts: Button, List and Table (desktop)
