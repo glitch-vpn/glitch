@@ -17,7 +17,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/ping_runs.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
-import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
+import '../../../data/geo/geo_pipeline.dart';
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/active_connection.dart';
@@ -1796,8 +1796,10 @@ class HomeController extends _$HomeController {
 
   /// Builds the geo files the session's rules reference ([prepareSessionGeo])
   /// and resolves the rules against them. A rule whose file is missing is left
-  /// out of the session and the shell is warned. One the session must not run
-  /// without refuses the connect, and that refusal is all the person is told.
+  /// out of the session and the shell is warned, unless a provider's rules that
+  /// wait for a file are all there is: Home says that itself. One the session
+  /// must not run without refuses the connect, and that refusal is all the
+  /// person is told.
   Future<
     Result<
       ({SessionGeo geo, List<RuleGroupWithRules> resolved}),
@@ -1819,12 +1821,30 @@ class HomeController extends _$HomeController {
       return Err(RuleUnbuildable(unbuildable.first.value));
     }
 
-    final unreadable = geo.assets?.unreadable ?? const [];
-    if (failure != null || unreadable.isNotEmpty) {
+    final causes = [if (failure != null) failure, ...?geo.assets?.unreadable];
+    final withoutFile = geo.ruleIdsWithoutFile;
+    final onlyProvidersWait =
+        causes.every(_awaitsDownload) &&
+        geo.included.every(
+          (entry) =>
+              entry.group.providerId != null ||
+              !entry.rules.any((rule) => withoutFile.contains(rule.id)),
+        );
+    if (causes.isNotEmpty && !onlyProvidersWait) {
       ref.read(geoPrepWarningProvider.notifier).raise();
     }
     return Ok((geo: geo, resolved: resolved));
   }
+
+  /// Whether a download is all that [cause] lacks. The others are of a file that
+  /// is here and cannot be read, or of a build that failed.
+  static bool _awaitsDownload(GeoPipelineFailure cause) => switch (cause) {
+    GeoSourceNotFetched() || GeoBlobMissing() || GeoTagWaiting() => true,
+    GeoSourceUnavailable() ||
+    GeoDatUnparseable() ||
+    GeoSliceUnsound() ||
+    GeoAssetsUnwritable() => false,
+  };
 
   /// Deletes the geo versions beside the one the session runs on. Only for a
   /// start the core has taken: until then the running session, or the one the
