@@ -227,19 +227,42 @@ class _StepSwitcher extends ConsumerWidget {
 }
 
 /// The page's body: the step in the middle of the height, scrolling where the
-/// window is too short for it.
-class _CenteredScroll extends StatelessWidget {
-  const _CenteredScroll({required this.child});
+/// window is too short for it, from the top of each [step].
+class _CenteredScroll extends StatefulWidget {
+  const _CenteredScroll({required this.step, required this.child});
 
+  final FirstRunStep step;
   final Widget child;
+
+  @override
+  State<_CenteredScroll> createState() => _CenteredScrollState();
+}
+
+class _CenteredScrollState extends State<_CenteredScroll> {
+  final _controller = ScrollController();
+
+  @override
+  void didUpdateWidget(_CenteredScroll oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.step != widget.step && _controller.hasClients) {
+      _controller.jumpTo(0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder:
         (context, constraints) => SingleChildScrollView(
+          controller: _controller,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Center(child: child),
+            child: Center(child: widget.child),
           ),
         ),
   );
@@ -290,6 +313,7 @@ class _PhonePage extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
               child: _CenteredScroll(
+                step: step,
                 child: _StepSwitcher(
                   step: step,
                   advanced: advanced,
@@ -375,6 +399,7 @@ class _TabletPage extends StatelessWidget {
 
     return SafeArea(
       child: _CenteredScroll(
+        step: step,
         child: SizedBox(
           width: PermissionScreen.tabletColumn * metrics.scale,
           child: Column(
@@ -441,6 +466,7 @@ class _DesktopPage extends ConsumerWidget {
           child: Padding(
             padding: EdgeInsets.all(metrics.spacingLg),
             child: _CenteredScroll(
+              step: step,
               child: SizedBox(
                 width: _column * metrics.scale,
                 child: Column(
