@@ -13,12 +13,18 @@ import 'package:glitch/features/connection_info/application/inspector_controller
 import 'package:glitch/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/route_target.dart';
+import 'package:glitch/data/vpn/route_targets.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
 import '../../support/inspector_host.dart';
 import '../../support/inspector_tab.dart';
+import '../../support/link_verdicts.dart';
 import '../../support/pump_screen.dart';
 import '../../support/settle_recorded_frame.dart';
 
@@ -317,5 +323,54 @@ void main() {
     expect(targets.of('c9'), isNotNull);
     expect(targets.of('c1'), isNull);
     expect(targets.of('x'), isNull);
+  });
+
+  test('a session found running names a chain several rules share', () {
+    const chain = RouteTarget.chain([
+      RouteHop(serverId: 5, label: 'amsterdam'),
+      RouteHop(serverId: 6, label: 'helsinki'),
+    ]);
+    final servers = [
+      savedServer(5, 'amsterdam', providerId: 3),
+      savedServer(6, 'helsinki', providerId: 3),
+    ];
+    final providers = [
+      ProviderWithServers(
+        provider: subscriptionProvider(3, 'Example VPN'),
+        servers: servers,
+      ),
+    ];
+    final groups = [
+      ruleGroupWithRules(
+        rules: [
+          for (final id in [4, 9])
+            routingRule(id, RuleKind.domain, 'd$id.example', RuleOutcome.route),
+        ],
+        targets: const {4: chain, 9: chain},
+      ),
+    ];
+    final settled = resolveRoutes(
+      groups: groups,
+      providers: providers,
+      engine: VpnEngine.xray,
+      verdicts: stubLinkVerdicts([
+        for (final server in servers) server.rawLink,
+      ]),
+    );
+    final targets = InspectorTargets(providers: providers, ruleGroups: groups);
+
+    expect(settled.targets.chains, hasLength(1));
+    for (final id in settled.targetOfRule.values) {
+      final outcome = routeOutcomeOf(
+        connectionEvent(
+          millisecond: 1,
+          host: 'd.example',
+          outbound: 'rc-$id',
+          rule: 'Domain d.example',
+        ),
+        poolNames: const {},
+      );
+      expect(targets.of((outcome as NamedTargetOutcome).coreId), chain);
+    }
   });
 }

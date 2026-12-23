@@ -568,12 +568,14 @@ class RoutingRulesService {
 
   /// A rule that routes to a target the session cannot reach is a block at its
   /// own tier, never the proxy or direct, since traffic the user sent to one
-  /// place must not leave through another.
+  /// place must not leave through another. Rules with one target share a route
+  /// only while no other route stands between them: between equally specific
+  /// matchers the core follows the first.
   VpnRoutingTier? _bucket(List<RoutingRule> rules, ResolvedRoutes routes) {
     final block = <String>[];
     final direct = <String>[];
     final proxy = <String>[];
-    final routed = <String, List<String>>{};
+    final routed = <({String to, List<String> match})>[];
 
     for (final rule in rules) {
       final matcher = _matcher(rule.kind, rule.value);
@@ -589,9 +591,9 @@ class RoutingRulesService {
           if (routes.faultOf(rule.id) != null) {
             block.add(matcher);
           } else {
-            routed
-                .putIfAbsent(routes.targetOfRule[rule.id]!, () => [])
-                .add(matcher);
+            final to = routes.targetOfRule[rule.id]!;
+            if (routed.lastOrNull?.to != to) routed.add((to: to, match: []));
+            routed.last.match.add(matcher);
           }
       }
     }
@@ -603,8 +605,7 @@ class RoutingRulesService {
       block: block,
       direct: direct,
       routes: [
-        for (final MapEntry(:key, :value) in routed.entries)
-          VpnRoute(to: key, match: value),
+        for (final (:to, :match) in routed) VpnRoute(to: to, match: match),
       ],
       proxy: proxy,
     );
