@@ -11,7 +11,8 @@ import 'first_run_stepper.dart';
 
 /// Shows the first run in place of [child] until it is done or skipped, once
 /// per install. While the stored fact loads nothing but the page's `bg` shows,
-/// so a person who has finished it never sees the steps flash.
+/// so a person who has finished it never sees the steps flash. A store that
+/// does not answer shows [child], which says so and offers the retry.
 class FirstRunGate extends ConsumerWidget {
   const FirstRunGate({required this.child, super.key});
 
@@ -21,8 +22,9 @@ class FirstRunGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(
     firstRunDoneProvider,
   )) {
-    null => ColoredBox(color: context.tokens.colors.bg),
     true => child,
     false => const FirstRunStepper(),
+    null when ref.watch(preferencesProvider).hasError => child,
+    null => ColoredBox(color: context.tokens.colors.bg),
   };
 }
