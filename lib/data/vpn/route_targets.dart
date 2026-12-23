@@ -141,8 +141,9 @@ routeTargetLinks(
   for (final group in groups) {
     for (final rule in group.rules) {
       if (rule.outcome != RuleOutcome.route) continue;
-      final target = group.targets[rule.id];
-      if (target == null) continue;
+      final stored = group.targets[rule.id];
+      if (stored == null) continue;
+      final target = lookup.settled(group, stored);
       switch (target.kind) {
         case RuleTargetKind.server:
           if (target.serverId case final id?) named.add(id);
@@ -155,21 +156,8 @@ routeTargetLinks(
           );
         case RuleTargetKind.group:
         case RuleTargetKind.providerName:
-          final providerId = target.providerId;
-          if (providerId == null) continue;
-          if (target.kind == RuleTargetKind.providerName &&
-              group.group.providerId != providerId) {
-            continue;
-          }
           groupMembers.addAll(
-            lookup
-                .serversOf(providerId)
-                .where(
-                  (saved) =>
-                      target.kind == RuleTargetKind.group ||
-                      saved.name == target.name,
-                )
-                .map((saved) => saved.id),
+            lookup.membersOf(group, target).map((saved) => saved.id),
           );
       }
     }
@@ -217,11 +205,12 @@ ResolvedRoutes resolveRoutes({
   }
 
   void settle(RuleGroupWithRules group, RoutingRule rule) {
-    final target = group.targets[rule.id];
-    if (target == null) {
+    final stored = group.targets[rule.id];
+    if (stored == null) {
       faultOfRule[rule.id] = RouteFault.missing;
       return;
     }
+    final target = lookup.settled(group, stored);
 
     switch (target.kind) {
       case RuleTargetKind.server:
@@ -239,24 +228,7 @@ ResolvedRoutes resolveRoutes({
         }
       case RuleTargetKind.group:
       case RuleTargetKind.providerName:
-        // A name a provider's profile gave is that provider's to resolve: in the
-        // user's group or another provider's it would name a server of someone
-        // else's.
-        if (target.kind == RuleTargetKind.providerName &&
-            group.group.providerId != target.providerId) {
-          faultOfRule[rule.id] = RouteFault.missing;
-          return;
-        }
-        final providerId = target.providerId;
-        final members =
-            providerId == null
-                ? const <SavedServer>[]
-                : target.kind == RuleTargetKind.group
-                ? lookup.serversOf(providerId)
-                : [
-                  for (final saved in lookup.serversOf(providerId))
-                    if (saved.name == target.name) saved,
-                ];
+        final members = lookup.membersOf(group, target);
         if (members.isEmpty) {
           faultOfRule[rule.id] = RouteFault.missing;
           return;
@@ -271,7 +243,7 @@ ResolvedRoutes resolveRoutes({
         final namedServers = memberIds.join(',');
         final id =
             target.kind == RuleTargetKind.group
-                ? 'g$providerId'
+                ? 'g${target.providerId}'
                 : idOfNamedServers[namedServers] ?? 'n${rule.id}';
         final known = routeGroups.containsKey(id);
         if (carried.isEmpty ||
@@ -353,8 +325,29 @@ class _ServerLookup {
   final _parsed = <int, ParsedServer?>{};
   final LinkParseResult Function(String) _parse;
 
-  List<SavedServer> serversOf(int providerId) =>
-      _byProvider[providerId] ?? const [];
+  /// Turns a name only one server has into that server: a group of one would
+  /// take a place under the core's cap and stay out of the engine's choice.
+  RouteTarget settled(RuleGroupWithRules group, RouteTarget target) {
+    if (target.kind != RuleTargetKind.providerName) return target;
+    return switch (membersOf(group, target)) {
+      [final only] => RouteTarget.server(serverId: only.id, name: only.name),
+      _ => target,
+    };
+  }
+
+  /// The servers a provider's group or a name stands for in a rule of [group].
+  /// A name a provider's profile gave is that provider's to resolve: in the
+  /// user's group or another provider's it would name a server of someone
+  /// else's.
+  List<SavedServer> membersOf(RuleGroupWithRules group, RouteTarget target) {
+    final servers = _byProvider[target.providerId] ?? const <SavedServer>[];
+    if (target.kind == RuleTargetKind.group) return servers;
+    if (group.group.providerId != target.providerId) return const [];
+    return [
+      for (final saved in servers)
+        if (saved.name == target.name) saved,
+    ];
+  }
 
   /// The link of a stored server as the core reads it, null when it is gone
   /// or its link no longer parses.

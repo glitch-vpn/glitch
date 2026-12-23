@@ -170,6 +170,75 @@ void main() {
   });
 
   group('a server a profile named', () {
+    test('that one server answers to is that server, not a group', () {
+      final servers = [
+        for (var id = 1; id <= 20; id++) savedServer(id, 'n$id'),
+      ];
+      final routes = resolveRoutes(
+        groups: [
+          _groupOf({
+            for (final server in servers)
+              _route(
+                server.id,
+                'd${server.id}.example',
+              ): RouteTarget.providerName(providerId: 1, name: server.name),
+          }, ownerProviderId: 1),
+        ],
+        providers: [
+          ProviderWithServers(provider: manualProvider, servers: servers),
+        ],
+        engine: VpnEngine.xray,
+        verdicts: stubLinkVerdicts([
+          for (final server in servers) server.rawLink,
+        ]),
+      );
+
+      expect(routes.targets.groups, isEmpty);
+      expect(routes.targetOfRule, {
+        for (final server in servers) server.id: 's${server.id}',
+      });
+      expect(routes.faultOfRule, isEmpty);
+      expect(routes.targets.validationError(), isNull);
+    });
+
+    test('that one server answers to counts in the choice of the engine', () {
+      final group = _groupOf({
+        _route(1, 'a.example'): const RouteTarget.providerName(
+          providerId: 1,
+          name: 'hysteria',
+        ),
+      }, ownerProviderId: 1);
+      final links = routeTargetLinks([group], _providers);
+
+      expect(links.named.map((link) => link.name), ['hysteria']);
+      expect(links.groupMembers, isEmpty);
+      final engine = sessionEngine(
+        pool:
+            routeTargetLinks([
+              _groupOf({
+                _route(2, 'b.example'): const RouteTarget.server(
+                  serverId: 1,
+                  name: 'berlin',
+                ),
+              }),
+            ], _providers).named,
+        named: links.named,
+        available: {VpnEngine.xray, VpnEngine.mihomo},
+        mode: EngineMode.auto,
+        verdicts: _defaultVerdicts,
+      );
+      expect(engine, VpnEngine.mihomo);
+      expect(
+        resolveRoutes(
+          groups: [group],
+          providers: _providers,
+          engine: VpnEngine.xray,
+          verdicts: _defaultVerdicts,
+        ).faultOf(1),
+        RouteFault.notCarried,
+      );
+    });
+
     test('is every server of the provider with that name', () {
       final routes = resolveRoutes(
         groups: [
