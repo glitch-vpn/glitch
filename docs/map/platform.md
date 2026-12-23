@@ -369,10 +369,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   as logical × ratio, the minimum to whole logical pixels first. `windowBounds` rounds both up, so
   the client is never smaller than the frame; where the minimum cannot land on the exact height (an
   odd physical height at 2.0, 1103 at 1.5), the window is one physical pixel taller.
-- A window without the system title bar moves only where the app gives it a drag area: the top bar's
-  empty part, never over a control. A double click there does nothing, since maximising is a resize
-  (B-0033). `test/app/shell/glitch_shell_test.dart` holds where the area lies; that the window moves,
-  only a live run shows.
+- A window without the system title bar moves only where the app gives it a drag area: the header but
+  its four buttons, the wordmark included. A double click there does nothing, since maximising is a
+  resize (B-0033). `test/app/shell/glitch_shell_test.dart` and `window_header_test.dart` beside it hold
+  where the area lies; that the window moves, only a live run shows.
 - A `glitch://` link reaches the app as its first non-switch argument. The first instance answers
   it to Dart (`takeInitialLink`, same channel as Android); a second instance sends it to the running
   window as `WM_COPYDATA` before it exits, and the window lets that message through UIPI so an

@@ -149,7 +149,7 @@ class GlitchShell extends StatelessWidget {
                 child: _StatusBarStrip(
                   child: SafeArea(
                     bottom: false,
-                    child: _TopBar(
+                    child: GlitchTopBar(
                       mode: mode,
                       onAdd: onAdd,
                       onScanQr: onScanQr,
@@ -430,46 +430,4 @@ class _StatusBarStrip extends StatelessWidget {
   Widget build(BuildContext context) => GlitchStatusBar(
     child: ColoredBox(color: context.tokens.colors.surface, child: child),
   );
-}
-
-/// The top bar, which a desktop dialog leaves outside its scrim: its actions
-/// are held while the dialog is open and the window's own controls stay live.
-class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.mode,
-    required this.onAdd,
-    required this.onScanQr,
-    required this.onNotifications,
-    required this.unreadNotifications,
-    required this.onDragWindow,
-    required this.onMinimize,
-    required this.onClose,
-  });
-
-  final ShellMode mode;
-  final VoidCallback? onAdd;
-  final VoidCallback? onScanQr;
-  final VoidCallback? onNotifications;
-  final bool unreadNotifications;
-  final VoidCallback? onDragWindow;
-  final VoidCallback? onMinimize;
-  final VoidCallback? onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    return ContainerOpenBuilder(
-      kind: ContainerKind.dialog,
-      builder:
-          (context, held) => GlitchTopBar(
-            mode: mode,
-            onAdd: held ? null : onAdd,
-            onScanQr: held ? null : onScanQr,
-            onNotifications: held ? null : onNotifications,
-            unreadNotifications: unreadNotifications,
-            onDragWindow: onDragWindow,
-            onMinimize: onMinimize,
-            onClose: onClose,
-          ),
-    );
-  }
 }

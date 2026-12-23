@@ -5,12 +5,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/shell/glitch_top_bar.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/features/home/application/config_receiver.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/pasted_link_reader.dart';
 import 'package:glitch/features/home/presentation/link_confirm.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -210,6 +215,58 @@ void main() {
       await pumpFrames(tester);
       expect(find.text(_t.common.back), findsOneWidget);
     });
+
+    for (final (name, escapes) in [('add drawer', 0), ('discard dialog', 1)]) {
+      testWidgets('the desktop $name leaves the window its header', (
+        tester,
+      ) async {
+        await pumpFirstRun(
+          tester,
+          mode: ShellMode.desktopSimple,
+          // The app's reader works off the test's clock.
+          overrides: [
+            pastedLinkReaderProvider.overrideWithValue(
+              (text) async => ImportedSubscription(text),
+            ),
+          ],
+        );
+        final header = find.byType(GlitchTopBar);
+        final add = find.descendant(
+          of: header,
+          matching: find.widgetWithIcon(
+            GlitchButton,
+            tester.element(header).tokens.icons.add,
+          ),
+        );
+
+        await tester.tap(add);
+        await pumpFrames(tester);
+        await tester.enterText(
+          find.byType(TextField),
+          'https://spellbox.io/sub/8f3ac91e2b7d',
+        );
+        await pumpFrames(tester);
+        for (var i = 0; i < escapes; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await pumpFrames(tester);
+        }
+
+        expect(
+          find.text(_t.addConfig.exit.title),
+          escapes == 0 ? findsNothing : findsOneWidget,
+        );
+        // Minimise and close answer the pointer, so no scrim lies over them
+        // or over the bar that drags the window.
+        expect(
+          find.byKey(const ValueKey('window-sign')).hitTestable(),
+          findsNWidgets(2),
+        );
+        expect(
+          tester.widget<GlitchButton>(add).onPressed,
+          escapes == 0 ? isNotNull : isNull,
+        );
+      });
+    }
 
     testWidgets('the phone offers the camera and no Table', (tester) async {
       await pumpFirstRun(tester);

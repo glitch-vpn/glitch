@@ -34,7 +34,9 @@ bg → surface → surface2 → surface3 → border
 
 A control's calm fill is whatever surface it sits on top of. Hover moves one rung up the
 ladder, pressed moves two. That is the whole rule: no control invents a step, and no
-control skips one. F1's primary, secondary and danger buttons are drawn off the ladder by the
+control skips one. The window header's buttons are the design's exception (K1): on `surface`
+their hover is `surface3` and their press `border`, since `surface2` cannot be told from the
+header, and close turns `danger`. F1's primary, secondary and danger buttons are drawn off the ladder by the
 design — each type's states are in `glitch_button_look.dart` — and a button's `forcedState`
 draws one state regardless of the pointer, for the gallery and the goldens only.
 
@@ -157,8 +159,8 @@ Material(
 
 Where it lives: painted — `glitch_surface.dart` suppresses the overlay once, for every
 control on it; `glitch_button.dart`, `connect_button.dart` and the ⋮ anchor in
-`glitch_options_menu.dart` suppress their own. Rippled — the window controls of
-`glitch_top_bar.dart`.
+`glitch_options_menu.dart` suppress their own. Rippled — the destinations of
+`side_rail.dart`.
 
 ### 1.4 Hover and press come off `InkWell`, not off a `MouseRegion`/`GestureDetector` pair
 
@@ -223,25 +225,25 @@ Where it lives: `glitchClickCursor` in `glitch_interaction.dart`, named by `glit
 `glitch_button.dart`, the top bar, the rail and the ⋮ trigger. `pointer_cursor_test.dart` reads
 the cursor off the mouse tracker, since a golden draws none.
 
-**The window drag wraps the bar's empty stretches, one by one.** Where the drag may lie is
-`docs/map/platform.md`, *Windows*. In code it is a small private widget placed around each
-empty stretch of the row, never one detector around the row:
+**The window drag lies under the bar's controls, never around them.** Where the drag may lie is
+`docs/map/platform.md`, *Windows*. In code it is a small private widget filling the header as the
+bottom layer of a `Stack`, so a control above it takes its own presses, and the wordmark, which
+moves over the page, is an `IgnorePointer` that lets the drag through:
 
 ```dart
 // Bad — every control in the bar is also a drag handle.
 GestureDetector(onPanStart: (_) => onDragWindow(), child: Row(children: [logo, ...actions]))
 
-// Good — the empty stretch and the gap before the window controls drag; the controls do not.
-Row(children: [
-  Expanded(child: _DragArea(onDrag: onDragWindow, child: logo)),
-  ...actions,
-  _DragArea(onDrag: onDragWindow, child: SizedBox(width: gap)),
-  ...windowControls,
+// Good — everything but the controls drags.
+Stack(children: [
+  Positioned.fill(child: _DragArea(onDrag: onDragWindow)),
+  Positioned.fill(child: IgnorePointer(child: logo)),
+  Align(alignment: Alignment.centerRight, child: Row(children: controls)),
 ])
 ```
 
-Where it lives: `_DragArea` in `glitch_top_bar.dart`, around the wordmark's stretch and the
-gap before minimize and close; `test/app/shell/glitch_shell_test.dart` holds where it lies.
+Where it lives: `_DragArea` in `glitch_top_bar.dart`; `test/app/shell/window_header_test.dart`
+holds where it lies.
 
 ### 1.5 Two durations, and the curve of a state, all named
 
@@ -375,8 +377,8 @@ not to its child, `connect_looks/mascot_look.dart`, whose feedback is an `Animat
 stacked artwork and F4's hover, a colour cycle of the visor frame with a glitch of the
 label (`MascotLook.frameCycle`, `labelGlitch`), rather than a box fill, and `play_button.dart`, a
 round plate whose one fill is the state's tone in every state and whose hover and press widen the
-contour inward at once, with no transition (K42), so there is no rung of the ladder to walk. A control that paints no fill at all — the window controls
-of `glitch_top_bar.dart` — keeps Material's ripple and stays outside too.
+contour inward at once, with no transition (K42), so there is no rung of the ladder to walk. A control that paints no fill at all — the destinations of
+`side_rail.dart` — keeps Material's ripple and stays outside too.
 
 **A control painted on a fixed swatch keeps its fill in every state.** A theme swatch shows a
 colour the ladder does not hold, and a hover that lightened it would show a colour that is
@@ -677,7 +679,7 @@ SizedBox(
 )
 ```
 
-Where it lives: `glitch_top_bar.dart` (`_WindowControl`),
+Where it lives: `side_rail.dart` (a destination),
 `glitch_options_menu.dart`.
 
 `docs/map/app-ui.md`, *Widgets*, already requires every `core/ui` widget to supply its own

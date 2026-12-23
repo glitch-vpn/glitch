@@ -241,6 +241,13 @@ components and the containers, and this file does not repeat them.
 | Television | 960×540 | the compact F5 pill in the lead column | Home itself: the shelf of providers and the open tile's servers |
 | Tablet | 1280×800 | the F5 pill in the band over the main column | Home itself, as on the television; a drawer for every container |
 
+- **The desktop's header is the window's own** (`GlitchTopBar`, K1): all of it but its four buttons drags the
+  window, the wordmark too. The wordmark stands over the middle of the page (`hasRail` is false on the first
+  run, which has none), and its right edge stops 24 short of add. Add and the bell are
+  `GlitchButton.windowHeader`; minimise and close are `GlitchSurface` cells whose signs are painted on whole
+  physical pixels, not app icons. While the window is not in front (`windowInFrontProvider`) the header's
+  content is at 0.5, a button under the pointer whole. The phone's header is another layout in the same
+  widget.
 - **Two questions, never «desktop»** (`ShellMode`). `isWide`: the layout has room for a column beside the page, so a container
   is a drawer (`showGlitchPanel`, the stepper's `fillSheet`, the panels' slivers) and Settings keeps its detail beside its list.
   True for the desktop shells, the television and the tablet. `isDesktopScope`: the tokens are the pointer's or the remote's
@@ -1034,8 +1041,9 @@ components and the containers, and this file does not repeat them.
   `GlitchMotion`. A loading button stays focusable and drops the tap, so pass `loading`, never a null
   `onPressed`, while work runs. `forcedState` draws one state regardless of the pointer, for the gallery
   and the goldens; `confirmsCopy` owns the one-second «copied» flash. A widget that draws its own button
-  instead is a review failure. The known exceptions, each to be replaced: the window controls and the
-  rail's theme toggle, which are not F1 types and stay private to their bars.
+  instead is a review failure. The exceptions are the window's minimise and close, which are Windows' own
+  shape over a `GlitchSurface`, and the rail's theme toggle, which is not an F1 type, stays private to its
+  bar and is to be replaced.
 - **A settings row never cuts its text** (`GlitchSettingsRow`, F19). The label, the chosen `value` and the description wrap
   and grow the row. The value is the second line under the label. The row measures its control during layout
   and puts it below the texts, aligned to the end, if the longest word of the label, value or description needs more

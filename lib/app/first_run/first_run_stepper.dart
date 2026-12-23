@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/layout/container_regions.dart';
 import '../../core/layout/shell_mode.dart';
 import '../../core/result.dart';
 import '../../core/theme/glitch_motion.dart';
@@ -450,11 +451,17 @@ class _DesktopPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
+    final mode = context.shellMode;
+    // The drawers and dialogs of the first run open under the window's header.
+    final underHeader = EdgeInsets.only(
+      top: GlitchTopBar.heightFor(mode, metrics),
+    );
 
     return Column(
       children: [
         GlitchTopBar(
-          mode: context.shellMode,
+          mode: mode,
+          hasRail: false,
           onAdd: () => showAddConfig(context, ref),
           onNotifications: () => showNotificationCentre(context, ref),
           unreadNotifications: ref.watch(hasUnreadNoticeProvider),
@@ -463,39 +470,48 @@ class _DesktopPage extends ConsumerWidget {
           onClose: closeWindow,
         ),
         Expanded(
-          child: Padding(
-            padding: EdgeInsets.all(metrics.spacingLg),
-            child: _CenteredScroll(
-              step: step,
-              child: SizedBox(
-                width: _column * metrics.scale,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: metrics.spacingXl,
-                  children: [
-                    stepBars,
-                    _StepSwitcher(
-                      step: step,
-                      advanced: advanced,
-                      onAdvancedChosen: onAdvancedChosen,
-                      mascotWidth:
-                          FirstRunStepper._desktopMascotWidth * metrics.scale,
-                    ),
-                    Row(
-                      spacing: metrics.spacingSm,
+          child: ContainerRegionInset(
+            region: ContainerRegion.dialog,
+            insets: underHeader,
+            child: ContainerRegionInset(
+              region: ContainerRegion.drawer,
+              insets: underHeader,
+              child: Padding(
+                padding: EdgeInsets.all(metrics.spacingLg),
+                child: _CenteredScroll(
+                  step: step,
+                  child: SizedBox(
+                    width: _column * metrics.scale,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: metrics.spacingXl,
                       children: [
-                        if (onBack != null)
-                          GlitchButton.secondary(
-                            label: context.t.common.back,
-                            icon: tokens.icons.back,
-                            onPressed: onBack,
-                          ),
-                        const Spacer(),
-                        action,
+                        stepBars,
+                        _StepSwitcher(
+                          step: step,
+                          advanced: advanced,
+                          onAdvancedChosen: onAdvancedChosen,
+                          mascotWidth:
+                              FirstRunStepper._desktopMascotWidth *
+                              metrics.scale,
+                        ),
+                        Row(
+                          spacing: metrics.spacingSm,
+                          children: [
+                            if (onBack != null)
+                              GlitchButton.secondary(
+                                label: context.t.common.back,
+                                icon: tokens.icons.back,
+                                onPressed: onBack,
+                              ),
+                            const Spacer(),
+                            action,
+                          ],
+                        ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

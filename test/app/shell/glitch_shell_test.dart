@@ -12,8 +12,8 @@ import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch/glitch_animator.dart';
-import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_pushed_screen.dart';
+import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
@@ -39,11 +39,6 @@ Widget _shell({
 
 Finder _inTopBar(Finder matching) =>
     find.descendant(of: find.byType(GlitchTopBar), matching: matching);
-
-Finder _glyph(WidgetTester tester, IconData Function(GlitchTokens) role) =>
-    _inTopBar(
-      find.byIcon(role(tester.element(find.byType(GlitchTopBar)).tokens)),
-    );
 
 void main() {
   setUpAll(loadAppFonts);
@@ -76,14 +71,11 @@ void main() {
 
   // The raster is whole device pixels, so the logo's height lands within half
   // a pixel of K1's 16.4 and it stays centred in the bar.
-  testWidgets("the logo stands K1's 20 from the left, centred in the 40 bar", (
-    tester,
-  ) async {
+  testWidgets('the logo stands centred in the 40 bar', (tester) async {
     await pumpScreen(tester, _shell(), mode: ShellMode.desktopSimple);
 
     final bar = tester.getRect(find.byType(GlitchTopBar));
     final logo = tester.getRect(_inTopBar(find.byType(GlitchAnimator)));
-    expect(logo.left - bar.left, 20);
     expect(logo.height, closeTo(16.4, 0.5));
     expect(logo.top - bar.top, closeTo(bar.bottom - logo.bottom, 0.01));
     expect(logo.top - bar.top, greaterThan(11));
@@ -224,8 +216,8 @@ void main() {
       mode: ShellMode.desktopSimple,
     );
 
-    await tester.tap(_glyph(tester, (tokens) => tokens.icons.minimize));
-    await tester.tap(_glyph(tester, (tokens) => tokens.icons.close));
+    await tester.tap(_inTopBar(find.byType(GlitchSurface)).first);
+    await tester.tap(_inTopBar(find.byType(GlitchSurface)).last);
 
     expect(pressed, ['minimize', 'close']);
   });
@@ -233,90 +225,45 @@ void main() {
   testWidgets('the phone draws no window controls', (tester) async {
     await pumpScreen(tester, _shell(onMinimize: () {}, onClose: () {}));
 
-    expect(_glyph(tester, (tokens) => tokens.icons.minimize), findsNothing);
-    expect(_glyph(tester, (tokens) => tokens.icons.close), findsNothing);
+    expect(_inTopBar(find.byType(GlitchSurface)), findsNothing);
   });
 
   // A frameless window moves only where the app starts a drag, and a golden
-  // cannot see where that is: this holds the drag to the bar's empty part, so
-  // a press on a control is never taken for a move.
+  // cannot see where that is: this holds that a press on a control is never
+  // taken for a move.
   group('the drag area', () {
-    Future<List<Rect>> dragAreas(WidgetTester tester) async {
+    Future<int> drags(
+      WidgetTester tester,
+      Offset Function(Rect bar) from,
+    ) async {
+      var count = 0;
       await pumpScreen(
         tester,
-        _shell(onDragWindow: () {}, onMinimize: () {}, onClose: () {}),
+        _shell(onDragWindow: () => count++, onMinimize: () {}, onClose: () {}),
         mode: ShellMode.desktopSimple,
       );
-      return _inTopBar(find.byType(GestureDetector))
-          .evaluate()
-          .where(
-            (element) => (element.widget as GestureDetector).onPanStart != null,
-          )
-          .map((element) => tester.getRect(find.byWidget(element.widget)))
-          .toList();
+      final bar = tester.getRect(find.byType(GlitchTopBar));
+      await tester.dragFrom(from(bar), const Offset(120, 40));
+      return count;
     }
 
-    testWidgets('covers the bar from its edge to the first control', (
-      tester,
-    ) async {
-      final areas = await dragAreas(tester);
-      final bar = tester.getRect(find.byType(GlitchTopBar));
-      final firstControl = tester.getRect(
-        _inTopBar(find.byType(GlitchButton)).first,
-      );
-
-      expect(
-        areas,
-        contains(
-          predicate<Rect>(
-            (area) =>
-                area.left == bar.left &&
-                area.right == firstControl.left &&
-                area.height == bar.height,
-          ),
-        ),
-      );
+    testWidgets('a drag on the empty part moves the window', (tester) async {
+      expect(await drags(tester, (bar) => Offset(40, bar.center.dy)), 1);
     });
 
-    testWidgets('lies over no control', (tester) async {
-      final areas = await dragAreas(tester);
-      final controls = [
-        for (final element
-            in _inTopBar(find.byType(InkWell)).evaluate().toList())
-          tester.getRect(find.byWidget(element.widget)),
+    testWidgets('a drag on a control does not', (tester) async {
+      await pumpScreen(tester, _shell(), mode: ShellMode.desktopSimple);
+      final tokens = tester.element(find.byType(GlitchTopBar)).tokens;
+      final centres = [
+        tester.getCenter(_inTopBar(find.byIcon(tokens.icons.add))),
+        tester.getCenter(_inTopBar(find.byIcon(tokens.icons.notifications))),
+        tester.getCenter(_inTopBar(find.byType(GlitchSurface)).first),
+        tester.getCenter(_inTopBar(find.byType(GlitchSurface)).last),
       ];
 
-      expect(controls, hasLength(4));
-      for (final area in areas) {
-        for (final control in controls) {
-          expect(
-            area.overlaps(control),
-            isFalse,
-            reason: '$area overlaps the control at $control',
-          );
-        }
+      for (final centre in centres) {
+        expect(await drags(tester, (_) => centre), 0, reason: '$centre');
       }
-    });
-
-    testWidgets('a drag on the empty part moves the window', (tester) async {
-      var drags = 0;
-      await pumpScreen(
-        tester,
-        _shell(onDragWindow: () => drags++, onMinimize: () {}, onClose: () {}),
-        mode: ShellMode.desktopSimple,
-      );
-
-      final bar = tester.getRect(find.byType(GlitchTopBar));
-      final firstControl = tester.getRect(
-        _inTopBar(find.byType(GlitchButton)).first,
-      );
-      await tester.dragFrom(
-        Offset(firstControl.left - 40, bar.center.dy),
-        const Offset(120, 40),
-      );
-      await tester.dragFrom(firstControl.center, const Offset(120, 40));
-
-      expect(drags, 1);
     });
   });
 }

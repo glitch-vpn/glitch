@@ -50,6 +50,7 @@ class GlitchButton extends StatefulWidget {
     this.mutedGlyph = false,
     this.on,
     this.lit = false,
+    this.inWindowHeader = false,
     this.forcedState,
     this.focusNode,
     this.autofocus = false,
@@ -210,6 +211,23 @@ class GlitchButton extends StatefulWidget {
          key: key,
        );
 
+  /// F1's icon-btn · window header, for the desktop's header alone: the glyph
+  /// rests `strongMuted` and the pointer and a press fill one rung above the
+  /// ghost's, which cannot be told from the header's `surface`.
+  const GlitchButton.windowHeader({
+    required IconData icon,
+    required String semanticLabel,
+    required VoidCallback? onPressed,
+    Key? key,
+  }) : this._(
+         type: GlitchButtonType.iconButton,
+         icon: icon,
+         semanticLabel: semanticLabel,
+         onPressed: onPressed,
+         inWindowHeader: true,
+         key: key,
+       );
+
   /// F1's icon-btn · toggle: an action with two positions, a server's favourite.
   /// The glyph is the position, [offIcon] the outline and [onIcon] the filled
   /// one, so colour carries nothing. On is `fg`; off is `muted-fg`, which
@@ -361,6 +379,9 @@ class GlitchButton extends StatefulWidget {
   /// The toggle's row is lit, which lifts an off toggle's glyph to `fg`.
   final bool lit;
 
+  /// The icon button wears the window header's look.
+  final bool inWindowHeader;
+
   /// Draws this state whatever the pointer does: for the card of states in the
   /// gallery and for the goldens, which cannot hold a pointer on ten buttons at
   /// once.
@@ -454,6 +475,7 @@ class _GlitchButtonState extends State<GlitchButton> {
                   icon: widget.icon,
                   iconChild: widget.iconChild,
                   tonal: widget.tonal,
+                  inWindowHeader: widget.inWindowHeader,
                   picked: widget.picked,
                   dense: widget.dense,
                   glyphSize: widget.glyphSize,
@@ -556,6 +578,7 @@ class _ButtonBody extends StatelessWidget {
     required this.icon,
     required this.iconChild,
     required this.tonal,
+    required this.inWindowHeader,
     required this.picked,
     required this.dense,
     required this.glyphSize,
@@ -577,6 +600,7 @@ class _ButtonBody extends StatelessWidget {
   final IconData? icon;
   final Widget? iconChild;
   final bool tonal;
+  final bool inWindowHeader;
   final bool picked;
   final bool dense;
   final double glyphSize;
@@ -623,6 +647,7 @@ class _ButtonBody extends StatelessWidget {
       colors: colors,
       effects: tokens.effects,
       tonal: tonal,
+      inWindowHeader: inWindowHeader,
       picked: picked,
     );
     final copied = state == GlitchButtonState.copied;
