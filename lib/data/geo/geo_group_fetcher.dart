@@ -27,7 +27,9 @@ const geoRecheckInterval = Duration(hours: 12);
 /// cadence.
 ///
 /// A switched-off group is fetched like any other, so switching it on needs no
-/// download. Every fetch goes through
+/// download. A fetch the user did not ask for takes only an address a rule
+/// reads: the app names the built-in ones itself, and contacting their host
+/// for nobody is what the privacy policy rules out. Every fetch goes through
 /// [GeoPipeline.refreshSource], so it keeps the stored validators, and a
 /// failure leaves the previous file standing. Nothing here
 /// throws or is awaited by the caller: [idle] settles when the fetches started
@@ -78,7 +80,7 @@ class GeoGroupFetcher {
     }
   }
 
-  /// The files of a provider's group. [allowed] judges each stored address
+  /// The files of a provider's group that its rules read. [allowed] judges each stored address
   /// against the origin the provider answered from, as when it was delivered.
   ///
   /// [background] says the schedule started this, not the user, so the fetch
@@ -90,17 +92,20 @@ class GeoGroupFetcher {
   }) => _start(
     (group) => group.providerId == providerId,
     allowed: allowed,
+    onlyRead: true,
     onlyDue: false,
     background: background,
   );
 
   /// The user's default group, whose addresses the user typed: after they
   /// change, or on the scheduler's tick with [onlyDue], which takes only the
-  /// files not checked within [geoRecheckInterval]. A tick's fetch is one nobody
-  /// asked for, so it waits for the network the user allows for those.
+  /// files a rule reads that are due ([_due]). A tick's fetch is one nobody
+  /// asked for, so it waits for the network the user allows for those. An
+  /// address left blank is the built-in one while a rule reads it.
   void scheduleDefaultGroup({bool onlyDue = false}) => _start(
     (group) => group.isDefault,
     allowed: (_) => true,
+    onlyRead: onlyDue,
     onlyDue: onlyDue,
     background: onlyDue,
   );
@@ -110,6 +115,7 @@ class GeoGroupFetcher {
   void scheduleImportedGroups({bool onlyDue = false}) => _start(
     (group) => group.providerId == null && !group.isDefault,
     allowed: linkGeoAddressAllowed,
+    onlyRead: onlyDue,
     onlyDue: onlyDue,
     background: onlyDue,
   );
@@ -145,9 +151,18 @@ class GeoGroupFetcher {
   void _start(
     bool Function(RuleGroup group) wanted, {
     required bool Function(String url) allowed,
+    required bool onlyRead,
     required bool onlyDue,
     bool background = false,
-  }) => _track(_run(wanted, allowed, onlyDue, background));
+  }) => _track(
+    _run(
+      wanted,
+      allowed: allowed,
+      onlyRead: onlyRead,
+      onlyDue: onlyDue,
+      background: background,
+    ),
+  );
 
   void _track(Future<void> work) {
     late final Future<void> run;
@@ -156,39 +171,62 @@ class GeoGroupFetcher {
   }
 
   Future<void> _run(
-    bool Function(RuleGroup group) wanted,
-    bool Function(String url) allowed,
-    bool onlyDue,
-    bool background,
-  ) async {
+    bool Function(RuleGroup group) wanted, {
+    required bool Function(String url) allowed,
+    required bool onlyRead,
+    required bool onlyDue,
+    required bool background,
+  }) async {
     try {
       // The files stay due, so the next tick takes them once the network allows.
       if (background && !await _mayRunInBackground()) return;
-      for (final entry in await _rules.loadGroups()) {
+      final groups = await _rules.loadGroups();
+      final tagsByAddress = geoTagsWantedByUrl(groups);
+      for (final entry in groups) {
         final group = entry.group;
         if (!wanted(group)) continue;
-        for (final (url, kind) in [
-          (group.geoipUrl, GeoTagKind.ip),
-          (group.geositeUrl, GeoTagKind.site),
+        for (final (url, kind, builtIn) in [
+          (group.geoipUrl, GeoTagKind.ip, defaultGeoipUrl),
+          (group.geositeUrl, GeoTagKind.site, defaultGeositeUrl),
         ]) {
-          final named = url?.trim();
-          if (named == null || named.isEmpty || !allowed(named)) continue;
-          if (onlyDue && !await _due(named)) continue;
-          if (!(_windowsAutomaticTrafficAllowed?.call() ?? true)) return;
-          if (!_fetching.add(named)) continue;
-          try {
-            await _pipeline.refreshSource(
-              named,
-              kind,
-              owner: updateOwnerOf(group.providerId),
-            );
-          } finally {
-            _fetching.remove(named);
+          var address = url?.trim() ?? '';
+          if (address.isEmpty &&
+              group.isDefault &&
+              tagsByAddress.containsKey(builtIn)) {
+            address = builtIn;
           }
+          if (address.isEmpty || !allowed(address)) continue;
+          final tags = tagsByAddress[address] ?? const {};
+          if (onlyRead && tags.isEmpty) continue;
+          if (onlyDue && !await _due(address, kind, tags)) continue;
+          if (!(_windowsAutomaticTrafficAllowed?.call() ?? true)) return;
+          await _download(address, kind, updateOwnerOf(group.providerId));
         }
       }
     } on Object {
       // A background fetch reaches no caller; the file stands as it was.
+    }
+  }
+
+  /// One download of [address] at a time: a second asked for meanwhile is
+  /// dropped.
+  Future<void> _download(
+    String address,
+    GeoTagKind kind,
+    UpdateOwner owner,
+  ) async {
+    if (!_fetching.add(address)) return;
+    try {
+      final refreshed = await _pipeline.refreshSource(
+        address,
+        kind,
+        owner: owner,
+      );
+      if (refreshed case Err(failure: GeoDatUnparseable())) {
+        _unparseableAt[address] = _nowUtc();
+      }
+    } finally {
+      _fetching.remove(address);
     }
   }
 
@@ -206,7 +244,8 @@ class GeoGroupFetcher {
       ]) {
         final address = url?.trim();
         if (address == null || address.isEmpty) continue;
-        final download = allowed(address);
+        final tags = wanted[address] ?? const <String>{};
+        final download = tags.isNotEmpty && allowed(address);
         final owner = updateOwnerOf(group.providerId);
         final existing = addresses[address];
         if (existing == null || (!existing.download && download)) {
@@ -214,7 +253,7 @@ class GeoGroupFetcher {
             kind: kind,
             owner: owner,
             download: download,
-            wanted: wanted[address] ?? const {},
+            wanted: tags,
           );
         }
       }
@@ -273,20 +312,8 @@ class GeoGroupFetcher {
         download &&
         !await _triedWithoutResult(address) &&
         (!background || await _mayRunInBackground()) &&
-        (_windowsAutomaticTrafficAllowed?.call() ?? true) &&
-        _fetching.add(address)) {
-      try {
-        final refreshed = await _pipeline.refreshSource(
-          address,
-          kind,
-          owner: owner,
-        );
-        if (refreshed case Err(failure: GeoDatUnparseable())) {
-          _unparseableAt[address] = _nowUtc();
-        }
-      } finally {
-        _fetching.remove(address);
-      }
+        (_windowsAutomaticTrafficAllowed?.call() ?? true)) {
+      await _download(address, kind, owner);
     }
   }
 
@@ -303,11 +330,7 @@ class GeoGroupFetcher {
   /// Whether the last attempt at [url] gave nothing to keep and is younger than
   /// the interval. A file never held that has a time of fetch is such a one.
   Future<bool> _triedWithoutResult(String url) async {
-    final unparseableAt = _unparseableAt[url];
-    if (unparseableAt != null &&
-        _nowUtc().difference(unparseableAt) < geoRecheckInterval) {
-      return true;
-    }
+    if (_unparseableLately(url)) return true;
     final source = await _geo.sourceByUrl(url);
     if (source == null || source.sha256 != null) return false;
     final attemptedAt = source.fetchedAt;
@@ -321,10 +344,31 @@ class GeoGroupFetcher {
     return gate == null || await gate();
   }
 
-  Future<bool> _due(String url) async {
-    final fetchedAt = (await _geo.sourceByUrl(url))?.fetchedAt;
-    return fetchedAt == null ||
-        _nowUtc().difference(fetchedAt) >= geoRecheckInterval;
+  bool _unparseableLately(String url) {
+    final unparseableAt = _unparseableAt[url];
+    return unparseableAt != null &&
+        _nowUtc().difference(unparseableAt) < geoRecheckInterval;
+  }
+
+  /// Never fetched, not checked within [geoRecheckInterval], or held without a
+  /// category of [tags] it lists. The last is a download that failed after a
+  /// rule was added: a connect is refused until it lands, so it does not wait
+  /// out the interval of the file already held.
+  Future<bool> _due(String url, GeoTagKind kind, Set<String> tags) async {
+    final source = await _geo.sourceByUrl(url);
+    final fetchedAt = source?.fetchedAt;
+    if (source == null ||
+        fetchedAt == null ||
+        _nowUtc().difference(fetchedAt) >= geoRecheckInterval) {
+      return true;
+    }
+    if (source.sha256 == null ||
+        source.refusedTooLarge ||
+        _unparseableLately(url)) {
+      return false;
+    }
+    final missing = await _geo.wantedButNotHeld(source.id, tags, kind: kind);
+    return missing.isNotEmpty;
   }
 }
 

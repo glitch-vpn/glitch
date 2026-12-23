@@ -1005,10 +1005,11 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   included, run one at a time in `GeoPipeline`, and a local shrink applies only while the row still
   names the file it cut.
 - **The held file follows the rules.** `GeoGroupFetcher.watchRules` (held by the refresh scheduler while it runs) settles
-  every group's addresses at start and settles an address again when its wanted categories, kind, owner or dial permission change (a failed download is retried on the scheduler's tick or a provider refresh, not on the next write): `GeoPipeline.settleHeld`
+  every group's addresses at start and settles an address again when its wanted categories, kind, owner or dial permission change (a failed download is retried on the scheduler's tick or a provider refresh, not on the next write; the
+  tick takes a held file that lacks a category a rule reads without waiting for the twelve hours): `GeoPipeline.settleHeld`
   cuts a code no rule reads any more out of the held file in place, with no network, and reports
   `needsDownload` when a code a rule reads is not held, the address was never fetched, or a file
-  refused for size is under the ceiling now; an enabled group then downloads (a provider's address
+  refused for size is under the ceiling now; an address a rule reads is then downloaded (a provider's address
   under the rule of its stored subscription address (`storedGeoAddressAllowed`), a link's under `linkGeoAddressAllowed`, the user's as typed). The start-up pass is
   what cuts a file held whole and fetches a row refused below the ceiling. `validateGeoRules` reads a listed code the held file lacks as `GeoRuleStatus.notHeld`,
   recorded on the rule like an unfetched file (unverified), not as a missing tag.

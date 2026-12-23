@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:typed_data';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -14,6 +16,7 @@ import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/sources/rule_content.dart';
 
 import '../../support/geo_dat_fixtures.dart';
 import '../../support/geo_stack.dart';
@@ -23,7 +26,7 @@ import '../../support/subscription_harness.dart';
 
 void main() {
   final harness = SubscriptionHarness();
-  final geoip = datOf([record('ru', entries: 4)]);
+  final geoip = datOf([record('ru', entries: 4), record('us', entries: 2)]);
 
   late GeoStack stack;
   late GeoGroupFetcher fetcher;
@@ -56,6 +59,15 @@ void main() {
     );
     return server;
   }
+
+  Future<void> addUserRule(RuleKind kind, String value) async => valueOf(
+    await harness.rules.addRule(
+      groupId: await harness.rules.defaultGroupId(),
+      kind: kind,
+      value: value,
+      outcome: RuleOutcome.reject,
+    ),
+  );
 
   test('a group the user switched off is fetched like any other', () async {
     final server = await userGeoServer();
@@ -108,6 +120,7 @@ void main() {
 
   test('a file checked within the interval is left to the next tick', () async {
     final server = await userGeoServer();
+    await addUserRule(RuleKind.geoip, 'ru');
     fetcher.scheduleDefaultGroup(onlyDue: true);
     await fetcher.idle;
     expect(server.requests, hasLength(1));
@@ -122,9 +135,143 @@ void main() {
     expect(server.requests.length, greaterThan(1));
   });
 
+  group('a category added after the file was fetched', () {
+    late ScriptedServer server;
+
+    setUp(() async {
+      server = await userGeoServer();
+      await addUserRule(RuleKind.geoip, 'ru');
+      fetcher.scheduleDefaultGroup(onlyDue: true);
+      await fetcher.idle;
+      server.requests.clear();
+    });
+
+    Future<Set<String>> heldTags() async => {
+      for (final tag in await geo.tags((await geo.sources()).single.id))
+        if (tag.held) tag.tag,
+    };
+
+    Future<void> tick() async {
+      fetcher.scheduleDefaultGroup(onlyDue: true);
+      await fetcher.idle;
+    }
+
+    test('is fetched by the next tick, and again after a failure', () async {
+      await addUserRule(RuleKind.geoip, 'us');
+      server.script(ScriptedResponse.empty(500));
+      await tick();
+      expect(await heldTags(), {'ru'});
+
+      server.script(
+        ScriptedResponse(status: 200, body: geoip, headers: const {}),
+      );
+      await tick();
+      expect(await heldTags(), {'ru', 'us'});
+
+      final asked = server.requests.length;
+      await tick();
+      expect(server.requests, hasLength(asked));
+    });
+
+    test('is not asked for when the file never listed it', () async {
+      await addUserRule(RuleKind.geoip, 'nowhere');
+
+      await tick();
+
+      expect(server.requests, isEmpty);
+    });
+
+    test(
+      'waits out the interval after an answer that is no geo list',
+      () async {
+        await addUserRule(RuleKind.geoip, 'us');
+        server.script(
+          ScriptedResponse(
+            status: 200,
+            body: Uint8List.fromList('<html>blocked</html>'.codeUnits),
+            headers: const {},
+          ),
+        );
+        await tick();
+        final asked = server.requests.length;
+
+        await tick();
+
+        expect(server.requests, hasLength(asked));
+      },
+    );
+  });
+
+  group('the addresses a fresh install names', () {
+    late _RecordingPipeline pipeline;
+    late GeoGroupFetcher fresh;
+
+    setUp(() {
+      pipeline = _RecordingPipeline();
+      fresh = GeoGroupFetcher(
+        pipeline: pipeline,
+        rules: harness.rules,
+        geo: geo,
+        nowUtc: () => harness.now,
+      );
+    });
+
+    /// What nobody asks for: the settle at the start, then a tick.
+    Future<void> runUnasked() async {
+      final watching = fresh.watchRules();
+      addTearDown(watching.cancel);
+      for (var round = 0; round < 5; round++) {
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        await fresh.idle;
+      }
+      fresh.scheduleDefaultGroup(onlyDue: true);
+      await fresh.idle;
+    }
+
+    setUp(() async {
+      final group = (await harness.rules.loadGroups()).single.group;
+      expect(group.geoipUrl, defaultGeoipUrl);
+      expect(group.geositeUrl, defaultGeositeUrl);
+    });
+
+    test('are not contacted by a start, a tick or a provider with no geo '
+        'rule', () async {
+      await runUnasked();
+      final providerId = await harness.create();
+      valueOf(
+        await harness.rules.replaceProviderGroup(
+          providerId,
+          const RuleGroupContent(
+            rules: [
+              RuleSpec(
+                kind: RuleKind.domain,
+                value: 'example.org',
+                outcome: RuleOutcome.direct,
+              ),
+            ],
+          ),
+        ),
+      );
+      fresh.scheduleProvider(providerId, allowed: (_) => true);
+      await runUnasked();
+
+      expect(pipeline.settled, isNotEmpty);
+      expect(pipeline.refreshed, isEmpty);
+    });
+
+    test('are contacted for the file a rule reads and no other', () async {
+      await addUserRule(RuleKind.geosite, 'category-ads-all');
+
+      await runUnasked();
+
+      expect(pipeline.refreshed.toSet(), {defaultGeositeUrl});
+    });
+  });
+
   group('on a network the user keeps background downloads off', () {
     test('a tick waits, and takes the file once the network allows', () async {
       final server = await userGeoServer();
+      await addUserRule(RuleKind.geoip, 'ru');
       backgroundOpen = false;
 
       fetcher.scheduleDefaultGroup(onlyDue: true);
@@ -260,7 +407,19 @@ void main() {
       );
     });
 
-    test('are the provider\'s for the files its group names', () async {
+    test('are the provider\'s for the files its group reads', () async {
+      recording.scheduleProvider(providerId, allowed: (_) => true);
+      await recording.idle;
+      expect(pipeline.owners, isEmpty);
+
+      valueOf(
+        await harness.rules.addRule(
+          groupId: await groupNaming(providerGeoip),
+          kind: RuleKind.geoip,
+          value: 'ru',
+          outcome: RuleOutcome.direct,
+        ),
+      );
       recording.scheduleProvider(providerId, allowed: (_) => true);
       await recording.idle;
 
@@ -339,6 +498,44 @@ void main() {
       expect(pipeline.settled, contains(defaultGeoipUrl));
       expect(pipeline.refreshed, contains(defaultGeoipUrl));
       expect(pipeline.settled, isNot(contains(defaultGeositeUrl)));
+    });
+
+    group('and is the user\'s own', () {
+      late _RecordingPipeline pipeline;
+      late GeoGroupFetcher ticking;
+
+      setUp(() async {
+        pipeline = _RecordingPipeline();
+        ticking = GeoGroupFetcher(
+          pipeline: pipeline,
+          rules: harness.rules,
+          geo: geo,
+          nowUtc: () => harness.now,
+        );
+        valueOf(
+          await harness.rules.setUserGeoUrls(geoipUrl: null, geositeUrl: null),
+        );
+      });
+
+      test('has its built-in file fetched by the tick when a rule reads '
+          'it', () async {
+        await addUserRule(RuleKind.geosite, 'category-ads-all');
+
+        ticking.scheduleDefaultGroup(onlyDue: true);
+        await ticking.idle;
+
+        expect(pipeline.refreshed, [defaultGeositeUrl]);
+        expect(pipeline.owners, {defaultGeositeUrl: const UserOwner()});
+      });
+
+      test('fetches nothing on the tick when no rule reads it', () async {
+        await addUserRule(RuleKind.domain, 'example.org');
+
+        ticking.scheduleDefaultGroup(onlyDue: true);
+        await ticking.idle;
+
+        expect(pipeline.refreshed, isEmpty);
+      });
     });
 
     test(
