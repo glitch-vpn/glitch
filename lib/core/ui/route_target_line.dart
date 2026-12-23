@@ -14,7 +14,9 @@ import '../../data/data_providers.dart';
 import '../../data/db/tables.dart';
 import '../../data/repositories/config_repository.dart';
 import '../../data/repositories/route_target.dart';
+import '../../data/repositories/route_target_names.dart';
 import '../../data/server_display_name.dart';
+import '../../data/sources/link_parser.dart';
 import '../../i18n/translations.g.dart';
 
 /// One server or group a route names, as a line writes it.
@@ -22,13 +24,15 @@ typedef TargetPart =
     ({String? countryCode, String text, bool isGroup, bool isMissing});
 
 /// The parts of [target]: a server by its flag and live name, a provider's group
-/// as `«<Provider> Auto»`, a chain's servers in order. What was deleted keeps the
-/// label it had and is marked missing.
+/// as `«<Provider> Auto»`, a chain's servers in order. A name a profile gave is
+/// drawn as the server it stands for. What was deleted keeps the label it had,
+/// without the flag a profile wrote in it, and is marked missing.
 List<TargetPart> targetParts(
   Translations t,
   List<ProviderWithServers> providers,
-  RouteTarget target,
-) {
+  RouteTarget target, {
+  LinkParseResult Function(String) parse = parseLink,
+}) {
   ProviderWithServers? providerOf(int? id) =>
       providers.where((entry) => entry.provider.id == id).firstOrNull;
 
@@ -44,21 +48,23 @@ List<TargetPart> targetParts(
         );
       }
     }
-    return (countryCode: null, text: label, isGroup: false, isMissing: true);
+    final unflagged = splitCountryFlag(label).name;
+    return (
+      countryCode: null,
+      text: unflagged.isEmpty ? label : unflagged,
+      isGroup: false,
+      isMissing: true,
+    );
   }
 
-  switch (target.kind) {
+  final named = providerOf(target.providerId)?.servers ?? const [];
+  final settled = withNamedServers(target, named, parse: parse);
+  switch (settled.kind) {
     case RuleTargetKind.server:
-      return [serverPart(target.serverId, target.name)];
+      return [serverPart(settled.serverId, settled.name)];
     case RuleTargetKind.providerName:
-      return [
-        (
-          countryCode: null,
-          text: target.name,
-          isGroup: false,
-          isMissing: providerOf(target.providerId) == null,
-        ),
-      ];
+      final sharing = serversNamed(settled.name, named, parse: parse);
+      return [serverPart(sharing.firstOrNull?.id, settled.name)];
     case RuleTargetKind.group:
       final entry = providerOf(target.providerId);
       return [
@@ -76,7 +82,7 @@ List<TargetPart> targetParts(
       ];
     case RuleTargetKind.chain:
       return [
-        for (final hop in target.hops) serverPart(hop.serverId, hop.label),
+        for (final hop in settled.hops) serverPart(hop.serverId, hop.label),
       ];
   }
 }
@@ -101,7 +107,12 @@ class RouteTargetLine extends ConsumerWidget {
     final colors = tokens.colors;
     final providers =
         ref.watch(configGroupsProvider).value ?? const <ProviderWithServers>[];
-    final parts = targetParts(context.t, providers, target);
+    final parts = targetParts(
+      context.t,
+      providers,
+      target,
+      parse: ref.watch(storedLinkCacheProvider).parse,
+    );
 
     Widget line(TargetPart part, {int? number}) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -176,10 +187,10 @@ class RouteTargetLine extends ConsumerWidget {
   }
 }
 
-/// The reason under a rule whose target is gone, from the strings the design
-/// lists: a chain that lost a server reads differently from a server.
-String? missingTargetReason(Translations t, RouteTarget? target) {
-  if (target == null || !target.isMissing) return null;
+/// The reason under a rule whose [target] is gone, from the strings the design
+/// lists: a chain that lost a server reads differently from a server. Whether it
+/// is gone is the caller's to know, since a name is looked up at the connect.
+String missingTargetReason(Translations t, RouteTarget target) {
   final reasons = t.settings.routing.route.missing;
   return target.kind == RuleTargetKind.chain ? reasons.chain : reasons.server;
 }

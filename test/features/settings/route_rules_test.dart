@@ -5,9 +5,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/presentation/routing_settings_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -49,6 +52,59 @@ void main() {
         expect(find.text(labels.route.missing.server), findsOneWidget);
         // One missing target, counted among the errors.
         expect(find.text('${labels.filter.errors} 1'), findsOneWidget);
+      });
+
+      testWidgets('a name a profile gave is drawn as its server', (
+        tester,
+      ) async {
+        repository = await pumpRouteFixturePage(
+          tester,
+          mode,
+          state: RoutingState(
+            groups: [
+              routingGroup(
+                id: 1,
+                position: 0,
+                isDefault: true,
+                rules: [
+                  for (final (index, name)
+                      in const ['Amsterdam', '🇳🇴 Oslo'].indexed)
+                    ruleView(
+                      index + 1,
+                      RuleKind.domain,
+                      'd$index.example',
+                      RuleOutcome.route,
+                      target: RouteTarget.providerName(
+                        providerId: 42,
+                        name: name,
+                      ),
+                    ),
+                  ruleView(
+                    3,
+                    RuleKind.domain,
+                    'chain.example',
+                    RuleOutcome.route,
+                    target: RouteTarget.namedChain(
+                      providerId: 42,
+                      names: const ['Frankfurt', 'Riga'],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+
+        final flags = tester
+            .widgetList<CountryFlag>(find.byType(CountryFlag))
+            .map((flag) => flag.countryCode);
+        expect(flags, containsAll(['nl', 'de']));
+        expect(find.text('Amsterdam'), findsAtLeastNWidgets(1));
+        expect(find.text('Oslo'), findsOneWidget);
+        expect(find.text('Riga'), findsOneWidget);
+        expect(find.text(labels.route.missing.server), findsOneWidget);
+        expect(find.text(labels.route.missing.chain), findsOneWidget);
+        expect(find.text('${labels.filter.errors} 2'), findsOneWidget);
       });
     });
   }

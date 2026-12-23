@@ -175,6 +175,33 @@ void main() {
     expect((await read()).adsBlocked, isTrue);
   });
 
+  test('a provider\'s route is counted, not listed', () {
+    final provider = ruleGroupWithRules(
+      id: 2,
+      provider: true,
+      position: 1,
+      rules: [
+        routingRule(1, RuleKind.domain, 'a.example', RuleOutcome.route),
+        routingRule(2, RuleKind.domain, 'b.example', RuleOutcome.route),
+        routingRule(3, RuleKind.domain, 'c.example', RuleOutcome.proxy),
+      ],
+    );
+    final standard = StandardProjection.read(
+      groups: [ruleGroupWithRules(), provider],
+      mode: CatchAll.proxyAll,
+      appKind: RuleKind.app,
+    );
+
+    expect(standard.hiddenRuleCount, 2);
+    expect(
+      StandardProjection.entriesOf(
+        provider.rules,
+        RuleKind.app,
+      ).map((entry) => entry.value),
+      ['c.example'],
+    );
+  });
+
   test('a provider rule the user overrides is named', () {
     final groups = [
       ruleGroupWithRules(
