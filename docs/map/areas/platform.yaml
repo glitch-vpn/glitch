@@ -86,10 +86,3 @@ areas:
     checks: []
     checklists: []
 
-  - id: platform/web
-    what: The web target's files, committed and unused by v1
-    paths:
-      - web/**
-    tests: []
-    checks: []
-    checklists: []

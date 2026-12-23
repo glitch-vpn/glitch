@@ -134,7 +134,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   The row's own checkbox, radio or trailing `check` in `accent-green` stay as they are. A row that is
   one choice of a set (`ChoiceRow`, K10 `choice`) takes no fill at all: the F3 radio alone says which is
   picked. The in-use group of the advanced table is told by its selected Automatic chip alone, with no
-  panel. Premium without access: 0.5 and `lock` in `accent-yellow`.
+  panel.
 - **Where green stays** — only on a control that is picked, never on a row: a segment, a filter chip, the
   Automatic chip and the chosen rule type (K16, K21 `RuleTypeChoices`) (`PICKED`: `accent-bg-green` fill, 1px `accent-green` ring, label `accent-green`;
   the unselected ones `strong-muted`), the ring of the theme swatch and of the Mimic tile in use, the
@@ -147,7 +147,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   choice takes its outbound's colour (K16).
 - **Active navigation** — `accent-blue` pill, icon and label in `bg` (F5, F17).
 - **Focus** — 2px `focus` outline (`strong-muted` in every theme), offset 2 (flush on the TV, K32), keyboard and D-pad only. A field adds the `fg` ring to it. One colour for every ring: neutral, so it stands off every accent fill and every visor state, and a tone lighter than the text it rings (the person, 2026-11-17). The visor's ring alone stands in a `bg` halo, 2 inside and 2 outside it, because the dark theme's connected dog is drawn in `fg`, a tone beside the ring, and stays `fg` (F4). On the TV the mascot's focus also plays F4's hover (K32).
-- **Field tones** (F2, F15) — a ring carries a hue only for a warning (`accent-yellow`) or an error
+- **Field tones** (F2) — a ring carries a hue only for a warning (`accent-yellow`) or an error
   (`danger`); the message under the field takes the tone's text colour (`warning-fg`, `danger`). A coloured ring for focus or a valid
   value is loud and does not read for a colour-blind eye. Default `strong-muted`, hover `fg`, focused `fg`
   plus the `focus` outline, filled — valid or not, every type — `strong-muted` (no green when
@@ -309,7 +309,6 @@ Three families: Tektur, Fira Sans, JetBrains Mono. One scale for both products.
 | `code` | JetBrains Mono | 400 | 14/20 | +3 % | configs, links, codes, code and config fields |
 | `code-s` | JetBrains Mono | 400 | 12/16 | — | ping, chips, inline values, timers |
 | `micro` | Fira Sans | 500 | 10/12 | — | badges only |
-| `code-l` | JetBrains Mono | 500 | 20/28 | — | exception: only the digits of the code field (F15) — a unique field type; a digit needs its own 16 × 28 cell |
 | logo | `glitch-art` | — | own face | — | the logo only: popup top-bar, window header |
 | mascot | JetBrains Mono | 500 | 24·D/217, line 24 | −2 %, caps | the visor label; D is the dog's width: 18.6 at 168, 24 at 217, 16.8 at 151.9 (F4) |
 
@@ -319,16 +318,16 @@ Rules:
   real heading. Tektur: 16 and 15 → title; 14 → label, 14 in caps → overline; 12 → label-s; 11 and
   10.5 in caps → overline. Fira Sans: 13 and 14 → body; 12 → body-s; 11 and 10 → body-s, in badges →
   micro. JetBrains Mono: 14 → code; 12, 11 and 10 → code-s.
-- **Line heights only from the table.** The one exception in the scale is code-l, the F15 digits. An
+- **Line heights only from the table.** An
   own face outside the scale belongs only to the logo and the mascot label.
 - **One style per field** — placeholder and value in one style: a field never has two sizes.
-  app-input, search, rename — body 14/20, Fira Sans; search is no longer in Tektur 12. code and config
+  app-input, search, rename — body 14/20, Fira Sans; search is no longer in Tektur 12. config
   — code 14/20, JetBrains Mono, placeholder included: «Paste config or subscription link» is
   monospace. The message under a field is body-s, one line in the reserved 16 line; no status is
   written inside the field. A multiline config grows by 20px lines with its value; the config editor scrolls
   inside only once its container is at its maximum height. Details in F2.
 - **Weights.** 400 — all default text: headline, title, body, code. 500 — interactive, status and
-  the screen title: display, label, label-s, overline, row-title, micro; and code-l in the code field.
+  the screen title: display, label, label-s, overline, row-title, micro.
   The scale has no 600.
 - **Families.** Tektur stays on buttons, tabs and titles; a row's title is Fira Sans (row-title).
 - **Caps** only in overline and the mascot label; emphasis by colour, not weight.
@@ -382,7 +381,7 @@ This file is the core. Each area below is its own file in `areas/`; read the cor
 
 | File | Read when |
 |---|---|
-| `areas/components.md` | Building or reviewing a button, field, toggler, mascot, card, navigation, toast, menu, settings group, code field or camera view |
+| `areas/components.md` | Building or reviewing a button, field, toggler, mascot, card, navigation, toast, menu, settings group or camera view |
 | `areas/containers-motion.md` | Choosing or building a sheet, drawer or dialog; anything that animates |
 | `areas/k-cards.md` | Finding which card, file or flow holds a component; before opening any other app area |
 | `areas/add-config.md` | The add-config stepper, the empty home, scanning, links and subscription moves |

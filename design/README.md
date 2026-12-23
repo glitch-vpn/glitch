@@ -39,7 +39,7 @@ live in the extension's repository. Compared with that project as it was first d
   - code 14/20 and code-s 12/16, JetBrains Mono;
   - micro 10/12, for badges.
 
-  The only exception is code-l 20/28, used by the segmented code field (F15). A field sets its
+  A field sets its
   placeholder and its value in one style.
 - **A field never reports status inside itself** (F2). The ring is neutral: strong-muted at rest
   and for a checked value, fg on hover; focused is the fg ring plus the 2px focus outline. Only a warning (yellow) and an error (red) give it a hue. The words go on a line under

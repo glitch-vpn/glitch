@@ -596,7 +596,7 @@ Areas: `docs/map/areas/platform.yaml`.
 - `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `system_proxy.cpp`,
   `system_proxy_windows.cpp`, `Runner.rc`; `windows/CMakeLists.txt`; `windows/tests/`.
 - `lib/app/desktop_window.dart` — the window's frames, minimums and controls.
-- `ios/` — the future target, kept building; `web/` — committed.
+- `ios/` — the future target, kept building.
 
 ### Talks to
 

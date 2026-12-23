@@ -9,9 +9,8 @@
 ; lib/core/client_name.dart, app_name in
 ; android/app/src/main/res/values/strings.xml, kGlitchWindowTitle in
 ; windows/runner/win32_window.h, FileDescription and ProductName in
-; windows/runner/Runner.rc, kRunValue in windows/runner/windows_tray.cpp, the
-; title in web/index.html, name in web/manifest.json, and CFBundleDisplayName
-; and CFBundleName in ios/Runner/Info.plist.
+; windows/runner/Runner.rc, kRunValue in windows/runner/windows_tray.cpp, and
+; CFBundleDisplayName and CFBundleName in ios/Runner/Info.plist.
 #define MyAppName      "Glitch"
 ; Shown for GlitchVpnCore. The service's own name stays GlitchVpnCore.
 #define ServiceDisplayName MyAppName + " Core Service"

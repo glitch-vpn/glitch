@@ -114,24 +114,6 @@ const _columns = [
     _Cell(text: 'Pixel 8', enabled: false),
   ], height: 410),
   _Column(
-    'code',
-    GlitchFieldType.code,
-    [
-      _Cell(),
-      _Cell(hovered: true),
-      _Cell(text: 'k7f3-9', focused: true),
-      _Cell(text: 'k7f3-92md'),
-      _Cell(
-        text: 'k7f3-92mx',
-        tone: GlitchFieldTone.error,
-        message: 'Invalid code',
-      ),
-      _Cell(text: 'k7f3-92md', enabled: false),
-    ],
-    placeholder: 'Enter the recovery code',
-    height: 410,
-  ),
-  _Column(
     'config',
     GlitchFieldType.config,
     [

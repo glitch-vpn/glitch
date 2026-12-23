@@ -46,14 +46,14 @@ def anatomy():
         f'padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px;">'
         f'<div style="width:48px;height:4px;border-radius:999px;background:var(--divider);opacity:0.8;align-self:center;flex-shrink:0;"></div>'
         f'<div style="min-height:32px;display:flex;align-items:center;gap:8px;flex-shrink:0;">'
-        f'<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{glyph("timer_off", 16, "var(--warning-mark)")}</div>'
-        f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);">Free trial has ended</span>{icon_btn()}</div>'
+        f'<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{glyph("info", 16, "var(--fg)")}</div>'
+        f'<span style="flex:1;min-width:0;font:400 16px/24px {TEK};color:var(--fg);">Subscription added</span>{icon_btn()}</div>'
         f'<div style="flex:1;min-height:0;position:relative;overflow:hidden;">'
         f'<div style="display:flex;flex-direction:column;gap:8px;">'
-        f'<span style="font:400 14px/20px {FIRA};color:var(--muted-fg);">Subscribe to keep the premium features: every server, a whitelist, up to 5 devices.</span>'
+        f'<span style="font:400 14px/20px {FIRA};color:var(--muted-fg);">Servers show in the list after Update.</span>'
         f'{rows}</div>'
         f'<div style="position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(to top,var(--surface),transparent);"></div></div>'
-        f'{primary("View plans")}'
+        f'{primary("Update")}'
         f'</div>')
     frame = (f'<div style="position:absolute;left:32px;top:24px;width:360px;height:600px;border-radius:16px;overflow:hidden;'
              f'background:var(--bg);box-shadow:0 0 0 1px var(--border);">{popup_home()}'
@@ -71,20 +71,20 @@ def anatomy():
     ], 440, 264, 648)
     stage = (f'<div style="position:relative;width:720px;height:648px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{frame}{zones}{marks}</div>')
-    return section('Anatomy · Extension New C3, popup 360 × 600', stage)
+    return section('Anatomy · popup 360 × 600', stage)
 
 
 def constraints():
     table = ctable([
         ('when', ['Everything but confirmations: reading, a form, a choice, steps. A destructive action, or confirming that you are leaving the app, → dialog (F13, the neutral kind).']),
         ('height', ['By content. At most 80% of the screen: popup 480 of 600, phone 675 of 844.',
-                    'A short sheet (a proposal, #909): where the pinned header would leave the body less than 144, three rows of 48 — a small phone with the keyboard up — the header scrolls away with the body and the handle alone stays; there is no fade. A field that takes the caret scrolls up to the handle (Cross-platform AM35). A pinned footer takes at most 40% of the height the keyboard leaves, then scrolls.',
+                    'A short sheet (approved 2026-12-22, #909): where the pinned header would leave the body less than 144, three rows of 48 — a small phone with the keyboard up — the header scrolls away with the body and the handle alone stays; there is no fade. A field that takes the caret scrolls up to the handle (Cross-platform AM35). A pinned footer takes at most 40% of the height the keyboard leaves, then scrolls.',
                     'Rejected: one line for the title (it is never cut), a smaller title, the handle going too (it is the way to close).']),
         ('width', ['The full width of the app column: 360 in the popup, 390 on the phone. The panel is never wider than 500.']),
         ('title', ['Wraps, up to 2 lines, never cut.',
                    f'Popup 360, header with an icon and ×, title 248 = 360 − 2 × 16 − icon 40 − × 40: {budget_text(248)}.',
                    f'Phone 390, header with an icon and no ×, title 318 = 390 − 2 × 16 − icon 40: {budget_text(318)}.',
-                   'Localized titles are written to the budget. At a large text size the title takes the lines it needs (a proposal, #909).']),
+                   'Localized titles are written to the budget. At a large text size the title takes the lines it needs (approved 2026-12-22, #909).']),
         ('close', ['A tap on the scrim, Esc, a swipe down on the handle past 30% of the height.',
                    '× follows the platform: in the browser and on desktop a sheet always has ×, so the extension popup keeps it. The phone has no × — swipe, back, or the scrim. Mobile UI running on desktop gets × too.']),
         ('exit', ['Closing after useful unfinished work — the link is in and checked, the servers are in, “Add” was not pressed — opens F13 “Stop adding?” whichever way it closes. With no such work the sheet closes at once.']),
@@ -136,7 +136,7 @@ def thumb_header(icon_name, color, title_w, close=True):
 def kinds():
     row = lambda: (f'<div style="height:24px;border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;gap:8px;padding:0 8px;">'
                    f'{bar("12px", 8, "var(--surface3)")}{bar("50%", 5)}</div>')
-    info = thumb(176, thumb_header('timer_off', 'var(--accent-yellow)', '96px')
+    info = thumb(176, thumb_header('info', 'var(--fg)', '96px')
                  + f'<div style="display:flex;flex-direction:column;gap:4px;">{bar("100%", 5)}{bar("92%", 5)}{bar("60%", 5)}</div>'
                  + row() + row()
                  + f'<div style="flex:1;"></div>{primary(bar("72px", 5, "var(--divider)"), height=24, n=2, radius=4)}')
@@ -149,14 +149,10 @@ def kinds():
                     f'{swatch(token)}{bar("44%", 5, SELECTED_ROW_PLACEHOLDER if selected else "var(--surface3)")}<div style="flex:1;"></div>'
                     f'{glyph("check_circle", 12, "var(--accent-green-fg)") if selected else ""}</div>')
     choice = thumb(176, thumb_header('palette', 'var(--fg)', '40px') + f'<div style="display:flex;flex-direction:column;gap:4px;">{options}</div>')
-    code = ''.join(f'<div style="width:24px;height:28px;border-radius:4px;background:var(--bg);box-shadow:inset 0 0 0 1px {"var(--fg)" if i == 2 else "var(--border)"};'
-                   f'{"outline:2px solid var(--focus);outline-offset:2px;" if i == 2 else ""}"></div>' for i in range(6))
-    form = thumb(176, thumb_header('shield_lock', 'var(--fg)', '72px')
-                 + f'<div style="height:24px;border-radius:8px;background:var(--accent-bg-yellow);box-shadow:inset 0 0 0 1px var(--warning-mark);display:flex;align-items:center;gap:8px;padding:0 8px;">'
-                   f'{glyph("warning", 12, "var(--warning-mark)")}{bar("70%", 5, "var(--accent-yellow)", "opacity:0.5;")}</div>'
-                 + bar('46%', 5)
-                 + f'<div style="display:flex;gap:4px;">{code}</div>'
-                 + bar('62%', 5, 'var(--accent-blue)', 'opacity:0.6;'))
+    box = (f'<div style="height:24px;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;padding:0 8px;">'
+           f'{bar("56%", 5)}</div>')
+    form = thumb(176, thumb_header('send', 'var(--fg)', '72px') + bar('46%', 5) + box + bar('30%', 5) + box
+                 + f'<div style="flex:1;"></div>{secondary(bar("52px", 5, "var(--divider)"), height=24, radius=4)}')
     steps = ''.join(f'<div style="flex:1;height:4px;border-radius:999px;background:{"var(--accent-blue)" if i < 2 else "var(--surface3)"};"></div>' for i in range(4))
     stepper = thumb(236, thumb_header('vpn_lock', 'var(--fg)', '80px', close=False)
                     + f'<div style="display:flex;gap:4px;">{steps}</div>'
@@ -172,9 +168,9 @@ def kinds():
                    + f'<div style="display:flex;gap:4px;justify-content:center;">{stars}</div>{store}'
                    + f'<div style="display:flex;justify-content:center;">{bar("40%", 5, "var(--muted-fg)")}</div>')
     grid = (f'<div style="display:flex;justify-content:space-between;">'
-            + kind(info, 'Info / promo', 'Extension New C1, C2, C3, C4')
+            + kind(info, 'Info', 'Cross-platform K10 · a provider’s details')
             + kind(choice, 'Choice', 'Extension New D6 · theme')
-            + kind(form, 'Form', 'Extension New D5 · turn off 2FA')
+            + kind(form, 'Form', 'Cross-platform K38 · address and code')
             + kind(stepper, 'Stepper · phone, no ×', 'Cross-platform AM1–AM6')
             + kind(review, 'Review', 'Extension New C5 · stars and stores')
             + '</div>')
@@ -184,7 +180,7 @@ def kinds():
 def build():
     top = f'<div style="display:flex;gap:32px;align-items:flex-start;">{anatomy()}{constraints()}</div>'
     titles = title_band([
-        ('popup 360 · sheet with an icon and ×', 360, 16, '24px 24px 0 0', ('icon', 'timer_off'), True, 'Free trial ended — subscribe to keep Glitch'),
+        ('popup 360 · sheet with an icon and ×', 360, 16, '24px 24px 0 0', ('icon', 'info'), True, 'Subscription moved: use the new address?'),
         ('phone 390 · sheet with an icon, no ×', 390, 16, '24px 24px 0 0', ('icon', 'vpn_lock'), False, 'Subscription added: servers show in the list after Update'),
     ])
     body = (top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{titles}</div>'

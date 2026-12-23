@@ -7,23 +7,22 @@ const types = [
   T('display', TEK, 500, 20, 28, 'Tektur 500 · 20/28', 'screen title', 'Settings'),
   T('headline', TEK, 400, 20, 28, 'Tektur 400 · 20/28', 'empty-state title, a large section title', 'No servers yet'),
   T('title', TEK, 400, 16, 24, 'Tektur 400 · 16/24', 'container title (sheet, drawer, dialog), card and top-bar; location under the mascot', 'Exit the app?'),
-  T('label', TEK, 500, 14, 20, 'Tektur 500 · 14/20', 'buttons, tabs, a section card title', 'Start free trial'),
+  T('label', TEK, 500, 14, 20, 'Tektur 500 · 14/20', 'buttons, tabs, a section card title', 'Add subscription'),
   T('row-title', FIRA, 500, 14, 20, 'Fira Sans 500 · 14/20', 'row title: settings group F19, list rows', 'Connect on launch'),
   T('label-s', TEK, 500, 12, 16, 'Tektur 500 · 12/16', 'statuses, a small segment, compact Tektur chips, the active tab label', 'Connected', { c: 'var(--accent-green)' }),
   T('overline', TEK, 500, 12, 16, 'Tektur 500 · 12/16 · +8% · caps', 'section labels, table headers, chip-group labels', 'Connection', { ls: '0.08em', tt: 'uppercase', c: 'var(--muted-fg)' }),
-  T('body', FIRA, 400, 14, 20, 'Fira Sans 400 · 14/20', 'default text, text in fields', 'Get a subscription to keep using the premium features.', { c: 'var(--strong-muted)' }),
-  T('body-s', FIRA, 400, 12, 16, 'Fira Sans 400 · 12/16', 'captions, meta, hints, help and the error under a field', 'Free trial until 15.10.2026', { c: 'var(--muted-fg)' }),
+  T('body', FIRA, 400, 14, 20, 'Fira Sans 400 · 14/20', 'default text, text in fields', 'Servers show in the list after Update.', { c: 'var(--strong-muted)' }),
+  T('body-s', FIRA, 400, 12, 16, 'Fira Sans 400 · 12/16', 'captions, meta, hints, help and the error under a field', 'Expires: 15.10.2026', { c: 'var(--muted-fg)' }),
   T('code', MONO, 400, 14, 20, 'JetBrains Mono 400 · 14/20 · +3%', 'configs, links, codes, code and config fields', 'vless://8f3ac91e@spellbox.io:443', { ls: '0.03em' }),
   T('code-s', MONO, 400, 12, 16, 'JetBrains Mono 400 · 12/16', 'ping, chips, inline values, timers', '87ms · 01:42:17 · K7Q2M9'),
   T('micro', FIRA, 500, 10, 12, 'Fira Sans 500 · 10/12', 'badges only', '9+', { c: 'var(--accent-green)' }),
-  T('code-l', MONO, 500, 20, 28, 'JetBrains Mono 500 · 20/28', 'exception: code-field digits only (F15) — its own field type, a digit needs its own 16 × 28 cell', '4829 1057'),
 ];
 
 const typeNotes = [
   { t: 'Old sizes, mapped', items: ['24 → display (20/28). 22 and 20 → headline. 18 → title, or headline when it is a real title.', 'Tektur: 16 and 15 → title; 14 → label, 14 in caps → overline; 12 → label-s; 11 and 10.5 in caps → overline.', 'Fira Sans: 13 and 14 → body; 12 → body-s; 11 and 10 → body-s, in badges → micro.', 'JetBrains Mono: 14 → code; 12, 11 and 10 → code-s.', 'Line height comes only from the table. The one exception on the scale is code-l, the digits of code field F15. A cut of its own, off the scale, belongs only to the logo and the mascot label.'] },
   { t: 'Fields — one style per field', items: ['Placeholder and value share one style: a field never has two sizes.', 'app-input, search, rename — body 14/20, Fira Sans. Search is no longer Tektur 12.', 'code and config — code 14/20, JetBrains Mono, the placeholder too: “Paste config or subscription link” is monospaced.', 'The message under a field is body-s, one line in the reserved 16 line; no status is written inside the field. A multiline config grows in 20px lines.'] },
   { t: 'Separators', items: ['The product has no separator marks: no “•”, no “·”, no “|”, no “ — ” between data.', 'Different data sits in different slots. Ping has its own column or slot, traffic is a scale and its value, status is a colour or one phrase.', 'One value made of parts is split by colour or weight, with a normal space or a gap: “vless xhttp”.', 'A phrase is written in words: “Search by name, protocol or country”, “Least ping across all providers”.'] },
-  { t: 'Weight, caps, minimum', items: ['400 — all default text: headline, title, body, code.', '500 — interactive, status and the screen title: display, label, label-s, overline, row-title, micro; and code-l in the code field.', '600 is not on the scale: the screen title is display 500 20/28.', 'Caps — only overline and the mascot label; emphasis is colour, not weight.', 'Minimum — 12px; 10 — only micro in badges. Text contrast 4.5:1 (WCAG 2.2), a click target from 24×24 — 48 on the phone (icon-btn 32 with a 48 zone, buttons 40), 28 and 32 on desktop.'] },
+  { t: 'Weight, caps, minimum', items: ['400 — all default text: headline, title, body, code.', '500 — interactive, status and the screen title: display, label, label-s, overline, row-title, micro.', '600 is not on the scale: the screen title is display 500 20/28.', 'Caps — only overline and the mascot label; emphasis is colour, not weight.', 'Minimum — 12px; 10 — only micro in badges. Text contrast 4.5:1 (WCAG 2.2), a click target from 24×24 — 48 on the phone (icon-btn 32 with a 48 zone, buttons 40), 28 and 32 on desktop.'] },
   { t: 'Wrapping', items: ['Sheet, drawer and dialog titles wrap, up to 2 lines, and are not cut; the character budget is in F6, F12, F13.', 'Server, country, device and model names — one line, an ellipsis (F7).', 'The location under the mascot — up to 2 lines.', 'Message and sheet text wraps freely. Numbers and codes are monospaced and do not wrap.'] },
 ];
 

@@ -267,11 +267,11 @@ def kinds():
         row('Support', 'help_center', trail='link', popup=True),
         row('Exit', 'logout', danger=True, popup=True),
     ], 328), 328, THUMB_H)
-    code_card = (f'<div style="width:328px;box-sizing:border-box;border-radius:12px;background:var(--surface);'
-                 f'padding:12px;display:flex;flex-direction:column;gap:12px;"><div style="display:flex;justify-content:space-between;align-items:center;">'
-                 f'<span style="font:400 12px/16px {FIRA};color:var(--muted-fg);">Authorization code</span>{icon_btn("copy")}</div>'
-                 f'<span style="font:400 14px/20px {MONO};letter-spacing:0.03em;color:var(--fg);">**** **** **** ****</span></div>')
-    own = thumb(code_card, 328, THUMB_H)
+    own_card = (f'<div style="width:328px;box-sizing:border-box;border-radius:12px;background:var(--surface);'
+                f'padding:12px;display:flex;flex-direction:column;gap:12px;"><div style="display:flex;justify-content:space-between;align-items:center;">'
+                f'<span style="font:400 12px/16px {FIRA};color:var(--muted-fg);">Subscription</span>{icon_btn("copy")}</div>'
+                f'<span style="font:400 14px/20px {MONO};letter-spacing:0.03em;color:var(--fg);">https://spellbox.io/********</span></div>')
+    own = thumb(own_card, 328, THUMB_H)
     desk = thumb(overline('Subscription') + '<div style="height:12px;"></div>' + group([
         value_row('Address', 'https://spellbox.io/********', actions=('visibility_off', 'copy'), button_size=DESK_ICON_BTN),
     ], DRAWER_BODY, radius=DESK_ROUND_CARD) + '<div style="height:24px;"></div>' + overline('Updates') + '<div style="height:12px;"></div>' + group([
@@ -280,7 +280,7 @@ def kinds():
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
             + kind(phone, 'Phone Settings · the app', 'Cross-platform NM1, NM2, the Routing screen (NM3, NM6–NM8), Info (IM1)', 260)
             + kind(popup, 'Profile and settings · the extension', 'Extension New E1, E4, D2, D3, D4', 260)
-            + kind(own, 'Not a block · its own card', 'authorization code E1, subscription summary K11, Geo files K17, rule group K16, connection card K22', 260)
+            + kind(own, 'Not a block · its own card', 'subscription summary K11, Geo files K17, rule group K16, connection card K22', 260)
             + kind(desk, 'Desktop drawer · the app', 'Cross-platform AS12, AP10 subscription details, AS14 link confirmation, SS5 Share', 260)
             + '</div>')
     return section('Kinds', grid)
@@ -290,7 +290,7 @@ def build():
     top = f'<div style="display:flex;gap:32px;align-items:flex-start;">{anatomy()}<div style="flex:1;min-width:0;">{constraints()}</div></div>'
     rules = notes([
         ('Group', 'The items of one section share one block — a surface fill with no ring; the section overline stands above it, and the blocks are 24 apart. In the popup the rows are 40, on the phone 48. Rows inside are separated by a border line from the row inset, not by a gap. The row label is Fira Sans 500 14.'),
-        ('Its own card', 'A separate card is only for a thing with its own content and state, never for one setting. For example: the authorization code in E1, a subscription summary, Geo files with a download, a rule group.'),
+        ('Its own card', 'A separate card is only for a thing with its own content and state, never for one setting. For example: a subscription summary, Geo files with a download, a rule group.'),
     ])
     body = (top
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{states()}</div>'

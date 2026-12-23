@@ -813,17 +813,17 @@ UIKIT.cards.F19 = () => (
               <div style={{ width: 328, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
                 <div style={{ width: 328, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', padding: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Authorization code</span>
+                    <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Subscription</span>
                     <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                       <glitch-icon name="copy" size="16" style={{ color: 'var(--fg)' }} />
                     </div>
                   </div>
-                  <span style={{ font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)' }}>**** **** **** ****</span>
+                  <span style={{ font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)' }}>https://spellbox.io/********</span>
                 </div>
               </div>
             </div>
             <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Not a block · its own card</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>authorization code E1, subscription summary K11, Geo files K17, rule group K16, connection card K22</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>subscription summary K11, Geo files K17, rule group K16, connection card K22</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
             <div style={{ width: 268, height: 148, boxSizing: 'border-box', padding: 8, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
@@ -882,7 +882,7 @@ UIKIT.cards.F19 = () => (
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Its own card</span>
-        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A separate card is only for a thing with its own content and state, never for one setting. For example: the authorization code in E1, a subscription summary, Geo files with a download, a rule group.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A separate card is only for a thing with its own content and state, never for one setting. For example: a subscription summary, Geo files with a download, a rule group.</span>
       </div>
     </div>
   </div>

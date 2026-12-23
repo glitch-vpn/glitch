@@ -9,8 +9,7 @@
 	     in android/app/src/main/res/values/strings.xml, MyAppName in
 	     installer/inno/glitch_vpn.iss, kGlitchWindowTitle in
 	     windows/runner/win32_window.h, FileDescription and ProductName in
-	     windows/runner/Runner.rc, kRunValue in windows/runner/windows_tray.cpp,
-	     the title in web/index.html, and name in web/manifest.json. -->
+	     windows/runner/Runner.rc, kRunValue in windows/runner/windows_tray.cpp. -->
 	<key>CFBundleDisplayName</key>
 	<string>Glitch</string>
 	<key>CFBundleExecutable</key>

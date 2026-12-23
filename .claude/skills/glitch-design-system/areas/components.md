@@ -45,7 +45,7 @@ and 24.
 - Aberration N: `N N 0 0 accent-green, 0 −N 0 0 accent-blue, −N 0 0 0 accent-pink`, zero blur.
   Secondary hover outline: `1px 0 accent-pink, −1px 0 accent-green, 0 1px accent-blue, 0 −1px
   accent-yellow`.
-- **When:** primary — the one main action on a screen: connect, activate the trial, accept the terms;
+- **When:** primary — the one main action on a screen: connect, accept the terms;
   aberration shadow 3px in accent-green / accent-blue / accent-pink. secondary — the lesser ones: «I
   saved the code», «Copy all», «Cancel». secondary-icon (40, on the desktop 32) — an icon button next to a button of the
   same height (QR next to Paste in the app). In the app's sheets (F6) and drawers (F12) the action is a
@@ -114,7 +114,7 @@ and 24.
 - A full-width popup button: the popup width minus 16 + 4 px (room for the 3px shadow).
 - State transitions 200ms ease.
 
-### F2 — Fields (5 types × 7 states, search desktop and compact; config wraps at its tokens and grows with its value, the config editor numbers lines and colours INI, YAML and JSON, one line only for a short value that fits whole)
+### F2 — Fields (4 types × 7 states, search desktop and compact; config wraps at its tokens and grows with its value, the config editor numbers lines and colours INI, YAML and JSON, one line only for a short value that fits whole)
 
 Replica: `Field({ type, state, size, value, message, placeholder, messageLine, singleLine, editor, folded,
 style, touch })` with types `config`, `search`, `rename`, `app-input`; `size` `regular` or `compact` (search
@@ -125,7 +125,7 @@ screens wrap, number, colour and fit a value one way. The card draws every type 
 bands of three states.
 
 The card's rows: app-input, search, search · desktop · compact, rename, rename · phone (the sheet's row, 334
-wide: × and ✓ outside the field), code, config (the editor),
+wide: × and ✓ outside the field), config (the editor),
 config · INI, config · YAML, config · JSON, config · at the limit (a container at its maximum height: the
 field scrolls), config · link (one line: no numbers, no colours), config · one line · short value (every
 state but warning).
@@ -139,8 +139,7 @@ state but warning).
   the areas meet and none covers the field. The field takes the rest of the row; in a list row the rename
   takes the whole row: the ⋮, the ping and the chevron step aside and a server's flag stays (K10, K11) — the
   field is 238 of 334, a server's 210. A 56 row holds the 48 area; with the keyboard open the sheet scrolls
-  the row above it. code — the 2FA recovery code: one
-  field, not cells. config — paste a config or subscription link (app, add-config-stepper): multiline,
+  the row above it. config — paste a config or subscription link (app, add-config-stepper): multiline,
   grows by 20px lines as much as the value needs and does not collapse in height. In the stepper (K7) it
   is the config editor (below). Wrapping is after `/ . : ,` and a space; `://` is not broken, and neither
   is a hyphenated piece up to 20 characters or an IP address (v4, v6, CIDR: «10.8.0.2/32» breaks only
@@ -148,10 +147,10 @@ state but warning).
   «insecure http link» and Add stays available; an unreadable link errors «This link could not be
   read». config · one line — only for a short value that fits the field's width whole in all six
   locales, for example a DNS address «tls://1.1.1.1»; it never gets an ellipsis (see Width and wrap).
-  Codes of 16 and 6 digits are F15, not F2.
+
 - **States:** default — 1px `strong-muted` ring, placeholder `muted-fg`. hover — ring `fg`. focused — 1px
   `fg` ring plus the 2px `focus` (`strong-muted`) ring, offset 2: a double neutral ring with a gap, not to be taken for hover (a single `fg` ring) or for a warning or error tone. filled — `strong-muted` for every type,
-  config and code once verified too; no text under the field. warning — `accent-yellow` ring, `warning-fg` message:
+  config once verified too; no text under the field. warning — `accent-yellow` ring, `warning-fg` message:
   the http link in config, the character limit in rename, a site already in the other list in app-input
   («Already in another list»); a warning, not a block — the action stays available. error — `danger` ring
   and message; it disappears on typing. disabled — 0.4, no input. A ring carries a hue only for a warning
@@ -159,7 +158,7 @@ state but warning).
   eye.
 - **Search has no warning and no error** (the card leaves both cells empty; finding nothing is the
   list's empty state). Its fill is `surface2`, hover `surface3`, focused the `fg` ring and the focus ring.
-  code has no warning. The short-value config row has no warning cell either.
+  The short-value config row has no warning cell either.
 - **Width and wrap** (the card's “Width and wrap” column):
   - A field never scrolls sideways and never cuts its value. A multiline field grows; only the config
     editor (K7) may scroll, vertically, and only when its container (sheet, drawer, dialog) has reached its
@@ -171,8 +170,7 @@ state but warning).
     after the `/` of the prefix. A domain breaks after a dot even with digits around it (`cdn2.3cx.com`).
   - An ellipsis only in search and in a name in a list row; a value input does not get one.
   - Text width not less than, by what the field holds rather than its type: URL, address, rule, a site
-    in app-input — 400 on desktop, the whole column on the phone (334); code — the popup card's inside,
-    304 (F15); a name (rename, a group's name in app-input) — 200; search — 200. If it does not fit, the
+    in app-input — 400 on desktop, the whole column on the phone (334); a name (rename, a group's name in app-input) — 200; search — 200. If it does not fit, the
     field takes its own line and the buttons and selects go under it rather than squeeze it.
   - Beside a field in a row, at most one icon-btn 32. The rest go on the next line or into the screen's
     header. The one exception is the advanced servers table's toolbar, which carries two icon-btns 28 after
@@ -197,8 +195,8 @@ state but warning).
   go on the line under the field.
 - **Message line** — always reserved (exception: the K7 stepper, where the line appears only with a
   message and moves Paste down): gap 4 and one body-s 12/16 line (Fira Sans 400); empty when
-  there is nothing to say, so a message appearing moves nothing below. For app-input, rename, code,
-  config and the F15 code field; search has none. One line, never wraps. The budget is counted by the
+  there is nothing to say, so a message appearing moves nothing below. For app-input, rename and
+  config; search has none. One line, never wraps. The budget is counted by the
   field's own width, not the container's: Fira Sans 12 — Cyrillic 6.087 px a character (Latin 5.269),
   down to a multiple of 4; for example a field of 328 — 52 characters, 358 — 56, 504 — 80. Localized
   messages are written to it; an error is never cut.
@@ -209,7 +207,7 @@ state but warning).
   1s.
 - Show an error after blur or submit, not on every keystroke. Character limit — a counter bottom-right
   from 80 % of the limit; at the limit — warning: ring `accent-yellow`, counter `warning-fg`, input refused.
-- One style per field (Typography): app-input, search, rename — body 14/20; code and config — code
+- One style per field (Typography): app-input, search, rename — body 14/20; config — code
   14/20, placeholder included.
 - Replica: `singleLine` draws config · one line; `size` compact draws search · compact; `touch` the phone's
   rename (`RenameTouchActions`); `editor` draws the
@@ -260,7 +258,7 @@ only.
 - A click anywhere on the setting row toggles it, not only on the toggler.
 - Press and switch motion — F16.
 - Extension: the allow list and the block list are mutually exclusive — enabling one disables the
-  other; 2FA on opens the setup tab, off opens a sheet with the code field (F15).
+  other.
 
 ### F4 — connect-btn (the mascot)
 
@@ -335,7 +333,7 @@ and `compact` 40.
   fill at rest; hover `surface2`, pressed `surface3`; selected — a neutral fill one step above the hover:
   `surface3` in a list on `surface` and in a table on `bg` (there hover is `surface`; `surface2` is too
   close to it in dark), no ring and no colour, unchanged under the pointer. The row's checkbox, radio
-  and selection `check` (`accent-green`) stay as they are. Premium without access — 0.5 + `lock`. The
+  and selection `check` (`accent-green`) stay as they are. The
   card draws its specimens on `bg` (`GridCard` `stage`), where a fill shows.
 - **Cards and rows:** min-height 40 (56 with a caption), padding 8 4 8 12, gap 12, flag 24×16 (radius
   4); on the app's own lists a row is 48 on the phone and 40 on the desktop, 56 and 48 with a second
@@ -508,27 +506,6 @@ constraints in Containers.
 
 ### F14 — Containers: motion → Motion
 
-### F15 — Code field (sign-in and 2FA)
-
-- **Type:** its own field type, not F2: one cell per digit. Sign-in code 16 digits (Extension New A3),
-  2FA code 6 digits (A4, D5) — the same field, shorter. The recovery code is one F2 code field.
-- **Anatomy:** cell 16 × 28, a box only; digit in code-l centred; underline 12 × 2 at the cell's
-  bottom, radius full. Gap 0 inside a group, 12 between groups. 16 digits: 4 × 4 → 16 × 16 + 3 × 12 =
-  292 (of the popup card's 304). 6 digits: 2 × 3 → 6 × 16 + 12 = 108. Caret 2 × 20 `accent-blue`,
-  blinking 1s.
-- **States:** empty — placeholder «0» and underline in `border`. focus — current underline
-  `accent-blue`, caret. partial — entered digits `fg` over `strong-muted` underlines, then the focused
-  cell, then empty ones. filled — all `fg`. error — all underlines `danger`, body-s `danger` “Wrong code” under the field. disabled — 0.4.
-- **Input:** digits only; typing advances, Backspace in an empty cell steps back; paste fills every
-  cell, dropping spaces and hyphens. 6 digits submit on the last digit; 16 by the screen's button.
-- **Error** after submit, gone on the next input. The line under the field is reserved in every state —
-  gap 4 and one body-s 16 line, as in F2, empty outside an error; one line, no wrap.
-- **Container:** on a screen (A3, A4) — a `surface` card, radius 12, 1px `border` ring, padding 12,
-  gap 12 (S2: a card in the popup), a body `muted-fg` hint above the field. In the popup the card has
-  304 inside — 16 digits take 292, the field centred. In a sheet (D5) no card: hint, then the field
-  centred, the sheet's gap 12. The recovery-code link under the card or the field, centred: an F1 link (body-s
-  `accent-blue`, underlined), no arrow — an action inside the app.
-
 ### F16 — Toggler: motion → Motion
 
 ### F17 — Bottom navigation: motion → Motion
@@ -592,7 +569,7 @@ control, trail, state, danger, density, children })` — `density` `phone` (defa
   toggles on the whole row); focus the F1 ring (`strong-muted`) inside the row (offset −2); disabled 0.4, no hover.
 - **destructive:** icon and label `danger` (“Exit”), the block's last row; it opens F13.
 - **stand-alone card:** only for a thing with its own content and state, never for a single setting —
-  the authorisation code (E1), the subscription summary (K11), Geo files with its download (K17), a
+  the subscription summary (K11), Geo files with its download (K17), a
   rule group (K16), the connection card (K22).
 - **value row** (`SettingsGroupValueRow({ label, actions, control, children })`): a fact read off a
   thing (an address, a resolver), or a setting whose control takes the row's whole width. Padding 12;

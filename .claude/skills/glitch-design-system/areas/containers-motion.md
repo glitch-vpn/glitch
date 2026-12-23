@@ -67,7 +67,7 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   content: ← (F1 icon-btn `arrow_back`, as in F12) stands before the title in the icon's place and
   returns the previous content. A dialog may open over a sheet; the sheet stays under its scrim.
 - **focus** on the first field, else on the main button. Tab never leaves the sheet.
-- **Kinds:** info / promo (Extension New C1, C2, C3, C4); choice (D6 theme); form (D5 disabling 2FA); stepper,
+- **Kinds:** info (K10, a provider’s details); choice (D6 theme); form (K38, address and code); stepper,
   phone, no × (Cross-platform AM1–AM6); review (C5 stars and stores).
 
 ### Drawer (F12)
@@ -153,7 +153,7 @@ Flutter `SpringDescription(mass: 1, stiffness: 256, damping: 19.2)`.
 
 **Component motion:** F1 state transitions 200ms ease. Loader bars `scaleY 1 → 0.25 → 1`, 0.9s
 ease-in-out, delays 0 / 0.15 / 0.3 / 0.45s; the visor loader 0.5s. In Reduce motion (K40) the loaders stay smooth; the Home's mascot stands still (F4 `still`: connecting shows four bars at full height) and Power Comet has no loader and never moves, connecting included: it is a flat contour in the state's colour, and nothing on Home moves at rest (`areas/shell.md`, K40). F4 hover: frame colour cycle 3s,
-label glitch shadow 0.3s. K42's Play glyph morphs play ↔ stop in 200 ms on `stateCurve` (ease), its colours following, the error's break crossfading; at once under Reduce motion (B-0619, approved 2026-12-03, q83; `areas/servers.md`). F1's stop (Ping all running, a proposal, #725): the gauge's arc eases forward 300 ms as each batch of results lands and the whole arc turns a lap in 2 s (`gl-turn`, linear, infinite); under Reduce motion it stands from the top, grows in steps with no ease and does not turn; the faces swap in the 200 ms state change, at once under Reduce motion (K8 «Ping all runs»). Field caret and F15 caret blink 1s. F1 «copied»: `check` for 1s, then the icon returns. F18 menu: in 150ms ease-out (opacity,
+label glitch shadow 0.3s. K42's Play glyph morphs play ↔ stop in 200 ms on `stateCurve` (ease), its colours following, the error's break crossfading; at once under Reduce motion (B-0619, approved 2026-12-03, q83; `areas/servers.md`). F1's stop (Ping all running, a proposal, #725): the gauge's arc eases forward 300 ms as each batch of results lands and the whole arc turns a lap in 2 s (`gl-turn`, linear, infinite); under Reduce motion it stands from the top, grows in steps with no ease and does not turn; the faces swap in the 200 ms state change, at once under Reduce motion (K8 «Ping all runs»). Field caret blinks 1s. F1 «copied»: `check` for 1s, then the icon returns. F18 menu: in 150ms ease-out (opacity,
 scale .96 → 1 from the anchor's corner), out 100ms ease-in (opacity).
 
 ### F11 — Notifications

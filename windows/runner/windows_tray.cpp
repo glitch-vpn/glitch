@@ -39,8 +39,7 @@ constexpr wchar_t kSettingsKey[] = L"Software\\Glitch";
 // lib/i18n, clientName in lib/core/client_name.dart, app_name in
 // android/app/src/main/res/values/strings.xml, MyAppName in
 // installer/inno/glitch_vpn.iss, kGlitchWindowTitle in win32_window.h,
-// FileDescription and ProductName in Runner.rc, the title in web/index.html,
-// name in web/manifest.json, and CFBundleDisplayName and CFBundleName in
+// FileDescription and ProductName in Runner.rc, and CFBundleDisplayName and CFBundleName in
 // ios/Runner/Info.plist.
 #ifdef GLITCH_DEBUG_DATA_FOLDER
 constexpr wchar_t kRunValue[] = L"GlitchDebug";
