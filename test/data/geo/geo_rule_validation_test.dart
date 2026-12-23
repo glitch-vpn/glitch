@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_rule_validation.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
@@ -293,6 +294,31 @@ void main() {
         ),
       );
     }
+
+    test('a group that names no address is judged by the file it reads, the '
+        'built-in one', () async {
+      valueOf(await rules.setUserGeoUrls(geoipUrl: null, geositeUrl: null));
+      valueOf(
+        await rules.addRule(
+          groupId: await rules.defaultGroupId(),
+          kind: RuleKind.geoip,
+          value: 'ru',
+          outcome: RuleOutcome.direct,
+        ),
+      );
+      Future<GeoRuleStatus?> status() async =>
+          recordedGeoStatus((await db.select(db.rules).get()).single);
+      expect(await status(), GeoRuleStatus.unknownNoInventory);
+
+      final source = valueOf(await geo.ensureSource(defaultGeoipUrl));
+      valueOf(
+        await geo.replaceTags(source.id, const [
+          GeoTagSpec(kind: GeoTagKind.ip, tag: 'RU', entries: 1, bytes: 1),
+        ]),
+      );
+
+      expect(await status(), GeoRuleStatus.ok);
+    });
 
     Future<Map<String, GeoRuleStatus?>> statuses() async => {
       for (final rule in await db.select(db.rules).get())

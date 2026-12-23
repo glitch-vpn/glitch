@@ -20,10 +20,13 @@ import '../repositories/repository_failure.dart';
 import '../repositories/rule_repository.dart';
 import 'geo_blob_store.dart';
 import 'geo_dat.dart';
+import 'geo_downloads.dart';
 import 'geo_fetch_result.dart';
 import 'geo_fetcher.dart';
 import 'geo_file_tags.dart';
+import 'geo_file_waits.dart' show waitsForGeoFile;
 import 'geo_reduction.dart';
+import 'geo_refresh_failure.dart';
 import 'geo_transport.dart' show maximumGeoBytes;
 import 'geo_wanted_tags.dart';
 import 'temp_suffix.dart';
@@ -139,15 +142,6 @@ enum GeoHold {
   needsDownload,
 }
 
-/// The bytes a download of one address has read so far. [total] is the declared
-/// size, null when the server sends none.
-class GeoTransfer {
-  const GeoTransfer({required this.received, this.total});
-
-  final int received;
-  final int? total;
-}
-
 /// Turns fetched geo sources into a versioned, sliced on-disk pair `connect`
 /// can point at. The heavy parse and slice run off the main isolate; the
 /// directory is named by its content so identical inputs reuse it and any
@@ -175,42 +169,15 @@ class GeoPipeline {
   /// The job running on each address, which a second one waits for.
   final Map<String, Future<void>> _running = {};
 
-  /// The transfer [refreshSource] is running for each address, whoever asked.
-  final Map<String, GeoTransfer> _transfers = {};
-
-  final Map<String, Set<MultiStreamController<GeoTransfer?>>> _watchers = {};
-
-  /// The transfer running for [url] as it moves: the current one on listening,
-  /// then each change, and null when none runs. It is the progress of any
-  /// [refreshSource] on that address — a background one included — and the
-  /// off-isolate cut after the transfer reports no bytes of its own.
-  Stream<GeoTransfer?> watchTransfer(String url) => Stream.multi((controller) {
-    _watchers.putIfAbsent(url, () => {}).add(controller);
-    controller.add(_transfers[url]);
-    controller.onCancel = () {
-      final watching = _watchers[url];
-      watching?.remove(controller);
-      if (watching != null && watching.isEmpty) _watchers.remove(url);
-    };
-  });
-
-  void _publishTransfer(String url, GeoTransfer? transfer) {
-    if (transfer == null) {
-      _transfers.remove(url);
-    } else {
-      _transfers[url] = transfer;
-    }
-    for (final watcher in [...?_watchers[url]]) {
-      watcher.add(transfer);
-    }
-  }
+  /// The progress and the outcome of every [refreshSource], by address.
+  final GeoDownloads downloads = GeoDownloads();
 
   /// Fetches [url] and, on a fresh body, cuts it to the categories the rules
   /// read from that address and records the cut with the file's whole tag list.
   /// An honest fetch outcome — fetched, not-modified, refused for size or a
   /// transport failure — is returned as `Ok`; a pipeline cause is an `Err`.
   /// [GeoNotModified] leaves the held file and its tags standing, as does a
-  /// failure. The bytes read while it runs are on [watchTransfer]. [owner] is
+  /// failure. [downloads] shows it while it runs and how it ended. [owner] is
   /// whose servers may carry the download when Standard falls back through one:
   /// the provider's for an address its group names, the user's for the rest.
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
@@ -218,11 +185,16 @@ class GeoPipeline {
     GeoTagKind kind, {
     required UpdateOwner owner,
   }) => _exclusive(url, () async {
-    _publishTransfer(url, const GeoTransfer(received: 0));
+    downloads.progress(url, const GeoTransfer(received: 0));
+    GeoRefreshFailure? failure;
     try {
-      return await _refresh(url, kind, owner);
+      final result = await _refresh(url, kind, owner);
+      if (geoRefreshOutcome(result) case Err(failure: final cause)) {
+        failure = cause;
+      }
+      return result;
     } finally {
-      _publishTransfer(url, null);
+      downloads.finish(url, failure: failure);
     }
   });
 
@@ -246,7 +218,7 @@ class GeoPipeline {
       kind: kind,
       wanted: await _wantedFrom(url),
       onProgress:
-          (received, total) => _publishTransfer(
+          (received, total) => downloads.progress(
             url,
             GeoTransfer(received: received, total: total < 0 ? null : total),
           ),
@@ -286,6 +258,11 @@ class GeoPipeline {
     }
     if (source.refusedTooLarge && !_refusedBeyondCeiling(source)) {
       return GeoHold.needsDownload;
+    }
+    // A rule recorded before its group's address was known to be the held one's
+    // would wait for a file that is there.
+    if (groups.any((entry) => entry.rules.any(waitsForGeoFile))) {
+      await _repository.recheckRules(url);
     }
 
     final wanted = geoTagsWantedByUrl(groups)[url] ?? const <String>{};

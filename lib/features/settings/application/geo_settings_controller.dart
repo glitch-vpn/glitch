@@ -10,7 +10,8 @@ import '../../../core/result.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show GeoTagKind;
 import '../../../data/geo/geo_defaults.dart';
-import '../../../data/geo/geo_pipeline.dart' show GeoPipeline, GeoTransfer;
+import '../../../data/geo/geo_downloads.dart';
+import '../../../data/geo/geo_pipeline.dart' show GeoPipeline;
 import '../../../data/geo/geo_refresh_failure.dart';
 import '../../../data/repositories/geo_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -56,8 +57,8 @@ class GeoSourceView {
   /// fetched from: the card shows it as a placeholder, not as a value.
   final bool builtIn;
 
-  /// Why the last refresh the user asked for failed; null before one, and once
-  /// one succeeds.
+  /// Why the last download failed, whoever started it; null before one, and
+  /// once one succeeds.
   final GeoRefreshFailure? failure;
 }
 
@@ -95,8 +96,8 @@ class GeoSettingsController extends _$GeoSettingsController {
       geositeUrl,
     );
 
-    _transfers.clear();
-    final subscriptions = <StreamSubscription<GeoTransfer?>>[];
+    _files.clear();
+    final subscriptions = <StreamSubscription<GeoDownloadState>>[];
     ref.onDispose(() {
       for (final subscription in subscriptions) {
         subscription.cancel();
@@ -115,8 +116,8 @@ class GeoSettingsController extends _$GeoSettingsController {
     );
   }
 
-  /// The transfer the pipeline runs for each card's address, whoever asked.
-  final Map<GeoTagKind, GeoTransfer> _transfers = {};
+  /// The download of each card's address, whoever asked.
+  final Map<GeoTagKind, GeoDownloadState> _files = {};
 
   /// The cards whose own [refresh] has not returned.
   final Set<GeoTagKind> _refreshing = {};
@@ -137,20 +138,19 @@ class GeoSettingsController extends _$GeoSettingsController {
     );
   }
 
-  /// Follows the transfer of [url] into [kind]'s card, and returns once the one
+  /// Follows the download of [url] into [kind]'s card, and returns once the one
   /// already running is known, so a card that opens mid-download starts with it.
-  Future<StreamSubscription<GeoTransfer?>> _follow(
+  Future<StreamSubscription<GeoDownloadState>> _follow(
     GeoPipeline pipeline,
     GeoTagKind kind,
     String url,
   ) {
     final known = Completer<void>();
-    final subscription = pipeline.watchTransfer(url).listen((transfer) {
-      if (transfer == null) {
-        _transfers.remove(kind);
-        if (known.isCompleted) unawaited(_readSource(kind, url));
-      } else {
-        _transfers[kind] = transfer;
+    final subscription = pipeline.downloads.watch(url).listen((file) {
+      final wasRunning = _files[kind]?.transfer != null;
+      _files[kind] = file;
+      if (wasRunning && file.transfer == null) {
+        unawaited(_readSource(kind, url));
       }
       if (known.isCompleted) {
         _showDownload(kind);
@@ -162,8 +162,7 @@ class GeoSettingsController extends _$GeoSettingsController {
   }
 
   /// Reads [kind]'s source again once a transfer of [url] ends, so a download
-  /// another caller ran shows its new date and size. The refusal and the failure
-  /// stay as the card holds them: only [refresh] knows its own outcome.
+  /// another caller ran shows its new date and size.
   Future<void> _readSource(GeoTagKind kind, String url) async {
     if (!ref.mounted) return;
     final source = await ref.read(geoRepositoryProvider).sourceByUrl(url);
@@ -184,7 +183,6 @@ class GeoSettingsController extends _$GeoSettingsController {
             bytes: source?.upstreamBytes,
             refusedTooLarge: source?.refusedTooLarge ?? false,
             download: null,
-            failure: card.failure,
           ),
           kind,
         ),
@@ -200,18 +198,17 @@ class GeoSettingsController extends _$GeoSettingsController {
     );
   }
 
-  /// [view] with the transfer under way for its address as the download: the
-  /// pipeline's bytes, or none yet while this card's own refresh has not reached
-  /// the pipeline.
+  /// [view] with what its address's download shows: the pipeline's bytes, or none
+  /// yet while this card's own refresh has not reached the pipeline.
   GeoSourceView _withDownload(GeoSourceView view, GeoTagKind kind) {
-    final transfer = _transfers[kind];
+    final transfer = _files[kind]?.transfer;
     return GeoSourceView(
       builtIn: view.builtIn,
       url: view.url,
       fetchedAt: view.fetchedAt,
       bytes: view.bytes,
       refusedTooLarge: view.refusedTooLarge,
-      failure: view.failure,
+      failure: _files[kind]?.failure,
       download:
           transfer != null
               ? GeoDownload(received: transfer.received, total: transfer.total)
@@ -242,37 +239,11 @@ class GeoSettingsController extends _$GeoSettingsController {
           .downloadOwnerOf(groupId);
       if (owner == null) return const Ok(null);
 
-      final result = await ref
-          .read(geoPipelineProvider)
-          .refreshSource(target.url, kind, owner: owner);
-      final source = await ref
-          .read(geoRepositoryProvider)
-          .sourceByUrl(target.url);
-
-      final outcome = geoRefreshOutcome(result);
+      await ref
+          .read(geoGroupFetcherProvider)
+          .refresh(target.url, kind, owner: owner);
       _refreshing.remove(kind);
-      final latest = state.value ?? current;
-      state = AsyncData(
-        _replace(
-          latest,
-          kind,
-          _withDownload(
-            GeoSourceView(
-              builtIn: target.builtIn,
-              url: target.url,
-              fetchedAt: source?.heldAt,
-              bytes: source?.upstreamBytes,
-              refusedTooLarge: source?.refusedTooLarge ?? false,
-              download: null,
-              failure: switch (outcome) {
-                Err(:final failure) => failure,
-                Ok() => null,
-              },
-            ),
-            kind,
-          ),
-        ),
-      );
+      await _readSource(kind, target.url);
       return const Ok(null);
     } finally {
       if (_refreshing.remove(kind)) _showDownload(kind);

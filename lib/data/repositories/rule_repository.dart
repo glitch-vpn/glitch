@@ -532,7 +532,8 @@ class RuleRepository {
           geositeUrl: Value(geositeUrl),
         ),
       );
-      await recordGeoTagChecks(_db, groupId: await defaultGroupId());
+      // Every group: one that names no address reads the default group's.
+      await recordGeoTagChecks(_db);
       return const Ok(null);
     });
   });

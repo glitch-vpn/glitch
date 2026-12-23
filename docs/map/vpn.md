@@ -1004,9 +1004,16 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   record is written, and a failure leaves the file held before. Jobs on one address, a manual refresh
   included, run one at a time in `GeoPipeline`, and a local shrink applies only while the row still
   names the file it cut.
+- **What is coming down, what failed and why has one owner, by address**: `GeoPipeline.downloads` (`GeoDownloads`), written by
+  every `refreshSource` and by `GeoGroupFetcher`, which shows an address as coming from the moment its download is decided.
+  `geoFileWaitsProvider` (`GeoFileWaits`) reads it for the rules: which wait for a file (`waitsForGeoFile`, the verdict
+  `geoTagPresent` still null), and what one, several or a whole group say. A screen watches that and starts no watcher of its own.
 - **The held file follows the rules.** `GeoGroupFetcher.watchRules` (held by the refresh scheduler while it runs) settles
   every group's addresses at start and settles an address again when its wanted categories, kind, owner or dial permission change (a failed download is retried on the scheduler's tick or a provider refresh, not on the next write; the
-  tick takes a held file that lacks a category a rule reads without waiting for the twelve hours): `GeoPipeline.settleHeld`
+  tick takes a held file that lacks a category a rule reads without waiting for the twelve hours). A change to what the
+  user's own groups read goes at once, past a file that was no geo list; the start and a provider's new rules wait for the
+  network the user allows, and an address whose download did not come through is left alone by the schedule for an hour
+  (`geoUnreachableInterval`): `GeoPipeline.settleHeld`
   cuts a code no rule reads any more out of the held file in place, with no network, and reports
   `needsDownload` when a code a rule reads is not held, the address was never fetched, or a file
   refused for size is under the ceiling now; an address a rule reads is then downloaded (a provider's address
@@ -1187,7 +1194,7 @@ Areas: `docs/map/areas/vpn.yaml`.
   `geo_reduction` (`reduceGeoFile`, the streaming cut), `geo_wanted_tags` (`geoTagsWantedByUrl`),
   `geo_blob_store` (held files, scratch files), `chunked_sha256`,
   `geo_dat` (the `.dat` inventory, the slice, the merge of a half's slices, the `cn` entry), `geo_pipeline` (`buildAssets`,
-  `settleHeld`, `pruneStale`), `geo_group_fetcher`, `geo_rule_validation`, `geo_defaults`.
+  `settleHeld`, `pruneStale`), `geo_downloads`, `geo_file_waits`, `geo_group_fetcher`, `geo_rule_validation`, `geo_defaults`.
 - The plugin: `pubspec.yaml`'s `glitch_vpn_core` ref; its source in the pub cache.
 
 ### Talks to
