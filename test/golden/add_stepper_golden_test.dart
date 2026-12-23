@@ -292,6 +292,13 @@ final _incomingServer =
         )
         as IncomingImport;
 
+final _incomingUnverified =
+    incomingLinkFrom(
+          'glitch://import/hysteria2://fake@203.0.113.60:8443'
+          '?sni=www.example.com&insecure=1#Helsinki%202',
+        )
+        as IncomingImport;
+
 /// Opens the stepper over the empty home holding the servers a link from
 /// outside carried: the field says how many, and each is named under it.
 /// Opens the stepper over the empty home on a link from outside, and with
@@ -442,6 +449,17 @@ void main() {
           await pump(tester);
           await _driveIncoming(tester, _incomingServer);
           await _expect(tester, '${serverId}_${variant.key}');
+        });
+
+        final unverifiedId = shell.key == 'simple' ? 'as27' : 'am36';
+
+        // Design golden: AS27 goldens/add_stepper_as27
+        // Design golden: AM36 goldens/add_stepper_am36
+        testWidgets('${unverifiedId.toUpperCase()} a server whose '
+            'certificate is not checked', (tester) async {
+          await pump(tester);
+          await _driveIncoming(tester, _incomingUnverified);
+          await _expect(tester, '${unverifiedId}_${variant.key}');
         });
 
         final warnedId = shell.key == 'simple' ? 'as17' : 'am20';

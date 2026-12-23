@@ -43,6 +43,11 @@ components and the containers, and this file does not repeat them.
   layer carry `UnencryptedMark`. An HTTPS proxy reads `https` without the mark. The advanced table's
   Protocol column passes `compact` for the glyph with the word in its tooltip. A line from the core's
   report alone has no link and reads `http` with the mark.
+- A link that turns the certificate check off carries `TlsUnverifiedMark` in the same slot, only where the
+  caller passes `marksUnverifiedTls`: the confirmations before a server is added and the server's details, never
+  a server list, Share or Send to TV. `skipsCertificateCheck` (`data/sources/share_link_server.dart`) reads the
+  link as the core's converters do: hysteria2 takes `insecure` alone, TUIC's `disable_sni` turns the check off too, and a link that pins or names the
+  certificate is still checked.
 - K11 and K33 put the ping at the end of the name line so K8 can use the full text block on the second
   line. In a combined line the name or provider yields to K8.
 

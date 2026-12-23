@@ -826,6 +826,9 @@ class Translations$serverSelection$en {
 	/// en: 'unencrypted'
 	String get unencrypted => 'unencrypted';
 
+	/// en: 'TLS unverified'
+	String get tlsUnverified => 'TLS unverified';
+
 	late final Translations$serverSelection$table$en table = Translations$serverSelection$table$en.internal(_root);
 }
 
@@ -4711,6 +4714,7 @@ extension on Translations {
 			'serverSelection.shareRows.config' => 'Config',
 			'serverSelection.change' => 'Change',
 			'serverSelection.unencrypted' => 'unencrypted',
+			'serverSelection.tlsUnverified' => 'TLS unverified',
 			'serverSelection.table.server' => 'Server',
 			'serverSelection.table.ping' => 'Ping',
 			'serverSelection.table.updated' => 'Updated',
@@ -4968,9 +4972,9 @@ extension on Translations {
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
-			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Can\'t be checked',
 			'settings.autostart.on' => 'On',
 			'settings.autostart.off' => 'Off',

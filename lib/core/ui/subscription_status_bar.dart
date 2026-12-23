@@ -470,21 +470,26 @@ class SubscriptionStatusDetails extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(
-                width: protocolMinWidth * metrics.scale,
-                child: _Cells(
-                  cells: [
-                    _Cell(
-                      labels.protocol,
-                      protocol == null
-                          ? _MonoValue(none)
-                          : ProtocolLine(
-                            protocol: protocol!,
-                            rawLink: rawLink,
-                            transport: transport,
-                          ),
-                    ),
-                  ],
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: protocolMinWidth * metrics.scale,
+                  ),
+                  child: _Cells(
+                    cells: [
+                      _Cell(
+                        labels.protocol,
+                        protocol == null
+                            ? _MonoValue(none)
+                            : ProtocolLine(
+                              protocol: protocol!,
+                              rawLink: rawLink,
+                              transport: transport,
+                              marksUnverifiedTls: true,
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               _Cells(

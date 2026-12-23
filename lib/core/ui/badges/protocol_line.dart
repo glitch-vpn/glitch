@@ -37,6 +37,9 @@ Color protocolAccent(
 /// A cleartext link carries the unencrypted mark after the line. An `https://`
 /// proxy reads `https` and carries no mark. A line from the core's report alone
 /// has no [rawLink] and reads `http` with the mark.
+/// A link that turns the certificate check off carries [TlsUnverifiedMark] in
+/// the same slot where [marksUnverifiedTls]: in the confirmation before a
+/// server is added and in a server's details, never in a list.
 /// [compact] is the advanced table's Protocol column, where the word does not
 /// fit in every locale: the glyph alone, the word in its tooltip.
 class ProtocolLine extends StatelessWidget {
@@ -46,6 +49,7 @@ class ProtocolLine extends StatelessWidget {
     this.transport,
     this.compact = false,
     this.muted = false,
+    this.marksUnverifiedTls = false,
     this.style,
     super.key,
   }) : leading = null;
@@ -55,6 +59,7 @@ class ProtocolLine extends StatelessWidget {
     required Widget this.leading,
     this.rawLink,
     this.transport,
+    this.marksUnverifiedTls = false,
     super.key,
   }) : compact = false,
        muted = false,
@@ -65,8 +70,14 @@ class ProtocolLine extends StatelessWidget {
   final String? transport;
   final bool compact;
 
+  final bool marksUnverifiedTls;
+
   /// A name on the same line, which yields its width to the protocol.
   final Widget? leading;
+
+  /// What the name keeps where [marksUnverifiedTls]: the width K8's longest
+  /// marked line leaves it on a 390 phone. The transport yields instead.
+  static const markedNameMinWidth = 52.0;
 
   /// The protocol word in `muted-fg` instead of its colour: a session's last
   /// known values while the link is lost (K5).
@@ -114,19 +125,24 @@ class ProtocolLine extends StatelessWidget {
       ),
     );
     final gap = tokens.metrics.spacingXs;
-    final badge =
+    final mark =
         isUnencrypted
-            ? Row(
+            ? UnencryptedMark(compact: compact)
+            : marksUnverifiedTls && (read?.skipsCertificateCheck ?? false)
+            ? const TlsUnverifiedMark()
+            : null;
+    final badge =
+        mark == null
+            ? line
+            : Row(
               mainAxisSize: MainAxisSize.min,
               spacing: gap,
-              children: [
-                Flexible(child: line),
-                UnencryptedMark(compact: compact),
-              ],
-            )
-            : line;
+              children: [Flexible(child: line), mark],
+            );
     final name = leading;
     if (name == null) return badge;
+    final reserved =
+        marksUnverifiedTls ? markedNameMinWidth * tokens.metrics.scale : 0.0;
     return LayoutBuilder(
       builder:
           (context, constraints) => Row(
@@ -135,7 +151,7 @@ class ProtocolLine extends StatelessWidget {
               Flexible(child: name),
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: (constraints.maxWidth - gap).clamp(
+                  maxWidth: (constraints.maxWidth - gap - reserved).clamp(
                     0.0,
                     double.infinity,
                   ),
@@ -148,9 +164,8 @@ class ProtocolLine extends StatelessWidget {
   }
 }
 
-/// K8's mark of a server that sends traffic in the clear:
-/// `warning` 12 in `warning-mark` and, 4 after it, the word in
-/// `body-s` in `warning-fg`. It does not shrink. [compact] draws the glyph
+/// K8's mark of a server that sends traffic in the clear: its word in
+/// `warning-fg` after `warning` in `warning-mark`. [compact] draws the glyph
 /// alone, with the word as its tooltip.
 class UnencryptedMark extends StatelessWidget {
   const UnencryptedMark({this.compact = false, super.key});
@@ -159,12 +174,53 @@ class UnencryptedMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.tokens.colors;
+    return _ServerMark(
+      word: context.t.serverSelection.unencrypted,
+      glyphColor: colors.warningMark,
+      wordColor: colors.warningFg,
+      compact: compact,
+    );
+  }
+}
+
+/// K8's mark of a server whose link turns the certificate check off, quiet in
+/// `muted-fg`: many honest servers have a certificate of their own making.
+class TlsUnverifiedMark extends StatelessWidget {
+  const TlsUnverifiedMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.tokens.colors.mutedFg;
+    return _ServerMark(
+      word: context.t.serverSelection.tlsUnverified,
+      glyphColor: muted,
+      wordColor: muted,
+    );
+  }
+}
+
+/// `warning` 12 and, 4 after it, the word in `body-s`. It does not shrink.
+class _ServerMark extends StatelessWidget {
+  const _ServerMark({
+    required this.word,
+    required this.glyphColor,
+    required this.wordColor,
+    this.compact = false,
+  });
+
+  final String word;
+  final Color glyphColor;
+  final Color wordColor;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final word = context.t.serverSelection.unencrypted;
     final glyph = GlyphSlot(
       icon: tokens.icons.warning,
       size: 12,
-      color: tokens.colors.warningMark,
+      color: glyphColor,
     );
 
     if (compact) {
@@ -179,9 +235,7 @@ class UnencryptedMark extends StatelessWidget {
           word,
           maxLines: 1,
           softWrap: false,
-          style: tokens.typography.bodyS.copyWith(
-            color: tokens.colors.warningFg,
-          ),
+          style: tokens.typography.bodyS.copyWith(color: wordColor),
         ),
       ],
     );
@@ -195,11 +249,13 @@ class _LinkRead {
     required this.isTlsProxy,
     required this.security,
     required this.isUnencrypted,
+    required this.skipsCertificateCheck,
   });
 
   final bool isTlsProxy;
   final String? security;
   final bool isUnencrypted;
+  final bool skipsCertificateCheck;
 }
 
 /// Readings of links on screen. A link carries the server's credentials, so
@@ -227,6 +283,7 @@ _LinkRead _protectionOf(ServerProtocol protocol, String rawLink) {
     isTlsProxy: protocol == ServerProtocol.http && !protection.isUnencrypted,
     security: protection.security,
     isUnencrypted: protection.isUnencrypted,
+    skipsCertificateCheck: skipsCertificateCheck(protocol, rawLink),
   );
   _linkReads[key] = read;
   while (_linkReads.length > _linkReadLimit) {

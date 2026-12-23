@@ -86,6 +86,14 @@ final _streamGuard = [
     DateTime(2027, 9, 10),
   ),
 ];
+
+/// SP34's server: the connected one, on a link that skips the certificate check.
+final _unverified = _streamGuard.first.copyWith(
+  rawLink: 'hysteria2://fake@203.0.113.60:8443?insecure=1',
+  protocol: ServerProtocol.hysteria2,
+  transport: const Value(null),
+);
+
 final _secureNet = [
   _server(
     21,
@@ -138,6 +146,7 @@ List<ProviderWithServers> _groups({
   required bool streamGuardFirst,
   Set<int> favourites = const {},
   List<SavedServer> ownServers = const [],
+  SavedServer? leading,
 }) {
   List<SavedServer> marked(List<SavedServer> servers) => [
     for (final server in servers)
@@ -146,7 +155,7 @@ List<ProviderWithServers> _groups({
 
   final stream = ProviderWithServers(
     provider: subscriptionProvider(2, 'StreamGuard VPN'),
-    servers: marked(_streamGuard),
+    servers: marked([leading ?? _streamGuard.first, ..._streamGuard.skip(1)]),
   );
   final net = ProviderWithServers(
     provider: subscriptionProvider(3, 'SecureNet Pro'),
@@ -220,6 +229,8 @@ void main() {
       // Design golden: SP2 goldens/advanced_home_connected
       ('connected', true, null),
       ('connected_wide', true, wideAdvancedWindow),
+      // Design golden: SP34 goldens/advanced_home_unverified
+      ('unverified', true, null),
     ]) {
       testWidgets('advanced home $name ${variant.key}', (tester) async {
         final vpn = FakeVpnService();
@@ -246,6 +257,7 @@ void main() {
               groups: _groups(
                 streamGuardFirst: connected,
                 favourites: _favouriteIds,
+                leading: name == 'unverified' ? _unverified : null,
               ),
               subscriptions: _subscriptions,
             ),

@@ -353,6 +353,7 @@ class _Value extends StatelessWidget {
         rawLink: rawLink,
         transport: transport,
         muted: muted,
+        marksUnverifiedTls: true,
         style: tokens.typography.code,
       );
     }

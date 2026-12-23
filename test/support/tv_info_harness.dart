@@ -55,6 +55,7 @@ Future<FakeVpnService> pumpTvInfo(
   ValueChanged<ShellDestination>? chosen,
   List<VpnLog>? lines,
   List<Override> extraOverrides = const [],
+  ConnectionInfo? info,
 }) async {
   final vpn = FakeVpnService();
   await vpn.setLogLevel(level);
@@ -79,7 +80,7 @@ Future<FakeVpnService> pumpTvInfo(
       ),
       connectionInfoProvider(
         ConnectionSelection.none,
-      ).overrideWithValue(connectedInfo()),
+      ).overrideWithValue(info ?? connectedInfo()),
       ...extraOverrides,
     ],
   );

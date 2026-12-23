@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/connection_status.dart';
@@ -17,6 +18,7 @@ import 'package:glitch/features/connection_info/application/connection_info.dart
 import 'package:glitch/features/connection_info/presentation/connection_strip.dart';
 import 'package:glitch/features/connection_info/presentation/connection_summary_card.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
 import '../../support/fixtures.dart' as fixtures;
 import '../../support/pressable_height.dart';
@@ -68,6 +70,48 @@ void main() {
     expect(find.text(address), findsOneWidget);
     expect(find.text('198.51.100.43'), findsOneWidget);
     expect(find.text(words.connectionInfo.state.connected), findsNothing);
+  });
+
+  testWidgets('the narrow strip in proxy mode keeps the server and the mark '
+      'whole, and cuts the transport', (tester) async {
+    await pumpScreen(
+      tester,
+      const ConnectionStrip(),
+      mode: ShellMode.desktopSimple,
+      size: const Size(688, 72),
+      locale: AppLocale.ru,
+      overrides: [
+        connectionInfoProvider(ConnectionSelection.none).overrideWithValue(
+          ConnectionInfo(
+            phase: ConnectionPhase.connected,
+            node: const LiveNode(
+              name: 'Helsinki 2',
+              countryCode: 'fi',
+              protocol: ServerProtocol.vmess,
+              rawLink:
+                  'vmess://id@h:443?security=tls&type=httpupgrade&insecure=1',
+              transport: 'httpupgrade',
+            ),
+            stats: VpnStats.now(1072693248, 1072693248, 86340000),
+            ipv4: connected.ipv4,
+            ipv6: connected.ipv6,
+          ),
+        ),
+        connectionPhaseProvider.overrideWithValue(ConnectionPhase.connected),
+        runningProxyProvider.overrideWithValue(
+          const SessionProxy(mode: ConnectionMode.proxy, port: 10808),
+        ),
+      ],
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.text('TLS без проверки'))
+          .didExceedMaxLines,
+      isFalse,
+    );
+    expect(tester.getSize(find.text('Helsinki 2')).width, greaterThan(40));
   });
 
   testWidgets('the strip keeps the short word for a system proxy', (

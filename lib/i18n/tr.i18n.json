@@ -344,6 +344,7 @@
     },
     "change": "Değiştir",
     "unencrypted": "şifresiz",
+    "tlsUnverified": "TLS doğrulanmadı",
     "table": {
       "server": "Sunucu",
       "ping": "Ping",

@@ -454,6 +454,7 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 	@override late final _Translations$serverSelection$shareRows$tr shareRows = _Translations$serverSelection$shareRows$tr._(_root);
 	@override String get change => 'Değiştir';
 	@override String get unencrypted => 'şifresiz';
+	@override String get tlsUnverified => 'TLS doğrulanmadı';
 	@override late final _Translations$serverSelection$table$tr table = _Translations$serverSelection$table$tr._(_root);
 }
 
@@ -2878,6 +2879,7 @@ extension on TranslationsTr {
 			'serverSelection.shareRows.config' => 'Yapılandırma',
 			'serverSelection.change' => 'Değiştir',
 			'serverSelection.unencrypted' => 'şifresiz',
+			'serverSelection.tlsUnverified' => 'TLS doğrulanmadı',
 			'serverSelection.table.server' => 'Sunucu',
 			'serverSelection.table.ping' => 'Ping',
 			'serverSelection.table.updated' => 'Tarih',
@@ -3135,9 +3137,9 @@ extension on TranslationsTr {
 			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
-			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			'settings.autostart.on' => 'Açık',
 			'settings.autostart.off' => 'Kapalı',

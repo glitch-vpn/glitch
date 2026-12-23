@@ -148,6 +148,9 @@ Future<FakeVpnService> pumpTabletPage(
 
   /// The moment a recording of the Inspector counts its time from.
   DateTime Function()? clock,
+
+  /// The session K22's card draws; the tablet's sample otherwise.
+  ConnectionInfo? info,
 }) async {
   final vpn = FakeVpnService()..loggedLines.addAll(sampleLogs);
   reduceMotion(tester);
@@ -165,7 +168,7 @@ Future<FakeVpnService> pumpTabletPage(
       ...inspectorOverrides(vpn, clock: clock ?? () => tabletClockEpoch),
       connectionInfoProvider(
         ConnectionSelection.none,
-      ).overrideWithValue(tabletConnectionInfo),
+      ).overrideWithValue(info ?? tabletConnectionInfo),
       systemKillSwitchProvider.overrideWithValue(FakeSystemKillSwitch(false)),
       ...extraOverrides,
       subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),

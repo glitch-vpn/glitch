@@ -92,7 +92,7 @@ Status: approved 2026-12-07 B-0675
   server. And the words name what is not checked: «unverified» alone would read as if Glitch had vetted the other servers.
 - Where it stands: the confirmation before a server is added (AM36, AS27, TV173, and a server's row in the TV's list of several,
   TV155) and the server's details (the phone's card IM16, the tablet's TB41, the TV's TV174, the advanced window's strip IP14 and
-  K5's details SP34).
+  K5's details SP34), and in the Standard desktop's details above its bar (K4), where the Protocol column widens to hold it.
 - A row of a server list and the advanced table's Protocol column do not carry it, though they carry the unencrypted mark. A
   provider who runs on certificates of his own would put it on every row, where it tells no server from another, and beside it
   the unencrypted mark would no longer be seen. The choice it informs is made at the confirmation. Share (K29) and Send to TV do not
@@ -100,7 +100,9 @@ Status: approved 2026-12-07 B-0675
 - Measured, body-s: «TLS unverified» 77, «TLS без проверки» 99.
 - The limit: the longest line, «vmess tls httpupgrade», with «TLS без проверки» is 274. The confirmation has 334 at 390 and leaves the
   name 52; at 320 it has 264, and there the transport yields, as beside the unencrypted mark. hysteria2, tuic and anytls stand
-  whole everywhere.
+  whole everywhere. The confirmation holds 52 for the name, so the transport yields before the name does. The
+  standard window's two-line strip under a running proxy stands its first line's slots 12 apart, holds the flag and a few
+  letters of the name, and cuts the protocol line, never the mark.
 - Rejected: «unverified», «не проверен», in the unencrypted mark's yellow — an alarm many honest servers would raise, and it does
   not say what is unchecked; «no certificate check», «без проверки сертификата» — the plainest words, 106 and 153: at 320 the Russian one leaves the
   confirmation 14 for the server's name; «insecure» — an alarm, and what the link calls it, not what it means; «self-signed» — the link does

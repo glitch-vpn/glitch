@@ -368,6 +368,7 @@
     },
     "change": "Сменить",
     "unencrypted": "не защищено",
+    "tlsUnverified": "TLS без проверки",
     "table": {
       "server": "Сервер",
       "ping": "Пинг",

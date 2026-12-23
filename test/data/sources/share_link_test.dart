@@ -18,6 +18,144 @@ import '../../support/base64_text.dart';
 import '../../support/fixtures.dart';
 
 void main() {
+  group('the certificate check', () {
+    bool skips(ServerProtocol protocol, String link) =>
+        skipsCertificateCheck(protocol, link);
+
+    test('is off by every spelling a TLS converter reads', () {
+      for (final spelling in ['insecure', 'allowInsecure', 'allow_insecure']) {
+        for (final value in ['1', 'true', 'TRUE', '%201%20']) {
+          for (final (protocol, link) in [
+            (ServerProtocol.tuic, 'tuic://id:p@h:443?$spelling=$value'),
+            (ServerProtocol.anytls, 'anytls://p@h:443?$spelling=$value'),
+            (
+              ServerProtocol.vless,
+              'vless://id@h:443?security=tls&$spelling=$value',
+            ),
+            (ServerProtocol.trojan, 'trojan://p@h:443?$spelling=$value'),
+            (
+              ServerProtocol.vmess,
+              'vmess://id@h:443?security=TLS&$spelling=$value',
+            ),
+          ]) {
+            expect(skips(protocol, link), isTrue, reason: link);
+          }
+        }
+      }
+    });
+
+    test('is off for hysteria2 only by the one spelling it reads', () {
+      expect(
+        skips(ServerProtocol.hysteria2, 'hy2://p@h:443?insecure=TRUE'),
+        isTrue,
+      );
+      for (final query in [
+        'allowInsecure=1',
+        'allow_insecure=1',
+        'insecure=%201',
+        'insecure=0',
+        'Insecure=1',
+      ]) {
+        final link = 'hysteria2://p@h:443?$query';
+        expect(skips(ServerProtocol.hysteria2, link), isFalse, reason: link);
+      }
+    });
+
+    test('is read from the base64 JSON form of VMess', () {
+      String link(Map<String, Object?> fields) =>
+          'vmess://${base64.encode(utf8.encode(jsonEncode({'add': 'h', 'port': '443', 'id': 'id', ...fields})))}';
+
+      for (final insecure in ['1', 1, 'true']) {
+        expect(
+          skips(
+            ServerProtocol.vmess,
+            link({'tls': 'tls', 'insecure': insecure}),
+          ),
+          isTrue,
+          reason: '$insecure',
+        );
+      }
+      expect(
+        skips(ServerProtocol.vmess, link({'insecure': '1'})),
+        isFalse,
+        reason: 'no TLS',
+      );
+      expect(
+        skips(ServerProtocol.vmess, link({'tls': 'tls', 'allowInsecure': '1'})),
+        isFalse,
+        reason: 'a field no reader takes',
+      );
+    });
+
+    test('stands where the link pins or names the certificate', () {
+      for (final (protocol, link) in [
+        (ServerProtocol.hysteria2, 'hy2://p@h:443?insecure=1&pinSHA256=ab'),
+        (ServerProtocol.tuic, 'tuic://id:p@h:443?insecure=1&pcs=ab'),
+        (ServerProtocol.anytls, 'anytls://p@h:443?insecure=1&hpkp=ab'),
+        (ServerProtocol.trojan, 'trojan://p@h:443?insecure=1&vcn=a.example'),
+      ]) {
+        expect(skips(protocol, link), isFalse, reason: link);
+      }
+    });
+
+    test('is off for TUIC without SNI, unless the link pins or names one', () {
+      for (final value in ['1', 'TRUE', '%201%20']) {
+        final link = 'tuic://id:p@h:443?disable_sni=$value';
+        expect(skips(ServerProtocol.tuic, link), isTrue, reason: link);
+      }
+      for (final query in [
+        'disable_sni=0',
+        'disable_sni=1&pcs=ab',
+        'disable_sni=1&vcn=a.example',
+      ]) {
+        final link = 'tuic://id:p@h:443?$query';
+        expect(skips(ServerProtocol.tuic, link), isFalse, reason: link);
+      }
+      expect(
+        skips(ServerProtocol.anytls, 'anytls://p@h:443?disable_sni=1'),
+        isFalse,
+      );
+    });
+
+    test('is read from a Clash subscription', () {
+      final body = parseSubscriptionBody('''
+proxies:
+  - {name: skip, type: hysteria2, server: h, port: 443, password: p,
+     skip-cert-verify: true}
+  - {name: no-sni, type: tuic, server: h, port: 443, uuid: id, password: p,
+     disable-sni: true}
+  - {name: no-sni-pinned, type: tuic, server: h, port: 443, uuid: id,
+     password: p, disable-sni: true, fingerprint: ab}
+  - {name: checked, type: tuic, server: h, port: 443, uuid: id, password: p}
+''');
+
+      expect(
+        {
+          for (final server in body.servers)
+            server.name: skips(server.protocol, server.rawLink),
+        },
+        {
+          'skip': true,
+          'no-sni': true,
+          'no-sni-pinned': false,
+          'checked': false,
+        },
+      );
+    });
+
+    test('has nothing to skip without TLS, and REALITY has its own', () {
+      for (final (protocol, link) in [
+        (ServerProtocol.vless, 'vless://id@h:443?insecure=1'),
+        (ServerProtocol.vless, 'vless://id@h:443?security=reality&insecure=1'),
+        (ServerProtocol.trojan, 'trojan://p@h:443?security=reality&insecure=1'),
+        (ServerProtocol.shadowsocks, 'ss://x@h:1?insecure=1'),
+        (ServerProtocol.wireguard, 'wg://k@h:1?insecure=1'),
+      ]) {
+        expect(skips(protocol, link), isFalse, reason: link);
+      }
+    });
+  });
+
   group('wireguard links', () {
     test('read the v2rayNG spelling, key in the userinfo', () {
       final server = parsedServer(
