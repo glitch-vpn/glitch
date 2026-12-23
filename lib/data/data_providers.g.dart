@@ -1979,6 +1979,53 @@ final class GeoGroupFetcherProvider
 
 String _$geoGroupFetcherHash() => r'9d032ec0884ecd2953d9253a8dc9036dcf751c36';
 
+/// The rules that wait for a geo file and where each file stands, for every
+/// screen that says so.
+
+@ProviderFor(geoFileWaits)
+final geoFileWaitsProvider = GeoFileWaitsProvider._();
+
+/// The rules that wait for a geo file and where each file stands, for every
+/// screen that says so.
+
+final class GeoFileWaitsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<GeoFileWaits>,
+          GeoFileWaits,
+          Stream<GeoFileWaits>
+        >
+    with $FutureModifier<GeoFileWaits>, $StreamProvider<GeoFileWaits> {
+  /// The rules that wait for a geo file and where each file stands, for every
+  /// screen that says so.
+  GeoFileWaitsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoFileWaitsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoFileWaitsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<GeoFileWaits> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<GeoFileWaits> create(Ref ref) {
+    return geoFileWaits(ref);
+  }
+}
+
+String _$geoFileWaitsHash() => r'f8fdc28e4e1dbdaa4046e541ed1ed977b23b8279';
+
 @ProviderFor(configGroups)
 final configGroupsProvider = ConfigGroupsProvider._();
 

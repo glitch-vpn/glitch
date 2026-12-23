@@ -213,6 +213,16 @@ class GeoRepository {
     }
   }
 
+  /// Records again whether the rules that read [url] find their category in the
+  /// file held for it.
+  Future<Result<void, RepositoryFailure>> recheckRules(String url) =>
+      guardedWrite(
+        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+          await recordGeoTagChecks(_db, sourceUrl: url);
+          return const Ok(null);
+        }),
+      );
+
   Future<List<GeoTag>> tags(int sourceId) => guardedRead(() => _tags(sourceId));
 
   Future<List<GeoTag>> _tags(int sourceId) =>

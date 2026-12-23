@@ -179,7 +179,7 @@ found it unchanged (a `304` or a matching digest) included, or at once while the
 reads. A fetch the user did not ask for (the tick, the settle at the start, a provider's refresh) takes only an
 address that a rule in some group reads, whether the user typed the address, the first run wrote it (`_seedUserRuleGroup`)
 or it stands blank: with no geo rule the app contacts no geo host, as PRIVACY.md says. The tag verdict runs on each
-fetched inventory, and `watchRules` fetches again when a rule reads a category the held file lacks. Each
+fetched inventory, for a group that names no address against the file it reads (`geoAddresses`), and `watchRules` fetches again when a rule reads a category the held file lacks. Each
 address is judged again against the origin that answered, as at delivery; on the watch path, which has no
 answer in hand, a provider's stored address is judged against the stored subscription address
 (`storedGeoAddressAllowed`), as `docs/map/vpn.md` says. A group switched off is fetched like any other, so switching it on needs no download, and a failed

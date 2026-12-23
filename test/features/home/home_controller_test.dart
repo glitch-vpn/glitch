@@ -18,6 +18,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/net/response_policy.dart'
@@ -290,7 +291,7 @@ class _FakeGeoPipeline implements GeoPipeline {
   }) => throw UnimplementedError();
 
   @override
-  Stream<GeoTransfer?> watchTransfer(String url) => throw UnimplementedError();
+  final GeoDownloads downloads = GeoDownloads();
 }
 
 /// Gives the user group one geoip rule per outcome, each with a tag of its own

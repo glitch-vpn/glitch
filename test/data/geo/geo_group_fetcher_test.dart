@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
@@ -11,6 +12,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
@@ -46,10 +48,10 @@ void main() {
 
   tearDown(() => stack.close());
 
-  Future<ScriptedServer> userGeoServer() async {
+  Future<ScriptedServer> userGeoServer({ScriptedResponse? answer}) async {
     final server = await harness.extraServer();
     server.script(
-      ScriptedResponse(status: 200, body: geoip, headers: const {}),
+      answer ?? ScriptedResponse(status: 200, body: geoip, headers: const {}),
     );
     valueOf(
       await harness.rules.setUserGeoUrls(
@@ -68,6 +70,13 @@ void main() {
       outcome: RuleOutcome.reject,
     ),
   );
+
+  Future<void> settleWatch() async {
+    for (var round = 0; round < 5; round++) {
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      await fetcher.idle;
+    }
+  }
 
   test('a group the user switched off is fetched like any other', () async {
     final server = await userGeoServer();
@@ -162,6 +171,7 @@ void main() {
       await tick();
       expect(await heldTags(), {'ru'});
 
+      harness.now = harness.now.add(geoUnreachableInterval);
       server.script(
         ScriptedResponse(status: 200, body: geoip, headers: const {}),
       );
@@ -296,13 +306,6 @@ void main() {
   });
 
   group('watching the rules with background downloads off', () {
-    Future<void> settleWatch() async {
-      for (var round = 0; round < 5; round++) {
-        await Future<void>.delayed(const Duration(milliseconds: 40));
-        await fetcher.idle;
-      }
-    }
-
     test('the settle at start waits for the network', () async {
       final server = await userGeoServer();
       valueOf(
@@ -340,6 +343,170 @@ void main() {
       await settleWatch();
 
       expect(server.requests, hasLength(1));
+    });
+  });
+
+  Future<void> removeUserRule(String value) async => valueOf(
+    await harness.rules.deleteRule(
+      (await harness.rules.loadGroups()).single.rules
+          .singleWhere((rule) => rule.value == value)
+          .id,
+    ),
+  );
+
+  final notAGeoList = ScriptedResponse(
+    status: 200,
+    body: Uint8List.fromList('<html>blocked</html>'.codeUnits),
+    headers: const {},
+  );
+
+  group('a download that did not come through', () {
+    late ScriptedServer server;
+
+    setUp(() async {
+      server = await userGeoServer(answer: ScriptedResponse.empty(500));
+      await addUserRule(RuleKind.geoip, 'ru');
+      fetcher.scheduleDefaultGroup(onlyDue: true);
+      await fetcher.idle;
+      server.requests.clear();
+      server.script(
+        ScriptedResponse(status: 200, body: geoip, headers: const {}),
+      );
+    });
+
+    test('is left alone by the ticks for an hour', () async {
+      harness.now = harness.now.add(const Duration(minutes: 45));
+      fetcher.scheduleDefaultGroup(onlyDue: true);
+      await fetcher.idle;
+      expect(server.requests, isEmpty);
+
+      harness.now = harness.now.add(const Duration(minutes: 15));
+      fetcher.scheduleDefaultGroup(onlyDue: true);
+      await fetcher.idle;
+      expect(server.requests, hasLength(1));
+    });
+
+    test('is left alone by a return to the app for an hour', () async {
+      final watching = fetcher.watchRules();
+      addTearDown(watching.cancel);
+      await settleWatch();
+
+      expect(server.requests, isEmpty);
+    });
+
+    test('is tried again at once when the user changes a rule', () async {
+      final watching = fetcher.watchRules();
+      addTearDown(watching.cancel);
+      await settleWatch();
+
+      await removeUserRule('ru');
+      await addUserRule(RuleKind.geoip, 'ru');
+      await settleWatch();
+
+      expect(server.requests, hasLength(1));
+    });
+  });
+
+  test('a rule turned off and on fetches a file that was no geo list again '
+      'at once', () async {
+    final server = await userGeoServer(answer: notAGeoList);
+    final watching = fetcher.watchRules();
+    addTearDown(watching.cancel);
+    await addUserRule(RuleKind.geoip, 'ru');
+    await settleWatch();
+    final asked = server.requests.length;
+    expect(asked, isPositive);
+
+    await removeUserRule('ru');
+    await settleWatch();
+    await addUserRule(RuleKind.geoip, 'ru');
+    await settleWatch();
+
+    expect(server.requests.length, greaterThan(asked));
+  });
+
+  test('a category a provider\'s refresh brings waits for the network the '
+      'user allows', () async {
+    final server = await harness.extraServer();
+    server.script(
+      ScriptedResponse(status: 200, body: geoip, headers: const {}),
+    );
+    final providerId = await harness.create();
+    RuleGroupContent content(RuleKind kind, String value) => RuleGroupContent(
+      geoipUrl: server.url('/geoip.dat').toString(),
+      rules: [RuleSpec(kind: kind, value: value, outcome: RuleOutcome.direct)],
+    );
+    valueOf(
+      await harness.rules.replaceProviderGroup(
+        providerId,
+        content(RuleKind.domain, 'example.org'),
+      ),
+    );
+    final watching = fetcher.watchRules();
+    addTearDown(watching.cancel);
+    await settleWatch();
+
+    backgroundOpen = false;
+    valueOf(
+      await harness.rules.replaceProviderGroup(
+        providerId,
+        content(RuleKind.geoip, 'ru'),
+      ),
+    );
+    await settleWatch();
+
+    expect(server.requests, isEmpty);
+  });
+
+  test('a country\'s two files are both on their way from the press', () async {
+    final pipeline = _RecordingPipeline();
+    final watching = GeoGroupFetcher(
+      pipeline: pipeline,
+      rules: harness.rules,
+      geo: geo,
+      nowUtc: () => harness.now,
+    );
+    await addUserRule(RuleKind.geoip, 'ru');
+    await addUserRule(RuleKind.geosite, 'ru');
+    pipeline.gate = Completer<void>();
+    final subscription = watching.watchRules();
+    addTearDown(subscription.cancel);
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    expect(pipeline.refreshed, [defaultGeoipUrl]);
+    expect(pipeline.downloads.of(defaultGeositeUrl).coming, isTrue);
+
+    pipeline.gate!.complete();
+    await watching.idle;
+    expect(pipeline.refreshed, [defaultGeoipUrl, defaultGeositeUrl]);
+    expect(pipeline.downloads.of(defaultGeositeUrl).coming, isFalse);
+  });
+
+  group('a refresh the user presses on a rule', () {
+    test('fetches at once a file that was no geo list', () async {
+      final server = await userGeoServer(answer: notAGeoList);
+      await addUserRule(RuleKind.geoip, 'ru');
+      fetcher.scheduleDefaultGroup(onlyDue: true);
+      await fetcher.idle;
+      final url = server.url('/geoip.dat').toString();
+      expect(stack.pipeline.downloads.of(url).failure, isNotNull);
+      final asked = server.requests.length;
+      server.script(
+        ScriptedResponse(status: 200, body: geoip, headers: const {}),
+      );
+
+      await fetcher.refreshRead({url});
+
+      expect(server.requests.length, greaterThan(asked));
+      expect(stack.pipeline.downloads.of(url).failure, isNull);
+    });
+
+    test('fetches nothing that no rule reads', () async {
+      final server = await userGeoServer();
+
+      await fetcher.refreshRead({server.url('/geoip.dat').toString()});
+
+      expect(server.requests, isEmpty);
     });
   });
 
@@ -601,6 +768,12 @@ class _RecordingPipeline implements GeoPipeline {
   final Map<String, UpdateOwner> owners = {};
 
   @override
+  final GeoDownloads downloads = GeoDownloads();
+
+  /// Holds every download until it completes.
+  Completer<void>? gate;
+
+  @override
   Future<GeoHold> settleHeld(
     String url,
     GeoTagKind kind, {
@@ -618,6 +791,7 @@ class _RecordingPipeline implements GeoPipeline {
   }) async {
     refreshed.add(url);
     owners[url] = owner;
+    await gate?.future;
     return Ok(GeoNotModified(0));
   }
 

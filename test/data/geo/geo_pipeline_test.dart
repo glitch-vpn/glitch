@@ -16,6 +16,7 @@ import 'package:glitch/data/geo/geo_dat.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_fetcher.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
@@ -264,7 +265,10 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
       final seen = <GeoTransfer?>[];
-      final subscription = pipeline.watchTransfer(geoipUrl).listen(seen.add);
+      final subscription = pipeline.downloads
+          .watch(geoipUrl)
+          .map((file) => file.transfer)
+          .listen(seen.add);
       var secondSettled = false;
       final second = pipeline
           .refreshSource(geoipUrl, GeoTagKind.ip, owner: const UserOwner())
@@ -301,7 +305,10 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
 
         final seen = <GeoTransfer?>[];
-        final subscription = pipeline.watchTransfer(geoipUrl).listen(seen.add);
+        final subscription = pipeline.downloads
+            .watch(geoipUrl)
+            .map((file) => file.transfer)
+            .listen(seen.add);
 
         await Future<void>.delayed(Duration.zero);
         expect(seen, hasLength(1));
@@ -329,14 +336,23 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
       final other = <GeoTransfer?>[];
-      final subscription = pipeline.watchTransfer(geositeUrl).listen(other.add);
+      final subscription = pipeline.downloads
+          .watch(geositeUrl)
+          .map((file) => file.transfer)
+          .listen(other.add);
       await Future<void>.delayed(Duration.zero);
       expect(other, [isNull]);
 
       release.complete();
       await running;
       await subscription.cancel();
-      expect(await pipeline.watchTransfer(geoipUrl).first, isNull);
+      expect(
+        await pipeline.downloads
+            .watch(geoipUrl)
+            .map((file) => file.transfer)
+            .first,
+        isNull,
+      );
     });
 
     test('a failed refresh clears its transfer', () async {
@@ -354,7 +370,13 @@ void main() {
         throwsStateError,
       );
 
-      expect(await pipeline.watchTransfer(geoipUrl).first, isNull);
+      expect(
+        await pipeline.downloads
+            .watch(geoipUrl)
+            .map((file) => file.transfer)
+            .first,
+        isNull,
+      );
     });
 
     test('a not-modified response is passed on', () async {

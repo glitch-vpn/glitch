@@ -10,6 +10,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_file_tags.dart';
+import '../geo/geo_file_waits.dart' show connectNeedsGeoFile;
 import '../geo/geo_rule_validation.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
@@ -370,7 +371,7 @@ GeoFileSlice? _builtFileOf(
       if (rule.kind != kind || rule.value.trim().isEmpty) continue;
       final tag = geoRuleTag(kind, rule.value);
       tags.add(tag);
-      if (rule.outcome != RuleOutcome.direct) mustHoldTags.add(tag);
+      if (connectNeedsGeoFile(group.group, rule)) mustHoldTags.add(tag);
     }
     if (tags.isEmpty) continue;
 
@@ -378,9 +379,7 @@ GeoFileSlice? _builtFileOf(
     final file = own == null || own.isEmpty ? shared : own;
     urlOfGroup[group.group.id] = file;
     tagsByUrl.putIfAbsent(file, () => {}).addAll(tags);
-    if (group.group.providerId == null) {
-      userMustHoldTagsByUrl.putIfAbsent(file, () => {}).addAll(mustHoldTags);
-    }
+    userMustHoldTagsByUrl.putIfAbsent(file, () => {}).addAll(mustHoldTags);
   }
   final urls = tagsByUrl.keys.toList();
   return (

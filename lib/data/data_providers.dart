@@ -20,6 +20,7 @@ import 'app_folders.dart';
 import 'db/app_database.dart';
 import 'geo/geo_blob_store.dart';
 import 'geo/geo_fetcher.dart';
+import 'geo/geo_file_waits.dart';
 import 'geo/geo_group_fetcher.dart';
 import 'geo/geo_pipeline.dart';
 import 'geo/geo_transport.dart';
@@ -443,6 +444,14 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
   backgroundAllowed: ref.watch(backgroundGateProvider),
   windowsAutomaticTrafficAllowed:
       () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
+);
+
+/// The rules that wait for a geo file and where each file stands, for every
+/// screen that says so.
+@Riverpod(keepAlive: true)
+Stream<GeoFileWaits> geoFileWaits(Ref ref) => watchGeoFileWaits(
+  ref.watch(ruleRepositoryProvider),
+  ref.watch(geoPipelineProvider).downloads,
 );
 
 @riverpod

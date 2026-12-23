@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 import '../db/app_database.dart';
 import '../db/sql_chunks.dart';
 import '../db/tables.dart';
+import 'geo_wanted_tags.dart' show geoAddresses;
 
 /// Whether a `geoip:`/`geosite:` rule names a tag its group's geo file carries.
 ///
@@ -73,7 +74,7 @@ Map<int, GeoRuleStatus> validateGeoRules(
 }
 
 /// Checks the `geoip:`/`geosite:` rules of the group [groupId] names, of every
-/// group that names [sourceUrl], or of every group when neither is given,
+/// group that reads [sourceUrl], or of every group when neither is given,
 /// against the stored inventory of its sources, and records
 /// each verdict on the rule (`Rules.geoTagPresent`). When [ruleId] is given,
 /// only that rule is checked. The writes that change a
@@ -88,16 +89,16 @@ Future<void> recordGeoTagChecks(
   String? sourceUrl,
   int? ruleId,
 }) async {
-  final groups =
-      await (db.select(db.ruleGroups)..where((g) {
-        if (groupId != null) return g.id.equals(groupId);
-        if (sourceUrl != null) {
-          return g.geoipUrl.equals(sourceUrl) | g.geositeUrl.equals(sourceUrl);
-        }
-        return const Constant(true);
-      })).get();
+  final groups = await db.select(db.ruleGroups).get();
+  final addressOf = geoAddresses(groups);
 
   for (final group in groups) {
+    if (groupId != null && group.id != groupId) continue;
+    final geoipUrl = addressOf(group, RuleKind.geoip);
+    final geositeUrl = addressOf(group, RuleKind.geosite);
+    if (sourceUrl != null && sourceUrl != geoipUrl && sourceUrl != geositeUrl) {
+      continue;
+    }
     final rules =
         await (db.select(db.rules)..where((r) {
           if (ruleId != null) return r.id.equals(ruleId);
@@ -132,7 +133,7 @@ Future<void> recordGeoTagChecks(
             : await _storedInventoryForTags(
               db,
               GeoTagKind.ip,
-              group.geoipUrl,
+              geoipUrl,
               wantedIp,
             );
     final geosite =
@@ -141,7 +142,7 @@ Future<void> recordGeoTagChecks(
             : await _storedInventoryForTags(
               db,
               GeoTagKind.site,
-              group.geositeUrl,
+              geositeUrl,
               wantedSite,
             );
     final verdicts = validateGeoRules(
@@ -212,11 +213,9 @@ GeoRuleStatus? recordedGeoStatus(RoutingRule rule) => switch (rule.kind) {
 Future<({Set<String> listed, Set<String> held})?> _storedInventoryForTags(
   AppDatabase db,
   GeoTagKind kind,
-  String? url,
+  String url,
   Set<String> wantedTags,
 ) async {
-  if (url == null) return null;
-
   final source =
       await (db.select(db.geoSources)
         ..where((s) => s.url.equals(url))).getSingleOrNull();

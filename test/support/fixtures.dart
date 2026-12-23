@@ -323,6 +323,8 @@ AppPreferences preferences({
   probeAddress: probeAddress,
 );
 
+/// A stored rule. A `geoip:` or `geosite:` one finds its tag in the file held
+/// for it, unless [geoFileHeld] is false: then it waits for that file.
 RoutingRule routingRule(
   int id,
   RuleKind kind,
@@ -330,6 +332,7 @@ RoutingRule routingRule(
   RuleOutcome outcome, {
   int groupId = 0,
   bool fromAppList = false,
+  bool geoFileHeld = true,
 }) => RoutingRule(
   id: id,
   groupId: groupId,
@@ -337,6 +340,10 @@ RoutingRule routingRule(
   value: value,
   outcome: outcome,
   sortIndex: id,
+  geoTagPresent:
+      geoFileHeld && (kind == RuleKind.geoip || kind == RuleKind.geosite)
+          ? true
+          : null,
   fromAppList: fromAppList,
 );
 

@@ -413,21 +413,24 @@ void main() {
       },
     );
 
-    test('a download that is not a geo list is not dialled again before the '
-        'interval is up', () async {
+    test('a download that is not a geo list is dialled again for a rule the '
+        'user adds, and for no new start before the interval is up', () async {
       await read('ru');
       serve(Uint8List.fromList('<html>blocked</html>'.codeUnits));
       start();
       await settle();
       expect(server.requests, hasLength(1));
 
+      serve(Uint8List.fromList('<html>blocked</html>'.codeUnits));
       await read('us');
       await settle();
+      expect(server.requests, hasLength(2));
+
       await watching?.cancel();
       start();
       await settle();
 
-      expect(server.requests, hasLength(1));
+      expect(server.requests, hasLength(2));
     });
 
     group('the address of a provider', () {

@@ -14,6 +14,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/geo/geo_refresh_failure.dart';
@@ -45,33 +46,19 @@ class _FakePipeline implements GeoPipeline {
   int calls = 0;
   final owners = <UpdateOwner>[];
 
-  final Map<String, GeoTransfer> _transfers = {};
-  final StreamController<(String, GeoTransfer?)> _changes =
-      StreamController.broadcast(sync: true);
+  @override
+  final GeoDownloads downloads = GeoDownloads();
 
-  void publish(String url, GeoTransfer? transfer) {
-    if (transfer == null) {
-      _transfers.remove(url);
-    } else {
-      _transfers[url] = transfer;
-    }
-    _changes.add((url, transfer));
-  }
+  void publish(String url, GeoTransfer? transfer) =>
+      transfer == null
+          ? downloads.finish(url)
+          : downloads.progress(url, transfer);
 
   /// [publish], then lets the listeners it reaches run.
   Future<void> publishAndSettle(String url, GeoTransfer? transfer) async {
     publish(url, transfer);
     await Future<void>.delayed(Duration.zero);
   }
-
-  @override
-  Stream<GeoTransfer?> watchTransfer(String url) => Stream.multi((controller) {
-    controller.add(_transfers[url]);
-    final changes = _changes.stream
-        .where((change) => change.$1 == url)
-        .listen((change) => controller.add(change.$2));
-    controller.onCancel = changes.cancel;
-  });
 
   @override
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
@@ -95,7 +82,13 @@ class _FakePipeline implements GeoPipeline {
       }
       return result;
     } finally {
-      publish(url, null);
+      downloads.finish(
+        url,
+        failure: switch (geoRefreshOutcome(result)) {
+          Err(:final failure) => failure,
+          Ok() => null,
+        },
+      );
     }
   }
 

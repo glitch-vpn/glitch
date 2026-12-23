@@ -17,12 +17,8 @@ Map<String, Set<String>> geoTagsWantedByUrl(
   Iterable<RuleGroupWithRules> allGroups,
 ) {
   final wanted = <String, Set<String>>{};
-  void collect(
-    RuleKind kind,
-    String? Function(RuleGroup group) urlOf,
-    String builtIn,
-  ) {
-    final shared = _sharedUrl(allGroups, urlOf) ?? builtIn;
+  final addressOf = geoAddresses(allGroups.map((entry) => entry.group));
+  for (final kind in [RuleKind.geoip, RuleKind.geosite]) {
     for (final entry in allGroups) {
       final tags = {
         for (final rule in entry.rules)
@@ -30,28 +26,26 @@ Map<String, Set<String>> geoTagsWantedByUrl(
             geoRuleTag(kind, rule.value),
       };
       if (tags.isEmpty) continue;
-      wanted
-          .putIfAbsent(_named(urlOf(entry.group)) ?? shared, () => {})
-          .addAll(tags);
+      wanted.putIfAbsent(addressOf(entry.group, kind), () => {}).addAll(tags);
     }
   }
-
-  collect(RuleKind.geoip, (group) => group.geoipUrl, defaultGeoipUrl);
-  collect(RuleKind.geosite, (group) => group.geositeUrl, defaultGeositeUrl);
   return wanted;
 }
 
-/// The address the default group names, which a group naming none reads.
-String? _sharedUrl(
-  Iterable<RuleGroupWithRules> groups,
-  String? Function(RuleGroup group) urlOf,
+/// The address a group's `geoip:` or `geosite:` rules read: its own, else the
+/// one the default group of [allGroups] names, else the built-in one.
+String Function(RuleGroup group, RuleKind kind) geoAddresses(
+  Iterable<RuleGroup> allGroups,
 ) {
-  for (final entry in groups) {
-    if (!entry.group.isDefault) continue;
-    if (_named(urlOf(entry.group)) case final url?) return url;
-  }
-  return null;
+  final shared = allGroups.where((group) => group.isDefault).firstOrNull;
+  return (group, kind) =>
+      _named(_urlOf(group, kind)) ??
+      _named(shared == null ? null : _urlOf(shared, kind)) ??
+      (kind == RuleKind.geoip ? defaultGeoipUrl : defaultGeositeUrl);
 }
+
+String? _urlOf(RuleGroup group, RuleKind kind) =>
+    kind == RuleKind.geoip ? group.geoipUrl : group.geositeUrl;
 
 String? _named(String? url) {
   final trimmed = url?.trim();
