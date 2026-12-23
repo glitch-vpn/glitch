@@ -365,14 +365,14 @@ void main() {
     });
 
     test(
-      'a group switched off is fetched, and switching it on needs no download',
+      'a group switched off is not fetched, and switching it on fetches at once',
       () async {
         valueOf(await harness.rules.setGroupEnabled(groupId, false));
         await read('ru');
         serve();
         start();
         await settle();
-        expect(server.requests, hasLength(1));
+        expect(server.requests, isEmpty);
 
         valueOf(await harness.rules.setGroupEnabled(groupId, true));
         await settle();
@@ -381,6 +381,23 @@ void main() {
         expect(await heldTags(), {'ru'});
       },
     );
+
+    test('a rule whose category was cut while its group was off waits for it '
+        'from the moment the group is on', () async {
+      await read('ru');
+      serve();
+      start();
+      await settle();
+      valueOf(await harness.rules.setGroupEnabled(groupId, false));
+      await settle();
+      expect(await heldTags(), isEmpty);
+      await watching!.cancel();
+
+      valueOf(await harness.rules.setGroupEnabled(groupId, true));
+
+      final rule = (await harness.rules.loadGroups()).single.rules.single;
+      expect(waitsForGeoFile(rule), isTrue);
+    });
 
     test('a file whose bytes are gone is waited for and fetched '
         'again', () async {

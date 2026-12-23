@@ -9,10 +9,9 @@ import 'geo_defaults.dart';
 import 'geo_rule_validation.dart' show geoRuleTag;
 
 /// The codes the rules read from each geo address, lower-cased: the union over
-/// every stored group, a switched-off one included, so switching a group on
-/// finds its categories already held. A group naming no address reads the
-/// default group's, else the built-in one, as a connect resolves it. An address
-/// no rule reads from is absent.
+/// the groups that are on. A group naming no address reads the default group's,
+/// else the built-in one, as a connect resolves it. An address no rule reads from
+/// is absent.
 Map<String, Set<String>> geoTagsWantedByUrl(
   Iterable<RuleGroupWithRules> allGroups,
 ) {
@@ -20,6 +19,7 @@ Map<String, Set<String>> geoTagsWantedByUrl(
   final addressOf = geoAddresses(allGroups.map((entry) => entry.group));
   for (final kind in [RuleKind.geoip, RuleKind.geosite]) {
     for (final entry in allGroups) {
+      if (!entry.group.enabled) continue;
       final tags = {
         for (final rule in entry.rules)
           if (rule.kind == kind && rule.value.trim().isNotEmpty)
@@ -41,9 +41,10 @@ String Function(RuleGroup group, RuleKind kind) geoAddresses(
         _named(_urlOf(group, kind)) ?? inheritedGeoAddress(allGroups, kind);
 
 /// The address a group that names none reads: the one the default group of
-/// [allGroups] names, else the built-in one.
+/// [allGroups] names while it is on, else the built-in one.
 String inheritedGeoAddress(Iterable<RuleGroup> allGroups, RuleKind kind) {
-  final shared = allGroups.where((group) => group.isDefault).firstOrNull;
+  final shared =
+      allGroups.where((group) => group.isDefault && group.enabled).firstOrNull;
   return _named(shared == null ? null : _urlOf(shared, kind)) ??
       (kind == RuleKind.geoip ? defaultGeoipUrl : defaultGeositeUrl);
 }

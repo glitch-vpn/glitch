@@ -328,16 +328,22 @@ class RuleRepository {
   Future<Result<void, RepositoryFailure>> setGroupEnabled(
     int groupId,
     bool enabled,
-  ) => guardedWrite(() async {
-    if (await _findGroup(groupId) == null) {
-      return Err(RuleGroupMissing(groupId));
-    }
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      if (await _findGroup(groupId) == null) {
+        return Err(RuleGroupMissing(groupId));
+      }
 
-    await (_db.update(_db.ruleGroups)..where(
-      (g) => g.id.equals(groupId),
-    )).write(RuleGroupsCompanion(enabled: Value(enabled)));
-    return const Ok(null);
-  });
+      await (_db.update(_db.ruleGroups)..where(
+        (g) => g.id.equals(groupId),
+      )).write(RuleGroupsCompanion(enabled: Value(enabled)));
+      // Every group: a category only this one reads leaves the held file while
+      // it is off, and the default group's address is read by others while it is
+      // on.
+      await recordGeoTagChecks(_db);
+      return const Ok(null);
+    }),
+  );
 
   /// Applies a group of the user's own, the default one included, to every
   /// server. A provider's group applies to its own provider only.

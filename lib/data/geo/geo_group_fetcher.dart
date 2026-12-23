@@ -33,10 +33,9 @@ const geoUnreachableInterval = Duration(hours: 1);
 /// checked when its profile arrives and a file is revalidated on the refresh
 /// cadence.
 ///
-/// A switched-off group is fetched like any other, so switching it on needs no
-/// download. A fetch takes only an address a rule reads: the app names the
-/// built-in ones itself, and contacting their host for nobody is what the privacy
-/// policy rules out. Every fetch goes through
+/// It takes only an address that a rule of a group that is on reads: the app names
+/// the built-in ones itself, and contacting their host for nobody is what the
+/// privacy policy rules out. Every fetch goes through
 /// [GeoPipeline.refreshSource], so it keeps the stored validators, and a
 /// failure leaves the previous file standing. Nothing here
 /// throws or is awaited by the caller: [idle] settles when the fetches started
@@ -140,7 +139,7 @@ class GeoGroupFetcher {
   /// rule starts to wait for its file, until the subscription is cancelled. A
   /// failed download is retried on the scheduler's tick or a provider refresh, not
   /// on the next rule write. The scheduler holds it for as long as it runs. A rule
-  /// the user adds or changes downloads at once, also where another
+  /// the user adds, changes or switches on downloads at once, also where another
   /// rule was already waiting for the same category. The settle at the start and a
   /// provider's new rules are nobody's request, so their downloads wait for the
   /// network the user allows for those and for the interval of a download that
@@ -182,12 +181,12 @@ class GeoGroupFetcher {
     value: wait.rule.value,
   );
 
-  /// The geo rules of the user's own groups.
+  /// The geo rules of the user's own groups that are on.
   static Set<_ReadingRule> _ownRulesOf(List<RuleGroupWithRules> groups) {
     final addressOf = geoAddresses(groups.map((entry) => entry.group));
     return {
       for (final entry in groups)
-        if (entry.group.providerId == null)
+        if (entry.group.enabled && entry.group.providerId == null)
           for (final rule in entry.rules)
             if (rule.kind == RuleKind.geoip || rule.kind == RuleKind.geosite)
               (
@@ -319,7 +318,7 @@ class GeoGroupFetcher {
         final address = url?.trim();
         if (address == null || address.isEmpty) continue;
         final tags = wanted[address] ?? const <String>{};
-        final download = tags.isNotEmpty && mayDial(address);
+        final download = group.enabled && tags.isNotEmpty && mayDial(address);
         final owner = updateOwnerOf(group.providerId);
         final existing = addresses[address];
         if (existing == null || (!existing.download && download)) {
@@ -333,13 +332,15 @@ class GeoGroupFetcher {
       }
     }
 
-    // A group naming no address reads the built-in one, which no group names.
+    // A group naming no address reads the built-in one where no group that is on
+    // names it.
     if (!named.any((entry) => entry.group.isDefault)) return addresses;
     for (final (address, kind) in [
       (defaultGeoipUrl, GeoTagKind.ip),
       (defaultGeositeUrl, GeoTagKind.site),
     ]) {
-      if (addresses.containsKey(address) || !wanted.containsKey(address)) {
+      if ((addresses[address]?.download ?? false) ||
+          !wanted.containsKey(address)) {
         continue;
       }
       addresses[address] = _WatchedGeoAddress(

@@ -90,9 +90,9 @@ class GeoWaitingRule {
   final String url;
 }
 
-/// The rules that wait for a geo file, and where the file of each stands. A
-/// category the file does not list is not waited for, since no download brings
-/// it, nor is a code no engine reads.
+/// The rules of the groups that are on that wait for a geo file, and where the
+/// file of each stands. A category the file does not list is not waited for,
+/// since no download brings it, nor is a code no engine reads.
 class GeoFileWaits {
   GeoFileWaits._(this.rules, this._files);
 
@@ -103,13 +103,14 @@ class GeoFileWaits {
     final addressOf = geoAddresses(groups.map((entry) => entry.group));
     final rules = [
       for (final entry in groups)
-        for (final rule in entry.rules)
-          if (waitsForGeoFile(rule))
-            GeoWaitingRule(
-              rule: rule,
-              group: entry.group,
-              url: addressOf(entry.group, rule.kind),
-            ),
+        if (entry.group.enabled)
+          for (final rule in entry.rules)
+            if (waitsForGeoFile(rule))
+              GeoWaitingRule(
+                rule: rule,
+                group: entry.group,
+                url: addressOf(entry.group, rule.kind),
+              ),
     ];
     return GeoFileWaits._(rules, {
       for (final waiting in rules) waiting.url: downloads.of(waiting.url),
