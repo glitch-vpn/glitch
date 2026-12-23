@@ -607,10 +607,24 @@ class _FadingBody extends StatelessWidget {
                 animation: animation,
                 child: FadeTransition(opacity: animation, child: child),
               ),
+          // A leaving body stands first in traversal order, where the
+          // swapped-in body's first node is looked for, and a field in it
+          // would raise the keyboard for as long as the fade lasts. It keeps
+          // a focus it holds until it is gone.
           layoutBuilder:
               (current, previous) => Stack(
                 alignment: Alignment.topCenter,
-                children: [...previous, if (current != null) current],
+                children: [
+                  for (final child in [
+                    ...previous,
+                    if (current != null) current,
+                  ])
+                    ExcludeFocusTraversal(
+                      key: child.key,
+                      excluding: child != current,
+                      child: child,
+                    ),
+                ],
               ),
           child: KeyedSubtree(
             key: ValueKey(bodyKey),
