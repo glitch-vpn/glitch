@@ -1544,6 +1544,13 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   provider goes. A balancer has no flag: `vpn_lock` stands in the flag's slot, sized as K10's Auto row.
   The desktop ends in F1 «Change» and the card is still; the phone's whole card is the target and ends
   in the `expand` chevron.
+- **A provider's geo files on Home** (K4, *Geo files of the provider*) are one widget, `GeoFilesNote`
+  (`core/ui/geo_files_note.dart`), in every place, and it reads `geoFileWaitsProvider` and no state of its own, through
+  `features/home/application/provider_geo_files.dart`: `providerGeoFilesProvider` for a provider's own head (`poolFacts`, the
+  table's `_GroupHeader`), `geoFilesInUseProvider` for K4's line and for the note over the phone's button
+  (`PhoneHomeLayout.note`). It stands in the dates' place and its words are never cut: what is beside it gives way, the bar
+  first. On the desktop's List the head says it, and the bar only while another provider is open. A provider's refresh
+  (`HomeController.refreshSubscription`) fetches the files its rules wait for at once, so Update and Refresh are one thing.
 - **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, the one of the
   selection's provider (`statusBarSubscription`): a server's, or the provider whose Auto is selected; under
   Auto across every provider, the provider of the live node while a session runs, and none before the core

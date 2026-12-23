@@ -21,6 +21,7 @@ import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 
+import 'fixtures.dart' show routingRule, ruleGroupWithRules;
 import 'results.dart';
 
 /// What the rules of [groups] say of their files, each file as [downloads] has
@@ -31,6 +32,49 @@ Override geoFileWaitsOverride(
 ) => geoFileWaitsProvider.overrideWith(
   (ref) => Stream.value(GeoFileWaits.read(groups, downloads)),
 );
+
+/// Where the geo file a provider's rule waits for stands on Home.
+enum ProviderGeoFile { coming, failed, notDownloaded, there }
+
+/// The rule of [providerId], in its group, that waits for a [file].
+Override providerGeoFileOverride(int providerId, ProviderGeoFile file) =>
+    providerGeoFilesOverride({providerId: file});
+
+/// [providerGeoFileOverride] for several providers, each with a file of its own.
+Override providerGeoFilesOverride(Map<int, ProviderGeoFile> files) {
+  final downloads = GeoDownloads();
+  final groups = <RuleGroupWithRules>[];
+  for (final MapEntry(key: providerId, value: file) in files.entries) {
+    final url = 'https://provider-$providerId.example.com/geosite.dat';
+    switch (file) {
+      case ProviderGeoFile.coming:
+        downloads.expect([url]);
+      case ProviderGeoFile.failed:
+        downloads.finish(url, failure: const GeoRefreshUnreachable());
+      case ProviderGeoFile.notDownloaded || ProviderGeoFile.there:
+        break;
+    }
+    groups.add(
+      ruleGroupWithRules(
+        id: 100 + providerId,
+        provider: true,
+        providerId: providerId,
+        geositeUrl: url,
+        rules: [
+          routingRule(
+            1000 + providerId,
+            RuleKind.geosite,
+            'category-ru',
+            RuleOutcome.direct,
+            groupId: 100 + providerId,
+            geoFileHeld: file == ProviderGeoFile.there,
+          ),
+        ],
+      ),
+    );
+  }
+  return geoFileWaitsOverride(groups, downloads);
+}
 
 /// The store's record that the file of [url] is held with [tags].
 Future<void> holdGeoFile(

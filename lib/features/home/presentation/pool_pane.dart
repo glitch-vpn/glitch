@@ -13,10 +13,12 @@ import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/empty_state.dart';
+import '../../../core/ui/geo_files_note.dart';
 import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../core/ui/traffic_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
+import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_choice.dart';
@@ -51,6 +53,7 @@ List<Widget> poolFacts(
   required int everyServerCount,
   required DateTime now,
   required bool updating,
+  required GeoFileWait? geoFiles,
 }) {
   final translations = context.t;
 
@@ -66,6 +69,7 @@ List<Widget> poolFacts(
       subscription,
       now: now,
       updating: updating,
+      geoFiles: geoFiles,
     ),
     _ => [
       _plainFact(
@@ -78,12 +82,14 @@ List<Widget> poolFacts(
 
 /// The facts of a subscription, one line of slots with no separators: K4's bar
 /// with its figures, the expiry and the last update. What does not fit goes
-/// from the end.
+/// from the end. While the provider's rules wait for their [geoFiles], K4's note
+/// takes the dates' place; Update beside it is its Refresh.
 List<Widget> _subscriptionFacts(
   BuildContext context,
   SubscriptionWithProvider subscription, {
   required DateTime now,
   required bool updating,
+  required GeoFileWait? geoFiles,
 }) {
   final tokens = context.tokens;
   final colors = tokens.colors;
@@ -107,22 +113,26 @@ List<Widget> _subscriptionFacts(
           color: usage.exhausted ? colors.dangerFg : colors.strongMuted,
         ),
       ),
-    if (expiry != null)
-      Text(
-        expiry.localized(labels, DeadlineSlot.summary),
-        maxLines: 1,
-        style: muted.copyWith(color: deadlineToneColor(colors, expiry.tone)),
-      ),
-    if (updating)
-      Text(labels.updating, maxLines: 1, style: muted)
-    else if (updatedAt != null)
-      Text(
-        labels.updatedAt(
-          date: '${formatTime(updatedAt)} ${formatDayAndMonth(updatedAt)}',
+    if (geoFiles != null)
+      GeoFilesNote(wait: geoFiles)
+    else ...[
+      if (expiry != null)
+        Text(
+          expiry.localized(labels, DeadlineSlot.summary),
+          maxLines: 1,
+          style: muted.copyWith(color: deadlineToneColor(colors, expiry.tone)),
         ),
-        maxLines: 1,
-        style: muted,
-      ),
+      if (updating)
+        Text(labels.updating, maxLines: 1, style: muted)
+      else if (updatedAt != null)
+        Text(
+          labels.updatedAt(
+            date: '${formatTime(updatedAt)} ${formatDayAndMonth(updatedAt)}',
+          ),
+          maxLines: 1,
+          style: muted,
+        ),
+    ],
   ];
 }
 
@@ -157,12 +167,23 @@ class _TrafficFact extends StatelessWidget implements WholeFact {
     required this.barColor,
     required this.figures,
     required this.figuresStyle,
+    this.showsBar = true,
   });
 
   final double fraction;
   final Color barColor;
   final String figures;
   final TextStyle figuresStyle;
+  final bool showsBar;
+
+  @override
+  _TrafficFact get shorter => _TrafficFact(
+    fraction: fraction,
+    barColor: barColor,
+    figures: figures,
+    figuresStyle: figuresStyle,
+    showsBar: false,
+  );
 
   double _barWidth(GlitchMetrics metrics) =>
       TvLayout.usageBarWidth * metrics.scale;
@@ -170,8 +191,7 @@ class _TrafficFact extends StatelessWidget implements WholeFact {
   @override
   double widthOf(BuildContext context) {
     final metrics = context.tokens.metrics;
-    return _barWidth(metrics) +
-        metrics.spacingXs +
+    return (showsBar ? _barWidth(metrics) + metrics.spacingXs : 0) +
         measureLineWidth(context, figures, figuresStyle);
   }
 
@@ -183,10 +203,11 @@ class _TrafficFact extends StatelessWidget implements WholeFact {
       mainAxisSize: MainAxisSize.min,
       spacing: metrics.spacingXs,
       children: [
-        SizedBox(
-          width: _barWidth(metrics),
-          child: TrafficBar(fraction: fraction, color: barColor),
-        ),
+        if (showsBar)
+          SizedBox(
+            width: _barWidth(metrics),
+            child: TrafficBar(fraction: fraction, color: barColor),
+          ),
         Text(figures, maxLines: 1, style: figuresStyle),
       ],
     );

@@ -17,6 +17,7 @@ import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/table_column_widths.dart';
@@ -27,6 +28,7 @@ import 'package:glitch/features/notifications/application/notices.dart';
 
 import 'fake_vpn_service.dart';
 import 'fixtures.dart' as fixtures;
+import 'geo_downloads.dart';
 import 'pump_screen.dart';
 
 /// Closed with the test, so no drift query stream outlives the tree it was
@@ -64,6 +66,9 @@ List<Override> homeOverrides({
   /// Preferences that change as the test writes them, in place of the fixed
   /// [preferences].
   Stream<AppPreferences>? preferencesStream,
+
+  /// What rules wait for a geo file: none, where left out.
+  Override? geoFileWaits,
 }) => [
   appDatabaseProvider.overrideWithValue(db ?? inMemoryStore()),
   vpnServiceProvider.overrideWithValue(vpn),
@@ -82,6 +87,7 @@ List<Override> homeOverrides({
   configGroupsProvider.overrideWith(
     (ref) => groupsStream ?? Stream.value(groups),
   ),
+  geoFileWaits ?? geoFileWaitsOverride(const [], GeoDownloads()),
   subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
   noticeItemsProvider.overrideWith(
     (ref) => noticesStream ?? Stream.value(notices),

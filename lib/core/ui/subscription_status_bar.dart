@@ -16,6 +16,7 @@ import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/protocol_line.dart';
 import 'chevron_text_button.dart';
+import 'geo_files_note.dart';
 import 'glitch_button.dart';
 import 'measure_line_width.dart';
 import 'subscription_tones.dart';
@@ -56,6 +57,7 @@ class SubscriptionStatusBar extends StatelessWidget {
   const SubscriptionStatusBar({
     required this.mode,
     required this.status,
+    this.geoFiles,
     this.sessionDuration,
     this.sessionHeld = false,
     this.detailsOpen = false,
@@ -69,6 +71,9 @@ class SubscriptionStatusBar extends StatelessWidget {
   static const trafficBarWidth = 100.0;
   final ShellMode mode;
   final SubscriptionStatus status;
+
+  /// Stands in the deadline's place while the provider's rules wait for a file.
+  final GeoFilesNote? geoFiles;
 
   /// The session's length, written; null while there is no session.
   final String? sessionDuration;
@@ -84,17 +89,19 @@ class SubscriptionStatusBar extends StatelessWidget {
       mode.isDesktopScope
           ? _DesktopBar(
             status: status,
+            geoFiles: geoFiles,
             sessionDuration: sessionDuration,
             sessionHeld: sessionHeld,
             detailsOpen: detailsOpen,
             onToggleDetails: onToggleDetails,
           )
-          : _PhoneLine(status: status);
+          : _PhoneLine(status: status, geoFiles: geoFiles);
 }
 
 class _DesktopBar extends StatelessWidget {
   const _DesktopBar({
     required this.status,
+    required this.geoFiles,
     required this.sessionDuration,
     required this.sessionHeld,
     required this.detailsOpen,
@@ -102,6 +109,7 @@ class _DesktopBar extends StatelessWidget {
   });
 
   final SubscriptionStatus status;
+  final GeoFilesNote? geoFiles;
   final String? sessionDuration;
   final bool sessionHeld;
   final bool detailsOpen;
@@ -162,6 +170,7 @@ class _DesktopBar extends StatelessWidget {
                                   ),
                                   child: SubscriptionInfo(
                                     status: status,
+                                    geoFiles: geoFiles,
                                     form: SubscriptionInfoForm.bar,
                                     calmFiguresColor: colors.mutedFg,
                                   ),
@@ -195,9 +204,10 @@ class _DesktopBar extends StatelessWidget {
 }
 
 class _PhoneLine extends StatelessWidget {
-  const _PhoneLine({required this.status});
+  const _PhoneLine({required this.status, required this.geoFiles});
 
   final SubscriptionStatus status;
+  final GeoFilesNote? geoFiles;
 
   @override
   Widget build(BuildContext context) {
@@ -218,6 +228,7 @@ class _PhoneLine extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: SubscriptionInfo(
                   status: status,
+                  geoFiles: geoFiles,
                   form: SubscriptionInfoForm.line,
                   calmFiguresColor: context.tokens.colors.mutedFg,
                 ),
@@ -247,12 +258,14 @@ enum SubscriptionInfoForm {
 }
 
 /// The subscription's own facts: the traffic bar with its figures and the dated
-/// fact, or the danger line that replaces them. [calmFiguresColor] is the
+/// fact, or the danger line that replaces them. [geoFiles] takes the dated
+/// fact's place, in the bar and in the phone's line. [calmFiguresColor] is the
 /// figures' colour while the allowance is calm; null paints them in the bar's.
 class SubscriptionInfo extends StatelessWidget {
   const SubscriptionInfo({
     required this.status,
     required this.form,
+    this.geoFiles,
     this.calmFiguresColor,
     this.rowNoteWidth = minimumRowNoteWidth,
     super.key,
@@ -264,8 +277,12 @@ class SubscriptionInfo extends StatelessWidget {
   /// The least a bar keeps beside its words.
   static const minimumBarWidth = 24.0;
 
+  /// The least a bar keeps on the line it shares with [geoFiles] (K4).
+  static const minimumBarWidthBesideNote = 48.0;
+
   final SubscriptionStatus status;
   final SubscriptionInfoForm form;
+  final GeoFilesNote? geoFiles;
   final Color? calmFiguresColor;
 
   /// The deadline column of [SubscriptionInfoForm.row], already scaled.
@@ -327,6 +344,18 @@ class SubscriptionInfo extends StatelessWidget {
               maxLines: 1,
               style: bodyS.copyWith(color: figuresColor),
             );
+    if (geoFiles case final note?) {
+      return LayoutBuilder(
+        builder:
+            (context, constraints) => _withNote(
+              context,
+              constraints.maxWidth,
+              note,
+              bar: bar,
+              figures: figuresText,
+            ),
+      );
+    }
     final traffic = [
       if (figuresText != null) ...[Expanded(child: bar), figuresText],
     ];
@@ -357,8 +386,8 @@ class SubscriptionInfo extends StatelessWidget {
             wordsWidth +=
                 metrics.spacingXs + measureLineWidth(context, word, bodyS);
           }
-          final barWidth = math.min(
-            SubscriptionStatusBar.trafficBarWidth * metrics.scale,
+          final barWidth = _packedBarWidth(
+            context,
             constraints.maxWidth - wordsWidth,
           );
           return Row(
@@ -432,6 +461,68 @@ class SubscriptionInfo extends StatelessWidget {
         ],
       ),
     };
+  }
+
+  /// The desktop bar's traffic bar in the [room] its words leave it.
+  double _packedBarWidth(BuildContext context, double room) => math.min(
+    SubscriptionStatusBar.trafficBarWidth * context.tokens.metrics.scale,
+    room,
+  );
+
+  /// The traffic beside [note], whose words are never cut: the [bar] gives way,
+  /// then goes, and where the figures do not fit beside the note either, the
+  /// note takes a line of its own and the bar is back.
+  Widget _withNote(
+    BuildContext context,
+    double width,
+    GeoFilesNote note, {
+    required Widget bar,
+    required Text? figures,
+  }) {
+    if (figures == null) return note;
+
+    final metrics = context.tokens.metrics;
+    final roomBesideFigures =
+        width -
+        measureLineWidth(context, figures.data!, figures.style!) -
+        metrics.spacingXs;
+    final roomBesideNote =
+        roomBesideFigures +
+        metrics.spacingXs -
+        metrics.spacingLg -
+        note.widthOf(context);
+    final sharesLine = roomBesideNote >= 0;
+    final room =
+        sharesLine ? roomBesideNote - metrics.spacingXs : roomBesideFigures;
+    final showsBar =
+        room >=
+        (sharesLine ? minimumBarWidthBesideNote : minimumBarWidth) *
+            metrics.scale;
+    final packed = form == SubscriptionInfoForm.bar;
+    final traffic = Row(
+      mainAxisSize: packed ? MainAxisSize.min : MainAxisSize.max,
+      spacing: metrics.spacingXs,
+      children: [
+        if (showsBar)
+          packed
+              ? SizedBox(width: _packedBarWidth(context, room), child: bar)
+              : Expanded(child: bar),
+        figures,
+      ],
+    );
+
+    if (!sharesLine) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: metrics.spacing2xs,
+        children: [traffic, note],
+      );
+    }
+    return Row(
+      mainAxisSize: packed ? MainAxisSize.min : MainAxisSize.max,
+      spacing: metrics.spacingLg,
+      children: [packed ? traffic : Expanded(child: traffic), note],
+    );
   }
 }
 

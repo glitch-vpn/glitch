@@ -60,6 +60,7 @@ Future<FakeVpnService> pumpPlayHome(
   ShellMode mode = ShellMode.mobile,
   ShellDestination destination = ShellDestination.home,
   AppDatabase? db,
+  Override? geoFileWaits,
   List<Override> extraOverrides = const [],
 }) async {
   final service = await pumpHomeOver(
@@ -77,6 +78,7 @@ Future<FakeVpnService> pumpPlayHome(
     mode: mode,
     size: size ?? mode.frame,
     db: db,
+    geoFileWaits: geoFileWaits,
     extraOverrides: [
       homeStyleProvider.overrideWithValue(HomeStyle.list),
       homeCollectingProvider.overrideWithValue(collecting),
