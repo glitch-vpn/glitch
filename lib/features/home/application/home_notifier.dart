@@ -319,7 +319,7 @@ class HomeController extends _$HomeController {
   @override
   HomeState build() {
     final vpn = ref.watch(vpnServiceProvider);
-    final statuses = vpn.onStatusChanged.listen(_releaseOnDrop);
+    final statuses = vpn.onStatusChanged.listen(_followSession);
     ref.onDispose(statuses.cancel);
     final changes = vpn.onSessionChange.listen((change) {
       if (_stopping != null || vpn.status.status != VpnStatus.connected) {
@@ -383,8 +383,9 @@ class HomeController extends _$HomeController {
   }
 
   /// A tunnel that dies on its own carries nothing any more, so the guard over
-  /// its servers has to lift without the user asking for anything.
-  void _releaseOnDrop(VpnStatusUpdate update) {
+  /// its servers has to lift without the user asking for anything. One that
+  /// comes up can be another isolate's, which is then taken on.
+  void _followSession(VpnStatusUpdate update) {
     switch (update.status) {
       case VpnStatus.disconnected || VpnStatus.error:
         final active = ref.read(activeConnectionProvider);
@@ -396,9 +397,9 @@ class HomeController extends _$HomeController {
         } else {
           active.dropped();
         }
-      case VpnStatus.connecting ||
-          VpnStatus.connected ||
-          VpnStatus.disconnecting:
+      case VpnStatus.connecting || VpnStatus.connected:
+        unawaited(ref.read(activeConnectionProvider).adoptReported());
+      case VpnStatus.disconnecting:
         break;
     }
   }
