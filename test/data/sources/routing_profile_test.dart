@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch/data/sources/routing_profile.dart';
@@ -506,6 +507,253 @@ void main() {
         failureOf(readProviderProfile('{"proxy": "example.com"}')),
         isA<RoutingProfileMalformed>(),
       );
+    });
+  });
+
+  group('routes', () {
+    Result<RuleGroupContent, RoutingProfileFailure> read(
+      Object? routes, {
+      Map<String, Object?> beside = const {},
+    }) => readProviderProfile(jsonEncode({...beside, 'routes': routes}));
+
+    /// Each rule as `value outcome name > name`.
+    List<String> rulesOf(
+      Result<RuleGroupContent, RoutingProfileFailure> result,
+    ) => [
+      for (final rule in valueOf(result).rules)
+        '${rule.value} ${rule.outcome.name} ${rule.routeNames.join(' > ')}'
+            .trim(),
+    ];
+
+    const named = [
+      {
+        'server': '🇳🇱 Amsterdam',
+        'match': ['geosite:netflix', 'example.nl'],
+      },
+      {
+        'chain': ['🇩🇪 Berlin', '🇳🇱 Amsterdam'],
+        'match': ['domain:example.org'],
+      },
+    ];
+
+    test('name a server or a chain for each entry they match', () {
+      expect(rulesOf(read(named)), [
+        'netflix route 🇳🇱 Amsterdam',
+        'example.nl route 🇳🇱 Amsterdam',
+        'example.org route 🇩🇪 Berlin > 🇳🇱 Amsterdam',
+      ]);
+    });
+
+    test('stand beside the keys of either shape', () {
+      expect(
+        rulesOf(
+          read(
+            named,
+            beside: {
+              'direct': ['a.example'],
+            },
+          ),
+        ),
+        ['a.example direct', ...rulesOf(read(named))],
+      );
+      expect(
+        rulesOf(
+          read(
+            named,
+            beside: {
+              'ProxySites': ['a.example'],
+            },
+          ),
+        ),
+        ['a.example proxy', ...rulesOf(read(named))],
+      );
+    });
+
+    test('that do not read refuse the profile', () {
+      const match = ['a.example'];
+      for (final broken in <Object>[
+        'Amsterdam',
+        {'server': 'A', 'match': match},
+        for (final beside in [
+          {'server': 'A', 'chain': null},
+          {
+            'server': null,
+            'chain': ['A', 'B'],
+          },
+        ])
+          [
+            {...beside, 'match': match},
+          ],
+        ['Amsterdam'],
+        [
+          {'match': match},
+        ],
+        [
+          {
+            'server': 'A',
+            'chain': ['A', 'B'],
+            'match': match,
+          },
+        ],
+        for (final server in <Object>[
+          '',
+          ' ',
+          '\u200b',
+          7,
+          ['A'],
+        ])
+          [
+            {'server': server, 'match': match},
+          ],
+        for (final chain in <Object>[
+          'A',
+          ['A'],
+          ['A', 'A'],
+          ['A', ' A '],
+          ['A', 7],
+          ['A', ''],
+          ['A', 'B', 'C', 'D'],
+        ])
+          [
+            {'chain': chain, 'match': match},
+          ],
+        [
+          {'server': 'A'},
+        ],
+        [
+          {'server': 'A', 'match': 'a.example'},
+        ],
+        [
+          for (var route = 0; route <= maximumRoutes; route++)
+            {'server': 'A$route', 'match': match},
+        ],
+      ]) {
+        expect(
+          failureOf(read(broken, beside: {'proxy': match})),
+          isA<RoutingProfileMalformed>(),
+          reason: '$broken',
+        );
+      }
+    });
+
+    test('that are null refuse the profile, as a list that is none', () {
+      expect(
+        failureOf(
+          read(
+            null,
+            beside: {
+              'direct': ['a.example'],
+            },
+          ),
+        ),
+        isA<RoutingProfileMalformed>(),
+      );
+    });
+
+    test('keep an entry once, with the first route that holds it', () {
+      final rules = rulesOf(
+        read([
+          {
+            'server': 'A',
+            'match': ['a.example', 'A.example.', 'full:a.example'],
+          },
+          {
+            'server': 'B',
+            'match': ['a.example', 'b.example'],
+          },
+        ]),
+      );
+
+      expect(rules, [
+        'a.example route A',
+        'a.example route A',
+        'b.example route B',
+      ]);
+    });
+
+    test('hold a bounded number of entries together', () {
+      Result<RuleGroupContent, RoutingProfileFailure> holding(int entries) =>
+          read([
+            for (final half in [0, 1])
+              {
+                'server': 'A$half',
+                'match': [
+                  for (var entry = half; entry < entries; entry += 2)
+                    'd$entry.example',
+                ],
+              },
+          ]);
+
+      expect(
+        valueOf(holding(maximumRoutedEntries)).rules,
+        hasLength(maximumRoutedEntries),
+      );
+      expect(
+        failureOf(holding(maximumRoutedEntries + 1)),
+        isA<RoutingProfileMalformed>(),
+      );
+    });
+
+    test('leave out and count an entry a route does not take', () {
+      final result = read([
+        {
+          'server': 'A',
+          'match': [
+            'a.example',
+            'nonsense:x',
+            7,
+            'app:com.example',
+            'process:game.exe',
+          ],
+        },
+      ]);
+
+      expect(rulesOf(result), ['a.example route A']);
+      expect(valueOf(result).droppedEntryCount, 4);
+    });
+
+    test('hold names cleaned', () {
+      final content = valueOf(
+        read([
+          {
+            'server': ' Am\u202esterdam\n1 ',
+            'match': ['a.example'],
+          },
+        ]),
+      );
+      expect(content.rules.single.routeNames.single, 'Amsterdam 1');
+    });
+
+    test('refuse a name no server can have, rather than cut it', () {
+      final failure = failureOf(
+        read([
+          {
+            'server': '🇫🇷${'-' * 300}Paris',
+            'match': ['a.example'],
+          },
+        ]),
+      );
+      expect(failure, isA<RoutingProfileMalformed>());
+    });
+
+    test('keep an entry that a malformed one only looks like', () {
+      final content = valueOf(
+        read([
+          {
+            'server': 'Amsterdam',
+            'match': ['geoip:\u212ar', 'geoip:kr'],
+          },
+        ]),
+      );
+      expect(content.rules.single.value, 'kr');
+      expect(content.droppedEntryCount, 1);
+    });
+
+    test('refuse a link or a file, which has no subscription', () {
+      final failure = failureOf(
+        parseRoutingProfile(jsonEncode({'routes': named})),
+      );
+      expect((failure as RoutingRuleUnclassified).entry, 'routes');
     });
   });
 }
