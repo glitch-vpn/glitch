@@ -1302,6 +1302,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   structured `GeoPipelineFailure` on a signal of its own that the screen listens to, because
   `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`. A build that a user's `block` or
   `proxy` rule needs refuses the connect instead (`GeoNotReady`), and only the refusal is told.
+- **«Applies on next connection»** (K16) is raised by `showReconnectNotice` (`core/ui/reconnect_notice.dart`) alone,
+  for a routing change and an edited config: a new one takes the place of the one standing. A Reconnect from a
+  routing change that the geo files are not ready for keeps the session, and the notice returns with the reason.
 - **K9** (`core/ui/connection_status.dart`) is the line under the mascot: the status word
   (`connectionInfo.state.*`, and `home.status.notConnected` for disconnected; `danger` on an error), and
   under it the live node's name. The app holds no place text, only a server's name and country code, so the

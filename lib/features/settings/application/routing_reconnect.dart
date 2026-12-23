@@ -2,14 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter_riverpod/flutter_riverpod.dart' show WidgetRef;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart' show VpnStatus;
 
 import '../../../core/result.dart';
-import '../../../data/data_providers.dart';
 import '../../../data/repositories/proxy_settings.dart' show ProxySettings;
-import '../../../data/vpn/vpn_service.dart' show ConnectFailure;
+import '../../../data/vpn/vpn_service.dart' show ConnectFailure, VpnService;
 
 part 'routing_reconnect.g.dart';
 
@@ -30,7 +28,7 @@ proxyPanelReconnect(Ref ref) => (_) async => const Ok(null);
 
 /// Whether a session is up or coming up, which is when a routing change waits
 /// for the next connection.
-bool sessionIsLive(WidgetRef ref) {
-  final status = ref.read(vpnServiceProvider).status.status;
+bool sessionIsLive(VpnService vpn) {
+  final status = vpn.status.status;
   return status == VpnStatus.connected || status == VpnStatus.connecting;
 }

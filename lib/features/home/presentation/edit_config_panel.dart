@@ -19,6 +19,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../core/ui/reconnect_notice.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/live_session.dart';
@@ -324,11 +325,10 @@ class _SaveButton extends ConsumerWidget {
         closeGlitchPanel(context);
         home.measureServerWhenAddressMoved(session.server, server);
         if (!tunnelRunsHere) return;
-        messenger?.show(
-          type: GlitchToastType.warning,
-          message: translations.settings.routing.appliesOnNextConnection,
-          actionLabel: translations.settings.routing.reconnect,
-          onAction:
+        showReconnectNotice(
+          messenger,
+          translations,
+          onReconnect:
               () async =>
                   connectReport(await reconnectThroughDisclosure(navigator)),
         );

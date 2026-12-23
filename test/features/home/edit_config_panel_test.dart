@@ -11,6 +11,7 @@ import 'package:glitch/core/ui/vpn_consent.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/live_session.dart';
@@ -101,7 +102,7 @@ GlitchButton _save(WidgetTester tester) => tester.widget<GlitchButton>(
   find.widgetWithText(GlitchButton, _labels.common.save),
 );
 
-Future<void> _open(
+Future<BuildContext> _open(
   WidgetTester tester, {
   required _RecordedReplace record,
   LiveConnection? live,
@@ -132,6 +133,7 @@ Future<void> _open(
   );
   unawaited(showEditConfig(host.context, _server));
   await _frames(tester);
+  return host.context;
 }
 
 Future<void> _typeAndSave(WidgetTester tester) async {
@@ -256,6 +258,26 @@ void main() {
     await tester.tap(find.text(_labels.settings.routing.reconnect));
     await pumpFrames(tester);
     expect(find.byType(VpnDisclosureScreen), findsOneWidget);
+  });
+
+  testWidgets('two edits of a connected server leave one notice', (
+    tester,
+  ) async {
+    final record = _RecordedReplace()..next = Ok(ServerConfigReplaced(_server));
+    final context = await _open(
+      tester,
+      record: record,
+      live: LiveSavedServer(provider: manualProvider, server: _server),
+    );
+    await _typeAndSave(tester);
+    if (!context.mounted) fail('the host is gone');
+    unawaited(showEditConfig(context, _server));
+    await _frames(tester);
+    await _typeAndSave(tester);
+
+    expect(record.calls, 2);
+    expect(find.byType(GlitchToast), findsOneWidget);
+    expect(find.byType(GlitchToastBehind), findsNothing);
   });
 
   testWidgets('a replaced server is measured again when its address moved', (
