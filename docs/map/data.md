@@ -174,17 +174,17 @@ A group's geo files are fetched in the background (`GeoGroupFetcher`, through `r
 `docs/map/vpn.md`, *The geo databases are ours*), never in the way of a refresh or a connect: when a profile
 arrives, on every later refresh of that provider (an unchanged file costs a validator, and one behind a
 redirect too, since the validators go on every hop), when a change of the user's leaves a rule waiting for its
-file (a rule added, an address edited), and on the
+file (a rule added, a group switched on, an address edited), and on the
 scheduler's tick for the user's groups once a file was last checked more than twelve hours ago, a check that
 found it unchanged (a `304` or a matching digest) included, or at once while the held file lacks a category a rule
 reads. A fetch the user did not ask for (the tick, the settle at the start, a provider's refresh) takes only an
-address that a rule in some group reads, whether the user typed the address, the first run wrote it (`_seedUserRuleGroup`)
-or it stands blank: with no geo rule the app contacts no geo host, as PRIVACY.md says. The tag verdict runs on each
+address that a rule reads in a group that is on, whether the user typed the address, the first run wrote it (`_seedUserRuleGroup`)
+or it stands blank. Nothing is fetched for a group switched off: switching it on fetches at once, and its rules say so
+(the person, 2026-12-23). With no geo rule the app contacts no geo host, as PRIVACY.md says. The tag verdict runs on each
 fetched inventory, for a group that names no address against the file it reads (`geoAddresses`), and `watchRules` fetches again when a rule reads a category the held file lacks. Each
 address is judged again against the origin that answered, as at delivery; on the watch path, which has no
 answer in hand, a provider's stored address is judged against the stored subscription address
-(`storedGeoAddressAllowed`), as `docs/map/vpn.md` says. A group switched off is fetched like any other, so switching it on needs no download, and a failed
-fetch keeps the file already held. A geo code longer than 93 characters is refused where a rule or profile
+(`storedGeoAddressAllowed`), as `docs/map/vpn.md` says. A failed fetch keeps the file already held. A geo code longer than 93 characters is refused where a rule or profile
 names it (`maximumGeoCodeLength`), and a rule stored before that is never waited on. A source refused for size
 by the schema step keeps the digest of the file held before it as its upstream digest.
 

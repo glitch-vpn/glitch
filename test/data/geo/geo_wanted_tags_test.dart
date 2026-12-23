@@ -92,14 +92,14 @@ void main() {
     expect((await wanted())[providerGeoip], {'ru', 'us'});
   });
 
-  test('a switched-off group still counts', () async {
+  test('a switched-off group reads nothing', () async {
     final id = await providerGroup(
       geoipUrl: providerGeoip,
       geoRules: [(RuleKind.geoip, 'ru')],
     );
     valueOf(await rules.setGroupEnabled(id, false));
 
-    expect((await wanted())[providerGeoip], {'ru'});
+    expect(await wanted(), isEmpty);
   });
 
   test('a group naming no address reads the default group\'s', () async {
@@ -107,6 +107,17 @@ void main() {
     await providerGroup(geoRules: [(RuleKind.geoip, 'ru')]);
 
     expect((await wanted())[ownGeoip], {'ru'});
+  });
+
+  test('with the default group switched off, the built-in address', () async {
+    valueOf(await rules.setUserGeoUrls(geoipUrl: ownGeoip, geositeUrl: null));
+    await providerGroup(geoRules: [(RuleKind.geoip, 'ru')]);
+
+    valueOf(await rules.setGroupEnabled(await rules.defaultGroupId(), false));
+
+    expect(await wanted(), {
+      defaultGeoipUrl: {'ru'},
+    });
   });
 
   test('with the default group naming none, the built-in address', () async {

@@ -94,6 +94,22 @@ void main() {
     }
   }
 
+  test('a group the user switched off is not fetched', () async {
+    final server = await userGeoServer();
+    await addUserRule(RuleKind.geoip, 'ru');
+    valueOf(
+      await harness.rules.setGroupEnabled(
+        await harness.rules.defaultGroupId(),
+        false,
+      ),
+    );
+
+    fetcher.scheduleUserGroups();
+    await fetcher.idle;
+
+    expect(server.requests, isEmpty);
+  });
+
   test(
     'a group made from a link dials nothing the link would be refused',
     () async {
@@ -757,6 +773,32 @@ void main() {
   });
 
   group('a group whose own address is blank', () {
+    test(
+      'has the built-in file fetched while the default group, which names it '
+      'too, is off',
+      () async {
+        final pipeline = _RecordingPipeline();
+        final ticking = GeoGroupFetcher(
+          pipeline: pipeline,
+          rules: harness.rules,
+          geo: geo,
+          nowUtc: () => harness.now,
+        );
+        await addProviderReadingRussia();
+        valueOf(
+          await harness.rules.setGroupEnabled(
+            await harness.rules.defaultGroupId(),
+            false,
+          ),
+        );
+
+        ticking.scheduleUserGroups();
+        await ticking.idle;
+
+        expect(pipeline.refreshed, [defaultGeoipUrl]);
+      },
+    );
+
     test('reads the built-in pair, which is settled and fetched too', () async {
       final pipeline = _RecordingPipeline();
       final watching = GeoGroupFetcher(
