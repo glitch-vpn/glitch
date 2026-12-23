@@ -93,11 +93,9 @@ class HomeShell extends ConsumerWidget {
     const disguise = LauncherDisguise();
 
     void openNotificationSettings() {
-      if (!desktopScope) {
-        ref
-            .read(requestedSettingsSectionProvider.notifier)
-            .request(SettingsSection.notifications);
-      }
+      ref
+          .read(requestedSettingsSectionProvider.notifier)
+          .request(SettingsSection.notifications);
       controller.select(ShellDestination.settings);
     }
 

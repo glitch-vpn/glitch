@@ -807,7 +807,9 @@ components and the containers, and this file does not repeat them.
 
 - On the desktop K13 has a `GlitchTabStrip` over one column with General, Connection, Routing and About.
   When the labels do not fit, as with a drawer open on the simple desktop, the strip shows only icons
-  and keeps each name as a tooltip and semantic label. DNS belongs to Routing.
+  and keeps each name as a tooltip and semantic label. DNS belongs to Routing. The notification centre's
+  «Notification settings» asks for Notifications through `requestedSettingsSectionProvider`: General opens scrolled
+  to the section, and the page takes the request.
 - On the phone `PhoneSettings` shows General (Language and Advanced settings), one F19 group of links to
   Interface, Notifications, Connection and Routing, then About (NM1, NM69). Each link opens a `GlitchPushedScreen`
   with the same bottom bar and Play. The header and system Back restore the list's scroll position and
