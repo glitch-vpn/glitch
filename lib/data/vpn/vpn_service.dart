@@ -191,6 +191,15 @@ final class CoreRefusedStart extends ConnectFailure {
 /// Disconnect, or a start with no press behind it that found the mode changed
 /// from the one it was for. The status reads disconnected.
 final class StartCancelled extends ConnectFailure {
+/// Android restarted the service after the process died and an app's VPN is up:
+/// a restart does not take the VPN from it.
+final class AnotherVpnActive extends ConnectFailure {
+  const AnotherVpnActive();
+
+  @override
+  bool get toldByStatus => true;
+}
+
   const StartCancelled();
 
   @override
@@ -1486,3 +1495,4 @@ final _proxyPortInUseReason = RegExp(
 
 int? _proxyPortFromReason(String reason) =>
     int.tryParse(_proxyPortInUseReason.firstMatch(reason)?.group(1) ?? '');
+  'ANOTHER_VPN_ACTIVE' => const AnotherVpnActive(),
