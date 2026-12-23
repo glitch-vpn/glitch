@@ -26,7 +26,7 @@ env:
   FLUTTER_VERSION: '3.44.6'
   # The SHA-256 of the release key's certificate, as `apksigner` prints it. It is public: every
   # signed APK carries the certificate. Android installs an update only under the same one.
-  RELEASE_CERTIFICATE: 25a3eab2a44ea138e45d8b3985d6ed33cbbfd35ab40ff569a69708e0a4576a20
+  RELEASE_CERTIFICATE: 3d0a1a1779d8a2bc8dc39f2115799721a4d877fe486fd64bb3b0a567ffd57a6f
   # A final or candidate tag: people keep its installs and update them.
   KEPT_BUILD: ${{ !contains(github.ref_name, '-') || contains(github.ref_name, '-rc.') }}
 
