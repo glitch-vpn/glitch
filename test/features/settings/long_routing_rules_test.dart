@@ -185,7 +185,7 @@ void main() {
     const typed = 'direct domain:kept.example\nnope';
     await tester.enterText(find.byType(EditableText), typed);
     await tester.pump(const Duration(milliseconds: 40));
-    final error = labels.textView.unknownType(line: 'nope');
+    final error = labels.textView.unknownAction(line: 'nope');
     expect(find.text(error), findsNothing);
 
     await tester.ensureVisible(find.text(labels.viewMode.table));

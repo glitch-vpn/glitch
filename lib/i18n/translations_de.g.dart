@@ -150,6 +150,7 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Keine Engine unterstützt ${protocols} gleichzeitig. Dieser Build enthält nur ${engines}';
 	@override String get permissionDenied => 'VPN-Berechtigung abgelehnt. Zum Verbinden erlauben';
 	@override String get tunnelSetupFailed => 'Die Tunnel-Schnittstelle konnte nicht erstellt werden';
+	@override String get routeTargetsNotSupported => 'Regeln für einen einzelnen Server werden nicht unterstützt';
 	@override String engineStartFailed({required Object engine}) => 'Die Engine ${engine} ist nicht gestartet';
 	@override String get coreUnavailable => 'Der VPN-Kern konnte nicht geladen werden';
 	@override String get configsUnreadable => 'Gespeicherte Server konnten nicht gelesen werden, die Verbindung wurde nicht gestartet';
@@ -2134,6 +2135,7 @@ class _Translations$settings$routing$textView$de extends Translations$settings$r
 	// Translations
 	@override String get block => 'block';
 	@override String unknownType({required Object line}) => '„${line}“ ist kein Regeltyp';
+	@override String unknownAction({required Object line}) => '„${line}“ ist keine Aktion';
 	@override String malformed({required Object line}) => '„${line}“ ist keine gültige Regel';
 	@override String appCannotBlock({required Object line}) => '„${line}“ ist eine App-Regel und kann Datenverkehr nicht blockieren';
 }
@@ -2673,6 +2675,7 @@ extension on TranslationsDe {
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Keine Engine unterstützt ${protocols} gleichzeitig. Dieser Build enthält nur ${engines}',
 			'connectFailure.permissionDenied' => 'VPN-Berechtigung abgelehnt. Zum Verbinden erlauben',
 			'connectFailure.tunnelSetupFailed' => 'Die Tunnel-Schnittstelle konnte nicht erstellt werden',
+			'connectFailure.routeTargetsNotSupported' => 'Regeln für einen einzelnen Server werden nicht unterstützt',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Die Engine ${engine} ist nicht gestartet',
 			'connectFailure.coreUnavailable' => 'Der VPN-Kern konnte nicht geladen werden',
 			'connectFailure.configsUnreadable' => 'Gespeicherte Server konnten nicht gelesen werden, die Verbindung wurde nicht gestartet',
@@ -3005,6 +3008,7 @@ extension on TranslationsDe {
 			'settings.routing.entityHint' => 'Wert',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '„${line}“ ist kein Regeltyp',
+			'settings.routing.textView.unknownAction' => ({required Object line}) => '„${line}“ ist keine Aktion',
 			'settings.routing.textView.malformed' => ({required Object line}) => '„${line}“ ist keine gültige Regel',
 			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '„${line}“ ist eine App-Regel und kann Datenverkehr nicht blockieren',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
@@ -3153,10 +3157,10 @@ extension on TranslationsDe {
 			'settings.autostart.batteryUsage.optimized' => 'Optimiert',
 			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
-			'settings.autostart.unreadable' => 'Nicht prüfbar',
-			'settings.autostart.on' => 'An',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.unreadable' => 'Nicht prüfbar',
+			'settings.autostart.on' => 'An',
 			'settings.autostart.off' => 'Aus',
 			'settings.tab.general' => 'Allgemein',
 			'settings.tab.connection' => 'Verbindung',

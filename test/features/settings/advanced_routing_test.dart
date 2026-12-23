@@ -597,7 +597,7 @@ void main() {
       );
       await pumpFrames(tester);
 
-      expect(find.text(labels.textView.unknownType(line: 'prxy')), findsOne);
+      expect(find.text(labels.textView.unknownAction(line: 'prxy')), findsOne);
       await tester.tap(find.text(AppLocale.en.translations.common.save));
       await pumpFrames(tester);
       expect(repository.replaced, isEmpty);

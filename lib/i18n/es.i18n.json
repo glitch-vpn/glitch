@@ -36,6 +36,7 @@
     "noEngineCarriesGroup": "Ningún motor admite $protocols a la vez. Esta compilación solo incluye $engines",
     "permissionDenied": "Se denegó el permiso de VPN: concédelo para conectar",
     "tunnelSetupFailed": "No se pudo crear la interfaz del túnel",
+    "routeTargetsNotSupported": "No se admiten reglas para un solo servidor",
     "engineStartFailed": "El motor $engine no se inició",
     "coreUnavailable": "No se pudo cargar el núcleo de VPN",
     "configsUnreadable": "No se pudieron leer los servidores guardados, así que no se inició la conexión",
@@ -506,6 +507,7 @@
       "textView": {
         "block": "block",
         "unknownType": "«$line» no es un tipo de regla",
+        "unknownAction": "«$line» no es una acción",
         "malformed": "«$line» no es una regla válida",
         "appCannotBlock": "«$line» es una regla de app y no puede bloquear el tráfico"
       },

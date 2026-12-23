@@ -36,6 +36,7 @@
     "noEngineCarriesGroup": "No single engine carries $protocols together. This build ships $engines",
     "permissionDenied": "VPN permission was declined. Allow it to connect",
     "tunnelSetupFailed": "The tunnel interface could not be created",
+    "routeTargetsNotSupported": "Rules to a single server aren't supported",
     "engineStartFailed": "The $engine engine did not start",
     "coreUnavailable": "The VPN core could not be loaded",
     "configsUnreadable": "Saved servers could not be read, so the connection was not started",
@@ -506,6 +507,7 @@
       "textView": {
         "block": "block",
         "unknownType": "\"$line\" is not a rule type",
+        "unknownAction": "\"$line\" is not an action",
         "malformed": "\"$line\" is not a valid rule",
         "appCannotBlock": "\"$line\" is an app rule and cannot block traffic"
       },

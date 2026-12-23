@@ -162,7 +162,7 @@ extension RuleLineInvalidText on RuleLineInvalid {
   String localized(Translations t) {
     final labels = t.settings.routing.textView;
     return switch (fault) {
-      RuleLineFault.unknownOutbound ||
+      RuleLineFault.unknownOutbound => labels.unknownAction(line: line),
       RuleLineFault.unknownKind => labels.unknownType(line: line),
       RuleLineFault.malformedValue => labels.malformed(line: line),
       RuleLineFault.appCannotReject => labels.appCannotBlock(line: line),
@@ -225,11 +225,11 @@ extension ConnectFailureText on ConnectFailure {
       server: server,
     ),
     SwitchFailed() => t.connectFailure.other,
-    // No string of its own yet; the nearest says the tunnel did not come up.
+    // No string of its own yet; the nearest names the entry that is refused.
     RouteRuleUnresolved(:final value) => t.routingRules.entryInvalid(
       value: value,
     ),
-    RouteTargetsNotInBuild() => t.connectFailure.tunnelSetupFailed,
+    RouteTargetsNotInBuild() => t.connectFailure.routeTargetsNotSupported,
     EngineStartFailed(:final engine) => t.connectFailure.engineStartFailed(
       engine: engine.name,
     ),

@@ -213,6 +213,9 @@ class Translations$connectFailure$en {
 	/// en: 'The tunnel interface could not be created'
 	String get tunnelSetupFailed => 'The tunnel interface could not be created';
 
+	/// en: 'Rules to a single server aren't supported'
+	String get routeTargetsNotSupported => 'Rules to a single server aren\'t supported';
+
 	/// en: 'The $engine engine did not start'
 	String engineStartFailed({required Object engine}) => 'The ${engine} engine did not start';
 
@@ -3636,6 +3639,9 @@ class Translations$settings$routing$textView$en {
 	/// en: '"$line" is not a rule type'
 	String unknownType({required Object line}) => '"${line}" is not a rule type';
 
+	/// en: '"$line" is not an action'
+	String unknownAction({required Object line}) => '"${line}" is not an action';
+
 	/// en: '"$line" is not a valid rule'
 	String malformed({required Object line}) => '"${line}" is not a valid rule';
 
@@ -4484,6 +4490,7 @@ extension on Translations {
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together. This build ships ${engines}',
 			'connectFailure.permissionDenied' => 'VPN permission was declined. Allow it to connect',
 			'connectFailure.tunnelSetupFailed' => 'The tunnel interface could not be created',
+			'connectFailure.routeTargetsNotSupported' => 'Rules to a single server aren\'t supported',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'The ${engine} engine did not start',
 			'connectFailure.coreUnavailable' => 'The VPN core could not be loaded',
 			'connectFailure.configsUnreadable' => 'Saved servers could not be read, so the connection was not started',
@@ -4816,6 +4823,7 @@ extension on Translations {
 			'settings.routing.entityHint' => 'value',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '"${line}" is not a rule type',
+			'settings.routing.textView.unknownAction' => ({required Object line}) => '"${line}" is not an action',
 			'settings.routing.textView.malformed' => ({required Object line}) => '"${line}" is not a valid rule',
 			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '"${line}" is an app rule and cannot block traffic',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
@@ -4964,10 +4972,10 @@ extension on Translations {
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
-			'settings.autostart.unreadable' => 'Can\'t be checked',
-			'settings.autostart.on' => 'On',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.unreadable' => 'Can\'t be checked',
+			'settings.autostart.on' => 'On',
 			'settings.autostart.off' => 'Off',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
