@@ -2365,7 +2365,6 @@ void main() {
         ConnectionPhase.disconnecting,
       );
       expect(container.read(statusPhaseProvider), ConnectionPhase.disconnected);
-      vpn.connectGate = null;
       final second = controller().connect();
       await pumpEventQueue();
       expect(
@@ -2376,6 +2375,7 @@ void main() {
 
       stopGate.complete();
       await stopping;
+      vpn.connectGate = null;
       held.complete();
       await Future.wait([first, second]);
 

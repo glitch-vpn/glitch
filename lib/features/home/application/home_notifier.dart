@@ -1448,13 +1448,20 @@ class HomeController extends _$HomeController {
 
   /// A replace the app refused before the core was asked leaves the old session
   /// running on a server the user has left, so it is stopped: a failed replace
-  /// ends as a failed connect does.
+  /// ends as a failed connect does. A fresh start that fails over a session has
+  /// lost to another isolate's, whose record is not this one's to clear.
   Future<void> _endFailedStart(
     ActiveConnection active,
     int cancelsAtStart, {
     required bool replaces,
   }) async {
     if (_starts.cancelledSince(cancelsAtStart)) return;
+    if (!replaces && _sessionIsUp) {
+      active
+        ..replaceRefused()
+        ..preparationEnded();
+      return;
+    }
     if (replaces && _sessionIsUp) {
       await ref.read(vpnServiceProvider).disconnect();
       if (_starts.cancelledSince(cancelsAtStart)) return;
@@ -1631,6 +1638,12 @@ class HomeController extends _$HomeController {
             confirmStart: () async {
               await _startInCore;
               if (!stillCurrent()) return false;
+              // The plugin answers such a start BUSY, after its record has
+              // replaced the running session's.
+              if (!replaces && _sessionIsUp) {
+                active.preparationEnded();
+                return false;
+              }
               _startInCore = inCore.future;
               final replacing = replaces && _sessionIsUp;
               final recorded = await active.started(
