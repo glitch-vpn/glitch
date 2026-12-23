@@ -361,6 +361,9 @@ an older version and a newer version (bumped `versionCode` and `versionName`).
    if prompted and confirming Android's installer). Do not reopen the app after the install finishes.
 2. Wait 15 s (about 40 s on a TV, where the first start alone takes about 15 s) and check `adb shell dumpsys connectivity` and logcat.
 3. Enable «Always-on VPN» for Glitch in Android's VPN settings, confirm it is connected, and repeat
+   With no app running, press the tile while connected and press it again while it says «Disconnecting…»: the session
+   ends and a new one connects, with no third press. The same with two more presses on «Disconnecting…» connects once; with
+   the notification's Disconnect after the press nothing connects.
    the in-app update to a newer `versionCode` without reopening the app; check `dumpsys connectivity` and
    logcat after 15 s. Disable always-on VPN afterwards.
 
