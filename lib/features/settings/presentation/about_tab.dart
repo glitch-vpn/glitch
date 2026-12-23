@@ -198,6 +198,7 @@ class SupportGroup extends StatelessWidget {
           control: GlitchButton.secondary(
             label: about.collectDiagnostics,
             size: compact ? GlitchButtonSize.compact : GlitchButtonSize.regular,
+            wraps: true,
             onPressed: onCollectDiagnostics,
           ),
         ),

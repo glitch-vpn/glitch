@@ -119,6 +119,7 @@ class AppUpdateGroup extends ConsumerWidget {
                 context.shellMode.isDesktopScope
                     ? GlitchButtonSize.regular
                     : GlitchButtonSize.compact,
+            wraps: true,
             onPressed: look.phase == AppUpdateRowPhase.checking ? null : check,
           ),
         ),

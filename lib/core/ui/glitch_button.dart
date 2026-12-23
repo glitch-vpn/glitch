@@ -35,6 +35,7 @@ class GlitchButton extends StatefulWidget {
     this.semanticLabel,
     this.size = GlitchButtonSize.regular,
     this.block = false,
+    this.wraps = false,
     this.loading = false,
     this.external = false,
     this.code = false,
@@ -92,6 +93,7 @@ class GlitchButton extends StatefulWidget {
     String? semanticLabel,
     GlitchButtonSize size = GlitchButtonSize.regular,
     bool block = false,
+    bool wraps = false,
     bool loading = false,
     bool confirmsCopy = false,
     bool picked = false,
@@ -109,6 +111,7 @@ class GlitchButton extends StatefulWidget {
          onPressed: onPressed,
          size: size,
          block: block,
+         wraps: wraps,
          loading: loading,
          confirmsCopy: confirmsCopy,
          picked: picked,
@@ -325,6 +328,10 @@ class GlitchButton extends StatefulWidget {
   final GlitchButtonSize size;
 
   final bool block;
+
+  /// The label takes the lines it needs where the button is bounded narrower
+  /// than it, as a [block] button's does.
+  final bool wraps;
   final bool loading;
   final bool external;
 
@@ -460,6 +467,7 @@ class _GlitchButtonState extends State<GlitchButton> {
                   dangerGlyph: widget.dangerGlyph,
                   size: widget.size,
                   block: widget.block,
+                  wraps: widget.block || widget.wraps,
                   state: state,
                 ),
       ),
@@ -555,6 +563,7 @@ class _ButtonBody extends StatelessWidget {
     required this.dangerGlyph,
     required this.size,
     required this.block,
+    required this.wraps,
     required this.state,
   });
 
@@ -578,6 +587,7 @@ class _ButtonBody extends StatelessWidget {
   final bool dangerGlyph;
   final GlitchButtonSize size;
   final bool block;
+  final bool wraps;
   final GlitchButtonState state;
 
   bool get _square =>
@@ -749,17 +759,16 @@ class _ButtonBody extends StatelessWidget {
     );
   }
 
-  /// A [block] button has no wider to go, so its label takes the lines it needs;
-  /// another button's keeps to one. [label] stands over an unshown
+  /// A label that [wraps] takes the lines it needs; another keeps to one. [label] stands over an unshown
   /// [reserveLabel], so the slot is the wider of the two and the other face does
   /// not move the neighbours when it appears.
   Widget _heldLabel(String label, TextStyle style, Color color) {
     final shown = Text(
       label,
-      maxLines: block ? null : 1,
-      softWrap: block,
-      overflow: block ? null : TextOverflow.ellipsis,
-      textAlign: block ? TextAlign.center : null,
+      maxLines: wraps ? null : 1,
+      softWrap: wraps,
+      overflow: wraps ? null : TextOverflow.ellipsis,
+      textAlign: wraps ? TextAlign.center : null,
       // The glyph stands at the label's left, not at its box's.
       textWidthBasis: TextWidthBasis.longestLine,
       style: style.copyWith(color: color),

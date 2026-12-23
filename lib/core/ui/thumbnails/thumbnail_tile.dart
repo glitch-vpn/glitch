@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../../theme/glitch_metrics.dart';
 import '../../theme/glitch_tokens.dart';
 import '../glitch_surface.dart';
+import '../leading_texts_line.dart';
 import '../measure_line_width.dart';
 import '../selectable_button_semantics.dart';
 
@@ -102,17 +103,34 @@ class ThumbnailTile extends StatelessWidget {
               padding: EdgeInsets.all(insetIn(metrics)),
               child:
                   asRow
-                      ? Row(
-                        spacing: metrics.spacingSm,
-                        children: [
-                          thumbnail,
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: metrics.spacing2xs,
-                              children: [name, if (line != null) line],
-                            ),
+                      ? LeadingTextsLine(
+                        // A word the picture leaves no room for takes the
+                        // whole row under it.
+                        minimumTextsWidth: switch (caption) {
+                          null => 0,
+                          final caption => measureUnbrokenWidth(
+                            context,
+                            caption,
+                            tokens.typography.bodyS,
                           ),
+                        },
+                        gap: metrics.spacingSm,
+                        textDirection: Directionality.of(context),
+                        children: [
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              end: metrics.spacingSm,
+                            ),
+                            child: thumbnail,
+                          ),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: metrics.spacing2xs,
+                            children: [name, if (line != null) line],
+                          ),
+                          const SizedBox.shrink(),
+                          const SizedBox.shrink(),
                         ],
                       )
                       : Column(
@@ -131,8 +149,8 @@ class ThumbnailTile extends StatelessWidget {
 /// The tiles of one picker from the column's left edge, wrapping onto further
 /// lines as the list of choices grows; [ThumbnailTiles.filling] shares the
 /// column's width between them on one line. Where a name does not fit its tile on
-/// one line, the whole set stands as a column, one choice a row (K14, «Tiles
-/// whose names do not fit»).
+/// one line, or a word of its caption does not fit it, the whole set stands as a
+/// column, one choice a row (K14, «Tiles whose names do not fit»).
 class ThumbnailTiles extends StatelessWidget {
   const ThumbnailTiles({required this.children, super.key}) : fills = false;
 
@@ -147,12 +165,22 @@ class ThumbnailTiles extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final gap = metrics.spacingSm;
-    final widestName = children
+    final widest = children
         .map(
-          (tile) => measureLineWidth(
-            context,
-            tile.label,
-            ThumbnailTile.labelStyle(tokens),
+          (tile) => math.max(
+            measureLineWidth(
+              context,
+              tile.label,
+              ThumbnailTile.labelStyle(tokens),
+            ),
+            switch (tile.caption) {
+              null => 0.0,
+              final caption => measureUnbrokenWidth(
+                context,
+                caption,
+                tokens.typography.bodyS,
+              ),
+            },
           ),
         )
         .fold(0.0, math.max);
@@ -165,7 +193,7 @@ class ThumbnailTiles extends StatelessWidget {
                     children.length
                 : ThumbnailTile.width * metrics.scale;
         final nameRoom = tileWidth - 2 * ThumbnailTile.insetIn(metrics);
-        if (widestName > nameRoom + precisionErrorTolerance) {
+        if (widest > nameRoom + precisionErrorTolerance) {
           return _TilesAsRows(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
