@@ -61,10 +61,11 @@ class EngineControl extends ConsumerWidget {
       ],
       selected: mode,
       onSelected: (value) async {
+        final report = RoutingWriteReporter(context, ref);
         final result = await ref
             .read(settingsRepositoryProvider)
             .setEngineMode(value);
-        if (context.mounted) reportRoutingWrite(context, ref, result);
+        report(result);
       },
     );
   }
@@ -111,12 +112,11 @@ Future<void> showEnginePanel(
                   onTap: () async {
                     closeGlitchPanel(panel);
                     if (value == current) return;
+                    final report = RoutingWriteReporter(context, ref);
                     final result = await ref
                         .read(settingsRepositoryProvider)
                         .setEngineMode(value);
-                    if (context.mounted) {
-                      reportRoutingWrite(context, ref, result);
-                    }
+                    report(result);
                   },
                 );
               }
@@ -166,11 +166,12 @@ Future<void> chooseBalancerStrategy(
   String? strategy,
 ) async {
   final repository = ref.read(settingsRepositoryProvider);
+  final report = RoutingWriteReporter(context, ref);
   final result = await switch (engine) {
     VpnEngine.mihomo => repository.setMihomoBalancerStrategy(strategy),
     VpnEngine.xray => repository.setXrayBalancerStrategy(strategy),
   };
-  if (context.mounted) reportRoutingWrite(context, ref, result);
+  report(result);
 }
 
 /// K15's TLS fingerprint select, the desktop's: «From the server» first, then
@@ -213,10 +214,11 @@ Future<void> chooseTlsFingerprint(
   WidgetRef ref,
   String? name,
 ) async {
+  final report = RoutingWriteReporter(context, ref);
   final result = await ref
       .read(settingsRepositoryProvider)
       .setTlsFingerprint(name);
-  if (context.mounted) reportRoutingWrite(context, ref, result);
+  report(result);
 }
 
 /// NM28: the names as F18 items in a sheet, since the list is too long to open

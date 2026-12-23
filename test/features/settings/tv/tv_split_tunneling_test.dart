@@ -236,6 +236,23 @@ void main() {
       expect(focusedSpot(), _t.splitTunneling);
     });
 
+    testWidgets('after a tick whose write lands behind the way back is raised '
+        'once it has', (tester) async {
+      final repository = await openTvSplitTunneling(tester, sessionUp: true);
+      final landing = Completer<void>();
+      repository.landing = landing.future;
+      await pressKeys(tester, [_select]);
+
+      await pressBack(tester);
+      await pumpFrames(tester, frames: 3);
+      expect(find.text(_t.appliesOnNextConnection), findsNothing);
+      landing.complete();
+      await pumpFrames(tester, frames: 3);
+
+      expect(repository.deleted, [1]);
+      expect(find.text(_t.appliesOnNextConnection), findsOneWidget);
+    });
+
     testWidgets('with nothing changed raises none', (tester) async {
       await openTvSplitTunneling(tester, sessionUp: true);
       await pressKeys(tester, [_left, _down, _select]);

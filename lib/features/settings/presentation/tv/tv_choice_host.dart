@@ -4,8 +4,6 @@
 
 import 'package:flutter/widgets.dart';
 
-import '../../../../core/result.dart';
-import '../../../../data/repositories/repository_failure.dart';
 import '../../application/settings_section.dart';
 
 /// The settings whose choice opens in place in the main column (K35).
@@ -37,13 +35,10 @@ class TvChoiceController {
   /// Closes the level and puts the D-pad back on the row that opened it. The
   /// future completes once the row holds the focus.
   ///
-  /// [routingWrite] is the result of a routing setting the pick wrote. It is
-  /// reported from the main column, which outlives the level, once the row
-  /// holds the focus, so the toast's fall-back lands on the row.
-  final Future<void> Function({
-    Result<Object?, RepositoryFailure>? routingWrite,
-  })
-  close;
+  /// [report] says what the pick wrote. It runs once the row holds the focus, so
+  /// the toast's fall-back lands on the row, and at once where the level has
+  /// closed before the write returned.
+  final Future<void> Function({VoidCallback? report}) close;
 
   /// The node of the row that opens [choice], which the level returns to.
   final FocusNode Function(TvSettingsChoice choice) rowNode;

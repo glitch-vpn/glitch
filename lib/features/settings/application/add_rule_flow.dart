@@ -138,18 +138,20 @@ class AddRuleFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Writes every value; the first refusal stops it.
-  Future<Result<void, RepositoryFailure>> add(
+  /// Writes every value; the first refusal stops it and comes last.
+  Future<List<Result<void, RepositoryFailure>>> add(
     StandardRoutingEditor editor,
   ) async {
+    final writes = <Result<void, RepositoryFailure>>[];
     for (final value in values) {
       final written = await editor.add(
         kind: kind,
         value: value,
         outcome: outcome,
       );
-      if (written case Err()) return written;
+      writes.add(written);
+      if (written is Err) break;
     }
-    return const Ok(null);
+    return writes;
   }
 }

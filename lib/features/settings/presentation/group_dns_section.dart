@@ -11,7 +11,6 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
@@ -124,7 +123,7 @@ class _ResolverFieldState extends ConsumerState<_ResolverField> {
     if (_invalid == reads) setState(() => _invalid = !reads);
     if (!reads) return;
     if (_controller.text == _seed) return;
-    final report = repositoryFailureReporter(context);
+    final report = RoutingWriteReporter(context, ref);
     final repository = ref.read(ruleRepositoryProvider);
     final json = encodeDnsResolvers(_controller.text);
     report(
@@ -132,7 +131,6 @@ class _ResolverFieldState extends ConsumerState<_ResolverField> {
           ? repository.setGroupDnsDirectServers(widget.groupId, json)
           : repository.setGroupDnsServers(widget.groupId, json)),
     );
-    if (mounted) announceRoutingChange(context, ref);
   }
 
   @override
@@ -200,13 +198,12 @@ class _StrategyRow extends ConsumerWidget {
     final current = _strategyOf(stored);
 
     Future<void> choose(_Strategy strategy) async {
-      final report = repositoryFailureReporter(context);
+      final report = RoutingWriteReporter(context, ref);
       report(
         await ref
             .read(ruleRepositoryProvider)
             .setGroupDomainStrategy(groupId, _storedStrategy(strategy)),
       );
-      if (context.mounted) announceRoutingChange(context, ref);
     }
 
     return SettingsFieldRow(
@@ -343,13 +340,12 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
     });
     final json = _json();
     if (json == widget.stored) return;
-    final report = repositoryFailureReporter(context);
+    final report = RoutingWriteReporter(context, ref);
     report(
       await ref
           .read(ruleRepositoryProvider)
           .setGroupDnsHosts(widget.groupId, json),
     );
-    if (mounted) announceRoutingChange(context, ref);
   }
 
   Future<void> _remove(_Record record) async {

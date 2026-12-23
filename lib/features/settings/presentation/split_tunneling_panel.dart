@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
@@ -89,7 +88,7 @@ Future<void> _addProcessName(
   required String name,
   required GlitchSearchController searchController,
 }) async {
-  final report = repositoryFailureReporter(context);
+  final report = RoutingWriteReporter(context, ref);
   final rules = _rulesOf(ref, groupId);
   searchController.clear();
   final held =
@@ -109,7 +108,6 @@ Future<void> _addProcessName(
           ),
     );
   }
-  if (context.mounted) announceRoutingChange(context, ref);
 }
 
 /// The drawer's footer on Windows: «Browse…» opens the system's open-file
@@ -180,7 +178,7 @@ class _SplitTunnelingSliversState
   }
 
   Future<void> _toggle(String value, List<RoutingRule> groupRules) async {
-    final report = repositoryFailureReporter(context);
+    final report = RoutingWriteReporter(context, ref);
     final result = await ref
         .read(splitTunnelingControllerProvider)
         .toggle(
@@ -191,7 +189,6 @@ class _SplitTunnelingSliversState
           groupRules: groupRules,
         );
     report(result);
-    if (mounted) announceRoutingChange(context, ref);
   }
 
   @override

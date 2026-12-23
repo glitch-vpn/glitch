@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ import '../../../data/sources/routing_link_import.dart';
 import '../../../data/sources/rule_content.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_import_flow.dart';
+import 'routing_changes.dart';
 import 'rule_labels.dart';
 
 /// Whether a routing import is being read or shown, so a second link finds the
@@ -96,15 +98,20 @@ Future<void> showRoutingImport(
   RoutingLinkImport link,
 ) {
   final rules = ref.read(ruleRepositoryProvider);
+  final report = RoutingWriteReporter(context, ref);
   final defaultGroupTitle = context.t.settings.routing.userRules;
   final flow = RoutingImportFlow(
     link: link,
-    create:
-        (link, name) => rules.createGroupFromRoutingLink(
-          link,
-          name,
-          defaultGroupTitle: defaultGroupTitle,
-        ),
+    create: (link, name) async {
+      final created = await rules.createGroupFromRoutingLink(
+        link,
+        name,
+        defaultGroupTitle: defaultGroupTitle,
+      );
+      // The panel tells a failure itself.
+      if (created is Ok) report(created);
+      return created;
+    },
   );
 
   return showRoutingImportPanel(context, flow: flow);

@@ -416,13 +416,11 @@ class RoutingRulesService {
         preferences.connectionMode == ConnectionMode.vpn;
     final split =
         hasAndroidTunnel
-            ? _splitTunnel(included, plan.catchAll, switch (scope) {
-              ProviderServers(:final providerId) =>
-                included
-                    .where((group) => group.group.providerId == providerId)
-                    .firstOrNull,
-              EveryProviderServers() => null,
-            }, installedApps)
+            ? _splitTunnel(
+              appOutcomes(included, scope),
+              plan.catchAll,
+              installedApps,
+            )
             : null;
 
     // Only listed apps enter a whitelisted tun, so a `direct-all` catch-all
@@ -506,58 +504,85 @@ class RoutingRulesService {
           rule.value.trim(),
   };
 
-  /// `app:` rules drive VpnService.Builder, not a tier. In `proxy-all` the tun
-  /// is a blacklist and only `app → direct` carries meaning; `direct-all`
-  /// inverts both. The opposite outcome is a no-op, so it is skipped.
-  ///
-  /// A provider's `on` list is a set of `app → proxy` rules the app list made.
-  /// It acts only when the session's servers all come from that provider
-  /// ([onListProvider]): the tun is then a whitelist whatever the catch-all, so
-  /// only apps some rule sends through the tunnel are in it. Anywhere else it is
-  /// ignored. A whitelist that comes out empty falls back to the blacklist the
-  /// other rules form, since an empty whitelist would let every app in.
+  /// What the rules of the [included] groups decide for each app they name on
+  /// [scope].
   ///
   /// An app has one answer: the first rule that names it, in the order the
   /// groups are read, decides it, so a lower group's rule for an app a higher
   /// group names never takes it in or out of the tunnel.
   ///
-  /// A whitelist holds installed apps only, and one with none left is not
-  /// sent. A null [installedApps], the apps unread, counts as none installed.
-  ({SplitTunnelingType type, List<String> apps}) _splitTunnel(
-    List<RuleGroupWithRules> groups,
-    CatchAll catchAll,
-    RuleGroupWithRules? onListProvider,
-    Set<String>? installedApps,
-  ) {
-    final onlyListed = onListProvider?.rules.any(_isOnListRule) ?? false;
+  /// A provider's `on` list is a set of `app → proxy` rules the app list made.
+  /// It acts only when the session's servers all come from that provider:
+  /// `withOnList` reads it with the other rules, and is null where there is
+  /// none. `withoutOnList` leaves every such list out.
+  static ({
+    Map<String, RuleOutcome>? withOnList,
+    Map<String, RuleOutcome> withoutOnList,
+  })
+  appOutcomes(List<RuleGroupWithRules> included, ServerScope scope) {
+    final onListGroup = switch (scope) {
+      ProviderServers(:final providerId) =>
+        included
+            .where(
+              (group) =>
+                  group.group.providerId == providerId &&
+                  group.rules.any(_isOnListRule),
+            )
+            .firstOrNull,
+      EveryProviderServers() || UnknownServers() => null,
+    };
 
-    List<String> appsWhere(RuleOutcome meaningful, {required bool onList}) {
+    Map<String, RuleOutcome> decide({RuleGroupWithRules? onListGroup}) {
       final decided = <String, RuleOutcome>{};
-      for (final group in groups) {
+      for (final group in included) {
         for (final rule in group.rules) {
           final value = rule.value.trim();
           if (rule.kind != RuleKind.app ||
               value.isEmpty ||
-              ownPackageIds.contains(value)) {
-            continue;
-          }
-          if (_isOnListRule(rule) &&
-              (!onList || group.group.id != onListProvider?.group.id)) {
+              ownPackageIds.contains(value) ||
+              (_isOnListRule(rule) && !identical(group, onListGroup))) {
             continue;
           }
           decided.putIfAbsent(value, () => rule.outcome);
         }
       }
-      return [
-        for (final MapEntry(:key, :value) in decided.entries)
-          if (value == meaningful) key,
-      ];
+      return decided;
     }
 
-    if (onlyListed || catchAll == CatchAll.directAll) {
+    return (
+      withOnList: onListGroup == null ? null : decide(onListGroup: onListGroup),
+      withoutOnList: decide(),
+    );
+  }
+
+  /// `app:` rules drive VpnService.Builder, not a tier. In `proxy-all` the tun
+  /// is a blacklist and only `app → direct` carries meaning; `direct-all`
+  /// inverts both. The opposite outcome is a no-op, so it is skipped.
+  ///
+  /// With an `on` list the tun is a whitelist whatever the catch-all, so only
+  /// apps some rule sends through the tunnel are in it. A whitelist that comes
+  /// out empty falls back to the blacklist the other rules form, since an empty
+  /// whitelist would let every app in.
+  ///
+  /// A whitelist holds installed apps only, and one with none left is not
+  /// sent. A null [installedApps], the apps unread, counts as none installed.
+  ({SplitTunnelingType type, List<String> apps}) _splitTunnel(
+    ({
+      Map<String, RuleOutcome>? withOnList,
+      Map<String, RuleOutcome> withoutOnList,
+    })
+    outcomes,
+    CatchAll catchAll,
+    Set<String>? installedApps,
+  ) {
+    final (:withOnList, :withoutOnList) = outcomes;
+    if (withOnList != null || catchAll == CatchAll.directAll) {
+      final decided = withOnList ?? withoutOnList;
       final allowed = [
-        for (final app in appsWhere(RuleOutcome.proxy, onList: onlyListed))
-          if (installedApps?.contains(app) ?? false) app,
+        for (final MapEntry(key: app, value: outcome) in decided.entries)
+          if (outcome == RuleOutcome.proxy &&
+              (installedApps?.contains(app) ?? false))
+            app,
       ];
       if (allowed.isNotEmpty || catchAll == CatchAll.directAll) {
         return (type: SplitTunnelingType.whitelist, apps: allowed);
@@ -565,14 +590,17 @@ class RoutingRulesService {
     }
     return (
       type: SplitTunnelingType.blacklist,
-      apps: appsWhere(RuleOutcome.direct, onList: false),
+      apps: [
+        for (final MapEntry(key: app, value: outcome) in withoutOnList.entries)
+          if (outcome == RuleOutcome.direct) app,
+      ],
     );
   }
 
   static bool _sendsAppThroughTunnel(RoutingRule rule) =>
       rule.kind == RuleKind.app && rule.outcome == RuleOutcome.proxy;
 
-  bool _isOnListRule(RoutingRule rule) =>
+  static bool _isOnListRule(RoutingRule rule) =>
       rule.fromAppList && _sendsAppThroughTunnel(rule);
 
   /// A rule that routes to a target the session cannot reach is a block at its

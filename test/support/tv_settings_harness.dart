@@ -24,6 +24,7 @@ import 'package:glitch/data/vpn/vpn_service.dart' show ConnectFailure;
 import 'package:glitch/features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
+import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/features/settings/presentation/tv/tv_settings_screen.dart';
 import 'package:glitch/features/settings/presentation/tv/tv_settings_sections.dart';
 import 'package:glitch/data/updates/app_update.dart' show AppUpdateView;
@@ -125,20 +126,22 @@ Future<void> pumpTvSettings(
     root: Consumer(
       builder: (context, ref, _) {
         final unread = ref.watch(hasUnreadNoticeProvider);
-        return tvShell(
-          selected: ShellDestination.settings,
-          onSelected: chosen,
-          unreadNotifications: unread,
-          lead: TvSettingsSections(unreadNotifications: unread),
-          body: Builder(
-            builder:
-                (context) => TvSettingsScreen(
-                  notificationCentre: tvSettingsNotifications(),
-                  onCollectDiagnostics:
-                      diagnosticsOpen
-                          ? () => pushTvDiagnostics(context)
-                          : () {},
-                ),
+        return HeldRoutingListener(
+          child: tvShell(
+            selected: ShellDestination.settings,
+            onSelected: chosen,
+            unreadNotifications: unread,
+            lead: TvSettingsSections(unreadNotifications: unread),
+            body: Builder(
+              builder:
+                  (context) => TvSettingsScreen(
+                    notificationCentre: tvSettingsNotifications(),
+                    onCollectDiagnostics:
+                        diagnosticsOpen
+                            ? () => pushTvDiagnostics(context)
+                            : () {},
+                  ),
+            ),
           ),
         );
       },

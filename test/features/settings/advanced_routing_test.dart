@@ -39,6 +39,7 @@ import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/application/server_group_choices.dart';
 import 'package:glitch/features/settings/presentation/applies_to.dart';
+import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/features/settings/presentation/routing_rules_section.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -76,7 +77,7 @@ void main() {
     repository = recordingRuleRepository();
     await pumpScreen(
       tester,
-      framed(advancedRoutingPage()),
+      HeldRoutingListener(child: framed(advancedRoutingPage())),
       mode: mode,
       size: mode == ShellMode.mobile ? const Size(390, 2600) : null,
       overrides: [
@@ -475,6 +476,19 @@ void main() {
       '.ru',
     ]);
   });
+
+  testWidgets(
+    'removing a rule while a session is up says it waits for the next '
+    'connection',
+    (tester) async {
+      await pumpPage(tester, vpn: FakeVpnService()..emit(VpnStatus.connected));
+
+      await tester.tap(find.byIcon(GlitchIcons.close).first);
+      await pumpFrames(tester);
+
+      expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
+    },
+  );
 
   testWidgets('a rule\'s row says whether it is ticked and keeps Edit and '
       'Delete apart', (tester) async {
@@ -918,6 +932,31 @@ void main() {
     await pumpFrames(tester, frames: 12);
 
     expect(repository.created, [('Office', 1)]);
+  });
+
+  testWidgets('a new group says it waits for the next connection while a '
+      'session is up', (tester) async {
+    await pumpPage(
+      tester,
+      vpn: FakeVpnService()..emit(VpnStatus.connected),
+      files: FakeProfileFiles(
+        picked: const PickedText('{"name":"Office","direct":["example.org"]}'),
+      ),
+    );
+
+    await tester.tap(find.text(labels.group.kNew));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.text(labels.newGroup.fromFile));
+    await pumpFrames(tester, frames: 12);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.widgetWithText(GlitchButton, labels.newGroup.create));
+    await pumpFrames(tester, frames: 12);
+
+    expect(repository.created, isNotEmpty);
+    expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
   });
 
   // New group's goldens never pick a file, so a refusal and a closed picker

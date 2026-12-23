@@ -38,6 +38,7 @@ import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/service_resume.dart';
 import '../../../data/vpn/session_geo.dart';
+import '../../../data/vpn/session_routing.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
@@ -1634,6 +1635,19 @@ class HomeController extends _$HomeController {
     }
 
     if (!stillCurrent()) return const Ok(null);
+    final carriedRules = {
+      for (final group in resolved)
+        for (final rule in group.rules) rule.id,
+    };
+    final routing = SessionRouting(
+      scope: scope,
+      digest: routingDigest(
+        groups: ruleGroups,
+        scope: scope,
+        preferences: preferences,
+        runs: (rule) => carriedRules.contains(rule.id),
+      ),
+    );
     final proxy = preferences.sessionProxy;
     final inCore = Completer<void>();
     var startAccepted = false;
@@ -1675,6 +1689,7 @@ class HomeController extends _$HomeController {
                 pool.serverIds,
                 selection: selection,
                 proxy: proxy,
+                routing: routing,
                 replacing: replacing,
                 switchLinks: {
                   if (replacing)

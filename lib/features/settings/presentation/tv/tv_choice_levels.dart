@@ -159,8 +159,8 @@ class TvTlsFingerprintLevel extends ConsumerWidget {
             selected: option.value == current,
             onSelect: () async {
               if (option.value != current) {
-                final result = await repository.setTlsFingerprint(option.value);
-                if (context.mounted) reportRoutingWrite(context, ref, result);
+                final report = RoutingWriteReporter(context, ref);
+                report(await repository.setTlsFingerprint(option.value));
               }
               await host.close();
             },

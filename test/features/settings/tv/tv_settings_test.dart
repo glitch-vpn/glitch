@@ -12,9 +12,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/reduce_motion.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart'
-    show StandardProjection, dnsServersStored;
+    show StandardProjection, adsGeositeTag, dnsServersStored;
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/utils/documentation_addresses.dart';
 import 'package:glitch/core/theme/glitch_colors.dart';
@@ -36,7 +37,10 @@ import 'package:glitch/i18n/translations.g.dart';
 import '../../../support/licence_registry.dart';
 import '../../../support/tv_held_arrow.dart';
 import '../../../support/fake_transport.dart';
+import '../../../support/fake_vpn_service.dart';
+import '../../../support/geo_downloads.dart' show holdGeoFile;
 import '../../../support/home_harness.dart' show inMemoryStore;
+import '../../../support/provider_container.dart';
 import '../../../support/results.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
@@ -417,9 +421,6 @@ void main() {
         tester,
         db: db,
         preferencesStream: SettingsRepository(db).watch(),
-        extraOverrides: [
-          subscriptionTransportProvider.overrideWithValue(transport),
-        ],
       );
       await pressKeys(tester, [_down, _right, _down, _down]);
       expect(_hwidSwitch(tester).value, isTrue);
@@ -430,10 +431,16 @@ void main() {
       expect(_hwidSwitch(tester).value, isFalse);
       expect(focusedSpot(), _t.hwid.title);
 
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(Navigator).first),
-      );
+      // The screen's own container waits for the session in the test's fake
+      // time, which stands still under runAsync.
       await tester.runAsync(() async {
+        final container = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(FakeVpnService()),
+            subscriptionTransportProvider.overrideWithValue(transport),
+          ],
+        );
         final created = valueOf(
           await container
               .read(subscriptionRepositoryProvider)
@@ -945,8 +952,13 @@ void main() {
 
     Future<List<String>> pumpWithSession(WidgetTester tester) async {
       final reconnects = <String>[];
+      final db = inMemoryStore();
+      await holdGeoFile(db, defaultGeositeUrl, GeoTagKind.site, [
+        adsGeositeTag,
+      ]);
       await pumpTvSettings(
         tester,
+        db: db,
         sessionUp: true,
         reconnect: () async {
           reconnects.add('reconnect');

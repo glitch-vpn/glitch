@@ -55,10 +55,11 @@ class _Routing extends ConsumerWidget {
   final StandardProjection projection;
 
   Future<void> _toggleAds(BuildContext context, WidgetRef ref) async {
+    final report = RoutingWriteReporter(context, ref);
     final result = await ref
         .read(standardRoutingEditorProvider)
         .setAdsBlocked(projection, blocked: !projection.adsBlocked);
-    if (context.mounted) reportRoutingWrite(context, ref, result);
+    report(result);
   }
 
   void _openSplitTunneling(BuildContext context, WidgetRef ref) =>
@@ -142,9 +143,10 @@ class TvRoutingModeLevel extends ConsumerWidget {
             label: _routingModeName(context.t, mode),
             selected: mode == current,
             onSelect: () async {
-              Result<Object?, RepositoryFailure>? written;
-              if (mode != current) written = await repository.setCatchAll(mode);
-              await host.close(routingWrite: written);
+              if (mode == current) return host.close();
+              final report = RoutingWriteReporter(context, ref);
+              final written = await repository.setCatchAll(mode);
+              await host.close(report: () => report(written));
             },
           ),
       ],
@@ -172,9 +174,10 @@ class TvDnsServerLevel extends ConsumerWidget {
     final settings = ref.read(settingsRepositoryProvider);
 
     Future<void> choose(StandardDns choice) async {
-      Result<Object?, RepositoryFailure>? written;
-      if (choice != selected) written = await settings.setStandardDns(choice);
-      await host.close(routingWrite: written);
+      if (choice == selected) return host.close();
+      final report = RoutingWriteReporter(context, ref);
+      final written = await settings.setStandardDns(choice);
+      await host.close(report: () => report(written));
     }
 
     // An address that reads is stored and chosen together; one that does not
@@ -184,10 +187,11 @@ class TvDnsServerLevel extends ConsumerWidget {
     // level has closed on its row, so the toast never stands over either.
     Future<void> typeCustom() async {
       if (routing == null) return;
+      final report = RoutingWriteReporter(context, ref);
       final editor = ref.read(standardRoutingEditorProvider);
       final failure = t.invalid.dnsServer;
-      var applied = false;
-      Result<Object?, RepositoryFailure>? written;
+      final writes = <Result<Object?, RepositoryFailure>>[];
+      var chosen = false;
       await showTvTypingOverlay(
         context,
         label: t.dnsServer.title,
@@ -197,22 +201,22 @@ class TvDnsServerLevel extends ConsumerWidget {
         multiline: customServers.contains('\n'),
         commit: (text) async {
           if (!dnsServersRead(text)) return RemoteTypingRefused(failure);
-          written = await editor.setCustomDnsServers(
+          final stored = await editor.setCustomDnsServers(
             routing.defaultGroupId,
             text,
           );
-          if (written is Ok && text.trim().isNotEmpty) {
-            applied = true;
-            written = await settings.setStandardDns(StandardDns.custom);
+          writes.add(stored);
+          if (stored is Ok && text.trim().isNotEmpty) {
+            chosen = true;
+            writes.add(await settings.setStandardDns(StandardDns.custom));
           }
           return const RemoteTypingWritten();
         },
       );
-      if (applied) {
-        await host.close(routingWrite: written);
-      } else if (written != null && context.mounted) {
-        reportRoutingWrite(context, ref, written!);
-      }
+      if (writes.isEmpty) return;
+      chosen
+          ? await host.close(report: () => report.all(writes))
+          : report.all(writes);
     }
 
     // The level opens on the choice in force; on a provider's DNS it does not

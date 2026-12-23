@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +12,6 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/control_semantics.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/disposes_with.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
@@ -27,6 +28,7 @@ import '../application/routing_notifier.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../i18n/translations.g.dart';
+import 'routing_changes.dart';
 
 enum _Source { empty, group, file, link }
 
@@ -50,7 +52,7 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
   ];
   draft.copyFrom = copyable.firstOrNull?.value;
   final labels = context.t.settings.routing;
-  final report = repositoryFailureReporter(context);
+  final report = RoutingWriteReporter(context, ref);
   final toasts = GlitchToastMessenger.maybeOf(context);
   final translations = context.t;
   final rules = ref.read(ruleRepositoryProvider);

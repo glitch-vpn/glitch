@@ -20,6 +20,7 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/process_end.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
+import 'package:glitch/data/vpn/session_routing.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
 import 'package:glitch/data/vpn/routing_plan.dart'
@@ -925,6 +926,86 @@ void main() {
             await configs.loadProviders(),
           )!;
       await connecting.started(connected.serverIds);
+    });
+
+    group('what the session took of the routing', () {
+      const took = SessionRouting(scope: ProviderServers(1), digest: 'took');
+      const next = SessionRouting(scope: ProviderServers(2), digest: 'next');
+      late FakeVpnService service;
+      late ActiveConnection active;
+
+      setUp(() async {
+        service = FakeVpnService()..emit(VpnStatus.connected);
+        active = ActiveConnection(service, settings);
+        await active.restored;
+        await active.started(connected.serverIds, routing: took);
+        active.settled();
+      });
+
+      test('is confirmed once the core has it up, and that is told', () async {
+        expect(active.confirmed, isTrue);
+        await active.started([1], routing: next, replacing: true);
+        expect(active.confirmed, isFalse);
+        final told = <SessionRouting?>[];
+        final changes = active.changes.listen((_) => told.add(active.routing));
+        addTearDown(changes.cancel);
+
+        active.settled();
+
+        expect(told, [next]);
+        expect(active.confirmed, isTrue);
+        service.emit(VpnStatus.connecting);
+        expect(active.confirmed, isFalse);
+      });
+
+      test('comes back with a switch the core refuses', () async {
+        await active.started([1], routing: next, replacing: true);
+        expect(active.routing, next);
+
+        active.replaceRefused();
+
+        expect(active.routing, took);
+        await active.recorded;
+        expect(
+          (await settings.readConnectedSession())?.routing?.digest,
+          'took',
+        );
+      });
+
+      for (final switched in [true, false]) {
+        test('follows a switch the core settles later '
+            '(${switched ? 'done' : 'rolled back'})', () async {
+          await active.started([1], routing: next, replacing: true);
+          active.switchUnconfirmed('change');
+          expect(active.routing, isNull);
+
+          active.reconcileSwitch('change', switched: switched);
+
+          expect(active.routing, switched ? next : took);
+        });
+      }
+
+      test('stays when a proxy\'s login joins its record', () async {
+        const proxy = SessionProxy(mode: ConnectionMode.proxy, port: 10808);
+        await active.started([1], proxy: proxy, routing: next, replacing: true);
+
+        active.settled();
+        await active.recorded;
+
+        expect(active.routing, next);
+        expect(
+          (await settings.readConnectedSession())?.routing?.digest,
+          'next',
+        );
+      });
+
+      test('is read back over the session a relaunch finds', () async {
+        await active.recorded;
+
+        final relaunched = await relaunch(settings, service);
+
+        expect(relaunched.routing?.digest, 'took');
+      });
     });
 
     test(

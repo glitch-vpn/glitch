@@ -96,10 +96,11 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       mode: context.shellMode,
     );
     if (!confirmed || !mounted) return;
+    final report = RoutingWriteReporter(context, ref);
     final result = await ref
         .read(routingControllerProvider.notifier)
         .deleteGroup(_group.id);
-    if (mounted) reportRoutingWrite(context, ref, result);
+    report(result);
   }
 
   @override

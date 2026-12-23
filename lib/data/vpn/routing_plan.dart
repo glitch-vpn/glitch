@@ -58,6 +58,15 @@ final class EveryProviderServers extends ServerScope {
       providerIds.isNotEmpty && reached.containsAll(providerIds);
 }
 
+/// No record names the servers of the session, so every group with a reach could
+/// be in force.
+final class UnknownServers extends ServerScope {
+  const UnknownServers();
+
+  @override
+  bool isCoveredBy(Set<int> providerIds) => providerIds.isNotEmpty;
+}
+
 /// The groups a session on [scope] reads, in the order they are read.
 ///
 /// A group is in force when it is enabled and its reach covers the scope. A
@@ -149,29 +158,47 @@ RoutingPlan planRouting({
   required VpnEngine engine,
 }) {
   final inForce = groupsInForce(groups: groups, scope: scope);
-  final defaultGroup =
-      inForce.where((group) => group.group.isDefault).firstOrNull;
   return RoutingPlan(
     groups: inForce,
-    dns: switch (depth) {
-      RoutingDepth.advanced => _advancedDns(
-        engine,
-        preferences,
-        inForce,
-        defaultGroup,
-      ),
-      RoutingDepth.standard => _standardDns(
-        engine,
-        preferences,
-        scope,
-        inForce,
-        defaultGroup,
-        groups.where((group) => group.group.isDefault).firstOrNull,
-      ),
-    },
+    dns: planDns(
+      groups: groups,
+      scope: scope,
+      depth: depth,
+      preferences: preferences,
+      engine: engine,
+    ),
     rules: _mergedRules(inForce),
     catchAll: preferences.catchAll,
   );
+}
+
+/// The DNS of [planRouting] alone.
+PlannedDns planDns({
+  required List<RuleGroupWithRules> groups,
+  required ServerScope scope,
+  required RoutingDepth depth,
+  required AppPreferences preferences,
+  required VpnEngine engine,
+}) {
+  final inForce = groupsInForce(groups: groups, scope: scope);
+  final defaultGroup =
+      inForce.where((group) => group.group.isDefault).firstOrNull;
+  return switch (depth) {
+    RoutingDepth.advanced => _advancedDns(
+      engine,
+      preferences,
+      inForce,
+      defaultGroup,
+    ),
+    RoutingDepth.standard => _standardDns(
+      engine,
+      preferences,
+      scope,
+      inForce,
+      defaultGroup,
+      groups.where((group) => group.group.isDefault).firstOrNull,
+    ),
+  };
 }
 
 /// The addresses Standard's presets name, which the migration to the schema
@@ -225,7 +252,7 @@ PlannedDns _standardDns(
       inForce
           .where((group) => group.group.providerId == providerId)
           .firstOrNull,
-    EveryProviderServers() => null,
+    EveryProviderServers() || UnknownServers() => null,
   };
   final choice = preferences.standardDns;
 

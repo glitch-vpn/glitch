@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_button_pair.dart';
 import '../../../core/ui/glitch_container_route.dart';
@@ -16,11 +15,10 @@ import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/keyboard_focus.dart';
+import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
-import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/route_target.dart';
-import '../../../data/repositories/rule_repository.dart' show RemovedRule;
 import '../../../data/sources/rule_values.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
@@ -360,7 +358,7 @@ class _RuleWriter {
   final VoidCallback close;
 
   Future<void> save(BuildContext context, WidgetRef ref) async {
-    final report = repositoryFailureReporter(context);
+    final report = RoutingWriteReporter(context, ref);
     final controller = ref.read(routingControllerProvider.notifier);
     final current = draft.value;
     final value = current.value.trim();
@@ -380,21 +378,21 @@ class _RuleWriter {
               outcome: current.outcome,
               target: current.target,
             );
+    if (result is Ok) close();
     report(result);
-    if (result is! Ok) return;
-    close();
-    if (context.mounted) announceRoutingChange(context, ref);
   }
 
   Future<void> delete(BuildContext context, WidgetRef ref) async {
-    final report = repositoryFailureReporter(context);
-    final result = await ref
-        .read(routingControllerProvider.notifier)
-        .deleteRule(rule!.id);
-    report(result);
-    if (result is! Ok<RemovedRule, RepositoryFailure>) return;
-    close();
-    if (context.mounted) announceRuleRemoved(context, ref, [result.value]);
+    final report = RoutingWriteReporter(context, ref);
+    final repository = ref.read(ruleRepositoryProvider);
+    final result = await repository.deleteRule(rule!.id);
+    switch (result) {
+      case Ok(:final value):
+        close();
+        report.removed(() => repository.restoreRules([value]));
+      case Err():
+        report(result);
+    }
   }
 }
 

@@ -16,7 +16,6 @@ import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/app_icon.dart';
 import '../../../core/ui/country_flag.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_picked.dart';
@@ -141,38 +140,46 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   });
 
   Future<void> _setOutcome(RuleOutcome outcome) async {
-    final report = repositoryFailureReporter(context);
-    final controller = ref.read(routingControllerProvider.notifier);
-    for (final view in _group.rules) {
-      if (!_selected.contains(view.rule.id)) continue;
-      report(await controller.updateRule(view.rule.id, outcome: outcome));
-    }
-    if (mounted) announceRoutingChange(context, ref);
+    final report = RoutingWriteReporter(context, ref);
+    final repository = ref.read(ruleRepositoryProvider);
+    report.all([
+      for (final view in _group.rules)
+        if (_selected.contains(view.rule.id))
+          await repository.updateRule(view.rule.id, outcome: outcome),
+    ]);
   }
 
   Future<void> _deleteSelected() async {
-    final report = repositoryFailureReporter(context);
-    final controller = ref.read(routingControllerProvider.notifier);
+    final report = RoutingWriteReporter(context, ref);
+    final repository = ref.read(ruleRepositoryProvider);
     final removed = <RemovedRule>[];
     for (final view in _group.rules) {
       if (!_selected.contains(view.rule.id)) continue;
-      final result = await controller.deleteRule(view.rule.id);
-      report(result);
-      if (result case Ok(:final value)) removed.add(value);
+      final result = await repository.deleteRule(view.rule.id);
+      switch (result) {
+        case Ok(:final value):
+          removed.add(value);
+        case Err():
+          report(result);
+      }
     }
-    if (!mounted) return;
-    _cancelSelection();
-    announceRuleRemoved(context, ref, removed);
+    if (mounted) _cancelSelection();
+    if (removed.isEmpty) return;
+    report.removed(
+      () => repository.restoreRules(removed),
+      ruleCount: removed.length,
+    );
   }
 
   Future<void> _deleteOne(RoutingRule rule) async {
-    final report = repositoryFailureReporter(context);
-    final result = await ref
-        .read(routingControllerProvider.notifier)
-        .deleteRule(rule.id);
-    report(result);
-    if (result case Ok(:final value) when mounted) {
-      announceRuleRemoved(context, ref, [value]);
+    final report = RoutingWriteReporter(context, ref);
+    final repository = ref.read(ruleRepositoryProvider);
+    final result = await repository.deleteRule(rule.id);
+    switch (result) {
+      case Ok(:final value):
+        report.removed(() => repository.restoreRules([value]));
+      case Err():
+        report(result);
     }
   }
 
@@ -724,7 +731,7 @@ final class _RuleFiles {
         if (waits != null)
           for (final view in rules)
             if (waitsForGeoFile(view.rule))
-              if (waits.ofRules([view.rule.id]) case final wait?)
+              if (waits.ofRules({view.rule.id}) case final wait?)
                 view.rule.id:
                     wait is GeoFileComing
                         ? const GeoFileComing(received: 0)
@@ -1517,7 +1524,7 @@ class _RulesTextState extends ConsumerState<_RulesText>
       setState(() => _apply(_controller.text));
       return;
     }
-    final report = repositoryFailureReporter(context);
+    final report = RoutingWriteReporter(context, ref);
     final result = await ref
         .read(routingControllerProvider.notifier)
         .replaceGroupRules(widget.group.id, [
@@ -1525,7 +1532,6 @@ class _RulesTextState extends ConsumerState<_RulesText>
             RuleSpec(kind: line.kind, value: line.value, outcome: line.outcome),
         ]);
     report(result);
-    if (mounted) announceRoutingChange(context, ref);
   }
 
   @override

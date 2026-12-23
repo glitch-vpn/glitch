@@ -23,6 +23,7 @@ import '../vpn/link_verdicts.dart';
 import '../vpn/process_end.dart';
 import '../vpn/routing_plan.dart'
     show EveryProviderServers, ProviderServers, ServerScope;
+import '../vpn/session_routing.dart' show SessionRouting;
 import '../vpn/vpn_service.dart';
 import 'carried_servers.dart';
 import 'config_repository.dart';
@@ -713,6 +714,14 @@ class ActiveConnection implements CarriedServers {
   /// The choice recorded with [handedOver].
   ServerSelection? get selection => _session?.selection;
 
+  /// What the session on record took of the routing.
+  SessionRouting? get routing => _session?.routing;
+
+  /// Whether the core has the session on record up. One that is starting is on
+  /// record before the core answers, and the core can still refuse it.
+  bool get confirmed =>
+      _replaced == null && _service.status.status == VpnStatus.connected;
+
   /// Null while a tunnel and a proxy take each other's place, as
   /// [heldSession] is unknown then.
   SessionProxy? get proxy => _changesKind ? null : _proxy;
@@ -761,6 +770,8 @@ class ActiveConnection implements CarriedServers {
   /// A caller that closes the database next waits for this first.
   Future<void> get recorded => _pending;
 
+  /// The servers on record, told as the record changes and once more when the
+  /// session on it is [settled].
   Stream<List<int>?> get changes => _changes.stream;
 
   /// [proxy] is a running proxy whose servers no record names.
@@ -882,6 +893,7 @@ class ActiveConnection implements CarriedServers {
             serverIds: stored.serverIds,
             selection: stored.selection,
             proxy: proxy,
+            routing: stored.routing,
           );
 
   /// The plugin names the session. A stored proxy supplies the port and the
@@ -956,6 +968,7 @@ class ActiveConnection implements CarriedServers {
     List<int> serverIds, {
     SessionProxy? proxy,
     ServerSelection? selection,
+    SessionRouting? routing,
     bool replacing = false,
     Map<int, String> switchLinks = const {},
     bool Function()? stillCurrent,
@@ -1000,7 +1013,12 @@ class ActiveConnection implements CarriedServers {
     );
     _replacementPending = replacing;
     _held = proxy == null ? HeldSession.tunnel : HeldSession.proxy;
-    final session = (serverIds: serverIds, selection: selection, proxy: proxy);
+    final session = (
+      serverIds: serverIds,
+      selection: selection,
+      proxy: proxy,
+      routing: routing,
+    );
     _record(session);
     // Not awaited: a connect must not wait on the host, and the channel
     // delivers this ahead of any later stop's write.
@@ -1017,7 +1035,6 @@ class ActiveConnection implements CarriedServers {
   /// [keepPreparing] preserves the delete guard for a start taking over.
   void settled({bool keepPreparing = false}) {
     if (!keepPreparing) _preparing = null;
-    final kindSettles = _changesKind;
     _replaced = null;
     _unconfirmedServers.clear();
     _unconfirmedReport = null;
@@ -1032,6 +1049,7 @@ class ActiveConnection implements CarriedServers {
           :final serverIds,
           :final selection,
           proxy: SessionProxy(:final mode, port: final port?),
+          :final routing,
         )) {
           final credentials = _service.proxyCredentials;
           _service.rememberProxyCredentials(credentials);
@@ -1043,11 +1061,12 @@ class ActiveConnection implements CarriedServers {
               port: port,
               credentials: credentials,
             ),
+            routing: routing,
           ));
           unawaited(_remember(_session));
         } else {
           if (replacementPending) unawaited(_remember(_session));
-          if (kindSettles) _changes.add(handedOver);
+          _changes.add(handedOver);
         }
       case VpnStatus.disconnecting:
         break;
@@ -1170,6 +1189,7 @@ class ActiveConnection implements CarriedServers {
         session?.serverIds,
         selection: session?.selection,
         proxy: session?.proxy,
+        routing: session?.routing,
       );
       if (disconnectedByHand != null) {
         await _hand.write(disconnectedByHand);
