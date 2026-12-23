@@ -106,8 +106,8 @@ budget.
 
 ### Product text outside slang
 
-The installer's messages (`installer/inno/glitch_vpn.iss`), the store listing (`playstore/`) and
-`ReleaseNotes.md` are written where they live; no check reads them.
+The installer's messages (`installer/inno/glitch_vpn.iss`) are written where they live; no check reads
+them.
 
 The tunnel notification's words are slang keys (`notification.*`), built into the plugin's
 `VpnNotificationTexts` from the global `t` in the home notifier (`notificationTexts`,
