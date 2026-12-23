@@ -732,7 +732,9 @@ rather than implying it took effect.
 `resolveRoutes` (`lib/data/vpn/route_targets.dart`) turns the `route` rules in force into the core's
 `VpnRouteTargets` for the engine the session settled on: a server is `s<servers.id>`, a provider's
 group `g<providers.id>` over that provider's servers the engine carries, a name a profile gave
-`n<rule id>` over the servers of that provider with that name, a chain `c<rule id>`. A target that is
+`n<rule id>` over the servers of that provider with that name, a chain `c<rule id>`. Rules with the same
+hops, or names with the same servers, share one chain or group under the first rule's id, since the core's
+caps count targets. A target that is
 gone (a deleted server, a chain that lost a hop, a provider with no servers, a name no server answers
 to) or that the engine cannot carry (a link whose `carried` verdict is false, on xray a chain's first
 hop unless both `carried` and `laterHop` are true, a hop after the first whose `laterHop` verdict is

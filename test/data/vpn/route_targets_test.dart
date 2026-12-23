@@ -20,6 +20,7 @@ import '../../support/fixtures.dart';
 import '../../support/link_verdicts.dart';
 
 final _berlin = savedServer(1, 'berlin', providerId: 1);
+final _otherBerlin = savedServer(5, 'berlin', providerId: 1);
 final _oslo = savedServer(2, 'oslo', providerId: 1);
 final _riga = savedServer(3, 'riga', providerId: 1);
 final _hysteria = hysteriaServer(4, 'hysteria');
@@ -65,9 +66,11 @@ ResolvedRoutes _resolve(
   Map<RoutingRule, RouteTarget?> routes,
   VpnEngine engine, {
   LinkVerdicts? verdicts,
+  List<ProviderWithServers>? providers,
+  int? ownerProviderId,
 }) => resolveRoutes(
-  groups: [_groupOf(routes)],
-  providers: _providers,
+  groups: [_groupOf(routes, ownerProviderId: ownerProviderId)],
+  providers: providers ?? _providers,
   engine: engine,
   verdicts: verdicts ?? _defaultVerdicts,
 );
@@ -168,7 +171,6 @@ void main() {
 
   group('a server a profile named', () {
     test('is every server of the provider with that name', () {
-      final twin = savedServer(5, 'berlin', providerId: 1);
       final routes = resolveRoutes(
         groups: [
           _groupOf({
@@ -181,13 +183,13 @@ void main() {
         providers: [
           ProviderWithServers(
             provider: manualProvider,
-            servers: [_berlin, twin, _oslo],
+            servers: [_berlin, _otherBerlin, _oslo],
           ),
         ],
         engine: VpnEngine.xray,
         verdicts: stubLinkVerdicts([
           _berlin.rawLink,
-          twin.rawLink,
+          _otherBerlin.rawLink,
           _oslo.rawLink,
         ]),
       );
@@ -467,6 +469,90 @@ void main() {
     });
   });
 
+  group('rules that name the same servers', () {
+    final servers = [
+      _berlin,
+      _otherBerlin,
+      for (var id = 10; id < 20; id++) savedServer(id, 'n$id'),
+    ];
+    final providers = [
+      ProviderWithServers(provider: manualProvider, servers: servers),
+    ];
+    final verdicts = stubLinkVerdicts([
+      for (final server in servers) server.rawLink,
+    ]);
+    ResolvedRoutes resolve(
+      Map<RoutingRule, RouteTarget?> routes, {
+      int? ownerProviderId,
+    }) => _resolve(
+      routes,
+      VpnEngine.xray,
+      verdicts: verdicts,
+      providers: providers,
+      ownerProviderId: ownerProviderId,
+    );
+    RouteTarget chainOf(List<int> hops) => RouteTarget.chain([
+      for (final id in hops) RouteHop(serverId: id, label: 'then $id'),
+    ]);
+
+    test('share one chain, under the id of the first of them', () {
+      final rules = {
+        for (var id = 1; id <= 20; id++)
+          _route(id, 'd$id.example'): chainOf([1, 10]),
+      };
+      final routes = resolve(rules);
+
+      expect(routes.targets.chains.single.id, 'c1');
+      expect(routes.targets.chains.single.hops, ['s1', 's10']);
+      expect(routes.targetOfRule, {for (var id = 1; id <= 20; id++) id: 'c1'});
+      expect(routes.faultOfRule, isEmpty);
+      expect(routes.targets.validationError(), isNull);
+      expect(resolve(rules).targetOfRule, routes.targetOfRule);
+    });
+
+    test('share one group of the servers with that name', () {
+      final routes = resolve({
+        for (var id = 1; id <= 20; id++)
+          _route(id, 'd$id.example'): const RouteTarget.providerName(
+            providerId: 1,
+            name: 'berlin',
+          ),
+      }, ownerProviderId: 1);
+
+      expect(routes.targets.groups.single.id, 'n1');
+      expect(routes.targets.groups.single.servers, ['s1', 's5']);
+      expect(routes.targetOfRule.values.toSet(), {'n1'});
+      expect(routes.faultOfRule, isEmpty);
+    });
+
+    test('in another order are another chain', () {
+      final routes = resolve({
+        _route(1, 'a.example'): chainOf([1, 10]),
+        _route(2, 'b.example'): chainOf([10, 1]),
+      });
+
+      expect(routes.targetOfRule, {1: 'c1', 2: 'c2'});
+    });
+
+    test('still join a chain once the core\'s cap is reached, and a new '
+        'chain over it is not carried', () {
+      final hops = [
+        for (final entry in const [1, 5])
+          for (var id = 10; id < 20; id++) [entry, id],
+      ];
+      final routes = resolve({
+        for (final (index, pair) in hops.take(17).indexed)
+          _route(index + 1, 'd$index.example'): chainOf(pair),
+        _route(18, 'again.example'): chainOf(hops.first),
+      });
+
+      expect(routes.targets.chains, hasLength(VpnRouteTargets.maxChains));
+      expect(routes.faultOfRule, {17: RouteFault.notCarried});
+      expect(routes.targetOfRule[18], 'c1');
+      expect(routes.targets.validationError(), isNull);
+    });
+  });
+
   group('the rules over what it settled', () {
     const service = RoutingRulesService();
 
@@ -518,6 +604,30 @@ void main() {
       expect(assembled.ruleSupport.map((r) => r.support).toSet(), {
         RuleSupportState.supported,
       });
+    });
+
+    test('keeps rules of one target in the order others stand in', () {
+      const oslo = RouteTarget.server(serverId: 2, name: 'oslo');
+      final assembled = assemble({
+        _route(1, 'other.example'): _chain,
+        _route(2, 'a.example'): oslo,
+        _route(3, 'a.example'): _chain,
+        _route(4, 'b.example'): _chain,
+      }, VpnEngine.xray);
+
+      expect(
+        [
+          for (final route in assembled.routing!.tiers.single.routes)
+            '${route.to}: ${route.match.join(' ')}',
+        ],
+        [
+          'c1: domain:other.example',
+          's2: domain:a.example',
+          'c1: domain:a.example domain:b.example',
+        ],
+      );
+      expect(assembled.routing!.targets!.chains, hasLength(1));
+      expect(assembled.routing!.validationError(), isNull);
     });
 
     test('sends a missing target as block at the same tier, marked', () {

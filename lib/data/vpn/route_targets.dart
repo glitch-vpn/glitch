@@ -198,6 +198,10 @@ ResolvedRoutes resolveRoutes({
   final servers = <String, VpnRouteServer>{};
   final routeGroups = <String, VpnRouteGroup>{};
   final chains = <String, VpnRouteChain>{};
+  // The core's caps count targets, not rules: rules that name the same servers
+  // share the target of the first of them.
+  final idOfNamedServers = <String, String>{};
+  final idOfHops = <String, String>{};
   final targetOfRule = <int, String>{};
   final faultOfRule = <int, RouteFault>{};
 
@@ -263,25 +267,25 @@ ResolvedRoutes resolveRoutes({
                 when engineCarries(engine, parsed, verdicts))
               saved.id,
         ];
+        final memberIds = [for (final id in carried) 's$id'];
+        final namedServers = memberIds.join(',');
         final id =
             target.kind == RuleTargetKind.group
                 ? 'g$providerId'
-                : 'n${rule.id}';
+                : idOfNamedServers[namedServers] ?? 'n${rule.id}';
         final known = routeGroups.containsKey(id);
         if (carried.isEmpty ||
-            !roomFor([
-              for (final s in carried) 's$s',
-            ], groupsAdded: known ? 0 : 1)) {
+            !roomFor(memberIds, groupsAdded: known ? 0 : 1)) {
           faultOfRule[rule.id] = RouteFault.notCarried;
           return;
         }
         for (final serverId in carried) {
           servers['s$serverId'] = serverTarget(serverId)!;
         }
-        routeGroups[id] = VpnRouteGroup(
-          id: id,
-          servers: [for (final s in carried) 's$s'],
-        );
+        routeGroups[id] = VpnRouteGroup(id: id, servers: memberIds);
+        if (target.kind == RuleTargetKind.providerName) {
+          idOfNamedServers[namedServers] = id;
+        }
         targetOfRule[rule.id] = id;
       case RuleTargetKind.chain:
         final ids = [for (final hop in target.hops) hop.serverId];
@@ -299,17 +303,21 @@ ResolvedRoutes resolveRoutes({
                 .skip(1)
                 .every((hop) => engineCarriesLaterHop(engine, hop, verdicts));
         final hopIds = [for (final id in ids) 's$id'];
+        final hops = hopIds.join(',');
+        final id = idOfHops[hops] ?? 'c${rule.id}';
         if (!carried ||
-            chains.length >= VpnRouteTargets.maxChains ||
+            (!chains.containsKey(id) &&
+                chains.length >= VpnRouteTargets.maxChains) ||
             !roomFor(hopIds)) {
           faultOfRule[rule.id] = RouteFault.notCarried;
           return;
         }
-        for (final id in ids) {
-          servers['s$id'] = serverTarget(id!)!;
+        for (final serverId in ids) {
+          servers['s$serverId'] = serverTarget(serverId!)!;
         }
-        chains['c${rule.id}'] = VpnRouteChain(id: 'c${rule.id}', hops: hopIds);
-        targetOfRule[rule.id] = 'c${rule.id}';
+        chains[id] = VpnRouteChain(id: id, hops: hopIds);
+        idOfHops[hops] = id;
+        targetOfRule[rule.id] = id;
     }
   }
 
