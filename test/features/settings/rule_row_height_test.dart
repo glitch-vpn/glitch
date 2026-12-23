@@ -11,6 +11,8 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_file_waits.dart';
+import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/data/geo/geo_rule_validation.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/vpn/installed_apps_source.dart';
@@ -204,7 +206,38 @@ List<_RowCase> _cases() => [
     engine: null,
     appLabel: null,
   ),
+  (
+    name: 'geosite whose file is coming',
+    view: ruleView(
+      17,
+      RuleKind.geosite,
+      'ru',
+      RuleOutcome.direct,
+      geoFileHeld: false,
+    ),
+    support: RuleSupportState.supported,
+    engine: null,
+    appLabel: null,
+  ),
+  (
+    name: 'geosite whose file did not come',
+    view: ruleView(
+      18,
+      RuleKind.geosite,
+      'ru',
+      RuleOutcome.direct,
+      geoFileHeld: false,
+    ),
+    support: RuleSupportState.supported,
+    engine: null,
+    appLabel: null,
+  ),
 ];
+
+const _files = <String, GeoFileWait>{
+  'geosite whose file is coming': GeoFileComing(received: 0),
+  'geosite whose file did not come': GeoFileFailed(GeoRefreshUnreachable()),
+};
 
 // Holds RuleRow.measureHeight to the row's laid-out height across shells and
 // text scales; goldens cannot see a measurement drifting from layout.
@@ -253,6 +286,7 @@ void main() {
                               view: entry.view,
                               support: entry.support,
                               engine: entry.engine,
+                              file: _files[entry.name],
                               showCheckbox: showCheckbox,
                               availableWidth: shell.width,
                               appLabel: entry.appLabel,
@@ -269,6 +303,7 @@ void main() {
                                   view: entry.view,
                                   support: entry.support,
                                   engine: entry.engine,
+                                  file: _files[entry.name],
                                   appLabel: entry.appLabel,
                                   checked: false,
                                   showCheckbox: showCheckbox,

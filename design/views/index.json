@@ -822,13 +822,11 @@
       "files": [
         "system/F1-buttons.jsx",
         "system/F2-fields.jsx",
-        "system/F2-config-editor.jsx",
         "system/F3-toggles.jsx",
         "system/F4-connect-button.jsx",
         "system/F5-cards.jsx",
         "system/F18-menu.jsx",
         "system/F19-settings-group.jsx",
-        "system/F6-F12-F13-containers.jsx",
         "system/F8-notifications.jsx",
         "system/shell-layout.jsx",
         "system/small-phone.jsx",
@@ -836,9 +834,6 @@
         "cards/K2-rail.jsx",
         "cards/K4-status-bar.jsx",
         "cards/K5-advanced-table.jsx",
-        "data/add-samples.js",
-        "cards/K6-supported-formats.jsx",
-        "cards/K7-add-stepper.jsx",
         "data/servers-samples.js",
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
@@ -865,7 +860,6 @@
         "cards/K21-phone-routing.jsx",
         "data/notify-samples.js",
         "cards/K30-notifications.jsx",
-        "system/add-shared.jsx",
         "system/servers-homes.jsx",
         "screens/S-desktop-servers.jsx",
         "system/settings-pages.jsx",
@@ -2595,6 +2589,41 @@
         "light": "test/golden/goldens/settings_home_advanced_mobile_light.png"
       }
     },
+    "NM70": {
+      "status": "built test/golden/goldens/geo_file_wait_nm70_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_nm70_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_nm70_light.png"
+      }
+    },
+    "NM71": {
+      "status": "built test/golden/goldens/geo_file_wait_nm71_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_nm71_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_nm71_light.png"
+      }
+    },
+    "NM72": {
+      "status": "built test/golden/goldens/geo_file_wait_nm72_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_nm72_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_nm72_light.png"
+      }
+    },
+    "NM73": {
+      "status": "built test/golden/goldens/geo_file_wait_nm73_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_nm73_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_nm73_light.png"
+      }
+    },
+    "NM74": {
+      "status": "built test/golden/goldens/geo_file_wait_nm74_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_nm74_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_nm74_light.png"
+      }
+    },
     "NM8": {
       "status": "built test/golden/goldens/routing_advanced_selection_mobile_dark.png",
       "images": {
@@ -2805,6 +2834,20 @@
         "light": "test/golden/goldens/settings_mode_system_proxy_advanced_light.png"
       }
     },
+    "NP45": {
+      "status": "built test/golden/goldens/geo_file_wait_np45_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_np45_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_np45_light.png"
+      }
+    },
+    "NP46": {
+      "status": "built test/golden/goldens/geo_file_wait_np46_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_np46_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_np46_light.png"
+      }
+    },
     "NP5": {
       "status": "built test/golden/goldens/process_picker_installed_advanced_dark.png",
       "images": {
@@ -2985,6 +3028,27 @@
       "images": {
         "dark": "test/golden/goldens/settings_proxy_characters_simple_dark.png",
         "light": "test/golden/goldens/settings_proxy_characters_simple_light.png"
+      }
+    },
+    "NS37": {
+      "status": "built test/golden/goldens/geo_file_wait_ns37_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_ns37_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_ns37_light.png"
+      }
+    },
+    "NS38": {
+      "status": "built test/golden/goldens/geo_file_wait_ns38_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_ns38_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_ns38_light.png"
+      }
+    },
+    "NS39": {
+      "status": "built test/golden/goldens/geo_file_wait_ns39_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_ns39_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_ns39_light.png"
       }
     },
     "NS4": {
@@ -4058,6 +4122,27 @@
         "light": "test/golden/goldens/tablet_home_tb43_light.png"
       }
     },
+    "TB44": {
+      "status": "built test/golden/goldens/geo_file_wait_tb44_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_tb44_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_tb44_light.png"
+      }
+    },
+    "TB45": {
+      "status": "built test/golden/goldens/geo_file_wait_tb45_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_tb45_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_tb45_light.png"
+      }
+    },
+    "TB46": {
+      "status": "built test/golden/goldens/geo_file_wait_tb46_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_tb46_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_tb46_light.png"
+      }
+    },
     "TB6": {
       "status": "built test/golden/goldens/tablet_home_tb6_dark.png",
       "images": {
@@ -4464,34 +4549,6 @@
         "light": "test/golden/goldens/tv_settings_tv175_neutral.png"
       }
     },
-    "TV176": {
-      "status": "built test/golden/goldens/first_run_tv176_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/first_run_tv176_dark.png",
-        "light": "test/golden/goldens/first_run_tv176_neutral.png"
-      }
-    },
-    "TV177": {
-      "status": "built test/golden/goldens/first_run_tv177_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/first_run_tv177_dark.png",
-        "light": "test/golden/goldens/first_run_tv177_neutral.png"
-      }
-    },
-    "TV178": {
-      "status": "built test/golden/goldens/first_run_tv178_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/first_run_tv178_dark.png",
-        "light": "test/golden/goldens/first_run_tv178_neutral.png"
-      }
-    },
-    "TV179": {
-      "status": "built test/golden/goldens/first_run_tv179_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/first_run_tv179_dark.png",
-        "light": "test/golden/goldens/first_run_tv179_neutral.png"
-      }
-    },
     "TV18": {
       "status": "built test/golden/goldens/tv_add_tv18_dark.png",
       "images": {
@@ -4499,11 +4556,25 @@
         "light": "test/golden/goldens/tv_add_tv18_neutral.png"
       }
     },
-    "TV180": {
-      "status": "built test/golden/goldens/first_run_tv180_dark.png",
+    "TV181": {
+      "status": "built test/golden/goldens/geo_file_wait_tv181_dark.png",
       "images": {
-        "dark": "test/golden/goldens/first_run_tv180_dark.png",
-        "light": "test/golden/goldens/first_run_tv180_neutral.png"
+        "dark": "test/golden/goldens/geo_file_wait_tv181_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_tv181_light.png"
+      }
+    },
+    "TV182": {
+      "status": "built test/golden/goldens/geo_file_wait_tv182_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_tv182_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_tv182_light.png"
+      }
+    },
+    "TV183": {
+      "status": "built test/golden/goldens/geo_file_wait_tv183_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/geo_file_wait_tv183_dark.png",
+        "light": "test/golden/goldens/geo_file_wait_tv183_light.png"
       }
     },
     "TV19": {

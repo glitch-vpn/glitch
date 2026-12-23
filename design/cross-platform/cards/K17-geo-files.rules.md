@@ -8,7 +8,7 @@
   it needs (32, 52, 72…), and it is never cut — the field does not need to scroll. There is no message row — its place
   is taken by the status row.
 - Desktop — the Geo files row in the group's list, beside Split tunneling (rows of 40 with no gap), and at the end a body value
-  in muted-fg and ›. The value is «Downloading…» while either file is coming (#1001), «Not downloaded yet» while either file
+  in muted-fg and ›. The value is «Downloading…» while either file is coming, «Not downloaded yet» while either file
   is not downloaded, otherwise «Updated» with the older of the two dates; one line with an ellipsis. A press opens the F12
   drawer «Geo files» (NP8); on the phone — an F19 block row with the
   value on a second line, and a sheet F6 with no × (NM43). In the panel, geoip is 24 above geosite, and each is a header, a field, a status;

@@ -355,14 +355,19 @@ areas:
     risk: high
 
   - id: app-ui/settings-geo
-    what: The geo database cards — addresses, downloads, refresh
+    what: The geo database cards — addresses, downloads, refresh — and what a rule says while it waits for its file
     paths:
+      - lib/features/settings/presentation/geo_file_wait_line.dart
+      - test/support/geo_downloads.dart
+      - test/golden/geo_file_wait_golden_test.dart
+      - test/golden/goldens/geo_file_wait_*
       - lib/features/settings/application/geo_settings_controller*
       - lib/features/settings/presentation/geo_settings_section.dart
       - test/features/settings/geo_settings_controller_test.dart
       - test/features/settings/geo_url_field_test.dart
     tests:
       - flutter test test/features/settings/geo_settings_controller_test.dart test/features/settings/geo_url_field_test.dart
+      - flutter test test/golden/geo_file_wait_golden_test.dart
     checks: [AF-03]
     checklists: []
 

@@ -213,5 +213,16 @@ void main() {
       geoFilesSummary(t, GeoSettingsState(geoip: fetched, geosite: missing)),
       labels.geo.never,
     );
+    final coming = GeoSourceView(
+      url: 'https://cdn.example.com/geosite.dat',
+      fetchedAt: DateTime(2026, 7, 30, 9, 15),
+      bytes: 1,
+      refusedTooLarge: false,
+      download: const GeoDownload(received: 1),
+    );
+    expect(
+      geoFilesSummary(t, GeoSettingsState(geoip: fetched, geosite: coming)),
+      labels.geo.downloading,
+    );
   });
 }

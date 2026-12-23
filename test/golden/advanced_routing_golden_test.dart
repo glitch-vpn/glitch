@@ -8,6 +8,7 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -30,6 +31,7 @@ void main() {
     Size? size,
     ServerSelection? selection,
     RoutingState? state,
+    GeoDownload? geoipDownload,
   }) async {
     await pumpScreen(
       tester,
@@ -42,6 +44,7 @@ void main() {
         state: state,
         variant: variant,
         selection: selection,
+        geoipDownload: geoipDownload,
       ),
       settle: false,
       tickersEnabled: true,
@@ -151,7 +154,15 @@ void main() {
       testWidgets('routing advanced geo ${shell.key} ${variant.key}', (
         tester,
       ) async {
-        await pump(tester, shell.value, variant.value);
+        await pump(
+          tester,
+          shell.value,
+          variant.value,
+          geoipDownload: const GeoDownload(
+            received: 12 * 1024 * 1024,
+            total: 32 * 1024 * 1024,
+          ),
+        );
         await tapText(tester, labels.geo.title);
         await expectScreen(tester, 'routing_advanced_geo_$suffix');
       });

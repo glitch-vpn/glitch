@@ -133,7 +133,7 @@ Status: approved 2026-12-01 B-0593
 
 - Approved 2026-12-23, #1001; K16 «A rule that waits for its geo file». The row's second line is «Downloading…» with the bar and the
   size (TV181), then the reason in danger-fg if the file did not come (TV183). The D-pad stays where it is
-  through both, and OK works the switch all along.
+  until the toast, and OK works the switch all along.
 - After a failure OK turns the preset off and OK again turns it on and fetches the file. There is no Refresh: a row does
   one thing. Rejected: Refresh reached with → — nothing on a row is walked with ←→; a row of its own under the
   preset — the list would shift under the D-pad, and it costs the same two presses.
