@@ -11,12 +11,15 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnSessionKind;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
@@ -155,6 +158,97 @@ void main() {
 
       expect(loser.askedTheCore, isFalse);
       expect((await storedSession())?.serverIds, [serverId]);
+    });
+  });
+
+  group('a session another isolate started', () {
+    for (final (mode, kind, held) in [
+      (ConnectionMode.vpn, VpnSessionKind.tunnel, HeldSession.tunnel),
+      (ConnectionMode.proxy, VpnSessionKind.proxy, HeldSession.proxy),
+    ]) {
+      for (final reported in [VpnStatus.connecting, VpnStatus.connected]) {
+        test('is known, with its server, to an interface opened while it was '
+            'prepared: ${mode.name}, ${reported.name}', () async {
+          final settings = SettingsRepository(db);
+          await settings.setConnectionMode(mode);
+          final tile = await isolate();
+          await tile.home.connectStoredSelection();
+          await tile.active.recorded;
+          final session = await storedSession();
+          await settings.setConnectedServerIds(null);
+
+          final opened = await isolate();
+          expect(opened.active.heldSession, HeldSession.unknown);
+          await settings.setConnectedServerIds(
+            session?.serverIds,
+            selection: session?.selection,
+            proxy: session?.proxy,
+          );
+          // Chosen meanwhile, for the next connect.
+          await settings.setConnectionMode(
+            mode == ConnectionMode.vpn
+                ? ConnectionMode.proxy
+                : ConnectionMode.vpn,
+          );
+
+          opened.vpn
+            ..reportedSessionKind = kind
+            ..emit(reported);
+          await pumpEventQueue();
+
+          expect(opened.active.heldSession, held);
+          expect(opened.active.handedOver, [serverId]);
+          expect(opened.active.selection, session?.selection);
+          expect(
+            opened.active.proxy?.port,
+            mode == ConnectionMode.proxy ? defaultProxyPort : null,
+          );
+          expect(opened.container.read(handedOverServersProvider), [serverId]);
+          expect((await storedSession())?.serverIds, [serverId]);
+        });
+      }
+    }
+
+    late _Isolate opened;
+    late Completer<void> answer;
+
+    Future<void> meetAProxy() async {
+      opened = await isolate();
+      answer = opened.vpn.sessionKindGate = Completer<void>();
+      await SettingsRepository(db).setConnectedServerIds([7]);
+      opened.vpn
+        ..reportedSessionKind = VpnSessionKind.proxy
+        ..emit(VpnStatus.connected);
+      await pumpEventQueue();
+      expect(opened.active.heldSession, HeldSession.unknown);
+    }
+
+    test(
+      'does not take the place of a start of the interface\'s own',
+      () async {
+        await meetAProxy();
+
+        await opened.active.started([serverId]);
+        answer.complete();
+        await pumpEventQueue();
+
+        expect(opened.active.heldSession, HeldSession.tunnel);
+        expect(opened.active.handedOver, [serverId]);
+        expect(opened.active.proxy, isNull);
+      },
+    );
+
+    test('is not kept once it is disconnected', () async {
+      await meetAProxy();
+
+      await opened.home.disconnect();
+      answer.complete();
+      await pumpEventQueue();
+
+      expect(opened.active.heldSession, HeldSession.unknown);
+      expect(opened.active.handedOver, isNull);
+      expect(opened.active.proxy, isNull);
+      expect(await storedSession(), isNull);
     });
   });
 }

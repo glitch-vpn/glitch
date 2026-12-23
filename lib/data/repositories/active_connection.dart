@@ -786,12 +786,7 @@ class ActiveConnection implements CarriedServers {
       if (_recordedThisProcess) return;
 
       if (_sessionIsUp && _service.proxyCanOutliveInterface) {
-        final proxy = switch (stored?.proxy) {
-          null => null,
-          final proxy => await _withStoredLogin(proxy),
-        };
-        if (_recordedThisProcess) return;
-        await _restoreAndroid(_withStoredProxy(stored, proxy));
+        await _restoreAndroid(stored, stillWanted: () => !_recordedThisProcess);
       } else if (_sessionIsUp && stored?.proxy == null) {
         _record(stored);
       } else if (stored != null) {
@@ -808,11 +803,34 @@ class ActiveConnection implements CarriedServers {
       if (!_recordedThisProcess &&
           _service.proxyCanOutliveInterface &&
           _sessionIsUp) {
-        await _restoreAndroid(null);
+        await _restoreAndroid(null, stillWanted: () => !_recordedThisProcess);
       }
     } finally {
       _noteSystemStopped(false);
     }
+  }
+
+  /// Whether a session is up that nothing in this isolate accounts for. Only
+  /// Android has one: a headless start of the same process.
+  bool get _sessionIsUnaccounted =>
+      _held == HeldSession.unknown &&
+      _session == null &&
+      _replaced == null &&
+      _sessionIsUp;
+
+  /// Takes on a session another isolate started, once it is reported connecting
+  /// or connected. That isolate stores the record before it asks the core.
+  Future<void> adoptReported() async {
+    if (!_sessionIsUnaccounted) return;
+    await restored;
+    if (!_sessionIsUnaccounted) return;
+    ConnectedSession? stored;
+    try {
+      stored = await _settings.readConnectedSession();
+    } on StoreFailure {
+      stored = null;
+    }
+    await _restoreAndroid(stored, stillWanted: () => _sessionIsUnaccounted);
   }
 
   /// Settings that cannot be read cost the proxy its login alone.
@@ -837,10 +855,19 @@ class ActiveConnection implements CarriedServers {
           );
 
   /// The plugin names the session. A stored proxy supplies the port and the
-  /// login when known.
-  Future<void> _restoreAndroid(ConnectedSession? stored) async {
+  /// login when known. [stillWanted] is asked after the waits, in which a start
+  /// or a disconnect can settle what runs.
+  Future<void> _restoreAndroid(
+    ConnectedSession? recorded, {
+    required bool Function() stillWanted,
+  }) async {
+    final storedProxy = switch (recorded?.proxy) {
+      null => null,
+      final proxy => await _withStoredLogin(proxy),
+    };
+    final stored = _withStoredProxy(recorded, storedProxy);
     final kind = await _service.sessionKind();
-    if (_recordedThisProcess) return;
+    if (!stillWanted()) return;
     switch (kind) {
       case VpnSessionKind.tunnel:
         _held = HeldSession.tunnel;
