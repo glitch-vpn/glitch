@@ -295,6 +295,7 @@ void main() {
         ..reportedSessionKind = VpnSessionKind.proxy
         ..emit(VpnStatus.connected);
       await pumpEventQueue();
+      expect(opened.vpn.sessionKindReads, 1);
       expect(opened.active.heldSession, HeldSession.unknown);
     }
 
@@ -341,6 +342,7 @@ void main() {
     ) async {
       expect(await starting, isA<Ok<void, ConnectFailure>>());
       await tile.active.recorded;
+      expect(tile.vpn.startStandsReads, 1);
       expect(tile.askedTheCore, isFalse);
       expect(tile.active.handedOver, isNull);
     }
@@ -394,6 +396,7 @@ void main() {
       final answer = tile.vpn.startStandsGate = Completer<void>();
       final starting = tile.home.connectStoredSelection();
       await pumpEventQueue();
+      expect(tile.vpn.startStandsReads, 1);
 
       await tile.home.disconnect();
       answer.complete();
