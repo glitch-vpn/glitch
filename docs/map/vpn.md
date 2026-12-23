@@ -233,6 +233,9 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   UI's container when the isolate has one (`adoptUiContainer`, so the home shows the connection and the
   database opens once), and on a container of its own in a fresh isolate when no UI is up. Always-on and
   a sticky restart connect. Boot and a replaced package connect when Connect on launch is on.
+  A restart follows a process that died with a session up, a tunnel or a proxy, about a second later. The plugin asks for none after a session
+  was ended by hand, wherever in the stop the process died, nor a second one unless the first stayed connected for
+  60 s. It never takes the VPN from another app: with any VPN network up `connect()` throws `ANOTHER_VPN_ACTIVE`.
   None of them connects with no saved server, over a tunnel
   already up, or — for boot, update and Connect on launch — after the user disconnected in this process
   (`disconnectedByHand`, process memory in `packages/hand_disconnect`; a new activity in the same process
@@ -258,8 +261,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   Returning with no engine running declines the start (`lib/app/system_start.dart`).
   A start the core accepts is recorded from its first settled status: connected, cancelled, or failed
   with the refusal kind. Every system start writes one record of why it connected or declined, except a
-  headless one during which the app is opened: the core's events then go to the app's own isolate, and the
-  start may leave no record (#885). A UI launch writes one
+  headless one that fails after the app was opened over it: the plugin ends its isolate with the start, and
+  the start may leave no record (#885). A UI launch writes one
   when Connect on launch is on. The elevated process and the launch the installer brings back
   write none. The last 20 are kept and
   shown in Logs at every level
@@ -607,7 +610,10 @@ recording: the notification carries the tunnel's state alone (the person, 2026-1
   with a partial wildcard (`a*b`, `*foo.com`), a `+` that is not a leading `+.`, a trailing dot or an
   empty label, so an editor for it refuses those entries first.
 - **Resolvers.** `servers` resolve proxied names, `directServers` direct-routed names, and `hosts` are
-  static pins, mainly to bootstrap a DoH resolver by name. `tls://` (DoT) is mihomo's alone; xray
+  static pins, mainly to bootstrap a DoH resolver by name. On xray a proxied name is asked first of a resolver that is
+  itself reached through the proxy. `quic://`, the `+local` forms and `localhost` have no way through it, so there they
+  answer only lookups that leave direct. With no other resolver in `servers`, the core asks `1.1.1.1` for the proxied names and
+  says so in the log. A lookup those leave unanswered can still go on to a direct one. `tls://` (DoT) is mihomo's alone; xray
   drops it. Never drop DoT on the app's side: the plugin takes `plain`, `tls`, `https`, `quic` and
   `tcp`, and dropping one silently downgrades DNS to plaintext.
   A provider's entries are the one edit: the assembler strips their `#…` fragment, which mihomo reads

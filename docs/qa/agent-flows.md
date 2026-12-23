@@ -16,8 +16,8 @@ corrected here in the same change as the report.
 
 | Id | Flow | Sections | Domains | Time |
 |---|---|---|---|---|
-| AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, switch, proxy, disconnect, reattach, inspector, tray | app-ui, platform, vpn, data | 20 min |
-| AF-02 | The Android app on the phone or the emulator | install, consent, connect, proxy, dead-server, split-tunnel, disconnect, reattach, self-update-reconnect | app-ui, platform, vpn | 20 min |
+| AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, switch, proxy, dns, disconnect, reattach, inspector, tray | app-ui, platform, vpn, data | 20 min |
+| AF-02 | The Android app on the phone or the emulator | install, consent, connect, proxy, dead-server, split-tunnel, disconnect, reattach, quick-tile, restart, self-update-reconnect | app-ui, platform, vpn | 20 min |
 | AF-03 | The geo databases on a live connect | slice, accepted, new-folder, blocks, missing, upgrade | vpn, app-ui | 20 min |
 | AF-04 | Every string is in all six locales | parity | copy | 2 min |
 | AF-05 | The Windows kill switch holds, on a VM | on, crash, service-stop, service-start, network, app-killed, resume, off, tunnel-lost | platform, vpn | 45 min |
@@ -184,6 +184,17 @@ not in the tray. While the proxy runs nothing says Connected: Home, Info, the se
 and the tray gives the address first with the server's name under it. A proxy that is not running reads as such, and the chip's choice is the mode a later
 connect uses.
 
+### AF-01/dns — A proxied name is asked through the proxy
+
+Needs the advanced shell, the engine on xray and a rule set that sends the test site through the VPN.
+
+1. In Routing turn Enable FakeIp off, and in the default group's DNS put `quic://dns.adguard-dns.com` alone into DNS
+   through VPN. In Logs choose Info. Connect and open the test site.
+2. Replace the value with `https://9.9.9.9/dns-query`, reconnect and open another site.
+
+**Passed when** both sites open; at step 1 Logs say that proxied names are asked of 1.1.1.1, and at step 2 they do not.
+Put the DNS, Enable FakeIp and the log level back.
+
 ### AF-01/disconnect — Disconnect
 
 1. Press the connect button again.
@@ -281,8 +292,26 @@ Needs `AF-02/connect` first.
 1. While connected, leave the app with Back until its activity finishes
    (`adb shell input keyevent KEYCODE_BACK`), then open it again from the launcher. A force-stop
    ends the tunnel too and is not this check.
+2. Leave it the same way, press Disconnect in the notification, and open the app after it.
+3. Press the tile with the app's process ended, and open the app while it connects (`AF-02/quick-tile`).
 
-**Passed when** the app reads connected, with the same server, without a new connect.
+**Passed when** at step 1 the app reads connected, with the same server, without a new connect; at step 2 the
+notification and the status bar's VPN mark go within a second with no app opened, and the app reads Not connected; at step 3 it reads Connecting (it may read Connected for a moment first), then Connected, its
+counters move, and its Disconnect ends the session.
+
+### AF-02/restart — The VPN comes back after its process died
+
+Needs `AF-02/connect` first, a debug build, and a phone where `adb shell am crash <package>` ends the process. On MIUI the
+app needs Autostart allowed.
+
+1. While connected, `adb shell am crash <package>`; read `dumpsys connectivity` and the notifications every second for 20 s.
+2. Within a minute of the return, crash it again and read the same.
+3. Connect by hand, press Disconnect in the notification and crash the process at once.
+4. Connect, crash it, and start another app's VPN within the second.
+
+**Passed when** at step 1 the tunnel is back within a few seconds with one notification and nothing opened, and Logs hold
+an automatic start by service restart that connected; at step 2 nothing comes back and no notification stays; at step 3
+it stays off; at step 4 the other app's VPN stays up and Logs hold the start as failed with `AnotherVpnActive`.
 
 ### AF-02/proxy — A proxy in the foreground service
 
@@ -332,6 +361,10 @@ Needs a server chosen on Home and the VPN consent given (`AF-02/consent`); the p
    while connected the lit tile: nothing connects, no other VPN app is touched, and both read «Connect» and «Not
    connected» afterwards. Press the tile while it says «Connecting…», and the
    shortcut as well: each cancels the connect.
+   With no app running, press the tile while connected and press it again while it says «Disconnecting…»: the session
+   ends and a new one connects, with no third press. The same with two more presses on «Disconnecting…» connects once. The
+   notification shows no Disconnect while it says «Disconnecting…»; press it once it says «Connecting…» and nothing
+   stays connected.
 5. With no server (a fresh install) the tile reads `STATE_UNAVAILABLE` with «No server» and the dump holds no shortcut.
    With another app's VPN up and Glitch's consent on record, a press that is not a connect (a stale «Disconnect», or a
    press while connecting) leaves that VPN up. Another app's tunnel does not take the consent away; Settings › VPN › Glitch › «Forget VPN» does: then a press opens the app
@@ -362,9 +395,6 @@ an older version and a newer version (bumped `versionCode` and `versionName`).
    if prompted and confirming Android's installer). Do not reopen the app after the install finishes.
 2. Wait 15 s (about 40 s on a TV, where the first start alone takes about 15 s) and check `adb shell dumpsys connectivity` and logcat.
 3. Enable «Always-on VPN» for Glitch in Android's VPN settings, confirm it is connected, and repeat
-   With no app running, press the tile while connected and press it again while it says «Disconnecting…»: the session
-   ends and a new one connects, with no third press. The same with two more presses on «Disconnecting…» connects once; with
-   the notification's Disconnect after the press nothing connects.
    the in-app update to a newer `versionCode` without reopening the app; check `dumpsys connectivity` and
    logcat after 15 s. Disable always-on VPN afterwards.
 
@@ -583,6 +613,21 @@ resume needs a PC.
 **Passed when** nothing but the server is reached until Disconnect; HTTPS passes with the direct tag within a second
 or so after it; the filters' file does not name Glitch.
 
+### AF-05/tunnel-lost — The tunnel is taken away under a session
+
+Walk it on xray and on mihomo, with the switch off and with it on.
+
+1. Connected, as an administrator inside the machine, `Disable-NetAdapter` on the tunnel's adapter. Read Home and the
+   tray; open a page.
+2. Enable the adapter, press Retry on Home, and open a page as soon as it reads Connected.
+3. Minimise the window to the tray and delete one of the tunnel's routes: `route delete 64.0.0.0 mask 192.0.0.0`.
+4. Connect again; change the server; `ipconfig /release Ethernet`, five seconds, `ipconfig /renew Ethernet`.
+
+**Passed when** at step 1 Home leaves Connected within about four seconds, and the toast and the tray's menu and tooltip
+say «The VPN tunnel was removed. Connect again»; the page opens directly with the switch off, and with it on does not,
+Home reading «Internet blocked by kill switch»; at step 2 it connects, the page opens through the server and no error's
+toast is left; at step 3 Windows shows the tray's notice with the same words; at step 4 nothing ends the session.
+
 ## AF-06 Adding and removing configurations
 
 - **Domains:** app-ui, data
@@ -611,21 +656,6 @@ toast is pressed in the same command as the delete before it.
 
 1. Press Add configuration in the top bar; put the first link into «Paste config or subscription link».
 2. Press Add.
-
-### AF-05/tunnel-lost — The tunnel is taken away under a session
-
-Walk it on xray and on mihomo, with the switch off and with it on.
-
-1. Connected, as an administrator inside the machine, `Disable-NetAdapter` on the tunnel's adapter. Read Home and the
-   tray; open a page.
-2. Enable the adapter, press Retry on Home, and open a page as soon as it reads Connected.
-3. Minimise the window to the tray and delete one of the tunnel's routes: `route delete 64.0.0.0 mask 192.0.0.0`.
-4. Connect again; change the server; `ipconfig /release Ethernet`, five seconds, `ipconfig /renew Ethernet`.
-
-**Passed when** at step 1 Home leaves Connected within about four seconds, and the toast and the tray's menu and tooltip
-say «The VPN tunnel was removed. Connect again»; the page opens directly with the switch off, and with it on does not,
-Home reading «Internet blocked by kill switch»; at step 2 it connects, the page opens through the server and no error's
-toast is left; at step 3 Windows shows the tray's notice with the same words; at step 4 nothing ends the session.
 
 **Passed when** the sheet closes, a toast reads «1 added», and Home has a server row in place of «No servers».
 
