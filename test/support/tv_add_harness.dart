@@ -15,6 +15,7 @@ import 'package:glitch/core/ui/glitch_container_motion.dart';
 import 'package:glitch/core/utils/picked_text_file.dart';
 import 'package:glitch/data/db/app_database.dart' show SavedServer;
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
@@ -88,6 +89,11 @@ const tvAddOpener = Key('tv add opener');
 /// A home controller that records the blobs it is asked to store, and holds a
 /// subscription's first fetch until a test completes [firstFetch].
 class RecordingAddController extends HomeController {
+  RecordingAddController([this.selection]);
+
+  /// The choice already in force.
+  final ServerSelection? selection;
+
   static final stored = <String>[];
   static final storedWireguardNames = <String>[];
   static final subscribed = <String>[];
@@ -122,7 +128,7 @@ class RecordingAddController extends HomeController {
   }
 
   @override
-  HomeState build() => const HomeState();
+  HomeState build() => HomeState(selection: selection);
 
   @override
   Future<AddConfigOutcome> addConfigs(
@@ -222,7 +228,11 @@ Future<void> pumpTvAdd(
     variant: variant,
     locale: locale,
     overrides: [
-      ...homeOverrides(vpn: FakeVpnService()),
+      // TV18 and what follows it open from Home, after the first run.
+      ...homeOverrides(
+        vpn: FakeVpnService(),
+        preferences: preferences(firstRunDone: true),
+      ),
       if (lateDetails == null)
         detailsOverride(spellboxDetails(providerId: 7))
       else
@@ -272,6 +282,16 @@ Future<void> openImportFromFile(WidgetTester tester) => pressKeys(tester, [
 /// TV18 to TV19: OK on Receive from phone or computer, the first way.
 Future<void> openReceive(WidgetTester tester) =>
     pressKeys(tester, [LogicalKeyboardKey.select]);
+
+/// The phone sends [config] to the link screen that is listening.
+Future<void> sendFromPhone(
+  WidgetTester tester,
+  FakeConfigReceiver receiver,
+  String config,
+) async {
+  receiver.latest.settle(Ok(receivedText(config)));
+  await settleTv(tester);
+}
 
 /// Enters [link] in the typing overlay's field, the topmost one.
 Future<void> enterLink(WidgetTester tester, String link) async {

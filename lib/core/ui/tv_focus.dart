@@ -234,7 +234,9 @@ class TvFocusFrame extends StatelessWidget {
   /// The element's own corner radius, scaled.
   final double radius;
 
-  /// Takes the focus when the route that holds it is built.
+  /// Takes the focus when the route that holds it is built, or once that
+  /// route is back on top where something else covered it: Flutter's own
+  /// autofocus would take the D-pad from the screen over it.
   final bool autofocus;
 
   final KeyEventResult Function(KeyEvent event)? onKeyEvent;
@@ -245,7 +247,7 @@ class TvFocusFrame extends StatelessWidget {
 
     return Focus(
       focusNode: node,
-      autofocus: autofocus,
+      autofocus: autofocus && (ModalRoute.isCurrentOf(context) ?? true),
       onKeyEvent: handler == null ? null : (_, event) => handler(event),
       child: GlitchFocusRing.above(
         visible: ringed,

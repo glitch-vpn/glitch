@@ -99,7 +99,8 @@ typedef LinkArrival<Outcome extends Object> =
 ///
 /// What the link moves and where it goes on from arrival are the caller's:
 /// [open] makes the listener, [onOutcome] takes its result. A sending screen
-/// names what goes in [item] and may hold a control in [extra]; [onOutcome]
+/// names what goes in [item] and may hold a control in [extra]; [head] stands
+/// over the lines where there is no [item]; [onOutcome]
 /// answers [Delivered] once it was taken. A receiving screen names nothing
 /// unless [item] is the server a replacement is for, and [refusal] is a line
 /// already standing under the steps while it listens.
@@ -113,6 +114,7 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     required this.open,
     required this.onOutcome,
     this.item,
+    this.head,
     this.refusal,
     this.extra,
     this.lead,
@@ -129,6 +131,7 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
     required this.open,
     required this.onOutcome,
     required OutgoingItem this.item,
+    this.head,
     this.extra,
     super.key,
   }) : lead = null,
@@ -153,6 +156,9 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
   final LinkArrival<Outcome> onOutcome;
 
   final OutgoingItem? item;
+
+  /// A block over the lines: the first run's subscriptions with no servers.
+  final Widget? head;
 
   /// A line under the steps, in danger, while the code is still open.
   final LinkReason? refusal;
@@ -232,6 +238,7 @@ class _TvLinkScreenState<Outcome extends Object>
   int _generation = 0;
   FocusNode? _ringBeforeServing;
   final _back = FocusNode(debugLabel: 'tv screen back');
+  final _firstAction = FocusNode(canRequestFocus: false, skipTraversal: true);
   LinkReason? _refusal;
 
   @override
@@ -246,6 +253,7 @@ class _TvLinkScreenState<Outcome extends Object>
     WidgetsBinding.instance.removeObserver(this);
     _release();
     _back.dispose();
+    _firstAction.dispose();
     super.dispose();
   }
 
@@ -288,7 +296,7 @@ class _TvLinkScreenState<Outcome extends Object>
         _peerNamesSubscription = value.peerNames.listen((name) {
           if (!mounted) return;
           if (name != null) {
-            _holdRingOnTheWayBack();
+            _holdRingOnTheBand();
           } else {
             _returnRing();
           }
@@ -299,12 +307,20 @@ class _TvLinkScreenState<Outcome extends Object>
     }
   }
 
-  /// What a peer being served locks may hold the ring: it goes to the way
-  /// back before the lock lands, and is remembered for when the code returns.
-  void _holdRingOnTheWayBack() {
+  /// The stop of the band a served peer leaves open: the way back, or on a
+  /// screen with a [TvLinkScreen.lead] in its place, the first action.
+  FocusNode? get _bandStop =>
+      widget.lead == null
+          ? _back
+          : _firstAction.traversalDescendants.firstOrNull;
+
+  /// What a peer being served locks may hold the ring: it goes to the band
+  /// before the lock lands, and is remembered for when the code returns.
+  void _holdRingOnTheBand() {
+    final stop = _bandStop;
     final held = FocusManager.instance.primaryFocus;
-    if (held != null && held != _back) _ringBeforeServing = held;
-    _back.requestFocus();
+    if (held != null && held != stop) _ringBeforeServing = held;
+    stop?.requestFocus();
   }
 
   void _returnRing() {
@@ -312,7 +328,7 @@ class _TvLinkScreenState<Outcome extends Object>
     _ringBeforeServing = null;
     if (held == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && held.context != null && _back.hasFocus) {
+      if (mounted && held.context != null && (_bandStop?.hasFocus ?? false)) {
         held.requestFocus();
       }
     });
@@ -408,7 +424,17 @@ class _TvLinkScreenState<Outcome extends Object>
       title: widget.title,
       main: false,
       lead: widget.lead,
-      actions: widget.actions,
+      actions: [
+        if (widget.actions case [final first, ...final rest]) ...[
+          Focus(
+            focusNode: _firstAction,
+            canRequestFocus: false,
+            skipTraversal: true,
+            child: first,
+          ),
+          ...rest,
+        ],
+      ],
       backFocusNode: _back,
       child: switch (phase) {
         _Delivered(:final headline, :final itemName) => _DeliveredCard(
@@ -422,6 +448,7 @@ class _TvLinkScreenState<Outcome extends Object>
             Expanded(
               child: _LinkLines(
                 item: widget.item,
+                head: widget.head,
                 extra: widget.extra,
                 lines: widget.lines,
                 refusal: refusal,
@@ -476,6 +503,7 @@ const _stateGlyphSize = 32.0;
 class _LinkLines extends StatelessWidget {
   const _LinkLines({
     required this.item,
+    required this.head,
     required this.extra,
     required this.lines,
     required this.refusal,
@@ -483,6 +511,7 @@ class _LinkLines extends StatelessWidget {
   });
 
   final OutgoingItem? item;
+  final Widget? head;
   final Widget? extra;
   final List<String> lines;
   final String? refusal;
@@ -496,6 +525,7 @@ class _LinkLines extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final item = this.item;
+    final head = this.head;
     final extra = this.extra;
     final refusal = this.refusal;
 
@@ -504,6 +534,14 @@ class _LinkLines extends StatelessWidget {
       spacing: tokens.metrics.spacingMd,
       children: [
         if (item != null) _OutgoingItemCard(item: item),
+        if (head != null)
+          _Spent(
+            spent: locked,
+            child: ExcludeFocus(
+              excluding: locked,
+              child: IgnorePointer(ignoring: locked, child: head),
+            ),
+          ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: tokens.metrics.spacingXs,

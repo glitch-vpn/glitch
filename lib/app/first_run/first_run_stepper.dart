@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/layout/shell_mode.dart';
+import '../../core/result.dart';
 import '../../core/theme/glitch_motion.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/failure_reporter.dart';
@@ -34,7 +35,7 @@ import 'first_run_step.dart';
 /// to Home style like Next; Home style and Settings mode hold their default
 /// chosen, so Next keeps it, and the last step's action is Done. The Home style
 /// is written as it is made, Settings mode when the first run ends. The
-/// television has the one step, Add servers, whose Skip finishes.
+/// television has the one step, Add servers, which its first server ends.
 class FirstRunStepper extends ConsumerStatefulWidget {
   const FirstRunStepper({super.key});
 
@@ -52,37 +53,36 @@ class _FirstRunStepperState extends ConsumerState<FirstRunStepper> {
   /// window changes size with it.
   bool? _advancedChoice;
 
-  Future<void> _finish() async {
+  /// Whether the store took the end of the first run.
+  Future<bool> _finish() async {
     final report = repositoryFailureReporter(context);
     final repository = ref.read(settingsRepositoryProvider);
     if (_advancedChoice case final advanced?) {
       report(await repository.setDesktopAdvanced(advanced));
     }
-    report(await repository.markFirstRunDone());
+    final marked = await repository.markFirstRunDone();
+    report(marked);
+    return marked is Ok;
   }
 
   @override
   Widget build(BuildContext context) {
     final mode = context.shellMode;
-    final added =
-        ref
-            .watch(configGroupsProvider)
-            .value
-            ?.any((group) => group.servers.isNotEmpty) ??
-        false;
     final advanced =
         _advancedChoice ??
         ref.watch(preferencesProvider).value?.desktopAdvanced ??
         false;
 
     if (mode.isTelevision) {
-      return TvFirstRunAdd(
-        lead: const _TvLead(),
-        added: added,
-        onFinish: _finish,
-      );
+      return TvFirstRunAdd(lead: const _TvLead(), onFinish: _finish);
     }
 
+    final added =
+        ref
+            .watch(configGroupsProvider)
+            .value
+            ?.any((group) => group.servers.isNotEmpty) ??
+        false;
     final steps = firstRunStepsFor(
       mode,
       imported: ref.watch(firstRunImportLaunchProvider),

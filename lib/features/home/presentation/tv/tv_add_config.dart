@@ -8,11 +8,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/tv_layout.dart';
+import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/badges/protocol_line.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
+import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toast.dart';
@@ -23,6 +26,8 @@ import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/picked_text_file.dart';
+import '../../../../data/data_providers.dart';
+import '../../../../data/db/tables.dart';
 import '../../../../data/net/device_link/link_listener.dart';
 import '../../../../data/sources/incoming_link.dart';
 import '../../../../data/sources/parsed_server.dart';
@@ -30,6 +35,8 @@ import '../../../../i18n/translations.g.dart';
 import '../../application/add_config_flow.dart';
 import '../../application/config_file_picker.dart';
 import '../../application/config_receiver.dart';
+import '../../application/first_run_servers.dart';
+import '../../application/home_notifier.dart';
 import '../add_config_panel.dart';
 import '../add_config_stepper.dart';
 import '../add_config_typing.dart';
@@ -177,7 +184,7 @@ Future<void> _runTvAddFlow(
 /// TV18, and TV20 over it: Receive from phone or computer opens TV19; Type a
 /// link opens the typing overlay, and a file that does not read comes back
 /// here, with its message under Import from file.
-class _TvAddWays extends StatefulWidget {
+class _TvAddWays extends ConsumerStatefulWidget {
   const _TvAddWays({
     required this.flow,
     required this.actions,
@@ -198,10 +205,10 @@ class _TvAddWays extends StatefulWidget {
   final bool canImport;
 
   @override
-  State<_TvAddWays> createState() => _TvAddWaysState();
+  ConsumerState<_TvAddWays> createState() => _TvAddWaysState();
 }
 
-class _TvAddWaysState extends State<_TvAddWays> {
+class _TvAddWaysState extends ConsumerState<_TvAddWays> {
   final _importRow = FocusNode();
   bool _fileUnreadable = false;
   bool _readingFile = false;
@@ -326,7 +333,10 @@ class _TvAddWaysState extends State<_TvAddWays> {
     final reach = TvLayout.focusRoom * tokens.metrics.scale;
 
     return TvScreen(
-      backLabel: t.navigation.home,
+      backLabel: _wayBack(
+        context,
+        firstRunAwaitsServer: ref.watch(firstRunAwaitsServerProvider),
+      ),
       title: t.addConfig.title,
       child: TvFocusRoom(
         child: SingleChildScrollView(
@@ -370,17 +380,18 @@ class _TvAddWaysState extends State<_TvAddWays> {
 /// ends the adding, asking first where K7 does. Step 4 (TV84) and the
 /// confirmation (TV85, TV86, TV152–TV156) put their one action in the band,
 /// where it holds the focus.
-class _TvAddConfigReadStep extends StatefulWidget {
+class _TvAddConfigReadStep extends ConsumerStatefulWidget {
   const _TvAddConfigReadStep({required this.flow, required this.actions});
 
   final AddConfigFlow flow;
   final AddConfigActions actions;
 
   @override
-  State<_TvAddConfigReadStep> createState() => _TvAddConfigReadStepState();
+  ConsumerState<_TvAddConfigReadStep> createState() =>
+      _TvAddConfigReadStepState();
 }
 
-class _TvAddConfigReadStepState extends State<_TvAddConfigReadStep> {
+class _TvAddConfigReadStepState extends ConsumerState<_TvAddConfigReadStep> {
   final _home = FocusNode(debugLabel: 'tv screen back');
   final _add = FocusNode();
   final _serverList = GlobalKey<_TvServerListState>();
@@ -416,6 +427,10 @@ class _TvAddConfigReadStepState extends State<_TvAddConfigReadStep> {
     final t = context.t;
     final metrics = context.tokens.metrics;
     final reach = TvLayout.focusRoom * metrics.scale;
+    final wayBack = _wayBack(
+      context,
+      firstRunAwaitsServer: ref.watch(firstRunAwaitsServerProvider),
+    );
 
     return PopScope<Object?>(
       canPop: false,
@@ -426,24 +441,15 @@ class _TvAddConfigReadStepState extends State<_TvAddConfigReadStep> {
             (context, _) => _TvInputHold(
               flow: flow,
               child: switch (flow.step) {
-                AddConfigStep.added => TvScreen(
+                AddConfigStep.added => _TvSubscriptionAdded(
                   key: const ValueKey('added'),
-                  backLabel: t.navigation.home,
-                  title: t.addConfig.addedTitle,
-                  main: false,
-                  actions: [
-                    _bandAction(
-                      context,
-                      label: t.addConfig.done,
-                      icon: context.tokens.icons.check,
-                      onSelect: actions.close,
-                    ),
-                  ],
-                  child: TvAddedSubscriptionDetails(added: flow.added!),
+                  backLabel: wayBack,
+                  added: flow.added!,
+                  onDone: actions.close,
                 ),
                 AddConfigStep.linkConfirm => TvScreen(
                   key: const ValueKey('confirm'),
-                  backLabel: t.navigation.home,
+                  backLabel: wayBack,
                   backFocusNode: _home,
                   title: t.addConfig.title,
                   actions: [
@@ -489,7 +495,7 @@ class _TvAddConfigReadStepState extends State<_TvAddConfigReadStep> {
                   ),
                 ),
                 _ => TvScreen(
-                  backLabel: t.navigation.home,
+                  backLabel: wayBack,
                   title: t.addConfig.title,
                   child: TvFocusRoom(
                     child: SingleChildScrollView(
@@ -521,33 +527,69 @@ class _TvAddConfigReadStepState extends State<_TvAddConfigReadStep> {
       ),
     );
   }
+}
 
-  /// The band's button at its right end, which takes the focus the screen
-  /// opens with. It stands disabled with no [onSelect], unless it is
-  /// [loading].
-  Widget _bandAction(
-    BuildContext context, {
-    required String label,
-    required IconData icon,
-    required VoidCallback? onSelect,
-    bool loading = false,
-    FocusNode? focusNode,
-    KeyEventResult Function(KeyEvent)? onKeyEvent,
-  }) => _remote.stop(
-    label: label,
-    radius: context.tokens.metrics.roundControl,
-    autofocus: true,
-    enabled: onSelect != null || loading,
-    onSelect: onSelect,
-    focusNode: focusNode,
-    onKeyEvent: onKeyEvent,
-    builder:
-        (focused) => GlitchButton.secondary(
-          label: label,
-          icon: icon,
-          loading: loading,
-          onPressed: onSelect,
-        ),
+/// Where the adding screens' way back leads: Add servers until the first run
+/// has a server in, Home after (K44).
+String _wayBack(BuildContext context, {required bool firstRunAwaitsServer}) =>
+    firstRunAwaitsServer
+        ? context.t.onboarding.addServers.title
+        : context.t.navigation.home;
+
+/// The band's button at its right end, which takes the focus the screen opens
+/// with. It stands disabled with no [onSelect], unless it is [loading].
+Widget _bandAction(
+  BuildContext context, {
+  required String label,
+  required IconData icon,
+  required VoidCallback? onSelect,
+  bool loading = false,
+  FocusNode? focusNode,
+  KeyEventResult Function(KeyEvent)? onKeyEvent,
+}) => _remote.stop(
+  label: label,
+  radius: context.tokens.metrics.roundControl,
+  autofocus: true,
+  enabled: onSelect != null || loading,
+  onSelect: onSelect,
+  focusNode: focusNode,
+  onKeyEvent: onKeyEvent,
+  builder:
+      (focused) => GlitchButton.secondary(
+        label: label,
+        icon: icon,
+        loading: loading,
+        onPressed: onSelect,
+      ),
+);
+
+/// TV84: what a subscription just added brought, with Done in the band.
+class _TvSubscriptionAdded extends StatelessWidget {
+  const _TvSubscriptionAdded({
+    required this.backLabel,
+    required this.added,
+    required this.onDone,
+    super.key,
+  });
+
+  final String backLabel;
+  final AddedSubscription added;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) => TvScreen(
+    backLabel: backLabel,
+    title: context.t.addConfig.addedTitle,
+    main: false,
+    actions: [
+      _bandAction(
+        context,
+        label: context.t.addConfig.done,
+        icon: context.tokens.icons.check,
+        onSelect: onDone,
+      ),
+    ],
+    child: TvAddedSubscriptionDetails(added: added),
   );
 }
 
@@ -816,21 +858,25 @@ class _TvInputHold extends StatelessWidget {
 
 /// TV128: the first run's one step. TV19's screen already listening for a
 /// phone's code, standing with no page below it, so the band carries the
-/// [lead] where the way back would be and the finishing action at its end:
-/// Skip until a config is [added], then Done. The D-pad opens on «Other ways»,
-/// which opens TV18; the phone in someone's hand scans and presses nothing.
-/// What arrives goes through the same steps as TV19's.
+/// [lead] where the way back would be and Skip at its end. The D-pad opens on
+/// «Other ways», which opens TV18; the phone in someone's hand scans and
+/// presses nothing. What arrives goes through the same steps as TV19's.
+///
+/// The first server ends it: [onFinish] is called once this screen is the one
+/// shown, so TV84 stays up until Done, and a launch with a server in skips the
+/// step. A subscription that is in with no servers, kept after a failed first
+/// fetch or come empty, stands over the step with Update (TV180).
+///
+/// Under another screen the step holds nothing the D-pad could reach and its
+/// listener is closed, so two never wait at once. It is built afresh on its
+/// return, and the focus opens on what has arrived meanwhile.
 class TvFirstRunAdd extends ConsumerStatefulWidget {
-  const TvFirstRunAdd({
-    required this.lead,
-    required this.added,
-    required this.onFinish,
-    super.key,
-  });
+  const TvFirstRunAdd({required this.lead, required this.onFinish, super.key});
 
   final Widget lead;
-  final bool added;
-  final VoidCallback onFinish;
+
+  /// Ends the first run; false where the store did not take it.
+  final Future<bool> Function() onFinish;
 
   @override
   ConsumerState<TvFirstRunAdd> createState() => _TvFirstRunAddState();
@@ -841,10 +887,18 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
   /// «Other ways» opens, makes the registered one.
   AddConfigFlow? _flow;
 
-  /// A new key starts a new listener once the screens pushed over this one
-  /// are gone.
-  int _listenerRound = 0;
-  bool _waysOpen = false;
+  /// The subscription whose Update is running. Its servers land before TV84 is
+  /// up: its row stays, and the first run is not ended under it.
+  int? _updating;
+
+  /// What an Update brought: TV84 stands in place of the step until Done.
+  AddedSubscription? _arrived;
+
+  /// The provider whose last Update did not fetch.
+  int? _updateFailed;
+
+  bool _ending = false;
+  bool _endRefused = false;
 
   @override
   void dispose() {
@@ -875,19 +929,43 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
     if (!mounted) return;
     _flow?.dispose();
     _flow = null;
-    setState(() => _listenerRound++);
   }
 
-  Future<void> _openWays(BuildContext context) async {
-    // The listener closes with its screen, so two never wait at once.
-    setState(() => _waysOpen = true);
-    await pushTvAddConfig(context, ref);
-    if (mounted) {
-      setState(() {
-        _waysOpen = false;
-        _listenerRound++;
-      });
-    }
+  /// Fetches a subscription kept with no servers again; servers in, TV84.
+  Future<void> _update(int providerId) async {
+    if (_updating != null) return;
+    setState(() {
+      _updating = providerId;
+      _updateFailed = null;
+    });
+    final controller = ref.read(homeControllerProvider.notifier);
+    final report = repositoryFailureReporter(context);
+    final result = await controller.refreshSubscription(providerId);
+    if (!mounted) return;
+    report(result);
+    final fetched = switch (result) {
+      Ok(:final value) => !value.fetchFailed,
+      Err() => false,
+    };
+    final added =
+        fetched ? await controller.arrivedSubscription(providerId) : null;
+    if (!mounted) return;
+    setState(() {
+      _updating = null;
+      _arrived = added;
+      _updateFailed = result is Ok && !fetched ? providerId : null;
+    });
+  }
+
+  void _end() {
+    if (_ending) return;
+    _ending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      ref.read(firstServerArrivalProvider.notifier).announce();
+      final ended = await widget.onFinish();
+      if (!ended && mounted) setState(() => _endRefused = true);
+    });
   }
 
   @override
@@ -895,27 +973,88 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
     final t = context.t;
     final tokens = context.tokens;
     final reach = TvLayout.focusRoom * tokens.metrics.scale;
-    final finish = _TvStop(
-      label: widget.added ? t.common.done : t.common.skip,
-      onSelect: widget.onFinish,
-    );
+    final groups = ref.watch(configGroupsProvider);
+    final shown = ModalRoute.isCurrentOf(context) ?? true;
+    final providers = groups.value ?? const [];
+    final hasServers = providers.any((group) => group.servers.isNotEmpty);
 
-    if (_waysOpen) {
-      return TvScreen(
-        backLabel: t.common.back,
-        title: t.onboarding.addServers.title,
-        lead: widget.lead,
-        actions: [finish],
-        child: const SizedBox.shrink(),
+    final blank = ColoredBox(color: tokens.colors.bg);
+    if (!groups.hasValue && !groups.hasError) return blank;
+    final skip = _TvStop(
+      label: t.common.skip,
+      onSelect: () => unawaited(widget.onFinish()),
+    );
+    if (!shown) {
+      return ExcludeFocus(
+        child: TvScreen(
+          backLabel: t.common.back,
+          title: t.onboarding.addServers.title,
+          lead: widget.lead,
+          actions: [skip],
+          child: const SizedBox.shrink(),
+        ),
       );
     }
+    if (_arrived case final added?) {
+      void done() => setState(() => _arrived = null);
+      return PopScope<Object?>(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) done();
+        },
+        child: _TvSubscriptionAdded(
+          backLabel: t.navigation.home,
+          added: added,
+          onDone: done,
+        ),
+      );
+    }
+    if (hasServers && _updating == null && !_endRefused) {
+      _end();
+      return blank;
+    }
+
+    final emptySubscriptions = [
+      for (final group in providers)
+        if (group.provider.kind != ProviderKind.manual &&
+            (group.servers.isEmpty || group.provider.id == _updating))
+          group.provider,
+    ];
 
     return TvLinkScreen<LinkReceived>(
-      key: ValueKey(_listenerRound),
       backLabel: t.common.back,
       title: t.onboarding.addServers.title,
       lead: widget.lead,
-      actions: [finish],
+      actions: [skip],
+      head:
+          emptySubscriptions.isEmpty
+              ? null
+              : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: tokens.metrics.spacingSm,
+                children: [
+                  GlitchSettingsGroup(
+                    children: [
+                      for (final (index, provider)
+                          in emptySubscriptions.indexed)
+                        GlitchSettingsRow(
+                          icon: tokens.icons.vpnLock,
+                          label: providerDisplayName(t, provider),
+                          value: t.serverSelection.serverCount(n: 0),
+                          control: _TvStop(
+                            label: t.serverSelection.update,
+                            icon: tokens.icons.refresh,
+                            autofocus: index == 0,
+                            loading: _updating == provider.id,
+                            onSelect: () => unawaited(_update(provider.id)),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (_updateFailed != null)
+                    GlitchContentWarning(text: t.subscription.updateFailed),
+                ],
+              ),
       lines: [t.deviceLink.chooseSendToTv, t.deviceLink.sameNetwork],
       qrCaption: t.deviceLink.scanWithCamera,
       servingLine:
@@ -939,8 +1078,8 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
           child: _TvStop(
             label: t.onboarding.otherWays,
             icon: tokens.icons.add,
-            autofocus: true,
-            onSelect: () => unawaited(_openWays(context)),
+            autofocus: emptySubscriptions.isEmpty,
+            onSelect: () => unawaited(pushTvAddConfig(context, ref)),
           ),
         ),
       ),
@@ -948,20 +1087,22 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
   }
 }
 
-/// A secondary button the D-pad stops on, in the first run's band and under
-/// its lines.
+/// A secondary button the D-pad stops on, in the first run's band, its rows and
+/// under its lines.
 class _TvStop extends StatelessWidget {
   const _TvStop({
     required this.label,
     required this.onSelect,
     this.icon,
     this.autofocus = false,
+    this.loading = false,
   });
 
   final String label;
   final VoidCallback onSelect;
   final IconData? icon;
   final bool autofocus;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) => _remote.stop(
@@ -973,6 +1114,7 @@ class _TvStop extends StatelessWidget {
         (focused) => GlitchButton.secondary(
           label: label,
           icon: icon,
+          loading: loading,
           onPressed: onSelect,
         ),
   );

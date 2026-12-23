@@ -413,7 +413,8 @@ components and the containers, and this file does not repeat them.
   row, and an emptied field saved clears the stored address, as the phone's field does, and leaves the choice. The order inside main is by position (`traversalDescendants`), never
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`
   (the band: the way back, the title, actions; → and ← walk it), with no transition; popping returns the focus to
-  the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order for the fixed stops; a lazy
+  the row that opened it. A screen under another takes no focus, whatever arrives on it: a stop's `autofocus` and
+  `TvScreen`'s own first focus wait until its route is on top. Inside a `TvScreen` ↑ and ↓ step by the element tree's order for the fixed stops; a lazy
   list (`lib/core/ui/tv_lazy_list.dart`: split tunnelling's apps, Logs, the Routing Inspector, Licences, the diagnostics result's servers) is one
   stop of that order and walks its own rows, since a row ahead of the focus may not be built. The screen makes a
   `TvLazyWalk`, calls `update` with the rows' identities (the item's own, never its index; `tvIdentityKeys` for
@@ -1828,14 +1829,19 @@ marks when a provider's import or several servers arrive from outside; a link th
 - A step opens at its top, whatever the step before it was scrolled to.
 - Add servers reaches the top bar's own entry points (`showAddConfig`, `showQrScanner`), so what it adds is stored as
   anywhere else, and the block above its rows lists subscriptions and My servers once it has a server. Skip stands while nothing is stored and goes on to Home style, like Next, and the television's one step ends the
-  first run; once something is stored the action is Next. Home style and Settings mode write as the choice is made
+  first run; once something is stored the action is Next, the television apart. Home style and Settings mode write as the choice is made
   (`setHomeStyle`, `setDesktopAdvanced`), and Done on the last step calls `markFirstRunDone`.
 - The Home style tiles are `ThumbnailTile(grow:, caption:)` over `HomeStyleThumbnail(magnification:)`: twice on a touch
   shell, 1.75 times on the desktop, whose window thumbnails also offer Table.
 - The television's one step is `TvFirstRunAdd` (`features/home/presentation/tv/tv_add_config.dart`): TV19's
-  `TvLinkScreen` with `lead` (the logo) and `actions` (Skip, then Done once something is stored) in its band and «Other
-  ways» as its `extra`. It makes a flow of its own that the open-flow registry never sees, and while TV18 is open over
-  it its listener is closed, so two never wait at once.
+  `TvLinkScreen` with `lead` (the logo) and Skip in its band and «Other ways» as its `extra`. It makes a flow of its
+  own that the open-flow registry never sees. Under another screen it holds nothing the D-pad can reach and its
+  listener is closed, so two never wait at once; it is built afresh on its return.
+- The television's first run ends with the first server (TV177, TV178): `TvFirstRunAdd` marks it done once a server is
+  in and its own route is the one shown, so TV84 stays up until Done, whichever screen brought the server, and a launch
+  with a server in shows no step. It announces the arrival (`firstServerArrivalProvider`), which Home takes once to
+  open that server's group. A subscription with no servers stands as the screen's `head` with Update (TV180). While no
+  server is in, the adding screens' way back reads Add servers (`firstRunAwaitsServerProvider`).
 
 ### Its tests
 
