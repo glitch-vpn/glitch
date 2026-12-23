@@ -134,14 +134,21 @@ class FakeVpnService extends VpnService {
   /// Holds that answer open until it completes.
   Completer<void>? sessionKindGate;
 
+  /// How many times [sessionKind] was asked.
+  int sessionKindReads = 0;
+
   /// What [systemStartStands] answers.
   bool startStands = true;
 
   /// Holds that answer open until it completes.
   Completer<void>? startStandsGate;
 
+  /// How many times [systemStartStands] was asked.
+  int startStandsReads = 0;
+
   @override
   Future<bool> systemStartStands() async {
+    startStandsReads++;
     await startStandsGate?.future;
     return startStands;
   }
@@ -231,6 +238,7 @@ class FakeVpnService extends VpnService {
 
   @override
   Future<VpnSessionKind?> sessionKind() async {
+    sessionKindReads++;
     await sessionKindGate?.future;
     return reportedSessionKind;
   }
