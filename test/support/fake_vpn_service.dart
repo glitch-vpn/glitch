@@ -131,6 +131,9 @@ class FakeVpnService extends VpnService {
   /// What [sessionKind] answers. Null is no report.
   VpnSessionKind? reportedSessionKind;
 
+  /// Holds that answer open until it completes.
+  Completer<void>? sessionKindGate;
+
   @override
   ProxyCredentials? proxyCredentials;
 
@@ -215,7 +218,10 @@ class FakeVpnService extends VpnService {
   Stream<bool> get onSystemProxyTakenChanged => _systemProxyTakenChanges.stream;
 
   @override
-  Future<VpnSessionKind?> sessionKind() async => reportedSessionKind;
+  Future<VpnSessionKind?> sessionKind() async {
+    await sessionKindGate?.future;
+    return reportedSessionKind;
+  }
 
   /// While set, [initialize] waits for it: the core has not said anything yet.
   Completer<void>? initializing;
