@@ -18,7 +18,15 @@ const diagnosticsShareFolder = 'diagnostics';
 /// share does not remove a file the other kind's target is still reading.
 const recordsShareFolder = 'records';
 
-const shareCacheFolders = <String>[diagnosticsShareFolder, recordsShareFolder];
+/// The copy `share_plus` makes of a shared file on Android, under the app's
+/// cache. The plugin empties it only before its next share.
+const _pluginCopyFolder = 'share_plus';
+
+const _launchClearedFolders = <String>[
+  diagnosticsShareFolder,
+  recordsShareFolder,
+  _pluginCopyFolder,
+];
 
 typedef CacheDirectory = Future<Directory> Function();
 typedef ShareSheet = Future<ShareResult> Function(ShareParams params);
@@ -50,10 +58,10 @@ Future<void> clearCachedShareFolder({
   }
 }
 
-/// Empties every folder a share writes. Launch calls this; a share itself
-/// clears only the folder it is about to write.
+/// Empties every folder a share writes, the plugin's copies included. Launch
+/// calls this; a share itself clears only the folder it is about to write.
 Future<void> clearSharedCache({required CacheDirectory cacheDirectory}) async {
-  for (final folderName in shareCacheFolders) {
+  for (final folderName in _launchClearedFolders) {
     await clearCachedShareFolder(
       folderName: folderName,
       cacheDirectory: cacheDirectory,

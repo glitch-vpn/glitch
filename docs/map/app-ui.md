@@ -1765,7 +1765,7 @@ and a pop during the run stops it and shows the result. The result's Send (prima
 report's own file to a phone or computer: see *Sending from the television*.
 Share writes the report itself into `<application cache directory>/diagnostics/` (the app's own folder on every platform; the system's shared temp belongs to other programs) and shares the path, since
 `share_plus` never deletes the copy it makes of in-memory bytes. The folder is emptied before each share
-and once at app start (`clearSharedCache` in `lib/core/utils/share_cache.dart`, called in `main`, which also empties `records`), not when the sheet returns: the target may
+and once at app start (`clearSharedCache` in `lib/core/utils/share_cache.dart`, called in `main`, which also empties `records` and `share_plus`, the plugin's copies of shared files on Android), not when the sheet returns: the target may
 read the file later. A folder that cannot be emptied, held open by another program, is left and never reaches `main`.
 
 ### Sending from the television
