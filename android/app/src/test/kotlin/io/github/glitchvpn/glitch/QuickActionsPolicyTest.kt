@@ -153,10 +153,16 @@ class QuickActionsPolicyTest {
     }
 
     @Test
-    fun theShortcutSaysConnectOnlyWhenNothingIsUpAndIsAbsentWithNoServer() {
-        assertEquals("Connect", QuickActionsPolicy.shortcutLabel(chosen, SessionPhase.Idle))
-        for (phase in everyPhase - SessionPhase.Idle) {
+    fun theShortcutSaysWhatItsPressDoesAndIsAbsentWithNoServer() {
+        for (phase in liveConnection) {
             assertEquals("Disconnect", QuickActionsPolicy.shortcutLabel(chosen, phase))
+        }
+        for (phase in listOf(SessionPhase.Idle, SessionPhase.Disconnecting)) {
+            assertEquals("Connect", QuickActionsPolicy.shortcutLabel(chosen, phase))
+        }
+        for (phase in everyPhase) {
+            val connects = QuickActionsPolicy.shortcutConnects(chosen, phase)
+            assertEquals(press(chosen, phase), requested(connects, chosen, phase))
         }
         assertNull(QuickActionsPolicy.shortcutLabel(none, SessionPhase.Idle))
         assertNull(QuickActionsPolicy.shortcutLabel(null, SessionPhase.Idle))
