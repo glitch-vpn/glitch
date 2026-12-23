@@ -37,6 +37,7 @@ import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/link_verdicts.dart';
 import '../support/reporting_core.dart';
+import '../support/window_manager_channel.dart';
 
 class _TrayHome extends HomeController {
   _TrayHome([this.selection]);
@@ -90,8 +91,6 @@ class _TrayPhase extends Notifier<ConnectionPhase> {
 
   void report(ConnectionPhase phase) => state = phase;
 }
-
-const _windowManagerChannel = MethodChannel('window_manager');
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -504,12 +503,11 @@ void main() {
       windowCalls = [];
       trayCalls = [];
       trayUpdates = [];
-      messenger.setMockMethodCallHandler(_windowManagerChannel, (call) async {
+      mockWindowManager((call) async {
         windowCalls.add(call.method);
         return null;
       });
       addTearDown(() {
-        messenger.setMockMethodCallHandler(_windowManagerChannel, null);
         messenger.setMockMethodCallHandler(windowsTrayChannel, null);
       });
     });

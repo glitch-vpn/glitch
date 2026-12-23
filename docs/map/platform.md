@@ -354,6 +354,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - The window can be resized, with its shell's frame as both its default size and its minimum. What a
   free resize between and beyond the two desktop frames does is undecided: ask before wiring any
   resize behaviour (B-0033).
+- A shell's resize keeps the window on the screen it is on: `_applyFrame` moves it only as far as the new size overflows
+  the work area the runner reports (`windowWorkArea` on `io.github.glitchvpn/device`), by one `setBounds` call. A
+  maximised or minimised window is not moved, and an axis the screen cannot hold keeps its position. A size set on a
+  minimised window is lost: Windows restores the one it had.
 - `window_manager` drives one window for the whole process, so two resizes in flight can land out of
   order and leave the window below its new minimum: chain them, so that one failing is reported
   and the next still runs.
