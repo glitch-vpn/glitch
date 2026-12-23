@@ -9,7 +9,7 @@ const dnsSource = (server, groups = ROUTING_GROUPS) => groups.find((g) => g.on &
 
 // The rules a connection to Amsterdam 1 ends up with, after the groups' order has settled every match: a
 // rule an earlier group already decides is gone. `group` is the group it comes from; a rule that routes to
-// a server, group or chain carries its `target`, a provider's `proxy:<name>` among them.
+// a server, group or chain carries its `target`, those of a provider's `routes` among them.
 const APPLIED_RULES = [
   { type: 'process', value: 'steam.exe', outcome: 'reject', group: 'mine' },
   { type: 'geosite', value: 'category-ads-all', outcome: 'reject', group: 'example-vpn-rules' },

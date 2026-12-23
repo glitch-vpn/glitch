@@ -137,7 +137,8 @@ answer for. Over plain `http` nothing else guards against an altered profile: th
 `rule_groups.dropped_entry_count`, written with the group and zero on a withdrawal and on a group of the user's own, for the
 interface to show; `readProviderProfile` counts what the parser and the matcher check leave out on the worker that reads
 the profile, and `_dialableContent` adds the addresses, resolvers and strategy, so nothing is read again on the interface's
-side. A structural fault (not JSON, not an object, a rule list that is not a list) refuses the profile whole. A group delivered on a `routing` header lands
+side. A structural fault (not JSON, not an object, a rule list that is not a list, a `routes` that does not read)
+refuses the profile whole. A group delivered on a `routing` header lands
 enabled: the user added the subscription, so they trust the provider, and the protection is the
 precedence setting and switching the group off by hand. A provider's new routing replaces the old in its group (the
 profile's rules, DNS, strategy, geo addresses and its per-app list) whether or not the user has switched
@@ -436,7 +437,8 @@ subscription, the default group or the settings.
   and, as under an `https` subscription, is not cleartext dialled outside the tunnel, and none of it
   is judged against an origin. A rule the core refuses (`ruleFault`, shared with the repository),
   a geo address that fails, or a profile that is not one or carries nothing refuses the whole profile (a link, unlike a
-  provider's profile, is one payload the user is about to accept, so a partial one would mislead), named by
+  provider's profile, is one payload the user is about to accept, so a partial one would mislead), as does one with
+  `routes`, whose names belong to no subscription; it is named by
   the rule or by which geo address, never by the address. A resolver loses its `#…` fragment and a local or
   unreadable one is dropped; a domain strategy the engine does not list is dropped. Each is named on the
   import with the list it came from. `GlobalProxy` and `dns.hosts` are ignored, as for a provider. A rule that bypasses the VPN, one of prefix length zero included, is marked for the user to read before adding, not refused.
@@ -460,12 +462,25 @@ a provider's routing profile gave, and each hop's `servers.id`; deleting the row
 stays and its target reads as missing (`RouteTarget.isMissing`), with the label it had kept for the
 list. A chain is two or three servers, none twice; `app` and `process` rules take no route
 (`RuleFault.appCannotRoute`). Writing a rule's outcome away from `route` deletes its target. The text
-view and the profile parser never read or write `route`; a stored profile that carries it is refused.
+view never reads or writes `route`, and an exported profile leaves it out.
 The text view writes a group's rules as one list in the order the user wrote them
 (`RuleRepository.replaceGroupRules`): a line equal to a stored rule leaves it in place, a new line is
 inserted before the next rule that stays, a rule with no line goes, and a `route` rule keeps its place.
-The delivered `proxy:<name>` entry of a profile is not read yet, so no `providerName` target is made
-by a parser.
+
+A provider's profile routes with `routes`, a list read the same in both shapes:
+`{"server": "<name>", "match": [...]}` or `{"chain": ["<name>", "<name>"], "match": [...]}` (`_routesOf`). A `routes`
+that is not a list (null included), holds more than 256 items or more than 10,000 different entries in their `match`
+lists together, or has an item with neither or both of the keys `server` and `chain`, a chain that is
+not two or three different names, or a `match` that is not a list refuses the profile, and the group stands: leaving
+the route out would send its sites elsewhere. An entry inside `match` is left out and counted as in every list, and one
+two items hold stays with the first, as the core would read them. A name
+is cleaned like a server's, and stored as written, its flag included: a `providerName` target, or a `chain`
+with `rule_targets.provider_id` set and the names as the hops' labels (`RouteTarget.namedChain`). The provider is the
+one that sent the profile, never one the profile gives. `serversNamed` (`route_target_names.dart`) looks a name up
+at each connect and each time a row is drawn, so a name keeps its rule when the key behind it changes: the cleaned
+names are compared whole, one longer than a server's is drawn (`maximumDisplayedText`) matches nothing, a written flag
+is compared with the one in the server's link rather than the learned country, and a row waiting for removal answers to
+no name. The answer for a name is kept on the list of servers it was looked up in. A name several servers have is a group, and in a chain the first of them.
 
 ### The HWID
 

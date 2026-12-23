@@ -103,8 +103,8 @@ function OutboundChip({ outcome }) {
 // ── Named outcomes: a server, a group, a chain (B-0182) ──
 
 // What a rule's named outcome may be (B-0177): a server — a provider's or the user's own; a group — a
-// provider's balancer, its Auto; a chain of 2 to 3 servers, the last of which exits. A provider's own rule
-// `proxy:<name>` names a server of that provider and reads as a server. A target that is gone blocks what
+// provider's balancer, its Auto; a chain of 2 to 3 servers, the last of which exits. A provider's
+// profile names its own servers in `routes`, and each reads as a server. A target that is gone blocks what
 // the rule matches, and the rule says so (`missing`).
 const ROUTE_TARGETS = {
   server: { kind: 'server', hops: [{ flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Example VPN', ping: 87 }] },
