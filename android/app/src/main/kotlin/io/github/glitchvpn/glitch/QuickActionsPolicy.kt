@@ -181,7 +181,7 @@ object QuickActionsPolicy {
 
     /** Whether the shortcut says Connect and asks for it, or Disconnect. */
     fun shortcutConnects(publication: QuickPublication?, phase: SessionPhase): Boolean =
-        shownPhase(publication, phase) == SessionPhase.Idle
+        press(publication, phase) == Press.Connect
 
     /**
      * The shortcut as it should stand. A pin cannot be removed by an app, so under a disguise it is
