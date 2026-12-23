@@ -3,10 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:io';
 
+import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_container.dart';
+import 'package:glitch/app/notification_disconnect.dart';
 import 'package:glitch/app/system_start.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
@@ -558,6 +562,90 @@ void main() {
     expect(
       [for (final start in starts) start.message],
       ['did not connect by itself (service restart): no server'],
+    );
+  });
+
+  test('a Disconnect during a headless start is written beside it', () async {
+    final folder = Directory.systemTemp.createTempSync('glitch_start_stop');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final file = File('${folder.path}${Platform.pathSeparator}glitch.db');
+    // As on the device, every container opens a connection of its own. One that
+    // meets the other's transaction is refused at once here, not after 5 s.
+    AppDatabase open() => AppDatabase(
+      NativeDatabase(
+        file,
+        setup: (database) => database.execute('PRAGMA busy_timeout = 0'),
+      ),
+    );
+    final vpn = FakeVpnService();
+    final seedDb = open();
+    final seed = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(seedDb),
+        appVersionProvider.overrideWithValue('0.0.0-test'),
+        vpnServiceProvider.overrideWithValue(vpn),
+      ],
+    );
+    await seed.read(configRepositoryProvider).addConfigs(oneServerLink);
+    seed.dispose();
+    await seedDb.close();
+
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    var disconnectedByHand = false;
+    messenger.setMockMethodCallHandler(handDisconnectChannel, (call) async {
+      if (call.method == 'write') disconnectedByHand = call.arguments == true;
+      return null;
+    });
+    adoptUiContainer(null);
+    headlessContainerForTesting =
+        () async => ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWith((ref) {
+              final db = open();
+              ref.onDispose(db.close);
+              return db;
+            }),
+            appVersionProvider.overrideWithValue('0.0.0-test'),
+            vpnServiceProvider.overrideWithValue(vpn),
+            systemPermissionReadsProvider.overrideWithValue(
+              SystemPermissionReads(vpnConsent: () async => true),
+            ),
+          ],
+        );
+    addTearDown(() {
+      headlessContainerForTesting = null;
+      messenger.setMockMethodCallHandler(handDisconnectChannel, null);
+    });
+    final refusedWrites = <String>[];
+    final print = debugPrint;
+    debugPrint = (message, {wrapWidth}) {
+      if (message?.contains('local store unavailable') ?? false) {
+        refusedWrites.add(message!.split('\n').first);
+      }
+    };
+    addTearDown(() => debugPrint = print);
+
+    final start = onVpnSystemStart(VpnSystemStart.quickAction);
+    while (vpn.status.status != VpnStatus.connecting) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    vpn
+      ..emit(VpnStatus.connecting)
+      ..reportsSteps = true;
+    await onNotificationDisconnect(VpnDisconnectSource.notification);
+    await start;
+
+    expect(refusedWrites, isEmpty);
+    expect(disconnectedByHand, isTrue);
+    final db = open();
+    addTearDown(db.close);
+    final settings = await db.select(db.appSettings).getSingle();
+    expect(settings.connectedServerIds, isNull);
+    final starts = await AutomaticStartRepository(db).watch().first;
+    expect(
+      [for (final start in starts) start.message],
+      ['did not connect by itself (tile or shortcut): cancelled'],
     );
   });
 

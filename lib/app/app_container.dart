@@ -88,18 +88,31 @@ void adoptUiContainer(ProviderContainer? container) {
 @visibleForTesting
 Future<ProviderContainer> Function()? headlessContainerForTesting;
 
-/// Runs [body] on the running UI's container when this isolate has one, and on
-/// a container of its own, disposed afterwards, in a fresh isolate.
+Future<ProviderContainer>? _headlessContainer;
+var _headlessBodies = 0;
+
+/// Runs [body] on the running UI's container when this isolate has one, and in
+/// a headless isolate on the container of its own. A disconnect that arrives
+/// during a start shares the start's container, disposed after the last body:
+/// with a second connection to the database here, a write that meets the
+/// other's transaction would block the one thread that can finish it.
 Future<T> withSystemStartContainer<T>(
   Future<T> Function(ProviderContainer container) body,
 ) async {
   final running = _uiContainer;
   if (running != null) return body(running);
-  final build = headlessContainerForTesting ?? appContainer;
-  final own = await build();
+  final shared =
+      _headlessContainer ??= (headlessContainerForTesting ?? appContainer)();
+  _headlessBodies++;
+  ProviderContainer? own;
   try {
+    own = await shared;
     return await body(own);
   } finally {
-    own.dispose();
+    _headlessBodies--;
+    if (_headlessBodies == 0) {
+      _headlessContainer = null;
+      own?.dispose();
+    }
   }
 }
