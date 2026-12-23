@@ -774,6 +774,15 @@ class HomeController extends _$HomeController {
     return FirstFetchLanded(added);
   }
 
+  /// What «Subscription added» says of [providerId] once an update of a
+  /// subscription kept with no servers has brought some, which are measured as
+  /// after a first fetch; null while it has none.
+  Future<AddedSubscription?> arrivedSubscription(int providerId) async {
+    final added = await _addedSubscription(providerId);
+    if (added == null || added.serverCount == 0) return null;
+    return _landed(added).added;
+  }
+
   Future<AddedSubscription?> _addedSubscription(int providerId) async {
     final subscriptions =
         await ref.read(subscriptionRepositoryProvider).watchAll().first;

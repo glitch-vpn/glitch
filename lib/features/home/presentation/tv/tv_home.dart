@@ -41,6 +41,7 @@ import '../../../../data/repositories/subscription_repository.dart';
 import '../../../../data/server_choice.dart';
 import '../../../../data/server_display_name.dart';
 import '../../../../i18n/translations.g.dart';
+import '../../application/first_run_servers.dart';
 import '../../application/home_notifier.dart';
 import '../connect_press.dart';
 import '../../application/link_lost.dart';
@@ -280,6 +281,21 @@ class _TvHomeState extends ConsumerState<TvHome> {
       return byHeld != 0 ? byHeld : a.$1.compareTo(b.$1);
     });
     return [for (final (_, server) in ranked) server];
+  }
+
+  /// Opens the group the first run ended on, once (TV177).
+  void _openArrival(List<ServerGroup> groups) {
+    final arrived =
+        groups
+            .where(
+              (group) => group.provider != null && group.servers.isNotEmpty,
+            )
+            .firstOrNull;
+    if (arrived == null) return;
+    _openId = _listedId = arrived.key;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(firstServerArrivalProvider.notifier).taken();
+    });
   }
 
   /// Fills [model] with what the tile [id] lists.
@@ -1094,6 +1110,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
       _listSpot = null;
     } else if (_shelfGroups.keepOpen case final key?) {
       _openId = _listedId = key;
+    }
+    if (groups.hasValue && ref.watch(firstServerArrivalProvider)) {
+      _openArrival(groups.requireValue);
     }
     _model = _build(context, groups.value ?? const []);
     if (_openId != null) {

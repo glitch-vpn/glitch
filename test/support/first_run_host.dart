@@ -21,6 +21,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/repositories/subscription_repository.dart';
 
 import 'fake_os_link_source.dart';
 import 'fake_vpn_service.dart';
@@ -97,6 +98,15 @@ Future<FirstRunSettings> pumpFirstRun(
   /// False where the test gives the view its own system bars.
   bool statusBar = true,
   List<ProviderWithServers> groups = const [],
+
+  /// Groups that change as the test writes them, in place of the fixed
+  /// [groups].
+  Stream<List<ProviderWithServers>>? groupsStream,
+
+  Map<int, SubscriptionWithProvider> subscriptions = const {},
+
+  /// What stands behind the gate once it is open.
+  Widget home = const SizedBox(key: homeReached),
   HomeStyle homeStyle = HomeStyle.button,
   bool advanced = false,
   bool done = false,
@@ -120,10 +130,10 @@ Future<FirstRunSettings> pumpFirstRun(
   addTearDown(settings.close);
   final gate =
       links == null
-          ? const FirstRunGate(child: SizedBox(key: homeReached))
+          ? FirstRunGate(child: home)
           : OsLinkListener(
             readLink: (raw) async => incomingLinkFrom(raw),
-            child: const FirstRunGate(child: SizedBox(key: homeReached)),
+            child: FirstRunGate(child: home),
           );
   await pumpHome(
     tester,
@@ -137,6 +147,8 @@ Future<FirstRunSettings> pumpFirstRun(
         vpn: FakeVpnService(),
         db: db,
         groups: groups,
+        groupsStream: groupsStream,
+        subscriptions: subscriptions,
         preferencesStream:
             loaded ? settings.preferencesStream : const Stream.empty(),
       ),

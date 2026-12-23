@@ -86,6 +86,7 @@ class _TvScreenState extends State<TvScreen> {
     skipTraversal: true,
     debugLabel: 'tv screen content',
   );
+  bool _firstFocusPlaced = false;
 
   @override
   void dispose() {
@@ -96,12 +97,15 @@ class _TvScreenState extends State<TvScreen> {
   }
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     // The screen opens with the focus on its content: on what the content asked
     // for with `autofocus` (an action of the band may ask too), else on its
     // first element, else on the way back. An `autofocus` is applied by a
     // callback of this same frame, so the fallback waits for it to have run.
+    // A screen built under another waits until it is on top.
+    if (_firstFocusPlaced || !(ModalRoute.isCurrentOf(context) ?? true)) return;
+    _firstFocusPlaced = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       scheduleMicrotask(() {
         if (!mounted || _content.hasFocus || _band.hasFocus) return;
