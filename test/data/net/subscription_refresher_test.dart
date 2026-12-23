@@ -2623,6 +2623,40 @@ void main() {
   group('failures the pipeline propagates', () {
     silenceDebugPrint();
 
+    for (final (carrier, headers, trigger) in [
+      ('withdrawal', {'routing': 'off'}, 'UPDATE ON rule_groups'),
+      ('withdrawal', {'routing-enable': '0'}, 'UPDATE ON rule_groups'),
+      ('profile', {'routing': nativeRoutingBase64}, 'INSERT ON rules'),
+    ]) {
+      test('a $carrier the store refuses is tried again at the next refresh '
+          '(${headers.keys.single})', () async {
+        final id = await create();
+        await seed(id);
+        await db.customStatement(
+          'CREATE TRIGGER refuse BEFORE $trigger '
+          "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+        );
+        FetchResponse answer() => fetchResponse(
+          200,
+          body: oneServerLink,
+          headers: headers,
+          etag: '"v1"',
+        );
+        final refresher = refresherWith([answer(), answer()]);
+
+        await refresher.refresh(id);
+        expect((await rulesOf(id)).single.value, 'seed.example.com');
+
+        await db.customStatement('DROP TRIGGER refuse');
+        await refresher.refresh(id);
+        expect(transport.calls.last.etag, isNull);
+        expect(
+          (await rulesOf(id)).map((rule) => rule.value),
+          isNot(contains('seed.example.com')),
+        );
+      });
+    }
+
     test('a store that refuses the write comes back as a failure', () async {
       final id = await create();
       await db.customStatement('DROP TABLE servers');
