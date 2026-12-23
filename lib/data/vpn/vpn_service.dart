@@ -52,6 +52,9 @@ sealed class ConnectFailure {
   /// The session that was running goes on, with its servers and its place as the
   /// stored choice. With none running it fails as any connect does.
   bool get keepsRunningSession => false;
+
+  /// It says why there is no session, which a connected one makes untrue.
+  bool get endsOnceConnected => !keepsRunningSession;
 }
 
 final class NothingSelected extends ConnectFailure {
@@ -188,10 +191,6 @@ final class CoreRefusedStart extends ConnectFailure {
   bool get toldByStatus => true;
 }
 
-/// A start that ended before it connected with nothing gone wrong: the person's
-/// Disconnect, or a start with no press behind it that found the mode changed
-/// from the one it was for. The status reads disconnected.
-final class StartCancelled extends ConnectFailure {
 /// Android restarted the service after the process died and an app's VPN is up:
 /// a restart does not take the VPN from it.
 final class AnotherVpnActive extends ConnectFailure {
@@ -201,6 +200,10 @@ final class AnotherVpnActive extends ConnectFailure {
   bool get toldByStatus => true;
 }
 
+/// A start that ended before it connected with nothing gone wrong: the person's
+/// Disconnect, or a start with no press behind it that found the mode changed
+/// from the one it was for. The status reads disconnected.
+final class StartCancelled extends ConnectFailure {
   const StartCancelled();
 
   @override
@@ -261,6 +264,10 @@ final class SwitchUnconfirmed extends ConnectFailure {
   const SwitchUnconfirmed({this.requestId});
 
   final String? requestId;
+
+  // The session that is up may be the old one or the new.
+  @override
+  bool get endsOnceConnected => false;
 }
 
 /// Another request took over before this switch could confirm its outcome.
@@ -294,6 +301,10 @@ final class ConfigsUnreadable extends ConnectFailure {
 /// session and is gone at the next launch.
 final class SelectionNotSaved extends ConnectFailure {
   const SelectionNotSaved();
+
+  // The session runs on a choice that is still not saved.
+  @override
+  bool get endsOnceConnected => false;
 }
 
 /// Where traffic leaves toward the internet, one family at a time, as the core
@@ -1500,6 +1511,7 @@ ConnectFailure _connectFailureOf(
   'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
   'BUSY' => const TunnelSetupFailed(),
   'SYSTEM_START_CANCELLED' => const StartCancelled(),
+  'ANOTHER_VPN_ACTIVE' => const AnotherVpnActive(),
   _ => const CoreRefusedStart(),
 };
 
@@ -1510,4 +1522,3 @@ final _proxyPortInUseReason = RegExp(
 
 int? _proxyPortFromReason(String reason) =>
     int.tryParse(_proxyPortInUseReason.firstMatch(reason)?.group(1) ?? '');
-  'ANOTHER_VPN_ACTIVE' => const AnotherVpnActive(),

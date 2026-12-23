@@ -178,6 +178,58 @@ void main() {
       );
     });
 
+    testWidgets('says a session lost its tunnel', (tester) async {
+      final vpn = await _pumpShell(tester);
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+
+      vpn.loseTunnel();
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.connectFailure.tunnelLost), findsOneWidget);
+    });
+
+    testWidgets('goes, with those behind it, once a session is connected', (
+      tester,
+    ) async {
+      final vpn = await _pumpShell(tester);
+      vpn.loseTunnel();
+      vpn.loseTunnel();
+      await pumpFrames(tester);
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(find.byType(GlitchToastBehind), findsOneWidget);
+
+      vpn.emit(VpnStatus.connecting);
+      await pumpFrames(tester);
+      expect(find.byType(GlitchToast), findsOneWidget);
+
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+      expect(find.byType(GlitchToast), findsNothing);
+      expect(find.byType(GlitchToastBehind), findsNothing);
+    });
+
+    for (final failure in const [
+      SwitchFailed('A'),
+      SwitchUnconfirmed(),
+      SelectionNotSaved(),
+    ]) {
+      testWidgets('${failure.runtimeType} still stands over a session', (
+        tester,
+      ) async {
+        final vpn = await _pumpShell(tester);
+        connectFailureReporter(tester.element(find.byType(HomeScreen)))(
+          Err(failure),
+        );
+        await pumpFrames(tester);
+
+        vpn.emit(VpnStatus.connected);
+        await pumpFrames(tester);
+
+        expect(find.byType(GlitchToast), findsOneWidget);
+      });
+    }
+
     testWidgets('names Windows where it refused the system proxy', (
       tester,
     ) async {

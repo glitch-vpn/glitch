@@ -131,6 +131,7 @@ class HomeShell extends ConsumerWidget {
     ref.listen(connectionPhaseProvider, (previous, next) {
       if (next == ConnectionPhase.connected &&
           previous != ConnectionPhase.connected) {
+        dismissEndedConnectFailures(context);
         unawaited(offerNotificationRationale(context, ref));
       }
     });
