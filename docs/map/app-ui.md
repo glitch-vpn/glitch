@@ -1198,7 +1198,6 @@ components and the containers, and this file does not repeat them.
   once nothing else is open; an offer that finds a container open waits for the home's `didPopNext`
   (`appRouteObserverProvider`, a navigator observer on the `MaterialApp`). Move applies and refetches; every other way out is Keep.
   The address a move names reaches the widget layer, masked, and in full only on show or copy.
-- Behaviour the design does not draw: `docs/map/platform.md`, *Ported from history*.
 
 ### Home with Play
 

@@ -19,9 +19,6 @@ them. A rule lives in exactly one of these files, or in AGENTS.md when every ses
 `docs/map/areas/<domain>.yaml` places every tracked file in an area of its domain, with the tests and
 the flow sections that show it (`docs/map/areas/README.md`).
 
-What the proprietary app this replaced is still good for: `docs/map/platform.md`, *Ported from
-history*.
-
 ## Contracts between domains
 
 Each names the domains on either side and the file that is the truth; the detail is in the domain
