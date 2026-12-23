@@ -177,8 +177,14 @@ GlitchVpnCore start= auto depend= BFE`, and logs each result. The service's own 
 only after a start with that type, and the kill switch's boot-time filters are handed over from BFE.
 The Start menu item that turns the kill switch off runs `glitch_vpn_core_service.exe repair` as
 administrator. Its name in each installer language is the `KillSwitchOffItem` message.
-The uninstaller runs `glitch_vpn_core_service.exe repair` while the service binary is still
-there, so the kill switch's persistent and boot-time filters do not outlive it. The result is
+The uninstaller stops the hotspot first, while the core still blocks its devices: where the plugin's saved file
+`%LOCALAPPDATA%\glitch_vpn_core\hotspot-saved.bin` is there, it runs `glitch.exe --stop-hotspot` for at most fifteen
+seconds (`docs/map/platform.md`, the hotspot's bullet), logs the result and goes on whatever it was. It asks once more, while
+the file is still there, after it has ended the app. Elevated with another account's credentials it finds no file and
+leaves the hotspot running: the uninstaller has no step that runs as the desktop's user, and the hotspot has no watcher
+of that account's own as the proxy has. Windows' Mobile hotspot settings turn it off. (An update does not do this: the file stays, a
+running hotspot goes on, and the next start of the app adopts it.) Then it runs
+`glitch_vpn_core_service.exe repair` while the service binary is still there, so the kill switch's persistent and boot-time filters do not outlive it. The result is
 logged, and a failing repair does not stop the uninstall. It then ends the app's processes
 by the path they run from: a close request only hides the window to the tray, and the
 process would keep its files. The system proxy's helpers, the same executable, go last in an update and in an
@@ -197,7 +203,8 @@ After the standard question the uninstaller shows a window of its own with one b
 Yes and No: the two windows differ in width, so two presses on one place would answer both. Ticked, it removes
 `Glitch` under `app.glitch.vpn` and `app.glitch.vpn.debug` in the
 running account's `%APPDATA%` and `%LOCALAPPDATA%`, each parent folder only when it is then empty, and
-`HKCU\Software\Glitch` with its `Debug` subkey. The database's key goes with its folder. `HKCU\Software\Glitch` also stays while its `SystemProxy` record does: a portable copy
+`HKCU\Software\Glitch` with its `Debug` subkey, and the folder of the hotspot's saved file once the stop has put the settings back and deleted
+the file; a file still there is the only copy of the person's own name and password, and stays, with the reason in the log. The database's key goes with its folder. `HKCU\Software\Glitch` also stays while its `SystemProxy` record does: a portable copy
 that is connected needs it. A silent uninstall does not ask and keeps everything. An uninstaller elevated with
 another account's credentials resolves those folders to that account, so `desktop_user_is_current.ps1` compares it
 with the owner of the session's desktop shell, and when they differ, or cannot be told apart, nothing is asked and

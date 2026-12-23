@@ -213,6 +213,17 @@ const
   SYSTEM_PROXY_KEY = 'Software\Glitch\SystemProxy';
   SYSTEM_PROXY_SWITCH_PATTERN = '^(\x22[^\x22]*\x22|\S+)\s+--(watch|restore|keep)-system-proxy[-=:\w]*\s*$';
   RESTORE_SYSTEM_PROXY_SWITCH = '--restore-system-proxy';
+  { From windows/runner/hotspot_switch.cpp: kStopHotspotSwitch, and the exit code
+    kHotspotOfAnotherCopy. }
+  STOP_HOTSPOT_SWITCH = '--stop-hotspot';
+  HOTSPOT_OF_ANOTHER_COPY = 3;
+  { RunAppSwitch's own, for a switch that did not end in time. }
+  SWITCH_TIMED_OUT = 258;
+  { SavedStatePath in the core plugin's windows/hotspot.cpp: the person's own
+    Mobile hotspot settings, there from the hotspot's start until its stop has
+    put them back. }
+  HOTSPOT_SAVED_FOLDER = '{localappdata}\glitch_vpn_core';
+  HOTSPOT_SAVED_FILE = '{localappdata}\glitch_vpn_core\hotspot-saved.bin';
 
 var
   { Running in Setup's own session. Kept when a later PrepareToInstall finds the
@@ -222,6 +233,8 @@ var
   AppStarted: Boolean;
   { The person ticked the servers, subscriptions and settings to go too. }
   DeleteUserData: Boolean;
+  { Why the person's own hotspot settings were not put back, for the log. }
+  HotspotNotRestored: String;
 
 // ---------------------------------------------------------------------------
 //  Service helpers
@@ -239,13 +252,19 @@ begin
   StringChangeEx(Result, #$201B, #$201B#$201B, True);
 end;
 
-procedure RunAndLog(const FileName, Params, Description: String);
+{ The exit code, or -1 when it could not start. }
+function RunAndLog(const FileName, Params, Description: String): Integer;
 var
   RC: Integer;
 begin
+  Result := -1;
   if not Exec(FileName, Params, '', SW_HIDE, ewWaitUntilTerminated, RC) then
-    Log(Description + ' could not start: ' + SysErrorMessage(RC))
-  else if RC <> 0 then
+  begin
+    Log(Description + ' could not start: ' + SysErrorMessage(RC));
+    Exit;
+  end;
+  Result := RC;
+  if RC <> 0 then
     Log(Description + ' exited ' + IntToStr(RC))
   else
     Log(Description + ' succeeded');
@@ -342,20 +361,46 @@ begin
   Sleep(1000);
 end;
 
+{ Runs the app's own executable with one of its switches, for fifteen seconds at
+  most. Only this version's is run, from the files Setup installed: an earlier
+  one may not know the switch and would open its window. }
+function RunAppSwitch(const Switch, Description: String): Integer;
+begin
+  Result := RunAndLog(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+    '-NoProfile -NonInteractive -Command "$process = Start-Process -PassThru -FilePath ''' +
+    QuoteForPowerShell(ExpandConstant('{app}\{#MyAppExeName}')) + ''' -ArgumentList ''' +
+    Switch + '''; if (-not $process) { exit 1 }; $null = $process.Handle; ' +
+    'if (-not $process.WaitForExit(15000)) { $process.Kill(); exit ' + IntToStr(SWITCH_TIMED_OUT) + ' }; exit $process.ExitCode"',
+    Description);
+end;
+
+{ The hotspot outlives the app that started it. The stop deletes the saved file
+  once the settings in it are back, so nothing runs when there is none. An
+  uninstaller elevated with another account's credentials finds none in that
+  account and leaves the hotspot as it is. }
+procedure StopHotspot;
+var
+  RC: Integer;
+begin
+  if not FileExists(ExpandConstant(HOTSPOT_SAVED_FILE)) then
+    Exit;
+  RC := RunAppSwitch(STOP_HOTSPOT_SWITCH, 'Stopping the hotspot');
+  case RC of
+    0: HotspotNotRestored := 'the file could not be read';
+    HOTSPOT_OF_ANOTHER_COPY: HotspotNotRestored := 'another copy of {#MyAppName} runs';
+    SWITCH_TIMED_OUT: HotspotNotRestored := 'the stop did not end in time';
+  else
+    HotspotNotRestored := 'the stop failed with ' + IntToStr(RC);
+  end;
+end;
+
 { Windows pointed at a port nobody serves leaves a person without internet. Each
   account's own watcher puts its setting back while the app closes; this does it
   once more for the account that runs Setup, in case its watcher died. A setting
-  of a copy that still runs, a portable one, is left alone. Only this version's
-  executable is run, from the files Setup installed: an earlier one may not know
-  the switch and would open its window. }
+  of a copy that still runs, a portable one, is left alone. }
 procedure RestoreSystemProxy;
 begin
-  RunAndLog(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-    '-NoProfile -NonInteractive -Command "$process = Start-Process -PassThru -FilePath ''' +
-    QuoteForPowerShell(ExpandConstant('{app}\{#MyAppExeName}')) + ''' -ArgumentList ''' +
-    RESTORE_SYSTEM_PROXY_SWITCH + '''; if (-not $process) { exit 1 }; $null = $process.Handle; ' +
-    'if (-not $process.WaitForExit(15000)) { $process.Kill(); exit 1 }; exit $process.ExitCode"',
-    'Restoring the system proxy');
+  RunAppSwitch(RESTORE_SYSTEM_PROXY_SWITCH, 'Restoring the system proxy');
 end;
 
 { The app writes its own Run value, so the installer has none to remove. }
@@ -664,6 +709,12 @@ begin
   RemoveDataFolder(ExpandConstant('{userappdata}'), DATA_COMPANY_FOLDER_DEBUG);
   RemoveDataFolder(ExpandConstant('{localappdata}'), DATA_COMPANY_FOLDER);
   RemoveDataFolder(ExpandConstant('{localappdata}'), DATA_COMPANY_FOLDER_DEBUG);
+  { The only copy of the person's own hotspot name and password: the stop deletes
+    it once they are back, and nothing here does. }
+  if FileExists(ExpandConstant(HOTSPOT_SAVED_FILE)) then
+    Log('Kept the saved hotspot settings, not put back: ' + HotspotNotRestored)
+  else
+    RemoveDir(ExpandConstant(HOTSPOT_SAVED_FOLDER));
   { Still there when a portable copy is connected: it needs the record to put the
     proxy setting back. }
   if RegKeyExists(HKCU, SYSTEM_PROXY_KEY) then
@@ -906,16 +957,20 @@ begin
   end;
 end;
 
-{ Repair runs first, while the service binary is still there. A close request
-  only hides the window to the tray, so the process is ended before the service
-  and the files go, and the Run entry is removed while nothing remains to write it. }
+{ The hotspot stops first, while the core still blocks its devices, and once more
+  when the app has ended, for one the app was starting meanwhile. Repair runs
+  while the service binary is still there. A close request only hides the window to
+  the tray, so the process is ended before the service and the files go, and the
+  Run entry is removed while nothing remains to write it. }
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
   begin
     AskWhetherToDeleteUserData;
+    StopHotspot;
     RepairKillSwitchFilters;
     StopAppProcesses;
+    StopHotspot;
     RestoreSystemProxy;
     RemoveLaunchAtSignIn;
     if IsServiceInstalled then

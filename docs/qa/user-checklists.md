@@ -60,9 +60,10 @@ No item here has been walked yet.
 
 - **Run after changes in:** release, platform
 - **Steps:** Run the installer as an administrator; open a `glitch://` link from a browser; install
-  a newer build over it; uninstall from Settings → Apps.
+  a newer build over it; uninstall from Settings → Apps. On a PC with Wi-Fi, uninstall with the hotspot on.
 - **Look for:** the `GlitchVpnCore` service is running after the install and gone after the removal;
-  the link opens the app; the update keeps the configs; nothing of the app is left in Program Files.
+  the link opens the app; the update keeps the configs; nothing of the app is left in Program Files;
+  the hotspot is off and Windows' Mobile hotspot has its own name and password back.
 
 ### UC-05 The tray, the close button and autostart
 

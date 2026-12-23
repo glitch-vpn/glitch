@@ -33,6 +33,20 @@ enum HotspotReason {
 
 enum HotspotUnavailableReason { noAdapter, hardware, noConnection }
 
+/// Stops the hotspot Glitch started, whether or not the app still runs, and puts
+/// the person's own Mobile hotspot settings back; one Glitch did not start is
+/// left alone. The core is told nothing. False when the hotspot did not stop or
+/// the settings could not be put back.
+Future<bool> stopOwnHotspot([
+  HotspotNative native = const MethodChannelHotspotNative(),
+]) async {
+  final status = await native.invoke('hotspotStatus');
+  if (status == null) return false;
+  if (status['ours'] != true) return true;
+  final stopped = await native.invoke('hotspotStop');
+  return stopped?['running'] == false && stopped?['reason'] == null;
+}
+
 class HotspotStatus {
   const HotspotStatus(this.phase, [this.reason]);
 

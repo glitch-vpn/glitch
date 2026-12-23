@@ -446,6 +446,46 @@ void main() {
     });
   });
 
+  group('an uninstall', () {
+    test('stops the hotspot Glitch left on', () async {
+      native.status = {'state': 'on', 'ours': true};
+
+      expect(await stopOwnHotspot(native), isTrue);
+      expect(native.calls, ['hotspotStatus', 'hotspotStop']);
+    });
+
+    test('puts the settings back when the hotspot is already off', () async {
+      native.status = {'state': 'off', 'ours': true};
+
+      expect(await stopOwnHotspot(native), isTrue);
+      expect(native.calls, contains('hotspotStop'));
+    });
+
+    test('leaves the hotspot of the person running', () async {
+      native.status = {'state': 'on', 'ours': false};
+
+      expect(await stopOwnHotspot(native), isTrue);
+      expect(native.calls, ['hotspotStatus']);
+    });
+
+    test('fails when the settings could not be put back', () async {
+      native.status = {'state': 'on', 'ours': true};
+      native.stopAnswer = {
+        'reason': 'configureFailed',
+        'detail': '',
+        'running': false,
+      };
+
+      expect(await stopOwnHotspot(native), isFalse);
+    });
+
+    test('fails when nothing answers', () async {
+      native.status = null;
+
+      expect(await stopOwnHotspot(native), isFalse);
+    });
+  });
+
   test('a poll that changes nothing does not notify the screens', () async {
     await service.setEnabled(true);
     var notified = 0;

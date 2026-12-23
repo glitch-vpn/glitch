@@ -420,7 +420,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   (`hideWindow`, through `quitWindowHiderProvider`), so the stop runs with no window on screen; it is one
   place for the close button, Alt+F4 and the taskbar alike. The switch stays on so the next start brings it
   back. A process killed outright leaves the hotspot running: the next start adopts it, and until then the
-  core's block holds only while the core lives.
+  core's block holds only while the core lives. The uninstaller stops it with `glitch.exe --stop-hotspot`
+  (`windows/runner/hotspot_switch.cpp`), whether the app runs or not: an engine with no window runs
+  `stopHotspotForUninstall` in `lib/main.dart`, which asks the plugin for the stop a quit makes. While a copy at
+  another path runs in the session, or one with no window yet, the hotspot is taken for that copy's and stays.
 
 ### The system proxy
 

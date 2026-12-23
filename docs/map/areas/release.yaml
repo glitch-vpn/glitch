@@ -33,7 +33,9 @@ areas:
       - installer/**
       - assets/banner.bmp
       - assets/dialog.bmp
-    tests: []
+      - test/tool/installer_test.dart
+    tests:
+      - flutter test test/tool/installer_test.dart
     checks: [AF-11/uninstall, AF-11/update]
     checklists: [UC-03, UC-04]
     risk: high
