@@ -3,15 +3,24 @@ Status: approved 2026-12-01 B-0593
 
 ## What stays on TV
 
-- Sections: Interface (Language, App theme, Reduce motion), Connection (start-up, TLS fingerprint and own traffic),
+- Sections: Interface (Language, App theme, Reduce motion), Connection (start-up, Share HWID with providers, TLS
+  fingerprint and own traffic),
   Routing in Standard (Routing mode, Ads and trackers, Split tunneling, DNS server: presets and one's own
   address, Custom), Announcements (K30's switches; that is the section's name in the app,
   settings.announcementsSection), About (K20's versions, nothing to copy, Collect diagnostics, and the
   licences). In Connection Kill switch cannot be opened on TV
-  (the stick has no ACTION_VPN_SETTINGS); the rest of that section is Advanced.
+  (the stick has no ACTION_VPN_SETTINGS); of the rest of that section, Advanced on the phone, the TV takes HWID and
+  TLS fingerprint.
+- Share HWID with providers (#934, the person, 2026-12-23): K15's row as the phone has it — person_alert, the words, the line «Lets providers
+  enforce device limits», the switch, on by default. The TV sends the value, so it has to be able to stop. It stands after Start
+  automatically and before TLS fingerprint, the phone's order (TV175, TV158). ↑↓ walk the list: Connect on launch, Start
+  automatically, Share HWID with providers, TLS fingerprint, App's own traffic. OK toggles it in place, the focus
+  stays, and there is no toast: the value goes with the next subscription update, not with the connection.
+  Rejected: last in the list — it would part from the phone's order and follow the row the toast's Settings leads to (TV148);
+  an Advanced depth on the TV for one switch.
 - TLS fingerprint (the person's decision, 2026-11-23) is one shared setting, not a choice per provider:
   subscription details on TV do not have it (TV63). The phone's K15 row (shield_lock, «TLS fingerprint», the
-  value on the second line, ›) stands after Start automatically (K51). OK opens the choice in place
+  value on the second line, ›) stands after Share HWID with providers. OK opens the choice in place
   (TV66), as language does (TV24): «From the server» and K15's names at Engine Auto
   (tlsFingerprintsFor('auto'): TV has no Engine row), K16's choice rows, the one in force marked with a radio
   and focused on entry. A list longer than the column runs off the bottom into a fade; the D-pad scrolls.
@@ -19,7 +28,7 @@ Status: approved 2026-12-01 B-0593
   row, as on the desktop — eleven items open on a remote is the same sheet, with no place of its own;
   segments — eleven names do not fit in a row.
 - No proxy mode (the person, 2026-12-22, #34): the TV offers the VPN alone, so Connection has no Connection mode and no
-  Proxy row. It holds Connect on launch and Start automatically (K51), TLS fingerprint, and the app's own traffic (K50):
+  Proxy row. It holds Connect on launch and Start automatically (K51), Share HWID with providers, TLS fingerprint, and the app's own traffic (K50):
   TV158. Why, and what was rejected: K15, «No proxy mode on the TV».
 - Rejected on TV: Mode Advanced and everything in it (rules, Geo files, Ping address, Download updates — all
   of it is typed), scale (TV is fixed, K32), Mimic (it is the phone's app).
