@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/proxy_session.dart';
 import '../../../data/live_session.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
@@ -20,3 +21,9 @@ ProxyStatusLine watchHomeStatusLine(WidgetRef ref, Translations translations) =>
       collecting: ref.watch(homeCollectingProvider),
       reconnecting: ref.watch(linkLostProvider),
     );
+
+/// Whether Home says that the kill switch holds traffic (K15), in whichever
+/// style. It says nothing before the core's first status.
+bool watchHomeKillSwitchHolds(WidgetRef ref) =>
+    !ref.watch(homeCollectingProvider) &&
+    ref.watch(windowsKillSwitchHoldsProvider);
