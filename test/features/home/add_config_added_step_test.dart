@@ -7,12 +7,14 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
+import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -80,6 +82,48 @@ Color? _doneFill(WidgetTester tester) =>
 
 final _windows = TargetPlatformVariant.only(TargetPlatform.windows);
 
+/// Whether an editor holds the focus, which is what raises the keyboard.
+bool get _editorFocused =>
+    FocusManager.instance.primaryFocus?.context
+        ?.findAncestorWidgetOfExactType<EditableText>() !=
+    null;
+
+/// Opens the phone's sheet with a fetch that answers [result] after a while.
+Future<void> _openSheet(WidgetTester tester, FirstFetch result) async {
+  await pumpPanelHost(tester, overrides: [detailsOverride(spellboxDetails())]);
+  final flow = AddConfigFlow(
+    addSubscription: (_, {onCreated, cancelled}) async {
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      return Ok(result);
+    },
+    addConfigs:
+        (_, {wireguardConfigName}) async => const AddConfigOutcome(
+          added: 0,
+          duplicates: 0,
+          rejected: [],
+          unstored: [],
+        ),
+    deleteSubscription: (_) async => const Ok(null),
+    readLink: (text) async => ImportedSubscription(text.trim()),
+  );
+  final host = tester.element(find.byKey(const Key('panel-host-body')));
+  unawaited(showAddConfigPanel(host, flow: flow));
+  await tester.pumpAndSettle();
+}
+
+/// Presses Add and follows the sheet frame by frame until it rests.
+Future<void> _expectNoKeyboardAfterAdd(WidgetTester tester) async {
+  await tester.tap(find.text(_labels.submit));
+  for (var frame = 0; frame < 40; frame++) {
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(tester.testTextInput.isVisible, isFalse, reason: 'frame $frame');
+    expect(_editorFocused, isFalse, reason: 'frame $frame');
+  }
+  await tester.pumpAndSettle();
+}
+
+const _address = 'https://spellbox.io/sub/8f3ac91e2b7d';
+
 /// The colour the frame holds at [at], in logical pixels.
 Future<Color> _paintedAt(WidgetTester tester, Offset at) async {
   final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
@@ -98,6 +142,56 @@ Future<Color> _paintedAt(WidgetTester tester, Offset at) async {
 
 void main() {
   setUpAll(loadAppFonts);
+
+  group('the keyboard after Add on the phone', () {
+    testWidgets('stays down for a pasted link', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async =>
+            call.method == 'Clipboard.getData' ? {'text': _address} : null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await _openSheet(tester, FirstFetchLanded(_summary));
+      await tester.tap(
+        find.text(AppLocale.en.translations.accessibility.paste),
+      );
+      await tester.pumpAndSettle();
+
+      await _expectNoKeyboardAfterAdd(tester);
+      expect(find.text(_labels.done), findsOneWidget);
+    });
+
+    testWidgets('stays down for a link typed with it up', (tester) async {
+      await _openSheet(tester, FirstFetchLanded(_summary));
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.enterText(find.byType(TextField), _address);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      await _expectNoKeyboardAfterAdd(tester);
+      expect(find.text(_labels.done), findsOneWidget);
+    });
+
+    testWidgets('stays down when the first fetch fails', (tester) async {
+      await _openSheet(
+        tester,
+        const FirstFetchFailed(
+          1,
+          FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), _address);
+      await tester.pumpAndSettle();
+
+      await _expectNoKeyboardAfterAdd(tester);
+      expect(find.text(AppLocale.en.translations.home.delete), findsOneWidget);
+    });
+  });
 
   group('the added step in the desktop drawer', () {
     testWidgets('Done paints the kit\'s secondary in each state', (
