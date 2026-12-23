@@ -14,6 +14,12 @@ const playSteps = [
 ];
 
 const playLabels = {
+  LM32: 'Geo files — the open provider\'s files are coming: «Geo files Downloading…» after the traffic, in the date\'s place',
+  LM33: 'Geo files — they did not come: «Not downloaded yet»; Refresh is the provider\'s, beside its name',
+  LM34: 'Geo files, a phone of 360 — they did not come: the bar gives way, the traffic\'s figures stay',
+  LM35: 'Geo files, a phone of 320 at text size 2.0 — they did not come: the note alone in the head, its state under the name; Refresh is beside the provider\'s name',
+  LS15: 'Geo files — the open provider\'s files are coming: «Geo files Downloading…» after the traffic, the dates giving way',
+  LS16: 'Geo files — they did not come: «Not downloaded yet»; Refresh is the provider\'s, beside Auto',
   LM1: 'Not connected — a tap on Play connects to Amsterdam 1 (selected, surface3); a tap on the provider\'s name in the head opens the providers\' sheet; a tap on a row selects the server; a tap on a country in the strip scrolls the list',
   LM2: 'Connecting — the contour and the stop sign are yellow; a tap cancels the attempt (q53, B-0610); nothing moves',
   LM3: 'Connected — the status «Connected», with the time and the traffic at the top; the contour and stop are green, and a tap disconnects; Amsterdam 1 shows «Connected» in place of the protocol',
@@ -61,6 +67,8 @@ const connectStopsFrame = (id) => ({ id, label: playLabels[id], status: 'approve
 const proxyFrame = (id, day = 17) => ({ id, label: playLabels[id], status: `approved 2026-12-${day} #34` });
 // The server changed under a connection that stays up (K9 Switching, flow S step 32, #840).
 const switchFrame = (id) => ({ id, label: playLabels[id], status: 'approved 2026-12-17 #840' });
+// The open provider's geo files still coming (K4 «Geo files of the provider», flow S step 33, #1012).
+const geoFilesFrame = (id) => ({ id, label: playLabels[id], status: 'approved 2026-12-23 #1012' });
 
 XP.flows.L = {
   id: 'L',
@@ -69,11 +77,13 @@ XP.flows.L = {
   note: 'B-0605, approved 2026-12-01 (q54): way 1 — the provider in the head, through a sheet on the phone, a tree of providers on desktop, the search, and the «Lens» button. Phone, desktop Standard, and the tablet in portrait. The decisions and the rejected options are in the K42 rules.',
   steps: playSteps,
   rows: [
-    { name: 'Home with Play · phone', size: '390 × 844', note: 'K42; the list is K33 at phone density.', w: '390px', h: '844px', r: '24px', frames: [...['LM1', 'LM2', 'LM3', 'LM4', 'LM23', 'LM24', 'LM5', 'LM6', 'LM7', 'LM8', 'LM10', 'LM11'].map(playFrame), connectStopsFrame('LM26'), proxyFrame('LM27'), proxyFrame('LM30', 22), switchFrame('LM29')] },
+    { name: 'Home with Play · phone', size: '390 × 844', note: 'K42; the list is K33 at phone density.', w: '390px', h: '844px', r: '24px', frames: [...['LM1', 'LM2', 'LM3', 'LM4', 'LM23', 'LM24', 'LM5', 'LM6', 'LM7', 'LM8', 'LM10', 'LM11'].map(playFrame), connectStopsFrame('LM26'), proxyFrame('LM27'), proxyFrame('LM30', 22), switchFrame('LM29'), geoFilesFrame('LM32'), geoFilesFrame('LM33')] },
     { name: 'Home with Play · phone 360 — provider and search', size: '360 × 780', note: 'K42; the providers\' sheet and the search.', w: '360px', h: '780px', r: '24px', frames: ['LM14', 'LM15', 'LM20', 'LM21', 'LM22'].map(playFrame) },
     { name: 'Home with Play · narrow phone', size: '300 × 640', note: 'K42; Play over the bar.', w: '300px', h: '640px', r: '24px', frames: ['LM9', 'LM25'].map(playFrame) },
     { name: 'Home with Play · small phone, large text', size: '320 × 480', note: 'K42; text size 2.0, #909.', w: '320px', h: '480px', r: '24px', frames: [{ id: 'LM31', label: playLabels.LM31, status: 'approved 2026-12-22 #909' }] },
-    { name: 'Home with Play · desktop Standard', size: '744 × 730', note: 'K42; the list is K33 at pointer density, the providers as a tree.', w: '744px', h: '730px', r: '16px', frames: [...['LS1', 'LS10', 'LS2', 'LS11', 'LS4', 'LS8', 'LS9', 'LS3'].map(playFrame), connectStopsFrame('LS12'), proxyFrame('LS13'), proxyFrame('LS14', 22)] },
+    { name: 'Home with Play · phone 360, geo files', size: '360 × 780', note: 'K42, K4 «Geo files of the provider», #1012.', w: '360px', h: '780px', r: '24px', frames: [geoFilesFrame('LM34')] },
+    { name: 'Home with Play · phone 320, large text, geo files', size: '320 × 640', note: 'K42, K4 «Geo files of the provider», #1012; text size 2.0.', w: '320px', h: '640px', r: '24px', frames: [geoFilesFrame('LM35')] },
+    { name: 'Home with Play · desktop Standard', size: '744 × 730', note: 'K42; the list is K33 at pointer density, the providers as a tree.', w: '744px', h: '730px', r: '16px', frames: [...['LS1', 'LS10', 'LS2', 'LS11', 'LS4', 'LS8', 'LS9', 'LS3'].map(playFrame), connectStopsFrame('LS12'), proxyFrame('LS13'), proxyFrame('LS14', 22), geoFilesFrame('LS15'), geoFilesFrame('LS16')] },
     { name: 'Home with Play · Tablet, portrait', size: '800 × 1280', note: 'K42, K36; full width, at touch density.', w: '800px', h: '1280px', r: '16px', frames: ['LB1'].map(playFrame) },
   ],
 };

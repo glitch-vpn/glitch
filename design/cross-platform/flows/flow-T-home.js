@@ -1,5 +1,5 @@
-// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127, TV172 · Android TV, the shell and Home, Home in Reduce motion: flow T's rows of frames and
-// their labels, drawn by screens/T-tv-home.jsx.
+// Area: tv | TV1–TV7, TV87–TV92, TV114–TV118, TV121–TV124, TV126, TV127, TV172, TV184–TV186 · Android TV, the shell and Home, Home in Reduce motion: flow T's rows of frames and
+// their labels, drawn by screens/T-tv-home.jsx and, for TV184–TV186, screens/S-geo-files.jsx.
 // The strings are the design's documentation.
 
 const labels = {
@@ -27,6 +27,9 @@ const labels = {
   126: 'Power Comet, Home, connecting — D-pad on the button: the comet runs over the light track inside the F1 ring; OK stops the attempt',
   127: 'Back while connecting — as always, up a level: from the mascot the dialog «Exit Glitch?», focus on Cancel; the body «The VPN stays on.» — the attempt goes on without the app; Back = Cancel',
   118: 'Reduce motion, Home, connected, focus in the list on Amsterdam 2 — the shelf collapsed, the mascot with no ring and still; ← from the list — onto the mascot',
+  184: 'Geo files coming, not connected — «Geo files Downloading…» after the traffic in the provider\'s head, the dates giving way; the line takes no focus, and the D-pad stays on the mascot as it comes and goes; OK connects without those rules',
+  185: 'Geo files did not come, connected — «Not downloaded yet»; D-pad: ↓ from the mascot to Auto, → to Update, OK fetches them again and the focus stays on Update',
+  186: 'Geo files are there, connected without the rules — the dates are back; once the remote has been still for a second the toast «Applies on next connection» takes the focus on Reconnect; OK reconnects, Back closes it, and the focus returns to where it was',
   172: 'Amsterdam 3 is selected and the visor shows the loader. The D-pad stays on the row. Left moves to the mascot and OK disconnects.',
 };
 
@@ -41,6 +44,7 @@ const status = {
   TV121: 'approved 2026-12-02 B-0630', TV122: 'approved 2026-12-02 B-0630', TV123: 'approved 2026-12-02 B-0630', TV124: 'approved 2026-12-02 B-0630',
   TV126: 'approved 2026-12-03 B-0610', TV127: 'approved 2026-12-03 B-0610',
   TV172: 'approved 2026-12-17 #840',
+  TV184: 'approved 2026-12-23 #1012', TV185: 'approved 2026-12-23 #1012', TV186: 'approved 2026-12-23 #1012',
 };
 
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
@@ -52,4 +56,5 @@ XP.flows.T.rows.push(
   { name: 'Android TV · Home, connection lost', size: '960 × 540', note: 'K9 «Reconnecting», B-0630, a proposal: the mascot and Power Comet in the connecting look, moving and still.', w: '960px', h: '540px', r: '0px', frames: [121, 122, 123, 124].map(frame) },
   { name: 'Android TV · Home, Connect while connecting', size: '960 × 540', note: 'K9, K32, B-0610, approved 2026-12-03 (q82): OK on Connect stops the attempt; Back goes up a level, as always. The mascot in focus while connecting is TV3, with Reduce motion TV115, Power Comet with it TV88.', w: '960px', h: '540px', r: '0px', frames: [126, 127].map(frame) },
   { name: 'Android TV · Home, another server under a connection that stays up', size: '960 × 540', note: 'K9 «Switching», K33, #840, approved 2026-12-17: flow S step 32.', w: '960px', h: '540px', r: '0px', frames: [172].map(frame) },
+  { name: 'Android TV · Home, a provider\'s geo files still coming', size: '960 × 540', note: 'K4 «Geo files of the provider», K33, K35, #1012: flow S step 33.', w: '960px', h: '540px', r: '0px', frames: [184, 185, 186].map(frame) },
 );

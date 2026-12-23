@@ -20,6 +20,55 @@
   «expires in X days». With more than a week — the reset date. With no reset date — the expiry again.
   With unlimited traffic — only the expiry.
 
+## Geo files of the provider
+
+- Approved 2026-12-23, #1012. A provider's rules may need geo files that come only after its subscription: a second to a minute, or not at all.
+  Until they are here the provider's line says so where its date stands: «Geo files» in strong-muted and, 8 after it,
+  «Downloading…» in muted-fg (SM64, SM65, SS49). The date gives way, the traffic stays, the line keeps its height, and
+  Connect stays as it is: a press connects without those rules.
+- The other Homes say it the same way, at the provider's own line: after the traffic in the open provider's head on Home with
+  Play (LM32, LS15), the tablet (TB47) and the TV (TV184), and in the group's header of the table, in the count's place (SP35).
+  Each has the provider's Refresh beside it. While another provider is open the head is that one's: on the desktop List the bar at
+  the bottom says it then, and elsewhere the line waits in its own provider's head, the one Home opens on.
+- It did not come — «Not downloaded yet» in danger-fg, and Refresh, which on Button stands after the words (SM66, SS50, LM33,
+  LS16, SP36, TB48, TV185). Refresh is the provider's own: it updates the subscription and fetches the files again, and the words
+  are «Downloading…» at once. The reason stands with the rules in Settings (K16). On the phone the note is one target of 48 with
+  the Refresh in it.
+- They came — the date comes back. A session begun without the rules gets the toast «Applies on next connection» with
+  Reconnect (SM73, SS55, TB49, TV186), K16's and once for all that waited; with no session nothing more is said.
+- A remote: the line takes no focus, and the D-pad stays where it is as the line comes, changes and goes. Refresh is the Update
+  beside Auto: ↓ from the shelf to Auto, → to Update (TV185); OK leaves the focus on it. Only the toast takes the
+  focus, by K35's rules for one that comes late: once the remote has been still for a second, not over a dialog, a menu or the
+  typing overlay, and OK or Back returns the focus to where it was taken from.
+- Connect raises no toast about them, neither while they come nor after they did not: the line has said it before the press and
+  goes on saying it. «Couldn't prepare the geo databases. Check your settings» stays for what Home does not say: a rule of the
+  user's own left out, whose row in Settings says why (K16), and files that are here and cannot be read. Rejected: the toast
+  beside the line — one thing said twice, and in Settings there is nothing to change; no toast at all — a rule of the
+  user's own would be left out in silence.
+- Shown only when a rule waits for a file that is not on the device. A newer copy of a file that is here comes silently, so a
+  usual refresh shows nothing, and the line changes once in a provider's life.
+- Whose files: the provider in use, since a provider's rules hold on its own servers only. Under Auto across providers
+  the note leads with the provider's name; with several waiting it names one that did not come first, then the ones coming,
+  one at a time.
+- A line that is not there — a provider with neither traffic nor a date, or Auto across providers before it connects: on the
+  phone the note stands over the server's button, 8 above it, in room that is empty (SM67), and nothing moves. Where the status
+  over it leaves less than 32, on a short screen or at a large text size, the note is a line of the column, and what is above
+  scrolls.
+- Held back — the kill switch holds, or downloads wait for the VPN: «Not downloaded yet» in muted-fg with Refresh.
+- The words change with a fade of 200 ms; with Reduce motion at once. A screen reader hears each state once.
+- Not enough width: the note is longer than the date, and its words are never cut. On Button the bar gets shorter; where it
+  would fall under 48 it goes, and the figures stay at the left edge (SM74, 360 wide). Where the figures do not fit beside the
+  note either — a phone of 320, a large text size — the note takes a line of its own under the traffic, 4 below, at the left
+  edge, and the bar is back; a note longer than that line puts the state under the name, Refresh with it (SM75). In the head of
+  List the bar goes first (LM34), then the traffic whole, since the head has one line of facts, then the state goes under the
+  name (LM35).
+- Rejected: the note under Connect's status — it reads as the state of the connection, takes the session's traffic away on the
+  phone, and the kill switch's line wants the same place. A toast that stays for the wait — it covers the header for up to a
+  minute, needs a fourth kind of toast, and after a failure leaves nothing on Home. A bar with megabytes, as in Settings —
+  beside the traffic bar it reads as traffic. A loader on the bell — it does not say for whom. Connect waiting for the files — a
+  provider whose file never comes would keep the person without the VPN. An ellipsis on a narrow phone — it cuts the one word
+  that tells coming from not here.
+
 ## Dates and colours
 
 - Reset and expiry dates: DD.MM in this year; MM.YYYY in the next; HH:MM today. The device's

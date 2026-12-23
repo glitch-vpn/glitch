@@ -50,6 +50,8 @@ Status: approved 2026-12-01 B-0477
   every subscription, as on the phone (K10, K11): the indicator circle above the list, under the head. An empty
   Home (K3): the mascot at 60% and not pressable, the empty state with «Add configuration» in main, no shelf
   (TB9).
+- The provider's geo files still coming, or not here (#1012): K4's note after the traffic in the open provider's head, the
+  dates giving way (TB47, TB48); Update beside the name fetches them again (K4 «Geo files of the provider», TB49).
 
 ## Search (TB42, TB43)
 

@@ -16,6 +16,7 @@
     "flows/flow-S-steps-kill-switch.js",
     "flows/flow-S-steps-proxy.js",
     "flows/flow-S-steps-switch.js",
+    "flows/flow-S-steps-geo-files.js",
     "flows/flow-N.js",
     "flows/flow-N-steps-1-12.js",
     "flows/flow-N-steps-13-43.js",
@@ -299,6 +300,7 @@
         "cards/K42-play-home-pages.jsx",
         "cards/K43-home-style.jsx",
         "screens/L-play-home.jsx",
+        "screens/S-geo-files.jsx",
         "cards/K45-permissions.jsx",
         "cards/K47-app-update.jsx",
         "cards/K51-autostart.jsx"
@@ -717,6 +719,7 @@
         "screens/T-tv-focus.jsx",
         "cards/K42-play-home.jsx",
         "cards/K43-home-style.jsx",
+        "screens/S-geo-files.jsx",
         "data/notify-history-samples.js",
         "cards/K46-notification-history.jsx",
         "screens/U-tv-history.jsx",
@@ -805,6 +808,7 @@
         "cards/K24-inspector-recording.jsx",
         "cards/K42-play-home.jsx",
         "cards/K43-home-style.jsx",
+        "screens/S-geo-files.jsx",
         "cards/K45-permissions.jsx",
         "cards/K51-autostart.jsx",
         "screens/G-autostart.jsx"
