@@ -65,11 +65,10 @@ class QuickTileService : TileService() {
         correctedAt = null
         val publication = QuickActions.publication(this)
         val phase = QuickActions.phase
-        val appRuns = QuickActions.appRuns
         val decided = when {
-            corrected && untoldAtStart -> QuickActionsPolicy.pressUntold(publication, phase, appRuns)
-            corrected -> QuickActionsPolicy.pressOn(shownAtStart, publication, phase, appRuns)
-            else -> QuickActionsPolicy.pressOn(lastDrawn, publication, phase, appRuns)
+            corrected && untoldAtStart -> QuickActionsPolicy.pressUntold(publication, phase)
+            corrected -> QuickActionsPolicy.pressOn(shownAtStart, publication, phase)
+            else -> QuickActionsPolicy.pressOn(lastDrawn, publication, phase)
         }
         if (decided == Press.Nothing) {
             lastDrawn = null
@@ -87,7 +86,6 @@ class QuickTileService : TileService() {
             wantConnect,
             QuickActions.publication(this),
             QuickActions.phase,
-            QuickActions.appRuns,
         )
         QuickActions.perform(this, press, ::openApp)
     }

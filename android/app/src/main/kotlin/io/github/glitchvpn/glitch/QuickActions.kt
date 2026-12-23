@@ -109,9 +109,6 @@ object QuickActions {
         }
     }
 
-    /** Whether this process has the interface's engine. */
-    val appRuns: Boolean get() = dartChannel != null
-
     private fun stopUnderWay(context: Context) = QuickActionsPolicy.stopUnderWay(publication(context), phase)
 
     /** Hands the running app a press made while the session is being ended. False when it is not for the app. */
@@ -234,7 +231,7 @@ object QuickActions {
     /** What the launcher's shortcut asked for when it was drawn; the tunnel may have changed since. */
     fun runShortcut(context: Context, wantConnect: Boolean) {
         if (disguised(context)) return
-        val press = QuickActionsPolicy.requested(wantConnect, publication(context), phase, appRuns)
+        val press = QuickActionsPolicy.requested(wantConnect, publication(context), phase)
         perform(context, press, context::startActivity)
         refresh(context)
     }
