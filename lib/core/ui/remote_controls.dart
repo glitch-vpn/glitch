@@ -6,8 +6,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-/// What a remote needs of a shared widget, in the two things it does there:
-/// stands on a control, and types a field. A shared widget takes a
+/// What a remote needs of a shared widget, in the things it does there: stands
+/// on a control, walks two that stand side by side, and types a field. A shared widget takes a
 /// [RemoteControls] as an optional parameter and draws as on a pointer when it
 /// is null; the television's screen supplies the implementation
 /// (`TvRemoteControls`), so the widget never imports television code or asks
@@ -29,6 +29,10 @@ abstract interface class RemoteControls {
     FocusNode? focusNode,
     KeyEventResult Function(KeyEvent event)? onKeyEvent,
   });
+
+  /// Lets ← and → walk between the two controls of [pair], which stand side by
+  /// side in a column the D-pad otherwise walks up and down.
+  Widget sideways(Widget pair);
 
   /// Types a field's value on the remote: shows [initialText] under [label] and
   /// hands what is typed to [commit] until it writes or is cancelled. Answers
