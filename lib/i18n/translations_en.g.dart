@@ -759,9 +759,6 @@ class Translations$serverSelection$en {
 	/// en: 'Favourites'
 	String get favourites => 'Favourites';
 
-	/// en: 'No favourites'
-	String get noFavourites => 'No favourites';
-
 	/// en: 'No servers found'
 	String get noResults => 'No servers found';
 
@@ -4680,7 +4677,6 @@ extension on Translations {
 			'subscription.resetsOn' => ({required Object date}) => 'resets on: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Updated at ${date}',
 			'serverSelection.favourites' => 'Favourites',
-			'serverSelection.noFavourites' => 'No favourites',
 			'serverSelection.noResults' => 'No servers found',
 			'serverSelection.serverMenu.addFavourite' => 'Add to favourites',
 			'serverSelection.serverMenu.removeFavourite' => 'Remove from favourites',
@@ -4972,9 +4968,9 @@ extension on Translations {
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
+			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Can\'t be checked',
 			'settings.autostart.on' => 'On',
 			'settings.autostart.off' => 'Off',

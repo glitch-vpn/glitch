@@ -7,8 +7,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
-import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/features/home/presentation/tv/tv_server_list.dart';
 import 'package:glitch/features/home/presentation/pool_pane_head.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -38,12 +38,45 @@ List<ProviderWithServers> _withFavourites(Set<int> ids) => [
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('the last favourite unmarked leaves the focus on Favourites', (
+  testWidgets(
+    'the last star stays in reach until the remote leaves Favourites',
+    (tester) async {
+      final groups =
+          StreamController<List<ProviderWithServers>>()
+            ..add(_withFavourites({12}));
+      addTearDown(groups.close);
+      await pumpHomeOver(
+        tester,
+        subscriptions: const {},
+        groupsStream: groups.stream,
+      );
+      await pressKeys(tester, [_right, _left]);
+      await settleTv(tester);
+      await pressKeys(tester, [_down, _right]);
+      expect(
+        focusedSpot(),
+        const TvSpot(TvZone.favourite, 12).toString(),
+        reason: 'the D-pad stands on the star of the one favourite',
+      );
+
+      groups.add(_withFavourites({}));
+      await settleTv(tester);
+
+      expect(focusedSpot(), const TvSpot(TvZone.favourite, 12).toString());
+      await pressBack(tester);
+      await pressKeys(tester, [_left]);
+      await settleTv(tester);
+      expect(find.text(_labels.serverSelection.favourites), findsNothing);
+      expect(focusedSpot(), const TvSpot(TvZone.tile, 'auto').toString());
+    },
+  );
+
+  testWidgets('outlined rows cannot offer a Favourites balancer on TV', (
     tester,
   ) async {
     final groups =
         StreamController<List<ProviderWithServers>>()
-          ..add(_withFavourites({12}));
+          ..add(_withFavourites({12, 15}));
     addTearDown(groups.close);
     await pumpHomeOver(
       tester,
@@ -52,21 +85,14 @@ void main() {
     );
     await pressKeys(tester, [_right, _left]);
     await settleTv(tester);
-    await pressKeys(tester, [_down, _right]);
-    expect(
-      focusedSpot(),
-      const TvSpot(TvZone.favourite, 12).toString(),
-      reason: 'the D-pad stands on the star of the one favourite',
-    );
-
+    expect(find.byType(TvAutoRow), findsOneWidget);
+    groups.add(_withFavourites({12}));
+    await settleTv(tester);
+    expect(find.text('Frankfurt 1'), findsOneWidget);
+    expect(find.byType(TvAutoRow), findsNothing);
     groups.add(_withFavourites({}));
     await settleTv(tester);
-
-    expect(
-      focusedSpot(),
-      const TvSpot(TvZone.tile, GroupKey.favourites).toString(),
-    );
-    expect(find.text(_labels.serverSelection.noFavourites), findsNWidgets(2));
+    expect(find.byType(TvAutoRow), findsNothing);
   });
 
   testWidgets('a cold start draws no open tile before the groups arrive', (
@@ -77,7 +103,7 @@ void main() {
     await pumpHomeOver(tester, selection: null, groupsStream: groups.stream);
 
     expect(find.byType(PoolPaneHead), findsNothing);
-    expect(find.text(_labels.serverSelection.noFavourites), findsNothing);
+    expect(find.text(_labels.serverSelection.favourites), findsNothing);
 
     groups.add(homeGroups());
     await settleTv(tester);

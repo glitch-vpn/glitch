@@ -142,7 +142,16 @@ Map<int, SubscriptionWithProvider> _subscriptionsFor({required bool summary}) =>
     };
 
 final _providerGroups = [
-  _groups[0],
+  ProviderWithServers(
+    provider: manualProvider,
+    servers: [
+      for (final server in _groups.first.servers)
+        server.copyWith(
+          favourite: server.id < 14,
+          lastPingMs: Value(server.id == 10 ? 24 : 87),
+        ),
+    ],
+  ),
   ProviderWithServers(
     provider: _example.copyWith(lastUsedAt: Value(DateTime(2026, 8, 25))),
     servers: _groups[1].servers,
@@ -173,7 +182,7 @@ void main() {
             overrides: [
               ...homeOverrides(
                 vpn: FakeVpnService(),
-                groups: _providerGroups,
+                groups: subject == 'providers' ? _providerGroups : _groups,
                 subscriptions: _subscriptionsFor(summary: servers),
               ),
               homeControllerProvider.overrideWith(

@@ -20,7 +20,6 @@ import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/pinned_edges_layout.dart';
 import '../../../core/ui/store_failure_card.dart';
-import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/live_node.dart';
@@ -84,7 +83,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
 
   @override
   Widget build(BuildContext context) {
-    final groups = ref.watch(serverGroupsProvider(byLastUse: true));
+    final groups = watchGroups();
 
     if (groups case AsyncValue(:final error?)) {
       return Center(child: StoreFailureCard(error: error));
@@ -275,7 +274,7 @@ class _PlayPage extends ConsumerWidget {
               padding: EdgeInsets.only(
                 bottom: BottomBarPlayScope.clearanceOf(context),
               ),
-              child: EmptyPoolBody(group: group),
+              child: const EmptyPoolBody(),
             ),
           ),
         ],

@@ -514,8 +514,7 @@ class AutoChoiceRow extends StatelessWidget {
 }
 
 /// K10's Favourites: `star` centred in the lead column, the count and the best
-/// ping, and the chevron that opens them. With none it holds its place and
-/// takes no press.
+/// ping, and the chevron that opens them.
 class FavouritesChoiceRow extends StatelessWidget {
   const FavouritesChoiceRow({
     required this.title,

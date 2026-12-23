@@ -310,7 +310,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   provider's row is while its Auto is; a server picked here also selects this row. Show Favourites from the first
   star and while open, chosen or in use by the session. Show My servers from the first server and
   while open or offering Undo. If an open or focused group disappears, return to Auto.
-  In the picker and table, focus search when no Auto row remains. Favourites needs at least two
+  In the picker and table, only the desktop focuses search when Auto has no row. Favourites needs at least two
   marked servers for Auto. An outlined star keeps its row only while the server still exists.
   **Provider:** ⋮ at the left (the provider's F18 options; for My own
   servers, the options of one's own configs), the name over the meta, the provider's best ping,

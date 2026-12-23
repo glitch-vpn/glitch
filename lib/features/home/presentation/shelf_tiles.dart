@@ -366,12 +366,7 @@ ShelfTile _groupTile(
   final provider = group.provider;
   final fact = switch (group.kind) {
     ServerGroupKind.favourites => (
-      text:
-          group.members.isEmpty
-              ? translations.serverSelection.noFavourites
-              : translations.serverSelection.serverCount(
-                n: group.members.length,
-              ),
+      text: translations.serverSelection.serverCount(n: group.members.length),
       tone: DeadlineTone.calm,
     ),
     ServerGroupKind.subscription || ServerGroupKind.user => providerFactText(
@@ -399,7 +394,7 @@ ShelfTile _groupTile(
         (provider == null || !providerHasDefaultManualName(provider)),
     meta: fact.text,
     metaColor: deadlineToneColor(colors, fact.tone),
-    pingMilliseconds: bestPingOf(group.servers),
+    pingMilliseconds: bestPingOf(group.poolServers),
     chosen: chosen,
     menuItems:
         provider == null || provider.kind != ProviderKind.subscription

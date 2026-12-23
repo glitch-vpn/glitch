@@ -153,7 +153,7 @@ class _AddServersBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final tokens = context.tokens;
-    final groups = ref.watch(configGroupsProvider).value ?? const [];
+    final groups = ref.watch(listedProvidersProvider) ?? const [];
     final hasCamera = context.shellMode.hasCamera;
 
     return Column(

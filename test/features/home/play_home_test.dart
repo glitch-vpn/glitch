@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -10,6 +12,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/home_style.dart';
 import 'package:glitch/app/shell/bottom_bar.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
 import 'package:glitch/app/shell/play_bar.dart';
@@ -25,9 +28,12 @@ import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glyph_slot.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/play_button.dart';
+import 'package:glitch/core/ui/selectable_button_semantics.dart';
 import 'package:glitch/core/ui/server_row_actions.dart';
-import 'package:glitch/data/db/tables.dart' show NoticeKind;
+import 'package:glitch/data/db/tables.dart' show HomeStyle, NoticeKind;
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/open_provider_tile.dart';
 import 'package:glitch/features/home/presentation/play_home_desktop.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/features/home/presentation/pool_pane_head.dart';
@@ -41,7 +47,7 @@ import '../../support/home_harness.dart' show inMemoryStore;
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
 import '../../support/seed_servers.dart';
-import '../../support/tv_harness.dart' show homeGroups;
+import '../../support/tv_harness.dart' show homeGroups, pumpHomeOver;
 
 // K42's Home: what Play does, what the page lists and how it
 // answers a tap. The goldens hold how it looks.
@@ -478,6 +484,42 @@ void main() {
         ),
         findsNothing,
       );
+    });
+
+    testWidgets('a removed provider gives Auto the keyboard and the list', (
+      tester,
+    ) async {
+      final stream =
+          StreamController<List<ProviderWithServers>>()..add(homeGroups());
+      addTearDown(stream.close);
+      await pumpHomeOver(
+        tester,
+        mode: ShellMode.desktopSimple,
+        groupsStream: stream.stream,
+        root: const HomeShell(animate: false),
+        extraOverrides: [homeStyleProvider.overrideWithValue(HomeStyle.list)],
+      );
+      final row = find.text('SecureNet VPN');
+      await tester.tap(row);
+      await pumpFrames(tester);
+      Focus.of(tester.element(row.first)).requestFocus();
+      await tester.pump();
+      expect(Focus.of(tester.element(row.first)).hasFocus, isTrue);
+      stream.add([homeGroups().first, homeGroups().last]);
+      await pumpFrames(tester);
+      final auto = tester.element(
+        find
+            .descendant(
+              of: find.byType(SelectableButtonSemantics),
+              matching: find.text('Auto'),
+            )
+            .first,
+      );
+      expect(
+        ProviderScope.containerOf(auto).read(openProviderTileProvider),
+        'auto',
+      );
+      expect(Focus.of(auto).hasFocus, isTrue);
     });
 
     testWidgets('the open provider holds its countries in the tree', (

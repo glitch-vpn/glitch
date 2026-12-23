@@ -360,7 +360,7 @@ void main() {
     await pumpFrames(tester, frames: 12);
   });
 
-  // TV57: SecureNet deleted, the ring on the tile that took its place.
+  // TV57: SecureNet deleted, Auto open and focused.
   // Design golden: TV57 goldens/tv_home_tv57
   _frames('tv57', 'a provider deleted', (tester, variant) async {
     CountingRefresh.reset();

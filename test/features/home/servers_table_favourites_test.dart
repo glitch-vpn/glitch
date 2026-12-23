@@ -415,19 +415,36 @@ void main() {
       ]);
     });
 
-    testWidgets('stays with no favourites: the head alone, no pulse', (
+    testWidgets('deleting the last outlined server removes its head', (
       tester,
     ) async {
-      final store = await _store();
-      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
-
-      expect(find.text(_labels.serverSelection.favourites), findsOneWidget);
-      expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
-      expect(find.byTooltip(_labels.serverSelection.pingAll), findsOneWidget);
-
-      await tester.tap(find.text(_labels.serverSelection.noFavourites));
+      final store = await _store(favourites: ['Alpha']);
+      final live = await _pumpLive(tester, store);
+      await tester.tap(favouriteStarIn(_line('Alpha').first));
       await pumpFrames(tester);
-      expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
+      await live.push(tester);
+      expect(_line('Alpha'), findsNWidgets(2));
+      await (store.db.delete(store.db.servers)
+        ..where((row) => row.name.equals('Alpha'))).go();
+      await live.push(tester);
+      expect(_line('Alpha'), findsNothing);
+      expect(find.text(_labels.serverSelection.favourites), findsNothing);
+    });
+
+    testWidgets('omits the head until the first star', (tester) async {
+      final store = await _store();
+      final live = await _pumpLive(tester, store);
+      expect(find.text(_labels.serverSelection.favourites), findsNothing);
+      expect(find.byTooltip(_labels.serverSelection.pingAll), findsOneWidget);
+      await hoverOver(tester, find.text('Beta'));
+      await tester.tap(favouriteStarIn(_line('Beta')));
+      await pumpFrames(tester);
+      await live.push(tester);
+      expect(find.text(_labels.serverSelection.favourites), findsOneWidget);
+      expect(_line('Beta'), findsOneWidget);
+      await tester.tap(find.text(_labels.serverSelection.favourites));
+      await pumpFrames(tester);
+      expect(_line('Beta'), findsNWidgets(2));
     });
 
     testWidgets(
@@ -487,11 +504,9 @@ void main() {
       await live.push(tester);
       await tester.tap(find.text(_labels.serverSelection.favourites));
       await pumpFrames(tester);
-      await tester.tap(find.text(_labels.serverSelection.favourites));
-      await pumpFrames(tester);
 
       expect(_line('Beta'), findsOneWidget);
-      expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
+      expect(find.text(_labels.serverSelection.favourites), findsNothing);
     });
   });
 }

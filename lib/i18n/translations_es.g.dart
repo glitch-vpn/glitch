@@ -430,7 +430,6 @@ class _Translations$serverSelection$es extends Translations$serverSelection$en {
 
 	// Translations
 	@override String get favourites => 'Favoritos';
-	@override String get noFavourites => 'Sin favoritos';
 	@override String get noResults => 'No se encontraron servidores';
 	@override late final _Translations$serverSelection$serverMenu$es serverMenu = _Translations$serverSelection$serverMenu$es._(_root);
 	@override String get update => 'Actualizar';
@@ -2865,7 +2864,6 @@ extension on TranslationsEs {
 			'subscription.resetsOn' => ({required Object date}) => 'se restablece: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Actualizado el ${date}',
 			'serverSelection.favourites' => 'Favoritos',
-			'serverSelection.noFavourites' => 'Sin favoritos',
 			'serverSelection.noResults' => 'No se encontraron servidores',
 			'serverSelection.serverMenu.addFavourite' => 'Añadir a favoritos',
 			'serverSelection.serverMenu.removeFavourite' => 'Quitar de favoritos',
@@ -3157,9 +3155,9 @@ extension on TranslationsEs {
 			'settings.autostart.batteryUsage.unrestricted' => 'Sin restricciones',
 			'settings.autostart.batteryUsage.optimized' => 'Optimizado',
 			'settings.autostart.batteryUsage.restricted' => 'Restringido',
+			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
 			'settings.autostart.unreadable' => 'No se puede comprobar',
 			'settings.autostart.on' => 'Activado',
 			'settings.autostart.off' => 'Desactivado',

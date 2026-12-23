@@ -15,6 +15,7 @@ import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
@@ -97,7 +98,10 @@ void main() {
       subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
       preferencesProvider.overrideWith((ref) => stream.stream),
       configGroupsProvider.overrideWith(
-        (ref) => Stream.value(sampleProviders()),
+        (ref) => Stream.value([
+          ProviderWithServers(provider: manualProvider, servers: const []),
+          ...sampleProviders(),
+        ]),
       ),
       settingsRepositoryProvider.overrideWithValue(settings),
     ];
@@ -191,6 +195,7 @@ void main() {
           findsOneWidget,
         );
         expect(choices, findsNothing);
+        expect(find.text(_labels.serverSelection.myOwnServers), findsNothing);
 
         await tester.tap(_provider.last);
         await pumpFrames(tester);

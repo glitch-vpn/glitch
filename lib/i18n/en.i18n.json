@@ -298,7 +298,6 @@
   },
   "serverSelection": {
     "favourites": "Favourites",
-    "noFavourites": "No favourites",
     "noResults": "No servers found",
     "serverMenu": {
       "addFavourite": "Add to favourites",

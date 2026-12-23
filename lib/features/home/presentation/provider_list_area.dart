@@ -71,7 +71,7 @@ class ProviderListArea extends ConsumerWidget {
         onRefresh: handlers.refreshEverySubscription,
         child: Padding(
           padding: EdgeInsets.only(bottom: bottomRoom),
-          child: EmptyPoolBody(group: group),
+          child: const EmptyPoolBody(),
         ),
       );
     }

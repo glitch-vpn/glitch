@@ -4885,8 +4885,6 @@ void main() {
     }
 
     test('put the last used first and the never used last', () async {
-      final manual =
-          await container.read(configRepositoryProvider).manualProviderId();
       final older = await _insertSubscription(
         db,
         name: 'Older',
@@ -4899,7 +4897,7 @@ void main() {
         lastUsedAt: DateTime.utc(2026, 9, 2),
       );
 
-      expect(await idsOf(container), [newer.id, older.id, manual, unused.id]);
+      expect(await idsOf(container), [newer.id, older.id, unused.id]);
     });
 
     test('move the group of a picked server to the top', () async {

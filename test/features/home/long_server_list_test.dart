@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
@@ -129,9 +130,9 @@ void main() {
           ],
         ),
       );
-      expect(find.text('Favourites'), findsOneWidget);
+      expect(find.byType(ProviderChoiceRow), findsOneWidget);
       await _search(tester);
-      expect(find.text('Favourites'), findsNothing);
+      expect(find.byType(ProviderChoiceRow), findsNothing);
       _expectInView(tester);
       expect(find.text('n3999'), findsNothing);
       await _scrollToEnd(tester);

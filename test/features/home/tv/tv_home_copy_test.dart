@@ -24,7 +24,9 @@ final _labels = AppLocale.en.translations;
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('an empty Favourites is one line saying so', (tester) async {
+  testWidgets('the shelf omits Favourites before the first star', (
+    tester,
+  ) async {
     await pumpHomeOver(
       tester,
       groups: [
@@ -41,34 +43,9 @@ void main() {
     await pressKeys(tester, [_right, _left]);
     await settleTv(tester);
 
-    // The tile's meta and the list's line.
-    expect(find.text(_labels.serverSelection.noFavourites), findsNWidgets(2));
+    expect(find.text(_labels.serverSelection.favourites), findsNothing);
+    expect(find.text(_labels.serverSelection.serverCount(n: 0)), findsNothing);
   });
-
-  testWidgets(
-    'an empty Favourites tile reads No favourites, not a zero count',
-    (tester) async {
-      await pumpHomeOver(
-        tester,
-        groups: [
-          ProviderWithServers(
-            provider: homeGroups().first.provider,
-            servers: [
-              for (final server in exampleServers())
-                server.copyWith(favourite: false),
-            ],
-          ),
-        ],
-        subscriptions: const {},
-      );
-
-      expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
-      expect(
-        find.text(_labels.serverSelection.serverCount(n: 0)),
-        findsNothing,
-      );
-    },
-  );
 
   for (final count in [1, 30]) {
     testWidgets('Auto names a pool of $count as the plural says', (

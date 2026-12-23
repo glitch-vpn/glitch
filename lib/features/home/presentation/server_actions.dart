@@ -106,12 +106,15 @@ Future<bool> deleteServer(
   final translations = context.t;
   final toasts = GlitchToastMessenger.maybeOf(context);
   final report = repositoryFailureReporter(context);
+  final undo = ref.read(serverUndoProvider.notifier);
   final name = serverDisplayName(server);
   if (!await confirmDelete(context, name, provider: false)) return false;
 
+  final release = undoable && toasts != null ? undo.hold() : null;
   final result = await controller.deleteServer(server.id);
   switch (result) {
     case Err():
+      release?.call();
       report(result);
       return false;
     case Ok(value: final deleted):
@@ -120,7 +123,16 @@ Future<bool> deleteServer(
           type: GlitchToastType.success,
           message: translations.home.deleteServer.message,
           actionLabel: translations.home.deleteServer.undo,
-          onAction: () async => report(await controller.restoreServer(deleted)),
+          onDiscard: release,
+          onAction: () async {
+            try {
+              final restored = await controller.restoreServer(deleted);
+              report(restored);
+              if (restored case Ok()) await undo.untilListed(deleted);
+            } finally {
+              release?.call();
+            }
+          },
         );
       }
       return true;

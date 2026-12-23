@@ -29,7 +29,7 @@ import '../support/link_verdicts.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
-// The phone's favourites as flow S draws them: the Favourites row (SM3, SM18),
+// The phone's favourites as flow S draws them: the first star and the list without it (SM3, SM18),
 // the opened list (SM14), an own server's options by a long press (SM23, SS16),
 // a subscription's options (AM13, AS11), one server's ping (SM16) and the list
 // after its last star was removed (SM17).
@@ -461,7 +461,7 @@ void main() {
 
       // Design golden: SS13 goldens/server_favourites_empty_simple
       // Design golden: SM18 goldens/server_favourites_empty_mobile
-      testWidgets(label('no favourites'), (tester) async {
+      testWidgets(label('after leaving Favourites'), (tester) async {
         await frame(
           tester,
           'empty',

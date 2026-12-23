@@ -687,7 +687,12 @@ A group (`ServerGroup`, `server_group.dart`) is the one type the interface reads
 group, the user's own «Мои серверы», the built-in Favourites), and members that are its own servers or references
 to servers another group owns. Favourites is the group of references, read through `ReferenceMembership` from
 the server's favourite mark (the settle, the pool and the list all read it there). `serverGroupsProvider` lists
-Favourites straight after Auto across all, always, empty when nothing is starred, then the providers' groups in order.
+Favourites after Auto across all from the first star and while open, chosen or in use by the session.
+My servers appears from the first server and stays while open or offering Undo. Subscriptions keep
+their place even with no servers. `listedServerGroups` leaves stored order and pool membership intact.
+`listedProvidersProvider` uses the same provider rule on first run and when picking a routing
+target or update server. Routing's Applies to reads every stored provider, including an empty
+My servers, so the rule can cover servers added later.
 
 A selection (`ServerSelection`) is one of three, stored in `app_settings` and never two at once: a
 server (`selected_server_id`), a group's balancer (`SelectedBalancer(GroupKey)`: a provider's,

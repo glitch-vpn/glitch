@@ -71,6 +71,23 @@ void main() {
     return controller;
   }
 
+  test('the session holds Favourites after the stored choice moves', () async {
+    final groups = container.listen(serverGroupsProvider(), (_, _) {});
+    addTearDown(groups.close);
+    await container.read(configGroupsProvider.future);
+    final active = container.read(activeConnectionProvider);
+    vpn.emit(VpnStatus.connected);
+    await active.started([await idOf('A')], selection: _favourites);
+    await pumpEventQueue();
+    expect(
+      groupIn(groups.read().requireValue, GroupKey.favourites)?.members,
+      isEmpty,
+    );
+    active.ended();
+    await pumpEventQueue();
+    expect(groupIn(groups.read().requireValue, GroupKey.favourites), isNull);
+  });
+
   test("follows Favourites' Auto to Auto across all when the last star "
       'goes and no session is live', () async {
     await star('A');
@@ -161,6 +178,8 @@ void main() {
       'the session ends', () async {
     await star('A');
     await startHome(_favourites);
+    final groups = container.listen(serverGroupsProvider(), (_, _) {});
+    addTearDown(groups.close);
     vpn.emit(VpnStatus.connected);
     await pumpEventQueue();
     await container.read(activeConnectionProvider).started([await idOf('A')]);
@@ -168,6 +187,10 @@ void main() {
     await star('A');
     await pumpEventQueue();
     expect(home(), _favourites);
+    expect(
+      groupIn(groups.read().requireValue, GroupKey.favourites)?.members,
+      isEmpty,
+    );
 
     vpn.emit(VpnStatus.disconnected);
     await pumpEventQueue();

@@ -58,7 +58,13 @@ class _ProviderPickBodyState extends ConsumerState<ProviderPickBody>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t;
-    final stored = ref.watch(serverGroupsProvider(byLastUse: true));
+    final open = ref.watch(openProviderTileProvider);
+    final stored = ref.watch(
+      serverGroupsProvider(
+        byLastUse: true,
+        open: open is GroupKey ? open : null,
+      ),
+    );
 
     if (stored case AsyncValue(:final error?)) {
       return SliverToBoxAdapter(child: StoreFailureCard(error: error));

@@ -253,8 +253,9 @@ void main() {
       expect(focusedSpot(), secureNetTileSpot);
     });
 
-    testWidgets('removes the provider with no toast, the ring on the tile '
-        'that took its place', (tester) async {
+    testWidgets('removes the provider with no toast, the ring on Auto', (
+      tester,
+    ) async {
       final providers = await pumpTvProviders(tester);
       await openDialog(tester, secureNetTileSpot);
 
@@ -266,11 +267,12 @@ void main() {
       expect(await providerCount(providers), 1);
       expect(find.byType(GlitchToast), findsNothing);
       expect(find.byType(GlitchDialog), findsNothing);
-      expect(focusedSpot(), ownTileSpot);
+      expect(focusedSpot(), const TvSpot(TvZone.tile, autoTileId).toString());
     });
 
-    testWidgets('the last tile before «+» goes and the ring is on the one '
-        'before, not on «+»', (tester) async {
+    testWidgets('the last tile before «+» goes and the ring is on Auto', (
+      tester,
+    ) async {
       final providers = await pumpTvProviders(tester, withOwn: false);
       await openDialog(tester, secureNetTileSpot);
 
@@ -279,7 +281,7 @@ void main() {
       await providers.without(3, homeGroups().take(2).toList());
       await pumpFrames(tester, frames: 12);
 
-      expect(focusedSpot(), exampleTileSpot);
+      expect(focusedSpot(), const TvSpot(TvZone.tile, autoTileId).toString());
     });
   });
 

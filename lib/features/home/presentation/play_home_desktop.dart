@@ -17,6 +17,7 @@ import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import 'country_server_list.dart';
+import 'group_focus.dart';
 import 'held_server_order.dart';
 import 'home_play_button.dart';
 import 'open_provider_tile.dart';
@@ -158,7 +159,7 @@ class PlayHomeDesktop extends ConsumerWidget {
 
 /// The providers in a column, each a row of the list's height, and under the
 /// open one its countries one level in.
-class _ProviderTree extends StatelessWidget {
+class _ProviderTree extends StatefulWidget {
   const _ProviderTree({
     required this.model,
     required this.handlers,
@@ -174,7 +175,48 @@ class _ProviderTree extends StatelessWidget {
   final ValueChanged<Object> onOpen;
 
   @override
+  State<_ProviderTree> createState() => _ProviderTreeState();
+}
+
+class _ProviderTreeState extends State<_ProviderTree>
+    with GroupFocus<_ProviderTree> {
+  @override
+  void didUpdateWidget(_ProviderTree oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final open = oldWidget.model.openId;
+    final keys = widget.model.groups.keys;
+    if (lostGroup(
+      keys,
+      openRemoved:
+          open is GroupKey &&
+          !keys.contains(open) &&
+          widget.model.openId == autoTileId,
+    )) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.model.openId != autoTileId) {
+          widget.onOpen(autoTileId);
+        }
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final model = widget.model;
+    final handlers = widget.handlers;
+    final collapsed = widget.collapsed;
+    Widget row(ShelfTile tile) {
+      final child = _TreeRow(
+        tile: tile,
+        open: !collapsed && tile.id == model.openId,
+        onTap: () => widget.onOpen(tile.id),
+      );
+      return switch (tile.id) {
+        final GroupKey key => groupRow(key, child),
+        _ => autoRow(child),
+      };
+    }
+
     final metrics = context.tokens.metrics;
     final named = [
       for (final country in model.layout?.countries ?? const <CountryServers>[])
@@ -186,11 +228,7 @@ class _ProviderTree extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final tile in model.tiles) ...[
-            _TreeRow(
-              tile: tile,
-              open: !collapsed && tile.id == model.openId,
-              onTap: () => onOpen(tile.id),
-            ),
+            row(tile),
             if (!collapsed && tile.id == model.openId && named.length > 1)
               Padding(
                 padding: EdgeInsets.only(

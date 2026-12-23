@@ -729,8 +729,8 @@ places; and an empty field brings the list back.
 1. Open Northwind Fake; press Add to favourites on Northwind NL-2. Press Back, then Favourites.
 2. Press Remove from favourites; press Back.
 
-**Passed when** Favourites counts 1 server and lists Northwind NL-2 under its provider's name, and reads «No favourites»
-after the second step.
+**Passed when** Favourites counts 1 server and lists Northwind NL-2 under its provider's name, and keeps its
+outlined star until Back. Favourites then disappears unless the choice or session still uses it.
 
 ### AF-07/ping — Ping all, and Stop
 

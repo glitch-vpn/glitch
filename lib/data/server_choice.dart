@@ -25,7 +25,7 @@ void Function()? onServerSearchText;
 
 /// The provider's best ping, the one its row draws: the lowest of the servers
 /// that were measured, or null when none was.
-int? bestPingOf(List<SavedServer> servers) {
+int? bestPingOf(Iterable<SavedServer> servers) {
   onServerListScan?.call();
   final measured = [
     for (final server in servers)

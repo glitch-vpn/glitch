@@ -334,8 +334,9 @@ components and the containers, and this file does not repeat them.
   (the system's pop reaches it however the key arrives): list → shelf → mascot → the exit dialog, and the
   navigation is not a level of Home. Focus is never lost: `_keepFocus` returns it to the mascot, or to the
   empty state's button.
-- **The shelf's tiles are groups** (`serverGroupsProvider`): Auto across every provider, then Favourites, then the
-  providers by last use; a tile's id is its `GroupKey` (Auto's is `'auto'`). Only data-derived names can run on
+- **The shelf's tiles are groups** (`serverGroupsProvider`): Auto across every provider,
+  Favourites when listed and the providers by last use (see [group visibility](data.md)). An open list
+  keeps unstarred rows with their outline until the user leaves. Each tile's id is its `GroupKey` (Auto's is `'auto'`). Only data-derived names can run on
   focus. The shelf's Auto can wrap its scope caption to a second line. One list serves any group: a pinned
   Auto under the head when it has more than one server, chosen by `selectGroupAuto(key)`, and the rows by ping,
   each picking with `pickedFromOf(key)`. A group
@@ -547,7 +548,7 @@ components and the containers, and this file does not repeat them.
   the page's one `TvLongPress` and `_menuChanged(spot, close)` serves rows and tiles alike, so `_openMenu`,
   `_landing` and `_inHeldOrder` hold for both; the tile stays raised with no ring while its menu is open or the
   focus is about to return to it (`TvShelf.liftedId`). Delete is `deleteProvider`, which answers whether the
-  provider went, and the ring lands on the tile after it, the one before where it was the last before the add tile.
+  provider went. The ring and the open tile return to Auto, or to Add when no servers remain.
   Details is `pushTvSubscriptionDetails` (`tv_subscription_details.dart`), a screen under Home on
   `subscriptionDetailsProvider`: the lead holds the masked address and the server count with no show or copy and
   no stop, the main column Update (`refreshProvider(toastsFetchFailure: false)`; a failed one shows
@@ -1431,11 +1432,11 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `serverGroupsProvider` (`data/repositories/server_group.dart`); what differs is the group's kind, never
   a second body. A kind without a subscription draws `ServerListHead` (the count and the pulse, «Ping all»
   for Favourites) in the summary's place, and `namesOwnerOnRows` puts each member's provider in the protocol
-  line's place. Every group has an Auto
-  row chosen by `HomeController.selectGroupAuto(key)`; Ping all is `measureGroupPings` (a provider's run
+  line's place. A group offers Auto with two or more pool members (`ServerGroup.offersAuto`).
+  Outlined rows remain available to star again and contribute neither membership nor ping to Auto.
+  A pick calls `HomeController.selectGroupAuto(key)`. Ping all is `measureGroupPings` (a provider's run
   stays keyed by its provider, a group of several providers' servers is one run over its links). K10's
-  `FavouritesChoiceRow` stands after Auto, only in Home's choice; with none it reads
-  «No favourites» and takes no press. The choice remembers where it was made (`SelectedServer.pickedFrom`):
+  `FavouritesChoiceRow` stands after Auto when listed, only in Home's choice. The choice remembers where it was made (`SelectedServer.pickedFrom`):
   a row is marked by `HomeState.choiceIsIn(group)` and a server row by `choosesServerIn(group, id)`, so a
   server picked from Favourites marks the Favourites row and its row in that list, and not its provider's;
   `ServerChoiceTile` passes `pickedFromOf(group)` on a pick. Home under Favourites' Auto names the pool
@@ -1565,11 +1566,16 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   group's kind (`hasSubscription` gives the refresh, `labelsPingAll` the pulse's name, `namesOwnerOnRows` the provider after each name, a
   group with a provider's row the ⋮ and the stored fold). Favourites is the group after Auto: the starred servers of every group by
   ping; its head has no refresh or ⋮, its pulse pings them in one run (`HomeController.measureGroupPings`), and it carries the Automatic
-  chip, lit while `selectedGroupAuto` is Favourites, like a provider's (two members or more); empty, the head alone and inert. A chip
+  chip, lit while `selectedGroupAuto` is Favourites, like a provider's (two members or more).
+  The first star adds a folded header so the current line moves by one place. A chip
   chooses by `selectGroupAuto(group.key)`, a line by `selectServer(id, pickedFrom: pickedFromOf(group.key))`, and a line is selected
   only in the list it was picked from (`HomeState.choosesServerIn`). A server unmarked in a group of references keeps its line with
-  the outline star until the group is folded or Home is left (`_unmarkedIds`, `membersKeepingUnmarked`); Favourites' fold is in
-  memory, not stored.
+  the outline star until the group is folded, Home is left or the server is deleted
+  (`_unmarkedIds`, `membersKeepingUnmarked`). Favourites' fold lives in memory.
+  K10 and K12 return focus to Auto when the focused group disappears. If Auto has no row, only
+  the desktop shells focus search. After a successful Undo, My servers stays until
+  `configGroupsProvider` shows the restored server (`ServerUndo.untilListed`). A failed restore releases
+  the group immediately. Dismissing or displacing the toast releases it through `onDiscard`.
   Under the details column stands K4's subscriptions footer (`core/ui/subscriptions_footer.dart`, fed
   by `advanced_home.dart`): three rows at most, the ones running low first (`SubscriptionStatus.runningLow`:
   a state line, a nearly spent or spent allowance, a warning or danger deadline), each in the note's
@@ -1819,7 +1825,7 @@ only the first, a launch through an import link without the first (`FirstRunImpo
 marks when a provider's import or several servers arrive from outside; a link the person scans does not).
 - A step opens at its top, whatever the step before it was scrolled to.
 - Add servers reaches the top bar's own entry points (`showAddConfig`, `showQrScanner`), so what it adds is stored as
-  anywhere else, and the block above its rows is the stored groups. Skip stands while nothing is stored and goes on to Home style, like Next, and the television's one step ends the
+  anywhere else, and the block above its rows lists subscriptions and My servers once it has a server. Skip stands while nothing is stored and goes on to Home style, like Next, and the television's one step ends the
   first run; once something is stored the action is Next. Home style and Settings mode write as the choice is made
   (`setHomeStyle`, `setDesktopAdvanced`), and Done on the last step calls `markFirstRunDone`.
 - The Home style tiles are `ThumbnailTile(grow:, caption:)` over `HomeStyleThumbnail(magnification:)`: twice on a touch

@@ -2,23 +2,28 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/badges/ping_badge.dart';
 import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
-import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/inline_name_field.dart';
 import 'package:glitch/core/utils/timestamp_format.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart' show SavedServer;
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -28,10 +33,23 @@ import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/fixtures.dart';
+import '../../support/favourites_harness.dart';
 import '../../support/pump_screen.dart';
 import '../../support/subscription_details_fixture.dart';
 
 final _labels = AppLocale.en.translations;
+
+class _DelayedRestore extends HomeController {
+  final ready = Completer<bool>();
+
+  @override
+  Future<Result<void, RepositoryFailure>> restoreServer(
+    SavedServer server,
+  ) async {
+    if (!await ready.future) return Err(ServerMissing(server.id));
+    return super.restoreServer(server);
+  }
+}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -359,13 +377,70 @@ void main() {
       expect(servers.single.name, 'Renamed');
     });
 
-    testWidgets('deletes an own server after the dialog, offering Undo', (
-      tester,
-    ) async {
-      final store = await storeWithGroups(names: ['Alpha']);
-      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+    for (final count in [1, 2]) {
+      testWidgets(
+        'focus moves within a group before it disappears with $count other servers',
+        (tester) async {
+          final store = await storeWithGroups(
+            names: ['Alpha'],
+            remoteNames: ['Beta', if (count > 1) 'Gamma'],
+          );
+          final live = LiveGroups(advancedHomeContainer);
+          addTearDown(live.stream.close);
+          await pumpAdvancedHome(
+            tester,
+            db: store.db,
+            groups: store.groups,
+            groupsStream: live.stream.stream,
+          );
+          await live.push(tester);
+          FocusNode node(String name) =>
+              Focus.of(tester.element(find.text(name).first));
+          node('Alpha').requestFocus();
+          await tester.pump();
+          expect(node('Alpha').hasFocus, isTrue);
+          node(_labels.serverSelection.myOwnServers).requestFocus();
+          await tester.pump();
+          expect(node(_labels.serverSelection.myOwnServers).hasFocus, isTrue);
+          live.stream.add([store.groups.last]);
+          await pumpFrames(tester);
+          if (count == 1) {
+            expect(
+              tester
+                  .widget<EditableText>(find.byType(EditableText))
+                  .focusNode
+                  .hasFocus,
+              isTrue,
+            );
+          } else {
+            expect(node(_labels.serverSelection.auto.title).hasFocus, isTrue);
+          }
+        },
+      );
+    }
 
-      await tester.tap(find.byType(GlitchOptionsMenu).last);
+    Future<LiveGroups> deleteLast(
+      WidgetTester tester, {
+      _DelayedRestore? controller,
+    }) async {
+      final store = await storeWithGroups(
+        names: ['Alpha'],
+        remoteNames: ['Beta', 'Gamma'],
+      );
+      final live = LiveGroups(advancedHomeContainer);
+      addTearDown(live.stream.close);
+      await pumpAdvancedHome(
+        tester,
+        db: store.db,
+        extra: [
+          if (controller != null)
+            homeControllerProvider.overrideWith(() => controller),
+        ],
+        groups: store.groups,
+        groupsStream: live.stream.stream,
+      );
+      await live.push(tester);
+      await tester.tap(find.byType(GlitchOptionsMenu).at(1));
       await pumpFrames(tester);
       await tester.tap(find.text(_labels.home.delete));
       await pumpFrames(tester);
@@ -382,9 +457,98 @@ void main() {
       );
       await pumpFrames(tester);
 
-      expect(await store.db.select(store.db.servers).get(), isEmpty);
+      await live.push(tester);
+      expect(find.text('Alpha'), findsNothing);
       expect(find.byType(GlitchToast), findsOneWidget);
       expect(find.text(_labels.home.deleteServer.undo), findsOneWidget);
+      expect(find.text(_labels.serverSelection.myOwnServers), findsOneWidget);
+      return live;
+    }
+
+    testWidgets(
+      'Undo retains the group until the last own server is restored',
+      (tester) async {
+        final controller = _DelayedRestore();
+        final live = await deleteLast(tester, controller: controller);
+        await tester.tap(find.text(_labels.home.deleteServer.undo));
+        await pumpFrames(tester);
+        expect(find.text(_labels.home.deleteServer.undo), findsNothing);
+        expect(find.text(_labels.serverSelection.myOwnServers), findsOneWidget);
+        controller.ready.complete(true);
+        await pumpFrames(tester);
+        await live.push(tester);
+        expect(find.text('Alpha'), findsOneWidget);
+        expect(find.text(_labels.serverSelection.myOwnServers), findsOneWidget);
+        expect(advancedHomeContainer(tester).read(serverUndoProvider), 0);
+      },
+    );
+
+    testWidgets('every list during Undo includes My servers', (tester) async {
+      final live = await deleteLast(tester);
+      final container = advancedHomeContainer(tester);
+      final updates = container
+          .read(configRepositoryProvider)
+          .watchProviders()
+          .listen(live.stream.add);
+      await pumpFrames(tester);
+      final ownCounts = <int?>[];
+      final subscription = container.listen(serverGroupsProvider(), (
+        _,
+        groups,
+      ) {
+        final own =
+            groups.requireValue
+                .where((group) => group.kind == ServerGroupKind.user)
+                .firstOrNull;
+        ownCounts.add(own?.members.length);
+      }, fireImmediately: true);
+
+      await tester.tap(find.text(_labels.home.deleteServer.undo));
+      await pumpFrames(tester);
+      subscription.close();
+      unawaited(updates.cancel());
+      await tester.pump();
+
+      expect(find.text('Alpha'), findsOneWidget);
+      expect(container.read(serverUndoProvider), 0);
+      expect(ownCounts.first, 0);
+      expect(ownCounts.last, 1);
+      expect(ownCounts, everyElement(isNotNull));
+    });
+
+    testWidgets('a failed Undo releases the empty group', (tester) async {
+      final controller = _DelayedRestore();
+      await deleteLast(tester, controller: controller);
+      await tester.tap(find.text(_labels.home.deleteServer.undo));
+      await pumpFrames(tester);
+      controller.ready.complete(false);
+      await pumpFrames(tester);
+      expect(find.text(_labels.serverSelection.myOwnServers), findsNothing);
+      expect(advancedHomeContainer(tester).read(serverUndoProvider), 0);
+    });
+
+    testWidgets('newer toasts pushing out Undo release the empty group', (
+      tester,
+    ) async {
+      await deleteLast(tester);
+      final toasts =
+          GlitchToastMessenger.maybeOf(
+            tester.element(find.byType(ServersTable)),
+          )!;
+      for (var index = 0; index < GlitchToast.stackDepth; index++) {
+        toasts.show(type: GlitchToastType.success, message: 'Toast $index');
+      }
+      await pumpFrames(tester);
+      expect(find.text(_labels.home.deleteServer.undo), findsNothing);
+      expect(find.text(_labels.serverSelection.myOwnServers), findsNothing);
+    });
+
+    testWidgets('the group leaves when Undo expires', (tester) async {
+      await deleteLast(tester);
+      await tester.pump(const Duration(seconds: 10));
+      await pumpFrames(tester);
+      expect(find.text(_labels.home.deleteServer.undo), findsNothing);
+      expect(find.text(_labels.serverSelection.myOwnServers), findsNothing);
     });
 
     testWidgets('names the menu of a header and of an own server', (
