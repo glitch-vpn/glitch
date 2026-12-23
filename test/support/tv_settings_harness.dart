@@ -99,6 +99,7 @@ Future<void> pumpTvSettings(
   bool? reduceMotionChoice,
   bool startWithSystem = false,
   bool connectOnLaunch = false,
+  bool shareHwid = true,
   Stream<AppPreferences>? preferencesStream,
   AppLocale locale = AppLocale.en,
   AppUpdateView appUpdate = const AppUpdateView(),
@@ -116,6 +117,7 @@ Future<void> pumpTvSettings(
     reduceMotion: reduceMotionChoice,
     startWithSystem: startWithSystem,
     connectOnLaunch: connectOnLaunch,
+    shareHwid: shareHwid,
   );
 
   await pumpHome(

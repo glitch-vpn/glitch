@@ -111,7 +111,7 @@ void main() {
     );
     expect(focusedSpot(), _labels.settings.autostart.title);
     await pressKeys(tester, [_down]);
-    expect(focusedSpot(), _labels.settings.tlsFingerprint.title);
+    expect(focusedSpot(), _labels.settings.hwid.title);
   });
 
   for (final (name, answer, key, requested) in [
@@ -164,7 +164,7 @@ void main() {
       find.text(_labels.settings.autostart.vpnAccess.allowed),
       findsOneWidget,
     );
-    expect(focusedSpot(), _labels.settings.tlsFingerprint.title);
+    expect(focusedSpot(), _labels.settings.hwid.title);
   });
 
   testWidgets('a VPN row mounted by the switch is the next stop down', (
@@ -197,7 +197,7 @@ void main() {
     await pressKeys(tester, [_down]);
     expect(focusedSpot(), _labels.settings.autostart.vpnAccess.title);
     await pressKeys(tester, [_down]);
-    expect(focusedSpot(), _labels.settings.tlsFingerprint.title);
+    expect(focusedSpot(), _labels.settings.hwid.title);
     await pressKeys(tester, [_up]);
     expect(focusedSpot(), _labels.settings.autostart.vpnAccess.title);
   });

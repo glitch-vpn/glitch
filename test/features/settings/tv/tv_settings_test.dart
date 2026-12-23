@@ -29,10 +29,15 @@ import 'package:glitch/core/ui/tv_lazy_list.dart' show tvLazyAnchorLabel;
 import 'package:glitch/features/licences/data/component_licences.dart';
 import 'package:glitch/features/settings/application/announcement_switches.dart';
 import 'package:glitch/core/ui/tv_choice_level.dart';
+import 'package:glitch/core/ui/glitch_toggle.dart';
+import 'package:glitch/core/ui/tv_settings_rows.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/licence_registry.dart';
 import '../../../support/tv_held_arrow.dart';
+import '../../../support/fake_transport.dart';
+import '../../../support/home_harness.dart' show inMemoryStore;
+import '../../../support/results.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_settings_harness.dart';
@@ -72,6 +77,15 @@ Future<void> _toSection(WidgetTester tester, String name) async {
   ]);
   expect(focusedSpot(), _section(name));
 }
+
+const _server = 'vless://a3f1c2d4-0000-0000-0000-000000000000@nl.example:443';
+
+GlitchRowToggle _hwidSwitch(WidgetTester tester) => tester.widget(
+  find.descendant(
+    of: find.widgetWithText(TvSettingsRow, _t.hwid.title),
+    matching: find.byType(GlitchRowToggle),
+  ),
+);
 
 /// Lets the writes the keys started land, outside the test's fake clock, and
 /// reads what the store holds.
@@ -247,7 +261,7 @@ void main() {
 
     for (final (name, count) in [
       ('interface', 3),
-      ('connection', 3),
+      ('connection', 4),
       ('routing', 4),
       ('notifications', 2),
       ('about', 3),
@@ -268,7 +282,7 @@ void main() {
       {for (final entry in rows.entries) entry.key: entry.value.length},
       {
         'interface': 4,
-        'connection': 3,
+        'connection': 4,
         'routing': 4,
         'notifications': 2,
         'about': 3,
@@ -372,6 +386,64 @@ void main() {
 
       await pressKeys(tester, [_select]);
       expect(focusedSpot(), _t.routing.mode.title, reason: 'the mode row');
+    });
+  });
+
+  group('Share HWID with providers', () {
+    testWidgets('stands between Start automatically and TLS fingerprint', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_down, _right, _down]);
+      expect(focusedSpot(), _t.autostart.title);
+
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _t.hwid.title);
+
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _t.tlsFingerprint.title);
+
+      await pressKeys(tester, [_up]);
+      expect(focusedSpot(), _t.hwid.title);
+    });
+
+    testWidgets('OK turns it off in place, and the next subscription request '
+        'carries no identifier', (tester) async {
+      final db = inMemoryStore();
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(200, body: _server),
+      ]);
+      await pumpTvSettings(
+        tester,
+        db: db,
+        preferencesStream: SettingsRepository(db).watch(),
+        extraOverrides: [
+          subscriptionTransportProvider.overrideWithValue(transport),
+        ],
+      );
+      await pressKeys(tester, [_down, _right, _down, _down]);
+      expect(_hwidSwitch(tester).value, isTrue);
+
+      await pressKeys(tester, [_select]);
+
+      expect((await _stored(tester)).shareHwid, isFalse);
+      expect(_hwidSwitch(tester).value, isFalse);
+      expect(focusedSpot(), _t.hwid.title);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Navigator).first),
+      );
+      await tester.runAsync(() async {
+        final created = valueOf(
+          await container
+              .read(subscriptionRepositoryProvider)
+              .createSubscription('https://provider.example/sub'),
+        );
+        await container
+            .read(subscriptionRefresherProvider)
+            .refresh(created.providerId);
+      });
+      expect(transport.calls.single.hwid, isNull);
     });
   });
 
@@ -548,13 +620,13 @@ void main() {
   group('Connection', () {
     Future<void> openFingerprint(WidgetTester tester) async {
       await _toSection(tester, 'connection');
-      await pressKeys(tester, [_right, _down, _down, _select]);
+      await pressKeys(tester, [_right, _down, _down, _down, _select]);
     }
 
     testWidgets('the row shows the value in force', (tester) async {
       await pumpTvSettings(tester, tlsFingerprint: 'firefox');
       await _toSection(tester, 'connection');
-      await pressKeys(tester, [_right, _down, _down]);
+      await pressKeys(tester, [_right, _down, _down, _down]);
 
       expect(focusedSpot(), _t.tlsFingerprint.title);
       expect(find.text('firefox'), findsOneWidget);

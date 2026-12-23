@@ -112,6 +112,13 @@ void main() {
   // TV158: Connection, the D-pad on the TLS fingerprint row.
   _frames('tv158', 'Connection', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _right, _down, _down, _down]);
+  });
+
+  // TV175: Connection, the D-pad on Share HWID with providers.
+  // Design golden: TV175 goldens/tv_settings_tv175
+  _frames('tv175', 'Share HWID with providers', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
     await pressKeys(tester, [_down, _right, _down, _down]);
   });
 
@@ -120,7 +127,7 @@ void main() {
   // Design golden: TV66 goldens/tv_settings_tv66
   _frames('tv66', 'the TLS fingerprint choice', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _right, _down, _down, _select]);
+    await pressKeys(tester, [_down, _right, _down, _down, _down, _select]);
   });
 
   // TV106: the App theme choice in place, the theme of the frame in force and the

@@ -26,6 +26,7 @@ import 'reduce_motion_row.dart';
 import 'setting_toggle_row.dart';
 import 'settings_controls.dart';
 import 'settings_mimic.dart';
+import 'share_hwid_row.dart';
 import 'updates_panel.dart';
 
 /// K43's General block: the Advanced settings switch alone, ahead of Interface
@@ -158,15 +159,7 @@ class ConnectionBlock extends ConsumerWidget {
               if (killSwitch != null) killSwitch,
               // Advanced's settings keep their values in Standard.
               if (preferences.desktopAdvanced) ...[
-                SettingToggleRow(
-                  icon: icons.shareHwid,
-                  label: labels.hwid.title,
-                  description: labels.hwid.description,
-                  value: preferences.shareHwid,
-                  write:
-                      (repository) =>
-                          repository.setShareHwid(!preferences.shareHwid),
-                ),
+                ShareHwidRow(shared: preferences.shareHwid),
                 SettingToggleRow(
                   icon: icons.disableIpv6,
                   label: labels.disableIpv6.title,

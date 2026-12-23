@@ -30,6 +30,7 @@ import 'balancer_strategy_panel.dart';
 import '../application/connection_mode_focus.dart';
 import '../application/kill_switch_row_focus.dart';
 import 'connection_mode_block.dart';
+import 'share_hwid_row.dart';
 import 'windows_kill_switch_row.dart';
 import 'ping_address_panel.dart';
 import 'home_style_rows.dart';
@@ -373,13 +374,7 @@ class _ConnectionTab extends ConsumerWidget {
     }
 
     List<Widget> connectionRows() => [
-      SettingToggleRow(
-        icon: icons.shareHwid,
-        label: labels.hwid.title,
-        description: labels.hwid.description,
-        value: preferences.shareHwid,
-        write: (repository) => repository.setShareHwid(!preferences.shareHwid),
-      ),
+      ShareHwidRow(shared: preferences.shareHwid),
       SettingToggleRow(
         icon: icons.disableIpv6,
         label: labels.disableIpv6.title,

@@ -403,6 +403,7 @@ areas:
       - lib/features/settings/presentation/notifications_section.dart
       - lib/features/settings/presentation/setting_toggle_row.dart
       - lib/features/settings/presentation/reduce_motion_row.dart
+      - lib/features/settings/presentation/share_hwid_row.dart
       - test/features/settings/reduce_motion_row_test.dart
       - lib/features/settings/presentation/home_style_rows.dart
       - test/features/settings/home_style_rows_test.dart
