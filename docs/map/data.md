@@ -175,7 +175,10 @@ A group's geo files are fetched in the background (`GeoGroupFetcher`, through `r
 arrives, on every later refresh of that provider (an unchanged file costs a validator, and one behind a
 redirect too, since the validators go on every hop), when the user's own geo addresses change, and on the
 scheduler's tick for the user's group once a file was last checked more than twelve hours ago, a check that
-found it unchanged (a `304` or a matching digest) included. The tag verdict runs on each
+found it unchanged (a `304` or a matching digest) included, or at once while the held file lacks a category a rule
+reads. A fetch the user did not ask for (the tick, the settle at the start, a provider's refresh) takes only an
+address that a rule in some group reads, whether the user typed the address, the first run wrote it (`_seedUserRuleGroup`)
+or it stands blank: with no geo rule the app contacts no geo host, as PRIVACY.md says. The tag verdict runs on each
 fetched inventory, and `watchRules` fetches again when a rule reads a category the held file lacks. Each
 address is judged again against the origin that answered, as at delivery; on the watch path, which has no
 answer in hand, a provider's stored address is judged against the stored subscription address
