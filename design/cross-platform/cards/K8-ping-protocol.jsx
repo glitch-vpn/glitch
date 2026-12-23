@@ -1,5 +1,5 @@
 // Area: servers | K8 · Ping and protocol: the protocol's colour by transport family, the protocol line, the mark of a server that
-// sends in the clear. Its rules: K8-ping-protocol.rules.md.
+// sends in the clear and of one whose certificate is not checked. Its rules: K8-ping-protocol.rules.md.
 
 // Colour by transport family: TLS-based blue, QUIC-based green, WireGuard-based yellow; shadowsocks and
 // the plain proxies (socks, http), which have no family of their own, strong-muted. An https proxy is a
@@ -23,16 +23,23 @@ const PROTOCOL_COLOR = {
 // proxy): warning 12 in warning-mark and, 4 after it, the word in warning-fg — the colours of every
 // insecure-transport warning (the http link of F2, the http subscription of K11). Draft copy, pending
 // the copywriter.
-const UNENCRYPTED = 'unencrypted';
+const UNENCRYPTED = { word: 'unencrypted', glyph: 'var(--warning-mark)', color: 'var(--warning-fg)' };
 
-function UnencryptedMark({ compact = false }) {
+// The mark of a server whose link turns the certificate check off (#933): the same mark, its glyph and its word both in
+// muted-fg. It stands in the confirmation before a server is added and in the server's details, never in a row of a
+// server list.
+const UNVERIFIED = { word: 'TLS unverified', glyph: 'var(--muted-fg)', color: 'var(--muted-fg)' };
+
+function ServerMark({ mark, compact = false }) {
   return (
-    <span title={compact ? UNENCRYPTED : undefined} style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-      <Icon name="warning" size={12} color="var(--warning-mark)" />
-      {!compact && <span style={{ ...T.bodyS, color: 'var(--warning-fg)', whiteSpace: 'nowrap' }}>{UNENCRYPTED}</span>}
+    <span title={compact ? mark.word : undefined} style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+      <Icon name="warning" size={12} color={mark.glyph} />
+      {!compact && <span style={{ ...T.bodyS, color: mark.color, whiteSpace: 'nowrap' }}>{mark.word}</span>}
     </span>
   );
 }
+
+const UnencryptedMark = ({ compact }) => <ServerMark mark={UNENCRYPTED} compact={compact} />;
 
 // K8 — `protocol security transport` in code-s: the protocol and its security in the protocol's colour, one
 // space between the words, the transport in muted-fg; security and transport are optional. `security` (proposal
@@ -42,19 +49,22 @@ function UnencryptedMark({ compact = false }) {
 // the name's line, TwoLinesPingAbove; the advanced table's Protocol column of 160), and the transport's ellipsis is
 // only a guard for a surface narrower than the ones measured on the card.
 // `unencrypted` adds the mark in a slot of its own, 8 after the line; `compact` is the advanced table's Protocol
-// column, where the word does not fit in every locale: the glyph alone, the word in its tooltip.
-function ProtocolLine({ transport, security, network, unencrypted = false, compact = false, style }) {
+// column, where the word does not fit in every locale: the glyph alone, the word in its tooltip. `unverified` (#933) is
+// the mark of a link that turns the certificate check off, in the same slot; a link never has both, since one without
+// TLS has no certificate. `textStyle` is the line's type where it is not code-s (K5's details).
+function ProtocolLine({ transport, security, network, unencrypted = false, unverified = false, compact = false, textStyle = T.codeS, style }) {
+  const mark = unencrypted ? UNENCRYPTED : unverified ? UNVERIFIED : null;
   const line = (
-    <span style={{ ...T.codeS, display: 'inline-flex', maxWidth: '100%', minWidth: 0, color: PROTOCOL_COLOR[transport], whiteSpace: 'nowrap', ...(unencrypted ? null : style) }}>
+    <span style={{ ...textStyle, display: 'inline-flex', maxWidth: '100%', minWidth: 0, color: PROTOCOL_COLOR[transport], whiteSpace: 'nowrap', ...(mark ? null : style) }}>
       <span style={{ flexShrink: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{security ? `${transport} ${security}` : transport}</span>
       {network && <span style={{ color: 'var(--muted-fg)', whiteSpace: 'pre', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}> {network}</span>}
     </span>
   );
-  if (!unencrypted) return line;
+  if (!mark) return line;
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, ...style }}>
       {line}
-      <UnencryptedMark compact={compact} />
+      <ServerMark mark={mark} compact={compact} />
     </span>
   );
 }
@@ -194,6 +204,58 @@ function SecuritySpecimens() {
   );
 }
 
+// ── #933: a server whose certificate is not checked ──
+
+// The mark beside the unencrypted one, the longest line a link with the flag can have, and the phone's confirmation at
+// 390 and at 320.
+const unverifiedLine = (mark, protocol = { transport: 'hysteria2' }) => (
+  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <ProtocolLine {...protocol} />
+    <ServerMark mark={mark} />
+  </span>
+);
+const UNVERIFIED_LONGEST = { transport: 'vmess', security: 'tls', network: 'httpupgrade' };
+
+function UnverifiedSpecimens() {
+  const { name, protocol } = LINKED_UNVERIFIED;
+  return (
+    <div style={SECURITY_ROW}>
+      <Specimen caption="#933 · the mark, beside the unencrypted one">
+        <Stage padding={16}>
+          <SpecGrid
+            columns={['protocol line']}
+            labelWidth={216}
+            colWidth={300}
+            rows={[
+              specRow('unencrypted, as it is', unverifiedLine(UNENCRYPTED, { transport: 'socks' })),
+              specRow('certificate not checked', unverifiedLine(UNVERIFIED)),
+              specRow('the longest line', unverifiedLine(UNVERIFIED, UNVERIFIED_LONGEST)),
+            ]}
+          />
+        </Stage>
+      </Specimen>
+      <Specimen caption="#933 · the confirmation's Name row, phone 390 and 320, and K22's row">
+        <Stage width={SHEET_BODY + 24} padding={12} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <SettingsGroup>
+            <ServerNameRow label="Name" name={name} protocol={protocol} />
+          </SettingsGroup>
+          <SettingsGroup style={{ width: SECURITY_PHONE_BODY }}>
+            <ServerNameRow label="Name" name={name} protocol={protocol} />
+          </SettingsGroup>
+          <SummaryRow label="Protocol">
+            <ProtocolLine {...protocol} />
+          </SummaryRow>
+        </Stage>
+      </Specimen>
+      <Specimen caption={`#933 · a row of a server list: no mark (${SHEET_BODY})`}>
+        <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}>
+          <ServerRow flag="fi" name={name} protocol={{ transport: 'hysteria2' }} ping={64} />
+        </Stage>
+      </Specimen>
+    </div>
+  );
+}
+
 XP.specs.K8 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -253,6 +315,7 @@ XP.specs.K8 = () => (
       </Specimen>
     </div>
     <SecuritySpecimens />
+    <UnverifiedSpecimens />
     <SpecRules columns={2} rules={rulesFrom('cards/K8-ping-protocol.rules.md')} />
   </Spec>
 );

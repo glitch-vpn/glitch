@@ -1,4 +1,4 @@
-// Area: servers | SS1–SS5, SS7–SS16, SS19–SS32, SS36–SS38, SP1–SP3, SP5–SP25, SP28, SP32 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
+// Area: servers | SS1–SS5, SS7–SS16, SS19–SS32, SS36–SS38, SP1–SP3, SP5–SP25, SP28, SP32, SP34 · Server selection on the desktop, simple and advanced. Picking opens choose-provider (K10),
 // then the same F12 drawer swaps in choose-server (K11) with ←; advanced has no picker of its own — its table is
 // the picker. SS5 and SP3 share a server of the user's own (K29): in simple Share replaces My own servers' list
 // with ←; in advanced the table's ⋮ opens it in a drawer of its own. Favourites and one server's ping (B-0471,
@@ -80,6 +80,8 @@ Object.assign(XP.screens, {
   SP2: () => <AdvancedServerHome connected inUse="StreamGuard VPN" />,
   // An exit address written out in full, longer than its cell (K5, #828).
   SP32: () => <AdvancedServerHome connected inUse="StreamGuard VPN" ipv6="2001:db8:381:76cb:be24:11ff:fe4f:2b1c" />,
+  // A server whose certificate is not checked (K8, #933): the details carry the mark, the table does not.
+  SP34: () => <AdvancedServerHome connected inUse="StreamGuard VPN" session={{ place: LINKED_UNVERIFIED.name, protocol: <ProtocolLine {...LINKED_UNVERIFIED.protocol} textStyle={T.code} /> }} />,
   SP3: () => <AdvancedServerHome groups={[OWN_TABLE_GROUP, ...TABLE_GROUPS]} drawer={<ShareDrawer />} />,
 
   SP5: () => <AdvancedServerHome connected inUse="StreamGuard VPN" mode="proxy" />,

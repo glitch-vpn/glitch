@@ -15,6 +15,9 @@ const CONNECTION_SAMPLE = {
   uploaded: '429.1 KB',
 };
 
+// The session on a server whose link turns the certificate check off (K8, #933).
+const CONNECTION_UNVERIFIED = { ...CONNECTION_SAMPLE, server: 'Helsinki 2', country: 'Finland', flag: 'fi', transport: 'hysteria2', network: undefined, unverified: true };
+
 // At Info: info, warnings and errors.
 const SAMPLE_LOGS = [
   { time: '12:47:04.349', level: 'info', component: 'proxy', message: 'XtlsPadding 59 1254 2' },
@@ -60,6 +63,7 @@ const ROUTED_ROW = 2;
 
 Object.assign(window, {
   CONNECTION_SAMPLE,
+  CONNECTION_UNVERIFIED,
   SAMPLE_LOGS,
   SAMPLE_CONNECTIONS,
   STATS_ROW,

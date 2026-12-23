@@ -1,4 +1,4 @@
-// Area: info | IP1–IP7, IS1–IS2 · Connection info on the desktop: the Info page — the connection strip (K22) under the window header, K13's
+// Area: info | IP1–IP7, IP14, IS1–IS2 · Connection info on the desktop: the Info page — the connection strip (K22) under the window header, K13's
 // tabs Logs and Routing Inspector, the tab's toolbar and its table to the window's bottom; a selected row opens the
 // details column (K25) inline at the right, and the table narrows beside it; Share opens K31 in the F12 drawer over
 // the page. The Routing Inspector's recording is I-desktop-inspector.jsx.
@@ -9,13 +9,13 @@
 // outside it. proxy: { mode } in a proxy mode, the address at the connection strip's end (K22).
 // simple (B-0632, a proposal): the 744 window — the rail with Info, the strip in two lines (K22), the subscription's
 // status bar under the body; the drawer stops at the status bar, as on the simple window's other pages.
-function InfoWindow({ tab = 'logs', toolbar, details, drawer, proxy, simple = false, children }) {
+function InfoWindow({ tab = 'logs', toolbar, details, drawer, proxy, connection, simple = false, children }) {
   return (
     <div style={FILL}>
       <WinHeader />
       <DesktopBody rail={<Rail active="info" />} footed={simple} drawer={drawer}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <ConnectionStrip proxy={proxy} twoLines={simple} />
+          <ConnectionStrip proxy={proxy} connection={connection} twoLines={simple} />
           <SettingsTabStrip tabs={INFO_TABS} active={tab} />
           {toolbar}
           <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
@@ -33,6 +33,11 @@ Object.assign(XP.screens, {
   IP1: () => (
     <InfoWindow tab="logs" toolbar={<LogsToolbar />}>
       <LogsTable hover={2} />
+    </InfoWindow>
+  ),
+  IP14: () => (
+    <InfoWindow tab="logs" toolbar={<LogsToolbar />} connection={CONNECTION_UNVERIFIED}>
+      <LogsTable />
     </InfoWindow>
   ),
   IP7: () => (
