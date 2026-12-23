@@ -3886,6 +3886,27 @@
         "light": "test/golden/goldens/link_lost_home_tb33_light.png"
       }
     },
+    "TB37": {
+      "status": "built test/golden/goldens/tablet_home_tb37_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb37_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb37_light.png"
+      }
+    },
+    "TB38": {
+      "status": "built test/golden/goldens/tablet_home_tb38_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb38_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb38_light.png"
+      }
+    },
+    "TB39": {
+      "status": "built test/golden/goldens/tablet_home_tb39_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tablet_home_tb39_dark.png",
+        "light": "test/golden/goldens/tablet_home_tb39_light.png"
+      }
+    },
     "TB40": {
       "status": "built test/golden/goldens/tablet_settings_tb40_dark.png",
       "images": {
