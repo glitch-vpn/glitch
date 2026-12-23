@@ -795,6 +795,27 @@ void main() {
       expect(group.enabled, isFalse, reason: 'the switch is not theirs');
     });
 
+    test('stays whole when the store refuses to empty it', () async {
+      final providerId = await insertProvider();
+      await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.domain,
+          value: 'example.com',
+          outcome: RuleOutcome.proxy,
+        ),
+      ]);
+      await db.customStatement(
+        'CREATE TRIGGER refuse_emptying BEFORE UPDATE ON rule_groups '
+        "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+      );
+
+      expect(
+        failureOf(await repository.clearProviderGroup(providerId)),
+        isA<StoreUnavailable>(),
+      );
+      expect(await db.select(db.rules).get(), hasLength(1));
+    });
+
     test('emptying one that was never delivered is a no-op success', () async {
       final providerId = await insertProvider();
 

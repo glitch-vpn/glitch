@@ -245,7 +245,8 @@ transport: the user consented to everything that provider sends over it when the
 flow warns about an `http` one, and removing the provider's own rules is part of that. There is no tap and nothing
 waits. A delivery replaces the group's rules, geo addresses, DNS and strategy together
 (`RuleRepository.replaceProviderGroup`), a `304` reads no profile, and a withdrawal empties the group
-(`clearProviderGroup`). A provider's group is named by the provider's own name: the delivered profile's `name` where
+(`clearProviderGroup`), each in one transaction. A write the store refuses leaves the group as it was and keeps the
+stored validators, so the next refresh is answered in full and tries again. A provider's group is named by the provider's own name: the delivered profile's `name` where
 it carries one (`rule_groups.name`), else the provider's name (`RuleGroupWithRules.label`); a name that clamps to
 nothing is no name, and the app never makes one up, a group made from a per-app list included.
 

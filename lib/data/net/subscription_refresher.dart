@@ -334,7 +334,7 @@ class SubscriptionRefresher {
   }) async {
     final applied = await _applyRoutingCarrier(providerId, metadata, source);
     final appList = await _applyAppList(providerId, metadata);
-    final setAside = appList.setAside;
+    final setAside = applied.setAside || appList.setAside;
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
 
@@ -371,7 +371,8 @@ class SubscriptionRefresher {
   /// What the `routing` carrier asked for is applied best-effort: it rides a
   /// body-applying response but never fails it. A carrier that is absent, a
   /// payload that is not a profile, or a store that refuses the write all leave
-  /// the refresh's own result untouched. Saying nothing leaves a delivered group
+  /// the refresh's own result untouched. A refused write also keeps the stored
+  /// validators, so the next refresh is answered in full and tries again. Saying nothing leaves a delivered group
   /// standing, because silence is not the same as taking it back.
   ///
   /// Taking it back empties the group: a profile carries the provider's rules,
@@ -391,10 +392,7 @@ class SubscriptionRefresher {
     SubscriptionMetadata metadata,
     NamingSource source,
   ) async {
-    if (metadata.routingEnabled == false) {
-      await _rules.clearProviderGroup(providerId);
-      return const _AppliedCarrier();
-    }
+    if (metadata.routingEnabled == false) return _withdrawProfile(providerId);
 
     final carrier = metadata.routing;
     if (carrier == null) return const _AppliedCarrier();
@@ -404,8 +402,7 @@ class SubscriptionRefresher {
 
     switch (delivery) {
       case RoutingWithdrawn():
-        await _rules.clearProviderGroup(providerId);
-        return const _AppliedCarrier();
+        return _withdrawProfile(providerId);
       case RoutingProfileDelivered(:final json):
         return _attachProfile(providerId, json, source);
       case RoutingProfileAt(:final url):
@@ -413,8 +410,14 @@ class SubscriptionRefresher {
         return _AppliedCarrier(
           autoroutingUrl: _urlAllowed(url, source) ? url : null,
           refusal: attached.refusal,
+          setAside: attached.setAside,
         );
     }
+  }
+
+  Future<_AppliedCarrier> _withdrawProfile(int providerId) async {
+    final written = await _rules.clearProviderGroup(providerId);
+    return _AppliedCarrier(setAside: written is Err);
   }
 
   /// The first dropped entry, and whether the list is set aside for a retry.
@@ -470,8 +473,11 @@ class SubscriptionRefresher {
           case Err(:final failure):
             return _AppliedCarrier(refusal: failure);
           case Ok(value: final content):
-            await _rules.replaceProviderGroup(providerId, content);
-            return const _AppliedCarrier();
+            final written = await _rules.replaceProviderGroup(
+              providerId,
+              content,
+            );
+            return _AppliedCarrier(setAside: written is Err);
         }
     }
   }
@@ -744,12 +750,19 @@ typedef _Read =
     });
 
 class _AppliedCarrier {
-  const _AppliedCarrier({this.autoroutingUrl, this.refusal});
+  const _AppliedCarrier({
+    this.autoroutingUrl,
+    this.refusal,
+    this.setAside = false,
+  });
 
   /// The address the response named and the app may dial, as it was written.
   final String? autoroutingUrl;
 
   final RoutingLinkRefusal? refusal;
+
+  /// Whether the store refused the write, which the next refresh tries again.
+  final bool setAside;
 }
 
 String? _deliveredProfile(String text) => switch (routingDeliveryFrom(text)) {
