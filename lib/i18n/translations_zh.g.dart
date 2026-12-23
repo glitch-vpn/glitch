@@ -150,6 +150,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => '没有单个引擎能同时支持 ${protocols}。此版本仅包含 ${engines}';
 	@override String get permissionDenied => 'VPN 权限被拒绝，请允许后再连接';
 	@override String get tunnelSetupFailed => '无法创建隧道接口';
+	@override String get routeTargetsNotSupported => '不支持指向单个服务器的规则';
 	@override String engineStartFailed({required Object engine}) => '${engine} 引擎未能启动';
 	@override String get coreUnavailable => '无法加载 VPN 内核';
 	@override String get configsUnreadable => '无法读取已保存的服务器，未启动连接';
@@ -2116,6 +2117,7 @@ class _Translations$settings$routing$textView$zh extends Translations$settings$r
 	// Translations
 	@override String get block => 'block';
 	@override String unknownType({required Object line}) => '“${line}”不是规则类型';
+	@override String unknownAction({required Object line}) => '“${line}”不是操作';
 	@override String malformed({required Object line}) => '“${line}”不是有效规则';
 	@override String appCannotBlock({required Object line}) => '“${line}”是应用规则，无法拦截流量';
 }
@@ -2652,6 +2654,7 @@ extension on TranslationsZh {
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => '没有单个引擎能同时支持 ${protocols}。此版本仅包含 ${engines}',
 			'connectFailure.permissionDenied' => 'VPN 权限被拒绝，请允许后再连接',
 			'connectFailure.tunnelSetupFailed' => '无法创建隧道接口',
+			'connectFailure.routeTargetsNotSupported' => '不支持指向单个服务器的规则',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} 引擎未能启动',
 			'connectFailure.coreUnavailable' => '无法加载 VPN 内核',
 			'connectFailure.configsUnreadable' => '无法读取已保存的服务器，未启动连接',
@@ -2984,6 +2987,7 @@ extension on TranslationsZh {
 			'settings.routing.entityHint' => '值',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '“${line}”不是规则类型',
+			'settings.routing.textView.unknownAction' => ({required Object line}) => '“${line}”不是操作',
 			'settings.routing.textView.malformed' => ({required Object line}) => '“${line}”不是有效规则',
 			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '“${line}”是应用规则，无法拦截流量',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
@@ -3132,10 +3136,10 @@ extension on TranslationsZh {
 			'settings.autostart.batteryUsage.optimized' => '优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
 			'settings.autostart.xiaomiAutostart' => '自启动',
-			'settings.autostart.unreadable' => '无法检查',
-			'settings.autostart.on' => '开启',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.unreadable' => '无法检查',
+			'settings.autostart.on' => '开启',
 			'settings.autostart.off' => '关闭',
 			'settings.tab.general' => '常规',
 			'settings.tab.connection' => '连接',

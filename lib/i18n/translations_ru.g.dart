@@ -150,6 +150,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}';
 	@override String get permissionDenied => 'Разрешение на VPN отклонено. Разрешите его, чтобы подключиться';
 	@override String get tunnelSetupFailed => 'Не удалось создать туннельный интерфейс';
+	@override String get routeTargetsNotSupported => 'Правила на отдельный сервер не поддерживаются';
 	@override String engineStartFailed({required Object engine}) => 'Движок ${engine} не запустился';
 	@override String get coreUnavailable => 'Не удалось загрузить ядро VPN';
 	@override String get configsUnreadable => 'Не удалось прочитать сохранённые серверы, подключение не начато';
@@ -2192,6 +2193,7 @@ class _Translations$settings$routing$textView$ru extends Translations$settings$r
 	// Translations
 	@override String get block => 'block';
 	@override String unknownType({required Object line}) => '«${line}» — неизвестный тип правила';
+	@override String unknownAction({required Object line}) => '«${line}» — неизвестное действие';
 	@override String malformed({required Object line}) => '«${line}» — недопустимое правило';
 	@override String appCannotBlock({required Object line}) => '«${line}» — правило для приложения, которое не может блокировать трафик';
 }
@@ -2739,6 +2741,7 @@ extension on TranslationsRu {
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}',
 			'connectFailure.permissionDenied' => 'Разрешение на VPN отклонено. Разрешите его, чтобы подключиться',
 			'connectFailure.tunnelSetupFailed' => 'Не удалось создать туннельный интерфейс',
+			'connectFailure.routeTargetsNotSupported' => 'Правила на отдельный сервер не поддерживаются',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Движок ${engine} не запустился',
 			'connectFailure.coreUnavailable' => 'Не удалось загрузить ядро VPN',
 			'connectFailure.configsUnreadable' => 'Не удалось прочитать сохранённые серверы, подключение не начато',
@@ -3071,6 +3074,7 @@ extension on TranslationsRu {
 			'settings.routing.entityHint' => 'значение',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '«${line}» — неизвестный тип правила',
+			'settings.routing.textView.unknownAction' => ({required Object line}) => '«${line}» — неизвестное действие',
 			'settings.routing.textView.malformed' => ({required Object line}) => '«${line}» — недопустимое правило',
 			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '«${line}» — правило для приложения, которое не может блокировать трафик',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
@@ -3219,10 +3223,10 @@ extension on TranslationsRu {
 			'settings.autostart.batteryUsage.optimized' => 'С оптимизацией',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
-			'settings.autostart.unreadable' => 'Не удаётся проверить',
-			'settings.autostart.on' => 'Вкл',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.unreadable' => 'Не удаётся проверить',
+			'settings.autostart.on' => 'Вкл',
 			'settings.autostart.off' => 'Выкл',
 			'settings.tab.general' => 'Общие',
 			'settings.tab.connection' => 'Подключение',

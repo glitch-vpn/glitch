@@ -11,6 +11,7 @@ import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/sources/routing_profile.dart';
+import 'package:glitch/data/sources/rule_text.dart';
 import 'package:glitch/data/vpn/diagnostics.dart';
 import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/session_records.dart';
@@ -28,6 +29,7 @@ const _failures = <ConnectFailure>[
   AdministratorRightsNeeded(),
   ConsentClosedAtOnce(),
   TunnelSetupFailed(),
+  RouteTargetsNotInBuild(),
   CoreRefusedStart(),
   EngineStartFailed(VpnEngine.mihomo),
 ];
@@ -167,6 +169,28 @@ void main() {
         reason: '${locale.languageCode} reuses a message across variants',
       );
     }
+  });
+
+  test('a rule to a single server says it is not supported', () async {
+    final t = await AppLocale.en.build();
+
+    expect(
+      const RouteTargetsNotInBuild().localized(t),
+      "Rules to a single server aren't supported",
+    );
+  });
+
+  test('an unknown action is not worded as an unknown rule type', () async {
+    final t = await AppLocale.en.build();
+
+    expect(
+      RuleLineInvalid('prxy', RuleLineFault.unknownOutbound).localized(t),
+      '"prxy" is not an action',
+    );
+    expect(
+      RuleLineInvalid('prxy', RuleLineFault.unknownKind).localized(t),
+      '"prxy" is not a rule type',
+    );
   });
 
   test('the engine failure names the protocols it could not carry', () async {

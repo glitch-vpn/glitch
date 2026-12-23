@@ -150,6 +150,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Hiçbir motor ${protocols} protokollerini birlikte desteklemiyor. Bu derlemede yalnızca ${engines} var';
 	@override String get permissionDenied => 'VPN izni reddedildi. Bağlanmak için izin verin';
 	@override String get tunnelSetupFailed => 'Tünel arayüzü oluşturulamadı';
+	@override String get routeTargetsNotSupported => 'Tek bir sunucuya yönelik kurallar desteklenmiyor';
 	@override String engineStartFailed({required Object engine}) => '${engine} motoru başlamadı';
 	@override String get coreUnavailable => 'VPN çekirdeği yüklenemedi';
 	@override String get configsUnreadable => 'Kayıtlı sunucular okunamadı, bağlantı başlatılmadı';
@@ -2117,6 +2118,7 @@ class _Translations$settings$routing$textView$tr extends Translations$settings$r
 	// Translations
 	@override String get block => 'block';
 	@override String unknownType({required Object line}) => '“${line}” bir kural türü değil';
+	@override String unknownAction({required Object line}) => '“${line}” bir eylem değil';
 	@override String malformed({required Object line}) => '“${line}” geçerli bir kural değil';
 	@override String appCannotBlock({required Object line}) => '“${line}” bir uygulama kuralıdır ve trafiği engelleyemez';
 }
@@ -2653,6 +2655,7 @@ extension on TranslationsTr {
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Hiçbir motor ${protocols} protokollerini birlikte desteklemiyor. Bu derlemede yalnızca ${engines} var',
 			'connectFailure.permissionDenied' => 'VPN izni reddedildi. Bağlanmak için izin verin',
 			'connectFailure.tunnelSetupFailed' => 'Tünel arayüzü oluşturulamadı',
+			'connectFailure.routeTargetsNotSupported' => 'Tek bir sunucuya yönelik kurallar desteklenmiyor',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} motoru başlamadı',
 			'connectFailure.coreUnavailable' => 'VPN çekirdeği yüklenemedi',
 			'connectFailure.configsUnreadable' => 'Kayıtlı sunucular okunamadı, bağlantı başlatılmadı',
@@ -2985,6 +2988,7 @@ extension on TranslationsTr {
 			'settings.routing.entityHint' => 'değer',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '“${line}” bir kural türü değil',
+			'settings.routing.textView.unknownAction' => ({required Object line}) => '“${line}” bir eylem değil',
 			'settings.routing.textView.malformed' => ({required Object line}) => '“${line}” geçerli bir kural değil',
 			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '“${line}” bir uygulama kuralıdır ve trafiği engelleyemez',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
@@ -3133,10 +3137,10 @@ extension on TranslationsTr {
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
-			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
-			'settings.autostart.on' => 'Açık',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
+			'settings.autostart.on' => 'Açık',
 			'settings.autostart.off' => 'Kapalı',
 			'settings.tab.general' => 'Genel',
 			'settings.tab.connection' => 'Bağlantı',

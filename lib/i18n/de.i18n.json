@@ -36,6 +36,7 @@
     "noEngineCarriesGroup": "Keine Engine unterstützt $protocols gleichzeitig. Dieser Build enthält nur $engines",
     "permissionDenied": "VPN-Berechtigung abgelehnt. Zum Verbinden erlauben",
     "tunnelSetupFailed": "Die Tunnel-Schnittstelle konnte nicht erstellt werden",
+    "routeTargetsNotSupported": "Regeln für einen einzelnen Server werden nicht unterstützt",
     "engineStartFailed": "Die Engine $engine ist nicht gestartet",
     "coreUnavailable": "Der VPN-Kern konnte nicht geladen werden",
     "configsUnreadable": "Gespeicherte Server konnten nicht gelesen werden, die Verbindung wurde nicht gestartet",
@@ -506,6 +507,7 @@
       "textView": {
         "block": "block",
         "unknownType": "„$line“ ist kein Regeltyp",
+        "unknownAction": "„$line“ ist keine Aktion",
         "malformed": "„$line“ ist keine gültige Regel",
         "appCannotBlock": "„$line“ ist eine App-Regel und kann Datenverkehr nicht blockieren"
       },

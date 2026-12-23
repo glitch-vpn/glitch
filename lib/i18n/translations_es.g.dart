@@ -150,6 +150,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ningún motor admite ${protocols} a la vez. Esta compilación solo incluye ${engines}';
 	@override String get permissionDenied => 'Se denegó el permiso de VPN: concédelo para conectar';
 	@override String get tunnelSetupFailed => 'No se pudo crear la interfaz del túnel';
+	@override String get routeTargetsNotSupported => 'No se admiten reglas para un solo servidor';
 	@override String engineStartFailed({required Object engine}) => 'El motor ${engine} no se inició';
 	@override String get coreUnavailable => 'No se pudo cargar el núcleo de VPN';
 	@override String get configsUnreadable => 'No se pudieron leer los servidores guardados, así que no se inició la conexión';
@@ -2134,6 +2135,7 @@ class _Translations$settings$routing$textView$es extends Translations$settings$r
 	// Translations
 	@override String get block => 'block';
 	@override String unknownType({required Object line}) => '«${line}» no es un tipo de regla';
+	@override String unknownAction({required Object line}) => '«${line}» no es una acción';
 	@override String malformed({required Object line}) => '«${line}» no es una regla válida';
 	@override String appCannotBlock({required Object line}) => '«${line}» es una regla de app y no puede bloquear el tráfico';
 }
@@ -2673,6 +2675,7 @@ extension on TranslationsEs {
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ningún motor admite ${protocols} a la vez. Esta compilación solo incluye ${engines}',
 			'connectFailure.permissionDenied' => 'Se denegó el permiso de VPN: concédelo para conectar',
 			'connectFailure.tunnelSetupFailed' => 'No se pudo crear la interfaz del túnel',
+			'connectFailure.routeTargetsNotSupported' => 'No se admiten reglas para un solo servidor',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'El motor ${engine} no se inició',
 			'connectFailure.coreUnavailable' => 'No se pudo cargar el núcleo de VPN',
 			'connectFailure.configsUnreadable' => 'No se pudieron leer los servidores guardados, así que no se inició la conexión',
@@ -3005,6 +3008,7 @@ extension on TranslationsEs {
 			'settings.routing.entityHint' => 'valor',
 			'settings.routing.textView.block' => 'block',
 			'settings.routing.textView.unknownType' => ({required Object line}) => '«${line}» no es un tipo de regla',
+			'settings.routing.textView.unknownAction' => ({required Object line}) => '«${line}» no es una acción',
 			'settings.routing.textView.malformed' => ({required Object line}) => '«${line}» no es una regla válida',
 			'settings.routing.textView.appCannotBlock' => ({required Object line}) => '«${line}» es una regla de app y no puede bloquear el tráfico',
 			'settings.routing.geo.geoip' => 'Geoip.dat',
@@ -3153,10 +3157,10 @@ extension on TranslationsEs {
 			'settings.autostart.batteryUsage.optimized' => 'Optimizado',
 			'settings.autostart.batteryUsage.restricted' => 'Restringido',
 			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
-			'settings.autostart.unreadable' => 'No se puede comprobar',
-			'settings.autostart.on' => 'Activado',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.unreadable' => 'No se puede comprobar',
+			'settings.autostart.on' => 'Activado',
 			'settings.autostart.off' => 'Desactivado',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Conexión',

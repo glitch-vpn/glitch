@@ -36,6 +36,7 @@
     "noEngineCarriesGroup": "Hiçbir motor $protocols protokollerini birlikte desteklemiyor. Bu derlemede yalnızca $engines var",
     "permissionDenied": "VPN izni reddedildi. Bağlanmak için izin verin",
     "tunnelSetupFailed": "Tünel arayüzü oluşturulamadı",
+    "routeTargetsNotSupported": "Tek bir sunucuya yönelik kurallar desteklenmiyor",
     "engineStartFailed": "$engine motoru başlamadı",
     "coreUnavailable": "VPN çekirdeği yüklenemedi",
     "configsUnreadable": "Kayıtlı sunucular okunamadı, bağlantı başlatılmadı",
@@ -500,6 +501,7 @@
       "textView": {
         "block": "block",
         "unknownType": "“$line” bir kural türü değil",
+        "unknownAction": "“$line” bir eylem değil",
         "malformed": "“$line” geçerli bir kural değil",
         "appCannotBlock": "“$line” bir uygulama kuralıdır ve trafiği engelleyemez"
       },

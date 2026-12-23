@@ -36,6 +36,7 @@
     "noEngineCarriesGroup": "Ни один движок не поддерживает $protocols вместе. В этой сборке только $engines",
     "permissionDenied": "Разрешение на VPN отклонено. Разрешите его, чтобы подключиться",
     "tunnelSetupFailed": "Не удалось создать туннельный интерфейс",
+    "routeTargetsNotSupported": "Правила на отдельный сервер не поддерживаются",
     "engineStartFailed": "Движок $engine не запустился",
     "coreUnavailable": "Не удалось загрузить ядро VPN",
     "configsUnreadable": "Не удалось прочитать сохранённые серверы, подключение не начато",
@@ -524,6 +525,7 @@
       "textView": {
         "block": "block",
         "unknownType": "«$line» — неизвестный тип правила",
+        "unknownAction": "«$line» — неизвестное действие",
         "malformed": "«$line» — недопустимое правило",
         "appCannotBlock": "«$line» — правило для приложения, которое не может блокировать трафик"
       },

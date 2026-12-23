@@ -36,6 +36,7 @@
     "noEngineCarriesGroup": "没有单个引擎能同时支持 $protocols。此版本仅包含 $engines",
     "permissionDenied": "VPN 权限被拒绝，请允许后再连接",
     "tunnelSetupFailed": "无法创建隧道接口",
+    "routeTargetsNotSupported": "不支持指向单个服务器的规则",
     "engineStartFailed": "$engine 引擎未能启动",
     "coreUnavailable": "无法加载 VPN 内核",
     "configsUnreadable": "无法读取已保存的服务器，未启动连接",
@@ -500,6 +501,7 @@
       "textView": {
         "block": "block",
         "unknownType": "“$line”不是规则类型",
+        "unknownAction": "“$line”不是操作",
         "malformed": "“$line”不是有效规则",
         "appCannotBlock": "“$line”是应用规则，无法拦截流量"
       },
