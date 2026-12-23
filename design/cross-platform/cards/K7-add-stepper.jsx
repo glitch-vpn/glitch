@@ -56,7 +56,7 @@ function SubscriptionSummary() {
 // title line, what failed in a few words in body-s danger (never the address), one body muted-fg note,
 // and two F1 secondaries of equal width, gap 12 — Delete removes the subscription, Keep closes with it
 // added and retried every hour.
-function FetchFailure({ reason = 'Server unavailable (503)' }) {
+function FetchFailure({ reason = 'Server unavailable (503)', focusKeep = false }) {
   const half = { flex: '1 0 0', minWidth: 0 };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', width: '100%' }}>
@@ -67,7 +67,7 @@ function FetchFailure({ reason = 'Server unavailable (503)' }) {
       </div>
       <div style={{ display: 'flex', gap: 'var(--spacing-sm)', width: '100%' }}>
         <BtnSecondary label="Delete" icon="delete_forever" style={half} />
-        <BtnSecondary label="Keep" icon="check" style={half} />
+        <BtnSecondary label="Keep" icon="check" state={focusKeep ? 'focus' : 'calm'} style={half} />
       </div>
     </div>
   );
@@ -135,7 +135,7 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
         </div>
         <div style={{ flex: '1 0 auto', width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center' }}>
           {failed ? (
-            <FetchFailure />
+            <FetchFailure focusKeep={focusAction} />
           ) : fetching ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', width: '100%' }}>
               <span style={{ ...T.title, color: 'var(--fg)', padding: 'var(--spacing-xs) 0' }}>Fetching server configs...</span>

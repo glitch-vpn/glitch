@@ -48,6 +48,26 @@ const TV_COUNTRIES = [
   ] },
 ];
 
+// A TV on its first day (#982): the subscription TV84 has just added is the only provider, nothing is a favourite yet,
+// and Auto across all providers is the choice in force. Its 15 servers are in three countries.
+const TV_FIRST_SUBSCRIPTION = 'Spellbox VPN';
+const TV_FIRST_DAY_TILES = [
+  { id: 'auto', icon: 'vpn_lock', name: 'Auto', appNamed: true, count: 'All providers', ping: 87 },
+  { id: TV_FIRST_SUBSCRIPTION, name: TV_FIRST_SUBSCRIPTION, used: 0, limit: 100, ping: 87 },
+];
+const TV_FIRST_COUNTRIES = TV_COUNTRIES.map((country, i) => ({
+  ...country,
+  count: [6, 5, 4][i],
+  rows: country.rows.map((row) => ({ ...row, favourite: false })),
+}));
+
+// The same day with one AmneziaWG server of the user's own (TV152) in place of the subscription.
+const TV_FIRST_OWN = { flag: null, name: 'Home router', protocol: { transport: 'awg' }, ping: 61 };
+const TV_FIRST_OWN_TILES = [
+  { id: 'auto', icon: 'vpn_lock', name: 'Auto', appNamed: true, count: 'All providers', ping: 61 },
+  { id: 'My own servers', name: 'My own servers', appNamed: true, count: '1 server', ping: 61 },
+];
+
 const TV_MORE_COUNTRIES = [
   { code: 'gb', name: 'United Kingdom', count: 31 },
   { code: 'us', name: 'United States', count: 64 },
@@ -175,6 +195,11 @@ Object.assign(window, {
   TV_LONG_OWN,
   TV_SHARED_OWN,
   TV_COUNTRIES,
+  TV_FIRST_SUBSCRIPTION,
+  TV_FIRST_DAY_TILES,
+  TV_FIRST_COUNTRIES,
+  TV_FIRST_OWN,
+  TV_FIRST_OWN_TILES,
   TV_MORE_COUNTRIES,
   TV_LAST_COUNTRY,
   TV_LINK,

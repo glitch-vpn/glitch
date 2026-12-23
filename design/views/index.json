@@ -816,11 +816,13 @@
       "files": [
         "system/F1-buttons.jsx",
         "system/F2-fields.jsx",
+        "system/F2-config-editor.jsx",
         "system/F3-toggles.jsx",
         "system/F4-connect-button.jsx",
         "system/F5-cards.jsx",
         "system/F18-menu.jsx",
         "system/F19-settings-group.jsx",
+        "system/F6-F12-F13-containers.jsx",
         "system/F8-notifications.jsx",
         "system/shell-layout.jsx",
         "system/small-phone.jsx",
@@ -828,6 +830,9 @@
         "cards/K2-rail.jsx",
         "cards/K4-status-bar.jsx",
         "cards/K5-advanced-table.jsx",
+        "data/add-samples.js",
+        "cards/K6-supported-formats.jsx",
+        "cards/K7-add-stepper.jsx",
         "data/servers-samples.js",
         "system/servers-shared.jsx",
         "cards/K8-ping-protocol.jsx",
@@ -854,6 +859,7 @@
         "cards/K21-phone-routing.jsx",
         "data/notify-samples.js",
         "cards/K30-notifications.jsx",
+        "system/add-shared.jsx",
         "system/servers-homes.jsx",
         "screens/S-desktop-servers.jsx",
         "system/settings-pages.jsx",
@@ -4431,11 +4437,46 @@
         "light": "test/golden/goldens/tv_settings_tv175_neutral.png"
       }
     },
+    "TV176": {
+      "status": "built test/golden/goldens/first_run_tv176_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_tv176_dark.png",
+        "light": "test/golden/goldens/first_run_tv176_neutral.png"
+      }
+    },
+    "TV177": {
+      "status": "built test/golden/goldens/first_run_tv177_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_tv177_dark.png",
+        "light": "test/golden/goldens/first_run_tv177_neutral.png"
+      }
+    },
+    "TV178": {
+      "status": "built test/golden/goldens/first_run_tv178_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_tv178_dark.png",
+        "light": "test/golden/goldens/first_run_tv178_neutral.png"
+      }
+    },
+    "TV179": {
+      "status": "built test/golden/goldens/first_run_tv179_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_tv179_dark.png",
+        "light": "test/golden/goldens/first_run_tv179_neutral.png"
+      }
+    },
     "TV18": {
       "status": "built test/golden/goldens/tv_add_tv18_dark.png",
       "images": {
         "dark": "test/golden/goldens/tv_add_tv18_dark.png",
         "light": "test/golden/goldens/tv_add_tv18_neutral.png"
+      }
+    },
+    "TV180": {
+      "status": "built test/golden/goldens/first_run_tv180_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/first_run_tv180_dark.png",
+        "light": "test/golden/goldens/first_run_tv180_neutral.png"
       }
     },
     "TV19": {

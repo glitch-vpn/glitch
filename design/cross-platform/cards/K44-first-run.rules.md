@@ -31,3 +31,14 @@ Status: approved 2026-12-03 B-0611
 
 - TV is one step, servers from the phone (q86, 2026-12-03): K43 left the TV with no Advanced settings and one Home, so neither Home style nor Settings mode is asked there.
 - The Home style thumbnails' captions and Standard's description are drafts in English; the copywriter writes the locales.
+
+## The TV once something is in (approved 2026-12-23 #982)
+
+- On the TV the first run ends with the first server, whether a phone, a file, a typed link or a provider's import link brought it. Done and Back on «Subscription added» (TV84) open Home, which is what TV84 already says; a server of the user's own opens Home from Add, with the toast (TV178). Closed before Done, the next launch opens Home too.
+- Home then opens with the new subscription's list open under the shelf and the D-pad on Connect (TV177): its name and its servers are the answer to «is it in», and OK is the next thing to do. Rejected: the Auto tile open, as on a Home nobody has chosen on — one row and an empty half, and the subscription only a tile.
+- A second subscription is the shelf's +: → → from Connect, then OK twice to the code. Rejected: Add another beside Done on TV84 — it shows once, and the place that stays for good is on the next screen.
+- Rejected: the first run's screen staying and saying what is in, with its check and Done — a big QR code still asks for what has just been done, and Home comes one screen later for everyone.
+- Rejected: Connect in place of Done on TV84 — it would bring the VPN disclosure up over a summary, and hide the Home where Connect lives.
+- The band names the page it goes back to (K32): Add servers until a server is in (TV176, TV179), Home after.
+- A subscription with no servers does not end the first run: kept after a failed fetch, or come empty (TV84 then reads Servers 0 and its Done comes here). It stands over the step as «0 servers» with Update in focus (TV180); the code listens for another, and Skip leads to Home. Rejected: Home at once — with no server anywhere it reads «No servers» and does not show the subscription.
+- No new words: every label is one the app has.
