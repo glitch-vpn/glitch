@@ -10,11 +10,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_update_listener.dart';
 import 'package:glitch/app/app_update_window.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/shell/glitch_top_bar.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/failure_reporter.dart';
+import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -377,10 +379,12 @@ void main() {
     ) async {
       await _pumpShell(tester, mode: entry.value);
 
-      final icons = tester.element(find.byType(HomeShell)).tokens.icons;
       expect(
-        find.byIcon(icons.minimize),
-        entry.value.isDesktopScope ? findsOneWidget : findsNothing,
+        find.descendant(
+          of: find.byType(GlitchTopBar),
+          matching: find.byType(GlitchSurface),
+        ),
+        entry.value.isDesktopScope ? findsNWidgets(2) : findsNothing,
       );
     });
   }

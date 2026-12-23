@@ -76,6 +76,10 @@ class GlitchMetrics {
   /// How far a disabled control drops, where it is dimmed as a whole.
   static const disabledOpacity = 0.4;
 
+  /// What the window's header keeps of its content while another window is in
+  /// front (K1).
+  static const inactiveWindowOpacity = 0.5;
+
   /// The chevron of an expandable row, a select or a pushed list: the design's
   /// 12 meta glyph.
   static const chevronGlyphSize = 12.0;

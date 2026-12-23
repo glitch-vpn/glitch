@@ -80,7 +80,6 @@ class AppIcons {
   /// of [all] too.
   IconData get chainNext => GlitchIcons.arrowForward;
   IconData get close => GlitchIcons.close;
-  IconData get minimize => GlitchIcons.remove; // K1 draws it as remove
   IconData get delete => GlitchIcons.deleteForever;
   IconData get more => GlitchIcons.moreVert;
   IconData get refresh => GlitchIcons.reset;
@@ -245,7 +244,6 @@ class AppIcons {
     check,
     moveAddress,
     close,
-    minimize,
     delete,
     more,
     refresh,

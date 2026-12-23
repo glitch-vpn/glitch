@@ -56,6 +56,9 @@ class ContainerRegionsState extends State<ContainerRegions> {
     for (final kind in ContainerKind.values) kind: ValueNotifier<bool>(false),
   };
   final _openCounts = {for (final kind in ContainerKind.values) kind: 0};
+
+  /// The inset whose numbers each region holds.
+  final _insetBy = <ContainerRegion, Object>{};
   final _drawerProgress = ValueNotifier<double>(0);
   bool _disposed = false;
 
@@ -92,12 +95,28 @@ class ContainerRegionsState extends State<ContainerRegions> {
 
   void _setRegion(
     ContainerRegion region,
-    EdgeInsets? insets,
+    Object inset,
+    EdgeInsets insets,
     BorderRadius? corners,
-  ) => _afterFrame(() {
-    _insets[region]!.value = insets;
-    _corners[region]!.value = corners;
-  });
+  ) {
+    _insetBy[region] = inset;
+    _afterFrame(() {
+      _insets[region]!.value = insets;
+      _corners[region]!.value = corners;
+    });
+  }
+
+  /// Forgets [region] unless another inset has taken it over: one that replaces
+  /// another is built before the one it replaces is disposed.
+  void _releaseRegion(ContainerRegion region, Object inset) {
+    if (_insetBy[region] != inset) return;
+    _insetBy.remove(region);
+    _afterFrame(() {
+      if (_insetBy.containsKey(region)) return;
+      _insets[region]!.value = null;
+      _corners[region]!.value = null;
+    });
+  }
 
   void _afterFrame(VoidCallback apply) {
     SchedulerBinding.instance
@@ -164,25 +183,28 @@ class _ContainerRegionInsetState extends State<ContainerRegionInset> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _regions = ContainerRegions.maybeOf(context);
-    _regions?._setRegion(widget.region, widget.insets, widget.corners);
+    _claimRegion();
   }
+
+  void _claimRegion() =>
+      _regions?._setRegion(widget.region, this, widget.insets, widget.corners);
 
   @override
   void didUpdateWidget(ContainerRegionInset oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.region != widget.region) {
-      _regions?._setRegion(oldWidget.region, null, null);
+      _regions?._releaseRegion(oldWidget.region, this);
     }
     if (oldWidget.region != widget.region ||
         oldWidget.insets != widget.insets ||
         oldWidget.corners != widget.corners) {
-      _regions?._setRegion(widget.region, widget.insets, widget.corners);
+      _claimRegion();
     }
   }
 
   @override
   void dispose() {
-    _regions?._setRegion(widget.region, null, null);
+    _regions?._releaseRegion(widget.region, this);
     super.dispose();
   }
 

@@ -154,8 +154,19 @@ Future<TestGesture> hoverOver(
   WidgetTester tester,
   Finder finder, {
   bool settle = true,
+
+  /// A mouse of its own, so that several controls are under a pointer at once.
+  int? device,
 }) async {
-  final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  final gesture =
+      device == null
+          ? await tester.createGesture(kind: PointerDeviceKind.mouse)
+          : TestGesture(
+            dispatcher: tester.sendEventToBinding,
+            pointer: device,
+            device: device,
+            kind: PointerDeviceKind.mouse,
+          );
   await gesture.addPointer(location: Offset.zero);
   addTearDown(gesture.removePointer);
   await gesture.moveTo(tester.getCenter(finder));

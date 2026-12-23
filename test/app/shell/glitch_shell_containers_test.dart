@@ -15,6 +15,7 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
+import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 
@@ -280,10 +281,12 @@ void main() {
 
         final tokens = tester.element(find.byType(GlitchTopBar)).tokens;
         await tester.tap(
-          find.descendant(
-            of: find.byType(GlitchTopBar),
-            matching: find.byIcon(tokens.icons.minimize),
-          ),
+          find
+              .descendant(
+                of: find.byType(GlitchTopBar),
+                matching: find.byType(GlitchSurface),
+              )
+              .first,
         );
         await tester.tap(find.byIcon(tokens.icons.settings));
         await tester.pump();
@@ -380,10 +383,12 @@ void main() {
 
       await tester.tap(add);
       await tester.tap(
-        find.descendant(
-          of: find.byType(GlitchTopBar),
-          matching: find.byIcon(tokens.icons.minimize),
-        ),
+        find
+            .descendant(
+              of: find.byType(GlitchTopBar),
+              matching: find.byType(GlitchSurface),
+            )
+            .first,
       );
       await tester.pump();
 

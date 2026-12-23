@@ -70,6 +70,7 @@ class GlitchButtonLook {
     required GlitchColors colors,
     required GlitchEffects effects,
     bool tonal = false,
+    bool inWindowHeader = false,
     bool picked = false,
   }) => switch (type) {
     GlitchButtonType.primary => _primary(state, colors, effects),
@@ -79,7 +80,11 @@ class GlitchButtonLook {
           : _secondary(state, colors, effects),
     GlitchButtonType.danger => _danger(state, colors, effects),
     GlitchButtonType.iconButton =>
-      tonal ? _tonalIconButton(state, colors) : _iconButton(state, colors),
+      inWindowHeader
+          ? _windowHeaderIconButton(state, colors)
+          : tonal
+          ? _tonalIconButton(state, colors)
+          : _iconButton(state, colors),
     GlitchButtonType.link =>
       throw ArgumentError.value(type, 'type', 'a link has no box to paint'),
   };
@@ -218,6 +223,28 @@ class GlitchButtonLook {
     GlitchButtonState.copied => GlitchButtonLook(
       fill: colors.surface2.withAlpha(0),
       content: colors.fg,
+    ),
+  };
+
+  static GlitchButtonLook _windowHeaderIconButton(
+    GlitchButtonState state,
+    GlitchColors colors,
+  ) => switch (state) {
+    GlitchButtonState.hover => GlitchButtonLook(
+      fill: colors.surface3,
+      content: colors.fg,
+    ),
+    GlitchButtonState.pressed => GlitchButtonLook(
+      fill: colors.border,
+      content: colors.fg,
+    ),
+    GlitchButtonState.calm ||
+    GlitchButtonState.focus ||
+    GlitchButtonState.loading ||
+    GlitchButtonState.disabled ||
+    GlitchButtonState.copied => GlitchButtonLook(
+      fill: colors.surface3.withAlpha(0),
+      content: colors.strongMuted,
     ),
   };
 

@@ -105,6 +105,40 @@ void main() {
     expect(tester.getRect(find.byKey(_frameKey)), Offset.zero & window);
   });
 
+  // The app swaps one window's chrome for another, and the new one is built
+  // before the old one is disposed.
+  testWidgets('keeps the region of an inset that takes over from another', (
+    tester,
+  ) async {
+    _sizeWindow(tester, window);
+    Widget shell(Key key, double left) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: ContainerRegions(
+        child: Stack(
+          children: [
+            ContainerRegionInset(
+              key: key,
+              region: ContainerRegion.drawer,
+              insets: EdgeInsets.only(left: left),
+              child: const SizedBox.expand(),
+            ),
+            const ContainerRegionFrame(
+              region: ContainerRegion.drawer,
+              child: SizedBox.expand(key: _frameKey),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(shell(const ValueKey('first'), 76));
+    await tester.pump();
+    await tester.pumpWidget(shell(const ValueKey('second'), 140));
+    await tester.pump();
+
+    expect(tester.getRect(find.byKey(_frameKey)).left, 140);
+  });
+
   testWidgets('counts the dialogs that are open', (tester) async {
     await tester.pumpWidget(_window());
     final host = _host(tester);
