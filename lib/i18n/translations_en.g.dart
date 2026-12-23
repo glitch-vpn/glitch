@@ -246,6 +246,9 @@ class Translations$connectFailure$en {
 	/// en: 'The tunnel was not prepared'
 	String get tunnelNotPrepared => 'The tunnel was not prepared';
 
+	/// en: 'The VPN tunnel was removed. Connect again'
+	String get tunnelLost => 'The VPN tunnel was removed. Connect again';
+
 	/// en: 'The connection could not be started'
 	String get other => 'The connection could not be started';
 
@@ -4501,6 +4504,7 @@ extension on Translations {
 			'connectFailure.adapterHeld' => 'The installed ${_root.appName}\'s service holds the VPN adapter. Stop GlitchVpnCore to connect',
 			'connectFailure.administratorRightsNeeded' => 'Administrator rights are needed to connect. Connect again and allow them',
 			'connectFailure.tunnelNotPrepared' => 'The tunnel was not prepared',
+			'connectFailure.tunnelLost' => 'The VPN tunnel was removed. Connect again',
 			'connectFailure.other' => 'The connection could not be started',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Couldn\'t switch. Still on ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Couldn\'t confirm the server switch',
@@ -4971,9 +4975,9 @@ extension on Translations {
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
-			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Can\'t be checked',
 			'settings.autostart.on' => 'On',
 			'settings.autostart.off' => 'Off',

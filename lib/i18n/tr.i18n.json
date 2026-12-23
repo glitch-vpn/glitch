@@ -47,6 +47,7 @@
     "adapterHeld": "Yüklü @:appName'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore'u durdurun",
     "administratorRightsNeeded": "Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin",
     "tunnelNotPrepared": "Tünel hazırlanmadı",
+    "tunnelLost": "VPN tüneli kaldırıldı. Yeniden bağlanın",
     "other": "Bağlantı başlatılamadı",
     "couldNotSwitch": "Geçilemedi. Hâlâ $server sunucusunda.",
     "switchUnconfirmed": "Sunucu değişikliği doğrulanamadı",
