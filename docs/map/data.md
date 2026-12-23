@@ -786,7 +786,7 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
 - Schema 45 adds `app_settings.app_update_checks` (default on: Settings › Notifications › App updates, which decides both
   the daily check and its notice), `last_app_update_check_at` and `app_update_shown_version`. `AppUpdateChecker`
   (`data/updates/`) reads `release.json` through `fetchReleaseManifest` (https, 10 s, 64 KB, no identifier), at most once a
-  day while the switch is on (`checkDaily`; the time is stamped before the fetch, a failed attempt counts for the day, a stored time in the future counts as due, and calls that overlap share one fetch) and on «Check now» whatever the switch
+  day while the switch is on (`checkDaily`; the time is stored before the fetch and a time that cannot be stored means no check, a failed attempt counts for the day, a stored time in the future counts as due, and calls that overlap share one fetch) and on «Check now» whatever the switch
   says (`checkNow`). A newer version is recorded through `NoticeRepository.recordNewVersion`, the running one clears it;
   an install from Google Play (`package_info_plus`' `installerStore`, `com.android.vending`) is told only when the file's
   `play` is true. `runDailyUpdateCheck(container)` in `app_update.dart` is the one call the Android background job makes; a version found there keeps its notes in the notice's `body` (`ReleaseManifest.storedNotes`), which `NoticeItem.releaseNotes` carries and `text` does not.

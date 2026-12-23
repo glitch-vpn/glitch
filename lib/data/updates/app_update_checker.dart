@@ -32,7 +32,8 @@ sealed class UpdateCheckResult {
   const UpdateCheckResult();
 }
 
-/// The daily check did not run: the switch is off, or one ran within the day.
+/// The daily check did not run: the switch is off, one ran within the day, or
+/// its time could not be stored.
 class UpdateCheckSkipped extends UpdateCheckResult {
   const UpdateCheckSkipped();
 }
@@ -80,8 +81,11 @@ class AppUpdateChecker {
   Future<UpdateCheckResult>? _inFlight;
 
   /// The automatic check: only while «App updates» is on, and once a day. A
-  /// stored time later than now is not a check made. [windowFollows] says the
-  /// foreground shows the window for what is found, so its notice arrives read.
+  /// stored time later than now is not a check made. The time is stored before
+  /// the fetch, so a second process that reads the store while this one waits
+  /// finds the day taken; a time that cannot be stored means no check.
+  /// [windowFollows] says the foreground shows the window for what is found, so
+  /// its notice arrives read.
   Future<UpdateCheckResult> checkDaily({bool windowFollows = false}) =>
       _once(() async {
         final preferences = await _settings.read();
@@ -94,12 +98,17 @@ class AppUpdateChecker {
         if (!preferences.appUpdateChecks || !due) {
           return const UpdateCheckSkipped();
         }
+        final stored = await _settings.markAppUpdateChecked(now);
+        if (stored is Err) return const UpdateCheckSkipped();
         return _check(windowFollows);
       });
 
   /// The check the user asked for: it ignores the switch and the day.
   Future<UpdateCheckResult> checkNow({bool windowFollows = false}) =>
-      _once(() => _check(windowFollows));
+      _once(() async {
+        await _settings.markAppUpdateChecked(_clock());
+        return _check(windowFollows);
+      });
 
   /// One check at a time: a call made while another runs takes its answer, so
   /// overlapping callers fetch once.
@@ -111,11 +120,7 @@ class AppUpdateChecker {
     return run;
   }
 
-  /// The time is stamped before the fetch, so a second process that reads the
-  /// store while this one waits for the answer finds the day taken.
   Future<UpdateCheckResult> _check(bool windowFollows) async {
-    await _settings.markAppUpdateChecked(_clock());
-
     final String body;
     try {
       body = await _fetch();
