@@ -1213,7 +1213,9 @@ components and the containers, and this file does not repeat them.
   `requestFocus`, since `autofocus` yields to a scope that already holds focus), the arrows are consumed inside
   it, and OK runs the action and removes it. Back is answered by `GlitchToastHost`, which stands above
   `MaterialApp` as a `WidgetsBindingObserver` so it is asked before the app's navigator: a route's `PopScope`
-  never sees that Back. Only a toast with an action takes Back; one without leaves by itself and Back pops the
+  never sees that Back. A toast that no press brought just now (`unasked`) waits until the remote has been still for
+  `GlitchToast.remoteRest` and no `GlitchToastHold` stands (a choice in place, the typing overlay, Split tunneling).
+  Only a toast with an action takes Back; one without leaves by itself and Back pops the
   route. The toast's node goes with it, and the focus falls back through the scope's history to the
   row that raised it, also when a pushed screen closed in between (the DNS server). `GlitchToastLayer` needs a `GlitchToastHost` above it, in `glitch_app.dart`, the gallery
   and `pumpScreen`.
