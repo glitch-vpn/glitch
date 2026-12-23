@@ -69,8 +69,8 @@ Rank findings by what they actually cost the user:
 
 ### Key material and configs
 
-- Anything containing credentials goes to `flutter_secure_storage` or an encrypted Drift
-  column. Never plain Drift columns, SharedPreferences, files, or logs.
+- Anything containing credentials goes to an encrypted Drift column; the database's own key is
+  sealed by the system (`lib/data/db/key_protection.dart`). Never plain Drift columns, SharedPreferences, files, or logs.
 - Search for `print(`, `debugPrint(`, `log(` near config strings. Redaction must be by
   construction (a `redacted` getter / a `toString` override), not by remembering to call it.
 - The Logs screen has a **share** action and the Routing Inspector shows visited hosts. Both

@@ -47,10 +47,10 @@ callbacks (`docs/map/app-ui.md`, *Where code lives*; `docs/map/platform.md`, *Pi
 
 ### The data and its readers
 
-**The database and secure storage** — data ↔ platform, vpn. `openEncryptedDatabase`
-(`lib/data/db/app_database.dart`) opens the SQLite3MultipleCiphers database with the key from
-`flutter_secure_storage` (`database_key.dart`). A portable copy's database has no key, so anyone
-with the drive can read it. Other key material of an installed copy lives in secure storage or in
+**The database and its key** — data ↔ platform, vpn. `openEncryptedDatabase`
+(`lib/data/db/app_database.dart`) opens the SQLite3MultipleCiphers database with the key that the
+system seals in `database_key/` beside it (`database_key.dart`). A portable copy's database has no key, so anyone
+with the drive can read it. Other key material of an installed copy lives in
 an encrypted column.
 A store failure crosses the repository boundary only as a typed failure with a type name and a
 result code (`store_failure.dart`). Android backup is off for this (`platform.md`, *Android*).

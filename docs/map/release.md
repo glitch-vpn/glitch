@@ -234,9 +234,11 @@ The Inno script compiles with `ISCC.exe` (`AGENTS.local.md` says where it is); f
 `ci.yml` runs two jobs. On Linux: `flutter pub get`, `build_runner` and `slang`, then
 `git diff --exit-code` (a generated file left stale fails it), `flutter analyze`,
 `dart run tool/areas.dart --check`, and `flutter test` over every `test/` directory except
-`test/golden`. On Windows: `flutter test test/golden`, since the images are drawn there, and
+`test/golden`. On Windows: `flutter test test/golden`, since the images are drawn there,
+the two tests of the database's key (`test/data/db`), whose DPAPI cases Linux skips, and
 `windows/tests/run.ps1`, the runner's own tests in C++, which change no setting of the machine. A new
 top-level directory under `test/` that holds tests goes into one of the two lists in the workflow.
+No job runs the Kotlin tests (`:app:testGithubDebugUnitTest`): they are run by hand.
 The Linux job also holds `docs/map/design-index.md` to the pages (`tool/design/design_index.py`) and
 probes them (`tool/design/probe_page.py`), both in the runner's Chrome, and checks the agent roles and
 the usage journal.

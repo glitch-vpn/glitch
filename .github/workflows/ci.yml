@@ -76,8 +76,10 @@ jobs:
 
       # Every directory under test/ that holds tests is run by exactly one job:
       # test/golden here is skipped and runs in the goldens job, because the
-      # images are drawn on Windows. Add a new top-level test directory to one
-      # of the two lists. test/fixtures and test/support hold no tests.
+      # images are drawn on Windows. The goldens job also runs the two tests of
+      # test/data/db that ask Windows for its data protection. Add a new
+      # top-level test directory to one of the two lists. test/fixtures and
+      # test/support hold no tests.
       - name: Test
         if: steps.scope.outputs.code != 'false'
         run: flutter test --concurrency=4 test/app test/conformance test/core test/data test/features test/i18n test/tool
@@ -117,6 +119,11 @@ jobs:
       - name: Test goldens
         if: steps.scope.outputs.code != 'false'
         run: flutter test --concurrency=4 test/golden
+
+      # They seal with Windows' own DPAPI and skip those cases on Linux.
+      - name: Test the database's key on Windows
+        if: steps.scope.outputs.code != 'false'
+        run: flutter test test/data/db/key_protection_test.dart test/data/db/database_key_test.dart
 
       # The runner's decisions, over a fake of Windows' settings.
       - name: Test the Windows runner

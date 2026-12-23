@@ -8,7 +8,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
@@ -19,6 +19,7 @@ import '../geo/geo_rule_validation.dart';
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
 import 'database_key.dart';
+import 'key_protection.dart';
 import 'schema_versions.dart'
     show
         Schema14,
@@ -1075,14 +1076,15 @@ final class ConfigRowsChanged extends TableUpdate {
 /// Longer than a first keystore read on the slowest hardware the app runs on
 /// (a 1 GB Android TV stick took over 10 s), because drift's `LazyDatabase`
 /// keeps a failed open for the life of the process: a read abandoned here
-/// leaves every query failing until a restart, although the key was written.
+/// leaves every query failing until a restart or Retry, although the key was
+/// written.
 /// A platform channel that never answers still ends in
 /// [DatabaseKeyUnavailable].
 const databaseKeyReadTimeout = Duration(seconds: 60);
 
 QueryExecutor openEncryptedDatabase({
   AppFolders folders = const AppFolders(),
-  FlutterSecureStorage storage = const FlutterSecureStorage(),
+  @visibleForTesting KeyProtection? keyProtection,
 }) {
   return LazyDatabase(() async {
     final directory = await folders.supportDirectory();
@@ -1094,11 +1096,11 @@ QueryExecutor openEncryptedDatabase({
 
     // A platform channel that never answers would otherwise leave every query
     // pending forever, which reads as a spinner that never resolves.
-    final key = await DatabaseKey(storage)
+    final key = await DatabaseKey(keyProtection ?? defaultKeyProtection())
         .obtain(database: file)
         .timeout(
           databaseKeyReadTimeout,
-          onTimeout: () => throw const DatabaseKeyUnavailable(),
+          onTimeout: () => throw const DatabaseKeyUnavailable('timeout'),
         );
 
     // Opened on this isolate rather than a background one: the sqlite3mc build

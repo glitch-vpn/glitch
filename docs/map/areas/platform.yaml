@@ -6,6 +6,7 @@ areas:
     what: The Android module — the manifest, MainActivity, the quick settings tile and shortcut, resources, backup rules and Gradle — and the scripts that render its television banners and quick-action icons
     paths:
       - android/**
+      - packages/database_key/**
       - packages/hand_disconnect/**
       - packages/process_end/**
       - packages/television/**

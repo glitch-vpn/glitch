@@ -13,7 +13,7 @@ platform. Flutter, package `io.github.glitchvpn.glitch`, Dart `^3.7.2`.
 |---|---|
 | Backend | None: no auth, no JWT, no DoH host resolution, no payments, no devices, no obfuscated secrets |
 | State and DI | Riverpod, providers generated |
-| Persistence | Drift on SQLite3MultipleCiphers, with `flutter_secure_storage` for anything holding keys |
+| Persistence | Drift on SQLite3MultipleCiphers, its key sealed by the Android Keystore or DPAPI |
 | Strings | slang, in six locales |
 
 The VPN itself is a pinned plugin, `glitch_vpn_core`, over the `libglitchcore` engines (xray, and

@@ -91,7 +91,7 @@ at once is capped in `dart_test.yaml` (`docs/map/app-ui.md`, *Tests*).
   whether this machine has one). Look before starting anything —
   `Get-Process glitch -ErrorAction SilentlyContinue`, `Get-Service GlitchVpnCore` — and never stop,
   restart or reconfigure a service you did not start.
-- For the debug and release database and secure storage folders, see `docs/map/data.md`,
+- For the debug and release folders of the database and its key, see `docs/map/data.md`,
   *The encrypted database*.
 - The person may be using the machine during a walk, so nothing a walk sends may reach another window:
   `SendKeys` and a real pointer go to whatever holds the foreground, and once typed a test value and Enter
