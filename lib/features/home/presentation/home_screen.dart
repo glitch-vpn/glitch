@@ -24,7 +24,6 @@ import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/server_group.dart';
-import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
 import '../application/home_notifier.dart';
@@ -194,10 +193,7 @@ class _ConnectSection extends ConsumerWidget {
         SizedBox(height: metrics.spacingLg),
         ConnectionStatus(
           mode: context.shellMode,
-          killSwitchHolds:
-              context.shellMode.isDesktopScope &&
-              !collecting &&
-              ref.watch(windowsKillSwitchHoldsProvider),
+          killSwitchHolds: watchHomeKillSwitchHolds(ref),
           collecting: collecting,
           still: collecting && ref.watch(reduceMotionProvider),
           status: statusLine.status,

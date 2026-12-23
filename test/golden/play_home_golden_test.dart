@@ -9,6 +9,7 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/presentation/provider_servers.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -267,6 +268,44 @@ void main() {
       await pumpFrames(tester, frames: 2);
     }
     expect(ring, findsOne);
+  });
+
+  // Design golden: LS17 goldens/play_home_ls17
+  _frames('ls17', 'desktop, the kill switch holds', (tester, variant) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      mode: ShellMode.desktopSimple,
+      extraOverrides: [windowsKillSwitchHoldsProvider.overrideWithValue(true)],
+    );
+  });
+
+  // Design golden: LS18 goldens/play_home_ls18
+  _frames('ls18', 'desktop, error, the kill switch holds', (
+    tester,
+    variant,
+  ) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      mode: ShellMode.desktopSimple,
+      phase: ConnectionPhase.error,
+      extraOverrides: [windowsKillSwitchHoldsProvider.overrideWithValue(true)],
+    );
+  });
+
+  // Design golden: LS19 goldens/play_home_ls19
+  _frames('ls19', 'desktop, no servers, the kill switch holds', (
+    tester,
+    variant,
+  ) async {
+    await pumpPlayHome(
+      tester,
+      variant: variant,
+      mode: ShellMode.desktopSimple,
+      groups: const [],
+      extraOverrides: [windowsKillSwitchHoldsProvider.overrideWithValue(true)],
+    );
   });
 
   // Design golden: LB1 goldens/play_home_lb1

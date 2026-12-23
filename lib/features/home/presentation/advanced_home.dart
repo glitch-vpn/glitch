@@ -15,7 +15,6 @@ import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/subscriptions_footer.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
-import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
@@ -181,13 +180,11 @@ class ConnectedDetails extends ConsumerWidget {
     final phase = ref.watch(connectionPhaseProvider);
     final reconnecting = ref.watch(linkLostProvider);
     final shown = ref.watch(statusPhaseProvider);
-    final collecting = ref.watch(homeCollectingProvider);
     final statusLine = watchHomeStatusLine(ref, translations);
     if (!phase.carriesSession) {
       return AdvancedDetails(
         phase: shown,
-        killSwitchHolds:
-            !collecting && ref.watch(windowsKillSwitchHoldsProvider),
+        killSwitchHolds: watchHomeKillSwitchHolds(ref),
         title: statusLine.status ?? statusLine.modeWord!,
       );
     }

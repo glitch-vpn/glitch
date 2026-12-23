@@ -37,18 +37,32 @@ import 'home_status_line.dart';
 /// With [play] the desktop's Standard window draws it: the button stands at the
 /// start of the two lines, there is no bottom bar, and the session's time and
 /// the traffic are left to the window's status bar (K42, LS1).
+///
+/// While no session runs and the kill switch holds traffic (K15), its line
+/// stands after the status, and goes under it where the two do not fit (LS17).
+/// With no servers the desktop draws the status and that line alone (LS19).
 class PlayStatusHead extends ConsumerWidget {
   const PlayStatusHead({this.padding, super.key})
     : play = null,
-      _desktop = false;
+      _desktop = false,
+      _hasServer = true;
 
   const PlayStatusHead.desktop({required Widget this.play, super.key})
     : padding = EdgeInsets.zero,
-      _desktop = true;
+      _desktop = true,
+      _hasServer = true;
+
+  /// The desktop's block with no saved server: no Play and no server line.
+  const PlayStatusHead.withoutServers({super.key})
+    : play = null,
+      padding = EdgeInsets.zero,
+      _desktop = true,
+      _hasServer = false;
 
   /// Play at the start of the block, on the desktop.
   final Widget? play;
   final bool _desktop;
+  final bool _hasServer;
 
   /// The block's room, where it is not the phone's.
   final EdgeInsets? padding;
@@ -99,6 +113,9 @@ class PlayStatusHead extends ConsumerWidget {
     };
     final sessionRuns = stats != null;
     final statusLine = watchHomeStatusLine(ref, translations);
+    // Not said while a session runs, whose time and traffic have the room.
+    final killSwitchHolds =
+        watchHomeKillSwitchHolds(ref) && !phase.carriesSession;
     final hasTrafficRoom = ref.watch(statusModeProvider) == ConnectionMode.vpn;
     final words = ProxyStatusWords(
       status: statusLine.status,
@@ -170,7 +187,20 @@ class PlayStatusHead extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: metrics.spacing2xs,
                   children: [
-                    if (timeGoesUnder)
+                    if (killSwitchHolds)
+                      ConstrainedBox(
+                        constraints: ConnectionStatus.statusConstraints(
+                          context,
+                          withDuration: false,
+                        ),
+                        child: Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: metrics.spacingMd,
+                          runSpacing: metrics.spacing2xs,
+                          children: [status, const KillSwitchStatusLine()],
+                        ),
+                      )
+                    else if (timeGoesUnder)
                       Wrap(
                         // Beside the last line of a status that wraps.
                         crossAxisAlignment: WrapCrossAlignment.end,
@@ -220,36 +250,37 @@ class PlayStatusHead extends ConsumerWidget {
                           ],
                         ),
                       ),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight:
-                            ConnectionStatus.locationHeight * metrics.scale,
-                      ),
-                      child: Row(
-                        spacing: metrics.spacingSm,
-                        children: [
-                          if (flagged != null)
-                            CountryFlag.card(countryCode: flagged.countryCode)
-                          else
-                            GlyphSlot(
-                              icon: tokens.icons.vpnLock,
-                              size: SelectServerButton.balancingMarkSize,
-                              box: CountryFlag.cardWidth,
-                              color: colors.fg,
-                            ),
-                          Expanded(
-                            child: Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: tokens.typography.headline.copyWith(
+                    if (_hasServer)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight:
+                              ConnectionStatus.locationHeight * metrics.scale,
+                        ),
+                        child: Row(
+                          spacing: metrics.spacingSm,
+                          children: [
+                            if (flagged != null)
+                              CountryFlag.card(countryCode: flagged.countryCode)
+                            else
+                              GlyphSlot(
+                                icon: tokens.icons.vpnLock,
+                                size: SelectServerButton.balancingMarkSize,
+                                box: CountryFlag.cardWidth,
                                 color: colors.fg,
                               ),
+                            Expanded(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: tokens.typography.headline.copyWith(
+                                  color: colors.fg,
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

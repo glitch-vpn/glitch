@@ -14,12 +14,14 @@ import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/centred_scroll.dart';
 import '../../../core/ui/choice_rows.dart';
+import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/pinned_edges_layout.dart';
 import '../../../core/ui/store_failure_card.dart';
+import '../../../core/ui/text_row_extent.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/live_node.dart';
@@ -27,6 +29,7 @@ import 'add_config_panel.dart';
 import 'country_server_list.dart';
 import 'country_strip.dart';
 import 'held_server_order.dart';
+import 'home_status_line.dart';
 import 'play_status_head.dart';
 import 'play_home_desktop.dart';
 import 'play_home_portrait.dart';
@@ -103,11 +106,15 @@ class _PlayHomeState extends ConsumerState<PlayHome>
         mode: context.shellMode,
         onAction: () => showAddConfig(context, ref),
       );
+      // Scrolls where a short screen or a large text size leaves no room for
+      // the button.
+      final centred = CentredScroll(child: empty);
+      if (layout == PlayHomeLayout.desktop && watchHomeKillSwitchHolds(ref)) {
+        return _HeadedEmptyState(child: centred);
+      }
       return Padding(
         padding: EdgeInsets.only(bottom: clearance),
-        // Scrolls where a short screen or a large text size leaves no room
-        // for the button.
-        child: CentredScroll(child: empty),
+        child: centred,
       );
     }
 
@@ -156,6 +163,46 @@ class _PlayHomeState extends ConsumerState<PlayHome>
         rankedByPing: rankedByPing,
       ),
     };
+  }
+}
+
+/// Home with no servers while the kill switch holds traffic (LS19): the status
+/// and its line head the page, and [child] keeps the page's centre, clear of
+/// them.
+class _HeadedEmptyState extends StatelessWidget {
+  const _HeadedEmptyState({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final inset = tokens.metrics.spacingMd;
+    final headHeight =
+        inset +
+        textRowExtent(
+          context: context,
+          designHeight: ConnectionStatus.statusHeight * tokens.metrics.scale,
+          style: tokens.typography.bodyS,
+          lines: 1,
+        );
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: headHeight),
+            child: child,
+          ),
+        ),
+        Positioned(
+          top: inset,
+          left: inset,
+          right: inset,
+          child: const PlayStatusHead.withoutServers(),
+        ),
+      ],
+    );
   }
 }
 

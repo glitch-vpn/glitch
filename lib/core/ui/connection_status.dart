@@ -263,12 +263,19 @@ class KillSwitchStatusLine extends StatelessWidget {
     final tokens = context.tokens;
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: tokens.metrics.spacingXs,
       children: [
-        GlyphSlot(
-          icon: tokens.icons.blocked,
-          size: glyphSize,
-          color: tokens.colors.strongMuted,
+        // Centred on the first of the words' lines where they wrap.
+        SizedBox(
+          height: lineHeightOf(context, tokens.typography.bodyS),
+          child: Center(
+            child: GlyphSlot(
+              icon: tokens.icons.blocked,
+              size: glyphSize,
+              color: tokens.colors.strongMuted,
+            ),
+          ),
         ),
         Flexible(
           child: Text(

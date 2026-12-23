@@ -2217,6 +2217,27 @@
         "light": "test/golden/goldens/proxy_session_ls14_light.png"
       }
     },
+    "LS17": {
+      "status": "built test/golden/goldens/play_home_ls17_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_ls17_dark.png",
+        "light": "test/golden/goldens/play_home_ls17_light.png"
+      }
+    },
+    "LS18": {
+      "status": "built test/golden/goldens/play_home_ls18_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_ls18_dark.png",
+        "light": "test/golden/goldens/play_home_ls18_light.png"
+      }
+    },
+    "LS19": {
+      "status": "built test/golden/goldens/play_home_ls19_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/play_home_ls19_dark.png",
+        "light": "test/golden/goldens/play_home_ls19_light.png"
+      }
+    },
     "LS2": {
       "status": "built test/golden/goldens/play_home_ls2_dark.png",
       "images": {
