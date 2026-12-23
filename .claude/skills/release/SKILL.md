@@ -22,9 +22,6 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
    the notes in six locales (the `copywriter` agent writes them; ask the person for the highlights). A
    security fix's notes say only «fixes a security issue». The tag fails without this file, a test
    tag too.
-   **Update `ReleaseNotes.md`**: a new section at the top with the version and the date, summarising
-   what changed since the last tag, what a user sees first. Ask the person for the highlights rather than
-   inventing them. Write it as the finished product, in the present tense.
 3. **Check — all must pass before anything is built:**
    ```sh
    dart run build_runner build --delete-conflicting-outputs   # no generated drift

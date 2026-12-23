@@ -1,4 +1,4 @@
-<!-- ABOUT: The release domain: the release workflow, the Windows installer, the store listing, the version,
+<!-- ABOUT: The release domain: the release workflow, the Windows installer, the version,
 and the licences and notices a shipped build carries. Its rules and traps, then its map. -->
 
 # release
@@ -356,8 +356,7 @@ Areas: `docs/map/areas/release.yaml`.
 - `tool/release_sources.py` — the corresponding source archive and its tag and commit metadata.
 - `android/app/src/github/AndroidManifest.xml` — the `github` flavour's manifest.
 - `installer/inno/glitch_vpn.iss`.
-- `playstore/` — the store listing in each language, its icons, screenshots and notes.
-- `ReleaseNotes.md`, `NOTICE.md`, `TRADEMARK.md`, `LICENSE`, `assets/LICENSE`, `assets/icons_src/NOTICE`,
+- `NOTICE.md`, `TRADEMARK.md`, `LICENSE`, `assets/LICENSE`, `assets/icons_src/NOTICE`,
   `assets/icons_src/LICENSE`, `assets/licenses/`, `README.md`.
 
 ### Talks to

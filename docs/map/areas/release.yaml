@@ -1,4 +1,4 @@
-# ABOUT: The release domain's areas: the release workflow and issue templates, the installer, the store listing,
+# ABOUT: The release domain's areas: the release workflow and issue templates, the installer,
 # ABOUT: the licences and notices.
 #
 # A workflow runs only on GitHub, and the installer is checked by installing it, which needs the person
@@ -39,15 +39,6 @@ areas:
     checks: [AF-11/uninstall, AF-11/update]
     checklists: [UC-03, UC-04]
     risk: high
-
-  - id: release/store-listing
-    what: The store listing in each language, its art, and the release notes
-    paths:
-      - playstore/**
-      - ReleaseNotes.md
-    tests: []
-    checks: []
-    checklists: [UC-08]
 
   - id: release/notes-source
     what: The per-version release notes source, and the tool CI writes the body, release.json and Play's notes with
