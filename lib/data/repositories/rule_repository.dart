@@ -249,7 +249,8 @@ class RuleRepository {
     List<RemovedRule> removed,
   ) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      for (final groupId in {for (final entry in removed) entry.rule.groupId}) {
+      final groupIds = {for (final entry in removed) entry.rule.groupId};
+      for (final groupId in groupIds) {
         final present = await _present(groupId);
         if (present case Err()) return present;
       }
@@ -298,6 +299,10 @@ class RuleRepository {
                     .toCompanion(false),
               );
         }
+      }
+      // A category can have left the held file while the rule was away.
+      for (final groupId in groupIds) {
+        await recordGeoTagChecks(_db, groupId: groupId);
       }
       return const Ok(null);
     }),

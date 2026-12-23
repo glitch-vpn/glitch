@@ -214,7 +214,6 @@ Future<void> _openRoutingImport(WidgetTester tester, AppLocale locale) async {
         ),
         create: (_, _) async => const Ok(1),
       ),
-      onAdded: () {},
     ),
   );
   await pumpFrames(tester);

@@ -21,8 +21,6 @@ class GeoBlobStore {
 
   final Future<Directory> Function() _baseDirectory;
 
-  Directory? _blobs;
-
   /// Digests adopted and not yet released, each with how many holders it has.
   /// The bytes land before the row that names them, so a sweep that ran in
   /// between would delete a file its owner is about to record.
@@ -131,12 +129,11 @@ class GeoBlobStore {
     }
   }
 
+  /// Made again each time, since the system can clear the cache while the app
+  /// runs.
   Future<Directory> _ensureBlobs() async {
-    final existing = _blobs;
-    if (existing != null) return existing;
     final base = await _baseDirectory();
     final dir = Directory(p.join(base.path, 'geo', 'blobs'));
-    await dir.create(recursive: true);
-    return _blobs = dir;
+    return dir.create(recursive: true);
   }
 }

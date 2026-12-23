@@ -62,13 +62,12 @@ class _Run {
 
   final ShellMode mode;
   final created = <String>[];
-  var added = 0;
   late final RoutingImportFlow flow;
 
   Future<void> open(WidgetTester tester) async {
     await pumpPanelHost(tester, mode: mode);
     final host = tester.element(find.byKey(const Key('panel-host-body')));
-    unawaited(showRoutingImportPanel(host, flow: flow, onAdded: () => added++));
+    unawaited(showRoutingImportPanel(host, flow: flow));
     await tester.pumpAndSettle();
   }
 }
@@ -177,7 +176,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(run.created, [' Work ']);
-        expect(run.added, 1);
         expect(find.text(_labels.title), findsNothing);
       });
 
@@ -189,7 +187,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(run.created, ['Spellbox routing']);
-        expect(run.added, 1);
         expect(find.text(_labels.title), findsNothing);
       });
 
@@ -208,7 +205,6 @@ void main() {
         expect(find.text(_labels.nameTaken), findsOneWidget);
         final field = tester.widget<GlitchField>(find.byType(GlitchField));
         expect(field.tone, GlitchFieldTone.error);
-        expect(run.added, 0);
         expect(find.text(_labels.title), findsWidgets);
         expect(_addButton(tester).onPressed, isNotNull);
 
@@ -227,7 +223,6 @@ void main() {
         await tester.tap(find.text(_add));
         await tester.pumpAndSettle();
 
-        expect(run.added, 0);
         expect(find.text(_labels.title), findsNothing);
       });
     });

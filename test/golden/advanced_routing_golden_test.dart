@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
-import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -31,7 +31,7 @@ void main() {
     Size? size,
     ServerSelection? selection,
     RoutingState? state,
-    GeoDownload? geoipDownload,
+    GeoTransfer? geoipDownload,
   }) async {
     await pumpScreen(
       tester,
@@ -158,7 +158,7 @@ void main() {
           tester,
           shell.value,
           variant.value,
-          geoipDownload: const GeoDownload(
+          geoipDownload: const GeoTransfer(
             received: 12 * 1024 * 1024,
             total: 32 * 1024 * 1024,
           ),

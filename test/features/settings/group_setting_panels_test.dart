@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/presentation/applies_to.dart';
 import 'package:glitch/features/settings/presentation/geo_settings_section.dart';
@@ -185,21 +186,18 @@ void main() {
       fetchedAt: DateTime(2026, 8, 2, 14, 1),
       bytes: 1,
       refusedTooLarge: false,
-      download: null,
     );
     final olderGeosite = GeoSourceView(
       url: 'https://cdn.example.com/geosite.dat',
       fetchedAt: DateTime(2026, 7, 30, 9, 15),
       bytes: 1,
       refusedTooLarge: false,
-      download: null,
     );
     final missing = GeoSourceView(
       url: 'https://cdn.example.com/geosite.dat',
       fetchedAt: null,
       bytes: null,
       refusedTooLarge: false,
-      download: null,
     );
 
     expect(
@@ -218,7 +216,7 @@ void main() {
       fetchedAt: DateTime(2026, 7, 30, 9, 15),
       bytes: 1,
       refusedTooLarge: false,
-      download: const GeoDownload(received: 1),
+      download: const GeoDownloadState(transfer: GeoTransfer(received: 1)),
     );
     expect(
       geoFilesSummary(t, GeoSettingsState(geoip: fetched, geosite: coming)),

@@ -15,6 +15,7 @@ import '../../../core/ui/glitch_progress_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/db/tables.dart' show GeoTagKind;
 import '../../../data/geo/geo_defaults.dart';
+import '../../../data/geo/geo_downloads.dart' show GeoTransfer;
 import '../../../data/geo/geo_refresh_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/geo_settings_controller.dart';
@@ -24,7 +25,7 @@ import '../application/geo_settings_controller.dart';
 /// dates.
 String geoFilesSummary(Translations t, GeoSettingsState state) {
   final labels = t.settings.routing.geo;
-  if (state.geoip.download != null || state.geosite.download != null) {
+  if (state.geoip.download.coming || state.geosite.download.coming) {
     return labels.downloading;
   }
   final geoip = state.geoip.fetchedAt;
@@ -39,9 +40,10 @@ String geoFilesSummary(Translations t, GeoSettingsState state) {
 /// the address in a field that wraps over as many lines as it needs, and a
 /// status line that keeps its place while a download runs.
 ///
-/// A group that names no address is fetched from the built-in one, which the
-/// field shows as its placeholder; typing replaces it and clearing the field
-/// brings it back. Only the user's own default group can rewrite an address.
+/// A group that names no address reads the default group's, else the built-in
+/// one, which the field shows as its placeholder; typing replaces it and clearing
+/// the field brings it back. Only the user's own default group can rewrite an
+/// address.
 class GeoSettingsSection extends ConsumerWidget {
   const GeoSettingsSection({
     required this.groupId,
@@ -130,13 +132,12 @@ class GeoSettingsSection extends ConsumerWidget {
     );
   }
 
-  GeoSourceView _pending(String url, bool builtIn) => GeoSourceView(
+  GeoSourceView _pending(String url, bool inherited) => GeoSourceView(
     url: url,
-    builtIn: builtIn,
+    inherited: inherited,
     fetchedAt: null,
     bytes: null,
     refusedTooLarge: false,
-    download: null,
   );
 }
 
@@ -176,7 +177,7 @@ class _Geodat extends StatelessWidget {
             GlitchButton.icon(
               icon: tokens.icons.refresh,
               semanticLabel: context.t.accessibility.update,
-              loading: download != null,
+              loading: download.coming,
               onPressed: onRefresh,
             ),
           ],
@@ -185,9 +186,9 @@ class _Geodat extends StatelessWidget {
         onCommit == null
             ? GlitchReadOnlyField(text: view.url)
             : _UrlField(
-              key: ValueKey('${view.url}:${view.builtIn}'),
+              key: ValueKey('${view.url}:${view.inherited}'),
               url: view.url,
-              builtIn: view.builtIn,
+              inherited: view.inherited,
               onCommit: onCommit!,
             ),
         SizedBox(height: tokens.metrics.spacingXs),
@@ -196,9 +197,9 @@ class _Geodat extends StatelessWidget {
         SizedBox(
           height: GlitchProgressBar.barHeight * tokens.metrics.scale,
           child:
-              download == null
-                  ? null
-                  : GlitchProgressBar(value: _barValue(download)),
+              download.coming
+                  ? GlitchProgressBar(value: _barValue(download.transfer))
+                  : null,
         ),
         SizedBox(height: tokens.metrics.spacing2xs),
         _Status(view: view),
@@ -209,10 +210,10 @@ class _Geodat extends StatelessWidget {
   /// The bar is truthful only while bytes cross the wire against a known total:
   /// a missing `Content-Length` or the parse that follows a finished transfer
   /// has no count, so it runs indeterminate rather than freezing at the end.
-  double? _barValue(GeoDownload download) {
-    final total = download.total;
-    if (total == null || total <= 0 || download.received >= total) return null;
-    return download.received / total;
+  double? _barValue(GeoTransfer? transfer) {
+    final total = transfer?.total;
+    if (total == null || total <= 0 || transfer!.received >= total) return null;
+    return transfer.received / total;
   }
 }
 
@@ -231,18 +232,20 @@ class _Status extends StatelessWidget {
     final labels = t.settings.routing.geo;
     final units = t.notification.units;
     final size = view.bytes;
-    final failure = view.failure;
+    final failure = view.download.failure;
 
     final String leading;
     String? trailing;
     var danger = false;
-    if (view.download case final download?) {
-      final total = download.total;
+    if (view.download.coming) {
+      final received = formatBytes(
+        view.download.transfer?.received ?? 0,
+        units,
+      );
+      final total = view.download.transfer?.total;
       leading = labels.downloading;
       trailing =
-          total == null
-              ? formatBytes(download.received, units)
-              : '${formatBytes(download.received, units)} / ${formatBytes(total, units)}';
+          total == null ? received : '$received / ${formatBytes(total, units)}';
     } else if (view.refusedTooLarge) {
       danger = true;
       leading = const GeoRefreshTooLarge().localized(t);
@@ -282,18 +285,18 @@ class _Status extends StatelessWidget {
 
 /// A group's own address. It owns its text and commits on losing focus — there
 /// is no save control — so a value the core would refuse comes back as a toast
-/// rather than a red field. An empty field is not an error: it is the built-in
-/// address, shown as the placeholder.
+/// rather than a red field. An empty field is not an error: it is the address
+/// the group reads without one, shown as the placeholder.
 class _UrlField extends StatefulWidget {
   const _UrlField({
     required this.url,
-    required this.builtIn,
+    required this.inherited,
     required this.onCommit,
     super.key,
   });
 
   final String url;
-  final bool builtIn;
+  final bool inherited;
   final ValueChanged<String> onCommit;
 
   @override
@@ -306,7 +309,7 @@ class _UrlFieldState extends State<_UrlField> {
   );
   late final FocusNode _focus = FocusNode()..addListener(_onFocusChange);
 
-  String get _shown => widget.builtIn ? '' : widget.url;
+  String get _shown => widget.inherited ? '' : widget.url;
 
   void _onFocusChange() {
     if (!_focus.hasFocus) _commit();
@@ -332,7 +335,7 @@ class _UrlFieldState extends State<_UrlField> {
       controller: _controller,
       focusNode: _focus,
       messageLine: false,
-      placeholder: widget.builtIn ? widget.url : null,
+      placeholder: widget.inherited ? widget.url : null,
       keyboardType: TextInputType.url,
       // Enter leaves the field, and leaving commits: committing here as well
       // would write the address twice.

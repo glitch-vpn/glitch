@@ -8,7 +8,7 @@ import 'package:collection/collection.dart' show SetEquality;
 
 import '../../core/result.dart';
 import '../db/app_database.dart';
-import '../db/tables.dart' show GeoTagKind;
+import '../db/tables.dart' show GeoTagKind, RuleKind;
 import '../net/address_policy.dart' show storedGeoAddressAllowed;
 import '../net/background_download_gate.dart';
 import '../net/update_routes.dart' show UpdateOwner, UserOwner, updateOwnerOf;
@@ -17,6 +17,7 @@ import '../repositories/rule_repository.dart';
 import '../sources/routing_link_import.dart' show linkGeoAddressAllowed;
 import 'geo_defaults.dart';
 import 'geo_fetch_result.dart' show GeoTransportFailed;
+import 'geo_file_waits.dart';
 import 'geo_pipeline.dart';
 import 'geo_wanted_tags.dart';
 
@@ -33,9 +34,9 @@ const geoUnreachableInterval = Duration(hours: 1);
 /// cadence.
 ///
 /// A switched-off group is fetched like any other, so switching it on needs no
-/// download. A fetch the user did not ask for takes only an address a rule
-/// reads: the app names the built-in ones itself, and contacting their host
-/// for nobody is what the privacy policy rules out. Every fetch goes through
+/// download. A fetch takes only an address a rule reads: the app names the
+/// built-in ones itself, and contacting their host for nobody is what the privacy
+/// policy rules out. Every fetch goes through
 /// [GeoPipeline.refreshSource], so it keeps the stored validators, and a
 /// failure leaves the previous file standing. Nothing here
 /// throws or is awaited by the caller: [idle] settles when the fetches started
@@ -90,8 +91,9 @@ class GeoGroupFetcher {
     }
   }
 
-  /// The files of a provider's group that its rules read. [allowed] judges each stored address
-  /// against the origin the provider answered from, as when it was delivered.
+  /// The files of a provider's group that its rules read. [allowed] judges each
+  /// stored address against the origin the provider answered from, as when it was
+  /// delivered.
   ///
   /// [background] says the schedule started this, not the user, so the fetch
   /// waits for the network the user allows for downloads nobody asked for.
@@ -99,35 +101,24 @@ class GeoGroupFetcher {
     int providerId, {
     required bool Function(String url) allowed,
     bool background = false,
-  }) => _start(
-    (group) => group.providerId == providerId,
-    allowed: allowed,
-    onlyRead: true,
-    onlyDue: false,
-    background: background,
+  }) => _track(
+    _run(
+      (group) => group.providerId == providerId,
+      allowed: (_) => allowed,
+      onlyDue: false,
+      background: background,
+    ),
   );
 
-  /// The user's default group, whose addresses the user typed: after they
-  /// change, or on the scheduler's tick with [onlyDue], which takes only the
-  /// files a rule reads that are due ([_due]). A tick's fetch is one nobody
-  /// asked for, so it waits for the network the user allows for those. An
-  /// address left blank is the built-in one while a rule reads it.
-  void scheduleDefaultGroup({bool onlyDue = false}) => _start(
-    (group) => group.isDefault,
-    allowed: (_) => true,
-    onlyRead: onlyDue,
-    onlyDue: onlyDue,
-    background: onlyDue,
-  );
-
-  /// The groups the user made from routing links, whose addresses nothing but
-  /// the link vouched for: each is dialled under the rule the link was held to.
-  void scheduleImportedGroups({bool onlyDue = false}) => _start(
-    (group) => group.providerId == null && !group.isDefault,
-    allowed: linkGeoAddressAllowed,
-    onlyRead: onlyDue,
-    onlyDue: onlyDue,
-    background: onlyDue,
+  /// The files of the user's own groups that are due ([_due]), on the
+  /// scheduler's tick. An address left blank is the built-in one.
+  void scheduleUserGroups() => _track(
+    _run(
+      (group) => group.providerId == null,
+      allowed: _allowedFor,
+      onlyDue: true,
+      background: true,
+    ),
   );
 
   /// Fetches the files of [urls] again at once, whatever their last download
@@ -135,73 +126,77 @@ class GeoGroupFetcher {
   Future<void> refreshRead(Set<String> urls) async {
     try {
       final addresses = _watchedAddressesOf(await _rules.loadGroups());
-      await _downloadAll([
+      await _downloadAll({
         for (final MapEntry(key: url, value: target) in addresses.entries)
-          if (target.download && urls.contains(url))
-            (url: url, kind: target.kind, owner: target.owner),
-      ]);
+          if (target.download && urls.contains(url)) url: target,
+      }, background: false);
     } on Object {
       // What the row says of the file is the answer.
     }
   }
 
   /// Settles every group's geo addresses at start and settles an address again
-  /// only when its wanted categories, kind, owner or dial permission change,
-  /// until the subscription is cancelled. A failed download is retried on the
-  /// scheduler's tick or a provider refresh, not on the next rule write. The
-  /// scheduler holds it for as long as it runs. A change to what the user's own
-  /// groups read downloads at once. The settle at the start and a provider's new
-  /// rules are nobody's request, so their downloads wait for the network the
-  /// user allows for those and for the interval of a download that failed.
+  /// only when its wanted categories, kind, owner or dial permission change or a
+  /// rule starts to wait for its file, until the subscription is cancelled. A
+  /// failed download is retried on the scheduler's tick or a provider refresh, not
+  /// on the next rule write. The scheduler holds it for as long as it runs. A rule
+  /// the user adds or changes downloads at once, also where another
+  /// rule was already waiting for the same category. The settle at the start and a
+  /// provider's new rules are nobody's request, so their downloads wait for the
+  /// network the user allows for those and for the interval of a download that
+  /// failed.
   StreamSubscription<void> watchRules() {
-    var atStart = true;
     Map<String, _WatchedGeoAddress>? settled;
-    var ownRead = const <String, Set<String>>{};
+    var own = const <_ReadingRule>{};
+    var waited = const <_ReadingRule>{};
     return _rules.watchGroups().listen((groups) {
       final current = _watchedAddressesOf(groups);
-      final toSettle =
-          settled == null
-              ? current
-              : {
-                for (final entry in current.entries)
-                  if (settled![entry.key] != entry.value)
-                    entry.key: entry.value,
-              };
+      final waiting = GeoFileWaits.read(groups, _pipeline.downloads).rules;
+      final asked = {
+        if (settled != null)
+          for (final wait in waiting)
+            if (wait.group.providerId == null &&
+                !own.contains(_readingOf(wait)))
+              wait.url,
+      };
+      final toSettle = {
+        for (final MapEntry(key: url, value: target) in current.entries)
+          if (settled?[url] != target ||
+              waiting.any(
+                (wait) => wait.url == url && !waited.contains(_readingOf(wait)),
+              ))
+            url: target,
+      };
       settled = current;
-      final previousOwn = ownRead;
-      final own =
-          ownRead = geoTagsWantedByUrl(
-            groups.where((entry) => entry.group.providerId == null),
-          );
+      own = _ownRulesOf(groups);
+      waited = {for (final wait in waiting) _readingOf(wait)};
       if (toSettle.isNotEmpty) {
-        final asked = {
-          if (!atStart)
-            for (final url in toSettle.keys)
-              if (!_sameTags.equals(own[url], previousOwn[url])) url,
-        };
         _track(_settle(groups, toSettle, asked: asked));
       }
-      atStart = false;
     }, onError: (Object _) {});
   }
 
-  static const _sameTags = SetEquality<String>();
-
-  void _start(
-    bool Function(RuleGroup group) wanted, {
-    required bool Function(String url) allowed,
-    required bool onlyRead,
-    required bool onlyDue,
-    bool background = false,
-  }) => _track(
-    _run(
-      wanted,
-      allowed: allowed,
-      onlyRead: onlyRead,
-      onlyDue: onlyDue,
-      background: background,
-    ),
+  static _ReadingRule _readingOf(GeoWaitingRule wait) => (
+    url: wait.url,
+    id: wait.rule.id,
+    value: wait.rule.value,
   );
+
+  /// The geo rules of the user's own groups.
+  static Set<_ReadingRule> _ownRulesOf(List<RuleGroupWithRules> groups) {
+    final addressOf = geoAddresses(groups.map((entry) => entry.group));
+    return {
+      for (final entry in groups)
+        if (entry.group.providerId == null)
+          for (final rule in entry.rules)
+            if (rule.kind == RuleKind.geoip || rule.kind == RuleKind.geosite)
+              (
+                url: addressOf(entry.group, rule.kind),
+                id: rule.id,
+                value: rule.value,
+              ),
+    };
+  }
 
   void _track(Future<void> work) {
     late final Future<void> run;
@@ -210,57 +205,45 @@ class GeoGroupFetcher {
   }
 
   Future<void> _run(
-    bool Function(RuleGroup group) wanted, {
-    required bool Function(String url) allowed,
-    required bool onlyRead,
+    bool Function(RuleGroup group) naming, {
+    required bool Function(String url) Function(RuleGroupWithRules entry)
+    allowed,
     required bool onlyDue,
     required bool background,
   }) async {
     try {
-      // The files stay due, so the next tick takes them once the network allows.
-      if (background && !await _mayRunInBackground()) return;
-      final groups = await _rules.loadGroups();
-      final tagsByAddress = geoTagsWantedByUrl(groups);
-      final due = <_GeoDownloadTarget>[];
-      for (final entry in groups) {
-        final group = entry.group;
-        if (!wanted(group)) continue;
-        for (final (url, kind, builtIn) in [
-          (group.geoipUrl, GeoTagKind.ip, defaultGeoipUrl),
-          (group.geositeUrl, GeoTagKind.site, defaultGeositeUrl),
-        ]) {
-          var address = url?.trim() ?? '';
-          if (address.isEmpty &&
-              group.isDefault &&
-              tagsByAddress.containsKey(builtIn)) {
-            address = builtIn;
-          }
-          if (address.isEmpty || !allowed(address)) continue;
-          final tags = tagsByAddress[address] ?? const {};
-          if (onlyRead && tags.isEmpty) continue;
-          if (background && _unreachableLately(address)) continue;
-          if (onlyDue && !await _due(address, kind, tags)) continue;
-          due.add((
-            url: address,
-            kind: kind,
-            owner: updateOwnerOf(group.providerId),
-          ));
-        }
-      }
-      await _downloadAll(due);
+      final addresses = _watchedAddressesOf(
+        await _rules.loadGroups(),
+        naming: naming,
+        allowed: allowed,
+      );
+      await _downloadAll({
+        for (final MapEntry(key: url, value: target) in addresses.entries)
+          if (target.download &&
+              (!background || await _backgroundTryAllowed(url)) &&
+              (!onlyDue || await _due(url, target.kind, target.wanted)))
+            url: target,
+      }, background: background);
     } on Object {
       // A background fetch reaches no caller; the file stands as it was.
     }
   }
 
   /// Downloads [targets] one after another, each shown as coming until its own
-  /// is over.
-  Future<void> _downloadAll(List<_GeoDownloadTarget> targets) =>
-      _whileExpected([for (final target in targets) target.url], (index) async {
-        if (!(_windowsAutomaticTrafficAllowed?.call() ?? true)) return;
-        final target = targets[index];
-        await refresh(target.url, target.kind, owner: target.owner);
-      });
+  /// is over. A [background] one is let through when its turn comes: the network
+  /// can have changed since the first.
+  Future<void> _downloadAll(
+    Map<String, _WatchedGeoAddress> targets, {
+    required bool background,
+  }) {
+    final urls = targets.keys.toList();
+    return _whileExpected(urls, (index) async {
+      final url = urls[index];
+      if (!(_windowsAutomaticTrafficAllowed?.call() ?? true)) return;
+      if (background && !await _backgroundTryAllowed(url)) return;
+      await _download(url, targets[url]!.kind, owner: targets[url]!.owner);
+    });
+  }
 
   /// Runs [work] for each of [urls] in turn. Every one of them is shown as
   /// coming from now on, and until its own turn is over.
@@ -280,9 +263,16 @@ class GeoGroupFetcher {
     }
   }
 
-  /// One download of [address] at a time, whatever its last one gave: a second
-  /// asked for meanwhile is dropped.
+  /// Fetches [address] at once, whatever its last download gave.
   Future<void> refresh(
+    String address,
+    GeoTagKind kind, {
+    required UpdateOwner owner,
+  }) =>
+      _whileExpected([address], (_) => _download(address, kind, owner: owner));
+
+  /// One download of [address] at a time: a second asked for meanwhile is dropped.
+  Future<void> _download(
     String address,
     GeoTagKind kind, {
     required UpdateOwner owner,
@@ -309,14 +299,19 @@ class GeoGroupFetcher {
     }
   }
 
+  /// The addresses the groups of [naming] name, every group when it is null, and
+  /// the built-in ones a rule reads for the user's default group.
   Map<String, _WatchedGeoAddress> _watchedAddressesOf(
-    List<RuleGroupWithRules> groups,
-  ) {
+    List<RuleGroupWithRules> groups, {
+    bool Function(RuleGroup group)? naming,
+    bool Function(String url) Function(RuleGroupWithRules entry)? allowed,
+  }) {
     final wanted = geoTagsWantedByUrl(groups);
+    final named = groups.where((entry) => naming?.call(entry.group) ?? true);
     final addresses = <String, _WatchedGeoAddress>{};
-    for (final entry in groups) {
+    for (final entry in named) {
       final group = entry.group;
-      final allowed = _allowedFor(entry);
+      final mayDial = (allowed ?? _allowedFor)(entry);
       for (final (url, kind) in [
         (group.geoipUrl, GeoTagKind.ip),
         (group.geositeUrl, GeoTagKind.site),
@@ -324,7 +319,7 @@ class GeoGroupFetcher {
         final address = url?.trim();
         if (address == null || address.isEmpty) continue;
         final tags = wanted[address] ?? const <String>{};
-        final download = tags.isNotEmpty && allowed(address);
+        final download = tags.isNotEmpty && mayDial(address);
         final owner = updateOwnerOf(group.providerId);
         final existing = addresses[address];
         if (existing == null || (!existing.download && download)) {
@@ -339,6 +334,7 @@ class GeoGroupFetcher {
     }
 
     // A group naming no address reads the built-in one, which no group names.
+    if (!named.any((entry) => entry.group.isDefault)) return addresses;
     for (final (address, kind) in [
       (defaultGeoipUrl, GeoTagKind.ip),
       (defaultGeositeUrl, GeoTagKind.site),
@@ -397,7 +393,7 @@ class GeoGroupFetcher {
         target.download &&
         (!background || await _backgroundTryAllowed(address)) &&
         (_windowsAutomaticTrafficAllowed?.call() ?? true)) {
-      await refresh(address, target.kind, owner: target.owner);
+      await _download(address, target.kind, owner: target.owner);
     }
   }
 
@@ -447,7 +443,7 @@ class GeoGroupFetcher {
   /// rule was added: a connect is refused until it lands, so it does not wait
   /// out the interval of the file already held.
   Future<bool> _due(String url, GeoTagKind kind, Set<String> tags) async {
-    final source = await _geo.sourceByUrl(url);
+    final source = await _pipeline.heldSource(url);
     final fetchedAt = source?.fetchedAt;
     if (source == null ||
         fetchedAt == null ||
@@ -464,7 +460,8 @@ class GeoGroupFetcher {
   }
 }
 
-typedef _GeoDownloadTarget = ({String url, GeoTagKind kind, UpdateOwner owner});
+/// A rule and the file it reads. One switched off and on again is another rule.
+typedef _ReadingRule = ({String url, int id, String value});
 
 final class _WatchedGeoAddress {
   const _WatchedGeoAddress({

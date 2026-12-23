@@ -173,8 +173,9 @@ A group's geo files are fetched in the background (`GeoGroupFetcher`, through `r
 150 MB ceiling, the stored validators and the cut to the categories the rules read:
 `docs/map/vpn.md`, *The geo databases are ours*), never in the way of a refresh or a connect: when a profile
 arrives, on every later refresh of that provider (an unchanged file costs a validator, and one behind a
-redirect too, since the validators go on every hop), when the user's own geo addresses change, and on the
-scheduler's tick for the user's group once a file was last checked more than twelve hours ago, a check that
+redirect too, since the validators go on every hop), when a change of the user's leaves a rule waiting for its
+file (a rule added, an address edited), and on the
+scheduler's tick for the user's groups once a file was last checked more than twelve hours ago, a check that
 found it unchanged (a `304` or a matching digest) included, or at once while the held file lacks a category a rule
 reads. A fetch the user did not ask for (the tick, the settle at the start, a provider's refresh) takes only an
 address that a rule in some group reads, whether the user typed the address, the first run wrote it (`_seedUserRuleGroup`)
@@ -453,7 +454,7 @@ subscription, the default group or the settings.
   name and a taken one (`RuleGroupNameEmpty`, `RuleGroupNameTaken`); a write the store refuses halfway
   leaves no group.
 - The group's geo addresses are fetched like the user's, but under the link's rule: a stored address
-  that is not `https` off the user's network is not dialled (`GeoGroupFetcher.scheduleImportedGroups`).
+  that is not `https` off the user's network is not dialled (`linkGeoAddressAllowed`).
   The default group's addresses, which the user typed, stay unrestricted.
 
 ### A rule that routes to a named target

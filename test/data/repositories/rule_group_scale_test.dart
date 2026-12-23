@@ -135,6 +135,10 @@ class _StubGeoFetcher implements GeoFetcher {
   }) async => GeoNotModified(source.id);
 }
 
+/// The file a source names as held, whose content no test here reads.
+Future<void> _keepBytes(Directory cache, String digest) async =>
+    (await GeoBlobStore(() async => cache).fileFor(digest)).create();
+
 void main() {
   group('narrow rule-group queries and shared watch stream', () {
     test(
@@ -539,6 +543,8 @@ void main() {
           ),
         );
 
+        await _keepBytes(tempDir, 'held-sha');
+
         final groups = await rules.loadGroups();
         interceptor.reset();
         interceptor.recording = true;
@@ -768,6 +774,9 @@ void main() {
           ],
         ),
       );
+
+      await _keepBytes(tempDir, 'geosite-sha');
+      await _keepBytes(tempDir, 'geoip-sha');
 
       final profileRules = <RuleSpec>[
         for (var i = 0; i < 5; i++)

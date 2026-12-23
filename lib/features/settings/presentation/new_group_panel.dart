@@ -54,7 +54,6 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
   final toasts = GlitchToastMessenger.maybeOf(context);
   final translations = context.t;
   final rules = ref.read(ruleRepositoryProvider);
-  final fetcher = ref.read(geoGroupFetcherProvider);
   final defaultTitle = labels.userRules;
   final files = ref.read(profileFilesProvider);
 
@@ -126,11 +125,8 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
                           return;
                         }
                         report(result);
-                        if (result is Ok) {
-                          fetcher.scheduleImportedGroups();
-                          if (panelContext.mounted) {
-                            closeGlitchPanel(panelContext);
-                          }
+                        if (result is Ok && panelContext.mounted) {
+                          closeGlitchPanel(panelContext);
                         }
                       }
                       : null,

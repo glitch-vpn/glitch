@@ -95,7 +95,6 @@ Future<void> showRoutingImport(
   WidgetRef ref,
   RoutingLinkImport link,
 ) {
-  final fetcher = ref.read(geoGroupFetcherProvider);
   final rules = ref.read(ruleRepositoryProvider);
   final defaultGroupTitle = context.t.settings.routing.userRules;
   final flow = RoutingImportFlow(
@@ -108,19 +107,13 @@ Future<void> showRoutingImport(
         ),
   );
 
-  return showRoutingImportPanel(
-    context,
-    flow: flow,
-    onAdded: fetcher.scheduleImportedGroups,
-  );
+  return showRoutingImportPanel(context, flow: flow);
 }
 
-/// Shows [flow] in its container. [onAdded] runs once the group exists, and the
-/// flow is disposed with the container's footer.
+/// Shows [flow] in its container, whose footer disposes it.
 Future<void> showRoutingImportPanel(
   BuildContext context, {
   required RoutingImportFlow flow,
-  VoidCallback? onAdded,
 }) {
   final report = repositoryFailureReporter(context);
 
@@ -132,7 +125,6 @@ Future<void> showRoutingImportPanel(
       Future<void> add() async {
         switch (await flow.submit()) {
           case RoutingImportAdded():
-            onAdded?.call();
             closeGlitchPanel(panelContext);
           case RoutingImportNameTaken():
             break;

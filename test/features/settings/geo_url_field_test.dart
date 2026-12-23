@@ -22,13 +22,12 @@ import '../../support/pump_screen.dart';
 const _geoipUrl = 'https://cdn.example.com/geoip.dat';
 const _geositeUrl = 'https://cdn.example.com/geosite.dat';
 
-GeoSourceView _view(String url, {bool builtIn = false}) => GeoSourceView(
+GeoSourceView _view(String url, {bool inherited = false}) => GeoSourceView(
   url: url,
-  builtIn: builtIn,
+  inherited: inherited,
   fetchedAt: null,
   bytes: null,
   refusedTooLarge: false,
-  download: null,
 );
 
 /// Records the addresses the cards write instead of opening the store.
@@ -54,8 +53,8 @@ class _RecordingGeoSettings extends GeoSettingsController {
     required String? geoipUrl,
     required String? geositeUrl,
   }) async => GeoSettingsState(
-    geoip: _view(geoipUrl ?? _geoipUrl, builtIn: geoipUrl == null),
-    geosite: _view(geositeUrl ?? _geositeUrl, builtIn: geositeUrl == null),
+    geoip: _view(geoipUrl ?? _geoipUrl, inherited: geoipUrl == null),
+    geosite: _view(geositeUrl ?? _geositeUrl, inherited: geositeUrl == null),
   );
 
   @override

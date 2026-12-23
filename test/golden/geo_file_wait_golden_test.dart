@@ -19,7 +19,6 @@ import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/features/settings/application/app_picker_controller.dart';
-import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
@@ -343,7 +342,7 @@ void main() {
               variant: variant,
               geoipDownload:
                   file == _File.coming
-                      ? const GeoDownload(received: _megabyte)
+                      ? const GeoTransfer(received: _megabyte)
                       : null,
             ),
             geoFileWaitsOverride([
