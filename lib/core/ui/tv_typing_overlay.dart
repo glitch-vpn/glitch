@@ -13,6 +13,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'glitch_dialog_card.dart';
 import 'glitch_field.dart';
+import 'glitch_toast.dart';
 import 'keyboard_forcer.dart';
 import 'remote_controls.dart';
 import 'tv_focus.dart';
@@ -42,15 +43,17 @@ Future<bool> showTvTypingOverlay(
     PageRouteBuilder<bool>(
       opaque: false,
       pageBuilder:
-          (context, _, _) => _TvTypingPage(
-            label: label,
-            commit: commit,
-            initialText: initialText,
-            placeholder: placeholder,
-            message: message,
-            wide: wide,
-            multiline: multiline,
-            keyboardType: keyboardType,
+          (context, _, _) => GlitchToastHold(
+            child: _TvTypingPage(
+              label: label,
+              commit: commit,
+              initialText: initialText,
+              placeholder: placeholder,
+              message: message,
+              wide: wide,
+              multiline: multiline,
+              keyboardType: keyboardType,
+            ),
           ),
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,

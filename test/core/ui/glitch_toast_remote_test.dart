@@ -70,6 +70,39 @@ Future<void> _pumpRow(
   expect(focusedSpot(), 'row');
 }
 
+/// Raises a toast that no press brought, over a page the D-pad is on.
+Future<GlitchToastMessenger> _pumpPage(
+  WidgetTester tester, {
+  Widget page = const Focus(
+    autofocus: true,
+    debugLabel: 'row',
+    child: SizedBox.expand(),
+  ),
+}) async {
+  await pumpScreen(
+    tester,
+    page,
+    mode: ShellMode.television,
+    tickersEnabled: true,
+  );
+  expect(focusedSpot(), 'row');
+  return GlitchToastMessenger.maybeOf(tester.element(find.byType(Focus).last))!;
+}
+
+void _raiseUnasked(
+  GlitchToastMessenger toasts, {
+  bool Function() stillTrue = _always,
+}) => toasts.show(
+  type: GlitchToastType.warning,
+  message: 'Applies on next connection',
+  actionLabel: 'Reconnect',
+  onAction: () {},
+  topic: 'change',
+  unasked: stillTrue,
+);
+
+bool _always() => true;
+
 final _toast = find.byType(GlitchToast);
 final _dismiss = find.byWidgetPredicate(
   (widget) => widget is GlitchButton && widget.dismisses,
@@ -85,6 +118,74 @@ void main() {
 
       expect(_toast, findsOneWidget);
       expect(focusedSpot(), 'toast action');
+    });
+  });
+
+  group('a toast that no press brought', () {
+    testWidgets('takes the D-pad once the remote has been still for a '
+        'second', (tester) async {
+      _raiseUnasked(await _pumpPage(tester));
+
+      await tester.pump(const Duration(milliseconds: 900));
+      await tester.sendKeyEvent(_down);
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(_toast, findsNothing);
+      expect(focusedSpot(), 'row');
+
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
+      expect(_toast, findsOneWidget);
+      expect(focusedSpot(), 'toast action');
+    });
+
+    testWidgets('waits for what holds it to close', (tester) async {
+      final open = ValueNotifier(true);
+      addTearDown(open.dispose);
+      final toasts = await _pumpPage(
+        tester,
+        page: Focus(
+          autofocus: true,
+          debugLabel: 'row',
+          child: ValueListenableBuilder(
+            valueListenable: open,
+            builder:
+                (context, isOpen, _) =>
+                    isOpen
+                        ? const GlitchToastHold(child: SizedBox.expand())
+                        : const SizedBox.expand(),
+          ),
+        ),
+      );
+      _raiseUnasked(toasts);
+
+      await tester.pump(const Duration(seconds: 30));
+      expect(_toast, findsNothing);
+
+      open.value = false;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(_toast, findsOneWidget);
+    });
+
+    testWidgets('does not come once it is no longer true', (tester) async {
+      _raiseUnasked(await _pumpPage(tester), stillTrue: () => false);
+
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(_toast, findsNothing);
+      expect(focusedSpot(), 'row');
+    });
+
+    testWidgets('is taken away with its topic while it waits', (tester) async {
+      final toasts = await _pumpPage(tester);
+      _raiseUnasked(toasts);
+      expect(toasts.holdsTopic('change'), isTrue);
+
+      toasts.dismissTopic('change');
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(_toast, findsNothing);
     });
   });
 

@@ -17,6 +17,7 @@ import '../../../../core/ui/glitch_checkbox.dart';
 import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
+import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/tv_choice_row.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
@@ -43,10 +44,12 @@ Future<void> pushTvSplitTunneling(
   var changed = false;
   await pushTvScreen<void>(
     context,
-    (_) => TvSplitTunnelingScreen(
-      groupId: groupId,
-      initialOutcome: openingOutcome(mode),
-      onChanged: () => changed = true,
+    (_) => GlitchToastHold(
+      child: TvSplitTunnelingScreen(
+        groupId: groupId,
+        initialOutcome: openingOutcome(mode),
+        onChanged: () => changed = true,
+      ),
     ),
   );
   if (changed && context.mounted) announceRoutingChange(context, ref);
