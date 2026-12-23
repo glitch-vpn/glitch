@@ -998,7 +998,8 @@
       "body": "Чтобы выйти, откройте меню значка в трее."
     },
     "proxy": "Прокси $address",
-    "systemProxy": "Системный прокси $address"
+    "systemProxy": "Системный прокси $address",
+    "signInNeedsAdministrator": "VPN не подключён. Нужны права администратора"
   },
   "notification": {
     "title": "@:appName",

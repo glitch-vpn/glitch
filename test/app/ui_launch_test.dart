@@ -8,6 +8,7 @@ import 'package:drift/drift.dart' show LazyDatabase;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_container.dart';
+import 'package:glitch/app/quick_actions.dart';
 import 'package:glitch/app/system_start.dart';
 import 'package:glitch/app/ui_launch.dart';
 import 'package:glitch/core/result.dart';
@@ -68,6 +69,9 @@ void main() {
   Future<void> enableConnectOnLaunch() =>
       container.read(settingsRepositoryProvider).setConnectOnLaunch(true);
 
+  bool saidNeedsAdministrator() =>
+      container.read(launchNeedsAdministratorProvider).isCompleted;
+
   /// After ActiveConnection's first read, so a session stored now stays.
   Future<void> rememberConnectedSession() async {
     await container.read(activeConnectionProvider).restored;
@@ -110,6 +114,23 @@ void main() {
     expect(await recorded(), [
       'did not connect by itself (connect on launch): no administrator rights',
     ]);
+    expect(saidNeedsAdministrator(), isTrue);
+  });
+
+  test('a launch at sign-in held back by something else does not say it needs '
+      'the administrator', () async {
+    await enableConnectOnLaunch();
+    vpn.needsAdministrator = true;
+
+    await onUiLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      atSignIn: true,
+    );
+
+    expect(calls, 0);
+    expect(saidNeedsAdministrator(), isFalse);
   });
 
   test(
@@ -122,6 +143,7 @@ void main() {
       await onUiLaunch(container, gate: gate, connect: countConnect());
 
       expect(calls, 1);
+      expect(saidNeedsAdministrator(), isFalse);
     },
   );
 
@@ -141,6 +163,7 @@ void main() {
     );
 
     expect(calls, 1);
+    expect(saidNeedsAdministrator(), isFalse);
   });
 
   test('two notes before one connect are one launch', () async {

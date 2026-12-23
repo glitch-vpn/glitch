@@ -947,7 +947,8 @@
       "body": "To quit, use the tray icon's menu."
     },
     "proxy": "Proxy $address",
-    "systemProxy": "System proxy $address"
+    "systemProxy": "System proxy $address",
+    "signInNeedsAdministrator": "VPN isn't connected. Administrator rights needed"
   },
   "notification": {
     "title": "@:appName",

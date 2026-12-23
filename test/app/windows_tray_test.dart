@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/quick_actions.dart';
 import 'package:glitch/app/windows_tray.dart';
 import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/result.dart';
@@ -493,6 +494,7 @@ void main() {
     late List<String> windowCalls;
     late List<String> trayCalls;
     late List<Map<Object?, Object?>> trayUpdates;
+    late List<Object?> trayNotices;
 
     setUp(() {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
@@ -503,6 +505,7 @@ void main() {
       windowCalls = [];
       trayCalls = [];
       trayUpdates = [];
+      trayNotices = [];
       mockWindowManager((call) async {
         windowCalls.add(call.method);
         return null;
@@ -526,6 +529,7 @@ void main() {
         if (call.method == 'update') {
           trayUpdates.add(call.arguments as Map<Object?, Object?>);
         }
+        if (call.method == 'showNotice') trayNotices.add(call.arguments);
         return switch (call.method) {
           'update' when !hasIcon => throw PlatformException(code: 'NO_ICON'),
           'update' || 'showNotice' => true,
@@ -610,6 +614,25 @@ void main() {
         expect(trayUpdates.last['tooltip'], 'Glitch\nConnection failed');
       },
     );
+
+    for (final (onScreen, notices) in [(false, 1), (true, 0)]) {
+      test('notices of a sign-in launch that needs the administrator, the '
+          'window on screen: $onScreen', () async {
+        final container = await start(appOnScreen: () => onScreen);
+        expect(trayCalls, isNot(contains('showNotice')));
+
+        container.read(launchNeedsAdministratorProvider).complete();
+        await pumpEventQueue();
+
+        expect(trayNotices, [
+          for (var i = 0; i < notices; i++)
+            {
+              'title': '',
+              'body': "VPN isn't connected. Administrator rights needed",
+            },
+        ]);
+      });
+    }
 
     for (final (mode, onScreen, notices) in [
       (ConnectionMode.systemProxy, false, 1),

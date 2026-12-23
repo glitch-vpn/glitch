@@ -947,7 +947,8 @@
       "body": "Para salir, usa el menú del icono de la bandeja."
     },
     "proxy": "Proxy $address",
-    "systemProxy": "Proxy del sistema $address"
+    "systemProxy": "Proxy del sistema $address",
+    "signInNeedsAdministrator": "VPN no conectada. Se requieren permisos de administrador"
   },
   "notification": {
     "title": "@:appName",

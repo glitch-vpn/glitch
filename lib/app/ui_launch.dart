@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/result.dart';
@@ -79,7 +81,8 @@ Future<void> onUiLaunch(
 
 /// Connects for a launch already [UiLaunchGate.note]d, and only once. Connect
 /// on launch without the VPN consent starts nothing and is logged for it, and
-/// Home is left to ask: the person is in front of a launch.
+/// Home is left to ask: the person is in front of a launch. A launch at
+/// sign-in that lacks administrator rights is logged and left to the tray.
 Future<void> connectNotedLaunch(
   ProviderContainer container, {
   UiLaunchGate? gate,
@@ -91,6 +94,7 @@ Future<void> connectNotedLaunch(
 }) async {
   final launches = gate ?? uiLaunchGate;
   var lacksConsent = false;
+  var lacksAdministratorRights = false;
   await runOneAutomaticConnect(() async {
     if (!launches.take()) return;
     // Before the core's replay: ActiveConnection clears the record once that
@@ -153,6 +157,7 @@ Future<void> connectNotedLaunch(
     );
     if (reason != null) {
       lacksConsent = reason == noVpnConsentReason;
+      lacksAdministratorRights = reason == noAdministratorRightsReason;
       await recordAutomaticStart(container, trigger: trigger, reason: reason);
       return;
     }
@@ -173,7 +178,12 @@ Future<void> connectNotedLaunch(
     );
   });
   // Other automatic starts go on while the person answers.
-  if (!lacksConsent) return;
-  final request = container.read(launchLacksConsentProvider);
+  if (lacksConsent) _completeOnce(container.read(launchLacksConsentProvider));
+  if (lacksAdministratorRights) {
+    _completeOnce(container.read(launchNeedsAdministratorProvider));
+  }
+}
+
+void _completeOnce(Completer<void> request) {
   if (!request.isCompleted) request.complete();
 }
