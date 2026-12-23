@@ -214,18 +214,17 @@ const DESKTOP_PUSH_BOX = { position: 'absolute', top: 'calc(var(--win-header) + 
 // one row with how many are on, which opens their list — a sheet on the phone, a drawer on the desktop. Each row's glyph
 // is its notice's in the centre. Desktop rows 40, the phone's 48; the rows stand as the group's own children, so F19
 // draws its line between each two.
-function NotificationsSection({ desktop = false, switches = NOTICE_SWITCHES, announcements = `${ANNOUNCEMENTS_IN_FORCE} on` }) {
+function NotificationsSection({ titled = true, desktop = false, switches = NOTICE_SWITCHES, announcements = `${ANNOUNCEMENTS_IN_FORCE} on` }) {
   const density = desktop ? 'desktop' : undefined;
-  return (
-    <Section title="Notifications">
+  const group = (
       <SettingsGroup>
         {switches.map((s) => (
           <SettingsGroupRow key={s.id} density={density} icon={s.icon} label={s.label} control={<Toggle on={s.on} />} />
         ))}
         <SettingsGroupRow density={density} icon="notifications" label="Announcements" value={announcements} trail="link" />
       </SettingsGroup>
-    </Section>
   );
+  return titled ? <Section title="Notifications">{group}</Section> : group;
 }
 
 // The glyph of each Android channel's row: its notice's in the centre, the tunnel's own for the status.

@@ -296,7 +296,10 @@
         "cards/K42-play-home.jsx",
         "cards/K42-play-home-pages.jsx",
         "cards/K43-home-style.jsx",
-        "screens/L-play-home.jsx"
+        "screens/L-play-home.jsx",
+        "cards/K45-permissions.jsx",
+        "cards/K47-app-update.jsx",
+        "cards/K51-autostart.jsx"
       ]
     },
     "settings": {
@@ -530,7 +533,10 @@
         "cards/K33-tv-home-servers.jsx",
         "cards/K24-inspector-recording.jsx",
         "cards/K42-play-home.jsx",
-        "cards/K43-home-style.jsx"
+        "cards/K43-home-style.jsx",
+        "cards/K45-permissions.jsx",
+        "cards/K47-app-update.jsx",
+        "cards/K51-autostart.jsx"
       ]
     },
     "notify": {
@@ -612,11 +618,13 @@
         "screens/U-phone-history.jsx",
         "screens/U-desktop-history.jsx",
         "screens/U-tv-history.jsx",
+        "cards/K47-app-update.jsx",
         "data/notify-link-samples.js",
         "cards/K48-notice-links.jsx",
         "screens/U-phone-links.jsx",
         "screens/U-desktop-links.jsx",
-        "screens/U-tv-links.jsx"
+        "screens/U-tv-links.jsx",
+        "cards/K51-autostart.jsx"
       ]
     },
     "tv": {
@@ -869,6 +877,9 @@
         "screens/O-desktop-first-run.jsx",
         "screens/O-tablet-first-run.jsx",
         "screens/O-tv-first-run.jsx",
+        "data/notify-history-samples.js",
+        "cards/K46-notification-history.jsx",
+        "cards/K47-app-update.jsx",
         "cards/K51-autostart.jsx"
       ]
     },

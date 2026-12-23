@@ -1,9 +1,12 @@
 // Area: settings | K21 · The phone's Routing screen: the link rows, the CONNECTION page, and Advanced routing with its groups,
 // rule rows, bar and form. Its rules: K21-phone-routing.rules.md.
 
-// Settings main opens Routing as its own screen, and the Info screen opens Logs and the Routing Inspector
+// Settings opens its four sections, and the Info screen opens Logs and the Routing Inspector
 // (K23, K24): F19 rows with the icon, the label and › — one block per place.
 const NAV_SETTINGS = {
+  interface: { icon: 'palette', label: 'Interface' },
+  notifications: { icon: 'notifications', label: 'Notifications' },
+  connection: { icon: 'lan', label: 'Connection' },
   routing: { icon: 'route', label: 'Routing' },
   logs: { icon: 'clarify', label: 'Logs' },
   inspector: { icon: 'category_search', label: 'Routing Inspector' },
@@ -14,7 +17,7 @@ function NavRow({ id, state, value }) {
   return <SettingsGroupRow icon={s.icon} label={s.label} value={value} trail="link" state={state} />;
 }
 
-// ids: the rows of one block — routing under CONNECTION, logs and inspector on the Info screen. `values`: a
+// ids: the rows of one block — the sections in Settings, logs and inspector on the Info screen. `values`: a
 // row's second line by id — the Routing Inspector's while a recording runs (K24).
 function NavGroup({ ids, hover = null, values = {} }) {
   return (
@@ -26,21 +29,15 @@ function NavGroup({ ids, hover = null, values = {} }) {
   );
 }
 
-// The phone's CONNECTION: the connection mode's block (K15; `mode` and `proxy`, ConnectionModeGroup's), 24 under it
-// its settings' group, then 24 under that the block of Routing — the section's link, which opens a screen of its own;
-// a group's DNS is part of Routing. The other props are ConnectionGroup's (K15).
-// `lead`: a block standing first in the section, the status notification's row (K45). `autostart`: K51's block, 24 under
-// the mode's (B-0672, a proposal).
+const PHONE_SECTIONS = ['interface', 'notifications', 'connection', 'routing'];
+
 function PhoneConnection({ advanced, values, updates, killSwitch, probe, mode = 'vpn', proxy = {}, lead, ownTraffic, autostart }) {
   return (
     <Sections>
-      <Section title="Connection" gap={24}>
-        {lead}
-        <ConnectionModeGroup mode={mode} advanced={advanced} {...proxy} />
-        {autostart}
-        <ConnectionGroup advanced={advanced} values={values} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} blocked={proxy.blocked} ownTraffic={ownTraffic} />
-      </Section>
-      <NavGroup ids={['routing']} />
+      {lead}
+      <ConnectionModeGroup mode={mode} advanced={advanced} {...proxy} />
+      {autostart}
+      <ConnectionGroup advanced={advanced} values={values} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} blocked={proxy.blocked} ownTraffic={ownTraffic} />
     </Sections>
   );
 }
@@ -248,15 +245,8 @@ XP.specs.K21 = () => (
           <ScreenHeader title="Routing" />
         </Stage>
       </Specimen>
-      <Specimen caption="CONNECTION · the settings group, and 24 below the Routing › block — the way to its own screen; under the pointer">
-        {phoneStage(
-          <Sections>
-            <Section title="Connection">
-              <ConnectionGroup />
-            </Section>
-            <NavGroup ids={['routing']} hover="routing" />
-          </Sections>,
-        )}
+      <Specimen caption="Settings · Routing under the pointer">
+        {phoneStage(<NavGroup ids={PHONE_SECTIONS} hover="routing" />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -325,6 +315,7 @@ XP.specs.K21 = () => (
 Object.assign(window, {
   NavRow,
   NavGroup,
+  PHONE_SECTIONS,
   PhoneConnection,
   PhoneRuleRow,
   PhoneRulesBar,

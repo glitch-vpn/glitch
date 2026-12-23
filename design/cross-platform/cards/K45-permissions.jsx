@@ -370,8 +370,8 @@ const SYSTEM_STATE_ROWS = {
   miui: { icon: 'smartphone', label: 'Autostart' },
 };
 
-function SystemStateGroup({ xiaomi = false, values = {}, need = [], density }) {
-  const ids = xiaomi ? ['notifications', 'battery', 'miui'] : ['notifications', 'battery'];
+function SystemStateGroup({ phone = false, xiaomi = false, values = {}, need = [], density }) {
+  const ids = [...(phone ? [] : ['notifications']), 'battery', ...(xiaomi ? ['miui'] : [])];
   return (
     <SettingsGroup>
       {ids.map((id) => (

@@ -30,13 +30,10 @@ const AUTOSTART_CASES = [
   { label: 'Both', system: 'Connects, even if the VPN was off', user: 'Connects' },
 ];
 
-// What the switch needs, and the words of the states the app reads. Only the VPN consent stands under the switch, with its
-// glyph and label: it has no row anywhere else. The rest have their rows at the head of Settings › Connection (K45's
-// SystemStateGroup), which take their words from here (B-0151, q160). A state that cannot be read (MIUI's Autostart is a
-// hidden app op) reads AUTOSTART_UNKNOWN.
+// K45's SystemStateGroup and the warnings under Start automatically share these permission states.
 const AUTOSTART_NEEDS = {
   vpn: { icon: 'vpn_lock', label: 'VPN access', granted: 'Allowed', missing: 'Not allowed' },
-  notifications: { granted: 'On', missing: 'Off' },
+  notifications: { icon: 'notifications', label: 'VPN status', granted: 'On', missing: 'Off' },
   battery: { granted: 'Unrestricted', missing: 'Optimized' },
   miui: { granted: 'On', missing: 'Off' },
 };
@@ -64,7 +61,7 @@ const AUTOSTART_STATES = {
 // state counts as not granted.
 const autostartReady = (on, platform, states) => on && AUTOSTART_PLATFORM_NEEDS[platform].every((id) => states[id] === 'granted');
 
-// VPN access, the one row under the switch: its glyph and label, the state read from the system as the second line.
+// Permissions under Start automatically show the state read from Android on the second line.
 // Granted is a fact in muted-fg, not a target. Missing is warning-fg — the colour of what keeps the tunnel from coming
 // back, as the update window then says — and the whole row is the way to grant it, ↗: K45's disclosure as at Connect, then Android's
 // dialog (#898).
@@ -88,11 +85,11 @@ function AutostartNeedRow({ id = 'vpn', status = 'granted', density, state }) {
 // The head of Settings › Connection (K45's SystemStateGroup) as the switch sees it: VPN status, Battery usage and on a
 // Xiaomi Autostart, each with the system's state; while the switch is on, a state that keeps the system from starting the
 // tunnel reads warning-fg there, so the one row per permission says what the switch is missing.
-function AutostartHead({ on = false, platform = 'android', states = AUTOSTART_STATES.granted }) {
+function AutostartHead({ phone, on = false, platform = 'android', states = AUTOSTART_STATES.granted }) {
   const ids = AUTOSTART_PLATFORM_NEEDS[platform].filter((id) => id !== 'vpn');
   const values = Object.fromEntries(ids.map((id) => [id, autostartWord(id, states[id])]));
   const need = on ? ids.filter((id) => states[id] !== 'granted') : [];
-  return <SystemStateGroup xiaomi={platform === 'xiaomi'} values={values} need={need} />;
+  return <SystemStateGroup phone={phone} xiaomi={platform === 'xiaomi'} values={values} need={need} />;
 }
 
 // The switch's row: the glyph K49's «Launch at sign-in» has on Windows, the label, the one line saying when, the F3
@@ -108,12 +105,13 @@ function ConnectOnLaunchRow({ on = false, density, state }) {
 
 // The phone's and the tablet's block, a block of its own in CONNECTION between the mode's and the connection's: how the
 // tunnel starts without a tap on Connect. Connect on launch first, then Start automatically with, while it is on, VPN
-// access right under it; the other permissions are the head's rows (AutostartHead). `connect`: Connect on launch.
-function AutostartGroup({ connect = false, on = false, states = AUTOSTART_STATES.granted, state }) {
+// access and, on a phone, a missing notification permission (GM8). `connect`: Connect on launch.
+function AutostartGroup({ phone = false, connect = false, on = false, states = AUTOSTART_STATES.granted, state }) {
   return (
     <SettingsGroup>
       <ConnectOnLaunchRow on={connect} />
       <AutostartSwitchRow on={on} state={state} />
+      {phone && on && states.notifications !== 'granted' && <AutostartNeedRow id="notifications" status={states.notifications} />}
       {on && <AutostartNeedRow status={states.vpn} />}
     </SettingsGroup>
   );
@@ -186,7 +184,7 @@ const AUTOSTART_TV_COLUMN = 480;
 
 XP.specs.K51 = () => (
   <Spec>
-    <span style={SPEC_HEAD}>Switch — own block in CONNECTION, off by default; under it, only while on, VPN access; the rest at the head · approved 2026-12-07 B-0672; GM2, GM3, GB1 approved 2026-12-10 B-0151; VPN access alone under it, B-0151 q160</span>
+    <span style={SPEC_HEAD}>Switch — own block in CONNECTION, off by default; under it, only while on, VPN access; the rest at the head · approved 2026-12-07 B-0672; GM2, GM3, GB1 approved 2026-12-10 B-0151; VPN access alone under it, B-0151 q160 · 2026-12-23 #963 adds VPN status below the phone switch when notification permission is missing (GM8)</span>
     <Specimen caption="phone · Connect on launch first, no rows under it; Start automatically off / under cursor / found (after the update-window link) · both on, all granted: the head muted, VPN access under the switch · Xiaomi, on: battery Optimized and MIUI Autostart unreadable read warning-fg at the head, ↗ to the system">
       <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>

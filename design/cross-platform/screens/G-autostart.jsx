@@ -1,4 +1,4 @@
-// Area: settings | GM1–GM7, GB1, TV158–TV161 · Start automatically (K51, B-0672, a proposal): the switch in Settings ›
+// Area: settings | GM1–GM8, GB1, TV158–TV161 · Start automatically (K51, B-0672, a proposal): the switch in Settings ›
 // Connection off and on, what it needs and its states, the update window's two lines and the setting its link leads to;
 // the tablet's Connection; the TV's rows and its update screen.
 
@@ -9,7 +9,7 @@
 // CONNECTION in view, the block found; GM7 the window at Install with the tunnel down and both switches on — it connects
 // after the install.
 const autostartPhone = ({ platform = 'android', ...props }) => (
-  <MobileSettings section="Connection" connectionLead={<AutostartHead on={props.on} platform={platform} states={props.states} />} autostart={<AutostartGroup {...props} />} />
+  <MobileSettings section="Connection" connectionLead={<AutostartHead phone on={props.on} platform={platform} states={props.states} />} autostart={<AutostartGroup phone {...props} />} />
 );
 
 const AutostartWindowOverHome = ({ ready, connected = true }) => (
@@ -28,6 +28,7 @@ Object.assign(XP.screens, {
   GM4: () => <AutostartWindowOverHome ready={autostartReady(true, 'android', AUTOSTART_STATES.granted)} />,
   GM5: () => <AutostartWindowOverHome ready={autostartReady(false, 'android', AUTOSTART_STATES.granted)} />,
   GM6: () => autostartPhone({ state: 'found' }),
+  GM8: () => autostartPhone({ on: true, connect: true, state: 'found', states: { ...AUTOSTART_STATES.granted, notifications: 'missing' } }),
   GM7: () => <AutostartWindowOverHome connected={false} ready />,
 });
 

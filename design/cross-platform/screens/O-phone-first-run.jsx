@@ -49,8 +49,11 @@ XP.screens.OM25 = () => (
     />
   </SmallPhone>
 );
-XP.screens.OM13 = ({ theme }) => (
-  <MobileSettings section="Connection" past={-12} general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled theme={theme} />} connectionLead={<StatusNotificationGroup />} />
+XP.screens.OM13 = () => (
+  <MobileSettings section="Notifications" notices={<>
+    <NotificationsSection titled={false} />
+    <SystemNotificationsSection channels={ANDROID_CHANNELS.map(channel => ({ ...channel, verdict: 'Off' }))} />
+  </>} />
 );
 
 // When Android refuses the VPN or takes it away (approved 2026-12-09 B-0151): the consent closed by Android before it was drawn,
@@ -71,10 +74,10 @@ XP.screens.OM15 = () => toastOverPhoneHome(VPN_TAKEN_TOAST);
 // Battery usage (approved 2026-12-09 B-0151): the next open after the system stopped the tunnel in the background (OM16); the
 // toast's action, Android's exemption request over Home (OM17); Settings › Connection with what the system holds at its
 // head, stock Android (OM18), and a Xiaomi with Start automatically on (OM19): the battery and Autostart read warning-fg
-// there, and the block under the switch keeps only VPN access, since the rest stands at the head (K51, q160);
+// there. Notifications are allowed in OM19, so only VPN access appears under the switch (K51, GM8);
 // MIUI's list «Background autostart», where a Xiaomi's Autostart row leads (OM20).
 const phoneConnectionWith = (theme, lead, autostart) => (
-  <MobileSettings section="Connection" past={-12} general={<PhoneGeneralGroup />} interfaceGroup={<PhoneInterfaceStyled theme={theme} />} connectionLead={lead} autostart={autostart} />
+  <MobileSettings section="Connection" connectionLead={lead} autostart={autostart} />
 );
 
 XP.screens.OM16 = () => toastOverPhoneHome(SYSTEM_STOPPED_TOAST);
@@ -86,9 +89,9 @@ XP.screens.OM17 = () => (
     </div>
   </div>
 );
-XP.screens.OM18 = ({ theme }) => phoneConnectionWith(theme, <SystemStateGroup values={SYSTEM_STATE_SAMPLES.stock} />);
+XP.screens.OM18 = ({ theme }) => phoneConnectionWith(theme, <SystemStateGroup phone values={SYSTEM_STATE_SAMPLES.stock} />);
 XP.screens.OM19 = ({ theme }) =>
-  phoneConnectionWith(theme, <SystemStateGroup xiaomi values={SYSTEM_STATE_SAMPLES.xiaomi} need={['battery', 'miui']} />, <AutostartGroup on />);
+  phoneConnectionWith(theme, <SystemStateGroup phone xiaomi values={SYSTEM_STATE_SAMPLES.xiaomi} need={['battery', 'miui']} />, <AutostartGroup on />);
 XP.screens.OM20 = () => <MiuiAutostartList />;
 
 // Kill switch's row with the VPN consent missing (#892), pressed in NM62: the disclosure with the row's reason
