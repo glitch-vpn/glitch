@@ -3027,6 +3027,62 @@ void main() {
         },
       );
 
+      group('with a provider\'s rule left out', () {
+        setUp(() async {
+          await reseed(const []);
+          await seedProviderRule(RuleOutcome.reject);
+        });
+
+        const besideAnother = Ok<GeoAssets, GeoPipelineFailure>(
+          GeoAssets(
+            directory: '/geo/v1',
+            hasGeoip: true,
+            hasGeosite: false,
+            unreadable: [GeoTagWaiting(1), GeoBlobMissing(2)],
+          ),
+        );
+
+        for (final (cause, built) in const [
+          ('its file has not come', failed),
+          ('other files were built', besideAnother),
+        ]) {
+          test('the shell is not warned where $cause: Home says it', () async {
+            final connected = await connectWith(built);
+
+            expect(connected.result, isA<Ok<void, ConnectFailure>>());
+            expect(connected.vpn.geoRuleIdsWithoutFile, await allRuleIds());
+            expect(connected.container.read(geoPrepWarningProvider), 0);
+          });
+        }
+
+        test('the shell is warned where the user\'s own is left out '
+            'too', () async {
+          await _seedUserGeoRules(db, outcomes: [RuleOutcome.direct]);
+
+          final connected = await connectWith(failed);
+
+          expect(
+            connected.container.read(geoPrepWarningProvider),
+            greaterThan(0),
+          );
+        });
+
+        for (final failure in const <GeoPipelineFailure>[
+          GeoDatUnparseable(1),
+          GeoAssetsUnwritable(),
+        ]) {
+          test('the shell is warned of ${failure.runtimeType}', () async {
+            final connected = await connectWith(Err(failure));
+
+            expect(connected.result, isA<Ok<void, ConnectFailure>>());
+            expect(
+              connected.container.read(geoPrepWarningProvider),
+              greaterThan(0),
+            );
+          });
+        }
+      });
+
       for (final outcome in [RuleOutcome.reject, RuleOutcome.route]) {
         test(
           'a connect refused for a ${outcome.name} rule warns the shell of nothing',
