@@ -285,20 +285,53 @@ void main() {
     });
 
     test('is looked up among the servers of its own provider only', () {
-      const named = RouteTarget.providerName(providerId: 1, name: 'berlin');
-      for (final owner in <int?>[null, 2]) {
-        final routes = resolveRoutes(
-          groups: [
-            _groupOf({_route(1, 'a.example'): named}, ownerProviderId: owner),
-          ],
-          providers: _providers,
-          engine: VpnEngine.xray,
-          verdicts: _defaultVerdicts,
-        );
+      final group = _groupOf({
+        _route(1, 'a.example'): const RouteTarget.providerName(
+          providerId: 1,
+          name: 'berlin',
+        ),
+      }, ownerProviderId: 2);
+      final routes = resolveRoutes(
+        groups: [group],
+        providers: _providers,
+        engine: VpnEngine.xray,
+        verdicts: _defaultVerdicts,
+      );
 
-        expect(routes.faultOf(1), RouteFault.missing, reason: '$owner');
-        expect(routes.targets.isEmpty, isTrue);
-      }
+      expect(routes.faultOf(1), RouteFault.missing);
+      expect(routes.targets.isEmpty, isTrue);
+      expect(routeTargetLinks([group], _providers).named, isEmpty);
+    });
+
+    test('is looked up among that provider\'s servers in the user\'s group '
+        'too', () {
+      final otherBerlin = savedServer(8, 'berlin', providerId: 2);
+      final routes = resolveRoutes(
+        groups: [
+          _groupOf({
+            _route(1, 'a.example'): const RouteTarget.providerName(
+              providerId: 1,
+              name: 'berlin',
+            ),
+            _route(2, 'b.example'): const RouteTarget.providerName(
+              providerId: null,
+              name: 'berlin',
+            ),
+          }),
+        ],
+        providers: [
+          ..._providers,
+          ProviderWithServers(
+            provider: subscriptionProvider(2, 'Other'),
+            servers: [otherBerlin],
+          ),
+        ],
+        engine: VpnEngine.xray,
+        verdicts: stubLinkVerdicts([_berlin.rawLink, otherBerlin.rawLink]),
+      );
+
+      expect(routes.targetOfRule, {1: 's1'});
+      expect(routes.faultOf(2), RouteFault.missing);
     });
   });
 
