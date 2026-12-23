@@ -31,7 +31,7 @@ dependencies:
   glitch_vpn_core:
     git:
       url: https://github.com/glitch-vpn/glitch_vpn_core_plugin.git
-      ref: v0.2.56
+      ref: 170d98574cc608b74c9199d9b5786e432aec1db6
   hand_disconnect:
     path: packages/hand_disconnect
   process_end:
