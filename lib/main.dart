@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'dart:io' show Platform, exit;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +29,7 @@ import 'core/utils/share_cache.dart';
 import 'data/app_folders.dart';
 import 'data/data_providers.dart';
 import 'data/net/common_roots.dart';
+import 'data/vpn/hotspot_service.dart' show stopOwnHotspot;
 import 'features/licences/data/component_licences.dart';
 import 'i18n/translations.g.dart';
 
@@ -90,6 +91,19 @@ Future<void> main([List<String> arguments = const []]) async {
       child: TranslationProvider(child: const GlitchApp()),
     ),
   );
+}
+
+/// What the uninstaller's switch runs in place of [main], with no window
+/// (windows/runner/hotspot_switch.cpp, which names it).
+@pragma('vm:entry-point')
+Future<void> stopHotspotForUninstall() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  var stopped = false;
+  try {
+    stopped = await stopOwnHotspot();
+  } finally {
+    exit(stopped ? 0 : 1);
+  }
 }
 
 /// The registration is made after the core is initialised, at every launch,

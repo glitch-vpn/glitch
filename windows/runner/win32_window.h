@@ -11,6 +11,9 @@
 const std::wstring& GlitchWindowClassName();
 HWND FindRunningGlitchWindow();
 
+// Held by the one Glitch of a session, of any copy, from before its window.
+constexpr wchar_t kGlitchInstanceMutex[] = L"Local\\GlitchDesktopInstance";
+
 // The name a user reads. Also appName in lib/i18n, clientName in
 // lib/core/client_name.dart, app_name in
 // android/app/src/main/res/values/strings.xml, MyAppName in

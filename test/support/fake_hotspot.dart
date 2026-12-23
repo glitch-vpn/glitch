@@ -20,7 +20,8 @@ class FakeHotspotNative implements HotspotNative {
     'bands': ['auto', '2.4', '5'],
   };
   Map<Object?, Object?> startAnswer = {'running': true};
-  Map<Object?, Object?> status = {'ours': false};
+  Map<Object?, Object?>? status = {'ours': false};
+  Map<Object?, Object?> stopAnswer = {'running': false};
   List<Map<String, String>> clients = [];
 
   @override
@@ -37,7 +38,7 @@ class FakeHotspotNative implements HotspotNative {
         started.add(arguments!);
         return startAnswer;
       case 'hotspotStop':
-        return {'running': false};
+        return stopAnswer;
       case 'hotspotStatus':
         return status;
       case 'hotspotClients':

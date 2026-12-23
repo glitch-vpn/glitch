@@ -6,12 +6,13 @@
 #include <filesystem>
 
 #include "flutter_window.h"
+#include "hotspot_switch.h"
 #include "system_proxy_windows.h"
 #include "utils.h"
+#include "win32_window.h"
 
 namespace {
 
-constexpr wchar_t kInstanceMutex[] = L"Local\\GlitchDesktopInstance";
 constexpr DWORD kElevationHandoffMilliseconds = 5000;
 constexpr DWORD kLinkDeliveryMilliseconds = 2000;
 // How long the system proxy may hold a start before its window, and an end after it.
@@ -82,6 +83,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
   auto arguments = GetCommandLineArguments();
   if (const auto exit_code = RunSystemProxySwitch(arguments)) return *exit_code;
+  if (const auto exit_code = RunHotspotSwitch(arguments)) return *exit_code;
 
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
@@ -102,7 +104,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   ::SetLastError(ERROR_SUCCESS);
   HANDLE instance_mutex = ::CreateMutexExW(
-      nullptr, kInstanceMutex, CREATE_MUTEX_INITIAL_OWNER,
+      nullptr, kGlitchInstanceMutex, CREATE_MUTEX_INITIAL_OWNER,
       SYNCHRONIZE | MUTEX_MODIFY_STATE);
   const DWORD mutex_error = ::GetLastError();
   bool owns_instance = instance_mutex && mutex_error != ERROR_ALREADY_EXISTS;
