@@ -637,6 +637,7 @@ areas:
       - lib/core/ui/text_sharer.dart
       - lib/core/ui/text_sharer.g.dart
       - lib/core/ui/failure_reporter.dart
+      - lib/core/ui/reconnect_notice.dart
       - lib/core/ui/country_flag.dart
       - lib/core/ui/badges/**
       - lib/core/ui/thumbnails/**

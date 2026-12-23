@@ -16,6 +16,7 @@ import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/glitch_toast.dart';
+import '../../../../core/ui/reconnect_notice.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_link_screen.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
@@ -145,11 +146,10 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
         navigator.pop();
         home.measureServerWhenAddressMoved(widget.server, server);
         if (!connectedHere) return;
-        messenger?.show(
-          type: GlitchToastType.warning,
-          message: translations.settings.routing.appliesOnNextConnection,
-          actionLabel: translations.settings.routing.reconnect,
-          onAction:
+        showReconnectNotice(
+          messenger,
+          translations,
+          onReconnect:
               () async =>
                   connectReport(await reconnectThroughDisclosure(navigator)),
         );

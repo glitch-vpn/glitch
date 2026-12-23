@@ -7,7 +7,10 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_pipeline.dart' show GeoSourceNotFetched;
+import 'package:glitch/data/vpn/vpn_service.dart' show GeoNotReady;
 import 'package:glitch/features/settings/presentation/app_choice_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -260,6 +263,28 @@ void main() {
       await pressKeys(tester, [_select]);
 
       expect(reconnects, ['reconnect']);
+    });
+
+    testWidgets('a Reconnect the geo files are not ready for brings the '
+        'notice back with the reason, in focus', (tester) async {
+      await openTvSplitTunneling(
+        tester,
+        sessionUp: true,
+        reconnect: () async => const Err(GeoNotReady(GeoSourceNotFetched(1))),
+      );
+      await pressKeys(tester, [_select]);
+      await pressBack(tester);
+      await pumpFrames(tester, frames: 3);
+
+      await pressKeys(tester, [_select]);
+      await pumpFrames(tester, frames: 3);
+
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(
+        find.text(AppLocale.en.translations.geo.refresh.notFetched),
+        findsOneWidget,
+      );
+      expect(focusedSpot(), 'toast action');
     });
   });
 }
