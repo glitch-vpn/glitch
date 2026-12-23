@@ -134,6 +134,18 @@ class FakeVpnService extends VpnService {
   /// Holds that answer open until it completes.
   Completer<void>? sessionKindGate;
 
+  /// What [systemStartStands] answers.
+  bool startStands = true;
+
+  /// Holds that answer open until it completes.
+  Completer<void>? startStandsGate;
+
+  @override
+  Future<bool> systemStartStands() async {
+    await startStandsGate?.future;
+    return startStands;
+  }
+
   @override
   ProxyCredentials? proxyCredentials;
 

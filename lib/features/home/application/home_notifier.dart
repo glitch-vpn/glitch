@@ -1648,9 +1648,14 @@ class HomeController extends _$HomeController {
             confirmStart: () async {
               await _startInCore;
               if (!stillCurrent()) return false;
-              // The plugin answers such a start BUSY, after its record has
-              // replaced the running session's.
-              if (!replaces && _sessionIsUp) {
+              final stands =
+                  await ref.read(vpnServiceProvider).systemStartStands();
+              if (!stillCurrent()) return false;
+              // The plugin refuses both, a cancelled system start and a start
+              // over another isolate's session (BUSY), but only after the
+              // record: it would forget the disconnect or replace that
+              // session's.
+              if (!stands || (!replaces && _sessionIsUp)) {
                 active.preparationEnded();
                 return false;
               }
