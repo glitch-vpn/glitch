@@ -46,6 +46,7 @@ import '../connect_press.dart';
 import '../../application/link_lost.dart';
 import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
+import '../held_server_order.dart';
 import '../ping_all_button.dart';
 import '../pool_pane.dart';
 import '../shelf_tiles.dart';
@@ -135,6 +136,7 @@ class _Model {
 
 class _TvHomeState extends ConsumerState<TvHome> {
   final _hub = TvFocusHub();
+  final _shelfGroups = ShelfGroups();
   final _listScroll = ScrollController();
   final _countryScroll = ScrollController();
 
@@ -208,9 +210,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   // ───────────────────────── what the page holds ─────────────────────────
 
-  _Model _build(BuildContext context) {
-    final ordered =
-        ref.watch(serverGroupsProvider(byLastUse: true)).value ?? const [];
+  _Model _build(BuildContext context, List<ServerGroup> ordered) {
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
@@ -320,7 +320,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
         model.layout = layout;
         model.rows = layout.servers;
         model.hasServers = servers.isNotEmpty;
-        model.hasAuto = servers.length > 1;
+        model.hasAuto = group.offersAuto;
         model.hasUpdate =
             group.provider != null &&
             model.subscriptions[group.provider!.id] != null;
@@ -667,9 +667,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// else holds it, it returns to the entry. The mascot is not focusable until
   /// the core has answered, so the first landing may come a few frames in.
   ///
-  /// What stood in the open tile's list and went (the last favourite unmarked,
-  /// a server a refresh removed) leaves the focus on that tile, the nearest
-  /// live element of the same place.
+  /// When a refresh removes the focused server, its tile takes the focus.
   void _keepFocus() {
     if (!mounted) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
@@ -1001,21 +999,12 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (mounted) _returnFocus();
   }
 
-  /// Delete asks first. The ring lands on the tile that took the deleted one's
-  /// place, the one before where it was the last before the add tile (TV57).
+  /// Delete asks first. Auto takes the ring when the provider leaves (TV57).
   Future<void> _deleteProvider(
     GroupKey key,
     ConfigProvider provider,
     String name,
   ) async {
-    final tiles = _model!.tiles;
-    final index = tiles.indexWhere((tile) => tile.id == key);
-    final neighbour = switch (index) {
-      < 0 => null,
-      final at when at + 1 < tiles.length => tiles[at + 1],
-      final at when at > 0 => tiles[at - 1],
-      _ => null,
-    };
     _landing = TvSpot(TvZone.tile, key);
     _deleting = true;
     final bool deleted;
@@ -1026,7 +1015,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     }
     if (!mounted) return;
     if (deleted) {
-      _landing = neighbour == null ? null : TvSpot(TvZone.tile, neighbour.id);
+      _landing = _hasServers ? const TvSpot(TvZone.tile, autoTileId) : _entry;
     }
     _returnFocus();
   }
@@ -1087,13 +1076,29 @@ class _TvHomeState extends ConsumerState<TvHome> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final groups = ref.watch(serverGroupsProvider(byLastUse: true));
+    final open = _openId ?? _model?.listId;
+    final groups = _shelfGroups.watch(ref, open);
     final empty = groups.hasValue && !anyServers(groups.requireValue);
-    // A tile is drawn as open only once the groups are known: before them the
-    // shelf would open Favourites for a frame.
     final settled = groups.hasValue;
     _loadFailed = !settled && groups.hasError;
-    _model = _build(context);
+    if (settled &&
+        open is GroupKey &&
+        groupIn(groups.requireValue, open) == null) {
+      _settle?.cancel();
+      _openId = _listedId = autoTileId;
+      _landing =
+          empty
+              ? const TvSpot(TvZone.addConfig)
+              : const TvSpot(TvZone.tile, autoTileId);
+      _folded = false;
+      _listSpot = null;
+    } else if (_shelfGroups.keepOpen case final key?) {
+      _openId = _listedId = key;
+    }
+    _model = _build(context, groups.value ?? const []);
+    if (_openId != null) {
+      _holdIndex = _model!.tiles.indexWhere((tile) => tile.id == _openTileId);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _keepFocus());
     final current = _hub.current;
     final focusedItem =
@@ -1339,7 +1344,7 @@ class _Pane extends ConsumerWidget {
                       hub: hub,
                       longOk: state._longOk,
                       pingMilliseconds: bestPingOf(
-                        group?.servers ?? model.allServers,
+                        group?.poolServers ?? model.allServers,
                       ),
                       selected: state._autoInForce(model, home),
                       onKeyEvent: state._onKeyEvent,
@@ -1449,7 +1454,7 @@ class _ListArea extends ConsumerWidget {
     final group = model.group;
 
     if (group != null && !model.hasServers) {
-      return EmptyPoolBody(group: group);
+      return const EmptyPoolBody();
     }
 
     final actions = TvListActions(

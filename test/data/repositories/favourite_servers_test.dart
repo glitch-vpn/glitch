@@ -176,11 +176,52 @@ void main() {
       ];
     }
 
+    test('hide an empty manual group but keep an empty subscription', () async {
+      await repository.refreshServers(
+        providerId,
+        [],
+        isConnected: isNotConnected,
+      );
+      final remote = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      for (final byLastUse in [false, true]) {
+        final groups = container.listen(
+          serverGroupsProvider(byLastUse: byLastUse),
+          (_, _) {},
+        );
+        addTearDown(groups.close);
+        await container.read(configGroupsProvider.future);
+        expect(groups.read().requireValue.map((group) => group.key), [
+          ProviderGroupKey(remote),
+        ]);
+      }
+      final own = ProviderGroupKey(providerId);
+      expect(
+        container
+            .read(serverGroupsProvider(open: own))
+            .requireValue
+            .map((group) => group.key),
+        [own, ProviderGroupKey(remote)],
+      );
+    });
+
     test('follow the marks', () async {
       final subscription = container.listen(serverGroupsProvider(), (_, _) {});
       addTearDown(subscription.close);
       await container.read(configGroupsProvider.future);
-      expect(favouritesOf(container).servers, isEmpty);
+      expect(
+        container
+            .read(serverGroupsProvider())
+            .requireValue
+            .map((group) => group.key),
+        [ProviderGroupKey(providerId)],
+      );
       final bId = await idOf('vless://b');
 
       valueOf(await repository.toggleServerFavourite(bId));
@@ -191,7 +232,13 @@ void main() {
       valueOf(await repository.toggleServerFavourite(bId));
       await pumpEventQueue();
 
-      expect(favouritesOf(container).servers, isEmpty);
+      expect(
+        container
+            .read(serverGroupsProvider())
+            .requireValue
+            .map((group) => group.key),
+        [ProviderGroupKey(providerId)],
+      );
     });
 
     test('list the groups in the store order, not the order they were '

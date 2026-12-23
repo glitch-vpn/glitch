@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_loader.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/inline_name_field.dart';
@@ -144,16 +146,79 @@ void main() {
       expect(picked, 0);
     });
 
-    testWidgets('with none says so and takes no press', (tester) async {
+    testWidgets(
+      'deleting a subscription on the phone keeps the keyboard closed',
+      (tester) async {
+        final store = await storeWithGroups(
+          names: ['Alpha'],
+          remoteNames: ['Beta'],
+        );
+        final live = await _pump(tester, store, _providers());
+        await tester.tap(find.byType(GlitchOptionsMenu).last);
+        await pumpFrames(tester);
+        await tester.tap(find.text(_labels.home.delete));
+        await pumpFrames(tester);
+        await tester.tap(
+          find
+              .descendant(
+                of: find.byType(GlitchDialog),
+                matching: find.byType(GlitchButton),
+              )
+              .last,
+        );
+        await pumpFrames(tester);
+        await live.push(tester);
+        expect(find.text('Remote'), findsNothing);
+        expect(find.text(_labels.serverSelection.myOwnServers), findsOneWidget);
+        expect(tester.testTextInput.isVisible, isFalse);
+      },
+    );
+
+    for (final count in [1, 2]) {
+      testWidgets('losing focus on My servers with $count other servers', (
+        tester,
+      ) async {
+        final store = await storeWithGroups(
+          names: ['Alpha'],
+          remoteNames: ['Beta', if (count > 1) 'Gamma'],
+        );
+        final live = await _pump(
+          tester,
+          store,
+          _providers(),
+          mode: ShellMode.desktopSimple,
+        );
+        final own = Focus.of(
+          tester.element(find.text(_labels.serverSelection.myOwnServers)),
+        );
+        own.requestFocus();
+        await tester.pump();
+        expect(own.hasFocus, isTrue);
+        live.stream.add([store.groups.last]);
+        await pumpFrames(tester);
+        if (count == 1) {
+          expect(
+            tester
+                .widget<EditableText>(find.byType(EditableText))
+                .focusNode
+                .hasFocus,
+            isTrue,
+          );
+        } else {
+          expect(
+            Focus.of(
+              tester.element(find.text(_labels.serverSelection.auto.title)),
+            ).hasFocus,
+            isTrue,
+          );
+        }
+      });
+    }
+
+    testWidgets('omits Favourites until the first star', (tester) async {
       final store = await _own();
-      final opened = <ChosenGroup>[];
-      await _pump(tester, store, _providers(onOpen: opened.add));
-
-      expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
-      await tester.tap(find.text(_labels.serverSelection.favourites));
-      await pumpFrames(tester);
-
-      expect(opened, isEmpty);
+      await _pump(tester, store, _providers());
+      expect(find.text(_labels.serverSelection.favourites), findsNothing);
     });
   });
 
@@ -477,7 +542,6 @@ void main() {
 
       expect(find.text('Remote'), findsOneWidget);
       expect(find.text(_labels.serverSelection.myOwnServers), findsOneWidget);
-      expect(find.text(_labels.serverSelection.noFavourites), findsNothing);
     });
 
     testWidgets('keeps an unstarred row, outlined, until the list is left, '
@@ -500,7 +564,7 @@ void main() {
       expect(find.byIcon(_icons.favourite), findsOneWidget);
     });
 
-    testWidgets('leaves the Favourites row inert once the list is left', (
+    testWidgets('hides the Favourites row once the list is left', (
       tester,
     ) async {
       final store = await _own();
@@ -513,7 +577,7 @@ void main() {
       final next = await _pump(tester, store, _providers());
       await next.push(tester);
 
-      expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
+      expect(find.text(_labels.serverSelection.favourites), findsNothing);
     });
 
     testWidgets('pings the favourites in one run from the pulse', (

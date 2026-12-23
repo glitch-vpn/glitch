@@ -2196,6 +2196,160 @@ final class StoredPoolSourcesFamily extends $Family
   String toString() => r'storedPoolSourcesProvider';
 }
 
+/// Provider rows offered outside Home, where there is no open list or Undo.
+
+@ProviderFor(listedProviders)
+final listedProvidersProvider = ListedProvidersProvider._();
+
+/// Provider rows offered outside Home, where there is no open list or Undo.
+
+final class ListedProvidersProvider
+    extends
+        $FunctionalProvider<
+          List<ProviderWithServers>?,
+          List<ProviderWithServers>?,
+          List<ProviderWithServers>?
+        >
+    with $Provider<List<ProviderWithServers>?> {
+  /// Provider rows offered outside Home, where there is no open list or Undo.
+  ListedProvidersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'listedProvidersProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$listedProvidersHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<ProviderWithServers>?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<ProviderWithServers>? create(Ref ref) {
+    return listedProviders(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<ProviderWithServers>? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<ProviderWithServers>?>(value),
+    );
+  }
+}
+
+String _$listedProvidersHash() => r'0299f96b744da55b8178ea05edaa904563eae4cf';
+
+/// A toast can outlive the row that asked for it. Several deletions can each
+/// have a live Undo action.
+
+@ProviderFor(ServerUndo)
+final serverUndoProvider = ServerUndoProvider._();
+
+/// A toast can outlive the row that asked for it. Several deletions can each
+/// have a live Undo action.
+final class ServerUndoProvider extends $NotifierProvider<ServerUndo, int> {
+  /// A toast can outlive the row that asked for it. Several deletions can each
+  /// have a live Undo action.
+  ServerUndoProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'serverUndoProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$serverUndoHash();
+
+  @$internal
+  @override
+  ServerUndo create() => ServerUndo();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$serverUndoHash() => r'cd0b0de93a9cabd0840a2305068ca2869f412a1c';
+
+/// A toast can outlive the row that asked for it. Several deletions can each
+/// have a live Undo action.
+
+abstract class _$ServerUndo extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(favouritesInUse)
+final favouritesInUseProvider = FavouritesInUseProvider._();
+
+final class FavouritesInUseProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  FavouritesInUseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'favouritesInUseProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$favouritesInUseHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return favouritesInUse(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$favouritesInUseHash() => r'3eac02b81c86c9456697cabb66804a46262f042b';
+
 /// The groups in order, Favourites first: what the interface reads for every
 /// group of servers. The providers' groups keep the store's order, or with
 /// [byLastUse] the order the pickers show, last used first and never used last
@@ -2247,7 +2401,7 @@ final class ServerGroupsProvider
   /// the error attached, and `whenData` hands that on as plain loading.
   ServerGroupsProvider._({
     required ServerGroupsFamily super.from,
-    required bool super.argument,
+    required ({bool byLastUse, GroupKey? open}) super.argument,
   }) : super(
          retry: null,
          name: r'serverGroupsProvider',
@@ -2263,7 +2417,7 @@ final class ServerGroupsProvider
   String toString() {
     return r'serverGroupsProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -2274,8 +2428,12 @@ final class ServerGroupsProvider
 
   @override
   AsyncValue<List<ServerGroup>> create(Ref ref) {
-    final argument = this.argument as bool;
-    return serverGroups(ref, byLastUse: argument);
+    final argument = this.argument as ({bool byLastUse, GroupKey? open});
+    return serverGroups(
+      ref,
+      byLastUse: argument.byLastUse,
+      open: argument.open,
+    );
   }
 
   /// {@macro riverpod.override_with_value}
@@ -2299,7 +2457,7 @@ final class ServerGroupsProvider
   }
 }
 
-String _$serverGroupsHash() => r'f7ffd10437a485cc7cf971e57268fc5c48856a87';
+String _$serverGroupsHash() => r'97add6d9d5aeade3814603633b6f2ef2df97f816';
 
 /// The groups in order, Favourites first: what the interface reads for every
 /// group of servers. The providers' groups keep the store's order, or with
@@ -2315,7 +2473,11 @@ String _$serverGroupsHash() => r'f7ffd10437a485cc7cf971e57268fc5c48856a87';
 /// the error attached, and `whenData` hands that on as plain loading.
 
 final class ServerGroupsFamily extends $Family
-    with $FunctionalFamilyOverride<AsyncValue<List<ServerGroup>>, bool> {
+    with
+        $FunctionalFamilyOverride<
+          AsyncValue<List<ServerGroup>>,
+          ({bool byLastUse, GroupKey? open})
+        > {
   ServerGroupsFamily._()
     : super(
         retry: null,
@@ -2338,8 +2500,11 @@ final class ServerGroupsFamily extends $Family
   /// Not `whenData`: a stream that fails before its first value is loading with
   /// the error attached, and `whenData` hands that on as plain loading.
 
-  ServerGroupsProvider call({bool byLastUse = false}) =>
-      ServerGroupsProvider._(argument: byLastUse, from: this);
+  ServerGroupsProvider call({bool byLastUse = false, GroupKey? open}) =>
+      ServerGroupsProvider._(
+        argument: (byLastUse: byLastUse, open: open),
+        from: this,
+      );
 
   @override
   String toString() => r'serverGroupsProvider';

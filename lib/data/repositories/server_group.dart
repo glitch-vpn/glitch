@@ -162,6 +162,16 @@ class ServerGroup {
 
   static final Expando<List<SavedServer>> _serversOf = Expando();
 
+  /// Outlined rows may be starred again but cannot enter Auto.
+  Iterable<SavedServer> get poolServers =>
+      key.isBuiltIn
+          ? members
+              .where((member) => !member.heldUnstarred)
+              .map((member) => member.server)
+          : servers;
+
+  bool get offersAuto => poolServers.skip(1).isNotEmpty;
+
   /// The members as each owner's slice, in the shape the connect's pool takes:
   /// what a group's Auto and Ping all send to the engine.
   List<ProviderWithServers> get poolSources {
@@ -197,8 +207,35 @@ ServerGroup? serverGroupFor(
 ServerGroup? groupIn(List<ServerGroup> groups, GroupKey key) =>
     groups.where((group) => group.key == key).firstOrNull;
 
-/// Favourites, which stands straight after Auto across all and is there empty
-/// when nothing is starred, then every provider's group in the store's order.
+/// A subscription keeps its Update action even when it has no servers.
+bool hasProviderGroup(ProviderWithServers source) =>
+    source.provider.kind == ProviderKind.subscription ||
+    source.servers.isNotEmpty;
+
+/// Visibility is independent of membership. Hidden groups retain their stored
+/// order, and a row kept for Undo never adds a server to a pool.
+List<ServerGroup> listedServerGroups(
+  List<ProviderWithServers> sources, {
+  required GroupKey? open,
+  required bool favouritesInUse,
+  required bool undoOffered,
+}) {
+  final groups = serverGroupsOf([
+    for (final source in sources)
+      if (hasProviderGroup(source) ||
+          undoOffered ||
+          open == ProviderGroupKey(source.provider.id))
+        source,
+  ]);
+  if (open != GroupKey.favourites && !favouritesInUse) {
+    groups.removeWhere(
+      (group) => group.key == GroupKey.favourites && group.members.isEmpty,
+    );
+  }
+  return groups;
+}
+
+/// All groups, including empty ones, for resolving stored choices.
 /// Auto across all is not a group.
 List<ServerGroup> serverGroupsOf(
   List<ProviderWithServers> sources, {

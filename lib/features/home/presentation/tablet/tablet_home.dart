@@ -14,7 +14,6 @@ import '../../../../core/ui/choice_rows.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/store_failure_card.dart';
-import '../../../../data/data_providers.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/live_node.dart';
 import '../held_server_order.dart';
@@ -50,7 +49,7 @@ class _TabletHomeState extends ConsumerState<TabletHome>
   @override
   Widget build(BuildContext context) {
     final tablet = TabletLayout.of(context);
-    final groups = ref.watch(serverGroupsProvider(byLastUse: true));
+    final groups = watchGroups();
     final empty = groups.hasValue && !anyServers(groups.requireValue);
     final settled = groups.hasValue;
     final model = settled ? buildModel(context, groups.requireValue) : null;

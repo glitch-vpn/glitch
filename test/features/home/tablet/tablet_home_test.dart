@@ -2,15 +2,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/layout/tablet_layout.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/features/home/presentation/provider_servers.dart';
 import 'package:glitch/features/home/presentation/tablet/tablet_home.dart';
 import 'package:glitch/features/home/presentation/tablet/tablet_country_column.dart';
 import 'package:glitch/features/home/presentation/open_provider_tile.dart';
@@ -67,6 +72,142 @@ void main() {
       row.bottom +
           TabletLayout.of(tester.element(find.byType(TabletHome))).edge,
     );
+  });
+
+  testWidgets('a first own server and first star respect the open tile', (
+    tester,
+  ) async {
+    final stream = StreamController<List<ProviderWithServers>>();
+    addTearDown(stream.close);
+    final own = homeGroups().last;
+    final remote = homeGroups().first;
+    final plain = ProviderWithServers(
+      provider: remote.provider,
+      servers: [
+        for (final server in remote.servers) server.copyWith(favourite: false),
+      ],
+    );
+    stream.add([
+      plain,
+      ProviderWithServers(provider: own.provider, servers: const []),
+    ]);
+    await pumpHomeOver(
+      tester,
+      groupsStream: stream.stream,
+      root: betweenTabletBars(tabletShell()),
+      mode: ShellMode.tablet,
+    );
+    expect(find.text(_labels.serverSelection.myOwnServers), findsNothing);
+    expect(find.text(_labels.serverSelection.favourites), findsNothing);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TabletShelf),
+        matching: find.text('Example VPN'),
+      ),
+    );
+    await pumpFrames(tester);
+    stream.add([plain, own]);
+    await pumpFrames(tester);
+    expect(find.text('Amsterdam 1'), findsOneWidget);
+    expect(find.text('Home router'), findsNothing);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TabletShelf),
+        matching: find.text(_labels.serverSelection.myOwnServers),
+      ),
+    );
+    await pumpFrames(tester);
+    expect(find.text('Home router'), findsOneWidget);
+    final before = tester.getTopLeft(find.text('Home router'));
+    stream.add([remote, own]);
+    await pumpFrames(tester);
+    expect(find.text(_labels.serverSelection.favourites), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Home router')), before);
+    stream.add([remote]);
+    await pumpFrames(tester);
+    expect(_container(tester).read(openProviderTileProvider), 'auto');
+    expect(find.text('Home router'), findsNothing);
+  });
+
+  testWidgets(
+    'the last star stays in reach when Favourites opened from the choice',
+    (tester) async {
+      final remote = homeGroups().first;
+      final stream =
+          StreamController<List<ProviderWithServers>>()..add([remote]);
+      addTearDown(stream.close);
+      await pumpHomeOver(
+        tester,
+        groupsStream: stream.stream,
+        root: betweenTabletBars(tabletShell()),
+        mode: ShellMode.tablet,
+        selection: const SelectedBalancer(GroupKey.favourites),
+      );
+      expect(find.text('Amsterdam 2'), findsOneWidget);
+      expect(find.byType(ProviderAutoRow), findsOneWidget);
+      stream.add([
+        ProviderWithServers(
+          provider: remote.provider,
+          servers: [
+            for (final server in remote.servers)
+              server.copyWith(favourite: false),
+          ],
+        ),
+      ]);
+      await pumpFrames(tester);
+      expect(
+        _container(tester).read(openProviderTileProvider),
+        GroupKey.favourites,
+      );
+      expect(find.byType(ProviderAutoRow), findsNothing);
+      expect(
+        _toggle('Amsterdam 2', _labels.accessibility.addFavourite),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(TabletShelf),
+          matching: find.text('Auto'),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.text(_labels.serverSelection.favourites), findsNothing);
+    },
+  );
+
+  testWidgets('unmarking the last favourites preserves the filtered list', (
+    tester,
+  ) async {
+    final remote = homeGroups().first;
+    final stream = StreamController<List<ProviderWithServers>>()..add([remote]);
+    addTearDown(stream.close);
+    await pumpHomeOver(
+      tester,
+      groupsStream: stream.stream,
+      root: betweenTabletBars(tabletShell()),
+      mode: ShellMode.tablet,
+      selection: const SelectedBalancer(GroupKey.favourites),
+    );
+    await tester.tap(find.byType(EditableText));
+    await pumpFrames(tester);
+    await typeOnKeyboard(tester, 'amsterdam');
+    expect(find.text('Frankfurt 1'), findsNothing);
+    stream.add([
+      ProviderWithServers(
+        provider: remote.provider,
+        servers: [
+          for (final server in remote.servers)
+            server.copyWith(favourite: false),
+        ],
+      ),
+    ]);
+    await pumpFrames(tester);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'amsterdam',
+    );
+    expect(find.text('Amsterdam 2'), findsOneWidget);
+    expect(find.text('Frankfurt 1'), findsNothing);
   });
 
   testWidgets('a tap on a tile opens its servers below the shelf', (

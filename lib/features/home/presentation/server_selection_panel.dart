@@ -39,6 +39,7 @@ import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/server_row_actions.dart';
 import 'edit_config_panel.dart';
 import 'every_provider_actions.dart';
+import 'group_focus.dart';
 import 'held_server_order.dart';
 import 'server_actions.dart';
 import 'send_to_tv_from_options.dart';
@@ -247,7 +248,7 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
 }
 
 class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
-    with HeldServerOrder<ProviderChoiceBody> {
+    with HeldServerOrder<ProviderChoiceBody>, GroupFocus<ProviderChoiceBody> {
   String _query = '';
   int? _renamingProviderId;
 
@@ -298,6 +299,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
       slivers: [
         SliverToBoxAdapter(
           child: GlitchSearchField(
+            controller: groupSearch,
             placeholder: translations.serverSelection.search.all,
             onChanged:
                 (query) => setState(() {
@@ -351,7 +353,8 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
       homeControllerProvider.select((home) => home.selection),
     );
     final home = HomeState(selection: selection);
-    final favourites = groupIn(loaded, GroupKey.favourites)!;
+    lostGroup(loaded.map((group) => group.key));
+    final favourites = groupIn(loaded, GroupKey.favourites);
     final servers = allServers(loaded);
 
     final showAuto = servers.length > 1;
@@ -359,17 +362,19 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
       slivers: [
         if (showAuto)
           SliverToBoxAdapter(
-            child: _AutoRow(
-              pingMilliseconds: bestPingOf(servers),
-              leadWidth: ChoiceRow.trailingSlot,
-              selected: home.selectedAllProviders,
-              onTap:
-                  () => pickThroughDisclosure(
-                    context,
-                    ref,
-                    const SelectedAllProviders(),
-                    onPicked: widget.onPicked,
-                  ),
+            child: autoRow(
+              _AutoRow(
+                pingMilliseconds: bestPingOf(servers),
+                leadWidth: ChoiceRow.trailingSlot,
+                selected: home.selectedAllProviders,
+                onTap:
+                    () => pickThroughDisclosure(
+                      context,
+                      ref,
+                      const SelectedAllProviders(),
+                      onPicked: widget.onPicked,
+                    ),
+              ),
             ),
           ),
         SliverPadding(
@@ -379,49 +384,56 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: tokens.metrics.listGap,
               children: [
-                FavouritesChoiceRow(
-                  title: translations.serverSelection.favourites,
-                  caption:
-                      favourites.members.isEmpty
-                          ? translations.serverSelection.noFavourites
-                          : translations.serverSelection.serverCount(
-                            n: favourites.members.length,
-                          ),
-                  pingMilliseconds: bestPingOf(favourites.servers),
-                  selected: home.choiceIsIn(favourites),
-                  onTap:
-                      favourites.members.isEmpty
-                          ? null
-                          : () => widget.onOpen((
-                            key: favourites.key,
-                            name: serverGroupTitle(translations, favourites),
-                          )),
-                ),
+                if (favourites != null)
+                  groupRow(
+                    favourites.key,
+                    FavouritesChoiceRow(
+                      title: translations.serverSelection.favourites,
+                      caption: translations.serverSelection.serverCount(
+                        n: favourites.members.length,
+                      ),
+                      pingMilliseconds: bestPingOf(favourites.servers),
+                      selected: home.choiceIsIn(favourites),
+                      onTap:
+                          favourites.members.isEmpty
+                              ? null
+                              : () => widget.onOpen((
+                                key: favourites.key,
+                                name: serverGroupTitle(
+                                  translations,
+                                  favourites,
+                                ),
+                              )),
+                    ),
+                  ),
                 for (final group in providerGroups)
                   if (group.provider case final provider?)
-                    _ProviderRow(
-                      group: group,
-                      provider: provider,
-                      subscription: subscriptions[provider.id],
-                      now: widget.now,
-                      selected: home.choiceIsIn(group),
-                      renaming: _renamingProviderId == provider.id,
-                      onOpen: widget.onOpen,
-                      onDetails: widget.onDetails,
-                      onSendToTv:
-                          (name) => widget.onSendToTv(
-                            subscriptionSendChoice(
-                              ref.read(subscriptionRepositoryProvider),
-                              provider.id,
-                              name,
+                    groupRow(
+                      group.key,
+                      _ProviderRow(
+                        group: group,
+                        provider: provider,
+                        subscription: subscriptions[provider.id],
+                        now: widget.now,
+                        selected: home.choiceIsIn(group),
+                        renaming: _renamingProviderId == provider.id,
+                        onOpen: widget.onOpen,
+                        onDetails: widget.onDetails,
+                        onSendToTv:
+                            (name) => widget.onSendToTv(
+                              subscriptionSendChoice(
+                                ref.read(subscriptionRepositoryProvider),
+                                provider.id,
+                                name,
+                              ),
                             ),
-                          ),
-                      onRename: () => _rename(provider.id),
-                      onRenamed: (name) => _commitRename(provider.id, name),
-                      onRenameCancelled: () => _rename(null),
-                      onDelete:
-                          (name) =>
-                              deleteProvider(context, ref, provider, name),
+                        onRename: () => _rename(provider.id),
+                        onRenamed: (name) => _commitRename(provider.id, name),
+                        onRenameCancelled: () => _rename(null),
+                        onDelete:
+                            (name) =>
+                                deleteProvider(context, ref, provider, name),
+                      ),
                     ),
               ],
             ),
@@ -585,7 +597,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t;
-    final stored = ref.watch(serverGroupsProvider());
+    final stored = ref.watch(serverGroupsProvider(open: widget.group));
 
     if (stored case AsyncValue(:final error?)) {
       return SliverToBoxAdapter(child: StoreFailureCard(error: error));
@@ -615,7 +627,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     final searching = _query.trim().isNotEmpty;
     final members = membersKeepingUnmarked(group, loaded, _unmarkedIds);
     final ranked = rankedMembers(group.key, members, _query);
-    final showAuto = !searching && group.servers.length > 1;
+    final showAuto = !searching && group.offersAuto;
     final head =
         !group.kind.hasSubscription
             ? ServerListHead(

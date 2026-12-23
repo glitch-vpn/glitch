@@ -294,7 +294,6 @@
   },
   "serverSelection": {
     "favourites": "收藏",
-    "noFavourites": "没有收藏",
     "noResults": "未找到服务器",
     "serverMenu": {
       "addFavourite": "添加到收藏",

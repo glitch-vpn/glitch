@@ -36,6 +36,7 @@ import 'package:glitch/data/vpn/vpn_service.dart'
     show ConnectFailure, NothingSelected;
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
+import 'package:glitch/features/settings/application/server_group_choices.dart';
 import 'package:glitch/features/settings/presentation/applies_to.dart';
 import 'package:glitch/features/settings/presentation/routing_rules_section.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -44,7 +45,12 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import '../../support/advanced_routing_host.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart'
-    show hysteriaServer, preferences, savedServer, subscriptionProvider;
+    show
+        hysteriaServer,
+        manualProvider,
+        preferences,
+        savedServer,
+        subscriptionProvider;
 import '../../support/pump_screen.dart';
 import '../../support/routing_fixtures.dart';
 
@@ -890,6 +896,61 @@ void main() {
       await tester.tap(find.text(labels.appliesTo));
       await pumpFrames(tester);
     }
+
+    testWidgets('an empty My servers is named and ticked in Selected servers', (
+      tester,
+    ) async {
+      final selected = ValueNotifier<Set<int>?>(null);
+      addTearDown(selected.dispose);
+      await pumpScreen(
+        tester,
+        Scaffold(
+          body: ValueListenableBuilder(
+            valueListenable: selected,
+            builder:
+                (context, ids, _) => AppliesToChoice(
+                  group: routingGroup(
+                    id: 1,
+                    position: 0,
+                    rules: const [],
+                    serverGroupIds: ids,
+                  ),
+                  onAllServers: () => selected.value = null,
+                  onServerGroups: (value) => selected.value = value,
+                  onToggleServerGroup: (_) {},
+                ),
+          ),
+        ),
+        mode: ShellMode.desktopAdvanced,
+        tickersEnabled: true,
+        overrides: [
+          configGroupsProvider.overrideWith(
+            (ref) => Stream.value([
+              ...sampleProviders(),
+              ProviderWithServers(provider: manualProvider, servers: const []),
+            ]),
+          ),
+        ],
+      );
+      await pumpFrames(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AppliesToChoice)),
+      );
+      expect(
+        groupScopeLabel(
+          AppLocale.en.translations,
+          providerName: null,
+          isProvider: false,
+          serverGroupIds: {manualProvider.id},
+          choices: container.read(serverGroupChoicesProvider),
+        ),
+        servers,
+      );
+      await tester.tap(find.text(labels.scope.selected));
+      await pumpFrames(tester);
+      expect(selected.value, {manualProvider.id, 42, 43});
+      expect(find.text(servers), findsOneWidget);
+    });
 
     testWidgets("the list names the server groups a user's group applies to", (
       tester,

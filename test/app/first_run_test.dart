@@ -60,6 +60,8 @@ void main() {
         groups: [ProviderWithServers(provider: manualProvider, servers: [])],
       );
 
+      expect(find.text(_t.serverSelection.myOwnServers), findsNothing);
+
       expect(find.text(_t.common.skip), findsOneWidget);
       expect(find.text(_t.common.next), findsNothing);
     });

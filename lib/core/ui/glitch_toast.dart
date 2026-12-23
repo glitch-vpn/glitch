@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -542,8 +544,8 @@ class GlitchToastMessenger {
     );
   }
 
-  /// [onAction] runs only when the user presses [actionLabel]: a toast that
-  /// timed out or was swiped away leaves without it. On a television a toast
+  /// An action toast calls [onAction] when pressed and [onDiscard] if it
+  /// leaves the stack without a press. On a television a toast
   /// replaces the one before it, except that a toast with no action waits
   /// behind one that holds the D-pad; one with an action has no timeout. A null
   /// [duration] is [GlitchToast.timeout] of the toast's laid-out lines on the
@@ -554,6 +556,7 @@ class GlitchToastMessenger {
     String? message,
     String? actionLabel,
     VoidCallback? onAction,
+    VoidCallback? onDiscard,
     Duration? duration,
   }) {
     _host.add(
@@ -564,6 +567,7 @@ class GlitchToastMessenger {
         actionLabel: actionLabel,
         onAction: onAction,
         onTap: null,
+        onDiscard: onDiscard,
         body: null,
         icon: null,
         iconColor: null,
@@ -616,6 +620,7 @@ class _ToastMessage {
     required this.iconColor,
     required this.remote,
     required this.duration,
+    this.onDiscard,
   });
 
   final GlitchToastType type;
@@ -629,6 +634,12 @@ class _ToastMessage {
   final Color? iconColor;
   final bool remote;
   final Duration? duration;
+  VoidCallback? onDiscard;
+
+  VoidCallback takeAction() {
+    onDiscard = null;
+    return onAction!;
+  }
 
   /// Fraction of the countdown already spent. The card writes it when a newer
   /// toast replaces it with the shape behind, and the next card starts there.
@@ -652,7 +663,7 @@ class _ToastHost {
   _ToastMessage? _waiting;
 
   void add(_ToastMessage message) {
-    if (_disposed) return;
+    if (_disposed) return message.onDiscard?.call();
     final holding = remote;
     if (message.remote &&
         !message.holdsDPad &&
@@ -669,6 +680,7 @@ class _ToastHost {
   /// never builds has no card, so nothing counts it down and nothing dismisses
   /// it, and it would surface later with a full fresh countdown.
   void _show(_ToastMessage message) {
+    final previous = messages.value;
     final queued = [
       for (final entry in messages.value)
         // One remote toast stands at a time: the next replaces it.
@@ -679,6 +691,9 @@ class _ToastHost {
         queued.length > GlitchToast.stackDepth
             ? queued.sublist(queued.length - GlitchToast.stackDepth)
             : queued;
+    for (final entry in previous) {
+      if (!messages.value.contains(entry)) entry.onDiscard?.call();
+    }
   }
 
   _ToastMessage? get remote =>
@@ -692,6 +707,7 @@ class _ToastHost {
       for (final entry in messages.value)
         if (entry != message) entry,
     ];
+    message.onDiscard?.call();
     final waiting = _waiting;
     if (waiting != null && message.remote) {
       _waiting = null;
@@ -701,6 +717,9 @@ class _ToastHost {
 
   void dispose() {
     _disposed = true;
+    for (final message in messages.value) {
+      if (message.onDiscard case final release?) scheduleMicrotask(release);
+    }
     messages.dispose();
   }
 }
@@ -992,8 +1011,9 @@ class _RemoteToastCardState extends State<_RemoteToastCard> {
   void _runAction() {
     if (_dismissed) return;
     _dismissed = true;
+    final action = widget.message.takeAction();
     widget.onDismiss();
-    widget.message.onAction!();
+    action();
   }
 
   @override
@@ -1183,7 +1203,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
 
   void _runAction() {
     if (_dismissed) return;
-    final action = widget.message.onAction!;
+    final action = widget.message.takeAction();
     _dismiss();
     action();
   }

@@ -79,14 +79,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   /// The tile whose last Update failed; the warning stays under its head.
   Object? failedUpdateId;
 
-  String _query = '';
-
-  /// The tile the search's text was typed over.
-  Object? _searchedTile;
-
-  /// The text of the search over the open tile. A tile that took the open one's
-  /// place has a field of its own, which starts empty.
-  String get searchQuery => _searchedTile == model?.openId ? _query : '';
+  String searchQuery = '';
 
   /// What stands in the scroll before the list's first head: nothing where the
   /// list is the whole scroll, the page's top block where the list is its
@@ -97,6 +90,26 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   static const _subpixel = 1.0;
 
   ProviderServersModel? model;
+  final _shelf = ShelfGroups();
+
+  AsyncValue<List<ServerGroup>> watchGroups() {
+    final stored = ref.watch(openProviderTileProvider);
+    final open = stored ?? model?.openId;
+    final groups = _shelf.watch(ref, open);
+    final loaded = groups.value;
+    if (loaded == null) return groups;
+    final removed = open is GroupKey && groupIn(loaded, open) == null;
+    final next =
+        removed ? autoTileId : (stored == null ? _shelf.keepOpen : null);
+    if (next != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ref.read(openProviderTileProvider) == stored) {
+          ref.read(openProviderTileProvider.notifier).open(next);
+        }
+      });
+    }
+    return groups;
+  }
 
   /// The model last built, and what it was built from. A ping updates
   /// [HomeState] many times before the groups change; the sort and the
@@ -119,7 +132,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   void initState() {
     super.initState();
     listScroll.addListener(_followList);
-    ref.listenManual(openProviderTileProvider, (_, _) => _query = '');
   }
 
   @override
@@ -135,8 +147,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   void rename(int? serverId) => setState(() => renamingServerId = serverId);
 
   void search(String query) => setState(() {
-    _query = query;
-    _searchedTile = model?.openId;
+    searchQuery = query;
     releaseHeldOrder();
   });
 
@@ -260,7 +271,14 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     );
     final home = HomeState(selection: selection);
     final now = ref.watch(statusBarMomentProvider);
-    final stored = ref.watch(openProviderTileProvider);
+    final requested = ref.watch(openProviderTileProvider);
+    final previous = model?.openId;
+    final stored =
+        requested ??
+        _shelf.keepOpen ??
+        (previous is GroupKey && groupIn(ordered, previous) == null
+            ? autoTileId
+            : null);
     final tokens = context.tokens;
     final textScaler = MediaQuery.textScalerOf(context);
     final locale = Localizations.localeOf(context);
@@ -359,6 +377,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     TextScaler textScaler,
     Locale locale,
   ) {
+    if (built.openId != model?.openId) searchQuery = '';
     _cachedModel = built;
     _cachedGroups = ordered;
     _cachedHeld = heldServerOrder;
@@ -426,9 +445,11 @@ Object openTileId(
   List<ShelfTile> tiles, {
   required Object? stored,
 }) =>
-    tiles.any((tile) => tile.id == stored)
-        ? stored!
-        : chosenTileId(ordered, home, tiles);
+    stored == null
+        ? chosenTileId(ordered, home, tiles)
+        : tiles.any((tile) => tile.id == stored)
+        ? stored
+        : autoTileId;
 
 /// What the page's parts do, and the state they draw over.
 class ProviderServersHandlers {
@@ -676,7 +697,7 @@ class ProviderPaneHead extends ConsumerWidget {
 bool providerOffersAuto(ProviderServersModel model) =>
     model.openId == autoTileId
         ? model.openServers.isNotEmpty
-        : model.openServers.length > 1;
+        : model.openGroup?.offersAuto ?? false;
 
 /// The open tile's Auto row, the choice of its pool.
 class ProviderAutoRow extends ConsumerWidget {
@@ -708,7 +729,9 @@ class ProviderAutoRow extends ConsumerWidget {
 
     return AutoChoiceRow(
       title: context.t.serverSelection.auto.title,
-      pingMilliseconds: bestPingOf(model.openServers),
+      pingMilliseconds: bestPingOf(
+        model.openGroup?.poolServers ?? model.allServers,
+      ),
       selected: selected,
       onPage: true,
       trailingWidth: trailingWidth,
@@ -829,6 +852,7 @@ class ProviderServerRows {
           pingButton && context.shellMode.isDesktopScope
               ? ServerRowEnd.pointer
               : ServerRowEnd.touch,
+      heldUnstarred: group.key.isBuiltIn && !server.favourite,
       favourite: (on: server.favourite, onToggle: toggleFavourite),
       onPing: pingButton ? () => measureServerPing(context, ref, server) : null,
       menuItems: serverMenu(

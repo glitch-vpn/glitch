@@ -137,36 +137,16 @@ Widget _plainFact(BuildContext context, String text) {
   );
 }
 
-/// What stands in the list's place where the open [group] holds no server:
-/// Favourites says so in a line, any other pool is the empty state.
 class EmptyPoolBody extends StatelessWidget {
-  const EmptyPoolBody({required this.group, super.key});
-
-  final ServerGroup group;
+  const EmptyPoolBody({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    if (!group.key.isBuiltIn) {
-      return Center(
-        child: EmptyState(
-          title: context.t.home.empty.title,
-          mode: context.shellMode,
-        ),
-      );
-    }
-    return Padding(
-      padding: EdgeInsets.only(left: tokens.metrics.spacingSm),
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: Text(
-          context.t.serverSelection.noFavourites,
-          style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Center(
+    child: EmptyState(
+      title: context.t.home.empty.title,
+      mode: context.shellMode,
+    ),
+  );
 }
 
 /// K4's bar with its figures as one fact, whole or not at all: a column too

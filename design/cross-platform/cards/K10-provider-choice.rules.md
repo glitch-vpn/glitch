@@ -56,7 +56,7 @@ Status: approved 2026-12-23 #968
 - My own servers appears with the first server. Keep the group while open or while Undo can restore its last
   server. A subscription with no servers keeps its place and its Update action. Adding a group leaves
   an explicitly opened tile in place.
-- When the focused group disappears, focus Auto. If the list has no Auto row, focus the search field.
+- When the focused group disappears, focus Auto. If Auto has no row, only the desktop focuses search.
 - An outlined star keeps a row available to mark again. Only marked servers count towards Favourites'
   Auto, which needs at least two. The same rule applies on the shelf and in the table.
 

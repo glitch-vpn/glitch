@@ -4,6 +4,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/server_choice.dart';
@@ -87,6 +88,56 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       ]))
         memberOf[server.id]!,
     ];
+  }
+}
+
+/// A shelf keeps the outlined rows of the open list only. Its display copy
+/// never feeds the stored selection or the balancer.
+class ShelfGroups {
+  List<ServerGroup>? _source;
+  List<ServerGroup>? _shown;
+  GroupKey? _open;
+
+  /// The stored choice can move to Auto while the user is still in this list.
+  GroupKey? get keepOpen {
+    final key = _open;
+    if (key == null) return null;
+    final group = groupIn(_source!, key);
+    return group != null && !group.kind.hasSubscription && group.members.isEmpty
+        ? key
+        : null;
+  }
+
+  AsyncValue<List<ServerGroup>> watch(WidgetRef ref, Object? tile) {
+    final previous = _shown;
+    final listed =
+        tile is GroupKey && previous != null ? groupIn(previous, tile) : null;
+    final open =
+        listed != null && !listed.kind.hasSubscription ? listed.key : null;
+    final stored = ref.watch(serverGroupsProvider(byLastUse: true, open: open));
+    final groups = stored.value;
+    if (groups == null) return stored;
+    if (identical(_source, groups) && _open == open) return AsyncData(_shown!);
+    _source = groups;
+    _open = open;
+    _shown = groups;
+    if (previous == null || open != GroupKey.favourites) return stored;
+
+    final before = groupIn(previous, GroupKey.favourites);
+    final current = groupIn(groups, GroupKey.favourites);
+    if (before == null || current == null) return stored;
+    final members = membersKeepingUnmarked(current, groups, {
+      for (final member in before.members) member.server.id,
+    });
+    if (members.length == current.members.length) return stored;
+    _shown = [
+      for (final group in groups)
+        if (group == current)
+          ServerGroup(key: group.key, kind: group.kind, members: members)
+        else
+          group,
+    ];
+    return AsyncData(_shown!);
   }
 }
 

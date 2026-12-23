@@ -51,6 +51,7 @@ import '../../../data/server_choice.dart';
 import 'add_config_panel.dart';
 import '../../../core/ui/choice_rows.dart';
 import 'every_provider_actions.dart';
+import 'group_focus.dart';
 import 'held_server_order.dart';
 import 'edit_config_panel.dart';
 import 'ping_all_button.dart';
@@ -93,7 +94,7 @@ class ServersTable extends ConsumerStatefulWidget {
 }
 
 class _ServersTableState extends ConsumerState<ServersTable>
-    with HeldServerOrder<ServersTable> {
+    with HeldServerOrder<ServersTable>, GroupFocus<ServersTable> {
   String _query = '';
   int? _renamingProviderId;
   int? _renamingServerId;
@@ -101,12 +102,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// Favourites is folded in memory only: it has no row of its own to store it.
   bool _favouritesFolded = false;
 
-  /// Servers unmarked in each group, kept by [membersKeepingUnmarked].
-  final _unmarkedIds = <GroupKey, Set<int>>{};
-
-  /// [membersKeepingUnmarked] kept until the group, the groups or the
-  /// unmarked ids change.
-  final _keptMembers = <GroupKey, _KeptMembers>{};
+  final _unmarkedIds = <int>{};
+  List<GroupMember>? _favouriteRows;
 
   /// [rankedMembers] kept until the members, the query or the held order change.
   final _keptRanked = <GroupKey, _KeptRanked>{};
@@ -126,7 +123,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// With no members left the head is inert and cannot be unfolded, so a fold
   /// is not taken then.
   void _toggleBuiltIn(ServerGroup group) => setState(() {
-    _unmarkedIds.remove(group.key);
+    _unmarkedIds.clear();
+    _favouriteRows = null;
     _favouritesFolded = !_favouritesFolded && group.members.isNotEmpty;
   });
 
@@ -157,14 +155,6 @@ class _ServersTableState extends ConsumerState<ServersTable>
   Future<void> _pick(ServerSelection selection) =>
       pickThroughDisclosure(context, ref, selection);
 
-  /// A search shows the groups that hold a match. Otherwise every group shows,
-  /// Favourites empty too, so its place after Auto stays; the group of the
-  /// user's own configs has no head to draw until it holds one.
-  bool _showsGroup(ServerGroup group, List<String> words) =>
-      words.isNotEmpty
-          ? anyServerMatches(group.servers, words)
-          : group.kind != ServerGroupKind.user || group.members.isNotEmpty;
-
   void _keepShown(List<ServerGroup> groups, List<String> words) {
     if (identical(_keptGroups, groups) && _keptQuery == _query) return;
     _keptGroups = groups;
@@ -172,28 +162,26 @@ class _ServersTableState extends ConsumerState<ServersTable>
     _servers = allServers(groups);
     _shownGroups = [
       for (final group in groups)
-        if (_showsGroup(group, words)) group,
+        if (words.isEmpty || anyServerMatches(group.servers, words)) group,
     ];
   }
 
-  List<GroupMember> _membersOf(ServerGroup group, List<ServerGroup> groups) {
-    final unmarked = _unmarkedIds[group.key];
-    final cached = _keptMembers[group.key];
-    if (cached != null &&
-        identical(cached.group, group) &&
-        identical(cached.groups, groups) &&
-        _sameUnmarked(cached.unmarked, unmarked)) {
-      return cached.members;
+  /// Keep the list open only while a row can still be starred again.
+  AsyncValue<List<ServerGroup>> _watchGroups() {
+    if (_unmarkedIds.isNotEmpty) {
+      final open = ref.watch(serverGroupsProvider(open: GroupKey.favourites));
+      final groups = open.value;
+      if (groups == null || identical(groups, _keptGroups)) return open;
+      final favourites = groupIn(groups, GroupKey.favourites)!;
+      final rows = membersKeepingUnmarked(favourites, groups, _unmarkedIds);
+      _unmarkedIds.retainAll(rows.map((row) => row.server.id));
+      if (_unmarkedIds.isNotEmpty) {
+        _favouriteRows = rows;
+        return open;
+      }
+      _favouriteRows = null;
     }
-    final ids = unmarked ?? const <int>{};
-    final members = membersKeepingUnmarked(group, groups, ids);
-    _keptMembers[group.key] = _KeptMembers(
-      group: group,
-      groups: groups,
-      unmarked: unmarked == null ? const <int>{} : Set<int>.of(unmarked),
-      members: members,
-    );
-    return members;
+    return ref.watch(serverGroupsProvider());
   }
 
   /// A folded group's rows are not drawn, so they are not ranked.
@@ -218,17 +206,10 @@ class _ServersTableState extends ConsumerState<ServersTable>
 
   void _dropStaleGroups(Iterable<GroupKey> keys) {
     final live = keys.toSet();
-    _keptMembers.removeWhere((key, _) => !live.contains(key));
     _keptRanked.removeWhere((key, _) => !live.contains(key));
   }
 
-  bool _sameUnmarked(Set<int> cached, Set<int>? current) {
-    if (current == null) return cached.isEmpty;
-    return cached.length == current.length && cached.containsAll(current);
-  }
-
   List<_BodyLine> _bodyLines({
-    required Map<GroupKey, List<GroupMember>> membersOf,
     required GlitchMetrics metrics,
     required bool searching,
     required List<SavedServer> servers,
@@ -247,7 +228,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
       metrics.scale,
       metrics.density,
       heldServerOrder,
-      for (final group in _shownGroups) ...[group, membersOf[group.key]],
+      _favouriteRows,
+      ..._shownGroups,
     ];
     final kept = _keptLines;
     final previous = _lineStamp;
@@ -265,16 +247,21 @@ class _ServersTableState extends ConsumerState<ServersTable>
         _BodyLine(const ValueKey('auto'), rowExtent + metrics.spacingXs, (
           context,
         ) {
-          return _AutoBlock(
-            servers: servers,
-            selected: selectedAll,
-            onTap: () => _pick(const SelectedAllProviders()),
+          return autoRow(
+            _AutoBlock(
+              servers: servers,
+              selected: selectedAll,
+              onTap: () => _pick(const SelectedAllProviders()),
+            ),
           );
         }),
       );
     }
     for (final group in _shownGroups) {
-      final members = membersOf[group.key]!;
+      final members =
+          group.key == GroupKey.favourites
+              ? _favouriteRows ?? group.members
+              : group.members;
       final folded =
           !searching && (group.provider?.folded ?? _favouritesFolded);
       final ranked =
@@ -285,30 +272,33 @@ class _ServersTableState extends ConsumerState<ServersTable>
           metrics.listRow + (headerLast ? metrics.spacingXs : 0);
       lines.add(
         _BodyLine(ValueKey(('head', group.key)), headerExtent, (context) {
-          return _GroupTable(
-            group: group,
-            members: members,
-            subscriptions: subscriptions,
-            folded: folded,
-            padBottom: headerLast,
-            renamingProvider:
-                provider != null && _renamingProviderId == provider.id,
-            onToggle:
-                () => switch (provider) {
-                  final provider? => _toggle(provider),
-                  null => _toggleBuiltIn(group),
-                },
-            onPickBalancer: () => _pick(SelectedBalancer(group.key)),
-            onStartRenameProvider: switch (provider) {
-              final provider? =>
-                () => setState(() => _renamingProviderId = provider.id),
-              null => null,
-            },
-            onRenameProvider: switch (provider) {
-              final provider? => (name) => _renameProvider(provider.id, name),
-              null => null,
-            },
-            onCancelRename: _stopRenaming,
+          return groupRow(
+            group.key,
+            _GroupTable(
+              group: group,
+              members: members,
+              subscriptions: subscriptions,
+              folded: folded,
+              padBottom: headerLast,
+              renamingProvider:
+                  provider != null && _renamingProviderId == provider.id,
+              onToggle:
+                  () => switch (provider) {
+                    final provider? => _toggle(provider),
+                    null => _toggleBuiltIn(group),
+                  },
+              onPickBalancer: () => _pick(SelectedBalancer(group.key)),
+              onStartRenameProvider: switch (provider) {
+                final provider? =>
+                  () => setState(() => _renamingProviderId = provider.id),
+                null => null,
+              },
+              onRenameProvider: switch (provider) {
+                final provider? => (name) => _renameProvider(provider.id, name),
+                null => null,
+              },
+              onCancelRename: _stopRenaming,
+            ),
           );
         }),
       );
@@ -320,33 +310,33 @@ class _ServersTableState extends ConsumerState<ServersTable>
             ValueKey((group.key, member.server.id)),
             rowExtent + (last ? metrics.spacingXs : 0),
             (context) {
-              final row = _ServerRow(
-                server: member.server,
-                group: group.key,
-                owner: member.owner,
-                subscription: subscriptions[member.owner.id],
-                providerName:
-                    group.kind.namesOwnerOnRows
-                        ? providerDisplayName(context.t, member.owner)
-                        : null,
-                renamingServerId: _renamingServerId,
-                onPickServer:
-                    (id) => _pick(
-                      SelectedServer(id, pickedFrom: pickedFromOf(group.key)),
-                    ),
-                onStartRenameServer:
-                    (id) => setState(() => _renamingServerId = id),
-                onRenameServer: _renameServer,
-                onCancelRename: _stopRenaming,
-                onUnmarking:
-                    member.isReference
-                        ? () => setState(
-                          () => _unmarkedIds
-                              .putIfAbsent(group.key, () => {})
-                              .add(member.server.id),
-                        )
-                        : null,
-                heldUnstarred: member.heldUnstarred,
+              final row = groupRow(
+                group.key,
+                _ServerRow(
+                  server: member.server,
+                  group: group.key,
+                  owner: member.owner,
+                  subscription: subscriptions[member.owner.id],
+                  providerName:
+                      group.kind.namesOwnerOnRows
+                          ? providerDisplayName(context.t, member.owner)
+                          : null,
+                  renamingServerId: _renamingServerId,
+                  onPickServer:
+                      (id) => _pick(
+                        SelectedServer(id, pickedFrom: pickedFromOf(group.key)),
+                      ),
+                  onStartRenameServer:
+                      (id) => setState(() => _renamingServerId = id),
+                  onRenameServer: _renameServer,
+                  onCancelRename: _stopRenaming,
+                  onUnmarking:
+                      member.isReference
+                          ? () =>
+                              setState(() => _unmarkedIds.add(member.server.id))
+                          : null,
+                  heldUnstarred: member.heldUnstarred,
+                ),
               );
               if (!last) return row;
               return Padding(
@@ -379,18 +369,16 @@ class _ServersTableState extends ConsumerState<ServersTable>
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final translations = context.t;
-    final stored = ref.watch(serverGroupsProvider());
+    final stored = _watchGroups();
 
     if (stored case AsyncValue(:final error?)) {
       return Center(child: StoreFailureCard(error: error));
     }
     final groups = stored.value;
     if (groups == null) return const Center(child: GlitchLoader());
-    _dropStaleGroups([for (final group in groups) group.key]);
-    final membersOf = {
-      for (final group in groups) group.key: _membersOf(group, groups),
-    };
-
+    final keys = groups.map((group) => group.key);
+    lostGroup(keys);
+    _dropStaleGroups(keys);
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
@@ -399,16 +387,12 @@ class _ServersTableState extends ConsumerState<ServersTable>
     );
     final words = queryWords(_query);
     final searching = words.isNotEmpty;
-    ref.listen(serverGroupsProvider(), (_, groups) {
-      final favourites = groups.value?.firstWhere(
-        (group) => group.key == GroupKey.favourites,
-      );
-      if (favourites != null &&
-          favourites.members.isEmpty &&
-          _favouritesFolded) {
-        setState(() => _favouritesFolded = false);
-      }
-    });
+    if (groupIn(groups, GroupKey.favourites)?.members.isNotEmpty != true) {
+      _favouritesFolded = false;
+    } else if (_keptGroups != null &&
+        groupIn(_keptGroups!, GroupKey.favourites) == null) {
+      _favouritesFolded = true;
+    }
     _keepShown(groups, words);
     final servers = _servers;
     final serverCount = servers.length;
@@ -416,7 +400,6 @@ class _ServersTableState extends ConsumerState<ServersTable>
         serverCount == 0
             ? const <_BodyLine>[]
             : _bodyLines(
-              membersOf: membersOf,
               metrics: metrics,
               searching: searching,
               servers: servers,
@@ -444,6 +427,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                     children: [
                       Expanded(
                         child: GlitchSearchField(
+                          controller: groupSearch,
                           placeholder: translations.serverSelection.search.all,
                           onChanged:
                               (query) => setState(() {
@@ -608,10 +592,7 @@ class _GroupTable extends ConsumerWidget {
     final head = GlitchFocusGroup(
       child: _GroupHeader(
         name: name,
-        count:
-            inert
-                ? translations.serverSelection.noFavourites
-                : translations.serverSelection.serverCount(n: members.length),
+        count: translations.serverSelection.serverCount(n: members.length),
         folded: folded,
         inert: inert,
         rename: switch (onRenameProvider) {
@@ -656,7 +637,7 @@ class _GroupTable extends ConsumerWidget {
                       ),
                 ),
         onToggle: onToggle,
-        onPickBalancer: group.servers.length > 1 ? onPickBalancer : null,
+        onPickBalancer: group.offersAuto ? onPickBalancer : null,
       ),
     );
     if (!padBottom) return head;
@@ -1303,20 +1284,6 @@ class _BodyLine {
   final LocalKey key;
   final double extent;
   final Widget Function(BuildContext context) build;
-}
-
-class _KeptMembers {
-  const _KeptMembers({
-    required this.group,
-    required this.groups,
-    required this.unmarked,
-    required this.members,
-  });
-
-  final ServerGroup group;
-  final List<ServerGroup> groups;
-  final Set<int> unmarked;
-  final List<GroupMember> members;
 }
 
 class _KeptRanked {

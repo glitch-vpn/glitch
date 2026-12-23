@@ -56,7 +56,7 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final t = context.t;
-    final providers = ref.watch(configGroupsProvider).value;
+    final providers = ref.watch(listedProvidersProvider);
     if (providers == null) {
       return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }

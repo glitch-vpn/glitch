@@ -310,7 +310,6 @@
   },
   "serverSelection": {
     "favourites": "Избранное",
-    "noFavourites": "Нет избранного",
     "noResults": "Серверы не найдены",
     "serverMenu": {
       "addFavourite": "Добавить в избранное",

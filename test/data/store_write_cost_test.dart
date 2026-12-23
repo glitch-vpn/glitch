@@ -362,6 +362,7 @@ void main() {
       await settle();
       expect(cache.parse(link), isNot(same(firstParse)));
 
+      expect(container.read(serverGroupChoicesProvider).first.isOwn, isTrue);
       valueOf(
         await configs.renameProvider(
           await configs.manualProviderId(),

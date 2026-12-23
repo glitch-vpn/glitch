@@ -39,6 +39,7 @@ import 'repositories/active_connection.dart';
 import 'repositories/carried_servers.dart';
 import 'repositories/config_repository.dart';
 import 'repositories/server_group.dart';
+import 'repositories/server_selection.dart';
 import 'repositories/geo_repository.dart';
 import 'repositories/rule_repository.dart';
 import 'repositories/hotspot_repository.dart';
@@ -484,6 +485,56 @@ StoredPoolSources? storedPoolSources(
   ),
 );
 
+/// Provider rows offered outside Home, where there is no open list or Undo.
+@riverpod
+List<ProviderWithServers>? listedProviders(Ref ref) =>
+    ref.watch(configGroupsProvider).value?.where(hasProviderGroup).toList();
+
+/// A toast can outlive the row that asked for it. Several deletions can each
+/// have a live Undo action.
+@Riverpod(keepAlive: true)
+class ServerUndo extends _$ServerUndo {
+  @override
+  int build() => 0;
+
+  void Function() hold() {
+    state++;
+    return () {
+      if (ref.mounted) state--;
+    };
+  }
+
+  /// The groups hear of a restored row a moment after its write has ended.
+  Future<void> untilListed(SavedServer server) {
+    final listed = Completer<void>();
+    final subscription = ref.listen(configGroupsProvider, (_, groups) {
+      final servers = groups.value?.expand((group) => group.servers) ?? [];
+      if (!listed.isCompleted && servers.any((row) => row.id == server.id)) {
+        listed.complete();
+      }
+    }, fireImmediately: true);
+    return listed.future.whenComplete(subscription.close);
+  }
+}
+
+bool _fromFavourites(ServerSelection? selection) => switch (selection) {
+  SelectedBalancer(group: FavouritesGroupKey()) ||
+  SelectedServer(pickedFrom: FavouritesGroupKey()) => true,
+  _ => false,
+};
+
+@riverpod
+bool favouritesInUse(Ref ref) {
+  final chosen = ref.watch(
+    preferencesProvider.select(
+      (value) => _fromFavourites(value.value?.selection),
+    ),
+  );
+  ref.watch(handedOverServersProvider);
+  return chosen ||
+      _fromFavourites(ref.watch(activeConnectionProvider).selection);
+}
+
 /// The groups in order, Favourites first: what the interface reads for every
 /// group of servers. The providers' groups keep the store's order, or with
 /// [byLastUse] the order the pickers show, last used first and never used last
@@ -497,14 +548,23 @@ StoredPoolSources? storedPoolSources(
 /// Not `whenData`: a stream that fails before its first value is loading with
 /// the error attached, and `whenData` hands that on as plain loading.
 @riverpod
-AsyncValue<List<ServerGroup>> serverGroups(Ref ref, {bool byLastUse = false}) {
+AsyncValue<List<ServerGroup>> serverGroups(
+  Ref ref, {
+  bool byLastUse = false,
+  GroupKey? open,
+}) {
   return switch (ref.watch(configGroupsProvider)) {
     AsyncValue(:final error?, :final stackTrace) => AsyncError(
       error,
       stackTrace ?? StackTrace.current,
     ),
     AsyncValue(:final value?) => AsyncData(
-      serverGroupsOf(byLastUse ? _byLastUse(value) : value),
+      listedServerGroups(
+        byLastUse ? _byLastUse(value) : value,
+        open: open,
+        favouritesInUse: ref.watch(favouritesInUseProvider),
+        undoOffered: ref.watch(serverUndoProvider.select((count) => count > 0)),
+      ),
     ),
     _ => const AsyncLoading(),
   };

@@ -294,7 +294,6 @@
   },
   "serverSelection": {
     "favourites": "Favoriler",
-    "noFavourites": "Favori yok",
     "noResults": "Sunucu bulunamadı",
     "serverMenu": {
       "addFavourite": "Favorilere ekle",

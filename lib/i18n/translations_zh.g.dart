@@ -427,7 +427,6 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 
 	// Translations
 	@override String get favourites => '收藏';
-	@override String get noFavourites => '没有收藏';
 	@override String get noResults => '未找到服务器';
 	@override late final _Translations$serverSelection$serverMenu$zh serverMenu = _Translations$serverSelection$serverMenu$zh._(_root);
 	@override String get update => '更新';
@@ -2844,7 +2843,6 @@ extension on TranslationsZh {
 			'subscription.resetsOn' => ({required Object date}) => '重置于：${date}',
 			'subscription.updatedAt' => ({required Object date}) => '更新于 ${date}',
 			'serverSelection.favourites' => '收藏',
-			'serverSelection.noFavourites' => '没有收藏',
 			'serverSelection.noResults' => '未找到服务器',
 			'serverSelection.serverMenu.addFavourite' => '添加到收藏',
 			'serverSelection.serverMenu.removeFavourite' => '从收藏中移除',
@@ -3136,9 +3134,9 @@ extension on TranslationsZh {
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
+			'settings.autostart.xiaomiAutostart' => '自启动',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.xiaomiAutostart' => '自启动',
 			'settings.autostart.unreadable' => '无法检查',
 			'settings.autostart.on' => '开启',
 			'settings.autostart.off' => '关闭',

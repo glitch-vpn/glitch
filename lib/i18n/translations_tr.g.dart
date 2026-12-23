@@ -427,7 +427,6 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 
 	// Translations
 	@override String get favourites => 'Favoriler';
-	@override String get noFavourites => 'Favori yok';
 	@override String get noResults => 'Sunucu bulunamadı';
 	@override late final _Translations$serverSelection$serverMenu$tr serverMenu = _Translations$serverSelection$serverMenu$tr._(_root);
 	@override String get update => 'Güncelle';
@@ -2845,7 +2844,6 @@ extension on TranslationsTr {
 			'subscription.resetsOn' => ({required Object date}) => 'sıfırlanma: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
 			'serverSelection.favourites' => 'Favoriler',
-			'serverSelection.noFavourites' => 'Favori yok',
 			'serverSelection.noResults' => 'Sunucu bulunamadı',
 			'serverSelection.serverMenu.addFavourite' => 'Favorilere ekle',
 			'serverSelection.serverMenu.removeFavourite' => 'Favorilerden kaldır',
@@ -3137,9 +3135,9 @@ extension on TranslationsTr {
 			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
+			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			'settings.autostart.on' => 'Açık',
 			'settings.autostart.off' => 'Kapalı',

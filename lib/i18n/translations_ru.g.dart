@@ -439,7 +439,6 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 
 	// Translations
 	@override String get favourites => 'Избранное';
-	@override String get noFavourites => 'Нет избранного';
 	@override String get noResults => 'Серверы не найдены';
 	@override late final _Translations$serverSelection$serverMenu$ru serverMenu = _Translations$serverSelection$serverMenu$ru._(_root);
 	@override String get update => 'Обновить';
@@ -2931,7 +2930,6 @@ extension on TranslationsRu {
 			'subscription.resetsOn' => ({required Object date}) => 'лимит обновится: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Обновлено ${date}',
 			'serverSelection.favourites' => 'Избранное',
-			'serverSelection.noFavourites' => 'Нет избранного',
 			'serverSelection.noResults' => 'Серверы не найдены',
 			'serverSelection.serverMenu.addFavourite' => 'Добавить в избранное',
 			'serverSelection.serverMenu.removeFavourite' => 'Убрать из избранного',
@@ -3223,9 +3221,9 @@ extension on TranslationsRu {
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
 			'settings.autostart.batteryUsage.optimized' => 'С оптимизацией',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
+			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
 			_ => null,
 		} ?? switch (path) {
-			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
 			'settings.autostart.unreadable' => 'Не удаётся проверить',
 			'settings.autostart.on' => 'Вкл',
 			'settings.autostart.off' => 'Выкл',
