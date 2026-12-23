@@ -46,6 +46,8 @@ typedef QuickActionsPublication =
       String serverName,
       bool requiresVpnConsent,
       bool connectOverStop,
+      bool sessionEnding,
+      bool connectWaits,
       String? switching,
       QuickActionsWords words,
     });
@@ -59,6 +61,8 @@ QuickActionsPublication quickActionsPublication({
   required Translations translations,
   ConnectionMode mode = ConnectionMode.vpn,
   bool connectOverStop = false,
+  bool sessionEnding = false,
+  bool connectWaits = false,
   bool switching = false,
 }) {
   final chosen = selectionIn(groups, home).server;
@@ -67,6 +71,8 @@ QuickActionsPublication quickActionsPublication({
     hasServer: anyServers(groups),
     requiresVpnConsent: mode == ConnectionMode.vpn,
     connectOverStop: connectOverStop,
+    sessionEnding: sessionEnding,
+    connectWaits: connectWaits,
     switching: switching ? translations.home.status.switching : null,
     serverName:
         name == null
@@ -89,6 +95,8 @@ Map<String, Object> quickActionsPayload(QuickActionsPublication publication) =>
       'serverName': publication.serverName,
       'requiresVpnConsent': publication.requiresVpnConsent,
       'connectOverStop': publication.connectOverStop,
+      'sessionEnding': publication.sessionEnding,
+      'connectWaits': publication.connectWaits,
       if (publication.switching case final switching?) 'switching': switching,
       'words': {
         'notConnected': publication.words.notConnected,
@@ -114,16 +122,17 @@ void quickActions(Ref ref) {
     final groups = ref.read(serverGroupsProvider()).value;
     final mode = ref.read(preferencesProvider).value?.connectionMode;
     if (groups == null || mode == null) return;
-    final connectOverStop =
-        ref.read(sessionStartProvider) == PendingStart.cancelled;
+    final start = ref.read(sessionStartProvider);
     final publication = quickActionsPublication(
       groups: groups,
       home: ref.read(homeControllerProvider),
       translations: t,
       mode: mode,
-      connectOverStop: connectOverStop,
+      connectOverStop: start == PendingStart.cancelled,
+      sessionEnding: start == PendingStart.ending,
+      connectWaits: start == PendingStart.afterStop,
       switching:
-          !connectOverStop &&
+          !start.stopping &&
           ref.read(statusPhaseProvider) == ConnectionPhase.switching,
     );
     if (publication == last) return;
@@ -160,7 +169,9 @@ Completer<void> launchLacksConsent(Ref ref) => Completer<void>();
 /// A press on the tile or the shortcut that needs Android's consent opens the
 /// app and asks it to connect. A launch that lacks the consent asks the same
 /// way, unless the question has stood in this process already. Each request is
-/// a number, so two in a row both reach a listener. Only Android has either.
+/// a number, so two in a row both reach a listener. A press that takes back a
+/// Connect still waiting for a stop disconnects here, since Android's service
+/// is already stopping the session. Only Android has either.
 @Riverpod(keepAlive: true)
 Stream<int> quickConnectRequests(Ref ref) {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
@@ -173,7 +184,12 @@ Stream<int> quickConnectRequests(Ref ref) {
   }
 
   quickActionsChannel.setMethodCallHandler((call) async {
-    if (call.method == 'connect') ask();
+    switch (call.method) {
+      case 'connect':
+        ask();
+      case 'disconnect':
+        await ref.read(homeControllerProvider.notifier).disconnect();
+    }
   });
   ref.onDispose(() {
     quickActionsChannel.setMethodCallHandler(null);

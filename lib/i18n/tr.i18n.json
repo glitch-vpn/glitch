@@ -912,8 +912,7 @@
     "disconnect": "Bağlantıyı kes",
     "cancelConnection": "Bağlanmayı iptal et",
     "retry": "Yeniden dene",
-    "connecting": "Bağlanıyor",
-    "disconnecting": "Bağlantı kesiliyor"
+    "connecting": "Bağlanıyor"
   },
   "tray": {
     "status": {

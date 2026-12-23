@@ -57,7 +57,7 @@ final class QuickActionsProvider extends $FunctionalProvider<void, void, void>
   }
 }
 
-String _$quickActionsHash() => r'c23015dfdca883605c81540cbe77edde8c421748';
+String _$quickActionsHash() => r'daac1d5ceb6254762719fdc48d23587ee1789d49';
 
 /// Completes when Connect on launch declined for want of the VPN consent.
 
@@ -110,7 +110,9 @@ String _$launchLacksConsentHash() =>
 /// A press on the tile or the shortcut that needs Android's consent opens the
 /// app and asks it to connect. A launch that lacks the consent asks the same
 /// way, unless the question has stood in this process already. Each request is
-/// a number, so two in a row both reach a listener. Only Android has either.
+/// a number, so two in a row both reach a listener. A press that takes back a
+/// Connect still waiting for a stop disconnects here, since Android's service
+/// is already stopping the session. Only Android has either.
 
 @ProviderFor(quickConnectRequests)
 final quickConnectRequestsProvider = QuickConnectRequestsProvider._();
@@ -118,7 +120,9 @@ final quickConnectRequestsProvider = QuickConnectRequestsProvider._();
 /// A press on the tile or the shortcut that needs Android's consent opens the
 /// app and asks it to connect. A launch that lacks the consent asks the same
 /// way, unless the question has stood in this process already. Each request is
-/// a number, so two in a row both reach a listener. Only Android has either.
+/// a number, so two in a row both reach a listener. A press that takes back a
+/// Connect still waiting for a stop disconnects here, since Android's service
+/// is already stopping the session. Only Android has either.
 
 final class QuickConnectRequestsProvider
     extends $FunctionalProvider<AsyncValue<int>, int, Stream<int>>
@@ -126,7 +130,9 @@ final class QuickConnectRequestsProvider
   /// A press on the tile or the shortcut that needs Android's consent opens the
   /// app and asks it to connect. A launch that lacks the consent asks the same
   /// way, unless the question has stood in this process already. Each request is
-  /// a number, so two in a row both reach a listener. Only Android has either.
+  /// a number, so two in a row both reach a listener. A press that takes back a
+  /// Connect still waiting for a stop disconnects here, since Android's service
+  /// is already stopping the session. Only Android has either.
   QuickConnectRequestsProvider._()
     : super(
         from: null,
@@ -153,4 +159,4 @@ final class QuickConnectRequestsProvider
 }
 
 String _$quickConnectRequestsHash() =>
-    r'dfa323b397766fc976333124ba09838500a6db4f';
+    r'aa6d52a1256be0ade76e7dc427d0fc3d18b2a08a';

@@ -805,7 +805,7 @@ final class SessionStartProvider
   }
 }
 
-String _$sessionStartHash() => r'f38b2e6a05d399380dd20647398614adcdcce2e3';
+String _$sessionStartHash() => r'904fcb7b9465ba223f66bc1d32483e10fce18de9';
 
 /// The start under way, from the press or the pick to the core's answer. The
 /// core has no status for the work before it is asked to start. Whatever
@@ -871,7 +871,7 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'c9a5869511223403c67bd4f5b73c0b04f39bf76c';
+String _$connectionPhaseHash() => r'95b88b14cb0986e72528cf25980dee2780619f6a';
 
 /// Whether the reported tunnel is up. A new status object with the same state
 /// does not rebuild what watches this.
@@ -966,7 +966,7 @@ final class SwitchChromeProvider extends $NotifierProvider<SwitchChrome, bool> {
   }
 }
 
-String _$switchChromeHash() => r'03d2afc1b3fd55568c3c4fabf13ae7462b8e9242';
+String _$switchChromeHash() => r'f49960f8dc812000ab80889e257116f5cdabcd6c';
 
 /// Whether Home says «Switching» and the visor holds the loader. A change
 /// under a standing tunnel waits [switchQuiet] first, and once shown the word
@@ -992,20 +992,20 @@ abstract class _$SwitchChrome extends $Notifier<bool> {
 }
 
 /// The phase Home's status line reads. A quiet change still reads Connected;
-/// a cancel that has not finished reads Not connected, so the press is Connect.
+/// a cancel of a start that has not finished reads Not connected.
 
 @ProviderFor(statusPhase)
 final statusPhaseProvider = StatusPhaseProvider._();
 
 /// The phase Home's status line reads. A quiet change still reads Connected;
-/// a cancel that has not finished reads Not connected, so the press is Connect.
+/// a cancel of a start that has not finished reads Not connected.
 
 final class StatusPhaseProvider
     extends
         $FunctionalProvider<ConnectionPhase, ConnectionPhase, ConnectionPhase>
     with $Provider<ConnectionPhase> {
   /// The phase Home's status line reads. A quiet change still reads Connected;
-  /// a cancel that has not finished reads Not connected, so the press is Connect.
+  /// a cancel of a start that has not finished reads Not connected.
   StatusPhaseProvider._()
     : super(
         from: null,
@@ -1204,6 +1204,68 @@ abstract class _$CarriedServer extends $Notifier<int?> {
             as $ClassProviderElement<
               AnyNotifier<int?, int?>,
               int?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// What the session a stop is ending runs on, held until the stop is done: the
+/// selection can move on meanwhile, and the core's report goes before it.
+
+@ProviderFor(EndingConnection)
+final endingConnectionProvider = EndingConnectionProvider._();
+
+/// What the session a stop is ending runs on, held until the stop is done: the
+/// selection can move on meanwhile, and the core's report goes before it.
+final class EndingConnectionProvider
+    extends $NotifierProvider<EndingConnection, LiveConnection?> {
+  /// What the session a stop is ending runs on, held until the stop is done: the
+  /// selection can move on meanwhile, and the core's report goes before it.
+  EndingConnectionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'endingConnectionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$endingConnectionHash();
+
+  @$internal
+  @override
+  EndingConnection create() => EndingConnection();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LiveConnection? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LiveConnection?>(value),
+    );
+  }
+}
+
+String _$endingConnectionHash() => r'd7303ecf038cf642e4a709840d6bf1bf64843d44';
+
+/// What the session a stop is ending runs on, held until the stop is done: the
+/// selection can move on meanwhile, and the core's report goes before it.
+
+abstract class _$EndingConnection extends $Notifier<LiveConnection?> {
+  LiveConnection? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<LiveConnection?, LiveConnection?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<LiveConnection?, LiveConnection?>,
+              LiveConnection?,
               Object?,
               Object?
             >;

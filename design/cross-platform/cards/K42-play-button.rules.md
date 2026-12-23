@@ -8,7 +8,7 @@ Status: approved 2026-12-03 B-0619
 - Connecting: a closed contour and stop in warning-mark; a tap cancels the attempt (the person, q53; so do the mascot's Connect and Orbit's — B-0610, K9). Pointer, press and focus are as in the other states (the grid «Connecting and reconnecting take the pointer…»; the person, 2026-12-03, q80, B-0610).
 - Connected: a closed contour and stop in accent-green-fg; a tap disconnects.
 - Switching servers keeps the green stop square and closed contour. A tap disconnects, even while the status reads «Switching» (K9).
-- Disconnecting: a closed contour and play in warning-mark — the glyph already says what comes next; a tap is not taken (a fraction of a second, the core is still closing the tunnel).
+- Disconnecting: a closed contour and play in warning-mark — the glyph already says what comes next; a tap is that Connect, which waits for the stop and reads Connecting meanwhile (usually a fraction of a second, the core is still closing the tunnel). Under the pointer and a press the look does not change.
 - Error: a danger contour with one 56° gap at the top right (the border ring shows in the gap), play in danger-fg; a tap retries to the same server. The gap is the only shape that sets an error apart without colour.
 - Reconnecting after the link drops: as connecting — a yellow contour and stop; a tap stops the attempts and disconnects. What sets it apart from connecting is the status line: «Reconnecting» and the session's time in muted-fg (the session goes on, there is no traffic).
 - No servers, and before the core's first status: the rest look, at 0.4 (disabled F1), not pressable.
@@ -25,7 +25,7 @@ Status: approved 2026-12-03 B-0619
 
 ## The screen reader
 
-- The button's label is the action, as the mascot's words: Connect, Disconnect, Retry; while disconnecting — Disconnecting, unavailable. While connecting — Cancel connection («Cancel connection»; the person, 2026-12-03, q81, B-0610 — one label on the three looks of Connect, K9): there is no connection yet, and Disconnect would speak of a session that is not there. While reconnecting — Disconnect («Disconnect»). With no servers and before the status — Connect, unavailable. The pointer's tooltip on the desktop is the same word.
+- The button's label is the action, as the mascot's words: Connect, Disconnect, Retry; while disconnecting — Connect, which waits for the stop. While connecting — Cancel connection («Cancel connection»; the person, 2026-12-03, q81, B-0610 — one label on the three looks of Connect, K9): there is no connection yet, and Disconnect would speak of a session that is not there. While reconnecting — Disconnect («Disconnect»). With no servers and before the status — Connect, unavailable. The pointer's tooltip on the desktop is the same word.
 - The state is spoken by the status line at the top of the page — a polite live region: Not connected, Connecting, Connected, Disconnecting, Error, Reconnecting. The button does not repeat it in its own label: otherwise every change would be heard twice.
 - The word Reconnecting and the labels are a draft until the copywriter; Connect, Disconnect, Retry, Connecting, Disconnecting are already in lib/i18n.
 

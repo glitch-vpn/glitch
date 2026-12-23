@@ -164,7 +164,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   system start of its own, so the plugin runs the stored selection in a headless engine (`docs/map/vpn.md`) and
   neither *Connect on launch* nor a disconnect by hand declines it, since the press is the user's. A disconnect sends
   the notification's `ACTION_DISCONNECT`, which also cancels a start the plugin is still preparing: a second press while
-  connecting cancels, from the tile and the shortcut alike. The session's state is the plugin's own
+  connecting cancels, from the tile and the shortcut alike. A press while the session is being ended goes to the
+  running app over the channel (`stopUnderWay`), which holds the Connect until the stop is done and takes it back at a
+  press more, whatever the plugin reports by then; with no app running the tile takes no press then, since the pinned
+  plugin ignores a start over a session it holds. The plugin's branch `854-tile-press` keeps such a press until the stop is
+  done, and the app sends it once that version is pinned. The session's state is the plugin's own
   `GlitchVpnService.phase`, read from any thread; a lost link (`LinkLost`) draws as Connecting does and a press then
   disconnects. The plugin announces each change, and the stop of the service whatever ended it (the tile, the shortcut,
   the notification, the app, another VPN's takeover), with the explicit broadcast `com.glitch_vpn.core.SESSION_PHASE`,
@@ -174,9 +178,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   it ignores for any other tile, so it is drawn right with the shade closed. It holds a reference to itself only while
   Android listens (`QuickTileService.refresh` draws a listening one at once, since Android does not say `onStartListening`
   twice). After a force stop nothing of ours runs and the shade and the launcher keep the last drawing: a press on a tile
-  or a shortcut that says other than the state only draws it again (`QuickActionsPolicy.stale`, `requested`), and touches
-  no VPN. Android starts the process for that press and says `onStartListening` first, where the tile is drawn right, so
-  a press within a second of a new process's first drawing is judged by the one it corrected (`pressedOldDrawing`).
+  or a shortcut that offers what the state no longer allows only draws it again (`QuickActionsPolicy.pressOn`, `requested`),
+  and touches no VPN: a press on Connected is a Disconnect or nothing, never a Connect, though the tunnel is stopping by then. Android starts the process for that press and says `onStartListening` first, where the tile is drawn right, so
+  a press within a second of a correction is judged by the drawing it replaced (`pressedOldDrawing`), and does nothing where an
+  earlier process made that one. Where that drawing cannot be told, dim with no second line, the press connects only if
+  nothing runs, and ends what runs (`pressUntold`). Android listens anew for each press on an active tile, so this is the usual way a press meets
+  a stop begun elsewhere.
   `GlitchApplication` draws both as each process starts: a process that died announced no phase, and Android, restarting a
   bound tile after a crash, does not tell it to listen, so the shade would keep saying on and the first press would only
   correct it. Where Android restarts nothing, the drawing stands until a press starts a process, as after a force stop.

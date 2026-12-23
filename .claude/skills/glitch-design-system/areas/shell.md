@@ -128,7 +128,7 @@ chosen by the Connect button setting (K43, `areas/settings.md`), not by the mode
   gradient, no glow.
   - **idle:** a dim contour — a thin neutral track (2, `border`) in the middle of the contour's band; the sign `accent-blue-fg`.
   - **connecting** (and disconnecting, where drawn): the contour closed and yellow, the sign yellow, both `warning-mark`;
-    a press stops the attempt, the pointer and the press as in the other states (q80, K9); disconnecting takes no press. The yellow and K9's word Connecting say it; the F1 loader is not on the button.
+    a press stops the attempt, the pointer and the press as in the other states (q80, K9); disconnecting takes a press that connects once the stop is done. The yellow and K9's word Connecting say it; the F1 loader is not on the button.
   - **connected:** the contour closed in `accent-green-fg`, the sign `accent-green-fg`.
   - **error:** a `danger` contour with one 32° break at the top right (about 1–2 o'clock), the track visible in the break; the
     sign `danger-fg`. The break is the one form that tells the error from the other states without colour.

@@ -315,7 +315,7 @@ void main() {
     });
   });
 
-  test('a cancel reads Not connected while the stop is its own phase', () {
+  test('a cancel over a standing tunnel reads Disconnecting', () {
     fakeAsync((clock) {
       final vpn = FakeVpnService();
       final container = open(vpn);
@@ -327,16 +327,14 @@ void main() {
       clock.elapse(switchQuiet);
       expect(container.read(statusPhaseProvider), ConnectionPhase.switching);
 
-      starts.stop();
-      expect(
-        container.read(connectionPhaseProvider),
-        ConnectionPhase.disconnecting,
-      );
-      expect(container.read(statusPhaseProvider), ConnectionPhase.disconnected);
-      expect(
-        container.read(connectControlPhaseProvider),
-        ConnectionPhase.disconnected,
-      );
+      starts.stop(reported: VpnStatus.connected);
+      for (final phase in [
+        connectionPhaseProvider,
+        statusPhaseProvider,
+        connectControlPhaseProvider,
+      ]) {
+        expect(container.read(phase), ConnectionPhase.disconnecting);
+      }
       clock.elapse(switchQuiet);
     });
   });
@@ -352,7 +350,7 @@ void main() {
       clock.elapse(switchQuiet);
       expect(container.read(statusPhaseProvider), ConnectionPhase.switching);
 
-      final stop = starts.stop();
+      final stop = starts.stop(reported: VpnStatus.connected);
       report(clock, vpn, VpnStatus.disconnecting);
       report(clock, vpn, VpnStatus.disconnected);
       starts.end(stop);
@@ -382,10 +380,10 @@ void main() {
         clock.elapse(switchQuiet);
         expect(container.read(statusPhaseProvider), ConnectionPhase.switching);
 
-        starts.stop();
+        starts.stop(reported: VpnStatus.connected);
         expect(
           container.read(statusPhaseProvider),
-          ConnectionPhase.disconnected,
+          ConnectionPhase.disconnecting,
         );
         starts.begin(replaces: false);
         clock.elapse(switchQuiet);

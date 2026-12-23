@@ -21,11 +21,16 @@ data class QuickPublication(
     val serverName: String,
     val words: QuickWords,
     val requiresVpnConsent: Boolean = true,
-    /** A cancel is under way: the tile reads Connect, so the press is not a second cancel. */
+    /** A cancelled connect is still stopping: the tile reads Not connected, so the press is not a second cancel. */
     val connectOverStop: Boolean = false,
+    /** The app is ending an established session, whether or not the plugin has begun to stop it. */
+    val sessionEnding: Boolean = false,
+    /** A Connect in the app waits for that stop. */
+    val connectWaits: Boolean = false,
     val switching: String? = null,
 ) {
-    fun withoutInterfaceState() = copy(connectOverStop = false, switching = null)
+    fun withoutInterfaceState() =
+        copy(connectOverStop = false, sessionEnding = false, connectWaits = false, switching = null)
 
     companion object {
         /** The channel's `publish` arguments, or null when any field is missing or of another type. */
@@ -37,6 +42,8 @@ data class QuickPublication(
                 serverName = arguments["serverName"] as? String ?: return null,
                 requiresVpnConsent = arguments["requiresVpnConsent"] as? Boolean ?: true,
                 connectOverStop = arguments["connectOverStop"] as? Boolean ?: false,
+                sessionEnding = arguments["sessionEnding"] as? Boolean ?: false,
+                connectWaits = arguments["connectWaits"] as? Boolean ?: false,
                 switching = (arguments["switching"] as? String)?.takeIf { it.isNotBlank() },
                 words = QuickWords(
                     notConnected = word("notConnected") ?: return null,
@@ -105,6 +112,25 @@ object QuickActionsPolicy {
         SessionPhase.Idle, SessionPhase.Disconnecting -> false
     }
 
+    /** The phase to draw and to press on: what the app has decided goes ahead of a stop the plugin still runs. */
+    private fun shownPhase(publication: QuickPublication?, phase: SessionPhase) = when {
+        publication?.connectOverStop == true -> SessionPhase.Idle
+        publication?.sessionEnding == true -> SessionPhase.Disconnecting
+        publication?.connectWaits == true -> SessionPhase.Connecting
+        else -> phase
+    }
+
+    /**
+     * Whether the session is being ended, or a Connect still waits for that. A press then goes to the app,
+     * which holds a Connect until the stop is done; the plugin's own start does nothing over a session it
+     * still holds.
+     */
+    fun stopUnderWay(publication: QuickPublication?, phase: SessionPhase): Boolean =
+        publication?.connectOverStop == true ||
+            publication?.sessionEnding == true ||
+            publication?.connectWaits == true ||
+            phase == SessionPhase.Disconnecting
+
     /** Before the interface has spoken, a live tunnel still shows as one, without a name. */
     private fun unpublished(phase: SessionPhase) = when (phase) {
         SessionPhase.Connected -> TileFace(TileTint.Active, null, TileIcon.Filled)
@@ -120,7 +146,7 @@ object QuickActionsPolicy {
             return TileFace(TileTint.Unavailable, publication.words.noServer, TileIcon.Outline)
         }
         val words = publication.words
-        val shown = if (publication.connectOverStop) SessionPhase.Idle else phase
+        val shown = shownPhase(publication, phase)
         val face = when (shown) {
             SessionPhase.Idle -> TileFace(TileTint.Inactive, words.notConnected, TileIcon.Outline)
             SessionPhase.Connecting, SessionPhase.LinkLost ->
@@ -134,15 +160,15 @@ object QuickActionsPolicy {
 
     /**
      * Whether the tile as it stands in the shade says something else than [face], as after a force stop,
-     * when nothing of ours ran to redraw it. A press on such a tile only draws it again.
+     * when nothing of ours ran to redraw it.
      */
     fun stale(shown: TileShown, face: TileFace): Boolean =
         shown.tint != face.tint || (shown.subtitle != null && shown.subtitle != face.subtitle)
 
     /**
-     * Whether a press at [now] was made on the drawing that a new process corrected at [correctedAt].
-     * Android starts the process for the press itself: it says `onStartListening`, where a stale tile is
-     * drawn right, and the press follows at once. Nobody reads a new drawing and presses it within a second.
+     * Whether a press at [now] was made on the drawing that was corrected at [correctedAt]. Android binds an
+     * active tile for the press itself: it says `onStartListening`, where a stale tile is drawn right, and
+     * the press follows at once. Nobody reads a new drawing and presses it within a second.
      */
     fun pressedOldDrawing(correctedAt: Long?, now: Long): Boolean =
         correctedAt != null && now - correctedAt < 1_000
@@ -150,14 +176,13 @@ object QuickActionsPolicy {
     /** The shortcut's word, or null where there is no shortcut: before a server is chosen. */
     fun shortcutLabel(publication: QuickPublication?, phase: SessionPhase): String? {
         if (publication == null || !publication.hasServer) return null
-        val shown = if (publication.connectOverStop) SessionPhase.Idle else phase
-        val label = when (shown) {
-            SessionPhase.Idle -> publication.words.connect
-            SessionPhase.Connecting, SessionPhase.Connected, SessionPhase.LinkLost, SessionPhase.Disconnecting ->
-                publication.words.disconnect
-        }
-        return label.ifBlank { null }
+        val words = publication.words
+        return (if (shortcutConnects(publication, phase)) words.connect else words.disconnect).ifBlank { null }
     }
+
+    /** Whether the shortcut says Connect and asks for it, or Disconnect. */
+    fun shortcutConnects(publication: QuickPublication?, phase: SessionPhase): Boolean =
+        shownPhase(publication, phase) == SessionPhase.Idle
 
     /**
      * The shortcut as it should stand. A pin cannot be removed by an app, so under a disguise it is
@@ -183,28 +208,57 @@ object QuickActionsPolicy {
     fun connectRequestStands(requestedAt: Long?, now: Long): Boolean =
         requestedAt != null && now - requestedAt in 0..CONNECT_REQUEST_LIFETIME_MILLIS
 
-    /** A tap on the tile. A connect under way is cancelled, as Home's button does. */
-    fun press(publication: QuickPublication?, phase: SessionPhase): Press {
+    /**
+     * A tap on the tile. A connect under way is cancelled, as Home's button does. While the session is being
+     * ended the tap connects where [appRuns], since only the app can hold it until the stop is done.
+     */
+    fun press(publication: QuickPublication?, phase: SessionPhase, appRuns: Boolean): Press {
         if (publication != null && !publication.hasServer) return Press.Nothing
-        if (publication?.connectOverStop == true) return Press.Connect
         if (publication == null && !connectionLive(phase)) return Press.Nothing
-        return when (phase) {
+        return when (shownPhase(publication, phase)) {
             SessionPhase.Idle -> Press.Connect
             SessionPhase.Connecting, SessionPhase.Connected, SessionPhase.LinkLost -> Press.Disconnect
-            SessionPhase.Disconnecting -> Press.Nothing
+            SessionPhase.Disconnecting -> if (appRuns) Press.Connect else Press.Nothing
         }
+    }
+
+    /** What a tap on a tile that shows [drawn] asks for. */
+    private fun offeredBy(drawn: TileFace): Press = when {
+        drawn.tint == TileTint.Unavailable -> Press.Nothing
+        drawn.tint == TileTint.Active || drawn.icon == TileIcon.Dots -> Press.Disconnect
+        else -> Press.Connect
+    }
+
+    /**
+     * A tap on the tile as [drawn], which the state can have left behind: a tap on Connected never connects,
+     * though the session is being ended by then.
+     */
+    fun pressOn(drawn: TileFace?, publication: QuickPublication?, phase: SessionPhase, appRuns: Boolean): Press =
+        when (val offered = drawn?.let(::offeredBy) ?: Press.Nothing) {
+            Press.Nothing -> Press.Nothing
+            else -> requested(offered == Press.Connect, publication, phase, appRuns)
+        }
+
+    /** Whether a drawing of an earlier process could be any of the dim ones: only its second line tells them apart. */
+    fun untold(shown: TileShown): Boolean = shown.tint == TileTint.Inactive && shown.subtitle.isNullOrEmpty()
+
+    /** A tap on an [untold] drawing, which may have said Connecting: it connects only where nothing runs or is being ended. */
+    fun pressUntold(publication: QuickPublication?, phase: SessionPhase, appRuns: Boolean): Press {
+        val nothingRuns = phase == SessionPhase.Idle && !stopUnderWay(publication, phase)
+        return requested(nothingRuns, publication, phase, appRuns)
     }
 
     /**
      * What a press decided to do, run when the tunnel may have moved on (a locked phone runs it after the
      * unlock): a connect over a tunnel that is already up, or a disconnect with none, does nothing.
      */
-    fun requested(wantConnect: Boolean, publication: QuickPublication?, phase: SessionPhase): Press {
-        val overStop = publication?.connectOverStop == true
-        return when {
-            wantConnect && (phase == SessionPhase.Idle || overStop) -> press(publication, phase)
-            !wantConnect && connectionLive(phase) && !overStop -> press(publication, phase)
-            else -> Press.Nothing
-        }
+    fun requested(
+        wantConnect: Boolean,
+        publication: QuickPublication?,
+        phase: SessionPhase,
+        appRuns: Boolean,
+    ): Press {
+        val wanted = if (wantConnect) Press.Connect else Press.Disconnect
+        return press(publication, phase, appRuns).takeIf { it == wanted } ?: Press.Nothing
     }
 }

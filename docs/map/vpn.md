@@ -352,9 +352,15 @@ use the proxy. When going the other way, the device has no tunnel until the new 
   and the button wait `switchQuiet` (0.4s) in `SwitchChrome` before they say Switching, and keep the word that
   long after a successful change. A fallback says it at once and the look draws Connecting, because the tunnel is
   already down. A refused or cancelled change clears Switching at once. A press on Switching disconnects.
-  A cancel under way is `PendingStart.cancelled`
-  (`SessionStart.stop`), so the phase is disconnecting while the stop runs and the button reads Not connected:
-  a Connect pressed then waits for the terminal stop report and connects once, on Home, the tray and the tile.
+  A stop under way (`SessionStart.stop`) is `PendingStart.ending` for an established session, which reads
+  Disconnecting while its tunnel can still stand, and `PendingStart.cancelled` for a start still connecting, which
+  reads Not connected. A Connect pressed then is `PendingStart.afterStop`, reads Connecting, waits for the terminal
+  stop report and connects once, on Home, the tray and the tile. A press more takes it back to what the stop read. A stop that failed and left the
+  session up answers it, and the choice goes back to that session's. A start that waits ends when nothing is left of
+  the choice it was asked for (`HomeController._endWaitingStart`): the choice falls back to Auto, the start does not.
+  The disconnect by hand is remembered from the press on and only a start that reaches the core clears it, so Connect on
+  launch does not undo it after a start that ended waiting.
+  The tray names the session being ended until it has stopped (`endingConnectionProvider`), whatever is picked meanwhile.
 - The plugin reports `SWAP_FAILED` after confirming that the previous session runs. The record and the stored choice
   return to that session, even if another pick was superseded, and `connectFailure.couldNotSwitch` names it when
   its recorded choice is available. A failed restoration (`SWAP_RESTORE_FAILED`) or an Android interface that

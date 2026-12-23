@@ -68,7 +68,8 @@ object QuickActions {
 
     /**
      * Dart calls `publish` and `takeLaunchConnect`; the host calls `connect` when a launch that asks the
-     * interface to connect reaches the running app.
+     * interface to connect reaches the running app, and `connect` and `disconnect` for a press while the
+     * session is being ended.
      */
     fun register(context: Context, messenger: BinaryMessenger): AutoCloseable {
         val app = context.applicationContext
@@ -108,10 +109,16 @@ object QuickActions {
         }
     }
 
-    /** Asks the running app to connect. False when this process has no engine. */
-    private fun askRunningApp(): Boolean {
+    /** Whether this process has the interface's engine. */
+    val appRuns: Boolean get() = dartChannel != null
+
+    private fun stopUnderWay(context: Context) = QuickActionsPolicy.stopUnderWay(publication(context), phase)
+
+    /** Hands the running app a press made while the session is being ended. False when it is not for the app. */
+    private fun handOverStop(context: Context, method: String): Boolean {
         val channel = dartChannel ?: return false
-        channel.invokeMethod("connect", null)
+        if (!stopUnderWay(context)) return false
+        channel.invokeMethod(method, null)
         return true
     }
 
@@ -180,13 +187,8 @@ object QuickActions {
     fun perform(context: Context, press: Press, openApp: (Intent) -> Unit) {
         PressRunner(
             consentGranted = { VpnService.prepare(context) == null },
-            connect = {
-                // A cancel still stopping is the app's connect: it waits for the
-                // stop, then starts once. The plugin's own start would race it.
-                val overStop = publication(context)?.connectOverStop == true
-                if (!overStop || !askRunningApp()) startSession(context)
-            },
-            disconnect = { stopSession(context) },
+            connect = { if (!handOverStop(context, "connect")) startSession(context) },
+            disconnect = { if (!handOverStop(context, "disconnect")) stopSession(context) },
             openApp = {
                 connectRequestedAt = SystemClock.elapsedRealtime()
                 launchIntent(context)?.let(openApp)
@@ -232,7 +234,8 @@ object QuickActions {
     /** What the launcher's shortcut asked for when it was drawn; the tunnel may have changed since. */
     fun runShortcut(context: Context, wantConnect: Boolean) {
         if (disguised(context)) return
-        perform(context, QuickActionsPolicy.requested(wantConnect, publication(context), phase), context::startActivity)
+        val press = QuickActionsPolicy.requested(wantConnect, publication(context), phase, appRuns)
+        perform(context, press, context::startActivity)
         refresh(context)
     }
 
@@ -312,8 +315,7 @@ object QuickActions {
                             .setAction(Intent.ACTION_VIEW)
                             .putExtra(
                                 EXTRA_CONNECT,
-                                phase == SessionPhase.Idle ||
-                                    publication(context)?.connectOverStop == true,
+                                QuickActionsPolicy.shortcutConnects(publication(context), phase),
                             )
                     )
                     .build()

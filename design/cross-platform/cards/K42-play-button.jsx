@@ -69,7 +69,7 @@ const PLAY_STATE = {
   connecting: { glyph: 'stop', tone: 'moving', label: 'Cancel connection', status: 'Connecting' },
   connected: { glyph: 'stop', tone: 'connected', label: 'Disconnect', status: 'Connected' },
   switching: { glyph: 'stop', tone: 'connected', label: 'Disconnect', status: 'Switching' },
-  disconnecting: { glyph: 'play_arrow', tone: 'moving', label: 'Disconnecting', status: 'Disconnecting', blocked: true },
+  disconnecting: { glyph: 'play_arrow', tone: 'moving', label: 'Connect', status: 'Disconnecting', steady: true },
   error: { glyph: 'play_arrow', tone: 'error', label: 'Retry', status: 'Error' },
   reconnecting: { glyph: 'stop', tone: 'moving', label: 'Disconnect', status: 'Reconnecting' },
 };
@@ -86,7 +86,7 @@ function PlayBtn({ state = 'disconnected', disabled = false, hover = false, pres
   const s = disabled ? PLAY_STATE.disconnected : PLAY_STATE[state] || PLAY_STATE.disconnected;
   const tone = PLAY_TONE[s.tone];
   const glyph = PLAY_GLYPH[s.glyph];
-  const lift = disabled || s.blocked ? 0 : pressed ? 2 : hover ? 1 : 0;
+  const lift = disabled || s.steady ? 0 : pressed ? 2 : hover ? 1 : 0;
   const track = lift ? { width: 1 + lift, color: 'var(--divider)' } : { width: 1, color: 'var(--border)' };
   const contour = PLAY_CONTOUR + lift;
   const breakFrom = ORBIT_BREAK.at - PLAY_BREAK / 2;
@@ -94,7 +94,7 @@ function PlayBtn({ state = 'disconnected', disabled = false, hover = false, pres
     <div
       role="button"
       aria-label={s.label}
-      aria-disabled={disabled || s.blocked || undefined}
+      aria-disabled={disabled || undefined}
       style={{
         position: 'relative',
         width: PLAY,
@@ -317,7 +317,7 @@ function PlaySpeechTable() {
     ['connecting', 'Cancel connection, button', 'Connecting', 'cancels connecting'],
     ['connected', 'Disconnect, button', 'Connected', 'stops it'],
     ['switching', 'Disconnect, button', 'Switching', 'disconnects'],
-    ['disconnecting', 'Disconnecting, button, unavailable', 'Disconnecting', 'not pressable, often <1 s'],
+    ['disconnecting', 'Connect, button', 'Disconnecting', 'connects once the stop is done'],
     ['error', 'Retry, button', 'Error', 'retries the same server'],
     ['reconnecting', 'Disconnect, button', 'Reconnecting', 'stops retries and disconnects'],
   ];

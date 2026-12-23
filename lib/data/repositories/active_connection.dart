@@ -1058,6 +1058,11 @@ class ActiveConnection implements CarriedServers {
   /// A start taking over keeps its delete guard when the older start ends.
   void startEnded() => _finish();
 
+  /// The user asked to disconnect, and the stop is still to come. A start asked
+  /// for meanwhile can end before it reaches the core, and the choice stands
+  /// until one is [started].
+  void disconnectAsked() => unawaited(_hand.write(true));
+
   /// The user asked to disconnect. A later start in this process does not
   /// connect over that choice.
   void stoppedByUser() {

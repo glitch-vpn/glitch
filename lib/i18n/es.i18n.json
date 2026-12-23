@@ -927,8 +927,7 @@
     "disconnect": "Desconectar",
     "cancelConnection": "Cancelar conexión",
     "retry": "Reintentar",
-    "connecting": "Conectando",
-    "disconnecting": "Desconectando"
+    "connecting": "Conectando"
   },
   "tray": {
     "status": {

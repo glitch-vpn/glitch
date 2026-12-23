@@ -679,7 +679,6 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get cancelConnection => '取消连接';
 	@override String get retry => '重试';
 	@override String get connecting => '正在连接';
-	@override String get disconnecting => '正在断开';
 }
 
 // Path: tray
@@ -3270,7 +3269,6 @@ extension on TranslationsZh {
 			'accessibility.cancelConnection' => '取消连接',
 			'accessibility.retry' => '重试',
 			'accessibility.connecting' => '正在连接',
-			'accessibility.disconnecting' => '正在断开',
 			'tray.status.notConnected' => '未连接',
 			'tray.status.connecting' => ({required Object server}) => '正在连接 ${server}…',
 			'tray.status.switching' => ({required Object server}) => '正在切换到 ${server}',

@@ -23,6 +23,16 @@ class QuickActionsPolicyTest {
     private val chosen = QuickPublication(hasServer = true, serverName = "Frankfurt", words = words)
     private val none = QuickPublication(hasServer = false, serverName = "Auto", words = words)
 
+    private fun press(publication: QuickPublication?, phase: SessionPhase, appRuns: Boolean = false) =
+        QuickActionsPolicy.press(publication, phase, appRuns)
+
+    private fun requested(
+        wantConnect: Boolean,
+        publication: QuickPublication?,
+        phase: SessionPhase,
+        appRuns: Boolean = false,
+    ) = QuickActionsPolicy.requested(wantConnect, publication, phase, appRuns)
+
     private val everyPhase = SessionPhase.values().toList()
     private val liveConnection = listOf(SessionPhase.Connecting, SessionPhase.LinkLost, SessionPhase.Connected)
 
@@ -55,11 +65,11 @@ class QuickActionsPolicyTest {
     @Test
     fun aPressEndsALiveTunnelWhoseSelectionWasNeverPublished() {
         for (phase in liveConnection) {
-            assertEquals(Press.Disconnect, QuickActionsPolicy.press(null, phase))
-            assertEquals(Press.Disconnect, QuickActionsPolicy.requested(false, null, phase))
+            assertEquals(Press.Disconnect, press(null, phase))
+            assertEquals(Press.Disconnect, requested(false, null, phase))
         }
-        assertEquals(Press.Nothing, QuickActionsPolicy.press(null, SessionPhase.Disconnecting))
-        assertEquals(Press.Nothing, QuickActionsPolicy.requested(true, null, SessionPhase.Idle))
+        assertEquals(Press.Nothing, press(null, SessionPhase.Disconnecting))
+        assertEquals(Press.Nothing, requested(true, null, SessionPhase.Idle))
     }
 
     @Test
@@ -87,7 +97,7 @@ class QuickActionsPolicyTest {
         val detached = cancelling.withoutInterfaceState()
         assertEquals(TileFace(TileTint.Active, "Frankfurt", TileIcon.Filled),
             QuickActionsPolicy.tile(detached, SessionPhase.Connected, disguised = false))
-        assertEquals(Press.Disconnect, QuickActionsPolicy.press(detached, SessionPhase.Connected))
+        assertEquals(Press.Disconnect, press(detached, SessionPhase.Connected))
     }
 
     @Test
@@ -97,7 +107,7 @@ class QuickActionsPolicyTest {
             QuickActionsPolicy.tile(switching, SessionPhase.Connected, disguised = false))
         assertEquals(TileFace(TileTint.Inactive, "Switching", TileIcon.Dots),
             QuickActionsPolicy.tile(switching, SessionPhase.Connecting, disguised = false))
-        assertEquals(Press.Disconnect, QuickActionsPolicy.press(switching, SessionPhase.Connected))
+        assertEquals(Press.Disconnect, press(switching, SessionPhase.Connected))
     }
 
     @Test
@@ -155,14 +165,14 @@ class QuickActionsPolicyTest {
 
     @Test
     fun aPressConnectsDisconnectsOrCancelsAndIgnoresADimTile() {
-        assertEquals(Press.Connect, QuickActionsPolicy.press(chosen, SessionPhase.Idle))
+        assertEquals(Press.Connect, press(chosen, SessionPhase.Idle))
         for (phase in liveConnection) {
-            assertEquals(Press.Disconnect, QuickActionsPolicy.press(chosen, phase))
+            assertEquals(Press.Disconnect, press(chosen, phase))
         }
-        assertEquals(Press.Nothing, QuickActionsPolicy.press(chosen, SessionPhase.Disconnecting))
+        assertEquals(Press.Nothing, press(chosen, SessionPhase.Disconnecting))
         val cancelling = chosen.copy(connectOverStop = true)
         for (phase in everyPhase) {
-            assertEquals(Press.Connect, QuickActionsPolicy.press(cancelling, phase))
+            assertEquals(Press.Connect, press(cancelling, phase))
             assertEquals(
                 "Not connected",
                 QuickActionsPolicy.tile(cancelling, phase, disguised = false).subtitle,
@@ -171,47 +181,151 @@ class QuickActionsPolicyTest {
         }
         assertEquals(
             Press.Connect,
-            QuickActionsPolicy.requested(true, cancelling, SessionPhase.Connecting),
+            requested(true, cancelling, SessionPhase.Connecting),
         )
         assertEquals(
             Press.Nothing,
-            QuickActionsPolicy.requested(false, cancelling, SessionPhase.Connecting),
+            requested(false, cancelling, SessionPhase.Connecting),
         )
-        assertEquals(Press.Nothing, QuickActionsPolicy.press(none, SessionPhase.Idle))
-        assertEquals(Press.Nothing, QuickActionsPolicy.press(null, SessionPhase.Idle))
+        assertEquals(Press.Nothing, press(none, SessionPhase.Idle))
+        assertEquals(Press.Nothing, press(null, SessionPhase.Idle))
+    }
+
+    @Test
+    fun aPressWhileTheSessionEndsConnectsWhereTheAppCanHoldIt() {
+        val ending = SessionPhase.Disconnecting
+        assertEquals("Disconnecting…", QuickActionsPolicy.tile(chosen, ending, disguised = false).subtitle)
+        assertEquals(Press.Connect, press(chosen, ending, appRuns = true))
+        assertEquals(Press.Connect, requested(true, chosen, ending, appRuns = true))
+        assertEquals(Press.Nothing, requested(false, chosen, ending, appRuns = true))
+        assertEquals(Press.Nothing, press(chosen, ending, appRuns = false))
+        assertEquals(Press.Nothing, press(none, ending, appRuns = true))
+        assertTrue(QuickActionsPolicy.stopUnderWay(chosen, ending))
+        for (phase in liveConnection + SessionPhase.Idle) {
+            assertFalse(QuickActionsPolicy.stopUnderWay(chosen, phase))
+        }
+    }
+
+    @Test
+    fun aSessionTheAppIsEndingReadsDisconnectingBeforeThePluginStopsIt() {
+        val ending = chosen.copy(sessionEnding = true)
+        for (phase in everyPhase) {
+            assertEquals("Disconnecting…", QuickActionsPolicy.tile(ending, phase, disguised = false).subtitle)
+            assertEquals(Press.Connect, press(ending, phase, appRuns = true))
+            assertTrue(QuickActionsPolicy.stopUnderWay(ending, phase))
+        }
+        assertEquals(Press.Disconnect, press(ending.withoutInterfaceState(), SessionPhase.Connected))
+    }
+
+    @Test
+    fun aConnectThatWaitsForTheStopReadsConnectingAndAPressTakesItBack() {
+        val waiting = chosen.copy(connectWaits = true)
+        for (phase in everyPhase) {
+            assertEquals("Connecting…", QuickActionsPolicy.tile(waiting, phase, disguised = false).subtitle)
+            assertEquals("Disconnect", QuickActionsPolicy.shortcutLabel(waiting, phase))
+            assertEquals(Press.Disconnect, press(waiting, phase, appRuns = true))
+            assertTrue(QuickActionsPolicy.stopUnderWay(waiting, phase))
+        }
+        assertEquals(Press.Connect, press(waiting.withoutInterfaceState(), SessionPhase.Idle))
+    }
+
+    @Test
+    fun aPressMeansWhatTheTileShowedAndNotWhatTheStateBecame() {
+        fun drawn(publication: QuickPublication, phase: SessionPhase) =
+            QuickActionsPolicy.tile(publication, phase, disguised = false)
+        fun pressOn(drawn: TileFace?, publication: QuickPublication, phase: SessionPhase) =
+            QuickActionsPolicy.pressOn(drawn, publication, phase, appRuns = true)
+
+        val ending = chosen.copy(sessionEnding = true)
+        val cancelling = chosen.copy(connectOverStop = true)
+        val waiting = chosen.copy(connectWaits = true)
+        val switching = chosen.copy(switching = "Switching")
+        val offersDisconnect = liveConnection.map { drawn(chosen, it) } + drawn(switching, SessionPhase.Connected)
+        for (face in offersDisconnect) {
+            // The stop began elsewhere, or by this tile, before the tile was drawn again.
+            assertEquals(Press.Nothing, pressOn(face, chosen, SessionPhase.Disconnecting))
+            assertEquals(Press.Nothing, pressOn(face, chosen, SessionPhase.Idle))
+            for (phase in everyPhase) {
+                assertEquals(Press.Nothing, pressOn(face, ending, phase))
+                assertEquals(Press.Nothing, pressOn(face, cancelling, phase))
+                assertEquals(Press.Disconnect, pressOn(face, waiting, phase))
+            }
+            for (phase in liveConnection) assertEquals(Press.Disconnect, pressOn(face, chosen, phase))
+        }
+
+        val offersConnect = listOf(
+            drawn(chosen, SessionPhase.Idle),
+            drawn(chosen, SessionPhase.Disconnecting),
+            drawn(ending, SessionPhase.Connected),
+        )
+        for (face in offersConnect) {
+            for (phase in listOf(SessionPhase.Disconnecting, SessionPhase.Idle)) {
+                assertEquals(Press.Connect, pressOn(face, chosen, phase))
+            }
+            for (phase in everyPhase) {
+                assertEquals(Press.Connect, pressOn(face, ending, phase))
+                assertEquals(Press.Nothing, pressOn(face, waiting, phase))
+            }
+            for (phase in liveConnection) assertEquals(Press.Nothing, pressOn(face, chosen, phase))
+        }
+
+        assertEquals(Press.Nothing, pressOn(null, chosen, SessionPhase.Idle))
+        assertEquals(Press.Nothing, pressOn(drawn(none, SessionPhase.Idle), chosen, SessionPhase.Idle))
+    }
+
+    @Test
+    fun aPressOnADrawingThatCannotBeToldConnectsOnlyWhenNothingRuns() {
+        fun pressUntold(publication: QuickPublication, phase: SessionPhase) =
+            QuickActionsPolicy.pressUntold(publication, phase, appRuns = true)
+
+        assertTrue(QuickActionsPolicy.untold(TileShown(TileTint.Inactive, null)))
+        assertTrue(QuickActionsPolicy.untold(TileShown(TileTint.Inactive, "")))
+        assertFalse(QuickActionsPolicy.untold(TileShown(TileTint.Inactive, "Connecting…")))
+        assertFalse(QuickActionsPolicy.untold(TileShown(TileTint.Active, null)))
+
+        assertEquals(Press.Connect, pressUntold(chosen, SessionPhase.Idle))
+        for (phase in liveConnection) {
+            assertEquals(Press.Disconnect, pressUntold(chosen, phase))
+        }
+        assertEquals(Press.Nothing, pressUntold(chosen, SessionPhase.Disconnecting))
+        for (phase in everyPhase) {
+            assertEquals(Press.Disconnect, pressUntold(chosen.copy(connectWaits = true), phase))
+            assertEquals(Press.Nothing, pressUntold(chosen.copy(sessionEnding = true), phase))
+            assertEquals(Press.Nothing, pressUntold(chosen.copy(connectOverStop = true), phase))
+        }
     }
 
     @Test
     fun aShortcutDoesWhatItSaidWhenTheTunnelStillAllowsIt() {
-        assertEquals(Press.Connect, QuickActionsPolicy.requested(true, chosen, SessionPhase.Idle))
+        assertEquals(Press.Connect, requested(true, chosen, SessionPhase.Idle))
         for (phase in liveConnection) {
-            assertEquals(Press.Disconnect, QuickActionsPolicy.requested(false, chosen, phase))
+            assertEquals(Press.Disconnect, requested(false, chosen, phase))
         }
     }
 
     @Test
     fun aShortcutDrawnBeforeTheStateChangedDoesNotUndoIt() {
         for (phase in liveConnection + SessionPhase.Disconnecting) {
-            assertEquals(Press.Nothing, QuickActionsPolicy.requested(true, chosen, phase))
+            assertEquals(Press.Nothing, requested(true, chosen, phase))
         }
-        assertEquals(Press.Nothing, QuickActionsPolicy.requested(false, chosen, SessionPhase.Idle))
-        assertEquals(Press.Nothing, QuickActionsPolicy.requested(false, chosen, SessionPhase.Disconnecting))
-        assertEquals(Press.Nothing, QuickActionsPolicy.requested(true, none, SessionPhase.Idle))
+        assertEquals(Press.Nothing, requested(false, chosen, SessionPhase.Idle))
+        assertEquals(Press.Nothing, requested(false, chosen, SessionPhase.Disconnecting))
+        assertEquals(Press.Nothing, requested(true, none, SessionPhase.Idle))
     }
 
     @Test
     fun aPressOnALockedPhoneIsWhatItWasWhenMade() {
         // Pressed on a lit tile (a disconnect), then the tunnel ended while the phone stayed locked.
-        val wantedConnect = QuickActionsPolicy.press(chosen, SessionPhase.Connected) == Press.Connect
+        val wantedConnect = press(chosen, SessionPhase.Connected) == Press.Connect
         assertFalse(wantedConnect)
-        assertEquals(Press.Nothing, QuickActionsPolicy.requested(wantedConnect, chosen, SessionPhase.Idle))
+        assertEquals(Press.Nothing, requested(wantedConnect, chosen, SessionPhase.Idle))
         // Pressed on a dark tile (a connect), then a tunnel came up meanwhile.
         for (phase in liveConnection) {
-            assertEquals(Press.Nothing, QuickActionsPolicy.requested(true, chosen, phase))
+            assertEquals(Press.Nothing, requested(true, chosen, phase))
         }
         // A press meant to turn off never becomes a connect.
         for (phase in everyPhase) {
-            assertTrue(QuickActionsPolicy.requested(false, chosen, phase) != Press.Connect)
+            assertTrue(requested(false, chosen, phase) != Press.Connect)
         }
     }
 

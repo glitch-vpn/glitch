@@ -156,7 +156,7 @@ Needs `AF-01/connect` first, and a second server in the same list.
 **Passed when** the first change ends on the new server with its counters from zero; the press while
 Switching leaves nothing running; the failed change puts the old server's name back, toasts that the
 switch did not happen, and leaves that session up. The same words are on Home with Play, the tray and
-the notification. A Connect pressed while a cancel is still stopping connects once the stop is done,
+the notification. A Connect pressed while a cancel or a disconnect is still stopping connects once the stop is done,
 from Home, the tray and the tile.
 
 ### AF-01/proxy — Loopback SOCKS5 and HTTP

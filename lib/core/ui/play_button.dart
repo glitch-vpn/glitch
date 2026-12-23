@@ -14,6 +14,7 @@ import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'connect_looks/power_comet_look.dart';
 import 'glitch_interaction.dart';
+import 'held_key_filter.dart';
 import 'keyboard_focus.dart';
 
 /// K42's Play/Stop button of Home with Play, in its «Lens» look: a round button
@@ -82,7 +83,7 @@ class PlayButton extends StatefulWidget {
   final bool still;
 
   /// Null where a tap is not taken: no servers, before the core's first
-  /// status. Disconnecting takes no tap whatever the handler.
+  /// status.
   final VoidCallback? onPressed;
 
   @override
@@ -174,8 +175,6 @@ class _PlayButtonState extends State<PlayButton> with TickerProviderStateMixin {
 
   ConnectionPhase get _phase => widget.phase;
 
-  bool get _blocked => _phase == ConnectionPhase.disconnecting;
-
   bool get _stops =>
       widget.reconnecting ||
       _phase == ConnectionPhase.connecting ||
@@ -194,26 +193,23 @@ class _PlayButtonState extends State<PlayButton> with TickerProviderStateMixin {
             ConnectionPhase.error => _Tone.error,
           };
 
-  String _label(Translations translations) =>
-      _blocked
-          ? translations.accessibility.disconnecting
-          : switch (_phase) {
-            ConnectionPhase.connecting when !widget.reconnecting =>
-              translations.accessibility.cancelConnection,
-            _ when _stops => translations.accessibility.disconnect,
-            ConnectionPhase.error => translations.accessibility.retry,
-            _ => translations.accessibility.connect,
-          };
+  String _label(Translations translations) => switch (_phase) {
+    ConnectionPhase.connecting when !widget.reconnecting =>
+      translations.accessibility.cancelConnection,
+    _ when _stops => translations.accessibility.disconnect,
+    ConnectionPhase.error => translations.accessibility.retry,
+    _ => translations.accessibility.connect,
+  };
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-    final tapped = widget.onPressed != null && !_blocked;
-    final disabled = widget.onPressed == null && !_blocked;
+    final enabled = widget.onPressed != null;
+    // Disconnecting is drawn the same under a pointer and a press (K9).
     final lift =
-        !tapped
+        !enabled || _phase == ConnectionPhase.disconnecting
             ? 0.0
             : switch ((_pressed, _hovered)) {
               (true, _) => PlayButton.pressGrowth,
@@ -225,12 +221,12 @@ class _PlayButtonState extends State<PlayButton> with TickerProviderStateMixin {
     final to = _look(colors, _toTone);
 
     return Opacity(
-      opacity: disabled ? GlitchMetrics.disabledOpacity : 1,
+      opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
       child: Material(
         type: MaterialType.transparency,
         child: Semantics(
           button: true,
-          enabled: tapped,
+          enabled: enabled,
           label: _label(context.t),
           child: GlitchKeyboardFocus(
             includeSemantics: false,
@@ -239,43 +235,45 @@ class _PlayButtonState extends State<PlayButton> with TickerProviderStateMixin {
                   visible: keyboardFocused,
                   radius: disc / 2,
                   round: true,
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: tapped ? widget.onPressed : null,
-                    mouseCursor: glitchClickCursor,
-                    overlayColor: const WidgetStatePropertyAll(
-                      Colors.transparent,
-                    ),
-                    onHighlightChanged:
-                        (value) => setState(() => _pressed = value),
-                    onHover: (value) => setState(() => _hovered = value),
-                    child: ExcludeSemantics(
-                      child: SizedBox.square(
-                        dimension: disc,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [tokens.effects.navigationPill],
-                          ),
-                          child: CustomPaint(
-                            painter: _PlayRingPainter(
-                              track: (PlayButton.trackWidth + lift) * scale,
-                              trackColor:
-                                  lift > 0 ? colors.divider : colors.border,
-                              contourWidth:
-                                  (PlayButton.contourWidth + lift) * scale,
-                              from: from,
-                              to: to,
-                              blend: _blend,
+                  child: HeldKeyFilter(
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: widget.onPressed,
+                      mouseCursor: glitchClickCursor,
+                      overlayColor: const WidgetStatePropertyAll(
+                        Colors.transparent,
+                      ),
+                      onHighlightChanged:
+                          (value) => setState(() => _pressed = value),
+                      onHover: (value) => setState(() => _hovered = value),
+                      child: ExcludeSemantics(
+                        child: SizedBox.square(
+                          dimension: disc,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [tokens.effects.navigationPill],
                             ),
                             child: CustomPaint(
-                              size: Size.infinite,
-                              painter: PlayGlyphPainter(
-                                morph: _morph,
+                              painter: _PlayRingPainter(
+                                track: (PlayButton.trackWidth + lift) * scale,
+                                trackColor:
+                                    lift > 0 ? colors.divider : colors.border,
+                                contourWidth:
+                                    (PlayButton.contourWidth + lift) * scale,
+                                from: from,
+                                to: to,
                                 blend: _blend,
-                                fromColor: from.glyph,
-                                toColor: to.glyph,
-                                scale: scale,
+                              ),
+                              child: CustomPaint(
+                                size: Size.infinite,
+                                painter: PlayGlyphPainter(
+                                  morph: _morph,
+                                  blend: _blend,
+                                  fromColor: from.glyph,
+                                  toColor: to.glyph,
+                                  scale: scale,
+                                ),
                               ),
                             ),
                           ),
