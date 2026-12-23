@@ -336,13 +336,13 @@ class _ServerLookup {
   }
 
   /// The servers a provider's group or a name stands for in a rule of [group].
-  /// A name a provider's profile gave is that provider's to resolve: in the
-  /// user's group or another provider's it would name a server of someone
-  /// else's.
+  /// The user's group may use any provider's names, as a copy of its rules
+  /// does; a provider's group only its own.
   List<SavedServer> membersOf(RuleGroupWithRules group, RouteTarget target) {
     final servers = _byProvider[target.providerId] ?? const <SavedServer>[];
     if (target.kind == RuleTargetKind.group) return servers;
-    if (group.group.providerId != target.providerId) return const [];
+    final owner = group.group.providerId;
+    if (owner != null && owner != target.providerId) return const [];
     return [
       for (final saved in servers)
         if (saved.name == target.name) saved,

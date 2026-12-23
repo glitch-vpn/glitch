@@ -735,7 +735,9 @@ group `g<providers.id>` over that provider's servers the engine carries, a name 
 `n<rule id>` over the servers of that provider with that name, a chain `c<rule id>`. Rules with the same
 hops, or names with the same servers, share one chain or group under the first rule's id, since the core's
 caps count targets. A name that one server alone has is that server, `s<servers.id>`, in the engine's
-choice too (`_ServerLookup.settled`). A target that is
+choice too (`_ServerLookup.settled`). A provider's group resolves only names of its own provider;
+the user's group, which may hold a copy of a provider's rules, resolves any provider's, each among that
+provider's servers. A target that is
 gone (a deleted server, a chain that lost a hop, a provider with no servers, a name no server answers
 to) or that the engine cannot carry (a link whose `carried` verdict is false, on xray a chain's first
 hop unless both `carried` and `laterHop` are true, a hop after the first whose `laterHop` verdict is

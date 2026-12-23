@@ -8,13 +8,18 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_defaults.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/sources/rule_content.dart';
+import 'package:glitch/data/vpn/route_targets.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../../support/fixtures.dart';
+import '../../support/link_verdicts.dart';
 import '../../support/results.dart';
 
 const _defaultTitle = 'My rules';
@@ -1726,6 +1731,39 @@ void main() {
       final target = created.targets[created.rules.single.id]!;
       expect(target.kind, RuleTargetKind.group);
       expect(target.providerId, providerId);
+    });
+
+    test('sends a rule to the server its provider\'s group named', () async {
+      final providerId = await insertProvider();
+      final source = await provisionGroup(providerId, const []);
+      valueOf(
+        await repository.addRule(
+          groupId: source,
+          kind: RuleKind.domain,
+          value: 'one.example',
+          outcome: RuleOutcome.route,
+          target: RouteTarget.providerName(
+            providerId: providerId,
+            name: 'berlin',
+          ),
+        ),
+      );
+
+      final created = await entry(valueOf(await copy(source, 'Mine')));
+
+      final berlin = savedServer(1, 'berlin', providerId: providerId);
+      final routes = resolveRoutes(
+        groups: [created],
+        providers: [
+          ProviderWithServers(
+            provider: subscriptionProvider(providerId, 'Remote'),
+            servers: [berlin],
+          ),
+        ],
+        engine: VpnEngine.xray,
+        verdicts: stubLinkVerdicts([berlin.rawLink]),
+      );
+      expect(routes.targetOfRule, {created.rules.single.id: 's1'});
     });
 
     test('does not follow the source\'s later updates', () async {
