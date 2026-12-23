@@ -93,6 +93,56 @@ void main() {
     },
   );
 
+  test('a launch at sign-in that would ask for administrator rights connects '
+      'nothing and says why', () async {
+    await seedServer();
+    await enableConnectOnLaunch();
+    vpn.needsAdministrator = true;
+
+    await onUiLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      atSignIn: true,
+    );
+
+    expect(calls, 0);
+    expect(await recorded(), [
+      'did not connect by itself (connect on launch): no administrator rights',
+    ]);
+  });
+
+  test(
+    'a launch by hand connects though it asks for administrator rights',
+    () async {
+      await seedServer();
+      await enableConnectOnLaunch();
+      vpn.needsAdministrator = true;
+
+      await onUiLaunch(container, gate: gate, connect: countConnect());
+
+      expect(calls, 1);
+    },
+  );
+
+  test('a launch at sign-in in a proxy mode needs no administrator', () async {
+    await seedServer();
+    await enableConnectOnLaunch();
+    await container
+        .read(settingsRepositoryProvider)
+        .setConnectionMode(ConnectionMode.systemProxy);
+    vpn.needsAdministrator = true;
+
+    await onUiLaunch(
+      container,
+      gate: gate,
+      connect: countConnect(),
+      atSignIn: true,
+    );
+
+    expect(calls, 1);
+  });
+
   test('two notes before one connect are one launch', () async {
     await seedServer();
     await enableConnectOnLaunch();

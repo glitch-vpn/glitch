@@ -1281,6 +1281,22 @@ class VpnService {
     }
   }
 
+  /// Whether this process is Windows' administrator, or runs where there is
+  /// none to be.
+  @visibleForTesting
+  Future<bool> isAdministrator() => GlitchVpnCore.isAdmin();
+
+  /// Whether a VPN connect from this process would raise the administrator
+  /// prompt: the core runs in the app, and the app is not elevated.
+  Future<bool> connectNeedsAdministrator() async {
+    if (!_isWindows) return false;
+    if (_installedServicePresence case final source?) {
+      final presence = await _readServicePresence(source);
+      if (presence != WindowsServicePresence.absent) return false;
+    }
+    return !await isAdministrator();
+  }
+
   Future<WindowsServicePresence> _readServicePresence(
     WindowsServicePresenceSource source,
   ) => source.read().timeout(

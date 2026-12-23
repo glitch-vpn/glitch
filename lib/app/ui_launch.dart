@@ -53,7 +53,8 @@ Future<bool> connectedSessionOnRecord(ProviderContainer container) async {
 /// connect when that record is gone, whether or not Connect on launch is on.
 /// With the switch on as well, that is still one connect, and it writes no
 /// automatic-start record. [sessionOnRecord] was read before ActiveConnection
-/// cleared the record; null reads it here.
+/// cleared the record; null reads it here. [atSignIn] is Windows' own launch,
+/// which connects only where that asks for no administrator rights.
 Future<void> onUiLaunch(
   ProviderContainer container, {
   UiLaunchGate? gate,
@@ -61,6 +62,7 @@ Future<void> onUiLaunch(
   bool elevatedConnect = false,
   bool afterUpdate = false,
   bool? sessionOnRecord,
+  bool atSignIn = false,
 }) {
   final launches = gate ?? uiLaunchGate;
   launches.note();
@@ -71,6 +73,7 @@ Future<void> onUiLaunch(
     elevatedConnect: elevatedConnect,
     afterUpdate: afterUpdate,
     sessionOnRecord: sessionOnRecord,
+    atSignIn: atSignIn,
   );
 }
 
@@ -84,6 +87,7 @@ Future<void> connectNotedLaunch(
   bool elevatedConnect = false,
   bool afterUpdate = false,
   bool? sessionOnRecord,
+  bool atSignIn = false,
 }) async {
   final launches = gate ?? uiLaunchGate;
   var lacksConsent = false;
@@ -128,6 +132,11 @@ Future<void> connectNotedLaunch(
     final vpnConsentMissing =
         initialized is Ok &&
         await needsVpnConsent(container, preferences.connectionMode);
+    final needsAdministrator =
+        atSignIn &&
+        initialized is Ok &&
+        preferences.connectionMode == ConnectionMode.vpn &&
+        await container.read(vpnServiceProvider).connectNeedsAdministrator();
     // Nothing is awaited from here to the start.
     final tunnelUp = switch (initialized) {
       Ok() => tunnelAlreadyUp(container.read(vpnServiceProvider)),
@@ -140,6 +149,7 @@ Future<void> connectNotedLaunch(
       disconnectedByHand: active.disconnectedByHand,
       connectOnLaunch: true,
       vpnConsentMissing: vpnConsentMissing,
+      needsAdministrator: needsAdministrator,
     );
     if (reason != null) {
       lacksConsent = reason == noVpnConsentReason;

@@ -223,7 +223,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   None of them connects with no saved server, over a tunnel
   already up, or — for boot, update and Connect on launch — after the user disconnected in this process
   (`disconnectedByHand`, process memory in `packages/hand_disconnect`; a new activity in the same process
-  still sees it, and a new process starts clear). Start
+  still sees it, and a new process starts clear). Windows' launch at sign-in also connects nothing where the VPN
+  would need the administrator (`connectNeedsAdministrator`): no installed service and the app not elevated. Start
   automatically gates the plugin's receivers, not this decision; every start applies the stored switch
   again (`lib/app/start_with_system.dart`). Connect on launch runs when the interface starts (`lib/app/ui_launch.dart`),
   once per launch: a new activity starts a new engine, so `main` runs again and that is the launch.

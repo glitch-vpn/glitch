@@ -35,6 +35,8 @@ typedef AutomaticConnect =
 /// restart and a press on the tile or the shortcut connect whatever that
 /// switch says. [vpnConsentMissing] is [needsVpnConsent]'s answer, last so that
 /// a start that would not connect with the consent is not logged for it.
+/// [needsAdministrator] is true only of a launch at sign-in, which raises no
+/// Windows prompt.
 String? automaticDecline({
   VpnSystemStart? systemStart,
   required bool hasServer,
@@ -43,6 +45,7 @@ String? automaticDecline({
   required bool connectOnLaunch,
   ConnectionMode connectionMode = ConnectionMode.vpn,
   bool vpnConsentMissing = false,
+  bool needsAdministrator = false,
 }) {
   if (systemStart == VpnSystemStart.alwaysOn &&
       connectionMode != ConnectionMode.vpn) {
@@ -60,7 +63,8 @@ String? automaticDecline({
     if (disconnectedByHand) return 'disconnected by hand';
     if (!connectOnLaunch) return 'Connect on launch is off';
   }
-  return vpnConsentMissing ? noVpnConsentReason : null;
+  if (vpnConsentMissing) return noVpnConsentReason;
+  return needsAdministrator ? 'no administrator rights' : null;
 }
 
 const noVpnConsentReason = 'no VPN consent';

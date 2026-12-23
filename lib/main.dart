@@ -81,6 +81,7 @@ Future<void> main([List<String> arguments = const []]) async {
       elevatedConnect: elevatedConnectLaunch(arguments),
       afterUpdate: afterUpdate,
       sessionOnRecord: sessionOnRecord,
+      atSignIn: startsInWindowsTray(arguments),
     ),
   );
   unawaited(_registerSystemStart(container));

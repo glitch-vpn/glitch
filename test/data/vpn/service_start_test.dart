@@ -19,15 +19,24 @@ import '../../support/link_verdicts.dart';
 class _CoreSpy extends Mock implements GlitchVpnCore {}
 
 class _Build extends VpnService {
-  _Build(WindowsServicePresenceSource? presence, {required super.core})
-    : super(
-        installedServicePresence: presence,
-        serviceStartTimeout: const Duration(milliseconds: 50),
-        initializeCore: () async {},
-      );
+  _Build(
+    WindowsServicePresenceSource? presence, {
+    required super.core,
+    super.isWindows,
+    this.elevated = false,
+  }) : super(
+         installedServicePresence: presence,
+         serviceStartTimeout: const Duration(milliseconds: 50),
+         initializeCore: () async {},
+       );
 
   @override
   Future<Set<VpnEngine>> availableEngines() async => const {VpnEngine.xray};
+
+  final bool elevated;
+
+  @override
+  Future<bool> isAdministrator() async => elevated;
 }
 
 void main() {
@@ -143,6 +152,27 @@ void main() {
       expect(presence.starts, 0);
       expect(elevationAllowed, [false]);
     });
+  });
+
+  test('only a copy with no service needs the administrator', () async {
+    Future<bool> needs(WindowsServicePresenceSource? presence) =>
+        _Build(
+          presence,
+          core: core,
+          isWindows: true,
+        ).connectNeedsAdministrator();
+
+    expect(await needs(null), isTrue);
+    expect(await needs(FakeStartableServicePresence()), isFalse);
+    expect(
+      await _Build(
+        null,
+        core: core,
+        isWindows: true,
+        elevated: true,
+      ).connectNeedsAdministrator(),
+      isFalse,
+    );
   });
 
   test('a running service is used with no prompt', () async {
