@@ -15,6 +15,7 @@ const onboardingSteps = [
   { n: '10', name: 'Xiaomi', rule: 'K45, K51, OM19, OM20 (approved 2026-12-09 B-0151). MIUI and HyperOS add their own Autostart (app op 10008) and freeze a process off the battery allowlist. The head of Connection adds Autostart; the battery and Autostart read warning-fg while Start automatically needs them (OM19). Autostart\'s ↗ opens MIUI\'s list «Background autostart» (OM20), and App info only where the list does not open (the person, 2026-12-22, #855). The toast on a Xiaomi already Unrestricted opens App info, for its Battery row.' },
   { n: '11', name: 'Android TV', rule: 'K45, TV129, TV166 (approved 2026-12-09 B-0151). The TV asks for the VPN consent alone, as the phone does (TV129, then Android\'s dialog). No notification permission: there is no shade. No battery request: on the Mi TV Stick (Android TV 10) REQUEST_IGNORE_BATTERY_OPTIMIZATIONS and the allowlist page resolve to a stub, and a TV on mains never enters deep Doze. No VPN settings page either (ACTION_VPN_SETTINGS resolves to nothing), so an Always-on held by another app, which only adb or a device policy can set there, has no way to show; the toast takes no action.' },
   { n: '12', name: 'Kill switch, the VPN consent', rule: 'K15, K45, OM21–OM24 (approved 2026-12-22 #892). Android\'s VPN page lists only the apps that hold the VPN consent, so on the phone and the tablet Kill switch\'s row (NM62) asks for it first when it is missing: the VPN disclosure with the row\'s reason (OM21), Android\'s dialog (OM22), and after OK the VPN page with Glitch in its list (OM23). Nothing connects. With the consent held, the row opens the page at once. Not now, Back and Cancel in Android\'s dialog return to Settings › Connection where it stood, with no page and no toast, and the next press asks again. Another app set as always-on VPN: Android closes the consent before drawing it, and OM14\'s toast stands over Settings, its VPN settings opening the page where Always-on is changed (OM24). Another VPN app merely connected: Android\'s dialog appears as usual, and OK ends that app\'s connection, as at Connect. The tablet is the same path, the disclosure in OB3\'s 480 column. The TV has no row.' },
+  { n: '13', name: 'Android TV, the first subscription', rule: 'K44, K34, K33, TV176–TV180 (approved 2026-12-23 #982). The first run ends with the first server, whichever way it came. Done on «Subscription added» (TV84) opens Home with that subscription\'s list open and the D-pad on Connect (TV177); a server of the user\'s own opens Home at once, with the toast (TV178); a second subscription is the shelf\'s +. Until a server is in the band goes back to Add servers (TV176, TV179), and a subscription that is in with no servers stands over the step with Update in focus (TV180).' },
 ];
 
 const firstRunLabels = {
@@ -52,6 +53,11 @@ const firstRunLabels = {
   OB4: 'Tablet, the first Connected — the «Notifications» screen, the phone screen in a column of 480',
   TV128: 'TV, the first launch — one step, Add servers: the K34 link screen is already listening; focus on Other ways (TV18); ↑ is Skip, to an empty Home',
   TV129: 'TV, the VPN disclosure on the first Connect — focus on Continue; Back and Not now go back to Home, with no consent',
+  TV176: 'A subscription arrived during the first run (TV154), its band goes back to Add servers. D-pad: focus on Add (OK — the subscription loads); ← «Add servers»; Back or «Add servers» — «Stop adding?», then TV128',
+  TV177: 'Done on «Subscription added» (TV84): Home, Spellbox VPN\'s list open, Auto across all providers in force. D-pad: focus on Connect (OK — the VPN disclosure TV129, then the connection); → the shelf on Spellbox VPN, → + adds a second subscription; Back — the Exit dialog (TV7), never the first run',
+  TV178: 'Add on a server of the user\'s own (TV152): Home at once, the toast takes no focus and leaves by itself. D-pad: as TV177',
+  TV179: 'The first fetch failed, K7\'s step 3.1. D-pad: focus on Keep (OK — TV180); ← Delete (OK — TV128, nothing is in); ↑ «Add servers»; Back or «Add servers» — «Delete the subscription?»',
+  TV180: 'A subscription is in with no servers: kept after TV179, or come empty. D-pad: focus on Update (OK — fetches again; servers in, on to TV84); ↓ Other ways; ↑ Skip, to Home with no servers (TV6); another sent from the phone — TV176; Back leaves Glitch, and the next launch opens here',
 };
 
 // The VPN disclosure with the words as built, approved again with Kill switch's.
@@ -66,13 +72,15 @@ const backgroundStatus = 'approved 2026-12-09 B-0151';
 const backgroundFrame = (id) => ({ id, label: firstRunLabels[id], status: id === 'OM20' ? 'proposal #855' : backgroundStatus });
 // Kill switch's row asking for the VPN consent.
 const killSwitchConsentFrame = (id) => ({ id, label: firstRunLabels[id], status: consentStatus });
+// The TV once the first subscription is in.
+const firstSubscriptionFrame = (id) => ({ id, label: firstRunLabels[id], status: 'approved 2026-12-23 #982' });
 const onboardingFrame = (id) => id === 'OM13' ? { id, label: firstRunLabels[id], status: 'proposal #963' } : (rationaleStatus[id] ? { id, label: firstRunLabels[id], status: rationaleStatus[id] } : firstRunFrame(id));
 
 XP.flows.O = {
   id: 'O',
   name: 'First run and permissions',
   short: 'Short first-run steps — servers, the Home style, the settings mode — and the screens before the system requests: the VPN disclosure before the first Connect, and the notifications rationale; the VPN refused or taken, Battery usage after a stop by the system, and Xiaomi\'s own Autostart.',
-  note: 'B-0611, approved 2026-12-03 (q85–q88): phone, desktop, tablet and TV. The decisions and the rejected options are in the K44 and K45 rules; what was rejected live is design/explorations/B-0611-first-run.html. Steps 8–11 and their frames are B-0151\'s proposal; step 12 and its frames are #892\'s, approved 2026-12-22.',
+  note: 'B-0611, approved 2026-12-03 (q85–q88): phone, desktop, tablet and TV. The decisions and the rejected options are in the K44 and K45 rules; what was rejected live is design/explorations/B-0611-first-run.html. Steps 8–11 and their frames are B-0151\'s proposal; step 12 and its frames are #892\'s, approved 2026-12-22; step 13 and its frames are #982\'s, approved 2026-12-23.',
   steps: onboardingSteps,
   rows: [
     { name: 'First run · phone', size: '390 × 844', note: 'K44.', w: '390px', h: '844px', r: '24px', frames: ['OM1', 'OM2', 'OM3', 'OM4', 'OM5'].map(firstRunFrame) },
@@ -85,5 +93,7 @@ XP.flows.O = {
     { name: 'First run · desktop', size: '744 × 730', note: 'K44; no rail.', w: '744px', h: '730px', r: '16px', frames: ['OS1', 'OS2', 'OS3'].map(firstRunFrame) },
     { name: 'First run and permissions · Tablet', size: '1280 × 800', note: 'K44, K45, K36.', w: '1280px', h: '800px', r: '16px', frames: [...['OB1', 'OB2', 'OB3', 'OB4'].map(onboardingFrame), backgroundFrame('OB5')] },
     { name: 'First run and VPN disclosure · Android TV', size: '960 × 540', note: 'K44, K45, K34.', w: '960px', h: '540px', r: '16px', frames: [...['TV128', 'TV129'].map(firstRunFrame), backgroundFrame('TV166')] },
+    { name: 'The first subscription is in · Android TV', size: '960 × 540', note: 'K44, K33; before TV177 — TV84.', w: '960px', h: '540px', r: '16px', frames: ['TV176', 'TV177', 'TV178'].map(firstSubscriptionFrame) },
+    { name: 'A subscription with no servers in the first run · Android TV', size: '960 × 540', note: 'K44, K7, K34.', w: '960px', h: '540px', r: '16px', frames: ['TV179', 'TV180'].map(firstSubscriptionFrame) },
   ],
 };

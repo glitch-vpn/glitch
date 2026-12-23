@@ -215,9 +215,29 @@ function TabletFirstRun({ step = 'add', added = null, look, mode }) {
 // the way up stands, the title, and Skip at the band's end. At the left the typing device's step and «Other ways»,
 // which opens Add configuration's ways (TV18); at the right the code, already listening. The focus opens on Other
 // ways: someone with the phone in hand scans and needs no key at all.
+// `subscriptions` are the ones in with no servers, a block over the step (TV180): kept after a failed first fetch, or
+// come empty. Each reads «0 servers» and carries Update, the first of which holds the focus. The first server ends the
+// first run, so none with servers is ever drawn here.
 const TV_FIRST_RUN_LINES = ['In Glitch on the other device, choose Send to TV and enter the address and code', 'Same network on both devices'];
 
-function TvFirstRun({ focus = 'ways' }) {
+function TvFirstRunSubscriptions({ subscriptions, focus }) {
+  return (
+    <SettingsGroup>
+      {subscriptions.map((name) => (
+        <SettingsGroupRow
+          key={name}
+          density="desktop"
+          icon="vpn_lock"
+          label={name}
+          value="0 servers"
+          control={<BtnSecondary label="Update" icon="reset" state={focus === 'update' ? 'focus' : 'calm'} />}
+        />
+      ))}
+    </SettingsGroup>
+  );
+}
+
+function TvFirstRun({ focus = 'ways', subscriptions = [] }) {
   return (
     <TvStage>
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
@@ -229,7 +249,7 @@ function TvFirstRun({ focus = 'ways' }) {
           <BtnSecondary label="Skip" state={focus === 'skip' ? 'focus' : 'calm'} />
         </div>
         <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: TV_GUTTER, padding: FOCUS_ROOM, margin: -FOCUS_ROOM }}>
-          <TvLinkText lines={TV_FIRST_RUN_LINES}>
+          <TvLinkText lines={TV_FIRST_RUN_LINES} what={subscriptions.length > 0 && <TvFirstRunSubscriptions subscriptions={subscriptions} focus={focus} />}>
             <div><BtnSecondary label="Other ways" icon="add" state={focus === 'ways' ? 'focus' : 'calm'} /></div>
           </TvLinkText>
           <TvLinkCode />
