@@ -133,9 +133,10 @@ class HomeShell extends ConsumerWidget {
       }
     });
 
-    // The core refuses a start after the connect has returned Ok, so no connect
-    // result carries it. Only the kind is logged: `debugPrint` survives a
-    // release build and the detail can quote a link or an address.
+    // The core refuses a start after the connect has returned Ok, and ends a
+    // session with nothing asked, so no connect result carries it. Only the
+    // kind is logged: `debugPrint` survives a release build and the detail can
+    // quote a link or an address.
     ref.listen(engineRefusalsProvider, (_, next) {
       final refusal = next.value;
       if (refusal == null) return;
@@ -144,7 +145,7 @@ class HomeShell extends ConsumerWidget {
         ProxyPortInUse() => 'proxy port in use',
         SystemProxyRefused() => systemProxyRefusedReason,
       };
-      debugPrint('Engine refused the start: $kind');
+      debugPrint('Engine error: $kind');
       connectFailureReporter(context)(Err(refusal));
     });
 

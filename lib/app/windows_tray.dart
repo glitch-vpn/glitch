@@ -80,6 +80,7 @@ TrayMenu trayMenu(
   TrayConnection connection,
   Translations translations, {
   bool failed = false,
+  bool tunnelLost = false,
   bool holdsTraffic = false,
   ConnectionMode mode = ConnectionMode.vpn,
   int? proxyPort,
@@ -139,7 +140,7 @@ TrayMenu trayMenu(
     ),
     ConnectionPhase.error => (
       WindowsTrayIcon.error,
-      words.status.failed,
+      tunnelLost ? translations.connectFailure.tunnelLost : words.status.failed,
       false,
       connection.hasServers,
     ),
@@ -326,8 +327,16 @@ class _WindowsTray {
     await _showNotice(title: '', body: t.tray.signInNeedsAdministrator);
   }
 
+  /// A window out of sight shows nobody that a session ended unasked.
+  void _noticeUnseenEnd(String body) {
+    if (_ref.read(appOnScreenProvider)()) return;
+    unawaited(
+      _reportErrors(() => _showNotice(title: t.tray.status.failed, body: body)),
+    );
+  }
+
   /// A System proxy session that ends unasked sends every program direct at
-  /// once, and a window out of sight shows nobody its end.
+  /// once.
   void _noticeProxyLost(ConnectionPhase phase) {
     switch (phase) {
       case ConnectionPhase.connected:
@@ -339,15 +348,7 @@ class _WindowsTray {
             _ref.read(vpnServiceProvider).systemProxyEndAsked;
         final lost = _windowsWasPointed && !wasAsked;
         _windowsWasPointed = false;
-        if (!lost || _ref.read(appOnScreenProvider)()) return;
-        unawaited(
-          _reportErrors(
-            () => _showNotice(
-              title: t.tray.status.failed,
-              body: t.proxy.systemNotRunning,
-            ),
-          ),
-        );
+        if (lost) _noticeUnseenEnd(t.proxy.systemNotRunning);
       case ConnectionPhase.connecting ||
           ConnectionPhase.disconnecting ||
           ConnectionPhase.switching:
@@ -431,6 +432,10 @@ class _WindowsTray {
         if (proxy?.mode == ConnectionMode.proxy) _windowsWasPointed = false;
         _refresh();
       });
+      _ref.listen(tunnelLostProvider, (_, lost) {
+        if (lost) _noticeUnseenEnd(t.connectFailure.tunnelLost);
+        _refresh();
+      });
       _ref.listen(windowsKillSwitchHoldsProvider, (_, _) => _refresh());
       _ref.listen(statusModeProvider, (_, _) => _refresh());
       await _publish();
@@ -457,6 +462,7 @@ class _WindowsTray {
       _ref.read(trayConnectionProvider),
       t,
       failed: _failed,
+      tunnelLost: _ref.read(tunnelLostProvider),
       holdsTraffic: _ref.read(windowsKillSwitchHoldsProvider),
       mode: _ref.read(statusModeProvider),
       proxyPort: _ref.read(runningProxyProvider)?.port,

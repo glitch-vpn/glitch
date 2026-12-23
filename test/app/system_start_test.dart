@@ -466,6 +466,23 @@ void main() {
       },
     );
 
+    test('a tunnel lost before the start connected is no lost session', () async {
+      await seedServer();
+
+      await onVpnSystemStart(
+        VpnSystemStart.restart,
+        connect: (_) async {
+          vpn.emit(VpnStatus.connecting);
+          vpn.emit(VpnStatus.error, reason: lostTunnelReason);
+          return const Ok(null);
+        },
+      );
+
+      expect(await recorded(), [
+        'did not connect by itself (service restart): the connect failed: other',
+      ]);
+    });
+
     test('a session Windows was not pointed at says so', () async {
       await seedServer();
 

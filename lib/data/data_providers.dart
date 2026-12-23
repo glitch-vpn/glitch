@@ -177,7 +177,8 @@ Future<Result<void, ConnectFailure>> vpnInitialization(Ref ref) {
   return ref.watch(vpnServiceProvider).initialize();
 }
 
-/// Every start the core refused after the connect returned Ok.
+/// Every start the core refused after the connect returned Ok, and every
+/// session it ended by an error of its own.
 @Riverpod(keepAlive: true)
 Stream<ReportedConnectFailure> engineRefusals(Ref ref) =>
     ref.watch(vpnServiceProvider).onEngineRefused;

@@ -326,5 +326,5 @@ String _failureAfterAcceptance(VpnStatusUpdate update) {
   final reason = update.reason?.trim();
   if (reason == null || reason.isEmpty) return _connectFailed();
   if (reason == systemProxyRefusedReason) return _connectFailed(reason);
-  return _connectFailed(engineRefusalKindOf(reason).name);
+  return _connectFailed(engineRefusalKindOf(reason, sessionWasUp: false).name);
 }

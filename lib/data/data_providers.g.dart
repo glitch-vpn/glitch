@@ -383,12 +383,14 @@ final class VpnInitializationProvider
 
 String _$vpnInitializationHash() => r'3fc0dc6162d1e8a0585fc1841dcd73ad631e07ca';
 
-/// Every start the core refused after the connect returned Ok.
+/// Every start the core refused after the connect returned Ok, and every
+/// session it ended by an error of its own.
 
 @ProviderFor(engineRefusals)
 final engineRefusalsProvider = EngineRefusalsProvider._();
 
-/// Every start the core refused after the connect returned Ok.
+/// Every start the core refused after the connect returned Ok, and every
+/// session it ended by an error of its own.
 
 final class EngineRefusalsProvider
     extends
@@ -400,7 +402,8 @@ final class EngineRefusalsProvider
     with
         $FutureModifier<ReportedConnectFailure>,
         $StreamProvider<ReportedConnectFailure> {
-  /// Every start the core refused after the connect returned Ok.
+  /// Every start the core refused after the connect returned Ok, and every
+  /// session it ended by an error of its own.
   EngineRefusalsProvider._()
     : super(
         from: null,
