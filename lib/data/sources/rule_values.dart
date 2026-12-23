@@ -37,13 +37,19 @@ bool isWellFormedMatcher(RuleKind kind, String value) {
 /// reads as a domain and a regexp an engine may not compile, which
 /// [isWellFormedMatcher] refuses: a rule left out in silence lets its traffic
 /// past, while the core refuses a start over a regexp it cannot compile.
-bool reachesSession(RuleKind kind, String value) {
+/// [longestGeoCode] is what a geo code may measure where the value stands: a
+/// stored one, unless the caller says its file's namespace is in front of it.
+bool reachesSession(
+  RuleKind kind,
+  String value, {
+  int longestGeoCode = maximumGeoCodeLength,
+}) {
   final matcher = value.trim();
   if (matcher.isEmpty) return false;
 
   return switch (kind) {
-    RuleKind.geosite => _isGeositeTag(matcher),
-    RuleKind.geoip => _isGeoipTag(matcher),
+    RuleKind.geosite => _isGeositeTag(matcher, longestGeoCode),
+    RuleKind.geoip => _isGeoipTag(matcher, longestGeoCode),
     RuleKind.regexp =>
       _compiles(matcher) &&
           !_hasLineBreak(matcher) &&
@@ -346,16 +352,15 @@ bool _isAddressOrRange(String value) {
   return _isIpv6(address) && prefix <= 128;
 }
 
-bool _isGeositeTag(String value) {
+bool _isGeositeTag(String value, int longest) {
   final segments = value.split('@');
-  return segments.every(_isTagSegment) &&
-      segments.first.length <= maximumGeoCodeLength;
+  return segments.every(_isTagSegment) && segments.first.length <= longest;
 }
 
-bool _isGeoipTag(String value) {
+bool _isGeoipTag(String value, int longest) {
   final tag = value.startsWith('!') ? value.substring(1) : value;
   return tag.isNotEmpty &&
-      tag.length <= maximumGeoCodeLength &&
+      tag.length <= longest &&
       tag.codeUnits.every(_isTagCharacter);
 }
 

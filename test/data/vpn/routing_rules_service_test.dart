@@ -1633,7 +1633,7 @@ void main() {
 
       test('is named, so the connect can refuse rather than let it fall to '
           'the catch-all', () {
-        final dropped = unresolvedRouteRules([
+        final dropped = unbuildableRules([
           routed,
         ], resolve({'gaaaaaaaaaaaa_ru'}));
 
@@ -1642,7 +1642,7 @@ void main() {
 
       test('is none when every route rule resolved', () {
         expect(
-          unresolvedRouteRules([
+          unbuildableRules([
             routed,
           ], resolve({'gaaaaaaaaaaaa_ru', 'gaaaaaaaaaaaa_de'})),
           isEmpty,
@@ -1650,10 +1650,63 @@ void main() {
       });
 
       test('is not a block or proxy rule with the same gap', () {
-        final dropped = unresolvedRouteRules([routed], resolve(const {}));
+        final dropped = unbuildableRules([routed], resolve(const {}));
 
         expect([for (final rule in dropped) rule.id], [1, 2]);
       });
+
+      test('is a stored one that makes no matcher, and so is any rule of a '
+          'provider', () {
+        List<int> unbuildable({required bool provider}) {
+          final group = ruleGroupWithRules(
+            provider: provider,
+            rules: [
+              routingRule(1, RuleKind.keyword, 'domain:x', RuleOutcome.route),
+              routingRule(2, RuleKind.domain, 'a,b', RuleOutcome.reject),
+              routingRule(3, RuleKind.app, 'com.example', RuleOutcome.proxy),
+              routingRule(4, RuleKind.domain, 'a.example', RuleOutcome.proxy),
+            ],
+            targets: {1: target},
+          );
+          return [
+            for (final rule in unbuildableRules([group], [group])) rule.id,
+          ];
+        }
+
+        expect(unbuildable(provider: true), [1, 2]);
+        expect(unbuildable(provider: false), [1]);
+      });
+    });
+
+    test('the longest code a rule may name still reaches its tier', () {
+      final namespace = geoNamespaceOf('a' * 64);
+      final code = 'c' * maximumGeoCodeLength;
+      final group = ruleGroupWithRules(
+        provider: true,
+        rules: [
+          routingRule(1, RuleKind.geosite, code, RuleOutcome.proxy),
+          routingRule(2, RuleKind.geoip, '!$code', RuleOutcome.proxy),
+        ],
+      );
+      GeoFileSlice slice() =>
+          GeoFileSlice(namespace: namespace, tags: {'$namespace$code'});
+      final resolved = resolveGeoRules(
+        [group],
+        inputs: resolveGeoInputs([group]),
+        geoipFiles: [slice()],
+        geositeFiles: [slice()],
+      );
+
+      expect(unbuildableRules([group], resolved), isEmpty);
+      expect(
+        _assemble(
+          engine: VpnEngine.xray,
+          platform: RoutingPlatform.desktop,
+          providerRules: resolved,
+          preferences: preferences(),
+        ).routing!.tiers.single.proxy,
+        ['geosite:$namespace$code', 'geoip:!$namespace$code'],
+      );
     });
 
     test('with no tags built every geo rule goes and the rest stays', () {

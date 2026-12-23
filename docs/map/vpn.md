@@ -850,7 +850,9 @@ escapes, `(?i)`, a class opening with `]`, and a `[[:alpha:]]` class, which the 
 complete: the core decides. Session assembly judges a stored rule by `reachesSession`, which leaves out what this
 section's first paragraph lists but hands on a regexp only an engine can judge and an address range the core reads as a
 domain: a rule left out in silence lets its traffic past, while the core refuses the start over a regexp it cannot
-compile. The rule list marks every stored rule `isWellFormedMatcher` refuses as invalid, and «What applies» lists none
+compile. A geo code is judged there with its file's namespace in front of it (`maximumNamespacedGeoCodeLength`). A `route`
+rule, and any rule of a provider's group, that still makes no matcher refuses the connect with `RuleUnbuildable`
+(`unbuildableRules`), as a `route` rule whose geo code no file holds does; a user's rule of another outcome is left out. The rule list marks every stored rule `isWellFormedMatcher` refuses as invalid, and «What applies» lists none
 that cannot act.
 
 ### The geo databases are ours, not the core's

@@ -1538,9 +1538,9 @@ class HomeController extends _$HomeController {
     }
 
     final resolved = geo.resolve(inForce);
-    final unresolved = unresolvedRouteRules(inForce, resolved);
-    if (unresolved.isNotEmpty) {
-      return Err(RouteRuleUnresolved(unresolved.first.value));
+    final unbuildable = unbuildableRules(inForce, resolved);
+    if (unbuildable.isNotEmpty) {
+      return Err(RuleUnbuildable(unbuildable.first.value));
     }
 
     if (!stillCurrent()) return const Ok(null);
