@@ -54,7 +54,8 @@ through a server: a provider's address only through that provider's own servers.
 |---|---|---|
 | Subscription refresh, also in the background | The subscription URL, and any fallback, redirect or routing profile address the provider supplies | Set **Interval** in Subscription details. Remove the subscription to stop refreshes |
 | A rule uses a geo category | The host of the geo files: GitHub by default, or the address you or a provider's routing profile set | Change the geo file addresses or remove the rules |
-| Looking up a domain name | The DNS server in use: Cloudflare's 1.1.1.1 by default, or the one you or a routing profile set. It receives names Glitch has to look up itself. Queries for traffic that bypasses the VPN go outside it. Your VPN server's name is also looked up outside the VPN, by this DNS server or by your device's own; the app's own requests use your device's DNS | Change the DNS server in Settings → Routing |
+| Looking up a domain name | The DNS server in use: Cloudflare's 1.1.1.1 by default, or the one you or a routing profile set. It receives names Glitch has to look up itself. Queries for traffic that bypasses the VPN go outside it. The app's own requests use your device's DNS | Change the DNS server in Settings → Routing |
+| Looking up your VPN server's name | Always outside the VPN. Depending on the protocol, your device's DNS or the DNS server you or a routing profile set. With none set, Cloudflare's 1.1.1.1 and Google's 8.8.8.8 are asked together, and your device's DNS if neither answers within a second. A ping on Android may ask Cloudflare and Google even if you set another DNS server. Android's **Private DNS** setting covers only the queries your device's DNS answers | Set a DNS server in Settings → Routing, or use a server given by its IP address |
 | Ping, and checks of the connection while connected | The ping address, reached through the server: `https://www.google.com/generate_204` by default | Change **Ping address** in Settings → Connection, with Advanced settings on. Android TV does not have this setting |
 | Connecting, changing server or reconnecting | Cloudflare, or ipify if Cloudflare does not answer, through the server. They see and return the server's exit IP address; Cloudflare also returns its country | None: this check is automatic |
 | App update check, at most once a day, or when you press **Check now** | GitHub Releases. The request carries no identifier | Turn off **App updates** in Settings → Notifications to stop the automatic check |
@@ -65,6 +66,7 @@ Support, account and other links open in your browser when you press them.
 
 These services have their own policies: [Cloudflare](https://www.cloudflare.com/privacypolicy/),
 [Cloudflare DNS](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/),
+[Google Public DNS](https://developers.google.com/speed/public-dns/privacy),
 [ipify](https://www.ipify.org/),
 [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement),
 [Google](https://policies.google.com/privacy),

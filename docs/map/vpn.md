@@ -628,6 +628,11 @@ recording: the notification carries the tunnel's state alone (the person, 2026-1
   `tcp`, and dropping one silently downgrades DNS to plaintext.
   A provider's entries are the one edit: the assembler strips their `#…` fragment, which mihomo reads
   as the interface or proxy to dial through (`#DIRECT` bypasses the tunnel); the user's keep theirs.
+- **A VPN server's own name is asked outside the tunnel.** xray asks the device's resolver. mihomo asks the session's
+  `servers`, and those alone. With none set, on Android and Windows the core asks `1.1.1.1` and `8.8.8.8` together and the
+  device's resolver too when neither has answered within a second; the first good answer wins (#965). A ping on Android outside a
+  mihomo session asks the same three, whatever the user chose, since it carries no DNS settings. Private DNS governs the
+  device's resolver alone. `PRIVACY.md` says who hears the name, and changes with this.
 - **A resolver the engine cannot read is left out of that session's DNS.** `supportsResolver`
   (`engine_support.dart`) lists each engine's schemes: mihomo's are `parseNameServer`'s, so it refuses
   `h3://`, `https+local://`, `tcp+local://` and `quic+local://` and would fail the whole connect; xray
