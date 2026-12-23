@@ -55,20 +55,25 @@ function PlayBar({ active = 'home', play = 'disconnected', disabled = false, nar
 // traffic out on a phone under 340, where it would run into the side padding; Info has it. `mode` proxy or system (K15):
 // K9's words, and on the phone the address takes the traffic's room too. `wraps`: the status and the time do not fit one
 // line, so the time goes under the status, at the left edge, and neither is cut; the traffic has already left.
+// `killSwitch`: the kill switch holds traffic (K15). Not connected or after an error its line stands on the status line, 16
+// after the state, as in the K5 details, in room that is empty whenever nothing is connected; where the two do not fit it goes
+// under the state. `server` false is a page with no servers, which has the block only for that line.
 const PLAY_STATUS_WORD = { ...STATUS_WORD, disconnecting: 'Disconnecting' };
 
-function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding, mode = 'vpn', wraps = false }) {
+function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding, mode = 'vpn', wraps = false, killSwitch = false, server = true }) {
+  const holds = killSwitch && (state === 'disconnected' || state === 'error');
   const desktop = layout === 'desktop';
   const connected = state === 'connected' || state === 'switching';
   const showsTraffic = connected && !desktop && traffic && !wraps && mode === 'vpn';
   const lines = (
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <div style={{ minHeight: 16, display: 'flex', alignItems: 'center', gap: '4px 8px', ...(wraps ? { flexWrap: 'wrap' } : { whiteSpace: 'nowrap' }) }}>
+      <div style={{ minHeight: 16, display: 'flex', alignItems: 'center', gap: holds ? '4px 16px' : '4px 8px', ...(wraps || holds ? { flexWrap: 'wrap' } : { whiteSpace: 'nowrap' }) }}>
         <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', display: 'flex', alignItems: 'center', gap: '4px 8px', flexWrap: wraps ? 'wrap' : undefined }}>
           <StatusWords state={state} mode={mode} word={PLAY_STATUS_WORD[state]} />
         </span>
         {(connected || state === 'reconnecting') && !desktop && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
-        {!wraps && <span style={{ flex: 1 }} />}
+        {holds && <KillSwitchNote wraps />}
+        {!wraps && !holds && <span style={{ flex: 1 }} />}
         {showsTraffic && (
           <span style={{ display: 'flex', alignItems: 'center', gap: 16, ...T.codeS, color: 'var(--strong-muted)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -82,7 +87,7 @@ function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl',
           </span>
         )}
       </div>
-      <div style={{ height: 28, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+      {server && <div style={{ height: 28, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
         {balancing ? (
           <span style={{ width: 24, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
             <Icon name="vpn_lock" size={16} />
@@ -91,12 +96,12 @@ function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl',
           <Flag code={flag} width={24} />
         )}
         <span style={{ ...T.headline, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{balancing ? 'Balancing across 30 servers' : name}</span>
-      </div>
+      </div>}
     </div>
   );
   return (
     <div style={{ boxSizing: 'border-box', padding: padding ?? (desktop ? 0 : '12px var(--spacing-md)'), display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', flexShrink: 0, minWidth: 0 }}>
-      {desktop && <PlayBtn {...play} />}
+      {desktop && play && <PlayBtn {...play} />}
       {lines}
     </div>
   );
@@ -373,6 +378,20 @@ XP.specs.K42 = () => (
     />
     <span style={SPEC_HEAD}>Desktop Standard — Play left of two lines, timer in K4 strip</span>
     {playCell(<div style={{ width: 640 }}><PlayStatusHead layout="desktop" state="connected" play={{ state: 'connected' }} /></div>, 'desktop', '16px 24px')}
+    <span style={SPEC_HEAD}>The kill switch holds traffic (K15) — its line 16 after the state; under it where the two do not fit</span>
+    <SpecGrid
+      columns={['phone · 390', 'phone · 360', 'desktop Standard']}
+      labelWidth={128}
+      gap="12px 24px"
+      rows={[['not connected', {}], ['error', { state: 'error' }], ['Proxy, not running', { mode: 'proxy' }]].map(([label, props]) => ({
+        label,
+        cells: [
+          <PhoneCell><PlayStatusHead killSwitch {...props} /></PhoneCell>,
+          <PhoneCell width={360}><PlayStatusHead killSwitch {...props} /></PhoneCell>,
+          playCell(<div style={{ width: 400 }}><PlayStatusHead layout="desktop" killSwitch play={{ state: props.state || 'disconnected' }} {...props} /></div>, 'desktop'),
+        ],
+      }))}
+    />
     <span style={SPEC_HEAD}>Countries in a row — TV country column turned for the phone</span>
     <PhoneCell>
       <div style={{ padding: '12px 16px' }}>

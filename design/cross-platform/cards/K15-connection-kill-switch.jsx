@@ -71,13 +71,16 @@ const KillSwitchKeepDialog = ({ seconds = 12, desktop = true }) => (
 
 
 // While it holds traffic: the line Home carries under K9's status (and the K5 details, the TV's hero), and the tray's
-// tooltip and menu. `block` 12 and body-s, both strong-muted: the setting doing its job, not a fault.
+// tooltip and menu. `block` 12 and body-s, both strong-muted: the setting doing its job, not a fault. `wraps`: beside a status
+// (K42), on a line shorter than the words, at a large text size, they wrap and the glyph stays on their first line.
 const KILL_SWITCH_HOLDS = 'Internet blocked by kill switch';
 
-const KillSwitchNote = () => (
-  <span style={{ ...T.bodyS, color: 'var(--strong-muted)', display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
-    <Icon name="block" size={12} color="var(--strong-muted)" />
-    {KILL_SWITCH_HOLDS}
+const KillSwitchNote = ({ wraps = false }) => (
+  <span style={{ ...T.bodyS, color: 'var(--strong-muted)', display: 'inline-flex', alignItems: wraps ? 'flex-start' : 'center', gap: 8, whiteSpace: wraps ? 'normal' : 'nowrap' }}>
+    <span style={{ height: '1lh', display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+      <Icon name="block" size={12} color="var(--strong-muted)" />
+    </span>
+    <span>{KILL_SWITCH_HOLDS}</span>
   </span>
 );
 
