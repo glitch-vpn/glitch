@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/result.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
+import '../data/repositories/settings_repository.dart';
 import '../data/repositories/store_failure.dart';
 import 'quick_actions.dart';
 import 'start_with_system.dart';
@@ -95,7 +96,13 @@ Future<void> connectNotedLaunch(
         (sessionOnRecord ?? await connectedSessionOnRecord(container));
     await container.read(startWithSystemSyncProvider.future);
     final initialized = await container.read(vpnInitializationProvider.future);
-    final preferences = await container.read(settingsRepositoryProvider).read();
+    final AppPreferences preferences;
+    try {
+      preferences = await container.read(settingsRepositoryProvider).read();
+    } on StoreFailure {
+      // Home says so and offers the retry.
+      return;
+    }
     if (afterUpdate && !resumeSession && !elevatedConnect) return;
     if (!elevatedConnect && !resumeSession && !preferences.connectOnLaunch) {
       return;

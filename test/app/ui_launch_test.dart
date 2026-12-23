@@ -4,17 +4,21 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show LazyDatabase;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/app_container.dart';
 import 'package:glitch/app/system_start.dart';
 import 'package:glitch/app/ui_launch.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/database_key.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnSystemStart;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:hand_disconnect/hand_disconnect.dart';
 
@@ -569,4 +573,23 @@ void main() {
       expect(calls, 1);
     },
   );
+
+  test('a launch on a store that does not answer connects nothing', () async {
+    final dead = makeContainer(
+      AppDatabase(LazyDatabase(() => throw const DatabaseKeyUnavailable())),
+      overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+    );
+
+    await onUiLaunch(
+      dead,
+      gate: gate,
+      connect: countConnect(),
+      elevatedConnect: true,
+    );
+    adoptUiContainer(dead);
+    addTearDown(() => adoptUiContainer(null));
+    await onVpnSystemStart(VpnSystemStart.boot, connect: countConnect());
+
+    expect(calls, 0);
+  });
 }

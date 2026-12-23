@@ -13,6 +13,7 @@ import '../core/l10n/stored_locale.dart';
 import '../core/result.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
+import '../data/repositories/settings_repository.dart';
 import '../data/repositories/store_failure.dart';
 import '../data/vpn/autostart_permissions.dart';
 import '../data/vpn/session_records.dart';
@@ -151,7 +152,13 @@ Future<void> _onVpnSystemStart(
   return withSystemStartContainer((container) async {
     await container.read(startWithSystemSyncProvider.future);
     final initialized = await container.read(vpnInitializationProvider.future);
-    final preferences = await container.read(settingsRepositoryProvider).read();
+    final AppPreferences preferences;
+    try {
+      preferences = await container.read(settingsRepositoryProvider).read();
+    } on StoreFailure {
+      // Nothing of the store is readable, so the start is declined unrecorded.
+      return;
+    }
     final active = container.read(activeConnectionProvider);
     // The host's disconnected-by-hand answer arrives here, including when
     // the core did not start.
