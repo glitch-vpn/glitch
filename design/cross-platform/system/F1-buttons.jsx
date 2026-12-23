@@ -221,19 +221,30 @@ const ICON_BTN_TONAL_LOOK = {
   disabled: { background: 'var(--surface2)', opacity: 0.4 },
 };
 
+// On the desktop window's header (K1): the ghost button on the shell's surface, where surface2 cannot be told from the
+// ground, so the pointer and the press are a step brighter, and the glyph rests in strong-muted beside the wordmark.
+const ICON_BTN_HEADER_LOOK = {
+  calm: { background: 'transparent', color: 'var(--strong-muted)' },
+  hover: { background: 'var(--surface3)' },
+  pressed: { background: 'var(--border)' },
+  focus: { background: 'transparent', color: 'var(--strong-muted)', ...FOCUS_OUTLINE },
+  loading: { background: 'transparent' },
+  disabled: { background: 'transparent', color: 'var(--strong-muted)', opacity: 0.4 },
+};
+
 // The box by kind and platform (the page's tokens): ghost 32 on the phone, its hit area 48 round the
 // visual, and 28 on the desktop; `dense` 24, inside a table row or a field; tonal 32 everywhere.
 const ICON_BTN_BOX = { ghost: 'var(--icon-btn)', dense: 'var(--icon-btn-dense)', tonal: 'var(--icon-btn-tonal)' };
 
 // UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and
 // screen headers, the sheet's and the drawer's ← and ×), a row's actions, a toolbar's. `tonal` for the
-// one that floats over content or stands alone; `dense` inside a table row or a field.
+// one that floats over content or stands alone; `dense` inside a table row or a field; `header` on the desktop window's header.
 // state: calm | hover | pressed | focus | loading | disabled. `copied`: for 1s after a copy the icon is
 // check in accent-green, the confirmation in place of a toast. `stop`: the run it started is going and a press stops
 // it — PingGauge at `run` in the icon's place, named and tipped with the count, in any state but loading and disabled.
-function IconBtn({ icon, state = 'calm', copied = false, stop = false, run = PING_RUN, tonal = false, dense = false, glyph = 16, style }) {
+function IconBtn({ icon, state = 'calm', copied = false, stop = false, run = PING_RUN, tonal = false, dense = false, header = false, glyph = 16, style }) {
   const box = ICON_BTN_BOX[tonal ? 'tonal' : dense ? 'dense' : 'ghost'];
-  const look = tonal ? ICON_BTN_TONAL_LOOK : ICON_BTN_LOOK;
+  const look = tonal ? ICON_BTN_TONAL_LOOK : header ? ICON_BTN_HEADER_LOOK : ICON_BTN_LOOK;
   return (
     <div
       data-ctl="button"

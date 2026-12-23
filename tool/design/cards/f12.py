@@ -14,7 +14,7 @@ def anatomy_simple():
     window = scaled(simple_window(), SIMPLE_WINDOW, 730, 0.5, 24, 24)
     zones = zone(136, 50, 252, 24) + zone(136, 74, 252, 289)
     marks = callouts([
-        (362, 34, 28, 'window chrome', 'top-bar 40 and rail 56 — outside the scrim · drawer full height: top-bar to status bar'),
+        (344, 34, 28, 'window chrome', 'top-bar 40 and rail 56 — outside the scrim · drawer full height: top-bar to status bar'),
         (390, 100, 80, 'panel', '536, fixed · surface · 1 border by the shell · no radius, no shadow · padding 12 16'),
         (380, 62, 146, 'close', 'F1 ghost icon-btn 28 · close'),
         (388, 74, 186, 'header', 'from 48 · title 16/24 on the left, up to 2 lines · ← arrow_back in replaced content'),

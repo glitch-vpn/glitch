@@ -167,7 +167,7 @@ function DesktopFirstRun({ step = 'add', added = null, look, lookHover, mode }) 
   const index = steps.indexOf(step);
   return (
     <div style={FILL}>
-      <WinHeader />
+      <WinHeader rail={false} />
       <div style={{ flex: 1, minHeight: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '24px' }}>
         <div style={{ width: DESKTOP_FIRST_RUN_COLUMN, display: 'flex', flexDirection: 'column', gap: 32 }}>
           <StepSegments step={index + 1} steps={steps.length} />

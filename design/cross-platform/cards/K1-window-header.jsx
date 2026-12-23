@@ -46,11 +46,39 @@ function LogoText() {
   );
 }
 
-// ── Desktop win-header: top-bar + window controls ──
-function WindowControl({ icon }) {
+// ── Desktop win-header ──
+// Windows' own minimise and close in form (#1023): 46 wide, as tall as the header and flush with the window's corner, the
+// glyph 10 with a line of 1, a whole physical pixel at every scale. The two glyphs are the system's, not the app's icons, so they
+// are drawn here from those numbers and stand in no icon font.
+// state: calm | hover | pressed | focus. The pointer turns close to `danger`, minimise to surface3.
+const WINDOW_CONTROL = 46;
+const WINDOW_GLYPH = {
+  minimise: <path d="M0 4h10v1H0z" fill="currentColor" shapeRendering="crispEdges" />,
+  close: <path d="M.5 .5l9 9M9.5 .5l-9 9" stroke="currentColor" strokeWidth="1.1" strokeLinecap="square" fill="none" />,
+};
+const WINDOW_CONTROL_FILL = {
+  minimise: { hover: 'var(--surface3)', pressed: 'var(--border)' },
+  close: { hover: 'var(--danger)', pressed: 'color-mix(in srgb, var(--danger) 80%, var(--surface))' },
+};
+
+function WindowControl({ kind, state = 'calm', faded = false }) {
+  const fill = WINDOW_CONTROL_FILL[kind][state];
   return (
-    <div style={{ width: 48, height: 'var(--win-header)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--fg)' }}>
-      <Icon name={icon} size={16} />
+    <div
+      aria-label={kind === 'close' ? 'Close' : 'Minimise'}
+      style={{
+        width: WINDOW_CONTROL,
+        height: 'var(--win-header)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        background: fill,
+        color: fill && kind === 'close' ? 'var(--on-danger)' : 'var(--fg)',
+        ...(state === 'focus' ? { outline: '2px solid var(--focus)', outlineOffset: -2 } : null),
+      }}
+    >
+      <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" style={{ display: 'block', opacity: faded ? INACTIVE : 1 }}>{WINDOW_GLYPH[kind]}</svg>
     </div>
   );
 }
@@ -62,10 +90,11 @@ function WindowControl({ icon }) {
 const BELL_DOT_INSET = 'calc((var(--icon-btn) - 16px) / 2 - 2px)';
 
 // `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36).
-function HeaderBell({ unread = false, state = 'calm', plate = 'var(--surface)' }) {
+// `header`: F1's look on the desktop window's header.
+function HeaderBell({ unread = false, state = 'calm', plate = 'var(--surface)', header = false }) {
   return (
     <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
-      <IconBtn icon="notifications" state={state} />
+      <IconBtn icon="notifications" state={state} header={header} />
       {unread && (
         <span
           aria-hidden="true"
@@ -86,38 +115,48 @@ function HeaderBell({ unread = false, state = 'calm', plate = 'var(--surface)' }
   );
 }
 
-// The bar is 40 (--win-header), on the desktop's 32 grid: the app's add and notifications are ghost
-// icon-btns 28, 8 apart; the window controls are 48 × 40 cells. No line under it: the content's panel ends at it by
-// its own surface (K2, DesktopBody).
+// The bar is 40 (--win-header), on the desktop's 32 grid. At its end, from the corner: close and minimise, 24, and the app's
+// notifications and add, icon-btns 28 that stand 8 apart. No line under it: the content's panel ends at it by its own surface (K2,
+// DesktopBody).
+const WINDOW_BUTTONS = 28 + 8 + 28 + 24 + 2 * WINDOW_CONTROL;
+const LOGO_WIDTH = (LOGO_HEIGHT * 182) / 38;
+const LOGO_PADDING = 4;
+// What an inactive window leaves of the header's content; a control under the pointer or pressed is whole.
+const INACTIVE = 0.5;
+
+// Over the middle of the page: of the content's panel, `rail` 56 in, or of the window where there is no rail (the first run,
+// K44); and never nearer than 24 to add, which takes over in the narrowest window at an interface scale of 1.5. The moving word
+// reaches at most 21 past its box.
+const wordmarkLeft = (rail) => `calc(min(50% + ${(rail ? 28 : 0) - LOGO_WIDTH / 2}px, 100% - ${WINDOW_BUTTONS + 24 + LOGO_WIDTH}px) - ${LOGO_PADDING}px)`;
+
 // The header is the desktop's only, so it opens the desktop scope of the page's tokens.
 // blocked: a dialog is open below — the bar stays outside its scrim, add and notifications are
-// disabled, the window controls stay live. unread: an announcement in the notification centre not read yet.
-function WinHeader({ blocked = false, unread = false }) {
-  const appButton = blocked ? 'disabled' : 'calm';
+// disabled, the window controls stay live and the wordmark goes on moving. unread: an announcement in the notification centre
+// not read yet. rail: false on a window with no rail. inactive: another window is in front. at: a control's state by its name
+// (add, notifications, minimise, close), where a specimen shows the pointer, a press or the focus.
+function WinHeader({ blocked = false, unread = false, rail = true, inactive = false, at = {} }) {
+  const appButton = (name) => (blocked ? 'disabled' : at[name] || 'calm');
+  const faded = (name) => inactive && !at[name];
   return (
     <div data-platform="desktop" style={{ width: '100%', flexShrink: 0, background: 'var(--surface)' }}>
       <div
         style={{
+          position: 'relative',
           height: 'var(--win-header)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
-          gap: 48,
           overflow: 'hidden',
           borderRadius: 'var(--round-dialog) var(--round-dialog) 0 0',
         }}
       >
-        <div style={{ flex: 1, minWidth: 0, padding: '0 var(--spacing-md)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <LogoText />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
-            <IconBtn icon="add" state={appButton} />
-            <HeaderBell unread={unread} state={appButton} />
-          </div>
+        <div style={{ position: 'absolute', top: 0, left: wordmarkLeft(rail), opacity: inactive ? INACTIVE : 1 }}><LogoText /></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', marginRight: 'var(--spacing-lg)' }}>
+          <span style={{ display: 'flex', opacity: faded('add') ? INACTIVE : 1 }}><IconBtn icon="add" state={appButton('add')} header /></span>
+          <span style={{ display: 'flex', opacity: faded('notifications') ? INACTIVE : 1 }}><HeaderBell unread={unread} state={appButton('notifications')} header /></span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-          <WindowControl icon="remove" />
-          <WindowControl icon="close" />
-        </div>
+        <WindowControl kind="minimise" state={at.minimise} faded={faded('minimise')} />
+        <WindowControl kind="close" state={at.close} faded={faded('close')} />
       </div>
     </div>
   );
@@ -204,20 +243,43 @@ function ScreenHeader({ title, actions }) {
   );
 }
 
+// The header's end alone: the four buttons with 16 before them.
+const WINDOW_BUTTONS_SPECIMEN = WINDOW_BUTTONS + 16;
+
 XP.specs.K1 = () => (
   <Spec>
-    <Specimen caption="win-header · simple — window 744, 40">
+    <Specimen caption="win-header · simple — window 744, 40; the wordmark over the middle of the page, 56 in for the rail">
       <Stage width={SIMPLE_WINDOW}><WinHeader /></Stage>
     </Specimen>
     <Specimen caption="win-header · advanced — window 1180, the same header">
       <Stage width={1180}><WinHeader /></Stage>
     </Specimen>
-    <Specimen caption="win-header · blocked — under an open F13 dialog">
-      <Stage width={SIMPLE_WINDOW}><WinHeader blocked /></Stage>
+    <Specimen caption="win-header · no rail — the first run (K44): over the middle of the window">
+      <Stage width={SIMPLE_WINDOW}><WinHeader rail={false} /></Stage>
+    </Specimen>
+    <Specimen caption="win-header · interface scale 1.5 in the narrowest window — the wordmark 24 from add, off the middle">
+      <Stage width={SIMPLE_WINDOW}><div style={{ zoom: 1.5 }}><WinHeader /></div></Stage>
     </Specimen>
     <Specimen caption="win-header · unread notice — a dot on the bell (K30)">
       <Stage width={SIMPLE_WINDOW}><WinHeader unread /></Stage>
     </Specimen>
+    <Specimen caption="win-header · blocked — under an open F13 dialog: add and notifications disabled, the rest as ever">
+      <Stage width={SIMPLE_WINDOW}><WinHeader blocked at={{ close: 'hover' }} /></Stage>
+    </Specimen>
+    <Specimen caption="win-header · inactive — another window in front: the content at 0.5; under the pointer minimise is whole">
+      <Stage width={SIMPLE_WINDOW}><WinHeader inactive unread at={{ minimise: 'hover' }} /></Stage>
+    </Specimen>
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+      {['calm', 'hover', 'pressed', 'focus'].map((state) => (
+        <Specimen key={state} caption={`the four buttons · ${state}`}>
+          <Stage width={1.5 * WINDOW_BUTTONS_SPECIMEN}>
+            <div style={{ zoom: 1.5, width: WINDOW_BUTTONS_SPECIMEN, display: 'flex', justifyContent: 'flex-end', overflow: 'hidden' }}>
+              <div style={{ width: SIMPLE_WINDOW, flexShrink: 0 }}><WinHeader at={{ add: state, notifications: state, minimise: state, close: state }} /></div>
+            </div>
+          </Stage>
+        </Specimen>
+      ))}
+    </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="top-bar-with-platform-header · mobile — 390 × 100">
         <Stage width={390}><MobileHeader /></Stage>

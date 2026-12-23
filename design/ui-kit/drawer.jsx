@@ -11,25 +11,27 @@ UIKIT.cards.F12 = () => (
             <div style={{ position: 'absolute', left: 24, top: 24, width: 372, height: 365 }}>
               <div style={{ width: 744, height: 730, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
                 <div style={{ position: 'relative', width: 744, height: 730, borderRadius: 16, overflow: 'hidden', background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ height: 40, flexShrink: '0', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 48 }}>
-                    <div style={{ flex: '1', minWidth: 0, padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ position: 'relative', height: 40, flexShrink: '0', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                    <div style={{ position: 'absolute', left: 56, right: 0, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <div style={{ width: 72, height: 12, borderRadius: 999, background: 'var(--strong-muted)', flexShrink: '0' }} />
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                          <glitch-icon name="add" size="16" style={{ color: 'var(--fg)' }} />
-                        </div>
-                        <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                          <glitch-icon name="notifications" size="16" style={{ color: 'var(--fg)' }} />
-                        </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, marginRight: 24 }}>
+                      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <glitch-icon name="add" size="16" style={{ color: 'var(--strong-muted)' }} />
+                      </div>
+                      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <glitch-icon name="notifications" size="16" style={{ color: 'var(--strong-muted)' }} />
                       </div>
                     </div>
-                    <div style={{ display: 'flex' }}>
-                      <div style={{ width: 48, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <glitch-icon name="remove" size="16" style={{ color: 'var(--fg)' }} />
-                      </div>
-                      <div style={{ width: 48, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <glitch-icon name="close" size="16" style={{ color: 'var(--fg)' }} />
-                      </div>
+                    <div style={{ width: 46, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <svg width="10" height="10" viewBox="0 0 10 10" style={{ display: 'block', color: 'var(--fg)' }}>
+                        <path d="M0 4.5h10" stroke="currentColor" fill="none" />
+                      </svg>
+                    </div>
+                    <div style={{ width: 46, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <svg width="10" height="10" viewBox="0 0 10 10" style={{ display: 'block', color: 'var(--fg)' }}>
+                        <path d="M.5 .5l9 9M9.5 .5l-9 9" stroke="currentColor" fill="none" />
+                      </svg>
                     </div>
                   </div>
                   <div style={{ position: 'relative', flex: '1', minHeight: 0, background: 'var(--surface)' }}>
@@ -106,8 +108,8 @@ UIKIT.cards.F12 = () => (
             <div style={{ position: 'absolute', left: 136, top: 50, width: 252, height: 24, border: '1px dashed var(--muted-fg)', borderRadius: 4, opacity: '0.7', pointerEvents: 'none' }} />
             <div style={{ position: 'absolute', left: 136, top: 74, width: 252, height: 289, border: '1px dashed var(--muted-fg)', borderRadius: 4, opacity: '0.7', pointerEvents: 'none' }} />
             <svg width="100%" height="100%" style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }}>
-              <line x1="362" y1="34" x2="420" y2="16" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
-              <circle cx="362" cy="34" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+              <line x1="344" y1="34" x2="420" y2="16" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+              <circle cx="344" cy="34" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
               <line x1="390" y1="100" x2="420" y2="92" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
               <circle cx="390" cy="100" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
               <line x1="380" y1="62" x2="420" y2="168" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
@@ -163,25 +165,27 @@ UIKIT.cards.F12 = () => (
             <div style={{ position: 'absolute', left: 24, top: 24, width: 472, height: 292 }}>
               <div style={{ width: 1180, height: 730, transform: 'scale(0.4)', transformOrigin: '0 0' }}>
                 <div style={{ position: 'relative', width: 1180, height: 730, borderRadius: 16, overflow: 'hidden', background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ height: 40, flexShrink: '0', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 48 }}>
-                    <div style={{ flex: '1', minWidth: 0, padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ position: 'relative', height: 40, flexShrink: '0', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                    <div style={{ position: 'absolute', left: 56, right: 0, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <div style={{ width: 72, height: 12, borderRadius: 999, background: 'var(--strong-muted)', flexShrink: '0' }} />
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                          <glitch-icon name="add" size="16" style={{ color: 'var(--fg)' }} />
-                        </div>
-                        <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                          <glitch-icon name="notifications" size="16" style={{ color: 'var(--fg)' }} />
-                        </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, marginRight: 24 }}>
+                      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <glitch-icon name="add" size="16" style={{ color: 'var(--strong-muted)' }} />
+                      </div>
+                      <div style={{ width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <glitch-icon name="notifications" size="16" style={{ color: 'var(--strong-muted)' }} />
                       </div>
                     </div>
-                    <div style={{ display: 'flex' }}>
-                      <div style={{ width: 48, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <glitch-icon name="remove" size="16" style={{ color: 'var(--fg)' }} />
-                      </div>
-                      <div style={{ width: 48, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <glitch-icon name="close" size="16" style={{ color: 'var(--fg)' }} />
-                      </div>
+                    <div style={{ width: 46, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <svg width="10" height="10" viewBox="0 0 10 10" style={{ display: 'block', color: 'var(--fg)' }}>
+                        <path d="M0 4.5h10" stroke="currentColor" fill="none" />
+                      </svg>
+                    </div>
+                    <div style={{ width: 46, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <svg width="10" height="10" viewBox="0 0 10 10" style={{ display: 'block', color: 'var(--fg)' }}>
+                        <path d="M.5 .5l9 9M9.5 .5l-9 9" stroke="currentColor" fill="none" />
+                      </svg>
                     </div>
                   </div>
                   <div style={{ position: 'relative', flex: '1', minHeight: 0, background: 'var(--surface)' }}>
