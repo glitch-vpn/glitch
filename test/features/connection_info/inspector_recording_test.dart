@@ -148,25 +148,33 @@ void main() {
     expect(vpn.inspectorSwitches, [true, false]);
   });
 
-  test(
-    'a timer that fires before the wall clock has reached the end waits',
-    () {
-      fakeAsync((async) {
-        unawaited(recording().start());
-        async.flushMicrotasks();
+  test('a clock set back does not make a recording longer', () {
+    fakeAsync((async) {
+      unawaited(recording().start());
+      async.flushMicrotasks();
 
-        const early = Duration(microseconds: 300);
-        now = now.add(InspectorRecording.duration - early);
-        async.elapse(InspectorRecording.duration);
-        expect(state().phase, RecordingPhase.recording);
+      now = now.subtract(const Duration(hours: 1));
+      _hideAndReturn();
+      async.elapse(InspectorRecording.duration);
 
-        now = now.add(early);
-        async.elapse(early);
-        expect(state().phase, RecordingPhase.stopped);
-        expect(vpn.inspectorSwitches, [true, false]);
-      });
-    },
-  );
+      expect(state().phase, RecordingPhase.stopped);
+      expect(vpn.inspectorSwitches, [true, false]);
+    });
+  });
+
+  test('a route heard past the end time stops it and is not kept', () async {
+    await recording().start();
+    await emit(1);
+
+    now = now.add(InspectorRecording.duration);
+    await emit(1, prefix: 'late');
+
+    expect(state().phase, RecordingPhase.stopped);
+    expect(state().records.map((record) => record.event.host), [
+      'host-0.example',
+    ]);
+    expect(vpn.inspectorSwitches, [true, false]);
+  });
 
   test('the app quitting switches the core off', () async {
     await recording().start();
