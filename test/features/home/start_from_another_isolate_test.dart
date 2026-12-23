@@ -1,0 +1,160 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart'
+    show RoutingPlatform;
+import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+
+import '../../support/fake_vpn_service.dart';
+import '../../support/provider_container.dart';
+
+/// Holds the read a start makes of its settings, which stands for any slow
+/// step of its preparation.
+class _SlowPreparation extends SettingsRepository {
+  _SlowPreparation(super.db);
+
+  Completer<void>? gate;
+
+  @override
+  Future<AppPreferences> read() async {
+    await gate?.future;
+    return super.read();
+  }
+}
+
+/// One isolate of the app's process: its own providers and its own plugin over
+/// the store and the native core that all of them share.
+class _Isolate {
+  _Isolate(AppDatabase db) : settings = _SlowPreparation(db) {
+    container = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(vpn),
+        settingsRepositoryProvider.overrideWithValue(settings),
+      ],
+    );
+    active = container.read(activeConnectionProvider);
+    home = container.read(homeControllerProvider.notifier);
+  }
+
+  final vpn = FakeVpnService(platform: RoutingPlatform.android);
+  final _SlowPreparation settings;
+  late final ProviderContainer container;
+  late final ActiveConnection active;
+  late final HomeController home;
+
+  bool get askedTheCore => vpn.elevationAllowed.isNotEmpty;
+}
+
+/// On Android the interface and a start with no interface, from the tile, the
+/// boot or a restart, are two isolates over one store and one core.
+void main() {
+  late AppDatabase db;
+  late int serverId;
+
+  setUp(() async {
+    db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    final seed = _Isolate(db);
+    await seed.home.addConfigs('vless://uuid@a.example.com:443#A');
+    serverId = (await db.select(db.servers).get()).single.id;
+    seed.container.dispose();
+  });
+
+  Future<_Isolate> isolate() async {
+    final opened = _Isolate(db);
+    await opened.active.restored;
+    return opened;
+  }
+
+  Future<ConnectedSession?> storedSession() =>
+      SettingsRepository(db).readConnectedSession();
+
+  group('a start that loses to another isolate\'s', () {
+    late _Isolate winner;
+    late _Isolate loser;
+    late Completer<void> preparation;
+    late Future<Result<void, ConnectFailure>> losing;
+
+    setUp(() async {
+      winner = await isolate();
+      loser = await isolate();
+      preparation = loser.settings.gate = Completer<void>();
+      losing = loser.home.connectStoredSelection();
+      await pumpEventQueue();
+      // What VpnService makes of the plugin's BUSY.
+      loser.vpn.failure = const TunnelSetupFailed();
+    });
+
+    Future<void> winnerConnects() async {
+      expect(
+        await winner.home.connectStoredSelection(),
+        isA<Ok<void, ConnectFailure>>(),
+      );
+      await winner.active.recorded;
+      expect((await storedSession())?.serverIds, [serverId]);
+    }
+
+    for (final reported in [VpnStatus.connecting, VpnStatus.connected]) {
+      test('is given up before the core over a session that is '
+          '${reported.name}, whose record stands', () async {
+        await winnerConnects();
+        loser.vpn.emit(reported);
+        preparation.complete();
+
+        expect(await losing, isA<Ok<void, ConnectFailure>>());
+        await loser.active.recorded;
+
+        expect(loser.askedTheCore, isFalse);
+        expect((await storedSession())?.serverIds, [serverId]);
+      });
+    }
+
+    test('leaves that record when its preparation fails', () async {
+      final userGroup =
+          await (db.select(db.ruleGroups)
+            ..where((group) => group.providerId.isNull())).getSingle();
+      await winnerConnects();
+      loser.vpn.emit(VpnStatus.connected);
+      await db
+          .into(db.rules)
+          .insert(
+            RulesCompanion.insert(
+              groupId: userGroup.id,
+              kind: RuleKind.geoip,
+              value: 'ru',
+              outcome: RuleOutcome.reject,
+              sortIndex: const Value(0),
+            ),
+          );
+      await (db.update(db.ruleGroups)
+        ..where((group) => group.id.equals(userGroup.id))).write(
+        const RuleGroupsCompanion(
+          enabled: Value(true),
+          geoipUrl: Value('https://example.test/geoip.dat'),
+        ),
+      );
+      preparation.complete();
+
+      expect(await losing, isA<Err<void, ConnectFailure>>());
+      await loser.active.recorded;
+
+      expect(loser.askedTheCore, isFalse);
+      expect((await storedSession())?.serverIds, [serverId]);
+    });
+  });
+}
