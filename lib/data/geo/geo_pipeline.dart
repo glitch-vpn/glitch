@@ -536,7 +536,11 @@ class GeoPipeline {
   /// — so an inactive version stops occupying disk. A staging directory younger
   /// than an hour can belong to a build under way, here or in another isolate,
   /// and is left. Safe before any pair has been built.
-  Future<void> pruneStale({String? keep}) async {
+  ///
+  /// The sweep ends once [stillCurrent] says no: a later start can take up any
+  /// folder. It is asked before each delete, and the delete runs in the same
+  /// turn, so no start comes between them.
+  Future<void> pruneStale({String? keep, bool Function()? stillCurrent}) async {
     final versions = Directory(
       p.join((await _cacheDirectory()).path, 'geo', 'versions'),
     );
@@ -549,7 +553,8 @@ class GeoPipeline {
       if (name == kept || isTempNameWithin(const Duration(hours: 1), name)) {
         continue;
       }
-      await entry.delete(recursive: true);
+      if (stillCurrent != null && !stillCurrent()) return;
+      entry.deleteSync(recursive: true);
     }
   }
 

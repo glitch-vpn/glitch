@@ -229,6 +229,7 @@ extension ConnectFailureText on ConnectFailure {
     SwitchFailed() => t.connectFailure.other,
     // No string of its own yet; the nearest names the entry that is refused.
     RuleUnbuildable(:final value) => t.routingRules.entryInvalid(value: value),
+    GeoNotReady(:final cause) => cause.localized(t),
     RouteTargetsNotInBuild() => t.connectFailure.routeTargetsNotSupported,
     EngineStartFailed(:final engine) => t.connectFailure.engineStartFailed(
       engine: engine.name,

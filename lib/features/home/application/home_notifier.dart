@@ -17,6 +17,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/ping_runs.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/active_connection.dart';
@@ -590,9 +591,14 @@ class HomeController extends _$HomeController {
         await _startInCore;
         if (wasInterrupted()) return const Ok(null);
         final running = active.selection;
-        // A proxy an earlier process left can have no choice on record.
+        // A proxy an earlier process left can have no choice on record. After
+        // an unconfirmed switch the choice stays the one it asked for, which
+        // the late answer confirms or takes back.
         final kept =
-            running ?? (active.proxy != null ? _choiceBeforeReplace : null);
+            running ??
+            (active.proxy != null || active.switchOutcomeUnconfirmed
+                ? _choiceBeforeReplace
+                : null);
         final restore =
             kept != null && kept != state.selection ? _select(kept) : null;
         ref.read(switchChromeProvider.notifier).dismiss();
@@ -1437,6 +1443,11 @@ class HomeController extends _$HomeController {
         case Err(failure: VpnConsentMissing()):
         case Err(failure: KillSwitchBlocksProxy() || AlwaysOnRequiresTunnel())
             when _sessionIsUp:
+        // New settings of the running proxy are not among what a refusal may
+        // leave waiting: a login just turned on would be believed in force on
+        // a listener that asks for none.
+        case Err(failure: GeoNotReady() || RuleUnbuildable())
+            when _sessionIsUp && proxyMode == null:
           active.preparationEnded();
         case Err(failure: ReplaceRefused()) || Err(failure: SwitchFailed()):
         case Err(failure: SwitchUnconfirmed() || SwitchSuperseded()):
@@ -1456,10 +1467,12 @@ class HomeController extends _$HomeController {
     }
   }
 
-  /// A replace the app refused before the core was asked leaves the old session
-  /// running on a server the user has left, so it is stopped: a failed replace
-  /// ends as a failed connect does. A fresh start that fails over a session has
-  /// lost to another isolate's, whose record is not this one's to clear.
+  /// A replace that failed for a reason the running session does not outlive
+  /// ends as a failed connect does: one the app refused before the core was
+  /// asked would leave the old session running on a server or on proxy settings
+  /// the user has left, so it is stopped. A fresh start that fails over a
+  /// session has lost to another isolate's, whose record is not this one's to
+  /// clear.
   Future<void> _endFailedStart(
     ActiveConnection active,
     int cancelsAtStart, {
@@ -1611,19 +1624,14 @@ class HomeController extends _$HomeController {
     final scope = serverScopeOf(selection, pool);
     final inForce = groupsInForce(groups: ruleGroups, scope: scope);
 
-    final geo = await _prepareGeo(
-      groupsInForce: inForce,
-      stillCurrent: stillCurrent,
-    );
-
-    if (geo.refusesConnect) {
-      return const Err(TunnelSetupFailed());
-    }
-
-    final resolved = geo.resolve(inForce);
-    final unbuildable = unbuildableRules(inForce, resolved);
-    if (unbuildable.isNotEmpty) {
-      return Err(RuleUnbuildable(unbuildable.first.value));
+    final SessionGeo geo;
+    final List<RuleGroupWithRules> resolved;
+    switch (await _prepareGeo(inForce)) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        geo = value.geo;
+        resolved = value.resolved;
     }
 
     if (!stillCurrent()) return const Ok(null);
@@ -1712,6 +1720,9 @@ class HomeController extends _$HomeController {
               preferences.sessionProxy == null ? null : preferences.proxy;
           active.settled(keepPreparing: !stillCurrent());
           if (replaces || proxy != null) await active.recorded;
+          if (geo.assets case final assets? when stillCurrent()) {
+            _pruneGeo(assets, stillCurrent);
+          }
         // The start taking over can be refused before the core, and then only
         // this one knows that nothing runs.
         case Err() when startAccepted && !stillCurrent() && !_sessionIsUp:
@@ -1757,37 +1768,53 @@ class HomeController extends _$HomeController {
   }
 
   /// Builds the geo files the session's rules reference ([prepareSessionGeo])
-  /// and prunes the versions it replaces. A build that fails leaves the path
-  /// empty and warns the shell, and a rule whose file is missing is left out of
-  /// the session. A user's `block` or `proxy` rule without its file refuses the
-  /// connect. A preparation that is no longer current prunes nothing, since the
-  /// one that took over can be building beside it.
-  Future<SessionGeo> _prepareGeo({
-    required List<RuleGroupWithRules> groupsInForce,
-    required bool Function() stillCurrent,
-  }) async {
+  /// and resolves the rules against them. A rule whose file is missing is left
+  /// out of the session and the shell is warned. One the session must not run
+  /// without refuses the connect, and that refusal is all the person is told.
+  Future<
+    Result<
+      ({SessionGeo geo, List<RuleGroupWithRules> resolved}),
+      ConnectFailure
+    >
+  >
+  _prepareGeo(List<RuleGroupWithRules> groupsInForce) async {
     final geo = await prepareSessionGeo(
       pipeline: () => ref.read(geoPipelineProvider),
       groupsInForce: groupsInForce,
     );
-    final assets = geo.assets;
-    if (assets == null) {
-      if (geo.buildFailed) ref.read(geoPrepWarningProvider.notifier).raise();
-      return geo;
+    final failure = geo.failure;
+    if (failure != null && geo.refusesConnect) return Err(GeoNotReady(failure));
+
+    final resolved = geo.resolve(groupsInForce);
+    final unbuildable = unbuildableRules(groupsInForce, resolved);
+    if (unbuildable.isNotEmpty) {
+      return Err(RuleUnbuildable(unbuildable.first.value));
     }
-    if (assets.unreadable.isNotEmpty) {
+
+    final unreadable = geo.assets?.unreadable ?? const [];
+    if (failure != null || unreadable.isNotEmpty) {
       ref.read(geoPrepWarningProvider.notifier).raise();
     }
-    if (!stillCurrent()) return geo;
+    return Ok((geo: geo, resolved: resolved));
+  }
+
+  /// Deletes the geo versions beside the one the session runs on. Only for a
+  /// start the core has taken: until then the running session, or the one the
+  /// core rolls back to, still reads its own version.
+  void _pruneGeo(GeoAssets assets, bool Function() stillCurrent) {
     final pipeline = ref.read(geoPipelineProvider);
-    unawaited(pipeline.pruneStale(keep: assets.directory));
+    unawaited(
+      pipeline.pruneStale(
+        keep: assets.directory,
+        stillCurrent: () => ref.mounted && stillCurrent(),
+      ),
+    );
     unawaited(
       ref
           .read(ruleRepositoryProvider)
           .geoUrlsInUse()
           .then(pipeline.pruneUnreferencedSources),
     );
-    return geo;
   }
 
   Future<void> disconnect() {

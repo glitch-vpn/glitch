@@ -29,6 +29,7 @@ const _failures = <ConnectFailure>[
   AdministratorRightsNeeded(),
   ConsentClosedAtOnce(),
   TunnelSetupFailed(),
+  GeoNotReady(GeoSourceNotFetched(1)),
   RouteTargetsNotInBuild(),
   CoreRefusedStart(),
   AnotherVpnActive(),

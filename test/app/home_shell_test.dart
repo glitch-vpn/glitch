@@ -20,6 +20,8 @@ import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_pipeline.dart' show GeoSourceNotFetched;
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/updates/app_update.dart';
@@ -231,6 +233,44 @@ void main() {
         expect(find.byType(GlitchToast), findsOneWidget);
       });
     }
+
+    const refusedForGeo = GeoNotReady(GeoSourceNotFetched(1));
+
+    testWidgets('a Connect refused for its geo files is untold once a session '
+        'is connected', (tester) async {
+      final vpn = await _pumpShell(tester);
+      connectFailureReporter(tester.element(find.byType(HomeScreen)))(
+        const Err(refusedForGeo),
+      );
+      await pumpFrames(tester);
+      expect(find.byType(GlitchToast), findsOneWidget);
+
+      vpn.emit(VpnStatus.connecting);
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+
+      expect(find.byType(GlitchToast), findsNothing);
+    });
+
+    testWidgets('a change refused for its geo files is still told over the '
+        'session it left', (tester) async {
+      final vpn = await _pumpShell(tester);
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+      final starts = ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      ).read(sessionStartProvider.notifier);
+      final refused = starts.begin(replaces: true);
+      await pumpFrames(tester);
+
+      connectFailureReporter(tester.element(find.byType(HomeScreen)))(
+        const Err(refusedForGeo),
+      );
+      starts.end(refused);
+      await pumpFrames(tester);
+
+      expect(find.byType(GlitchToast), findsOneWidget);
+    });
 
     testWidgets('names Windows where it refused the system proxy', (
       tester,
