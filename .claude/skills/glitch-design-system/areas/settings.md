@@ -557,8 +557,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   `muted-fg` at the end; in ROUTE TO, 4 under the value, across the value's and the group's columns,
   `arrow_forward` 12 `muted-fg` and the target as the rules table writes it (`RuleOutcome`): a server by its
   flag and name, a group `vpn_lock` 12 and «<Provider> Auto», a chain its servers one per 16 line with their
-  numbers — the row grows by that line and by a line per further hop; a provider's rule `proxy:<name>` is a
-  server; a rule an earlier group decides is not shown; the last line «Everything else → Proxy» — Catch
+  numbers — the row grows by that line and by a line per further hop; a server a provider's `routes`
+  names is a server; a rule an earlier group decides is not shown; the last line «Everything else → Proxy» — Catch
   All's outcome in the outbound's colour. Strings are drafts.
 - **K16 Rules:** a section, not a card: a 32 line — the overline RULES, the F2 compact search at a fixed
   240, «Table | Text» raised to 32, every control 32 on the line's centre, no chevron (a primary section
@@ -612,8 +612,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   `fg` with its glyph, as everywhere a target is named (K24, What applies); proxy's colour stays only on the
   selector's «server» segment: a server — flag and name in code-s; a group — `vpn_lock` 12 and «<Provider> Auto»; a chain — the servers one
   per 16 line, each after its number in code-s `muted-fg`, the row growing by a line per server past the
-  first. A provider's own rule `proxy:<name>` names a server of that provider with that name (several with
-  one name — a group) and reads as a server. **No target** — the server deleted, the provider removed it, a
+  first. A name in a provider's `routes` is a server of that provider with that name (several with
+  one name — a group) and reads as a server; a chain of names reads as a chain. **No target** — the server deleted, the provider removed it, a
   chain's server gone, a server's key or address changed: the rule blocks what matched, not proxy and not
   direct, and the chain is not shortened. The row — a `danger` ring, `warning` 12 in the gone server's flag
   place, the name in `danger`, under the row a body-s `danger` reason: «Server not found, traffic blocked»,

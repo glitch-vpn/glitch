@@ -43,11 +43,13 @@ import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/sources/routing_profile.dart';
 import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch/data/sources/rule_values.dart';
+import 'package:glitch/data/vpn/route_targets.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../support/fake_transport.dart';
+import '../support/link_verdicts.dart';
 import '../support/results.dart';
 import '../support/routing_fixtures.dart';
 import '../support/scripted_server.dart';
@@ -95,6 +97,16 @@ const _pageLegacyProfile = '''
   "GlobalProxy": "true",
   "FakeDNS": "false",
   "LastUpdated": "1790951622"
+}
+''';
+
+/// The example under "Send sites through a named server", verbatim.
+const _pageRoutes = '''
+{
+  "routes": [
+    { "server": "🇳🇱 Amsterdam", "match": ["geosite:netflix", "example.nl"] },
+    { "chain": ["🇩🇪 Berlin", "🇳🇱 Amsterdam"], "match": ["domain:example.org"] }
+  ]
 }
 ''';
 
@@ -262,6 +274,109 @@ void main() {
     ),
     fetchResponse(200, body: profile ?? _profile()),
   ]);
+
+  group('Send sites through a named server', () {
+    test('routes sends what match lists through a server or a chain', () {
+      final rules = valueOf(readProviderProfile(_pageRoutes)).rules;
+
+      expect(rules.map((rule) => rule.value), [
+        'netflix',
+        'example.nl',
+        'example.org',
+      ]);
+      expect(rules.map((rule) => rule.outcome).toSet(), {RuleOutcome.route});
+      expect(rules.first.routeNames, ['🇳🇱 Amsterdam']);
+      expect(rules.last.routeNames, ['🇩🇪 Berlin', '🇳🇱 Amsterdam']);
+    });
+
+    test('only servers of this subscription count, and a name holds when its '
+        'server changes', () async {
+      String body(String host) => [
+        'vless://11111111-1111-1111-1111-111111111111@$host:443'
+            '?security=tls#${Uri.encodeComponent('🇳🇱 Amsterdam')}',
+        'vless://11111111-1111-1111-1111-111111111111@berlin.example.com:443'
+            '?security=tls#${Uri.encodeComponent('🇩🇪 Berlin')}',
+      ].join('\n');
+      Future<ResolvedRoutes> resolved(int id) async {
+        final providers = await harness.configs.loadProviders();
+        return resolveRoutes(
+          groups: [(await groupOf(id))!],
+          providers: providers,
+          engine: VpnEngine.xray,
+          verdicts: stubLinkVerdicts([
+            for (final entry in providers)
+              for (final server in entry.servers) server.rawLink,
+          ]),
+        );
+      }
+
+      Future<List<String>> hostsOf(int id) async => [
+        for (final server in (await resolved(id)).targets.servers)
+          Uri.parse(server.link).host,
+      ];
+
+      final other = await harness.create(harness.server.url('/other'));
+      await serve(other, body('other.example.com'));
+      final id = await harness.create();
+      await deliver(
+        id,
+        routingProfile(_pageRoutes),
+        body: body('one.example.com'),
+      );
+      expect(await hostsOf(id), ['one.example.com', 'berlin.example.com']);
+      expect((await resolved(id)).faultOfRule, isEmpty);
+
+      await serve(id, body('two.example.com'));
+      expect(await hostsOf(id), ['two.example.com', 'berlin.example.com']);
+
+      await serve(id, _vless);
+      expect((await resolved(id)).faultOfRule.values.toSet(), {
+        RouteFault.missing,
+      });
+    });
+
+    test('a mistake in the form of routes refuses the whole profile, and the '
+        'previous one stays', () async {
+      final broken = jsonEncode({
+        'proxy': ['example.com'],
+        'routes': [
+          {
+            'chain': ['🇩🇪 Berlin'],
+            'match': ['example.org'],
+          },
+        ],
+      });
+
+      final id = await harness.create();
+      await deliverProfile(id, _pageRoutes);
+      await deliverProfile(id, broken);
+
+      final rules = (await groupOf(id))!.rules;
+      expect(rules.map((rule) => rule.value), [
+        'netflix',
+        'example.nl',
+        'example.org',
+      ]);
+    });
+
+    test('match takes no app: and no process: entry', () {
+      final content = valueOf(
+        readProviderProfile(
+          jsonEncode({
+            'routes': [
+              {
+                'server': 'Berlin',
+                'match': ['example.org', 'app:com.example', 'process:a.exe'],
+              },
+            ],
+          }),
+        ),
+      );
+
+      expect(content.rules.single.value, 'example.org');
+      expect(content.droppedEntryCount, 2);
+    });
+  });
 
   group('Routing profiles', () {
     test('a delivered profile is a named group the user can switch off and '

@@ -151,7 +151,7 @@
   code-s (it wraps), the group in body-s muted at the end. In ROUTE TO, 4 under the value, on the value's and the
   group's columns — arrow_forward 12 muted and the target, as the rules table writes it: a server as flag and
   name, a group as vpn_lock 12 and «<Provider> Auto», a chain as the servers one per line of 16 with numbers. A
-  provider's rule proxy:<name> is a server. A rule an earlier group decides is not shown. The last line is
+  server a provider's profile names in `routes` is a server. A rule an earlier group decides is not shown. The last line is
   «Everything else → Proxy» — the Catch All outcome in the outbound's colour. The lines are drafts.
 - Rules is a section, not a card. A row of 32 — the overline RULES, an F2 compact search at a fixed width of 240,
   «Table | Text» raised to 32. Every control is 32, centred on the row. There is no chevron — a main section does
@@ -193,9 +193,9 @@
 - In the table the outcome in the RULE column is the target's name in fg with its mark, as everywhere a target is
   named (K24, What applies). The proxy colour stays only on the selector's «server» segment. A server — the flag
   and the name in code-s. A group — vpn_lock 12 and «<Provider> Auto». A chain — the servers one per line of 16, a
-  muted code-s number before each, and the rule's row grows by a line for each further server. A provider's rule
-  proxy:<name> is that provider's server of that name (several with one name — a group), and it is written as a
-  server.
+  muted code-s number before each, and the rule's row grows by a line for each further server. A name in a
+  provider's `routes` is that provider's server of that name (several with one name — a group), and it is written
+  as a server; a chain of names is written as a chain.
 - No target — the server was deleted, the provider removed it, a chain lost a server, a server's key or address
   changed. The rule blocks what matched. It is not proxy and not direct, and a chain is not shortened. The row has
   a danger ring, warning 12 in the missing server's flag place, the name in danger, and under the row the reason

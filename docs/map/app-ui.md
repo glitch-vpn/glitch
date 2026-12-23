@@ -893,7 +893,7 @@ components and the containers, and this file does not repeat them.
   `direct` rules and Through VPN its `proxy` rules, Block its `reject` rules and the «Ads and trackers»
   preset (`geosite:category-ads-all`). An entry is a projection of one or two rules (a site is `domain:`, a
   country is its `geoip:` and `geosite:` pair, an app is `app` or, on the desktop, `process`, an address is
-  `ip`); `StandardProjection` reads them and counts every other rule as «N more rules in Advanced mode», and
+  `ip`); `StandardProjection` reads them and counts every other rule as «N more rules in Advanced mode», a provider's `route` rules among them, and
   `StandardRoutingEditor` writes only the rules an entry names, so Standard never rewrites what it cannot
   show. The Add rule wizard (`add_rule_wizard.dart`, `AddRuleFlow`) writes through the same editor and moves
   a rule another list holds rather than doubling it. Provider groups are blocks of their own, read-only,
