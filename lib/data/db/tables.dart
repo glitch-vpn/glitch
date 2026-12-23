@@ -632,7 +632,7 @@ class RuleTargets extends Table {
       )();
 
   /// The provider of a [RuleTargetKind.group] or [RuleTargetKind.providerName]
-  /// target.
+  /// target, and of a [RuleTargetKind.chain] whose servers a profile named.
   IntColumn get providerId =>
       integer().nullable().references(
         Providers,

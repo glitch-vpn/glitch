@@ -957,7 +957,9 @@ class RuleRepository {
         return Err(ProviderMissing(providerId));
       }
       final existing = await _findProviderGroup(providerId);
-      if (_refusedContent(content) case final failure?) return Err(failure);
+      if (_refusedContent(providerId, content) case final failure?) {
+        return Err(failure);
+      }
 
       await _writeContent(providerId, existing, content);
       return const Ok(null);
@@ -968,9 +970,10 @@ class RuleRepository {
   /// that is refused here is a caller's mistake and refuses the write whole,
   /// named by its entry; a geo address that fails is reported without the
   /// URL, which is key material and never rides on a failure.
-  RepositoryFailure? _refusedContent(RuleGroupContent content) {
+  RepositoryFailure? _refusedContent(int providerId, RuleGroupContent content) {
     for (final rule in content.rules) {
-      if (_applicable(rule.kind, rule.value, rule.outcome, null) case Err()) {
+      final target = _deliveredTarget(providerId, rule);
+      if (_applicable(rule.kind, rule.value, rule.outcome, target) case Err()) {
         return RuleEntryInvalid(rule.value);
       }
     }
@@ -979,6 +982,18 @@ class RuleRepository {
     }
     return null;
   }
+
+  /// What a delivered rule routes to, always among the servers of the provider
+  /// that sent it; null when it names nothing.
+  RouteTarget? _deliveredTarget(int providerId, RuleSpec rule) => switch (rule
+      .routeNames) {
+    [] => null,
+    [final name] => RouteTarget.providerName(
+      providerId: providerId,
+      name: name,
+    ),
+    final names => RouteTarget.namedChain(providerId: providerId, names: names),
+  };
 
   /// Writes [content] into the provider's group, made at the end of the order
   /// when there is none, and leaves the user's own columns — the switch, where
@@ -1030,7 +1045,31 @@ class RuleRepository {
           ),
       ]);
     });
+    await _writeDeliveredTargets(providerId, groupId, content.rules);
     await recordGeoTagChecks(_db, groupId: groupId);
+  }
+
+  /// Writes what the `route` rules among [delivered] name. The rows were
+  /// inserted in one batch, which returns no ids, so each is found by its place.
+  Future<void> _writeDeliveredTargets(
+    int providerId,
+    int groupId,
+    List<RuleSpec> delivered,
+  ) async {
+    if (delivered.every((rule) => rule.outcome != RuleOutcome.route)) return;
+    final rows =
+        await (_db.select(_db.rules)..where(
+          (r) =>
+              r.groupId.equals(groupId) &
+              r.fromAppList.equals(false) &
+              r.outcome.equalsValue(RuleOutcome.route),
+        )).get();
+    await _db.batch((batch) {
+      for (final row in rows) {
+        final target = _deliveredTarget(providerId, delivered[row.sortIndex]);
+        if (target != null) _insertTarget(batch, row.id, target);
+      }
+    });
   }
 
   Future<void> _insertAppRules(int groupId, List<RuleSpec> listed) =>
@@ -1359,29 +1398,29 @@ class RuleRepository {
       ..where((t) => t.ruleId.equals(ruleId))).go();
     if (outcome != RuleOutcome.route || target == null) return;
 
-    await _db
-        .into(_db.ruleTargets)
-        .insert(
-          RuleTargetsCompanion.insert(
-            ruleId: Value(ruleId),
-            kind: target.kind,
-            serverId: Value(target.serverId),
-            providerId: Value(target.providerId),
-            name: Value(target.name),
-          ),
-        );
-    for (final (position, hop) in target.hops.indexed) {
-      await _db
-          .into(_db.ruleTargetHops)
-          .insert(
-            RuleTargetHopsCompanion.insert(
-              ruleId: ruleId,
-              position: position,
-              serverId: Value(hop.serverId),
-              label: Value(hop.label),
-            ),
-          );
-    }
+    await _db.batch((batch) => _insertTarget(batch, ruleId, target));
+  }
+
+  void _insertTarget(Batch batch, int ruleId, RouteTarget target) {
+    batch.insert(
+      _db.ruleTargets,
+      RuleTargetsCompanion.insert(
+        ruleId: Value(ruleId),
+        kind: target.kind,
+        serverId: Value(target.serverId),
+        providerId: Value(target.providerId),
+        name: Value(target.name),
+      ),
+    );
+    batch.insertAll(_db.ruleTargetHops, [
+      for (final (position, hop) in target.hops.indexed)
+        RuleTargetHopsCompanion.insert(
+          ruleId: ruleId,
+          position: position,
+          serverId: Value(hop.serverId),
+          label: Value(hop.label),
+        ),
+    ]);
   }
 
   Future<RouteTarget?> _storedTarget(int ruleId) async {
@@ -1410,6 +1449,10 @@ class RuleRepository {
     RuleTargetKind.providerName => RouteTarget.providerName(
       providerId: row.providerId,
       name: row.name,
+    ),
+    RuleTargetKind.chain when row.providerId != null => RouteTarget.namedChain(
+      providerId: row.providerId,
+      names: [for (final hop in hops) hop.label],
     ),
     RuleTargetKind.chain => RouteTarget.chain([
       for (final hop in hops)
