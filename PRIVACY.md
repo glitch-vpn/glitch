@@ -85,8 +85,9 @@ service.
 - **Installed apps.** Glitch reads the list of installed apps, and on Windows also running processes, so you can choose
   which apps a routing rule covers. The list is not sent anywhere.
 - **Camera.** On Android, Glitch uses the camera, with your permission, to scan QR codes. It does not record.
-- **Clipboard.** Glitch reads the clipboard only when you press Paste. It marks copied links and passwords as sensitive,
-  so Android hides them in the copy preview and Windows keeps them out of the clipboard history and its sync.
+- **Clipboard.** Glitch reads the clipboard only when you press Paste. Links and passwords copied by Glitch's Copy buttons
+  are marked as sensitive, so Android hides them in the copy preview and Windows keeps them out of the clipboard history
+  and its sync.
 - **Windows hotspot.** While the hotspot runs, Glitch shows the names and network addresses of connected devices. It
   stores the hotspot's name and password, and the hardware address and name of each device you block.
 
