@@ -10,11 +10,16 @@ class RuleSpec {
     required this.kind,
     required this.value,
     required this.outcome,
+    this.routeNames = const [],
   });
 
   final RuleKind kind;
   final String value;
   final RuleOutcome outcome;
+
+  /// The servers a `route` rule of a provider's profile names: one is a server,
+  /// two or three a chain, entry first. Empty for every other outcome.
+  final List<String> routeNames;
 }
 
 extension RuleSpecReach on RuleSpec {

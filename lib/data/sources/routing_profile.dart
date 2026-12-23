@@ -66,7 +66,8 @@ Result<RuleGroupContent, RoutingProfileFailure> parseRoutingProfile(
 /// nothing to apply is refused as [RoutingProfileEmpty].
 ///
 /// Whole-profile faults stay refusals: text that is not JSON, a document that is
-/// not an object, a rule list that is not a list.
+/// not an object, a rule list that is not a list, a `routes` that does not read
+/// (leaving one route out would send its sites elsewhere).
 Result<RuleGroupContent, RoutingProfileFailure> readProviderProfile(
   String json,
 ) {
@@ -103,10 +104,26 @@ Result<RuleGroupContent, RoutingProfileFailure> _parse(
   if (decoded is! Map<String, Object?>) {
     return const Err(RoutingProfileMalformed());
   }
-  final parsed =
-      _isLegacy(decoded)
-          ? _parseLegacy(decoded, tally)
-          : _parseNative(decoded, tally);
+  final List<RuleSpec> routes;
+  if (decoded.containsKey('routes')) {
+    switch (_routesOf(decoded['routes'], tally)) {
+      case Ok(:final value):
+        routes = value;
+      case Err(:final failure):
+        return Err(failure);
+    }
+  } else {
+    routes = const [];
+  }
+  final Result<RuleGroupContent, RoutingProfileFailure> parsed;
+  switch (_isLegacy(decoded)
+      ? _parseLegacy(decoded, tally)
+      : _parseNative(decoded, tally)) {
+    case Ok(:final value) when routes.isNotEmpty:
+      parsed = Ok(value.withRules([...value.rules, ...routes]));
+    case final other:
+      parsed = other;
+  }
   if (tally == null) {
     if (parsed case Ok(:final value) when value.isEmpty) {
       return const Err(RoutingProfileEmpty());
@@ -243,6 +260,84 @@ Result<RuleGroupContent, RoutingProfileFailure> _parseLegacy(
       ),
     ),
   );
+}
+
+/// The most routes one profile may hold, far over the targets a session carries
+/// (`VpnRouteTargets`).
+const maximumRoutes = 256;
+
+/// The most different entries the `match` lists of one profile may hold
+/// together, since each is stored with the names its route goes to.
+const maximumRoutedEntries = 10000;
+
+/// The longest name a route may write: a server's, with room for a flag and
+/// what stands between the two.
+const _maximumRouteName = maximumDisplayedText + 32;
+
+/// The rules of `routes`, the same list in both shapes. A null [tally] is a
+/// link or a file, which has no subscription for the names to belong to. An
+/// entry two routes hold stays with the first, which the core would follow.
+Result<List<RuleSpec>, RoutingProfileFailure> _routesOf(
+  Object? routes,
+  _DroppedEntries? tally,
+) {
+  if (tally == null) return Err(RoutingRuleUnclassified('routes'));
+  if (routes is! List || routes.length > maximumRoutes) {
+    return const Err(RoutingProfileMalformed());
+  }
+
+  final rules = <RuleSpec>[];
+  final seen = <String>{};
+  for (final route in routes) {
+    if (route is! Map<String, Object?>) {
+      return const Err(RoutingProfileMalformed());
+    }
+    final names = _routeNames(route);
+    if (names == null || route['match'] is! List) {
+      return const Err(RoutingProfileMalformed());
+    }
+    final matched = <RuleSpec>[];
+    if (_classifyInto(route['match'], RuleOutcome.route, matched, tally)
+        case Err(:final failure)) {
+      return Err(failure);
+    }
+    for (final rule in matched) {
+      // An entry that is left out later stands for no other.
+      final wellFormed = ruleFault(rule.kind, rule.value, rule.outcome) == null;
+      if (wellFormed && !seen.add(matcherKey(rule.kind, rule.value))) continue;
+      if (rules.length == maximumRoutedEntries) {
+        return const Err(RoutingProfileMalformed());
+      }
+      rules.add(
+        RuleSpec(
+          kind: rule.kind,
+          value: rule.value,
+          outcome: rule.outcome,
+          routeNames: names,
+        ),
+      );
+    }
+  }
+  return Ok(rules);
+}
+
+/// The one name under `server`, or the two or three different ones under
+/// `chain`; null when the route holds neither, both or names that do not read.
+List<String>? _routeNames(Map<String, Object?> route) {
+  final isChain = route.containsKey('chain');
+  if (route.containsKey('server') == isChain) return null;
+
+  final written = isChain ? route['chain'] : [route['server']];
+  if (written is! List || written.length > maxChainHops) return null;
+  if (isChain && written.length < minChainHops) return null;
+  final names = <String>{};
+  for (final name in written) {
+    if (name is! String) return null;
+    final cleaned = cleanedForDisplay(name);
+    if (cleaned.isEmpty || cleaned.length > _maximumRouteName) return null;
+    if (!names.add(cleaned)) return null;
+  }
+  return names.toList();
 }
 
 Result<void, RoutingProfileFailure> _classifyInto(

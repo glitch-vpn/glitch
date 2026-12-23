@@ -67,6 +67,11 @@ enum RuleOutcome { proxy, direct, reject, route }
 /// routing profile named, looked up among that provider's servers.
 enum RuleTargetKind { server, group, chain, providerName }
 
+/// A chain holds two or three servers; the core takes four, and the app keeps
+/// one hop back.
+const minChainHops = 2;
+const maxChainHops = 3;
+
 enum GeoTagKind { site, ip }
 
 enum CatchAll { proxyAll, directAll }

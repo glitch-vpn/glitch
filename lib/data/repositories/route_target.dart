@@ -6,11 +6,6 @@ import 'package:flutter/foundation.dart' show listEquals;
 
 import '../db/tables.dart';
 
-/// A chain holds two or three servers; the core takes four, and the app keeps
-/// one hop back.
-const minChainHops = 2;
-const maxChainHops = 3;
-
 /// One server of a chain. [serverId] is null once the server is gone, and
 /// [label] is what it was called when it was chosen.
 class RouteHop {
