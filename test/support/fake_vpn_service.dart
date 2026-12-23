@@ -89,6 +89,12 @@ class FakeVpnService extends VpnService {
   /// as a start the core took never leaves it at disconnected.
   bool reportsSteps = false;
 
+  /// Whether a VPN connect would raise Windows' administrator prompt.
+  bool needsAdministrator = false;
+
+  @override
+  Future<bool> connectNeedsAdministrator() async => needsAdministrator;
+
   /// Holds every stop open until it completes.
   Completer<void>? stopGate;
 

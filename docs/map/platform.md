@@ -410,7 +410,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   Windows limits the entire command to 260 characters, so a path
   that does not fit is shortened if the filesystem supplies a short name. The runner loads Flutter
   data relative to the executable, independent of Explorer's working directory. A sign-in launch
-  opens no window and connects only with Connect on launch on; any elevation is deferred to an explicit connection. An
+  opens no window and connects only with Connect on launch on; any elevation is deferred to an explicit connection, so
+  where the VPN would need the administrator (no installed service, the app not elevated) it connects nothing and the
+  log says `no administrator rights`. An
   elevated relaunch waits for the launching process to release the instance mutex, opens a
   visible window even if the first launch began at sign-in, and connects the stored selection
   whatever Connect on launch says (`lib/app/ui_launch.dart`). An update that found this install's

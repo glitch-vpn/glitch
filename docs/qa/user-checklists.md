@@ -77,14 +77,15 @@ No item here has been walked yet.
   tray. With a server selected and the Windows service running, turn on Launch at sign-in in
   Settings › General. Sign out and back in with Connect on launch off, then with it on. Repeat
   with Launch at sign-in off. On a portable copy, check that Connect on launch keeps its own
-  value. With only Launch at sign-in on, sign out and back in without the Windows service, then
-  restore the sign-in window, connect and accept UAC. Close the elevated window to the tray, then
+  value. With Launch at sign-in and Connect on launch on, sign out and back in without the Windows
+  service, then restore the sign-in window, connect and accept UAC. Close the elevated window to the tray, then
   run the same executable from a non-administrator shell, once without arguments and once with a
   `glitch://import/aHR0cHM6Ly9leGFtcGxlLmludmFsaWQvc3Vi` link. Hide the window again between
   the two launches and dismiss the import confirmation without adding the subscription.
 - **Look for:** closing to the tray keeps the tunnel up and shows a notice only once; quitting
   stops the tunnel. Launch at sign-in opens Glitch in the tray without a window or elevation
-  prompt. With the service running, it connects only when Connect on launch is on. With Launch
+  prompt. Without the service it does not connect, and Logs says `did not connect by itself (connect
+  on launch): no administrator rights`. With the service running, it connects only when Connect on launch is on. With Launch
   at sign-in off, Glitch stays closed even when Connect on launch is on. The
   elevation relaunch is visible; each non-administrator launch restores the same window, and the
   link opens the import confirmation there.
