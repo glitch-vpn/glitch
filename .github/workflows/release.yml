@@ -159,8 +159,9 @@ jobs:
         run: flutter build appbundle --release --flavor play --target-platform android-arm,android-arm64,android-x64
 
       # Play's policy forbids REQUEST_INSTALL_PACKAGES in an app that does not need it: only the
-      # `github` flavour's manifest declares it.
-      - name: Check the permission per flavour
+      # `github` flavour's manifest declares it. Neither flavour uses the device's storage, which a
+      # plugin's manifest can bring in by itself.
+      - name: Check the permissions per flavour
         run: |
           play=$(find build/app/intermediates -path '*merged_manifest*playRelease*' -name AndroidManifest.xml)
           github=$(find build/app/intermediates -path '*merged_manifest*githubRelease*' -name AndroidManifest.xml)
@@ -171,6 +172,10 @@ jobs:
             exit 1
           fi
           grep -q REQUEST_INSTALL_PACKAGES $github || { echo "::error::The github flavour cannot install its updates"; exit 1; }
+          if grep -HE 'android:name="android\.permission\.(READ|WRITE)_EXTERNAL_STORAGE"' $play $github; then
+            echo "::error::The app asks for storage access it never uses"
+            exit 1
+          fi
 
       - name: Name the artefacts
         run: |
