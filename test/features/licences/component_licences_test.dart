@@ -175,9 +175,10 @@ void main() {
       final texts = await _registeredTexts(windows: false);
       final text = texts['SQLite3 Multiple Ciphers']!;
 
-      expect(text, contains('SQLite3 Multiple Ciphers 2.3.6'));
+      expect(text, contains('SQLite3 Multiple Ciphers 2.7.1'));
       expect(text, contains('Ulrich Telle'));
       expect(text, contains('Frank Denis'));
+      expect(text, contains('libsodium'));
       expect(text, contains('Olivier Gay'));
       expect(text, contains('RAD Game Tools'));
     },

@@ -31,6 +31,20 @@ void main() {
       expect(db.select('PRAGMA cipher').rows.single.single, isNotEmpty);
     });
 
+    // With it the cipher layer cannot roll back a large transaction on F2FS,
+    // the file system of most phones, and half of it stays in the file.
+    test('is built without batch atomic writes', () {
+      final db = sqlite3.openInMemory();
+      addTearDown(db.close);
+
+      final options = db
+          .select('PRAGMA compile_options')
+          .rows
+          .map((row) => row.single);
+      expect(options, contains('THREADSAFE=1'));
+      expect(options, isNot(contains('ENABLE_BATCH_ATOMIC_WRITE')));
+    });
+
     test('answers a pragma it does not know with no rows at all', () {
       final db = sqlite3.openInMemory();
       addTearDown(db.close);
@@ -77,6 +91,40 @@ void main() {
       'vless://secret',
     );
   });
+
+  for (final (name, fixture, setup) in [
+    (
+      'an installed copy',
+      'keyed_by_2_3_6.db',
+      encryptedDatabaseSetup('test-key'),
+    ),
+    ('a portable copy', 'portable_by_2_3_6.db', requireCipher),
+  ]) {
+    test('a database $name made with ciphers 2.3.6 opens and is written', () {
+      final dir = Directory.systemTemp.createTempSync('glitch_db_fixture');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final path = '${dir.path}${Platform.pathSeparator}glitch.db';
+      File('test/data/db/fixtures/$fixture').copySync(path);
+
+      final first = sqlite3.open(path);
+      addTearDown(first.close);
+      setup(first);
+      final second = sqlite3.open(path);
+      addTearDown(second.close);
+      setup(second);
+
+      expect(
+        first.select('SELECT value FROM kept').single['value'],
+        'made by 2.3.6',
+      );
+      first.execute("UPDATE kept SET value = 'written since'");
+      expect(
+        second.select('SELECT value FROM kept').single['value'],
+        'written since',
+      );
+      expect(second.select('PRAGMA integrity_check').rows.single.single, 'ok');
+    });
+  }
 
   test('the setup the app opens with leaves no link in the file', () async {
     final dir = Directory.systemTemp.createTempSync('glitch_db_setup');

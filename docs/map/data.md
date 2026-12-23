@@ -866,6 +866,10 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   for an entry that is not there, and a new key would overwrite the only one that opens the file.
 - The cipher is asserted on open (`PRAGMA cipher`), not assumed: an unknown pragma is ignored
   silently, so a build that lost sqlite3mc would write every config in plaintext and say nothing.
+- `sqlite3` stays at 3.9.2 or later: with the cipher library of 3.4.0 to 3.9.1, on F2FS, which many
+  phones keep their data on, a transaction larger than the page cache (about 2 MB) that is rolled back or killed
+  can leave the database malformed (error 11). Emulators and the TV stick keep data on ext4 and never show it, a loop-mounted
+  `make_f2fs` image does, and `encryption_test.dart` holds the build option behind it (`SQLITE_ENABLE_BATCH_ATOMIC_WRITE`).
 - A schema step sqlite refuses fails with the same generic code as every other, and the exception that
   names the statement carries the key and cannot be logged: so each step names itself in the failure
   it reports. In `app_database.dart` every step runs inside `_step`, named `create`, `upgrade-to-N` or
