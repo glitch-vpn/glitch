@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/geo_files_note.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/measure_line_width.dart';
@@ -15,6 +16,9 @@ import '../../../core/ui/tv_running_text.dart';
 /// [widthOf] does not fit the column.
 abstract interface class WholeFact implements Widget {
   double widthOf(BuildContext context);
+
+  /// The same fact in less room, for where a [GeoFilesNote] leaves it less.
+  WholeFact get shorter;
 }
 
 /// The heading gives the open pool's name the full column above its facts.
@@ -30,6 +34,9 @@ class PoolPaneHead extends StatelessWidget {
   });
 
   final String name;
+
+  /// In the order they are left out from the end, but for a [GeoFilesNote]: it
+  /// always shows, and the [WholeFact] before it gives way.
   final List<Widget> facts;
 
   /// A long provider name can run while either of the pool actions has focus.
@@ -77,6 +84,8 @@ class PoolPaneHead extends StatelessWidget {
       ),
     );
 
+    final note = facts.whereType<GeoFilesNote>().firstOrNull;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,33 +98,82 @@ class PoolPaneHead extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [Expanded(child: nameLine), beside!],
           ),
-        // A fact that does not fit wraps to a line the clip hides, so what is
-        // left out is the end of the line, as K4's bar shortens. A whole fact
-        // too wide for the column is dropped before it takes a slot: a slot
-        // left empty would still take the spacing, and the next fact, the
-        // first one shown, would start `spacing-lg` in.
-        ClipRect(
-          child: SizedBox(
-            height: factLine,
-            child: LayoutBuilder(
-              builder:
-                  (context, constraints) => Wrap(
-                    spacing: metrics.spacingLg,
-                    runSpacing: factLine,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      for (final fact in facts)
-                        if (fact is! WholeFact ||
-                            fact.widthOf(context) <= constraints.maxWidth)
-                          fact,
-                    ],
-                  ),
+        if (note != null)
+          _FactsWithNote(
+            traffic: facts.whereType<WholeFact>().firstOrNull,
+            note: note,
+            lineHeight: factLine,
+          )
+        else
+          // A fact that does not fit wraps to a line the clip hides, so what is
+          // left out is the end of the line, as K4's bar shortens. A whole fact
+          // too wide for the column is dropped before it takes a slot: a slot
+          // left empty would still take the spacing, and the next fact, the
+          // first one shown, would start `spacing-lg` in.
+          ClipRect(
+            child: SizedBox(
+              height: factLine,
+              child: LayoutBuilder(
+                builder:
+                    (context, constraints) => Wrap(
+                      spacing: metrics.spacingLg,
+                      runSpacing: factLine,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        for (final fact in facts)
+                          if (fact is! WholeFact ||
+                              fact.widthOf(context) <= constraints.maxWidth)
+                            fact,
+                      ],
+                    ),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
+}
+
+/// The [traffic] and the [note] on the head's one line of facts: the traffic is
+/// drawn shorter, then not at all, and only a note longer than the line itself
+/// takes a second one.
+class _FactsWithNote extends StatelessWidget {
+  const _FactsWithNote({
+    required this.traffic,
+    required this.note,
+    required this.lineHeight,
+  });
+
+  final WholeFact? traffic;
+  final GeoFilesNote note;
+  final double lineHeight;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final gap = context.tokens.metrics.spacingLg;
+      final room = constraints.maxWidth - gap - note.widthOf(context);
+      final shown =
+          [
+            traffic,
+            traffic?.shorter,
+          ].nonNulls.where((fact) => fact.widthOf(context) <= room).firstOrNull;
+      if (shown == null) {
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: lineHeight),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: note,
+          ),
+        );
+      }
+      return SizedBox(
+        height: lineHeight,
+        child: Row(spacing: gap, children: [shown, note]),
+      );
+    },
+  );
 }
 
 /// The head's name: two lines, and past them the second line is a running text

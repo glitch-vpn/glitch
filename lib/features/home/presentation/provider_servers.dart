@@ -35,6 +35,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 import '../application/live_node.dart';
+import '../application/provider_geo_files.dart';
 import '../application/subscription_status.dart';
 import 'connect_press.dart';
 import 'country_server_list.dart';
@@ -651,6 +652,10 @@ class ProviderPaneHead extends ConsumerWidget {
       everyServerCount: model.allServers.length,
       now: now,
       updating: updating,
+      geoFiles:
+          provider == null
+              ? null
+              : ref.watch(providerGeoFilesProvider(provider.id)),
     );
     final menu = model.open?.menuItems;
     final labelled = actions == PaneActions.labelled;

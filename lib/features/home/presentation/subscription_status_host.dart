@@ -8,16 +8,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
 import '../../../core/l10n/failure_text.dart';
+import '../../../core/l10n/provider_name.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/geo_files_note.dart';
 import '../../../core/ui/subscription_status_bar.dart';
+import '../../../data/data_providers.dart';
 import '../../../data/repositories/active_connection.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
+import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
+import '../application/provider_geo_files.dart';
 import '../application/subscription_status.dart';
+import 'open_provider_tile.dart';
+import 'server_actions.dart';
 
 /// What K4 draws of the status bar's subscription in the form of [mode]'s
 /// deadline slot; null when no subscription speaks.
@@ -36,13 +44,50 @@ SubscriptionStatus? watchSubscriptionStatus(
   );
 }
 
-/// K4's status of the subscription in use, in the form [mode] draws. Draws
-/// nothing while no subscription exists. The desktop form leads with the live
+/// K4's note of the geo files of the provider in use, with Refresh; null when
+/// they are there.
+GeoFilesNote? watchGeoFilesInUse(WidgetRef ref, BuildContext context) {
+  final inUse = ref.watch(geoFilesInUseProvider);
+  if (inUse == null) return null;
+  final (:provider, :amongSeveral, :wait) = inUse;
+  return GeoFilesNote(
+    wait: wait,
+    providerName:
+        amongSeveral ? providerDisplayName(context.t, provider) : null,
+    onRefresh: () => refreshProvider(context, ref, provider.id),
+  );
+}
+
+/// Whether Home with Play has the provider in use open, whose own head then
+/// carries its note.
+bool _openHeadCarriesNote(WidgetRef ref) {
+  final inUse = ref.watch(geoFilesInUseProvider);
+  final opened = ref.watch(openProviderTileProvider);
+  final home = HomeState(
+    selection: ref.watch(
+      homeControllerProvider.select((home) => home.selection),
+    ),
+  );
+  final groups = ref.watch(serverGroupsProvider()).value ?? const [];
+  final open = opened ?? groups.where(home.choiceIsIn).firstOrNull?.key;
+  return inUse != null && open == ProviderGroupKey(inUse.provider.id);
+}
+
+/// K4's status of the subscription in use, in the form [mode] draws, with the
+/// note of its geo files. Draws nothing while no subscription exists. The desktop form leads with the live
 /// session and opens its Details over the content above it.
 class SubscriptionStatusHost extends ConsumerStatefulWidget {
-  const SubscriptionStatusHost({required this.mode, super.key});
+  const SubscriptionStatusHost({
+    required this.mode,
+    this.underProviderHead = false,
+    super.key,
+  });
 
   final ShellMode mode;
+
+  /// The page over the bar is Home with Play, whose open provider says the note
+  /// in its own head: the bar says it while another provider is open.
+  final bool underProviderHead;
 
   @override
   ConsumerState<SubscriptionStatusHost> createState() =>
@@ -65,9 +110,16 @@ class _SubscriptionStatusHostState
     final status = watchSubscriptionStatus(ref, context, widget.mode);
     if (status == null) return const SizedBox.shrink();
 
-    final desktopScope = widget.mode.isDesktopScope;
-    if (!desktopScope) {
-      return SubscriptionStatusBar(mode: widget.mode, status: status);
+    final geoFiles =
+        widget.underProviderHead && _openHeadCarriesNote(ref)
+            ? null
+            : watchGeoFilesInUse(ref, context);
+    if (!widget.mode.isDesktopScope) {
+      return SubscriptionStatusBar(
+        mode: widget.mode,
+        status: status,
+        geoFiles: geoFiles,
+      );
     }
 
     final connected = ref.watch(reportedConnectedProvider);
@@ -103,6 +155,7 @@ class _SubscriptionStatusHostState
                 child: SubscriptionStatusBar(
                   mode: widget.mode,
                   status: status,
+                  geoFiles: geoFiles,
                   sessionDuration:
                       stats == null ? null : formatDuration(stats.durationMs),
                   sessionHeld: ref.watch(linkLostProvider),

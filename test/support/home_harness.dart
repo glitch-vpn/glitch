@@ -17,6 +17,7 @@ import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/table_column_widths.dart';
@@ -27,6 +28,7 @@ import 'package:glitch/features/notifications/application/notices.dart';
 
 import 'fake_vpn_service.dart';
 import 'fixtures.dart' as fixtures;
+import 'geo_downloads.dart';
 import 'pump_screen.dart';
 
 /// Closed with the test, so no drift query stream outlives the tree it was
@@ -64,6 +66,9 @@ List<Override> homeOverrides({
   /// Preferences that change as the test writes them, in place of the fixed
   /// [preferences].
   Stream<AppPreferences>? preferencesStream,
+
+  /// What rules wait for a geo file: none, where left out.
+  Override? geoFileWaits,
 }) => [
   appDatabaseProvider.overrideWithValue(db ?? inMemoryStore()),
   vpnServiceProvider.overrideWithValue(vpn),
@@ -82,6 +87,7 @@ List<Override> homeOverrides({
   configGroupsProvider.overrideWith(
     (ref) => groupsStream ?? Stream.value(groups),
   ),
+  geoFileWaits ?? geoFileWaitsOverride(const [], GeoDownloads()),
   subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
   noticeItemsProvider.overrideWith(
     (ref) => noticesStream ?? Stream.value(notices),
@@ -129,9 +135,13 @@ Future<void> pumpHome(
 
 /// A home controller that counts the refreshes and ping runs asked of it, and
 /// answers with the counts a test sets. [refreshing] and [pingingEvery] start
-/// it with those runs already open.
+/// it with those runs already open, [selection] with that choice made.
 class CountingRefresh extends HomeController {
-  CountingRefresh({this.refreshing = const {}, this.pingingEvery = false});
+  CountingRefresh({
+    this.refreshing = const {},
+    this.pingingEvery = false,
+    this.selection,
+  });
 
   static final refreshed = <int>[];
   static var refreshedEvery = 0;
@@ -149,12 +159,14 @@ class CountingRefresh extends HomeController {
 
   final Set<int> refreshing;
   final bool pingingEvery;
+  final ServerSelection? selection;
 
   @override
   HomeState build() =>
-      refreshing.isEmpty && !pingingEvery
+      refreshing.isEmpty && !pingingEvery && selection == null
           ? super.build()
           : HomeState(
+            selection: selection,
             refreshing: refreshing,
             pingingEveryProvider: pingingEvery,
           );

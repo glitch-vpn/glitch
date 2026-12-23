@@ -99,6 +99,7 @@ Future<FakeVpnService> pumpTabletHome(
   int? liveServerId,
   Size? size,
   AppDatabase? db,
+  Override? geoFileWaits,
   List<Override> extraOverrides = const [],
   AppPreferences? preferences,
 }) => pumpHomeOver(
@@ -114,6 +115,7 @@ Future<FakeVpnService> pumpTabletHome(
   phase: phase,
   liveServerId: liveServerId,
   db: db,
+  geoFileWaits: geoFileWaits,
   extraOverrides: extraOverrides,
   preferences: preferences,
   root: betweenTabletBars(tabletShell(unread: unread), keyboard: keyboard),

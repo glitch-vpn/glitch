@@ -201,6 +201,10 @@ areas:
       - test/features/home/subscription_summary_test.dart
       - test/features/home/every_provider_actions_test.dart
       - test/features/home/subscription_status_host_test.dart
+      - lib/core/ui/geo_files_note.dart
+      - test/features/home/provider_geo_files_test.dart
+      - test/golden/provider_geo_files_golden_test.dart
+      - test/golden/goldens/provider_geo_files_*
       - test/golden/server_selection_golden_test.dart
       - test/golden/goldens/server_selection_*
       - test/golden/server_favourites_golden_test.dart
@@ -237,7 +241,7 @@ areas:
       - flutter test test/features/home test/app/receive_from_tv_test.dart
       - flutter test test/golden/home_kill_switch_windows_golden_test.dart
       - flutter test test/golden/proxy_session_golden_test.dart
-      - flutter test test/golden/home_golden_test.dart test/golden/receive_from_tv_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/send_to_tv_golden_test.dart test/golden/send_to_tv_phone_golden_test.dart test/golden/send_to_tv_from_options_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/server_favourites_golden_test.dart test/golden/edit_config_golden_test.dart test/golden/share_server_golden_test.dart test/golden/subscription_details_golden_test.dart test/golden/subscription_move_golden_test.dart test/golden/select_server_golden_test.dart test/golden/advanced_home_golden_test.dart test/golden/reduce_motion_home_golden_test.dart test/golden/play_home_golden_test.dart test/golden/link_lost_home_golden_test.dart
+      - flutter test test/golden/home_golden_test.dart test/golden/receive_from_tv_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/send_to_tv_golden_test.dart test/golden/send_to_tv_phone_golden_test.dart test/golden/send_to_tv_from_options_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/server_favourites_golden_test.dart test/golden/edit_config_golden_test.dart test/golden/share_server_golden_test.dart test/golden/subscription_details_golden_test.dart test/golden/subscription_move_golden_test.dart test/golden/select_server_golden_test.dart test/golden/advanced_home_golden_test.dart test/golden/reduce_motion_home_golden_test.dart test/golden/play_home_golden_test.dart test/golden/link_lost_home_golden_test.dart test/golden/provider_geo_files_golden_test.dart
     checks: [AF-01/shells, AF-06, AF-07, AF-10/send, AF-10/link]
     checklists: [UC-02, UC-06]
 
