@@ -137,10 +137,14 @@ class PlayHomeDesktop extends ConsumerWidget {
                                 query: query,
                                 model: model,
                                 handlers: handlers.copyWith(
-                                  pickServer: (server, listed) async {
-                                    await handlers.pickServer(server, listed);
-                                    openProvider(listed);
-                                  },
+                                  pickServer:
+                                      (server, listed, {onPicked}) =>
+                                          handlers.pickServer(
+                                            server,
+                                            listed,
+                                            onPicked:
+                                                () => openProvider(listed),
+                                          ),
                                 ),
                                 rankedByPing: rankedByPing,
                               )

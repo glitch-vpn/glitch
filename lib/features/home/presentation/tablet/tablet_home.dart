@@ -273,12 +273,15 @@ class _Pane extends ConsumerWidget {
                     query: query,
                     model: model,
                     handlers: handlers.copyWith(
-                      pickServer: (server, listed) async {
-                        await handlers.pickServer(server, listed);
-                        ref
-                            .read(openProviderTileProvider.notifier)
-                            .open(listed);
-                      },
+                      pickServer:
+                          (server, listed, {onPicked}) => handlers.pickServer(
+                            server,
+                            listed,
+                            onPicked:
+                                () => ref
+                                    .read(openProviderTileProvider.notifier)
+                                    .open(listed),
+                          ),
                     ),
                     rankedByPing: rankedByPing,
                     bottomRoom: covered,

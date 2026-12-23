@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,8 +20,12 @@ import 'package:glitch/features/home/presentation/tablet/tablet_country_column.d
 import 'package:glitch/features/home/presentation/tablet/tablet_home.dart';
 import 'package:glitch/features/home/presentation/tablet/tablet_shelf.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show GlitchVpnCore;
 
+import '../../../support/home_harness.dart';
+import '../../../support/link_verdicts.dart';
 import '../../../support/pump_screen.dart';
+import '../../../support/seed_servers.dart';
 import '../../../support/tablet_harness.dart';
 import '../../../support/tv_harness.dart';
 
@@ -106,6 +112,60 @@ void main() {
       isA<GroupKey>(),
     );
     expect(find.text('Office'), findsOne);
+  });
+
+  testWidgets('the pick opens its provider while the switch of server is '
+      'still under way, and its end moves nothing', (tester) async {
+    GlitchVpnCore.debugCheckLinksJsonProvider = stubCheckLinksJson(
+      (link, _) => defaultStubVerdict(link),
+    );
+    addTearDown(() => GlitchVpnCore.debugCheckLinksJsonProvider = null);
+    final store = inMemoryStore();
+    await seedServers(store, 1, [('Cabin', null)]);
+    final vpn = await pumpTabletHome(
+      tester,
+      connected: true,
+      db: store,
+      groups: await ownServerGroups(store),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TabletHome)),
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TabletShelf),
+        matching: find.text(_labels.auto.title),
+      ),
+    );
+    await pumpFrames(tester);
+    await _type(tester, 'cabin');
+    final switching = vpn.replacedStopGate = Completer<void>();
+
+    await tester.tap(find.text('Cabin'));
+    await pumpFrames(tester);
+
+    // The store answers the pick off the test's clock.
+    for (var i = 0; i < 20; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    expect(vpn.replacements, hasLength(1));
+    expect(container.read(openProviderTileProvider), isA<GroupKey>());
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TabletShelf),
+        matching: find.text('Example VPN'),
+      ),
+    );
+    await pumpFrames(tester);
+    final chosen = container.read(openProviderTileProvider);
+
+    switching.complete();
+    await pumpFrames(tester);
+
+    expect(container.read(openProviderTileProvider), chosen);
   });
 
   testWidgets('a provider with no server has no search', (tester) async {
