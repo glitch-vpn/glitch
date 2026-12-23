@@ -199,6 +199,7 @@ Future<FakeVpnService> pumpHomeOver(
   Size? size,
   double scale = 1,
   AppPreferences? preferences,
+  Override? geoFileWaits,
 }) async {
   final service = vpn ?? FakeVpnService();
   final shown = groups ?? homeGroups();
@@ -231,6 +232,7 @@ Future<FakeVpnService> pumpHomeOver(
         subscriptions: subscriptions ?? homeSubscriptions(),
         noticesStream: noticesStream,
         preferences: preferences,
+        geoFileWaits: geoFileWaits,
       ),
       statusBarMomentProvider.overrideWithValue(tvMoment),
       if (selection != null)

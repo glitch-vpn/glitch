@@ -291,7 +291,8 @@
     "expiresOn": "$date 到期",
     "refill": "$date 重置",
     "resetsOn": "重置于：$date",
-    "updatedAt": "更新于 $date"
+    "updatedAt": "更新于 $date",
+    "geoFilesNotDownloaded": "尚未下载"
   },
   "serverSelection": {
     "favourites": "收藏",

@@ -291,7 +291,8 @@
     "expiresOn": "$date tarihinde bitiyor",
     "refill": "sıfırlanma: $date",
     "resetsOn": "sıfırlanma: $date",
-    "updatedAt": "$date tarihinde güncellendi"
+    "updatedAt": "$date tarihinde güncellendi",
+    "geoFilesNotDownloaded": "Henüz indirilmedi"
   },
   "serverSelection": {
     "favourites": "Favoriler",

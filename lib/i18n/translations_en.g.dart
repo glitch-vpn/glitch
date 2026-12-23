@@ -749,6 +749,9 @@ class Translations$subscription$en {
 
 	/// en: 'Updated at $date'
 	String updatedAt({required Object date}) => 'Updated at ${date}';
+
+	/// en: 'Not downloaded yet'
+	String get geoFilesNotDownloaded => 'Not downloaded yet';
 }
 
 // Path: serverSelection
@@ -4683,6 +4686,7 @@ extension on Translations {
 			'subscription.refill' => ({required Object date}) => 'refill ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'resets on: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Updated at ${date}',
+			'subscription.geoFilesNotDownloaded' => 'Not downloaded yet',
 			'serverSelection.favourites' => 'Favourites',
 			'serverSelection.noResults' => 'No servers found',
 			'serverSelection.serverMenu.addFavourite' => 'Add to favourites',
@@ -4974,9 +4978,9 @@ extension on Translations {
 			'settings.autostart.batteryUsage.title' => 'Battery usage',
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
-			'settings.autostart.batteryUsage.restricted' => 'Restricted',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.restricted' => 'Restricted',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Can\'t be checked',
 			'settings.autostart.on' => 'On',

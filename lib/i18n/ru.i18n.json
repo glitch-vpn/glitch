@@ -307,7 +307,8 @@
     "expiresOn": "истекает $date",
     "refill": "сброс $date",
     "resetsOn": "лимит обновится: $date",
-    "updatedAt": "Обновлено $date"
+    "updatedAt": "Обновлено $date",
+    "geoFilesNotDownloaded": "Ещё не загружены"
   },
   "serverSelection": {
     "favourites": "Избранное",

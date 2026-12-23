@@ -418,6 +418,7 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String refill({required Object date}) => '${date} 重置';
 	@override String resetsOn({required Object date}) => '重置于：${date}';
 	@override String updatedAt({required Object date}) => '更新于 ${date}';
+	@override String get geoFilesNotDownloaded => '尚未下载';
 }
 
 // Path: serverSelection
@@ -2845,6 +2846,7 @@ extension on TranslationsZh {
 			'subscription.refill' => ({required Object date}) => '${date} 重置',
 			'subscription.resetsOn' => ({required Object date}) => '重置于：${date}',
 			'subscription.updatedAt' => ({required Object date}) => '更新于 ${date}',
+			'subscription.geoFilesNotDownloaded' => '尚未下载',
 			'serverSelection.favourites' => '收藏',
 			'serverSelection.noResults' => '未找到服务器',
 			'serverSelection.serverMenu.addFavourite' => '添加到收藏',
@@ -3136,9 +3138,9 @@ extension on TranslationsZh {
 			'settings.autostart.batteryUsage.title' => '电池用量',
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '优化',
-			'settings.autostart.batteryUsage.restricted' => '受限',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.restricted' => '受限',
 			'settings.autostart.xiaomiAutostart' => '自启动',
 			'settings.autostart.unreadable' => '无法检查',
 			'settings.autostart.on' => '开启',
