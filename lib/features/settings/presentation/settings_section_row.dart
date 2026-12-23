@@ -24,6 +24,16 @@ String settingsSectionLabel(Translations t, SettingsSection section) {
   };
 }
 
+IconData settingsSectionIcon(AppIcons icons, SettingsSection section) {
+  return switch (section) {
+    SettingsSection.interface => icons.interfaceSection,
+    SettingsSection.connection => icons.connectionMode,
+    SettingsSection.routing => icons.routing,
+    SettingsSection.notifications => icons.notifications,
+    SettingsSection.about => icons.details,
+  };
+}
+
 /// A section's row in the lead: its glyph and its name on one line.
 class SettingsSectionRow extends StatelessWidget {
   const SettingsSectionRow({
@@ -41,16 +51,6 @@ class SettingsSectionRow extends StatelessWidget {
 
   static const _glyphSize = 16.0;
 
-  IconData _glyph(AppIcons icons) {
-    return switch (section) {
-      SettingsSection.interface => icons.interfaceSection,
-      SettingsSection.connection => icons.globe,
-      SettingsSection.routing => icons.routing,
-      SettingsSection.notifications => icons.notifications,
-      SettingsSection.about => icons.details,
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -62,7 +62,11 @@ class SettingsSectionRow extends StatelessWidget {
       child: Row(
         spacing: metrics.spacingSm,
         children: [
-          GlyphSlot(icon: _glyph(tokens.icons), size: _glyphSize, color: tone),
+          GlyphSlot(
+            icon: settingsSectionIcon(tokens.icons, section),
+            size: _glyphSize,
+            color: tone,
+          ),
           Expanded(
             child: Row(
               spacing: metrics.spacingXs,

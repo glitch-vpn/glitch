@@ -394,51 +394,71 @@ void main() {
     expect(container.read(autostartRowFoundProvider).visible, isTrue);
   });
 
-  testWidgets('the link leaves Routing for the found row', (tester) async {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
-    await pumpScreen(
-      tester,
-      const SettingsScreen(),
-      mode: ShellMode.mobile,
-      settle: false,
-      tickersEnabled: true,
-      overrides: [
-        subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
-        configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
-        preferencesProvider.overrideWith(
-          (ref) => Stream.value(preferences(desktopAdvanced: false)),
-        ),
-        appDatabaseProvider.overrideWithValue(db),
-        settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
-        availableEnginesProvider.overrideWith(
-          (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
-        ),
-      ],
-    );
-    await pumpFrames(tester);
-    await tester.scrollUntilVisible(
-      find.text(_words.settings.routing.title),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text(_words.settings.routing.title));
-    await pumpFrames(tester);
-    expect(find.text(_words.settings.title), findsNothing);
+  for (final fromRouting in [false, true]) {
+    testWidgets(
+      'the update link reveals and focuses Start automatically from ${fromRouting ? "Routing" : "the settings list"}',
+      (tester) async {
+        late WidgetRef link;
+        final db = AppDatabase.inMemory();
+        addTearDown(db.close);
+        await pumpScreen(
+          tester,
+          Consumer(
+            builder: (context, ref, _) {
+              link = ref;
+              return const SettingsScreen();
+            },
+          ),
+          mode: ShellMode.mobile,
+          settle: false,
+          tickersEnabled: true,
+          overrides: [
+            subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+            configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
+            preferencesProvider.overrideWith(
+              (ref) => Stream.value(preferences(desktopAdvanced: false)),
+            ),
+            appDatabaseProvider.overrideWithValue(db),
+            settingsRepositoryProvider.overrideWithValue(
+              SettingsRepository(db),
+            ),
+            availableEnginesProvider.overrideWith(
+              (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+            ),
+          ],
+        );
+        await pumpFrames(tester);
+        if (fromRouting) {
+          await tester.tap(find.text(_words.settings.routing.title));
+          await pumpFrames(tester);
+          expect(find.text(_words.settings.title), findsNothing);
+        }
+        openAutostartSetting(link);
+        await pumpFrames(tester);
 
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(SettingsScreen)),
+        expect(find.text(_words.settings.title), findsNothing);
+        expect(find.text(_words.settings.tab.connection), findsOneWidget);
+        expect(
+          find.text(_words.settings.autostart.title).hitTestable(),
+          findsOneWidget,
+        );
+        expect(
+          FocusManager.instance.primaryFocus?.debugLabel,
+          'Start automatically',
+        );
+        expect(link.read(autostartRowFoundProvider).visible, isTrue);
+        await tester.binding.handlePopRoute();
+        await pumpFrames(tester);
+        await tester.tap(find.text(_words.settings.tab.connection));
+        await pumpFrames(tester);
+        expect(link.read(autostartRowFoundProvider).visible, isFalse);
+        expect(
+          FocusManager.instance.primaryFocus?.debugLabel,
+          isNot('Start automatically'),
+        );
+      },
     );
-    container
-        .read(requestedSettingsSectionProvider.notifier)
-        .request(SettingsSection.connection);
-    container.read(autostartRowFoundProvider.notifier).show();
-    await pumpFrames(tester);
-
-    expect(find.text(_words.settings.title), findsOneWidget);
-    expect(find.text(_words.settings.autostart.title), findsOneWidget);
-    expect(container.read(autostartRowFoundProvider).visible, isTrue);
-  });
+  }
 }
 
 class _ReadinessStep extends Notifier<int> {

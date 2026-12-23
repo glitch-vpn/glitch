@@ -479,10 +479,8 @@ void main() {
       // pressable frame with no name.
       if (mode == ShellMode.tablet) _binding.tree.faults.clear();
       await visitor.press(_destination(ShellDestination.settings), 'Settings');
-      if (mode.isWide) {
-        final tab = _labels.settings.tab.connection;
-        await visitor.press(find.text(tab).first, tab);
-      }
+      final tab = _labels.settings.tab.connection;
+      await visitor.press(find.text(tab).first, tab);
       final row = find.byKey(const Key('proxy-row'));
       await tester.scrollUntilVisible(row, 200);
       await pumpFrames(tester);

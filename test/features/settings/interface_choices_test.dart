@@ -93,6 +93,10 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
+    if (mode == ShellMode.mobile) {
+      await tester.tap(find.text(_labels.settings.interfaceSection));
+      await pumpFrames(tester);
+    }
   }
 
   bool inForce(WidgetTester tester, String label) =>

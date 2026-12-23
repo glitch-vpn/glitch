@@ -22,6 +22,7 @@ class SettingToggleRow extends ConsumerWidget {
     required this.label,
     required this.value,
     required this.write,
+    this.focusNode,
     this.description,
     this.descriptionColor,
     this.appliesOnNextConnection = false,
@@ -33,6 +34,7 @@ class SettingToggleRow extends ConsumerWidget {
   final bool value;
   final Future<Result<void, RepositoryFailure>> Function(SettingsRepository)
   write;
+  final FocusNode? focusNode;
   final String? description;
 
   /// A note's own colour, such as `danger`.
@@ -44,6 +46,7 @@ class SettingToggleRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => GlitchSettingsRow(
+    focusNode: focusNode,
     icon: icon,
     label: label,
     description: description,

@@ -10,6 +10,7 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart' show HomeStyle;
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -19,7 +20,7 @@ import '../support/fake_system_consents.dart';
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
 
-// K46's Settings › Notifications: the section on the phone after INTERFACE
+// K46's Settings › Notifications: the section on the phone under the back header
 // with System notifications under it (UM9) and General's on the desktop
 // (US9); the providers' list in its sheet (UM14) and drawer (US10, All
 // providers off). The providers' names are made up.
@@ -59,6 +60,7 @@ List<Override> _overrides(
     }),
   ),
   // Android's verdicts, shown on the phone's System notifications; the desktop has none.
+  if (android) notificationPermissionProvider.overrideWith((ref) async => true),
   systemConsentsProvider.overrideWithValue(
     FakeSystemConsents(
       offersStatusNotification: android,
@@ -105,8 +107,13 @@ void main() {
     await pumpFrames(tester);
   }
 
-  /// Brings the section's overline to the top of the page.
-  Future<void> scrollToSection(WidgetTester tester) async {
+  /// Opens Notifications or scrolls to its overline on desktop.
+  Future<void> showSection(WidgetTester tester, ShellMode mode) async {
+    if (mode == ShellMode.mobile) {
+      await tester.tap(find.text(labels.notificationCentre.title));
+      await pumpFrames(tester);
+      return;
+    }
     final title = find.text(labels.notificationCentre.title.toUpperCase());
     await Scrollable.ensureVisible(tester.element(title.first), alignment: 0);
     await pumpFrames(tester);
@@ -119,7 +126,7 @@ void main() {
       testWidgets('section ${shell.key} ${variant.key}', (tester) async {
         await pumpSettings(tester, shell, variant);
         // The Interface tiles push the section below the frame on the desktop.
-        await scrollToSection(tester);
+        await showSection(tester, shell.value);
 
         await expectLater(
           find.byType(MaterialApp),
@@ -140,7 +147,7 @@ void main() {
           // sheet with it on.
           allProviders: shell.value == ShellMode.mobile,
         );
-        await scrollToSection(tester);
+        await showSection(tester, shell.value);
         await tester.tap(find.text(labels.settings.announcementsSection).first);
         await pumpFrames(tester, frames: 30);
 

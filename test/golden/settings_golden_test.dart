@@ -25,12 +25,14 @@ import 'package:glitch/data/repositories/update_route_resetter.dart';
 import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/settings/presentation/proxy_panel.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show VpnBatteryState, VpnEngine;
 
 import '../support/advanced_routing_host.dart';
 import '../support/copy_button.dart';
@@ -85,7 +87,6 @@ List<Override> _overrides(
   bool? reduceMotionChoice,
   HomeStyle homeStyle = HomeStyle.button,
   ConnectLookChoice? connectLook,
-  FakeSystemConsents? consents,
   ConnectionMode connectionMode = ConnectionMode.vpn,
   ProxySettings proxy = const ProxySettings(),
 }) => [
@@ -95,7 +96,13 @@ List<Override> _overrides(
   systemKillSwitchProvider.overrideWithValue(
     FakeSystemKillSwitch(killSwitchOn),
   ),
-  if (consents != null) systemConsentsProvider.overrideWithValue(consents),
+  if (shell == ShellMode.mobile) ...[
+    systemConsentsProvider.overrideWithValue(FakeSystemConsents()),
+    batteryStateProvider.overrideWith(
+      (ref) async => VpnBatteryState.unrestricted,
+    ),
+    xiaomiAutostartProvider.overrideWith((ref) async => null),
+  ],
   // A drift stream outlives the tree; the section it feeds is not under test.
   subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
   configGroupsProvider.overrideWith((ref) => Stream.value(sampleProviders())),
@@ -174,7 +181,6 @@ void main() {
     HomeStyle? homeStyle,
     ConnectLookChoice? connectLook,
     bool mimic = false,
-    FakeSystemConsents? consents,
     ConnectionMode connectionMode = ConnectionMode.vpn,
     ProxySettings proxy = const ProxySettings(),
     FakeHotspotService? hotspot,
@@ -218,7 +224,6 @@ void main() {
                   ? HomeStyle.table
                   : HomeStyle.button),
           connectLook: connectLook,
-          consents: consents,
           connectionMode: connectionMode,
           proxy: proxy,
         ),
@@ -256,6 +261,34 @@ void main() {
     for (final variant in goldenVariants.entries) {
       final suffix = '${shell.key}_${variant.key}';
 
+      if (shell.value == ShellMode.mobile) {
+        // Design golden: NM1 goldens/settings_home_mobile
+        testWidgets('settings home mobile ${variant.key}', (tester) async {
+          await pumpSettings(tester, shell.value, variant.value);
+          await expectFrame(tester, 'settings_home_$suffix');
+        });
+        // Design golden: NM69 goldens/settings_home_advanced_mobile
+        testWidgets('settings advanced home mobile ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(
+            tester,
+            shell.value,
+            variant.value,
+            advanced: true,
+          );
+          await expectFrame(tester, 'settings_home_advanced_$suffix');
+        });
+        // Design golden: NM2 goldens/settings_connection_mobile
+        testWidgets('settings connection mobile ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(tester, shell.value, variant.value);
+          await tap(tester, _labels.settings.tab.connection);
+          await expectFrame(tester, 'settings_connection_$suffix');
+        });
+      }
+
       // K43's layout with its defaults: NM52 and NS17; the advanced window's
       // is NP37, Advanced settings on, Table chosen and Power Comet.
       // Design golden: NM52 goldens/settings_mobile
@@ -272,6 +305,9 @@ void main() {
           mimic: shell.value == ShellMode.mobile,
         );
 
+        if (shell.value == ShellMode.mobile) {
+          await tap(tester, _labels.settings.interfaceSection);
+        }
         await expectFrame(tester, 'settings_$suffix');
       });
 
@@ -291,6 +327,9 @@ void main() {
             mimic: shell.value == ShellMode.mobile,
           );
 
+          if (shell.value == ShellMode.mobile) {
+            await tap(tester, _labels.settings.interfaceSection);
+          }
           await expectFrame(tester, 'settings_list_$suffix');
         });
       }
@@ -309,6 +348,9 @@ void main() {
             variant.value,
             reduceMotionChoice: true,
           );
+          if (shell.value == ShellMode.mobile) {
+            await tap(tester, _labels.settings.interfaceSection);
+          }
           await tester.ensureVisible(
             find.text(_labels.settings.reduceMotion.title),
           );
@@ -386,6 +428,7 @@ void main() {
           ) async {
             await pumpSettings(tester, shell.value, variant.value);
 
+            await tap(tester, _labels.settings.interfaceSection);
             await tap(tester, row);
 
             await expectLater(
@@ -417,6 +460,7 @@ void main() {
             tester,
           ) async {
             await pumpSettings(tester, shell.value, variant.value, mimic: true);
+            await tap(tester, _labels.settings.interfaceSection);
             await tester.ensureVisible(find.text(row));
             await pumpFrames(tester);
 
@@ -467,6 +511,7 @@ void main() {
             variant.value,
             advanced: true,
           );
+          await tap(tester, _labels.settings.tab.connection);
           await tester.ensureVisible(find.text(_labels.settings.updates.title));
           await pumpFrames(tester);
 
@@ -489,6 +534,7 @@ void main() {
               advanced: true,
               linkedEngines: linked,
             );
+            await tap(tester, _labels.settings.tab.connection);
             await tester.ensureVisible(
               find.text(_labels.settings.engine.title),
             );
@@ -521,6 +567,9 @@ void main() {
             variant.value,
             advanced: true,
           );
+          if (shell.value == ShellMode.mobile) {
+            await tap(tester, _labels.settings.tab.connection);
+          }
           await tester.ensureVisible(find.text(title));
           await pumpFrames(tester);
           await tap(tester, title);
@@ -611,7 +660,8 @@ void main() {
       }
 
       if (shell.value == ShellMode.mobile) {
-        // NM33's row with lockdown on, and the row where the system does not say.
+        // Design golden: NM33 goldens/settings_kill_switch_on_mobile
+        // Design golden: NM62 goldens/settings_kill_switch_unread_mobile
         for (final (name, on) in [('on', true), ('unread', null)]) {
           testWidgets('settings kill switch $name ${variant.key}', (
             tester,
@@ -620,14 +670,14 @@ void main() {
               tester,
               shell.value,
               variant.value,
+              advanced: on == true,
               killSwitchOn: on,
             );
-            await tester.scrollUntilVisible(
-              find.text(_labels.settings.killSwitch.title),
-              200,
-              scrollable: find.byType(Scrollable).first,
+            await tap(tester, _labels.settings.tab.connection);
+            expect(
+              find.text(_labels.settings.killSwitch.title).hitTestable(),
+              findsOneWidget,
             );
-            await pumpFrames(tester);
 
             await expectLater(
               find.byType(MaterialApp),
@@ -657,6 +707,7 @@ void main() {
                       : null,
             );
 
+            await tap(tester, _labels.settings.tab.connection);
             final row = find.text(_labels.settings.updates.title);
             await tester.scrollUntilVisible(
               row,
@@ -688,6 +739,7 @@ void main() {
             updateServer: const SelectedServer(101),
           );
 
+          await tap(tester, _labels.settings.tab.connection);
           final row = find.text(_labels.settings.updates.title);
           await tester.scrollUntilVisible(
             row,
@@ -733,6 +785,7 @@ void main() {
                       : null,
               resets: resets.stream,
             );
+            await tap(tester, _labels.settings.tab.connection);
             await tester.scrollUntilVisible(
               find.text(_labels.settings.updates.title),
               200,
@@ -762,6 +815,7 @@ void main() {
             advanced: true,
           );
 
+          await tap(tester, _labels.settings.tab.connection);
           final row = find.text(_labels.settings.tlsFingerprint.title);
           await tester.scrollUntilVisible(
             row,
@@ -782,14 +836,6 @@ void main() {
         testWidgets('settings routing screen ${variant.key}', (tester) async {
           await pumpSettings(tester, shell.value, variant.value);
 
-          // The Notifications section pushes the row below the fold: the page's
-          // own scrollable brings it in, since a tap outside the view misses.
-          await tester.scrollUntilVisible(
-            find.text(_labels.settings.routing.title),
-            200,
-            scrollable: find.byType(Scrollable).first,
-          );
-          await pumpFrames(tester);
           await tap(tester, _labels.settings.routing.title);
 
           await expectFrame(tester, 'settings_routing_screen_$suffix');
@@ -804,14 +850,8 @@ void main() {
     password: 'Xr7pQ2vLm9KdT4wz',
   );
 
-  Future<void> openConnection(WidgetTester tester, ShellMode mode) async {
-    if (mode.isDesktopScope) {
-      await tap(tester, _labels.settings.tab.connection);
-      return;
-    }
-    await tester.scrollUntilVisible(find.text(_labels.proxy.mode.title), 200);
-    await pumpFrames(tester);
-  }
+  Future<void> openConnection(WidgetTester tester) =>
+      tap(tester, _labels.settings.tab.connection);
 
   /// The kill switch's service is installed, so its row can stand.
   WindowsKillSwitchState killSwitch({required bool on}) =>
@@ -874,7 +914,7 @@ void main() {
           hotspot: FakeHotspotService.supported(),
           windowsKillSwitch: killSwitch(on: killSwitchOn),
         );
-        await openConnection(tester, shell);
+        await openConnection(tester);
         await expectFrame(tester, '${name}_${variant.key}');
       });
     }
@@ -890,7 +930,7 @@ void main() {
         proxy: sampleProxy,
         hotspot: FakeHotspotService.supported(),
       );
-      await openConnection(tester, ShellMode.desktopSimple);
+      await openConnection(tester);
       await openProxy(tester);
       await tester.tap(findIconButton(_labels.accessibility.copy).first);
       await pumpFrames(tester);
@@ -911,7 +951,7 @@ void main() {
         hotspot: FakeHotspotService.supported(),
         portTaken: true,
       );
-      await openConnection(tester, ShellMode.desktopSimple);
+      await openConnection(tester);
       await openProxy(tester);
       await expectOverlay(
         tester,
@@ -929,7 +969,7 @@ void main() {
         proxy: sampleProxy,
         hotspot: FakeHotspotService.supported(),
       );
-      await openConnection(tester, ShellMode.desktopSimple);
+      await openConnection(tester);
       await openProxy(tester);
       await tester.enterText(
         find.byKey(const Key('proxy-password-field')),
@@ -954,7 +994,7 @@ void main() {
         proxy: sampleProxy,
         hotspot: FakeHotspotService.supported(),
       );
-      await openConnection(tester, ShellMode.desktopAdvanced);
+      await openConnection(tester);
       await openProxy(tester);
       await expectOverlay(
         tester,
@@ -971,7 +1011,7 @@ void main() {
         connectionMode: ConnectionMode.proxy,
         proxy: sampleProxy,
       );
-      await openConnection(tester, ShellMode.mobile);
+      await openConnection(tester);
       await expectFrame(tester, 'settings_mode_proxy_mobile_${variant.key}');
     });
 
@@ -985,7 +1025,7 @@ void main() {
         connectionMode: ConnectionMode.proxy,
         proxy: sampleProxy,
       );
-      await openConnection(tester, ShellMode.mobile);
+      await openConnection(tester);
       await openProxy(tester);
       await tester.tap(findIconButton(_labels.accessibility.copy).last);
       await pumpFrames(tester);
@@ -1001,7 +1041,7 @@ void main() {
         connectionMode: ConnectionMode.proxy,
         proxy: sampleProxy,
       );
-      await openConnection(tester, ShellMode.mobile);
+      await openConnection(tester);
       await openProxy(tester);
       await tester.tap(find.byKey(const Key('proxy-auth')));
       await pumpFrames(tester);
@@ -1021,7 +1061,7 @@ void main() {
         proxy: sampleProxy,
         portTaken: true,
       );
-      await openConnection(tester, ShellMode.mobile);
+      await openConnection(tester);
       await openProxy(tester);
       await expectOverlay(
         tester,
@@ -1038,7 +1078,7 @@ void main() {
         connectionMode: ConnectionMode.proxy,
         proxy: sampleProxy,
       );
-      await openConnection(tester, ShellMode.mobile);
+      await openConnection(tester);
       await openProxy(tester);
       await tester.enterText(
         find.byKey(const Key('proxy-password-field')),
@@ -1063,7 +1103,7 @@ void main() {
         proxy: sampleProxy,
         killSwitchOn: true,
       );
-      await openConnection(tester, ShellMode.mobile);
+      await openConnection(tester);
       await expectFrame(
         tester,
         'settings_proxy_lockdown_mobile_${variant.key}',

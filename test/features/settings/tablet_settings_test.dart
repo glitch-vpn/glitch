@@ -83,40 +83,37 @@ void main() {
     expect(find.byType(InterfaceBlock), findsNothing);
   });
 
-  testWidgets(
-    'the phone opening Routing asks for it, and back asks for the first',
-    (tester) async {
-      await pumpScreen(
-        tester,
-        const SettingsScreen(),
-        overrides: [
-          subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
-          preferencesProvider.overrideWith(
-            (ref) => Stream.value(preferences()),
-          ),
-        ],
-        settle: false,
-        tickersEnabled: true,
-      );
-      await pumpFrames(tester);
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(SettingsScreen)),
-      );
-      SettingsSection asked() =>
-          container.read(requestedSettingsSectionProvider);
+  testWidgets('the phone opens Routing and Back returns to the list', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const SettingsScreen(),
+      overrides: [
+        subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+        preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
+      ],
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SettingsScreen)),
+    );
+    SettingsSection? asked() =>
+        container.read(requestedSettingsSectionProvider);
 
-      // The General section pushes the Routing row below the first screen.
-      await tester.ensureVisible(find.text(_labels.settings.routing.title));
-      await pumpFrames(tester);
-      await tester.tap(find.text(_labels.settings.routing.title));
-      await pumpFrames(tester);
-      expect(asked(), SettingsSection.routing);
+    expect(asked(), isNull);
+    await tester.ensureVisible(find.text(_labels.settings.routing.title));
+    await pumpFrames(tester);
+    await tester.tap(find.text(_labels.settings.routing.title));
+    await pumpFrames(tester);
+    expect(asked(), SettingsSection.routing);
 
-      await tester.tap(find.bySemanticsLabel(_labels.accessibility.back));
-      await pumpFrames(tester);
-      expect(asked(), SettingsSection.interface);
-    },
-  );
+    await tester.tap(find.bySemanticsLabel(_labels.accessibility.back));
+    await pumpFrames(tester);
+    expect(asked(), isNull);
+  });
 
   testWidgets('Notifications is a section with its block and the channels', (
     tester,

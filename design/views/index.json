@@ -1777,6 +1777,13 @@
         "light": "test/golden/goldens/autostart_gm7_light.png"
       }
     },
+    "GM8": {
+      "status": "built test/golden/goldens/autostart_gm8_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/autostart_gm8_dark.png",
+        "light": "test/golden/goldens/autostart_gm8_light.png"
+      }
+    },
     "HP1": {
       "status": "built test/golden/goldens/hotspot_running_advanced_dark.png",
       "images": {
@@ -2225,6 +2232,13 @@
         "light": "test/golden/goldens/play_home_ls9_light.png"
       }
     },
+    "NM1": {
+      "status": "built test/golden/goldens/settings_home_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_home_mobile_dark.png",
+        "light": "test/golden/goldens/settings_home_mobile_light.png"
+      }
+    },
     "NM10": {
       "status": "built test/golden/goldens/routing_advanced_dns_mobile_dark.png",
       "images": {
@@ -2265,6 +2279,13 @@
       "images": {
         "dark": "test/golden/goldens/settings_updates_sheet_server_mobile_dark.png",
         "light": "test/golden/goldens/settings_updates_sheet_server_mobile_light.png"
+      }
+    },
+    "NM2": {
+      "status": "built test/golden/goldens/settings_connection_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_connection_mobile_dark.png",
+        "light": "test/golden/goldens/settings_connection_mobile_light.png"
       }
     },
     "NM20": {
@@ -2321,6 +2342,13 @@
       "images": {
         "dark": "test/golden/goldens/route_to_chain_mobile_dark.png",
         "light": "test/golden/goldens/route_to_chain_mobile_light.png"
+      }
+    },
+    "NM33": {
+      "status": "built test/golden/goldens/settings_kill_switch_on_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_kill_switch_on_mobile_dark.png",
+        "light": "test/golden/goldens/settings_kill_switch_on_mobile_light.png"
       }
     },
     "NM36": {
@@ -2498,6 +2526,13 @@
         "light": "test/golden/goldens/settings_mimic_confirm_mobile_light.png"
       }
     },
+    "NM62": {
+      "status": "built test/golden/goldens/settings_kill_switch_unread_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_kill_switch_unread_mobile_dark.png",
+        "light": "test/golden/goldens/settings_kill_switch_unread_mobile_light.png"
+      }
+    },
     "NM63": {
       "status": "built test/golden/goldens/settings_proxy_port_taken_mobile_dark.png",
       "images": {
@@ -2517,6 +2552,13 @@
       "images": {
         "dark": "test/golden/goldens/settings_proxy_characters_mobile_dark.png",
         "light": "test/golden/goldens/settings_proxy_characters_mobile_light.png"
+      }
+    },
+    "NM69": {
+      "status": "built test/golden/goldens/settings_home_advanced_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_home_advanced_mobile_dark.png",
+        "light": "test/golden/goldens/settings_home_advanced_mobile_light.png"
       }
     },
     "NM8": {

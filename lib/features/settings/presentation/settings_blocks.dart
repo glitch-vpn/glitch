@@ -9,6 +9,7 @@ import '../../../app/home_style.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/launcher_identity.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_leaving_row.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -29,21 +30,41 @@ import 'settings_mimic.dart';
 import 'share_hwid_row.dart';
 import 'updates_panel.dart';
 
-/// K43's General block: the Advanced settings switch alone, ahead of Interface
-/// on the phone and the tablet.
-class GeneralBlock extends StatelessWidget {
-  const GeneralBlock({required this.advanced, super.key});
+/// The phone keeps Language on the list. The tablet groups it with Interface.
+class GeneralBlock extends ConsumerWidget {
+  const GeneralBlock({required this.advanced, this.advancedFocus, super.key});
+
+  final FocusNode? advancedFocus;
 
   final bool advanced;
 
   @override
-  Widget build(BuildContext context) =>
-      GlitchSettingsGroup(children: [AdvancedSettingsRow(advanced: advanced)]);
+  Widget build(BuildContext context, WidgetRef ref) => GlitchSettingsGroup(
+    children: [
+      if (context.shellMode == ShellMode.mobile) _languageRow(context, ref),
+      AdvancedSettingsRow(advanced: advanced, focusNode: advancedFocus),
+    ],
+  );
 }
+
+GlitchSettingsRow _languageRow(BuildContext context, WidgetRef ref) =>
+    GlitchSettingsRow(
+      icon: context.tokens.icons.language,
+      label: context.t.settings.language.title,
+      value: endonym(context.t, TranslationProvider.of(context).locale),
+      trail: GlitchRowTrail.link,
+      onTap: () => showLanguagePanel(context, ref),
+    );
 
 /// K43's Advanced settings: the usage mode as a switch.
 class AdvancedSettingsRow extends StatelessWidget {
-  const AdvancedSettingsRow({required this.advanced, super.key});
+  const AdvancedSettingsRow({
+    required this.advanced,
+    this.focusNode,
+    super.key,
+  });
+
+  final FocusNode? focusNode;
 
   final bool advanced;
 
@@ -51,6 +72,7 @@ class AdvancedSettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final labels = context.t.settings.advancedSettings;
     return SettingToggleRow(
+      focusNode: focusNode,
       icon: context.tokens.icons.mode,
       label: labels.title,
       description: labels.description,
@@ -81,18 +103,11 @@ class InterfaceBlock extends ConsumerWidget {
     final translations = context.t;
     final labels = translations.settings;
     final icons = tokens.icons;
-    final locale = TranslationProvider.of(context).locale;
 
     return GlitchSettingsGroup(
       children: [
         ...homeStyleRows(ref.watch(homeStyleProvider)),
-        GlitchSettingsRow(
-          icon: icons.language,
-          label: labels.language.title,
-          value: endonym(translations, locale),
-          trail: GlitchRowTrail.link,
-          onTap: () => showLanguagePanel(context, ref),
-        ),
+        if (context.shellMode != ShellMode.mobile) _languageRow(context, ref),
         GlitchSettingsRow(
           icon: icons.themeDark,
           label: labels.theme.title,

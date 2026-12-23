@@ -2,19 +2,23 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:ui' show Tristate;
+import 'dart:ui' show Size, Tristate;
 
-import 'package:flutter/widgets.dart' show Scrollable;
+import 'package:flutter/widgets.dart' show Focus, Scrollable;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_pushed_screen.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
+import 'package:glitch/features/settings/application/standard_routing.dart';
+import 'package:glitch/features/settings/presentation/notifications_section.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
@@ -195,6 +199,130 @@ void main() {
     expect(row.engineMode, EngineMode.xray);
   });
 
+  for (final advanced in [false, true]) {
+    testWidgets(
+      'the phone lists four sections in order (advanced: $advanced)',
+      (tester) async {
+        await pumpSettings(tester, ShellMode.mobile, advanced: advanced);
+        final labels = _labels.settings;
+        final links = [
+          labels.interfaceSection,
+          _labels.notificationCentre.title,
+          labels.tab.connection,
+          labels.routing.title,
+        ];
+        final positions = [
+          for (final title in [
+            labels.language.title,
+            labels.advancedSettings.title,
+            ...links,
+          ])
+            tester.getTopLeft(find.text(title).hitTestable()).dy,
+        ];
+        expect(positions, orderedEquals([...positions]..sort()));
+        expect(find.text(labels.theme.title), findsNothing);
+        expect(find.text(_labels.proxy.mode.title), findsNothing);
+        expect(find.byType(NotificationsBlock), findsNothing);
+        for (final title in links) {
+          await tester.tap(find.text(title));
+          await pumpFrames(tester);
+          expect(
+            find.widgetWithText(GlitchPushedScreen, title),
+            findsOneWidget,
+          );
+          expect(find.text(labels.language.title), findsNothing);
+          await tester.binding.handlePopRoute();
+          await pumpFrames(tester);
+          expect(find.text(labels.title), findsOneWidget);
+          expect(
+            Focus.of(tester.element(find.text(title))).hasPrimaryFocus,
+            isTrue,
+          );
+        }
+      },
+    );
+  }
+
+  testWidgets(
+    'Back restores the list and a sheet preserves Connection scroll',
+    (tester) async {
+      await pumpSettings(tester, ShellMode.mobile);
+      final labels = _labels.settings;
+      final link = find.text(labels.tab.connection);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -110));
+      await pumpFrames(tester);
+      final before = tester.getTopLeft(link);
+      await tester.tap(link);
+      await pumpFrames(tester);
+      final address = find.text(labels.pingAddress.title);
+      await tester.ensureVisible(address);
+      await pumpFrames(tester);
+      final scrolled = tester.getTopLeft(address);
+      await tester.tap(address);
+      await pumpFrames(tester);
+      await tester.binding.handlePopRoute();
+      await pumpFrames(tester, frames: 30);
+      expect(tester.getTopLeft(address), scrolled);
+      await tester.tap(find.bySemanticsLabel(_labels.accessibility.back));
+      await pumpFrames(tester);
+      expect(tester.getTopLeft(link), before);
+      expect(Focus.of(tester.element(link)).hasPrimaryFocus, isTrue);
+    },
+  );
+
+  testWidgets(
+    'More rules reveals and focuses Advanced settings above the saved offset',
+    (tester) async {
+      final labels = _labels.settings;
+      await pumpScreen(
+        tester,
+        const SettingsScreen(),
+        mode: ShellMode.mobile,
+        size: const Size(390, 380),
+        settle: false,
+        tickersEnabled: true,
+        overrides: [
+          ...overrides(advanced: false),
+          standardRoutingProvider.overrideWith(
+            (ref) => Stream.value(
+              StandardProjection.read(
+                mode: CatchAll.proxyAll,
+                appKind: RuleKind.app,
+                groups: [
+                  ruleGroupWithRules(
+                    rules: [
+                      routingRule(
+                        1,
+                        RuleKind.keyword,
+                        'ads',
+                        RuleOutcome.reject,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+      await pumpFrames(tester);
+      final advanced = find.text(labels.advancedSettings.title);
+      final routing = find.text(labels.routing.title);
+      await tester.ensureVisible(routing);
+      await pumpFrames(tester);
+      expect(advanced.hitTestable(), findsNothing);
+      await tester.tap(routing);
+      await pumpFrames(tester);
+      final more = find.text(labels.routing.moreRules(n: 1));
+      await tester.ensureVisible(more);
+      await pumpFrames(tester);
+      await tester.tap(more);
+      await pumpFrames(tester, frames: 30);
+      expect(advanced.hitTestable(), findsOneWidget);
+      expect(Focus.of(tester.element(advanced)).hasPrimaryFocus, isTrue);
+    },
+  );
+
   testWidgets('the phone has the Advanced settings switch and no engine', (
     tester,
   ) async {
@@ -220,13 +348,6 @@ void main() {
   ) async {
     await pumpSettings(tester, ShellMode.mobile);
 
-    // Advanced's CONNECTION block is long enough to push the row off screen.
-    await tester.scrollUntilVisible(
-      find.text(_labels.settings.routing.title),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await pumpFrames(tester);
     await tester.tap(find.text(_labels.settings.routing.title));
     await pumpFrames(tester);
 

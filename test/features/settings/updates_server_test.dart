@@ -115,10 +115,9 @@ void main() {
   }
 
   Future<void> openPanel(WidgetTester tester, ShellMode mode) async {
-    if (mode.isDesktopScope) {
-      await tester.tap(find.text(_labels.settings.tab.connection));
-      await pumpFrames(tester);
-    } else {
+    await tester.tap(find.text(_labels.settings.tab.connection));
+    await pumpFrames(tester);
+    if (mode == ShellMode.mobile) {
       await tester.scrollUntilVisible(
         find.text(_labels.settings.updates.title),
         200,

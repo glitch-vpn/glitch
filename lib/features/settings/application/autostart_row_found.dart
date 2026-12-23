@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'autostart_row_found.g.dart';
@@ -19,12 +20,25 @@ class AutostartRowHighlight {
   static const none = AutostartRowHighlight();
 }
 
-@Riverpod(keepAlive: true)
+@riverpod
 class AutostartRowFound extends _$AutostartRowFound {
+  KeepAliveLink? _pending;
+
   @override
   AutostartRowHighlight build() => AutostartRowHighlight.none;
 
-  void show() => state = const AutostartRowHighlight(visible: true);
+  void show() {
+    if (state.visible) return;
+    // The link can arrive before Settings has loaded its preferences.
+    _pending = ref.keepAlive();
+    state = const AutostartRowHighlight(visible: true);
+  }
+
+  /// Once mounted, the row's subscription owns the highlight.
+  void shown() {
+    _pending?.close();
+    _pending = null;
+  }
 
   void clear() => state = AutostartRowHighlight.none;
 }

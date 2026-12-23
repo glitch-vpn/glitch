@@ -188,6 +188,10 @@ void main() {
     );
     await pumpFrames(tester);
     await pumpFrames(tester);
+    if (mode == ShellMode.mobile) {
+      await tester.tap(find.text(_labels.settings.tab.connection));
+      await pumpFrames(tester);
+    }
   }
 
   Future<Settings> stored() => db.select(db.appSettings).getSingle();
@@ -292,7 +296,7 @@ void main() {
         .read(shellControllerProvider.notifier)
         .select(ShellDestination.settings);
     await pumpFrames(tester);
-    if (mode.isDesktopScope) await openConnection(tester);
+    await openConnection(tester);
     return vpn;
   }
 
@@ -1222,12 +1226,18 @@ void main() {
       await pumpFrames(tester);
       expect(row, findsOneWidget);
       expect(warning, findsOneWidget);
+      Focus.of(
+        tester.element(find.text(_labels.settings.killSwitch.title)),
+      ).requestFocus();
+      await tester.pump();
 
       blocked.add(false);
       await pumpFrames(tester);
       await pumpFrames(tester);
       expect(row, findsNothing);
       expect(warning, findsNothing);
+      expect(segmentFocus(tester, _proxy.mode.proxy)?.hasPrimaryFocus, isTrue);
+      expect(find.text(_proxy.mode.proxy).first.hitTestable(), findsOneWidget);
 
       await storeProxy(mode: ConnectionMode.vpn);
       await letWritesFinish(tester);

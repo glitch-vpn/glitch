@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/tablet_shell.dart';
 import 'package:glitch/app/window_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -15,6 +16,7 @@ import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/open_provider_tile.dart';
+import 'package:glitch/features/settings/presentation/settings_blocks.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/fake_vpn_service.dart';
@@ -83,6 +85,31 @@ void main() {
       );
     });
   }
+
+  testWidgets(
+    'phone and tablet keep the open settings section through resize',
+    (tester) async {
+      await _pump(tester, ShellMode.mobile.frame);
+      tester
+          .widget<GlitchShell>(find.byType(GlitchShell))
+          .onSelected(ShellDestination.settings);
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.settings.tab.connection));
+      await pumpFrames(tester);
+      await _resize(tester, ShellMode.tablet.frame);
+      expect(_held(tester), ShellMode.tablet);
+      expect(find.byType(ConnectionBlock), findsOneWidget);
+      await _resize(tester, ShellMode.mobile.frame);
+      expect(find.byType(ConnectionBlock), findsOneWidget);
+      await _resize(tester, ShellMode.tablet.frame);
+      await tester.tap(find.text(_labels.settings.interfaceSection));
+      await pumpFrames(tester);
+      await _resize(tester, ShellMode.mobile.frame);
+      expect(_held(tester), ShellMode.mobile);
+      expect(find.byType(InterfaceBlock), findsOneWidget);
+      expect(find.byType(GeneralBlock), findsNothing);
+    },
+  );
 
   // TB16: the select button fills the column of 500, where on a phone it holds
   // to its own width.

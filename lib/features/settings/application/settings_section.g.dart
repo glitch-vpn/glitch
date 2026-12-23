@@ -60,24 +60,21 @@ final class SettingsSectionsProvider
 
 String _$settingsSectionsHash() => r'b79ed48f3f612adc7736759ce5bba679e9f42abf';
 
-/// The section asked for: the one the D-pad stands on in the lead, the one a tap
-/// chose, or the one last shown. It stays while Settings is out of the tree, so
-/// a window that turns from the tablet's layout to the phone's and back, or
-/// leaves Settings for Home, finds the section open.
+/// A tap, a link or the D-pad chooses the section. A resize keeps that choice.
+/// Entering Settings from another phone tab or going Back to the list clears it.
+/// The tablet and television keep the selection between tabs.
 
 @ProviderFor(RequestedSettingsSection)
 final requestedSettingsSectionProvider = RequestedSettingsSectionProvider._();
 
-/// The section asked for: the one the D-pad stands on in the lead, the one a tap
-/// chose, or the one last shown. It stays while Settings is out of the tree, so
-/// a window that turns from the tablet's layout to the phone's and back, or
-/// leaves Settings for Home, finds the section open.
+/// A tap, a link or the D-pad chooses the section. A resize keeps that choice.
+/// Entering Settings from another phone tab or going Back to the list clears it.
+/// The tablet and television keep the selection between tabs.
 final class RequestedSettingsSectionProvider
-    extends $NotifierProvider<RequestedSettingsSection, SettingsSection> {
-  /// The section asked for: the one the D-pad stands on in the lead, the one a tap
-  /// chose, or the one last shown. It stays while Settings is out of the tree, so
-  /// a window that turns from the tablet's layout to the phone's and back, or
-  /// leaves Settings for Home, finds the section open.
+    extends $NotifierProvider<RequestedSettingsSection, SettingsSection?> {
+  /// A tap, a link or the D-pad chooses the section. A resize keeps that choice.
+  /// Entering Settings from another phone tab or going Back to the list clears it.
+  /// The tablet and television keep the selection between tabs.
   RequestedSettingsSectionProvider._()
     : super(
         from: null,
@@ -97,33 +94,32 @@ final class RequestedSettingsSectionProvider
   RequestedSettingsSection create() => RequestedSettingsSection();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(SettingsSection value) {
+  Override overrideWithValue(SettingsSection? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<SettingsSection>(value),
+      providerOverride: $SyncValueProvider<SettingsSection?>(value),
     );
   }
 }
 
 String _$requestedSettingsSectionHash() =>
-    r'0fbea5383d09517660b0f23f82d1652eccd45fca';
+    r'6aebdf23258d5e4bfe03806a61921f8e692b6351';
 
-/// The section asked for: the one the D-pad stands on in the lead, the one a tap
-/// chose, or the one last shown. It stays while Settings is out of the tree, so
-/// a window that turns from the tablet's layout to the phone's and back, or
-/// leaves Settings for Home, finds the section open.
+/// A tap, a link or the D-pad chooses the section. A resize keeps that choice.
+/// Entering Settings from another phone tab or going Back to the list clears it.
+/// The tablet and television keep the selection between tabs.
 
-abstract class _$RequestedSettingsSection extends $Notifier<SettingsSection> {
-  SettingsSection build();
+abstract class _$RequestedSettingsSection extends $Notifier<SettingsSection?> {
+  SettingsSection? build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<SettingsSection, SettingsSection>;
+    final ref = this.ref as $Ref<SettingsSection?, SettingsSection?>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<SettingsSection, SettingsSection>,
-              SettingsSection,
+              AnyNotifier<SettingsSection?, SettingsSection?>,
+              SettingsSection?,
               Object?,
               Object?
             >;
@@ -180,4 +176,4 @@ final class ShownSettingsSectionProvider
 }
 
 String _$shownSettingsSectionHash() =>
-    r'fcd40903a386445158351aae29a88bbd3977452e';
+    r'615ee73fef275433893f2538c5d3f59983cca702';

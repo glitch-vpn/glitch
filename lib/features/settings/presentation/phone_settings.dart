@@ -8,8 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/shell/play_bar.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_focus_group.dart';
+import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/keyboard_focus.dart';
@@ -17,18 +17,17 @@ import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/settings_section.dart';
-import 'notifications_section.dart';
-import 'advanced_routing.dart';
-import 'routing_settings_body.dart';
-import 'autostart_block.dart';
-import 'system_state_rows.dart';
-import 'connection_mode_block.dart';
-import 'settings_blocks.dart';
 import 'about_tab.dart';
+import 'advanced_routing.dart';
+import 'autostart_block.dart';
+import 'connection_mode_block.dart';
+import 'notifications_section.dart';
+import 'routing_settings_body.dart';
+import 'settings_blocks.dart';
+import 'settings_section_row.dart';
+import 'system_state_rows.dart';
 
-/// K13's phone half: the settings home, one scrolling page whose sections are
-/// each one F19 block, and Routing as a screen of its own with a ← header. The
-/// bottom navigation stays under both.
+/// K13's list and K21's pushed sections share the shell's bottom bar.
 class PhoneSettings extends ConsumerStatefulWidget {
   const PhoneSettings({
     required this.preferences,
@@ -53,107 +52,128 @@ class PhoneSettings extends ConsumerStatefulWidget {
 }
 
 class _PhoneSettingsState extends ConsumerState<PhoneSettings> {
-  bool _routingOpen = false;
+  static const _sections = [
+    SettingsSection.interface,
+    SettingsSection.notifications,
+    SettingsSection.connection,
+    SettingsSection.routing,
+  ];
 
-  /// Opening Routing asks for its section, so a window that widens into the
-  /// tablet's layout shows it; leaving it asks for the first again. The phone
-  /// has no section of its own to come back to, so a window that narrows lands
-  /// on the settings home whatever the tablet had open.
-  void _setRoutingOpen(bool open) {
-    ref
-        .read(requestedSettingsSectionProvider.notifier)
-        .request(open ? SettingsSection.routing : SettingsSection.interface);
-    setState(() => _routingOpen = open);
-  }
+  final _links = {
+    for (final section in _sections)
+      section: FocusNode(debugLabel: 'Settings ${section.name}'),
+  };
+  final _advanced = FocusNode(debugLabel: 'Advanced settings');
 
   @override
-  Widget build(BuildContext context) {
-    // Routing is a screen of its own on the phone. A request for another
-    // section, such as the update window's link asking for Connection, leaves
-    // it: the found row is on the settings home, under nothing.
-    ref.listen(requestedSettingsSectionProvider, (previous, next) {
-      if (!_routingOpen || next == SettingsSection.routing) return;
-      setState(() => _routingOpen = false);
+  void dispose() {
+    for (final node in _links.values) {
+      node.dispose();
+    }
+    _advanced.dispose();
+    super.dispose();
+  }
+
+  void _returnTo(FocusNode target) {
+    ref.read(requestedSettingsSectionProvider.notifier).request(null);
+    // Wait for the list to restore its saved scroll offset.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final row = target.context;
+      if (row == null || !row.mounted) return;
+      target.requestFocus();
+      bringScrollTargetIntoView(row);
     });
-
-    return PopScope(
-      canPop: !_routingOpen,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _setRoutingOpen(false);
-      },
-      child:
-          _routingOpen
-              ? _RoutingScreen(onBack: () => _setRoutingOpen(false))
-              : _Home(
-                preferences: widget.preferences,
-                readLauncherIdentity: widget.readLauncherIdentity,
-                selectLauncherIdentity: widget.selectLauncherIdentity,
-                onCollectDiagnostics: widget.onCollectDiagnostics,
-                onReceiveFromTv: widget.onReceiveFromTv,
-                onOpenRouting: () => _setRoutingOpen(true),
-              ),
-    );
   }
-}
-
-/// A page's scroll, with the floating navigation's room under its last section.
-class _PageScroll extends StatelessWidget {
-  const _PageScroll({required this.child});
-
-  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final metrics = context.tokens.metrics;
+    final section = ref.watch(requestedSettingsSectionProvider);
+    final preferences = widget.preferences;
 
-    return GlitchRevealKeyboardFocus(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          metrics.spacingMd,
-          metrics.spacingMd,
-          metrics.spacingMd,
-          BottomBarPlayScope.clearanceOf(context),
+    final body = switch (section) {
+      SettingsSection.interface => InterfaceBlock(
+        preferences: preferences,
+        readLauncherIdentity: widget.readLauncherIdentity,
+        selectLauncherIdentity: widget.selectLauncherIdentity,
+      ),
+      SettingsSection.notifications => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: context.tokens.metrics.spacingLg,
+        children: notificationsSection(context, ref),
+      ),
+      SettingsSection.connection => GlitchFocusGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.tokens.metrics.spacingLg,
+          children: [
+            if (ref.watch(systemConsentsProvider).offersStatusNotification)
+              const SystemStateRows(includeVpnStatus: false),
+            const ConnectionModeBlock(),
+            const AutostartBlock(),
+            ConnectionBlock(preferences: preferences),
+          ],
         ),
-        child: child,
+      ),
+      SettingsSection.routing => RoutingSettingsBody(
+        onOpenMode: () => _returnTo(_advanced),
+      ),
+      SettingsSection.about || null => null,
+    };
+    if (section == null || body == null) return _home(context);
+    void back() => _returnTo(_links[section]!);
+
+    final advancedRouting =
+        section == SettingsSection.routing && preferences.desktopAdvanced;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) back();
+      },
+      child: GlitchPushedScreen(
+        title: settingsSectionLabel(context.t, section),
+        onBack: back,
+        body:
+            advancedRouting
+                ? RoutingPageInset(padding: _padding(context), child: body)
+                : _scroll(context, section, body),
       ),
     );
   }
-}
 
-class _Home extends ConsumerWidget {
-  const _Home({
-    required this.preferences,
-    required this.onOpenRouting,
-    this.readLauncherIdentity,
-    this.selectLauncherIdentity,
-    this.onCollectDiagnostics,
-    this.onReceiveFromTv,
-  });
+  EdgeInsets _padding(BuildContext context) {
+    final inset = context.tokens.metrics.spacingMd;
+    return EdgeInsets.fromLTRB(
+      inset,
+      inset,
+      inset,
+      BottomBarPlayScope.clearanceOf(context),
+    );
+  }
 
-  final AppPreferences preferences;
-  final VoidCallback onOpenRouting;
-  final Future<LauncherIdentity> Function()? readLauncherIdentity;
-  final Future<LauncherIdentity> Function(LauncherIdentity)?
-  selectLauncherIdentity;
-  final VoidCallback? onCollectDiagnostics;
-  final VoidCallback? onReceiveFromTv;
+  Widget _scroll(
+    BuildContext context,
+    SettingsSection? section,
+    Widget child,
+  ) => GlitchRevealKeyboardFocus(
+    child: SingleChildScrollView(
+      key:
+          section == null
+              ? const PageStorageKey('settings-home')
+              : ValueKey(section),
+      padding: _padding(context),
+      child: child,
+    ),
+  );
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget _home(BuildContext context) {
+    final open = ref.read(requestedSettingsSectionProvider.notifier).request;
     final tokens = context.tokens;
-    final translations = context.t;
-    final labels = translations.settings;
-    final icons = tokens.icons;
-
-    final blocks = [
-      if (ref.watch(systemConsentsProvider).offersStatusNotification)
-        const SystemStateRows(),
-      const ConnectionModeBlock(),
-      const AutostartBlock(),
-    ];
-
-    return _PageScroll(
-      child: Column(
+    final labels = context.t.settings;
+    return _scroll(
+      context,
+      null,
+      Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: tokens.metrics.spacingLg,
         children: [
@@ -163,91 +183,36 @@ class _Home extends ConsumerWidget {
           ),
           GlitchSection(
             title: labels.tab.general,
-            children: [GeneralBlock(advanced: preferences.desktopAdvanced)],
-          ),
-          GlitchSection(
-            title: labels.interfaceSection,
             children: [
-              InterfaceBlock(
-                preferences: preferences,
-                readLauncherIdentity: readLauncherIdentity,
-                selectLauncherIdentity: selectLauncherIdentity,
+              GeneralBlock(
+                advanced: widget.preferences.desktopAdvanced,
+                advancedFocus: _advanced,
               ),
             ],
           ),
-          ...notificationsSection(context, ref),
-          GlitchFocusGroup(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: tokens.metrics.spacingLg,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: tokens.metrics.spacingSm,
-                  children: [
-                    GlitchSectionTitle(labels.connectionSection),
-                    blocks.first,
-                  ],
-                ),
-                ...blocks.skip(1),
-                ConnectionBlock(preferences: preferences),
-              ],
-            ),
-          ),
           GlitchSettingsGroup(
             children: [
-              GlitchSettingsRow(
-                icon: icons.routing,
-                label: labels.routing.title,
-                trail: GlitchRowTrail.link,
-                onTap: onOpenRouting,
-              ),
+              for (final section in _sections)
+                GlitchSettingsRow(
+                  focusNode: _links[section],
+                  icon: settingsSectionIcon(tokens.icons, section),
+                  label: settingsSectionLabel(context.t, section),
+                  trail: GlitchRowTrail.link,
+                  onTap: () => open(section),
+                ),
             ],
           ),
           GlitchSection(
             title: labels.aboutSection,
             children: [
               AboutTab(
-                onCollectDiagnostics: onCollectDiagnostics,
-                onReceiveFromTv: onReceiveFromTv,
+                onCollectDiagnostics: widget.onCollectDiagnostics,
+                onReceiveFromTv: widget.onReceiveFromTv,
               ),
             ],
           ),
         ],
       ),
-    );
-  }
-}
-
-/// K21: Routing as a pushed screen over the settings home.
-class _RoutingScreen extends ConsumerWidget {
-  const _RoutingScreen({required this.onBack});
-
-  /// Leaving the screen lands on the home, where the Mode row is.
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final advanced = ref.watch(
-      preferencesProvider.select((value) => value.value?.desktopAdvanced),
-    );
-    final body = RoutingSettingsBody(onOpenMode: onBack);
-    final metrics = context.tokens.metrics;
-    return GlitchPushedScreen(
-      title: context.t.settings.routing.title,
-      onBack: onBack,
-      body:
-          advanced == true
-              ? RoutingPageInset(
-                padding: EdgeInsets.fromLTRB(
-                  metrics.spacingMd,
-                  metrics.spacingMd,
-                  metrics.spacingMd,
-                  BottomBarPlayScope.clearanceOf(context),
-                ),
-                child: body,
-              )
-              : _PageScroll(child: body),
     );
   }
 }

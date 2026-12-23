@@ -2,14 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/shell/bottom_bar.dart';
+import 'package:glitch/app/shell/glitch_shell.dart';
 import 'package:glitch/app/shell/play_bar.dart';
 import 'package:glitch/app/shell/shell_controller.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
@@ -19,16 +21,19 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/badges/ping_badge.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glyph_slot.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/core/ui/server_row_actions.dart';
+import 'package:glitch/data/db/tables.dart' show NoticeKind;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/play_home_desktop.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/features/home/presentation/pool_pane_head.dart';
 import 'package:glitch/features/home/presentation/provider_servers.dart';
 import 'package:glitch/features/home/presentation/tablet/tablet_country_column.dart';
+import 'package:glitch/features/notifications/application/notices.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -49,6 +54,7 @@ Future<void> pressCtrlF(WidgetTester tester) async {
 void main() {
   setUpAll(() async {
     await loadAppFonts();
+    await GlobalMaterialLocalizations.delegate.load(const Locale('en'));
     await preloadFlags(const ['nl', 'de', 'fi']);
   });
 
@@ -672,14 +678,71 @@ void main() {
     });
   });
 
+  for (final fromSettings in [false, true]) {
+    testWidgets(
+      'the bell menu opens the notification switches from ${fromSettings ? "Settings" : "Home"}',
+      (tester) async {
+        await pumpPlayHome(
+          tester,
+          destination:
+              fromSettings ? ShellDestination.settings : ShellDestination.home,
+          extraOverrides: [
+            noticesProvider.overrideWithValue([
+              NoticeEntry(
+                noticeId: 1,
+                kind: NoticeKind.announcement,
+                arrivedAt: DateTime.utc(2026, 8, 5),
+                unread: false,
+                providerId: 1,
+                providerName: 'Example VPN',
+                text: 'Maintenance',
+              ),
+            ]),
+          ],
+        );
+        if (fromSettings) {
+          await tester.tap(find.text(labels.settings.interfaceSection));
+          await pumpFrames(tester);
+          expect(find.text(labels.settings.homeStyle.title), findsOneWidget);
+        }
+        tester.widget<GlitchShell>(find.byType(GlitchShell)).onNotifications!();
+        await pumpFrames(tester, frames: 30);
+        await tester.tap(find.byType(GlitchOptionsMenu).hitTestable());
+        await pumpFrames(tester);
+        await tester.tap(find.text(labels.notificationCentre.settings));
+        await pumpFrames(tester, frames: 30);
+        expect(
+          find.text(labels.notification.channelUpdates).first.hitTestable(),
+          findsOneWidget,
+        );
+        expect(find.text(labels.settings.language.title), findsNothing);
+      },
+    );
+  }
+
   testWidgets('Play stands in the same place on Settings', (tester) async {
     await pumpPlayHome(tester, destination: ShellDestination.settings);
+    await pumpFrames(tester, frames: 30);
 
     final play = tester.getRect(find.byType(PlayButton));
     final bar = tester.getRect(find.byType(GlitchBottomBar));
     final metrics = tester.element(find.byType(PlayButton)).tokens.metrics;
     expect(play.left - bar.right, metrics.spacingSm);
     expect(play.center.dy, bar.center.dy);
+    await tester.tap(find.text(labels.settings.interfaceSection));
+    await pumpFrames(tester);
+    expect(find.text(labels.settings.homeStyle.title), findsOneWidget);
+    expect(tester.getRect(find.byType(PlayButton)), play);
+    expect(tester.getRect(find.byType(GlitchBottomBar)), bar);
+    tester
+        .widget<GlitchShell>(find.byType(GlitchShell))
+        .onSelected(ShellDestination.home);
+    await pumpFrames(tester);
+    tester
+        .widget<GlitchShell>(find.byType(GlitchShell))
+        .onSelected(ShellDestination.settings);
+    await pumpFrames(tester);
+    expect(find.text(labels.settings.language.title), findsOneWidget);
   });
 
   testWidgets('Play does not move between the tabs', (tester) async {

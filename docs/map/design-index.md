@@ -390,8 +390,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NP41** `design/cross-platform/screens/N-desktop-settings.jsx:488` — N Settings · Desktop · advanced · Kill switch — after Show: Connection, the focus on the switch’s row; built test/golden/goldens/settings_kill_switch_focused_advanced_dark.png
 - **NP42** `design/cross-platform/screens/N-desktop-settings.jsx:526` — N Settings · Desktop · advanced · Kill switch, the keep — no answer in 15 s: the switch back off, the toast over Connection; built test/golden/goldens/settings_windows_kill_switch_not_kept_advanced_dark.png
 - **NP38** `design/cross-platform/screens/N-desktop-settings.jsx:311` — N Settings · Desktop · advanced · About, the Telegram group; approved 2026-12-09 B-0687
-- **NM1** `design/cross-platform/screens/N-phone-settings.jsx:9` — N Settings · Mobile · Settings, Standard; proposal #963
-- **NM69** `design/cross-platform/screens/N-phone-settings.jsx:10` — N Settings · Mobile · Settings, Advanced; proposal #963
+- **NM1** `design/cross-platform/screens/N-phone-settings.jsx:9` — N Settings · Mobile · Settings, Standard; built test/golden/goldens/settings_home_mobile_dark.png
+- **NM69** `design/cross-platform/screens/N-phone-settings.jsx:10` — N Settings · Mobile · Settings, Advanced; built test/golden/goldens/settings_home_advanced_mobile_dark.png
 - **NM51** `design/cross-platform/screens/N-phone-settings.jsx:12` — N Settings · Mobile · Interface, Reduce motion on (Reduce motion, K40); built test/golden/goldens/settings_reduce_motion_mobile_dark.png
 - **NM52** `design/cross-platform/screens/N-phone-settings.jsx:18` — N Settings · Mobile · Interface in both modes; built test/golden/goldens/settings_mobile_dark.png
 - **NM53** `design/cross-platform/screens/N-phone-settings.jsx:19` — N Settings · Mobile · Interface per K43 — Home style: List — no Connect button row; built test/golden/goldens/settings_list_mobile_dark.png
@@ -405,8 +405,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NM27** `design/cross-platform/screens/N-phone-settings.jsx:6` — N Settings · Mobile · Language; built test/golden/goldens/settings_language_mobile_dark.png
 - **NM34** `design/cross-platform/screens/N-phone-settings.jsx:7` — N Settings · Mobile · Mode; unmarked
 - **NM35** `design/cross-platform/screens/N-phone-settings.jsx:8` — N Settings · Mobile · Mimic to app, changing the look; unmarked
-- **NM2** `design/cross-platform/screens/N-phone-settings.jsx:13` — N Settings · Mobile · Connection; proposal #963
-- **NM33** `design/cross-platform/screens/N-phone-settings.jsx:45` — N Settings · Mobile · Connection, Advanced; proposal #963
+- **NM2** `design/cross-platform/screens/N-phone-settings.jsx:13` — N Settings · Mobile · Connection; built test/golden/goldens/settings_connection_mobile_dark.png
+- **NM33** `design/cross-platform/screens/N-phone-settings.jsx:45` — N Settings · Mobile · Connection, Advanced; built test/golden/goldens/settings_kill_switch_on_mobile_dark.png
 - **NM36** `design/cross-platform/screens/N-phone-settings.jsx:71` — N Settings · Mobile · Engine; built test/golden/goldens/settings_engine_mobile_dark.png
 - **NM40** `design/cross-platform/screens/N-phone-settings.jsx:72` — N Settings · Mobile · Balancer strategy; built test/golden/goldens/settings_balancer_mobile_dark.png
 - **NM28** `design/cross-platform/screens/N-phone-settings.jsx:76` — N Settings · Mobile · TLS fingerprint; unmarked
@@ -453,7 +453,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **NM65** `design/cross-platform/screens/N-phone-settings.jsx:93` — N Settings · Mobile · Proxy panel, the password left out what it cannot hold — the message line says what it takes; built test/golden/goldens/settings_proxy_characters_mobile_dark.png
 - **NM48** `design/cross-platform/screens/N-phone-settings.jsx:89` — N Settings · Mobile · Turning Auth off; built test/golden/goldens/settings_proxy_auth_dialog_mobile_dark.png
 - **NM50** `design/cross-platform/screens/N-phone-settings.jsx:94` — N Settings · Mobile · Android: block without VPN; built test/golden/goldens/settings_proxy_lockdown_mobile_dark.png
-- **NM62** `design/cross-platform/screens/N-phone-settings.jsx:96` — N Settings · Mobile · Kill switch — not connected: the row has no value, ↗ still opens Android’s VPN settings, after the VPN consent where it is missing (OM21); approved 2026-12-22 #892
+- **NM62** `design/cross-platform/screens/N-phone-settings.jsx:96` — N Settings · Mobile · Kill switch — not connected: the row has no value, ↗ still opens Android’s VPN settings, after the VPN consent where it is missing (OM21); built test/golden/goldens/settings_kill_switch_unread_mobile_dark.png
 - **NM61** `design/cross-platform/screens/N-phone-settings.jsx:44` — N Settings · Mobile · About, the Telegram group; approved 2026-12-09 B-0687
 - **NM66** `design/cross-platform/screens/N-phone-settings.jsx:100` — N Settings · Mobile · small phone, large text · Mimic to app, the confirmation — «Cancel» does not fit half the card, so the answers stand one above the other, Switch on top; approved 2026-12-22 #909
 - **NM67** `design/cross-platform/screens/N-phone-settings.jsx:105` — N Settings · Mobile · small phone, large text · Mimic to app — «Fast Weather» does not fit its tile, so the tiles are a column, the name beside the icon; approved 2026-12-22 #909
@@ -872,7 +872,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **GM5** `design/cross-platform/screens/G-autostart.jsx:29` — G Autostart · Phone · The update window, Install — off, or something missing: Open the app to reconnect, and the Start automatically link; built test/golden/goldens/autostart_gm5_dark.png
 - **GM6** `design/cross-platform/screens/G-autostart.jsx:30` — G Autostart · Phone · After the link — Settings on CONNECTION, the switch's row found (F19 found); built test/golden/goldens/autostart_gm6_dark.png
 - **GM7** `design/cross-platform/screens/G-autostart.jsx:32` — G Autostart · Phone · The update window, Install, the tunnel not up — both on and everything granted: it connects after the install; built test/golden/goldens/autostart_gm7_dark.png
-- **GM8** `design/cross-platform/screens/G-autostart.jsx:31` — G Autostart · Phone · After the update link with notifications denied — VPN status warns below Start automatically; approved 2026-12-23 #963
+- **GM8** `design/cross-platform/screens/G-autostart.jsx:31` — G Autostart · Phone · After the update link with notifications denied — VPN status warns below Start automatically; built test/golden/goldens/autostart_gm8_dark.png
 - **GB1** `design/cross-platform/screens/G-autostart.jsx:37` — G Autostart · Tablet · Tablet — Settings › Connection on a Xiaomi: the head with battery and Autostart warning-fg, the mode block, Start automatically on with VPN access, the connection block; built test/golden/goldens/autostart_gb1_dark.png
 - **TV158** `design/cross-platform/screens/G-autostart.jsx:56` — G Autostart · Android TV · TV — Settings › Connection, the whole section: Connect on launch and Start automatically, both off, Share HWID with providers, TLS fingerprint and the app's own traffic; the D-pad on Start automatically; built test/golden/goldens/autostart_tv158_dark.png
 - **TV159** `design/cross-platform/screens/G-autostart.jsx:57` — G Autostart · Android TV · TV — both on, another app took the VPN consent: an indented row, the D-pad on it, OK opens the VPN disclosure (TV129), then the Android dialog; built test/golden/goldens/autostart_tv159_dark.png

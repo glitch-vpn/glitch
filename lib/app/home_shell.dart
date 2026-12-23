@@ -47,6 +47,7 @@ import '../features/hotspot/presentation/hotspot_screen.dart';
 import '../features/notifications/application/notices.dart';
 import '../features/notifications/presentation/notice_toast_listener.dart';
 import '../features/notifications/presentation/notification_centre.dart';
+import '../features/settings/application/settings_section.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/tablet_settings.dart';
 import '../features/settings/presentation/tv/tv_settings_screen.dart';
@@ -90,6 +91,15 @@ class HomeShell extends ConsumerWidget {
     final controller = ref.read(shellControllerProvider.notifier);
     final desktopScope = context.shellMode.isDesktopScope;
     const disguise = LauncherDisguise();
+
+    void openNotificationSettings() {
+      if (!desktopScope) {
+        ref
+            .read(requestedSettingsSectionProvider.notifier)
+            .request(SettingsSection.notifications);
+      }
+      controller.select(ShellDestination.settings);
+    }
 
     ref.listen(vpnInitializationProvider, (_, next) {
       final result = next.value;
@@ -216,7 +226,7 @@ class HomeShell extends ConsumerWidget {
               () => showNotificationCentre(
                 context,
                 ref,
-                onSettings: () => controller.select(ShellDestination.settings),
+                onSettings: openNotificationSettings,
                 onUpdate: (entry) => _openNoticeUpdate(context, ref, entry),
               ),
           unreadNotifications: ref.watch(hasUnreadNoticeProvider),
@@ -257,7 +267,14 @@ class HomeShell extends ConsumerWidget {
         hotspotShown: hotspotShown,
         statusBarHeight:
             SubscriptionStatusBar.height * context.tokens.metrics.scale,
-        onSelected: controller.select,
+        onSelected: (next) {
+          if (!desktopScope &&
+              next == ShellDestination.settings &&
+              next != destination) {
+            ref.read(requestedSettingsSectionProvider.notifier).request(null);
+          }
+          controller.select(next);
+        },
         onToggleTheme: () async {
           final report = repositoryFailureReporter(context);
           report(await controller.toggleTheme());
@@ -268,7 +285,7 @@ class HomeShell extends ConsumerWidget {
             () => showNotificationCentre(
               context,
               ref,
-              onSettings: () => controller.select(ShellDestination.settings),
+              onSettings: openNotificationSettings,
               onUpdate: (entry) => _openNoticeUpdate(context, ref, entry),
             ),
         unreadNotifications: ref.watch(hasUnreadNoticeProvider),

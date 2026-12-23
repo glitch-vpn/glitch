@@ -167,6 +167,52 @@ void main() {
     expect(find.text(_labels.settings.autostart.xiaomiAutostart), findsNothing);
   });
 
+  testWidgets(
+    'VPN status warns beside Start automatically until granted or switched off',
+    (tester) async {
+      final consents = FakeSystemConsents();
+      await pumpBlock(
+        tester,
+        start: true,
+        consents: consents,
+        notificationRead: notificationPermissionProvider.overrideWith(
+          (ref) async => consents.allowed,
+        ),
+      );
+      final status = _labels.notification.channel;
+      final start = find.text(_labels.settings.autostart.title);
+      final warning = tester.element(start).tokens.colors.warningFg;
+      expect(row(tester, status).descriptionColor, warning);
+      expect(row(tester, status).description, _labels.settings.autostart.off);
+      await tester.tap(find.text(status));
+      await pumpFrames(tester);
+      expect(consents.channelsOpened, [NoticeChannel.vpnStatus]);
+      await tester.tap(start);
+      await pumpFrames(tester);
+      expect(find.text(status), findsNothing);
+      await tester.tap(start);
+      await pumpFrames(tester);
+      expect(find.text(status), findsOneWidget);
+      consents.allowed = true;
+      ProviderScope.containerOf(
+        tester.element(start),
+      ).invalidate(notificationPermissionProvider);
+      await pumpFrames(tester);
+      expect(find.text(status), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'an unreadable notification permission also blocks automatic start',
+    (tester) async {
+      await pumpBlock(tester, start: true, notifications: null);
+      expect(
+        row(tester, _labels.notification.channel).description,
+        _labels.settings.autostart.unreadable,
+      );
+    },
+  );
+
   testWidgets('a tap stores the opposite of each switch', (tester) async {
     final store = await pumpBlock(tester);
 

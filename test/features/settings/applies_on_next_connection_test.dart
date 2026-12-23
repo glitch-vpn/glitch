@@ -137,6 +137,7 @@ void main() {
     ) async {
       await pumpSettings(tester, ShellMode.mobile, status: VpnStatus.connected);
 
+      await openConnectionTab(tester);
       await tapRow(tester, row);
 
       expect(find.text(_toast), findsOneWidget);

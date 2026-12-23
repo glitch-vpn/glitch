@@ -21,7 +21,9 @@ import 'autostart_needs.dart';
 /// Each row opens the system page that changes it. The value turns warning
 /// while Start automatically needs that permission.
 class SystemStateRows extends ConsumerStatefulWidget {
-  const SystemStateRows({super.key});
+  const SystemStateRows({this.includeVpnStatus = true, super.key});
+
+  final bool includeVpnStatus;
 
   @override
   ConsumerState<SystemStateRows> createState() => _SystemStateRowsState();
@@ -33,7 +35,7 @@ class _SystemStateRowsState extends ConsumerState<SystemStateRows> {
   @override
   void initState() {
     super.initState();
-    unawaited(_readChannels());
+    if (widget.includeVpnStatus) unawaited(_readChannels());
   }
 
   Future<void> _readChannels() async {
@@ -43,9 +45,11 @@ class _SystemStateRowsState extends ConsumerState<SystemStateRows> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(permissionRefreshProvider, (previous, next) {
-      if (previous != null) unawaited(_readChannels());
-    });
+    if (widget.includeVpnStatus) {
+      ref.listen(permissionRefreshProvider, (previous, next) {
+        if (previous != null) unawaited(_readChannels());
+      });
+    }
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
     final start = preferences.startWithSystem;
@@ -54,28 +58,21 @@ class _SystemStateRowsState extends ConsumerState<SystemStateRows> {
     final warning = context.tokens.colors.warningFg;
     final rows = <Widget>[];
 
-    final notifications = ShownPermission.from(
-      ref.watch(notificationPermissionProvider),
-    );
-    if (_channels != null && !notifications.pending) {
-      final channel = _channels![NoticeChannel.vpnStatus];
-      final allowed = notifications.failed ? null : notifications.value;
-      final state = _vpnStatus(t, channel, allowed);
-      rows.add(
-        _row(
-          icon: icons.notifications,
-          label: t.notification.channel,
-          state: state,
-          warning: warning,
-          warn: start && !state.granted,
-          onTap:
-              () => unawaited(
-                ref
-                    .read(systemConsentsProvider)
-                    .openChannelSettings(NoticeChannel.vpnStatus),
-              ),
-        ),
+    if (widget.includeVpnStatus) {
+      final notifications = ShownPermission.from(
+        ref.watch(notificationPermissionProvider),
       );
+      if (_channels != null && !notifications.pending) {
+        rows.add(
+          vpnStatusRow(
+            context,
+            ref,
+            notifications,
+            _channels![NoticeChannel.vpnStatus],
+            icon: icons.notifications,
+          ),
+        );
+      }
     }
 
     final battery = ShownPermission.from(ref.watch(batteryStateProvider));
@@ -123,6 +120,38 @@ class _SystemStateRowsState extends ConsumerState<SystemStateRows> {
     if (rows.isEmpty) return const SizedBox.shrink();
     return GlitchSettingsGroup(children: rows);
   }
+}
+
+/// The phone shows Android's channel sound when granted (UM9). The tablet
+/// also reports the permission beside Battery usage (OB5).
+GlitchSettingsRow vpnStatusRow(
+  BuildContext context,
+  WidgetRef ref,
+  ShownPermission<bool> permission,
+  ChannelSound? channel, {
+  required IconData icon,
+  String? sound,
+}) {
+  final t = context.t;
+  final state = _vpnStatus(
+    t,
+    channel,
+    permission.failed ? null : permission.value,
+  );
+  final warn =
+      !state.granted &&
+      ref.watch(preferencesProvider).value?.startWithSystem == true;
+  return GlitchSettingsRow(
+    icon: icon,
+    label: t.notification.channel,
+    description: state.granted && sound != null ? sound : state.text,
+    descriptionColor: warn ? context.tokens.colors.warningFg : null,
+    trail: GlitchRowTrail.external,
+    onTap:
+        () => ref
+            .read(systemConsentsProvider)
+            .openChannelSettings(NoticeChannel.vpnStatus),
+  );
 }
 
 /// On while notifications are enabled for the app and, once the channel

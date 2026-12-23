@@ -97,8 +97,7 @@ List<Override> _settingsOverrides(
   XiaomiAutostart? xiaomi,
   bool found = false,
 
-  /// The connection head: VPN status, battery usage and, on Xiaomi, Autostart.
-  bool statusRows = false,
+  /// Battery usage and Xiaomi Autostart. The tablet also shows VPN status.
 
   /// The tablet page already overrides the kill switch, the subscription list,
   /// the preferences and the group list. Naming them again is refused.
@@ -108,9 +107,7 @@ List<Override> _settingsOverrides(
   deviceShellProvider.overrideWithValue(shell),
   if (!tabletPage)
     systemKillSwitchProvider.overrideWithValue(FakeSystemKillSwitch(false)),
-  systemConsentsProvider.overrideWithValue(
-    FakeSystemConsents(offersStatusNotification: statusRows),
-  ),
+  systemConsentsProvider.overrideWithValue(FakeSystemConsents()),
   if (!tabletPage)
     subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
   if (!tabletPage)
@@ -185,8 +182,7 @@ void main() {
     bool? notifications = true,
     XiaomiAutostart? xiaomi,
     bool found = false,
-    bool statusRows = false,
-    String anchor = 'CONNECTION',
+    String anchor = 'Connection',
   }) async {
     if (mode == ShellMode.tablet) {
       await pumpTabletPage(
@@ -213,7 +209,6 @@ void main() {
           notifications: notifications,
           xiaomi: xiaomi,
           found: found,
-          statusRows: statusRows,
           tabletPage: true,
         ),
       );
@@ -239,11 +234,10 @@ void main() {
         notifications: notifications,
         xiaomi: xiaomi,
         found: found,
-        statusRows: statusRows,
       ),
     );
     await pumpFrames(tester);
-    await tester.ensureVisible(find.text(anchor));
+    await tester.tap(find.text('Connection'));
     await pumpFrames(tester);
   }
 
@@ -257,8 +251,7 @@ void main() {
     bool? notifications = true,
     XiaomiAutostart? xiaomi,
     bool found = false,
-    bool statusRows = false,
-    String anchor = 'CONNECTION',
+    String anchor = 'Connection',
     ShellMode mode = ShellMode.mobile,
   }) {
     goldenFrames(
@@ -278,7 +271,6 @@ void main() {
             notifications: notifications,
             xiaomi: xiaomi,
             found: found,
-            statusRows: statusRows,
             anchor: anchor,
           ),
     );
@@ -293,7 +285,6 @@ void main() {
     'both on, everything granted, the head muted',
     start: true,
     launch: true,
-    statusRows: true,
   );
 
   // Design golden: GM3 goldens/autostart_gm3
@@ -301,17 +292,21 @@ void main() {
     'gm3',
     'on, a Xiaomi, battery and Autostart warning',
     start: true,
-    statusRows: true,
     battery: VpnBatteryState.optimized,
     xiaomi: XiaomiAutostart.unknown,
   );
 
   // Design golden: GM6 goldens/autostart_gm6
+  settingsFrame('gm6', 'the switch found', found: true);
+
+  // Design golden: GM8 goldens/autostart_gm8
   settingsFrame(
-    'gm6',
-    'the switch found',
+    'gm8',
+    'the switch found with notifications denied',
+    start: true,
+    launch: true,
+    notifications: false,
     found: true,
-    anchor: 'Start automatically',
   );
 
   // Design golden: GB1 goldens/autostart_gb1
@@ -320,7 +315,6 @@ void main() {
     'the tablet, on, a Xiaomi, battery and Autostart warning',
     mode: ShellMode.tablet,
     start: true,
-    statusRows: true,
     anchor: 'Connect on launch',
     battery: VpnBatteryState.optimized,
     xiaomi: XiaomiAutostart.unknown,
@@ -329,8 +323,7 @@ void main() {
   // Design golden: OM18 goldens/autostart_om18
   settingsFrame(
     'om18',
-    'stock, VPN status on and battery optimized',
-    statusRows: true,
+    'stock, battery optimized',
     battery: VpnBatteryState.optimized,
   );
 
@@ -338,7 +331,6 @@ void main() {
   settingsFrame(
     'om19',
     'a Xiaomi, Start automatically on, battery and Autostart warning',
-    statusRows: true,
     start: true,
     battery: VpnBatteryState.optimized,
     xiaomi: XiaomiAutostart.unknown,
@@ -347,9 +339,8 @@ void main() {
   // Design golden: OB5 goldens/autostart_ob5
   settingsFrame(
     'ob5',
-    'the tablet, stock, VPN status on and battery optimized',
+    'the tablet, stock, battery optimized',
     mode: ShellMode.tablet,
-    statusRows: true,
     battery: VpnBatteryState.optimized,
     anchor: 'VPN status',
   );
