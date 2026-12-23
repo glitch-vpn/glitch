@@ -141,6 +141,10 @@ void main() {
           EngineRefusalKind.invalidOptions,
         ),
         (
+          'prepareTunnel error: ANOTHER_VPN_ACTIVE',
+          EngineRefusalKind.anotherVpnActive,
+        ),
+        (
           '[mihomo] invalid opts: bad dns mode',
           EngineRefusalKind.invalidOptions,
         ),
