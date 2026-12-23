@@ -125,8 +125,25 @@ void main() {
   });
 
   group('engineRefusalKindOf', () {
+    test('a lost tunnel is a loss only of a session that was up', () {
+      const reason = '[Xray] Tunnel lost: its routes are gone';
+      expect(engineRefusalKindOf(reason), EngineRefusalKind.tunnelLost);
+      expect(
+        engineRefusalKindOf(reason, sessionWasUp: false),
+        EngineRefusalKind.other,
+      );
+      expect(
+        engineRefusalKindOf('invalid config', sessionWasUp: false),
+        EngineRefusalKind.invalidConfig,
+      );
+    });
+
     test('every reason shape reads as its kind', () {
       for (final (reason, kind) in [
+        (
+          'prepareTunnel error: ANOTHER_VPN_ACTIVE',
+          EngineRefusalKind.anotherVpnActive,
+        ),
         // The core: `[<engine>] <message>` on an engine error or a conflict.
         (
           '[Xray] Start rejected: another engine is running',
@@ -139,10 +156,6 @@ void main() {
         (
           '[Xray] invalid opts: geoAssetsDir must be absolute',
           EngineRefusalKind.invalidOptions,
-        ),
-        (
-          'prepareTunnel error: ANOTHER_VPN_ACTIVE',
-          EngineRefusalKind.anotherVpnActive,
         ),
         (
           '[mihomo] invalid opts: bad dns mode',

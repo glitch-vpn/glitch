@@ -47,6 +47,7 @@
     "adapterHeld": "Der Dienst des installierten @:appName belegt den VPN-Adapter. Zum Verbinden GlitchVpnCore beenden",
     "administratorRightsNeeded": "Zum Verbinden sind Administratorrechte nötig. Erneut verbinden und zulassen",
     "tunnelNotPrepared": "Der Tunnel wurde nicht vorbereitet",
+    "tunnelLost": "Der VPN-Tunnel wurde entfernt. Erneut verbinden",
     "other": "Die Verbindung konnte nicht gestartet werden",
     "couldNotSwitch": "Wechseln nicht möglich. Weiterhin verbunden mit $server.",
     "switchUnconfirmed": "Serverwechsel konnte nicht bestätigt werden",

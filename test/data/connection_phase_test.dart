@@ -45,6 +45,25 @@ void main() {
     },
   );
 
+  test('a new start forgets the lost tunnel, even one that ends before the '
+      'core', () async {
+    final vpn = FakeVpnService()..emit(VpnStatus.connected);
+    final container = makeContainer(
+      db,
+      overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+    );
+    container.listen(tunnelLostProvider, (_, _) {});
+    vpn.loseTunnel();
+    await pumpEventQueue();
+    expect(container.read(tunnelLostProvider), isTrue);
+
+    final starts = container.read(sessionStartProvider.notifier);
+    starts.end(starts.begin(replaces: false));
+    await pumpEventQueue();
+
+    expect(container.read(tunnelLostProvider), isFalse);
+  });
+
   group('a start the core has not heard of', () {
     late FakeVpnService vpn;
     late ProviderContainer container;

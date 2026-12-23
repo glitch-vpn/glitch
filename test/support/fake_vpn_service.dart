@@ -32,6 +32,9 @@ import 'package:glitch/data/vpn/vpn_service.dart';
 
 import 'link_verdicts.dart';
 
+/// What the core says of a session whose tunnel lost its routes.
+const lostTunnelReason = '[Xray] Tunnel lost: its routes are gone';
+
 final testNotificationTexts = notificationTexts(AppLocale.en.buildSync());
 
 /// Stands in for the plugin, which needs a loaded native library the moment it
@@ -383,6 +386,17 @@ class FakeVpnService extends VpnService {
   void emitConnection(VpnConnEvent event) {
     loggedConnections.add(event);
     _connections.add(event);
+  }
+
+  /// The session that is up loses its tunnel.
+  void loseTunnel() {
+    emit(VpnStatus.error, reason: lostTunnelReason);
+    emitEngineRefused(
+      EngineRefused(
+        kind: EngineRefusalKind.tunnelLost,
+        detail: recordRedactor.text(lostTunnelReason),
+      ),
+    );
   }
 
   void emitEngineRefused(ReportedConnectFailure refusal) =>

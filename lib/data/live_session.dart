@@ -20,6 +20,7 @@ import 'repositories/proxy_settings.dart';
 import 'server_display_name.dart';
 import 'sources/parsed_server.dart';
 import 'vpn/service_resume.dart';
+import 'vpn/session_records.dart' show EngineRefusalKind;
 import 'vpn/vpn_service.dart';
 
 part 'live_session.g.dart';
@@ -493,6 +494,30 @@ ConnectionPhase connectionPhase(Ref ref) {
 @riverpod
 bool reportedConnected(Ref ref) =>
     ref.watch(reportedStatusProvider)?.status == VpnStatus.connected;
+
+/// Whether the error that stands now is a session that lost its tunnel.
+@Riverpod(keepAlive: true)
+class TunnelLost extends _$TunnelLost {
+  @override
+  bool build() {
+    ref.listen(engineRefusalsProvider, (_, next) {
+      state = switch (next.value) {
+        EngineRefused(:final kind) => kind == EngineRefusalKind.tunnelLost,
+        ProxyPortInUse() || SystemProxyRefused() || null => false,
+      };
+    });
+    // The refusal follows the status it is read from, so an error alone does
+    // not say yet which one it is.
+    ref.listen(reportedStatusProvider, (_, update) {
+      if (update == null || !isEngineRefusal(update)) state = false;
+    });
+    // A start that fails before the core leaves the status as it was.
+    ref.listen(sessionStartProvider, (_, next) {
+      if (next.underway) state = false;
+    });
+    return false;
+  }
+}
 
 /// Whether Home says «Switching» and the visor holds the loader. A change
 /// under a standing tunnel waits [switchQuiet] first, and once shown the word

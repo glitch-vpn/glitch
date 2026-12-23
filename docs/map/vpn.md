@@ -151,6 +151,19 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   A start asked while another is being prepared joins it and answers what it answers; a pick or a
   start made after takes over from the older preparation, which ends with nothing started, and a
   disconnect writes its record only if no start began while the core was stopping.
+- **Who ends a session.** On Android the core itself tells the plugin's service that its session is over, by the number the
+  service gave the session, and the service then lets go of the tunnel and the notification: no isolate has to live for
+  it, and an end told late for an older session does nothing. An isolate that comes up beside the interface, for a
+  disconnect or a system start, takes no events from it: the interface shown last hears the core. The handler of a
+  disconnect with no app ends only the session it was started for. An interface opened over a start still under way reads the
+  running engine first, so it can read connected until the core's replay says connecting.
+- **A tunnel that is lost ends its session** (Windows). The core reads the routes its tunnel put on the adapter every 2 s;
+  two reads in a row that miss one (the adapter disabled, `route -f`, a route deleted) end the session with the status
+  `error` and the reason `[<engine>] Tunnel lost: …`. Nothing connects again by itself, and the kill switch stays as it
+  was. It is `EngineRefusalKind.tunnelLost` only for a session known to have been up: for a start that has not connected,
+  and for an interface that attached over anything but a connected session, the same reason reads `other`. Home toasts it, the tray's menu and tooltip say it while the error stands
+  (`tunnelLostProvider`), and with the window out of sight the tray raises a notice. Connect from there is an ordinary
+  start.
 - A session whose Windows service is gone ends in the status `error` with the reason `service stopped`, and
   `ServiceResume` (`lib/data/vpn/service_resume.dart`) asks Home for a VPN-only start when the service is
   back. Home checks the stored mode after restoring the selection and uses that same mode to start the
@@ -286,7 +299,7 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   service keeps them for its next client. That first `initialize()` also sets the plugin's ring to
   `VpnService.logCapacity` (2000) lines through `configureLogging(maxLogLines:)`. The plugin's file
   logging (`configureLogging(toFile:)`) is never turned on, so a log never reaches a file.
-- A status `error` with a reason, `service stopped` aside, is an engine refusal: `VpnService.onEngineRefused` reads its kind from
+- A status `error` with a reason, `service stopped` aside, is an engine refusal or a session the core ended: `VpnService.onEngineRefused` reads its kind from
   the reason (`engineRefusalKindOf`) and carries the reason redacted with the hosts and proxy names of
   the last connect, and the engine that connect chose (null for a session older than the process). A
   start the core accepts and then refuses throws nothing: the reason arrives on the status stream

@@ -105,8 +105,9 @@ final class TunnelSetupFailed extends ConnectFailure {
   final String? cause;
 }
 
-/// The core accepted the start and then refused it, which arrives on the status
-/// stream alone as `VpnStatus.error` with a reason ([VpnService.onEngineRefused]).
+/// The core accepted the start and then refused it, or ended a session that was
+/// up, which arrives on the status stream alone as `VpnStatus.error` with a
+/// reason ([VpnService.onEngineRefused]).
 sealed class ReportedConnectFailure extends ConnectFailure {
   const ReportedConnectFailure();
 }
@@ -385,9 +386,9 @@ const alwaysOnRequiresTunnelReason = 'Android always-on requires a VPN tunnel';
 /// leaves the status where it was.
 const _alwaysOnRefusal = 'ALWAYS_ON_REQUIRES_VPN';
 
-/// A start the core refused after accepting it: a status `error` that carries a
-/// reason of the engine's. The always-on refusal is told from the connect
-/// ([AlwaysOnRequiresTunnel]), so it is not one.
+/// A start the core refused after accepting it, or a session it ended: a status
+/// `error` that carries a reason of the engine's. The always-on refusal is told
+/// from the connect ([AlwaysOnRequiresTunnel]), so it is not one.
 bool isEngineRefusal(VpnStatusUpdate update) {
   final reason = update.reason?.trim() ?? '';
   return update.status == VpnStatus.error &&
@@ -557,21 +558,35 @@ class VpnService {
   Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
 
   /// Every [isEngineRefusal] the plugin reports.
-  Stream<ReportedConnectFailure> get onEngineRefused =>
-      onStatusChanged.where(isEngineRefusal).map((update) {
-        final reason = update.reason!.trim();
-        if (reason == systemProxyRefusedReason) {
-          return const SystemProxyRefused();
-        }
-        if (_proxyPortFromReason(reason) case final port?) {
-          return ProxyPortInUse(port);
-        }
-        return EngineRefused(
-          kind: engineRefusalKindOf(reason),
-          detail: recordRedactor.text(reason),
-          engine: _sessionEngineChoice,
-        );
-      });
+  Stream<ReportedConnectFailure> get onEngineRefused {
+    // Before the first event only a connected session is known to be up: a
+    // listener that attaches over anything else cannot tell a failed start
+    // from a lost session.
+    var sessionWasUp = status.status == VpnStatus.connected;
+    return onStatusChanged.expand((update) {
+      if (update.status == VpnStatus.connected) sessionWasUp = true;
+      if (update.status == VpnStatus.connecting) sessionWasUp = false;
+      return [
+        if (isEngineRefusal(update))
+          _reportedFailure(update.reason!.trim(), sessionWasUp: sessionWasUp),
+      ];
+    });
+  }
+
+  ReportedConnectFailure _reportedFailure(
+    String reason, {
+    required bool sessionWasUp,
+  }) {
+    if (reason == systemProxyRefusedReason) return const SystemProxyRefused();
+    if (_proxyPortFromReason(reason) case final port?) {
+      return ProxyPortInUse(port);
+    }
+    return EngineRefused(
+      kind: engineRefusalKindOf(reason, sessionWasUp: sessionWasUp),
+      detail: recordRedactor.text(reason),
+      engine: _sessionEngineChoice,
+    );
+  }
 
   // What is stored (told by [rememberStored]) and what the last connect handed
   // the core. A session outlives the process, so a relaunch knows the stored

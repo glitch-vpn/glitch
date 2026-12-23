@@ -47,6 +47,7 @@
     "adapterHeld": "The installed @:appName's service holds the VPN adapter. Stop GlitchVpnCore to connect",
     "administratorRightsNeeded": "Administrator rights are needed to connect. Connect again and allow them",
     "tunnelNotPrepared": "The tunnel was not prepared",
+    "tunnelLost": "The VPN tunnel was removed. Connect again",
     "other": "The connection could not be started",
     "couldNotSwitch": "Couldn't switch. Still on $server.",
     "switchUnconfirmed": "Couldn't confirm the server switch",

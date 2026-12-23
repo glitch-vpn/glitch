@@ -280,7 +280,7 @@ Set<String> _proxyNamesWithoutReserved(Set<String> names) {
   return names..removeAll({'', ..._reservedProxyNames});
 }
 
-/// How a start was refused.
+/// How the core refused a start or ended a session.
 enum EngineRefusalKind {
   invalidOptions,
   invalidConfig,
@@ -293,6 +293,9 @@ enum EngineRefusalKind {
   /// takes none over.
   anotherVpnActive,
   administratorRightsNeeded,
+
+  /// The session was up, and Windows' routes into its tunnel are gone.
+  tunnelLost,
   other,
 }
 
@@ -300,13 +303,23 @@ final _enginePrefix = RegExp(r'^\[[^\]]*\]\s*');
 
 /// Reads the reason the plugin puts on `VpnStatus.error`: the core's
 /// `[<engine>] <message>` (`Start rejected`, `invalid opts`, `invalid config`,
-/// `Failed to start`, `Adapter held`), the plugin's own shapes (`EngineStart=<code>`,
-/// `prepareTunnel failed`, `prepareTunnel error: <code>`, `core conflict`,
+/// `Failed to start`, `Adapter held`, `Tunnel lost`), the plugin's own shapes
+/// (`EngineStart=<code>`, `prepareTunnel failed`,
+/// `prepareTunnel error: <code>`, `core conflict`,
 /// `admin rights are required`) and
 /// any other refusal text as [EngineRefusalKind.other]. Only the leading words
 /// decide, since the text after them can quote anything.
-EngineRefusalKind engineRefusalKindOf(String reason) {
+///
+/// The core can lose the tunnel of a start that has not connected yet. Only a
+/// session known to have been up ([sessionWasUp]) reads as a lost tunnel.
+EngineRefusalKind engineRefusalKindOf(
+  String reason, {
+  bool sessionWasUp = true,
+}) {
   final text = reason.toLowerCase().trim().replaceFirst(_enginePrefix, '');
+  if (text == 'preparetunnel error: another_vpn_active') {
+    return EngineRefusalKind.anotherVpnActive;
+  }
   if (text.startsWith('preparetunnel')) {
     return EngineRefusalKind.tunnelNotPrepared;
   }
@@ -317,13 +330,13 @@ EngineRefusalKind engineRefusalKindOf(String reason) {
     return EngineRefusalKind.coreConflict;
   }
   if (text.startsWith('invalid opts')) return EngineRefusalKind.invalidOptions;
-  if (text == 'preparetunnel error: another_vpn_active') {
-    return EngineRefusalKind.anotherVpnActive;
-  }
   if (text.startsWith('invalid config')) return EngineRefusalKind.invalidConfig;
   if (text.startsWith('adapter held')) return EngineRefusalKind.adapterHeld;
   if (text.startsWith('admin rights are required')) {
     return EngineRefusalKind.administratorRightsNeeded;
+  }
+  if (text.startsWith('tunnel lost') && sessionWasUp) {
+    return EngineRefusalKind.tunnelLost;
   }
   return EngineRefusalKind.other;
 }

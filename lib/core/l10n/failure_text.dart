@@ -247,6 +247,7 @@ extension ConnectFailureText on ConnectFailure {
         t.connectFailure.administratorRightsNeeded,
       EngineRefusalKind.tunnelNotPrepared => t.connectFailure.tunnelNotPrepared,
       EngineRefusalKind.anotherVpnActive => t.vpnConsent.taken,
+      EngineRefusalKind.tunnelLost => t.connectFailure.tunnelLost,
     },
     CoreUnavailable() => t.connectFailure.coreUnavailable,
     ConfigsUnreadable() => t.connectFailure.configsUnreadable,

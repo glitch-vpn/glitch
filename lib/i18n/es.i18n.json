@@ -47,6 +47,7 @@
     "adapterHeld": "El servicio del @:appName instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar",
     "administratorRightsNeeded": "Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos",
     "tunnelNotPrepared": "El túnel no está preparado",
+    "tunnelLost": "Se eliminó el túnel VPN. Vuelve a conectar",
     "other": "No se pudo iniciar la conexión",
     "couldNotSwitch": "No se pudo cambiar. Sigue en $server.",
     "switchUnconfirmed": "No se pudo confirmar el cambio de servidor",

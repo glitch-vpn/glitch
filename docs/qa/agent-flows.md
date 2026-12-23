@@ -20,7 +20,7 @@ corrected here in the same change as the report.
 | AF-02 | The Android app on the phone or the emulator | install, consent, connect, proxy, dead-server, split-tunnel, disconnect, reattach, self-update-reconnect | app-ui, platform, vpn | 20 min |
 | AF-03 | The geo databases on a live connect | slice, accepted, new-folder, blocks, missing, upgrade | vpn, app-ui | 20 min |
 | AF-04 | Every string is in all six locales | parity | copy | 2 min |
-| AF-05 | The Windows kill switch holds, on a VM | on, crash, service-stop, service-start, network, app-killed, resume, off | platform, vpn | 40 min |
+| AF-05 | The Windows kill switch holds, on a VM | on, crash, service-stop, service-start, network, app-killed, resume, off, tunnel-lost | platform, vpn | 45 min |
 | AF-06 | Adding and removing configurations | link, several, config-text, subscription, refused, outside, details, remove | app-ui, data | 15 min |
 | AF-07 | Choosing a server | server, auto, search, favourites, ping, share, edit, delete | app-ui, data, vpn | 12 min |
 | AF-08 | Settings | sections, look, mode, rule, rule-undo, groups, dns, engine, addresses, about | app-ui, vpn, data | 20 min |
@@ -611,6 +611,21 @@ toast is pressed in the same command as the delete before it.
 
 1. Press Add configuration in the top bar; put the first link into «Paste config or subscription link».
 2. Press Add.
+
+### AF-05/tunnel-lost — The tunnel is taken away under a session
+
+Walk it on xray and on mihomo, with the switch off and with it on.
+
+1. Connected, as an administrator inside the machine, `Disable-NetAdapter` on the tunnel's adapter. Read Home and the
+   tray; open a page.
+2. Enable the adapter, press Retry on Home, and open a page as soon as it reads Connected.
+3. Minimise the window to the tray and delete one of the tunnel's routes: `route delete 64.0.0.0 mask 192.0.0.0`.
+4. Connect again; change the server; `ipconfig /release Ethernet`, five seconds, `ipconfig /renew Ethernet`.
+
+**Passed when** at step 1 Home leaves Connected within about four seconds, and the toast and the tray's menu and tooltip
+say «The VPN tunnel was removed. Connect again»; the page opens directly with the switch off, and with it on does not,
+Home reading «Internet blocked by kill switch»; at step 2 it connects, the page opens through the server and no error's
+toast is left; at step 3 Windows shows the tray's notice with the same words; at step 4 nothing ends the session.
 
 **Passed when** the sheet closes, a toast reads «1 added», and Home has a server row in place of «No servers».
 

@@ -161,6 +161,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get adapterHeld => '已安装的 ${_root.appName} 服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接';
 	@override String get administratorRightsNeeded => '连接需要管理员权限，请重新连接并允许';
 	@override String get tunnelNotPrepared => '隧道尚未准备好';
+	@override String get tunnelLost => 'VPN 隧道已被移除，请重新连接';
 	@override String get other => '无法开始连接';
 	@override String couldNotSwitch({required Object server}) => '无法切换。仍连接 ${server}。';
 	@override String get switchUnconfirmed => '无法确认是否已切换服务器';
@@ -2664,6 +2665,7 @@ extension on TranslationsZh {
 			'connectFailure.adapterHeld' => '已安装的 ${_root.appName} 服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接',
 			'connectFailure.administratorRightsNeeded' => '连接需要管理员权限，请重新连接并允许',
 			'connectFailure.tunnelNotPrepared' => '隧道尚未准备好',
+			'connectFailure.tunnelLost' => 'VPN 隧道已被移除，请重新连接',
 			'connectFailure.other' => '无法开始连接',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => '无法切换。仍连接 ${server}。',
 			'connectFailure.switchUnconfirmed' => '无法确认是否已切换服务器',
@@ -3134,9 +3136,9 @@ extension on TranslationsZh {
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
-			'settings.autostart.xiaomiAutostart' => '自启动',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.xiaomiAutostart' => '自启动',
 			'settings.autostart.unreadable' => '无法检查',
 			'settings.autostart.on' => '开启',
 			'settings.autostart.off' => '关闭',
