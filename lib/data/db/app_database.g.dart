@@ -8222,7 +8222,7 @@ class RuleTarget extends DataClass implements Insertable<RuleTarget> {
   final int? serverId;
 
   /// The provider of a [RuleTargetKind.group] or [RuleTargetKind.providerName]
-  /// target.
+  /// target, and of a [RuleTargetKind.chain] whose servers a profile named.
   final int? providerId;
 
   /// The label the target had when it was chosen, or the name a profile gave.

@@ -6,8 +6,9 @@ import 'package:flutter/foundation.dart' show listEquals;
 
 import '../db/tables.dart';
 
-/// One server of a chain. [serverId] is null once the server is gone, and
-/// [label] is what it was called when it was chosen.
+/// One server of a chain. [serverId] is null once the server is gone, and in a
+/// [RouteTarget.namedChain]; [label] is what the server was called when it was
+/// chosen, or the name a profile gave.
 class RouteHop {
   const RouteHop({required this.serverId, required this.label});
 
@@ -43,6 +44,19 @@ class RouteTarget {
   const RouteTarget.chain(List<RouteHop> hops)
     : this._(kind: RuleTargetKind.chain, hops: hops);
 
+  /// A chain of servers a provider's routing profile named, each looked up among
+  /// that provider's servers by its name.
+  RouteTarget.namedChain({
+    required int? providerId,
+    required List<String> names,
+  }) : this._(
+         kind: RuleTargetKind.chain,
+         providerId: providerId,
+         hops: [
+           for (final name in names) RouteHop(serverId: null, label: name),
+         ],
+       );
+
   /// A server a provider's routing profile named, looked up among that
   /// provider's servers by [name].
   const RouteTarget.providerName({
@@ -60,16 +74,19 @@ class RouteTarget {
   final String name;
   final List<RouteHop> hops;
 
+  bool get isNamedChain => kind == RuleTargetKind.chain && providerId != null;
+
   /// Whether a stored reference was lost. A name no server answers to, or a
   /// group left with no servers, is only known at connect.
   bool get isMissing => switch (kind) {
     RuleTargetKind.server => serverId == null,
     RuleTargetKind.group || RuleTargetKind.providerName => providerId == null,
-    RuleTargetKind.chain => hops.any((hop) => hop.serverId == null),
+    RuleTargetKind.chain =>
+      !isNamedChain && hops.any((hop) => hop.serverId == null),
   };
 
   /// Whether the target can be stored: a chain of two or three distinct
-  /// servers, every other kind naming what it points at.
+  /// servers or names, every other kind naming what it points at.
   bool get isWellFormed => switch (kind) {
     RuleTargetKind.server => serverId != null,
     RuleTargetKind.group => providerId != null,
@@ -77,8 +94,12 @@ class RouteTarget {
     RuleTargetKind.chain =>
       hops.length >= minChainHops &&
           hops.length <= maxChainHops &&
-          hops.every((hop) => hop.serverId != null) &&
-          hops.map((hop) => hop.serverId).toSet().length == hops.length,
+          (isNamedChain
+              ? hops.every((hop) => hop.label.trim().isNotEmpty) &&
+                  hops.map((hop) => hop.label).toSet().length == hops.length
+              : hops.every((hop) => hop.serverId != null) &&
+                  hops.map((hop) => hop.serverId).toSet().length ==
+                      hops.length),
   };
 
   @override

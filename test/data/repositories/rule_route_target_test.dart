@@ -10,6 +10,9 @@ import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/sources/rule_content.dart';
+
+import '../../support/results.dart';
 
 void main() {
   late AppDatabase db;
@@ -192,5 +195,118 @@ void main() {
     expect(target.kind, RuleTargetKind.group);
     expect(target.providerId, provider);
     expect(await db.select(db.ruleTargetHops).get(), isEmpty);
+  });
+
+  group('a profile that names servers', () {
+    const direct = RuleSpec(
+      kind: RuleKind.domain,
+      value: 'direct.example',
+      outcome: RuleOutcome.direct,
+    );
+    const toServer = RuleSpec(
+      kind: RuleKind.domain,
+      value: 'a.example',
+      outcome: RuleOutcome.route,
+      routeNames: ['🇳🇱 Amsterdam'],
+    );
+    const toChain = RuleSpec(
+      kind: RuleKind.domain,
+      value: 'b.example',
+      outcome: RuleOutcome.route,
+      routeNames: ['Berlin', '🇳🇱 Amsterdam'],
+    );
+
+    Future<Result<void, RepositoryFailure>> deliver(List<RuleSpec> rules) =>
+        repository.replaceProviderGroup(
+          provider,
+          RuleGroupContent(rules: rules),
+        );
+
+    Future<RuleGroupWithRules> delivered() async =>
+        (await repository.loadGroups()).firstWhere(
+          (group) => group.group.providerId == provider,
+        );
+
+    Map<String, RouteTarget> targetsOf(RuleGroupWithRules group) => {
+      for (final rule in group.rules)
+        if (group.targets[rule.id] case final target?) rule.value: target,
+    };
+
+    Map<String, RouteTarget> expected() => {
+      'a.example': RouteTarget.providerName(
+        providerId: provider,
+        name: '🇳🇱 Amsterdam',
+      ),
+      'b.example': RouteTarget.namedChain(
+        providerId: provider,
+        names: const ['Berlin', '🇳🇱 Amsterdam'],
+      ),
+    };
+
+    test('stores each name with the provider that sent it', () async {
+      expect(
+        await deliver([direct, toServer, toChain]),
+        isA<Ok<void, RepositoryFailure>>(),
+      );
+
+      final group = await delivered();
+      expect(targetsOf(group), expected());
+      expect(group.targets.values.any((target) => target.isMissing), isFalse);
+    });
+
+    test('replaces them with the next one, and leaves none behind', () async {
+      await deliver([toServer, toChain]);
+      await deliver([direct, toChain]);
+      expect(targetsOf(await delivered()), {
+        'b.example': expected()['b.example'],
+      });
+
+      await deliver([direct]);
+      expect(await db.select(db.ruleTargets).get(), isEmpty);
+      expect(await db.select(db.ruleTargetHops).get(), isEmpty);
+    });
+
+    test('leaves none behind when it is withdrawn', () async {
+      await deliver([toServer, toChain]);
+      expect(await db.select(db.ruleTargets).get(), hasLength(2));
+      expect(await db.select(db.ruleTargetHops).get(), hasLength(2));
+
+      await repository.clearProviderGroup(provider);
+
+      expect(await db.select(db.ruleTargets).get(), isEmpty);
+      expect(await db.select(db.ruleTargetHops).get(), isEmpty);
+    });
+
+    test('is copied into the user\'s group, and reads as missing once the '
+        'provider is gone', () async {
+      await deliver([toServer, toChain]);
+      final copyId = valueOf(
+        await repository.createGroupCopyingRules(
+          sourceGroupId: (await delivered()).group.id,
+          name: 'Mine',
+          defaultGroupTitle: 'My rules',
+        ),
+      );
+      Future<RuleGroupWithRules> copy() async => (await repository.loadGroups())
+          .firstWhere((group) => group.group.id == copyId);
+      expect(targetsOf(await copy()), expected());
+
+      await (db.delete(db.providers)..where((p) => p.id.equals(provider))).go();
+
+      final orphaned = targetsOf(await copy()).values;
+      expect(orphaned, hasLength(2));
+      expect(orphaned.every((target) => target.isMissing), isTrue);
+    });
+
+    test('is refused with a route that names nothing', () async {
+      final result = await deliver([
+        const RuleSpec(
+          kind: RuleKind.domain,
+          value: 'a.example',
+          outcome: RuleOutcome.route,
+        ),
+      ]);
+      expect(result, isA<Err<void, RepositoryFailure>>());
+    });
   });
 }
