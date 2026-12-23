@@ -174,6 +174,20 @@ void main() {
       expect(stampedDuringFetch, now);
     });
 
+    test('a time that cannot be stored means no daily check', () async {
+      await settings.read();
+      await db.customStatement(
+        'CREATE TRIGGER refuse_stamp BEFORE UPDATE ON app_settings '
+        "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+      );
+
+      expect(await checker().checkDaily(), isA<UpdateCheckSkipped>());
+      expect(fetches, 0);
+
+      expect(await checker().checkNow(), isA<UpdateCheckFound>());
+      expect(fetches, 1);
+    });
+
     test('a stored time in the future counts as due', () async {
       await settings.markAppUpdateChecked(now.add(const Duration(days: 30)));
 
