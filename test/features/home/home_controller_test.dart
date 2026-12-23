@@ -39,6 +39,7 @@ import 'package:glitch/data/vpn/engine_support.dart' show EngineMode;
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
+import 'package:glitch/data/vpn/session_routing.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
@@ -187,6 +188,7 @@ class _RefusesConnectedClear extends SettingsRepository {
     List<int>? serverIds, {
     ServerSelection? selection,
     SessionProxy? proxy,
+    SessionRouting? routing,
   }) async {
     if (serverIds == null) {
       clearStarted?.complete();
@@ -198,6 +200,7 @@ class _RefusesConnectedClear extends SettingsRepository {
       serverIds,
       selection: selection,
       proxy: proxy,
+      routing: routing,
     );
   }
 }
@@ -226,6 +229,7 @@ class _GatedSessionWrite extends GatedPreferenceRead {
     List<int>? serverIds, {
     ServerSelection? selection,
     SessionProxy? proxy,
+    SessionRouting? routing,
   }) async {
     final gate = nextSessionWrite;
     nextSessionWrite = null;
@@ -234,6 +238,7 @@ class _GatedSessionWrite extends GatedPreferenceRead {
       serverIds,
       selection: selection,
       proxy: proxy,
+      routing: routing,
     );
   }
 }

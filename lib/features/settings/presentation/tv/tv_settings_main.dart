@@ -11,7 +11,6 @@ import '../../../../app/connect_look_provider.dart';
 import '../../../../app/reduce_motion.dart';
 import '../../../../app/shell/tv_shell.dart';
 import '../../../../core/layout/tv_layout.dart';
-import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_settings_group.dart' show GlitchRowTrail;
@@ -19,7 +18,6 @@ import '../../../../core/ui/glitch_toggle.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/data_providers.dart';
-import '../../../../data/repositories/repository_failure.dart';
 import '../../../../data/repositories/settings_repository.dart'
     show AppPreferences;
 import '../../../../data/vpn/engine_support.dart';
@@ -27,7 +25,6 @@ import '../../../../i18n/translations.g.dart';
 import '../../application/settings_section.dart';
 import '../home_style_rows.dart' show connectLookName;
 import '../reduce_motion_row.dart';
-import '../routing_changes.dart';
 import '../settings_controls.dart';
 import '../share_hwid_row.dart';
 import 'tv_about_section.dart';
@@ -94,11 +91,12 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
     _bodyBack.value = () => unawaited(_closeChoice());
   }
 
-  Future<void> _closeChoice({
-    Result<Object?, RepositoryFailure>? routingWrite,
-  }) async {
+  Future<void> _closeChoice({VoidCallback? report}) async {
     final choice = _open;
-    if (choice == null) return;
+    if (!mounted || choice == null) {
+      report?.call();
+      return;
+    }
     setState(() => _open = null);
     _bodyBack.value = null;
     final focused = Completer<void>();
@@ -107,9 +105,7 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
       focused.complete();
     });
     await focused.future;
-    if (routingWrite != null && mounted) {
-      reportRoutingWrite(context, ref, routingWrite);
-    }
+    report?.call();
   }
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {

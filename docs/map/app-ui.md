@@ -949,7 +949,7 @@ components and the containers, and this file does not repeat them.
   `offerableKindsProvider` values, the chosen one `picked` (`GlitchPicked`, the one place of the picked green that
   the filter chip, the Automatic chip and the segments share). The form retains
   text between matcher types and clears an entity when its kind changes; selecting the current kind
-  preserves its value. A change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo
+  preserves its value. A change that waits for a connection says so through `RoutingWriteReporter` and a removal offers Undo
   (`routing_changes.dart`); Reconnect is `routingReconnectProvider`, wired to Home's `reconnectThroughDisclosure` in
   `lib/app/app_container.dart`, so settings never import the home feature, and the VPN disclosure can stand over the
   root navigator once the settings route is gone. «See what applies to a server»
@@ -1307,6 +1307,19 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 - **«Applies on next connection»** (K16) is raised by `showReconnectNotice` (`core/ui/reconnect_notice.dart`) alone,
   for a routing change and an edited config: a new one takes the place of the one standing. A Reconnect from a
   routing change that the geo files are not ready for keeps the session, and the notice returns with the reason.
+  For routing `HeldRoutingChange` compares what the session took with what a connect would take now, each as one
+  `routingDigest` (`docs/map/vpn.md`), and `HeldRoutingListener` in `HomeShell` shows the answer over whatever screen is
+  open. It looks after a routing write, when a geo download ends and when the core has a session up. Equal, the notice goes, so
+  taking a change back or an Undo needs no word of its own. While a file read by the rules in force is coming it waits.
+  Where a user's `block` or `proxy` rule then has no file, the notice says why in place of its words, since a Reconnect
+  would be refused, also where the same change was offered before. A write is answered each time it leaves a difference,
+  one made while the core reconnects once it has; what comes by itself does not repeat a notice.
+  Only the row (`GeoFileWaitLine`) reports a failed download on its own. A session whose record says nothing of its
+  routing (one an older version started, or after a switch nobody confirmed) is told of after a write only, and then of
+  every write until a session has taken it.
+  A screen that writes anything a connect reads takes a `RoutingWriteReporter` before its first write is awaited, hands it
+  every result and says no more than that: the write can land after the screen has closed, and those that landed are told
+  beside one that failed. Split tunneling on the television hands its writes over together, on leaving.
 - **K9** (`core/ui/connection_status.dart`) is the line under the mascot: the status word
   (`connectionInfo.state.*`, and `home.status.notConnected` for disconnected; `danger` on an error), and
   under it the live node's name. The app holds no place text, only a server's name and country code, so the

@@ -53,13 +53,11 @@ class SettingToggleRow extends ConsumerWidget {
     descriptionColor: descriptionColor,
     control: GlitchRowToggle(value: value),
     onTap: () async {
-      final result = await write(ref.read(settingsRepositoryProvider));
-      if (!context.mounted) return;
-      if (appliesOnNextConnection) {
-        reportRoutingWrite(context, ref, result);
-      } else {
-        repositoryFailureReporter(context)(result);
-      }
+      final report =
+          appliesOnNextConnection
+              ? RoutingWriteReporter(context, ref).call
+              : repositoryFailureReporter(context);
+      report(await write(ref.read(settingsRepositoryProvider)));
     },
   );
 }

@@ -11,8 +11,8 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
-import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
+import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/features/settings/presentation/rule_labels.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/core/ui/standard_choice_row.dart';
@@ -53,13 +53,13 @@ void main() {
           preferences(engineMode: engineMode, desktopAdvanced: advanced),
         ),
       ),
-      settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
+      appDatabaseProvider.overrideWithValue(db),
       availableEnginesProvider.overrideWith((ref) async => linked),
       if (vpn != null) vpnServiceProvider.overrideWithValue(vpn),
     ];
     await pumpScreen(
       tester,
-      const SettingsScreen(),
+      const HeldRoutingListener(child: SettingsScreen()),
       mode: mode,
       overrides: overrides,
       settle: false,

@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_segmented.dart';
@@ -174,10 +173,11 @@ class _Toolbar extends ConsumerWidget {
       ],
       selected: projection.mode,
       onSelected: (mode) async {
+        final report = RoutingWriteReporter(context, ref);
         final result = await ref
             .read(settingsRepositoryProvider)
             .setCatchAll(mode);
-        if (context.mounted) reportRoutingWrite(context, ref, result);
+        report(result);
       },
       fill: fill,
       itemWidth: fill ? 0 : 128,
@@ -249,10 +249,11 @@ class _AdsPresetRow extends ConsumerWidget {
         color: tokens.colors.fg,
       ),
       onTap: () async {
+        final report = RoutingWriteReporter(context, ref);
         final result = await ref
             .read(standardRoutingEditorProvider)
             .setAdsBlocked(projection, blocked: !projection.adsBlocked);
-        if (context.mounted) reportRoutingWrite(context, ref, result);
+        report(result);
       },
       content: [
         Text(
@@ -305,7 +306,7 @@ class _EntryRow extends ConsumerWidget {
   final StandardProjection projection;
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
-    final report = repositoryFailureReporter(context);
+    final report = RoutingWriteReporter(context, ref);
     final editor = ref.read(standardRoutingEditorProvider);
 
     final removed = await editor.remove(entry);
@@ -313,18 +314,13 @@ class _EntryRow extends ConsumerWidget {
       report(removed);
       return;
     }
-    if (!context.mounted) return;
-    announceRemoved(
-      context,
-      () async => report(
-        await editor.add(
-          kind: entry.kind,
-          value: entry.value,
-          outcome: entry.outcome,
-        ),
+    report.removed(
+      () => editor.add(
+        kind: entry.kind,
+        value: entry.value,
+        outcome: entry.outcome,
       ),
     );
-    announceRoutingChange(context, ref);
   }
 
   @override
@@ -494,13 +490,14 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
               semanticLabel: group.label ?? t.settings.routing.ownServers,
               toggled: group.group.enabled,
               onTap: () async {
+                final report = RoutingWriteReporter(context, ref);
                 final result = await ref
                     .read(standardRoutingEditorProvider)
                     .setProviderEnabled(
                       group.group.id,
                       enabled: !group.group.enabled,
                     );
-                if (context.mounted) reportRoutingWrite(context, ref, result);
+                report(result);
               },
               child: GlitchRowToggle(value: group.group.enabled),
             ),
@@ -620,10 +617,11 @@ class _PriorityRow extends ConsumerWidget {
       ],
       selected: projection.priority,
       onSelected: (priority) async {
+        final report = RoutingWriteReporter(context, ref);
         final result = await ref
             .read(standardRoutingEditorProvider)
             .setPriority(projection, priority);
-        if (context.mounted) reportRoutingWrite(context, ref, result);
+        report(result);
       },
       itemWidth: 96,
       plate: true,

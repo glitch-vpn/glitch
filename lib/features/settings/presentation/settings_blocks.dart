@@ -78,6 +78,7 @@ class AdvancedSettingsRow extends StatelessWidget {
       description: labels.description,
       value: advanced,
       write: (repository) => repository.setDesktopAdvanced(!advanced),
+      appliesOnNextConnection: true,
     );
   }
 }

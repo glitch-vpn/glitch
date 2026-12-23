@@ -108,8 +108,9 @@ class _AppliesToBody extends ConsumerWidget {
     Future<void> report(
       Future<Result<Object?, RepositoryFailure>> write,
     ) async {
+      final report = RoutingWriteReporter(context, ref);
       final result = await write;
-      if (context.mounted) reportRoutingWrite(context, ref, result);
+      report(result);
     }
 
     return AppliesToChoice(

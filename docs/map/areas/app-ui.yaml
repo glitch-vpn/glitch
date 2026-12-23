@@ -99,6 +99,7 @@ areas:
     paths:
       - lib/features/home/application/**
       - test/features/home/home_controller_test.dart
+      - test/features/home/session_routing_connect_test.dart
       - test/features/home/connect_after_cancel_test.dart
       - test/features/home/start_from_another_isolate_test.dart
       - test/features/home/quick_connect_request_test.dart
@@ -355,10 +356,16 @@ areas:
     risk: high
 
   - id: app-ui/settings-geo
-    what: The geo database cards — addresses, downloads, refresh — and what a rule says while it waits for its file
+    what: The geo database cards — addresses, downloads, refresh — and what a rule says while it waits for its file, the held notice with it
     paths:
+      - lib/features/settings/application/held_routing_change*
       - lib/features/settings/presentation/geo_file_wait_line.dart
+      - test/features/settings/application/held_routing_change_test.dart
+      - test/features/settings/geo_file_wait_rows_test.dart
+      - test/features/settings/routing_write_reporter_test.dart
       - test/support/geo_downloads.dart
+      - test/support/held_writes.dart
+      - test/support/held_routing.dart
       - test/golden/geo_file_wait_golden_test.dart
       - test/golden/goldens/geo_file_wait_*
       - lib/features/settings/application/geo_settings_controller*
@@ -366,7 +373,7 @@ areas:
       - test/features/settings/geo_settings_controller_test.dart
       - test/features/settings/geo_url_field_test.dart
     tests:
-      - flutter test test/features/settings/geo_settings_controller_test.dart test/features/settings/geo_url_field_test.dart
+      - flutter test test/features/settings/geo_settings_controller_test.dart test/features/settings/geo_url_field_test.dart test/features/settings/application/held_routing_change_test.dart test/features/home/session_routing_connect_test.dart test/features/settings/geo_file_wait_rows_test.dart test/features/settings/routing_write_reporter_test.dart test/features/settings/tv/tv_ads_geo_file_test.dart
       - flutter test test/golden/geo_file_wait_golden_test.dart
     checks: [AF-03]
     checklists: []

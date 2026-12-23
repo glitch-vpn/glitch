@@ -11,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
@@ -47,7 +46,7 @@ Future<void> showAddRuleWizard(
   String? deviceRegion,
 }) {
   final flow = AddRuleFlow(projection: projection);
-  final report = repositoryFailureReporter(context);
+  final report = RoutingWriteReporter(context, ref);
   final editor = ref.read(standardRoutingEditorProvider);
   final region = deviceRegion ?? PlatformDispatcher.instance.locale.countryCode;
   final windows = defaultRoutingPlatform() == RoutingPlatform.desktop;
@@ -72,13 +71,11 @@ Future<void> showAddRuleWizard(
       final second = flow.step == AddRuleStep.value;
 
       Future<void> add() async {
-        final written = await flow.add(editor);
-        if (written case Err()) {
-          report(written);
-          return;
+        final writes = await flow.add(editor);
+        if (writes.every((write) => write is Ok) && panelContext.mounted) {
+          closeGlitchPanel(panelContext);
         }
-        if (panelContext.mounted) closeGlitchPanel(panelContext);
-        if (context.mounted) announceRoutingChange(context, ref);
+        report.all(writes);
       }
 
       final footer =

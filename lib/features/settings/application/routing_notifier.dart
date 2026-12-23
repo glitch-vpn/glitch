@@ -175,9 +175,6 @@ class RoutingController extends _$RoutingController {
   );
 
   /// The stream re-emits from the write, so nothing here touches [state].
-  Future<Result<RemovedRule, RepositoryFailure>> deleteRule(int ruleId) =>
-      ref.read(ruleRepositoryProvider).deleteRule(ruleId);
-
   Future<Result<void, RepositoryFailure>> addRule({
     required int groupId,
     required RuleKind kind,

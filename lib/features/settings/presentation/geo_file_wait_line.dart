@@ -21,7 +21,7 @@ import '../../../i18n/translations.g.dart';
 
 /// What the rules of [ruleIds] wait for; null when their files are there.
 GeoFileWait? watchGeoFileWait(WidgetRef ref, List<int> ruleIds) => ref.watch(
-  geoFileWaitsProvider.select((waits) => waits.value?.ofRules(ruleIds)),
+  geoFileWaitsProvider.select((waits) => waits.value?.ofRules({...ruleIds})),
 );
 
 /// The words of K16's «A rule that waits for its geo file».
@@ -145,7 +145,7 @@ class GeoFileRefresh extends ConsumerWidget {
       unawaited(
         ref
             .read(geoGroupFetcherProvider)
-            .refreshRead(waits.addressesOf(ruleIds)),
+            .refreshRead(waits.addressesOf({...ruleIds})),
       );
     },
   );

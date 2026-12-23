@@ -6,17 +6,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
 import 'package:glitch/features/settings/application/announcement_switches.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart'
-    show dnsServersStored;
+    show adsGeositeTag, dnsServersStored;
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/fake_diagnostics_run.dart';
 
 import '../support/golden_frames.dart';
+import '../support/geo_downloads.dart' show holdGeoFile;
+import '../support/home_harness.dart' show inMemoryStore;
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 import '../support/tv_settings_harness.dart';
@@ -172,7 +175,9 @@ void main() {
   // at the foot of the main column holds the D-pad on Reconnect.
   // Design golden: TV44 goldens/tv_settings_tv44
   _frames('tv44', 'the Reconnect toast', (tester, variant) async {
-    await pumpTvSettings(tester, variant: variant, sessionUp: true);
+    final db = inMemoryStore();
+    await holdGeoFile(db, defaultGeositeUrl, GeoTagKind.site, [adsGeositeTag]);
+    await pumpTvSettings(tester, variant: variant, sessionUp: true, db: db);
     await pressKeys(tester, [_down, _down, _right, _down, _select]);
   });
 

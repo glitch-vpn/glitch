@@ -9,14 +9,18 @@ import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/data/data_providers.dart' show vpnServiceProvider;
 import 'package:glitch/data/db/tables.dart' show GeoTagKind;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch/features/settings/presentation/geo_settings_section.dart';
+import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../../support/fake_vpn_service.dart';
 import '../../support/pump_screen.dart';
 
 const _geoipUrl = 'https://cdn.example.com/geoip.dat';
@@ -80,23 +84,30 @@ void main() {
     String? geoipUrl = _geoipUrl,
     List<GeoTagKind>? refreshes,
     bool killSwitchHolds = false,
+    bool sessionUp = false,
   }) async {
     final written = <(GeoTagKind, String)>[];
     await pumpScreen(
       tester,
-      Align(
-        alignment: Alignment.topCenter,
-        child: GeoSettingsSection(
-          groupId: 1,
-          geoipUrl: geoipUrl,
-          geositeUrl: _geositeUrl,
-          editable: true,
+      HeldRoutingListener(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: GeoSettingsSection(
+            groupId: 1,
+            geoipUrl: geoipUrl,
+            geositeUrl: _geositeUrl,
+            editable: true,
+          ),
         ),
       ),
       mode: killSwitchHolds ? ShellMode.desktopSimple : ShellMode.mobile,
       overrides: [
         geoSettingsControllerProvider.overrideWith2(
           (_) => _RecordingGeoSettings(written, refreshes),
+        ),
+        vpnServiceProvider.overrideWithValue(
+          FakeVpnService()
+            ..emit(sessionUp ? VpnStatus.connected : VpnStatus.disconnected),
         ),
         if (killSwitchHolds) ...[
           windowsKillSwitchProvider.overrideWithValue(
@@ -149,6 +160,23 @@ void main() {
     await pumpFrames(tester);
 
     expect(written, [(GeoTagKind.ip, 'https://new.example/a.dat')]);
+  });
+
+  testWidgets('an address written while a session is up says it waits for the '
+      'next connection', (tester) async {
+    await pump(tester, sessionUp: true);
+
+    await tester.tap(find.byType(GlitchField).first);
+    await pumpFrames(tester);
+    await tester.enterText(_geoipEditor, 'https://new.example/a.dat');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await pumpFrames(tester);
+
+    final context = tester.element(find.byType(GeoSettingsSection));
+    expect(
+      find.text(context.t.settings.routing.appliesOnNextConnection),
+      findsOneWidget,
+    );
   });
 
   testWidgets('leaving the field writes the edited address once', (

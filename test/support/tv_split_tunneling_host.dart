@@ -94,6 +94,9 @@ class LiveRuleRepository extends RecordingRuleRepository {
   final _changes = StreamController<void>.broadcast();
   var _nextId = 10;
 
+  /// Holds each write until it completes.
+  Future<void>? landing;
+
   /// Kodi, Plex and VLC bypass the VPN and Twitch goes through it.
   var rules = [
     routingRule(
@@ -162,6 +165,7 @@ class LiveRuleRepository extends RecordingRuleRepository {
     required RuleOutcome outcome,
     RouteTarget? target,
   }) async {
+    await landing;
     await super.addRule(
       groupId: groupId,
       kind: kind,
@@ -179,6 +183,7 @@ class LiveRuleRepository extends RecordingRuleRepository {
 
   @override
   Future<Result<RemovedRule, RepositoryFailure>> deleteRule(int ruleId) async {
+    await landing;
     final removed = await super.deleteRule(ruleId);
     rules = [
       for (final rule in rules)
@@ -196,6 +201,7 @@ class LiveRuleRepository extends RecordingRuleRepository {
     RuleOutcome? outcome,
     RouteTarget? target,
   }) async {
+    await landing;
     await super.updateRule(
       ruleId,
       kind: kind,

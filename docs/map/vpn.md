@@ -115,7 +115,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
 - The server selection names its pick by `index`, the position in the link list `connect()` was
   passed, and carries no database id. Two links on one host, port and protocol differ only there, so
   the connect records the ids of the rows it handed over, in that order (`connectPoolFor`,
-  `ConnectPool.serverIds`, stored in `app_settings.connected_server_ids` beside the selection), and
+  `ConnectPool.serverIds`, stored in `app_settings.connected_server_ids` beside the selection and the
+  `SessionRouting`), and
   the live server is the row whose id sits at the core's index. The record survives the process only
   while its session does: a relaunch keeps it when the core, once `initialize()` has replayed, reports
   a session (`connected`, `connecting` or a server selection). Android asks the plugin what kind of
@@ -736,6 +737,14 @@ path, so routing — split tunnelling included — reaches the engine only as `c
 routing change applies on the next connection, and the UI says so (`docs/map/copy.md`, *Terms*)
 rather than implying it took effect.
 
+What a session took is one value, `routingDigest` in `lib/data/vpn/session_routing.dart`: the connect puts it on
+record with the scope the groups were read for (`SessionRouting`), and the notice compares it with the value of what is
+stored now (`docs/map/app-ui.md`, *Applies on next connection*). Whatever a connect starts to read of the groups or the
+settings goes into the digest in the same change, or a change of it goes unsaid. Both sides call the one function with all
+the stored groups; they differ only in how they know that a geo rule runs: the connect by what its build resolved, the
+notice by the category's verdict on the rule. What it leaves out on purpose: the servers of the pool, an edited server
+behind an unchanged target, and the ping address.
+
 ### Tiers and matchers
 
 - `VpnRouting` carries an ordered list of `VpnRoutingTier`, each with `block`, `direct` and `proxy`.
@@ -1183,6 +1192,7 @@ Areas: `docs/map/areas/vpn.yaml`.
   targets a session's `route` rules send to the core, and the rules sent as a block instead.
 - `lib/data/vpn/routing_plan.dart` — `groupsInForce`, `planRouting`, `RoutingPlan`, `ServerScope`,
   `RoutingDepth`: what a session reads and where each DNS field comes from.
+- `lib/data/vpn/session_routing.dart` — `routingDigest`, `SessionRouting`: what a session took of the routing.
 - `lib/data/vpn/link_verdicts.dart` — `LinkVerdicts`, `LinkVerdictCache`, `effectiveFingerprintFor`,
   `verdictBatchesForConnect`: cached per-engine verdicts from `GlitchVpnCore.checkLinks`.
 - `lib/data/vpn/engine_support.dart` — the per-engine lists and verdict-driven engine selection.

@@ -748,7 +748,8 @@ connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `Activ
 that record and reads it back from the store at launch, once the core has replayed, and only if a
 tunnel is up. A refresh or delete waits for that (`restored`) to protect the live row, and a replace
 waits so it can restore the running choice if the core refuses it. The record keeps the ordered
-server ids and the choice that started the session together. A launch with no tunnel clears it.
+server ids, the choice that started the session and what it took of the routing (`SessionRouting`) together, so a
+switch the core rolls back brings the old routing back with the old servers. A launch with no tunnel clears it.
 `disconnectedByHand` is the process's memory (`packages/hand_disconnect`), set only by
 `stoppedByUser`; a new process starts clear, and a new activity in the same process reads it because
 `main` runs again on the new engine. The delete guard

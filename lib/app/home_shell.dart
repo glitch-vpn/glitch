@@ -48,6 +48,7 @@ import '../features/notifications/application/notices.dart';
 import '../features/notifications/presentation/notice_toast_listener.dart';
 import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/application/settings_section.dart';
+import '../features/settings/presentation/routing_changes.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/tablet_settings.dart';
 import '../features/settings/presentation/tv/tv_settings_screen.dart';
@@ -80,8 +81,10 @@ class HomeShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppUpdateListener(
     child: NoticeToastListener(
-      child: TakenTunnelNotice(
-        child: StoppedTunnelNotice(child: _shell(context, ref)),
+      child: HeldRoutingListener(
+        child: TakenTunnelNotice(
+          child: StoppedTunnelNotice(child: _shell(context, ref)),
+        ),
       ),
     ),
   );

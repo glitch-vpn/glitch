@@ -124,13 +124,13 @@ class GeoFileWaits {
   GeoDownloadState? file(String url) => _files[url];
 
   /// The addresses the rules of [ruleIds] wait for.
-  Set<String> addressesOf(Iterable<int> ruleIds) => {
+  Set<String> addressesOf(Set<int> ruleIds) => {
     for (final waiting in rules)
       if (ruleIds.contains(waiting.rule.id)) waiting.url,
   };
 
   /// What the rules of [ruleIds] wait for; null when their files are there.
-  GeoFileWait? ofRules(Iterable<int> ruleIds) => _waitFor(addressesOf(ruleIds));
+  GeoFileWait? ofRules(Set<int> ruleIds) => _waitFor(addressesOf(ruleIds));
 
   /// What the rules of the group [groupId] wait for.
   GeoFileWait? ofGroup(int groupId) => _waitFor({

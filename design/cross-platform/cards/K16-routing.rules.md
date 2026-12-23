@@ -94,6 +94,9 @@ there yet. It comes in a second, in half a minute, or not at all.
   row gets Refresh, K17's F1 ghost reset, before the switch or the × (NS39, NM72, TB46): Standard has no Geo files row. No
   toast: the session runs as it did. The rule stays on. An automatic retry shows «Downloading…» again, and Refresh does so
   at once.
+- Another change beside it is not left unsaid. A rule of the bypass list without its file does not stop a Reconnect, so
+  «Applies on next connection» comes as usual. A rule that blocks or goes through the VPN does, so the toast says the
+  reason in its place.
 - Not there and nothing bringing it — after a restart, or with background downloads held: «Not downloaded yet» in muted, K17's word,
   with the same Refresh. «Geo file missing» stays for a file that is there and has no such country.
 - Two rules, one file — each waiting row shows the same line with the same numbers, and Refresh on either row
@@ -103,8 +106,8 @@ there yet. It comes in a second, in half a minute, or not at all.
   row picks up the same progress.
 - Leaving and coming back — the download is the app's, not the screen's: the row shows where it stands. The toast comes over
   whatever screen is open. With the app in the background it waits, as every toast does (F8).
-- Not connected — the same lines, and no toast after. The toast belongs to the session the change was made under: a
-  Disconnect or a new connection ends the wait.
+- Not connected — the same lines. A Disconnect ends the wait and the toast. A connection that began without a rule's file,
+  the person's own or a provider's (K4), gets the toast once the file is there, with no press.
 - In a group that is switched off a rule fetches nothing and says nothing. Switching the group on fetches at once.
 - Advanced — under the rule's row, where a left-out reason stands: «Downloading…» in muted with no bar, or the reason in
   danger-fg with no ring, the row not dimmed (NP45, NP46, NM73, NM74). The Geo files row says «Downloading…» too, and the

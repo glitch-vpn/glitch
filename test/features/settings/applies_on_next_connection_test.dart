@@ -10,7 +10,7 @@ import 'package:glitch/core/ui/glitch_select.dart';
 import 'package:glitch/core/ui/standard_choice_row.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
-import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -43,12 +43,12 @@ void main() {
       preferencesProvider.overrideWith(
         (ref) => Stream.value(preferences(desktopAdvanced: true)),
       ),
-      settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
+      appDatabaseProvider.overrideWithValue(db),
       vpnServiceProvider.overrideWithValue(FakeVpnService()..emit(status)),
     ];
     await pumpScreen(
       tester,
-      const SettingsScreen(),
+      const HeldRoutingListener(child: SettingsScreen()),
       mode: mode,
       overrides: overrides,
       settle: false,
@@ -79,6 +79,8 @@ void main() {
   );
 
   final changes = <String, Future<void> Function(WidgetTester tester)>{
+    'Advanced settings':
+        (tester) => tapRow(tester, _labels.settings.advancedSettings.title),
     'Disable IPv6': (tester) async {
       await openConnectionTab(tester);
       await tapRow(tester, _labels.settings.disableIpv6.title);

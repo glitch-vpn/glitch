@@ -55,8 +55,8 @@ void main() {
     );
 
     const coming = GeoFileComing(received: 1, total: 4);
-    expect(read().ofRules([3]), coming);
-    expect(read().ofRules([2]), coming);
+    expect(read().ofRules({3}), coming);
+    expect(read().ofRules({2}), coming);
   });
 
   test('a country adds up the sizes of its two files, and says none while one '
@@ -64,13 +64,13 @@ void main() {
     downloads
       ..expect([defaultGeoipUrl, defaultGeositeUrl])
       ..progress(defaultGeoipUrl, const GeoTransfer(received: 1, total: 4));
-    expect(read().ofRules([1, 2]), const GeoFileComing(received: 1));
+    expect(read().ofRules({1, 2}), const GeoFileComing(received: 1));
 
     downloads.progress(
       defaultGeositeUrl,
       const GeoTransfer(received: 2, total: 6),
     );
-    expect(read().ofRules([1, 2]), const GeoFileComing(received: 3, total: 10));
+    expect(read().ofRules({1, 2}), const GeoFileComing(received: 3, total: 10));
   });
 
   test('a file that did not come says why, by rule, by group and by '
@@ -79,14 +79,14 @@ void main() {
     downloads.finish(defaultGeositeUrl, failure: unreachable);
 
     final waits = read();
-    expect(waits.ofRules([3]), const GeoFileFailed(unreachable));
+    expect(waits.ofRules({3}), const GeoFileFailed(unreachable));
     expect(waits.ofGroup(1), const GeoFileFailed(unreachable));
     expect(waits.file(defaultGeositeUrl)!.failure, unreachable);
-    expect(waits.ofRules([1]), isA<GeoFileNotDownloaded>());
+    expect(waits.ofRules({1}), isA<GeoFileNotDownloaded>());
   });
 
   test('a rule that reads no geo file waits for none', () {
-    expect(read().ofRules([4]), isNull);
+    expect(read().ofRules({4}), isNull);
   });
 
   test(
@@ -108,7 +108,7 @@ void main() {
       final said = <GeoFileWait?>[];
       final subscription = watchGeoFileWaits(rules, downloads).listen(
         (waits) => said.add(
-          waits.ofRules([for (final waiting in waits.rules) waiting.rule.id]),
+          waits.ofRules({for (final waiting in waits.rules) waiting.rule.id}),
         ),
       );
       addTearDown(subscription.cancel);

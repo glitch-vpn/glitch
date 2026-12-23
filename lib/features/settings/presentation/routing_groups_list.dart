@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_segmented.dart';
@@ -41,19 +40,17 @@ class UngroupedSettings extends ConsumerWidget {
     final outcomes = labels.ruleOutcome;
 
     Future<void> setCatchAll(CatchAll value) async {
-      final report = repositoryFailureReporter(context);
+      final report = RoutingWriteReporter(context, ref);
       report(await ref.read(settingsRepositoryProvider).setCatchAll(value));
-      if (context.mounted) announceRoutingChange(context, ref);
     }
 
     Future<void> setFakeIp() async {
-      final report = repositoryFailureReporter(context);
+      final report = RoutingWriteReporter(context, ref);
       report(
         await ref
             .read(settingsRepositoryProvider)
             .setFakeIp(!preferences.fakeIp),
       );
-      if (context.mounted) announceRoutingChange(context, ref);
     }
 
     return Column(
@@ -165,9 +162,8 @@ class OrderedGroupsList extends ConsumerWidget {
     final ids = [for (final group in groups) group.id];
     final moved = ids.removeAt(oldIndex);
     ids.insert(newIndex > oldIndex ? newIndex - 1 : newIndex, moved);
-    final report = repositoryFailureReporter(context);
+    final report = RoutingWriteReporter(context, ref);
     report(await ref.read(ruleRepositoryProvider).reorderGroups(ids));
-    if (context.mounted) announceRoutingChange(context, ref);
   }
 
   @override
@@ -228,13 +224,11 @@ class _GroupRow extends ConsumerWidget {
         group.isDefault ? t.settings.routing.userRules : (group.label ?? '');
 
     Future<void> toggle() async {
-      final report = repositoryFailureReporter(context);
-      report(
-        await ref
-            .read(routingControllerProvider.notifier)
-            .setGroupEnabled(group.id, enabled: !group.enabled),
-      );
-      if (context.mounted) announceRoutingChange(context, ref);
+      final report = RoutingWriteReporter(context, ref);
+      final result = await ref
+          .read(routingControllerProvider.notifier)
+          .setGroupEnabled(group.id, enabled: !group.enabled);
+      report(result);
     }
 
     final handle = GlyphSlot(

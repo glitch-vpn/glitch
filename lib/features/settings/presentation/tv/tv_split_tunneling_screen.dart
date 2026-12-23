@@ -25,6 +25,7 @@ import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/db/app_database.dart' show RoutingRule;
 import '../../../../data/db/tables.dart';
+import '../../../../data/repositories/repository_failure.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/app_picker_controller.dart';
 import '../../application/routing_notifier.dart';
@@ -41,18 +42,22 @@ Future<void> pushTvSplitTunneling(
   required int groupId,
   required CatchAll mode,
 }) async {
-  var changed = false;
+  final report = RoutingWriteReporter(context, ref);
+  final writes = <Future<Result<void, RepositoryFailure>>>[];
   await pushTvScreen<void>(
     context,
     (_) => GlitchToastHold(
       child: TvSplitTunnelingScreen(
         groupId: groupId,
         initialOutcome: openingOutcome(mode),
-        onChanged: () => changed = true,
+        onWrite: writes.add,
       ),
     ),
   );
-  if (changed && context.mounted) announceRoutingChange(context, ref);
+  // The last tick's write can land after the way back.
+  final landed =
+      (await Future.wait(writes)).whereType<Ok<void, RepositoryFailure>>();
+  if (landed.isNotEmpty) report.all(landed);
 }
 
 /// The list the routing mode makes the useful one: in All through VPN the apps
@@ -70,15 +75,15 @@ class TvSplitTunnelingScreen extends ConsumerStatefulWidget {
   const TvSplitTunnelingScreen({
     required this.groupId,
     required this.initialOutcome,
-    required this.onChanged,
+    required this.onWrite,
     super.key,
   });
 
   final int groupId;
   final RuleOutcome initialOutcome;
 
-  /// Told when a tick wrote the group's rules.
-  final VoidCallback onChanged;
+  /// Handed each write a tick makes. The screen tells a failure itself.
+  final ValueChanged<Future<Result<void, RepositoryFailure>>> onWrite;
 
   @override
   ConsumerState<TvSplitTunnelingScreen> createState() =>
@@ -170,7 +175,7 @@ class _TvSplitTunnelingScreenState
   Future<void> _toggle(String value, List<RoutingRule> groupRules) async {
     _keyPressed = true;
     final report = repositoryFailureReporter(context);
-    final result = await ref
+    final write = ref
         .read(splitTunnelingControllerProvider)
         .toggle(
           groupId: widget.groupId,
@@ -179,8 +184,8 @@ class _TvSplitTunnelingScreenState
           outcome: _outcome,
           groupRules: groupRules,
         );
-    report(result);
-    if (result is Ok) widget.onChanged();
+    widget.onWrite(write);
+    report(await write);
   }
 
   @override

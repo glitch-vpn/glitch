@@ -17,6 +17,8 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/vpn/routing_plan.dart';
+import 'package:glitch/data/vpn/session_routing.dart';
 
 import '../../support/console.dart';
 import '../../support/results.dart';
@@ -668,6 +670,19 @@ void main() {
       }
     });
 
+    test('keep what the session took of the routing', () async {
+      const routing = SessionRouting(scope: ProviderServers(3), digest: 'took');
+
+      await repository.setConnectedServerIds([7], routing: routing);
+
+      final stored = (await repository.readConnectedSession())?.routing;
+      expect(stored?.digest, 'took');
+      expect(
+        stored?.scope,
+        isA<ProviderServers>().having((it) => it.providerId, 'provider', 3),
+      );
+    });
+
     test('older records still identify the servers', () async {
       await db
           .update(db.appSettings)
@@ -676,6 +691,7 @@ void main() {
       final single = await repository.readConnectedSession();
       expect(single?.serverIds, [7]);
       expect(single?.selection, const SelectedServer(7));
+      expect(single?.routing, isNull);
 
       await db
           .update(db.appSettings)

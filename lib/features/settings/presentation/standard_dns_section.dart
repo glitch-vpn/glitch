@@ -73,10 +73,11 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
     if (!reads) return;
     if (dnsServersStored(text) == widget.projection.customDnsServers) return;
 
+    final report = RoutingWriteReporter(context, ref);
     final result = await ref
         .read(standardRoutingEditorProvider)
         .setCustomDnsServers(widget.projection.defaultGroupId, text);
-    if (mounted) reportRoutingWrite(context, ref, result);
+    report(result);
   }
 
   @override
@@ -96,10 +97,11 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
     final providerSet = widget.projection.providerSetsDns;
 
     Future<void> choose(StandardDns choice) async {
+      final report = RoutingWriteReporter(context, ref);
       final result = await ref
           .read(settingsRepositoryProvider)
           .setStandardDns(choice);
-      if (context.mounted) reportRoutingWrite(context, ref, result);
+      report(result);
     }
 
     return StandardSection(

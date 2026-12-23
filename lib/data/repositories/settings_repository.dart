@@ -15,6 +15,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../net/check_addresses.dart';
 import '../vpn/engine_support.dart';
+import '../vpn/session_routing.dart';
 import 'proxy_settings.dart';
 import 'repository_failure.dart';
 import 'server_group.dart';
@@ -22,8 +23,14 @@ import 'server_selection.dart';
 import 'table_column_widths.dart';
 import 'store_failure.dart';
 
+/// [routing] is null in a record that says nothing of it.
 typedef ConnectedSession =
-    ({List<int> serverIds, ServerSelection? selection, SessionProxy? proxy});
+    ({
+      List<int> serverIds,
+      ServerSelection? selection,
+      SessionProxy? proxy,
+      SessionRouting? routing,
+    });
 
 class AppPreferences {
   const AppPreferences({
@@ -224,11 +231,12 @@ class SettingsRepository {
   Future<SessionProxy?> readConnectedProxy() async =>
       (await readConnectedSession())?.proxy;
 
-  /// Writes the running session's servers, choice and proxy together.
+  /// Writes the running session's servers, choice, proxy and routing together.
   Future<Result<void, RepositoryFailure>> setConnectedServerIds(
     List<int>? serverIds, {
     ServerSelection? selection,
     SessionProxy? proxy,
+    SessionRouting? routing,
   }) => _write(
     AppSettingsCompanion(
       connectedServerIds: Value(
@@ -247,6 +255,7 @@ class SettingsRepository {
                 SelectedAllProviders() => {'allProviders': true},
                 null => null,
               },
+              if (routing != null) 'routing': routing.toJson(),
             }),
       ),
       connectedProxy: Value(serverIds == null ? null : proxy?.encode()),
@@ -737,6 +746,8 @@ class SettingsRepository {
         serverIds: servers.cast<int>(),
         selection: selection,
         proxy: SessionProxy.decode(proxy),
+        routing:
+            decoded is Map ? SessionRouting.fromJson(decoded['routing']) : null,
       );
     } on FormatException {
       return null;
