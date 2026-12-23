@@ -171,7 +171,7 @@ class _Status extends ConsumerWidget {
             )
             .firstOrNull;
 
-    return Column(
+    final status = Column(
       mainAxisSize: MainAxisSize.min,
       spacing: metrics.spacing2xs,
       children: [
@@ -266,6 +266,14 @@ class _Status extends ConsumerWidget {
         ),
       ],
     );
+    // The address's reach ends with this block, and Connect stands right
+    // above it: with no server named, the block alone is under a finger's 48.
+    return statusLine.address == null || metrics.isDesktopScope
+        ? status
+        : ConstrainedBox(
+          constraints: BoxConstraints(minHeight: metrics.iconButtonHit),
+          child: status,
+        );
   }
 }
 

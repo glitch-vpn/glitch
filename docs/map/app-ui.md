@@ -1299,9 +1299,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   status; the mode before Connecting, Switching, Reconnecting, Disconnecting and an error; and while the proxy runs the
   mode and the address, or the mode alone while the port is not known. The address is an F1 link · code
   (`ProxyAddressLink`), whose 48 is higher than the 16 line it stands on, so `GlitchTapReach` around the line and its
-  margins brings a touch to it. Home with Play drops its traffic in a proxy mode. The television reads every mode as the
-  VPN, so none of this is drawn there. Info's strip and card say `proxy.notRunning` too, and while the server changes
-  the strip says Switching, with no address.
+  margins brings a touch to it. At touch density `HomeHero`'s status under a running proxy is at least that 48, since
+  the reach ends with it and takes nothing from Connect. Home with Play drops its traffic in a proxy mode. The
+  television reads every mode as the VPN, so none of this is drawn there. Info's strip and card say `proxy.notRunning`
+  too, and while the server changes the strip says Switching, with no address.
 - The address opens one panel (`showProxyAccess`), a drawer on a wide shell and a sheet on the phone, with the running
   address and the login that listener asks for; the panel stays through a server change and removes its
   rows and copy controls when the session ends.
