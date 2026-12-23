@@ -181,7 +181,7 @@ Status: approved 2026-12-09 B-0186
   fingerprint. Then Ping address (the pulse icon) — the address in force on a second line in code-s muted-fg (it
   wraps at a token edge), under it the description «Also used to check the connection» and › 12. A press raises an
   F6 sheet with no ×, «Ping address» (below). After them, Background downloads on Wi-Fi only, and last, Download
-  updates. The Routing link is the next block, 24 below (K21).
+  updates. Routing is a separate link on the Settings list (K21).
 - HWID, IPv6, UDP, the engine, the fingerprint, Ping address and the balancer strategies are Advanced settings
   (B-0368), on the phone and on the desktop. The engine chosen in Advanced stays in force in Standard (K14). What
   was set in Advanced stays in force in Standard: the rows are hidden, and the values are not reset. A strategy

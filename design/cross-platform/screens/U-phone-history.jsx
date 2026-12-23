@@ -24,7 +24,7 @@ const ToastOverPhoneHome = ({ toast }) => (
 
 const PHONE_NOTICES = (
   <>
-    <NotificationsSection />
+    <NotificationsSection titled={false} />
     <SystemNotificationsSection />
   </>
 );
@@ -33,14 +33,14 @@ Object.assign(XP.screens, {
   UM5: () => <CentreOverHome><HistoryDrawer items={HISTORY} /></CentreOverHome>,
   UM6: () => <CentreOverHome><HistoryDrawer items={[...HISTORY.slice(0, 6), ...LONG_HISTORY]} scrolledTo={12} at={LONG_HISTORY_AT} /></CentreOverHome>,
   UM7: () => <CentreOverHome><HistoryDrawer items={CORNER_CASES} /></CentreOverHome>,
-  UM9: () => <MobileSettings section="Notifications" notices={PHONE_NOTICES} announcements={false} />,
+  UM9: () => <MobileSettings section="Notifications" notices={PHONE_NOTICES} />,
   UM10: () => <AndroidShade />,
   UM11: () => <AndroidChannelSettings />,
   UM12: () => <AndroidShade expanded />,
   // UM25: a proxy running (K15, #34): the ongoing notification names the mode and the address, and Android shows no VPN.
   UM25: () => <AndroidShade proxy />,
   UM13: () => <CentreOverHome><HistoryDrawer items={[REFUSALS[0], REFUSALS[1], UPDATE_PAIR[0], REFUSALS[2]]} /></CentreOverHome>,
-  UM14: () => <MobileSettings section="Notifications" notices={PHONE_NOTICES} announcements={false} sheet={<AnnouncementSheet />} />,
+  UM14: () => <MobileSettings section="Notifications" notices={PHONE_NOTICES} sheet={<AnnouncementSheet />} />,
   UM15: () => <ToastOverPhoneHome toast={ARRIVING_TOASTS.announcement} />,
   UM16: () => <ToastOverPhoneHome toast={ARRIVING_TOASTS.security} />,
   UM17: () => <CentreOverHome><HistoryDrawer items={HISTORY} menuOpen /></CentreOverHome>,

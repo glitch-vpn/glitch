@@ -14,7 +14,7 @@ XP.screens.LM8 = () => <PlayHomePhone state="connected" connected="Amsterdam 1" 
 XP.screens.LM9 = () => <PlayHomePhone width={300} state="disconnected" narrow />;
 
 // LM10 Settings with Home with Play on: INTERFACE's row after Reduce motion, and the bar with Play on this tab too.
-XP.screens.LM10 = () => <MobileSettings playHome nav={<PlayBar active="settings" floating play="connected" />} />;
+XP.screens.LM10 = () => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled style="list" />} nav={<PlayBar active="settings" floating play="connected" />} />;
 
 // LM11 Reduce motion, connecting: the still wordmark in the top bar; Play is drawn as without the mode, since nothing in it
 // moves in either.

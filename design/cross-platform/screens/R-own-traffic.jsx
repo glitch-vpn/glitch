@@ -7,9 +7,9 @@
 const OWN_TRAFFIC_TOAST_PHONE = <Toast {...OWN_TRAFFIC_TOAST} width={MOBILE_TOAST_WIDTH} />;
 
 Object.assign(XP.screens, {
-  RM1: () => <MobileSettings {...UPDATES_CUT} advanced ownTraffic={<OwnTrafficRow />} />,
+  RM1: () => <MobileSettings {...CONNECTION_END} advanced ownTraffic={<OwnTrafficRow />} />,
   RM2: () => <MobileSettings section="Connection" ownTraffic={<OwnTrafficRow />} sheet={<OwnTrafficSheet />} />,
-  RM3: () => <MobileSettings {...UPDATES_CUT} advanced ownTraffic={<OwnTrafficRow />} sheet={<OwnTrafficSheet advanced />} />,
+  RM3: () => <MobileSettings {...CONNECTION_END} advanced ownTraffic={<OwnTrafficRow />} sheet={<OwnTrafficSheet advanced />} />,
   RM4: () => (
     <div style={FILL}>
       <MobileServerHome state="connected" />

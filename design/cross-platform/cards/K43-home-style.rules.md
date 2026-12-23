@@ -35,10 +35,10 @@ Status: approved 2026-12-02 B-0628
 
 ## Where the rows stand
 
-- Phone (and the tablet, which has the phone's blocks): first, a General group with the one Advanced settings switch; then Interface: Home style, Connect button (when it shows), Language, App theme, Interface scale, Reduce motion, Mimic to app — every one of them, except the Reduce motion switch, a row with a value and a sheet of its own (App theme, Interface scale and Mimic to app are K14, B-0628). NM52, NM53; the sheets NM54, NM55, NM56, NM57, NM59.
+- Phone: General holds Language and Advanced settings. The tablet keeps Language in Interface after Connect button. The phone’s Interface screen holds Home style, Connect button (when it shows), App theme, Interface scale, Reduce motion, Mimic to app — every one of them, except the Reduce motion switch, a row with a value and a sheet of its own (App theme, Interface scale and Mimic to app are K14, B-0628). NM52, NM53; the sheets NM54, NM55, NM56, NM57, NM59.
 - Desktop, the General tab: the first block is Advanced settings and the rows it opens (Engine and the balancer's strategies, when it is on); the second is the Home style and Connect button tiles in place; the third is Language, App theme, Interface scale (a dropdown, K14, B-0628), Reduce motion; below, the providers' announcements, as they were. NS17, NS18, NP37; the scale's list open is NS21.
 - TV: there is no Home style row — TV has one Home (the shelf). Connect button is a row with a value, OK opens the choice in place, each look with a thumbnail; the default is Power Comet. TV119, TV120. There are no Advanced settings on TV, as before.
-- Advanced settings stands first and on its own, because it opens settings on every tab and does not change the look. Rejected: in the Interface group (it is not an interface setting — the person); a tab of its own (one row on a tab); at the end of the page, as «Advanced» in a system's settings (it decides what is visible above it, so it has to stand before that).
+- Advanced settings stands in General, because it opens settings on every tab and does not change the look. Rejected: in the Interface group (it is not an interface setting — the person); a tab of its own (one row on a tab); at the end of the page, as «Advanced» in a system's settings (it decides what is visible above it, so it has to stand before that).
 - What changes on the Table Home under Standard and the List Home under Advanced, and the Info tab on the desktop in both modes, is the next round (the screens).
 
 ## Questions

@@ -1,5 +1,7 @@
 # K13 · The settings page — rules under the card
 
+Status: approved 2026-12-23 #963
+
 ## Tabs
 
 - The tabs are K14 segments (Segmented tabs): one row in a surface3 ring of 1px, radius 8, a tab of 32 (--tab), padding 0 12,
@@ -28,6 +30,13 @@
 
 ## Phone
 
+- General keeps Language and Advanced settings within reach in either mode (NM1, NM69). One F19 group follows, 24 below it.
+  Interface, Notifications, Connection and Routing use the section glyphs and the same ›. About stays below.
+  A second line would push Routing down without helping someone who already knows its name.
+- Each link opens a K21 screen. Its title names the block, so the first block needs no overline.
+  Back restores the list position and keyboard focus to the section link. A link to a row replaces the open section and reveals the row.
+  Interface (NM52) and Notifications (UM9) are identical in both modes. Connection (NM2, NM33) and Routing change depth.
+
 - One section's settings are one block, an F19 settings group (UI-kit): a surface fill, no ring, radius 12; the row labels
   are Fira Sans 500 14/20; rows from 48, from 56 with a second line, padding 8 12, and between them a border line inset 12
   on the left. The label, the chosen value and the description wrap and are not cut; the value is a second line under the label, not
@@ -35,6 +44,6 @@
   same block, not a card of its own.
 - A chevron of 12, muted-fg, at the row's right inset: › opens its own screen, ⌄ opens in place, ⌃ is open,
   collapse; there is no chevron to the left.
-- A section's title (INTERFACE, CONNECTION, PROVIDERS RULES) is an overline in muted-fg, 12 before the block, and the blocks are 24 apart.
+- A section's title (GENERAL, ABOUT, SYSTEM NOTIFICATIONS) is an overline in muted-fg, 12 before the block, and the blocks are 24 apart.
   A card of its own (SettingCard: a surface fill, no ring, radius 12 on the phone and 8 on the desktop, padding 12, a header of
   32) is only for a thing with contents and a state of its own: the K22 connection card.

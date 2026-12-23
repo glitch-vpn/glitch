@@ -2,8 +2,7 @@
 // desktop page is the tab strip (K13) over the tab's content, with the bottom-status-bar under it on simple. Simple
 // is the Standard mode: every tab is one 640 column of sections centred under the tabs, and «Add rule» opens its
 // wizard in the F12 drawer. Advanced splits Routing into the groups column, headed by the settings that belong to
-// no group, and the selected group's content, its DNS among them. The phone's Settings main is one scrolling page
-// of sections, each one F19 settings group (K13–K15); Routing is its own pushed screen (K21), and the wizard and
+// no group, and the selected group's content, its DNS among them. The phone opens each section under the back header (K21). The wizard and
 // New group are F6 sheets without ×. Also the frames' samples and the cuts their scrolled pages stand at.
 
 const PAGE_SCROLL = { overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' };
@@ -124,17 +123,10 @@ const PROVIDER_RULES = [
 // preview action, so the action the sheet came from shows under the scrim.
 const PREVIEW_CUT = 76;
 
-// The phone's settings scrolled under a sheet, as MobileSettings' `section` and `past`. Under the TLS fingerprint
-// and the ping address sheets the cut falls between the balancer rows and TLS fingerprint, so the row the sheet
-// came from shows under the scrim; under Download updates, between Ping address and Background downloads.
-const FINGERPRINT_CUT = { section: 'Connection', past: 556 };
-const UPDATES_CUT = { section: 'Connection', past: 688 };
-// The settings at ABOUT: the page runs out before ABOUT can reach the top, so the cut falls on the 24 above the
-// Routing row, the block before ABOUT.
+// Connection at its last rows under the fingerprint, ping address and update sheets.
+const CONNECTION_END = { section: 'Connection', scrolled: true };
+// Keep the last link above About in view under the licences sheet.
 const ABOUT_CUT = { section: 'About', past: -96 };
-// The settings at INTERFACE: the cut falls in the 24 between General's block and the overline, so every row of the
-// group shows above a sheet raised from it.
-const INTERFACE_CUT = { section: 'Interface', past: -12 };
 
 // The same provider rules on the phone, where Android has no equivalent of the `process:` rule: it is left out.
 const PHONE_PROVIDER_RULES = PROVIDER_RULES.map((r) => (r.type === 'process' ? { ...r, unsupported: RULE_LEFT_OUT.android } : r));
@@ -175,21 +167,19 @@ const AboutPage = ({ update }) => (
 // The body ends in the nav area plus the 24 section gap, so the last section clears the nav by a gap.
 const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--spacing-md) calc(${MOBILE_NAV_AREA}px + var(--spacing-lg))` };
 
-// Settings main. sheet: the F6 sheet at
-// MOBILE_OVERLAY_BOX; toast: an F8 toast where the phone's toast layer puts it (MOBILE_TOAST_BOX);
-// advanced: the mode, which sets INTERFACE's Mode row and CONNECTION's rows; updates, killSwitch and probe:
-// what CONNECTION's rows read (K15); mode and proxy: the connection mode's block (K15). `section` starts the
-// page at that section, or `past` px below its top (above it when negative), so a scrolled frame's top cut
-// falls between rows. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX. reduceMotion: INTERFACE's Reduce motion row (K40).
-// playHome: INTERFACE's row of Home with Play (K42), and `nav` the bottom bar that stands in the navigation's place.
-// `general` and `interfaceGroup` stand in place of the Interface section's group: K43's layout, the Advanced settings
-// switch in a General section of its own above Interface (B-0618, a proposal). `connectionLead` stands first in the
-// Connection section: the status notification's row (K45). `notices` stands before Announcements: the app's own
-// notices' section (K46, approved 2026-12-04, B-0651), which holds the providers' announcements too: `announcements` false leaves out
-// the Announcements section. `appUpdate` stands first in About: K47's app update row. `ownTraffic`: K50's row, last in
-// CONNECTION (B-0460, a proposal). `autostart`: K51's block, between the mode's and the connection's (B-0672, a proposal).
-function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy, reduceMotion, playHome, nav, general, interfaceGroup, connectionLead, notices, announcements = true, appUpdate, ownTraffic, autostart }) {
+// The phone keeps General and About on the list. A section replaces the list under the same bar.
+function MobileSettings({ section = null, past = 0, scrolled = false, sheet, dialog, toast, advanced = false, nav, interfaceGroup, connectionLead, notices, appUpdate, autostart, ...connection }) {
   const scroller = useScrollToSection(section, past);
+  if (section && section !== 'About') {
+    return (
+      <MobileScreen title={section} sheet={sheet} dialog={dialog} toast={toast} nav={nav} scrolled={scrolled}>
+        {section === 'Connection' ? (
+          <PhoneConnection advanced={advanced} lead={connectionLead || <AutostartHead phone />}
+            autostart={autostart || <AutostartGroup />} {...connection} />
+        ) : interfaceGroup || <Sections>{notices || <PhoneAnnouncementSwitches />}</Sections>}
+      </MobileScreen>
+    );
+  }
   return (
     <div style={FILL}>
       <MobileHeader />
@@ -197,15 +187,12 @@ function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanc
         <div style={PHONE_BODY}>
           <Sections>
             <span style={{ ...T.display, color: 'var(--fg)' }}>Settings</span>
-            {general && <Section title="General">{general}</Section>}
-            <Section title="Interface">
-              {interfaceGroup || <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} reduceMotion={reduceMotion} playHome={playHome} />}
+            <Section title="General">
+              <PhoneGeneralGroup mode={advanced ? 'advanced' : 'standard'} />
             </Section>
-            {notices}
-            {announcements && <PhoneAnnouncementSwitches />}
-            <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} proxy={proxy} lead={connectionLead} ownTraffic={ownTraffic} autostart={autostart} />
+            <NavGroup ids={PHONE_SECTIONS} />
             <Section title="About">
-              <AboutPhone update={appUpdate} />
+              <AboutPhone update={appUpdate || <UpdateRow />} />
             </Section>
           </Sections>
         </div>
@@ -222,7 +209,7 @@ function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanc
 // settings active. `scrolled` shows the body at its end, or a number of px short of it so the top cut
 // falls between rows; `section` instead starts the body at that section. `sheet` and `dialog` stand over
 // it at MOBILE_OVERLAY_BOX.
-function MobileScreen({ title, scrolled = false, section = null, sheet, dialog, children }) {
+function MobileScreen({ title, scrolled = false, section = null, sheet, dialog, toast, nav, children }) {
   const toEnd = useScrollToEnd(scrolled !== false, typeof scrolled === 'number' ? scrolled : 0);
   const toSection = useScrollToSection(section);
   const scroller = section ? toSection : toEnd;
@@ -232,9 +219,10 @@ function MobileScreen({ title, scrolled = false, section = null, sheet, dialog, 
       <div ref={scroller} style={{ flex: 1, minHeight: 0, ...PAGE_SCROLL }}>
         <div style={PHONE_BODY}>{children}</div>
       </div>
-      <MobileNav active="settings" floating />
+      {nav || <MobileNav active="settings" floating />}
       {sheet && <div style={MOBILE_OVERLAY_BOX}>{sheet}</div>}
       {dialog && <div style={MOBILE_OVERLAY_BOX}>{dialog}</div>}
+      {toast && <div style={MOBILE_TOAST_BOX}>{toast}</div>}
     </div>
   );
 }
@@ -272,10 +260,8 @@ Object.assign(window, {
   AdvancedRoutingTab,
   PROVIDER_RULES,
   PREVIEW_CUT,
-  FINGERPRINT_CUT,
-  UPDATES_CUT,
+  CONNECTION_END,
   ABOUT_CUT,
-  INTERFACE_CUT,
   PHONE_PROVIDER_RULES,
   WORK_RULES,
   PHONE_NAMED_RULES,

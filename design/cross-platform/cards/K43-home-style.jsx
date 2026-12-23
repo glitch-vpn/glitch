@@ -186,13 +186,14 @@ const REDUCE_MOTION_DRAFT = 'Still logo and Connect button';
 // is the Connect, so the row is not shown.
 const showsConnectButton = (style) => style !== 'list';
 
-// The phone's Settings with these rows (the tablet takes the phone's blocks): General first, Advanced settings alone; then
-// Interface: Home style, Connect button where it applies, Language, App theme, Interface scale, Reduce motion, Mimic to app
+// The phone's Settings with these rows (the tablet takes the phone's blocks): General first, Language and Advanced settings; then
+// Interface: Home style, Connect button where it applies, App theme, Interface scale, Reduce motion, Mimic to app
 // — every choice but Reduce motion's switch a value row opening its sheet (App theme, Interface scale and Mimic to app:
 // B-0628).
 function PhoneGeneralGroup({ mode = 'standard' }) {
   return (
     <SettingsGroup>
+      <LanguageRow value="English" />
       <AdvancedSettingsRow on={mode === 'advanced'} />
     </SettingsGroup>
   );
@@ -203,7 +204,6 @@ function PhoneInterfaceStyled({ style = 'button', look = 'dog', theme = 'dark', 
     <SettingsGroup>
       <HomeStyleRow selected={style} />
       {showsConnectButton(style) && <ConnectButtonRow selected={look} />}
-      <LanguageRow value="English" />
       <ThemeValueRow selected={theme} />
       <ScaleValueRow selected={scale} />
       <ReduceMotionRow on={reduceMotion} description={REDUCE_MOTION_DRAFT} />

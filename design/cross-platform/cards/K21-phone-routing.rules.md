@@ -1,14 +1,16 @@
 # K21 · The Routing screen on the phone — rules under the card
 
+Status: approved 2026-12-23 #963
+
 ## Screens
 
-- On the settings home, under CONNECTION, HWID, IPv6 and UDP are one F19 group. 24 under it, a second block: a
-  Routing link row (an icon of 16, the label, › 12 muted-fg at the right inset, hover surface2). It opens its own
-  screen. There is no DNS screen: DNS is part of Routing (in Standard, the DNS SERVER section; in Advanced, a
+- Routing shares the settings home’s F19 group with Interface, Notifications and Connection (K13).
+  Each row has an icon of 16, its label and › 12 muted-fg at the right inset, hover surface2. Each opens its own screen. There is no DNS screen: DNS is part of Routing (in Standard, the DNS SERVER section; in Advanced, a
   group's DNS section, K19).
 - The screen: the iOS status bar, a header of 56 surface — an F1 icon-btn arrow_back_ios and the title in the title
   role. The body scrolls with insets of 16. The bottom navigation stays, and settings is the active one.
-- Mode in INTERFACE sets the screen's depth. Standard — the same sections as on the desktop (K16, DNS SERVER from
+- In Standard, the link for more rules returns to the list and brings Advanced settings into view and keyboard focus.
+- Advanced settings in General sets the screen's depth. Standard — the same sections as on the desktop (K16, DNS SERVER from
   K19 last). Advanced — below.
 
 ## Advanced

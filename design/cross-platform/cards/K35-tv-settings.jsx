@@ -11,7 +11,7 @@
 // the row. What is more than a choice (split tunnelling, the licences, the diagnostics) opens as a screen.
 const TV_SECTIONS = [
   { id: 'interface', icon: 'palette', label: 'Interface' },
-  { id: 'connection', icon: 'globe', label: 'Connection' },
+  { id: 'connection', icon: 'lan', label: 'Connection' },
   { id: 'routing', icon: 'route', label: 'Routing' },
   { id: 'notifications', icon: 'notifications', label: 'Announcements' },
   { id: 'about', icon: 'info', label: 'About' },
