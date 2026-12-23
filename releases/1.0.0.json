@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "security": false,
+  "play": false,
+  "notes": {
+    "en": "VPN client: VLESS (Reality, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS, WireGuard and AmneziaWG. Remnawave subscriptions, two routing modes, three Home layouts, logs and a Routing Inspector, diagnostics, provider announcements, disguise as another app. No telemetry.",
+    "ru": "VPN-клиент: VLESS (Reality, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS, WireGuard и AmneziaWG. Подписки Remnawave, два режима маршрутизации, три вида главного экрана, логи и инспектор маршрутов, диагностика, объявления провайдера, маскировка под другое приложение. Без телеметрии.",
+    "tr": "VPN istemcisi: VLESS (Reality, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS, WireGuard ve AmneziaWG. Remnawave abonelikleri, iki yönlendirme modu, üç ana ekran stili, günlükler ve yönlendirme inceleyicisi, tanılama, sağlayıcı duyuruları, başka uygulama gibi gösterme. Telemetri yok.",
+    "zh": "VPN 客户端，支持 VLESS（Reality、XHTTP）、VMess、Trojan、Shadowsocks、Hysteria2、TUIC、AnyTLS、WireGuard 和 AmneziaWG。Remnawave 订阅、两种路由模式、三种主页样式、日志和路由检查器、诊断、服务商公告、伪装成其他应用。无遥测。",
+    "es": "Cliente VPN: VLESS (Reality, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS, WireGuard y AmneziaWG. Suscripciones de Remnawave, dos modos de enrutamiento, tres estilos de Inicio, registros e inspector de rutas, diagnóstico, anuncios del proveedor, disfraz como otra app. Sin telemetría.",
+    "de": "VPN-Client: VLESS (Reality, XHTTP), VMess, Trojan, Shadowsocks, Hysteria2, TUIC, AnyTLS, WireGuard und AmneziaWG. Remnawave-Abos, zwei Routing-Modi, drei Startseiten-Stile, Logs und Routing-Inspektor, Diagnose, Ankündigungen des Anbieters, Tarnung als andere App. Keine Telemetrie."
+  }
+}
