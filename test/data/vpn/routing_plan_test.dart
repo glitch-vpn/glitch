@@ -609,6 +609,34 @@ void main() {
       expect(plan.rules[RuleOutcome.proxy], isEmpty);
     });
 
+    test('a matcher one group names twice goes by the stronger outcome', () {
+      RuleOutcome? decided(List<RuleOutcome> outcomes) {
+        final plan = _plan([
+          _provider(
+            id: 2,
+            providerId: _example,
+            position: 1,
+            rules: [
+              for (final (index, outcome) in outcomes.indexed)
+                routingRule(index + 1, RuleKind.domain, 'a.example', outcome),
+            ],
+          ),
+        ]);
+        return plan.rules.entries
+            .singleWhere((entry) => entry.value.isNotEmpty)
+            .key;
+      }
+
+      expect(
+        decided([RuleOutcome.proxy, RuleOutcome.route]),
+        RuleOutcome.route,
+      );
+      expect(
+        decided([RuleOutcome.route, RuleOutcome.direct]),
+        RuleOutcome.direct,
+      );
+    });
+
     test('an app is decided by the first rule naming it', () {
       final high = _user(
         id: 1,

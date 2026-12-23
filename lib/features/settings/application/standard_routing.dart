@@ -143,7 +143,8 @@ class StandardProjection {
     return null;
   }
 
-  /// The entries of Standard's four kinds among [rules], whatever their list.
+  /// The entries of Standard's four kinds among [rules], whatever their list. A
+  /// rule that routes to a server or a chain is none: Standard only counts it.
   static List<StandardEntry> entriesOf(
     List<RoutingRule> rules,
     RuleKind appKind,
@@ -185,7 +186,15 @@ class StandardProjection {
     ];
     final hidden =
         mine.rules.where((rule) => !shown.contains(rule.id)).length +
-        others.fold<int>(0, (sum, group) => sum + group.rules.length);
+        others.fold<int>(0, (sum, group) => sum + group.rules.length) +
+        providers.fold<int>(
+          0,
+          (sum, group) =>
+              sum +
+              group.rules
+                  .where((rule) => rule.outcome == RuleOutcome.route)
+                  .length,
+        );
 
     final firstProviderIndex =
         providers.isEmpty ? null : groups.indexOf(providers.first);
@@ -242,6 +251,7 @@ class StandardProjection {
 
     final entries = <StandardEntry>[];
     for (final rule in rules) {
+      if (rule.outcome == RuleOutcome.route) continue;
       final value = rule.value.trim();
       switch (rule.kind) {
         case RuleKind.domain:

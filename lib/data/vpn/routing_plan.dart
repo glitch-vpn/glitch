@@ -367,11 +367,13 @@ Map<RuleOutcome, List<PlannedRule>> _mergedRules(
   const strength = {
     RuleOutcome.reject: 0,
     RuleOutcome.direct: 1,
-    RuleOutcome.proxy: 2,
+    RuleOutcome.route: 2,
+    RuleOutcome.proxy: 3,
   };
 
-  // A matcher the first group naming it decides. A process is the exception
-  // until the core reads groups for it: there the strongest outcome decides.
+  // A matcher the first group naming it decides, by the strongest outcome it
+  // has there. A process is the exception until the core reads groups for it:
+  // the strongest outcome of any group decides. An app goes by its first rule.
   final decided = <String, PlannedRule>{};
   final order = <String>[];
   for (final group in inForce) {
@@ -382,7 +384,8 @@ Map<RuleOutcome, List<PlannedRule>> _mergedRules(
       if (held == null) {
         order.add(key);
         decided[key] = PlannedRule(rule: rule, from: group);
-      } else if (rule.kind == RuleKind.process &&
+      } else if ((rule.kind == RuleKind.process ||
+              (rule.kind != RuleKind.app && identical(held.from, group))) &&
           strength[rule.outcome]! < strength[held.rule.outcome]!) {
         decided[key] = PlannedRule(rule: rule, from: group);
       }

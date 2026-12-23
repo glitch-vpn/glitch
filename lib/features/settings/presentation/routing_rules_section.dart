@@ -33,6 +33,7 @@ import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/route_target.dart';
 import '../../../data/repositories/rule_repository.dart' show RemovedRule;
+import '../../../data/sources/link_parser.dart';
 import '../../../data/sources/rule_content.dart';
 import '../../../data/sources/rule_text.dart';
 import '../../../data/vpn/routing_rules_service.dart';
@@ -647,6 +648,7 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
                         ? labels[view.rule.value]
                         : null,
                 providers: names.providers,
+                parse: ref.read(storedLinkCacheProvider).parse,
                 cache: _heightCache,
               ),
           ];
@@ -893,6 +895,7 @@ class RuleRow extends ConsumerWidget {
     required double availableWidth,
     String? appLabel,
     List<ProviderWithServers> providers = const [],
+    LinkParseResult Function(String) parse = parseLink,
     RuleRowHeightCache? cache,
   }) {
     final tokens = context.tokens;
@@ -966,7 +969,7 @@ class RuleRow extends ConsumerWidget {
       final maxOutcomeWidth =
           (desktopScope ? _desktopOutcomeMaxWidth : _touchOutcomeMaxWidth) *
           scale;
-      final parts = targetParts(t, providers, routed);
+      final parts = targetParts(t, providers, routed, parse: parse);
       final partRowHeight = math.max(
         CountryFlag.rowHeight * scale,
         measureText(' ', codeStyle, double.infinity, maxLines: 1).height,
