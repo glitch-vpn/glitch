@@ -174,6 +174,10 @@ void main() {
             File(p.join(cache.path, recordsShareFolder, 'log.txt'))
               ..createSync(recursive: true)
               ..writeAsStringSync('log');
+        final pluginCopy =
+            File(p.join(cache.path, 'share_plus', 'report.json'))
+              ..createSync(recursive: true)
+              ..writeAsStringSync('copy');
         final other = File(p.join(cache.path, 'other.txt'))
           ..writeAsStringSync('x');
 
@@ -184,6 +188,7 @@ void main() {
           isFalse,
         );
         expect(records.existsSync(), isFalse);
+        expect(pluginCopy.existsSync(), isFalse);
         expect(other.existsSync(), isTrue);
       },
     );

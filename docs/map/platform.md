@@ -130,7 +130,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   save-failed toast. Nothing is written before the user picks (`lib/features/diagnostics/application/report_files.dart`).
   A log or a route list goes to the share sheet the same way, through `lib/core/utils/share_cache.dart`, which
   both use: UTF-8 bytes in `<cache>/records/`, `text/plain`, that folder cleared before the share and, with the
-  diagnostics folder, at launch.
+  diagnostics folder and `share_plus`'s own copies (`<cache>/share_plus/`), at launch.
 - **The kill switch row's value is the plugin's `GlitchVpnCore.alwaysOn()`**, read in
   `lib/data/vpn/system_kill_switch.dart`: On is always-on with «Block connections without VPN». Android
   tells an app only through `VpnService.isAlwaysOn()` and `isLockdownEnabled()`, which answer while the
