@@ -54,7 +54,7 @@ final class InspectorRecordingProvider
 }
 
 String _$inspectorRecordingHash() =>
-    r'88f16dd6b52c1b7e863f20395c05389b53d39a9b';
+    r'cee2a4d21ed7bae85493f621a8f36d26ae2f8afd';
 
 /// The Routing Inspector's recording, held for the session: the person starts
 /// it, it runs until [duration] has passed or Stop, and the routes it caught

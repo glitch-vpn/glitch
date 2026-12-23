@@ -66,7 +66,7 @@ class InspectorRecording extends _$InspectorRecording {
   @override
   InspectorRecordingState build() {
     final lifecycle = AppLifecycleListener(
-      onResume: _stopIfElapsed,
+      onResume: _stopIfPastEnd,
       // The VPN service shares the process, so the core would keep emitting
       // after the app quits; the switch goes off with the window.
       onExitRequested: () async {
@@ -102,7 +102,9 @@ class InspectorRecording extends _$InspectorRecording {
       records: _records.toList(),
     );
     _subscription = service.onConnection.listen(_hear);
-    _arm(endsAt);
+    // A timer counts elapsed time, which a change of the device's clock does
+    // not move.
+    _timer = Timer(duration, stop);
     unawaited(service.setInspector(on: true));
   }
 
@@ -127,22 +129,13 @@ class InspectorRecording extends _$InspectorRecording {
     state = InspectorRecordingState(phase: state.phase, endsAt: state.endsAt);
   }
 
-  void _arm(DateTime endsAt) {
-    _timer?.cancel();
-    _timer = Timer(endsAt.difference(_now()), _stopIfElapsed);
-  }
-
-  // A timer can fire early or late by the wall clock, or not at all while the
-  // app sleeps, so the clock decides, and a recording not yet at its end waits
-  // for the rest.
-  void _stopIfElapsed() {
+  // The timer stands still while the device sleeps, so the clock is read as
+  // well. True when the end had passed.
+  bool _stopIfPastEnd() {
     final endsAt = state.endsAt;
-    if (endsAt == null) return;
-    if (_now().isBefore(endsAt)) {
-      _arm(endsAt);
-    } else {
-      stop();
-    }
+    if (endsAt == null || _now().isBefore(endsAt)) return false;
+    stop();
+    return true;
   }
 
   void _publish() {
@@ -155,6 +148,7 @@ class InspectorRecording extends _$InspectorRecording {
   }
 
   void _hear(VpnConnEvent event) {
+    if (_stopIfPastEnd()) return;
     final service = ref.read(vpnServiceProvider);
     _records.add(
       InspectorRecord(

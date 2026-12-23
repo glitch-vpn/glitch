@@ -276,7 +276,7 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   for a connect from the tray or at launch as well.
 - `VpnService.setInspector(on:)` wraps `setConnectionInspector`, which is opt-in, drives the Routing
   Inspector alone: it is on only while a recording the person started runs (`InspectorRecording`,
-  `docs/map/app-ui.md`, *connection_info*), five minutes by the wall clock, and neither the app's hiding nor a
+  `docs/map/app-ui.md`, *connection_info*), five minutes (a timer, and the wall clock after sleep), and neither the app's hiding nor a
   disconnect turns it off, and the app quitting does. It sends nothing before `initialize()` has
   succeeded: the plugin initialises itself when asked first, registering its callbacks a second time.
 - `VpnService.setLogLevel(LogLevelChoice)` wraps `setLogsVerbosity(level)`: `-1` off (the default),
