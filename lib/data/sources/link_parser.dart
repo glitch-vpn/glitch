@@ -93,10 +93,22 @@ LinkParseResult parseLink(String input, {String? wireguardConfigName}) {
   // The schemes of this switch are also listed in `relabelLink`.
   final scheme = trimmed.substring(0, schemeEnd).toLowerCase();
   return switch (scheme) {
-    'vless' => _parseAuthorityLink(trimmed, ServerProtocol.vless),
-    'trojan' => _parseAuthorityLink(trimmed, ServerProtocol.trojan),
-    'hysteria2' ||
-    'hy2' => _parseAuthorityLink(trimmed, ServerProtocol.hysteria2),
+    'vless' => _parseAuthorityLink(
+      trimmed,
+      ServerProtocol.vless,
+      requireCredential: true,
+    ),
+    'trojan' => _parseAuthorityLink(
+      trimmed,
+      ServerProtocol.trojan,
+      defaultPort: 443,
+      requireCredential: true,
+    ),
+    'hysteria2' || 'hy2' => _parseAuthorityLink(
+      trimmed,
+      ServerProtocol.hysteria2,
+      defaultPort: 443,
+    ),
     'vmess' => _parseVmess(trimmed),
     'tuic' => _parseAuthorityLink(
       trimmed,
@@ -124,10 +136,10 @@ LinkParseResult parseLink(String input, {String? wireguardConfigName}) {
   };
 }
 
-/// [defaultPort] is what a link that names no port means; without one, a link
-/// with no port is refused. [requireCredential] refuses a link with no secret
-/// in its userinfo, as the core does for TUIC and AnyTLS
-/// (`internal/mihomoconfig/linkparams.go`).
+/// [defaultPort] is what a link that names no port means, as the Trojan,
+/// Hysteria2, TUIC and AnyTLS link formats give one; without it, a link with no
+/// port is refused. [requireCredential] refuses a link with no secret in its
+/// userinfo, as the core does for VLESS, Trojan, TUIC and AnyTLS.
 LinkParseResult _parseAuthorityLink(
   String link,
   ServerProtocol protocol, {
@@ -177,12 +189,12 @@ LinkParseResult _parseAuthorityLink(
   );
 }
 
-/// TUIC's uuid or token is the username; AnyTLS takes the whole userinfo as the
-/// password.
+/// AnyTLS takes the whole userinfo as the password; the others read the
+/// username: VLESS's and TUIC's id, Trojan's password.
 String _credentialOf(Uri uri, ServerProtocol protocol) =>
-    protocol == ServerProtocol.tuic
-        ? uri.userInfo.split(':').first
-        : uri.userInfo;
+    protocol == ServerProtocol.anytls
+        ? uri.userInfo
+        : uri.userInfo.split(':').first;
 
 final _zeroPort = RegExp(r'^[^/?#]*://[^/?#]*:0+(?=[/?#]|$)');
 

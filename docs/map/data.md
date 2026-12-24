@@ -80,11 +80,16 @@ A provider is a source of servers, and every server came from one:
    Remnawave, 3x-ui and v2rayNG.
    A header whose bytes are UTF-8 reads as that text, any other as Latin-1
    (`subscription_client.dart`), and `base64:` is decoded after that.
+   A header whose bytes are UTF-8 reads as that text, any other as Latin-1
+   (`subscription_client.dart`), and `base64:` is decoded after that.
 2. **A Clash or mihomo YAML** subscription.
 3. **Single links** — `vless://`, `vmess://` (v2rayN's base64 JSON and the URI form), `ss://`,
    `hysteria2://`, `tuic://`, `anytls://`, `awg://`, `wireguard://` / `wg://` (v2rayNG, v2rayN and
    Hiddify spellings), `socks://`, `socks5://`, `socks5h://`, `http://` and `https://` proxies — and raw
    AmneziaWG INI (`[Interface]`): the «My own» tab.
+
+   A Trojan, Hysteria2, TUIC or AnyTLS link that names no port means 443, as each format says; a VLESS
+   link must name it.
 
    The core cuts the WireGuard, socks and http links by hand (`sharelink.Split`), and the app reads them
    the same way (`share_link.dart`, `share_link_server.dart`), not through `Uri`: the userinfo runs to
