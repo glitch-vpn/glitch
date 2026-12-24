@@ -144,6 +144,21 @@ List<ProviderWithServers> homeGroups({
   ],
 ];
 
+/// [groups] with links that parse, so a pool over them holds their servers:
+/// the harness names a link's host after the server, spaces and all.
+List<ProviderWithServers> parseableGroups(List<ProviderWithServers> groups) => [
+  for (final group in groups)
+    ProviderWithServers(
+      provider: group.provider,
+      servers: [
+        for (final server in group.servers)
+          server.copyWith(
+            rawLink: xrayCarriedLink('vless', 'node-${server.id}'),
+          ),
+      ],
+    ),
+];
+
 Map<int, SubscriptionWithProvider> homeSubscriptions({bool many = false}) => {
   2: meteredSubscription(
     2,
