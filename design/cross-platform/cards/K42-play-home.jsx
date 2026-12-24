@@ -57,10 +57,12 @@ function PlayBar({ active = 'home', play = 'disconnected', disabled = false, nar
 // line, so the time goes under the status, at the left edge, and neither is cut; the traffic has already left.
 // `killSwitch`: the kill switch holds traffic (K15). Not connected or after an error its line stands on the status line, 16
 // after the state, as in the K5 details, in room that is empty whenever nothing is connected; where the two do not fit it goes
-// under the state. `server` false is a page with no servers, which has the block only for that line.
+// under the state. `cause`: why there is no VPN (K9-status-cause.jsx): its title in the server's name's line, the name
+// after the state, the step at the block's right end, or under the title where the block `wraps`. `server` false is a page with no servers, which has the block only for that line.
 const PLAY_STATUS_WORD = { ...STATUS_WORD, disconnecting: 'Disconnecting' };
 
-function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding, mode = 'vpn', wraps = false, killSwitch = false, server = true }) {
+function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl', name = 'Amsterdam 1', balancing = false, duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', traffic = true, play, padding, mode = 'vpn', wraps = false, killSwitch = false, server = true, cause, word }) {
+  const why = causeOf(cause);
   const holds = killSwitch && (state === 'disconnected' || state === 'error');
   const desktop = layout === 'desktop';
   const connected = state === 'connected' || state === 'switching';
@@ -69,10 +71,11 @@ function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl',
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <div style={{ minHeight: 16, display: 'flex', alignItems: 'center', gap: holds ? '4px 16px' : '4px 8px', ...(wraps || holds ? { flexWrap: 'wrap' } : { whiteSpace: 'nowrap' }) }}>
         <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', display: 'flex', alignItems: 'center', gap: '4px 8px', flexWrap: wraps ? 'wrap' : undefined }}>
-          <StatusWords state={state} mode={mode} word={PLAY_STATUS_WORD[state]} />
+          <StatusWords state={state} mode={mode} word={word || causeWord(state, cause) || PLAY_STATUS_WORD[state]} />
         </span>
-        {(connected || state === 'reconnecting') && !desktop && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
+        {(connected || (state === 'reconnecting' && !why)) && !desktop && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
         {holds && <KillSwitchNote wraps />}
+        {why && !holds && !wraps && (<span style={{ ...T.bodyS, marginLeft: 8, color: 'var(--strong-muted)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>)}
         {!wraps && !holds && <span style={{ flex: 1 }} />}
         {showsTraffic && (
           <span style={{ display: 'flex', alignItems: 'center', gap: 16, ...T.codeS, color: 'var(--strong-muted)' }}>
@@ -87,7 +90,9 @@ function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl',
           </span>
         )}
       </div>
-      {server && <div style={{ height: 28, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+      {why && <div style={{ minHeight: 28, display: 'flex', alignItems: 'center' }}><CauseTitle cause={why} /></div>}
+      {why && wraps && why.step && !why.listed && <div style={{ paddingTop: 4, display: 'flex' }}><CauseStep cause={why} size={desktop ? undefined : 'compact'} /></div>}
+      {!why && server && <div style={{ height: 28, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
         {balancing ? (
           <span style={{ width: 24, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
             <Icon name="vpn_lock" size={16} />
@@ -103,6 +108,7 @@ function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl',
     <div style={{ boxSizing: 'border-box', padding: padding ?? (desktop ? 0 : '12px var(--spacing-md)'), display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)', flexShrink: 0, minWidth: 0 }}>
       {desktop && play && <PlayBtn {...play} />}
       {lines}
+      {why && why.step && !why.listed && !wraps && <CauseStep cause={why} size={desktop ? undefined : 'compact'} />}
     </div>
   );
 }

@@ -60,6 +60,7 @@ Status: approved 2026-12-03 B-0610
 
 ## The link is lost — Reconnecting (B-0630, a proposal)
 
+- With no network «Waiting for network» stands in place of this word: «The cause under the state» below.
 - While the core counts the link down under a running session (linkLost, B-0615), the status line is «Reconnecting», body-s muted-fg,
   the same word as on Home with Play (K42, LM24). The server's name stays: it is the same session. On the phone the session timer runs
   on in muted-fg, not accent-green-fg, and the traffic line is empty (the 16 stays): the session runs, but nothing passes. On

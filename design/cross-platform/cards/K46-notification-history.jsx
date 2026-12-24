@@ -392,8 +392,8 @@ function AndroidGroup({ notices = ['security', 'announcement', 'version'], expan
 // Android's shade pulled over the phone: the clock and the date, the quick settings as a row of tiles (VPN lit), then
 // the tunnel's notification and the app's group, and Android's Clear all, which leaves the tunnel's. `children`, where
 // given, stand under the tunnel's notification in the group's place (K48: one announcement on its own).
-// `proxy`: a proxy runs in the tunnel's place, and Android shows no VPN.
-function AndroidShade({ expanded = false, proxy = false, children }) {
+// `proxy`: a proxy runs in the tunnel's place, and Android shows no VPN. `status`: another tunnel notification (K9's causes).
+function AndroidShade({ expanded = false, proxy = false, status, children }) {
   return (
     <div style={{ ...FILL, background: 'var(--surface)', fontFamily: ANDROID_FONT, padding: '16px 12px', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '8px 12px 0' }}>
@@ -408,7 +408,7 @@ function AndroidShade({ expanded = false, proxy = false, children }) {
         ))}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingTop: 8, minHeight: 0 }}>
-        <AndroidNotification {...SHADE_NOTICES[proxy ? 'proxy' : 'status']} />
+        <AndroidNotification {...(status || SHADE_NOTICES[proxy ? 'proxy' : 'status'])} />
         {children || <AndroidGroup expanded={expanded} />}
       </div>
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
