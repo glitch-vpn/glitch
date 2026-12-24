@@ -114,9 +114,13 @@ Future<void> showSubscriptionMove(
     return;
   }
 
+  final repository = ref.read(subscriptionRepositoryProvider);
   final applied = await ref
-      .read(subscriptionRepositoryProvider)
-      .applyMove(offer.providerId, shown);
+      .read(refreshSchedulerProvider)
+      .changeAddress(
+        offer.providerId,
+        () => repository.applyMove(offer.providerId, shown),
+      );
   offers.resolve(offer.providerId);
   report(applied);
   if (applied case Ok() when context.mounted) {

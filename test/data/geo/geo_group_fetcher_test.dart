@@ -784,10 +784,14 @@ void main() {
       addTearDown(watching.cancel);
     });
 
+    var added = 0;
+
     /// A subscription whose rule reads [code] from [address], or from the
     /// user's where it names none.
     Future<int> add(String code, {String? address}) async {
-      final id = await harness.create();
+      final id = await harness.create(
+        harness.server.url('/subscription/${added++}'),
+      );
       valueOf(
         await harness.rules.replaceProviderGroup(
           id,

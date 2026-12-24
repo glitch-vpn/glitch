@@ -252,6 +252,14 @@ class NoticeRepository {
   Future<void> clearUpdateRefused(int providerId, {required DateTime at}) =>
       _withdrawKey(providerId, NoticeKind.updateRefused, _refusedKey, at);
 
+  /// The subscription is asked at another provider's address: nothing the old
+  /// one was noted for stands.
+  Future<void> withdrawAll(int providerId) async {
+    await (_db.update(_db.notices)..where(
+      (n) => n.providerId.equals(providerId) & n.withdrawnAt.isNull(),
+    )).write(NoticesCompanion(withdrawnAt: Value(_clock())));
+  }
+
   /// A release of the app. The same version again changes nothing; a newer one
   /// withdraws the standing notice and takes its place.
   Future<Result<void, RepositoryFailure>> recordNewVersion(

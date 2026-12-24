@@ -724,10 +724,13 @@ class HomeController extends _$HomeController {
   /// fetch, retried for a few seconds while the failure is transient, so the
   /// stepper can show the servers that arrived. A fetch that brought no servers
   /// leaves the group, empty, and answers [FirstFetchFailed]; the scheduler
-  /// tries it again until the user deletes it.
+  /// tries it again until the user deletes it. An address that is stored already
+  /// is that subscription, fetched anew: with servers in it the answer is
+  /// [FirstFetchLanded], whatever this fetch came to.
   ///
-  /// [onCreated] hears the group's id as soon as it exists, and [cancelled]
-  /// ends the retries when the caller no longer wants the fetch.
+  /// [onCreated] hears the id of a group this call created, and of no other: it
+  /// is what an abandoned add deletes. [cancelled] ends the retries when the
+  /// caller no longer wants the fetch.
   Future<Result<FirstFetch, RepositoryFailure>> addSubscription(
     String url, {
     void Function(int providerId)? onCreated,
@@ -736,17 +739,56 @@ class HomeController extends _$HomeController {
     if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
     final created = await ref
         .read(subscriptionRepositoryProvider)
-        .createSubscription(url);
+        .createSubscription(url, onCreated: onCreated);
     switch (created) {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
-        onCreated?.call(value.providerId);
         return _fetchAdded(
           value.providerId,
           cancelled: cancelled ?? () => false,
         );
     }
+  }
+
+  /// Puts [url] in place of the address of [providerId], a subscription that
+  /// brought no servers, and fetches it as a new one is. Where [url] is another
+  /// subscription's address already, that one is fetched and this one goes.
+  Future<Result<FirstFetch, RepositoryFailure>> replaceSubscriptionLink(
+    int providerId,
+    String url, {
+    bool Function()? cancelled,
+  }) async {
+    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
+    final subscriptions = ref.read(subscriptionRepositoryProvider);
+    final Subscription? stored;
+    try {
+      stored = await subscriptions.storedAt(url);
+    } on StoreFailure catch (failure) {
+      return Err(StoreUnavailable(failure));
+    }
+    if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
+
+    final another = stored != null && stored.providerId != providerId;
+    final replaced =
+        another
+            ? await deleteProvider(providerId)
+            : await ref
+                .read(refreshSchedulerProvider)
+                .changeAddress(
+                  providerId,
+                  () => subscriptions.replaceAddress(providerId, url),
+                );
+    if (replaced case Err(:final failure)) return Err(failure);
+    if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
+    // A move that waits for an answer was the old link's.
+    if (stored?.providerId != providerId) {
+      ref.read(moveOffersProvider).resolve(providerId);
+    }
+    return _fetchAdded(
+      another ? stored.providerId : providerId,
+      cancelled: cancelled ?? () => false,
+    );
   }
 
   Future<Result<FirstFetch, RepositoryFailure>> _fetchAdded(

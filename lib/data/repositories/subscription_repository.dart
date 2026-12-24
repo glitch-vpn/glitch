@@ -14,6 +14,7 @@ import '../net/no_servers.dart';
 import '../net/subscription_move.dart';
 import 'notice_repository.dart';
 import 'repository_failure.dart';
+import 'rule_repository.dart';
 import 'store_failure.dart';
 
 /// A projection rather than the row: `Subscription`'s generated `toString`
@@ -88,10 +89,13 @@ class SubscriptionWithProvider {
 }
 
 class SubscriptionRepository {
-  SubscriptionRepository(this._db) : _notices = NoticeRepository(_db);
+  SubscriptionRepository(this._db)
+    : _notices = NoticeRepository(_db),
+      _rules = RuleRepository(_db);
 
   final AppDatabase _db;
   final NoticeRepository _notices;
+  final RuleRepository _rules;
 
   /// What each provider's last try came to, where it brought no servers. Held
   /// for the process alone: what kept a try from landing before a restart says
@@ -159,18 +163,28 @@ class SubscriptionRepository {
   Future<String> subscriptionUrl(int providerId) =>
       guardedRead(() async => (await _find(providerId))!.url);
 
+  /// Stores [url] as a subscription, or answers with the one that has this
+  /// address already, which stays as it is: one address is never two
+  /// subscriptions. [onCreated] hears the id of a row this call made, once it
+  /// is stored.
+  ///
   /// The group is named after the host until a fetch carries a title, so the
   /// card has something to show before the first response arrives.
   Future<Result<Subscription, RepositoryFailure>> createSubscription(
-    String url,
-  ) async {
+    String url, {
+    void Function(int providerId)? onCreated,
+  }) async {
     final address = url.trim();
     final host = Uri.tryParse(address)?.host ?? '';
     if (host.isEmpty) return const Err(SubscriptionUrlInvalid());
     if (!isFetchableUrl(address)) return const Err(UrlSchemeUnsupported());
 
-    return guardedWrite(
+    var isNew = false;
+    final subscription = await guardedWrite(
       () => _db.transaction<Result<Subscription, RepositoryFailure>>(() async {
+        final stored = await _storedAt(address);
+        if (stored != null) return Ok(stored);
+
         final ids = <int>[];
         final providerId = await _db.writeConfigRows(
           ConfigRowsChanged(providerIds: ids),
@@ -188,6 +202,7 @@ class SubscriptionRepository {
           },
         );
 
+        isNew = true;
         return Ok(
           await _db
               .into(_db.subscriptions)
@@ -200,6 +215,10 @@ class SubscriptionRepository {
         );
       }),
     );
+    if (subscription case Ok(:final value) when isNew) {
+      onCreated?.call(value.providerId);
+    }
+    return subscription;
   }
 
   /// Every optional is written as it arrives: a header that stopped coming
@@ -280,12 +299,7 @@ class SubscriptionRepository {
               ? null
               : clampedForDisplay(title, maximum: Providers.nameLimit);
       if (name != null && name.isNotEmpty) {
-        await _db.writeConfigRows(
-          ConfigRowsChanged(providerIds: [providerId]),
-          () => (_db.update(_db.providers)..where(
-            (p) => p.id.equals(providerId),
-          )).write(ProvidersCompanion(name: Value(name))),
-        );
+        await _nameProvider(providerId, name);
       }
 
       return const Ok(null);
@@ -441,6 +455,59 @@ class SubscriptionRepository {
     }),
   );
 
+  /// Puts the link the user pasted in place of [providerId]'s address: the same
+  /// group, asked at another address. Everything the old address said goes with
+  /// it, its name, plan, expiry, routing rules and notices included, since the
+  /// new one may be another provider's; what the user chose stays. A link that spells the
+  /// address already stored changes nothing.
+  Future<Result<void, RepositoryFailure>> replaceAddress(
+    int providerId,
+    String url,
+  ) async {
+    final address = url.trim();
+    if ((Uri.tryParse(address)?.host ?? '').isEmpty) {
+      return const Err(SubscriptionUrlInvalid());
+    }
+    if (!isFetchableUrl(address)) return const Err(UrlSchemeUnsupported());
+
+    return guardedWrite(
+      () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+        final row = await _find(providerId);
+        if (row == null) return Err(ProviderMissing(providerId));
+        if (_fetched(row.url) == _fetched(address)) return const Ok(null);
+
+        // First, so that a refused write leaves the rest as it was.
+        final cleared = await _rules.clearProviderGroup(providerId);
+        if (cleared case Err()) return cleared;
+
+        _setNoServers(providerId, null);
+        await _db
+            .update(_db.subscriptions)
+            .replace(
+              Subscription(
+                providerId: providerId,
+                url: address,
+                state: SubscriptionState.ok,
+                hideTraffic: false,
+                refreshIntervalHours: row.refreshIntervalHours,
+                announceEnabled: row.announceEnabled,
+              ),
+            );
+        await _nameProvider(providerId, Uri.parse(address).host);
+        await _notices.withdrawAll(providerId);
+        return const Ok(null);
+      }),
+    );
+  }
+
+  Future<void> _nameProvider(int providerId, String name) =>
+      _db.writeConfigRows(
+        ConfigRowsChanged(providerIds: [providerId]),
+        () => (_db.update(_db.providers)..where(
+          (p) => p.id.equals(providerId),
+        )).write(ProvidersCompanion(name: Value(name))),
+      );
+
   void _setNoServers(int providerId, NoServers? noServers) {
     if (noServers == null) {
       _noServers.remove(providerId);
@@ -459,6 +526,28 @@ class SubscriptionRepository {
       autoroutingUrl: const Value(null),
     ),
   );
+
+  /// The subscription that asks the address [url] spells, if one is stored.
+  Future<Subscription?> storedAt(String url) =>
+      guardedRead(() => _storedAt(url.trim()));
+
+  Future<Subscription?> _storedAt(String address) async {
+    final wanted = _fetched(address);
+    for (final row in await _db.select(_db.subscriptions).get()) {
+      if (_fetched(row.url) == wanted) return row;
+    }
+    return null;
+  }
+
+  /// The address as the request spells it: two links that ask the same server
+  /// for the same thing are one, whatever the case of the host or the name
+  /// after `#`.
+  static Uri? _fetched(String url) {
+    final address = Uri.tryParse(url)?.removeFragment();
+    return address == null || address.path.isNotEmpty
+        ? address
+        : address.replace(path: '/');
+  }
 
   JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
       _db.select(_db.subscriptions).join([
