@@ -113,4 +113,63 @@ void main() {
     expect(geo.failure, isA<GeoAssetsUnwritable>());
     expect(geo.refusesConnect, isTrue);
   });
+
+  group('under direct-all', () {
+    const notFetched = Err<GeoAssets, GeoPipelineFailure>(
+      GeoSourceNotFetched(1),
+    );
+
+    Future<GeoWarning?> warningFor(
+      RuleOutcome outcome, {
+      Result<GeoAssets, GeoPipelineFailure> built = notFetched,
+      CatchAll catchAll = CatchAll.directAll,
+    }) async {
+      final geo = await prepareSessionGeo(
+        pipeline: () => _Pipeline(built),
+        scope: const ProviderServers(2),
+        groups: [
+          ruleGroupWithRules(
+            provider: true,
+            providerId: 2,
+            geoipUrl: 'https://example.test/geoip.dat',
+            rules: [routingRule(1, RuleKind.geoip, 'ru', outcome)],
+          ),
+        ],
+      );
+      return geo.warningUnder(catchAll);
+    }
+
+    for (final (outcome, warning) in [
+      (RuleOutcome.proxy, GeoWarning.sitesGoDirect),
+      (RuleOutcome.route, GeoWarning.sitesGoDirect),
+      (RuleOutcome.direct, null),
+      (RuleOutcome.reject, null),
+    ]) {
+      test('a provider\'s ${outcome.name} rule with no file yet warns of '
+          '${warning?.name ?? 'nothing'}', () async {
+        expect(await warningFor(outcome), warning);
+      });
+    }
+
+    test('a session that sends the rest through the VPN warns of '
+        'nothing', () async {
+      expect(
+        await warningFor(RuleOutcome.proxy, catchAll: CatchAll.proxyAll),
+        isNull,
+      );
+    });
+
+    test('a category the file does not have warns of nothing', () async {
+      const lacking = Ok<GeoAssets, GeoPipelineFailure>(
+        GeoAssets(
+          directory: '/geo/v1',
+          hasGeoip: true,
+          hasGeosite: false,
+          geoipFiles: [GeoFileSlice(namespace: 'gabcdef012345_', tags: {})],
+        ),
+      );
+
+      expect(await warningFor(RuleOutcome.proxy, built: lacking), isNull);
+    });
+  });
 }

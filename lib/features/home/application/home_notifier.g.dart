@@ -110,69 +110,84 @@ final class HomeCollectingProvider extends $FunctionalProvider<bool, bool, bool>
 
 String _$homeCollectingHash() => r'676673a7d001e7e8ccdfffc64e7660d585cdef4c';
 
-/// A geo-preparation failure rides its own signal, not the connect result: the
-/// connect reporter speaks on failure alone, and a session without its geo files
-/// still connects. The warning reads the same whatever the cause, so the shell
-/// toasts on each increment and the count carries no more than the fact.
+/// A warning about a session's geo rules rides its own signal, not the connect
+/// result: the connect reporter speaks on failure alone, and a session without
+/// its geo files still connects. The count tells one raise from the next with
+/// the same words.
 
-@ProviderFor(GeoPrepWarning)
-final geoPrepWarningProvider = GeoPrepWarningProvider._();
+@ProviderFor(SessionGeoWarning)
+final sessionGeoWarningProvider = SessionGeoWarningProvider._();
 
-/// A geo-preparation failure rides its own signal, not the connect result: the
-/// connect reporter speaks on failure alone, and a session without its geo files
-/// still connects. The warning reads the same whatever the cause, so the shell
-/// toasts on each increment and the count carries no more than the fact.
-final class GeoPrepWarningProvider
-    extends $NotifierProvider<GeoPrepWarning, int> {
-  /// A geo-preparation failure rides its own signal, not the connect result: the
-  /// connect reporter speaks on failure alone, and a session without its geo files
-  /// still connects. The warning reads the same whatever the cause, so the shell
-  /// toasts on each increment and the count carries no more than the fact.
-  GeoPrepWarningProvider._()
+/// A warning about a session's geo rules rides its own signal, not the connect
+/// result: the connect reporter speaks on failure alone, and a session without
+/// its geo files still connects. The count tells one raise from the next with
+/// the same words.
+final class SessionGeoWarningProvider
+    extends
+        $NotifierProvider<
+          SessionGeoWarning,
+          ({int count, GeoWarning warning})?
+        > {
+  /// A warning about a session's geo rules rides its own signal, not the connect
+  /// result: the connect reporter speaks on failure alone, and a session without
+  /// its geo files still connects. The count tells one raise from the next with
+  /// the same words.
+  SessionGeoWarningProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'geoPrepWarningProvider',
+        name: r'sessionGeoWarningProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$geoPrepWarningHash();
+  String debugGetCreateSourceHash() => _$sessionGeoWarningHash();
 
   @$internal
   @override
-  GeoPrepWarning create() => GeoPrepWarning();
+  SessionGeoWarning create() => SessionGeoWarning();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(int value) {
+  Override overrideWithValue(({int count, GeoWarning warning})? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<int>(value),
+      providerOverride: $SyncValueProvider<({int count, GeoWarning warning})?>(
+        value,
+      ),
     );
   }
 }
 
-String _$geoPrepWarningHash() => r'ba60801940805049ed4ddc66da79ad614a1cefd5';
+String _$sessionGeoWarningHash() => r'd94a4ab9eb8adf7bcdf9cca89fc669f74727e988';
 
-/// A geo-preparation failure rides its own signal, not the connect result: the
-/// connect reporter speaks on failure alone, and a session without its geo files
-/// still connects. The warning reads the same whatever the cause, so the shell
-/// toasts on each increment and the count carries no more than the fact.
+/// A warning about a session's geo rules rides its own signal, not the connect
+/// result: the connect reporter speaks on failure alone, and a session without
+/// its geo files still connects. The count tells one raise from the next with
+/// the same words.
 
-abstract class _$GeoPrepWarning extends $Notifier<int> {
-  int build();
+abstract class _$SessionGeoWarning
+    extends $Notifier<({int count, GeoWarning warning})?> {
+  ({int count, GeoWarning warning})? build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<int, int>;
+    final ref =
+        this.ref
+            as $Ref<
+              ({int count, GeoWarning warning})?,
+              ({int count, GeoWarning warning})?
+            >;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<int, int>,
-              int,
+              AnyNotifier<
+                ({int count, GeoWarning warning})?,
+                ({int count, GeoWarning warning})?
+              >,
+              ({int count, GeoWarning warning})?,
               Object?,
               Object?
             >;
@@ -279,7 +294,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'ec7e69d64e64f7665b2fd563869c615664a4704b';
+String _$homeControllerHash() => r'9156c6862914f98fa12f03e43bb6943a0e5061ab';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

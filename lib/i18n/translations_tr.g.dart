@@ -513,6 +513,8 @@ class _Translations$geo$tr extends Translations$geo$en {
 	// Translations
 	@override String get sourceMissing => 'Bu geo veritabanı artık yok';
 	@override String get prepFailed => 'Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin';
+	@override String get sitesBypassVpn => 'Bazı siteler şimdilik VPN dışında';
+	@override String get sitesBypassProxy => 'Bazı siteler şimdilik proxy dışında';
 	@override late final _Translations$geo$refresh$tr refresh = _Translations$geo$refresh$tr._(_root);
 }
 
@@ -2897,6 +2899,8 @@ extension on TranslationsTr {
 			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
 			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
 			'geo.prepFailed' => 'Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin',
+			'geo.sitesBypassVpn' => 'Bazı siteler şimdilik VPN dışında',
+			'geo.sitesBypassProxy' => 'Bazı siteler şimdilik proxy dışında',
 			'geo.refresh.tooLarge' => 'Geo veritabanı indirilemeyecek kadar büyük',
 			'geo.refresh.unreachable' => 'Geo veritabanı indirilemedi',
 			'geo.refresh.notFetched' => 'Geo veritabanı henüz indirilmedi',
@@ -3137,10 +3141,10 @@ extension on TranslationsTr {
 			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
 			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
-			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',
-			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',
+			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',

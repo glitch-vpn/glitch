@@ -123,6 +123,10 @@ void main() {
               android && tunnel ? 'proxy-all' : 'direct-all',
             );
             expect(
+              assembled.catchAll,
+              android && tunnel ? CatchAll.proxyAll : CatchAll.directAll,
+            );
+            expect(
               assembled.splitTunnelingApps,
               android && tunnel ? ['example.app'] : isEmpty,
             );

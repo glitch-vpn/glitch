@@ -378,6 +378,8 @@
   "geo": {
     "sourceMissing": "This geo database is no longer set up",
     "prepFailed": "Couldn't prepare the geo databases. Check your settings",
+    "sitesBypassVpn": "Some sites bypass the VPN for now",
+    "sitesBypassProxy": "Some sites bypass the proxy for now",
     "refresh": {
       "tooLarge": "The geo database is too large to download",
       "unreachable": "The geo database could not be downloaded",

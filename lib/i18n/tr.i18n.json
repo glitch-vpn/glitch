@@ -372,6 +372,8 @@
   "geo": {
     "sourceMissing": "Bu geo veritabanı artık yok",
     "prepFailed": "Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin",
+    "sitesBypassVpn": "Bazı siteler şimdilik VPN dışında",
+    "sitesBypassProxy": "Bazı siteler şimdilik proxy dışında",
     "refresh": {
       "tooLarge": "Geo veritabanı indirilemeyecek kadar büyük",
       "unreachable": "Geo veritabanı indirilemedi",

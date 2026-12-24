@@ -964,9 +964,15 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   and keeps a running session): a `block` rule must not run silently gone, and a `proxy` or `route` rule gone would let
   its traffic reach a later `direct` tier or the direct catch-all and leave the tunnel. Any other geo rule in that
   state, a user's `direct` rule or a provider's of any outcome, is left out of the session, and
-  `geoRuleIdsWithoutFile` names
-  it for `ruleSupport` (`geoFileMissing`); the shell is warned of the session that runs without it, never of a connect
-  that was refused.
+  `geoRuleIdsWithoutFile` names it for `ruleSupport` (`geoFileMissing`).
+- **What a person is told of missing geo rules** hangs on the session, never on what stands on a screen
+  (`SessionGeo.warningUnder`), and is at most one toast, raised once the core has taken the start and never for a
+  connect that was refused. Where the session sends the traffic no rule takes direct, as assembled
+  (`AssembledRouting.catchAll`, so not where an Android whitelist holds the chosen apps), and a provider's `proxy` or
+  `route` rule is left out without its file: `geo.sitesBypassVpn`, or
+  `geo.sitesBypassProxy` for a proxy session. Otherwise `geo.prepFailed` for a build that failed
+  for more than files never fetched, or for a rule of the user's own left out without its file. A provider's rules that
+  only wait for a download raise nothing: Home's line and the rules' own rows say it.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so
   each file's records are renamed into a namespace of their own, `g<32 hex>_<TAG>`: the first 32 hex
   digits of the source's SHA-256 (`geoNamespaceOf`), written upper-case in the file. The name comes
@@ -989,8 +995,8 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   built and routed on xray, the rules parsed and matched on mihomo), with `!`, `@attribute` and an
   interior `!`.
 - **A skipped geo file leaves its group's rules out.** A file that is not fetched or whose bytes are
-  gone is skipped and named on `GeoAssets.unreadable`; the rules of the groups naming it go and the
-  shell is warned. `buildAssets` fails instead when the user's own `block`, `proxy` or `route` rule names a tag from it,
+  gone is skipped and named on `GeoAssets.unreadable`, and the rules of the groups naming it
+  go. `buildAssets` fails instead when the user's own `block`, `proxy` or `route` rule names a tag from it,
   since a user's rule never resolves against another file, and the connect is refused as above; a
   user's `direct` rule is left out with the rest of its file's.
 - **On Windows the service reads the folder as LocalSystem, and only reads it.** It copies
@@ -1055,7 +1061,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   connect), so its rules wait for the file and it is fetched again.
   A code still waiting at connect counts as a file without the tag: a user's `block`, `proxy` or `route` rule on it
   refuses the connect (`GeoTagWaiting`), a `direct` or provider rule is left out and named in
-  `ruleSupport` (`GeoFileSlice.waiting`), and the shell is warned.
+  `ruleSupport` (`GeoFileSlice.waiting`).
 - **A failure names its source, never its address**: `GeoPipelineFailure` carries the source id, since
   a provider's geo address may carry a token.
 
