@@ -39,7 +39,7 @@ Object.assign(XP.screens, {
   UM12: () => <AndroidShade expanded />,
   // UM25: a proxy running (K15, #34): the ongoing notification names the mode and the address, and Android shows no VPN.
   UM25: () => <AndroidShade proxy />,
-  UM13: () => <CentreOverHome><HistoryDrawer items={[REFUSALS[0], REFUSALS[1], UPDATE_PAIR[0], REFUSALS[2]]} /></CentreOverHome>,
+  UM13: () => <CentreOverHome><HistoryDrawer items={[REFUSALS[0], REFUSALS[1], UPDATE_PAIR[0]]} /></CentreOverHome>,
   UM14: () => <MobileSettings section="Notifications" notices={PHONE_NOTICES} sheet={<AnnouncementSheet />} />,
   UM15: () => <ToastOverPhoneHome toast={ARRIVING_TOASTS.announcement} />,
   UM16: () => <ToastOverPhoneHome toast={ARRIVING_TOASTS.security} />,

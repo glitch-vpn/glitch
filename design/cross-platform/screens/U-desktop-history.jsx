@@ -22,7 +22,7 @@ Object.assign(XP.screens, {
     <div style={FILL}>
       <SimpleServerHome unread />
       <div style={DESKTOP_PUSH_BOX}>
-        <PushToast {...ARRIVING_TOASTS.ending} />
+        <PushToast {...ARRIVING_TOASTS.refused} />
       </div>
     </div>
   ),

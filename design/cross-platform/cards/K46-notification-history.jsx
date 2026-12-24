@@ -1,6 +1,6 @@
 // Area: notify | K46 · The notification centre with history, and the app's own notices (approved 2026-12-04, B-0651): the providers'
-// announcements kept as history beside the app's notices — a new version and a security fix, a subscription about to end,
-// one that has ended, one its server refuses — on the F8 inbox card; the centre's head with the filter by provider,
+// announcements kept as history beside the app's notices — a new version and a security fix, a subscription its server
+// refuses — on the F8 inbox card; the centre's head with the filter by provider,
 // Mark all as read and the menu that holds Clear all; the date heads a long list keeps pinned; the push toast a notice
 // raises while the app is on screen; the settings that switch each kind and the providers' own list, phone, desktop and TV; Android's
 // channels and the shade's group; the TV's centre as a section of Settings. The centre's container, the bell and the
@@ -21,13 +21,12 @@ function RefusalDetail({ status, answer }) {
 // One item of the history on the F8 inbox card. A provider's announcement: the provider's name as the title and no
 // glyph. A notice the app writes itself: its kind's glyph before the title, in the tone of the fact; the title is the
 // provider's name where the notice is about a subscription, and the kind's own words where it is about the app. The
-// action: Update on a version, Renew on an expiry where the provider gives a site; a TV keeps only Update. A security
+// action: Update on a version. A security
 // fix takes the warning's look, its Update the ordinary button (K46 rules).
 function NoticeCard({ item, width, remote = false, focus = false }) {
   const kind = item.kind ? NOTICE_KINDS[item.kind] : null;
   const title = (kind && kind.title) || item.provider;
-  let action = kind && !item.noSite ? kind.action : undefined;
-  if (remote && action === 'Renew') action = undefined;
+  const action = kind ? kind.action : undefined;
   return (
     <InboxCard
       title={title}
@@ -228,7 +227,7 @@ function NotificationsSection({ titled = true, desktop = false, switches = NOTIC
 }
 
 // The glyph of each Android channel's row: its notice's in the centre, the tunnel's own for the status.
-const CHANNEL_ICONS = { 'VPN status': 'vpn_lock', Announcements: 'notifications', 'Subscription ending': 'avg_time', 'App updates': 'download' };
+const CHANNEL_ICONS = { 'VPN status': 'vpn_lock', Announcements: 'notifications', 'App updates': 'download' };
 
 // Android's side, on the phone only: a row per channel, the system's verdict as its value — Sound, Silent or Off,
 // re-read when the app comes back — and ↗ to that channel's page in Android, where its sound and its switch are
@@ -340,7 +339,6 @@ const SHADE_NOTICES = {
   proxy: { title: proxyRunning(), traffic: [['arrow_downward', '12.4 MB'], ['arrow_upward', '1.1 MB']], actions: ['Disconnect'], expanded: true },
   security: { title: 'Security update', time: 'now', text: 'Glitch 1.4.1 fixes a security issue', actions: ['Update'] },
   announcement: { title: 'SecureNet VPN', time: '12m', text: 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status.' },
-  ending: { title: 'Example VPN', time: '2h', text: 'This subscription ends in a day, on 4 December', actions: ['Renew'] },
   version: { title: 'New version', time: '1d', text: 'Glitch 1.4.0 is available', actions: ['Update'] },
 };
 
@@ -348,7 +346,7 @@ const SHADE_NOTICES = {
 // summary's header carries the count and a line per notice — its title, then its text cut to the line; expanded, each
 // notice under the header as its own, the newest first and expanded with its action. The tunnel's status is never in
 // the group.
-function AndroidGroup({ notices = ['security', 'announcement', 'ending'], expanded = false }) {
+function AndroidGroup({ notices = ['security', 'announcement', 'version'], expanded = false }) {
   const items = notices.map((id) => SHADE_NOTICES[id]);
   return (
     <div style={{ boxSizing: 'border-box', padding: 16, borderRadius: 24, background: 'var(--surface2)', display: 'flex', flexDirection: 'column', gap: expanded ? 12 : 4, fontFamily: ANDROID_FONT, minWidth: 0 }}>
@@ -553,13 +551,11 @@ XP.specs.K46 = () => (
     <span style={SPEC_HEAD}>History items — a provider announcement with no icon; an app notice with its own icon and an action</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="announce · unread · live link">{noticeStage(<NoticeCard item={HISTORY[0]} />)}</Specimen>
-      <Specimen caption="ending: 3 days and 1 day out — two items · Renew">{noticeStage(<><NoticeCard item={HISTORY[1]} /><NoticeCard item={HISTORY[3]} /></>)}</Specimen>
-      <Specimen caption="ended · no site — no action">{noticeStage(<NoticeCard item={CORNER_CASES[3]} />)}</Specimen>
     </div>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="security fix beside a normal release · both read · Update — a normal button">{noticeStage(<>{UPDATE_PAIR.map((item, i) => <NoticeCard key={i} item={item} />)}</>)}</Specimen>
       <Specimen caption="update failed · 403 with a long reply, 410 with none">{noticeStage(<><NoticeCard item={REFUSALS[0]} /><NoticeCard item={REFUSALS[1]} /></>)}</Specimen>
-      <Specimen caption="past 300 chars · cut on a word, «…»">{noticeStage(<NoticeCard item={CORNER_CASES[4]} />)}</Specimen>
+      <Specimen caption="past 300 chars · cut on a word, «…»">{noticeStage(<NoticeCard item={CORNER_CASES[3]} />)}</Specimen>
     </div>
     <span style={SPEC_HEAD}>Centre head — filter by provider, Mark all as read, ⋮ menu with Clear all; date heads</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
@@ -574,7 +570,6 @@ XP.specs.K46 = () => (
       <Specimen caption="phone · several at once — one toast">{noticeStage(<PushToast {...ARRIVING_TOASTS.several} width={PHONE_COLUMN} />)}</Specimen>
     </div>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Specimen caption="desktop · ending, Renew, text to 400">{desktopStageFor(STAGE_SIMPLE, <PushToast {...ARRIVING_TOASTS.ending} />)}</Specimen>
       <Specimen caption="TV · no × or action, on a timer">
         <TvZoom width={TV_MAIN + 16}>
           <div data-platform="desktop" style={{ padding: 8 }}>
@@ -605,7 +600,7 @@ XP.specs.K46 = () => (
       <Specimen caption="TV card · no ×, D-pad ring">
         <TvZoom width={TV_MAIN + 16}>
           <div style={{ padding: 8 }}>
-            <NoticeCard item={HISTORY[2]} remote focus />
+            <NoticeCard item={HISTORY[1]} remote focus />
           </div>
         </TvZoom>
       </Specimen>
