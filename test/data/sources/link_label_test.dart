@@ -34,7 +34,7 @@ void main() {
     'tuic': 'tuic://$_uuid:secret@h.example.com:443?alpn=h3',
     'anytls': 'anytls://secret@h.example.com:443',
     'ss': 'ss://${base64Of('aes-256-gcm:pw')}@h.example.com:8388',
-    'ss plain': 'ss://aes-256-gcm:pw@h.example.com:8388?plugin=obfs',
+    'ss plain': 'ss://aes-256-gcm:pw@h.example.com:8388?outline=1',
     'ss whole payload': 'ss://${base64Of('aes-256-gcm:pw@h.example.com:8388')}',
     'vmess URI': 'vmess://$_uuid@h.example.com:443?type=ws&encryption=auto',
     'awg': 'awg://${base64Of(_awgIni)}',

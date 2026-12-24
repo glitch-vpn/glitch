@@ -3,11 +3,13 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'flexible_base64.dart';
 import 'link_syntax.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
+import 'share_link.dart' show splitHostPort;
 import 'share_link_server.dart';
 import 'vmess_link.dart';
 import 'wireguard_config.dart';
@@ -222,52 +224,83 @@ LinkParseResult _parseVmess(String link) {
   );
 }
 
-/// Shadowsocks links appear as `ss://BASE64(method:pass)@host:port`,
-/// `ss://BASE64(method:pass@host:port)` and plain `ss://method:pass@host:port`.
+final _bareIpv6Host = RegExp(
+  r'^(ss://[^/?]*@)([0-9a-f:.]*:[0-9a-f:.]*):(\d+)(?=[/?]|$)',
+  caseSensitive: false,
+);
+
+/// An IPv6 address written without its brackets ends at the last colon, as the
+/// core's URL parser reads it.
+String _bracketBareIpv6Host(String head) =>
+    head.replaceFirstMapped(_bareIpv6Host, (match) {
+      final isAddress = InternetAddress.tryParse(match[2]!) != null;
+      return isAddress ? '${match[1]}[${match[2]}]:${match[3]}' : match[0]!;
+    });
+
+/// SIP002's `ss://userinfo@host:port/?plugin=…#name`, the userinfo base64 or,
+/// as SIP022 asks, percent-encoded, and the older
+/// `ss://BASE64(method:pass@host:port)`, read as the core reads them
+/// (`sharelink.ParseShadowsocks`).
 LinkParseResult _parseShadowsocks(String link) {
-  var body = link.substring('ss://'.length);
+  LinkFailed malformed(String reason) =>
+      LinkFailed(MalformedLink(redactEntry(link), reason));
 
-  var fragment = '';
-  final hash = body.indexOf('#');
-  if (hash >= 0) {
-    fragment = body.substring(hash + 1);
-    body = body.substring(0, hash);
-  }
+  final hash = link.indexOf('#');
+  final fragment = hash < 0 ? '' : link.substring(hash + 1);
+  final escaped = _escapeUserInfoSlashes(
+    hash < 0 ? link : link.substring(0, hash),
+  );
+  if (escaped == null) return malformed('two hosts');
+  final head = _bracketBareIpv6Host(escaped);
+  final question = head.indexOf('?');
+  final body = head.substring(
+    'ss://'.length,
+    question < 0 ? head.length : question,
+  );
 
-  final question = body.indexOf('?');
-  if (question >= 0) body = body.substring(0, question);
+  if (_controlCharacter.hasMatch(head)) return malformed('not a valid URI');
 
-  var isFromPayload = false;
-  if (body.contains('@')) {
-    final hostPart = body.substring(body.lastIndexOf('@') + 1);
-    final end = hostPart.indexOf('/');
-    if (!isHostPartReadableByCore(
-      end < 0 ? hostPart : hostPart.substring(0, end),
-    )) {
-      return LinkFailed(MalformedLink(redactEntry(link), 'not a valid URI'));
+  final slash = body.indexOf('/');
+  final authority = slash < 0 ? body : body.substring(0, slash);
+  final at = authority.lastIndexOf('@');
+
+  final String method;
+  final String password;
+  final (String, String)? endpoint;
+  if (at >= 0) {
+    final path = slash < 0 ? '' : body.substring(slash);
+    if (!hasWellFormedAuthority(head) ||
+        unescapeShareText(path, plusIsSpace: false) == null) {
+      return malformed('not a valid URI');
     }
+    (method, password) = _sip002Credentials(authority.substring(0, at));
+    final written = splitHostPort(authority.substring(at + 1));
+    endpoint =
+        written == null ? null : (hostInCoreSpelling(written.$1), written.$2);
   } else {
-    final decoded = decodeBase64Flexible(body);
-    if (decoded == null || !decoded.contains('@')) {
-      return LinkFailed(
-        MalformedLink(redactEntry(link), 'undecodable payload'),
-      );
+    // Dart's decoder reads an escaped padding, which the core's URL parser
+    // refuses.
+    final decoded = body.contains('%') ? null : decodeBase64Flexible(body);
+    final payloadAt = decoded?.lastIndexOf('@') ?? -1;
+    if (decoded == null || payloadAt <= 0) {
+      return malformed('undecodable payload');
     }
-    body = decoded;
-    isFromPayload = true;
+    (method, password) = _cutAtColon(decoded.substring(0, payloadAt));
+    // The core does not percent-decode the host of a payload.
+    endpoint = splitHostPort(decoded.substring(payloadAt + 1));
   }
 
-  final at = body.lastIndexOf('@');
-  final hostPort = body.substring(at + 1);
-  final colon = hostPort.lastIndexOf(':');
-  if (colon <= 0) return LinkFailed(MissingEndpoint(redactEntry(link)));
-
-  // The core takes the host of a decoded payload as it stands.
-  final rawHost = hostPort.substring(0, colon);
-  final host = isFromPayload ? rawHost : hostInCoreSpelling(rawHost);
-  final port = int.tryParse(hostPort.substring(colon + 1));
+  final host = endpoint?.$1 ?? '';
+  final port = endpoint == null ? null : parseDecimal(endpoint.$2);
   if (host.isEmpty || port == null || !isValidPort(port)) {
     return LinkFailed(MissingEndpoint(redactEntry(link)));
+  }
+  // The method "none" takes no password.
+  if (method.isEmpty || (password.isEmpty && method != 'none')) {
+    return malformed('no credential');
+  }
+  if (queryValues(rawLinkQuery(link), 'plugin').any((v) => v.isNotEmpty)) {
+    return LinkFailed(UnsupportedServer(redactEntry(link)));
   }
 
   final (:name, :countryCode) = splitCountryFlag(
@@ -284,6 +317,48 @@ LinkParseResult _parseShadowsocks(String link) {
       countryCode: countryCode,
     ),
   );
+}
+
+final _controlCharacter = RegExp(r'[\x00-\x1f\x7f]');
+
+/// Escapes a `/` that panels write in the userinfo, in standard base64 or in a
+/// 2022 key, which would otherwise start the path. Null where an `@` after a
+/// `/` ends no such userinfo: the link names two hosts
+/// (`sharelink.escapeUserInfoSlashes`).
+String? _escapeUserInfoSlashes(String head) {
+  final start = 'ss://'.length;
+  final authority = head.substring(start).split('?').first;
+  final at = authority.lastIndexOf('@');
+  final userInfo = at < 0 ? '' : authority.substring(0, at);
+  if (!userInfo.contains('/')) return head;
+  if (!_slashedUserInfo.hasMatch(userInfo)) return null;
+  return '${head.substring(0, start)}${userInfo.replaceAll('/', '%2F')}'
+      '${head.substring(start + at)}';
+}
+
+/// A userinfo holding a `/` as written: `method:password` with no `@` before
+/// the `/`, or bare base64. Neither can hide a host that a URL parser shows.
+final _slashedUserInfo = RegExp(
+  r'^(?:[A-Za-z0-9_-]+:[^@]*/[^/]*|(?:[A-Za-z0-9+/_=-]|%[0-9A-Fa-f]{2})+)$',
+);
+
+/// The method and password of a SIP002 userinfo: `method:password` with each
+/// part percent-encoded, or the base64 of the two.
+(String, String) _sip002Credentials(String userInfo) {
+  String unescape(String text) =>
+      unescapeShareText(text, plusIsSpace: false) ?? '';
+  if (userInfo.contains(':')) {
+    final (method, password) = _cutAtColon(userInfo);
+    return (unescape(method), unescape(password));
+  }
+  return _cutAtColon(decodeBase64Flexible(unescape(userInfo)) ?? '');
+}
+
+(String, String) _cutAtColon(String text) {
+  final colon = text.indexOf(':');
+  return colon < 0
+      ? (text, '')
+      : (text.substring(0, colon), text.substring(colon + 1));
 }
 
 LinkParseResult _parseAwgLink(String link) {
