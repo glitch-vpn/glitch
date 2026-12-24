@@ -232,12 +232,12 @@ List<RuleGroupWithRules> resolveGeoRules(
 }
 
 /// The rules of [before] that must refuse the connect, since the session would
-/// run without them: a `route` rule that [after], the same groups run through
-/// [resolveGeoRules], no longer holds, and a `route` rule or any rule of a
-/// provider's group that makes no matcher. Left out, their sites would fall to
-/// the catch-all, which is direct under direct-all. A geo rule of another
-/// outcome that lost its code is not one: [geoRuleIdsWithoutFile] and
-/// `validateGeoRules` answer for it.
+/// run without them: a `route` rule of the user's own that [after], the same
+/// groups run through [resolveGeoRules], no longer holds, and a `route` rule or
+/// any rule of a provider's group that makes no matcher. Left out, their sites
+/// would fall to the catch-all, which is direct under direct-all. A geo rule
+/// that lost its file or its code is otherwise not one, a provider's `route`
+/// rule included: [geoRuleIdsWithoutFile] and `validateGeoRules` answer for it.
 List<RoutingRule> unbuildableRules(
   List<RuleGroupWithRules> before,
   List<RuleGroupWithRules> after,
@@ -248,10 +248,11 @@ List<RoutingRule> unbuildableRules(
   };
   bool isUnbuildable(RuleGroupWithRules group, RoutingRule rule) {
     final isRoute = rule.outcome == RuleOutcome.route;
-    if (!isRoute && group.group.providerId == null) return false;
+    final isOwn = group.group.providerId == null;
+    if (!isRoute && isOwn) return false;
     if (rule.kind == RuleKind.app || rule.value.trim().isEmpty) return false;
     return switch (resolved[rule.id]) {
-      null => isRoute,
+      null => isRoute && isOwn,
       final kept => _matcherOf(kept) == null,
     };
   }

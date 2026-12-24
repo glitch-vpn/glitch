@@ -59,13 +59,23 @@ void main() {
   late int groupId;
   late List<SavedServer> servers;
   late int first;
+  late GeoRepository geo;
+
+  /// Records a download of [url] holding the codes [held], whose source lists
+  /// [listedOnly] too.
+  late Future<void> Function(
+    String url,
+    List<String> held, {
+    List<String> listedOnly,
+  })
+  download;
 
   setUp(() async {
     db = AppDatabase.inMemory();
     vpn = FakeVpnService()..reportsSteps = true;
     final cache = await Directory.systemTemp.createTemp('glitch-routing-');
     rules = RuleRepository(db);
-    final geo = GeoRepository(db);
+    geo = GeoRepository(db);
     final blobs = GeoBlobStore(() async => cache);
     container = makeContainer(
       db,
@@ -155,8 +165,8 @@ void main() {
     }
     valueOf(await rules.setGroupDnsHosts(groupId, '{"b.example":["1.1.1.1"]}'));
 
-    for (final (url, tag) in [(_mine, 'CATEGORY-ADS-ALL'), (_theirs, 'RU')]) {
-      final bytes = datOf([record(tag, entries: 1)]);
+    download = (url, held, {listedOnly = const []}) async {
+      final bytes = datOf([for (final tag in held) record(tag, entries: 1)]);
       final digest = sha256.convert(bytes).toString();
       final file = await blobs.fileFor(digest);
       await file.create(recursive: true);
@@ -169,16 +179,21 @@ void main() {
           bytes: bytes.length,
           at: DateTime.utc(2026, 12, 23),
           tags: [
-            GeoTagSpec(
-              kind: GeoTagKind.site,
-              tag: tag,
-              entries: 1,
-              bytes: bytes.length,
-            ),
+            for (final (tags, isHeld) in [(held, true), (listedOnly, false)])
+              for (final tag in tags)
+                GeoTagSpec(
+                  kind: GeoTagKind.site,
+                  tag: tag,
+                  entries: 1,
+                  bytes: bytes.length,
+                  held: isHeld,
+                ),
           ],
         ),
       );
-    }
+    };
+    await download(_mine, ['CATEGORY-ADS-ALL']);
+    await download(_theirs, ['RU']);
 
     notices = SaidNotices();
     container.read(heldRoutingChangeProvider.notifier).attach(notices);
@@ -281,5 +296,83 @@ void main() {
     await pumpEventQueue();
 
     expect(notices.said, isEmpty);
+  });
+
+  group('a provider\'s rule to a named server without its category', () {
+    const theirs = 'https://second.example/geosite.dat';
+
+    setUp(() async {
+      valueOf(
+        await rules.replaceProviderGroup(
+          servers.last.providerId,
+          const RuleGroupContent(
+            geositeUrl: theirs,
+            rules: [
+              RuleSpec(
+                kind: RuleKind.geosite,
+                value: 'netflix',
+                outcome: RuleOutcome.route,
+                routeNames: ['second-b'],
+              ),
+            ],
+          ),
+        ),
+      );
+      await choose(SelectedServer(servers[2].id));
+    });
+
+    List<String> sentValues() => [
+      for (final group in vpn.groups)
+        if (group.group.providerId == servers.last.providerId)
+          for (final rule in group.rules) rule.value,
+    ];
+
+    Future<void> connectWithoutTheRule() async {
+      expect(await home().connectWithoutDisclosure(), isA<Ok<void, Object>>());
+      await pumpEventQueue();
+      expect(sentValues(), isEmpty);
+    }
+
+    Future<void> routingChanged() async {
+      await container.read(heldRoutingChangeProvider.notifier).changed();
+      await pumpEventQueue();
+    }
+
+    Future<void> reconnectWithTheRule() async {
+      expect(await home().reconnect(), isA<Ok<void, Object>>());
+      await pumpEventQueue();
+      final group = vpn.groups.singleWhere(
+        (group) => group.group.providerId == servers.last.providerId,
+      );
+      expect(group.rules.single.value, endsWith('netflix'));
+      expect(group.targets[group.rules.single.id]?.name, 'second-b');
+    }
+
+    test('is told once the file lands, and a Reconnect takes it up', () async {
+      await connectWithoutTheRule();
+      await routingChanged();
+      expect(notices.said, isEmpty);
+
+      final downloads = container.read(geoPipelineProvider).downloads;
+      downloads.expect([theirs]);
+      await download(theirs, ['NETFLIX']);
+      downloads.release(theirs);
+      await pumpEventQueue();
+
+      expect(notices.said, [appliesLate]);
+      await reconnectWithTheRule();
+    });
+
+    test('is told of nothing when the file lands without it', () async {
+      await connectWithoutTheRule();
+
+      await download(theirs, ['OTHER']);
+      await routingChanged();
+
+      expect(notices.said, isEmpty);
+      expect(await home().reconnect(), isA<Ok<void, Object>>());
+      await pumpEventQueue();
+      expect(sentValues(), isEmpty);
+    });
   });
 }

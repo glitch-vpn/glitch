@@ -8,6 +8,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show RuleOutcome;
+import '../../../data/geo/geo_file_waits.dart' show waitsForGeoFile;
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/repositories/server_group.dart';
@@ -115,6 +116,16 @@ RuleSupportReport ruleSupport(Ref ref) {
         live
             ? sessionEngineChoice
             : engineFor(preferences.engineMode) ?? VpnEngine.xray;
+    final routes =
+        live
+            ? inForceRoutes
+            : resolveRoutes(
+              groups: [group.source],
+              providers: providers,
+              engine: engine,
+              verdicts: verdicts,
+              parse: parse,
+            );
     final assembled = const RoutingRulesService().assemble(
       engine: engine,
       platform: defaultRoutingPlatform(),
@@ -126,16 +137,17 @@ RuleSupportReport ruleSupport(Ref ref) {
       ),
       scope: const EveryProviderServers({}),
       preferences: preferences,
-      routes:
-          live
-              ? inForceRoutes
-              : resolveRoutes(
-                groups: [group.source],
-                providers: providers,
-                engine: engine,
-                verdicts: verdicts,
-                parse: parse,
-              ),
+      routes: routes,
+      // A provider's route rule whose file is not there is left out of the
+      // session whatever became of its target, so it blocks nothing.
+      geoRuleIdsWithoutFile: {
+        if (group.source.group.providerId != null)
+          for (final rule in group.source.rules)
+            if (rule.outcome == RuleOutcome.route &&
+                waitsForGeoFile(rule) &&
+                routes.faultOf(rule.id) == RouteFault.missing)
+              rule.id,
+      },
     );
     for (final entry in assembled.ruleSupport) {
       support[entry.ruleId] = entry.support;

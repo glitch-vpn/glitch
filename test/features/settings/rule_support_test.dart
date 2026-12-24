@@ -297,6 +297,64 @@ void main() {
     );
   });
 
+  test('a provider\'s routed rule with neither its file nor its server is '
+      'missing its file, not blocked', () async {
+    const gone = RouteTarget.server(serverId: null, name: 'Oslo');
+    RoutingRuleView routed(int id, int groupId, {bool held = false}) =>
+        ruleView(
+          id,
+          RuleKind.geosite,
+          'netflix',
+          RuleOutcome.route,
+          groupId: groupId,
+          geoFileHeld: held,
+          target: gone,
+        );
+    final container = ProviderContainer(
+      overrides: [
+        vpnServiceProvider.overrideWithValue(FakeVpnService()),
+        routingControllerProvider.overrideWith(
+          () => StaticRoutingController(
+            RoutingState(
+              groups: [
+                group(1, 0, [routed(1, 1)]),
+                routingGroup(
+                  id: 2,
+                  position: 1,
+                  providerId: 1,
+                  rules: [routed(2, 2), routed(3, 2, held: true)],
+                ),
+              ],
+            ),
+          ),
+        ),
+        configGroupsProvider.overrideWith((ref) => Stream.value(providers)),
+        availableEnginesProvider.overrideWith((ref) async => {VpnEngine.xray}),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            preferences(
+              desktopAdvanced: true,
+              selection: const SelectedServer(1),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(ruleSupportProvider, (_, _) {});
+    await container.read(routingControllerProvider.future);
+    await container.read(configGroupsProvider.future);
+    await container.read(preferencesProvider.future);
+    await container.read(availableEnginesProvider.future);
+    await container.read(linkVerdictsProvider.future);
+    await Future<void>.delayed(Duration.zero);
+
+    final states = container.read(ruleSupportProvider).states;
+    expect(states[1], RuleSupportState.targetMissing);
+    expect(states[2], RuleSupportState.geoFileMissing);
+    expect(states[3], RuleSupportState.targetMissing);
+  });
+
   Future<RuleSupportReport> chainReport({
     required RouteTarget target,
     required List<SavedServer> servers,

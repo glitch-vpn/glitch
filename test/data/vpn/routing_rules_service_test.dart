@@ -1649,6 +1649,27 @@ void main() {
         );
       });
 
+      test('is not a provider\'s, whose file may still come', () {
+        final provided = ruleGroupWithRules(
+          provider: true,
+          rules: routed.rules,
+          targets: routed.targets,
+        );
+
+        expect(
+          unbuildableRules(
+            [provided],
+            resolveGeoRules(
+              [provided],
+              inputs: resolveGeoInputs([provided]),
+              geoipFiles: const [GeoFileSlice.skipped()],
+              geositeFiles: const [GeoFileSlice.skipped()],
+            ),
+          ),
+          isEmpty,
+        );
+      });
+
       test('is not a block or proxy rule with the same gap', () {
         final dropped = unbuildableRules([routed], resolve(const {}));
 

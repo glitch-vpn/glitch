@@ -1308,8 +1308,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `GeoPipeline.buildAssets` and calls `VpnService.connect` (`docs/map/README.md`, *Routing reaches the
   engine*). A geo build that fails still connects, with an empty folder, and warns: the warning is a
   structured `GeoPipelineFailure` on a signal of its own that the screen listens to, because
-  `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`. A build that a user's `block` or
-  `proxy` rule needs refuses the connect instead (`GeoNotReady`), and only the refusal is told.
+  `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`. A build that a user's `block`,
+  `proxy` or `route` rule needs refuses the connect instead (`GeoNotReady`), and only the refusal is told.
 - **«Applies on next connection»** (K16) is raised by `showReconnectNotice` (`core/ui/reconnect_notice.dart`) alone,
   for a routing change and an edited config: a new one takes the place of the one standing. A Reconnect from a
   routing change that the geo files are not ready for keeps the session, and the notice returns with the reason.
