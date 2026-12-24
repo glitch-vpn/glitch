@@ -88,10 +88,10 @@ void main() {
     ),
   );
 
-  Future<void> settleWatch() async {
+  Future<void> settleWatch([GeoGroupFetcher? watching]) async {
     for (var round = 0; round < 5; round++) {
       await Future<void>.delayed(const Duration(milliseconds: 40));
-      await fetcher.idle;
+      await (watching ?? fetcher).idle;
     }
   }
 
@@ -671,6 +671,217 @@ void main() {
     expect(server.requests, isEmpty);
   });
 
+  group('a subscription the person added or refreshed, naming no address, '
+      'with background downloads held back', () {
+    late _RecordingPipeline pipeline;
+    late GeoGroupFetcher loader;
+
+    setUp(() {
+      backgroundOpen = false;
+      pipeline = _RecordingPipeline();
+      loader = GeoGroupFetcher(
+        pipeline: pipeline,
+        rules: harness.rules,
+        geo: geo,
+        nowUtc: () => harness.now,
+        backgroundAllowed: () async => backgroundOpen,
+      );
+      final watching = loader.watchRules();
+      addTearDown(watching.cancel);
+    });
+
+    Future<int> providerId() async =>
+        (await harness.rules.loadGroups())
+            .map((entry) => entry.group.providerId)
+            .nonNulls
+            .single;
+
+    test('fetches the built-in file its rules read at once', () async {
+      await addProviderReadingRussia();
+      loader.scheduleProvider(await providerId(), allowed: (_) => false);
+      await settleWatch(loader);
+
+      expect(pipeline.refreshed, [defaultGeoipUrl]);
+      expect(pipeline.owners[defaultGeoipUrl], const UserOwner());
+    });
+
+    test('leaves it to the network the user allows when the schedule brought '
+        'the refresh', () async {
+      await addProviderReadingRussia();
+      loader.scheduleProvider(
+        await providerId(),
+        allowed: (_) => true,
+        background: true,
+      );
+      await settleWatch(loader);
+
+      expect(pipeline.refreshed, isEmpty);
+    });
+
+    test('fetches nothing for a group that is switched off', () async {
+      await addProviderReadingRussia();
+      final group = (await harness.rules.loadGroups()).firstWhere(
+        (entry) => entry.group.providerId != null,
+      );
+      valueOf(await harness.rules.setGroupEnabled(group.group.id, false));
+      loader.scheduleProvider(await providerId(), allowed: (_) => true);
+      await settleWatch(loader);
+
+      expect(pipeline.refreshed, isEmpty);
+    });
+
+    test('fetches nothing where Windows lets nothing out', () async {
+      var trafficAllowed = false;
+      final gated = GeoGroupFetcher(
+        pipeline: pipeline,
+        rules: harness.rules,
+        geo: geo,
+        nowUtc: () => harness.now,
+        windowsAutomaticTrafficAllowed: () => trafficAllowed,
+      );
+      await addProviderReadingRussia();
+      gated.scheduleProvider(await providerId(), allowed: (_) => true);
+      await gated.idle;
+      expect(pipeline.refreshed, isEmpty);
+
+      // Closed again while the held file is looked at.
+      trafficAllowed = true;
+      pipeline.onSettle = () async => trafficAllowed = false;
+      gated.scheduleProvider(await providerId(), allowed: (_) => true);
+      await gated.idle;
+
+      expect(pipeline.refreshed, isEmpty);
+    });
+
+    test('fetches nothing for a group switched off while the held file is '
+        'looked at', () async {
+      await addProviderReadingRussia();
+      final group = (await harness.rules.loadGroups()).firstWhere(
+        (entry) => entry.group.providerId != null,
+      );
+      pipeline.onSettle =
+          () async => valueOf(
+            await harness.rules.setGroupEnabled(group.group.id, false),
+          );
+      loader.scheduleProvider(await providerId(), allowed: (_) => true);
+      await settleWatch(loader);
+
+      expect(pipeline.refreshed, isEmpty);
+    });
+  });
+
+  group('a press for a file that is already downloading, with background '
+      'downloads held back', () {
+    late ScriptedServer server;
+
+    setUp(() async {
+      backgroundOpen = false;
+      server = await userGeoServer();
+      server.script(
+        ScriptedResponse(status: 200, body: geoip, headers: const {}),
+      );
+      final watching = fetcher.watchRules();
+      addTearDown(watching.cancel);
+    });
+
+    /// A subscription whose rule reads [code] from [address], or from the
+    /// user's where it names none.
+    Future<int> add(String code, {String? address}) async {
+      final id = await harness.create();
+      valueOf(
+        await harness.rules.replaceProviderGroup(
+          id,
+          RuleGroupContent(
+            geoipUrl: address,
+            rules: [
+              RuleSpec(
+                kind: RuleKind.geoip,
+                value: code,
+                outcome: RuleOutcome.direct,
+              ),
+            ],
+          ),
+        ),
+      );
+      return id;
+    }
+
+    Future<Set<String>> heldCodes() async {
+      final source = (await geo.sources()).single;
+      return {
+        for (final tag in await geo.tags(source.id))
+          if (tag.held) tag.tag,
+      };
+    }
+
+    Future<void> addWhileTheFirstDownloads(
+      String second,
+      String? address,
+    ) async {
+      fetcher.scheduleProvider(
+        await add('ru', address: address),
+        allowed: (_) => true,
+      );
+      while (server.requests.isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      fetcher.scheduleProvider(
+        await add(second, address: address),
+        allowed: (_) => true,
+      );
+      await settleWatch();
+    }
+
+    for (final named in [false, true]) {
+      final whose = named ? 'both subscriptions name' : 'neither names';
+
+      test('brings what is still lacking after it, where $whose the '
+          'address', () async {
+        await addWhileTheFirstDownloads(
+          'us',
+          named ? server.url('/geoip.dat').toString() : null,
+        );
+
+        expect(await heldCodes(), containsAll(['ru', 'us']));
+        expect(server.requests, hasLength(2));
+      });
+
+      test('asks once for what it already brings, where $whose the '
+          'address', () async {
+        await addWhileTheFirstDownloads(
+          'ru',
+          named ? server.url('/geoip.dat').toString() : null,
+        );
+
+        expect(await heldCodes(), contains('ru'));
+        expect(server.requests, hasLength(1));
+      });
+    }
+  });
+
+  test('the address the user named for the files a provider\'s group reads '
+      'is fetched at once, and once', () async {
+    backgroundOpen = false;
+    final server = await userGeoServer();
+    final watching = fetcher.watchRules();
+    addTearDown(watching.cancel);
+    await addProviderReadingRussia();
+    final providerId =
+        (await harness.rules.loadGroups())
+            .map((entry) => entry.group.providerId)
+            .nonNulls
+            .single;
+    await settleWatch();
+    expect(server.requests, isEmpty);
+
+    for (var refresh = 0; refresh < 2; refresh++) {
+      fetcher.scheduleProvider(providerId, allowed: (_) => true);
+      await settleWatch();
+    }
+
+    expect(server.requests, hasLength(1));
+  });
+
   test('a country\'s two files are both on their way from the press', () async {
     final pipeline = _RecordingPipeline();
     final watching = GeoGroupFetcher(
@@ -1024,6 +1235,9 @@ class _RecordingPipeline implements GeoPipeline {
 
   /// Holds every download until it completes.
   Completer<void>? gate;
+
+  /// Runs while a held file is being looked at.
+  Future<void> Function()? onSettle;
   Result<GeoFetchResult, GeoPipelineFailure> answer = Ok(GeoNotModified(0));
 
   @override
@@ -1033,6 +1247,7 @@ class _RecordingPipeline implements GeoPipeline {
     required List<RuleGroupWithRules> groups,
   }) async {
     settled.add(url);
+    await onSettle?.call();
     return GeoHold.needsDownload;
   }
 
@@ -1049,7 +1264,10 @@ class _RecordingPipeline implements GeoPipeline {
   }
 
   @override
-  Future<GeoSource?> heldSource(String url) async => null;
+  Future<GeoSource?> heldSource(String url) async {
+    await onSettle?.call();
+    return null;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
