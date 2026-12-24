@@ -18,6 +18,8 @@ import '../../../core/utils/secret_clipboard.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/sources/link_label.dart';
 import '../../../data/sources/link_parser.dart' show isRawWireguardConfig;
+import '../../../data/sources/server_share_link.dart';
+import '../../../data/sources/stored_document.dart';
 import '../../../i18n/translations.g.dart';
 
 /// Opens K29 in a container of its own, without ←: a drawer on the desktop, a
@@ -36,15 +38,16 @@ Future<void> showShareServer(BuildContext context, SavedServer server) =>
 
 /// The link a server is shared as: the server's own link relabelled with its
 /// name, or the file whole for one added from a WireGuard or AmneziaWG file,
-/// which is stored as that file, lines and all, and has no name to carry.
-String sharedLinkOf(SavedServer server) =>
-    isRawWireguardConfig(server.rawLink)
-        ? server.rawLink
-        : relabelLink(
-          server.rawLink,
-          server.name,
-          countryCode: server.countryCode,
-        );
+/// which is stored as that file, lines and all, and has no name to carry. A
+/// document that has no room for its new name keeps the provider's.
+String sharedLinkOf(SavedServer server) {
+  final link = server.rawLink;
+  if (isRawWireguardConfig(link)) return link;
+  final named = relabelLink(link, server.name, countryCode: server.countryCode);
+  return isDocumentLink(named) && StoredDocument.read(named) == null
+      ? link
+      : named;
+}
 
 /// K29: the QR code of a server of the user's own, centred, and under it one
 /// F19 block — the server by name and protocol, and its link in full with copy
@@ -60,28 +63,34 @@ class ShareServerBody extends ConsumerWidget {
     final tokens = context.tokens;
     final translations = context.t;
     final link = sharedLinkOf(server);
+    final text = sharedServerText(link);
+    final code = isDocumentLink(link) ? serverShareLinkOrNull(link) : link;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingLg,
       children: [
-        Center(child: GlitchQrCode(data: link)),
+        if (code != null && GlitchQrCode.fits(code))
+          Center(child: GlitchQrCode(data: code)),
         ShareServerRows(
           server: server,
-          linkActions: [
-            GlitchButton.icon(
-              icon: tokens.icons.copy,
-              semanticLabel: translations.accessibility.copy,
-              confirmsCopy: true,
-              onPressed: () => copySecret(link),
-            ),
-            GlitchButton.icon(
-              icon: tokens.icons.share,
-              semanticLabel: translations.accessibility.share,
-              onPressed: () => ref.read(textSharerProvider)(link),
-            ),
-          ],
+          linkActions:
+              text == null
+                  ? const []
+                  : [
+                    GlitchButton.icon(
+                      icon: tokens.icons.copy,
+                      semanticLabel: translations.accessibility.copy,
+                      confirmsCopy: true,
+                      onPressed: () => copySecret(text),
+                    ),
+                    GlitchButton.icon(
+                      icon: tokens.icons.share,
+                      semanticLabel: translations.accessibility.share,
+                      onPressed: () => ref.read(textSharerProvider)(text),
+                    ),
+                  ],
         ),
       ],
     );
@@ -104,7 +113,11 @@ class ShareServerRows extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t;
-    final isConfig = isRawWireguardConfig(server.rawLink);
+    final text = sharedServerText(sharedLinkOf(server));
+    final isConfig =
+        isRawWireguardConfig(server.rawLink) ||
+        isDocumentLink(server.rawLink) &&
+            text?.startsWith(RegExp(r'\w+://')) != true;
 
     return GlitchSettingsGroup(
       children: [
@@ -129,7 +142,7 @@ class ShareServerRows extends StatelessWidget {
                   : translations.serverSelection.shareRows.link,
           actions: linkActions,
           child: Text(
-            sharedLinkOf(server),
+            text ?? translations.deviceLink.tooLarge,
             style: tokens.typography.codeS.copyWith(color: tokens.colors.fg),
           ),
         ),
