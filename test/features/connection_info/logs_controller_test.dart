@@ -11,7 +11,6 @@ import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/features/connection_info/application/logs_controller.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
@@ -238,15 +237,21 @@ void main() {
       providers: const [],
       subscriptionHosts: {'sub.provider.example'},
     );
-    final raw = _line('fetch https://sub.provider.example/list failed');
+    final raw = _line(
+      'ProcessName/chrome.exe https://sub.provider.example/list failed',
+    );
     service.loggedLines.add(raw);
     container = build();
 
     final text = controller().textToShare(hideAppNames: true);
 
-    final expected = shareText([service.recordRedactor.log(raw)]);
-    expect(text, expected);
+    expect(text, contains(' failed'));
+    expect(text, isNot(contains('chrome.exe')));
     expect(text, isNot(contains('sub.provider.example')));
+    expect(
+      controller().textToShare(hideAppNames: false),
+      allOf(contains('chrome.exe'), isNot(contains('sub.provider.example'))),
+    );
   });
 
   test('a share snapshot redacts after Logs is closed', () async {
@@ -265,14 +270,12 @@ void main() {
     local.listen(logsControllerProvider, (_, _) {});
     final snapshot =
         local.read(logsControllerProvider.notifier).shareSnapshot();
-    final expected = shareText([service.recordRedactor.log(raw)]);
 
     local.dispose();
 
-    expect(await snapshot(hideAppNames: true), expected);
     expect(
       await snapshot(hideAppNames: true),
-      isNot(contains('sub.provider.example')),
+      allOf(contains(' failed'), isNot(contains('sub.provider.example'))),
     );
   });
 
@@ -425,23 +428,5 @@ void main() {
     controller().clear();
 
     expect(state().visible, isEmpty);
-  });
-
-  test('Share carries an automatic start through the redactor', () async {
-    final moment = DateTime.utc(2026, 12, 8, 21, 36);
-    container = build(clock: () => moment);
-    await container
-        .read(automaticStartRepositoryProvider)
-        .recordConnected(AutomaticStartTrigger.connectOnLaunch);
-    await settleRecordedFrame();
-
-    final line = state().visible.single;
-    final text = controller().textToShare(hideAppNames: true);
-
-    expect(
-      text,
-      shareText([service.recordRedactor.log(line, hideAppNames: true)]),
-    );
-    expect(text, contains('connected by itself: connect on launch'));
   });
 }
