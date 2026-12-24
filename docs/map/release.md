@@ -246,7 +246,8 @@ The Inno script compiles with `ISCC.exe` (`AGENTS.local.md` says where it is); f
 
 ### What CI runs
 
-`ci.yml` runs two jobs. On Linux: `flutter pub get`, `build_runner` and `slang`, then
+`ci.yml` checks the code in two jobs and runs the scenarios in two more (below).
+On Linux: `flutter pub get`, `build_runner` and `slang`, then
 `git diff --exit-code` (a generated file left stale fails it), `flutter analyze`,
 `dart run tool/areas.dart --check`, and `flutter test` over every `test/` directory except
 `test/golden`. On Windows: `flutter test test/golden`, since the images are drawn there,
@@ -259,15 +260,25 @@ probes them (`tool/design/probe_page.py`), both in the runner's Chrome, and chec
 the usage journal.
 
 A change of the design pages and documents alone runs neither the generators, the analyzer nor a
-Flutter test: both jobs still report under their names, which the ruleset requires, and pass after
-what such a change can break. `tool/ci_scope.py` decides, and holds the one list of those paths. A path
+Flutter test, and no scenario: `Analyze and test` and `Goldens` still report under their names, which
+the ruleset requires, and pass after what such a change can break. `tool/ci_scope.py` decides, and holds the one list of those paths. A path
 joins it only when no test, generator or build reads it; anything else, in doubt too, runs everything,
-as a push to `main` and a run by hand always do. A pull request is compared as a whole, its merge commit
+as a run by hand always does. A pull request is compared as a whole, its merge commit
 with that commit's base; a group in the merge queue is compared with `main`, so the code queued ahead of
 it counts as its own.
 Only a pull request's head is checked, not each of its commits (B-0684, the person, 2026-12-09).
 Flutter is pinned to 3.44.6. No secrets, no upload; forks run it as it is. The workflow's
 permission is `contents: read`.
+
+`Scenarios on Android` and `Scenarios on Windows` run `integration_test/`: what a person does with the app, on a
+real session, against servers of the test's own. Each scenario is one file, and one `flutter test` on Windows, where
+a second does not start in the same command. The step has 8 minutes and `integration_test/support` 300 lines; neither
+is raised: a new scenario that does not fit takes the place of one that a lower test now holds. `@TestOn('android')`
+in a file keeps it off Windows, and `@Skip` with its reason holds back one that waits for the app. Each job fails
+when fewer ran than it listed. The ruleset does not require them.
+
+Nothing runs on `main` itself: the queue's run is the one on the commit it puts there. No cache is saved for `main`
+either, so a pull request's first run downloads Flutter and Gradle's libraries.
 
 ### Branch protection
 
@@ -364,7 +375,7 @@ Areas: `docs/map/areas/release.yaml`.
 
 ### Where it is
 
-- `.github/workflows/ci.yml` — the checks on every push to `main`, every pull request and by
+- `.github/workflows/ci.yml` — the checks on every pull request, every group of the merge queue and by
   hand; it needs no secrets. See *What CI runs*.
 - `tool/ci_scope.py` — which of those checks a change needs; `tool/test_ci_scope.py` holds it to the
   cases that must run everything.
