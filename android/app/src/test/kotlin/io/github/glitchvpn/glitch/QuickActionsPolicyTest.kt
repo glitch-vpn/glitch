@@ -12,6 +12,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QuickActionsPolicyTest {
+    @Test
+    fun aDisconnectShortcutCanCancelRecoveryBeforeTheServiceStarts() {
+        assertEquals(Press.Disconnect, requested(false, chosen, SessionPhase.Idle))
+    }
+
+    @Test
+    fun aPressOnTheLastProcessesTileKeepsItsDirectionThroughoutRecovery() {
+        for (phase in listOf(SessionPhase.Idle, SessionPhase.Connecting, SessionPhase.Connected)) {
+            val face = QuickActionsPolicy.tile(chosen, phase, disguised = false)
+            fun onDrawing(shown: TileShown): Press {
+                val drawn = QuickActionsPolicy.drawingAtStart(null, shown, face, words)
+                return QuickActionsPolicy.pressOn(drawn, chosen, phase)
+            }
+            assertEquals(Press.Disconnect, onDrawing(TileShown(TileTint.Active, "Frankfurt")))
+            assertEquals(Press.Disconnect, onDrawing(TileShown(TileTint.Active, null)))
+            assertEquals(Press.Disconnect, onDrawing(TileShown(TileTint.Inactive, words.connecting)))
+            val off = onDrawing(TileShown(TileTint.Inactive, words.notConnected))
+            assertEquals(if (phase == SessionPhase.Idle) Press.Connect else Press.Nothing, off)
+        }
+    }
+
     private val words = QuickWords(
         notConnected = "Not connected",
         connecting = "Connecting…",
@@ -155,11 +176,65 @@ class QuickActionsPolicyTest {
         assertFalse(QuickActionsPolicy.stale(TileShown(TileTint.Inactive, null), idle))
     }
 
+    private fun TileOffer.draw(phase: SessionPhase, now: Long, shown: TileShown? = null) =
+        drawn(shown, QuickActionsPolicy.tile(chosen, phase, disguised = false), words, now)
+
+    private val litByTheLastProcess = TileShown(TileTint.Active, "Frankfurt")
+
     @Test
-    fun aPressThatWokeTheServiceIsOnTheDrawingItCorrected() {
-        assertTrue(QuickActionsPolicy.pressedOldDrawing(correctedAt = 5_000, now = 5_040))
-        assertFalse(QuickActionsPolicy.pressedOldDrawing(correctedAt = 5_000, now = 6_000))
-        assertFalse(QuickActionsPolicy.pressedOldDrawing(correctedAt = null, now = 5_040))
+    fun aPressThatWokeTheProcessIsOnTheDrawingItCorrected() {
+        fun pressAfter(delay: Long) = TileOffer().run {
+            draw(SessionPhase.Idle, now = 5_000, shown = litByTheLastProcess)
+            press(chosen, SessionPhase.Idle, now = 5_000 + delay)
+        }
+        assertEquals(Press.Disconnect, pressAfter(40))
+        assertEquals(Press.Disconnect, pressAfter(999))
+        assertEquals(Press.Connect, pressAfter(1_000))
+    }
+
+    @Test
+    fun aPressIsOnTheLitTileHoweverOftenTheNextProcessDrawsItAgain() {
+        // The process comes up for the tile, and Android binds it once more for the press.
+        val stillIdle = TileOffer().apply {
+            draw(SessionPhase.Idle, now = 5_000, shown = litByTheLastProcess)
+            draw(SessionPhase.Idle, now = 5_130, shown = TileShown(TileTint.Inactive, words.notConnected))
+        }
+        assertEquals(Press.Disconnect, stillIdle.press(chosen, SessionPhase.Idle, now = 5_140))
+
+        // The recovery begins between the two.
+        val recovering = TileOffer().apply {
+            draw(SessionPhase.Idle, now = 5_000, shown = litByTheLastProcess)
+            draw(SessionPhase.Connecting, now = 5_190, shown = TileShown(TileTint.Inactive, words.notConnected))
+        }
+        assertEquals(Press.Disconnect, recovering.press(chosen, SessionPhase.Connecting, now = 5_192))
+    }
+
+    @Test
+    fun aDimTileOfTheLastProcessWithNoWordsIsPressedByWhatRuns() {
+        fun pressDuring(phase: SessionPhase) = TileOffer().run {
+            draw(phase, now = 5_000, shown = TileShown(TileTint.Inactive, null))
+            press(chosen, phase, now = 5_040)
+        }
+        assertEquals(Press.Connect, pressDuring(SessionPhase.Idle))
+        assertEquals(Press.Disconnect, pressDuring(SessionPhase.Connecting))
+    }
+
+    @Test
+    fun aSecondPressIsOnWhatTheFirstOneBrought() {
+        val offer = TileOffer().apply { draw(SessionPhase.Idle, now = 1_000) }
+        assertEquals(Press.Connect, offer.press(chosen, SessionPhase.Idle, now = 9_000))
+        offer.draw(SessionPhase.Connecting, now = 9_050)
+        assertEquals(Press.Disconnect, offer.press(chosen, SessionPhase.Connecting, now = 9_600))
+    }
+
+    @Test
+    fun aSessionThatEndsUnderTheFingerIsNotConnectedAgain() {
+        val offer = TileOffer().apply {
+            draw(SessionPhase.Connected, now = 1_000)
+            draw(SessionPhase.Idle, now = 9_000)
+        }
+        assertEquals(Press.Disconnect, offer.press(chosen, SessionPhase.Idle, now = 9_100))
+        assertEquals(Press.Connect, offer.press(chosen, SessionPhase.Idle, now = 9_900))
     }
 
     @Test
@@ -258,7 +333,7 @@ class QuickActionsPolicyTest {
         for (face in offersDisconnect) {
             // The stop began elsewhere, or by this tile, before the tile was drawn again.
             assertEquals(Press.Nothing, pressOn(face, chosen, SessionPhase.Disconnecting))
-            assertEquals(Press.Nothing, pressOn(face, chosen, SessionPhase.Idle))
+            assertEquals(Press.Disconnect, pressOn(face, chosen, SessionPhase.Idle))
             for (phase in everyPhase) {
                 assertEquals(Press.Nothing, pressOn(face, ending, phase))
                 assertEquals(Press.Nothing, pressOn(face, cancelling, phase))
@@ -323,7 +398,7 @@ class QuickActionsPolicyTest {
             assertEquals(Press.Nothing, requested(true, chosen, phase))
         }
         assertEquals(Press.Connect, requested(true, chosen, SessionPhase.Disconnecting))
-        assertEquals(Press.Nothing, requested(false, chosen, SessionPhase.Idle))
+        assertEquals(Press.Disconnect, requested(false, chosen, SessionPhase.Idle))
         assertEquals(Press.Nothing, requested(false, chosen, SessionPhase.Disconnecting))
         assertEquals(Press.Nothing, requested(true, none, SessionPhase.Idle))
     }
@@ -333,7 +408,7 @@ class QuickActionsPolicyTest {
         // Pressed on a lit tile (a disconnect), then the tunnel ended while the phone stayed locked.
         val wantedConnect = press(chosen, SessionPhase.Connected) == Press.Connect
         assertFalse(wantedConnect)
-        assertEquals(Press.Nothing, requested(wantedConnect, chosen, SessionPhase.Idle))
+        assertEquals(Press.Disconnect, requested(wantedConnect, chosen, SessionPhase.Idle))
         // Pressed on a dark tile (a connect), then a tunnel came up meanwhile.
         for (phase in liveConnection) {
             assertEquals(Press.Nothing, requested(true, chosen, phase))
