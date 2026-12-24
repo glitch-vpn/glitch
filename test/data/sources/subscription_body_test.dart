@@ -16,6 +16,8 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/subscription_body.dart';
 import 'package:glitch/data/sources/vmess_link.dart';
 
+import '../../support/fixtures.dart';
+
 const _uuid = '00000000-0000-4000-8000-000000000000';
 
 /// The in-body example of `docs/providers/subscription.md`.
@@ -59,6 +61,24 @@ String _wireguardIni(ParsedServer server) =>
     decodeBase64Flexible(server.rawLink.split('#').first.substring(6))!;
 
 void main() {
+  test('a configuration in base64 reads as it does plain', () {
+    final bodies = [
+      for (final line
+          in File('test/fixtures/clash_panels.jsonl').readAsLinesSync())
+        'proxies: [${jsonEncode(jsonDecode(line)['proxy'])}]',
+      for (final line
+          in File('test/fixtures/xray_panels.jsonl').readAsLinesSync())
+        jsonEncode(jsonDecode(line)['configuration']),
+    ];
+    for (final body in bodies) {
+      final plain = parseSubscriptionBody(body);
+      final packed = parseSubscriptionBody(base64Encode(utf8.encode(body)));
+      expect(packed.servers, plain.servers);
+      expect(packed.placeholders, plain.placeholders);
+      expect(packed.failures, isEmpty);
+    }
+  });
+
   group('plain body', () {
     final body = parseSubscriptionBody(_documentedBody);
 
@@ -658,6 +678,46 @@ proxies:
       );
 
       expect(body.failures.single.entry, hasLength(maximumDisplayedText));
+    });
+  });
+
+  group('a line of another kind among links', () {
+    const links = ['vless://u@a.test:443#A', 'vless://u@b.test:443#B'];
+    final config =
+        '[Interface]\nPrivateKey = $wireguardPrivateKey\nAddress = 10.0.0.2/32\n'
+        '[Peer]\nPublicKey = $wireguardPublicKey\nAllowedIPs = 0.0.0.0/0\nEndpoint = c.test:1';
+
+    for (final stray in ['[Interface]', 'proxies:', '{"outbounds"', '[']) {
+      test('$stray costs itself alone', () {
+        for (final lines in [
+          [links.first, stray, links.last],
+          [stray, ...links],
+          [...links, stray],
+        ]) {
+          for (final text in [
+            lines.join('\n'),
+            base64.encode(utf8.encode(lines.join('\n'))),
+          ]) {
+            final read = parseSubscriptionBody(text);
+            expect(read.servers.map((server) => server.name), [
+              'A',
+              'B',
+            ], reason: text);
+            expect(read.failures, hasLength(1), reason: text);
+          }
+        }
+      });
+    }
+
+    test('a whole WireGuard config is one more server', () {
+      final body = parseSubscriptionBody(
+        '${links.first}\n$config\n#profile-title: P\n${links.last}',
+      );
+      expect(body.servers.map((server) => server.host), [
+        'a.test', 'c.test', 'b.test', //
+      ]);
+      expect(body.failures, isEmpty);
+      expect(body.metadata.title, 'P');
     });
   });
 

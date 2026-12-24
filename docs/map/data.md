@@ -80,7 +80,8 @@ A provider is a source of servers, and every server came from one:
    Remnawave, 3x-ui and v2rayNG.
    A header whose bytes are UTF-8 reads as that text, any other as Latin-1
    (`subscription_client.dart`), and `base64:` is decoded after that.
-2. **A Clash or mihomo YAML** subscription.
+2. **A Clash or mihomo YAML** subscription, or **Xray JSON**, one configuration or a list of them.
+   sing-box JSON is refused.
 3. **Single links** — `vless://`, `vmess://` (v2rayN's base64 JSON and the URI form), `ss://`,
    `trojan://`, `hysteria2://` / `hy2://`, `hysteria://`, `mieru://` / `mierus://`, `tuic://`,
    `anytls://`, `awg://`, `vpn://` (AmneziaVPN and 3x-ui),
@@ -122,8 +123,8 @@ A provider is a source of servers, and every server came from one:
    before it, Telegram's own pages aside; an address ends at a full-width mark (`。`, `，`, `）`) too, which stands
    unescaped only in the name after `#`. Several links of which one is a subscription are
    `ImportedSeveral`, for the user to keep one. A Clash `socks5` or `http` proxy uses the same link when it carries every option.
-   `ParsedServer.security` names the TLS layer chosen by a VLESS, VMess or Trojan link. Only VLESS
-   and Trojan can name `reality`; Trojan defaults to `tls`. `ParsedServer.isUnencrypted` marks a
+   `ParsedServer.security` names the TLS layer chosen by a VLESS, VMess or Trojan link. Any of them can
+   name `reality`; Trojan defaults to `tls`. `ParsedServer.isUnencrypted` marks a
    plain SOCKS or HTTP proxy and VLESS links with neither a recognized TLS layer nor a non-empty
    `encryption` option other than `none`. For stored links, the core's link check determines what
    each engine can carry. See [Engine selection](vpn.md#choosing-an-engine).
@@ -809,6 +810,14 @@ a second peer without routes refuses the entry. The rest that the INI cannot car
 on a UDP tunnel, and is left out. A false AmneziaWG 3 switch is left out too: the core picks the 3.x device by the key's presence.
 `direct`, `dns` and `reject` do not count as servers.
 
+Xray JSON gives the outbounds that are servers. Routing, DNS and inbounds are the session's own and are not read. A
+configuration's only server is named by `remarks`, and several are told apart by their tags after it. An outbound that a
+server which reads dials through is part of it and no server of its own. A server is kept whole as an `xray://` document, which Xray alone runs. Only a Hysteria2 server that its
+link says whole becomes one, since mihomo alone hops between ports. A `freedom` hop that only cuts packets becomes a
+mask. Any other `freedom` hop, `proxySettings` and a target that is missing, repeated or empty
+refuse the server.
+`test/fixtures/xray_panels.jsonl` holds the configurations the panels write.
+
 The stored reader checks both `mihomo://` and `xray://` against the core's vectors. The first
 outbound supplies the row and its protection marks. Log masks cover every hop, including
 transport hosts and paths. A document that no engine carries leaves the rest of its provider's
@@ -1258,8 +1267,9 @@ Areas: `docs/map/areas/data.yaml`.
   `drift_schemas/` the dumps.
 - `lib/data/sources/` — `link_parser.dart` (`parseLink`), `link_label.dart` (`relabelLink`: the link a share sends, with the
   name the user gave; a VMess JSON payload is rewritten as text in `vmess_link.dart`, so every other byte survives), `config_blob.dart` (`parseConfigBlob`,
-  which sends a pasted blob to the Clash or the link reader), `subscription_body.dart`
-  (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`), `clash_yaml.dart`, `mihomo_document.dart`,
+  which sends a pasted blob to the Clash, the Xray or the link reader), `subscription_body.dart`
+  (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`), `clash_yaml.dart`,
+  `xray_document.dart` (`parseXrayConfigurations`), `xray_link.dart`, `mihomo_document.dart`,
   `stored_document.dart`, `document_server.dart`,
   `subscription_metadata.dart`, `wireguard_config.dart`,
   `routing_profile.dart`, `routing_delivery.dart`, `routing_link_import.dart`, `rule_values.dart`, `rule_text.dart`,

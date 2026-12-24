@@ -6,12 +6,12 @@ import 'dart:convert';
 
 import '../../core/utils/untrusted_input.dart';
 import 'clash_yaml.dart';
+import 'entry_reader.dart';
 import 'link_parser.dart';
 import 'link_syntax.dart';
 import 'mihomo_document.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
-import 'payload_limit.dart';
 import 'share_link_server.dart' show parseReservedBytes;
 import 'stored_document.dart';
 
@@ -24,61 +24,57 @@ final _overIndentedLine = RegExp(
   multiLine: true,
 );
 
+/// Whether [text] has the list a Clash configuration holds its servers in.
+bool namesClashProxies(String text) => _proxiesKey.hasMatch(text);
+
 BlobParseResult? parseClashProxies(String text) {
-  if (!_proxiesKey.hasMatch(text) || _overIndentedLine.hasMatch(text)) {
+  if (!namesClashProxies(text) || _overIndentedLine.hasMatch(text)) {
     return null;
   }
   final root = readClashYaml(text);
   if (root is! ClashMap || !root.containsKey('proxies')) return null;
-  final proxies = _list(root['proxies']) ?? const [];
-  final servers = <ParsedServer>[];
-  final failures = <ParseFailure>[];
+  final reader = EntryReader();
+  final listed = root['proxies'];
+  final proxies = _list(listed) ?? const [];
+  if (listed != null && listed is! List) {
+    reader.failures.add(const MalformedLink(_unnamed, 'not a list of proxies'));
+  }
   // A null target is a group or an ambiguous name.
   final targets = <String, ClashMap?>{};
   for (final list in [proxies, _list(root['proxy-groups']) ?? const []]) {
     for (final proxy in list.whereType<ClashMap>()) {
-      try {
-        final name = mihomoName(_field(proxy, 'name'));
-        if (name.isNotEmpty) {
-          targets[name] =
-              list == proxies && !targets.containsKey(name) ? proxy : null;
-        }
-      } on FormatException {
-        continue;
+      final name = _nameOf(proxy);
+      if (name.isNotEmpty) {
+        targets[name] =
+            list == proxies && !targets.containsKey(name) ? proxy : null;
       }
     }
   }
 
   final hops = _Hops(targets);
-  final budget = ImportExpansionBudget();
   for (final proxy in proxies) {
     if (proxy is! ClashMap) {
-      failures.add(const MalformedLink(_unnamed, 'not a proxy mapping'));
+      reader.failures.add(const MalformedLink(_unnamed, 'not a proxy mapping'));
       continue;
     }
     if (const {'direct', 'reject', 'dns'}.contains(_type(proxy))) continue;
-    var name = _unnamed;
-    try {
-      final label = cleanMihomoName(mihomoName(_field(proxy, 'name')));
-      name = displayedText(label).nullIfEmpty ?? _unnamed;
+    final label = cleanMihomoName(_nameOf(proxy));
+    reader.read(() {
+      mihomoName(_field(proxy, 'name'));
       checkMihomoEntry(proxy);
-      final result = _clashProxy(proxy, label, hops);
-      switch (result) {
-        case LinkParsed(:final server):
-          budget.take(utf8.encode(server.rawLink).length);
-          servers.add(server);
-        case LinkFailed(:final failure):
-          failures.add(failure);
-      }
-    } on FormatException catch (error) {
-      failures.add(
-        error.message == 'too long'
-            ? MalformedLink(name, 'too long')
-            : UnsupportedServer(name),
-      );
-    }
+      return [_clashProxy(proxy, label, hops)];
+    }, UnsupportedServer(displayedText(label).nullIfEmpty ?? _unnamed));
   }
-  return BlobParseResult(servers: servers, failures: failures);
+  return reader.result;
+}
+
+/// The name others dial [proxy] by, empty when it has none that can be one.
+String _nameOf(ClashMap proxy) {
+  try {
+    return mihomoName(_field(proxy, 'name'));
+  } on FormatException {
+    return '';
+  }
 }
 
 Object? _field(ClashMap proxy, String key) {

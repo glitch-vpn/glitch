@@ -64,8 +64,19 @@ const maximumLinkLength = 64 * 1024;
 /// The port the core uses when either Hysteria link format omits it.
 const hysteriaDefaultPort = 443;
 
-/// Whether [input] is a WireGuard or AmneziaWG config file rather than a link.
-bool isRawWireguardConfig(String input) => _wireguardInterface.hasMatch(input);
+/// Whether [input] is a WireGuard or AmneziaWG config file rather than a link or
+/// a list that has a link in it.
+bool isRawWireguardConfig(String input) =>
+    _wireguardInterface.hasMatch(input) && !holdsLinkLine(input);
+
+/// Whether a line of [text] is a link, as no line of a configuration is.
+bool holdsLinkLine(String text) => _linkLine.hasMatch(text);
+
+final _linkLine = RegExp(
+  r'^[ \t]*[a-z][a-z0-9+.-]*://',
+  multiLine: true,
+  caseSensitive: false,
+);
 
 final _wireguardInterface = RegExp(
   r'^[ \t]*\[+Interface\]+[ \t\r]*$',

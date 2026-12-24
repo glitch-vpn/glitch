@@ -17,32 +17,30 @@ LinkParseResult readDocumentServer(String link) {
   if (document == null) {
     return LinkFailed(MalformedLink(redactEntry(link), 'invalid document'));
   }
+  final read = document.mihomo ? mihomoServer : xrayServer;
   try {
-    if (document.mihomo) {
-      return LinkParsed(
-        mihomoServer(document.chain, document.name, document.link),
-      );
-    }
-    final hops = document.chain.map(_xrayEndpoint).toList();
-    final first = hops.first;
-    final display = splitCountryFlag(document.name);
-    return LinkParsed(
-      ParsedServer(
-        rawLink: document.link,
-        protocol: first.protocol,
-        host: first.host,
-        port: first.port,
-        transport: first.transport,
-        name:
-            display.name.isEmpty
-                ? hostAndPort(first.host, first.port)
-                : display.name,
-        countryCode: display.countryCode,
-      ),
-    );
+    return LinkParsed(read(document.chain, document.name, document.link));
   } on FormatException {
     return LinkFailed(UnsupportedServer(redactEntry(link)));
   }
+}
+
+/// The row of the document [link], which holds [chain].
+ParsedServer xrayServer(List<ClashMap> chain, String label, String link) {
+  final first = chain.map(_xrayEndpoint).toList().first;
+  final display = splitCountryFlag(label);
+  return ParsedServer(
+    rawLink: link,
+    protocol: first.protocol,
+    host: first.host,
+    port: first.port,
+    transport: first.transport,
+    name:
+        display.name.isEmpty
+            ? hostAndPort(first.host, first.port)
+            : display.name,
+    countryCode: display.countryCode,
+  );
 }
 
 extension DocumentFields on ClashMap {
@@ -79,6 +77,22 @@ ClashMap _endpoint(ClashMap settings) {
   return settings;
 }
 
+/// Refuses an Xray outbound without what no engine runs its protocol without.
+void checkXrayCredentials(ClashMap hop) {
+  final endpoint = _endpoint(hop.object('settings'));
+  final user = {...endpoint, ...endpoint.object('users')};
+  final needed = switch (_xrayEndpoint(hop).protocol) {
+    ServerProtocol.vless || ServerProtocol.vmess => const ['id'],
+    ServerProtocol.trojan => const ['password'],
+    ServerProtocol.shadowsocks => const ['method', 'password'],
+    ServerProtocol.wireguard => const ['secretkey'],
+    _ => const <String>[],
+  };
+  if (!needed.every((name) => _present(user.field(name)))) {
+    throw const FormatException();
+  }
+}
+
 ({ServerProtocol protocol, String host, int port, String? transport})
 _xrayEndpoint(ClashMap hop) {
   final protocol = switch (hop.field('protocol')?.toString().toLowerCase()) {
@@ -113,7 +127,8 @@ _xrayEndpoint(ClashMap hop) {
       !isValidPort(port)) {
     throw const FormatException();
   }
-  final network = hop.object('streamsettings').field('network');
+  final stream = hop.object('streamsettings');
+  final network = stream.field('method') ?? stream.field('network');
   final transport =
       network is String && network.isNotEmpty
           ? network.toLowerCase()
@@ -183,11 +198,7 @@ bool _present(Object? value) => value is String && value.trim().isNotEmpty;
                       _set(option('disable-sni'))) &&
               !_present(option('fingerprint'))
           : _set(tls.field('allowinsecure')) &&
-              ![
-                'pinnedpeercertificatechainsha256',
-                'pinnedpeercertificatepublickeysha256',
-                'verifypeercertbyname',
-              ].any(
+              !['pinnedpeercertsha256', 'verifypeercertbyname'].any(
                 (key) => switch (tls.field(key)) {
                   final List values => values.any(_present),
                   final value => _present(value),

@@ -662,7 +662,7 @@ proxies:
       for (final (declared, expected) in [
         ('tls', 'tls'),
         ('none', null),
-        ('reality', null),
+        ('reality', 'reality'),
       ]) {
         final payload = base64Text(
           jsonEncode({
