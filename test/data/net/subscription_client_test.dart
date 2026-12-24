@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
+import 'package:glitch/data/net/update_routes.dart';
 
 import '../../support/fake_transport.dart';
 
@@ -670,5 +671,46 @@ void main() {
       expect('$response', isNot(contains('vless')));
       expect('$response', contains('${response.body.length} bytes'));
     });
+  });
+
+  test('reads a header sent as UTF-8 as it was written, and any other as '
+      'Latin-1', () async {
+    // HttpServer takes ASCII header values only, so the bytes go out by hand.
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    server.listen((socket) async {
+      await socket.first;
+      socket.add([
+        ...ascii.encode('HTTP/1.1 200 OK\r\n'),
+        ...ascii.encode('profile-title: '),
+        ...utf8.encode('Мой VPN'),
+        ...ascii.encode('\r\nannounce: '),
+        ...utf8.encode('Скидка — 50 %'),
+        ...ascii.encode('\r\nsupport-url: '),
+        ...latin1.encode('https://example.com/café'),
+        ...ascii.encode('\r\netag: '),
+        ...utf8.encode('"café"'),
+        ...ascii.encode('\r\nlocation: '),
+        ...utf8.encode('/café'),
+        ...ascii.encode('\r\ncontent-length: 0\r\n'),
+        ...ascii.encode('connection: close\r\n\r\n'),
+      ]);
+      await socket.flush();
+      await socket.close();
+    });
+
+    final response = await transport().get(
+      Uri.parse('http://127.0.0.1:${server.port}/sub'),
+      owner: const UserOwner(),
+    );
+
+    expect(response.headers['profile-title'], 'Мой VPN');
+    expect(response.headers['announce'], 'Скидка — 50 %');
+    expect(response.headers['support-url'], 'https://example.com/café');
+    // A validator and an address go back as they arrived.
+    final asArrived = latin1.decode(utf8.encode('"café"'));
+    expect(response.headers['etag'], asArrived);
+    expect(response.etag, asArrived);
+    expect(response.headers['location'], latin1.decode(utf8.encode('/café')));
   });
 }

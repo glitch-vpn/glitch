@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -190,9 +191,12 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         final body = await _collect(response);
 
         final headers = <String, String>{};
-        response.headers.forEach(
-          (name, values) => headers[name.toLowerCase()] = values.join(', '),
-        );
+        response.headers.forEach((name, values) {
+          final key = name.toLowerCase();
+          final read =
+              _opaqueHeaders.contains(key) ? values : values.map(_headerText);
+          headers[key] = read.join(', ');
+        });
 
         return (
           outcome: FetchResponse(
@@ -287,6 +291,21 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 }
 
 const _hwidHeader = 'x-hwid';
+
+/// A validator goes back to the server, and a redirect is followed, as it
+/// arrived.
+const _opaqueHeaders = {HttpHeaders.etagHeader, HttpHeaders.locationHeader};
+
+/// `dart:io` hands a header's bytes over as Latin-1. A panel that writes a name
+/// or an announcement as it is sends UTF-8, so bytes that read as UTF-8 are
+/// that text and any others stay as they arrived.
+String _headerText(String value) {
+  try {
+    return utf8.decode(latin1.encode(value));
+  } on FormatException {
+    return value;
+  }
+}
 
 /// A body that outran [HttpSubscriptionTransport._maximumBodyBytes]. It never
 /// leaves the transport: like any unfinished fetch it becomes a transient
