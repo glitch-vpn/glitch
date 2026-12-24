@@ -6,7 +6,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
-    show VpnEngine, VpnSessionKind;
+    show VpnEngine, VpnSessionKind, VpnSessionMark;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:hand_disconnect/hand_disconnect.dart';
@@ -557,6 +557,10 @@ final class SwitchRestored extends SwitchReconciliation {
   final ServerSelection? previous;
 }
 
+/// How long the core gets to name a session that is up, which it does just
+/// after the connect. Some it never names.
+const sessionMarkWait = Duration(seconds: 1);
+
 /// Which saved servers the tunnel is carrying, which is what a delete has to be
 /// refused against. The answer is the union of two sources because neither
 /// covers the whole session: the connect's record of the ids it handed the core,
@@ -596,7 +600,12 @@ class ActiveConnection implements CarriedServers {
   Map<int, String> _confirmedSwitchLinks = const {};
   final _unconfirmedServers = <int>{};
   VpnServerSelection? _unconfirmedReport;
-  ({String id, ConnectedSession? previous, ConnectedSession? requested})?
+  ({
+    String id,
+    ConnectedSession? previous,
+    ConnectedSession? requested,
+    bool expectsMark,
+  })?
   _unconfirmedChange;
 
   /// The record [started] took over from.
@@ -606,8 +615,14 @@ class ActiveConnection implements CarriedServers {
     SessionProxy? proxy,
     HeldSession held,
     VpnStatusUpdate status,
+    bool expectsMark,
+    bool forGeoFiles,
   })?
   _replaced;
+
+  /// Whether the mark the core tells next names the session on record: this
+  /// process started that session or changed it, and has not kept its mark since.
+  bool _expectsMark = false;
   bool _recordedThisProcess = false;
   Future<void> _pending = Future.value();
 
@@ -663,6 +678,94 @@ class ActiveConnection implements CarriedServers {
   /// record before the core answers, and the core can still refuse it.
   bool get confirmed =>
       _replaced == null && _service.status.status == VpnStatus.connected;
+
+  /// The core's mark of the running session where that is the one on record. A
+  /// record read back can be of a session that is gone, and the servers the core
+  /// reports do not tell: two links can share an endpoint. Null too where the
+  /// core names no session within [sessionMarkWait].
+  Future<VpnSessionMark?> recordedSessionMark() async {
+    if (await _nextMark() == null) return null;
+    if (await _markOnRecord() case final mark?) return mark;
+    // The isolate that started the session can still be writing its mark.
+    await Future<void>.delayed(sessionMarkWait);
+    return _markOnRecord();
+  }
+
+  Future<VpnSessionMark?> _nextMark() async {
+    if (_service.sessionMark case final mark?) return mark;
+    try {
+      // The stream's own timeout, which also ends the listening.
+      return await _service.onSessionMarkChanged.timeout(sessionMarkWait).first;
+    } on TimeoutException {
+      return null;
+    }
+  }
+
+  /// The mark the core tells now, where the record holds that very one.
+  Future<VpnSessionMark?> _markOnRecord() async {
+    final running = _service.sessionMark;
+    final session = _session;
+    final routing = session?.routing;
+    if (running == null || session == null || routing == null) return null;
+    if (session.mark == running) return running;
+    final ConnectedSession? stored;
+    try {
+      stored = await _settings.readConnectedSession();
+    } on StoreFailure {
+      return null;
+    }
+    if (!identical(_session?.routing, routing) ||
+        stored?.mark != running ||
+        stored?.routing?.digest != routing.digest ||
+        stored?.routing?.awaited?.connection != routing.awaited?.connection) {
+      return null;
+    }
+    _session = _withMark(session, running);
+    return running;
+  }
+
+  /// The core named the running session.
+  void markTold() {
+    if (_keepMark()) unawaited(_remember(_session));
+  }
+
+  /// Puts the mark on the record, while that waits for geo files: a later
+  /// process knows by it that the session is the one on record. Answers whether
+  /// there is something to write.
+  bool _keepMark() {
+    final session = _session;
+    final mark = _service.sessionMark;
+    if (!_expectsMark ||
+        !confirmed ||
+        mark == null ||
+        session?.routing?.awaited == null) {
+      return false;
+    }
+    _expectsMark = false;
+    if (session!.mark == mark) return false;
+    _session = _withMark(session, mark);
+    return true;
+  }
+
+  static ConnectedSession _withMark(
+    ConnectedSession session,
+    VpnSessionMark mark,
+  ) => (
+    serverIds: session.serverIds,
+    selection: session.selection,
+    proxy: session.proxy,
+    routing: session.routing,
+    mark: mark,
+  );
+
+  /// Completes once the session started here is stored with its mark, or the
+  /// core gives none in time. A process that ends with the start waits for it.
+  Future<void> markRecorded() async {
+    if (_expectsMark && _session?.routing?.awaited != null) {
+      await _nextMark();
+    }
+    await recorded;
+  }
 
   /// Null while a tunnel and a proxy take each other's place, as
   /// [heldSession] is unknown then.
@@ -837,6 +940,7 @@ class ActiveConnection implements CarriedServers {
             selection: stored.selection,
             proxy: proxy,
             routing: stored.routing,
+            mark: stored.mark,
           );
 
   /// The plugin names the session. A stored proxy supplies the port and the
@@ -907,26 +1011,38 @@ class ActiveConnection implements CarriedServers {
   /// both candidates stay in memory and the stored record waits for the result.
   /// A start clears a prior manual disconnect, and a tunnel's clears a prior
   /// takeover, since the user is connected through this app again.
+  ///
+  /// [forGeoFiles] is a replace the app makes by itself, on the same servers. The
+  /// store then keeps the running session's record as [SessionRouting.spent], so
+  /// whatever becomes of this replace, the app does not try another.
+  ///
+  /// A replace asks [lastLook] once that is stored. False puts the running
+  /// session's record back and answers [ConnectionStartRecord.cancelled].
   Future<Result<ConnectionStartRecord, RepositoryFailure>> started(
     List<int> serverIds, {
     SessionProxy? proxy,
     ServerSelection? selection,
     SessionRouting? routing,
     bool replacing = false,
+    bool forGeoFiles = false,
     Map<int, String> switchLinks = const {},
     bool Function()? stillCurrent,
+    Future<bool> Function()? lastLook,
   }) async {
     final preparing = _preparing;
+    final kept = forGeoFiles ? _spent(_session) : null;
     if (replacing) {
       final sessionBeforeClear = _session;
       final Result<void, RepositoryFailure> cleared;
       _clearingForReplacement = true;
       try {
-        cleared = await _remember(null);
+        cleared = await _remember(kept);
       } finally {
         _clearingForReplacement = false;
       }
-      if (cleared is Err || stillCurrent?.call() == false) {
+      if (cleared is Err ||
+          stillCurrent?.call() == false ||
+          await lastLook?.call() == false) {
         final running = _session;
         // A cancelled replacement has cleared the record of a session that goes
         // on. A clear the store refused has left it.
@@ -948,12 +1064,17 @@ class ActiveConnection implements CarriedServers {
     _unconfirmedChange = null;
     _switchLinks = switchLinks;
     _replaced = (
-      session: _session,
+      session: forGeoFiles ? kept : _session,
       report: _service.serverSelection,
       proxy: _proxy,
       held: _held,
       status: _service.status,
+      expectsMark:
+          _expectsMark ||
+          (_session?.mark != null && _session?.mark == _service.sessionMark),
+      forGeoFiles: forGeoFiles,
     );
+    _expectsMark = false;
     _replacementPending = replacing;
     _held = proxy == null ? HeldSession.tunnel : HeldSession.proxy;
     final session = (
@@ -961,6 +1082,7 @@ class ActiveConnection implements CarriedServers {
       selection: selection,
       proxy: proxy,
       routing: routing,
+      mark: null,
     );
     _record(session);
     // Not awaited: a connect must not wait on the host, and the channel
@@ -971,6 +1093,17 @@ class ActiveConnection implements CarriedServers {
     if (proxy == null) unawaited(forgetTunnelTaken());
     return const Ok(ConnectionStartRecord.recorded);
   }
+
+  static ConnectedSession? _spent(ConnectedSession? session) =>
+      session == null
+          ? null
+          : (
+            serverIds: session.serverIds,
+            selection: session.selection,
+            proxy: session.proxy,
+            routing: session.routing?.spent,
+            mark: session.mark,
+          );
 
   /// The connect returned, so a reported drop is this session's own from here.
   /// An `error` or `disconnected` status means that nothing runs: the tunnel did
@@ -988,11 +1121,13 @@ class ActiveConnection implements CarriedServers {
         _finish();
       case VpnStatus.connecting || VpnStatus.connected:
         _confirmedSwitchLinks = _switchLinks;
+        _expectsMark = true;
         if (_session case (
           :final serverIds,
           :final selection,
           proxy: SessionProxy(:final mode, port: final port?),
           :final routing,
+          mark: _,
         )) {
           final credentials = _service.proxyCredentials;
           _service.rememberProxyCredentials(credentials);
@@ -1005,10 +1140,13 @@ class ActiveConnection implements CarriedServers {
               credentials: credentials,
             ),
             routing: routing,
+            mark: null,
           ));
           unawaited(_remember(_session));
         } else {
-          if (replacementPending) unawaited(_remember(_session));
+          if (_keepMark() || replacementPending) {
+            unawaited(_remember(_session));
+          }
           _changes.add(handedOver);
         }
       case VpnStatus.disconnecting:
@@ -1026,8 +1164,29 @@ class ActiveConnection implements CarriedServers {
     _replacementPending = false;
     _switchLinks = const {};
     _held = replaced.held;
+    _expectsMark = replaced.expectsMark;
     _record(replaced.session, proxy: replaced.proxy);
-    unawaited(_remember(replaced.session));
+    _keepMark();
+    unawaited(_remember(_session));
+  }
+
+  /// The core did not say whether the replace for the geo files went through.
+  /// Both sessions run the same servers, so the one before it goes back on
+  /// record until a late answer to [requestId] names the other. Without an id
+  /// another change took over and no answer comes.
+  void geoFilesUnconfirmed(String? requestId) {
+    if (_replaced == null) return;
+    final requested = _session;
+    final links = _switchLinks;
+    replaceRefused();
+    if (requestId == null) return;
+    _switchLinks = links;
+    _unconfirmedChange = (
+      id: requestId,
+      previous: null,
+      requested: requested,
+      expectsMark: false,
+    );
   }
 
   /// A start ended before the core was asked, and the running session goes on.
@@ -1040,9 +1199,15 @@ class ActiveConnection implements CarriedServers {
     _unconfirmedChange =
         requestId == null
             ? null
-            : (id: requestId, previous: previous, requested: _session);
+            : (
+              id: requestId,
+              previous: previous,
+              requested: _session,
+              expectsMark: _replaced?.expectsMark ?? false,
+            );
     _unconfirmedServers.addAll(handedOver ?? const []);
     _unconfirmedServers.addAll(previous?.serverIds ?? const []);
+    _expectsMark = false;
     _replaced = null;
     _replacementPending = false;
     _unconfirmedReport = _service.serverSelection;
@@ -1060,13 +1225,15 @@ class ActiveConnection implements CarriedServers {
     final confirmed = switched ? change.requested : change.previous;
     if (confirmed == null) return const NoSwitchRecord();
     if (switched) _confirmedSwitchLinks = _switchLinks;
+    _expectsMark = switched || change.expectsMark;
     _switchLinks = const {};
     _unconfirmedServers.clear();
     _unconfirmedReport = null;
     _record(confirmed);
+    _keepMark();
     // A replacement must enter the core with an empty durable record. If its
     // clear is in flight, started writes the confirmed session on refusal.
-    if (!_clearingForReplacement) unawaited(_remember(confirmed));
+    if (!_clearingForReplacement) unawaited(_remember(_session));
     if (switched) return const SwitchConfirmed();
     return SwitchRestored(
       requested: change.requested?.selection,
@@ -1097,9 +1264,11 @@ class ActiveConnection implements CarriedServers {
     _finish();
   }
 
-  /// The running session ended on its own. A start being prepared goes on.
+  /// The running session ended on its own. A start being prepared goes on. A
+  /// replace takes the previous tunnel down itself, save one for the geo files,
+  /// which leaves it standing.
   void dropped() {
-    if (_replaced != null) return;
+    if (_replaced case final replaced? when !replaced.forGeoFiles) return;
     final own = sessionIsOwn;
     _finish();
     _ownSessionDropped = own;
@@ -1108,6 +1277,7 @@ class ActiveConnection implements CarriedServers {
   void _finish({bool? disconnectedByHand}) {
     _recordedThisProcess = true;
     _ownSessionDropped = false;
+    _expectsMark = false;
     _replaced = null;
     _replacementPending = false;
     _unconfirmedServers.clear();
@@ -1136,6 +1306,7 @@ class ActiveConnection implements CarriedServers {
         selection: session?.selection,
         proxy: session?.proxy,
         routing: session?.routing,
+        mark: session?.mark,
       );
       if (disconnectedByHand != null) {
         await _hand.write(disconnectedByHand);

@@ -17,6 +17,7 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnSessionMark;
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/session_routing.dart';
 
@@ -702,12 +703,15 @@ void main() {
       }
     });
 
-    test('keep what the session took of the routing', () async {
+    test('keep what the session took of the routing, and its mark', () async {
       const routing = SessionRouting(scope: ProviderServers(3), digest: 'took');
 
-      await repository.setConnectedServerIds([7], routing: routing);
+      const mark = VpnSessionMark('core:1');
+      await repository.setConnectedServerIds([7], routing: routing, mark: mark);
 
-      final stored = (await repository.readConnectedSession())?.routing;
+      final session = await repository.readConnectedSession();
+      expect(session?.mark, mark);
+      final stored = session?.routing;
       expect(stored?.digest, 'took');
       expect(
         stored?.scope,

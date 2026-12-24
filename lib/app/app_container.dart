@@ -12,6 +12,7 @@ import '../data/geo/geo_file_owner.dart';
 import '../data/repositories/proxy_settings.dart' show ProxySettings;
 import '../data/repositories/settings_repository.dart';
 import '../data/vpn/service_resume.dart';
+import '../data/vpn/session_routing.dart' show SessionRouting;
 import '../data/vpn/vpn_service.dart' show ConnectFailure, StartCancelled;
 import '../features/home/application/connect_steps.dart';
 import '../features/home/application/home_notifier.dart';
@@ -37,6 +38,7 @@ Future<ProviderContainer> appContainer({
       settingsRepositoryProvider.overrideWith(settingsOnThisDevice),
       routingReconnectProvider.overrideWith(reconnectHome),
       proxyPanelReconnectProvider.overrideWith(reconnectHomeProxy),
+      geoFilesReconnectProvider.overrideWith(reconnectHomeForGeoFiles),
       unattendedConnectProvider.overrideWith(connectHomeUnattended),
       connectStepsProvider.overrideWith(connectStepsHere),
     ],
@@ -67,6 +69,12 @@ Future<Result<void, ConnectFailure>> Function(ProxySettings opened)
 reconnectHomeProxy(Ref ref) =>
     (opened) =>
         ref.read(homeControllerProvider.notifier).applyProxySettings(opened);
+
+@visibleForTesting
+Future<GeoFilesReconnect> Function(SessionRouting session)
+reconnectHomeForGeoFiles(Ref ref) =>
+    (session) =>
+        ref.read(homeControllerProvider.notifier).reconnectForGeoFiles(session);
 
 /// What the data layer calls to connect again after a session was lost
 /// with its service or its tunnel.

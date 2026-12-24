@@ -302,7 +302,7 @@ void main() {
     ]) {
       test('${start.name} with the app open asks for '
           '${isPress ? 'the' : 'no'} missing geo file', () async {
-        final files = SessionGeoDownloads(db);
+        final files = SessionGeoFiles(db);
         final open = makeContainer(
           db,
           overrides: [

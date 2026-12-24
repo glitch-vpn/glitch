@@ -13,6 +13,11 @@ part of 'held_routing_change.dart';
 /// after a routing write ([changed]), when a geo download ends and when a
 /// session is confirmed. While a file for this session is coming it waits, so
 /// a Reconnect can always do what the notice offers.
+///
+/// Where all that differs is geo files the session waited for
+/// ([SessionRouting.awaited]), the app reconnects by itself
+/// ([geoFilesReconnectProvider]) and the notice stands only for what that could
+/// not do.
 
 @ProviderFor(HeldRoutingChange)
 final heldRoutingChangeProvider = HeldRoutingChangeProvider._();
@@ -22,6 +27,11 @@ final heldRoutingChangeProvider = HeldRoutingChangeProvider._();
 /// after a routing write ([changed]), when a geo download ends and when a
 /// session is confirmed. While a file for this session is coming it waits, so
 /// a Reconnect can always do what the notice offers.
+///
+/// Where all that differs is geo files the session waited for
+/// ([SessionRouting.awaited]), the app reconnects by itself
+/// ([geoFilesReconnectProvider]) and the notice stands only for what that could
+/// not do.
 final class HeldRoutingChangeProvider
     extends $NotifierProvider<HeldRoutingChange, void> {
   /// Compares what the running session took of the routing with what a connect
@@ -29,6 +39,11 @@ final class HeldRoutingChangeProvider
   /// after a routing write ([changed]), when a geo download ends and when a
   /// session is confirmed. While a file for this session is coming it waits, so
   /// a Reconnect can always do what the notice offers.
+  ///
+  /// Where all that differs is geo files the session waited for
+  /// ([SessionRouting.awaited]), the app reconnects by itself
+  /// ([geoFilesReconnectProvider]) and the notice stands only for what that could
+  /// not do.
   HeldRoutingChangeProvider._()
     : super(
         from: null,
@@ -56,13 +71,18 @@ final class HeldRoutingChangeProvider
   }
 }
 
-String _$heldRoutingChangeHash() => r'fc10abd9e492440c81376ccff4c6aa9271dcfba0';
+String _$heldRoutingChangeHash() => r'35a563dfeb2a71b3ca5da5a5473359c4388c4e53';
 
 /// Compares what the running session took of the routing with what a connect
 /// would take now, and has [HeldRoutingNotice] say when they differ. It looks
 /// after a routing write ([changed]), when a geo download ends and when a
 /// session is confirmed. While a file for this session is coming it waits, so
 /// a Reconnect can always do what the notice offers.
+///
+/// Where all that differs is geo files the session waited for
+/// ([SessionRouting.awaited]), the app reconnects by itself
+/// ([geoFilesReconnectProvider]) and the notice stands only for what that could
+/// not do.
 
 abstract class _$HeldRoutingChange extends $Notifier<void> {
   void build();
