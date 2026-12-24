@@ -1344,4 +1344,7 @@ Areas: `docs/map/areas/vpn.yaml`.
 ```sh
 flutter test test/data/vpn
 flutter test test/data/geo
+# Over the pinned core, with the core's folder on LD_LIBRARY_PATH (PATH on Windows) and XRAY at an Xray program:
+# ci.yml's Engines job fetches both. On Windows xray sends nothing direct to loopback, so those tests fail there.
+flutter test test/engines
 ```

@@ -76,13 +76,68 @@ jobs:
 
       # Every directory under test/ that holds tests is run by exactly one job:
       # test/golden here is skipped and runs in the goldens job, because the
-      # images are drawn on Windows. The goldens job also runs the two tests of
+      # images are drawn on Windows, and test/engines runs in the engines job. The goldens job also runs the two tests of
       # test/data/db that ask Windows for its data protection. Add a new
-      # top-level test directory to one of the two lists. test/fixtures and
+      # top-level test directory to one of the lists. test/fixtures and
       # test/support hold no tests.
       - name: Test
         if: steps.scope.outputs.code != 'false'
         run: flutter test --concurrency=4 test/app test/conformance test/core test/data test/features test/i18n test/tool
+
+  # Beside the job above rather than in it: that one is the longest.
+  engines:
+    name: Engines
+    runs-on: ubuntu-latest
+    env:
+      # The server the tests connect to: https://github.com/XTLS/Xray-core, MPL-2.0. A
+      # program this job runs, never shipped.
+      XRAY_VERSION: v26.12.22
+      XRAY_SHA256: 70d9c5eaee8950b117c1a00ee118ae1e65d3bfd4217c7447a4b37b0cb9d7d34e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # A pull request's merge commit with its parents, which the next step reads.
+          fetch-depth: 2
+
+      # As in the job above.
+      - name: Tell whether the change touches code
+        id: scope
+        shell: bash
+        run: python -I tool/ci_scope.py >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        if: steps.scope.outputs.code != 'false'
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+        if: steps.scope.outputs.code != 'false'
+
+      - name: Fetch the pinned core and the server
+        if: steps.scope.outputs.code != 'false'
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          plugin=$(python3 -c "import json; print(next(p['rootUri'] for p in json.load(open('.dart_tool/package_config.json'))['packages'] if p['name'] == 'glitch_vpn_core').removeprefix('file://'))")
+          pin() { sed -n "s/^libglitchcore_$1: *//p" "$plugin/pubspec.yaml"; }
+          fetch() { curl -fsSL --retry 3 -o "$RUNNER_TEMP/$1.zip" "$2" && echo "$3  $RUNNER_TEMP/$1.zip" | sha256sum -c - && unzip -q "$RUNNER_TEMP/$1.zip" -d "$RUNNER_TEMP/$1"; }
+          fetch core "https://github.com/glitch-vpn/libglitchcore/releases/download/$(pin version)/libglitchcore-$(pin version).zip" "$(pin sha256)"
+          fetch xray "https://github.com/XTLS/Xray-core/releases/download/$XRAY_VERSION/Xray-linux-64.zip" "$XRAY_SHA256"
+
+      # The core writes its log to the output as well; a failed test prints its own.
+      # The last line counts skipped rows behind a ~, and this job may skip none.
+      - name: Test the app over the real engines
+        if: steps.scope.outputs.code != 'false'
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          LD_LIBRARY_PATH="$RUNNER_TEMP/core/ffi/linux" XRAY="$RUNNER_TEMP/xray/xray" \
+            flutter test --reporter expanded test/engines \
+            | grep -v '^Shell: {"component"' | tee "$RUNNER_TEMP/engines.log"
+          grep -qE ' \+[1-9][0-9]*: All tests passed!$' "$RUNNER_TEMP/engines.log"
 
   goldens:
     name: Goldens

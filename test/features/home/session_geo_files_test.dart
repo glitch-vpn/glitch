@@ -34,6 +34,7 @@ import '../../support/geo_downloads.dart';
 import '../../support/held_routing.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
+import '../../support/until.dart';
 
 const _ads = 'category-ads-all';
 
@@ -348,13 +349,6 @@ void main() {
       ], sha256: digest);
       await home.selectServer((await db.select(db.servers).get()).first.id);
     });
-
-    Future<void> until(bool Function() reached) async {
-      for (var turn = 0; turn < 500 && !reached(); turn++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
-      expect(reached(), isTrue);
-    }
 
     test('one that does not parse is fetched again, and the Reconnect takes '
         'its rule up', () async {

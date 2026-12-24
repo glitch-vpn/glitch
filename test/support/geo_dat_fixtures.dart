@@ -24,27 +24,19 @@ List<int> varint(int value) {
   return out;
 }
 
-/// Frames one record: country_code [tag] then [entries] field-#2 payloads, each
-/// a domain of one letter.
-Uint8List record(String tag, {int entries = 0}) {
-  final body = BytesBuilder();
-  final tagBytes = utf8.encode(tag);
-  body.addByte(0x0A);
-  body.add(varint(tagBytes.length));
-  body.add(tagBytes);
-  for (var i = 0; i < entries; i++) {
-    final payload = [0x12, 0x01, 0x41 + i % 26];
-    body.addByte(0x12);
-    body.add(varint(payload.length));
-    body.add(payload);
-  }
-  final bodyBytes = body.toBytes();
+/// One record of [tag] with [entries] domains of one letter.
+Uint8List record(String tag, {int entries = 0}) => recordOf(tag, [
+  for (var i = 0; i < entries; i++) [0x12, 0x01, 0x41 + i % 26],
+]);
 
-  final framed = BytesBuilder();
-  framed.addByte(0x0A);
-  framed.add(varint(bodyBytes.length));
-  framed.add(bodyBytes);
-  return framed.toBytes();
+/// Frames one record: country_code [tag], then each of [entries] as field 2.
+Uint8List recordOf(String tag, List<List<int>> entries) {
+  final code = utf8.encode(tag);
+  final body = [
+    ...[0x0A, ...varint(code.length), ...code],
+    for (final entry in entries) ...[0x12, ...varint(entry.length), ...entry],
+  ];
+  return Uint8List.fromList([0x0A, ...varint(body.length), ...body]);
 }
 
 /// Concatenates framed [records] into one buffer.
