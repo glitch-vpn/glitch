@@ -51,6 +51,7 @@ extension ParseFailureText on ParseFailure {
     UnsupportedScheme(:final scheme) => t.configImport.unsupportedScheme(
       scheme: scheme,
     ),
+    UnsupportedServer() => t.subscription.noServers.unsupportedFormat,
     MalformedLink() => t.configImport.malformedLink,
     MissingEndpoint() => t.configImport.missingEndpoint,
   };
@@ -196,6 +197,7 @@ extension StoreFailureText on StoreFailure {
 extension ConnectFailureText on ConnectFailure {
   String localized(Translations t) => switch (this) {
     NothingSelected() => t.connectFailure.nothingSelected,
+    SelectedLinkRefused(:final failure) => failure.localized(t),
     NoEngineCarriesGroup(:final protocols, :final available) => t.connectFailure
         .noEngineCarriesGroup(
           protocols: protocols.map((protocol) => protocol.label).join(', '),

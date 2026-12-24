@@ -26,6 +26,7 @@ import '../repositories/proxy_settings.dart' show ProxyCredentials;
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/stored_configs.dart';
+import '../sources/parse_failure.dart';
 import '../sources/parsed_server.dart';
 import 'engine_support.dart';
 import 'installed_apps_source.dart';
@@ -60,6 +61,14 @@ sealed class ConnectFailure {
 
 final class NothingSelected extends ConnectFailure {
   const NothingSelected();
+}
+
+/// No link of what is picked reads: the server's own [failure], or for Auto
+/// the first one's.
+final class SelectedLinkRefused extends ConnectFailure {
+  const SelectedLinkRefused(this.failure);
+
+  final ParseFailure failure;
 }
 
 /// No single engine carries every protocol in the group. [available] is what

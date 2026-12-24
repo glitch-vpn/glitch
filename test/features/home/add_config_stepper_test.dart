@@ -356,6 +356,31 @@ void main() {
     );
   });
 
+  testWidgets('a server that is not supported is told as one', (tester) async {
+    final run = _Run(
+      outcome: const AddConfigOutcome(
+        added: 0,
+        duplicates: 0,
+        rejected: [UnsupportedServer('ss://…')],
+        unstored: [],
+      ),
+    );
+    await run.open(tester);
+
+    await _enter(tester, _serverLink);
+    await _tapAdd(tester);
+
+    expect(
+      find.text(
+        [
+          _labels.rejected(count: 1),
+          t.subscription.noServers.unsupportedFormat,
+        ].join('\n'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a mixed outcome stands one part per line in its toast', (
     tester,
   ) async {

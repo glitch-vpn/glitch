@@ -230,6 +230,23 @@ proxies:
       expect(server.rawLink, isNot(contains('hunter2')));
     });
 
+    test('counts a shadowsocks proxy that asks for a plugin as not '
+        'supported', () {
+      final body = parseSubscriptionBody('''
+proxies:
+  - name: Tokyo
+    type: ss
+    server: ss.example.com
+    port: 8388
+    cipher: aes-256-gcm
+    password: hunter2
+    plugin: obfs
+''');
+
+      expect(body.servers, isEmpty);
+      expect(body.failures.single, isA<UnsupportedServer>());
+    });
+
     test('reads trojan and hysteria2', () {
       final trojan = _single('''
 proxies:

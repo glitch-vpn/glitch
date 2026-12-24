@@ -80,16 +80,21 @@ A provider is a source of servers, and every server came from one:
    Remnawave, 3x-ui and v2rayNG.
    A header whose bytes are UTF-8 reads as that text, any other as Latin-1
    (`subscription_client.dart`), and `base64:` is decoded after that.
-   A header whose bytes are UTF-8 reads as that text, any other as Latin-1
-   (`subscription_client.dart`), and `base64:` is decoded after that.
 2. **A Clash or mihomo YAML** subscription.
 3. **Single links** — `vless://`, `vmess://` (v2rayN's base64 JSON and the URI form), `ss://`,
-   `hysteria2://`, `tuic://`, `anytls://`, `awg://`, `wireguard://` / `wg://` (v2rayNG, v2rayN and
+   `trojan://`, `hysteria2://`, `tuic://`, `anytls://`, `awg://`, `wireguard://` / `wg://` (v2rayNG, v2rayN and
    Hiddify spellings), `socks://`, `socks5://`, `socks5h://`, `http://` and `https://` proxies — and raw
    AmneziaWG INI (`[Interface]`): the «My own» tab.
 
    A Trojan, Hysteria2, TUIC or AnyTLS link that names no port means 443, as each format says; a VLESS
-   link must name it.
+   link must name it. VLESS, Trojan, TUIC and AnyTLS links with no credential are refused. An `ss://` link
+   is SIP002's (user info base64 or percent-encoded, an optional `/` and query after the port) or the
+   whole-base64 one, read as the core's `sharelink.ParseShadowsocks` reads it: a `/` that panels write in
+   the user info is part of it, but an `@` before that `/` leaves two hosts to read and the link is
+   refused. One that asks for a `plugin`, and a Clash `ss` proxy that does, is counted
+   among the servers the app does not support (`UnsupportedServer`): no engine's builder carries a plugin.
+   A stored server whose link is refused, and an Auto left with none that reads, say why at Connect
+   (`SelectedLinkRefused`).
 
    The core cuts the WireGuard, socks and http links by hand (`sharelink.Split`), and the app reads them
    the same way (`share_link.dart`, `share_link_server.dart`), not through `Uri`: the userinfo runs to

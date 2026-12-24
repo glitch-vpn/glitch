@@ -31,6 +31,7 @@ import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
+import '../../../data/sources/link_parser.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../data/vpn/autostart_permissions.dart';
@@ -479,10 +480,27 @@ class HomeController extends _$HomeController {
         groups,
         parse: ref.read(storedLinkCacheProvider).parse,
       );
-      return pool == null ? const NothingSelected() : null;
+      return pool == null ? _emptyPoolFailure(selection, groups) : null;
     } on StoreFailure {
       return const ConfigsUnreadable();
     }
+  }
+
+  /// Why nothing is left of [selection]: its first server says why its link
+  /// does not read, and with no server there is nothing to connect to.
+  ConnectFailure _emptyPoolFailure(
+    ServerSelection selection,
+    List<ProviderWithServers> groups,
+  ) {
+    final parse = ref.read(storedLinkCacheProvider).parse;
+    for (final group in storedServersOf(selection, groups)) {
+      for (final server in group.servers) {
+        if (parse(server.rawLink) case LinkFailed(:final failure)) {
+          return SelectedLinkRefused(failure);
+        }
+      }
+    }
+    return const NothingSelected();
   }
 
   /// Whether choosing [mode] starts a session in it now, rather than only being
@@ -1727,7 +1745,7 @@ class HomeController extends _$HomeController {
       mihomoBalancerStrategy: preferences.mihomoBalancerStrategy,
       parse: ref.read(storedLinkCacheProvider).parse,
     );
-    if (built == null) return const Err(NothingSelected());
+    if (built == null) return Err(_emptyPoolFailure(selection, groups));
     var available = const <VpnEngine>{};
     var verdicts = LinkVerdicts.empty;
     var fingerprint = built.fingerprint;

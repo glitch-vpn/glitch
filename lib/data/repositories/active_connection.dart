@@ -125,6 +125,22 @@ final class ConnectPool {
   final String? fingerprint;
 }
 
+/// The stored servers [selection] names, whether or not their links parse.
+List<ProviderWithServers> storedServersOf(
+  ServerSelection selection,
+  List<ProviderWithServers> groups,
+) => switch (selection) {
+  SelectedServer(:final serverId) => [
+    for (final group in groups)
+      for (final saved in group.servers)
+        if (saved.id == serverId)
+          ProviderWithServers(provider: group.provider, servers: [saved]),
+  ],
+  SelectedBalancer(:final group) =>
+    serverGroupFor(group, groups)?.poolSources ?? const [],
+  SelectedAllProviders() => groups,
+};
+
 /// Null when [selection] names nothing stored or no link of it parses. A link
 /// that does not parse is left out, so it takes no position.
 ConnectPool? connectPoolFor(
@@ -134,32 +150,8 @@ ConnectPool? connectPoolFor(
   String? mihomoBalancerStrategy,
   LinkParseResult Function(String) parse = parseLink,
 }) {
-  final List<ProviderWithServers> chosen;
-  final bool balances;
-  switch (selection) {
-    case SelectedServer(:final serverId):
-      final group =
-          groups
-              .where((g) => g.servers.any((s) => s.id == serverId))
-              .firstOrNull;
-      chosen = [
-        if (group != null)
-          ProviderWithServers(
-            provider: group.provider,
-            servers: [
-              for (final saved in group.servers)
-                if (saved.id == serverId) saved,
-            ],
-          ),
-      ];
-      balances = false;
-    case SelectedBalancer(:final group):
-      chosen = serverGroupFor(group, groups)?.poolSources ?? const [];
-      balances = true;
-    case SelectedAllProviders():
-      chosen = groups;
-      balances = true;
-  }
+  final chosen = storedServersOf(selection, groups);
+  final balances = selection is! SelectedServer;
 
   final providers = <ConfigProvider>[];
   final servers = <PooledServer>[];

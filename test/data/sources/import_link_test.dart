@@ -27,6 +27,21 @@ void main() {
     });
   });
 
+  test('keeps a link that asks for a plugin, to say it is not supported', () {
+    const plugin = 'ss://aes-256-gcm:pw@192.0.2.1:8388?plugin=obfs-local';
+    const readable = 'ss://aes-256-gcm:pw@192.0.2.2:8388';
+
+    expect(pastedLinkFrom(plugin), isA<ImportedConfigs>());
+    expect(
+      pastedLinkFrom('Keys:\n$plugin\n$readable'),
+      isA<ImportedConfigs>().having(
+        (link) => link.blob,
+        'blob',
+        allOf(contains(plugin), contains(readable)),
+      ),
+    );
+  });
+
   group('importedLinkFrom', () {
     const url = 'https://panel.example.com/sub/tok';
     const config = 'vless://uuid@a.example.com:443#A';

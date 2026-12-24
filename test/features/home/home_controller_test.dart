@@ -1891,6 +1891,61 @@ void main() {
     },
   );
 
+  test('connecting a stored server whose link is refused says why', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+    await controller().selectServer(server.id);
+    await (db.update(db.servers)).write(
+      const ServersCompanion(
+        rawLink: Value('ss://aes-256-gcm:pw@192.0.2.1:8388?plugin=obfs-local'),
+      ),
+    );
+
+    expect(
+      failureOf(await controller().connect()),
+      isA<SelectedLinkRefused>().having(
+        (refused) => refused.failure,
+        'failure',
+        isA<UnsupportedServer>(),
+      ),
+    );
+    expect(
+      await controller().pickRefusal(SelectedServer(server.id)),
+      isA<SelectedLinkRefused>(),
+    );
+  });
+
+  test('Auto says why when every stored link of it is refused', () async {
+    await controller().addConfigs(
+      'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+    );
+    final servers = await db.select(db.servers).get();
+    for (final server in servers) {
+      await (db.update(db.servers)
+        ..where((row) => row.id.equals(server.id))).write(
+        ServersCompanion(
+          rawLink: Value(
+            'ss://aes-256-gcm:pw@192.0.2.${server.id}:8388?plugin=obfs-local',
+          ),
+        ),
+      );
+    }
+    final refusedAsUnsupported = isA<SelectedLinkRefused>().having(
+      (refused) => refused.failure,
+      'failure',
+      isA<UnsupportedServer>(),
+    );
+
+    for (final auto in [
+      const SelectedAllProviders(),
+      SelectedBalancer.ofProvider(servers.first.providerId),
+    ]) {
+      expect(await controller().pickRefusal(auto), refusedAsUnsupported);
+    }
+    await controller().selectAllProviders();
+    expect(failureOf(await controller().connect()), refusedAsUnsupported);
+  });
+
   test('the balancer and a server exclude each other', () async {
     await controller().addConfigs(
       'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',

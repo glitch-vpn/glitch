@@ -299,6 +299,9 @@ LinkParseResult _tuic(Map<Object?, Object?> proxy, String? name) {
 /// The base64 userinfo form rather than the plain one: it is what every panel
 /// emits and what the core's own reader is written against.
 LinkParseResult _shadowsocks(Map<Object?, Object?> proxy, String? name) {
+  if (_text(proxy['plugin']) != null) {
+    return LinkFailed(UnsupportedServer(name ?? _unnamed));
+  }
   final endpoint = _endpoint(proxy);
   if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
 

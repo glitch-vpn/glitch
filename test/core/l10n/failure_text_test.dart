@@ -12,6 +12,7 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/sources/routing_profile.dart';
 import 'package:glitch/data/sources/rule_text.dart';
+import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/data/vpn/diagnostics.dart';
 import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/session_records.dart';
@@ -34,6 +35,7 @@ const _failures = <ConnectFailure>[
   AnotherVpnActive(),
   EngineStartFailed(VpnEngine.mihomo),
   SystemProxyRefused(),
+  SelectedLinkRefused(UnsupportedServer('ss://…')),
 ];
 
 const _addresses = <ExternalAddress>[

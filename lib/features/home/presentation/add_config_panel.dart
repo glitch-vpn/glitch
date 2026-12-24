@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -17,6 +18,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/incoming_link.dart';
+import '../../../data/sources/parse_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/config_sender.dart';
@@ -272,6 +274,9 @@ String? _outcomeMessage(Translations translations, AddConfigOutcome outcome) {
       translations.addConfig.duplicates(count: outcome.duplicates),
     if (outcome.rejected.isNotEmpty)
       translations.addConfig.rejected(count: outcome.rejected.length),
+    if (outcome.rejected.whereType<UnsupportedServer>().firstOrNull
+        case final refused?)
+      refused.localized(translations),
     if (outcome.unstored.isNotEmpty)
       translations.addConfig.unstored(count: outcome.unstored.length),
   ];
