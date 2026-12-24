@@ -119,13 +119,12 @@ final class IncomingDeviceLink extends IncomingLink {
   String toString() => 'IncomingDeviceLink(${invitation.direction.label})';
 }
 
-enum IncomingRefusal { unreadable, encrypted }
-
 /// A link that carries nothing the app may import.
 final class IncomingRefused extends IncomingLink {
-  const IncomingRefused(this.reason);
+  const IncomingRefused({this.encryptedFor});
 
-  final IncomingRefusal reason;
+  /// The app an encrypted link was made for; null where the link does not read.
+  final String? encryptedFor;
 }
 
 /// What a server link sets, each cut and cleaned to be drawn beside the app's
@@ -194,10 +193,9 @@ String? displayedIncomingTransport(ParsedServer server) {
 /// [IncomingRefused].
 Future<IncomingLink> readIncomingLink(String raw) async {
   if (raw.length > maximumIncomingLinkLength) {
-    return const IncomingRefused(IncomingRefusal.unreadable);
+    return const IncomingRefused();
   }
-  return await parseOnWorker(raw, incomingLinkFrom) ??
-      const IncomingRefused(IncomingRefusal.unreadable);
+  return await parseOnWorker(raw, incomingLinkFrom) ?? const IncomingRefused();
 }
 
 /// Only [ownDeepLinkScheme] is answered, so a bare `://` and `happ://` reach
@@ -206,13 +204,13 @@ Future<IncomingLink> readIncomingLink(String raw) async {
 IncomingLink incomingLinkFrom(String raw) {
   final link = ownSchemeLinkFrom(raw);
   if (link == null || link.length > maximumIncomingLinkLength) {
-    return const IncomingRefused(IncomingRefusal.unreadable);
+    return const IncomingRefused();
   }
 
   // A link is one line: a newline after an action would turn the rest into a
   // pasted config list.
   if (link.contains('\n') || link.contains('\r')) {
-    return const IncomingRefused(IncomingRefusal.unreadable);
+    return const IncomingRefused();
   }
 
   // Checked here and not in `importedLinkFrom`, which a paste also reads: a
@@ -227,9 +225,8 @@ IncomingLink _incomingFromImported(ImportedLink imported) => switch (imported) {
   ImportedSubscription(:final url) => _subscription(url),
   ImportedConfigs(:final blob) => _server(blob),
   ImportedRoutingProfile(:final json) => IncomingRoutingProfile(json),
-  ImportedEncrypted() => const IncomingRefused(IncomingRefusal.encrypted),
-  ImportedSeveral() ||
-  ImportedUnreadable() => const IncomingRefused(IncomingRefusal.unreadable),
+  ImportedEncrypted(:final app) => IncomingRefused(encryptedFor: app),
+  ImportedSeveral() || ImportedUnreadable() => const IncomingRefused(),
 };
 
 /// Reads text a QR code carried that is not a link in the app's own scheme, as
@@ -238,24 +235,22 @@ IncomingLink _incomingFromImported(ImportedLink imported) => switch (imported) {
 /// reads as none of them is refused. A device link is never read here.
 Future<IncomingLink> readScannedImport(String raw) async {
   if (raw.length > maximumIncomingLinkLength) {
-    return const IncomingRefused(IncomingRefusal.unreadable);
+    return const IncomingRefused();
   }
-  return await parseOnWorker(raw, scannedImportFrom) ??
-      const IncomingRefused(IncomingRefusal.unreadable);
+  return await parseOnWorker(raw, scannedImportFrom) ?? const IncomingRefused();
 }
 
 IncomingLink scannedImportFrom(String raw) {
   final text = raw.trim();
   if (text.isEmpty || text.length > maximumIncomingLinkLength) {
-    return const IncomingRefused(IncomingRefusal.unreadable);
+    return const IncomingRefused();
   }
   return _incomingFromImported(importedLinkFrom(text));
 }
 
 /// Reads a device transfer on a worker under the config payload limit.
 Future<IncomingLink> readReceivedConfig(String text) async =>
-    await parseOnWorker(text, receivedConfigFrom) ??
-    const IncomingRefused(IncomingRefusal.unreadable);
+    await parseOnWorker(text, receivedConfigFrom) ?? const IncomingRefused();
 
 IncomingLink receivedConfigFrom(String text) {
   final (:config, :wireguardConfigName) = readConfigTransfer(text);
@@ -266,7 +261,7 @@ IncomingLink receivedConfigFrom(String text) {
 
 IncomingLink _subscription(String url) {
   final address = Uri.tryParse(url.trim());
-  if (address == null) return const IncomingRefused(IncomingRefusal.unreadable);
+  if (address == null) return const IncomingRefused();
 
   return IncomingSubscription(
     url: url.trim(),
@@ -297,7 +292,7 @@ IncomingLink _server(String blob, {String? wireguardConfigName}) {
     wireguardConfigName: wireguardConfigName,
   );
   if (result.servers.isEmpty) {
-    return const IncomingRefused(IncomingRefusal.unreadable);
+    return const IncomingRefused();
   }
   if (result.servers.length > 1) {
     return IncomingConfigs(blob, servers: result.servers);

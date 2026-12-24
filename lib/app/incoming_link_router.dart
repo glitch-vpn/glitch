@@ -82,12 +82,12 @@ Future<void> openIncomingLink(
       } else {
         await _openDeviceLink(context, ref, invitation);
       }
-    case IncomingRefused(:final reason):
+    case IncomingRefused(:final encryptedFor):
       toasts?.show(
         type: GlitchToastType.warning,
-        message: switch (reason) {
-          IncomingRefusal.unreadable => translations.configImport.malformedLink,
-          IncomingRefusal.encrypted => translations.addConfig.cryptUnsupported,
+        message: switch (encryptedFor) {
+          null => translations.configImport.malformedLink,
+          final app => translations.addConfig.appLinks(app: app),
         },
       );
   }

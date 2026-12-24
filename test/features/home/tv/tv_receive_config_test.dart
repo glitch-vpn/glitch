@@ -506,7 +506,7 @@ void main() {
           Ok(receivedText('happ://crypt2/abcdef')),
         );
 
-        expect(find.text(_t.addConfig.cryptUnsupported), findsOneWidget);
+        expect(find.text(_t.addConfig.appLinks(app: 'Happ')), findsOneWidget);
         expect(find.text(_t.addConfig.submit), findsNothing);
       });
     });
