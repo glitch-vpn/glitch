@@ -44,9 +44,16 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        
+
+        // Runs the scenarios of integration_test/, each in a process of its own.
+        testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
+
         // Supported locales
         androidResources.localeFilters.addAll(listOf("en", "ru", "tr", "zh-rCN", "es", "de"))
+    }
+
+    testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
     // The Dart side reads the chosen flavour as `appFlavor` (package:flutter/services.dart), which
@@ -156,6 +163,7 @@ dependencies {
     implementation("com.google.code.gson:gson:2.10.1")
 
     testImplementation("junit:junit:4.13.2")
+    androidTestUtil("androidx.test:orchestrator:1.5.1")
 }
 
 flutter {

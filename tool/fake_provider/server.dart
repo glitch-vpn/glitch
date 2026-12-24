@@ -25,20 +25,24 @@ class FakeProviderServer {
     required FakeServerFixtures fixtures,
     required DateTime Function() nowUtc,
     required Duration slowDelay,
+    required List<String> liveLinks,
     required void Function(String line)? onLog,
   }) : _fixtures = fixtures,
        _nowUtc = nowUtc,
        _slowDelay = slowDelay,
+       _liveLinks = liveLinks,
        _onLog = onLog,
        _lastModifiedAt = _truncateToSeconds(nowUtc()) {
     _server.listen(_handleRequest);
   }
 
+  /// [liveLinks] are servers that run, which the `live` scenario hands out.
   static Future<FakeProviderServer> start({
     int port = defaultFakeProviderPort,
     Random? random,
     DateTime Function()? nowUtc,
     Duration slowDelay = defaultSlowResponseDelay,
+    List<String> liveLinks = const [],
     void Function(String line)? onLog,
   }) async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, port);
@@ -47,6 +51,7 @@ class FakeProviderServer {
       fixtures: FakeServerFixtures(random ?? Random.secure()),
       nowUtc: nowUtc ?? () => DateTime.now().toUtc(),
       slowDelay: slowDelay,
+      liveLinks: liveLinks,
       onLog: onLog,
     );
   }
@@ -55,6 +60,7 @@ class FakeProviderServer {
   final FakeServerFixtures _fixtures;
   final DateTime Function() _nowUtc;
   final Duration _slowDelay;
+  final List<String> _liveLinks;
   final void Function(String line)? _onLog;
 
   final LiveControlState control = LiveControlState();
@@ -148,7 +154,7 @@ class FakeProviderServer {
       'Example VPN fake subscription provider ($origin)',
       '',
       'Subscriptions: $origin/sub/<scenario>',
-      '  Working:   plain, base64, clash, wireguard, hash-meta',
+      '  Working:   plain, base64, clash, wireguard, hash-meta, live',
       '  Traffic:   traffic, traffic-ms, expiring-3d, expiring-1d, expired, traffic-hidden',
       '  Announce:  announce, announce/markdown, announce/lookalike,',
       '             announce/long, announce/one-word, announce/base64, announce/none',
@@ -771,6 +777,8 @@ class FakeProviderServer {
       case 'plain':
       case 'slow':
         headers['profile-title'] = 'Fake Provider';
+      case 'live':
+        headers['profile-title'] = 'Fake Live';
       case 'base64':
         headers['profile-title'] = 'Fake Provider (Base64)';
         encoding = query['encoding']?.toLowerCase() ?? 'base64';
@@ -942,7 +950,7 @@ class FakeProviderServer {
       inMilliseconds: inMilliseconds,
     );
 
-    final links = fixtureSet.links;
+    final links = scenario == 'live' ? _liveLinks : fixtureSet.links;
     if (useHashMetadata) {
       final expire = now.add(const Duration(days: 30));
       final metadataLines = [

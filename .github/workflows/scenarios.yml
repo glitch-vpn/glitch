@@ -1,0 +1,164 @@
+name: Scenarios
+
+# The scenarios of integration_test/ on a real session, by hand or on a pull
+# request that carries the label `scenarios`. `main` does not require them.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize]
+  push:
+    branches: [end-to-end-tests]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scenarios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.44.6'
+
+jobs:
+  android:
+    name: Android
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'scenarios')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SYSTEM_IMAGE: system-images;android-34;default;x86_64
+      # Without it avdmanager writes and the emulator reads two different folders here.
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+      PATROL_ANALYTICS_ENABLED: 'false'
+    steps:
+      # The build and the emulator's disk need more than the runner has left.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: The verbs stay short
+        run: |
+          lines=$(tail -q -n +5 integration_test/support/*.dart | wc -l)
+          test "$lines" -le 300 || { echo "::error::integration_test/support holds $lines lines, 300 at most"; exit 1; }
+
+      - name: Install the emulator and the NDK
+        run: |
+          NDK_VERSION=$(sed -n 's/^ *ndkVersion = "\(.*\)"/\1/p' android/app/build.gradle.kts)
+          test -n "$NDK_VERSION"
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}" emulator platform-tools "$SYSTEM_IMAGE" > /dev/null
+          echo "${ANDROID_HOME}/platform-tools" >> "$GITHUB_PATH"
+
+      # It starts while the app builds.
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "${ANDROID_HOME}/cmdline-tools/latest/bin/avdmanager" create avd --name scenarios --package "$SYSTEM_IMAGE" --device pixel_6
+          nohup "${ANDROID_HOME}/emulator/emulator" -avd scenarios -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -no-metrics -memory 3072 -cores 2 > emulator.log 2>&1 &
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Restore Gradle's downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-scenarios-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/*', 'pubspec.lock') }}
+          restore-keys: gradle-scenarios-
+
+      # patrol_cli goes with the version of patrol in pubspec.yaml.
+      - name: Get the packages
+        run: |
+          flutter pub get
+          dart pub global activate patrol_cli 4.10.0
+
+      # The emulator's ABI alone.
+      - name: Build
+        run: |
+          mkdir -p ~/.gradle
+          echo 'target-platform=android-x64' >> ~/.gradle/gradle.properties
+          dart pub global run patrol_cli:main build android
+
+      - name: Wait for the emulator
+        run: |
+          timeout 120 adb wait-for-device
+          timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 1; done'
+          adb logcat -G 8M
+
+      - name: Run the scenarios
+        timeout-minutes: 8
+        run: dart pub global run patrol_cli:main test --show-flutter-logs
+
+      - name: Keep the device's log
+        if: failure() || cancelled()
+        run: |
+          mkdir -p failure
+          cp emulator.log failure/
+          timeout 60 adb logcat -d > failure/logcat.txt || true
+          timeout 30 adb exec-out screencap -p > failure/last-screen.png || true
+          cp -r integration_test/screenshots failure/ 2>/dev/null || true
+          cp -r build/app/reports/androidTests failure/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() || cancelled()
+        with:
+          name: android-failure
+          path: failure/
+
+  windows:
+    name: Windows
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'scenarios')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get the packages
+        run: flutter pub get
+
+      - name: Build
+        run: flutter build windows --debug --target integration_test/first_connect_test.dart
+
+      # One file a command: Flutter's tool cannot start the second of a folder on Windows.
+      - name: Run the scenarios
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          failed=0
+          for file in integration_test/*_test.dart; do
+            flutter test "$file" -d windows --no-pub --dart-define="SCENARIO_PICTURES=$RUNNER_TEMP/failure" || failed=1
+          done
+          exit $failed
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: windows-failure
+          path: ${{ runner.temp }}\failure
+          if-no-files-found: ignore

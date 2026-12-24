@@ -75,6 +75,17 @@ dev_dependencies:
   icon_font_generator: ^4.1.0
   glob: ^2.1.3
   marionette_flutter: ^0.7.0
+  integration_test:
+    sdk: flutter
+  # patrol_cli in .github/workflows/scenarios.yml is the release that goes with it.
+  patrol: 4.12.0
+patrol:
+  app_name: Glitch
+  flavor: github
+  test_directory: integration_test
+  screenshot_on_failure: true
+  android:
+    package_name: io.github.glitchvpn.glitch.debug
 flutter:
   uses-material-design: true
   default-flavor: github
