@@ -11,6 +11,9 @@ class RecordingUrlLauncher extends UrlLauncherPlatform
     with MockPlatformInterfaceMixin {
   final launched = <String>[];
 
+  /// Whether a browser is there to take an address.
+  bool opens = true;
+
   void install() {
     UrlLauncherPlatform.instance = this;
   }
@@ -24,6 +27,6 @@ class RecordingUrlLauncher extends UrlLauncherPlatform
   @override
   Future<bool> launchUrl(String url, LaunchOptions options) async {
     launched.add(url);
-    return true;
+    return opens;
   }
 }

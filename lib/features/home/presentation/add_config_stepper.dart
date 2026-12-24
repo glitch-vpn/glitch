@@ -19,12 +19,18 @@ import '../../../core/ui/glitch_panel_body_budget.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../core/ui/remote_controls.dart';
 import '../../../core/l10n/failure_text.dart';
+import '../../../core/l10n/no_servers_text.dart';
+import '../../../core/time/clock.dart';
+import '../../../core/ui/link_warning.dart';
+import '../../../core/ui/notice_text.dart';
+import '../../../core/utils/open_url.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/net/response_policy.dart';
+import '../../../data/net/no_servers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
+import '../application/no_servers_step.dart';
 import '../application/send_to_tv_flow.dart';
 import 'add_config_typing.dart';
 import 'link_confirm.dart';
@@ -37,8 +43,9 @@ import 'supported_formats.dart';
 /// actions are the footer, so a drawer pins them to its bottom and a sheet
 /// keeps them under the body.
 ///
-/// [onDeleteUnfetched] is step 3.1's Delete, which the caller owns because it
-/// closes the container.
+/// [onTryAgain] is step 3.1's and [onPasteLink] that step's and Paste's; the
+/// caller owns them because a refusal closes the container. In a drawer that step's buttons stand with
+/// its words under the field: the drawer's foot is a window away from them.
 ///
 /// [fillSheet] holds a phone's sheet at K7's height from one step to the
 /// next; a drawer fills its own height.
@@ -46,7 +53,8 @@ GlitchPanelContent addConfigStepperContent(
   BuildContext context,
   AddConfigFlow flow, {
   required VoidCallback onSubmit,
-  required VoidCallback onDeleteUnfetched,
+  required VoidCallback onTryAgain,
+  required VoidCallback onPasteLink,
   bool fillSheet = false,
 }) {
   final step = flow.step;
@@ -59,7 +67,8 @@ GlitchPanelContent addConfigStepperContent(
     final footer = AddConfigStepperActions(
       flow: flow,
       onSubmit: onSubmit,
-      onDeleteUnfetched: onDeleteUnfetched,
+      onTryAgain: onTryAgain,
+      onPasteLink: onPasteLink,
       onClose: () => closeGlitchPanel(context),
     );
     if (sendToTv.phase == SendToTvPhase.choose &&
@@ -124,7 +133,11 @@ GlitchPanelContent addConfigStepperContent(
       title: context.t.deviceLink.sendToTv,
       onBack: flow.leaveSendToTv,
       bodyKey: sendToTv.phase,
-      body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
+      body: AddConfigStepperBody(
+        flow: flow,
+        onPasteLink: onPasteLink,
+        fillSheet: fillSheet,
+      ),
       footer: footer,
     );
   }
@@ -136,19 +149,28 @@ GlitchPanelContent addConfigStepperContent(
   final actions = AddConfigStepperActions(
     flow: flow,
     onSubmit: onSubmit,
-    onDeleteUnfetched: onDeleteUnfetched,
+    onTryAgain: onTryAgain,
+    onPasteLink: onPasteLink,
     onClose: () => closeGlitchPanel(context),
   );
+  final actionsUnderField = !fillSheet && step == AddConfigStep.noServers;
   return GlitchPanelContent(
     title:
-        step == AddConfigStep.added
+        step != AddConfigStep.added
+            ? translations.title
+            : flow.addedIsNew
             ? translations.addedTitle
-            : translations.title,
+            : context.t.subscriptionDetails.title,
     icon: context.tokens.icons.vpnLock,
     bodyKey: step == AddConfigStep.added || step == AddConfigStep.linkConfirm,
-    body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
-    footer: actions,
-    footerWhenShort: actions,
+    body: AddConfigStepperBody(
+      flow: flow,
+      onPasteLink: onPasteLink,
+      fillSheet: fillSheet,
+      actionsUnderField: actionsUnderField ? actions : null,
+    ),
+    footer: actionsUnderField ? null : actions,
+    footerWhenShort: actionsUnderField ? null : actions,
   );
 }
 
@@ -175,8 +197,10 @@ Widget _wrapForRemote(
 class AddConfigStepperBody extends StatelessWidget {
   const AddConfigStepperBody({
     required this.flow,
+    this.onPasteLink,
     this.fillSheet = false,
     this.showPaste = true,
+    this.actionsUnderField,
     this.remote,
     super.key,
   });
@@ -193,10 +217,17 @@ class AddConfigStepperBody extends StatelessWidget {
       sheetHeight - sheetActionsGap - actionsHeight;
 
   final AddConfigFlow flow;
+
+  /// Paste's press; null where [showPaste] is false.
+  final VoidCallback? onPasteLink;
   final bool fillSheet;
 
   /// False where there is no clipboard to take from (the television).
   final bool showPaste;
+
+  /// Step 3.1's buttons where they stand under its words; null leaves them to
+  /// the container's footer.
+  final Widget? actionsUnderField;
 
   /// What a remote stands on the stepper with. Where it is given, «Supported
   /// formats» is drawn but the D-pad goes from the config text to the action.
@@ -219,6 +250,11 @@ class AddConfigStepperBody extends StatelessWidget {
       constraints: BoxConstraints(minHeight: minHeight * metrics.scale),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        // A sheet keeps step 3.1's words at its foot, where the loader was.
+        mainAxisAlignment:
+            step == AddConfigStep.noServers
+                ? MainAxisAlignment.spaceBetween
+                : MainAxisAlignment.start,
         children: [
           if (flow.sendToTv case final sendToTv?)
             SendToTvBody(flow: sendToTv)
@@ -231,7 +267,7 @@ class AddConfigStepperBody extends StatelessWidget {
               providerId: flow.added!.providerId,
               showServers: false,
             ),
-          ] else
+          ] else ...[
             // The field takes what the container leaves; Paste and the formats
             // keep their place under it (K7).
             LayoutBuilder(
@@ -250,14 +286,21 @@ class AddConfigStepperBody extends StatelessWidget {
                     fixed: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SizedBox(height: metrics.spacingMd),
-                        if (showPaste) ...[
-                          _PasteRow(flow: flow),
+                        // Paste link is that reason's step, and two would paste.
+                        if (showPaste &&
+                            flow.noServers?.reason !=
+                                NoServersReason.refused) ...[
                           SizedBox(height: metrics.spacingMd),
+                          _PasteRow(flow: flow, onPaste: onPasteLink),
                         ],
-                        if (flow.fieldLocked)
-                          const _FetchingKind()
-                        else
+                        if (step != AddConfigStep.noServers)
+                          SizedBox(height: metrics.spacingMd),
+                        // Not over one that has brought nothing: «valid»
+                        // would say the opposite of what it came to.
+                        if (step == AddConfigStep.fetching) ...[
+                          if (flow.storedProviderId == null)
+                            const _FetchingKind(),
+                        ] else if (step != AddConfigStep.noServers)
                           ExcludeFocus(
                             excluding: remote != null,
                             child: SupportedFormats(
@@ -275,6 +318,22 @@ class AddConfigStepperBody extends StatelessWidget {
                     ),
                   ),
             ),
+            if (step == AddConfigStep.noServers)
+              Padding(
+                padding: EdgeInsets.only(
+                  top:
+                      actionsUnderField == null
+                          ? metrics.spacingSm
+                          : metrics.spacingLg,
+                ),
+                child: _NoServersWords(flow: flow),
+              ),
+            if (actionsUnderField case final actions?)
+              Padding(
+                padding: EdgeInsets.only(top: metrics.spacingSm),
+                child: actions,
+              ),
+          ],
         ],
       ),
     );
@@ -315,13 +374,15 @@ class AddConfigField extends StatelessWidget {
     final step = flow.step;
 
     final (tone, message) = switch ((step, flow.fieldError)) {
-      (_, AddConfigFieldError.unreadable || AddConfigFieldError.several) => (
+      (_, final error?) => (
         GlitchFieldTone.error,
-        translations.unsupportedFormat,
-      ),
-      (_, AddConfigFieldError.encrypted) => (
-        GlitchFieldTone.error,
-        translations.cryptUnsupported,
+        switch (error) {
+          AddConfigFieldError.unreadable => translations.noLinkOrConfig,
+          AddConfigFieldError.several => translations.oneLinkOnly,
+          AddConfigFieldError.encrypted => translations.appLinks(
+            app: flow.encryptedFor!,
+          ),
+        },
       ),
       (AddConfigStep.warnedLink, _) => (
         GlitchFieldTone.warning,
@@ -330,6 +391,9 @@ class AddConfigField extends StatelessWidget {
       _ => (GlitchFieldTone.none, null),
     };
 
+    final enabled =
+        !flow.fieldLocked &&
+        (remote == null || step != AddConfigStep.noServers);
     final field = GlitchField.configEditor(
       controller: flow.input,
       semanticLabel: context.t.serverSelection.shareRows.config,
@@ -337,14 +401,14 @@ class AddConfigField extends StatelessWidget {
       tone: tone,
       message: message,
       messageLine: message != null,
-      enabled: !flow.fieldLocked,
+      enabled: enabled,
       readOnly: remote != null,
     );
     if (remote case final remote?) {
       return remote.stop(
         label: translations.tvFieldPlaceholder,
         radius: context.tokens.metrics.roundControl,
-        enabled: !flow.fieldLocked,
+        enabled: enabled,
         onSelect: () => unawaited(typeIntoAddConfig(context, flow, remote)),
         builder: (focused) => field,
       );
@@ -479,13 +543,14 @@ class _Fact extends StatelessWidget {
 }
 
 /// The stepper's actions: Add while the text reads, the fetch's own line and
-/// a loading button while it runs, Delete and Keep once it failed, Done once
-/// the summary shows.
+/// a loading button while it runs, the way on from no servers, Done once the
+/// summary shows.
 class AddConfigStepperActions extends StatelessWidget {
   const AddConfigStepperActions({
     required this.flow,
     required this.onSubmit,
-    required this.onDeleteUnfetched,
+    required this.onTryAgain,
+    required this.onPasteLink,
     required this.onClose,
     this.remote,
     super.key,
@@ -495,15 +560,8 @@ class AddConfigStepperActions extends StatelessWidget {
   /// `spacing-xs` to the button.
   static const fetchingLineHeight = 24.0;
 
-  /// `spacing-xs` and `spacing-2xs`, as the metrics hold them unscaled.
+  /// `spacing-xs`, as the metrics hold it unscaled.
   static const actionsSpacing = 8.0;
-  static const failureLineSpacing = 4.0;
-
-  /// Step 3.1's title, reason and note take the `title`, `body-s` and `body`
-  /// line heights, `spacing-2xs` apart, inside `spacing-xs` above and below;
-  /// the buttons sit `spacing-xs` under it.
-  static const failureTextHeight =
-      24.0 + 16 + 20 + 2 * failureLineSpacing + 2 * actionsSpacing;
 
   /// The height the actions take for [step] with the buttons [density] draws,
   /// in the page's unscaled pixels.
@@ -512,17 +570,16 @@ class AddConfigStepperActions extends StatelessWidget {
     return switch (step) {
       AddConfigStep.fetching =>
         fetchingLineHeight + 3 * actionsSpacing + buttonHeight,
-      AddConfigStep.fetchFailed =>
-        failureTextHeight + actionsSpacing + buttonHeight,
       _ => buttonHeight,
     };
   }
 
   final AddConfigFlow flow;
   final VoidCallback onSubmit;
-  final VoidCallback onDeleteUnfetched;
+  final VoidCallback onTryAgain;
+  final VoidCallback onPasteLink;
 
-  /// Step 3.1's Keep and the summary's Done: the container is closed.
+  /// Step 3.1's Later and the summary's Done: the container is closed.
   final VoidCallback onClose;
 
   /// Makes each button the D-pad can reach a stop; null leaves them as they are.
@@ -567,10 +624,11 @@ class AddConfigStepperActions extends StatelessWidget {
           ),
         ],
       ),
-      AddConfigStep.fetchFailed => _FetchFailedActions(
-        failure: flow.fetchFailure!,
-        onDelete: onDeleteUnfetched,
-        onKeep: onClose,
+      AddConfigStep.noServers => _NoServersActions(
+        flow: flow,
+        onTryAgain: onTryAgain,
+        onPasteLink: onPasteLink,
+        onLater: onClose,
         remote: remote,
       ),
       AddConfigStep.added => _wrapForRemote(
@@ -605,11 +663,12 @@ class AddConfigStepperActions extends StatelessWidget {
 
 /// K7's input row: Paste, and on the phone QR beside it, which opens the one
 /// scanner a step deeper (AM34) and takes Paste out to its width. Both stand
-/// disabled while the field is locked.
+/// disabled while the fetch runs.
 class _PasteRow extends StatelessWidget {
-  const _PasteRow({required this.flow});
+  const _PasteRow({required this.flow, required this.onPaste});
 
   final AddConfigFlow flow;
+  final VoidCallback? onPaste;
 
   @override
   Widget build(BuildContext context) {
@@ -618,7 +677,7 @@ class _PasteRow extends StatelessWidget {
       label: context.t.accessibility.paste,
       icon: tokens.icons.paste,
       block: flow.offersScan,
-      onPressed: flow.fieldLocked ? null : flow.paste,
+      onPressed: flow.inputLocked ? null : onPaste,
     );
     if (!flow.offersScan) {
       return Align(alignment: Alignment.centerLeft, child: paste);
@@ -630,91 +689,226 @@ class _PasteRow extends StatelessWidget {
         GlitchButton.secondaryIcon(
           icon: tokens.icons.scanQr,
           semanticLabel: context.t.accessibility.scanQr,
-          onPressed: flow.fieldLocked ? null : flow.openScanner,
+          onPressed: flow.inputLocked ? null : flow.openScanner,
         ),
       ],
     );
   }
 }
 
-/// Step 3.1: what the first fetch came to, and the two ways out.
-class _FetchFailedActions extends StatelessWidget {
-  const _FetchFailedActions({
-    required this.failure,
-    required this.onDelete,
-    required this.onKeep,
+/// Step 3.1's buttons: Later, which closes over a subscription that is stored,
+/// and the one step that works from the reason. A link that is not stored has
+/// no Later, since closing would drop it.
+class _NoServersActions extends ConsumerWidget {
+  const _NoServersActions({
+    required this.flow,
+    required this.onTryAgain,
+    required this.onPasteLink,
+    required this.onLater,
     required this.remote,
   });
 
-  final FetchFailure failure;
-  final VoidCallback onDelete;
-  final VoidCallback onKeep;
+  final AddConfigFlow flow;
+  final VoidCallback onTryAgain;
+  final VoidCallback onPasteLink;
+  final VoidCallback onLater;
   final RemoteControls? remote;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final metrics = tokens.metrics;
-    final translations = context.t.addConfig.failure;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final icons = context.tokens.icons;
+    final t = context.t;
+    final reason = flow.noServers?.reason;
+    // A television has neither a browser nor a clipboard.
+    final step =
+        reason == null || remote != null
+            ? const FetchAgain()
+            : noServersStepFor(
+              reason,
+              ref.watch(subscriptionsProvider).value?[flow.storedProviderId],
+              unopened: flow.unopenedPages,
+            );
+    final (icon, label, onPressed) = switch (step) {
+      FetchAgain() => (icons.refresh, t.appUpdate.tryAgain, onTryAgain),
+      PasteAnotherLink() => (
+        icons.paste,
+        t.subscription.pasteLink,
+        onPasteLink,
+      ),
+      OpenProviderPage(:final page, :final address) => (
+        switch (page) {
+          ProviderPage.account || ProviderPage.renew => icons.account,
+          ProviderPage.support => icons.support,
+        },
+        switch (page) {
+          ProviderPage.account => t.serverSelection.account,
+          ProviderPage.renew => t.serverSelection.renew,
+          ProviderPage.support => t.serverSelection.support,
+        },
+        () => unawaited(_openPage(flow, address)),
+      ),
+    };
 
-    final buttons = GlitchButtonPair(
+    final loading = flow.appIsTrying;
+    final action = _wrapForRemote(
+      context,
+      remote,
+      label,
+      loading ? null : onPressed,
+      GlitchButton.secondary(
+        label: label,
+        icon: icon,
+        block: true,
+        loading: loading,
+        onPressed: loading ? null : onPressed,
+      ),
+      loading: loading,
+    );
+    if (!flow.linkIsStored) return action;
+
+    final buttons = GlitchButtonPair.hugging(
       leading: _wrapForRemote(
         context,
         remote,
-        context.t.home.delete,
-        onDelete,
+        t.appUpdate.later,
+        onLater,
         GlitchButton.secondary(
-          label: context.t.home.delete,
-          icon: tokens.icons.delete,
+          label: t.appUpdate.later,
           block: true,
-          onPressed: onDelete,
+          onPressed: onLater,
         ),
         autofocus: false,
       ),
-      trailing: _wrapForRemote(
-        context,
-        remote,
-        translations.keep,
-        onKeep,
-        GlitchButton.secondary(
-          label: translations.keep,
-          icon: tokens.icons.check,
-          block: true,
-          onPressed: onKeep,
-        ),
-      ),
+      trailing: action,
+    );
+    return remote?.sideways(buttons) ?? buttons;
+  }
+}
+
+/// Hands [address] to the browser. The stepper tries again when the person is
+/// back, since what the page settled is why they went.
+Future<void> _openPage(AddConfigFlow flow, String address) async {
+  // The app can be back before the launch answers.
+  flow.leaveForPage();
+  if (!await openExternalUrl(address)) flow.pageDidNotOpen(address);
+}
+
+/// Step 3.1's words: the fact, another beside it where there is one, and what
+/// the provider said. They come into view as they appear, so on a short sheet it
+/// opens on them, with the field a scroll up (AM44).
+class _NoServersWords extends ConsumerStatefulWidget {
+  const _NoServersWords({required this.flow});
+
+  final AddConfigFlow flow;
+
+  @override
+  ConsumerState<_NoServersWords> createState() => _NoServersWordsState();
+}
+
+class _NoServersWordsState extends ConsumerState<_NoServersWords> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || MediaQuery.viewInsetsOf(context).bottom > 0) return;
+      unawaited(Scrollable.ensureVisible(context));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final flow = widget.flow;
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+    final t = context.t;
+
+    final noServers = flow.noServers;
+    final words =
+        noServers == null
+            ? (title: t.subscription.noServers.killSwitch, detail: null)
+            : noServersWords(
+              t,
+              noServers,
+              subscription:
+                  ref.watch(subscriptionsProvider).value?[flow
+                      .storedProviderId],
+              now: ref.watch(currentMomentProvider),
+            );
+    final providerText = noServers?.providerText;
+
+    // Where the stepper does not fit at this text size, the fact and the
+    // buttons take the room the technical reason would (AM44).
+    final budget = GlitchPanelBodyBudget.maybeOf(context);
+    final short =
+        budget != null &&
+        budget <
+            MediaQuery.textScalerOf(
+              context,
+            ).scale(AddConfigStepperBody.sheetHeight * metrics.scale);
+    final detail =
+        short && noServers?.reason == NoServersReason.unreachable
+            ? null
+            : words.detail;
+
+    // The room of what stands under the title is kept while the app tries, so
+    // nothing moves.
+    Widget heldWhileTrying(Widget child) => Visibility(
+      visible: !flow.appIsTrying,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: child,
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: metrics.spacingXs,
+      spacing: metrics.spacingSm,
       children: [
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
+        Semantics(
+          liveRegion: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: metrics.spacing2xs,
             children: [
               Text(
-                translations.title,
+                flow.appIsTrying ? t.addConfig.fetching : words.title,
                 style: tokens.typography.title.copyWith(color: colors.fg),
               ),
-              Text(
-                failure.localized(context.t),
-                style: tokens.typography.bodyS.copyWith(color: colors.dangerFg),
-              ),
-              Text(
-                translations.retriedHourly,
-                style: tokens.typography.body.copyWith(color: colors.mutedFg),
-              ),
+              if (detail != null)
+                heldWhileTrying(
+                  Text(
+                    detail,
+                    style: tokens.typography.bodyS.copyWith(
+                      color: colors.mutedFg,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
-        switch (remote) {
-          final remote? => remote.sideways(buttons),
-          null => buttons,
-        },
+        if (providerText != null)
+          heldWhileTrying(
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surface2,
+                borderRadius: BorderRadius.circular(metrics.roundCard),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(metrics.spacingSm),
+                child: NoticeText(
+                  providerText,
+                  color: colors.fg,
+                  onOpenLink:
+                      (address) => showLinkWarning(
+                        context,
+                        address,
+                        open: (address) => _openPage(flow, address),
+                      ),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

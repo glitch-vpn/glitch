@@ -37,6 +37,7 @@ import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
+import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/routing_link_import.dart';
@@ -50,7 +51,9 @@ import 'package:glitch/data/vpn/session_geo.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/no_servers_step.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnEngine, VpnSessionKind;
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
@@ -6019,7 +6022,12 @@ void main() {
 
       expect(first, isA<FirstFetchFailed>());
       expect(second, isA<FirstFetchLanded>());
-      expect(third, isA<FirstFetchLanded>());
+      expect(
+        third,
+        isA<FirstFetchFailed>(),
+        reason: 'the address answered 404',
+      );
+      expect(await notifier.arrivedSubscription(created.single), isNull);
       expect(created, [(first as FirstFetchFailed).providerId]);
       expect(transport.calls, hasLength(3));
       expect(
@@ -6083,6 +6091,90 @@ void main() {
         await notifier.arrivedSubscription(landed.added.providerId),
         isNull,
       );
+    });
+
+    for (final (status, reason) in [
+      (403, NoServersReason.refused),
+      (304, NoServersReason.empty),
+    ]) {
+      test('a link answered $status after the old address brought servers is a '
+          'subscription of its own, and no success', () async {
+        final other = overTransport(
+          FakeSubscriptionTransport([
+            fetchResponse(404),
+            fetchResponse(200, body: oneServerLink),
+            fetchResponse(status),
+          ]),
+        );
+        final notifier = other.read(homeControllerProvider.notifier);
+        const old = 'https://panel.example.com/old';
+        final waiting =
+            valueOf(await notifier.addSubscription(old)) as FirstFetchFailed;
+        await notifier.refreshSubscription(waiting.providerId);
+
+        final created = <int>[];
+        final replaced =
+            valueOf(
+                  await notifier.replaceSubscriptionLink(
+                    waiting.providerId,
+                    'https://panel.example.com/new',
+                    onCreated: created.add,
+                  ),
+                )
+                as FirstFetchFailed;
+
+        expect(replaced.noServers.reason, reason);
+        expect(created, [replaced.providerId]);
+        expect(replaced.providerId, isNot(waiting.providerId));
+        expect(await notifier.arrivedSubscription(replaced.providerId), isNull);
+        final subscriptions = other.read(subscriptionRepositoryProvider);
+        expect(await subscriptions.subscriptionUrl(waiting.providerId), old);
+        expect(
+          (await notifier.arrivedSubscription(waiting.providerId))?.serverCount,
+          1,
+        );
+      });
+    }
+
+    test('a new link that fails offers no page the old one named', () async {
+      const account = 'https://panel.example.com/account';
+      final other = overTransport(
+        FakeSubscriptionTransport([
+          fetchResponse(402, headers: const {'profile-web-page-url': account}),
+          fetchResponse(402),
+        ]),
+      );
+      final notifier = other.read(homeControllerProvider.notifier);
+      final flow = AddConfigFlow(
+        addSubscription: notifier.addSubscription,
+        replaceSubscriptionLink: notifier.replaceSubscriptionLink,
+        deleteSubscription: notifier.deleteProvider,
+        addConfigs: notifier.addConfigs,
+        readLink: (text) async => ImportedSubscription(text),
+      );
+      addTearDown(flow.dispose);
+      Future<NoServersStep> stepAfterAdding(String url) async {
+        flow.input.text = url;
+        await pumpEventQueue();
+        await flow.submit();
+        final rows =
+            await other.read(subscriptionRepositoryProvider).watchAll().first;
+        return noServersStepFor(
+          flow.noServers!.reason,
+          rows.singleWhere((row) => row.providerId == flow.storedProviderId),
+        );
+      }
+
+      expect(
+        await stepAfterAdding('https://panel.example.com/old'),
+        isA<OpenProviderPage>().having((step) => step.address, 'page', account),
+      );
+      final storedId = flow.storedProviderId;
+      expect(
+        await stepAfterAdding('https://panel.example.com/new'),
+        isA<FetchAgain>(),
+      );
+      expect(flow.storedProviderId, storedId);
     });
 
     test('a new link takes the place of a refused one, and one that is stored '

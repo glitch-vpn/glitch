@@ -16,6 +16,8 @@ void main() {
     tester,
   ) async {
     final flow = AddConfigFlow(
+      replaceSubscriptionLink:
+          (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
       addSubscription:
           (url, {onCreated, cancelled}) => throw UnimplementedError(),
       deleteSubscription: (providerId) => throw UnimplementedError(),
@@ -29,7 +31,8 @@ void main() {
       AddConfigStepperActions(
         flow: flow,
         onSubmit: () {},
-        onDeleteUnfetched: () {},
+        onTryAgain: () {},
+        onPasteLink: () {},
         onClose: () {},
         remote: remote,
       ),

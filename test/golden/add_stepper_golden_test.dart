@@ -33,7 +33,10 @@ import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/fake_link_opener.dart';
 import '../support/fake_qr_scanner.dart';
+import '../support/fixtures.dart';
+import '../support/no_servers_store.dart';
 import '../support/pump_screen.dart';
+import '../support/small_phone.dart';
 import '../support/subscription_details_fixture.dart';
 
 const _subscriptionLink = 'https://spellbox.io/sub/8f3ac91e2b7dasdpja';
@@ -160,6 +163,10 @@ Future<void> _pumpEmptyHome(
   WidgetTester tester, {
   required ShellMode mode,
   required ThemeVariant variant,
+  Size? size,
+  AppLocale locale = AppLocale.en,
+  NoServersStore? store,
+  Widget? body,
 }) => pumpScreen(
   tester,
   GlitchShell(
@@ -169,11 +176,14 @@ Future<void> _pumpEmptyHome(
     onDragWindow: mode.isDesktopScope ? () {} : null,
     onMinimize: mode.isDesktopScope ? () {} : null,
     onClose: mode.isDesktopScope ? () {} : null,
-    body: _EmptyHome(mode: mode),
+    body: body ?? _EmptyHome(mode: mode),
   ),
   mode: mode,
   variant: variant,
+  size: size,
+  locale: locale,
   overrides: [
+    ...?store?.overrides,
     detailsOverride(spellboxDetails()),
     configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
   ],
@@ -204,7 +214,7 @@ Future<void> _expect(WidgetTester tester, String name) async {
   );
 }
 
-enum _Frame { step1, step22, step3, step31, step4, closing, closingFailed }
+enum _Frame { step1, step22, step3, step4, closing }
 
 /// Opens the stepper over the empty home and drives it to [frame].
 Future<void> _drive(
@@ -216,7 +226,12 @@ Future<void> _drive(
   final fetching = Completer<Result<FirstFetch, RepositoryFailure>>();
   final host = tester.element(find.byKey(_hostBodyKey));
   final flow = AddConfigFlow(
-    addSubscription: (_, {onCreated, cancelled}) => fetching.future,
+    replaceSubscriptionLink:
+        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+    addSubscription: (_, {onCreated, cancelled}) {
+      onCreated?.call(_summary.providerId);
+      return fetching.future;
+    },
     deleteSubscription: (_) async => const Ok(null),
     addConfigs: _storeNothing,
     readLink: _readLink,
@@ -246,30 +261,107 @@ Future<void> _drive(
   await _pumpSteps(tester);
   if (frame == _Frame.step3) return;
 
-  if (frame == _Frame.step31 || frame == _Frame.closingFailed) {
-    fetching.complete(
-      const Ok(
-        FirstFetchFailed(
-          1,
-          NoServers(
-            NoServersReason.providerDown,
-            failure: FetchFailure(
-              FetchFailureKind.serverUnavailable,
-              status: 503,
-            ),
-          ),
-        ),
-      ),
-    );
-    await _pumpSteps(tester);
-    if (frame == _Frame.closingFailed) {
-      await tester.binding.handlePopRoute();
-      await _pumpSteps(tester);
-    }
-    return;
-  }
-
   fetching.complete(Ok(FirstFetchLanded(_summary)));
+  await _pumpSteps(tester);
+}
+
+/// What the provider of the design's frames answered, one entry a reason.
+const _noServers = {
+  'offline': NoServers(NoServersReason.offline),
+  'unreachable': NoServers(
+    NoServersReason.unreachable,
+    failure: FetchFailure(FetchFailureKind.timeout),
+  ),
+  'devices': NoServers(
+    NoServersReason.deviceLimit,
+    providerText:
+        'Device limit reached: 3 of 3. Remove a device in the bot, then '
+        'update the subscription.',
+  ),
+  'refused': NoServers(
+    NoServersReason.refused,
+    failure: FetchFailure(FetchFailureKind.rejected, status: 403),
+  ),
+  'unreadable': NoServers(
+    NoServersReason.unreadable,
+    unreadCount: 3,
+    unreadKinds: ['ssr'],
+  ),
+};
+
+/// Step 3.1 over [noServers], or over the kill switch where it is null.
+Future<void> _driveNoServers(
+  WidgetTester tester, {
+  required ShellMode mode,
+  required ThemeVariant variant,
+  required NoServers? noServers,
+  Size? size,
+  AppLocale locale = AppLocale.en,
+}) async {
+  await _pumpEmptyHome(
+    tester,
+    mode: mode,
+    variant: variant,
+    size: size,
+    locale: locale,
+    // The empty home is not drawn for a phone this small.
+    body: size == null ? null : const SizedBox.expand(key: _hostBodyKey),
+    store: NoServersStore(
+      subscriptionWithProvider(
+        subscriptionHost: 'spellbox.io',
+        webPageUrl: 'https://spellbox.io/account',
+        supportUrl: 'https://t.me/spellbox_support',
+        noServers: noServers,
+      ),
+    ),
+  );
+  final host = tester.element(find.byKey(_hostBodyKey));
+  final flow = AddConfigFlow(
+    replaceSubscriptionLink:
+        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+    addSubscription:
+        (_, {onCreated, cancelled}) async =>
+            noServers == null
+                ? const Err(KillSwitchHolding())
+                : Ok(FirstFetchFailed(1, noServers)),
+    deleteSubscription: (_) async => const Ok(null),
+    addConfigs: _storeNothing,
+    readLink: _readLink,
+    scanner: _scannerFor(host),
+    scanHost: QrScanHost(),
+  );
+  unawaited(showAddConfigPanel(host, flow: flow));
+  await _pumpSteps(tester);
+  await tester.enterText(find.byType(TextField), _subscriptionLink);
+  await _pumpSteps(tester);
+  unawaited(flow.submit());
+  await _pumpSteps(tester);
+  await _pumpSteps(tester);
+}
+
+/// Step 1 over [text], which it cannot take.
+Future<void> _driveUnreadable(
+  WidgetTester tester, {
+  required ThemeVariant variant,
+  required String text,
+  required ImportedLink link,
+}) async {
+  await _pumpEmptyHome(tester, mode: ShellMode.mobile, variant: variant);
+  final host = tester.element(find.byKey(_hostBodyKey));
+  final flow = AddConfigFlow(
+    replaceSubscriptionLink:
+        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+    addSubscription:
+        (_, {onCreated, cancelled}) => fail('no subscription is added'),
+    deleteSubscription: (_) async => const Ok(null),
+    addConfigs: _storeNothing,
+    readLink: (_) async => link,
+    scanner: _scannerFor(host),
+    scanHost: QrScanHost(),
+  );
+  unawaited(showAddConfigPanel(host, flow: flow));
+  await _pumpSteps(tester);
+  await tester.enterText(find.byType(TextField), text);
   await _pumpSteps(tester);
 }
 
@@ -319,7 +411,12 @@ Future<void> _driveIncoming(
   final fetching = Completer<Result<FirstFetch, RepositoryFailure>>();
   final host = tester.element(find.byKey(_hostBodyKey));
   final flow = AddConfigFlow(
-    addSubscription: (_, {onCreated, cancelled}) => fetching.future,
+    replaceSubscriptionLink:
+        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+    addSubscription: (_, {onCreated, cancelled}) {
+      onCreated?.call(_summary.providerId);
+      return fetching.future;
+    },
     deleteSubscription: (_) async => const Ok(null),
     addConfigs: _storeNothing,
     readLink: _readLink,
@@ -346,8 +443,6 @@ void main() {
           'mobile': ShellMode.mobile,
         }.entries) {
       final prefix = shell.key == 'simple' ? 'as' : 'am';
-      final failedId = shell.key == 'simple' ? 'as13' : 'am15';
-      final closingFailedId = shell.key == 'simple' ? 'as16' : 'am18';
 
       group('${shell.key} ${variant.key}', () {
         Future<void> pump(WidgetTester tester) =>
@@ -405,27 +500,6 @@ void main() {
           await _drive(tester, _Frame.step3);
           await _expect(tester, '${prefix}5_${variant.key}');
         });
-
-        // Design golden: AS13 goldens/add_stepper_as13
-        // Design golden: AM15 goldens/add_stepper_am15
-        testWidgets('${failedId.toUpperCase()} the first fetch failed', (
-          tester,
-        ) async {
-          await pump(tester);
-          await _drive(tester, _Frame.step31);
-          await _expect(tester, '${failedId}_${variant.key}');
-        });
-
-        testWidgets(
-          // Design golden: AS16 goldens/add_stepper_as16
-          // Design golden: AM18 goldens/add_stepper_am18
-          '${closingFailedId.toUpperCase()} closing the failed fetch',
-          (tester) async {
-            await pump(tester);
-            await _drive(tester, _Frame.closingFailed);
-            await _expect(tester, '${closingFailedId}_${variant.key}');
-          },
-        );
 
         // Design golden: AS6 goldens/add_stepper_as6
         // Design golden: AM6 goldens/add_stepper_am6
@@ -520,15 +594,88 @@ void main() {
     await _expect(tester, 'ap12_dark');
   });
 
-  // Design golden: AP11 goldens/add_stepper_ap11
-  testWidgets('AP11 the first fetch failed', (tester) async {
-    await _pumpEmptyHome(
+  // Step 3.1: why a subscription brought no servers, and the step from there.
+  // Design golden: AM37 goldens/add_stepper_am37
+  // Design golden: AM38 goldens/add_stepper_am38
+  // Design golden: AM39 goldens/add_stepper_am39
+  // Design golden: AM40 goldens/add_stepper_am40
+  // Design golden: AM41 goldens/add_stepper_am41
+  // Design golden: AS28 goldens/add_stepper_as28
+  // Design golden: AS29 goldens/add_stepper_as29
+  // Design golden: AS30 goldens/add_stepper_as30
+  for (final variant in goldenVariants.entries) {
+    for (final (id, mode, reason) in const [
+      ('am37', ShellMode.mobile, 'offline'),
+      ('am38', ShellMode.mobile, 'unreachable'),
+      ('am39', ShellMode.mobile, 'devices'),
+      ('am40', ShellMode.mobile, 'refused'),
+      ('am41', ShellMode.mobile, 'unreadable'),
+      ('as28', ShellMode.desktopSimple, 'unreachable'),
+      ('as29', ShellMode.desktopSimple, 'kill switch'),
+      ('as30', ShellMode.desktopSimple, 'devices'),
+    ]) {
+      testWidgets('${id.toUpperCase()} no servers: $reason, ${variant.key}', (
+        tester,
+      ) async {
+        await _driveNoServers(
+          tester,
+          mode: mode,
+          variant: variant.value,
+          noServers: _noServers[reason],
+        );
+        await _expect(tester, '${id}_${variant.key}');
+      });
+    }
+
+    // Design golden: AM42 goldens/add_stepper_am42
+    testWidgets('AM42 a Happ link, ${variant.key}', (tester) async {
+      await _driveUnreadable(
+        tester,
+        variant: variant.value,
+        text: 'happ://crypt4/kQ7xV2mZr9LbT0uYpW3sEo8aJcNdHf',
+        link: const ImportedEncrypted('Happ'),
+      );
+      await _expect(tester, 'am42_${variant.key}');
+    });
+
+    // Design golden: AM43 goldens/add_stepper_am43
+    testWidgets('AM43 two links, ${variant.key}', (tester) async {
+      const links = [_subscriptionLink, 'https://mugvpn.example/s/4b1c7e90'];
+      await _driveUnreadable(
+        tester,
+        variant: variant.value,
+        text: links.join('\n'),
+        link: const ImportedSeveral(links),
+      );
+      await _expect(tester, 'am43_${variant.key}');
+    });
+  }
+
+  // Design golden: AM44 goldens/add_stepper_am44
+  testWidgets('AM44 no servers on a small phone with large text', (
+    tester,
+  ) async {
+    useSmallPhone(tester);
+    await _driveNoServers(
+      tester,
+      mode: ShellMode.mobile,
+      variant: ThemeVariant.dark,
+      noServers: _noServers['unreachable'],
+      size: smallPhoneSize,
+      locale: AppLocale.de,
+    );
+    await _expect(tester, 'am44_dark');
+  });
+
+  // Design golden: AP17 goldens/add_stepper_ap17
+  testWidgets('AP17 the address does not answer', (tester) async {
+    await _driveNoServers(
       tester,
       mode: ShellMode.desktopAdvanced,
       variant: ThemeVariant.dark,
+      noServers: _noServers['unreachable'],
     );
-    await _drive(tester, _Frame.step31);
-    await _expect(tester, 'ap11_dark');
+    await _expect(tester, 'ap17_dark');
   });
 
   // Step 2.1: an AmneziaWG config pasted. The editor numbers its lines and

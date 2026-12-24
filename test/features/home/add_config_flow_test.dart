@@ -4,11 +4,13 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/qr_scan_flow.dart';
@@ -53,6 +55,8 @@ void main() {
   group('the error under the field', () {
     AddConfigFlow flowReading(ImportedLink Function(String text) read) {
       final flow = AddConfigFlow(
+        replaceSubscriptionLink:
+            (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
         addSubscription:
             (_, {onCreated, cancelled}) async => throw UnimplementedError(),
         deleteSubscription: (_) async => throw UnimplementedError(),
@@ -164,6 +168,8 @@ void main() {
       storedBlobs.clear();
       routed.clear();
       final flow = AddConfigFlow(
+        replaceSubscriptionLink:
+            (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
         addSubscription: (url, {onCreated, cancelled}) async {
           fetchedUrls.add(url);
           if (fetch != null) return fetch();
@@ -460,6 +466,513 @@ void main() {
 
       expect(routed, [profile]);
       expect(flow.step, AddConfigStep.empty);
+    });
+  });
+
+  group('a subscription that brought no servers', () {
+    const link = 'https://sub.example.invalid/api/token123';
+    const other = 'https://sub.example.invalid/api/token456';
+    const none = NoServers(NoServersReason.unreachable);
+    final arrived = AddedSubscription(
+      providerId: 7,
+      name: 'Example VPN',
+      serverCount: 3,
+      trafficTotal: null,
+      refillAt: null,
+      expiresAt: null,
+    );
+    late List<(int, String)> replaced;
+    late List<String> asked;
+
+    /// The next ask is held until this completes.
+    Completer<void>? held;
+    late List<Result<FirstFetch, RepositoryFailure>> answers;
+
+    void clipboardHolds(FutureOr<String?> Function() text) {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        final held = await text();
+        return held == null ? null : {'text': held};
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+    }
+
+    AddConfigFlow newFlow({
+      IncomingConfig? incoming,
+      bool savedBefore = false,
+      PastedLinkReader? readLink,
+    }) {
+      Future<Result<FirstFetch, RepositoryFailure>> answer() async {
+        final answer =
+            answers.isEmpty
+                ? const Ok<FirstFetch, RepositoryFailure>(
+                  FirstFetchFailed(7, none),
+                )
+                : answers.removeAt(0);
+        await held?.future;
+        return answer;
+      }
+
+      final flow = AddConfigFlow(
+        addSubscription: (url, {onCreated, cancelled}) {
+          asked.add(url);
+          if (!savedBefore) onCreated?.call(7);
+          return answer();
+        },
+        replaceSubscriptionLink: (providerId, url, {onCreated, cancelled}) {
+          replaced.add((providerId, url));
+          return answer();
+        },
+        deleteSubscription: (_) async => fail('nothing is deleted'),
+        addConfigs: (_, {wireguardConfigName}) async => fail('no config'),
+        readLink: readLink ?? (text) async => ImportedSubscription(text.trim()),
+        incoming: incoming,
+      );
+      addTearDown(flow.dispose);
+      return flow;
+    }
+
+    Future<AddConfigFlow> failedFlow({bool savedBefore = false}) async {
+      final flow = newFlow(savedBefore: savedBefore);
+      flow.input.text = link;
+      await pumpEventQueue();
+      await flow.submit();
+      expect(flow.step, AddConfigStep.noServers);
+      return flow;
+    }
+
+    setUp(() {
+      replaced = [];
+      asked = [];
+      answers = [];
+      held = null;
+    });
+
+    test('is mended by a scan, which takes the place of its address', () async {
+      final flow = await failedFlow();
+
+      expect(
+        flow.confirmIncoming(
+          const IncomingSubscription(url: other, maskedAddress: 'sub'),
+          replacing: true,
+        ),
+        isTrue,
+      );
+      await flow.submit();
+
+      expect(replaced, [(7, other)]);
+    });
+
+    group('and a link from outside', () {
+      const elsewhere = 'https://other.example.invalid/api/token';
+
+      bool open(AddConfigFlow flow, String url) => flow.confirmIncoming(
+        IncomingSubscription(url: url, maskedAddress: 'sub'),
+        replacing: false,
+      );
+
+      test('of the same provider is pasted over the refused one', () async {
+        final flow = await failedFlow();
+        expect(flow.isInUse, isFalse);
+
+        expect(open(flow, other), isTrue);
+        await pumpEventQueue();
+        expect(flow.step, AddConfigStep.subscription);
+        expect(flow.input.text, other);
+        expect(asked, [link], reason: 'nothing is fetched before Add');
+
+        await flow.submit();
+        expect(replaced, [(7, other)]);
+      });
+
+      test('that is the same one is asked for again', () async {
+        final flow = await failedFlow();
+
+        expect(open(flow, link), isTrue);
+        await pumpEventQueue();
+
+        expect(asked, [link, link]);
+        expect(flow.step, AddConfigStep.noServers);
+      });
+
+      test('is taken while the return from the page tries again, whose answer '
+          'is dropped', () async {
+        final flow = await failedFlow();
+        answers = [Ok(FirstFetchLanded(arrived))];
+        held = Completer();
+        final again = flow.tryAgain();
+        await pumpEventQueue();
+        expect(flow.step, AddConfigStep.fetching);
+
+        expect(open(flow, other), isTrue);
+        await pumpEventQueue();
+        expect(flow.step, AddConfigStep.subscription);
+        final added = flow.submit();
+        await pumpEventQueue();
+        expect(replaced, [(7, other)]);
+
+        held!.complete();
+        await again;
+        await added;
+        expect(flow.added, isNull);
+        expect(flow.step, AddConfigStep.noServers);
+      });
+
+      test('of another provider is confirmed and added on its own', () async {
+        final flow = await failedFlow();
+
+        expect(open(flow, elsewhere), isTrue);
+        expect(flow.step, AddConfigStep.linkConfirm);
+
+        await flow.submit();
+        expect(replaced, isEmpty);
+        expect(asked, [link, elsewhere]);
+      });
+
+      test('that names a server is confirmed, and several fill the '
+          'field', () async {
+        final one = await failedFlow();
+        expect(
+          one.confirmIncoming(
+            incomingLinkFrom('glitch://import/vless://uuid@a.example.com:443#A')
+                as IncomingImport,
+            replacing: false,
+          ),
+          isTrue,
+        );
+        expect(one.step, AddConfigStep.linkConfirm);
+
+        final several = await failedFlow();
+        expect(
+          several.fillIncomingServers('two servers', replacing: false),
+          isTrue,
+        );
+        expect(several.input.text, 'two servers');
+        expect(several.storedProviderId, isNull);
+      });
+
+      test('leaves a link that is not stored alone', () async {
+        final flow = await failedFlow();
+        flow.input.text = other;
+        await pumpEventQueue();
+        answers = [const Err(KillSwitchHolding())];
+        await flow.submit();
+
+        expect(open(flow, elsewhere), isFalse);
+        expect(flow.isInUse, isTrue);
+        expect(flow.input.text, other);
+      });
+    });
+
+    test('saved before keeps its address: another link is an add of its '
+        'own', () async {
+      final flow = await failedFlow(savedBefore: true);
+
+      flow.input.text = other;
+      await pumpEventQueue();
+      await flow.submit();
+
+      expect(replaced, isEmpty);
+      expect(asked, [link, other]);
+    });
+
+    test('is this add\'s no more once its link proved to be a saved '
+        'one\'s', () async {
+      final flow = await failedFlow();
+      answers = [const Ok(FirstFetchFailed(3, none))];
+      flow.input.text = other;
+      await pumpEventQueue();
+      await flow.submit();
+      expect(replaced, [(7, other)]);
+
+      flow.input.text = '${other}00';
+      await pumpEventQueue();
+      await flow.submit();
+      expect(replaced, hasLength(1));
+      expect(asked, [link, '${other}00']);
+    });
+
+    test('empties a masked field for typing when there is nothing to '
+        'paste', () async {
+      clipboardHolds(() => null);
+      answers = [
+        const Ok(FirstFetchFailed(7, NoServers(NoServersReason.refused))),
+      ];
+      final flow = newFlow(
+        incoming: const IncomingSubscription(url: link, maskedAddress: 'sub'),
+      );
+      await flow.submit();
+      expect(flow.fieldLocked, isTrue);
+
+      await flow.pasteLink();
+      expect(flow.input.text, isEmpty);
+      expect(flow.fieldLocked, isFalse);
+      expect(flow.fieldError, AddConfigFieldError.unreadable);
+      expect(flow.noServers, isNull);
+
+      flow.input.text = other;
+      await pumpEventQueue();
+      await flow.submit();
+      expect(replaced, isEmpty);
+      expect(asked, [link, other]);
+    });
+
+    group('stays as it is, and the next Add is an add of its own,', () {
+      test('once the field was emptied', () async {
+        final flow = await failedFlow();
+
+        flow.input.clear();
+        await pumpEventQueue();
+        expect(flow.storedProviderId, isNull);
+        flow.input.text = other;
+        await pumpEventQueue();
+        await flow.submit();
+
+        expect(replaced, isEmpty);
+        expect(asked, [link, other]);
+      });
+
+      test('when the field was emptied and a link came from '
+          'outside', () async {
+        final flow = await failedFlow();
+        flow.input.clear();
+        await pumpEventQueue();
+
+        expect(
+          flow.confirmIncoming(
+            const IncomingSubscription(url: other, maskedAddress: 'sub'),
+            replacing: false,
+          ),
+          isTrue,
+        );
+        await flow.submit();
+
+        expect(replaced, isEmpty);
+        expect(asked, [link, other]);
+      });
+
+      test('when a link of another host stands in the field, and stopping '
+          'that add deletes nothing', () async {
+        const elsewhere = 'https://other.example.invalid/api/token';
+        var asks = 0;
+        final flow = AddConfigFlow(
+          addSubscription: (url, {onCreated, cancelled}) async {
+            if (++asks > 1) return Completer<Never>().future;
+            onCreated?.call(7);
+            return const Ok(FirstFetchFailed(7, none));
+          },
+          replaceSubscriptionLink:
+              (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+          deleteSubscription: (_) async => fail('nothing is deleted'),
+          addConfigs: (_, {wireguardConfigName}) async => fail('no config'),
+          readLink: (text) async => ImportedSubscription(text.trim()),
+        );
+        addTearDown(flow.dispose);
+        flow.input.text = link;
+        await pumpEventQueue();
+        await flow.submit();
+
+        flow.input.text = elsewhere;
+        await pumpEventQueue();
+        unawaited(flow.submit());
+        await pumpEventQueue();
+
+        expect(asks, 2);
+        expect(flow.storedProviderId, isNull);
+        expect(flow.asksBeforeClosing, isTrue);
+        await flow.stopFetching();
+      });
+    });
+
+    test('is not told of a text that has changed since', () async {
+      final flow = await failedFlow();
+      flow.input.text = other;
+      await pumpEventQueue();
+
+      expect(flow.step, AddConfigStep.subscription);
+      expect(flow.noServers, isNull);
+    });
+
+    group('Add takes the link that stood in the field at the press', () {
+      test('and the field takes no other until it is read', () async {
+        Completer<void>? reading;
+        final flow = newFlow(
+          readLink: (text) async {
+            await reading?.future;
+            return ImportedSubscription(text.trim());
+          },
+        );
+        flow.input.text = link;
+        await pumpEventQueue();
+
+        reading = Completer();
+        final adding = flow.submit();
+        expect(flow.fieldLocked, isTrue);
+        flow.input.text = other;
+        reading.complete();
+        await adding;
+
+        expect(asked, [link]);
+        expect(flow.input.text, link);
+        expect(flow.step, AddConfigStep.noServers);
+      });
+
+      test('and a paste that answers after it is dropped', () async {
+        final clipboard = Completer<String?>();
+        clipboardHolds(() => clipboard.future);
+        held = Completer();
+        final flow = newFlow();
+        flow.input.text = link;
+        await pumpEventQueue();
+
+        final pasting = flow.pasteLink();
+        final adding = flow.submit();
+        clipboard.complete(other);
+        await pasting;
+        held!.complete();
+        await adding;
+
+        expect(asked, [link]);
+        expect(flow.input.text, link);
+      });
+    });
+
+    group('Paste', () {
+      test('of the link that brought none asks for it again', () async {
+        clipboardHolds(() => link);
+        final flow = await failedFlow();
+
+        await flow.pasteLink();
+
+        expect(asked, [link, link]);
+        expect(replaced, isEmpty);
+      });
+
+      test('of the text the field holds already leaves it ready to '
+          'add', () async {
+        clipboardHolds(() => link);
+        final flow = newFlow();
+
+        await flow.pasteLink();
+        await flow.pasteLink();
+
+        expect(flow.step, AddConfigStep.subscription);
+        expect(flow.canSubmit, isTrue);
+      });
+
+      test('over an empty clipboard says there is no link, at the first step '
+          'too, and keeps what the field holds', () async {
+        clipboardHolds(() => null);
+        final flow = newFlow();
+        await flow.pasteLink();
+        expect(flow.fieldError, AddConfigFieldError.unreadable);
+
+        flow.input.text = link;
+        await pumpEventQueue();
+        expect(flow.fieldError, isNull);
+        await flow.pasteLink();
+        expect(flow.fieldError, AddConfigFieldError.unreadable);
+        expect(flow.input.text, link);
+        expect(flow.canSubmit, isTrue);
+      });
+
+      test('over a clipboard that cannot be read says the same', () async {
+        clipboardHolds(() => throw PlatformException(code: 'locked'));
+        final flow = newFlow();
+        await flow.pasteLink();
+        expect(flow.fieldError, AddConfigFieldError.unreadable);
+      });
+
+      test('over an empty clipboard leaves a masked address that did not '
+          'answer, and its Try again', () async {
+        clipboardHolds(() => null);
+        final flow = newFlow(
+          incoming: const IncomingSubscription(url: link, maskedAddress: 'sub'),
+        );
+        await flow.submit();
+
+        await flow.pasteLink();
+
+        expect(flow.step, AddConfigStep.noServers);
+        expect(flow.input.text, 'sub');
+        expect(flow.fieldError, AddConfigFieldError.unreadable);
+      });
+    });
+
+    test('keeps in mind a page that did not open, whatever is tried '
+        'again', () async {
+      final flow = await failedFlow();
+      flow.pageDidNotOpen('https://sub.example.invalid/account');
+
+      await flow.tryAgain();
+
+      expect(flow.unopenedPages, {'https://sub.example.invalid/account'});
+    });
+
+    test('keeps a masked address out of reach, and its tries ask for the '
+        'real one', () async {
+      final flow = newFlow(
+        incoming: const IncomingSubscription(url: link, maskedAddress: 'sub'),
+      );
+      await flow.submit();
+
+      expect(flow.step, AddConfigStep.noServers);
+      expect(flow.input.text, 'sub');
+      expect(flow.fieldLocked, isTrue);
+      expect(flow.inputLocked, isFalse);
+
+      flow.input.text = other;
+      await pumpEventQueue();
+      expect(flow.fieldLocked, isFalse);
+    });
+
+    test('shows the servers one of the app\'s own tries brought', () async {
+      final flow = await failedFlow();
+
+      flow.followTries(running: true, noServers: none);
+      expect(flow.appIsTrying, isTrue);
+      flow.showArrived(arrived);
+
+      expect(flow.step, AddConfigStep.added);
+      expect(flow.added, same(arrived));
+    });
+
+    test('leaves a text being changed alone when servers arrive', () async {
+      final flow = await failedFlow();
+      flow.input.text = other;
+      await pumpEventQueue();
+
+      flow.showArrived(arrived);
+
+      expect(flow.step, AddConfigStep.subscription);
+    });
+
+    test('asks before a new link the kill switch held back is dropped, and '
+        'tries that link again', () async {
+      final flow = await failedFlow();
+      flow.input.text = other;
+      await pumpEventQueue();
+      answers = [const Err(KillSwitchHolding())];
+      await flow.submit();
+
+      expect(flow.killSwitchHolds, isTrue);
+      expect(flow.linkIsStored, isFalse);
+
+      // What the old address comes to is not about the link in the field.
+      flow.followTries(running: true, noServers: none);
+      flow.showArrived(arrived);
+      expect(flow.killSwitchHolds, isTrue);
+      expect(flow.step, AddConfigStep.noServers);
+      expect(flow.asksBeforeClosing, isTrue);
+
+      await flow.tryAgain();
+      expect(replaced, [(7, other), (7, other)]);
+      expect(flow.linkIsStored, isTrue);
+      expect(flow.asksBeforeClosing, isFalse);
     });
   });
 }

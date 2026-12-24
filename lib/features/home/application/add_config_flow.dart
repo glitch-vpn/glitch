@@ -14,7 +14,6 @@ import '../../../core/ui/external_input_hold.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/net/no_servers.dart';
-import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/import_link.dart';
 import '../../../data/sources/incoming_link.dart';
@@ -29,7 +28,7 @@ import 'send_to_tv_flow.dart';
 
 /// The stepper's steps, named as K7 numbers them: empty (1), a raw config that
 /// reads (2.1), a subscription link that reads (2.2), an http or local link
-/// that warns (2.3), the first fetch (3), the first fetch that failed (3.1) and
+/// that warns (2.3), the fetch (3), the fetch that brought no servers (3.1) and
 /// the summary (4). A link from outside is described before any of them
 /// (AM10, AM16): [linkConfirm]. K38's Send to TV and the «Scan QR code» sheet
 /// (AM34) are a step deeper than step 1: [sendToTv] and [scanner].
@@ -42,7 +41,7 @@ enum AddConfigStep {
   subscription,
   warnedLink,
   fetching,
-  fetchFailed,
+  noServers,
   added,
 }
 
@@ -56,7 +55,8 @@ enum AddConfigFieldError {
   /// There is no link and no config in the text.
   unreadable,
 
-  /// The link opens only in the app it was made for.
+  /// The link opens only in the app it was made for
+  /// ([AddConfigFlow.encryptedFor]).
   encrypted,
 
   /// The text holds several links ([AddConfigFlow.severalLinks]) and the user
@@ -76,7 +76,7 @@ final class SubscriptionRefused extends AddConfigSubmission {
   final RepositoryFailure failure;
 }
 
-/// The group exists and its first fetch did not land; the flow is on step 3.1.
+/// No servers came; the flow is on step 3.1 and says why.
 final class SubscriptionNotFetched extends AddConfigSubmission {
   const SubscriptionNotFetched();
 }
@@ -97,11 +97,33 @@ final class ConfigsStored extends AddConfigSubmission {
   final AddConfigOutcome outcome;
 }
 
+/// A subscription that is stored at [url] and brought no servers.
+class _WaitingSubscription {
+  const _WaitingSubscription(this.providerId, this.url, this.noServers);
+
+  final int providerId;
+  final String url;
+  final NoServers noServers;
+}
+
 /// How long typing must pause before text that does not read is called wrong.
 const unreadableErrorDelay = Duration(milliseconds: 600);
 
 final _whitespace = RegExp(r'\s');
 
+typedef FetchSubscriptionLink =
+    Future<Result<FirstFetch, RepositoryFailure>> Function(
+      String url, {
+      void Function(int providerId)? onCreated,
+      bool Function()? cancelled,
+    });
+typedef ReplaceSubscriptionLink =
+    Future<Result<FirstFetch, RepositoryFailure>> Function(
+      int providerId,
+      String url, {
+      void Function(int providerId)? onCreated,
+      bool Function()? cancelled,
+    });
 typedef PastedLinkReader = Future<ImportedLink> Function(String text);
 typedef StoreConfigs =
     Future<AddConfigOutcome> Function(
@@ -118,12 +140,8 @@ Future<ImportedLink> readPastedLink(String text) async =>
 /// `GlitchPanelContent` and the caller owns the container.
 class AddConfigFlow extends ChangeNotifier {
   AddConfigFlow({
-    required Future<Result<FirstFetch, RepositoryFailure>> Function(
-      String url, {
-      void Function(int providerId)? onCreated,
-      bool Function()? cancelled,
-    })
-    addSubscription,
+    required FetchSubscriptionLink addSubscription,
+    required ReplaceSubscriptionLink replaceSubscriptionLink,
     required Future<Result<void, RepositoryFailure>> Function(int providerId)
     deleteSubscription,
     required StoreConfigs addConfigs,
@@ -139,6 +157,7 @@ class AddConfigFlow extends ChangeNotifier {
        _openSender = openSender,
        _incoming = incoming,
        _addSubscription = addSubscription,
+       _replaceSubscriptionLink = replaceSubscriptionLink,
        _deleteSubscription = deleteSubscription,
        _addConfigs = addConfigs,
        _readLink = readLink {
@@ -149,12 +168,8 @@ class AddConfigFlow extends ChangeNotifier {
     }
   }
 
-  final Future<Result<FirstFetch, RepositoryFailure>> Function(
-    String url, {
-    void Function(int providerId)? onCreated,
-    bool Function()? cancelled,
-  })
-  _addSubscription;
+  final FetchSubscriptionLink _addSubscription;
+  final ReplaceSubscriptionLink _replaceSubscriptionLink;
   final Future<Result<void, RepositoryFailure>> Function(int providerId)
   _deleteSubscription;
   final StoreConfigs _addConfigs;
@@ -202,15 +217,41 @@ class AddConfigFlow extends ChangeNotifier {
   ImportedLink? _link;
   AddConfigFieldError? _fieldError;
   List<String> _severalLinks = const [];
+  String? _encryptedFor;
   AddedSubscription? _added;
-  FirstFetchFailed? _failed;
-  int? _pendingProviderId;
+
+  /// The subscription the field's link is of. An emptied field parts them, and
+  /// so does an Add of a link [_isLinkOf] says is not its own; parted, it stays
+  /// stored as it is and the next Add is a new one.
+  _WaitingSubscription? _waiting;
+
+  /// The address last asked for. It is not [_waiting]'s while the kill switch
+  /// holds a new link back.
+  String? _askedUrl;
+
+  /// The field still holds what the last fetch asked for, so step 3.1 stands.
+  bool _outcomeStands = false;
+  bool _killSwitchHolds = false;
+  bool _appIsTrying = false;
+  bool _leftForPage = false;
+  final Set<String> _unopenedPages = {};
+
+  /// The field shows a link from outside with its token hidden.
+  bool _addressMasked = false;
+
+  /// The subscription this stepper stored itself, the only one it may give
+  /// another address or delete. One that was saved before it stays as it is.
+  int? _createdProviderId;
   bool _abandoned = false;
   bool _fetching = false;
   bool _storing = false;
 
   /// A [submit] is under way, from its read of the field to its answer.
   bool _submitting = false;
+
+  /// Counts what [_submitting] stood for, so the answer of one that something
+  /// else took the place of is dropped.
+  int _submissions = 0;
   bool _formatsOpen = false;
   bool _disposed = false;
   String _readText = '';
@@ -253,7 +294,6 @@ class AddConfigFlow extends ChangeNotifier {
       _submitting ||
       _storing ||
       _fetching ||
-      _failed != null ||
       _added != null;
 
   bool get scanConnecting => scan?.isConnecting ?? false;
@@ -261,14 +301,40 @@ class AddConfigFlow extends ChangeNotifier {
   /// The person has work here that a panel replacing the stepper would drop or
   /// ask about: the stepper is busy, asks before closing, or its scanner is
   /// opening a link. A link from outside that would replace it is ignored.
-  bool get isInUse => isBusy || asksBeforeClosing || scanConnecting;
+  bool get isInUse =>
+      !_standsOverStored && (isBusy || asksBeforeClosing || scanConnecting);
+
+  /// Step 3.1 stands, or tries again, over a subscription that is stored, so
+  /// what takes its place loses nothing.
+  bool get _standsOverStored =>
+      linkIsStored &&
+      (_outcomeStands || _fetching) &&
+      _incoming == null &&
+      _added == null &&
+      _sendToTv == null &&
+      !scanConnecting;
 
   /// Shows [link]'s confirmation in this stepper when it is idle. A scan is the
   /// person's own act, so with [replacing] it shows over what the field held.
   /// A link from outside needs an empty field, since any app or web page can
   /// send one: text the person typed, or a single server that reads from it, is
   /// left as it is, and the link can be opened again from where it came.
+  ///
+  /// Over step 3.1 a link from outside is most often the one the person went to
+  /// the provider's page for. One of the same provider does what Paste link does
+  /// with it; any other is confirmed as over an empty stepper, and the
+  /// subscription with no servers stays stored.
   bool confirmIncoming(IncomingConfig link, {required bool replacing}) {
+    if (!replacing && _standsOverStored) {
+      if (link case IncomingSubscription(
+        :final url,
+      ) when _hostOf(url) == _hostOf(_waiting!.url)) {
+        _closeScanner();
+        unawaited(_takeLink(url.trim()));
+        return true;
+      }
+      _leaveStored();
+    }
     if (!_idle) return false;
     if (!replacing && input.text.isNotEmpty) return false;
     _closeScanner();
@@ -301,8 +367,9 @@ class AddConfigFlow extends ChangeNotifier {
   /// A link from outside fills only an empty field,
   /// since any app or web page can send one. Only an idle stepper takes either:
   /// one that is confirming, sending to a TV, submitting, fetching or showing a
-  /// result is left as it is.
+  /// result is left as it is. Step 3.1 over a stored subscription gives way.
   bool fillIncomingServers(String text, {required bool replacing}) {
+    if (!replacing && _standsOverStored) _leaveStored();
     if (!_idle) return false;
     if (!replacing && (step != AddConfigStep.empty || input.text.isNotEmpty)) {
       return false;
@@ -319,7 +386,7 @@ class AddConfigFlow extends ChangeNotifier {
     if (scan != null) return AddConfigStep.scanner;
     if (_added != null) return AddConfigStep.added;
     if (_fetching) return AddConfigStep.fetching;
-    if (_failed != null) return AddConfigStep.fetchFailed;
+    if (_outcomeStands) return AddConfigStep.noServers;
     return switch (_link) {
       ImportedSubscription() =>
         addressWarning == null
@@ -349,17 +416,36 @@ class AddConfigFlow extends ChangeNotifier {
   /// [fieldError] is [AddConfigFieldError.several].
   List<String> get severalLinks =>
       _fieldError == AddConfigFieldError.several ? _severalLinks : const [];
+
+  /// The app an encrypted link was made for; null unless [fieldError] is
+  /// [AddConfigFieldError.encrypted].
+  String? get encryptedFor =>
+      _fieldError == AddConfigFieldError.encrypted ? _encryptedFor : null;
+
   AddedSubscription? get added => _added;
 
-  /// Why the subscription brought no servers, on step 3.1.
-  NoServers? get noServers => _failed?.noServers;
+  /// Whether this stepper stored [added], rather than fetched one that was
+  /// saved before.
+  bool get addedIsNew =>
+      _added != null && _added!.providerId == _createdProviderId;
 
-  /// The technical reason of [noServers], on step 3.1.
-  FetchFailure? get fetchFailure => switch (_failed) {
-    null => null,
-    FirstFetchFailed(:final noServers) =>
-      noServers.failure ?? const FetchFailure(FetchFailureKind.other),
-  };
+  /// Why the subscription brought no servers, on step 3.1 and while it tries
+  /// again; null once the text has changed, and while [killSwitchHolds], which
+  /// goes before any reason of the subscription's.
+  NoServers? get noServers =>
+      _outcomeStands && !_killSwitchHolds ? _waiting?.noServers : null;
+
+  /// The kill switch refused the fetch, and nothing was asked.
+  bool get killSwitchHolds => _killSwitchHolds;
+
+  /// The stored subscription step 3.1 is about, and null until there is one.
+  int? get storedProviderId => _waiting?.providerId;
+
+  /// Whether the link in the field is stored, so closing loses nothing.
+  bool get linkIsStored => _waiting != null && _askedUrl == _waiting!.url;
+
+  /// The app tries [storedProviderId] by itself while step 3.1 stands.
+  bool get appIsTrying => _appIsTrying;
 
   bool get isDisposed => _disposed;
 
@@ -391,7 +477,7 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// Goes a step deeper, to the one scanner (AM34).
   void openScanner() {
-    if (!fieldLocked) _scanSlot.open();
+    if (!inputLocked) _scanSlot.open();
   }
 
   /// ← from the scanner to step 1.
@@ -430,11 +516,14 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// Opens Send to TV with [invitation]'s address and code in its fields, for
   /// a link from outside, as [confirmIncoming] opens a confirmation: only an
-  /// idle stepper takes it, and the field is left as it was. The link opens at
-  /// Connect, and the stepper takes no input until the step has settled.
+  /// idle stepper takes it, and the field, or step 3.1, is left as it was under
+  /// it. The link opens at Connect, and the stepper takes no input until the
+  /// step has settled.
   void openSendToTvFor(LinkInvitation invitation) {
     final open = _openSender;
-    if (open == null || !_idle) return;
+    if (open == null) return;
+    if (_standsOverStored) _endTry();
+    if (!_idle) return;
     _closeScanner();
     _leaveScanningSendToTv();
     _sendToTv =
@@ -465,20 +554,24 @@ class AddConfigFlow extends ChangeNotifier {
           step == AddConfigStep.subscription ||
           step == AddConfigStep.warnedLink);
 
-  /// The field and Paste stand disabled from the first fetch on.
+  /// Paste and the scanner stand disabled from the press of Add to its answer.
+  bool get inputLocked => _submitting || _fetching;
+
+  /// The field does too, and over an address it shows masked on step 3.1, which
+  /// cannot be corrected there.
   bool get fieldLocked =>
-      step == AddConfigStep.fetching || step == AddConfigStep.fetchFailed;
+      inputLocked || (step == AddConfigStep.noServers && _addressMasked);
 
   /// Closing asks before dropping a transfer, a batch on confirmation, a
-  /// subscription link from the editor, or an unfinished first fetch.
+  /// subscription link that is not stored, or an unfinished first fetch. A
+  /// stored subscription stays on Home, so closing over one asks nothing.
   bool get asksBeforeClosing => switch (_incoming) {
     IncomingConfigs() => true,
     IncomingImport() => _isDeviceTransfer,
     null => switch (step) {
-      AddConfigStep.subscription ||
-      AddConfigStep.warnedLink ||
-      AddConfigStep.fetching ||
-      AddConfigStep.fetchFailed => true,
+      AddConfigStep.subscription || AddConfigStep.warnedLink => true,
+      AddConfigStep.fetching => _waiting == null,
+      AddConfigStep.noServers => !linkIsStored,
       _ => false,
     },
   };
@@ -488,17 +581,9 @@ class AddConfigFlow extends ChangeNotifier {
   /// fetch has answered meanwhile.
   Future<Result<void, RepositoryFailure>> stopFetching() async {
     _abandoned = true;
-    final providerId = _pendingProviderId;
+    final providerId = _createdProviderId;
     if (providerId == null) return const Ok(null);
     return _deleteSubscription(providerId);
-  }
-
-  /// Step 3.1's Delete, and the close dialog's: removes the group the failed
-  /// first fetch left. A refusal leaves the flow on the step.
-  Future<Result<void, RepositoryFailure>> deleteUnfetched() async {
-    final failed = _failed;
-    if (failed == null) return const Ok(null);
-    return _deleteSubscription(failed.providerId);
   }
 
   void toggleFormats() {
@@ -506,11 +591,86 @@ class AddConfigFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> paste() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final text = data?.text;
-    if (_disposed || text == null || text.trim().isEmpty) return;
-    input.text = text;
+  /// Paste under the field, and step 3.1's Paste link. The link step 3.1 is
+  /// about, pasted again, is asked for again: the field would not change, and
+  /// nothing would answer the press. Where there is nothing to paste the field
+  /// says so, and one that shows the masked address of a refused link, which
+  /// cannot be corrected, empties for typing.
+  Future<AddConfigSubmission> pasteLink() async {
+    final text = await _clipboardText();
+    if (_disposed || inputLocked || _incoming != null || _added != null) {
+      return const NothingSubmitted();
+    }
+    if (text.trim().isNotEmpty) return _takeLink(text);
+
+    if (_addressMasked && noServers?.reason == NoServersReason.refused) {
+      _emptyField();
+    }
+    _fieldError = AddConfigFieldError.unreadable;
+    notifyListeners();
+    return const NothingSubmitted();
+  }
+
+  /// The clipboard's text, empty where it holds none or cannot be read.
+  static Future<String> _clipboardText() async {
+    try {
+      return (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    } on PlatformException {
+      return '';
+    }
+  }
+
+  /// Puts [text] in the field, or asks for the link step 3.1 is about again
+  /// where it is the same.
+  Future<AddConfigSubmission> _takeLink(String text) async {
+    if (_outcomeStands && text.trim() == _askedUrl) return tryAgain();
+    _endTry();
+    await load(text);
+    return const NothingSubmitted();
+  }
+
+  /// Whether an Add of [url] is about [waiting]: its own link, or another of
+  /// the same host for a subscription this stepper stored itself. One that was
+  /// saved before keeps its address.
+  bool _isLinkOf(_WaitingSubscription waiting, String url) =>
+      url == waiting.url ||
+      (waiting.providerId == _createdProviderId &&
+          _hostOf(url) == _hostOf(waiting.url));
+
+  static String? _hostOf(String url) => Uri.tryParse(url.trim())?.host;
+
+  /// Parts the field from [_waiting], which stays stored as it is.
+  void _leaveWaiting() {
+    _waiting = null;
+    _createdProviderId = null;
+    _askedUrl = null;
+    _outcomeStands = false;
+    _killSwitchHolds = false;
+    _appIsTrying = false;
+    _leftForPage = false;
+  }
+
+  /// Leaves step 3.1 for an empty field.
+  void _leaveStored() {
+    _endTry();
+    _emptyField();
+  }
+
+  /// Stops waiting for the try under way, whose answer is then dropped.
+  void _endTry() {
+    if (!_fetching) return;
+    _submissions++;
+    _submitting = false;
+    _fetching = false;
+    _outcomeStands = true;
+  }
+
+  void _emptyField() {
+    _leaveWaiting();
+    _dropRead();
+    _fieldError = null;
+    _addressMasked = false;
+    _setFieldText('');
   }
 
   void _onInput() {
@@ -520,8 +680,15 @@ class AddConfigFlow extends ChangeNotifier {
     _readText = text;
     final read = ++_reads;
     _errorTimer?.cancel();
+    _addressMasked = false;
+    if (_outcomeStands) {
+      _outcomeStands = false;
+      _killSwitchHolds = false;
+      notifyListeners();
+    }
 
     if (text.trim().isEmpty) {
+      _leaveWaiting();
       _link = null;
       _fieldError = null;
       notifyListeners();
@@ -557,6 +724,8 @@ class AddConfigFlow extends ChangeNotifier {
     _loading = true;
     try {
       input.text = text;
+      // The controller tells of no change where the field held [text] already.
+      _onInput();
     } finally {
       _loading = false;
     }
@@ -622,8 +791,9 @@ class AddConfigFlow extends ChangeNotifier {
       case ImportedSubscription() || ImportedConfigs():
         _link = link;
         _fieldError = null;
-      case ImportedEncrypted():
+      case ImportedEncrypted(:final app):
         _link = null;
+        _encryptedFor = app;
         _fieldError = AddConfigFieldError.encrypted;
       case ImportedSeveral(:final links):
         _link = null;
@@ -640,12 +810,22 @@ class AddConfigFlow extends ChangeNotifier {
   /// does not read.
   Future<AddConfigSubmission> submit() async {
     if (!canSubmit || _submitting) return const NothingSubmitted();
+    return _runSubmission(_submit);
+  }
 
+  Future<AddConfigSubmission> _runSubmission(
+    Future<AddConfigSubmission> Function() work,
+  ) async {
+    final submission = ++_submissions;
     _submitting = true;
+    notifyListeners();
     try {
-      return await _submit();
+      return await work();
     } finally {
-      _submitting = false;
+      if (submission == _submissions) {
+        _submitting = false;
+        if (!_disposed) notifyListeners();
+      }
     }
   }
 
@@ -676,40 +856,23 @@ class AddConfigFlow extends ChangeNotifier {
         link = ImportedSubscription(url);
         _incoming = null;
         _link = link;
+        _addressMasked = true;
         _setFieldText(maskedAddress);
       case null:
-        link = await _readLink(input.text);
+        final pressed = input.text;
+        link = await _readLink(pressed);
+        if (_disposed) return const NothingSubmitted();
+        // A keystroke can still land before the field is drawn locked.
+        if (input.text != pressed) {
+          _dropRead();
+          _setFieldText(pressed);
+        }
+        _apply(link);
     }
-    if (_disposed) return const NothingSubmitted();
 
     switch (link) {
       case ImportedSubscription(:final url):
-        _fetching = true;
-        notifyListeners();
-
-        final result = await _addSubscription(
-          url,
-          onCreated: (providerId) {
-            _pendingProviderId = providerId;
-            if (_abandoned) unawaited(_deleteSubscription(providerId));
-          },
-          cancelled: () => _abandoned,
-        );
-        if (_disposed) return const SubscriptionNotFetched();
-        _fetching = false;
-        switch (result) {
-          case Err(:final failure):
-            notifyListeners();
-            return SubscriptionRefused(failure);
-          case Ok(value: final FirstFetchFailed failed):
-            _failed = failed;
-            notifyListeners();
-            return const SubscriptionNotFetched();
-          case Ok(value: FirstFetchLanded(:final added)):
-            _added = added;
-            notifyListeners();
-            return const SubscriptionAdded();
-        }
+        return _fetch(url);
 
       case ImportedConfigs(:final blob):
         _storing = true;
@@ -729,10 +892,128 @@ class AddConfigFlow extends ChangeNotifier {
           ImportedSeveral() ||
           ImportedUnreadable() ||
           ImportedRoutingProfile():
-        _apply(link);
-        notifyListeners();
         return const NothingSubmitted();
     }
+  }
+
+  /// Step 3.1's Try again: the same subscription, asked again. The stepper does
+  /// it by itself when the person is back from the provider's page.
+  Future<AddConfigSubmission> tryAgain() async {
+    final url = _askedUrl;
+    if (url == null || step != AddConfigStep.noServers || _submitting) {
+      return const NothingSubmitted();
+    }
+    return _runSubmission(() => _fetch(url));
+  }
+
+  /// Fetches the subscription at [url]. Where [_waiting] is the one it is a link
+  /// of, [url] takes the place of its address and no second one appears; any
+  /// other is an add of its own.
+  Future<AddConfigSubmission> _fetch(String url) async {
+    final mended = switch (_waiting) {
+      final waiting? when _isLinkOf(waiting, url) => waiting,
+      _ => null,
+    };
+    if (mended == null) _leaveWaiting();
+    _askedUrl = url;
+    _fieldError = null;
+    _killSwitchHolds = false;
+    _appIsTrying = false;
+    _leftForPage = false;
+    _fetching = true;
+    notifyListeners();
+
+    final submission = _submissions;
+    bool isDropped() => _disposed || submission != _submissions;
+    void onCreated(int providerId) {
+      _createdProviderId = providerId;
+      if (_abandoned) unawaited(_deleteSubscription(providerId));
+    }
+
+    final result =
+        mended != null && url != mended.url
+            ? await _replaceSubscriptionLink(
+              mended.providerId,
+              url,
+              onCreated: onCreated,
+              cancelled: isDropped,
+            )
+            : await _addSubscription(
+              url,
+              onCreated: onCreated,
+              cancelled: () => _abandoned || (mended != null && isDropped()),
+            );
+    if (isDropped()) return const SubscriptionNotFetched();
+    _fetching = false;
+    switch (result) {
+      case Err(failure: KillSwitchHolding()):
+        _killSwitchHolds = true;
+        _outcomeStands = true;
+        notifyListeners();
+        return const SubscriptionNotFetched();
+      case Err(:final failure):
+        _outcomeStands = mended != null;
+        notifyListeners();
+        return SubscriptionRefused(failure);
+      case Ok(value: FirstFetchFailed(:final providerId, :final noServers)):
+        _waiting = _WaitingSubscription(providerId, url, noServers);
+        // The link was another subscription's, saved before.
+        if (providerId != _createdProviderId) _createdProviderId = null;
+        _outcomeStands = true;
+        notifyListeners();
+        return const SubscriptionNotFetched();
+      case Ok(value: FirstFetchLanded(:final added)):
+        _added = added;
+        notifyListeners();
+        return const SubscriptionAdded();
+    }
+  }
+
+  /// The person went to the provider's page from step 3.1.
+  void leaveForPage() => _leftForPage = true;
+
+  /// No browser opened the page at [address], so there is no return to wait
+  /// for, and it is no step while this stepper is open.
+  void pageDidNotOpen(String address) {
+    if (_disposed) return;
+    _leftForPage = false;
+    _unopenedPages.add(address);
+    notifyListeners();
+  }
+
+  /// The provider's pages that no browser opened.
+  Set<String> get unopenedPages => _unopenedPages;
+
+  /// The app is on the screen again: true once after [leaveForPage], when what
+  /// the page settled is worth a fetch.
+  bool takeReturnFromPage() {
+    final left = _leftForPage;
+    _leftForPage = false;
+    return left && step == AddConfigStep.noServers;
+  }
+
+  /// Takes what the app's own tries of [storedProviderId] came to while step
+  /// 3.1 stands: the reason the last one met, and whether one runs now. While
+  /// the field holds a link that is not stored, they are not about it.
+  void followTries({required bool running, required NoServers? noServers}) {
+    final waiting = _waiting;
+    if (waiting == null || !linkIsStored || step != AddConfigStep.noServers) {
+      return;
+    }
+    final reason = noServers ?? waiting.noServers;
+    // A try that runs was let through.
+    if (running) _killSwitchHolds = false;
+    if (running == _appIsTrying && identical(reason, waiting.noServers)) return;
+    _appIsTrying = running;
+    _waiting = _WaitingSubscription(waiting.providerId, waiting.url, reason);
+    notifyListeners();
+  }
+
+  /// Shows the summary of servers that one of the app's own tries brought.
+  void showArrived(AddedSubscription added) {
+    if (!linkIsStored || step != AddConfigStep.noServers) return;
+    _added = added;
+    notifyListeners();
   }
 
   /// Writes [text] into the field without reading it as typed or pasted.

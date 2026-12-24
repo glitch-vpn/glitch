@@ -45,6 +45,7 @@ import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
 import '../support/overflow_collector.dart';
+import '../support/no_servers_store.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 import '../support/settings_host.dart';
@@ -268,6 +269,8 @@ Future<void> _details(WidgetTester tester, _Run run) async {
 Future<void> _addConfig(WidgetTester tester, _Run run) async {
   final fetching = Completer<Result<FirstFetch, RepositoryFailure>>();
   final flow = AddConfigFlow(
+    replaceSubscriptionLink:
+        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
     addSubscription: (_, {onCreated, cancelled}) => fetching.future,
     deleteSubscription: (_) async => const Ok(null),
     addConfigs:
@@ -285,7 +288,10 @@ Future<void> _addConfig(WidgetTester tester, _Run run) async {
     size: run.window.size,
     scale: run.window.scale,
     locale: run.locale,
-    overrides: [detailsOverride(spellboxDetails())],
+    overrides: [
+      detailsOverride(spellboxDetails()),
+      ...NoServersStore().overrides,
+    ],
   );
   unawaited(showAddConfigPanel(host.context, flow: flow));
   await _settle(tester);

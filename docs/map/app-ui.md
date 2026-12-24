@@ -615,7 +615,10 @@ components and the containers, and this file does not repeat them.
   (`fillIncomingServers`' `replacing`, set by the scanner's `connectNow`). The same flag lets a scan's confirmation
   show over text in the field (`confirmIncoming`): a link from outside over a field holding text is left alone, and a
   scan the person started replaces it. Only an idle stepper takes either
-  (confirming, sending to a TV, fetching or showing a result leaves it as it is). A routing
+  (confirming, sending to a TV, fetching or showing a result leaves it as it is), or step 3.1 over a stored
+  subscription, its later tries included (`_standsOverStored`): the person may have just pressed «open in the app» on
+  the provider's page. A subscription link at the same host does there what Paste link does; anything else opens as over an
+  empty stepper, and the subscription with no servers stays on Home. A routing
   link, from outside or pasted into the stepper, opens
   `openRoutingLink` instead: the stepper reaches it through `routingLinkHandlerProvider`, which the
   listener fills, since a feature never imports another. Its drawer lists every rule of the profile
@@ -1646,11 +1649,26 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`AdvancedHome.connectSlotWidth`, F4's D, handed to `ConnectButton.slotWidth`): the visor, label and
   padding scale from the width. A subscription's servers are dated by the provider's last successful fetch, the user's own by
   when they were added.
-- A first fetch that fails in the add stepper ends on step 3.1 (K7, `AddConfigStep.fetchFailed`; AS13,
-  AP11, AM15): the reason by kind, «Retried every hour if kept», Delete and Keep. Keep closes with the
-  empty group kept; Delete removes it. Closing any other way asks «Delete the subscription?» (AS16,
-  AM18) and Delete there removes it too. Closing over step 3's loader asks «Stop adding?»: Stop ends
-  the retries (`AddConfigFlow.stopFetching`) and deletes the group, Cancel returns to the loader. The container stays open until one of the two: no toast.
+- An add that brings no servers ends on step 3.1 (K7, `AddConfigStep.noServers`; AM37 to AM41, AS28 to AS30, AP17):
+  the fact and one step from there. «Subscription added» stands only over servers. The words are `noServersWords`
+  (`core/l10n/no_servers_text.dart`), the step `noServersStepFor` (`application/no_servers_step.dart`): a provider's
+  address that no browser opens, or that one failed to open while the stepper stands, is no step. Try again asks for the
+  same subscription; a changed text turns the step back into 2.1 to 2.3. Whether its Add is about the subscription that
+  waits is asked in one place, `AddConfigFlow._isLinkOf`: only a subscription this stepper stored itself, and only a link
+  of the same host, takes the place of its address (`replaceSubscriptionLink`), by a scan too. An emptied field, a link of
+  another host, one that was saved before or one whose old address has brought servers meanwhile make the Add a new
+  one, and what waits stays as it is. An add changes and deletes nothing it did not make; the summary of one
+  saved before reads «Subscription details», not «Subscription added» (`AddConfigFlow.addedIsNew`). Add takes the text
+  that stood in the field at the press, and the field, Paste and QR are locked until it is answered. An answer is about the address asked:
+  servers an older address or fetch left in the group make no success of a failed one. Any close keeps the subscription
+  and asks nothing. `AddConfigExitGuard` follows it meanwhile: the app's own
+  tries show there, servers they bring open step 4, and the return from the provider's page starts a try, since the
+  scheduler's own try on a return waits out a minute. The drawer draws the words and the buttons under the field, the
+  sheet at its foot.
+- The kill switch refuses the fetch before anything is stored (AS29): the drawer and the link stay, with Try again
+  alone, and closing asks «Stop adding?», since the link would go.
+- Closing over the first fetch's loader asks «Stop adding?»: Stop ends the retries (`AddConfigFlow.stopFetching`) and
+  deletes the group, Cancel returns to the loader. Over a later try nothing is asked.
   `HomeController.addSubscription` answers `FirstFetchLanded` or `FirstFetchFailed`; what the wait
   under the loader is, is in `docs/map/data.md`, *A subscription's first fetch*.
 

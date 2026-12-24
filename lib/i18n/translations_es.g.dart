@@ -316,7 +316,6 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override String duplicates({required Object count}) => '${count} ya en el grupo';
 	@override String rejected({required Object count}) => 'No se pudieron leer: ${count}';
 	@override String unstored({required Object count}) => 'No se pudieron guardar: ${count}';
-	@override String get cryptUnsupported => 'Los enlaces crypt no son compatibles';
 	@override String get unsupportedFormat => 'Formato no compatible';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Suscripción añadida';
@@ -337,7 +336,6 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$formats$es formats = _Translations$addConfig$formats$es._(_root);
 	@override late final _Translations$addConfig$facts$es facts = _Translations$addConfig$facts$es._(_root);
 	@override late final _Translations$addConfig$failure$es failure = _Translations$addConfig$failure$es._(_root);
-	@override late final _Translations$addConfig$exitFailed$es exitFailed = _Translations$addConfig$exitFailed$es._(_root);
 	@override late final _Translations$addConfig$exit$es exit = _Translations$addConfig$exit$es._(_root);
 	@override String appLinks({required Object app}) => 'Enlaces de ${app} no compatibles';
 	@override String get oneLinkOnly => 'Solo se admite un enlace';
@@ -1194,7 +1192,6 @@ class _Translations$addConfig$failure$es extends Translations$addConfig$failure$
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'No se pudo obtener la suscripción';
 	@override String serverUnavailable({required Object status}) => 'Servidor no disponible (${status})';
 	@override String tooManyRequests({required Object status}) => 'Demasiadas solicitudes (${status})';
 	@override String get timeout => 'Tiempo de espera agotado';
@@ -1202,19 +1199,6 @@ class _Translations$addConfig$failure$es extends Translations$addConfig$failure$
 	@override String notFound({required Object status}) => 'No encontrado (${status})';
 	@override String rejected({required Object status}) => 'Rechazado por el proveedor (${status})';
 	@override String get other => 'No se pudo obtener';
-	@override String get retriedHourly => 'Si se conserva, se reintenta cada hora';
-	@override String get keep => 'Conservar';
-}
-
-// Path: addConfig.exitFailed
-class _Translations$addConfig$exitFailed$es extends Translations$addConfig$exitFailed$en {
-	_Translations$addConfig$exitFailed$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => '¿Eliminar la suscripción?';
-	@override String get body => 'No se pudo obtener.';
 }
 
 // Path: addConfig.exit
@@ -2829,7 +2813,6 @@ extension on TranslationsEs {
 			'addConfig.duplicates' => ({required Object count}) => '${count} ya en el grupo',
 			'addConfig.rejected' => ({required Object count}) => 'No se pudieron leer: ${count}',
 			'addConfig.unstored' => ({required Object count}) => 'No se pudieron guardar: ${count}',
-			'addConfig.cryptUnsupported' => 'Los enlaces crypt no son compatibles',
 			'addConfig.unsupportedFormat' => 'Formato no compatible',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Suscripción añadida',
@@ -2858,7 +2841,6 @@ extension on TranslationsEs {
 			'addConfig.facts.trafficLimit' => 'Límite de tráfico',
 			'addConfig.facts.trafficReset' => 'El límite se restablece',
 			'addConfig.facts.expires' => 'Vence',
-			'addConfig.failure.title' => 'No se pudo obtener la suscripción',
 			'addConfig.failure.serverUnavailable' => ({required Object status}) => 'Servidor no disponible (${status})',
 			'addConfig.failure.tooManyRequests' => ({required Object status}) => 'Demasiadas solicitudes (${status})',
 			'addConfig.failure.timeout' => 'Tiempo de espera agotado',
@@ -2866,10 +2848,6 @@ extension on TranslationsEs {
 			'addConfig.failure.notFound' => ({required Object status}) => 'No encontrado (${status})',
 			'addConfig.failure.rejected' => ({required Object status}) => 'Rechazado por el proveedor (${status})',
 			'addConfig.failure.other' => 'No se pudo obtener',
-			'addConfig.failure.retriedHourly' => 'Si se conserva, se reintenta cada hora',
-			'addConfig.failure.keep' => 'Conservar',
-			'addConfig.exitFailed.title' => '¿Eliminar la suscripción?',
-			'addConfig.exitFailed.body' => 'No se pudo obtener.',
 			'addConfig.exit.title' => '¿Dejar de añadir?',
 			'addConfig.exit.body' => 'No se guardará nada.',
 			'addConfig.exit.verb' => 'Detener',
@@ -3187,14 +3165,14 @@ extension on TranslationsEs {
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Añadir ${count}',
 			'settings.routing.wizard.browse' => 'Examinar…',
 			'settings.routing.wizard.ruleType' => 'Tipo de regla',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.wizard.movesHere.bypass' => 'Se moverá desde «Omite la VPN»',
 			'settings.routing.wizard.movesHere.through' => 'Se moverá desde «Por la VPN»',
 			'settings.routing.wizard.movesHere.block' => 'Se moverá desde «Bloquear»',
 			'settings.routing.form.type' => 'Tipo',
 			'settings.routing.form.value' => 'Valor',
 			'settings.routing.form.action' => 'Acción',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.form.editTitle' => 'Editar regla',
 			'settings.routing.selected' => ({required Object count}) => 'Seleccionados: ${count}',
 			'settings.routing.filter.all' => 'Todas',

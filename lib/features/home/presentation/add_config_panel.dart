@@ -13,6 +13,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../data/data_providers.dart';
 import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/incoming_link.dart';
@@ -130,6 +131,7 @@ AddConfigFlow newAddConfigFlow(
   final routingHandler = ref.read(routingLinkHandlerProvider).open;
   return AddConfigFlow(
     addSubscription: controller.addSubscription,
+    replaceSubscriptionLink: controller.replaceSubscriptionLink,
     deleteSubscription: controller.deleteProvider,
     addConfigs: controller.addConfigs,
     readLink: ref.read(pastedLinkReaderProvider),
@@ -147,8 +149,8 @@ AddConfigFlow newAddConfigFlow(
 
 /// Shows [flow] in its container and answers what it adds: a failure or a
 /// stored config closes the container with its message, a landed subscription
-/// stays on its summary until Done, and one whose first fetch failed stays on
-/// step 3.1 until Keep or Delete.
+/// stays on its summary until Done, and one that brought no servers stays on
+/// step 3.1 with the step that works from there.
 Future<void> showAddConfigPanel(
   BuildContext context, {
   required AddConfigFlow flow,
@@ -176,13 +178,15 @@ Future<void> showAddConfigPanel(
         panelContext,
         flow,
         onSubmit: actions.submit,
-        onDeleteUnfetched: actions.deleteUnfetched,
+        onTryAgain: actions.tryAgain,
+        onPasteLink: actions.pasteLink,
         fillSheet: !mode.isWide,
       );
       // The footer outlives the body's crossfade between steps, so the flow
       // is held there.
       final footer = AddConfigExitGuard(
         flow: flow,
+        onTryAgain: actions.tryAgain,
         child: content.footer ?? const SizedBox.shrink(),
       );
       if (content.slivers case final slivers?) {
@@ -214,7 +218,7 @@ Future<void> showAddConfigPanel(
   );
 }
 
-/// What the stepper's Add and Delete do once the flow has answered, for
+/// What the stepper's Add and step 3.1's buttons do once the flow has answered, for
 /// whichever container holds it: [close] ends the container.
 class AddConfigActions {
   const AddConfigActions({
@@ -231,8 +235,13 @@ class AddConfigActions {
   final Translations translations;
   final FailureReport<RepositoryFailure> report;
 
-  Future<void> submit() async {
-    final submission = await flow.submit();
+  Future<void> submit() async => _settle(await flow.submit());
+
+  Future<void> tryAgain() async => _settle(await flow.tryAgain());
+
+  Future<void> pasteLink() async => _settle(await flow.pasteLink());
+
+  void _settle(AddConfigSubmission submission) {
     switch (submission) {
       case NothingSubmitted() ||
           SubscriptionAdded() ||
@@ -254,15 +263,6 @@ class AddConfigActions {
         );
     }
   }
-
-  Future<void> deleteUnfetched() async {
-    final deleted = await flow.deleteUnfetched();
-    if (deleted case Err()) {
-      report(deleted);
-      return;
-    }
-    close();
-  }
 }
 
 String? _outcomeMessage(Translations translations, AddConfigOutcome outcome) {
@@ -280,26 +280,66 @@ String? _outcomeMessage(Translations translations, AddConfigOutcome outcome) {
 
 /// Holds the stepper's [flow] for the life of its container, which is the life
 /// of the footer it wraps, and asks before a close throws away a recognised
-/// subscription link (F13, AS7 and AM7), stops a running first fetch, or
-/// deletes a subscription whose first fetch failed (AS16 and AM18). Every close — ×, Esc, the scrim, a swipe, the
-/// system back — reaches it through `maybePop`.
-class AddConfigExitGuard extends StatefulWidget {
+/// subscription link (F13, AS7 and AM7) or stops a running first fetch. Every
+/// close — ×, Esc, the scrim, a swipe, the system back — reaches it through
+/// `maybePop`.
+///
+/// Over step 3.1 it follows the subscription too: what the app's own tries come
+/// to shows in the stepper, and the person's return from the provider's page
+/// calls [onTryAgain].
+class AddConfigExitGuard extends ConsumerStatefulWidget {
   const AddConfigExitGuard({
     required this.flow,
+    required this.onTryAgain,
     required this.child,
     super.key,
   });
 
   final AddConfigFlow flow;
+  final VoidCallback onTryAgain;
   final Widget child;
 
   @override
-  State<AddConfigExitGuard> createState() => _AddConfigExitGuardState();
+  ConsumerState<AddConfigExitGuard> createState() => _AddConfigExitGuardState();
 }
 
-class _AddConfigExitGuardState extends State<AddConfigExitGuard> {
+class _AddConfigExitGuardState extends ConsumerState<AddConfigExitGuard> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (widget.flow.takeReturnFromPage()) widget.onTryAgain();
+      },
+    );
+  }
+
+  /// Watches the subscription of step 3.1, and hands the flow what stands once
+  /// the frame is drawn, since the flow rebuilds the panel.
+  void _followSubscription(int providerId) {
+    final subscription = ref.watch(subscriptionsProvider).value?[providerId];
+    final running = ref
+        .watch(fetchingSubscriptionsProvider)
+        .contains(providerId);
+    if (subscription == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final flow = widget.flow;
+      if (!mounted || flow.storedProviderId != providerId) return;
+      final noServers = subscription.noServers;
+      flow.followTries(running: running, noServers: noServers);
+      if (running || noServers != null) return;
+      final arrived = await ref
+          .read(homeControllerProvider.notifier)
+          .arrivedSubscription(providerId);
+      if (mounted && arrived != null) flow.showArrived(arrived);
+    });
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
     widget.flow.dispose();
     super.dispose();
   }
@@ -312,51 +352,44 @@ class _AddConfigExitGuardState extends State<AddConfigExitGuard> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<Object?>(
-    canPop: !widget.flow.asksBeforeClosing,
-    onPopInvokedWithResult: _askBeforeClosing,
-    child: widget.child,
-  );
+  Widget build(BuildContext context) {
+    final flow = widget.flow;
+    if (flow.step == AddConfigStep.noServers && flow.linkIsStored) {
+      if (flow.storedProviderId case final providerId?) {
+        _followSubscription(providerId);
+      }
+    }
+    return PopScope<Object?>(
+      canPop: !flow.asksBeforeClosing,
+      onPopInvokedWithResult: _askBeforeClosing,
+      child: widget.child,
+    );
+  }
 }
 
 /// Asks, in F13's dialog, whether to throw away what the stepper holds, and
-/// when the answer is yes ends it as the step needs: a running first fetch is
-/// stopped and a group whose first fetch failed is deleted. True when the
-/// container may close; a refused deletion is reported and leaves it open.
+/// when the answer is yes stops a running first fetch. True when the container
+/// may close; a refused deletion is reported and leaves it open.
 Future<bool> confirmAddConfigExit(
   BuildContext context,
   AddConfigFlow flow,
 ) async {
   final translations = context.t;
-  final failed = flow.step == AddConfigStep.fetchFailed;
   final fetching = flow.step == AddConfigStep.fetching;
   final report = repositoryFailureReporter(context);
-  final (title, body, verb) =
-      failed
-          ? (
-            translations.addConfig.exitFailed.title,
-            translations.addConfig.exitFailed.body,
-            translations.home.delete,
-          )
-          : (
-            translations.addConfig.exit.title,
-            translations.addConfig.exit.body,
-            translations.addConfig.exit.verb,
-          );
   final discard = await showGlitchDialog(
     context,
-    title: title,
-    body: body,
+    title: translations.addConfig.exit.title,
+    body: translations.addConfig.exit.body,
     cancel: translations.common.cancel,
-    verb: verb,
+    verb: translations.addConfig.exit.verb,
     icon: context.tokens.icons.discardPending,
     mode: context.shellMode,
   );
   if (!discard || !context.mounted) return false;
 
-  if (failed || fetching) {
-    final deleted =
-        await (failed ? flow.deleteUnfetched() : flow.stopFetching());
+  if (fetching) {
+    final deleted = await flow.stopFetching();
     if (deleted case Err()) {
       report(deleted);
       return false;

@@ -200,7 +200,6 @@
     "duplicates": "$count zaten grupta",
     "rejected": "$count okunamadı",
     "unstored": "$count kaydedilemedi",
-    "cryptUnsupported": "crypt bağlantıları desteklenmiyor",
     "unsupportedFormat": "desteklenmeyen biçim",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Abonelik eklendi",
@@ -236,20 +235,13 @@
       "expires": "Bitiş"
     },
     "failure": {
-      "title": "Abonelik alınamadı",
       "serverUnavailable": "Sunucu kullanılamıyor ($status)",
       "tooManyRequests": "Çok fazla istek ($status)",
       "timeout": "Zaman aşımı",
       "tls": "TLS el sıkışması başarısız",
       "notFound": "Bulunamadı ($status)",
       "rejected": "Sağlayıcı reddetti ($status)",
-      "other": "Alınamadı",
-      "retriedHourly": "Saklanırsa her saat yeniden denenir",
-      "keep": "Sakla"
-    },
-    "exitFailed": {
-      "title": "Abonelik silinsin mi?",
-      "body": "Alınamadı."
+      "other": "Alınamadı"
     },
     "exit": {
       "title": "Ekleme durdurulsun mu?",

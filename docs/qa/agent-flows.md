@@ -691,7 +691,7 @@ The phone has no import from a file; the file's text is pasted.
 2. Press Add configuration; type `garbage text`; press Add.
 
 **Passed when** the first adds a server (toast «1 added»), and the second leaves the sheet open with the text in the
-field and «unsupported format» under it.
+field and «No link or config found» under it.
 
 ### AF-06/subscription — A subscription
 
@@ -705,13 +705,15 @@ Scenario `provider-a`.
 
 ### AF-06/refused — A subscription the provider refuses
 
-Scenario `403`.
+Scenarios `403` and `provider-a`, neither stored yet.
 
 1. Press Add configuration; type `http://127.0.0.1:18580/sub/403`; press Add.
-2. Read the sheet; press Delete.
+2. Read the sheet; change the end of the link in the field to `provider-a`; press Add; read the sheet; press Done.
+3. Do step 1 again and close the sheet with Back.
 
-**Passed when** the sheet says «Couldn't fetch the subscription» and «Rejected by the provider (403)», offers Delete and
-Keep, and after Delete «Choose a provider» has no new row.
+**Passed when** at step 1 the sheet says «Rejected by the provider (403)», nowhere «valid» or «added», and offers Later and
+Paste link; at step 2 «Subscription added» shows with Servers 3, and «Choose a provider» has one new row, not two; at step 3
+the sheet closes with no question.
 
 ### AF-06/outside — A link from outside the app
 

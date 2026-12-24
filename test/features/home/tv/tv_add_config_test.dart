@@ -725,7 +725,7 @@ void main() {
       });
     }
 
-    testWidgets('a failed fetch puts the D-pad on Keep, not Delete', (
+    testWidgets('a failed fetch puts the D-pad on Try again, not Later', (
       tester,
     ) async {
       await underAndroid(() async {
@@ -750,7 +750,7 @@ void main() {
         );
         await pumpFrames(tester);
 
-        expect(_focused(), _t.addConfig.failure.keep);
+        expect(_focused(), _t.appUpdate.tryAgain);
       });
     });
   });

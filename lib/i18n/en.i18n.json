@@ -202,7 +202,6 @@
     "duplicates": "$count already in the group",
     "rejected": "$count could not be read",
     "unstored": "$count could not be saved",
-    "cryptUnsupported": "crypt links are not supported",
     "unsupportedFormat": "unsupported format",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Subscription added",
@@ -238,20 +237,13 @@
       "expires": "Expires"
     },
     "failure": {
-      "title": "Couldn't fetch the subscription",
       "serverUnavailable": "Server unavailable ($status)",
       "tooManyRequests": "Too many requests ($status)",
       "timeout": "Timed out",
       "tls": "TLS handshake failed",
       "notFound": "Not found ($status)",
       "rejected": "Rejected by the provider ($status)",
-      "other": "Couldn't be fetched",
-      "retriedHourly": "Retried every hour if kept",
-      "keep": "Keep"
-    },
-    "exitFailed": {
-      "title": "Delete the subscription?",
-      "body": "It couldn't be fetched."
+      "other": "Couldn't be fetched"
     },
     "exit": {
       "title": "Stop adding?",
