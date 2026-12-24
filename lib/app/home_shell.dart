@@ -206,10 +206,11 @@ class HomeShell extends ConsumerWidget {
             ? PlayHomeLayout.of(context)
             : null;
     // On a narrow phone Play would float over the words of an empty
-    // subscription with nothing to connect (LM46).
+    // subscription with nothing to connect (LM46), or to stop.
     final playsInBar =
         (playLayout?.playsInBottomBar ?? false) &&
         !(isNarrowPhone(context) &&
+            !watchSessionLive(ref) &&
             ref.watch(
               serverGroupsProvider().select(
                 (groups) =>

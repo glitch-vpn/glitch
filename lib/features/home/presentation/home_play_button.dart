@@ -19,14 +19,17 @@ import 'connect_press.dart';
 
 /// Home with Play's button wired to the session: Play connects the selection
 /// (Auto where none is chosen), Stop ends the session or the attempt. It takes
-/// no tap with no servers and before the core's first status.
+/// no tap before the core's first status, and none with no servers unless a
+/// session runs.
 class HomePlayButton extends ConsumerWidget {
   const HomePlayButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
-    final idle = !anyServers(groups) || ref.watch(homeCollectingProvider);
+    final idle =
+        (!anyServers(groups) && !watchSessionLive(ref)) ||
+        ref.watch(homeCollectingProvider);
 
     return PlayButton(
       phase: ref.watch(connectControlPhaseProvider),

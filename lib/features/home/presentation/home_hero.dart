@@ -71,7 +71,8 @@ class HomeHero extends ConsumerWidget {
   /// The arrows on Connect.
   final KeyEventResult Function(KeyEvent event)? onKeyEvent;
 
-  /// The no-servers Home: Connect rests at 60 % and takes no focus.
+  /// The no-servers Home: Connect rests at 60 % and takes no focus, unless a
+  /// session runs, which it then stops.
   final bool dimmed;
 
   /// See [watchHomeCause].
@@ -84,6 +85,7 @@ class HomeHero extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final collecting = ref.watch(homeCollectingProvider);
     final metrics = context.tokens.metrics;
+    final dimmed = this.dimmed && !watchSessionLive(ref);
     final cause =
         dimmed
             ? null

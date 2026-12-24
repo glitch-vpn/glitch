@@ -52,10 +52,15 @@ Future<void> pressConnect(
   await connectSelection(context, ref);
 }
 
+/// Whether a session runs or is coming up, which Home can always end, with no
+/// server left in the list too.
+bool watchSessionLive(WidgetRef ref) =>
+    ref.watch(connectionPhaseProvider.select(_isLive));
+
 /// Whether a press on Connect does anything. Over a subscription with no servers
 /// there is nothing to connect, and nothing to add either.
 bool watchConnectPressable(WidgetRef ref) =>
-    ref.watch(connectionPhaseProvider.select(_isLive)) ||
+    watchSessionLive(ref) ||
     ref.watch(
       serverGroupsProvider().select(
         (groups) => emptySubscriptionOfHome(groups.value ?? const []) == null,
