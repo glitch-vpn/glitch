@@ -47,6 +47,10 @@ class _TrayHome extends HomeController {
   final connectFinished = Completer<Result<void, ConnectFailure>>();
   int connects = 0;
   int disconnects = 0;
+  Future<void> restoring = Future.value();
+
+  @override
+  Future<void> get selectionRestored => restoring;
 
   @override
   HomeState build() => HomeState(selection: selection);
@@ -530,7 +534,7 @@ void main() {
       trayNotices = [];
       mockWindowManager((call) async {
         windowCalls.add(call.method);
-        return null;
+        return call.method == 'isMinimized' ? false : null;
       });
       addTearDown(() {
         messenger.setMockMethodCallHandler(windowsTrayChannel, null);
@@ -653,10 +657,81 @@ void main() {
             {
               'title': '',
               'body': "VPN isn't connected. Administrator rights needed",
+              'connects': false,
             },
         ]);
       });
     }
+
+    for (final (onScreen, holds, notices) in [
+      (false, true, 1),
+      (true, true, 0),
+      (false, false, 0),
+    ]) {
+      test('notices of a sign-in that did not connect, the window on screen: '
+          '$onScreen, the kill switch holding: $holds', () async {
+        final container = await start(appOnScreen: () => onScreen);
+        vpn.reportBlock(on: holds);
+        await pumpEventQueue();
+
+        container.read(launchSignedInUnconnectedProvider).complete();
+        await pumpEventQueue();
+
+        expect(trayNotices, [
+          for (var i = 0; i < notices; i++)
+            {
+              'title': words.home.killSwitchHolds,
+              'body': 'Connect',
+              'connects': true,
+            },
+        ]);
+      });
+    }
+
+    test(
+      'a press on the sign-in notice connects and opens no window',
+      () async {
+        home = _TrayHome(const SelectedAllProviders());
+        await start(appOnScreen: () => false);
+        windowCalls.clear();
+
+        final pressed = trayAction('noticeConnect');
+        await pumpEventQueue();
+        home.connectFinished.complete(const Ok(null));
+        await pressed;
+
+        expect(home.connects, 1);
+        expect(windowCalls, isNot(contains('show')));
+      },
+    );
+
+    test('a press on it leaves a connect begun meanwhile to go on', () async {
+      home = _TrayHome(const SelectedAllProviders());
+      final restored = Completer<void>();
+      home.restoring = restored.future;
+      final container = await start(appOnScreen: () => false);
+
+      final pressed = trayAction('noticeConnect');
+      await pumpEventQueue();
+      container
+          .read(_phaseProvider.notifier)
+          .report(ConnectionPhase.connecting);
+      restored.complete();
+      await pressed;
+
+      expect(home.connects, 0);
+      expect(home.disconnects, 0);
+    });
+
+    test('a press on it with no server chosen opens the window', () async {
+      await start(appOnScreen: () => false);
+      windowCalls.clear();
+
+      await trayAction('noticeConnect');
+
+      expect(home.connects, 0);
+      expect(windowCalls, contains('show'));
+    });
 
     for (final (mode, onScreen, notices) in [
       (ConnectionMode.systemProxy, false, 1),
@@ -884,7 +959,12 @@ void main() {
         expect(trayUpdates.last['status'], lost);
         expect(trayUpdates.last['tooltip'], 'Glitch\n$lost');
         expect(trayNotices, [
-          if (!onScreen) {'title': words.tray.status.failed, 'body': lost},
+          if (!onScreen)
+            {
+              'title': words.tray.status.failed,
+              'body': lost,
+              'connects': false,
+            },
         ]);
 
         // The next failure is not this loss.

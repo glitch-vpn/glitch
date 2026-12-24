@@ -171,6 +171,11 @@ Completer<void> launchLacksConsent(Ref ref) => Completer<void>();
 @Riverpod(keepAlive: true)
 Completer<void> launchNeedsAdministrator(Ref ref) => Completer<void>();
 
+/// Completes when a launch at sign-in ends without a connect because Connect on
+/// launch is off.
+@Riverpod(keepAlive: true)
+Completer<void> launchSignedInUnconnected(Ref ref) => Completer<void>();
+
 /// A press on the tile or the shortcut that needs Android's consent opens the
 /// app and asks it to connect. A launch that lacks the consent asks the same
 /// way, unless the question has stood in this process already. Each request is

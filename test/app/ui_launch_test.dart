@@ -147,6 +147,35 @@ void main() {
     },
   );
 
+  for (final (atSignIn, connectOnLaunch) in [
+    (true, false),
+    (true, true),
+    (false, false),
+  ]) {
+    test(
+      'says a sign-in stayed unconnected only for one with Connect on launch '
+      'off: sign-in $atSignIn, switch $connectOnLaunch',
+      () async {
+        await seedServer();
+        await container
+            .read(settingsRepositoryProvider)
+            .setConnectOnLaunch(connectOnLaunch);
+
+        await onUiLaunch(
+          container,
+          gate: gate,
+          connect: countConnect(),
+          atSignIn: atSignIn,
+        );
+
+        expect(
+          container.read(launchSignedInUnconnectedProvider).isCompleted,
+          atSignIn && !connectOnLaunch,
+        );
+      },
+    );
+  }
+
   test('a launch at sign-in in a proxy mode needs no administrator', () async {
     await seedServer();
     await enableConnectOnLaunch();
