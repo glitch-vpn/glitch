@@ -11,6 +11,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/utils/untrusted_input.dart';
+import 'connect_cause.dart';
 import 'data_providers.dart';
 import 'db/app_database.dart';
 import 'db/tables.dart' show ConnectionMode;
@@ -20,7 +21,6 @@ import 'repositories/proxy_settings.dart';
 import 'server_display_name.dart';
 import 'sources/parsed_server.dart';
 import 'vpn/service_resume.dart';
-import 'vpn/session_records.dart' show EngineRefusalKind;
 import 'vpn/vpn_service.dart';
 
 part 'live_session.g.dart';
@@ -459,6 +459,7 @@ ConnectionPhase connectionPhase(Ref ref) {
   // The plugin can still report the old session while a new Connect awaits its
   // stop.
   if (start == PendingStart.afterStop) return ConnectionPhase.connecting;
+  final failed = ref.watch(standingConnectFailureProvider);
   final preparing = start.underway || waiting;
   // From the pick, and for a change the plugin reports on its own (a client
   // that attached while one was open). A fallback to a stop and a start is
@@ -485,6 +486,8 @@ ConnectionPhase connectionPhase(Ref ref) {
     VpnStatus.disconnected when resume == ServiceResumeState.notBack =>
       ConnectionPhase.error,
     VpnStatus.error => ConnectionPhase.error,
+    // A connect refused before the core was asked leaves its status alone.
+    VpnStatus.disconnected || null when failed != null => ConnectionPhase.error,
     VpnStatus.disconnected || null => ConnectionPhase.disconnected,
   };
 }
@@ -494,30 +497,6 @@ ConnectionPhase connectionPhase(Ref ref) {
 @riverpod
 bool reportedConnected(Ref ref) =>
     ref.watch(reportedStatusProvider)?.status == VpnStatus.connected;
-
-/// Whether the error that stands now is a session that lost its tunnel.
-@Riverpod(keepAlive: true)
-class TunnelLost extends _$TunnelLost {
-  @override
-  bool build() {
-    ref.listen(engineRefusalsProvider, (_, next) {
-      state = switch (next.value) {
-        EngineRefused(:final kind) => kind == EngineRefusalKind.tunnelLost,
-        ProxyPortInUse() || SystemProxyRefused() || null => false,
-      };
-    });
-    // The refusal follows the status it is read from, so an error alone does
-    // not say yet which one it is.
-    ref.listen(reportedStatusProvider, (_, update) {
-      if (update == null || !isEngineRefusal(update)) state = false;
-    });
-    // A start that fails before the core leaves the status as it was.
-    ref.listen(sessionStartProvider, (_, next) {
-      if (next.underway) state = false;
-    });
-    return false;
-  }
-}
 
 /// Whether Home says «Switching» and the visor holds the loader. A change
 /// under a standing tunnel waits [switchQuiet] first, and once shown the word

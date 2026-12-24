@@ -316,6 +316,7 @@ void WindowsTray::HandleCall(
     status_ = MenuLabel(WideText(*args, "status"));
     kill_switch_holds_ = MenuLabel(WideText(*args, "killSwitchHolds"));
     server_line_ = MenuLabel(WideText(*args, "serverLine"));
+    cause_ = MenuLabel(WideText(*args, "cause"));
     action_label_ = MenuLabel(WideText(*args, "action"));
     show_label_ = MenuLabel(WideText(*args, "showWindow"));
     quit_label_ = MenuLabel(WideText(*args, "quit"));
@@ -443,6 +444,9 @@ void WindowsTray::OpenMenu(POINT position) {
   if (!menu) return;
   const bool disconnects = action_disconnects_;
   AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, status_.c_str());
+  if (!cause_.empty()) {
+    AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, cause_.c_str());
+  }
   if (!server_line_.empty()) {
     AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, server_line_.c_str());
   }

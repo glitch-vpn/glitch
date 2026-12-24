@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:glitch_vpn_core/vpn_traffic_block_channel.dart';
 
@@ -30,6 +31,9 @@ class ReportingCore implements GlitchVpnCore {
 
   @override
   Stream<TrafficBlockEvent> get onTrafficBlockChanged => const Stream.empty();
+
+  @override
+  Stream<VpnSessionChange> get onSessionChange => const Stream.empty();
 
   /// Where Windows pointed as the core was asked for each start and stop, which
   /// is before the running listener goes.

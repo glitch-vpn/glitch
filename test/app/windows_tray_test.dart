@@ -14,6 +14,7 @@ import 'package:glitch/app/quick_actions.dart';
 import 'package:glitch/app/windows_tray.dart';
 import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
@@ -310,24 +311,43 @@ void main() {
     }
   });
 
-  test('the tray reports failures before the core is asked to connect', () {
+  test('the tray says why a connect failed', () {
     final menu = trayMenu(
       (
-        phase: ConnectionPhase.disconnected,
+        phase: ConnectionPhase.error,
         reconnecting: false,
         server: null,
         poolSize: null,
         hasServers: true,
       ),
       words,
-      failed: true,
+      cause: const FailedConnect(ServiceNotRunning()),
     );
     expect(menu.icon, WindowsTrayIcon.error);
     expect(menu.status, 'Connection failed');
+    expect(menu.cause, words.connectFailure.serviceNotRunning);
     expect(menu.actionEnabled, isTrue);
   });
 
-  test('a lost tunnel fits the tooltip beside the kill switch', () async {
+  test('the tray waits for the network', () {
+    final menu = trayMenu(
+      (
+        phase: ConnectionPhase.connected,
+        reconnecting: true,
+        server: 'A',
+        poolSize: null,
+        hasServers: true,
+      ),
+      words,
+      cause: const NoNetwork(),
+    );
+    expect(menu.icon, WindowsTrayIcon.connecting);
+    expect(menu.status, words.home.status.waitingForNetwork);
+    expect(menu.cause, words.common.noInternet);
+    expect(menu.actionDisconnects, isTrue);
+  });
+
+  test('a cause fits the tooltip beside the kill switch', () async {
     for (final locale in AppLocale.values) {
       final menu = trayMenu(
         (
@@ -338,7 +358,7 @@ void main() {
           hasServers: true,
         ),
         await locale.build(),
-        tunnelLost: true,
+        cause: const FailedConnect(ConsentClosedAtOnce()),
         holdsTraffic: true,
       );
       expect(
@@ -820,7 +840,10 @@ void main() {
           'connecting',
           'error',
         ]);
-        expect(notices(), 0);
+        expect(trayNotices.single, {
+          'title': words.tray.status.failed,
+          'body': words.connectFailure.systemProxyRefused,
+        });
       });
 
       for (final (end, expected) in [
@@ -956,8 +979,10 @@ void main() {
         phase.report(ConnectionPhase.error);
         vpn.loseTunnel();
         await pumpEventQueue();
-        expect(trayUpdates.last['status'], lost);
-        expect(trayUpdates.last['tooltip'], 'Glitch\n$lost');
+        final failed = words.tray.status.failed;
+        expect(trayUpdates.last['status'], failed);
+        expect(trayUpdates.last['cause'], lost);
+        expect(trayUpdates.last['tooltip'], 'Glitch\n$failed\n$lost');
         expect(trayNotices, [
           if (!onScreen)
             {
@@ -973,34 +998,11 @@ void main() {
         phase.report(ConnectionPhase.error);
         vpn.emit(VpnStatus.error, reason: 'service stopped');
         await pumpEventQueue();
-        expect(trayUpdates.last['status'], words.tray.status.failed);
+        expect(trayUpdates.last['status'], failed);
+        expect(trayUpdates.last['cause'], isNull);
         expect(trayNotices, hasLength(onScreen ? 0 : 1));
       });
     }
-
-    test('a refused connect reads failed until the phase moves on', () async {
-      final container = await start();
-      final phase = container.read(_phaseProvider.notifier);
-      expect(trayUpdates.last['status'], words.tray.status.notConnected);
-
-      final pressed = trayAction('connect');
-      await pumpEventQueue();
-      home.connectFinished.complete(const Err(ServiceNotRunning()));
-      await pressed;
-      await pumpEventQueue();
-      expect(trayUpdates.last['status'], words.tray.status.failed);
-
-      phase.report(ConnectionPhase.connecting);
-      await pumpEventQueue();
-      expect(
-        trayUpdates.last['status'],
-        words.tray.status.connecting(server: words.serverSelection.auto.title),
-      );
-
-      phase.report(ConnectionPhase.disconnected);
-      await pumpEventQueue();
-      expect(trayUpdates.last['status'], words.tray.status.notConnected);
-    });
 
     test('connect does nothing without servers', () async {
       await start(hasServers: false);

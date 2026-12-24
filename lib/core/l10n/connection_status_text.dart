@@ -15,7 +15,12 @@ String connectionStatusWord(
   /// The session's link dropped, or the session was lost with its service
   /// (`linkLostProvider`).
   bool reconnecting = false,
+
+  /// The device has no network under the session.
+  bool waitingForNetwork = false,
 }) => switch (phase) {
+  ConnectionPhase.connected when waitingForNetwork =>
+    translations.home.status.waitingForNetwork,
   ConnectionPhase.connected || ConnectionPhase.connecting when reconnecting =>
     translations.connectionInfo.state.reconnecting,
   ConnectionPhase.connected => translations.connectionInfo.state.connected,

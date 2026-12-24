@@ -148,32 +148,19 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => 'Nichts zum Verbinden';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Keine Engine unterstützt ${protocols} gleichzeitig. Dieser Build enthält nur ${engines}';
 	@override String get permissionDenied => 'VPN-Berechtigung abgelehnt';
-	@override String get tunnelSetupFailed => 'Die Tunnel-Schnittstelle konnte nicht erstellt werden';
-	@override String get routeTargetsNotSupported => 'Regeln für einen einzelnen Server werden nicht unterstützt';
-	@override String engineStartFailed({required Object engine}) => 'Die Engine ${engine} ist nicht gestartet';
-	@override String get coreUnavailable => 'Der VPN-Kern konnte nicht geladen werden';
-	@override String get configsUnreadable => 'Gespeicherte Server konnten nicht gelesen werden, die Verbindung wurde nicht gestartet';
 	@override String get selectionNotSaved => 'Die Auswahl konnte nicht gespeichert werden und geht beim nächsten Start verloren';
-	@override String get invalidOptions => 'Die Engine hat die Verbindungsoptionen abgelehnt';
-	@override String get invalidConfig => 'Die Serverkonfiguration ist für die Engine ungültig';
 	@override String get coreConflict => 'Anderes VPN ist aktiv';
-	@override String get adapterHeld => 'Der Dienst des installierten ${_root.appName} belegt den VPN-Adapter. Zum Verbinden GlitchVpnCore beenden';
-	@override String get administratorRightsNeeded => 'Zum Verbinden sind Administratorrechte nötig. Erneut verbinden und zulassen';
-	@override String get tunnelNotPrepared => 'Der Tunnel wurde nicht vorbereitet';
 	@override String get tunnelLost => 'VPN vom System beendet';
 	@override String get other => 'VPN-Start fehlgeschlagen';
 	@override String couldNotSwitch({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.';
 	@override String get switchUnconfirmed => 'Serverwechsel konnte nicht bestätigt werden';
 	@override String portInUse({required Object port}) => 'Port ${port} belegt';
-	@override String get killSwitchBlocksProxy => 'Der Proxy funktioniert nicht bei aktivem Kill Switch. Für den Proxy-Modus den Kill Switch ausschalten';
-	@override String get systemProxyRefused => 'Windows hat den Systemproxy abgelehnt. Stattdessen „Proxy“ wählen';
+	@override String get systemProxyRefused => 'Windows hat den Systemproxy abgelehnt';
 	@override String get serverNotSupported => 'Server nicht unterstützt';
 	@override String get serviceNotRunning => 'VPN-Dienst läuft nicht';
 	@override String get alwaysOnElsewhere => 'Dauerhaftes VPN: andere App';
 	@override String get appAlreadyRunning => '${_root.appName} läuft bereits';
-	@override String get notEnoughStorage => 'Zu wenig Speicher';
 	@override String get invalidRule => 'Ungültige Regel';
 }
 
@@ -1143,7 +1130,7 @@ class _Translations$home$action$de extends Translations$home$action$en {
 	@override String get changeServer => 'Server wechseln';
 	@override String get changePort => 'Port ändern';
 	@override String get vpnMode => 'VPN-Modus';
-	@override String get restart => 'Neu starten';
+	@override String get proxyMode => 'Proxy-Modus';
 	@override String get connect => 'Verbinden';
 }
 
@@ -2688,32 +2675,19 @@ extension on TranslationsDe {
 			'connect.disconnect' => 'TRENNEN',
 			'connect.error' => 'WIEDERHOLEN',
 			'connectFailure.nothingSelected' => 'Nichts zum Verbinden',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Keine Engine unterstützt ${protocols} gleichzeitig. Dieser Build enthält nur ${engines}',
 			'connectFailure.permissionDenied' => 'VPN-Berechtigung abgelehnt',
-			'connectFailure.tunnelSetupFailed' => 'Die Tunnel-Schnittstelle konnte nicht erstellt werden',
-			'connectFailure.routeTargetsNotSupported' => 'Regeln für einen einzelnen Server werden nicht unterstützt',
-			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Die Engine ${engine} ist nicht gestartet',
-			'connectFailure.coreUnavailable' => 'Der VPN-Kern konnte nicht geladen werden',
-			'connectFailure.configsUnreadable' => 'Gespeicherte Server konnten nicht gelesen werden, die Verbindung wurde nicht gestartet',
 			'connectFailure.selectionNotSaved' => 'Die Auswahl konnte nicht gespeichert werden und geht beim nächsten Start verloren',
-			'connectFailure.invalidOptions' => 'Die Engine hat die Verbindungsoptionen abgelehnt',
-			'connectFailure.invalidConfig' => 'Die Serverkonfiguration ist für die Engine ungültig',
 			'connectFailure.coreConflict' => 'Anderes VPN ist aktiv',
-			'connectFailure.adapterHeld' => 'Der Dienst des installierten ${_root.appName} belegt den VPN-Adapter. Zum Verbinden GlitchVpnCore beenden',
-			'connectFailure.administratorRightsNeeded' => 'Zum Verbinden sind Administratorrechte nötig. Erneut verbinden und zulassen',
-			'connectFailure.tunnelNotPrepared' => 'Der Tunnel wurde nicht vorbereitet',
 			'connectFailure.tunnelLost' => 'VPN vom System beendet',
 			'connectFailure.other' => 'VPN-Start fehlgeschlagen',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Serverwechsel konnte nicht bestätigt werden',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} belegt',
-			'connectFailure.killSwitchBlocksProxy' => 'Der Proxy funktioniert nicht bei aktivem Kill Switch. Für den Proxy-Modus den Kill Switch ausschalten',
-			'connectFailure.systemProxyRefused' => 'Windows hat den Systemproxy abgelehnt. Stattdessen „Proxy“ wählen',
+			'connectFailure.systemProxyRefused' => 'Windows hat den Systemproxy abgelehnt',
 			'connectFailure.serverNotSupported' => 'Server nicht unterstützt',
 			'connectFailure.serviceNotRunning' => 'VPN-Dienst läuft nicht',
 			'connectFailure.alwaysOnElsewhere' => 'Dauerhaftes VPN: andere App',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} läuft bereits',
-			'connectFailure.notEnoughStorage' => 'Zu wenig Speicher',
 			'connectFailure.invalidRule' => 'Ungültige Regel',
 			'connectionInfo.title' => 'Verbindungsinfo',
 			'connectionInfo.provider' => 'Anbieter',
@@ -2805,7 +2779,7 @@ extension on TranslationsDe {
 			'home.action.changeServer' => 'Server wechseln',
 			'home.action.changePort' => 'Port ändern',
 			'home.action.vpnMode' => 'VPN-Modus',
-			'home.action.restart' => 'Neu starten',
+			'home.action.proxyMode' => 'Proxy-Modus',
 			'home.action.connect' => 'Verbinden',
 			'addConfig.title' => 'Konfiguration hinzufügen',
 			'addConfig.titleShort' => 'Hinzufügen',
@@ -3172,8 +3146,6 @@ extension on TranslationsDe {
 			'settings.routing.wizard.movesHere.block' => 'Wird aus „Blockieren“ verschoben',
 			'settings.routing.form.type' => 'Typ',
 			'settings.routing.form.value' => 'Wert',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.action' => 'Aktion',
 			'settings.routing.form.editTitle' => 'Regel bearbeiten',
 			'settings.routing.selected' => ({required Object count}) => '${count} ausgewählt',
@@ -3187,6 +3159,8 @@ extension on TranslationsDe {
 			'settings.disableUdp.title' => 'UDP deaktivieren',
 			'settings.disableUdp.warning' => 'QUIC, DoH und WebRTC funktionieren nicht mehr',
 			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.description' => 'Ersetzt den Fingerabdruck des Servers',
 			'settings.tlsFingerprint.fromServer' => 'Vom Server',
 			'settings.pingAddress.title' => 'Ping-Adresse',

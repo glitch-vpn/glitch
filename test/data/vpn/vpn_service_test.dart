@@ -715,15 +715,7 @@ void main() {
       ),
     );
 
-    expect(
-      failure,
-      isA<NoEngineCarriesGroup>()
-          .having((f) => f.protocols, 'protocols', {
-            ServerProtocol.vless,
-            ServerProtocol.amneziaWg,
-          })
-          .having((f) => f.available, 'available', {VpnEngine.xray}),
-    );
+    expect(failure, isA<NoEngineCarriesGroup>());
   });
 
   test('a build without mihomo cannot carry hysteria2 at all', () async {
@@ -736,9 +728,7 @@ void main() {
           servers: [_server(ServerProtocol.hysteria2)],
         ),
       ),
-      isA<NoEngineCarriesGroup>().having((f) => f.protocols, 'protocols', {
-        ServerProtocol.hysteria2,
-      }),
+      isA<NoEngineCarriesGroup>(),
     );
   });
 
@@ -1263,15 +1253,8 @@ void main() {
       );
     });
 
-    test('names the engine that would not start', () async {
-      expect(
-        await failureFor('XRAY_START_FAILED'),
-        isA<EngineStartFailed>().having(
-          (f) => f.engine,
-          'engine',
-          VpnEngine.xray,
-        ),
-      );
+    test('tells an engine that would not start', () async {
+      expect(await failureFor('XRAY_START_FAILED'), isA<EngineStartFailed>());
     });
 
     test('reads an unfamiliar code as a refusal the status tells', () async {
@@ -1483,7 +1466,6 @@ void main() {
       await pumpEventQueue();
 
       expect(service.sessionPoolNames, contains('🇩🇪 Premium'));
-      expect(refusals.single.engine, VpnEngine.mihomo);
       expect(refusals.single.detail.value, isNot(contains('hop.example')));
       expect(refusals.single.detail.value, isNot(contains('Premium')));
     });

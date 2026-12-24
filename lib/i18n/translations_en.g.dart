@@ -207,47 +207,14 @@ class Translations$connectFailure$en {
 	/// en: 'Nothing to connect to'
 	String get nothingSelected => 'Nothing to connect to';
 
-	/// en: 'No single engine carries $protocols together. This build ships $engines'
-	String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together. This build ships ${engines}';
-
 	/// en: 'VPN permission denied'
 	String get permissionDenied => 'VPN permission denied';
-
-	/// en: 'The tunnel interface could not be created'
-	String get tunnelSetupFailed => 'The tunnel interface could not be created';
-
-	/// en: 'Rules to a single server aren't supported'
-	String get routeTargetsNotSupported => 'Rules to a single server aren\'t supported';
-
-	/// en: 'The $engine engine did not start'
-	String engineStartFailed({required Object engine}) => 'The ${engine} engine did not start';
-
-	/// en: 'The VPN core could not be loaded'
-	String get coreUnavailable => 'The VPN core could not be loaded';
-
-	/// en: 'Saved servers could not be read, so the connection was not started'
-	String get configsUnreadable => 'Saved servers could not be read, so the connection was not started';
 
 	/// en: 'The choice could not be saved and will be gone at the next launch'
 	String get selectionNotSaved => 'The choice could not be saved and will be gone at the next launch';
 
-	/// en: 'The engine rejected the connection options'
-	String get invalidOptions => 'The engine rejected the connection options';
-
-	/// en: 'The server config is not valid for the engine'
-	String get invalidConfig => 'The server config is not valid for the engine';
-
 	/// en: 'Another VPN is active'
 	String get coreConflict => 'Another VPN is active';
-
-	/// en: 'The installed Glitch's service holds the VPN adapter. Stop GlitchVpnCore to connect'
-	String get adapterHeld => 'The installed ${_root.appName}\'s service holds the VPN adapter. Stop GlitchVpnCore to connect';
-
-	/// en: 'Administrator rights are needed to connect. Connect again and allow them'
-	String get administratorRightsNeeded => 'Administrator rights are needed to connect. Connect again and allow them';
-
-	/// en: 'The tunnel was not prepared'
-	String get tunnelNotPrepared => 'The tunnel was not prepared';
 
 	/// en: 'VPN stopped by the system'
 	String get tunnelLost => 'VPN stopped by the system';
@@ -264,11 +231,8 @@ class Translations$connectFailure$en {
 	/// en: 'Port $port in use'
 	String portInUse({required Object port}) => 'Port ${port} in use';
 
-	/// en: 'The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode'
-	String get killSwitchBlocksProxy => 'The proxy doesn\'t work with Kill switch on. Turn it off to use Proxy mode';
-
-	/// en: 'Windows refused the system proxy. Choose Proxy instead'
-	String get systemProxyRefused => 'Windows refused the system proxy. Choose Proxy instead';
+	/// en: 'Windows refused the system proxy'
+	String get systemProxyRefused => 'Windows refused the system proxy';
 
 	/// en: 'Server not supported'
 	String get serverNotSupported => 'Server not supported';
@@ -281,9 +245,6 @@ class Translations$connectFailure$en {
 
 	/// en: 'Glitch is already running'
 	String get appAlreadyRunning => '${_root.appName} is already running';
-
-	/// en: 'Not enough storage'
-	String get notEnoughStorage => 'Not enough storage';
 
 	/// en: 'Invalid rule'
 	String get invalidRule => 'Invalid rule';
@@ -2074,8 +2035,8 @@ class Translations$home$action$en {
 	/// en: 'VPN mode'
 	String get vpnMode => 'VPN mode';
 
-	/// en: 'Restart'
-	String get restart => 'Restart';
+	/// en: 'Proxy mode'
+	String get proxyMode => 'Proxy mode';
 
 	/// en: 'Connect'
 	String get connect => 'Connect';
@@ -4560,32 +4521,19 @@ extension on Translations {
 			'connect.disconnect' => 'DISCONNECT',
 			'connect.error' => 'RETRY',
 			'connectFailure.nothingSelected' => 'Nothing to connect to',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together. This build ships ${engines}',
 			'connectFailure.permissionDenied' => 'VPN permission denied',
-			'connectFailure.tunnelSetupFailed' => 'The tunnel interface could not be created',
-			'connectFailure.routeTargetsNotSupported' => 'Rules to a single server aren\'t supported',
-			'connectFailure.engineStartFailed' => ({required Object engine}) => 'The ${engine} engine did not start',
-			'connectFailure.coreUnavailable' => 'The VPN core could not be loaded',
-			'connectFailure.configsUnreadable' => 'Saved servers could not be read, so the connection was not started',
 			'connectFailure.selectionNotSaved' => 'The choice could not be saved and will be gone at the next launch',
-			'connectFailure.invalidOptions' => 'The engine rejected the connection options',
-			'connectFailure.invalidConfig' => 'The server config is not valid for the engine',
 			'connectFailure.coreConflict' => 'Another VPN is active',
-			'connectFailure.adapterHeld' => 'The installed ${_root.appName}\'s service holds the VPN adapter. Stop GlitchVpnCore to connect',
-			'connectFailure.administratorRightsNeeded' => 'Administrator rights are needed to connect. Connect again and allow them',
-			'connectFailure.tunnelNotPrepared' => 'The tunnel was not prepared',
 			'connectFailure.tunnelLost' => 'VPN stopped by the system',
 			'connectFailure.other' => 'VPN failed to start',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Couldn\'t switch. Still on ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Couldn\'t confirm the server switch',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} in use',
-			'connectFailure.killSwitchBlocksProxy' => 'The proxy doesn\'t work with Kill switch on. Turn it off to use Proxy mode',
-			'connectFailure.systemProxyRefused' => 'Windows refused the system proxy. Choose Proxy instead',
+			'connectFailure.systemProxyRefused' => 'Windows refused the system proxy',
 			'connectFailure.serverNotSupported' => 'Server not supported',
 			'connectFailure.serviceNotRunning' => 'VPN service not running',
 			'connectFailure.alwaysOnElsewhere' => 'Always-on VPN: another app',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} is already running',
-			'connectFailure.notEnoughStorage' => 'Not enough storage',
 			'connectFailure.invalidRule' => 'Invalid rule',
 			'connectionInfo.title' => 'Connection info',
 			'connectionInfo.provider' => 'Provider',
@@ -4677,7 +4625,7 @@ extension on Translations {
 			'home.action.changeServer' => 'Change server',
 			'home.action.changePort' => 'Change port',
 			'home.action.vpnMode' => 'VPN mode',
-			'home.action.restart' => 'Restart',
+			'home.action.proxyMode' => 'Proxy mode',
 			'home.action.connect' => 'Connect',
 			'addConfig.title' => 'Add configuration',
 			'addConfig.titleShort' => 'Add configuration',
@@ -5044,8 +4992,6 @@ extension on Translations {
 			'settings.routing.wizard.movesHere.block' => 'Moves from Block',
 			'settings.routing.form.type' => 'Type',
 			'settings.routing.form.value' => 'Value',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.action' => 'Action',
 			'settings.routing.form.editTitle' => 'Edit rule',
 			'settings.routing.selected' => ({required Object count}) => '${count} selected',
@@ -5059,6 +5005,8 @@ extension on Translations {
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',
 			'settings.tlsFingerprint.fromServer' => 'From the server',
 			'settings.pingAddress.title' => 'Ping address',
