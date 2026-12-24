@@ -236,7 +236,7 @@ class _ConnectSection extends ConsumerWidget {
           phase: ref.watch(connectControlPhaseProvider),
           animate: animate,
           slotWidth: slotWidth,
-          dimmed: !hasServers || collecting,
+          dimmed: !(hasServers || watchSessionLive(ref)) || collecting,
           onPressed:
               collecting || !watchConnectPressable(ref)
                   ? null
@@ -369,6 +369,7 @@ class _EmptySubscriptionHome extends ConsumerWidget {
                 dimmed: true,
               )
               : connect,
+      connectStays: watchSessionLive(ref),
       words: NoServersNotice(providerId: providerId),
       row: LayoutBuilder(
         builder:

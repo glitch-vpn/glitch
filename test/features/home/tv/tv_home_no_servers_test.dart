@@ -4,11 +4,14 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/time/clock.dart';
+import 'package:glitch/data/connect_cause.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -67,6 +70,7 @@ SubscriptionWithProvider _row(NoServers? noServers, {String? supportUrl}) =>
 class _Controller extends HomeController {
   static final refreshed = <int>[];
   static final deleted = <int>[];
+  static int stops = 0;
 
   @override
   HomeState build() => const HomeState();
@@ -78,6 +82,9 @@ class _Controller extends HomeController {
     refreshed.add(providerId);
     return const Ok(RefreshRefusals(fetchFailed: true));
   }
+
+  @override
+  Future<void> disconnect() async => stops++;
 
   @override
   Future<Result<void, RepositoryFailure>> deleteProvider(int providerId) async {
@@ -99,7 +106,10 @@ Future<_Home> _pump(
   String? supportUrl,
   List<ProviderWithServers>? groups,
   DateTime? now,
+  ValueNotifier<ConnectionPhase>? phase,
+  ConnectCause? cause,
 }) async {
+  _Controller.stops = 0;
   _Controller.refreshed.clear();
   _Controller.deleted.clear();
   final store = NoServersStore(_row(noServers, supportUrl: supportUrl));
@@ -114,6 +124,13 @@ Future<_Home> _pump(
     selection: null,
     extraOverrides: [
       homeControllerProvider.overrideWith(_Controller.new),
+      if (cause != null) connectCauseProvider.overrideWithValue(cause),
+      if (phase != null)
+        connectionPhaseProvider.overrideWith((ref) {
+          phase.addListener(ref.invalidateSelf);
+          ref.onDispose(() => phase.removeListener(ref.invalidateSelf));
+          return phase.value;
+        }),
       clockProvider.overrideWithValue(
         () => now ?? DateTime(2026, 7, 20, 13, 5),
       ),
@@ -196,6 +213,53 @@ void main() {
     await pressBack(tester);
 
     expect(find.text(_t.home.exit.title), findsOneWidget);
+  });
+
+  for (final (left, groups, body) in [
+    ('a subscription with none', [_group(7)], _update),
+    (
+      'nothing',
+      <ProviderWithServers>[],
+      const TvSpot(TvZone.addConfig).toString(),
+    ),
+  ]) {
+    testWidgets('the D-pad reaches Connect over a session with $left and stops '
+        'it, and leaves it once the session is over', (tester) async {
+      final phase = ValueNotifier(ConnectionPhase.connected);
+      addTearDown(phase.dispose);
+      await _pump(tester, groups: groups, phase: phase);
+      expect(focusedSpot(), body);
+
+      await pressKeys(tester, [_left, if (body == _update) _left]);
+      expect(focusedSpot(), _connect);
+      await pressKeys(tester, [_right]);
+      expect(focusedSpot(), body == _update ? _tile : body);
+      await pressKeys(tester, [_left]);
+      expect(focusedSpot(), _connect);
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), body);
+      await pressKeys(tester, [_left, if (body == _update) _left, _up, _down]);
+      expect(focusedSpot(), _connect);
+
+      await pressKeys(tester, [_select]);
+      expect(_Controller.stops, 1);
+      phase.value = ConnectionPhase.disconnected;
+      await settleTv(tester);
+      expect(focusedSpot(), body);
+    });
+  }
+
+  testWidgets('a session that waits for a network and a subscription without '
+      'one say no internet once', (tester) async {
+    final phase = ValueNotifier(ConnectionPhase.connected);
+    addTearDown(phase.dispose);
+    await _pump(
+      tester,
+      noServers: const NoServers(NoServersReason.offline),
+      phase: phase,
+      cause: const NoNetwork(),
+    );
+    expect(find.text(_t.common.noInternet), findsOneWidget);
   });
 
   testWidgets('a try keeps the focus on Update, and Delete leaves meanwhile', (

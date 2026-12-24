@@ -82,8 +82,8 @@ class PlayButton extends StatefulWidget {
   /// animations switch counts too.
   final bool still;
 
-  /// Null where a tap is not taken: no servers, before the core's first
-  /// status.
+  /// Null where a tap is not taken: nothing to play or stop, before the core's
+  /// first status.
   final VoidCallback? onPressed;
 
   @override
