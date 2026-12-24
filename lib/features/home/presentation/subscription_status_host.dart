@@ -34,7 +34,9 @@ SubscriptionStatus? watchSubscriptionStatus(
   BuildContext context,
   ShellMode mode,
 ) {
-  final subscription = ref.watch(statusBarSubscriptionProvider);
+  final subscription = ref.watch(
+    statusBarSubscriptionProvider(beforeNodeIsNamed: mode.isDesktopScope),
+  );
   if (subscription == null) return null;
   return statusOf(
     subscription,
@@ -54,19 +56,36 @@ GeoFilesNote? watchGeoFilesInUse(
 }) {
   final inUse = ref.watch(geoFilesInUseProvider);
   if (inUse == null) return null;
-  final (:provider, :pooled, :wait) = inUse;
-  return GeoFilesNote(
-    wait: wait,
-    providerName:
-        namesUnderPool && pooled
-            ? providerDisplayName(context.t, provider)
-            : null,
-    onRefresh: () => refreshProvider(context, ref, provider.id),
+  return geoFilesInUseNote(
+    ref,
+    context,
+    inUse,
+    namesProvider: namesUnderPool && inUse.pooled,
+    offersRefresh: true,
   );
 }
 
-/// Whether Home with Play has the provider in use open, whose own head then
-/// carries its note.
+/// K4's note of [inUse], led by the provider's name where [namesProvider] and
+/// offering Refresh of its subscription where [offersRefresh].
+GeoFilesNote geoFilesInUseNote(
+  WidgetRef ref,
+  BuildContext context,
+  GeoFilesInUse inUse, {
+  required bool namesProvider,
+  required bool offersRefresh,
+}) {
+  final (:provider, pooled: _, :wait) = inUse;
+  return GeoFilesNote(
+    wait: wait,
+    providerName:
+        namesProvider ? providerDisplayName(context.t, provider) : null,
+    onRefresh:
+        offersRefresh ? () => refreshProvider(context, ref, provider.id) : null,
+  );
+}
+
+/// Whether the head open on Home with Play carries the note: every head does
+/// but another subscription's.
 bool _openHeadCarriesNote(WidgetRef ref) {
   final inUse = ref.watch(geoFilesInUseProvider);
   final opened = ref.watch(openProviderTileProvider);
@@ -77,7 +96,10 @@ bool _openHeadCarriesNote(WidgetRef ref) {
   );
   final groups = ref.watch(serverGroupsProvider()).value ?? const [];
   final open = opened ?? groups.where(home.choiceIsIn).firstOrNull?.key;
-  return inUse != null && open == ProviderGroupKey(inUse.provider.id);
+  final openProviderId = open is ProviderGroupKey ? open.providerId : null;
+  return inUse != null &&
+      (openProviderId == inUse.provider.id ||
+          ref.watch(subscriptionsProvider).value?[openProviderId] == null);
 }
 
 /// K4's status of the subscription in use, in the form [mode] draws, with the

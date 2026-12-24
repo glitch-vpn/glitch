@@ -8,12 +8,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/geo/geo_file_waits.dart';
-import '../../../data/repositories/active_connection.dart';
-import '../../../data/repositories/server_group.dart';
-import '../../../data/repositories/server_selection.dart';
-import '../../../data/vpn/link_verdicts.dart';
 import 'home_notifier.dart';
 import 'live_node.dart';
+import 'subscription_status.dart';
 
 part 'provider_geo_files.g.dart';
 
@@ -64,13 +61,15 @@ GeoFilesInUse? geoFilesInUse(Ref ref) {
   if (!waiting || selection == null) return null;
 
   final pooled = selection.poolsAcrossProviders;
+  final soleProviderId = pooled ? ref.watch(soleProviderOfPoolProvider) : null;
+  final groups = ref.watch(serverGroupsProvider()).value ?? const [];
   final provider =
       pooled
-          ? _onlyProviderOfPool(ref, selection)
-          : selectionIn(
-            ref.watch(serverGroupsProvider()).value ?? const [],
-            HomeState(selection: selection),
-          ).provider;
+          ? groups
+              .map((group) => group.provider)
+              .where((provider) => provider?.id == soleProviderId)
+              .firstOrNull
+          : selectionIn(groups, HomeState(selection: selection)).provider;
   if (provider == null) return null;
   // Home says that files come and not how much of them, so a download under way
   // reads the same from its first byte to its last.
@@ -83,34 +82,4 @@ GeoFilesInUse? geoFilesInUse(Ref ref) {
   );
   if (wait == null) return null;
   return (provider: provider, pooled: pooled, wait: wait);
-}
-
-/// The provider whose groups are in force on the pool [selection] makes, which
-/// is so only where the pool holds that provider's servers alone.
-ConfigProvider? _onlyProviderOfPool(Ref ref, ServerSelection selection) {
-  final providers =
-      ref
-          .watch(
-            storedPoolSourcesProvider(
-              favourites:
-                  selection == const SelectedBalancer(GroupKey.favourites),
-            ),
-          )
-          ?.groups;
-  final preferences = ref.watch(preferencesProvider).value;
-  if (providers == null || preferences == null) return null;
-  final pool = sessionPoolFor(
-    selection,
-    providers,
-    available: ref.watch(availableEnginesProvider).value ?? const {},
-    mode: preferences.engineMode,
-    verdicts: ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
-    globalFingerprint: preferences.tlsFingerprint,
-    parse: ref.watch(storedLinkCacheProvider).parse,
-  );
-  if (pool == null) return null;
-  final scope = serverScopeOf(selection, pool);
-  return pool.providers
-      .where((provider) => scope.isCoveredBy({provider.id}))
-      .firstOrNull;
 }
