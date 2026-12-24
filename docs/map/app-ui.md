@@ -1554,7 +1554,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   offers Refresh, but never on the television. A table header says its own provider's (`providerGeoFilesProvider`);
   K4's line and the note over the phone's button (`PhoneHomeLayout.note`) read `geoFilesInUseProvider`. It stands in
   the dates' place and its words are never cut: what is beside it gives way, the bar first, and in a head the server
-  count first. On the desktop's List the head says it, and the bar only while another subscription's head is open. What a connect says of these files hangs on the session and
+  count first. On the desktop's List the head says it, and the bar only while another subscription's head is open or a
+  search across every server (`everyServerSearchProvider`) has taken the head's place. K4's line leaves the note out
+  while it names another provider than the one in use. What a connect says of these files hangs on the session and
   never on what stands on a screen (`docs/map/vpn.md`, *What a person is told of missing geo rules*). A provider's refresh
   asked for (`HomeController.refreshSubscription`) fetches the files its rules wait for at once, so Update and Refresh
   are one thing.

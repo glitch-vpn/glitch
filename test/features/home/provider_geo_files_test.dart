@@ -483,6 +483,82 @@ void main() {
       expect(note, findsOne);
       expect(inBar, findsOne);
     });
+
+    testWidgets('the desktop\'s List says it in the bar while a search has '
+        'taken the head\'s place', (tester) async {
+      await pumpPlayHome(
+        tester,
+        mode: ShellMode.desktopSimple,
+        geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
+      );
+      final inBar = find.descendant(
+        of: find.byType(SubscriptionStatusBar),
+        matching: note,
+      );
+
+      await tester.enterText(find.byType(EditableText), 'amsterdam');
+      await pumpFrames(tester);
+
+      expect(note, findsOne);
+      expect(inBar, findsOne);
+
+      await tester.enterText(find.byType(EditableText), '');
+      await pumpFrames(tester);
+
+      expect(note, findsOne);
+      expect(inBar, findsNothing);
+    });
+
+    testWidgets('the head of My own servers names the provider in use', (
+      tester,
+    ) async {
+      await pumpPlayHome(
+        tester,
+        geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
+      );
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+      ).read(openProviderTileProvider.notifier).open(const ProviderGroupKey(1));
+      await pumpFrames(tester);
+
+      final shown = tester.widget<GeoFilesNote>(note);
+      expect(shown.providerName, 'Example VPN');
+      expect(shown.onRefresh, isNotNull);
+    });
+
+    testWidgets('the bar of the provider a session is on says nothing of the '
+        'one the next connect is for', (tester) async {
+      await pumpButtonHome(
+        tester,
+        mode: ShellMode.desktopSimple,
+        connected: true,
+        selection: const SelectedBalancer(GroupKey.favourites),
+        groups: [
+          for (final group in _starredAcrossProviders())
+            if (group.provider.id == _streamGuardId)
+              group
+            else
+              ProviderWithServers(
+                provider: group.provider,
+                servers: [
+                  for (final server in group.servers)
+                    server.copyWith(favourite: false),
+                ],
+              ),
+        ],
+        files: {_streamGuardId: ProviderGeoFile.failed},
+      );
+
+      expect(
+        tester
+            .widget<SubscriptionStatusBar>(find.byType(SubscriptionStatusBar))
+            .status
+            .providerName,
+        'Example VPN',
+      );
+      expect(note, findsNothing);
+    });
   });
 
   group('Refresh', () {
