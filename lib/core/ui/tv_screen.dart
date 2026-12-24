@@ -154,6 +154,17 @@ class _TvScreenState extends State<TvScreen> {
     }
   }
 
+  /// The stop the D-pad lands on when it comes to [index] of [stops]: of two
+  /// side by side, the second.
+  static FocusNode _landing(List<FocusNode> stops, int index) {
+    var last = index;
+    while (last < stops.length - 1 &&
+        TvSideways.holdsBoth(stops[index], stops[last + 1])) {
+      last++;
+    }
+    return stops[last];
+  }
+
   /// Moves the focus to [stop]; into a lazy list, to the row it enters at.
   static void _focusStop(FocusNode stop) {
     if (stop is TvLazyRowNode) {
@@ -183,17 +194,21 @@ class _TvScreenState extends State<TvScreen> {
     if (direction == null) return KeyEventResult.ignored;
     final stops = _stops;
     final index = _stopIndexOf(stops, FocusManager.instance.primaryFocus!);
+    if (index < 0) return KeyEventResult.handled;
+    bool isBeside(FocusNode stop) => TvSideways.holdsBoth(stops[index], stop);
     switch (direction) {
-      case TvDirection.up when index > 0:
-        _focusStop(stops[index - 1]);
-      case TvDirection.up when index == 0:
-        _focusBand();
-      case TvDirection.down when index >= 0 && index < stops.length - 1:
-        _focusStop(stops[index + 1]);
-      case TvDirection.up ||
-          TvDirection.down ||
-          TvDirection.left ||
-          TvDirection.right:
+      case TvDirection.up:
+        final above = stops.take(index).toList().reversed;
+        if (above.where((stop) => !isBeside(stop)).firstOrNull
+            case final stop?) {
+          _focusStop(stop);
+        } else {
+          _focusBand();
+        }
+      case TvDirection.down:
+        final below = stops.indexWhere((stop) => !isBeside(stop), index + 1);
+        if (below >= 0) _focusStop(_landing(stops, below));
+      case TvDirection.left || TvDirection.right:
         break;
     }
     return KeyEventResult.handled;
@@ -206,7 +221,8 @@ class _TvScreenState extends State<TvScreen> {
     final index = stops.indexOf(FocusManager.instance.primaryFocus!);
     switch (direction) {
       case TvDirection.down:
-        if (_stops.firstOrNull case final first?) _focusStop(first);
+        final stops = _stops;
+        if (stops.isNotEmpty) _focusStop(_landing(stops, 0));
       case TvDirection.left when index > 0:
         stops[index - 1].requestFocus();
       case TvDirection.right when index >= 0 && index < stops.length - 1:
