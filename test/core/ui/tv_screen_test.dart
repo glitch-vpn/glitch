@@ -7,7 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/layout/tv_layout.dart';
+import 'package:glitch/core/ui/tv_focus.dart';
 import 'package:glitch/core/ui/tv_screen.dart';
+import 'package:glitch/core/ui/tv_settings_rows.dart';
 
 import '../../support/pump_screen.dart';
 import '../../support/tv_harness.dart';
@@ -61,6 +63,50 @@ void main() {
 
     await pressKeys(tester, [_right, _down]);
     expect(focusedSpot(), 'content');
+  });
+
+  testWidgets('a pair side by side is one stop of the column', (tester) async {
+    Widget stop(String label) => TvFocusBox(
+      label: label,
+      radius: 8,
+      enabled: true,
+      builder: (context, focused) => const SizedBox(width: 80, height: 40),
+    );
+    await pumpScreen(
+      tester,
+      TvScreen(
+        backLabel: 'Settings',
+        title: 'Example',
+        child: Column(
+          children: [
+            stop('above'),
+            TvSideways(
+              child: Row(children: [stop('second answer'), stop('answer')]),
+            ),
+            stop('below'),
+          ],
+        ),
+      ),
+      mode: ShellMode.television,
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(focusedSpot(), 'above');
+
+    await pressKeys(tester, [_down]);
+    expect(focusedSpot(), 'answer');
+    await pressKeys(tester, [_down]);
+    expect(focusedSpot(), 'below');
+    await pressKeys(tester, [LogicalKeyboardKey.arrowUp, _left]);
+    expect(focusedSpot(), 'second answer');
+    await pressKeys(tester, [_down]);
+    expect(focusedSpot(), 'below');
+    await pressKeys(tester, [
+      LogicalKeyboardKey.arrowUp,
+      _left,
+      LogicalKeyboardKey.arrowUp,
+    ]);
+    expect(focusedSpot(), 'above');
   });
 
   // K32's band: a title too long for one line wraps to a second inside the
