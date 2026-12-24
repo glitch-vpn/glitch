@@ -306,7 +306,17 @@
       "trafficUsed": "Trafik bitti",
       "resets": "Sıfırlanma $date",
       "unsupportedFormat": "Sunucu biçimi desteklenmiyor",
-      "killSwitch": "Kill switch indirmeyi engelliyor"
+      "killSwitch": "Kill switch indirmeyi engelliyor",
+      "letThrough": {
+        "onceTo": "$host, bir kez VPN olmadan",
+        "onceToUnencrypted": "$host, bir kez VPN ve şifreleme olmadan",
+        "redirect": "Yönlendirilen adres: $host",
+        "once": "bir kez VPN olmadan",
+        "onceUnencrypted": "bir kez VPN ve şifreleme olmadan",
+        "allow": "İzin ver",
+        "notLetThrough": "Kill switch indirmeyi engelledi",
+        "interrupted": "İndirme kesildi"
+      }
     },
     "triedAtNext": "Son deneme $time, sonraki $next",
     "triedAt": "Son deneme $time",

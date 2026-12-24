@@ -107,10 +107,10 @@ class GalleryAddStepper extends StatefulWidget {
 class _GalleryAddStepperState extends State<GalleryAddStepper> {
   late final AddConfigFlow _flow = AddConfigFlow(
     replaceSubscriptionLink:
-        (_, _, {onCreated, cancelled}) async =>
+        (_, _, {onCreated, cancelled, letThrough}) async =>
             const Ok(FirstFetchFailed(0, NoServers(NoServersReason.empty))),
     addSubscription:
-        (_, {onCreated, cancelled}) async =>
+        (_, {onCreated, cancelled, letThrough}) async =>
             const Ok(FirstFetchFailed(0, NoServers(NoServersReason.empty))),
     deleteSubscription: (_) async => const Ok(null),
     addConfigs:

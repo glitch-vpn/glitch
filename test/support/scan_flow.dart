@@ -28,9 +28,9 @@ AddConfigFlow stubFlow({
   ConfigSenderOpener? openSender,
 }) => AddConfigFlow(
   replaceSubscriptionLink:
-      (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+      (_, _, {onCreated, cancelled, letThrough}) => fail('no link is replaced'),
   addSubscription:
-      (_, {onCreated, cancelled}) async =>
+      (_, {onCreated, cancelled, letThrough}) async =>
           throw StateError('a stub flow adds nothing'),
   deleteSubscription: (_) async => const Ok(null),
   addConfigs:

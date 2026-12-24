@@ -1229,7 +1229,8 @@ class _Translations$subscription$noServers$es extends Translations$subscription$
 	@override String get trafficUsed => 'Tráfico agotado';
 	@override String resets({required Object date}) => 'Se restablece ${date}';
 	@override String get unsupportedFormat => 'Formato no admitido';
-	@override String get killSwitch => 'Kill switch: sin descarga';
+	@override String get killSwitch => 'Descarga bloqueada por Kill switch';
+	@override late final _Translations$subscription$noServers$letThrough$es letThrough = _Translations$subscription$noServers$letThrough$es._(_root);
 }
 
 // Path: serverSelection.serverMenu
@@ -2067,6 +2068,23 @@ class _Translations$appUpdate$tvAllow$es extends Translations$appUpdate$tvAllow$
 	@override String get path => 'Ajustes › Preferencias del dispositivo › Seguridad y restricciones › Fuentes desconocidas';
 }
 
+// Path: subscription.noServers.letThrough
+class _Translations$subscription$noServers$letThrough$es extends Translations$subscription$noServers$letThrough$en {
+	_Translations$subscription$noServers$letThrough$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String onceTo({required Object host}) => '${host}, una vez sin VPN';
+	@override String onceToUnencrypted({required Object host}) => '${host}, una vez sin VPN ni cifrado';
+	@override String redirect({required Object host}) => 'Redirección a ${host}';
+	@override String get once => 'una vez sin VPN';
+	@override String get onceUnencrypted => 'una vez sin VPN ni cifrado';
+	@override String get allow => 'Permitir';
+	@override String get notLetThrough => 'El kill switch bloqueó la descarga';
+	@override String get interrupted => 'Descarga interrumpida';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$es extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -2882,7 +2900,15 @@ extension on TranslationsEs {
 			'subscription.noServers.trafficUsed' => 'Tráfico agotado',
 			'subscription.noServers.resets' => ({required Object date}) => 'Se restablece ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Formato no admitido',
-			'subscription.noServers.killSwitch' => 'Kill switch: sin descarga',
+			'subscription.noServers.killSwitch' => 'Descarga bloqueada por Kill switch',
+			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, una vez sin VPN',
+			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, una vez sin VPN ni cifrado',
+			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Redirección a ${host}',
+			'subscription.noServers.letThrough.once' => 'una vez sin VPN',
+			'subscription.noServers.letThrough.onceUnencrypted' => 'una vez sin VPN ni cifrado',
+			'subscription.noServers.letThrough.allow' => 'Permitir',
+			'subscription.noServers.letThrough.notLetThrough' => 'El kill switch bloqueó la descarga',
+			'subscription.noServers.letThrough.interrupted' => 'Descarga interrumpida',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Último intento ${time}, próximo ${next}',
 			'subscription.triedAt' => ({required Object time}) => 'Último intento ${time}',
 			'subscription.pasteLink' => 'Pegar enlace',
@@ -3153,6 +3179,8 @@ extension on TranslationsEs {
 			'settings.routing.form.action' => 'Acción',
 			'settings.routing.form.editTitle' => 'Editar regla',
 			'settings.routing.selected' => ({required Object count}) => 'Seleccionados: ${count}',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.filter.all' => 'Todas',
 			'settings.routing.filter.errors' => 'Errores',
 			'settings.routing.filter.unsupported' => 'No compatibles',
@@ -3161,8 +3189,6 @@ extension on TranslationsEs {
 			'settings.disableIpv6.title' => 'Desactivar IPv6',
 			'settings.disableIpv6.description' => 'Evita fugas de IPv6',
 			'settings.disableUdp.title' => 'Desactivar UDP',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.warning' => 'QUIC, DoH y WebRTC dejan de funcionar',
 			'settings.tlsFingerprint.title' => 'Huella TLS',
 			'settings.tlsFingerprint.description' => 'Sustituye la huella del servidor',

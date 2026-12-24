@@ -12,6 +12,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -77,8 +78,9 @@ class _Controller extends HomeController {
 
   @override
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
-    int providerId,
-  ) async {
+    int providerId, {
+    FetchLeave? letThrough,
+  }) async {
     refreshed.add(providerId);
     return const Ok(RefreshRefusals(fetchFailed: true));
   }

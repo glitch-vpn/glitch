@@ -17,9 +17,11 @@ void main() {
   ) async {
     final flow = AddConfigFlow(
       replaceSubscriptionLink:
-          (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+          (_, _, {onCreated, cancelled, letThrough}) =>
+              fail('no link is replaced'),
       addSubscription:
-          (url, {onCreated, cancelled}) => throw UnimplementedError(),
+          (url, {onCreated, cancelled, letThrough}) =>
+              throw UnimplementedError(),
       deleteSubscription: (providerId) => throw UnimplementedError(),
       addConfigs: (blob, {wireguardConfigName}) => throw UnimplementedError(),
     );

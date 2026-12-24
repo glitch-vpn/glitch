@@ -13,6 +13,7 @@ import '../../../core/ui/config_editor/config_editing_controller.dart';
 import '../../../core/ui/external_input_hold.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/net/device_link/link_invitation.dart';
+import '../../../data/net/fetch_leave.dart';
 import '../../../data/net/no_servers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/import_link.dart';
@@ -116,6 +117,7 @@ typedef FetchSubscriptionLink =
       String url, {
       void Function(int providerId)? onCreated,
       bool Function()? cancelled,
+      FetchLeave? letThrough,
     });
 typedef ReplaceSubscriptionLink =
     Future<Result<FirstFetch, RepositoryFailure>> Function(
@@ -123,6 +125,7 @@ typedef ReplaceSubscriptionLink =
       String url, {
       void Function(int providerId)? onCreated,
       bool Function()? cancelled,
+      FetchLeave? letThrough,
     });
 typedef PastedLinkReader = Future<ImportedLink> Function(String text);
 typedef StoreConfigs =
@@ -244,6 +247,10 @@ class AddConfigFlow extends ChangeNotifier {
   /// The field still holds what the last fetch asked for, so step 3.1 stands.
   bool _outcomeStands = false;
   bool _killSwitchHolds = false;
+
+  /// The person's leave the last fetch went with, null where it went without.
+  FetchLeave? _leave;
+  LetThroughEnd? _letThroughEnd;
   bool _appIsTrying = false;
   bool _leftForPage = false;
   final Set<String> _unopenedPages = {};
@@ -265,6 +272,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// else took the place of is dropped.
   int _submissions = 0;
   bool _formatsOpen = false;
+  bool _closing = false;
   bool _disposed = false;
   String _readText = '';
   int _reads = 0;
@@ -442,13 +450,38 @@ class AddConfigFlow extends ChangeNotifier {
       _added != null && _added!.providerId == _createdProviderId;
 
   /// Why the subscription brought no servers, on step 3.1 and while it tries
-  /// again; null once the text has changed, and while [killSwitchHolds], which
-  /// goes before any reason of the subscription's.
+  /// again; null once the text has changed, and while [killSwitchHolds] or
+  /// [letThroughEnd], which go before any reason of the subscription's.
   NoServers? get noServers =>
-      _outcomeStands && !_killSwitchHolds ? _waiting?.noServers : null;
+      _outcomeStands && !_killSwitchHolds && _letThroughEnd == null
+          ? _waiting?.noServers
+          : null;
 
   /// The kill switch refused the fetch, and nothing was asked.
   bool get killSwitchHolds => _killSwitchHolds;
+
+  /// How the download the person let past the kill switch ended, where that and
+  /// not the subscription is why no servers came.
+  LetThroughEnd? get letThroughEnd => _letThroughEnd;
+
+  /// What [letThrough] would let the download reach: the link's own origin
+  /// where nothing was asked or nothing answered, or the one the provider
+  /// redirected to. Null where the last fetch gives nothing to ask about.
+  FetchOrigin? get originToLetThrough => switch (_letThroughEnd) {
+    NeedsOrigin(:final origin) => origin,
+    NotLetThrough() || BrokenOff() => null,
+    NoServiceAnswer() => letThroughOriginOf(_askedUrl ?? ''),
+    null =>
+      _killSwitchHolds ||
+              (_leave == null &&
+                  noServers?.reason == NoServersReason.unreachable)
+          ? letThroughOriginOf(_askedUrl ?? '')
+          : null,
+  };
+
+  /// Whether the last leave was for [host], at whatever port.
+  bool hostIsAllowed(String host) =>
+      _leave?.origins.any((origin) => origin.host == host) ?? false;
 
   /// The stored subscription step 3.1 is about, and null until there is one.
   int? get storedProviderId => _waiting?.providerId;
@@ -615,9 +648,18 @@ class AddConfigFlow extends ChangeNotifier {
   /// fetch has answered meanwhile.
   Future<Result<void, RepositoryFailure>> stopFetching() async {
     _abandoned = true;
+    _leave?.cancel();
     final providerId = _createdProviderId;
     if (providerId == null) return const Ok(null);
     return _deleteSubscription(providerId);
+  }
+
+  /// The container has started to close, and nothing calls it back: a download
+  /// that was let through ends now, not when the container is gone, and what it
+  /// came to is not shown.
+  void containerCloses() {
+    _closing = true;
+    if (_fetching) _leave?.cancel();
   }
 
   void toggleFormats() {
@@ -682,6 +724,7 @@ class AddConfigFlow extends ChangeNotifier {
     _askedUrl = null;
     _outcomeStands = false;
     _killSwitchHolds = false;
+    _letThroughEnd = null;
     _appIsTrying = false;
     _leftForPage = false;
   }
@@ -698,6 +741,10 @@ class AddConfigFlow extends ChangeNotifier {
     _submissions++;
     _submitting = false;
     _endFetch();
+    if (_leave case final leave?) {
+      leave.cancel();
+      _letThroughEnd = const BrokenOff();
+    }
     _outcomeStands = true;
   }
 
@@ -720,6 +767,7 @@ class AddConfigFlow extends ChangeNotifier {
     if (_outcomeStands) {
       _outcomeStands = false;
       _killSwitchHolds = false;
+      _letThroughEnd = null;
       notifyListeners();
     }
 
@@ -949,10 +997,34 @@ class AddConfigFlow extends ChangeNotifier {
     return _runSubmission(() => _fetch(url));
   }
 
+  /// Step 3.1's Allow: the same subscription, asked once past the kill switch,
+  /// at [originToLetThrough] and at what was allowed on the way to it. Its Try
+  /// again too, where no service was there to let through what was allowed.
+  Future<AddConfigSubmission> letThrough() async {
+    final url = _askedUrl;
+    final origin = originToLetThrough;
+    if (url == null ||
+        origin == null ||
+        step != AddConfigStep.noServers ||
+        _submitting) {
+      return const NothingSubmitted();
+    }
+    final leave = FetchLeave({
+      if (_letThroughEnd is NeedsOrigin || _letThroughEnd is NoServiceAnswer)
+        ...?_leave?.origins,
+      origin,
+    });
+    return _runSubmission(() => _fetch(url, letThrough: leave));
+  }
+
   /// Fetches the subscription at [url]. Where [_waiting] is the one it is a link
   /// of, [url] takes the place of its address and no second one appears; any
-  /// other is an add of its own.
-  Future<AddConfigSubmission> _fetch(String url) async {
+  /// other is an add of its own. [letThrough] is the person's leave to pass the
+  /// kill switch.
+  Future<AddConfigSubmission> _fetch(
+    String url, {
+    FetchLeave? letThrough,
+  }) async {
     final mended = switch (_waiting) {
       final waiting? when _isLinkOf(waiting, url) => waiting,
       _ => null,
@@ -966,13 +1038,15 @@ class AddConfigFlow extends ChangeNotifier {
     _askedUrl = url;
     _fieldError = null;
     _killSwitchHolds = false;
+    _leave = letThrough;
+    _letThroughEnd = null;
     _appIsTrying = false;
     _leftForPage = false;
     _fetching = true;
     notifyListeners();
 
     final submission = _submissions;
-    bool isDropped() => _disposed || submission != _submissions;
+    bool isDropped() => _closing || _disposed || submission != _submissions;
     void onCreated(int providerId) {
       _createdProviderId = providerId;
       if (_abandoned) unawaited(_deleteSubscription(providerId));
@@ -985,11 +1059,13 @@ class AddConfigFlow extends ChangeNotifier {
               url,
               onCreated: onCreated,
               cancelled: isDropped,
+              letThrough: letThrough,
             )
             : await _addSubscription(
               url,
               onCreated: onCreated,
               cancelled: () => _abandoned || (mended != null && isDropped()),
+              letThrough: letThrough,
             );
     if (isDropped()) return const SubscriptionNotFetched();
     _endFetch();
@@ -1003,7 +1079,14 @@ class AddConfigFlow extends ChangeNotifier {
         _outcomeStands = mended != null;
         notifyListeners();
         return SubscriptionRefused(failure);
-      case Ok(value: FirstFetchFailed(:final providerId, :final noServers)):
+      case Ok(
+        value: FirstFetchFailed(
+          :final providerId,
+          :final noServers,
+          :final letThroughEnd,
+        ),
+      ):
+        _letThroughEnd = letThroughEnd;
         _waiting = _WaitingSubscription(providerId, url, noServers);
         // The link was another subscription's, saved before.
         if (providerId != _createdProviderId) _createdProviderId = null;
@@ -1049,8 +1132,12 @@ class AddConfigFlow extends ChangeNotifier {
       return;
     }
     final reason = noServers ?? waiting.noServers;
-    // A try that runs was let through.
-    if (running) _killSwitchHolds = false;
+    // A try that runs is not held, and what it comes to is an ordinary answer.
+    if (running) {
+      _killSwitchHolds = false;
+      _leave = null;
+      _letThroughEnd = null;
+    }
     if (running == _appIsTrying && identical(reason, waiting.noServers)) return;
     _appIsTrying = running;
     _waiting = _WaitingSubscription(waiting.providerId, waiting.url, reason);
@@ -1060,6 +1147,10 @@ class AddConfigFlow extends ChangeNotifier {
   /// Shows the summary of servers that one of the app's own tries brought.
   void showArrived(AddedSubscription added) {
     if (!linkIsStored || step != AddConfigStep.noServers) return;
+    // A subscription saved before has servers whatever the last download met.
+    if (_letThroughEnd != null && added.providerId != _createdProviderId) {
+      return;
+    }
     _added = added;
     notifyListeners();
   }
@@ -1077,6 +1168,7 @@ class AddConfigFlow extends ChangeNotifier {
 
   @override
   void dispose() {
+    containerCloses();
     _disposed = true;
     _fetchEnded?.complete();
     _fetchEnded = null;
