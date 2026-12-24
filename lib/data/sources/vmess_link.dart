@@ -212,16 +212,10 @@ VmessLink? _readJson(String payload) {
 
 /// The core's `parseURI` (`internal/vmesslink/vmesslink.go`) reads every `+`
 /// of the remark as a space, `%2B` included, unlike a name in the other links
-/// (`_decodeFragment`); the JSON form's `ps` is plain text.
-String _decodeRemark(String fragment) {
-  try {
-    return trimLikeGo(Uri.decodeComponent(fragment).replaceAll('+', ' '));
-  } on ArgumentError {
-    return trimLikeGo(fragment.replaceAll('+', ' '));
-  } on FormatException {
-    return trimLikeGo(fragment.replaceAll('+', ' '));
-  }
-}
+/// (`decodeLinkFragment`); the JSON form's `ps` is plain text.
+String _decodeRemark(String fragment) => trimLikeGo(
+  unescapeKeepingPercent(fragment, plusIsSpace: false).replaceAll('+', ' '),
+);
 
 void _normalise(Map<String, String> params) {
   params['type'] = _canonicalNetwork(params['type'] ?? '');
