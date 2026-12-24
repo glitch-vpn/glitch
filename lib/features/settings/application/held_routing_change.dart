@@ -21,8 +21,8 @@ part 'held_routing_change.g.dart';
 /// Shows the one notice for the changes that wait for the next connection.
 abstract interface class HeldRoutingNotice {
   /// [late] is a notice no press brought just now. [missing] is why a Reconnect
-  /// cannot take the changes up: a user's `block` or `proxy` rule has no geo
-  /// file.
+  /// cannot take the changes up: a user's `block`, `proxy` or `route` rule has
+  /// no geo file.
   void show({required bool late, GeoFileWait? missing});
 
   void dismiss();

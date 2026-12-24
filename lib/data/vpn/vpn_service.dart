@@ -181,8 +181,8 @@ final class RuleUnbuildable extends ConnectFailure {
   bool get endsOnceConnected => true;
 }
 
-/// The geo files a user's `block` or `proxy` rule reads could not be made ready,
-/// so the app refused the start before the core was asked.
+/// The geo files a user's `block`, `proxy` or `route` rule reads could not be
+/// made ready, so the app refused the start before the core was asked.
 final class GeoNotReady extends ConnectFailure {
   const GeoNotReady(this.cause);
 
