@@ -33,7 +33,7 @@ import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
 
 /**
- * Hands the `glitch://` link an intent carries to Dart: once for the launch, then per new intent.
+ * Hands the `glitch://` link an intent carries to Dart, once each ([LinkHandover]).
  * Answers the QR scanner's two questions the camera plugin cannot: whether the system would still show
  * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
  * a limit, which a background download waits on when the user asked it to. Says whether the system shows
@@ -53,7 +53,7 @@ import kotlin.concurrent.thread
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private val notices by lazy { Notices(this) }
-    private var initialLink: String? = null
+    private val links = LinkHandover { channel?.invokeMethod("link", it) }
     private var pendingDocument: MethodChannel.Result? = null
     private var pendingDocumentBytes: ByteArray? = null
     private var pendingOpen: MethodChannel.Result? = null
@@ -76,12 +76,10 @@ class MainActivity : FlutterActivity() {
         BackgroundRefresh.attachedEngine = flutterEngine
         selfUpdate?.close()
         selfUpdate = SelfUpdate.register(this, flutterEngine.dartExecutor.binaryMessenger)
-        initialLink = linkOf(intent)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).also {
             it.setMethodCallHandler { call, result ->
                 if (call.method == "takeInitialLink") {
-                    result.success(initialLink)
-                    initialLink = null
+                    result.success(links.takeWaiting())
                 } else {
                     result.notImplemented()
                 }
@@ -172,6 +170,12 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        links.activityStarted(
+            launchLink = linkOf(intent),
+            launchFlags = intent.flags,
+            restored = savedInstanceState != null,
+            savedLink = savedInstanceState?.getString(WAITING_LINK),
+        )
         super.onCreate(savedInstanceState)
         val content = findViewById<ViewGroup>(android.R.id.content)
         val flutterView = content.getChildAt(0) ?: return
@@ -184,6 +188,11 @@ class MainActivity : FlutterActivity() {
         ))
         content.addView(watcher, params)
         flutterView.requestFocus()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        links.waiting?.let { outState.putString(WAITING_LINK, it) }
     }
 
     /**
@@ -570,7 +579,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        linkOf(intent)?.let { channel?.invokeMethod("link", it) }
+        linkOf(intent)?.let(links::linkPressed)
         notices.opened(intent)
         QuickActions.launched(intent)
     }
@@ -581,6 +590,7 @@ class MainActivity : FlutterActivity() {
     private companion object {
         // The same name is in `os_link_source.dart` and `windows/runner/flutter_window.cpp`.
         const val CHANNEL = "io.github.glitchvpn/links"
+        const val WAITING_LINK = "waiting_link"
         // The same name is in `camera_qr_scanner.dart`.
         const val CAMERA_CHANNEL = "io.github.glitchvpn/camera"
         // The same name is in `system_consents.dart`.

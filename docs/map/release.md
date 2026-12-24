@@ -255,7 +255,8 @@ checksums and runs `test/engines`, where a skipped test fails it. On Windows: `f
 since the images are drawn there, the two tests of the database's key (`test/data/db`), whose DPAPI cases Linux skips, and
 `windows/tests/run.ps1`, the runner's own tests in C++, which change no setting of the machine. A new
 top-level directory under `test/` that holds tests goes into one of the lists in the workflow.
-No job runs the Kotlin tests (`:app:testGithubDebugUnitTest`): they are run by hand.
+The Kotlin tests (`:app:testGithubDebugUnitTest`) run in the Android job of the scenarios, which has built the app
+already.
 The Linux job also holds `docs/map/design-index.md` to the pages (`tool/design/design_index.py`) and
 probes them (`tool/design/probe_page.py`), both in the runner's Chrome, and checks the agent roles and
 the usage journal.
