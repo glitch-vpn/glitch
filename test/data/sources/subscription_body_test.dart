@@ -41,7 +41,7 @@ proxies:
       headers:
         Host: de.example.com
   - name: "Tokyo"
-    type: ssr
+    type: snell
     server: jp.example.com
     port: 443
     uuid: $_uuid
@@ -186,7 +186,7 @@ trojan://pass@three.example.com:443#Three
       final failure = body.failures.single;
 
       expect(failure, isA<UnsupportedScheme>());
-      expect((failure as UnsupportedScheme).scheme, 'ssr');
+      expect((failure as UnsupportedScheme).scheme, 'snell');
       expect(failure.entry, 'Tokyo');
     });
 
@@ -230,8 +230,7 @@ proxies:
       expect(server.rawLink, isNot(contains('hunter2')));
     });
 
-    test('counts a shadowsocks proxy that asks for a plugin as not '
-        'supported', () {
+    test('keeps a Shadowsocks plugin for the core', () {
       final body = parseSubscriptionBody('''
 proxies:
   - name: Tokyo
@@ -243,8 +242,8 @@ proxies:
     plugin: obfs
 ''');
 
-      expect(body.servers, isEmpty);
-      expect(body.failures.single, isA<UnsupportedServer>());
+      expect(body.failures, isEmpty);
+      expect(body.servers.single.rawLink, startsWith('mihomo://'));
     });
 
     test('reads trojan and hysteria2', () {
@@ -479,7 +478,7 @@ proxies:
       expect(body.failures.single.entry, 'NoId');
     });
 
-    test('refuses a reality proxy, which neither engine runs on vmess', () {
+    test('keeps VMess with REALITY in a document', () {
       final reality = parseSubscriptionBody('''
 proxies:
   - name: Reality
@@ -492,8 +491,8 @@ proxies:
       public-key: made-up
 ''');
 
-      expect(reality.servers, isEmpty);
-      expect(reality.failures.single.entry, 'Reality');
+      expect(reality.failures, isEmpty);
+      expect(reality.servers.single.rawLink, startsWith('mihomo://'));
     });
   });
 
@@ -614,28 +613,27 @@ proxies:
     password: 12345
 ''';
 
-    test('reads a number and a boolean, not a sequence or a mapping', () {
-      for (final name in ['2024', '1.5', 'true']) {
-        final server = parseSubscriptionBody(proxyNamed(name)).servers.single;
-
-        expect(server.name, name);
+    test('matches numeric names as the core does', () {
+      for (final (name, expected) in [('2024', '2024'), ('1.5', '1.5E+00')]) {
+        expect(
+          parseSubscriptionBody(proxyNamed(name)).servers.single.name,
+          expected,
+        );
       }
-      for (final name in ['[a, b]', '{a: b}']) {
-        final server = parseSubscriptionBody(proxyNamed(name)).servers.single;
-
-        expect(server.name, 'de.example.com:443');
+      for (final name in ['true', '[a, b]', '{a: b}']) {
+        expect(
+          parseSubscriptionBody(proxyNamed(name)).failures.single,
+          isA<UnsupportedServer>(),
+        );
       }
     });
 
-    test('keeps the scalars of a list and drops what nests in it', () {
+    test('keeps the whole list when a link cannot express it', () {
       final body = parseSubscriptionBody(
         '${proxyNamed('Berlin')}    alpn: [h2, [a, b], http/1.1]\n',
       );
 
-      expect(
-        Uri.parse(body.servers.single.rawLink).queryParameters['alpn'],
-        'h2,http/1.1',
-      );
+      expect(body.servers.single.rawLink, startsWith('mihomo://'));
     });
 
     test('is refused under its own name once its aliases outgrow a link', () {
@@ -664,11 +662,6 @@ proxies:
   });
 
   group('clash nesting', () {
-    // `loadYaml` overflows between about 5000 and 5700 levels on a Windows
-    // host and reads past 20000 on a Linux one, so the bound is the code's own
-    // and a body just past it must be refused wherever it runs. Indentation grows with every level, so that body grows with
-    // the square of the depth: past the overflow it is larger than the 8 MB a
-    // subscription download carries, which a pasted document is not held to.
     Map<String, String> nestedValues(
       int depth, {
       required int indentedMappingDepth,
@@ -714,25 +707,30 @@ proxies:
       });
     }
 
-    test('reads indented mappings up to the indentation bound', () {
-      final body = parseSubscriptionBody(
-        proxyCarrying(
-          nestedValues(
-            1,
-            indentedMappingDepth: indentedLevelsReaching(bound),
-          )['indented mappings']!,
-        ),
-      );
+    test(
+      'refuses mappings beyond the document depth at the indentation bound',
+      () {
+        final body = parseSubscriptionBody(
+          proxyCarrying(
+            nestedValues(
+              1,
+              indentedMappingDepth: indentedLevelsReaching(bound),
+            )['indented mappings']!,
+          ),
+        );
 
-      expect(body.servers.single.name, 'Frankfurt');
-    });
+        expect(body.servers, isEmpty);
+        expect(body.failures, isNotEmpty);
+      },
+    );
 
-    test('reads the other shapes nested 4000 levels deep', () {
+    test('refuses the other shapes nested 4000 levels deep', () {
       for (final nested
-          in nestedValues(4000, indentedMappingDepth: 1).entries) {
+          in nestedValues(4000, indentedMappingDepth: 400).entries) {
         final body = parseSubscriptionBody(proxyCarrying(nested.value));
 
-        expect(body.servers.single.name, 'Frankfurt', reason: nested.key);
+        expect(body.servers, isEmpty, reason: nested.key);
+        expect(body.failures, isNotEmpty);
       }
     });
 

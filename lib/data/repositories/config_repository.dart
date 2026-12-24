@@ -646,32 +646,31 @@ class ConfigRepository {
 
   /// The rows of a provider's group a refresh renamed, as old link to new link.
   /// A row whose link the response dropped pairs with a new link only when
-  /// both read the same without their names (`linkWithoutName`), and that text
-  /// belongs to exactly one dropped row and one new link: with two on either
-  /// side, which row became which link is a guess, and a wrong guess would
-  /// point the user's selection and rules at another server.
+  /// both read the same without their names (`linkWithoutName`) or, of those
+  /// left, are one WireGuard server ([wireguardLinkIdentity]), and exactly one
+  /// dropped row and one new link are: with two on either side, which row became
+  /// which link is a guess, and a wrong guess would point the user's selection
+  /// and rules at another server.
   Map<String, String> _renamedLinks(
     List<SavedServer> existing,
     Map<String, ParsedServer> incoming,
   ) {
     final existingLinks = {for (final row in existing) row.rawLink};
-    final dropped = <String, List<String>>{};
-    for (final row in existing) {
-      if (incoming.containsKey(row.rawLink)) continue;
-      dropped
-          .putIfAbsent(linkWithoutName(row.rawLink), () => [])
-          .add(row.rawLink);
+    final dropped = existingLinks.difference(incoming.keys.toSet());
+    final added = incoming.keys.toSet().difference(existingLinks);
+    final renamed = <String, String>{};
+    for (final identity in [linkWithoutName, wireguardLinkIdentity]) {
+      final addedByIdentity = added.groupListsBy(identity);
+      for (final MapEntry(:key, value: links)
+          in dropped.groupListsBy(identity).entries) {
+        final matches = addedByIdentity[key];
+        if (key == null || links.length != 1 || matches?.length != 1) continue;
+        renamed[links.single] = matches!.single;
+        dropped.remove(links.single);
+        added.remove(matches.single);
+      }
     }
-    final added = <String, List<String>>{};
-    for (final link in incoming.keys) {
-      if (existingLinks.contains(link)) continue;
-      added.putIfAbsent(linkWithoutName(link), () => []).add(link);
-    }
-    return {
-      for (final entry in dropped.entries)
-        if (entry.value.length == 1 && added[entry.key]?.length == 1)
-          entry.value.single: added[entry.key]!.single,
-    };
+    return renamed;
   }
 
   Future<Result<T, RepositoryFailure>> _announcingMoves<T>(

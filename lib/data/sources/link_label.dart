@@ -56,6 +56,8 @@ String _relabel(String link, String name) {
 /// The schemes stored links use. Imported AmneziaVPN and INCY links are
 /// stored as `awg://`.
 const _schemes = {
+  'mihomo',
+  'xray',
   'vless',
   'vmess',
   'trojan',

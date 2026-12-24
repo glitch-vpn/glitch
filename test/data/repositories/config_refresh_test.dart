@@ -619,6 +619,91 @@ void main() {
       }
     });
 
+    group('a WireGuard server of a Clash subscription', () {
+      const entry =
+          'name: Node, type: wireguard, server: a.test, port: 1, '
+          'private-key: a, public-key: b';
+
+      Future<void> refresh(List<String> entries) async {
+        final blob = parseConfigBlob(
+          'proxies: [${entries.map((entry) => '{$entry}').join(', ')}]',
+        );
+        expect(blob.failures, isEmpty);
+        await repository.refreshServers(
+          remote,
+          blob.servers,
+          isConnected: isNotConnected,
+        );
+      }
+
+      for (final gained in [
+        'persistent-keepalive: 25',
+        'amnezia-wg-option: {jc: 4, i1: "<b 0x01>"}',
+        'amnezia-wg-option: {header-protection-key: k}',
+        'peers: [{public-key: b, server: a.test, port: 1, allowed-ips: [0.0.0.0/0]}, '
+            '{public-key: c, server: c.test, port: 1, allowed-ips: [10.0.0.0/8]}]',
+      ]) {
+        test('keeps its row, star, choice and rule with $gained', () async {
+          await refresh([entry]);
+          final before = (await remoteRows()).single;
+          await repository.toggleServerFavourite(before.id);
+          await settings.setSelection(SelectedServer(before.id));
+          final group = await db.select(db.ruleGroups).getSingle();
+          final rule = await db
+              .into(db.rules)
+              .insert(
+                RulesCompanion.insert(
+                  groupId: group.id,
+                  kind: RuleKind.domain,
+                  value: 'a.example',
+                  outcome: RuleOutcome.route,
+                ),
+              );
+          await db
+              .into(db.ruleTargets)
+              .insert(
+                RuleTargetsCompanion.insert(
+                  ruleId: Value(rule),
+                  kind: RuleTargetKind.server,
+                  serverId: Value(before.id),
+                ),
+              );
+
+          await refresh(['$entry, $gained']);
+
+          final after = (await remoteRows()).single;
+          expect(after.rawLink, isNot(before.rawLink));
+          expect(after.id, before.id);
+          expect(after.favourite, isTrue);
+          expect(await settings.readSelection(), SelectedServer(before.id));
+          final target = await db.select(db.ruleTargets).getSingle();
+          expect(target.serverId, before.id);
+        });
+      }
+
+      test('is another server under another key', () async {
+        await refresh([entry]);
+        final before = (await remoteRows()).single;
+
+        await refresh([
+          '${entry.replaceFirst('private-key: a', 'private-key: c')}, mtu: 1280',
+        ]);
+
+        expect((await remoteRows()).single.id, isNot(before.id));
+      });
+
+      test('pairs with nothing when two entries hold its keys', () async {
+        await refresh([entry]);
+        final before = (await remoteRows()).single;
+
+        await refresh(['$entry, mtu: 1280', '$entry, mtu: 1300']);
+
+        final after = await remoteRows();
+        expect(after.map((row) => row.id), isNot(contains(before.id)));
+        expect(after, hasLength(2));
+      });
+    });
+
     test('gives a renamed link of the user a new row', () async {
       await repository.refreshServers(providerId, [
         named('vless://u@h:443', 'Mine'),
