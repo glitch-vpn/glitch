@@ -278,9 +278,16 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  installed:
+    name: Windows, installed
+    needs: windows
+    uses: ./.github/workflows/installed.yml
+    with:
+      installer: windows-builds
+
   release:
     name: Draft release
-    needs: [android, windows]
+    needs: [android, windows, installed]
     runs-on: ubuntu-latest
     permissions:
       contents: write
