@@ -74,6 +74,7 @@ import 'schema/schema_v48.dart';
 import 'schema/schema_v49.dart';
 import 'schema/schema_v50.dart';
 import 'schema/schema_v51.dart';
+import 'schema/schema_v52.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -94,6 +95,33 @@ void main() {
 
       await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
     });
+  }
+
+  for (final interrupted in [false, true]) {
+    test(
+      'v53 keeps a held file on ${interrupted ? 'retry' : 'upgrade'}',
+      () async {
+        final schema = await verifier.schemaAt(52);
+        final old = DatabaseAtV52(schema.newConnection());
+        if (interrupted) {
+          await old.customStatement(
+            'ALTER TABLE geo_sources ADD COLUMN refused_sha256 TEXT NULL',
+          );
+        }
+        await old.customStatement(
+          "INSERT INTO geo_sources (url, sha256) VALUES ('https://example.org/ip', 'held')",
+        );
+        await old.close();
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+        final row =
+            await db
+                .customSelect('SELECT sha256, refused_sha256 FROM geo_sources')
+                .getSingle();
+        expect(row.data, {'sha256': 'held', 'refused_sha256': null});
+      },
+    );
   }
 
   group('v52 blanks the seeded addresses of the app\'s own geo files', () {

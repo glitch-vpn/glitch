@@ -30,7 +30,10 @@ import '../../support/subscription_harness.dart';
 
 void main() {
   final harness = SubscriptionHarness();
-  final geoip = datOf([record('ru', entries: 4), record('us', entries: 2)]);
+  final geoip = datOf([
+    record('ru', addresses: true, entries: 4),
+    record('us', addresses: true, entries: 2),
+  ]);
 
   late GeoStack stack;
   late GeoGroupFetcher fetcher;

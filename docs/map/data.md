@@ -189,7 +189,13 @@ or it stands blank. Nothing is fetched for a group switched off: switching it on
 fetched inventory, for a group that names no address against the file it reads (`geoAddresses`), and `watchRules` fetches again when a rule reads a category the held file lacks. Each
 address is judged again against the origin that answered, as at delivery; on the watch path, which has no
 answer in hand, a provider's stored address is judged against the stored subscription address
-(`storedGeoAddressAllowed`), as `docs/map/vpn.md` says. A failed fetch keeps the file already held. A geo code longer than 93 characters is refused where a rule or profile
+(`storedGeoAddressAllowed`), as `docs/map/vpn.md` says. A failed fetch keeps the file already held.
+That includes a valid list with a broken entry in a category the cut needs. The entry check runs before
+adoption, so neither the tag inventory nor the validators move to the unreadable version.
+Schema 53 stores the digest of the last file an engine refused at each address in
+`geo_sources.refused_sha256`, null until a refusal. A fetch checks the digest again when it records
+the cut, since a system start can report a refusal during the download.
+A geo code longer than 93 characters is refused where a rule or profile
 names it (`maximumGeoCodeLength`), and a rule stored before that is never waited on. A source refused for size
 by the schema step keeps the digest of the file held before it as its upstream digest.
 

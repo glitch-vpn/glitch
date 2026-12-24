@@ -101,7 +101,7 @@ class GeoFetcher {
           source.id,
           TransportFailure.unreachable,
         ),
-        GeoHttpDownloaded() => await _store(source.id, kind, wanted, result),
+        GeoHttpDownloaded() => await _store(source, kind, wanted, result),
       };
       switch (outcome) {
         case GeoTransportFailed() || GeoUnparseable():
@@ -157,11 +157,12 @@ class GeoFetcher {
   /// whether or not this succeeds, and a failure here leaves the file held
   /// before and the row that names it.
   Future<GeoFetchResult> _store(
-    int sourceId,
+    GeoSource source,
     GeoTagKind kind,
     Set<String> wanted,
     GeoHttpDownloaded download,
   ) async {
+    final sourceId = source.id;
     final held = await _blobs.createScratch();
     final GeoReduction reduction;
     try {
@@ -171,6 +172,9 @@ class GeoFetcher {
         wanted: wanted,
         kind: kind,
       );
+      if (source.refusedSha256 == reduction.sha256) {
+        throw const GeoDatFailure('engine refused this file', 0);
+      }
     } on GeoDatFailure {
       await _blobs.discard(held);
       final recorded = await _repository.markAttempted(sourceId, at: _now());
@@ -187,7 +191,7 @@ class GeoFetcher {
       );
     }
 
-    final Result<void, RepositoryFailure> recorded;
+    final Result<bool, RepositoryFailure> recorded;
     try {
       recorded = await _blobs.inTurn(() async {
         await _blobs.adopt(held, reduction.sha256);
@@ -213,6 +217,7 @@ class GeoFetcher {
     }
     return switch (recorded) {
       Err(:final failure) => GeoStoreFailed(sourceId, failure),
+      Ok(value: false) => GeoUnparseable(sourceId),
       Ok() => GeoFetched(
         sourceId,
         sha256: reduction.sha256,

@@ -314,6 +314,9 @@ Future<void> connectAndRecordAutomaticStart(
               .disconnecting => connectFailedReason(const StartCancelled()),
         };
     }
+    if (connect == null && reason != null) {
+      await container.read(homeControllerProvider.notifier).geoRefusalRecorded;
+    }
     await recordAutomaticStart(container, trigger: trigger, reason: reason);
   } finally {
     await reports.cancel();

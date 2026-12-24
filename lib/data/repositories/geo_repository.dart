@@ -8,7 +8,7 @@ import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/sql_chunks.dart';
 import '../db/tables.dart';
-import '../geo/geo_defaults.dart' show BuiltInGeoFile;
+import '../geo/geo_defaults.dart' show BuiltInGeoFile, builtInGeoFileAt;
 import '../geo/geo_file_tags.dart' show isGeoCodeTag;
 import '../geo/geo_rule_validation.dart';
 import 'repository_failure.dart';
@@ -56,7 +56,8 @@ class GeoRepository {
   /// Records a fetch: the held file ([sha256], [bytes]), the file the address
   /// served ([upstreamSha256], [upstreamBytes], the held file's own when it was
   /// not cut) and, when given, the tag list of that file, in one write.
-  Future<Result<void, RepositoryFailure>> recordFetch(
+  /// Returns false if an engine refused this cut while it was being fetched.
+  Future<Result<bool, RepositoryFailure>> recordFetch(
     int sourceId, {
     required String sha256,
     required int bytes,
@@ -67,9 +68,12 @@ class GeoRepository {
     String? lastModified,
     List<GeoTagSpec>? tags,
   }) => guardedWrite(
-    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      if (await _findSource(sourceId) == null) {
-        return Err(GeoSourceMissing(sourceId));
+    () => _db.transaction<Result<bool, RepositoryFailure>>(() async {
+      final source = await _findSource(sourceId);
+      if (source == null) return Err(GeoSourceMissing(sourceId));
+      if (source.refusedSha256 == sha256) {
+        await _update(sourceId, GeoSourcesCompanion(fetchedAt: Value(at)));
+        return const Ok(false);
       }
 
       await _update(
@@ -87,6 +91,53 @@ class GeoRepository {
         ),
       );
       if (tags != null) await _replaceTags(sourceId, tags);
+      return const Ok(true);
+    }),
+  );
+
+  /// A refusal can arrive after a replacement. Only the file that reached
+  /// the engine may lose its inventory.
+  Future<Result<void, RepositoryFailure>> refuseFile(
+    String url,
+    String sha256,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final source = await _findSourceByUrl(url);
+      if (builtInGeoFileAt(url)?.sha256 == sha256) {
+        if (source == null) {
+          await _db
+              .into(_db.geoSources)
+              .insert(
+                GeoSourcesCompanion.insert(
+                  url: url,
+                  refusedSha256: Value(sha256),
+                ),
+              );
+        } else {
+          await _update(
+            source.id,
+            GeoSourcesCompanion(refusedSha256: Value(sha256)),
+          );
+        }
+        await recordGeoTagChecks(_db, sourceUrl: url);
+      } else {
+        if (source == null || source.sha256 != sha256) return const Ok(null);
+        await _update(
+          source.id,
+          GeoSourcesCompanion(
+            refusedSha256: Value(sha256),
+            sha256: const Value(null),
+            bytes: const Value(null),
+            heldAt: const Value(null),
+            fetchedAt: const Value(null),
+            upstreamSha256: const Value(null),
+            upstreamBytes: const Value(null),
+            etag: const Value(null),
+            lastModified: const Value(null),
+          ),
+        );
+        await _replaceTags(source.id, const []);
+      }
       return const Ok(null);
     }),
   );
@@ -153,9 +204,11 @@ class GeoRepository {
     required Future<Set<String>> Function() asked,
   }) => guardedWrite(
     () => _db.transaction<Result<bool, RepositoryFailure>>(() async {
+      final refused = (await _findSource(sourceId))?.refusedSha256;
+      if (refused == sha256) return const Ok(false);
       final wanted = await asked();
       final had = {
-        ...file.codes,
+        if (refused != file.sha256) ...file.codes,
         ...await wantedAndHeld(sourceId, wanted, kind: file.kind),
       };
       final has = {
@@ -221,7 +274,9 @@ class GeoRepository {
     () => _db.transaction<Result<bool, RepositoryFailure>>(() async {
       final source = await _findSource(sourceId);
       if (source == null) return Err(GeoSourceMissing(sourceId));
-      if (source.sha256 != from) return const Ok(false);
+      if (source.sha256 != from || source.refusedSha256 == sha256) {
+        return const Ok(false);
+      }
 
       await _update(
         sourceId,

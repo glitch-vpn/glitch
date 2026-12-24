@@ -8799,6 +8799,17 @@ class $GeoSourcesTable extends GeoSources
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _refusedSha256Meta = const VerificationMeta(
+    'refusedSha256',
+  );
+  @override
+  late final GeneratedColumn<String> refusedSha256 = GeneratedColumn<String>(
+    'refused_sha256',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _upstreamSha256Meta = const VerificationMeta(
     'upstreamSha256',
   );
@@ -8893,6 +8904,7 @@ class $GeoSourcesTable extends GeoSources
     url,
     sha256,
     bytes,
+    refusedSha256,
     upstreamSha256,
     upstreamBytes,
     etag,
@@ -8935,6 +8947,15 @@ class $GeoSourcesTable extends GeoSources
       context.handle(
         _bytesMeta,
         bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    }
+    if (data.containsKey('refused_sha256')) {
+      context.handle(
+        _refusedSha256Meta,
+        refusedSha256.isAcceptableOrUnknown(
+          data['refused_sha256']!,
+          _refusedSha256Meta,
+        ),
       );
     }
     if (data.containsKey('upstream_sha256')) {
@@ -9024,6 +9045,10 @@ class $GeoSourcesTable extends GeoSources
         DriftSqlType.int,
         data['${effectivePrefix}bytes'],
       ),
+      refusedSha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}refused_sha256'],
+      ),
       upstreamSha256: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}upstream_sha256'],
@@ -9076,6 +9101,9 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
   final String? sha256;
   final int? bytes;
 
+  /// The last cut or release the engine could not decode at this address.
+  final String? refusedSha256;
+
   /// The digest and size of the file the address served, which the held file
   /// was cut from. The published `.sha256` sidecar is checked against this one.
   /// For a file refused for size, the size that refused it.
@@ -9099,6 +9127,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     required this.url,
     this.sha256,
     this.bytes,
+    this.refusedSha256,
     this.upstreamSha256,
     this.upstreamBytes,
     this.etag,
@@ -9118,6 +9147,9 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     }
     if (!nullToAbsent || bytes != null) {
       map['bytes'] = Variable<int>(bytes);
+    }
+    if (!nullToAbsent || refusedSha256 != null) {
+      map['refused_sha256'] = Variable<String>(refusedSha256);
     }
     if (!nullToAbsent || upstreamSha256 != null) {
       map['upstream_sha256'] = Variable<String>(upstreamSha256);
@@ -9152,6 +9184,10 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
           sha256 == null && nullToAbsent ? const Value.absent() : Value(sha256),
       bytes:
           bytes == null && nullToAbsent ? const Value.absent() : Value(bytes),
+      refusedSha256:
+          refusedSha256 == null && nullToAbsent
+              ? const Value.absent()
+              : Value(refusedSha256),
       upstreamSha256:
           upstreamSha256 == null && nullToAbsent
               ? const Value.absent()
@@ -9189,6 +9225,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
       url: serializer.fromJson<String>(json['url']),
       sha256: serializer.fromJson<String?>(json['sha256']),
       bytes: serializer.fromJson<int?>(json['bytes']),
+      refusedSha256: serializer.fromJson<String?>(json['refusedSha256']),
       upstreamSha256: serializer.fromJson<String?>(json['upstreamSha256']),
       upstreamBytes: serializer.fromJson<int?>(json['upstreamBytes']),
       etag: serializer.fromJson<String?>(json['etag']),
@@ -9207,6 +9244,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
       'url': serializer.toJson<String>(url),
       'sha256': serializer.toJson<String?>(sha256),
       'bytes': serializer.toJson<int?>(bytes),
+      'refusedSha256': serializer.toJson<String?>(refusedSha256),
       'upstreamSha256': serializer.toJson<String?>(upstreamSha256),
       'upstreamBytes': serializer.toJson<int?>(upstreamBytes),
       'etag': serializer.toJson<String?>(etag),
@@ -9223,6 +9261,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     String? url,
     Value<String?> sha256 = const Value.absent(),
     Value<int?> bytes = const Value.absent(),
+    Value<String?> refusedSha256 = const Value.absent(),
     Value<String?> upstreamSha256 = const Value.absent(),
     Value<int?> upstreamBytes = const Value.absent(),
     Value<String?> etag = const Value.absent(),
@@ -9236,6 +9275,8 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     url: url ?? this.url,
     sha256: sha256.present ? sha256.value : this.sha256,
     bytes: bytes.present ? bytes.value : this.bytes,
+    refusedSha256:
+        refusedSha256.present ? refusedSha256.value : this.refusedSha256,
     upstreamSha256:
         upstreamSha256.present ? upstreamSha256.value : this.upstreamSha256,
     upstreamBytes:
@@ -9253,6 +9294,10 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
       url: data.url.present ? data.url.value : this.url,
       sha256: data.sha256.present ? data.sha256.value : this.sha256,
       bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      refusedSha256:
+          data.refusedSha256.present
+              ? data.refusedSha256.value
+              : this.refusedSha256,
       upstreamSha256:
           data.upstreamSha256.present
               ? data.upstreamSha256.value
@@ -9283,6 +9328,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
           ..write('url: $url, ')
           ..write('sha256: $sha256, ')
           ..write('bytes: $bytes, ')
+          ..write('refusedSha256: $refusedSha256, ')
           ..write('upstreamSha256: $upstreamSha256, ')
           ..write('upstreamBytes: $upstreamBytes, ')
           ..write('etag: $etag, ')
@@ -9301,6 +9347,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
     url,
     sha256,
     bytes,
+    refusedSha256,
     upstreamSha256,
     upstreamBytes,
     etag,
@@ -9318,6 +9365,7 @@ class GeoSource extends DataClass implements Insertable<GeoSource> {
           other.url == this.url &&
           other.sha256 == this.sha256 &&
           other.bytes == this.bytes &&
+          other.refusedSha256 == this.refusedSha256 &&
           other.upstreamSha256 == this.upstreamSha256 &&
           other.upstreamBytes == this.upstreamBytes &&
           other.etag == this.etag &&
@@ -9333,6 +9381,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
   final Value<String> url;
   final Value<String?> sha256;
   final Value<int?> bytes;
+  final Value<String?> refusedSha256;
   final Value<String?> upstreamSha256;
   final Value<int?> upstreamBytes;
   final Value<String?> etag;
@@ -9346,6 +9395,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     this.url = const Value.absent(),
     this.sha256 = const Value.absent(),
     this.bytes = const Value.absent(),
+    this.refusedSha256 = const Value.absent(),
     this.upstreamSha256 = const Value.absent(),
     this.upstreamBytes = const Value.absent(),
     this.etag = const Value.absent(),
@@ -9360,6 +9410,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     required String url,
     this.sha256 = const Value.absent(),
     this.bytes = const Value.absent(),
+    this.refusedSha256 = const Value.absent(),
     this.upstreamSha256 = const Value.absent(),
     this.upstreamBytes = const Value.absent(),
     this.etag = const Value.absent(),
@@ -9374,6 +9425,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     Expression<String>? url,
     Expression<String>? sha256,
     Expression<int>? bytes,
+    Expression<String>? refusedSha256,
     Expression<String>? upstreamSha256,
     Expression<int>? upstreamBytes,
     Expression<String>? etag,
@@ -9388,6 +9440,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
       if (url != null) 'url': url,
       if (sha256 != null) 'sha256': sha256,
       if (bytes != null) 'bytes': bytes,
+      if (refusedSha256 != null) 'refused_sha256': refusedSha256,
       if (upstreamSha256 != null) 'upstream_sha256': upstreamSha256,
       if (upstreamBytes != null) 'upstream_bytes': upstreamBytes,
       if (etag != null) 'etag': etag,
@@ -9404,6 +9457,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     Value<String>? url,
     Value<String?>? sha256,
     Value<int?>? bytes,
+    Value<String?>? refusedSha256,
     Value<String?>? upstreamSha256,
     Value<int?>? upstreamBytes,
     Value<String?>? etag,
@@ -9418,6 +9472,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
       url: url ?? this.url,
       sha256: sha256 ?? this.sha256,
       bytes: bytes ?? this.bytes,
+      refusedSha256: refusedSha256 ?? this.refusedSha256,
       upstreamSha256: upstreamSha256 ?? this.upstreamSha256,
       upstreamBytes: upstreamBytes ?? this.upstreamBytes,
       etag: etag ?? this.etag,
@@ -9443,6 +9498,9 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
     }
     if (bytes.present) {
       map['bytes'] = Variable<int>(bytes.value);
+    }
+    if (refusedSha256.present) {
+      map['refused_sha256'] = Variable<String>(refusedSha256.value);
     }
     if (upstreamSha256.present) {
       map['upstream_sha256'] = Variable<String>(upstreamSha256.value);
@@ -9478,6 +9536,7 @@ class GeoSourcesCompanion extends UpdateCompanion<GeoSource> {
           ..write('url: $url, ')
           ..write('sha256: $sha256, ')
           ..write('bytes: $bytes, ')
+          ..write('refusedSha256: $refusedSha256, ')
           ..write('upstreamSha256: $upstreamSha256, ')
           ..write('upstreamBytes: $upstreamBytes, ')
           ..write('etag: $etag, ')
@@ -18634,6 +18693,7 @@ typedef $$GeoSourcesTableCreateCompanionBuilder =
       required String url,
       Value<String?> sha256,
       Value<int?> bytes,
+      Value<String?> refusedSha256,
       Value<String?> upstreamSha256,
       Value<int?> upstreamBytes,
       Value<String?> etag,
@@ -18649,6 +18709,7 @@ typedef $$GeoSourcesTableUpdateCompanionBuilder =
       Value<String> url,
       Value<String?> sha256,
       Value<int?> bytes,
+      Value<String?> refusedSha256,
       Value<String?> upstreamSha256,
       Value<int?> upstreamBytes,
       Value<String?> etag,
@@ -18709,6 +18770,11 @@ class $$GeoSourcesTableFilterComposer
 
   ColumnFilters<int> get bytes => $composableBuilder(
     column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get refusedSha256 => $composableBuilder(
+    column: $table.refusedSha256,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18807,6 +18873,11 @@ class $$GeoSourcesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get refusedSha256 => $composableBuilder(
+    column: $table.refusedSha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get upstreamSha256 => $composableBuilder(
     column: $table.upstreamSha256,
     builder: (column) => ColumnOrderings(column),
@@ -18868,6 +18939,11 @@ class $$GeoSourcesTableAnnotationComposer
 
   GeneratedColumn<int> get bytes =>
       $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<String> get refusedSha256 => $composableBuilder(
+    column: $table.refusedSha256,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get upstreamSha256 => $composableBuilder(
     column: $table.upstreamSha256,
@@ -18959,6 +19035,7 @@ class $$GeoSourcesTableTableManager
                 Value<String> url = const Value.absent(),
                 Value<String?> sha256 = const Value.absent(),
                 Value<int?> bytes = const Value.absent(),
+                Value<String?> refusedSha256 = const Value.absent(),
                 Value<String?> upstreamSha256 = const Value.absent(),
                 Value<int?> upstreamBytes = const Value.absent(),
                 Value<String?> etag = const Value.absent(),
@@ -18972,6 +19049,7 @@ class $$GeoSourcesTableTableManager
                 url: url,
                 sha256: sha256,
                 bytes: bytes,
+                refusedSha256: refusedSha256,
                 upstreamSha256: upstreamSha256,
                 upstreamBytes: upstreamBytes,
                 etag: etag,
@@ -18987,6 +19065,7 @@ class $$GeoSourcesTableTableManager
                 required String url,
                 Value<String?> sha256 = const Value.absent(),
                 Value<int?> bytes = const Value.absent(),
+                Value<String?> refusedSha256 = const Value.absent(),
                 Value<String?> upstreamSha256 = const Value.absent(),
                 Value<int?> upstreamBytes = const Value.absent(),
                 Value<String?> etag = const Value.absent(),
@@ -19000,6 +19079,7 @@ class $$GeoSourcesTableTableManager
                 url: url,
                 sha256: sha256,
                 bytes: bytes,
+                refusedSha256: refusedSha256,
                 upstreamSha256: upstreamSha256,
                 upstreamBytes: upstreamBytes,
                 etag: etag,

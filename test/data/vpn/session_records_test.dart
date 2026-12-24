@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/db/tables.dart' show GeoTagKind;
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
@@ -122,6 +123,27 @@ void main() {
     test('an unknown tag is internal', () {
       expect((_outcome(_event('mystery')) as InternalOutcome).tag, 'mystery');
     });
+  });
+
+  test('the quoted rule identifies a refused domain matcher', () {
+    const name = 'g0123456789abcdef0123456789abcdef_';
+    const reason =
+        '[Mihomo] Failed to start: rules[0] [GEOSITE,${name}ads,DIRECT] load GeoSite data error, error parsing regexp: missing closing )';
+    expect(engineRefusalKindOf(reason), EngineRefusalKind.geoFile);
+    expect(refusedGeoFile(reason), (kind: GeoTagKind.site, namespace: name));
+  });
+
+  test('an unread geo file is not an engine refusal of its contents', () {
+    for (final cause in [
+      'failed to open geoip.dat',
+      'failed to load code G_RU from geoip.dat: permission denied',
+      'rules[1] [GEOSITE,G_ADS,DIRECT] load GeoSite data error, open geosite.dat: file not found',
+    ]) {
+      expect(
+        engineRefusalKindOf('[Xray] Failed to start: $cause'),
+        EngineRefusalKind.startFailed,
+      );
+    }
   });
 
   group('engineRefusalKindOf', () {

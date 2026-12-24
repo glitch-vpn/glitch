@@ -519,7 +519,61 @@ void main() {
     expect(transport.sentEtag, isNull);
   });
 
+  test('a refused file stays out until its content changes', () async {
+    final source = await ensure();
+    final refused = record('ru', entries: 1);
+    final digest = sha256.convert(refused).toString();
+    valueOf(
+      await repository.recordFetch(
+        source.id,
+        sha256: digest,
+        bytes: refused.length,
+        at: now,
+      ),
+    );
+    valueOf(await repository.refuseFile(url, digest));
+    transport.body = refused;
+    expect(await fetch(await row(), wanted: {'ru'}), isA<GeoUnparseable>());
+    expect((await row()).sha256, isNull);
+    expect(blobNames(), isEmpty);
+    // The request can also have started before the refusal was recorded.
+    expect(await fetch(source, wanted: {'ru'}), isA<GeoUnparseable>());
+    expect((await row()).sha256, isNull);
+
+    transport.body = record('ru', entries: 2);
+    expect(await fetch(source, wanted: {'ru'}), isA<GeoFetched>());
+    expect((await row()).sha256, isNotNull);
+  });
+
+  test('a Go regexp in an update replaces the held file', () async {
+    final held = await heldRu();
+    final expression = r'(?i)^ads\.'.codeUnits;
+    transport.body = recordWithEntry('ru', [
+      8,
+      1,
+      18,
+      expression.length,
+      ...expression,
+    ]);
+    expect(await fetch(held, wanted: {'ru'}), isA<GeoFetched>());
+    expect((await row()).sha256, isNot(held.sha256));
+  });
+
   group('a download that fails leaves the held file', () {
+    test(
+      'a malformed replacement leaves the usable category in place',
+      () async {
+        final held = await heldRu();
+        transport.body = recordWithEntry('ru', [18, 2, 97]);
+        expect(await fetch(held, wanted: {'ru'}), isA<GeoUnparseable>());
+        expect((await row()).sha256, held.sha256);
+        expect(
+          await (await blobs.fileFor(held.sha256!)).readAsBytes(),
+          record('ru', entries: 2),
+        );
+      },
+    );
+
     test('a transport failure keeps the row and the blob', () async {
       final held = await heldRu();
       transport.result = const GeoHttpFailed(TransportFailure.timeout);

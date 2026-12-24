@@ -4,6 +4,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/l10n/failure_text.dart';
+import 'package:glitch/data/db/tables.dart' show GeoTagKind;
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -124,7 +125,15 @@ void main() {
       EngineRefusalKind.anotherVpnActive: t.vpnConsent.taken,
       EngineRefusalKind.other: labels.other,
       EngineRefusalKind.startFailed: labels.other,
+      EngineRefusalKind.geoFile: t.geo.refresh.unparseable,
     };
+    expect(
+      const SwitchFailed('Example', (
+        kind: GeoTagKind.site,
+        namespace: null,
+      )).localized(t),
+      t.geo.refresh.unparseable,
+    );
     expect(expected.keys, unorderedEquals(EngineRefusalKind.values));
     expect(
       const AdministratorRightsNeeded().localized(t),

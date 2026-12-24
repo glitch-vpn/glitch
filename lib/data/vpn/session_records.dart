@@ -8,6 +8,8 @@ import 'package:collection/collection.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
+import '../db/tables.dart' show GeoTagKind;
+import '../geo/geo_file_tags.dart';
 import '../repositories/stored_configs.dart';
 import '../sources/vmess_link.dart';
 import 'route_targets.dart';
@@ -285,6 +287,7 @@ enum EngineRefusalKind {
   invalidOptions,
   invalidConfig,
   startFailed,
+  geoFile,
   coreConflict,
   adapterHeld,
   tunnelNotPrepared,
@@ -299,6 +302,30 @@ enum EngineRefusalKind {
   other,
 }
 
+// Loading a file can fail before the engine sees a single byte of it.
+final _geoipContent = RegExp(
+  r'error unmarshal ip in geoip\.dat:|error when loading geoip: (?:invalid ip|not valid ipcidr range)|'
+  r'\[geoip\] proto:',
+);
+final _geositeContent = RegExp(
+  r'error unmarshal site in geosite\.dat:|'
+  r'load geosite data error, (?:proto:|error parsing regexp:|invalid domain\b|unsupported domain type\b|failed to create domain matcher\b)',
+);
+
+GeoFileRefusal? refusedGeoFile(String? reason) {
+  if (reason == null) return null;
+  final text = reason.toLowerCase().trim().replaceFirst(_enginePrefix, '');
+  if (!text.startsWith('failed to start:')) return null;
+  final kind =
+      _geoipContent.hasMatch(text)
+          ? GeoTagKind.ip
+          : _geositeContent.hasMatch(text)
+          ? GeoTagKind.site
+          : null;
+  if (kind == null) return null;
+  return (kind: kind, namespace: quotedGeoNamespace(text));
+}
+
 final _enginePrefix = RegExp(r'^\[[^\]]*\]\s*');
 
 /// Reads the reason the plugin puts on `VpnStatus.error`: the core's
@@ -307,8 +334,8 @@ final _enginePrefix = RegExp(r'^\[[^\]]*\]\s*');
 /// (`EngineStart=<code>`, `prepareTunnel failed`,
 /// `prepareTunnel error: <code>`, `core conflict`,
 /// `admin rights are required`) and
-/// any other refusal text as [EngineRefusalKind.other]. Only the leading words
-/// decide, since the text after them can quote anything.
+/// any other refusal text as [EngineRefusalKind.other]. Only a start failure
+/// can identify a geo file in its cause.
 ///
 /// The core can lose the tunnel of a start that has not connected yet. Only a
 /// session known to have been up ([sessionWasUp]) reads as a lost tunnel.
@@ -322,6 +349,9 @@ EngineRefusalKind engineRefusalKindOf(
   }
   if (text.startsWith('preparetunnel')) {
     return EngineRefusalKind.tunnelNotPrepared;
+  }
+  if (refusedGeoFile(reason) != null) {
+    return EngineRefusalKind.geoFile;
   }
   if (text.startsWith('enginestart=') || text.startsWith('failed to start')) {
     return EngineRefusalKind.startFailed;

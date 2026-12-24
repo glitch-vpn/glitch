@@ -2,6 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../db/tables.dart' show GeoTagKind;
+
+typedef GeoFileRefusal = ({GeoTagKind kind, String? namespace});
+
 /// One geo file a session reads and the tags the session takes from it.
 class GeoFileTags {
   const GeoFileTags({required this.url, required this.tags});
@@ -55,6 +59,14 @@ const maximumNamespacedGeoCodeLength = _codeByteLimit;
 /// a later session must name the same list.
 String geoNamespaceOf(String sha256) =>
     'g${sha256.substring(0, _namespaceHexLength)}_';
+
+final _quotedNamespace = RegExp(
+  '(?:geo(?:ip|site)(?:[,:]|\\.dat:))!?'
+  '(g[0-9a-f]{$_namespaceHexLength}_)',
+);
+
+String? quotedGeoNamespace(String reason) =>
+    _quotedNamespace.firstMatch(reason)?[1];
 
 /// Whether [tag] can be written as a code the engines read: ASCII letters,
 /// digits, `_`, `!` and `-`, no more than [longest]. By default that leaves room

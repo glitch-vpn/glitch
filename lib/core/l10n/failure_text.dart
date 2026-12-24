@@ -224,6 +224,7 @@ extension ConnectFailureText on ConnectFailure {
     SwitchUnconfirmed() ||
     SwitchSuperseded() => t.connectFailure.switchUnconfirmed,
     SwitchRecordNotSaved() => t.storeFailure.notSaved,
+    SwitchFailed(geoFile: _?) => t.geo.refresh.unparseable,
     SwitchFailed(server: final server?) => t.connectFailure.couldNotSwitch(
       server: server,
     ),
@@ -237,6 +238,7 @@ extension ConnectFailureText on ConnectFailure {
     LinkCheckFailed() => t.connectFailure.other,
     EngineRefused(:final kind, :final engine) => switch (kind) {
       EngineRefusalKind.invalidOptions => t.connectFailure.invalidOptions,
+      EngineRefusalKind.geoFile => t.geo.refresh.unparseable,
       EngineRefusalKind.invalidConfig => t.connectFailure.invalidConfig,
       EngineRefusalKind.startFailed when engine != null => t.connectFailure
           .engineStartFailed(engine: engine.name),

@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/system_start.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -288,7 +289,7 @@ void main() {
 
   // The pipeline here is the app's own, over held files on the disk.
   group('held files that cannot be read', () {
-    final served = datOf([record('de', entries: 1)]);
+    final served = record('de', entries: 1, addresses: true);
     late Directory cache;
     late GeoBlobStore blobs;
     late _ServingFetcher fetcher;
@@ -355,6 +356,102 @@ void main() {
       }
       expect(reached(), isTrue);
     }
+
+    test('a closed-app start records a refusal before returning', () async {
+      final digest = await holdGeoBlob(blobs, served);
+      vpn.reportsSteps = false;
+      final start = connectAndRecordAutomaticStart(
+        container,
+        trigger: AutomaticStartTrigger.quickAction,
+        connect: null,
+        connectionMode: ConnectionMode.vpn,
+      );
+      await until(() => vpn.connected != null);
+      vpn.emit(VpnStatus.connecting);
+      vpn.emit(
+        VpnStatus.error,
+        reason:
+            '[Mihomo] Failed to start: [GeoIP] error when loading GeoIP: invalid IP',
+      );
+      await start;
+      final source = await GeoRepository(db).sourceByUrl(typedGeoipUrl);
+      expect(source?.refusedSha256, digest);
+      expect(source?.sha256, isNull);
+    });
+
+    test('an unread file does not condemn its contents', () async {
+      await holdGeoBlob(blobs, served);
+      vpn.reportsSteps = false;
+      await expectOk(home.connect());
+      vpn.emit(
+        VpnStatus.error,
+        reason: '[Xray] Failed to start: failed to open geoip.dat',
+      );
+      await pumpEventQueue();
+      vpn.reportsSteps = true;
+      await expectOk(home.connect());
+      expect(sentRules(), [endsWith('_de')]);
+      expect(fetcher.fetches, 0);
+    });
+
+    for (final changeServer in [false, true]) {
+      final action = changeServer ? 'change of server' : 'reconnect';
+      test(
+        'a refused $action keeps the session and leaves out the file on retry',
+        () async {
+          if (changeServer) {
+            await home.addConfigs('vless://uuid@b.example.com:443#B');
+          }
+          final other = (await db.select(db.servers).get()).last.id;
+          await holdGeoBlob(blobs, served);
+          await expectOk(home.connect());
+          expect(sentRules(), [endsWith('_de')]);
+          vpn.swapFailure = const SwitchFailed(null, (
+            kind: GeoTagKind.ip,
+            namespace: null,
+          ));
+          final result =
+              changeServer
+                  ? await home.selectServer(other)
+                  : await home.reconnect();
+          expect(
+            (failureOf(result) as SwitchFailed).geoFile?.kind,
+            GeoTagKind.ip,
+          );
+          expect(vpn.status.status, VpnStatus.connected);
+          expect(sentRules(), [endsWith('_de')]);
+          vpn.swapFailure = null;
+          await expectOk(home.reconnect());
+          expect(sentRules(), isEmpty);
+          final downloads = container.read(geoPipelineProvider).downloads;
+          await until(
+            () => fetcher.fetches == 1 && !downloads.of(typedGeoipUrl).coming,
+          );
+        },
+      );
+    }
+
+    test('a refused start leaves its geo file out of the next connect', () async {
+      await holdGeoBlob(blobs, served);
+      vpn.reportsSteps = false;
+      await expectOk(home.connect());
+      expect(sentRules(), [endsWith('_de')]);
+      vpn.emit(
+        VpnStatus.error,
+        reason:
+            '[Mihomo] Failed to start: [GeoIP] error when loading GeoIP: invalid IP',
+      );
+      await pumpEventQueue();
+
+      vpn.reportsSteps = true;
+      await expectOk(home.connect());
+      expect(sentRules(), isEmpty);
+      expect(vpn.status.status, VpnStatus.connected);
+      final downloads = container.read(geoPipelineProvider).downloads;
+      await until(
+        () => fetcher.fetches == 1 && !downloads.of(typedGeoipUrl).coming,
+      );
+    });
 
     test('one that does not parse is fetched again, and the Reconnect takes '
         'its rule up', () async {

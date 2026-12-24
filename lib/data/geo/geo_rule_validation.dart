@@ -218,10 +218,14 @@ Future<({Set<String> listed, Set<String> held})?> _storedInventoryForTags(
   String url,
   Set<String> wantedTags,
 ) async {
-  final carried = builtInGeoFileAt(url)?.codes.intersection(wantedTags);
+  final builtIn = builtInGeoFileAt(url);
   final source =
       await (db.select(db.geoSources)
         ..where((s) => s.url.equals(url))).getSingleOrNull();
+  final carried =
+      builtIn != null && builtIn.sha256 == source?.refusedSha256
+          ? const <String>{}
+          : builtIn?.codes.intersection(wantedTags);
   if (source == null) {
     return carried == null ? null : (listed: carried, held: carried);
   }

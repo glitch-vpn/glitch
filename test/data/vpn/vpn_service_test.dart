@@ -1132,6 +1132,21 @@ void main() {
       verifyNever(() => core.disconnect());
     });
 
+    test('a failed switch identifies the geo file the engine refused', () async {
+      const name = 'g0123456789abcdef0123456789abcdef_';
+      const reason =
+          '[Xray] Failed to start: error unmarshal Site in geosite.dat:${name}ads';
+      final failure = failureOf(
+        await replaceWith(
+          error: PlatformException(code: 'SWAP_FAILED', message: reason),
+        ),
+      );
+      expect((failure as SwitchFailed).geoFile, (
+        kind: GeoTagKind.site,
+        namespace: name,
+      ));
+    });
+
     final sessionEnded = isA<SwitchSessionEnded>().having(
       (failure) => failure.toldByStatus,
       'toldByStatus',

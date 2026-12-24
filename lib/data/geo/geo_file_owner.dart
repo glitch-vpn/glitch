@@ -8,7 +8,7 @@
 /// see what the other is at.
 ///
 /// Each has version folders of its own under [folder], so neither sweeps what the
-/// other is about to use. All the rest the interface writes and the other reads.
+/// other is about to use. Both record engine refusals. Only the interface fetches and sweeps.
 enum GeoFileOwner {
   interface('geo'),
   systemStart('geo/system_start');

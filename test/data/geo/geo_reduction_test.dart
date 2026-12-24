@@ -168,6 +168,111 @@ void main() {
     expect(held(), isEmpty);
   });
 
+  group('entries in a wanted category', () {
+    for (final expression in [
+      r'(?i)^ads\.',
+      r'(?P<n>abc)',
+      '[[:alpha:]]',
+      r'\pL',
+      r'\Q..\E',
+      r'ads\(x',
+      '{1, 2}',
+      '',
+    ]) {
+      test('keeps the Go expression "$expression" verbatim', () async {
+        final bytes = expression.codeUnits;
+        final source = recordWithEntry('ru', [
+          8,
+          1,
+          18,
+          ...varint(bytes.length),
+          ...bytes,
+        ]);
+        await reduce(source, {'ru'});
+        expect(held(), source);
+      });
+    }
+
+    test('keeps an empty keyword and text spanning reader windows', () async {
+      final source = datOf([
+        recordWithEntry('ru', []),
+        recordWithEntry('de', [
+          18,
+          ...varint(300000),
+          ...List.filled(300000, 97),
+        ]),
+      ]);
+      await reduce(source, {'ru', 'de'});
+      expect(held(), source);
+    });
+
+    test(
+      'a domain type both engines skip leaves its neighbours usable',
+      () async {
+        final source = datOf([
+          recordWithEntry('ru', [8, 9, 18, 1, 97]),
+          record('de', entries: 1),
+        ]);
+        await reduce(source, {'ru', 'de'});
+        expect(held(), source);
+      },
+    );
+
+    final broken = <String, (GeoTagKind, List<int>)>{
+      'truncated domain': (GeoTagKind.site, [18, 2, 97]),
+      'invalid field number': (GeoTagKind.site, [0, 0]),
+      'domain outside UTF-8': (GeoTagKind.site, [18, 1, 255]),
+      'attribute outside UTF-8': (
+        GeoTagKind.site,
+        [18, 1, 97, 26, 3, 10, 1, 255],
+      ),
+      'invalid domain pattern': (GeoTagKind.site, [8, 2, 18, 2, 97, 46]),
+      'three-byte address': (GeoTagKind.ip, [10, 3, 104, 16, 132, 16, 24]),
+      'absent address': (GeoTagKind.ip, [16, 24]),
+      'IPv4 prefix': (GeoTagKind.ip, [10, 4, 192, 0, 2, 0, 16, 33]),
+      'IPv6 prefix': (
+        GeoTagKind.ip,
+        [10, 16, ...List.filled(16, 0), 16, ...varint(129)],
+      ),
+      'overflowing prefix': (
+        GeoTagKind.ip,
+        [10, 4, 192, 0, 2, 0, 16, ...varint(1 << 32)],
+      ),
+      'overflowing varint': (
+        GeoTagKind.site,
+        [8, ...List.filled(9, 128), 2, 18, 1, 97],
+      ),
+    };
+    for (final MapEntry(key: name, value: (kind, entry)) in broken.entries) {
+      test('refuses $name only when wanted', () async {
+        final source = recordWithEntry('ru', entry);
+        await reduce(source, {'de'}, kind: kind);
+        await expectLater(
+          reduce(source, {'ru'}, kind: kind),
+          throwsA(isA<GeoDatFailure>()),
+        );
+      });
+    }
+
+    test(
+      'accepts either address family and a prefix before its address',
+      () async {
+        final source = datOf([
+          recordWithEntry('v4', [16, 32, 10, 4, 192, 0, 2, 1]),
+          recordWithEntry('v6', [
+            10,
+            16,
+            ...List.filled(16, 0),
+            16,
+            ...varint(128),
+          ]),
+        ]);
+        await reduce(source, {'v4', 'v6'}, kind: GeoTagKind.ip);
+        expect(held(), source);
+      },
+    );
+  });
+
   group('a source that is not a list', () {
     final broken = <String, Uint8List>{
       'html': Uint8List.fromList('<html>nope</html>'.codeUnits),
@@ -235,11 +340,19 @@ void main() {
       final destination = merged();
 
       final writer = GeoMergeWriter(destination);
-      expect(writer.add(first, {'cn', 'ru'}, prefix: 'g1_'), {
-        'g1_cn',
-        'g1_ru',
-      });
-      expect(writer.add(second, {'ru', 'missing'}, prefix: 'g2_'), {'g2_ru'});
+      expect(
+        writer.add(first, {'cn', 'ru'}, kind: GeoTagKind.site, prefix: 'g1_'),
+        {'g1_cn', 'g1_ru'},
+      );
+      expect(
+        writer.add(
+          second,
+          {'ru', 'missing'},
+          kind: GeoTagKind.site,
+          prefix: 'g2_',
+        ),
+        {'g2_ru'},
+      );
       writer
         ..finish()
         ..close();
@@ -257,14 +370,14 @@ void main() {
       final late = source('late.dat', [
         Uint8List.fromList([
           ...[0x0A, 0x09],
-          ...[0x12, 0x03, 0x41, 0x41, 0x41],
+          ...[0x12, 0x03, 0x12, 0x01, 0x41],
           ...[0x0A, 0x02, 0x72, 0x75],
         ]),
       ]);
       final destination = merged();
 
       GeoMergeWriter(destination)
-        ..add(late, {'ru'}, prefix: 'g1_')
+        ..add(late, {'ru'}, kind: GeoTagKind.site, prefix: 'g1_')
         ..finish()
         ..close();
 
@@ -280,8 +393,8 @@ void main() {
       final destination = merged();
 
       GeoMergeWriter(destination)
-        ..add(shared, {'ru'}, prefix: 'g1_')
-        ..add(shared, {'ru'}, prefix: 'g1_')
+        ..add(shared, {'ru'}, kind: GeoTagKind.site, prefix: 'g1_')
+        ..add(shared, {'ru'}, kind: GeoTagKind.site, prefix: 'g1_')
         ..finish()
         ..close();
 
@@ -295,7 +408,7 @@ void main() {
       addTearDown(writer.close);
 
       expect(
-        () => writer.add(broken, {'ru'}, prefix: 'g1_'),
+        () => writer.add(broken, {'ru'}, kind: GeoTagKind.site, prefix: 'g1_'),
         throwsA(isA<GeoDatFailure>()),
       );
     });

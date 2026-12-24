@@ -174,6 +174,9 @@ class BuiltInGeoRenewal {
       _transport.broughtNoFile(file.publishedDigest);
       return const GeoRefreshUnreachable();
     }
+    if (published == source.refusedSha256) {
+      return GeoRefreshPipelineFailed(GeoDatUnparseable(source.id));
+    }
     final support = await _supportDirectory();
     final isFetched =
         published == source.sha256 &&

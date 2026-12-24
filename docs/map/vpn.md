@@ -951,12 +951,12 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
     release gives way to the other one. A half that cannot be made is left out and the other one built. A full disk and a
     damaged asset are `GeoFileNotPrepared`, told as the cause. `Geo files prepared in … ms` (or `reused`) in the debug log
     says how long it took.
-  - **A rule on them never waits**: its mark is true where either release has the category and false otherwise
+  - **A rule on them never waits**: its mark is true where either usable release has the category and false otherwise
     (`recordGeoTagChecks`), judged again at each start of the interface, since an update brings another carried release.
   - **A newer release is looked for** on the user groups' tick, every 7 days for the sites and every 30 for the addresses
     (`BuiltInGeoFile.renewEvery`), for a file that a rule of a group that is on reads. `geo_sources.next_try_at` is
     written a day ahead before the first request, so one that fails or is cut off is made again in a day, over a new
-    start too, and set to the interval once it ends. `<file>.sha256sum` is read first: equal to either release means
+    start too, and set to the interval once it ends. `<file>.sha256sum` is read first: equal to either release or to the refused digest means
     nothing to download, and a file that does not match it is not taken. The digest guards against a damaged transfer, not
     against a bad release of v2fly's. A release that lacks a category a rule reads and either release has is not taken,
     judged with the commit of its row. The file lands before the row, and the one before it goes after.
@@ -973,8 +973,8 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
     judges the rules by the app's own files again.
 - **Two engines of the app can prepare files at once**, a start from the tile beside the interface, and share nothing but
   the folders and the database. Each has version folders of its own (`GeoFileOwner`: `geo/` and `geo/system_start/`).
-  The rest only the interface writes: the start from the tile reads the fetched files and their rows, and passes over a
-  damaged one. In the interface one turn at a time (`GeoBlobStore.inTurn`) covers putting a held cut in place until its row
+  Both record an engine refusal before the next start. Only the interface fetches and sweeps.
+  A start from the tile passes over damaged files. In the interface one turn at a time (`GeoBlobStore.inTurn`) covers putting a held cut in place until its row
   is recorded, dropping a damaged one, and a sweep from its reading of the groups' addresses to its last delete. A version folder is
   never replaced: a sound one is used, and beside a damaged one the build takes another name. A file replaced
   between its row and its bytes has its row read again.
@@ -1008,6 +1008,11 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   `geoRuleIdsWithoutFile` names it for `ruleSupport` (`geoFileMissing`). A build that fails for another reason (a slice that is
   unsound, a store or a disk that refuses) leaves every geo rule out in the same way, and is told:
   `GeoPipeline.buildAssets` never throws, since a throw there would end the session a change of server replaces.
+  A decoder or matcher error on start, reconnect or a change of server identifies a file by its
+  namespace, or by kind alone when that kind has one source. An open or read error identifies no
+  broken content. The refusal stays with the source across starts, including starts with the app
+  closed. A different digest at the same address can serve immediately. A refused renewal gives way
+  to the carried file, and the next look checks the published digest before downloading again.
 - **A press asks for the files its session lacks** (`HomeController._bringingGeoFiles`: Connect, a pick, a Reconnect, new proxy
   settings), once the core has the session up: also a file whose download failed within the hour, and also where
   background downloads wait for Wi-Fi. A session gets one attempt; what fails again is the scheduler's. Before each file it is
@@ -1086,7 +1091,10 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   record the upstream had, `held` marking those the file carries, so a rule is checked against the
   whole list. Revalidation is `.sha256`, then `ETag` or `Last-Modified`, deduplicated by address and
   content, and skipped when a code a rule reads is listed upstream but not held (the download is the
-  only way to get it) or the held blob is gone. A download that will not parse leaves the held file
+  only way to get it) or the held blob is gone. The cut and the merge check the entries of each
+  category they copy. A whole renewal checks every usable category. The reader checks UTF-8,
+  domain patterns and the address and prefix of a CIDR. Go regexp syntax and values beyond the
+  reader's window are the engine's to judge. A broken held file is left out on its own. A download that will not parse leaves the held file
   and the row as they were (`GeoUnparseable`), and records the attempt (`fetchedAt`, which the
   settings card also shows as the last check) so the address is due again after the usual interval. The cut is put in place as a blob first, then the record and the tags are
   written in one transaction, both in one turn that no sweep comes between, then the download is dropped; a failure leaves the file held before. Jobs on one address, a manual refresh

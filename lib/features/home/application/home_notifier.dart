@@ -40,6 +40,7 @@ import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/service_resume.dart';
 import '../../../data/vpn/session_geo.dart';
+import '../../../data/vpn/session_records.dart';
 import '../../../data/vpn/session_routing.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
@@ -284,6 +285,11 @@ class HomeController extends _$HomeController {
   /// The session whose missing geo files a press has asked for.
   SessionRouting? _geoFilesAskedFor;
 
+  /// A system start must finish recording the refusal before its store closes.
+  Future<void>? get geoRefusalRecorded => _geoRefusalRecorded;
+  Future<void>? _geoRefusalRecorded;
+  GeoAssets? _startingGeo;
+
   /// The disconnect a cancel asked for, until it has returned. A Connect
   /// pressed while it runs waits for it, then starts.
   Future<void>? _stopping;
@@ -395,6 +401,15 @@ class HomeController extends _$HomeController {
   /// its servers has to lift without the user asking for anything. One that
   /// comes up can be another isolate's, which is then taken on.
   void _followSession(VpnStatusUpdate update) {
+    if (update.status == VpnStatus.error) {
+      if (refusedGeoFile(update.reason) case final refusal?) {
+        _geoRefusalRecorded = _startingGeo?.onRefused?.call(refusal);
+      }
+    }
+    if (update.status == VpnStatus.connected ||
+        update.status == VpnStatus.error) {
+      _startingGeo = null;
+    }
     switch (update.status) {
       case VpnStatus.disconnected || VpnStatus.error:
         final active = ref.read(activeConnectionProvider);
@@ -616,7 +631,9 @@ class HomeController extends _$HomeController {
         final restored = await restore;
         if (wasInterrupted()) return const Ok(null);
         if (restored case Err()) return restored;
-        if (result case Err(failure: SwitchFailed()) when running != null) {
+        if (result case Err(
+          failure: SwitchFailed(geoFile: null),
+        ) when running != null) {
           final name = await _nameOf(running);
           if (wasInterrupted() || !_sessionIsUp) return const Ok(null);
           return Err(SwitchFailed(name));
@@ -1699,6 +1716,7 @@ class HomeController extends _$HomeController {
     final List<RuleGroupWithRules> ruleGroups;
     try {
       preferences = await _startPreferences();
+      await _geoRefusalRecorded;
       ruleGroups = await ref.read(ruleRepositoryProvider).loadGroups();
     } on StoreFailure {
       return const Err(ConfigsUnreadable());
@@ -1887,6 +1905,7 @@ class HomeController extends _$HomeController {
                 case Err():
                   recordRefused = true;
                 case Ok(value: ConnectionStartRecord.recorded):
+                  _startingGeo = geo.assets;
                   startAccepted = true;
                 case Ok(value: ConnectionStartRecord.cancelled):
                   break;
@@ -1895,6 +1914,10 @@ class HomeController extends _$HomeController {
             },
           );
       if (recordRefused) return const Err(SwitchRecordNotSaved());
+      if (answer case Err(failure: SwitchFailed(:final geoFile))) {
+        _startingGeo = null;
+        if (geoFile != null) await geo.assets?.onRefused?.call(geoFile);
+      }
       // Before the next start, which takes the record over, goes to the core.
       switch (answer) {
         case Err(failure: AlwaysOnRequiresTunnel())

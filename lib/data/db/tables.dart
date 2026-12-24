@@ -667,6 +667,9 @@ class GeoSources extends Table {
   TextColumn get sha256 => text().nullable()();
   IntColumn get bytes => integer().nullable()();
 
+  /// The last cut or release the engine could not decode at this address.
+  TextColumn get refusedSha256 => text().nullable()();
+
   /// The digest and size of the file the address served, which the held file
   /// was cut from. The published `.sha256` sidecar is checked against this one.
   /// For a file refused for size, the size that refused it.

@@ -21,6 +21,7 @@ import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/geo/geo_packing.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/geo/geo_reduction.dart';
 import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/data/geo/geo_transport.dart';
 import 'package:glitch/data/geo/renewed_geo_file.dart';
@@ -69,7 +70,8 @@ class _Upstream implements GeoTransport {
 
   void publish(BuiltInGeoFile file, List<String> tags, {String? empty}) =>
       published[file.url] = datOf([
-        for (final tag in tags) record(tag, entries: 3),
+        for (final tag in tags)
+          record(tag, entries: 3, addresses: file.kind == GeoTagKind.ip),
         if (empty != null) record(empty),
       ]);
 
@@ -355,6 +357,7 @@ void main() {
         final content = await unpacked.readAsBytes();
 
         expect(crypto.sha256.convert(content).toString(), file.sha256);
+        expect(await listGeoFile(unpacked, file.kind), isNotEmpty);
         expect({
           for (final record in recordsOf(content))
             if (record.entries > 0) record.tag.toLowerCase(),
@@ -569,8 +572,8 @@ void main() {
 
     final session = await connect(providerId: id);
 
-    expect(session.failure, isNull);
-    expect(await valuesRunning(session), {_ads, 'ru'});
+    expect(session.failure, isA<GeoSliceUnsound>());
+    expect(await valuesRunning(session), {_ads});
     final records = {
       for (final record in recordsOf(
         await File(
@@ -579,11 +582,7 @@ void main() {
       ))
         record.tag.toLowerCase(),
     };
-    expect(records, {
-      'cn',
-      '${carriedNamespace()}$_ads',
-      '${geoNamespaceOf(builtInGeoip.sha256)}ru',
-    });
+    expect(records, {'cn', '${carriedNamespace()}$_ads'});
   });
 
   test('a typed address that does not answer is not stood in for', () async {
@@ -728,6 +727,53 @@ void main() {
   });
 
   group('a fetched release', () {
+    test(
+      'a refused carried copy stays out until another release serves',
+      () async {
+        await block(_ads);
+        final assets = (await connect()).assets!;
+        await assets.onRefused!((
+          kind: GeoTagKind.site,
+          namespace: carriedNamespace(),
+        ));
+        startApp();
+        expect(await valuesRunning(await connect()), isEmpty);
+        expect(await markOf(_ads), isFalse);
+        await fetchNewer([_ads]);
+        expect(await valuesRunning(await connect()), {_ads});
+        expect(await markOf(_ads), isTrue);
+      },
+    );
+
+    for (final owner in GeoFileOwner.values) {
+      test(
+        'a renewal refused by $owner gives way to the carried file across starts',
+        () async {
+          await block(_ads);
+          await fetchNewer([_ads]);
+          final assets =
+              (await connect(through: openPipeline(owner: owner))).assets!;
+          final name = assets.geositeFiles.single.namespace;
+          expect(name, isNot(carriedNamespace()));
+          await assets.onRefused!((kind: GeoTagKind.site, namespace: name));
+          startApp();
+          await press();
+          final next = await connect();
+          expect(await valuesRunning(next), {_ads});
+          expect(
+            next.assets!.geositeFiles.single.namespace,
+            carriedNamespace(),
+          );
+          expect(network.requested, [builtInGeosite.publishedDigest]);
+          await fetchNewer([_ads, _onlyNewer]);
+          expect(
+            (await connect()).assets!.geositeFiles.single.namespace,
+            isNot(carriedNamespace()),
+          );
+        },
+      );
+    }
+
     test('serves from the next connect, whole, with the marks of what it '
         'has', () async {
       await block(_ads);

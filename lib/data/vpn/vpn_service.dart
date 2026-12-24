@@ -20,6 +20,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../core/result.dart';
 import '../db/tables.dart' show CatchAll, ConnectionMode;
+import '../geo/geo_file_tags.dart' show GeoFileRefusal;
 import '../net/check_addresses.dart' show defaultProbeAddress;
 import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/proxy_settings.dart' show ProxyCredentials;
@@ -242,7 +243,9 @@ final class ReplaceRefused extends ConnectFailure {
 /// The new engine did not start. The session that was running is still up,
 /// and [server] is what Home calls it.
 final class SwitchFailed extends ConnectFailure {
-  const SwitchFailed([this.server]);
+  const SwitchFailed([this.server, this.geoFile]);
+
+  final GeoFileRefusal? geoFile;
 
   final String? server;
 
@@ -1314,7 +1317,7 @@ class VpnService {
         case _alwaysOnRefusal:
           return const Err(AlwaysOnRequiresTunnel());
         case 'SWAP_FAILED':
-          return const Err(SwitchFailed());
+          return Err(SwitchFailed(null, refusedGeoFile(error.message)));
         case 'SWAP_RESTORE_FAILED':
         case 'SWAP_INTERFACE_CHANGED':
           return const Err(SwitchSessionEnded());

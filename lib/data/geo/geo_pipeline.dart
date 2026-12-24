@@ -41,7 +41,7 @@ import 'temp_suffix.dart';
 
 /// What the files of a version folder look like, in its name: raised whenever
 /// what is written changes, so a folder of an earlier build is never reused.
-const _writtenFormat = 2;
+const _writtenFormat = 3;
 
 /// The on-disk geoip/geosite pair `connect(geoAssetsDir:)` points at: the
 /// absolute [directory] holding them and which halves it holds. A half is
@@ -56,6 +56,7 @@ final class GeoAssets {
     this.geositeFiles = const [],
     this.unprepared,
     this.reused = false,
+    this.onRefused,
   });
 
   final String directory;
@@ -73,6 +74,9 @@ final class GeoAssets {
 
   /// Whether an earlier session's folder serves this one.
   final bool reused;
+
+  /// For a start refused over a geo file, with the engine's reason.
+  final Future<void> Function(GeoFileRefusal refusal)? onRefused;
 }
 
 /// Why a sliced pair could not be produced, one case per real cause. A source is
@@ -175,9 +179,8 @@ enum GeoHold {
 /// change lands under a fresh path, because mihomo memoises geo matchers per
 /// directory and clears that cache only when the path changes.
 ///
-/// The engine a start from the tile runs in ([GeoFileOwner.systemStart]) only
-/// reads what is fetched and its rows, and writes its version folders alone: the
-/// interface, which can be up beside it, is the one that writes the rest.
+/// A system start writes its own version folders and records engine refusals.
+/// Only the interface downloads and sweeps files.
 class GeoPipeline {
   GeoPipeline({
     required GeoFetcher fetcher,
@@ -555,6 +558,19 @@ class GeoPipeline {
     final geoipFile = File(p.join(dir.path, 'geoip.dat'));
     final geositeFile = File(p.join(dir.path, 'geosite.dat'));
 
+    Future<void> refused(GeoFileRefusal refusal) async {
+      final half = refusal.kind == GeoTagKind.ip ? geoipHalf : geositeHalf;
+      final files = half.where((file) => file.held.isNotEmpty);
+      final namespace =
+          refusal.namespace ??
+          files.map((file) => file.namespace).toSet().singleOrNull;
+      for (final file in files) {
+        if (file.namespace == namespace) {
+          await _repository.refuseFile(file.url, file.sha256);
+        }
+      }
+    }
+
     Future<GeoAssets?> published() async {
       if (!await dir.exists() ||
           (hasGeoip && !await geoipFile.exists()) ||
@@ -568,6 +584,7 @@ class GeoPipeline {
       if (reused == null) return null;
       return GeoAssets(
         directory: dir.path,
+        onRefused: refused,
         hasGeoip: hasGeoip,
         hasGeosite: hasGeosite,
         geoipFiles: _slicesOf(geoipResolved, reused.geoip),
@@ -634,6 +651,7 @@ class GeoPipeline {
     return Ok(
       GeoAssets(
         directory: dir.path,
+        onRefused: refused,
         hasGeoip: hasGeoip,
         hasGeosite: hasGeosite,
         geoipFiles: _slicesOf(geoipResolved, geoipTags),
@@ -709,6 +727,8 @@ class GeoPipeline {
         builtInGeoFileAt(file.url),
       )) {
         (final failure?, _) => Err<_ResolvedFile, GeoPipelineFailure>(failure),
+        (null, final builtIn?) when builtIn.kind != kind =>
+          const Err<_ResolvedFile, GeoPipelineFailure>(GeoSliceUnsound()),
         (null, final builtIn?) => await _resolveBuiltIn(
           builtIn,
           asked,
@@ -749,9 +769,11 @@ class GeoPipeline {
       held: file.codes.intersection(asked),
       packed: (bytes: file.bytes, load: () => _loadAsset(file.asset)),
     );
-    final carriedFailure = leftOut.files[carried.path];
-
     final row = await _repository.heldVersion(file.url, asked, kind: file.kind);
+    final carriedFailure =
+        row?.source.refusedSha256 == file.sha256
+            ? const GeoFileNotPrepared(GeoPreparationFault.installation)
+            : leftOut.files[carried.path];
     if (row case (
       :final source,
       :final held,
@@ -837,8 +859,6 @@ class GeoPipeline {
     String destination,
     _LeftOut leftOut,
   ) async {
-    // One each: a half reads both files the app carries where a group names the
-    // address of one for the other kind.
     final unpacked = <_ResolvedFile, File>{};
     try {
       for (final (index, file) in half.indexed) {
@@ -854,6 +874,7 @@ class GeoPipeline {
       switch (await _mergeHalf([
         for (final file in half)
           (
+            kind: kind,
             path: unpacked[file]?.path ?? file.path,
             namespace: file.namespace,
             sha256: file.sha256,
@@ -945,7 +966,12 @@ class GeoPipeline {
         for (final (index, file) in half.indexed) {
           try {
             expected.addAll(
-              merged.add(File(file.path), file.held, prefix: file.namespace),
+              merged.add(
+                File(file.path),
+                file.held,
+                prefix: file.namespace,
+                kind: file.kind,
+              ),
             );
           } on PathNotFoundException {
             return Err((file: index, ofHalf: null));
@@ -1076,7 +1102,13 @@ typedef _PackedFile = ({int bytes, Future<ByteData> Function() load});
 
 /// What the worker isolate that merges a half is given of each file.
 typedef _FileToMerge =
-    ({String path, String namespace, String sha256, Set<String> held});
+    ({
+      GeoTagKind kind,
+      String path,
+      String namespace,
+      String sha256,
+      Set<String> held,
+    });
 
 class _ResolvedFile {
   const _ResolvedFile({

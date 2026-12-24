@@ -467,10 +467,87 @@ void main() {
   });
 
   group('buildAssets', () {
+    test(
+      'a held category with a broken entry leaves the other file in force',
+      () async {
+        await fetched(
+          geoipUrl,
+          recordWithEntry('ru', [10, 3, 104, 16, 132, 16, 24]),
+        );
+        await fetched(otherGeoipUrl, record('de', addresses: true, entries: 1));
+        final assets = valueOf(
+          await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: geoipUrl, tags: {'ru'}),
+              GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
+            ],
+          ),
+        );
+        expect(assets.geoipFiles.first.namespace, isNull);
+        expect(assets.geoipFiles.last.tags, {'${ns(otherGeoipUrl)}de'});
+      },
+    );
+
+    test('a system start remembers a refused cut when the app opens', () async {
+      final content = record('ru', addresses: true, entries: 1);
+      await fetched(geoipUrl, content);
+      final system = GeoPipeline(
+        fetcher: fetcher,
+        blobStore: GeoBlobStore(() async => cache),
+        repository: GeoRepository(db),
+        rules: RuleRepository(db),
+        cacheDirectory: () async => cache,
+        supportDirectory: () async => cache,
+        owner: GeoFileOwner.systemStart,
+      );
+      final files = [
+        GeoFileTags(url: geoipUrl, tags: {'ru'}),
+      ];
+      final assets = valueOf(await system.buildAssets(geoipFiles: files));
+      await assets.onRefused!((kind: GeoTagKind.ip, namespace: ns(geoipUrl)));
+      expect((await repository.sourceByUrl(geoipUrl))?.sha256, isNull);
+      expect(await pipeline.buildAssets(geoipFiles: files), isA<Err>());
+    });
+
+    test(
+      'a refusal names one cut and a replacement at its address still serves',
+      () async {
+        final first = record('ru', addresses: true, entries: 1);
+        await fetched(geoipUrl, first);
+        await fetched(otherGeoipUrl, record('de', addresses: true, entries: 1));
+        Future<GeoAssets> build() async => valueOf(
+          await pipeline.buildAssets(
+            geoipFiles: [
+              GeoFileTags(url: geoipUrl, tags: {'ru'}),
+              GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
+            ],
+          ),
+        );
+        final assets = await build();
+        final refused = assets.geoipFiles.first.namespace!;
+        await assets.onRefused!((kind: GeoTagKind.ip, namespace: null));
+        expect(namespacesOf(await build()), [refused, ns(otherGeoipUrl)]);
+        await assets.onRefused!((kind: GeoTagKind.ip, namespace: refused));
+        await fetched(geoipUrl, first);
+        final next = await build();
+        expect(next.geoipFiles.first.namespace, isNull);
+        expect(next.geoipFiles.last.namespace, ns(otherGeoipUrl));
+        await fetched(geoipUrl, record('ru', addresses: true, entries: 2));
+        await assets.onRefused!((kind: GeoTagKind.ip, namespace: refused));
+        final repaired = await build();
+        expect(repaired.geoipFiles.first.namespace, ns(geoipUrl));
+        expect(repaired.geoipFiles.first.namespace, isNot(refused));
+      },
+    );
+
     test('writes a versioned pair whose slices carry the named tags', () async {
       await fetched(
         geoipUrl,
-        datOf([record('cn', entries: 1), record('ru'), record('us')]),
+        datOf([
+          record('cn', addresses: true, entries: 1),
+          record('ru'),
+          record('us'),
+        ]),
       );
       await fetched(
         geositeUrl,
@@ -524,8 +601,14 @@ void main() {
       });
 
       test('keep a tag both carry apart, each file its own', () async {
-        await fetched(geoipUrl, datOf([record('ru', entries: 1)]));
-        await fetched(otherGeoipUrl, datOf([record('ru', entries: 3)]));
+        await fetched(
+          geoipUrl,
+          datOf([record('ru', addresses: true, entries: 1)]),
+        );
+        await fetched(
+          otherGeoipUrl,
+          datOf([record('ru', addresses: true, entries: 3)]),
+        );
 
         final listedFirst = await mergedGeoip([
           GeoFileTags(url: geoipUrl, tags: {'ru'}),
@@ -548,7 +631,10 @@ void main() {
 
       test('never take a tag from the later file for the earlier', () async {
         await fetched(geoipUrl, datOf([record('us')]));
-        await fetched(otherGeoipUrl, datOf([record('ru', entries: 2)]));
+        await fetched(
+          otherGeoipUrl,
+          datOf([record('ru', addresses: true, entries: 2)]),
+        );
 
         final assets = valueOf(
           await pipeline.buildAssets(
@@ -677,7 +763,10 @@ void main() {
 
     test('keeps a real cn in its file\'s namespace beside the empty plain '
         'one', () async {
-      await fetched(geoipUrl, datOf([record('cn', entries: 4), record('ru')]));
+      await fetched(
+        geoipUrl,
+        datOf([record('cn', addresses: true, entries: 4), record('ru')]),
+      );
 
       final assets = valueOf(
         await pipeline.buildAssets(
@@ -718,7 +807,7 @@ void main() {
       // Replace the written file with another well-formed one; a reuse leaves
       // the sentinel, a rewrite would restore the real slice.
       final sentinel = datOf([
-        record('${ns(geoipUrl)}ru', entries: 7),
+        record('${ns(geoipUrl)}ru', addresses: true, entries: 7),
         record('CN'),
       ]);
       final file = File(p.join(first.directory, 'geoip.dat'));
@@ -828,7 +917,10 @@ void main() {
       );
 
       // Same URL, new content and digest — the file changed under the rule.
-      await fetched(geoipUrl, datOf([record('ru', entries: 2)]));
+      await fetched(
+        geoipUrl,
+        datOf([record('ru', addresses: true, entries: 2)]),
+      );
       final after = valueOf(
         await pipeline.buildAssets(
           geoipFiles: [
@@ -843,8 +935,14 @@ void main() {
     test(
       'a file is named by its content, whatever its place in the list',
       () async {
-        await fetched(geoipUrl, datOf([record('ru', entries: 1)]));
-        await fetched(otherGeoipUrl, datOf([record('ru', entries: 3)]));
+        await fetched(
+          geoipUrl,
+          datOf([record('ru', addresses: true, entries: 1)]),
+        );
+        await fetched(
+          otherGeoipUrl,
+          datOf([record('ru', addresses: true, entries: 3)]),
+        );
 
         final listedFirst = valueOf(
           await pipeline.buildAssets(
@@ -874,7 +972,7 @@ void main() {
       Future<List<String>> writtenCodes() async {
         await fetched(
           geoipUrl,
-          datOf([record('ru'), record('Cn', entries: 2)]),
+          datOf([record('ru'), record('Cn', addresses: true, entries: 2)]),
         );
         final assets = valueOf(
           await pipeline.buildAssets(
@@ -961,7 +1059,7 @@ void main() {
         await fetched(geoipUrl, datOf([record('ru'), record('us')]));
         await fetched(
           otherGeoipUrl,
-          datOf([record('ru', entries: 2), record('us')]),
+          datOf([record('ru', addresses: true, entries: 2), record('us')]),
         );
         final groups = [firstGroup, secondGroup];
         final inputs = resolveGeoInputs(groups);
