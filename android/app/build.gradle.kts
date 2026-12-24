@@ -14,6 +14,15 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// Patrol says so of its own builds. A run removes the app it tested with all its data, so that app
+// is never one a person uses. Also `package_name` in pubspec.yaml.
+val runsScenarios = project.hasProperty("patrol-enabled")
+
+// Without that word there is no test app, so nothing can run the scenarios on the debug build.
+androidComponents {
+    beforeVariants { it.androidTest.enable = runsScenarios }
+}
+
 android {
     namespace = "io.github.glitchvpn.glitch"
     compileSdk = flutter.compileSdkVersion
@@ -44,9 +53,17 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        
+
+        // Runs the scenarios of integration_test/, each in a process of its own.
+        testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
+
         // Supported locales
         androidResources.localeFilters.addAll(listOf("en", "ru", "tr", "zh-rCN", "es", "de"))
+    }
+
+    testOptions {
+        // No clearPackageData: MIUI refuses it.
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
     // The Dart side reads the chosen flavour as `appFlavor` (package:flutter/services.dart), which
@@ -75,7 +92,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = if (runsScenarios) ".scenarios" else ".debug"
         }
         release {
             signingConfig = signingConfigs.getByName("release")
@@ -156,6 +173,7 @@ dependencies {
     implementation("com.google.code.gson:gson:2.10.1")
 
     testImplementation("junit:junit:4.13.2")
+    androidTestUtil("androidx.test:orchestrator:1.5.1")
 }
 
 flutter {

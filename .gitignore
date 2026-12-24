@@ -82,3 +82,7 @@ pubspec_overrides.yaml
 .env
 .env.*
 !.env*.example
+
+# The bundle Patrol writes of the scenarios, and the screens of those that failed.
+integration_test/test_bundle.dart
+integration_test/screenshots/

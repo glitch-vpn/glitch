@@ -49,8 +49,21 @@ areas:
     paths:
       - tool/fake_provider/**
       - test/tool/fake_provider_test.dart
+      - test/tool/fake_vless_server_test.dart
     tests:
-      - flutter test test/tool/fake_provider_test.dart
+      - flutter test test/tool/fake_provider_test.dart test/tool/fake_vless_server_test.dart
+    checks: []
+    checklists: []
+
+  - id: repo/scenarios
+    what: The scenarios of a whole session on a real device, their layer of verbs, what runs them on Android and their workflow
+    paths:
+      - integration_test/**
+      - test/support/failure_picture.dart
+      - android/app/src/androidTest/**
+      - .github/workflows/scenarios.yml
+    tests:
+      - flutter analyze
     checks: []
     checklists: []
 
