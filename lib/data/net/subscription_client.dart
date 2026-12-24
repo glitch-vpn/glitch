@@ -146,8 +146,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
   /// connection, when it refuses the next one.
   final Duration _refusedPassWait;
 
-  /// The clients of the fetches let through that are open now, one each.
-  final Set<RoutedHttpClient> _letThroughClients = {};
+  /// The service carries one download at a time, including its redirects.
+  final _downloads = <FetchLeave, Completer<void>>{};
 
   /// How long a pass may take to connect: the core answers the CONNECT within
   /// 12 seconds, and TLS follows it.
@@ -278,15 +278,39 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     if (leave.isCancelled) return _ended(const BrokenOff());
     if (!leave.spend()) return _ended(const NotLetThrough());
     return Future.any([
-      _followLetThrough(url, leave, hwid: hwid),
+      _downloadInTurn(url, leave, hwid: hwid),
       leave.cancelled.then((_) => _ended(const BrokenOff())),
     ]);
+  }
+
+  Future<FetchResponse> _downloadInTurn(
+    Uri url,
+    FetchLeave leave, {
+    required String? hwid,
+  }) async {
+    final previous = _downloads.values.lastOrNull;
+    final done = Completer<void>();
+    _downloads[leave] = done;
+    try {
+      if (previous != null) await previous.future;
+      if (leave.isCancelled) return _ended(const BrokenOff());
+      return await _followLetThrough(
+        url,
+        leave,
+        hwid: hwid,
+        waited: previous != null,
+      );
+    } finally {
+      _downloads.remove(leave);
+      done.complete();
+    }
   }
 
   Future<FetchResponse> _followLetThrough(
     Uri url,
     FetchLeave leave, {
     required String? hwid,
+    required bool waited,
   }) async {
     var current = url;
     final trail = HopTrail();
@@ -298,7 +322,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       trail.add(current);
 
       var result = await _hopLetThrough(url, current, leave, trail, hwid: hwid);
-      if (result is _HopRefused && hop > 0) {
+      if (result is _HopRefused && (waited || hop > 0)) {
         await Future<void>.delayed(_refusedPassWait);
         result = await _hopLetThrough(url, current, leave, trail, hwid: hwid);
       }
@@ -336,7 +360,6 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       connectionTimeout: _passTimeout + const Duration(seconds: 1),
       onSocks5Connected: () => connected = true,
     );
-    _letThroughClients.add(client);
     unawaited(leave.cancelled.then((_) => client.close()));
     try {
       final RelayedUpdates route;
@@ -380,7 +403,6 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       return _letThroughFailure(error, connected: connected);
     } finally {
       client.close();
-      _letThroughClients.remove(client);
     }
   }
 
@@ -470,8 +492,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 
   void close() {
     _clients.close();
-    for (final client in _letThroughClients) {
-      client.close();
+    for (final leave in _downloads.keys) {
+      leave.cancel();
     }
   }
 

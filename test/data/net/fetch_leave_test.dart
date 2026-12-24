@@ -118,6 +118,65 @@ void main() {
       await passes.allClosed();
     });
 
+    test('a silent host loses its pass at the stall timeout', () async {
+      passes.hostIsSilent = true;
+      final url = at('provider.test');
+      final response = fetch(url, leaveFor([url]));
+      await passes.bytesArrived.future;
+
+      expect(
+        await response.timeout(const Duration(seconds: 4)),
+        failsWith(TransportFailure.timeout),
+      );
+      await passes.allClosed().timeout(const Duration(milliseconds: 500));
+    });
+
+    test('closing the transport ends an open pass', () async {
+      passes.hostIsSilent = true;
+      final url = at('provider.test');
+      final response = fetch(url, leaveFor([url]));
+      await passes.bytesArrived.future;
+      transport.close();
+
+      expect(await response, endsWith<BrokenOff>());
+      await passes.allClosed().timeout(const Duration(milliseconds: 500));
+    });
+
+    test('two subscriptions take turns on the one pass', () async {
+      final first = at('first.test');
+      final second = at('second.test');
+      final gate = passes.replyGate = Completer<void>();
+      final downloading = fetch(first, leaveFor([first]));
+      await passes.connectArrived.future;
+      final next = fetch(second, leaveFor([second]));
+      passes.replies.addAll([FetchPassReply.carried, FetchPassReply.refused]);
+      await pumpEventQueue();
+      gate.complete();
+
+      expect((await downloading).text, 'the list');
+      expect((await next).text, 'the list');
+      expect(requests.map((request) => request.requestedUri.host), [
+        first.host,
+        second.host,
+      ]);
+    });
+
+    test('a cancelled wait never opens another pass', () async {
+      final first = at('first.test');
+      final second = at('second.test');
+      final gate = passes.replyGate = Completer<void>();
+      final downloading = fetch(first, leaveFor([first]));
+      await passes.connectArrived.future;
+      final leave = leaveFor([second]);
+      final next = fetch(second, leave);
+      leave.cancel();
+      expect(await next, endsWith<BrokenOff>());
+      gate.complete();
+      await downloading;
+      await pumpEventQueue();
+      expect(passes.asked, ['first.test:${host.port}']);
+    });
+
     test('brings a long body whole', () async {
       final body = List.generate(60000, (line) => 'line $line').join('\n');
       answer = (request) => request.response.write(body);
@@ -395,6 +454,30 @@ void main() {
         endsWith<BrokenOff>(),
       );
       expect(passes.asked, isEmpty);
+    });
+
+    test('while a pass opens sends nothing through it', () async {
+      final url = at('provider.test');
+      final leave = leaveFor([url]);
+      final opening = HttpSubscriptionTransport(
+        version: 'test',
+        openFetchPass: (host, port, {required cancelled}) async {
+          final pass = await passes.openPass(host, port, cancelled: cancelled);
+          leave.cancel();
+          return pass;
+        },
+      );
+      addTearDown(opening.close);
+
+      expect(
+        await opening.getForUser(url, letThrough: leave),
+        endsWith<BrokenOff>(),
+      );
+      await expectLater(
+        passes.connectArrived.future.timeout(const Duration(milliseconds: 300)),
+        throwsA(isA<TimeoutException>()),
+      );
+      expect(requests, isEmpty);
     });
 
     test('and asks for no other between two tries at one', () async {

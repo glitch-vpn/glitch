@@ -654,8 +654,9 @@ break device counting when a provider moves domains.
   public host, dialled outside the tunnel. The service limits neither what is sent on it nor who of the user's programs
   asks; that it carries one request is this transport's doing. The route chosen for downloads is not used. An
   installed copy starts a stopped service for it, as a connect does.
-- Each hop has a pass and a client of its own, closed before the next opens, since the service gives one pass at a
-  time; a refusal right after a hop is asked once more. A byte sent before the reply to the CONNECT ends the pass.
+- Allowed downloads take turns in order of approval, since the service gives one pass at a time. Each hop has a pass
+  and a client of its own, closed before the next opens. After a wait or a redirect the transport asks once more
+  for a refused pass. A byte sent before the reply to the CONNECT ends the pass.
   `FetchLeave.cancel` closes the socket at once, in the middle of the SOCKS or the TLS handshake as well, which is why
   `connectThroughSocks5` works on raw sockets: one left open would hold the only pass for up to two minutes.
 - One request is all that is made: no fallback, no `autorouting` profile, no geo file, no retry. The routing profile

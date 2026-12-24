@@ -1735,6 +1735,24 @@ void main() {
       return id;
     }
 
+    test(
+      'a 304 let through never asks for the stored routing profile',
+      () async {
+        final id = await subscriptionNamingAnAddress();
+
+        await refresherWith([
+          fetchResponse(304),
+          fetchResponse(200, body: changedProfile),
+        ]).refresh(
+          id,
+          letThrough: FetchLeave({FetchOrigin.of(Uri.parse(_url))}),
+        );
+
+        expect(dialed(), [_url]);
+        expect(transport.calls.single.etag, isNull);
+      },
+    );
+
     test('reads the autorouting address the last response named', () async {
       final id = await subscriptionNamingAnAddress();
 
