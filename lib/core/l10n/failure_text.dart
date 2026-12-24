@@ -54,6 +54,7 @@ extension ParseFailureText on ParseFailure {
     UnsupportedScheme(:final scheme) => t.configImport.unsupportedScheme(
       scheme: scheme,
     ),
+    UnsupportedServer() => t.subscription.noServers.unsupportedFormat,
     MalformedLink() => t.configImport.malformedLink,
     MissingEndpoint() => t.configImport.missingEndpoint,
   };

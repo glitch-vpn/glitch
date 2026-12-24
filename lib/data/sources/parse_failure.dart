@@ -17,6 +17,12 @@ final class UnsupportedScheme extends ParseFailure {
   final String scheme;
 }
 
+/// A server of a protocol the app reads that asks for something no engine
+/// carries, such as a Shadowsocks plugin.
+final class UnsupportedServer extends ParseFailure {
+  const UnsupportedServer(super.entry);
+}
+
 final class MalformedLink extends ParseFailure {
   const MalformedLink(super.entry, this.reason);
 
