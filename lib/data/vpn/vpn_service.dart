@@ -46,8 +46,7 @@ sealed class ConnectFailure {
   const ConnectFailure();
 
   /// The plugin also set the status to `error` with a reason for this refusal,
-  /// and the shell toasts that ([EngineRefused]), so a place that pressed
-  /// Connect says nothing of it.
+  /// which supplies the detailed [EngineRefused] for the connection notice.
   bool get toldByStatus => false;
 
   /// The session that was running goes on, with its servers and its place as the
