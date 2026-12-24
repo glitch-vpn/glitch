@@ -69,6 +69,16 @@ class SessionGeo {
     geositeFiles: assets?.geositeFiles ?? const [],
   );
 
+  /// Whether a download would bring the session a rule it goes without.
+  bool get waitsForFile => switch (failure) {
+    null => ruleIdsWithoutFile.isNotEmpty,
+    GeoSourceNotFetched() || GeoBlobMissing() => true,
+    GeoSourceUnavailable() ||
+    GeoDatUnparseable() ||
+    GeoSliceUnsound() ||
+    GeoAssetsUnwritable() => false,
+  };
+
   /// What to tell of a session that sends the traffic no rule takes by
   /// [catchAll]. What no download mends comes first. Rules that only wait for a
   /// download are told of where their sites go direct meanwhile; elsewhere Home

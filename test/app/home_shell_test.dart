@@ -150,12 +150,11 @@ void main() {
     await _pumpShell(tester);
     expect(find.byType(GlitchToast), findsNothing);
 
-    ProviderScope.containerOf(
-          tester.element(find.byType(HomeShell)),
-          listen: false,
-        )
-        .read(sessionGeoWarningProvider.notifier)
-        .raise(GeoWarning.preparationFailed);
+    final warning = ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+      listen: false,
+    ).read(sessionGeoWarningProvider.notifier);
+    warning.raise(GeoWarning.preparationFailed);
     await pumpFrames(tester);
 
     expect(find.text(_labels.geo.prepFailed), findsOneWidget);
@@ -163,6 +162,11 @@ void main() {
       tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
       GlitchToastType.warning,
     );
+
+    warning.withdraw();
+    await pumpFrames(tester);
+
+    expect(find.byType(GlitchToast), findsNothing);
   });
 
   group('a start the core refuses after the connect returned Ok', () {

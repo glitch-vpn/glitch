@@ -459,10 +459,10 @@ UI), and under always-on VPN the system start does not tear the tunnel down or l
 ### AF-03/first-connect — A file not there yet does not hold the connect
 
 1. On Windows with a clean profile, turn the Kill switch and Ads and trackers on, disconnected; Connect.
-2. Once «Applies on next connection» rises, press Reconnect.
+2. Press nothing more. Keep a download and a page open, and watch Home and the status.
 
-**Passed when** the first connect succeeds with no toast, Home says «Downloading…» until the file is there, the notice rises
-once, and after the Reconnect a domain of the list is refused.
+**Passed when** the first connect succeeds with no toast, Home says «Downloading…» until the file is there, the status never
+leaves connected, and with no notice and nothing pressed a domain of the list is refused.
 
 ### AF-03/upgrade — An install over an older build rebuilds the slice
 

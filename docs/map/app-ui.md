@@ -1319,7 +1319,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `routingDigest` (`docs/map/vpn.md`), and `HeldRoutingListener` in `HomeShell` shows the answer over whatever screen is
   open. It looks after a routing write, when a geo download ends and when the core has a session up. Equal, the notice goes, so
   taking a change back or an Undo needs no word of its own. While a file read by the rules in force is coming it waits;
-  one that did not come holds nothing back. A write is answered each time it leaves a difference,
+  one that did not come holds nothing back. Where all that differs is geo files the session waited for, the app reconnects by
+  itself (`docs/map/vpn.md`, *A reconnect is one replace*), and the notice stands only for what that could not do. A write is answered each time it leaves a difference,
   one made while the core reconnects once it has; what comes by itself does not repeat a notice.
   Only the row (`GeoFileWaitLine`) reports a failed download on its own. A session whose record says nothing of its
   routing (one an older version started, or after a switch nobody confirmed) is told of after a write only, and then of

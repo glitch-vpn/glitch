@@ -1779,6 +1779,23 @@ void main() {
     },
   );
 
+  test(
+    'a core that names no session is no longer listened to once the wait for '
+    'its mark is over',
+    () async {
+      final database = AppDatabase.inMemory();
+      addTearDown(database.close);
+      final service = FakeVpnService();
+      final session = ActiveConnection(service, SettingsRepository(database));
+      await session.restored;
+
+      expect(await session.recordedSessionMark(), isNull);
+      await pumpEventQueue();
+
+      expect(service.markAwaited, isFalse);
+    },
+  );
+
   test('a later connect ends the disconnect by hand', () async {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);

@@ -10,23 +10,39 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_wanted_tags.dart';
+import '../repositories/active_connection.dart' show ConnectPool;
+import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/route_target.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
+import '../sources/link_parser.dart';
+import '../sources/parsed_server.dart';
 import '../sources/rule_values.dart';
+import 'route_targets.dart';
 import 'routing_plan.dart';
 import 'routing_rules_service.dart' show RoutingRulesService;
 
 /// What a session took of the routing, kept with its record so a later change
 /// can be compared with it, after a relaunch too.
 final class SessionRouting {
-  const SessionRouting({required this.scope, required this.digest});
+  const SessionRouting({
+    required this.scope,
+    required this.digest,
+    this.awaited,
+  });
 
   /// The servers its groups were read for.
   final ServerScope scope;
 
   /// The [routingDigest] of what it took.
   final String digest;
+
+  /// Set while a rule in force lacks its geo file and the app may still take it
+  /// up by itself once the file is there.
+  final AwaitedGeoFiles? awaited;
+
+  /// The same session once the app has tried that, which it does only once.
+  SessionRouting get spent => SessionRouting(scope: scope, digest: digest);
 
   Map<String, Object> toJson() => {
     'digest': digest,
@@ -37,21 +53,161 @@ final class SessionRouting {
       },
       UnknownServers() => const {},
     },
+    if (awaited case final awaited?) 'awaited': awaited.toJson(),
   };
 
   /// Null for anything [toJson] does not write.
-  static SessionRouting? fromJson(Object? stored) => switch (stored) {
-    {'digest': final String digest, 'provider': final int providerId} =>
-      SessionRouting(scope: ProviderServers(providerId), digest: digest),
-    {'digest': final String digest, 'providers': final List<Object?> ids}
-        when ids.every((id) => id is int) =>
-      SessionRouting(
-        scope: EveryProviderServers(ids.cast<int>().toSet()),
+  static SessionRouting? fromJson(Object? stored) {
+    final scope = switch (stored) {
+      {'provider': final int providerId} => ProviderServers(providerId),
+      {'providers': final List<Object?> ids}
+          when ids.every((id) => id is int) =>
+        EveryProviderServers(ids.cast<int>().toSet()),
+      _ => null,
+    };
+    if (scope == null) return null;
+    return switch (stored) {
+      {'digest': final String digest} => SessionRouting(
+        scope: scope,
         digest: digest,
+        awaited: AwaitedGeoFiles.fromJson((stored as Map)['awaited']),
+      ),
+      _ => null,
+    };
+  }
+}
+
+/// What a session connected with, against which a new one with the geo files it
+/// lacked is held: the app reconnects by itself only onto the same connection
+/// with more of the same rules.
+final class AwaitedGeoFiles {
+  const AwaitedGeoFiles({
+    required this.asked,
+    required this.connection,
+    required this.engine,
+    required this.carried,
+  });
+
+  /// The [routingDigest] with every rule counted, its file there or not.
+  final String asked;
+
+  /// The [connectionDigest].
+  final String connection;
+  final String engine;
+
+  /// The [carriedRules].
+  final Set<String> carried;
+
+  /// Whether a session with [candidate] is this one with rules added.
+  bool isWidenedBy(AwaitedGeoFiles candidate) =>
+      candidate.asked == asked &&
+      candidate.connection == connection &&
+      candidate.engine == engine &&
+      candidate.carried.length > carried.length &&
+      candidate.carried.containsAll(carried);
+
+  Map<String, Object> toJson() => {
+    'asked': asked,
+    'connection': connection,
+    'engine': engine,
+    'carried': carried.toList(),
+  };
+
+  static AwaitedGeoFiles? fromJson(Object? stored) => switch (stored) {
+    {
+      'asked': final String asked,
+      'connection': final String connection,
+      'engine': final String engine,
+      'carried': final List<Object?> carried,
+    }
+        when carried.every((rule) => rule is String) =>
+      AwaitedGeoFiles(
+        asked: asked,
+        connection: connection,
+        engine: engine,
+        carried: carried.cast<String>().toSet(),
       ),
     _ => null,
   };
 }
+
+/// One value for what a session is connected through: the links of [pool] in
+/// their order, its strategies, the [fingerprint], the probe address and the
+/// links of every target the rules in force name.
+String connectionDigest({
+  required ConnectPool pool,
+  required String? fingerprint,
+  required AppPreferences preferences,
+  required List<RuleGroupWithRules> groups,
+  required ServerScope scope,
+  required List<ProviderWithServers> providers,
+  LinkParseResult Function(String) parse = parseLink,
+}) {
+  final targets = routeTargetLinks(
+    groupsInForce(groups: groups, scope: scope),
+    providers,
+    parse: parse,
+  );
+  List<String> links(Iterable<ParsedServer> servers) => [
+    for (final server in servers) server.rawLink,
+  ];
+  return _digestOf([
+    links(pool.servers.map((pooled) => pooled.parsed)),
+    pool.xrayBalancerStrategy,
+    pool.mihomoBalancerStrategy,
+    fingerprint,
+    preferences.effectiveProbeAddress,
+    links(targets.named),
+    links(targets.firstHops),
+    links(targets.laterHops),
+    links(targets.groupMembers),
+  ]);
+}
+
+/// Every geo and `route` rule of [groups] on [scope] that is in [ruleIds], those
+/// the session runs: its matcher, its outcome, the address of its file and the
+/// target as [routes] sends it. No stored id is in it, since a refresh of the
+/// subscription gives the same rules and servers new ones.
+Set<String> carriedRules({
+  required List<RuleGroupWithRules> groups,
+  required ServerScope scope,
+  required Set<int> ruleIds,
+  required ResolvedRoutes routes,
+}) {
+  final addressOf = geoAddresses(groups.map((entry) => entry.group));
+  final linkOf = {
+    for (final server in routes.targets.servers) server.id: server.link,
+  };
+  final sent = {
+    for (final id in linkOf.keys) id: ['server', linkOf[id]],
+    for (final group in routes.targets.groups)
+      group.id: ['group', for (final id in group.servers) linkOf[id]],
+    for (final chain in routes.targets.chains)
+      chain.id: ['chain', for (final id in chain.hops) linkOf[id]],
+  };
+  final inForce = groupsInForce(groups: groups, scope: scope);
+  return {
+    for (final (place, entry) in inForce.indexed)
+      for (final rule in entry.rules)
+        if (ruleIds.contains(rule.id) &&
+            (_readsGeoFile(rule) || rule.outcome == RuleOutcome.route))
+          _digestOf([
+            place,
+            rule.outcome.name,
+            matcherKey(rule.kind, rule.value),
+            _readsGeoFile(rule) ? addressOf(entry.group, rule.kind) : null,
+            if (rule.outcome == RuleOutcome.route)
+              routes.faultOf(rule.id)?.name ??
+                  sent[routes.targetOfRule[rule.id]],
+          ]),
+  };
+}
+
+bool _readsGeoFile(RoutingRule rule) =>
+    rule.kind == RuleKind.geoip || rule.kind == RuleKind.geosite;
+
+String _digestOf(Object value) =>
+    sha256.convert(utf8.encode(jsonEncode(value))).toString();
 
 /// One value for everything a connect on [scope] takes from the rule groups and
 /// the settings: two that are equal make the same session. [groups] are all the
@@ -101,7 +257,7 @@ String routingDigest({
           case final rules when rules.isNotEmpty)
         _rules(entry, rules, addressOf),
   ];
-  return sha256.convert(utf8.encode(jsonEncode(taken))).toString();
+  return _digestOf(taken);
 }
 
 /// Whether a connect made now gets [rule]: a geo rule needs its category in the

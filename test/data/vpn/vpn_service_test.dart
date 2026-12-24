@@ -32,6 +32,7 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart' show linkCheckTimeout;
 import 'package:glitch/data/vpn/installed_apps_source.dart';
+import 'package:glitch/data/vpn/route_targets.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
@@ -1082,14 +1083,18 @@ void main() {
 
   group('a session that takes the place of the running one', () {
     late List<bool> replaces;
+    late List<Object?> namedSessions;
 
     Future<Result<void, ConnectFailure>> replaceWith({
+      VpnSessionMark? inPlaceOf,
       AppPreferences? preferences,
       Object? error,
       Future<bool> Function()? confirmStart,
     }) {
       replaces = [];
+      namedSessions = [];
       Future<void> answer(Invocation call) async {
+        namedSessions.add(call.namedArguments[#inPlaceOf]);
         replaces.add(call.namedArguments[#replace]! as bool);
         if (error != null) throw error;
       }
@@ -1110,6 +1115,7 @@ void main() {
           probeUrl: any(named: 'probeUrl'),
           allowElevation: any(named: 'allowElevation'),
           replace: any(named: 'replace'),
+          inPlaceOf: any(named: 'inPlaceOf'),
         ),
       ).thenAnswer(answer);
       return _Build(const {VpnEngine.xray}, core: core).connect(
@@ -1117,8 +1123,32 @@ void main() {
         servers: [_server(ServerProtocol.vless)],
         preferences: preferences,
         replace: true,
+        inPlaceOf: inPlaceOf,
         confirmStart: confirmStart,
       );
+    }
+
+    for (final (status, code, failure) in [
+      (VpnStatus.connected, 'SWAP_NOT_POSSIBLE', isA<ReplaceRefused>()),
+      (VpnStatus.disconnected, 'SWAP_NOT_POSSIBLE', isA<StartCancelled>()),
+      (VpnStatus.error, 'ENGINE_NOT_IN_BUILD', isA<StartCancelled>()),
+      (VpnStatus.connected, 'SWAP_FAILED', isA<SwitchFailed>()),
+    ]) {
+      test('of the one named alone, refused as $code over ${status.name}, '
+          'tells whether it stands', () async {
+        when(() => core.status).thenReturn(VpnStatusUpdate.now(status));
+        const mark = VpnSessionMark('core:1');
+
+        final refused = failureOf(
+          await replaceWith(
+            inPlaceOf: mark,
+            error: PlatformException(code: code),
+          ),
+        );
+
+        expect(refused, failure);
+        expect(namedSessions, [mark]);
+      });
     }
 
     test('is one call of the core, with the settings or without', () async {
@@ -1131,6 +1161,35 @@ void main() {
       }
       verifyNever(() => core.disconnect());
     });
+
+    test(
+      'given up before the core leaves the running session its names',
+      () async {
+        final service = _Build(const {VpnEngine.mihomo}, core: core);
+        Future<void> connect(String name, {VpnSessionMark? inPlaceOf}) =>
+            service.connect(
+              notification: testNotificationTexts,
+              servers: [
+                ParsedServer(
+                  rawLink:
+                      'vless://uuid@hop.example.net:443?security=tls#$name',
+                  protocol: ServerProtocol.vless,
+                  name: name,
+                  host: 'hop.example.net',
+                  port: 443,
+                ),
+              ],
+              replace: inPlaceOf != null,
+              inPlaceOf: inPlaceOf,
+              confirmStart: () async => inPlaceOf == null,
+            );
+        await connect('Running');
+
+        await connect('Candidate', inPlaceOf: const VpnSessionMark('core:1'));
+
+        expect(service.sessionPoolNames, {'Running'});
+      },
+    );
 
     final sessionEnded = isA<SwitchSessionEnded>().having(
       (failure) => failure.toldByStatus,
@@ -2125,7 +2184,7 @@ void main() {
       required CatchAll catchAll,
       required List<RuleGroupWithRules> ownRules,
       List<RuleGroupWithRules> providerRules = const [],
-      void Function(CatchAll catchAll)? onAssembled,
+      void Function(CatchAll, VpnEngine, ResolvedRoutes)? onAssembled,
     }) => _Build(
       const {VpnEngine.mihomo},
       core: core,
@@ -2210,7 +2269,7 @@ void main() {
           installed,
           catchAll: CatchAll.directAll,
           ownRules: [userProxy],
-          onAssembled: heard.add,
+          onAssembled: (catchAll, _, _) => heard.add(catchAll),
         );
 
         expect(heard, [catchAll]);

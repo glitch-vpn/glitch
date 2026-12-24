@@ -940,6 +940,13 @@ class VpnService {
 
   Stream<VpnSessionChange> get onSessionChange => _core.onSessionChange;
 
+  /// Names the running session for [connect]'s `inPlaceOf`. The core tells it
+  /// just after `connected`, and it is null until then, while a change is open
+  /// and for a proxy.
+  VpnSessionMark? get sessionMark => _core.sessionMark;
+
+  Stream<VpnSessionMark> get onSessionMarkChanged => _core.onSessionMarkChanged;
+
   /// Null until the first in-tunnel fetch of a session completes. The channel
   /// is silent when a session ends, so a reader has to follow the status too.
   VpnExternalIp? get externalIp => _core.externalIp;
@@ -1049,13 +1056,19 @@ class VpnService {
   /// [replace] puts this session in the place of the running one
   /// (`docs/map/vpn.md`, *A reconnect is one replace*).
   ///
+  /// [inPlaceOf], which needs [replace], names the one session this may take the
+  /// place of, under its standing tunnel, on the same servers, route targets and
+  /// engine ([confirmStart] sees to that). Where that cannot be done nothing is
+  /// stopped, started or asked of the person: [ReplaceRefused] while a session
+  /// is up, else [StartCancelled].
+  ///
   /// [confirmStart] is asked last, with nothing left to wait for before the
   /// core but Windows' proxy setting, where the running session has to give it
   /// back. False starts nothing, which is [Ok]. A traffic block that came on
   /// while it was asked still refuses a proxy.
   ///
   /// [onAssembled] is told before that where the session sends the traffic no
-  /// rule takes.
+  /// rule takes, the engine it runs and the targets its `route` rules go to.
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
@@ -1070,7 +1083,9 @@ class VpnService {
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
     bool replace = false,
-    void Function(CatchAll catchAll)? onAssembled,
+    VpnSessionMark? inPlaceOf,
+    void Function(CatchAll catchAll, VpnEngine engine, ResolvedRoutes routes)?
+    onAssembled,
     Future<bool> Function()? confirmStart,
   }) async {
     // Before any line of this connect can be logged, and whether or not the
@@ -1182,16 +1197,20 @@ class VpnService {
       );
     }
 
-    _sessionEngineChoice = engine;
-    _knowSession(
-      pool: servers,
-      named: [
-        ...targets.named,
-        ...targets.firstHops,
-        ...targets.laterHops,
-        ...targets.groupMembers,
-      ],
-    );
+    // A change in place keeps what the running session is known by, and one that
+    // is given up leaves that session running.
+    if (inPlaceOf == null) {
+      _sessionEngineChoice = engine;
+      _knowSession(
+        pool: servers,
+        named: [
+          ...targets.named,
+          ...targets.firstHops,
+          ...targets.laterHops,
+          ...targets.groupMembers,
+        ],
+      );
+    }
     if (providers.isNotEmpty && _rememberedProviders == null) {
       rememberStored(
         providers: providers,
@@ -1272,7 +1291,7 @@ class VpnService {
             return const Err(RouteTargetsNotInBuild());
           }
         }
-        onAssembled?.call(assembled.catchAll);
+        onAssembled?.call(assembled.catchAll, engine, routes);
       }
       if (await declined() case final answer?) return answer;
       if (systemProxy != null) {
@@ -1302,6 +1321,7 @@ class VpnService {
         proxyPass: credentials?.password,
         allowElevation: elevationAllowed,
         replace: replace,
+        inPlaceOf: inPlaceOf,
       );
       accepted = true;
     } on PlatformException catch (error) {
@@ -1333,6 +1353,7 @@ class VpnService {
               status.status == VpnStatus.connecting)) {
         return const Err(ReplaceRefused());
       }
+      if (inPlaceOf != null) return const Err(StartCancelled());
       return Err(_connectFailureOf(error, engine));
     } catch (error) {
       return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));

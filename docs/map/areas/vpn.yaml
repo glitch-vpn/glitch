@@ -133,7 +133,7 @@ areas:
       - test/data/vpn/session_routing_test.dart
       - test/support/routing_fixtures.dart
     tests:
-      - flutter test test/data/vpn/routing_plan_test.dart test/data/vpn/routing_rules_service_test.dart test/data/vpn/route_targets_test.dart test/data/vpn/session_geo_test.dart test/data/vpn/session_routing_test.dart test/features/home/session_geo_files_test.dart test/features/home/session_routing_connect_test.dart
+      - flutter test test/data/vpn/routing_plan_test.dart test/data/vpn/routing_rules_service_test.dart test/data/vpn/route_targets_test.dart test/data/vpn/session_geo_test.dart test/data/vpn/session_routing_test.dart test/features/home/geo_files_reconnect_test.dart test/features/home/session_geo_files_test.dart test/features/home/session_routing_connect_test.dart
     checks: [AF-01/dns, AF-02/split-tunnel, AF-08/rule, AF-08/groups, AF-08/dns]
     checklists: [UC-07]
     risk: high
