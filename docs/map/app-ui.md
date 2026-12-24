@@ -1545,12 +1545,17 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   The desktop ends in F1 «Change» and the card is still; the phone's whole card is the target and ends
   in the `expand` chevron.
 - **A provider's geo files on Home** (K4, *Geo files of the provider*) are one widget, `GeoFilesNote`
-  (`core/ui/geo_files_note.dart`), in every place, and it reads `geoFileWaitsProvider` and no state of its own, through
-  `features/home/application/provider_geo_files.dart`: `providerGeoFilesProvider` for a provider's own head (`poolFacts`, the
-  table's `_GroupHeader`), `geoFilesInUseProvider` for K4's line and for the note over the phone's button
-  (`PhoneHomeLayout.note`). It stands in the dates' place and its words are never cut: what is beside it gives way, the bar
-  first. On the desktop's List the head says it, and the bar only while another provider is open. A provider's refresh
-  (`HomeController.refreshSubscription`) fetches the files its rules wait for at once, so Update and Refresh are one thing.
+  (`core/ui/geo_files_note.dart`), in every place, and it reads no state of its own. All of it speaks only of the
+  provider whose rules a connect on the choice would take (`geoFilesInUseProvider` in
+  `features/home/application/provider_geo_files.dart`): a server's or a provider's Auto's, and under a pool across
+  providers the one provider only where the pool holds its servers alone. A head or a table header
+  (`providerGeoFilesProvider`, through `poolFacts` and `_GroupHeader`) shows it when that provider is the one in use;
+  K4's line and the note over the phone's button (`PhoneHomeLayout.note`) read `geoFilesInUseProvider`. It stands in
+  the dates' place and its words are never cut: what is beside it gives way, the bar first. On the desktop's List the
+  head says it, and the bar only while another provider is open. A note on a screen enters itself
+  (`StandingGeoFilesNotes`, `standingGeoFilesNotesProvider`), and a connect raises its geo toast for a provider's
+  waiting rules only when none stands. A provider's refresh asked for (`HomeController.refreshSubscription`) fetches
+  the files its rules wait for at once, so Update and Refresh are one thing.
 - **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, the one of the
   selection's provider (`statusBarSubscription`): a server's, or the provider whose Auto is selected; under
   Auto across every provider, the provider of the live node while a session runs, and none before the core

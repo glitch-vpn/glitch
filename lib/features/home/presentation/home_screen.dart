@@ -125,7 +125,10 @@ class HomeScreen extends ConsumerWidget {
         hero: connect,
         selectButton: const _SelectionColumn(),
         statusBar: statusBar,
-        note: statusBar == null ? watchGeoFilesInUse(ref, context) : null,
+        note:
+            statusBar == null
+                ? watchGeoFilesInUse(ref, context, namesUnderPool: true)
+                : null,
       );
     }
 
