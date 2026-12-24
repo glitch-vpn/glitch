@@ -155,6 +155,22 @@ void main() {
     await preloadFlags(const ['nl', 'de', 'fi', 'gb']);
   });
 
+  // Design golden: SM92 goldens/home_cause_sm92
+  // Design golden: SM93 goldens/home_cause_sm93
+  // Design golden: SM94 goldens/home_cause_sm94
+  // Design golden: SM100 goldens/home_cause_sm100
+  // Design golden: SM101 goldens/home_cause_sm101
+  // Design golden: SM102 goldens/home_cause_sm102
+  // Design golden: SS61 goldens/home_cause_ss61
+  // Design golden: SS62 goldens/home_cause_ss62
+  // Design golden: SS66 goldens/home_cause_ss66
+  // Design golden: SP41 goldens/home_cause_sp41
+  // Design golden: LM51 goldens/home_cause_lm51
+  // Design golden: LM52 goldens/home_cause_lm52
+  // Design golden: LM53 goldens/home_cause_lm53
+  // Design golden: LS26 goldens/home_cause_ls26
+  // Design golden: TV200 goldens/home_cause_tv200
+  // Design golden: TV202 goldens/home_cause_tv202
   for (final MapEntry(key: name, value: frame) in _homes.entries) {
     goldenFrames(
       file: 'home_cause',
