@@ -12,9 +12,18 @@ import 'package:yaml/yaml.dart';
 
 import 'payload_limit.dart';
 
-const clashMaxNesting = 4096;
+/// The containers read inside one another. A server's document holds 32, and
+/// what lies deeper is skipped, so that it costs the entry it stands in.
+const clashMaxNesting = 64;
+
+/// The most fields the merge keys of one mapping may bring.
+const _mostMerged = 64 * 1024;
 
 typedef ClashMap = Map<String, Object?>;
+
+/// Stands in a map for a key written twice or one that does not read. No
+/// document takes it, so it costs the entry it is in.
+const unreadableKey = '\x00';
 
 enum _Invalid { value }
 
@@ -23,7 +32,7 @@ Object? readClashYaml(String source) {
   // A diagnostic span can contain the whole subscription.
   yamlWarningCallback = (_, [_]) {};
   try {
-    final reader = _Reader(Parser(source));
+    final reader = _Reader(Parser(_withWholeCharacters(source)));
     reader.parser.parse();
     if (reader.parser.parse().type != EventType.documentStart) return null;
     final root = reader.read(reader.parser.parse(), 0);
@@ -43,6 +52,61 @@ Object? readClashYaml(String source) {
   } finally {
     yamlWarningCallback = warn;
   }
+}
+
+/// [source] with the characters that JSON escapes as two halves written out. A
+/// YAML reader stops at such an escape, so one name cut through an emoji would
+/// cost the list. Only a double-quoted text has escapes: elsewhere the same
+/// letters are what the provider wrote.
+String _withWholeCharacters(String source) {
+  if (!_halfEscape.hasMatch(source)) return source;
+  // Of the same length, so what is found here stands there in [source] too.
+  final readable = source.replaceAllMapped(
+    _escapes,
+    (escape) =>
+        escape[1] == null ? escape[0]! : r'\ufffd' * (escape[0]!.length ~/ 6),
+  );
+  final events = Parser(readable);
+  final whole = StringBuffer();
+  var end = 0;
+  for (
+    var event = events.parse();
+    event.type != EventType.streamEnd;
+    event = events.parse()
+  ) {
+    if (event is! ScalarEvent || event.style != ScalarStyle.DOUBLE_QUOTED) {
+      continue;
+    }
+    final span = event.span;
+    whole
+      ..write(source.substring(end, span.start.offset))
+      ..write(
+        source
+            .substring(span.start.offset, span.end.offset)
+            .replaceAllMapped(_escapes, _character),
+      );
+    end = span.end.offset;
+  }
+  return '$whole${source.substring(end)}';
+}
+
+final _halfEscape = RegExp(r'\\u[dD][89a-fA-F]');
+
+/// Every escape, so that a backslash an escape stands for starts none. The
+/// halves are named: a pair, or one alone.
+final _escapes = RegExp(
+  r'\\(?:u([dD][89abAB][0-9a-fA-F]{2}\\u[dD][c-fC-F][0-9a-fA-F]{2}'
+  r'|[dD][89a-fA-F][0-9a-fA-F]{2})|[^])',
+);
+
+String _character(Match escape) {
+  final halves = escape[1]?.split(r'\u');
+  if (halves == null) return escape[0]!;
+  return halves.length == 2
+      ? String.fromCharCodes([
+        for (final digits in halves) int.parse(digits, radix: 16),
+      ])
+      : '\uFFFD';
 }
 
 class _Reader {
@@ -67,8 +131,10 @@ class _Reader {
     if (event is ScalarEvent) {
       value = _scalar(event);
     } else {
-      if (depth >= clashMaxNesting) throw const FormatException();
-      if (event is SequenceStartEvent) {
+      if (depth >= clashMaxNesting) {
+        _skipContainer();
+        value = _Invalid.value;
+      } else if (event is SequenceStartEvent) {
         final items = <Object?>[];
         for (
           var child = parser.parse();
@@ -84,6 +150,19 @@ class _Reader {
     }
     if (anchor != null) _anchors[anchor] = value;
     return value;
+  }
+
+  /// Passes over the rest of the container whose start was read last.
+  void _skipContainer() {
+    for (var open = 1; open > 0;) {
+      switch (parser.parse().type) {
+        case EventType.sequenceStart || EventType.mappingStart:
+          open++;
+        case EventType.sequenceEnd || EventType.mappingEnd:
+          open--;
+        default:
+      }
+    }
   }
 
   ClashMap _mapping(int depth) {
@@ -109,19 +188,21 @@ class _Reader {
       }
     }
     if (merged) {
+      var fields = 0;
       for (final source in merge is List ? merge : [merge]) {
-        if (source is! ClashMap) {
+        if (source is! ClashMap ||
+            (fields += 1 + source.length) > _mostMerged ||
+            !_merges.tryTake(1 + source.length)) {
           invalid = true;
           break;
         }
-        _merges.take(1 + source.length);
         for (final entry in source.entries) {
           if (!map.containsKey(entry.key)) map[entry.key] = entry.value;
         }
       }
     }
     // Keep the name for a refusal, including when this map is merged.
-    if (invalid) map['\x00'] = _Invalid.value;
+    if (invalid) map[unreadableKey] = _Invalid.value;
     return map;
   }
 }

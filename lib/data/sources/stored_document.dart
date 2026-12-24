@@ -56,23 +56,29 @@ class StoredDocument {
   }
 }
 
-/// Decode strings with the JSON decoder, but keep exact number tokens and
-/// reject duplicate decoded keys before a map can overwrite them.
-Object? readDocumentJson(String json) {
-  final reader = _DocumentReader(json);
+/// Decode strings with the JSON decoder, but keep exact number tokens. A
+/// duplicate key, a container past [maximumDepth], a string or a number that is
+/// not JSON or that no engine can hold is kept as something no document takes,
+/// so that it costs its own server and not its neighbours.
+Object? readDocumentJson(String json, {int maximumDepth = 32}) {
+  final reader = _DocumentReader(json, maximumDepth);
   final value = reader.read(0);
   reader.skipSpace();
   if (reader.offset != json.length) throw const FormatException();
   return value;
 }
 
+const _unreadable = {unreadableKey: null};
+
+final _container = RegExp(r'[\[{]');
 final _space = RegExp(r'[ \t\r\n]*');
-final _string = RegExp(r'"(?:[^"\\]|\\.)*"');
-final _number = RegExp(r'-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?');
+final _token = RegExp(r'[-+.\w]+');
+final _number = RegExp(r'-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$');
 
 class _DocumentReader {
-  _DocumentReader(this.text);
+  _DocumentReader(this.text, this.maximumDepth);
   final String text;
+  final int maximumDepth;
   int offset = 0;
 
   void skipSpace() {
@@ -86,29 +92,64 @@ class _DocumentReader {
     return true;
   }
 
-  String string() {
-    final token =
-        _string.matchAsPrefix(text, offset) ?? (throw const FormatException());
-    offset = token.end;
-    return jsonDecode(token[0]!) as String;
+  /// Null for a string that ends but does not decode.
+  String? string() {
+    final start = offset;
+    if (!text.startsWith('"', start)) throw const FormatException();
+    for (var end = start + 1; end < text.length; end++) {
+      final unit = text.codeUnitAt(end);
+      if (unit == 0x5c) {
+        end++;
+      } else if (unit == 0x22) {
+        offset = end + 1;
+        try {
+          return jsonDecode(text.substring(start, offset)) as String;
+        } on FormatException {
+          return null;
+        }
+      }
+    }
+    throw const FormatException();
+  }
+
+  /// Passes over the container that starts here, whatever it holds.
+  void _skipContainer() {
+    var open = 0;
+    do {
+      if (offset >= text.length) throw const FormatException();
+      switch (text.codeUnitAt(offset)) {
+        case 0x22:
+          string();
+          continue;
+        case 0x5b || 0x7b:
+          open++;
+        case 0x5d || 0x7d:
+          open--;
+      }
+      offset++;
+    } while (open > 0);
   }
 
   Object? read(int depth) {
+    skipSpace();
+    if (depth >= maximumDepth && text.startsWith(_container, offset)) {
+      _skipContainer();
+      return _unreadable;
+    }
     if (take('{')) {
-      if (depth >= 32) throw const FormatException();
       final map = <String, Object?>{};
       if (take('}')) return map;
       do {
         skipSpace();
         final key = string();
-        if (map.containsKey(key) || !take(':')) throw const FormatException();
-        map[key] = read(depth + 1);
+        if (!take(':')) throw const FormatException();
+        final value = read(depth + 1);
+        map[key == null || map.containsKey(key) ? unreadableKey : key] = value;
       } while (take(','));
       if (!take('}')) throw const FormatException();
       return map;
     }
     if (take('[')) {
-      if (depth >= 32) throw const FormatException();
       final list = <Object?>[];
       if (take(']')) return list;
       do {
@@ -117,15 +158,22 @@ class _DocumentReader {
       if (!take(']')) throw const FormatException();
       return list;
     }
-    if (take('true')) return true;
-    if (take('false')) return false;
-    if (take('null')) return null;
-    if (text.startsWith('"', offset)) return string();
+    if (text.startsWith('"', offset)) return string() ?? _unreadable;
     final token =
-        _number.matchAsPrefix(text, offset) ?? (throw const FormatException());
+        _token.matchAsPrefix(text, offset) ?? (throw const FormatException());
     offset = token.end;
-    final value = clashNumber(token[0]!);
-    if (value is String) throw const FormatException();
-    return value;
+    switch (token[0]!) {
+      case 'true':
+        return true;
+      case 'false':
+        return false;
+      case 'null':
+        return null;
+      case final number when _number.matchAsPrefix(number) != null:
+        final value = clashNumber(number);
+        return value is String ? _unreadable : value;
+      default:
+        return _unreadable;
+    }
   }
 }

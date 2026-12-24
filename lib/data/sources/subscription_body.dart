@@ -2,9 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'clash_document.dart';
+import 'clash_document.dart' show namesClashProxies;
 import 'config_blob.dart';
 import 'flexible_base64.dart';
+import 'entry_reader.dart';
 import 'link_parser.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
@@ -42,7 +43,7 @@ SubscriptionBody withoutSignedOnlyServers(SubscriptionBody body) {
   ));
 }
 
-/// Reads a subscription response body in whichever of the four documented
+/// Reads a subscription response body in whichever of the documented
 /// shapes it arrived in. Metadata comes back even when nothing parsed, so a
 /// body that carries only `#` lines still names and dates the subscription.
 SubscriptionBody parseSubscriptionBody(String raw) =>
@@ -81,13 +82,16 @@ bool _isPlaceholder(ParsedServer server) =>
 SubscriptionBody _readBody(String raw) {
   final body = _decodedWholeBody(raw) ?? raw;
 
-  if (isRawWireguardConfig(body)) {
-    final blob = parseConfigBlob(body);
+  final document =
+      isRawWireguardConfig(body)
+          ? parseConfigBlob(body)
+          : parseConfiguration(body);
+  if (document != null) {
     return (
-      servers: blob.servers,
-      failures: blob.failures,
+      servers: document.servers,
+      failures: document.failures,
       metadata: SubscriptionMetadata.empty,
-      signedOnly: const [],
+      signedOnly: _httpServers(document.servers),
       placeholders: const [],
     );
   }
@@ -102,29 +106,21 @@ SubscriptionBody _readBody(String raw) {
     );
   }
 
-  final clash = parseClashProxies(body);
-  if (clash != null) {
-    return (
-      servers: clash.servers,
-      failures: clash.failures,
-      metadata: SubscriptionMetadata.empty,
-      signedOnly: [
-        for (final server in clash.servers)
-          if (server.protocol == ServerProtocol.http) server,
-      ],
-      placeholders: const [],
-    );
-  }
-
   return _readLines(body);
 }
 
-/// A whole xray or sing-box configuration, which holds servers this app does
-/// not read out of it.
+List<ParsedServer> _httpServers(List<ParsedServer> servers) => [
+  for (final server in servers)
+    if (server.protocol == ServerProtocol.http) server,
+];
+
+/// A whole sing-box configuration, or an Xray one that is no JSON, which holds
+/// servers this app does not read out of it.
 bool _isEngineConfig(String body) {
   final text = body.trimLeft();
   return (text.startsWith('{') || text.startsWith('[')) &&
-      text.contains('"outbounds"');
+      text.contains('"outbounds"') &&
+      !holdsLinkLine(text);
 }
 
 /// A base64 body is the whole body, so it is decoded before anything else
@@ -140,43 +136,36 @@ String? _decodedWholeBody(String raw) {
   final decoded = decodeBase64Flexible(packed);
   if (decoded == null) return null;
 
-  return decoded.contains('://') || isRawWireguardConfig(decoded)
+  return decoded.contains('://') ||
+          isRawWireguardConfig(decoded) ||
+          _isEngineConfig(decoded) ||
+          namesClashProxies(decoded)
       ? decoded
       : null;
 }
 
 SubscriptionBody _readLines(String body) {
-  final servers = <ParsedServer>[];
-  final failures = <ParseFailure>[];
+  final reader = EntryReader();
   final hashLines = <String>[];
-  final signedOnly = <ParsedServer>[];
   final exportBudget = ImportExpansionBudget();
 
-  for (final raw in body.split('\n')) {
-    final line = raw.trim();
-    if (line.isEmpty) continue;
-
+  for (final line in splitBlobEntries(body)) {
     if (line.startsWith('#')) {
       hashLines.add(line);
       continue;
     }
 
-    for (final result in parseLinkEntries(line, exportBudget: exportBudget)) {
-      switch (result) {
-        case LinkParsed(:final server):
-          servers.add(server);
-          if (server.protocol == ServerProtocol.http) signedOnly.add(server);
-        case LinkFailed(:final failure):
-          failures.add(failure);
-      }
-    }
+    reader.read(
+      () => parseLinkEntries(line, exportBudget: exportBudget),
+      MalformedLink(redactEntry(line), 'unreadable link'),
+    );
   }
 
   return (
-    servers: servers,
-    failures: failures,
+    servers: reader.servers,
+    failures: reader.failures,
     metadata: parseMetadataLines(hashLines),
-    signedOnly: signedOnly,
+    signedOnly: _httpServers(reader.servers),
     placeholders: const [],
   );
 }

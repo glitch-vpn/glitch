@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/utils/untrusted_input.dart';
-import 'clash_document.dart';
 import 'config_blob.dart';
 import 'deep_link_schemes.dart';
 import 'flexible_base64.dart';
@@ -181,7 +180,7 @@ ImportedLink pastedLinkFrom(String text) {
   final runsIntoText =
       whole is ImportedSubscription && _runsIntoText(whole.url);
   if (whole is! ImportedConfigs && !runsIntoText) return whole;
-  if (parseClashProxies(text) != null || isRawWireguardConfig(text)) {
+  if (parseConfiguration(text) != null || isRawWireguardConfig(text)) {
     return _carriesConfig(text) ? whole : const ImportedUnreadable();
   }
 

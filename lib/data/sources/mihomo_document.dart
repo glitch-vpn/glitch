@@ -38,6 +38,9 @@ String mihomoName(Object? value) => switch (value) {
 void checkMihomoEntry(ClashMap entry) =>
     _checkEntry(entry, mihomo: true, allowReference: true);
 
+/// The same for an Xray outbound, its references already resolved.
+void checkXrayEntry(ClashMap entry) => _checkEntry(entry, mihomo: false);
+
 void _checkEntry(
   ClashMap entry, {
   required bool mihomo,
