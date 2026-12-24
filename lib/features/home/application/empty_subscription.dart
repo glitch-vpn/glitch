@@ -19,3 +19,20 @@ ServerGroup? emptySubscriptionOfHome(List<ServerGroup> groups) {
   }
   return last;
 }
+
+/// The group a Home that lists providers turns to from [open]:
+/// [emptySubscriptionOfHome], unless [open] is itself a subscription with no
+/// servers. One added since [known] was read is turned to from any. Null where
+/// [open] stays.
+GroupKey? emptySubscriptionInPlaceOf(
+  Object? open,
+  List<ServerGroup> groups, {
+  Set<GroupKey>? known,
+}) {
+  final empty = emptySubscriptionOfHome(groups);
+  if (empty == null || empty.key == open) return null;
+  final justAdded = known != null && !known.contains(empty.key);
+  final opened = open is GroupKey ? groupIn(groups, open) : null;
+  final opensEmpty = opened != null && isEmptySubscription(opened);
+  return opensEmpty && !justAdded ? null : empty.key;
+}

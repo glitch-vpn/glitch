@@ -174,7 +174,8 @@ class _PlayHomeState extends ConsumerState<PlayHome>
         groups: loaded,
         model: model,
         handlers: handlers,
-        query: everyServerQuery,
+        // There is nothing for a search to leave out.
+        query: anyServers(loaded) ? everyServerQuery : '',
         searchController: _allSearch,
         onSearch: _searchAll,
         rankedByPing: rankedByPing,
