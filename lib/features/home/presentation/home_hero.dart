@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/cause_notice.dart';
 import 'home_cause.dart';
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/tv_layout.dart';
@@ -169,7 +168,6 @@ class _Status extends ConsumerWidget {
     if (cause case final cause?) {
       return CauseNotice(
         cause,
-        mode: context.shellMode,
         gap: metrics.spacing2xs,
         state: ProxyStatusWords(
           status: statusLine.status,

@@ -4,7 +4,6 @@
 
 import 'package:flutter/widgets.dart';
 
-import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'tv_focus.dart';
@@ -14,12 +13,9 @@ import 'tv_focus.dart';
 /// [CauseNotice]'s, or the Home's own.
 @immutable
 class CauseWords {
-  const CauseWords({required this.title, this.detail, this.action});
+  const CauseWords({required this.title, this.action});
 
   final String title;
-
-  /// A second, quieter line: what the title is about, never what it means.
-  final String? detail;
 
   /// Null where nothing the person does here helps, or where Connect does.
   final CauseAction? action;
@@ -89,71 +85,33 @@ class CauseButton extends StatelessWidget {
   );
 }
 
-/// A cause, centred. Under the connection's [state] (K9) it takes the place of
-/// the server's name; with no [state] it is the whole of what Home has to say
-/// (K3), in the empty state's measure. A screen reader hears the state and the
-/// cause as one, once.
+/// A cause, centred under the connection's [state], in the place of the server's
+/// name (K9). A screen reader hears the state and the cause as one, once.
 class CauseNotice extends StatelessWidget {
-  const CauseNotice(
-    this.words, {
-    required this.mode,
-    this.state,
-    this.gap,
-    super.key,
-  });
-
-  static const textWidth = 300.0;
+  const CauseNotice(this.words, {required this.state, this.gap, super.key});
 
   final CauseWords words;
-  final ShellMode mode;
-  final Widget? state;
+  final Widget state;
 
   /// Between the [state] and the title; `spacing-xs` where left out.
   final double? gap;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final state = this.state;
-    final whole = state == null;
-    final block = whole && !mode.isWide;
-    final notice = Column(
+    final metrics = context.tokens.metrics;
+    return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment:
-          block ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
-      spacing: switch (mode) {
-        _ when !whole => metrics.spacingSm,
-        ShellMode.desktopAdvanced => metrics.spacingMd,
-        _ => metrics.spacingLg,
-      },
+      spacing: metrics.spacingSm,
       children: [
         CauseAnnouncement(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            spacing: whole ? metrics.spacingSm : gap ?? metrics.spacingXs,
-            children: [
-              if (state != null) state,
-              CauseTitle(words.title, centred: true),
-              if (words.detail case final detail?)
-                Text(
-                  detail,
-                  textAlign: TextAlign.center,
-                  style: (whole
-                          ? tokens.typography.body
-                          : tokens.typography.bodyS)
-                      .copyWith(color: tokens.colors.strongMuted),
-                ),
-            ],
+            spacing: gap ?? metrics.spacingXs,
+            children: [state, CauseTitle(words.title, centred: true)],
           ),
         ),
-        if (words.action case final action?) CauseButton(action, block: block),
+        if (words.action case final action?) CauseButton(action),
       ],
-    );
-    if (!whole) return notice;
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: textWidth * metrics.scale),
-      child: notice,
     );
   }
 }
