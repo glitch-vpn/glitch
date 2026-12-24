@@ -886,7 +886,7 @@ the order; the user orders the groups.
 
 `planRouting` turns the groups in force and the settings into one `RoutingPlan` — the groups, the DNS
 with the group each field came from, the rules that decide per outcome with the group each came from,
-and Catch All. `VpnService.connect` takes the groups in force and the scope, plans for the engine it
+and Catch All. `VpnService.connect` takes every stored group and the scope, plans for the engine it
 settles on, and hands the plan to `RoutingRulesService.assemble`; the screen that explains a session
 reads the same plan. `assemble` takes the on-list of the scope's own provider only, and never one
 under Auto or on another provider's server.

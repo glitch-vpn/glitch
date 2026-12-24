@@ -2009,7 +2009,9 @@ class HomeController extends _$HomeController {
       scope: scope,
     );
     final resolved = geo.resolve();
-    final unbuildable = unbuildableRules(resolved);
+    final unbuildable = unbuildableRules(
+      groupsInForce(groups: resolved, scope: scope),
+    );
     if (unbuildable.isNotEmpty) {
       return Err(RuleUnbuildable(unbuildable.first.id));
     }

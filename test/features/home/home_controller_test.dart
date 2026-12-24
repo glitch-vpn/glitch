@@ -2037,7 +2037,13 @@ void main() {
 
         expect(linked.scope, isA<EveryProviderServers>());
         expect(
-          [for (final group in linked.groups) group.group.isDefault],
+          [
+            for (final group in groupsInForce(
+              groups: linked.groups,
+              scope: linked.scope!,
+            ))
+              group.group.isDefault,
+          ],
           [true],
         );
       },
@@ -2065,10 +2071,20 @@ void main() {
         ),
       );
       expect([
-        for (final group in linked.groups) group.group.id,
+        for (final group in groupsInForce(
+          groups: linked.groups,
+          scope: linked.scope!,
+        ))
+          group.group.id,
       ], containsAll([providers.userGroupId]));
       expect(
-        [for (final group in linked.groups) group.group.providerId],
+        [
+          for (final group in groupsInForce(
+            groups: linked.groups,
+            scope: linked.scope!,
+          ))
+            group.group.providerId,
+        ],
         [null, providers.remoteId, null],
       );
     });
