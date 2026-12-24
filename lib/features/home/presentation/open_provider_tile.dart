@@ -18,3 +18,13 @@ class OpenProviderTile extends _$OpenProviderTile {
 
   void open(Object? id) => state = id;
 }
+
+/// The text of the desktop's search across every server, whose results stand in
+/// the place of the open provider's head and servers.
+@riverpod
+class EveryServerSearch extends _$EveryServerSearch {
+  @override
+  String build() => '';
+
+  void search(String query) => state = query;
+}
