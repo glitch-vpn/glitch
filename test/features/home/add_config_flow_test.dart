@@ -864,10 +864,10 @@ void main() {
         expect(flow.canSubmit, isTrue);
       });
 
-      test('over an empty clipboard says there is no link, at the first step '
-          'too, and keeps what the field holds', () async {
+      test('over an empty clipboard says there is no link only where the field '
+          'holds none', () async {
         clipboardHolds(() => null);
-        final flow = newFlow();
+        final flow = newFlow(readLink: (text) async => pastedLinkFrom(text));
         await flow.pasteLink();
         expect(flow.fieldError, AddConfigFieldError.unreadable);
 
@@ -875,9 +875,14 @@ void main() {
         await pumpEventQueue();
         expect(flow.fieldError, isNull);
         await flow.pasteLink();
-        expect(flow.fieldError, AddConfigFieldError.unreadable);
+        expect(flow.fieldError, isNull);
         expect(flow.input.text, link);
         expect(flow.canSubmit, isTrue);
+
+        await flow.load('$link $other');
+        expect(flow.fieldError, AddConfigFieldError.several);
+        await flow.pasteLink();
+        expect(flow.fieldError, AddConfigFieldError.several);
       });
 
       test('over a clipboard that cannot be read says the same', () async {
@@ -899,7 +904,7 @@ void main() {
 
         expect(flow.step, AddConfigStep.noServers);
         expect(flow.input.text, 'sub');
-        expect(flow.fieldError, AddConfigFieldError.unreadable);
+        expect(flow.fieldError, isNull);
       });
     });
 
