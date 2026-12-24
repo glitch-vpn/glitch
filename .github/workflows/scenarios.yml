@@ -31,10 +31,6 @@ jobs:
       && (github.event.action != 'labeled' || github.event.label.name == 'scenarios'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        broken: [disconnect_leaves_the_session_up, page_goes_past_the_tunnel, wrong_server, nobody_can_look, connects_again]
     env:
       SYSTEM_IMAGE: system-images;android-34;default;x86_64
       # Without it avdmanager writes and the emulator reads two different folders here.
@@ -101,9 +97,6 @@ jobs:
           dart pub global activate patrol_cli 4.10.0
 
       # The emulator's ABI alone.
-      - name: Break it
-        run: python tool/broken_app.py ${{ matrix.broken }}
-
       - name: Build
         run: |
           mkdir -p ~/.gradle
@@ -138,7 +131,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure() || cancelled()
         with:
-          name: android-failure-${{ matrix.broken }}
+          name: android-failure
           path: failure/
 
   windows:
@@ -148,10 +141,6 @@ jobs:
       && (github.event.action != 'labeled' || github.event.label.name == 'scenarios'))
     runs-on: windows-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        broken: [disconnect_leaves_the_session_up, page_goes_past_the_tunnel, wrong_server, nobody_can_look, connects_again]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -165,9 +154,6 @@ jobs:
 
       - name: Get the packages
         run: flutter pub get
-
-      - name: Break it
-        run: python tool/broken_app.py ${{ matrix.broken }}
 
       - name: Build
         shell: bash
@@ -192,6 +178,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: windows-failure-${{ matrix.broken }}
+          name: windows-failure
           path: ${{ runner.temp }}\failure
           if-no-files-found: ignore

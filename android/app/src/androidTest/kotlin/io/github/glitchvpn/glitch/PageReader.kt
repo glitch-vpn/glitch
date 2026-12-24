@@ -18,7 +18,7 @@ import kotlin.concurrent.thread
 class PageReader(private val instrumentation: Instrumentation) {
     fun listen() = instrumentation.runOnMainSync {
         val engine = checkNotNull(BackgroundRefresh.attachedEngine) { "The app has no engine" }
-        // Also in integration_test/support/device.dart.
+        // Also in integration_test/support/another_program.dart.
         MethodChannel(engine.dartExecutor.binaryMessenger, "scenarios/page_reader")
             .setMethodCallHandler { call, result ->
                 thread {
