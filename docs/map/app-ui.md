@@ -1478,6 +1478,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   a second body. A kind without a subscription draws `ServerListHead` (the count and the pulse, «Ping all»
   for Favourites) in the summary's place, and `namesOwnerOnRows` puts each member's provider in the protocol
   line's place. A group offers Auto with two or more pool members (`ServerGroup.offersAuto`).
+  Auto's ping comes from the pool a connect would hand to the core, including on the television
+  (`autoChoicePoolProvider`).
   Outlined rows remain available to star again and contribute neither membership nor ping to Auto.
   A pick calls `HomeController.selectGroupAuto(key)`. Ping all is `measureGroupPings` (a provider's run
   stays keyed by its provider, a group of several providers' servers is one run over its links). K10's
@@ -1542,7 +1544,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   shells). Without artwork it is a `surface3` disc with a `border` ring and the grid glyph, none at 16.
 - **The select-server button** (`core/ui/select_server_button.dart`, F5) is the home's way into that
   panel. On a live balanced tunnel it names the node the core reports, with `vpn_lock` before the
-  provider; before a session a balancer is named «Auto» with its provider's best ping. There is no
+  provider; before a session a balancer is named «Auto» with the best ping in its eligible pool.
+  Provider shelf tiles use that pool's ping too. There is no
   selection only while no server exists, and the button then says so and draws no ping: once any server
   exists `HomeController` selects Auto across every provider, and again when the chosen server or
   provider goes. A balancer has no flag: `vpn_lock` stands in the flag's slot, sized as K10's Auto row.

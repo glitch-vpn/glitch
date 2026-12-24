@@ -121,6 +121,9 @@ final class ConnectPool {
 
   List<int> get serverIds => [for (final pooled in servers) pooled.saved.id];
 
+  Iterable<SavedServer> get savedServers =>
+      servers.map((pooled) => pooled.saved);
+
   /// The fingerprint agreed by the providers that made this pool.
   final String? fingerprint;
 }
@@ -188,33 +191,49 @@ ConnectPool? connectPoolFor(
 const autoPoolSize = 50;
 
 /// At most [autoPoolSize] servers of a balancing pool: the best last ping in
-/// [serversByPing]'s order (measured before unmeasured and failed, the store's
+/// [serversByPing]'s order (measured, then unmeasured, then failed, the store's
 /// order among ties), handed over in the store's order so a position the core
-/// reports stays an index into that order. A pool of [autoPoolSize] or fewer
-/// is [pool]. Providers and the fingerprint are those of the servers kept.
+/// reports stays an index into that order. Providers and the fingerprint are
+/// those of the servers kept.
 ConnectPool autoPoolOf(ConnectPool pool) {
   if (pool.servers.length <= autoPoolSize) return pool;
 
-  final servers = _bestPooled(pool.servers);
-  final providers = [
-    for (final provider in pool.providers)
-      if (servers.any((pooled) => pooled.saved.providerId == provider.id))
-        provider,
-  ];
-  final fingerprints = {for (final provider in providers) provider.fingerprint};
+  final bestIds = {
+    for (final saved in serversByPing([
+      ...pool.savedServers,
+    ]).take(autoPoolSize))
+      saved.id,
+  };
+  final best = _keepWhere(pool, (server) => bestIds.contains(server.saved.id));
+  final fingerprints = {
+    for (final provider in best.providers) provider.fingerprint,
+  };
   return ConnectPool(
-    providers: providers,
-    servers: servers,
+    providers: best.providers,
+    servers: best.servers,
     xrayBalancerStrategy: pool.xrayBalancerStrategy,
     mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
-    fingerprint: fingerprints.length == 1 ? fingerprints.single : null,
+    fingerprint: fingerprints.singleOrNull,
   );
 }
 
-/// What [selection] hands the core from a built [pool]: [narrowToEngine] when
-/// the selection spans providers, then [autoPoolOf] for a balancing selection.
-/// A pinned server is [pool] unchanged. Null when the narrowing leaves nothing
-/// an engine carries. The connect and [sessionPoolFor] both take the pool here.
+ConnectPool _keepWhere(ConnectPool pool, bool Function(PooledServer) keeps) {
+  final servers = pool.servers.where(keeps).toList();
+  if (servers.length == pool.servers.length) return pool;
+  final providerIds = {for (final server in servers) server.saved.providerId};
+  return ConnectPool(
+    providers: [
+      for (final provider in pool.providers)
+        if (providerIds.contains(provider.id)) provider,
+    ],
+    servers: servers,
+    xrayBalancerStrategy: pool.xrayBalancerStrategy,
+    mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
+    fingerprint: pool.fingerprint,
+  );
+}
+
+/// A pinned server goes to the core for its own verdict.
 ConnectPool? poolHandedOver(
   ConnectPool pool,
   ServerSelection selection, {
@@ -223,21 +242,14 @@ ConnectPool? poolHandedOver(
   required LinkVerdicts verdicts,
   String? fingerprint,
 }) {
-  final settled =
-      selection.poolsAcrossProviders
-          ? narrowToEngine(
-            pool,
-            available: available,
-            mode: mode,
-            verdicts: verdicts,
-            fingerprint: fingerprint,
-          )
-          : pool;
-  if (settled == null) return null;
-  return switch (selection) {
-    SelectedServer() => settled,
-    SelectedBalancer() || SelectedAllProviders() => autoPoolOf(settled),
-  };
+  if (selection is SelectedServer) return pool;
+  return narrowToEngine(
+    pool,
+    available: available,
+    mode: mode,
+    verdicts: verdicts,
+    fingerprint: fingerprint,
+  );
 }
 
 /// The pool the session [selection] makes connects to: [connectPoolFor], then
@@ -325,21 +337,20 @@ Future<Map<String, Set<String>>> linkCheckBatchesFor(
   return batches;
 }
 
-/// The pool of [SelectedAllProviders], and of a group that holds servers of
-/// several providers (`ServerSelection.poolsAcrossProviders`), mixes protocols,
-/// and a group runs on one engine, so the engine is settled first and the links
-/// it cannot carry are left out rather than refusing the whole pool.
+/// The servers of a balancing pool one engine carries, at most [autoPoolSize].
 ///
-/// Under [EngineMode.auto] that is the engine [engineForServers] picks over
-/// every link in the pool, xray counted only when it carries every link. When
-/// no engine carries them all, the available one carrying the most links,
-/// mihomo before xray. A pinned engine keeps what it carries; one this build
-/// does not link leaves the pool whole for the connect to refuse.
+/// When an engine carries each of the best [autoPoolSize], they are the pool.
+/// Otherwise it is the engine that carries more of the servers whose ping is
+/// not known to have failed, counted before the cap: xray unless mihomo has
+/// more than twice as many. A pinned engine keeps what it carries, and one this
+/// build does not link leaves the choice to the connect, which refuses it.
+///
+/// The pool names no engine. A server no engine carries is dropped first, so
+/// one of the best that turned the other engine down is still in the pool, and
+/// only the engine settled here carries them all.
 ///
 /// Until the core has answered for a link nothing calls it left out. Null when
-/// every answered link is refused and nothing is left. [available] is empty
-/// when the build's engines are unknown, which means every engine is a
-/// candidate.
+/// nothing is left.
 ConnectPool? narrowToEngine(
   ConnectPool pool, {
   required Set<VpnEngine> available,
@@ -347,143 +358,64 @@ ConnectPool? narrowToEngine(
   required LinkVerdicts verdicts,
   String? fingerprint,
 }) {
-  final parsed = [for (final pooled in pool.servers) pooled.parsed];
-  final candidates = candidateEngines(available);
-  if (mode == EngineMode.auto &&
-      !parsed.every(
-        (server) => candidates.every(
-          (engine) =>
-              verdicts.carries(
-                engine,
-                server.rawLink,
-                fingerprint: fingerprint,
-              ) !=
-              null,
-        ),
-      )) {
-    return pool;
+  final linked = candidateEngines(available);
+  bool? carries(VpnEngine engine, PooledServer server) =>
+      verdicts.carries(engine, server.parsed.rawLink, fingerprint: fingerprint);
+  ConnectPool? bestWhere(bool Function(PooledServer) keeps) {
+    final kept = _keepWhere(pool, keeps);
+    return kept.servers.isEmpty ? null : autoPoolOf(kept);
   }
 
-  final engine = poolEngine(
-    parsed,
-    available,
-    mode,
-    verdicts: verdicts,
-    fingerprint: fingerprint,
-  );
-  if (engine == null) return pool;
-
-  final kept = <PooledServer>[];
-  final leftOut = <PooledServer>[];
-  for (final pooled in pool.servers) {
-    final carried = verdicts.carries(
-      engine,
-      pooled.parsed.rawLink,
-      fingerprint: fingerprint,
+  if (engineFor(mode) case final pinned?) {
+    return bestWhere(
+      (server) => !linked.contains(pinned) || carries(pinned, server) != false,
     );
-    (carried == false ? leftOut : kept).add(pooled);
   }
-  if (kept.isEmpty) return null;
-  if (leftOut.isEmpty) return pool;
+  if (pool.servers.any(
+    (server) => linked.any((engine) => carries(engine, server) == null),
+  )) {
+    return autoPoolOf(pool);
+  }
 
-  return ConnectPool(
-    providers: [
-      for (final provider in pool.providers)
-        if (kept.any((pooled) => pooled.saved.providerId == provider.id))
-          provider,
-    ],
-    servers: kept,
-    xrayBalancerStrategy: pool.xrayBalancerStrategy,
-    mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
-    fingerprint: pool.fingerprint,
+  final best = bestWhere(
+    (server) => linked.any((engine) => carries(engine, server)!),
   );
+  if (best == null ||
+      linked.any(
+        (engine) => best.servers.every((server) => carries(engine, server)!),
+      )) {
+    return best;
+  }
+
+  int notFailedOn(VpnEngine engine) =>
+      pool.servers
+          .where(
+            (server) => !pingFailed(server.saved) && carries(engine, server)!,
+          )
+          .length;
+  final mihomoLeads =
+      notFailedOn(VpnEngine.mihomo) > notFailedOn(VpnEngine.xray) * 2;
+  final engine = mihomoLeads ? VpnEngine.mihomo : VpnEngine.xray;
+  return bestWhere((server) => carries(engine, server)!);
 }
 
-/// The servers [autoPoolOf] keeps, in the order of [servers]. Only parsed links
-/// are ranked, so a link that does not parse takes no place.
-List<PooledServer> _bestPooled(List<PooledServer> servers) {
-  if (servers.length <= autoPoolSize) return servers;
-  final bestIds = {
-    for (final saved in serversByPing([
-      for (final pooled in servers) pooled.saved,
-    ]).take(autoPoolSize))
-      saved.id,
-  };
-  return [
-    for (final pooled in servers)
-      if (bestIds.contains(pooled.saved.id)) pooled,
-  ];
-}
-
-/// The engine an Auto row's pool of [servers] runs on, as the connect settles
-/// it: [poolEngine] over the servers [autoPoolOf] would hand the core, in the
-/// store's order, xray when none carries a link. [available] is empty while the
-/// build's engines are unknown, which keeps every engine a candidate.
+/// The engine an Auto's [pool] runs on when no rule names a server: the one the
+/// settings ask for, xray under Auto, when none carries it whole.
 VpnEngine autoPoolEngine(
-  Iterable<SavedServer> servers,
+  ConnectPool? pool,
   EngineMode mode, {
   required LinkVerdicts verdicts,
   Set<VpnEngine> available = const {},
-  String? fingerprint,
-  LinkParseResult Function(String) parse = parseLink,
-}) {
-  final pooled = _bestPooled([
-    for (final saved in servers)
-      if (parse(saved.rawLink) case LinkParsed(:final server))
-        PooledServer(saved: saved, parsed: asPoolLink(server)),
-  ]);
-  final engine = poolEngine(
-    [for (final kept in pooled) kept.parsed],
-    available,
-    mode,
-    verdicts: verdicts,
-    fingerprint: fingerprint,
-  );
-  return engine ?? VpnEngine.xray;
-}
-
-/// The engine a pool of [parsed] links runs on, null when [mode] pins one that
-/// [available] lacks or none carries any link. When no engine carries them all,
-/// the one carrying the most.
-VpnEngine? poolEngine(
-  List<ParsedServer> parsed,
-  Set<VpnEngine> available,
-  EngineMode mode, {
-  required LinkVerdicts verdicts,
-  String? fingerprint,
-}) {
-  final wholePool = engineForServers(
-    parsed,
-    available,
-    mode,
-    verdicts: verdicts,
-    fingerprint: fingerprint,
-  );
-  if (wholePool != null || mode != EngineMode.auto) return wholePool;
-
-  final candidates = candidateEngines(available);
-  VpnEngine? best;
-  var bestCount = 0;
-  for (final engine in [VpnEngine.mihomo, VpnEngine.xray]) {
-    if (!candidates.contains(engine)) continue;
-    final count =
-        parsed
-            .where(
-              (server) => engineCarries(
-                engine,
-                server,
-                verdicts,
-                fingerprint: fingerprint,
-              ),
-            )
-            .length;
-    if (count > bestCount) {
-      best = engine;
-      bestCount = count;
-    }
-  }
-  return best;
-}
+  String? globalFingerprint,
+}) =>
+    engineForServers(
+      [...?pool?.servers.map((pooled) => pooled.parsed)],
+      available,
+      mode,
+      verdicts: verdicts,
+      fingerprint: pool?.fingerprint ?? globalFingerprint,
+    ) ??
+    strategyEngineFor(mode);
 
 /// [handedOver] is the connect's record of the ids it handed the core, in the
 /// order it handed them: the core's position is an index into it. The row it

@@ -85,8 +85,7 @@ enum ServerGroupKind {
   /// Whether Route to and Download updates offer the group.
   bool get isOfferedAsRouteTarget => this != favourites;
 
-  /// Whether the members come from several providers, so their pool mixes
-  /// protocols and is narrowed to an engine as Auto across all is.
+  /// Whether the members may come from several providers for routing scope.
   bool get poolsAcrossProviders => this == favourites;
 }
 

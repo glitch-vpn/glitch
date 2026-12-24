@@ -23,9 +23,7 @@ sealed class ServerSelection {
     SelectedBalancer() || SelectedAllProviders() => null,
   };
 
-  /// Whether the pool this selection hands the engine can span providers, and
-  /// so mix protocols: Auto across every provider, and a group that holds
-  /// servers of several.
+  /// Whether routing applies across the providers represented in this pool.
   bool get poolsAcrossProviders => switch (this) {
     SelectedAllProviders() => true,
     SelectedBalancer(:final group) => group.poolsAcrossProviders,

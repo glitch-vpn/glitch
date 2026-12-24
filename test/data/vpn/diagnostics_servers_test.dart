@@ -10,8 +10,10 @@ import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
 import 'package:glitch/data/sources/link_parser.dart' show parseLink;
 import 'package:glitch/data/vpn/diagnostics_servers.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../support/fixtures.dart';
+import '../../support/link_verdicts.dart';
 
 ProviderWithServers _provider(
   int count, {
@@ -67,6 +69,31 @@ void main() {
     expect(ids.first, 9);
     expect(ids.toSet(), hasLength(autoPoolSize));
   });
+
+  test(
+    'the sample gives Auto’s eligible links priority over a refused link',
+    () {
+      final provider = _provider(51, pings: {1: 1});
+      final refused = provider.servers.first.rawLink;
+      final verdicts = stubLinkVerdicts(
+        provider.servers.map((server) => server.rawLink),
+        overrides: {refused: linkVerdictResult(xray: false, mihomo: false)},
+      );
+
+      expect(
+        _ids(
+          diagnosticsServersOf(
+            provider,
+            selectedServerId: null,
+            parse: parseLink,
+            available: {VpnEngine.xray},
+            verdicts: verdicts,
+          ),
+        ),
+        [for (var id = 2; id <= 51; id++) id],
+      );
+    },
+  );
 
   test('only the best fifty when the selection is not this provider\'s', () {
     final provider = _provider(200);

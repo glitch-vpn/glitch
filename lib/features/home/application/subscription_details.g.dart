@@ -54,13 +54,8 @@ String _$ruleGroupsHash() => r'76935b1a2f373add462979d66a94ae1902b84193';
 final subscriptionPoolEngineProvider = SubscriptionPoolEngineFamily._();
 
 final class SubscriptionPoolEngineProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<VpnEngine>,
-          VpnEngine,
-          FutureOr<VpnEngine>
-        >
-    with $FutureModifier<VpnEngine>, $FutureProvider<VpnEngine> {
+    extends $FunctionalProvider<VpnEngine, VpnEngine, VpnEngine>
+    with $Provider<VpnEngine> {
   SubscriptionPoolEngineProvider._({
     required SubscriptionPoolEngineFamily super.from,
     required int super.argument,
@@ -84,13 +79,21 @@ final class SubscriptionPoolEngineProvider
 
   @$internal
   @override
-  $FutureProviderElement<VpnEngine> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $ProviderElement<VpnEngine> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  FutureOr<VpnEngine> create(Ref ref) {
+  VpnEngine create(Ref ref) {
     final argument = this.argument as int;
     return subscriptionPoolEngine(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(VpnEngine value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<VpnEngine>(value),
+    );
   }
 
   @override
@@ -106,10 +109,10 @@ final class SubscriptionPoolEngineProvider
 }
 
 String _$subscriptionPoolEngineHash() =>
-    r'8682067b14cd7cc34098d2cc8a46fcda19e31823';
+    r'e84c400830feeb7fcf47b9dd107efaafa7bf5e00';
 
 final class SubscriptionPoolEngineFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<VpnEngine>, int> {
+    with $FunctionalFamilyOverride<VpnEngine, int> {
   SubscriptionPoolEngineFamily._()
     : super(
         retry: null,
@@ -198,7 +201,7 @@ final class SubscriptionDetailsProvider
 }
 
 String _$subscriptionDetailsHash() =>
-    r'c7dffaa1920a30179c1b22ebef61b24dcfae7943';
+    r'72242ef24049cc666c8dbec84ce21690e6d584d2';
 
 /// Null while any of the stores is loading, and for a provider with no
 /// subscription.

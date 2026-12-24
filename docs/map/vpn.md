@@ -481,9 +481,9 @@ build ships mihomo alone.
 Each engine keeps its own strategy for its Autos: xray's (`app_settings.balancer_strategy`) and mihomo's (`mihomo_balancer_strategy`). The settings
 list `balancerStrategyChoices(engine)`, one row per engine in `strategyEnginesShown(engineMode)`: both
 under Auto, the pinned engine's alone. `connect()` takes both and runs the one of the engine it
-starts. An Auto row shows no strategy: it names the choice, with the best ping. A provider's details
-name the engine its pool runs on, as far as it is known before the connect (`autoPoolEngine`, with every
-engine a candidate); the build's own engine set is settled at connect.
+starts. An Auto row shows the best ping of the servers its choice hands over.
+A provider's details offer the fingerprints of the engine that can take its Auto pool
+(`autoPoolEngine`).
 
 Validate `balancerStrategy`, `fingerprint` and `domainStrategy` against the engine's list before
 passing them: `connect()` emits `VpnStatus.error` instead of connecting when one does not match.
@@ -491,17 +491,15 @@ passing them: `connect()` emits `VpnStatus.error` instead of connecting when one
 
 ### Choosing an engine
 
-A group runs on one engine, and `auto` picks the engine that carries every link the group hands the
-core, preferring xray when both do. A balancing pool over 50 servers hands only the 50 with the best
-ping (below), so the engine is chosen over those, and a link the cap drops does not count. The core itself decides what each engine carries through
+The core decides what each engine carries through
 `GlitchVpnCore.checkLinks` (`LinkCheckResult`: per-engine `carried` for a single outbound and
 `laterHop` for a hop after the first in a chain), and the app keeps no second copy of those rules.
 On xray a chain's first hop counts only when both are true (`engineCarriesFirstHop`): a hop xray
 would dial alone but not chain is left out. mihomo's first hop stays `carried`.
 The core refuses a raw `[Interface]` config that shares a pool, so `connectPoolFor` hands a pasted one
 over as an `awg://` link. A pool that xray carries runs with `leastping`; one that needs mihomo runs
-with `url-test`, mihomo's least-ping, since it has no `leastping`. The choice is then intersected with
-`availableEngines()`, and mihomo is the fallback, since a solo build carries nothing else. The balancer
+with `url-test`, mihomo's least-ping, since it has no `leastping`. Only engines from
+`availableEngines()` are candidates once the build reports them. The balancer
 hands its pool to one `connect()`, links newline-separated. A balancing pool is at most 50 servers
 (`autoPoolSize` in `lib/data/repositories/active_connection.dart`, the one place that number is written).
 
@@ -514,29 +512,36 @@ engines under the link's own fingerprint (`''`), matching what `connect()` sends
 fingerprints to the picker, provider details and routing screens; until the core has answered for a
 link, `LinkVerdicts` answers null and nothing marks the link left out or not carried. A connect waits
 for the pool's verdicts under its session fingerprint and the route targets' verdicts under `''`.
-Named route targets keep their own fingerprints. `HomeController` also waits for verdicts before
-narrowing a cross-provider pool. A failed check returns `LinkCheckFailed` through the connect error
+Named route targets keep their own fingerprints. `HomeController` waits for all candidate links'
+verdicts before narrowing any Auto pool, including on a stored start. A failed check returns `LinkCheckFailed` through the connect error
 path. Diagnostics checks each relay's link under its own fingerprint and reports a failed check
 as a server error.
 
-`auto` counts an engine only when `engineCarriesAll` (`lib/data/vpn/engine_support.dart`) sees every
-link the group hands the core carried by that engine: a group handing over a link xray refuses runs on
-mihomo, and one handing over a link neither carries runs on neither. A pinned engine is left as the user chose it, and a
-pool across providers leaves such a link out, as below.
+Every Auto, a provider's, Favourites', a group's and across providers, takes its pool from `poolHandedOver`
+(`lib/data/repositories/active_connection.dart`) by one rule:
 
-Auto across every provider, and Favourites' Auto (its members' links, across providers), pool links of any protocol, so the group-wide rule above cannot hold:
-`narrowToEngine` (`lib/data/repositories/active_connection.dart`) settles the engine first, as `auto`
-does over the pool's links, or the available one carrying the most links when none carries them
-all, and leaves out the links it cannot carry (`carried == false`; unanswered links stay in the pool).
-A pinned engine keeps what it carries, by the same verdicts. The links left out are not in the connect's
-record of ids, so they take no position.
-A balancing pool — a provider's Auto, Favourites' Auto and Auto across every provider, never a pinned
-server — then keeps at most 50 servers. They are the ones with the best last ping, measured before
-unmeasured and failed, the store's order among ties (`serversByPing`), handed over in the store's order.
-A pool of 50 or fewer is unchanged. Across providers the cap follows `narrowToEngine`, so the 50 are
-servers the engine carries. A provider none of whose servers made the 50 is not in the pool, and the
-fingerprint is recomputed from the providers that remain: one name when they agree, otherwise none.
-`sessionPoolFor` and the connect share `poolHandedOver`, which applies that cap.
+1. Take the best 50: the best last ping first, then unmeasured, then failed, ties in the store's
+   order (`serversByPing`). If an engine here carries every one of them, nothing is left out and the engine is
+   chosen by `sessionEngine`: the one that also carries what the rules name, xray when both do.
+2. Otherwise the engine is the one that carries more of the servers that are not known to have failed their
+   ping, counted over the whole list, before the 50; xray unless mihomo has more than twice as many. Then what
+   that engine cannot carry is left out, and the best 50 of the rest go to it.
+3. Nothing measured decides more than that: no latency, no reply counts, so ping refreshes do not change the
+   engine.
+
+A server no engine here carries is left out before the first step. So the pool carries no engine beside it: where
+the second step chose one, a server the other refuses is in the pool, and `sessionEngine` can only settle on
+the same.
+
+A pinned engine keeps the best 50 of what it carries. Before Auto has all verdicts it caps the whole list, and
+unanswered links stay eligible on a pinned engine. An empty pool reports the protocols and available
+engines, or names the pinned engine when another engine could carry a link. A pinned server goes to
+the core for its own verdict.
+
+The connect hands over the kept servers in store order and records their ids in that order.
+When the cap drops servers, it recomputes the provider list and fingerprint from the providers that
+remain. The connect, routing previews and Auto summaries share this calculation. A refreshed subscription informs the next connect, and the running
+session still uses the ids recorded at its own start.
 A pool of several providers passes a fingerprint only when every provider names the same, and reads
 only the groups that apply to every provider of the pool (*Both rule sets always reach the engine*).
 
@@ -816,7 +821,9 @@ direct rule and a chain is never shortened: the rule's matchers go into the same
 `ruleSupport` marks the rule `targetMissing` or `notCarried`. A route rule that was never resolved
 blocks too.
 
-`connect` chooses the engine over the pool, the servers rules name one by one, and a chain's hops.
+`connect` chooses the engine over the pool, the servers rules name one by one, and a chain's hops, and
+the rules table settles it the same way (`sessionEngine`). «What applies» reads the pool's engine alone
+(`autoPoolEngine`), so it misses a session that a named server moves to mihomo.
 On xray the first hop counts only when `carried` and `laterHop` are both true, so a first hop that
 would look up ECH or dial through the browser is left out with the rule, and the connect is never
 handed a chain xray refuses. mihomo still counts the first hop by `carried` and every later hop by
@@ -1122,8 +1129,8 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 - The user starts a run (Settings › About › Support, «Collect diagnostics») and picks one provider,
   My own included; nothing starts it on its own.
 - The run's servers are all of the provider's up to `autoPoolSize` (50); above that, exactly 50: the selected
-  server when it is this provider's, then Auto's ranking (`autoPoolOf`), then, where fewer can be ranked because
-  their links do not parse, the provider's others in their order, none twice (`diagnosticsServersOf`, chosen once
+  server when it is this provider's, then the provider's Auto pool by ping using the verdicts in hand,
+  then the provider's other servers in their order to fill the sample (`diagnosticsServersOf`, chosen once
   by the controller and handed to `startDiagnostics`; the step's caption is arithmetic). The report says the provider's whole count (`serversTotal`) and how many the run
   checked (`serversChecked`); servers outside the run are not listed.
 - It pings every server of the run in one `measurePings` call, with no connection; each answer stands in its

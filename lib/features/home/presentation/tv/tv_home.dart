@@ -228,6 +228,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
       subscriptions: subscriptions,
       home: home,
       now: now,
+      pings: watchShelfPings(ref, ordered),
       menuOf:
           (group, name) => providerMenu(
             context,
@@ -1379,7 +1380,11 @@ class _Pane extends ConsumerWidget {
                       hub: hub,
                       longOk: state._longOk,
                       pingMilliseconds: bestPingOf(
-                        group?.poolServers ?? model.allServers,
+                        ref
+                                .watch(autoChoicePoolProvider(group?.key))
+                                .value
+                                ?.savedServers ??
+                            const [],
                       ),
                       selected: state._autoInForce(model, home),
                       onKeyEvent: state._onKeyEvent,

@@ -58,7 +58,7 @@ final class ChoiceScopeProvider
   }
 }
 
-String _$choiceScopeHash() => r'edf5e7d68eaa898d90095d80673b7b754e396d92';
+String _$choiceScopeHash() => r'7ee6acb8ae277cc5165c661df5eea8503f86ff0c';
 
 /// The subscription K4's bar speaks for: the one of the selection's provider,
 /// which under Auto across every provider is the provider of the node a live

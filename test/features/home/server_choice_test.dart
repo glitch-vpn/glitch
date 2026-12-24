@@ -47,6 +47,16 @@ void main() {
       expect([for (final server in ranked) server.name], ['C', 'B', 'A']);
     });
 
+    test('put a server whose ping failed after one never measured', () {
+      final ranked = serversByPing([
+        savedServer(1, 'A').copyWith(lastPingMs: const Value(-1)),
+        savedServer(2, 'B'),
+        savedServer(3, 'C').copyWith(lastPingMs: const Value(87)),
+      ]);
+
+      expect([for (final server in ranked) server.name], ['C', 'B', 'A']);
+    });
+
     test('keep the stored order between two with the same ping', () {
       final ranked = serversByPing([
         savedServer(1, 'A').copyWith(lastPingMs: const Value(87)),

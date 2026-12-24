@@ -176,12 +176,15 @@ RoutingPlan? whatAppliesPlan(Ref ref, ServerSelection? selection) {
           )
           ?.groups;
   if (routing == null || preferences == null || providers == null) return null;
+  final available =
+      ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
+  final verdicts = ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty;
   final pool = sessionPoolFor(
     selection,
     providers,
-    available: ref.watch(availableEnginesProvider).value ?? const {},
+    available: available,
     mode: preferences.engineMode,
-    verdicts: ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
+    verdicts: verdicts,
     globalFingerprint: preferences.tlsFingerprint,
     parse: ref.watch(storedLinkCacheProvider).parse,
   );
@@ -191,7 +194,13 @@ RoutingPlan? whatAppliesPlan(Ref ref, ServerSelection? selection) {
     scope: serverScopeOf(selection, pool),
     depth: routingDepthOf(preferences),
     preferences: preferences,
-    engine: engineFor(preferences.engineMode) ?? VpnEngine.xray,
+    engine: autoPoolEngine(
+      pool,
+      preferences.engineMode,
+      verdicts: verdicts,
+      available: available,
+      globalFingerprint: preferences.tlsFingerprint,
+    ),
   );
 }
 
