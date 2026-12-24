@@ -126,6 +126,7 @@ AddConfigFlow newAddConfigFlow(
   QrScanner? scanner,
   QrScanHost? scanHost,
   ConfigSenderOpener? openSender,
+  bool masksAddress = false,
 }) {
   final controller = ref.read(homeControllerProvider.notifier);
   final routingHandler = ref.read(routingLinkHandlerProvider).open;
@@ -141,6 +142,7 @@ AddConfigFlow newAddConfigFlow(
         routingHandler == null
             ? null
             : (json) => unawaited(routingHandler(json)),
+    masksAddress: masksAddress,
     scanner: scanner,
     scanHost: scanHost,
     openSender: openSender,
@@ -284,9 +286,8 @@ String? _outcomeMessage(Translations translations, AddConfigOutcome outcome) {
 /// close — ×, Esc, the scrim, a swipe, the system back — reaches it through
 /// `maybePop`.
 ///
-/// Over step 3.1 it follows the subscription too: what the app's own tries come
-/// to shows in the stepper, and the person's return from the provider's page
-/// calls [onTryAgain].
+/// Over step 3.1 the person's return from the provider's page calls
+/// [onTryAgain], and [AddConfigTriesFollower] follows the app's own tries.
 class AddConfigExitGuard extends ConsumerStatefulWidget {
   const AddConfigExitGuard({
     required this.flow,
@@ -316,27 +317,6 @@ class _AddConfigExitGuardState extends ConsumerState<AddConfigExitGuard> {
     );
   }
 
-  /// Watches the subscription of step 3.1, and hands the flow what stands once
-  /// the frame is drawn, since the flow rebuilds the panel.
-  void _followSubscription(int providerId) {
-    final subscription = ref.watch(subscriptionsProvider).value?[providerId];
-    final running = ref
-        .watch(fetchingSubscriptionsProvider)
-        .contains(providerId);
-    if (subscription == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final flow = widget.flow;
-      if (!mounted || flow.storedProviderId != providerId) return;
-      final noServers = subscription.noServers;
-      flow.followTries(running: running, noServers: noServers);
-      if (running || noServers != null) return;
-      final arrived = await ref
-          .read(homeControllerProvider.notifier)
-          .arrivedSubscription(providerId);
-      if (mounted && arrived != null) flow.showArrived(arrived);
-    });
-  }
-
   @override
   void dispose() {
     _lifecycle.dispose();
@@ -353,17 +333,55 @@ class _AddConfigExitGuardState extends ConsumerState<AddConfigExitGuard> {
 
   @override
   Widget build(BuildContext context) {
-    final flow = widget.flow;
+    return PopScope<Object?>(
+      canPop: !widget.flow.asksBeforeClosing,
+      onPopInvokedWithResult: _askBeforeClosing,
+      child: AddConfigTriesFollower(flow: widget.flow, child: widget.child),
+    );
+  }
+}
+
+/// Shows on step 3.1 of [flow] what the app's own tries of its subscription come
+/// to: the reason the last one met, and the summary of the servers one brought.
+/// It is rebuilt with [flow] by the container it stands in.
+class AddConfigTriesFollower extends ConsumerWidget {
+  const AddConfigTriesFollower({
+    required this.flow,
+    required this.child,
+    super.key,
+  });
+
+  final AddConfigFlow flow;
+  final Widget child;
+
+  /// Hands the flow what stands once the frame is drawn, since the flow
+  /// rebuilds its container.
+  void _follow(BuildContext context, WidgetRef ref, int providerId) {
+    final subscription = ref.watch(subscriptionsProvider).value?[providerId];
+    final running = ref
+        .watch(fetchingSubscriptionsProvider)
+        .contains(providerId);
+    if (subscription == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!context.mounted || flow.storedProviderId != providerId) return;
+      final noServers = subscription.noServers;
+      flow.followTries(running: running, noServers: noServers);
+      if (running || noServers != null) return;
+      final arrived = await ref
+          .read(homeControllerProvider.notifier)
+          .arrivedSubscription(providerId);
+      if (context.mounted && arrived != null) flow.showArrived(arrived);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     if (flow.step == AddConfigStep.noServers && flow.linkIsStored) {
       if (flow.storedProviderId case final providerId?) {
-        _followSubscription(providerId);
+        _follow(context, ref, providerId);
       }
     }
-    return PopScope<Object?>(
-      canPop: !flow.asksBeforeClosing,
-      onPopInvokedWithResult: _askBeforeClosing,
-      child: widget.child,
-    );
+    return child;
   }
 }
 

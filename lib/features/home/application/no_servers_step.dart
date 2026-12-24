@@ -31,6 +31,25 @@ final class OpenProviderPage extends NoServersStep {
   final String address;
 }
 
+/// The provider's support address where [reason] is the provider's to settle,
+/// for a television to show as text: it has no browser to open it in.
+String? supportAddressFor(
+  NoServersReason reason,
+  SubscriptionWithProvider? subscription,
+) {
+  final support = subscription?.supportUrl;
+  return switch (reason) {
+    NoServersReason.offline ||
+    NoServersReason.unreachable ||
+    NoServersReason.providerDown => null,
+    NoServersReason.deviceLimit ||
+    NoServersReason.ended ||
+    NoServersReason.refused ||
+    NoServersReason.unreadable ||
+    NoServersReason.empty => opensInBrowser(support) ? support : null,
+  };
+}
+
 /// The step from [reason]. A provider that gave no address a browser opens
 /// leaves trying again; [unopened] are the ones it failed to. Support stands in
 /// for renewal under that name only where the provider gave no other page: after

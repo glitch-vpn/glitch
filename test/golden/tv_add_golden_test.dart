@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/utils/picked_text_file.dart';
 import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/data/net/no_servers.dart';
+import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/core/ui/badges/protocol_line.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -15,7 +17,9 @@ import 'package:glitch/features/home/presentation/send_to_tv_step.dart';
 
 import '../support/base64_text.dart';
 import '../support/fake_listening_link.dart';
+import '../support/fixtures.dart';
 import '../support/golden_frames.dart';
+import '../support/no_servers_store.dart';
 import '../support/pump_screen.dart';
 import '../support/results.dart';
 import '../support/tv_add_harness.dart';
@@ -26,7 +30,8 @@ import '../support/tv_harness.dart';
 // (TV20), a file that did not read (TV49), Receive from phone or computer
 // waiting with its code (TV19), closed (TV22), with no network (TV69) and
 // serving a proven peer (TV71), K7's step 2.2 with Add
-// holding the ring (TV21), step 4 with Done in the band holding it (TV84), and an
+// holding the ring (TV21), step 3.1 with the address masked (TV189, TV190), step
+// 4 with Done in the band holding it (TV84), and an
 // outside link's confirmation (TV85, TV86) and confirmations for device
 // transfers (TV152–TV156), with Add in the band. The system keyboard over the overlay is Android TV's own and
 // not drawn, so TV20's image shows the panel above the empty half the keyboard
@@ -64,6 +69,35 @@ vmess://id@pl.example.net:443?type=grpc&security=tls#Warsaw
 ss://aes-128-gcm:id@198.51.100.7:8388#Tokyo
 ''';
 
+/// Step 3.1 over a typed link, its reason and the provider's words as the
+/// frames have them.
+void _noServersFrames(String name, String label, NoServers noServers) =>
+    _frames(
+      name,
+      label,
+      (tester, receiver) async {
+        await openTypeLink(tester);
+        await enterLink(tester, 'https://spellbox.io/sub/example-token');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await settleTv(tester);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        RecordingAddController.firstFetch.complete(
+          Ok(FirstFetchFailed(7, noServers)),
+        );
+        await settleTv(tester);
+      },
+      store:
+          () => NoServersStore(
+            subscriptionWithProvider(
+              providerId: 7,
+              providerName: 'spellbox.io',
+              subscriptionHost: 'spellbox.io',
+              supportUrl: 'https://t.me/spellbox_support',
+              noServers: noServers,
+            ),
+          ),
+    );
+
 void _frames(
   String name,
   String label,
@@ -71,6 +105,7 @@ void _frames(
   steps, {
   PickedTextFile picked = const NothingPicked(),
   IncomingImport? incoming,
+  NoServersStore? Function()? store,
 }) => goldenFrames(
   file: 'tv_add',
   name: name,
@@ -87,6 +122,7 @@ void _frames(
       picked: picked,
       receiver: receiver,
       incoming: incoming,
+      store: store?.call(),
     );
     await steps(tester, receiver);
   },
@@ -136,6 +172,30 @@ void main() {
     await openReceive(tester);
     await pumpFrames(tester);
   });
+
+  // TV189: the address does not open, Try again holding the ring.
+  // Design golden: TV189 goldens/tv_add_tv189
+  _noServersFrames(
+    'tv189',
+    'an address that does not open',
+    const NoServers(
+      NoServersReason.unreachable,
+      failure: FetchFailure(FetchFailureKind.timeout),
+    ),
+  );
+
+  // TV190: a device limit, the support address in text.
+  // Design golden: TV190 goldens/tv_add_tv190
+  _noServersFrames(
+    'tv190',
+    'a device limit',
+    const NoServers(
+      NoServersReason.deviceLimit,
+      providerText:
+          'Device limit reached: 3 of 3. Remove a device in the bot, then '
+          'update the subscription.',
+    ),
+  );
 
   // TV71: a computer proved the code and is being served.
   // Design golden: TV71 goldens/tv_add_tv71

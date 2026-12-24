@@ -28,6 +28,7 @@ import '../support/fake_listening_link.dart';
 import '../support/fake_os_link_source.dart';
 import '../support/first_run_host.dart';
 import '../support/fixtures.dart';
+import '../support/no_servers_store.dart';
 import '../support/pump_screen.dart';
 import '../support/subscription_details_fixture.dart';
 import '../support/tv_add_harness.dart';
@@ -45,6 +46,11 @@ ProviderWithServers _subscription({bool empty = false}) => ProviderWithServers(
 final _own = ProviderWithServers(
   provider: manualProvider,
   servers: [savedServer(31, 'Home router', providerId: 1)],
+);
+
+const _timedOut = NoServers(
+  NoServersReason.unreachable,
+  failure: FetchFailure(FetchFailureKind.timeout),
 );
 
 /// The first fetch is the test's to land; an update answers [updateFails] and,
@@ -81,16 +87,26 @@ class _Picker extends FakeConfigFilePicker {
 }
 
 class _Tv {
-  _Tv(this.receiver, this.settings, this.groups);
+  _Tv(this.receiver, this.settings, this.groups, this.store);
 
   final FakeConfigReceiver receiver;
   final FirstRunSettings settings;
   final StreamController<List<ProviderWithServers>> groups;
+  final NoServersStore store;
+
+  /// What the subscription's last try came to; null is that servers came.
+  set noServers(NoServers? noServers) =>
+      store.row = subscriptionWithProvider(
+        providerId: 7,
+        providerName: _name,
+        noServers: noServers,
+      );
 }
 
 Future<_Tv> _pumpTv(
   WidgetTester tester, {
   List<ProviderWithServers> groups = const [],
+  NoServers noServers = _timedOut,
   FakeOsLinkSource? links,
 }) async {
   RecordingAddController.stored.clear();
@@ -104,6 +120,13 @@ Future<_Tv> _pumpTv(
   _Controller.gate = null;
   final receiver = FakeConfigReceiver();
   final stream = StreamController<List<ProviderWithServers>>()..add(groups);
+  final store = NoServersStore(
+    subscriptionWithProvider(
+      providerId: 7,
+      providerName: _name,
+      noServers: noServers,
+    ),
+  );
   // Not awaited: a stream nobody listened to never finishes closing.
   addTearDown(() => unawaited(stream.close()));
   final settings = await pumpFirstRun(
@@ -111,6 +134,7 @@ Future<_Tv> _pumpTv(
     mode: ShellMode.television,
     links: links,
     groupsStream: stream.stream,
+    noServersStore: store,
     home: const HomeShell(animate: false),
     overrides: [
       configFilePickerProvider.overrideWithValue(_Picker()),
@@ -122,7 +146,7 @@ Future<_Tv> _pumpTv(
     ],
   );
   await pumpFrames(tester);
-  return _Tv(receiver, settings, stream);
+  return _Tv(receiver, settings, stream, store);
 }
 
 Future<void> _ok(WidgetTester tester) async {
@@ -130,19 +154,10 @@ Future<void> _ok(WidgetTester tester) async {
   await settleTv(tester);
 }
 
-Future<void> _land(
-  WidgetTester tester,
-  _Tv tv, {
-  ProviderWithServers? added,
-  int serverCount = 1,
-}) async {
-  tv.groups.add([added ?? _subscription()]);
+Future<void> _land(WidgetTester tester, _Tv tv) async {
+  tv.groups.add([_subscription()]);
   landFirstFetch(
-    added: AddedSubscription(
-      providerId: 7,
-      name: _name,
-      serverCount: serverCount,
-    ),
+    added: const AddedSubscription(providerId: 7, name: _name, serverCount: 1),
   );
   await settleTv(tester);
 }
@@ -181,15 +196,7 @@ Future<void> _openImportLink(
 Future<void> _failFetch(WidgetTester tester, _Tv tv) async {
   tv.groups.add([_subscription(empty: true)]);
   RecordingAddController.firstFetch.complete(
-    const Ok(
-      FirstFetchFailed(
-        7,
-        NoServers(
-          NoServersReason.unreachable,
-          failure: FetchFailure(FetchFailureKind.timeout),
-        ),
-      ),
-    ),
+    const Ok(FirstFetchFailed(7, _timedOut)),
   );
   await settleTv(tester);
 }
@@ -275,7 +282,7 @@ void main() {
       await _ok(tester);
 
       expect(find.text(_name), findsOneWidget);
-      expect(find.text(_t.serverSelection.serverCount(n: 0)), findsOneWidget);
+      expect(find.text(_t.subscription.noServers.unreachable), findsOneWidget);
       expect(focusedSpot(), _t.serverSelection.update);
       expect(find.text(_t.common.skip), findsOneWidget);
       expect(tv.settings.done, isFalse);
@@ -290,25 +297,107 @@ void main() {
   );
 
   testWidgets(
-    'a subscription with no servers stays in the first run',
+    "a try of the app's own shows on the row and brings Home",
+    (tester) => underAndroid(() async {
+      final tv = await _pumpTv(tester, groups: [_subscription(empty: true)]);
+      expect(find.text(_t.subscription.noServers.unreachable), findsOneWidget);
+
+      tv.store.fetching = {7};
+      await settleTv(tester);
+      expect(find.text(_t.subscription.updating), findsOneWidget);
+      expect(focusedSpot(), _t.serverSelection.update);
+      await _ok(tester);
+      expect(_Controller.updated, isEmpty);
+
+      tv.store.fetching = {};
+      tv.noServers = const NoServers(NoServersReason.offline);
+      await settleTv(tester);
+      expect(find.text(_t.common.noInternet), findsOneWidget);
+      expect(focusedSpot(), _t.serverSelection.update);
+
+      tv.noServers = null;
+      tv.groups.add([_subscription()]);
+      await settleTv(tester);
+      _expectHomeOn(tester, tv, _name);
+    }),
+  );
+
+  testWidgets(
+    "servers a try of the app's own brings show over the failed load",
     (tester) => underAndroid(() async {
       final tv = await _pumpTv(tester);
-
       await sendFromPhone(tester, tv.receiver, tvAddedLink);
       await _ok(tester);
-      await _land(
-        tester,
-        tv,
-        added: _subscription(empty: true),
-        serverCount: 0,
-      );
-      expect(find.text(_t.addConfig.addedTitle), findsOneWidget);
-      expect(find.text(_t.onboarding.addServers.title), findsOneWidget);
-      expect(find.text(_t.navigation.home), findsNothing);
-      await _ok(tester);
+      await _failFetch(tester, tv);
 
+      tv.store.fetching = {7};
+      await settleTv(tester);
+      expect(find.text(_t.addConfig.fetching), findsOneWidget);
+      expect(focusedSpot(), _t.appUpdate.tryAgain);
+
+      _Controller.arrived = const AddedSubscription(
+        providerId: 7,
+        name: _name,
+        serverCount: 1,
+      );
+      tv.store.fetching = {};
+      tv.noServers = null;
+      tv.groups.add([_subscription()]);
+      await settleTv(tester);
+      expect(find.text(_t.addConfig.addedTitle), findsOneWidget);
+      expect(focusedSpot(), _t.addConfig.done);
+      await _ok(tester);
+      _expectHomeOn(tester, tv, _name);
+    }),
+  );
+
+  testWidgets(
+    'Delete asks on Cancel, and leaves the D-pad on «Other ways»',
+    (tester) => underAndroid(() async {
+      final tv = await _pumpTv(tester, groups: [_subscription(empty: true)]);
+
+      await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
+      expect(focusedSpot(), _t.home.delete);
+      await _ok(tester);
+      expect(find.text(_t.home.confirmDelete.providerTitle), findsOneWidget);
+      await _ok(tester);
+      expect(find.text(_t.home.confirmDelete.providerTitle), findsNothing);
+      expect(RecordingAddController.deleted, isEmpty);
+      expect(focusedSpot(), _t.home.delete);
+
+      await _ok(tester);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+      await _ok(tester);
+      tv.groups.add(const []);
+      await settleTv(tester);
+      expect(RecordingAddController.deleted, [7]);
+      expect(find.text(_name), findsNothing);
+      expect(focusedSpot(), _t.onboarding.otherWays);
+      expect(tv.receiver.opened, hasLength(1));
+    }),
+  );
+
+  testWidgets(
+    'Delete of one of two leaves the D-pad on Update of the other',
+    (tester) => underAndroid(() async {
+      final other = ProviderWithServers(
+        provider: subscriptionProvider(8, 'Other'),
+        servers: const [],
+      );
+      final tv = await _pumpTv(
+        tester,
+        groups: [_subscription(empty: true), other],
+      );
+
+      await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
+      await _ok(tester);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+      await _ok(tester);
+      tv.groups.add([other]);
+      await settleTv(tester);
+
+      expect(RecordingAddController.deleted, [7]);
       expect(focusedSpot(), _t.serverSelection.update);
-      expect(tv.settings.done, isFalse);
     }),
   );
 
@@ -319,8 +408,10 @@ void main() {
       expect(focusedSpot(), _t.serverSelection.update);
 
       _Controller.updateFails = true;
+      _Controller.onUpdate =
+          () => tv.noServers = const NoServers(NoServersReason.deviceLimit);
       await _ok(tester);
-      expect(find.text(_t.subscription.updateFailed), findsOneWidget);
+      expect(find.text(_t.subscription.noServers.deviceLimit), findsOneWidget);
       expect(focusedSpot(), _t.serverSelection.update);
 
       _Controller.updateFails = false;
@@ -338,6 +429,26 @@ void main() {
       await _ok(tester);
 
       _expectHomeOn(tester, tv, _name);
+    }),
+  );
+
+  testWidgets(
+    'Update works on a second subscription while the first is asked',
+    (tester) => underAndroid(() async {
+      final other = ProviderWithServers(
+        provider: subscriptionProvider(8, 'Other'),
+        servers: const [],
+      );
+      await _pumpTv(tester, groups: [_subscription(empty: true), other]);
+      _Controller.gate = Completer();
+      await _ok(tester);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+      expect(focusedSpot(), _t.serverSelection.update);
+      await _ok(tester);
+
+      expect(_Controller.updated, [7, 8]);
+      _Controller.gate!.complete();
+      await settleTv(tester);
     }),
   );
 
