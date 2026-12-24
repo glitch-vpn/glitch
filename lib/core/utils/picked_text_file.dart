@@ -35,7 +35,7 @@ final class PickedText extends PickedTextFile {
 
 const textTypeGroup = XTypeGroup(
   label: 'text',
-  extensions: ['txt', 'conf', 'json', 'yaml', 'yml'],
+  extensions: ['txt', 'conf', 'json', 'yaml', 'yml', 'vpn'],
   mimeTypes: [
     'text/plain',
     'application/json',

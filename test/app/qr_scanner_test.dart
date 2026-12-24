@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart' show TextField;
 import 'package:flutter/widgets.dart'
@@ -44,8 +45,7 @@ import '../support/send_to_tv_options.dart';
 final _translations = AppLocale.en.translations;
 
 const _toListener = 'glitch://link/to-listener/192.168.1.24:41873/K7QM2X';
-const _fromListener =
-    'glitch://link/from-listener/192.168.1.24:41873/K7QM2X';
+const _fromListener = 'glitch://link/from-listener/192.168.1.24:41873/K7QM2X';
 const _vless =
     'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
     '?type=xhttp&security=reality&sni=sni.example.invalid&path=%2Fxhttp'
@@ -180,6 +180,76 @@ void main() {
     expect(find.text(_translations.scanner.notGlitchCode), findsOneWidget);
     expect(find.text(_translations.scanner.title), findsOneWidget);
     expect(_scanner.stopCount, 0);
+  });
+
+  group('an Amnezia key without a usable tunnel', () {
+    final keys = {
+      'paid service': {
+        'config_version': 2,
+        'api_config': {'service_type': 'amnezia-premium'},
+      },
+      'full access': {
+        'hostName': 'vpn.example.invalid',
+        'userName': 'synthetic-admin',
+        'password': 'synthetic-password',
+        'containers': [
+          {'container': 'amnezia-awg2', 'awg': <String, Object>{}},
+          {'container': 'amnezia-openvpn', 'openvpn': <String, Object>{}},
+        ],
+      },
+    };
+    for (final entry in keys.entries) {
+      final key = 'vpn://${base64Text(jsonEncode(entry.value))}';
+      final unsupported = [
+        _translations.addConfig.rejected(
+          count: entry.key == 'full access' ? 2 : 1,
+        ),
+        _translations.subscription.noServers.unsupportedFormat,
+      ].join('\n');
+
+      testWidgets('${entry.key} shows the unsupported message when scanned', (
+        tester,
+      ) async {
+        await _pump(tester);
+        await _openFromTopBar(tester);
+        await _scan(tester, key);
+
+        expect(find.text(unsupported), findsOneWidget);
+        expect(find.text(_translations.scanner.notGlitchCode), findsNothing);
+        expect(find.text(_translations.scanner.title), findsOneWidget);
+        expect(_scanner.stopCount, 0);
+      });
+
+      testWidgets('${entry.key} shows the same message from a deep link', (
+        tester,
+      ) async {
+        await _pump(tester);
+        await _deliver(tester, 'glitch://import/${base64Text(key)}');
+
+        expect(find.text(unsupported), findsOneWidget);
+        expect(find.text(_translations.addConfig.title), findsNothing);
+      });
+
+      testWidgets('${entry.key} shows the same message from pasted input', (
+        tester,
+      ) async {
+        await _pump(tester);
+        await tester.tap(find.byIcon(GlitchIcons.add).first);
+        await pumpFrames(tester);
+        await tester.enterText(find.byType(EditableText).first, key);
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(seconds: 1)),
+        );
+        await pumpFrames(tester);
+        await tester.tap(find.text(_translations.addConfig.submit));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(seconds: 1)),
+        );
+        await pumpFrames(tester);
+
+        expect(find.text(unsupported), findsOneWidget);
+      });
+    }
   });
 
   testWidgets('a code of a TV that receives connects in the scanner and '

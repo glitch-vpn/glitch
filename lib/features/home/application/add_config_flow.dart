@@ -875,16 +875,12 @@ class AddConfigFlow extends ChangeNotifier {
         :final blob,
         wireguardConfigName: final receivedName,
       ):
-        if (_isDeviceTransfer) {
-          link = ImportedConfigs(blob);
-          wireguardConfigName = receivedName;
-        } else {
-          link = ImportedConfigs(
-            _fingerprintPicked && details.setsFingerprint
-                ? linkWithFingerprint(server.rawLink, _chosenFingerprint)
-                : server.rawLink,
-          );
-        }
+        wireguardConfigName = receivedName;
+        link = ImportedConfigs(
+          !_isDeviceTransfer && _fingerprintPicked && details.setsFingerprint
+              ? linkWithFingerprint(server.rawLink, _chosenFingerprint)
+              : blob,
+        );
       case IncomingConfigs(:final blob):
         link = ImportedConfigs(blob);
       case IncomingSubscription(:final url, :final maskedAddress):

@@ -10,6 +10,7 @@ import '../../data/geo/geo_refresh_failure.dart';
 import '../../data/net/response_policy.dart';
 import '../../data/repositories/repository_failure.dart';
 import '../../data/repositories/store_failure.dart';
+import '../../data/sources/incoming_link.dart';
 import '../../data/sources/parse_failure.dart';
 import '../../data/sources/routing_link_import.dart';
 import '../../data/sources/routing_profile.dart';
@@ -57,6 +58,24 @@ extension ParseFailureText on ParseFailure {
     UnsupportedServer() => t.subscription.noServers.unsupportedFormat,
     MalformedLink() => t.configImport.malformedLink,
     MissingEndpoint() => t.configImport.missingEndpoint,
+  };
+}
+
+List<String> configRejectionLines(
+  List<ParseFailure> rejected,
+  Translations t,
+) => [
+  if (rejected.isNotEmpty) t.addConfig.rejected(count: rejected.length),
+  if (rejected.whereType<UnsupportedServer>().firstOrNull case final failure?)
+    failure.localized(t),
+];
+
+extension IncomingRefusedText on IncomingRefused {
+  String localized(Translations t) => switch (this) {
+    IncomingRefused(encryptedFor: final app?) => t.addConfig.appLinks(app: app),
+    IncomingRefused(:final rejected) when rejected.isNotEmpty =>
+      configRejectionLines(rejected, t).join('\n'),
+    IncomingRefused() => t.configImport.malformedLink,
   };
 }
 

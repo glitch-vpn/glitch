@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'amnezia_vpn_key.dart';
 import 'clash_document.dart';
 import 'link_parser.dart';
 import 'parse_failure.dart';
@@ -25,20 +26,27 @@ BlobParseResult parseConfigBlob(String blob, {String? wireguardConfigName}) {
 
   final servers = <ParsedServer>[];
   final failures = <ParseFailure>[];
+  final exportBudget = AmneziaExportBudget();
 
   final entries =
       wireguardConfigName != null && isRawWireguardConfig(blob)
           ? [blob]
           : splitBlobEntries(blob);
   for (final entry in entries) {
-    switch (parseLink(entry, wireguardConfigName: wireguardConfigName)) {
-      // A pasted `http(s)://host:port` alone is a subscription address.
-      case LinkParsed() when isBareHttpAddress(entry):
-        failures.add(unreadHttpEntry(entry));
-      case LinkParsed(:final server):
-        servers.add(server);
-      case LinkFailed(:final failure):
-        failures.add(failure);
+    for (final result in parseLinkEntries(
+      entry,
+      wireguardConfigName: wireguardConfigName,
+      exportBudget: exportBudget,
+    )) {
+      switch (result) {
+        // A pasted `http(s)://host:port` alone is a subscription address.
+        case LinkParsed() when isBareHttpAddress(entry):
+          failures.add(unreadHttpEntry(entry));
+        case LinkParsed(:final server):
+          servers.add(server);
+        case LinkFailed(:final failure):
+          failures.add(failure);
+      }
     }
   }
 

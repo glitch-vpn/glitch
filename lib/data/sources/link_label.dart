@@ -50,8 +50,8 @@ String _relabel(String link, String name) {
   return name.isEmpty ? head : '$head#${Uri.encodeComponent(name)}';
 }
 
-/// The schemes `parseLink` reads (`link_parser.dart`, its `switch`); a scheme
-/// added there is added here.
+/// The schemes stored links use. Imported AmneziaVPN and INCY links are
+/// stored as `awg://`.
 const _schemes = {
   'vless',
   'vmess',
