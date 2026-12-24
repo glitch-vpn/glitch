@@ -1069,6 +1069,12 @@ class _Translations$home$confirmDelete$zh extends Translations$home$confirmDelet
 	// Translations
 	@override String get providerTitle => '删除提供商？';
 	@override String get providerBody => '其服务器和路由分组也会一并删除。';
+	@override String get providerInUseBody => 'VPN 将断开连接。该提供商的服务器和规则将被删除';
+	@override String get serverInUseBody => 'VPN 将断开连接';
+	@override String get providerInUseKillSwitchBody => 'VPN 将断开连接，断网保护将阻止联网。该提供商的服务器和规则将被删除';
+	@override String get serverInUseKillSwitchBody => 'VPN 将断开连接，断网保护将阻止联网';
+	@override String get providerInUseProxyBody => '代理将断开连接。该提供商的服务器和规则将被删除';
+	@override String get serverInUseProxyBody => '代理将断开连接';
 	@override String get serverTitle => '删除服务器？';
 }
 
@@ -2717,6 +2723,12 @@ extension on TranslationsZh {
 			'home.delete' => '删除',
 			'home.confirmDelete.providerTitle' => '删除提供商？',
 			'home.confirmDelete.providerBody' => '其服务器和路由分组也会一并删除。',
+			'home.confirmDelete.providerInUseBody' => 'VPN 将断开连接。该提供商的服务器和规则将被删除',
+			'home.confirmDelete.serverInUseBody' => 'VPN 将断开连接',
+			'home.confirmDelete.providerInUseKillSwitchBody' => 'VPN 将断开连接，断网保护将阻止联网。该提供商的服务器和规则将被删除',
+			'home.confirmDelete.serverInUseKillSwitchBody' => 'VPN 将断开连接，断网保护将阻止联网',
+			'home.confirmDelete.providerInUseProxyBody' => '代理将断开连接。该提供商的服务器和规则将被删除',
+			'home.confirmDelete.serverInUseProxyBody' => '代理将断开连接',
 			'home.confirmDelete.serverTitle' => '删除服务器？',
 			'home.rename' => '重命名',
 			'home.deleteServer.message' => '服务器已删除',
@@ -3105,14 +3117,14 @@ extension on TranslationsZh {
 			'settings.autostart.description' => '随设备启动',
 			'settings.autostart.vpnAccess.title' => 'VPN 权限',
 			'settings.autostart.vpnAccess.allowed' => '已允许',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.vpnAccess.notAllowed' => '未允许',
 			'settings.autostart.batteryUsage.title' => '电池用量',
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
 			'settings.autostart.xiaomiAutostart' => '自启动',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => '无法检查',
 			'settings.autostart.on' => '开启',
 			'settings.autostart.off' => '关闭',

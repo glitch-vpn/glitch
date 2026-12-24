@@ -163,6 +163,12 @@
     "confirmDelete": {
       "providerTitle": "Удалить провайдера?",
       "providerBody": "Его серверы и группа маршрутизации тоже удаляются.",
+      "providerInUseBody": "VPN отключится. Серверы и правила провайдера будут удалены",
+      "serverInUseBody": "VPN отключится",
+      "providerInUseKillSwitchBody": "VPN отключится, Kill switch заблокирует интернет. Серверы и правила провайдера будут удалены",
+      "serverInUseKillSwitchBody": "VPN отключится, Kill switch заблокирует интернет",
+      "providerInUseProxyBody": "Прокси отключится. Серверы и правила провайдера будут удалены",
+      "serverInUseProxyBody": "Прокси отключится",
       "serverTitle": "Удалить сервер?"
     },
     "rename": "Переименовать",

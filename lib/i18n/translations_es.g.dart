@@ -1082,6 +1082,12 @@ class _Translations$home$confirmDelete$es extends Translations$home$confirmDelet
 	// Translations
 	@override String get providerTitle => '¿Eliminar proveedor?';
 	@override String get providerBody => 'Sus servidores y su grupo de enrutamiento también se eliminan.';
+	@override String get providerInUseBody => 'La VPN se desconectará. Se eliminarán los servidores y las reglas del proveedor';
+	@override String get serverInUseBody => 'La VPN se desconectará';
+	@override String get providerInUseKillSwitchBody => 'La VPN se desconectará y el kill switch bloqueará internet. Se eliminarán los servidores y las reglas del proveedor';
+	@override String get serverInUseKillSwitchBody => 'La VPN se desconectará y el kill switch bloqueará internet';
+	@override String get providerInUseProxyBody => 'El proxy se desconectará. Se eliminarán los servidores y las reglas del proveedor';
+	@override String get serverInUseProxyBody => 'El proxy se desconectará';
 	@override String get serverTitle => '¿Eliminar servidor?';
 }
 
@@ -2737,6 +2743,12 @@ extension on TranslationsEs {
 			'home.delete' => 'Eliminar',
 			'home.confirmDelete.providerTitle' => '¿Eliminar proveedor?',
 			'home.confirmDelete.providerBody' => 'Sus servidores y su grupo de enrutamiento también se eliminan.',
+			'home.confirmDelete.providerInUseBody' => 'La VPN se desconectará. Se eliminarán los servidores y las reglas del proveedor',
+			'home.confirmDelete.serverInUseBody' => 'La VPN se desconectará',
+			'home.confirmDelete.providerInUseKillSwitchBody' => 'La VPN se desconectará y el kill switch bloqueará internet. Se eliminarán los servidores y las reglas del proveedor',
+			'home.confirmDelete.serverInUseKillSwitchBody' => 'La VPN se desconectará y el kill switch bloqueará internet',
+			'home.confirmDelete.providerInUseProxyBody' => 'El proxy se desconectará. Se eliminarán los servidores y las reglas del proveedor',
+			'home.confirmDelete.serverInUseProxyBody' => 'El proxy se desconectará',
 			'home.confirmDelete.serverTitle' => '¿Eliminar servidor?',
 			'home.rename' => 'Renombrar',
 			'home.deleteServer.message' => 'Servidor eliminado',
@@ -3125,14 +3137,14 @@ extension on TranslationsEs {
 			'settings.autostart.description' => 'Se inicia con el dispositivo',
 			'settings.autostart.vpnAccess.title' => 'Acceso a VPN',
 			'settings.autostart.vpnAccess.allowed' => 'Permitido',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.vpnAccess.notAllowed' => 'No permitido',
 			'settings.autostart.batteryUsage.title' => 'Uso de batería',
 			'settings.autostart.batteryUsage.unrestricted' => 'Sin restricciones',
 			'settings.autostart.batteryUsage.optimized' => 'Optimizado',
 			'settings.autostart.batteryUsage.restricted' => 'Restringido',
 			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'No se puede comprobar',
 			'settings.autostart.on' => 'Activado',
 			'settings.autostart.off' => 'Desactivado',

@@ -563,6 +563,10 @@ components and the containers, and this file does not repeat them.
   `_landing` and `_inHeldOrder` hold for both; the tile stays raised with no ring while its menu is open or the
   focus is about to return to it (`TvShelf.liftedId`). Delete is `deleteProvider`, which answers whether the
   provider went. The ring and the open tile return to Auto, or to Add when no servers remain.
+  In every shell `deleteProvider` and `deleteServer` end the session first where it runs through what they delete,
+  and the dialog says so.
+  What is in use is read again at the press. The dialog's words differ for a proxy session and for a VPN that
+  the Windows Kill switch outlives (`SessionEnd`).
   Details is `pushTvSubscriptionDetails` (`tv_subscription_details.dart`), a screen under Home on
   `subscriptionDetailsProvider`: the lead holds the masked address and the server count with no show or copy and
   no stop, the main column Update (`refreshProvider(toastsFetchFailure: false)`; a failed one shows

@@ -155,6 +155,12 @@
     "confirmDelete": {
       "providerTitle": "Sağlayıcı silinsin mi?",
       "providerBody": "Sunucuları ve yönlendirme grubu da silinir.",
+      "providerInUseBody": "VPN bağlantısı kesilecek. Sağlayıcının sunucuları ve kuralları silinecek",
+      "serverInUseBody": "VPN bağlantısı kesilecek",
+      "providerInUseKillSwitchBody": "VPN bağlantısı kesilecek, Kill switch interneti engelleyecek. Sağlayıcının sunucuları ve kuralları silinecek",
+      "serverInUseKillSwitchBody": "VPN bağlantısı kesilecek, Kill switch interneti engelleyecek",
+      "providerInUseProxyBody": "Proxy bağlantısı kesilecek. Sağlayıcının sunucuları ve kuralları silinecek",
+      "serverInUseProxyBody": "Proxy bağlantısı kesilecek",
       "serverTitle": "Sunucu silinsin mi?"
     },
     "rename": "Yeniden adlandır",

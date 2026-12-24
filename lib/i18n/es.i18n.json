@@ -157,6 +157,12 @@
     "confirmDelete": {
       "providerTitle": "¿Eliminar proveedor?",
       "providerBody": "Sus servidores y su grupo de enrutamiento también se eliminan.",
+      "providerInUseBody": "La VPN se desconectará. Se eliminarán los servidores y las reglas del proveedor",
+      "serverInUseBody": "La VPN se desconectará",
+      "providerInUseKillSwitchBody": "La VPN se desconectará y el kill switch bloqueará internet. Se eliminarán los servidores y las reglas del proveedor",
+      "serverInUseKillSwitchBody": "La VPN se desconectará y el kill switch bloqueará internet",
+      "providerInUseProxyBody": "El proxy se desconectará. Se eliminarán los servidores y las reglas del proveedor",
+      "serverInUseProxyBody": "El proxy se desconectará",
       "serverTitle": "¿Eliminar servidor?"
     },
     "rename": "Renombrar",

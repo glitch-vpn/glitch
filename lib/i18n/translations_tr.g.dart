@@ -1069,6 +1069,12 @@ class _Translations$home$confirmDelete$tr extends Translations$home$confirmDelet
 	// Translations
 	@override String get providerTitle => 'Sağlayıcı silinsin mi?';
 	@override String get providerBody => 'Sunucuları ve yönlendirme grubu da silinir.';
+	@override String get providerInUseBody => 'VPN bağlantısı kesilecek. Sağlayıcının sunucuları ve kuralları silinecek';
+	@override String get serverInUseBody => 'VPN bağlantısı kesilecek';
+	@override String get providerInUseKillSwitchBody => 'VPN bağlantısı kesilecek, Kill switch interneti engelleyecek. Sağlayıcının sunucuları ve kuralları silinecek';
+	@override String get serverInUseKillSwitchBody => 'VPN bağlantısı kesilecek, Kill switch interneti engelleyecek';
+	@override String get providerInUseProxyBody => 'Proxy bağlantısı kesilecek. Sağlayıcının sunucuları ve kuralları silinecek';
+	@override String get serverInUseProxyBody => 'Proxy bağlantısı kesilecek';
 	@override String get serverTitle => 'Sunucu silinsin mi?';
 }
 
@@ -2718,6 +2724,12 @@ extension on TranslationsTr {
 			'home.delete' => 'Sil',
 			'home.confirmDelete.providerTitle' => 'Sağlayıcı silinsin mi?',
 			'home.confirmDelete.providerBody' => 'Sunucuları ve yönlendirme grubu da silinir.',
+			'home.confirmDelete.providerInUseBody' => 'VPN bağlantısı kesilecek. Sağlayıcının sunucuları ve kuralları silinecek',
+			'home.confirmDelete.serverInUseBody' => 'VPN bağlantısı kesilecek',
+			'home.confirmDelete.providerInUseKillSwitchBody' => 'VPN bağlantısı kesilecek, Kill switch interneti engelleyecek. Sağlayıcının sunucuları ve kuralları silinecek',
+			'home.confirmDelete.serverInUseKillSwitchBody' => 'VPN bağlantısı kesilecek, Kill switch interneti engelleyecek',
+			'home.confirmDelete.providerInUseProxyBody' => 'Proxy bağlantısı kesilecek. Sağlayıcının sunucuları ve kuralları silinecek',
+			'home.confirmDelete.serverInUseProxyBody' => 'Proxy bağlantısı kesilecek',
 			'home.confirmDelete.serverTitle' => 'Sunucu silinsin mi?',
 			'home.rename' => 'Yeniden adlandır',
 			'home.deleteServer.message' => 'Sunucu silindi',
@@ -3106,14 +3118,14 @@ extension on TranslationsTr {
 			'settings.autostart.description' => 'Cihazla birlikte başlar',
 			'settings.autostart.vpnAccess.title' => 'VPN erişimi',
 			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
 			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			'settings.autostart.on' => 'Açık',
 			'settings.autostart.off' => 'Kapalı',

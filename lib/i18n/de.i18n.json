@@ -157,6 +157,12 @@
     "confirmDelete": {
       "providerTitle": "Anbieter löschen?",
       "providerBody": "Seine Server und die Routing-Gruppe werden ebenfalls gelöscht.",
+      "providerInUseBody": "Das VPN wird getrennt. Server und Regeln des Anbieters werden gelöscht",
+      "serverInUseBody": "Das VPN wird getrennt",
+      "providerInUseKillSwitchBody": "Das VPN wird getrennt, der Kill Switch blockiert das Internet. Server und Regeln des Anbieters werden gelöscht",
+      "serverInUseKillSwitchBody": "Das VPN wird getrennt, der Kill Switch blockiert das Internet",
+      "providerInUseProxyBody": "Der Proxy wird getrennt. Server und Regeln des Anbieters werden gelöscht",
+      "serverInUseProxyBody": "Der Proxy wird getrennt",
       "serverTitle": "Server löschen?"
     },
     "rename": "Umbenennen",

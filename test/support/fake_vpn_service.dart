@@ -194,6 +194,9 @@ class FakeVpnService extends VpnService {
   Set<int> geoRuleIdsWithoutFile = const {};
   int disconnects = 0;
 
+  /// What [disconnect] throws, leaving the session up.
+  Object? disconnectFailure;
+
   /// Whether each connect was let raise the administrator prompt, in order.
   final elevationAllowed = <bool>[];
 
@@ -360,6 +363,7 @@ class FakeVpnService extends VpnService {
   Future<void> disconnect() async {
     await stopGate?.future;
     disconnects++;
+    if (disconnectFailure case final failure?) throw failure;
     if (_replace case final replace?) {
       _startAbandoned = true;
       await replace.future;

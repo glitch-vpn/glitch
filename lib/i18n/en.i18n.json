@@ -157,6 +157,12 @@
     "confirmDelete": {
       "providerTitle": "Delete provider?",
       "providerBody": "Its servers and routing group are deleted too.",
+      "providerInUseBody": "The VPN will disconnect. The provider's servers and rules will be deleted",
+      "serverInUseBody": "The VPN will disconnect",
+      "providerInUseKillSwitchBody": "The VPN will disconnect, Kill switch will block the internet. The provider's servers and rules will be deleted",
+      "serverInUseKillSwitchBody": "The VPN will disconnect, Kill switch will block the internet",
+      "providerInUseProxyBody": "The proxy will disconnect. The provider's servers and rules will be deleted",
+      "serverInUseProxyBody": "The proxy will disconnect",
       "serverTitle": "Delete server?"
     },
     "rename": "Rename",

@@ -4,7 +4,9 @@
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
@@ -12,6 +14,7 @@ import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/tv_focus.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart' show ServersCompanion;
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
@@ -19,6 +22,7 @@ import 'package:glitch/features/home/presentation/tv/tv_server_list.dart';
 import 'package:glitch/features/home/presentation/tv/tv_share_server.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../../support/fake_vpn_service.dart';
 import '../../../support/focused_menu_item.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
@@ -315,6 +319,64 @@ void main() {
       expect(find.byType(GlitchDialog), findsOneWidget);
     }
 
+    ProviderContainer containerOf(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+
+    FakeVpnService vpnOf(WidgetTester tester) =>
+        containerOf(tester).read(vpnServiceProvider) as FakeVpnService;
+
+    testWidgets('of the server in use says the VPN disconnects, and one press '
+        'disconnects and deletes', (tester) async {
+      final ownServers = await pumpTvOwnServers(tester);
+      await containerOf(tester).read(activeConnectionProvider).started([2]);
+      await openDialog(tester, 2);
+      expect(find.text(_t.home.confirmDelete.serverInUseBody), findsOneWidget);
+
+      await pressKeys(tester, [_right, _select]);
+      await pumpFrames(tester, frames: 12);
+
+      expect(vpnOf(tester).disconnects, 1);
+      expect(
+        await ownServers.store.select(ownServers.store.servers).get(),
+        hasLength(2),
+      );
+    });
+
+    testWidgets('keeps the server in use when the disconnect fails', (
+      tester,
+    ) async {
+      final ownServers = await pumpTvOwnServers(tester);
+      await containerOf(tester).read(activeConnectionProvider).started([2]);
+      vpnOf(tester).disconnectFailure = StateError('no stop');
+      await openDialog(tester, 2);
+
+      await pressKeys(tester, [_right, _select]);
+      await pumpFrames(tester, frames: 12);
+
+      expect(
+        await ownServers.store.select(ownServers.store.servers).get(),
+        hasLength(3),
+      );
+      expect(
+        find.textContaining(_t.providerGroup.serverConnected(name: 'Office')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('of a server not in use leaves the connection alone', (
+      tester,
+    ) async {
+      await pumpTvOwnServers(tester);
+      await containerOf(tester).read(activeConnectionProvider).started([1]);
+      await openDialog(tester, 2);
+      expect(find.text(_t.home.confirmDelete.serverInUseBody), findsNothing);
+
+      await pressKeys(tester, [_right, _select]);
+      await pumpFrames(tester, frames: 12);
+
+      expect(vpnOf(tester).disconnects, 0);
+    });
+
     testWidgets('asks first, with Cancel in focus, and Cancel keeps the '
         'server', (tester) async {
       final ownServers = await pumpTvOwnServers(tester);
@@ -363,6 +425,40 @@ void main() {
       await ownServers.reload(withGlitch: withGlitch);
       await pumpFrames(tester, frames: 12);
     }
+
+    testWidgets('ends a session that reached the server while it was asked', (
+      tester,
+    ) async {
+      final ownServers = await pumpTvOwnServers(tester);
+      await openDialog(tester, 2);
+      await containerOf(tester).read(activeConnectionProvider).started([2]);
+
+      await confirm(tester, ownServers);
+
+      expect(vpnOf(tester).disconnects, 1);
+      expect(
+        await ownServers.store.select(ownServers.store.servers).get(),
+        hasLength(2),
+      );
+    });
+
+    testWidgets('leaves a session that moved to another server', (
+      tester,
+    ) async {
+      final ownServers = await pumpTvOwnServers(tester);
+      await containerOf(tester).read(activeConnectionProvider).started([2]);
+      await openDialog(tester, 2);
+      final active = containerOf(tester).read(activeConnectionProvider);
+      active.ended();
+      await active.started([1]);
+      await confirm(tester, ownServers);
+
+      expect(vpnOf(tester).disconnects, 0);
+      expect(
+        await ownServers.store.select(ownServers.store.servers).get(),
+        hasLength(2),
+      );
+    });
 
     testWidgets('removes the server with no toast, the ring on the row that '
         'took its place', (tester) async {

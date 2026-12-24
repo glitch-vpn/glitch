@@ -5,6 +5,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_motion.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
@@ -13,6 +14,7 @@ import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/tv_focus.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
@@ -22,6 +24,7 @@ import 'package:glitch/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch/features/home/presentation/tv/tv_subscription_details.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../../support/fake_vpn_service.dart';
 import '../../../support/focused_menu_item.dart';
 import '../../../support/home_harness.dart';
 import '../../../support/pump_screen.dart';
@@ -240,6 +243,31 @@ void main() {
       expect(find.byType(GlitchDialog), findsNothing);
       expect(await providerCount(providers), 2);
       expect(focusedSpot(), secureNetTileSpot);
+    });
+
+    testWidgets('of the provider in use says the VPN disconnects, and one '
+        'press disconnects and deletes', (tester) async {
+      final providers = await pumpTvProviders(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await container.read(activeConnectionProvider).started([
+        exampleServers().first.id,
+      ]);
+      await openDialog(tester, exampleTileSpot);
+      expect(
+        find.text(_t.home.confirmDelete.providerInUseBody),
+        findsOneWidget,
+      );
+
+      await pressKeys(tester, [_right, _select]);
+      await pumpFrames(tester, frames: 12);
+
+      expect(
+        (container.read(vpnServiceProvider) as FakeVpnService).disconnects,
+        1,
+      );
+      expect(await providerCount(providers), 1);
     });
 
     testWidgets('Back keeps it too', (tester) async {
