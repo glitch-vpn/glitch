@@ -145,14 +145,12 @@ Object.assign(window, {
   cometStill,
 });
 
-// The kill switch holds traffic (K15, B-0186): Windows' block stands with no tunnel up, so Home says why nothing
-// reaches the internet — K9's line not connected and after an error, the K5 details' in advanced — and a refresh the user
-// asks for while not connected answers with a toast.
+// K3: Update all with one subscription offers Allow in an F8 toast.
 const WithHeldToast = ({ children }) => (
   <div style={FILL}>
     {children}
     <div style={DESKTOP_TOAST_BOX}>
-      <Toast tone={KILL_SWITCH_TOASTS.held.tone} title={KILL_SWITCH_TOASTS.held.title} />
+      <Toast title={<>{KILL_SWITCH_DOWNLOAD.ask.title}<br />{KILL_SWITCH_DOWNLOAD.ask.body}</>} action={NO_SERVERS_ACTION.allow} />
     </div>
   </div>
 );

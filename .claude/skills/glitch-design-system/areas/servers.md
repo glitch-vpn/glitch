@@ -285,8 +285,8 @@ Step rules:
     Reconnecting carry none: the loader already says traffic waits. It is a line, not a link: Connect, the screen's one action, ends it. On
     Windows the service reports the block, so the line stands whenever the switch is on and the tunnel is down, after a restart too. On Android
     it stands only after a session that saw lockdown, until the app leaves the foreground: back from the background the app cannot know whether
-    the user turned lockdown off. A refresh or a check the user asks for while not connected on Windows gets the warning toast «Kill switch is on.
-    Connect first.» (SS38); what the app does on its own waits silently. The tray's tooltip and menu carry the same line (K15's card).
+    the user turned lockdown off. Blocked subscription updates follow K3 «The kill switch holds the download» (SS38, SP39). K15's rules cover
+    other requests and the line in the tray's tooltip and menu.
 
 K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping-protocol.jsx` to `K12-servers-table.jsx`,
 `K1-window-header.jsx` to `K5-advanced-table.jsx` and `cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`):
