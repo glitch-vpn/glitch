@@ -12470,7 +12470,7 @@ class $$ProvidersTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$ProvidersTable, ConfigProvider>(table),
                           $$ProvidersTableReferences(db, table, e),
                         ),
                       )
@@ -13479,7 +13479,7 @@ class $$ServersTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$ServersTable, SavedServer>(table),
                           $$ServersTableReferences(db, table, e),
                         ),
                       )
@@ -15327,7 +15327,7 @@ class $$AppSettingsTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$AppSettingsTable, Settings>(table),
                           $$AppSettingsTableReferences(db, table, e),
                         ),
                       )
@@ -16049,7 +16049,7 @@ class $$SubscriptionsTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$SubscriptionsTable, Subscription>(table),
                           $$SubscriptionsTableReferences(db, table, e),
                         ),
                       )
@@ -16688,7 +16688,7 @@ class $$RuleGroupsTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$RuleGroupsTable, RuleGroup>(table),
                           $$RuleGroupsTableReferences(db, table, e),
                         ),
                       )
@@ -17093,7 +17093,9 @@ class $$RuleGroupScopesTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$RuleGroupScopesTable, RuleGroupScope>(
+                            table,
+                          ),
                           $$RuleGroupScopesTableReferences(db, table, e),
                         ),
                       )
@@ -17622,7 +17624,7 @@ class $$RulesTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$RulesTable, RoutingRule>(table),
                           $$RulesTableReferences(db, table, e),
                         ),
                       )
@@ -18135,7 +18137,7 @@ class $$RuleTargetsTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$RuleTargetsTable, RuleTarget>(table),
                           $$RuleTargetsTableReferences(db, table, e),
                         ),
                       )
@@ -18550,7 +18552,9 @@ class $$RuleTargetHopsTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$RuleTargetHopsTable, RuleTargetHop>(
+                            table,
+                          ),
                           $$RuleTargetHopsTableReferences(db, table, e),
                         ),
                       )
@@ -19014,7 +19018,7 @@ class $$GeoSourcesTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$GeoSourcesTable, GeoSource>(table),
                           $$GeoSourcesTableReferences(db, table, e),
                         ),
                       )
@@ -19358,7 +19362,7 @@ class $$GeoTagsTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$GeoTagsTable, GeoTag>(table),
                           $$GeoTagsTableReferences(db, table, e),
                         ),
                       )
@@ -19558,8 +19562,15 @@ class $$HotspotBlockedDevicesTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
-                          BaseReferences(db, table, e),
+                          e.readTable<
+                            $HotspotBlockedDevicesTable,
+                            HotspotBlockedDevice
+                          >(table),
+                          BaseReferences<
+                            _$AppDatabase,
+                            $HotspotBlockedDevicesTable,
+                            HotspotBlockedDevice
+                          >(db, table, e),
                         ),
                       )
                       .toList(),
@@ -20016,7 +20027,7 @@ class $$NoticesTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
+                          e.readTable<$NoticesTable, Notice>(table),
                           $$NoticesTableReferences(db, table, e),
                         ),
                       )
@@ -20272,8 +20283,14 @@ class $$AutomaticStartsTableTableManager
                   p0
                       .map(
                         (e) => (
-                          e.readTable(table),
-                          BaseReferences(db, table, e),
+                          e.readTable<$AutomaticStartsTable, AutomaticStartRow>(
+                            table,
+                          ),
+                          BaseReferences<
+                            _$AppDatabase,
+                            $AutomaticStartsTable,
+                            AutomaticStartRow
+                          >(db, table, e),
                         ),
                       )
                       .toList(),
