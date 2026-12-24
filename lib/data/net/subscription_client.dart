@@ -6,10 +6,23 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show FetchPass, FetchPassReply;
+
+import '../../core/result.dart';
+import '../../core/utils/untrusted_input.dart' show isLocalHost;
 import '../sources/payload_limit.dart';
+import '../vpn/vpn_service.dart'
+    show
+        FetchPassAddressUnusable,
+        FetchPassFailure,
+        FetchPassServiceNotRunning,
+        FetchPassUnavailable;
 import 'address_policy.dart';
+import 'fetch_leave.dart';
 import 'response_policy.dart';
 import 'routed_http_client.dart';
+import 'socks5_connector.dart' show Socks5Refused;
 import 'update_route.dart';
 import 'update_routes.dart';
 
@@ -35,12 +48,13 @@ class FetchResponse {
     this.retryAfter,
     Map<String, String>? headers,
     Uint8List? body,
-  }) : headers = headers ?? const {},
+  }) : letThroughEnd = null,
+       headers = headers ?? const {},
        body = body ?? _noBody;
 
   /// A fetch that ended without an answer names nothing, and what it would have
   /// named is judged as strictly as possible.
-  FetchResponse.failed(this.status)
+  FetchResponse.failed(this.status, {this.letThroughEnd})
     : everyHopOnUsersNetwork = false,
       anyHopHttps = true,
       etag = null,
@@ -52,6 +66,11 @@ class FetchResponse {
   static final _noBody = Uint8List(0);
 
   final FetchStatus status;
+
+  /// Set when a fetch that was let through ended for a reason of its leave. No
+  /// answer arrived, and nothing is known of the address.
+  final LetThroughEnd? letThroughEnd;
+
   final bool everyHopOnUsersNetwork;
   final bool anyHopHttps;
   final String? etag;
@@ -67,14 +86,27 @@ class FetchResponse {
 abstract interface class SubscriptionTransport {
   /// [owner] is whose servers may carry the download if the route the user chose
   /// does not connect.
+  ///
+  /// With [letThrough] the request passes the Windows kill switch, straight to
+  /// the origins it names, whatever route the user chose. It is made once and
+  /// sends no validators.
   Future<FetchResponse> get(
     Uri url, {
     required UpdateOwner owner,
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   });
 }
+
+/// [VpnService.openFetchPass].
+typedef FetchPassOpener =
+    Future<Result<FetchPass, FetchPassFailure>> Function(
+      String host,
+      int port, {
+      required bool Function() cancelled,
+    });
 
 /// The published contract fixes the request: a user agent, `Accept`, and the
 /// device identifier when the user has left it on. Nothing else — no model, no
@@ -87,7 +119,12 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     Duration stallTimeout = const Duration(seconds: 10),
     Duration totalTimeout = const Duration(minutes: 5),
     int maximumBodyBytes = maximumPayloadBytes,
-  }) : _routes = routes ?? const FixedUpdateRoute(DirectUpdates()),
+    FetchPassOpener? openFetchPass,
+    Duration refusedPassWait = const Duration(milliseconds: 300),
+  }) : _openFetchPass = openFetchPass,
+       _refusedPassWait = refusedPassWait,
+       _userAgent = clientUserAgent(version, platform: platform),
+       _routes = routes ?? const FixedUpdateRoute(DirectUpdates()),
        _stallTimeout = stallTimeout,
        _totalTimeout = totalTimeout,
        _maximumBodyBytes = maximumBodyBytes,
@@ -100,6 +137,21 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 
   final UpdateRoutes _routes;
   final RoutedHttpClient _clients;
+  final String _userAgent;
+
+  /// Null where nothing can be let past a kill switch.
+  final FetchPassOpener? _openFetchPass;
+
+  /// How long the service is given to notice that the hop before has closed its
+  /// connection, when it refuses the next one.
+  final Duration _refusedPassWait;
+
+  /// The clients of the fetches let through that are open now, one each.
+  final Set<RoutedHttpClient> _letThroughClients = {};
+
+  /// How long a pass may take to connect: the core answers the CONNECT within
+  /// 12 seconds, and TLS follows it.
+  Duration get _passTimeout => const Duration(seconds: 12) + _stallTimeout;
 
   /// A fetch that has produced nothing for this long is abandoned.
   final Duration _stallTimeout;
@@ -117,11 +169,20 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
-  }) => attemptAcross(
-    _routes.attempts(owner, url),
-    (route) =>
-        _getVia(route, url, etag: etag, lastModified: lastModified, hwid: hwid),
-  );
+    FetchLeave? letThrough,
+  }) {
+    if (letThrough != null) return _getLetThrough(url, letThrough, hwid: hwid);
+    return attemptAcross(
+      _routes.attempts(owner, url),
+      (route) => _getVia(
+        route,
+        url,
+        etag: etag,
+        lastModified: lastModified,
+        hwid: hwid,
+      ),
+    );
+  }
 
   Future<RouteAttempt<FetchResponse>> _getVia(
     UpdateRoute route,
@@ -149,9 +210,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
             .obtain(route)
             .getUrl(current)
             .timeout(_stallTimeout);
-        request
-          ..followRedirects = false
-          ..headers.set(HttpHeaders.acceptHeader, '*/*');
+        _prepare(request, hwid: hwid);
         // A redirect points at a different address, and the stored validators
         // belong to the first: a 304 to headers it never set reads as an answer.
         if (hop == 0 && etag != null) {
@@ -160,7 +219,6 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         if (hop == 0 && lastModified != null) {
           request.headers.set(HttpHeaders.ifModifiedSinceHeader, lastModified);
         }
-        if (hwid != null) request.headers.set(_hwidHeader, hwid);
 
         final response = await request.close().timeout(_stallTimeout);
         responded = true;
@@ -187,29 +245,13 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           continue;
         }
 
-        final body = await _collect(response);
-
-        final headers = <String, String>{};
-        response.headers.forEach(
-          (name, values) => headers[name.toLowerCase()] = values.join(', '),
-        );
-
         return (
-          outcome: FetchResponse(
-            status: StatusCode(response.statusCode),
+          outcome: await _read(
+            response,
             everyHopOnUsersNetwork:
                 routeAnswersFromUsersNetwork(route) &&
                 trail.everyHopOnUsersNetwork,
             anyHopHttps: trail.anyHopHttps,
-            etag: response.headers.value(HttpHeaders.etagHeader),
-            lastModified: response.headers.value(
-              HttpHeaders.lastModifiedHeader,
-            ),
-            retryAfter: _retryAfter(
-              response.headers.value(HttpHeaders.retryAfterHeader),
-            ),
-            headers: headers,
-            body: body,
           ),
           routeFailed: false,
         );
@@ -225,7 +267,213 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     }
   }
 
-  void close() => _clients.close();
+  /// Fetches [url] past the kill switch, each hop over a pass and a client of
+  /// its own: the service gives one pass at a time, and a pass is one connection
+  /// to one host. An origin [leave] does not name is not dialled.
+  Future<FetchResponse> _getLetThrough(
+    Uri url,
+    FetchLeave leave, {
+    required String? hwid,
+  }) async {
+    if (leave.isCancelled) return _ended(const BrokenOff());
+    if (!leave.spend()) return _ended(const NotLetThrough());
+    return Future.any([
+      _followLetThrough(url, leave, hwid: hwid),
+      leave.cancelled.then((_) => _ended(const BrokenOff())),
+    ]);
+  }
+
+  Future<FetchResponse> _followLetThrough(
+    Uri url,
+    FetchLeave leave, {
+    required String? hwid,
+  }) async {
+    var current = url;
+    final trail = HopTrail();
+    for (var hop = 0; ; hop++) {
+      if (!leave.allows(current)) {
+        return _ended(NeedsOrigin(FetchOrigin.of(current)));
+      }
+      if (isLocalHost(current.host)) return _unreachable();
+      trail.add(current);
+
+      var result = await _hopLetThrough(url, current, leave, trail, hwid: hwid);
+      if (result is _HopRefused && hop > 0) {
+        await Future<void>.delayed(_refusedPassWait);
+        result = await _hopLetThrough(url, current, leave, trail, hwid: hwid);
+      }
+      switch (result) {
+        case _HopAnswered(:final response):
+          return response;
+        case _HopRefused():
+          return _ended(const NotLetThrough());
+        case _HopUnserved(:final running):
+          // Past the first hop the provider was asked, and the leave is used.
+          return _ended(
+            hop == 0
+                ? NoServiceAnswer(running: running)
+                : const NotLetThrough(),
+          );
+        case _HopRedirected(:final target):
+          if (target == null || hop >= maximumRedirects) return _unreachable();
+          current = target;
+      }
+    }
+  }
+
+  Future<_LetThroughHop> _hopLetThrough(
+    Uri origin,
+    Uri address,
+    FetchLeave leave,
+    HopTrail trail, {
+    required String? hwid,
+  }) async {
+    if (leave.isCancelled) return _HopAnswered(_ended(const BrokenOff()));
+    var connected = false;
+    final client = RoutedHttpClient(
+      userAgent: _userAgent,
+      // Past the wait below, which tells a timeout from a cut connection.
+      connectionTimeout: _passTimeout + const Duration(seconds: 1),
+      onSocks5Connected: () => connected = true,
+    );
+    _letThroughClients.add(client);
+    unawaited(leave.cancelled.then((_) => client.close()));
+    try {
+      final RelayedUpdates route;
+      switch (await _passTo(address, cancelled: () => leave.isCancelled)) {
+        case Ok(:final value):
+          route = RelayedUpdates(value);
+        case Err(failure: FetchPassAddressUnusable()):
+          return _HopAnswered(_unreachable());
+        case Err(failure: FetchPassServiceNotRunning()):
+          return const _HopUnserved(running: false);
+        case Err(failure: FetchPassUnavailable()):
+          return _HopAnswered(_ended(const NotLetThrough()));
+      }
+      if (leave.isCancelled) return _HopAnswered(_ended(const BrokenOff()));
+
+      final request = await client
+          .obtain(route)
+          .getUrl(address)
+          .timeout(_passTimeout);
+      request.persistentConnection = false;
+      _prepare(request, hwid: hwid);
+      final response = await request.close().timeout(_stallTimeout);
+
+      if (isFollowedRedirect(response.statusCode)) {
+        return _HopRedirected(
+          redirectTarget(
+            origin: origin,
+            from: address,
+            location: response.headers.value(HttpHeaders.locationHeader),
+          ),
+        );
+      }
+      return _HopAnswered(
+        await _read(
+          response,
+          everyHopOnUsersNetwork: false,
+          anyHopHttps: trail.anyHopHttps,
+        ),
+      );
+    } on Object catch (error) {
+      return _letThroughFailure(error, connected: connected);
+    } finally {
+      client.close();
+      _letThroughClients.remove(client);
+    }
+  }
+
+  Future<Result<ProxyAddress, FetchPassFailure>> _passTo(
+    Uri address, {
+    required bool Function() cancelled,
+  }) async {
+    final open = _openFetchPass;
+    if (open == null) return const Err(FetchPassUnavailable());
+    return switch (await open(
+      address.host,
+      address.port,
+      cancelled: cancelled,
+    )) {
+      Ok(:final value) => switch (ProxyAddress.parse(value.address)) {
+        Ok(:final value) => Ok(value),
+        Err() => const Err(FetchPassUnavailable()),
+      },
+      Err(:final failure) => Err(failure),
+    };
+  }
+
+  /// What a hop's [error] says. Before the pass carried anything, it is the
+  /// service's reply or its absence. After, a connection that ended is all the
+  /// app sees, whoever ended it.
+  _LetThroughHop _letThroughFailure(Object error, {required bool connected}) {
+    if (!connected) {
+      final code = error is Socks5Refused ? error.code : null;
+      return switch (code == null ? null : FetchPassReply.fromCode(code)) {
+        FetchPassReply.refused => const _HopRefused(),
+        FetchPassReply.noService => const _HopUnserved(running: true),
+        FetchPassReply.ended => _HopAnswered(_ended(const BrokenOff())),
+        FetchPassReply.offline ||
+        FetchPassReply.addressRejected ||
+        FetchPassReply.unreachable => _HopAnswered(_unreachable()),
+        _ => _HopAnswered(_ended(const NotLetThrough())),
+      };
+    }
+    return _HopAnswered(switch (error) {
+      HandshakeException(message: _cutHandshake) => _ended(const BrokenOff()),
+      TimeoutException() || TlsException() || _BodyTooLarge() =>
+        FetchResponse.failed(TransportFailed(_transportFailure(error))),
+      _ => _ended(const BrokenOff()),
+    });
+  }
+
+  static FetchResponse _unreachable() =>
+      FetchResponse.failed(const TransportFailed(TransportFailure.unreachable));
+
+  static FetchResponse _ended(LetThroughEnd end) => FetchResponse.failed(
+    const TransportFailed(TransportFailure.unreachable),
+    letThroughEnd: end,
+  );
+
+  void _prepare(HttpClientRequest request, {required String? hwid}) {
+    request
+      ..followRedirects = false
+      ..headers.set(HttpHeaders.acceptHeader, '*/*');
+    if (hwid != null) request.headers.set(_hwidHeader, hwid);
+  }
+
+  Future<FetchResponse> _read(
+    HttpClientResponse response, {
+    required bool everyHopOnUsersNetwork,
+    required bool anyHopHttps,
+  }) async {
+    final body = await _collect(response);
+
+    final headers = <String, String>{};
+    response.headers.forEach(
+      (name, values) => headers[name.toLowerCase()] = values.join(', '),
+    );
+
+    return FetchResponse(
+      status: StatusCode(response.statusCode),
+      everyHopOnUsersNetwork: everyHopOnUsersNetwork,
+      anyHopHttps: anyHopHttps,
+      etag: response.headers.value(HttpHeaders.etagHeader),
+      lastModified: response.headers.value(HttpHeaders.lastModifiedHeader),
+      retryAfter: _retryAfter(
+        response.headers.value(HttpHeaders.retryAfterHeader),
+      ),
+      headers: headers,
+      body: body,
+    );
+  }
+
+  void close() {
+    _clients.close();
+    for (final client in _letThroughClients) {
+      client.close();
+    }
+  }
 
   Future<Uint8List> _collect(Stream<List<int>> body) {
     final bytes = BytesBuilder(copy: false);
@@ -287,6 +535,42 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 }
 
 const _hwidHeader = 'x-hwid';
+
+/// What `dart:io` says of a connection that closed during the TLS handshake. A
+/// refused certificate is a [HandshakeException] too, and only the message
+/// tells them apart.
+const _cutHandshake = 'Connection terminated during handshake';
+
+/// What one hop of a fetch that was let through came to.
+sealed class _LetThroughHop {
+  const _LetThroughHop();
+}
+
+final class _HopAnswered extends _LetThroughHop {
+  const _HopAnswered(this.response);
+
+  final FetchResponse response;
+}
+
+/// The address answered with a redirect to [target], null where the policy does
+/// not follow it.
+final class _HopRedirected extends _LetThroughHop {
+  const _HopRedirected(this.target);
+
+  final Uri? target;
+}
+
+/// The service gave no pass at this moment.
+final class _HopRefused extends _LetThroughHop {
+  const _HopRefused();
+}
+
+/// There was no service to give a pass: [NoServiceAnswer].
+final class _HopUnserved extends _LetThroughHop {
+  const _HopUnserved({required this.running});
+
+  final bool running;
+}
 
 /// A body that outran [HttpSubscriptionTransport._maximumBodyBytes]. It never
 /// leaves the transport: like any unfinished fetch it becomes a transient

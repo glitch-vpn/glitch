@@ -355,6 +355,10 @@ SubscriptionTransport subscriptionTransport(Ref ref) {
   final transport = HttpSubscriptionTransport(
     version: ref.watch(appVersionProvider),
     routes: ref.watch(updateRoutesProvider),
+    openFetchPass:
+        (host, port, {required cancelled}) => ref
+            .read(vpnServiceProvider)
+            .openFetchPass(host, port, cancelled: cancelled),
   );
   ref.onDispose(transport.close);
   return transport;

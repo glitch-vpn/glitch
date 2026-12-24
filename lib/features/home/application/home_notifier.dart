@@ -19,6 +19,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
+import '../../../data/net/fetch_leave.dart';
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/no_servers.dart';
 import '../../../data/net/response_policy.dart';
@@ -47,6 +48,7 @@ import '../../../i18n/translations.g.dart';
 import '../../../data/connect_cause.dart';
 import '../../../data/live_session.dart';
 import '../../../data/server_display_name.dart';
+import 'let_through_offer.dart';
 
 part 'home_notifier.g.dart';
 
@@ -144,12 +146,14 @@ final class FirstFetchLanded extends FirstFetch {
 }
 
 /// The address brought no servers; [noServers] says why. The group exists, and
-/// may hold servers an earlier fetch brought.
+/// may hold servers an earlier fetch brought. With [letThroughEnd] set, that is
+/// the reason and goes before [noServers]: the address was not heard.
 final class FirstFetchFailed extends FirstFetch {
-  const FirstFetchFailed(this.providerId, this.noServers);
+  const FirstFetchFailed(this.providerId, this.noServers, {this.letThroughEnd});
 
   final int providerId;
   final NoServers noServers;
+  final LetThroughEnd? letThroughEnd;
 }
 
 /// What a manual subscription refresh refused: each server entry that did not
@@ -158,12 +162,14 @@ final class FirstFetchFailed extends FirstFetch {
 /// crosses into the widget layer.
 ///
 /// [fetchFailed] is a fetch that did not come back with servers; it is not a
-/// refusal of an entry, so [isEmpty] ignores it.
+/// refusal of an entry, so [isEmpty] ignores it. [letThroughEnd] is set beside
+/// it when the fetch was let through and ended for a reason of its leave.
 class RefreshRefusals {
   const RefreshRefusals({
     this.refused = const [],
     this.routingRefused,
     this.fetchFailed = false,
+    this.letThroughEnd,
   });
 
   static const empty = RefreshRefusals();
@@ -171,6 +177,7 @@ class RefreshRefusals {
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? routingRefused;
   final bool fetchFailed;
+  final LetThroughEnd? letThroughEnd;
 
   bool get isEmpty => refused.isEmpty && routingRefused == null;
   bool get isNotEmpty => !isEmpty;
@@ -742,12 +749,20 @@ class HomeController extends _$HomeController {
   /// [onCreated] hears the id of a group this call created, and of no other: it
   /// is what an abandoned add deletes. [cancelled] ends the retries when the
   /// caller no longer wants the fetch.
+  ///
+  /// While the kill switch holds, nothing is stored or asked without
+  /// [letThrough]: the caller asks the person first
+  /// ([letThroughOfferedProvider]) and calls again with their leave. That fetch
+  /// is made once, and its leave cancels it.
   Future<Result<FirstFetch, RepositoryFailure>> addSubscription(
     String url, {
     void Function(int providerId)? onCreated,
     bool Function()? cancelled,
+    FetchLeave? letThrough,
   }) async {
-    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
+    if (letThrough == null && _windowsKillSwitchHolds) {
+      return const Err(KillSwitchHolding());
+    }
     final created = await ref
         .read(subscriptionRepositoryProvider)
         .createSubscription(url, onCreated: onCreated);
@@ -758,6 +773,7 @@ class HomeController extends _$HomeController {
         return _fetchAdded(
           value.providerId,
           cancelled: cancelled ?? () => false,
+          letThrough: letThrough,
         );
     }
   }
@@ -766,14 +782,18 @@ class HomeController extends _$HomeController {
   /// brought no servers, and fetches it as a new one is. Where [url] is another
   /// subscription's address already, that one is fetched and this one goes.
   /// Where the old address has brought servers meanwhile, it keeps them and
-  /// [url] is added as [addSubscription] adds it, [onCreated] included.
+  /// [url] is added as [addSubscription] adds it, [onCreated] included, as
+  /// [letThrough] is.
   Future<Result<FirstFetch, RepositoryFailure>> replaceSubscriptionLink(
     int providerId,
     String url, {
     void Function(int providerId)? onCreated,
     bool Function()? cancelled,
+    FetchLeave? letThrough,
   }) async {
-    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
+    if (letThrough == null && _windowsKillSwitchHolds) {
+      return const Err(KillSwitchHolding());
+    }
     final subscriptions = ref.read(subscriptionRepositoryProvider);
     final Subscription? stored;
     try {
@@ -810,7 +830,12 @@ class HomeController extends _$HomeController {
     if (replaced case Err(:final failure)) return Err(failure);
     if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
     if (!stillWaits) {
-      return addSubscription(url, onCreated: onCreated, cancelled: cancelled);
+      return addSubscription(
+        url,
+        onCreated: onCreated,
+        cancelled: cancelled,
+        letThrough: letThrough,
+      );
     }
     // A move that waits for an answer was the old link's.
     if (stored?.providerId != providerId) {
@@ -819,23 +844,30 @@ class HomeController extends _$HomeController {
     return _fetchAdded(
       another ? stored.providerId : providerId,
       cancelled: cancelled ?? () => false,
+      letThrough: letThrough,
     );
   }
 
   Future<Result<FirstFetch, RepositoryFailure>> _fetchAdded(
     int providerId, {
     required bool Function() cancelled,
+    required FetchLeave? letThrough,
   }) async {
     final scheduler = ref.read(refreshSchedulerProvider);
-    final refreshed = await fetchFirstTime(
-      () => scheduler.refreshNow(providerId),
-      wait: ref.read(firstFetchWaitProvider),
-      cancelled: () => !ref.mounted || cancelled(),
-    );
+    final refreshed =
+        letThrough != null
+            ? await scheduler.refreshNow(providerId, letThrough: letThrough)
+            : await fetchFirstTime(
+              () => scheduler.refreshNow(providerId),
+              wait: ref.read(firstFetchWaitProvider),
+              cancelled: () => !ref.mounted || cancelled(),
+            );
     final NoServers? noServers;
+    LetThroughEnd? letThroughEnd;
     switch (refreshed) {
       case Ok(:final value):
         noServers = value.noServers;
+        letThroughEnd = value.letThroughEnd;
       // The user stopped the add and its group is gone.
       case Err(failure: ProviderMissing()):
         noServers = null;
@@ -847,10 +879,13 @@ class HomeController extends _$HomeController {
     // after the container went away. The servers a group keeps through a fetch
     // that failed say nothing of the address just asked.
     final added =
-        ref.mounted && noServers == null
+        ref.mounted && noServers == null && letThroughEnd == null
             ? await _addedSubscription(providerId)
             : null;
-    if (added != null && added.serverCount > 0) return Ok(_landed(added));
+    if (added != null && added.serverCount > 0) {
+      // A ping would go nowhere until there is a VPN.
+      return Ok(letThrough == null ? _landed(added) : FirstFetchLanded(added));
+    }
     return Ok(
       FirstFetchFailed(
         providerId,
@@ -859,6 +894,7 @@ class HomeController extends _$HomeController {
               NoServersReason.unreachable,
               failure: FetchFailure(FetchFailureKind.other),
             ),
+        letThroughEnd: letThroughEnd,
       ),
     );
   }
@@ -986,22 +1022,31 @@ class HomeController extends _$HomeController {
   /// Answers with what the response refused. The address a relocation would
   /// move to stays off this answer: it reaches the move panel, masked until the
   /// user shows or copies it, and nowhere else.
+  ///
+  /// [letThrough] is the person's leave to pass the kill switch, as in
+  /// [addSubscription]; nothing but the subscription is fetched under it.
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
-    int providerId,
-  ) {
-    if (!_windowsKillSwitchHolds && !state.refreshing.contains(providerId)) {
+    int providerId, {
+    FetchLeave? letThrough,
+  }) {
+    if (letThrough == null &&
+        !_windowsKillSwitchHolds &&
+        !state.refreshing.contains(providerId)) {
       _fetchAwaitedGeoFiles({providerId});
     }
-    return _refreshSubscription(providerId);
+    return _refreshSubscription(providerId, letThrough: letThrough);
   }
 
   Future<Result<RefreshRefusals, RepositoryFailure>> _refreshSubscription(
-    int providerId,
-  ) async {
-    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
+    int providerId, {
+    FetchLeave? letThrough,
+  }) async {
+    if (letThrough == null && _windowsKillSwitchHolds) {
+      return const Err(KillSwitchHolding());
+    }
     // A second tap while the first fetch is open would dial the provider again
     // and stack a second toast over the first one's.
-    if (state.refreshing.contains(providerId)) {
+    if (letThrough == null && state.refreshing.contains(providerId)) {
       return const Ok(RefreshRefusals.empty);
     }
 
@@ -1009,13 +1054,14 @@ class HomeController extends _$HomeController {
     try {
       final refreshed = await ref
           .read(refreshSchedulerProvider)
-          .refreshNow(providerId);
+          .refreshNow(providerId, letThrough: letThrough);
       return switch (refreshed) {
         Ok(:final value) => Ok(
           RefreshRefusals(
             refused: value.refused,
             routingRefused: value.routingRefused,
             fetchFailed: value.failure != null,
+            letThroughEnd: value.letThroughEnd,
           ),
         ),
         Err(:final failure) => Err(failure),

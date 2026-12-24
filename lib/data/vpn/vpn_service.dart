@@ -1098,10 +1098,7 @@ class VpnService {
       if (presence != WindowsServicePresence.absent) {
         elevationAllowed = false;
         if (allowElevation) {
-          final running = await presenceSource.ensureRunning().timeout(
-            _serviceStartTimeout,
-            onTimeout: () => false,
-          );
+          final running = await _startService(presenceSource);
           if (abandoned() case final failure?) return failure;
           if (!running) return const Err(ServiceNotRunning());
         }
@@ -1364,6 +1361,11 @@ class VpnService {
     return !await isAdministrator();
   }
 
+  /// Whether [service] runs once a stopped one has been given time to start.
+  Future<bool> _startService(WindowsServicePresenceSource service) => service
+      .ensureRunning()
+      .timeout(_serviceStartTimeout, onTimeout: () => false);
+
   Future<WindowsServicePresence> _readServicePresence(
     WindowsServicePresenceSource source,
   ) => source.read().timeout(
@@ -1512,6 +1514,70 @@ class VpnService {
       };
     }
   }
+
+  /// Whether this core can ask the Windows service for a connection past the
+  /// kill switch. An installed service older than the core says so only when it
+  /// is asked.
+  Future<bool> fetchPassSupported() => GlitchVpnCore.fetchPassSupported();
+
+  /// Opens a loopback SOCKS5 listener for one connection to [host] and [port]
+  /// past the Windows kill switch. Whether the service allows it is the reply to
+  /// the CONNECT ([FetchPassReply]). Closing that connection ends the pass.
+  ///
+  /// An installed copy starts a stopped service for it, as [connect] does. Once
+  /// it is [cancelled] nothing more is started or opened.
+  Future<Result<FetchPass, FetchPassFailure>> openFetchPass(
+    String host,
+    int port, {
+    required bool Function() cancelled,
+  }) async {
+    final opened = await _openFetchPass(host, port);
+    final service = _installedServicePresence;
+    if (opened is! Err<FetchPass, FetchPassFailure> ||
+        opened.failure is! FetchPassServiceNotRunning ||
+        service == null ||
+        cancelled()) {
+      return opened;
+    }
+    if (!await _startService(service) || cancelled()) return opened;
+    return _openFetchPass(host, port);
+  }
+
+  Future<Result<FetchPass, FetchPassFailure>> _openFetchPass(
+    String host,
+    int port,
+  ) async {
+    try {
+      return Ok(await GlitchVpnCore.openFetchPass(host, port));
+    } on PlatformException catch (error) {
+      return switch (error.code) {
+        'FETCH_PASS_BAD_REQUEST' => const Err(FetchPassAddressUnusable()),
+        'FETCH_PASS_NO_SERVICE' => const Err(FetchPassServiceNotRunning()),
+        'FETCH_PASS_UNSUPPORTED' ||
+        'FETCH_PASS_FAILED' => const Err(FetchPassUnavailable()),
+        _ => throw error,
+      };
+    }
+  }
+}
+
+sealed class FetchPassFailure {
+  const FetchPassFailure();
+}
+
+/// The core opens no passes, or could not open this one.
+final class FetchPassUnavailable extends FetchPassFailure {
+  const FetchPassUnavailable();
+}
+
+/// The Windows service is not running, and did not start when it was asked to.
+final class FetchPassServiceNotRunning extends FetchPassFailure {
+  const FetchPassServiceNotRunning();
+}
+
+/// The core cannot take the host or the port.
+final class FetchPassAddressUnusable extends FetchPassFailure {
+  const FetchPassAddressUnusable();
 }
 
 /// The core refused the whole ping run, so no server has a fresh latency.

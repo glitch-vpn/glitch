@@ -12,9 +12,11 @@ import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_transport.dart';
@@ -231,6 +233,67 @@ void main() {
         expect(update.checks, 2);
       },
     );
+
+    test('a link that is back in the same session brings what a let-through '
+        'download left', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      const url = 'https://panel.example.com/sub';
+      final providerId =
+          valueOf(
+            await SubscriptionRepository(db).createSubscription(url),
+          ).providerId;
+      final vpn = FakeVpnService();
+      addTearDown(vpn.blockReports.close);
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      final container = makeContainer(
+        db,
+        overrides: [
+          geoGroupFetcherProvider.overrideWithValue(_NoGeoFiles()),
+          subscriptionTransportProvider.overrideWithValue(transport),
+          vpnServiceProvider.overrideWithValue(vpn),
+          windowsServicePresenceProvider.overrideWithValue(
+            const FakeWindowsServicePresence(WindowsServicePresence.running),
+          ),
+          appUpdateProvider.overrideWith(_RecordingUpdate.new),
+        ],
+      );
+      Future<void> linkReads(bool up) async {
+        vpn.emitStats(VpnStats.now(0, 0, 0, linkUp: up));
+        await container.pump();
+        await pumpEventQueue();
+      }
+
+      container.listen(refreshLifecycleProvider, (_, _) {});
+      vpn.reportBlock(on: true);
+      vpn.emit(VpnStatus.connected);
+      await container.pump();
+      await pumpEventQueue();
+      await linkReads(true);
+      await linkReads(false);
+      expect(transport.calls, hasLength(1));
+
+      await container
+          .read(refreshSchedulerProvider)
+          .refreshNow(
+            providerId,
+            letThrough: FetchLeave({letThroughOriginOf(url)!}),
+          );
+      await linkReads(false);
+      expect(transport.calls, hasLength(2));
+
+      await linkReads(true);
+      expect(transport.calls, hasLength(3));
+      expect(transport.calls.last.letThrough, isNull);
+
+      await linkReads(false);
+      await linkReads(true);
+      expect(transport.calls, hasLength(3));
+    });
 
     test('a resume with the sweep running tries a subscription with no servers '
         'again', () async {

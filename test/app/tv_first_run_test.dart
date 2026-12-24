@@ -11,6 +11,7 @@ import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/l10n/provider_name.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -66,8 +67,9 @@ class _Controller extends RecordingAddController {
 
   @override
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
-    int providerId,
-  ) async {
+    int providerId, {
+    FetchLeave? letThrough,
+  }) async {
     updated.add(providerId);
     if (gate case final held?) await held.future;
     onUpdate?.call();
