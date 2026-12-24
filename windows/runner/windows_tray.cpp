@@ -403,7 +403,9 @@ bool WindowsTray::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
         channel_.InvokeMethod("noticeConnect", nullptr);
         break;
       }
-      [[fallthrough]];
+      SendMessageW(window_, kGlitchVpnRestoreMessage, 0, 0);
+      channel_.InvokeMethod("noticeOpened", nullptr);
+      break;
     case NIN_SELECT:
     case NIN_KEYSELECT:
       SendMessageW(window_, kGlitchVpnRestoreMessage, 0, 0);
