@@ -722,7 +722,7 @@ They are not synonyms, and this is the commonest place to get it wrong.
   included; `RoutingRulesService.packagesSentThroughTunnel` names them), and only when a rule sends an app
   through the tunnel (`RoutingRulesService.installedAppsNeed`). When that read fails, no whitelist app is taken and
   the fallback applies, except that a `direct-all` connect with the user's own `app → proxy` rule is refused
-  (`TunnelSetupFailed`, as an unbuildable geo set with a user's block or proxy rule is).
+  (`TunnelSetupFailed`, as an unbuildable geo set with a user's block, proxy or route rule is).
   A `bypass` list is `app → direct` rules in the provider's group: it takes apps out of the
   tunnel in `proxy-all` and is a no-op in `direct-all`, like any `app → direct` rule.
   A proxy session has no VPN interface to apply these rules. The routing report marks them
@@ -990,7 +990,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   interior `!`.
 - **A skipped geo file leaves its group's rules out.** A file that is not fetched or whose bytes are
   gone is skipped and named on `GeoAssets.unreadable`; the rules of the groups naming it go and the
-  shell is warned. `buildAssets` fails instead when the user's own `block` or `proxy` rule names a tag from it,
+  shell is warned. `buildAssets` fails instead when the user's own `block`, `proxy` or `route` rule names a tag from it,
   since a user's rule never resolves against another file, and the connect is refused as above; a
   user's `direct` rule is left out with the rest of its file's.
 - **On Windows the service reads the folder as LocalSystem, and only reads it.** It copies
@@ -1053,7 +1053,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   A group naming no address reads the default group's while that one is on, else the built-in one, and that address is settled too.
   A source whose bytes are gone from the cache is forgotten where it is met (`GeoPipeline.heldSource`: a settle, a tick, a
   connect), so its rules wait for the file and it is fetched again.
-  A code still waiting at connect counts as a file without the tag: a user's `block` or `proxy` rule on it
+  A code still waiting at connect counts as a file without the tag: a user's `block`, `proxy` or `route` rule on it
   refuses the connect (`GeoTagWaiting`), a `direct` or provider rule is left out and named in
   `ruleSupport` (`GeoFileSlice.waiting`), and the shell is warned.
 - **A failure names its source, never its address**: `GeoPipelineFailure` carries the source id, since

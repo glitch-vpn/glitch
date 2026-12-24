@@ -180,7 +180,8 @@ Stream<GeoFileWaits> watchGeoFileWaits(
 });
 
 /// Whether a connect is refused while [rule] of [group] has no geo file: a
-/// `block` or `proxy` rule of the user's own would leave traffic unguarded.
+/// `block`, `proxy` or `route` rule of the user's own would leave traffic
+/// unguarded.
 bool connectNeedsGeoFile(RuleGroup group, RoutingRule rule) =>
     group.providerId == null && rule.outcome != RuleOutcome.direct;
 

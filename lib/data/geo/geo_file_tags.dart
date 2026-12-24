@@ -4,8 +4,8 @@
 
 /// One geo file a session reads and the tags the session takes from it.
 ///
-/// [userMustHoldTags] are the ones of [tags] named by a user's `block` or
-/// `proxy` rule: when their file cannot be read the build fails.
+/// [userMustHoldTags] are the ones of [tags] named by a user's `block`, `proxy`
+/// or `route` rule: when their file cannot be read the build fails.
 class GeoFileTags {
   const GeoFileTags({
     required this.url,

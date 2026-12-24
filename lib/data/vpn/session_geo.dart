@@ -30,8 +30,9 @@ class SessionGeo {
   /// when it did, or was not asked.
   final GeoPipelineFailure? failure;
 
-  /// A user's `block` or `proxy` rule without its file would leave traffic
-  /// unguarded, so a failed build refuses the connect when one needs the file.
+  /// A user's `block`, `proxy` or `route` rule without its file would leave
+  /// traffic unguarded, so a failed build refuses the connect when one needs
+  /// the file.
   bool get refusesConnect =>
       failure != null &&
       [
