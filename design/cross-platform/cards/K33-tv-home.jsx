@@ -21,7 +21,7 @@ const TV_HERO = {
 
 // `killSwitch`: the kill switch holds traffic (K15, B-0186): not connected or after an error its line takes the
 // empty traffic line. `mode` proxy (K15), a tablet's alone, since the TV has the VPN alone: K9's words, the proxy's
-// address in the state's place.
+// address in the state's place. `hero.balancing`: Auto before the core names a node, a name with no flag.
 function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD, run = null, mark = false, killSwitch = false, mode = 'vpn' }) {
   const tone = state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)';
   return (
@@ -31,7 +31,7 @@ function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = T
         {hero.timer && <span style={{ ...T.codeS, color: hero.held ? 'var(--muted-fg)' : 'var(--accent-green-fg)' }}>{hero.timer}</span>}
       </span>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%', minWidth: 0 }}>
-        <Flag code={hero.flag} width={24} />
+        {!hero.balancing && <Flag code={hero.flag} width={24} />}
         {run ? (
           <TvMarquee text={hero.name} run={run} mark={mark} textStyle={T.headline} style={{ flex: '0 1 auto', minWidth: 0 }} />
         ) : (

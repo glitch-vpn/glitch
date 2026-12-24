@@ -1,4 +1,4 @@
-// Area: servers | SM64–SM67, SM73–SM75, SS49, SS50, SS55, SP35, SP36, LM32–LM35, LS15, LS16, TB47–TB49, TV184–TV186 · Home while a
+// Area: servers | SM64–SM67, SM73–SM78, SS49, SS50, SS55, SS56, SP35, SP36, LM32–LM35, LM40–LM43, LS15, LS16, LS20, LS21, TB47–TB51, TV184–TV188 · Home while a
 // provider's geo files are still coming, in the provider's own line (K4 «Geo files of the provider», #1012): coming, not here, and
 // the toast once the files are there over a session begun without them.
 
@@ -49,6 +49,44 @@ const GeoTv = ({ geoFiles, connected, focus, poolFocus, toast = false }) => (
   </TvHome>
 );
 
+// Auto across every provider with one provider, the choice of a person who has added one subscription, before the core names a
+// node; and Frankfurt 1 of Example VPN picked from Favourites. Neither head has a provider, so the note leads with its name.
+const ONE_PROVIDER = TV_TILES.filter((t) => ['auto', 'Example VPN'].includes(t.id));
+const AUTO_CHOICE = { title: 'Auto', balancing: true, auto: true, provider: 'All providers', ping: 87 };
+const AUTO_HERO = { name: 'Auto', balancing: true, provider: 'All providers', auto: true };
+const PICKED = 'Frankfurt 1';
+const PICKED_HERO = { name: PICKED, flag: 'de', auto: false };
+// The longest of the six locales.
+const GERMAN_NOTE = { files: 'Geo-Dateien', failed: 'Noch nicht heruntergeladen' };
+
+const AutoFacts = (props) => <PoolFacts count="30 servers" {...props} />;
+const FavouriteFacts = (props) => <PoolFacts count="4 servers" {...props} />;
+
+const FavouriteRows = () => (
+  <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
+    {TV_FAVOURITES.map((s) => <TvServerRow key={s.name} {...s} selected={s.name === PICKED} connected={s.name === PICKED} />)}
+  </div>
+);
+
+const PhonePool = ({ head, search, ping, selected = false, children }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    {head}
+    {search}
+    <TvAutoRow selected={selected} ping={ping} />
+    {children}
+  </div>
+);
+
+const PhoneAuto = (facts) => (
+  <PhonePool head={<TvPaneHead name={<ProviderPickName name="Auto" />} update="Update all" facts={<AutoFacts {...facts} />} />} search={<Field type="search" placeholder="Search all servers" />} selected />
+);
+
+const PhoneFavourites = (facts) => (
+  <PhonePool head={<TvPaneHead name={<ProviderPickName name="Favourites" />} update={null} facts={<FavouriteFacts refresh {...facts} />} />} search={<ProviderSearch provider="Favourites" />} ping={61}>
+    <FavouriteRows />
+  </PhonePool>
+);
+
 Object.assign(XP.screens, {
   SM64: () => <GeoPhone geoFiles="coming" />,
   SM65: () => <GeoPhone state="connected" geoFiles="coming" />,
@@ -70,6 +108,71 @@ Object.assign(XP.screens, {
   SM75: () => <SmallPhone><GeoPhone geoFiles="failed" geoFit="lines" /></SmallPhone>,
   LM34: () => <PlayHomePhone width={360} state="connected" connected="Amsterdam 1" geoFiles="failed" geoFit="figures" />,
   LM35: () => <SmallPhone><PlayHomePhone width={320} narrow geoFiles="failed" geoFit="note" /></SmallPhone>,
+
+  // Auto with one provider, and a server from Favourites.
+  SM76: () => <GeoPhone choice={AUTO_CHOICE} statusBar={false} geoNote={<GeoFilesNote name="Example VPN" />} />,
+  SM77: () => <GeoPhone choice={AUTO_CHOICE} statusBar={false} geoNote={<GeoFilesNote name="Example VPN" state="failed" refresh words={GERMAN_NOTE} />} />,
+  SM78: () => <SmallPhone><GeoPhone choice={AUTO_CHOICE} statusBar={false} geoFit="lines" geoNote={<GeoFilesNote name="Example VPN" state="failed" refresh wraps />} /></SmallPhone>,
+  SS56: () => <GeoWindow selection={AUTO_CHOICE} geoFiles="coming" />,
+  LM40: () => <PlayHomePhone balancing="Auto" page={<PhoneAuto geoFiles="coming" />} />,
+  LM41: () => <PlayHomePhone state="connected" connected={PICKED} flag="de" page={<PhoneFavourites geoFiles="failed" alone />} />,
+  LM42: () => <PlayHomePhone width={360} state="connected" connected={PICKED} flag="de" page={<PhoneFavourites geoFiles="failed" alone words={GERMAN_NOTE} />} />,
+  LM43: () => <SmallPhone><PlayHomePhone width={320} narrow balancing="Auto" page={<PhoneAuto geoFiles="failed" alone />} /></SmallPhone>,
+  LS20: () => (
+    <PlayHomeDesktop
+      balancing="Auto"
+      provider="auto"
+      tiles={ONE_PROVIDER}
+      allowance={WINDOW_USE}
+      page={(
+        <>
+          <TvPaneHead name="Auto" facts={<AutoFacts geoFiles="coming" />} />
+          <TvListArea columns={false} auto={{ selected: true }} actions={{ update: 'Update all', ping: true }} end />
+        </>
+      )}
+    />
+  ),
+  LS21: () => (
+    <PlayHomeDesktop
+      state="connected"
+      connected={PICKED}
+      flag="de"
+      provider="favourites"
+      allowance={WINDOW_USE}
+      page={(
+        <>
+          <TvPaneHead name="Favourites" facts={<FavouriteFacts geoFiles="failed" refresh />} />
+          <TvListArea columns={false} auto={{ selected: false, ping: 61 }} actions={{ ping: true }} end>
+            <FavouriteRows />
+          </TvListArea>
+        </>
+      )}
+    />
+  ),
+  TB50: () => (
+    <TabletHome open="auto" selected="auto" tiles={ONE_PROVIDER} choice={AUTO_HERO}>
+      <TvPaneHead name="Auto" update="Update all" facts={<AutoFacts geoFiles="coming" />} />
+      <Field type="search" placeholder="Search all servers" />
+      <TvListArea columns={false} auto={{ selected: true }} end />
+    </TabletHome>
+  ),
+  TB51: () => (
+    <TabletHome state="connected" open="favourites" selected="favourites" choice={PICKED_HERO}>
+      <TvPaneHead name="Favourites" update={null} facts={<FavouriteFacts geoFiles="failed" refresh />} />
+      <ProviderSearch provider="Favourites" />
+      <TvListArea columns={false} auto={{ selected: false, ping: 61 }}><FavouriteRows /></TvListArea>
+    </TabletHome>
+  ),
+  TV187: () => (
+    <TvHome focus="mascot" open="auto" selected="auto" tiles={ONE_PROVIDER} choice={AUTO_HERO}>
+      <TvPoolPane name="Auto" update="Update all" columns={false} auto={{ selected: true }} facts={<AutoFacts geoFiles="coming" />} end />
+    </TvHome>
+  ),
+  TV188: () => (
+    <TvHome state="connected" focus="mascot" open="favourites" selected="favourites" choice={PICKED_HERO}>
+      <TvPoolPane name="Favourites" update={null} columns={false} auto={{ selected: false, ping: 61 }} facts={<FavouriteFacts geoFiles="failed" />}><FavouriteRows /></TvPoolPane>
+    </TvHome>
+  ),
 
   TB47: () => <GeoTablet geoFiles="coming" />,
   TB48: () => <GeoTablet connected="Amsterdam 1" geoFiles="failed" />,
