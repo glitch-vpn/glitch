@@ -173,9 +173,11 @@ void main() {
   });
 
   group('a server a profile named', () {
-    test('that one server answers to is that server, not a group', () {
+    test('that one server answers to is that server, not a group, until the '
+        'core\'s places for servers are taken', () {
+      const overCap = VpnRouteTargets.maxServers + 1;
       final servers = [
-        for (var id = 1; id <= 20; id++) savedServer(id, 'n$id'),
+        for (var id = 1; id <= overCap; id++) savedServer(id, 'n$id'),
       ];
       final routes = resolveRoutes(
         groups: [
@@ -198,9 +200,10 @@ void main() {
 
       expect(routes.targets.groups, isEmpty);
       expect(routes.targetOfRule, {
-        for (final server in servers) server.id: 's${server.id}',
+        for (final server in servers.take(VpnRouteTargets.maxServers))
+          server.id: 's${server.id}',
       });
-      expect(routes.faultOfRule, isEmpty);
+      expect(routes.faultOfRule, {overCap: RouteFault.notCarried});
       expect(routes.targets.validationError(), isNull);
     });
 
