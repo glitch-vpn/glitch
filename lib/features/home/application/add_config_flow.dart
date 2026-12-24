@@ -149,6 +149,7 @@ class AddConfigFlow extends ChangeNotifier {
     String? incomingServersText,
     IncomingConfig? incoming,
     this.onRoutingProfile,
+    this.masksAddress = false,
     QrScanner? scanner,
     QrScanHost? scanHost,
     ConfigSenderOpener? openSender,
@@ -179,6 +180,10 @@ class AddConfigFlow extends ChangeNotifier {
   /// which is not something this stepper adds: it belongs to the routing
   /// import.
   final void Function(String profileJson)? onRoutingProfile;
+
+  /// Whether a link the person typed is masked in the field once it is asked
+  /// for: a television shows it to the whole room.
+  final bool masksAddress;
 
   IncomingConfig? _incoming;
   bool _isDeviceTransfer = false;
@@ -236,7 +241,7 @@ class AddConfigFlow extends ChangeNotifier {
   bool _leftForPage = false;
   final Set<String> _unopenedPages = {};
 
-  /// The field shows a link from outside with its token hidden.
+  /// The field shows the link with its token hidden.
   bool _addressMasked = false;
 
   /// The subscription this stepper stored itself, the only one it may give
@@ -856,8 +861,7 @@ class AddConfigFlow extends ChangeNotifier {
         link = ImportedSubscription(url);
         _incoming = null;
         _link = link;
-        _addressMasked = true;
-        _setFieldText(maskedAddress);
+        _maskField(maskedAddress);
       case null:
         final pressed = input.text;
         link = await _readLink(pressed);
@@ -868,6 +872,14 @@ class AddConfigFlow extends ChangeNotifier {
           _setFieldText(pressed);
         }
         _apply(link);
+    }
+
+    if (link case ImportedSubscription(
+      :final url,
+    ) when masksAddress && !_addressMasked) {
+      if (Uri.tryParse(url.trim()) case final address?) {
+        _maskField(maskedAddressOf(address));
+      }
     }
 
     switch (link) {
@@ -1014,6 +1026,11 @@ class AddConfigFlow extends ChangeNotifier {
     if (!linkIsStored || step != AddConfigStep.noServers) return;
     _added = added;
     notifyListeners();
+  }
+
+  void _maskField(String maskedAddress) {
+    _addressMasked = true;
+    _setFieldText(maskedAddress);
   }
 
   /// Writes [text] into the field without reading it as typed or pasted.

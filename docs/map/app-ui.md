@@ -494,8 +494,11 @@ components and the containers, and this file does not repeat them.
   read it has before it puts the text back. TV21's config text is `AddConfigField` given a
   `RemoteControls`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
   false`, `fillSheet` so Add stands at the foot of K7's height) and `AddConfigStepperActions`, whose buttons the
-  screen gives the same `TvRemoteControls`, which draws each as a `TvFocusBox`: the fetching button stays a stop, and a failed fetch starts
-  on Keep, never on Delete. Two steps are their own `TvScreen` with their one action in the band, holding the opening
+  screen gives the same `TvRemoteControls`, which draws each as a `TvFocusBox`: the fetching button stays a stop. Step 3.1 (TV189, TV190) starts
+  on Try again, its one step for every reason, since a television has neither a browser nor a clipboard: the provider's support address stands
+  as text under its words (`supportAddressFor`), and a link in those words opens as K48's code. The link is masked in the field from the moment it is asked for
+  (`AddConfigFlow.masksAddress`), and `AddConfigTriesFollower` shows what the app's own tries come to, as on the phone. A pair side by side
+  (`TvSideways`) is one stop for ↑ and ↓, which land on its main answer. Two steps are their own `TvScreen` with their one action in the band, holding the opening
   focus (`_bandAction`). Step 4 (TV84), titled K7's «Subscription added», is `TvAddedSubscriptionDetails`: two columns like TV63, `lead` K7's `AddedSummary` and
   the masked address, `main` TV63's blocks (Update, Interval and the two reading stops), Done at the band's right end and
   ↓ from it walking the blocks. The details are read on their own and may arrive after the step is drawn, a loader
@@ -1954,7 +1957,9 @@ marks when a provider's import or several servers arrive from outside; a link th
 - The television's first run ends with the first server (TV177, TV178): `TvFirstRunAdd` marks it done once a server is
   in and its own route is the one shown, so TV84 stays up until Done, whichever screen brought the server, and a launch
   with a server in shows no step. It announces the arrival (`firstServerArrivalProvider`), which Home takes once to
-  open that server's group. A subscription with no servers stands as the screen's `head` with Update (TV180). While no
+  open that server's group. A subscription with no servers stands as the screen's `head` with its reason, Delete and Update (TV194), the focus on
+  Update; a try of the app's own looks as Update does, and the servers it brings end the first run at once. After Delete the focus is on
+  the next row's Update, or on «Other ways». While no
   server is in, the adding screens' way back reads Add servers (`firstRunAwaitsServerProvider`).
 
 ### Its tests

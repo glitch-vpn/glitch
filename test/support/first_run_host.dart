@@ -28,6 +28,7 @@ import 'fake_os_link_source.dart';
 import 'fake_vpn_service.dart';
 import 'fixtures.dart';
 import 'home_harness.dart';
+import 'no_servers_store.dart';
 import 'pump_screen.dart';
 
 /// What the app shows once the first run is done.
@@ -106,6 +107,7 @@ Future<FirstRunSettings> pumpFirstRun(
   Stream<List<ProviderWithServers>>? groupsStream,
 
   Map<int, SubscriptionWithProvider> subscriptions = const {},
+  NoServersStore? noServersStore,
 
   /// What stands behind the gate once it is open.
   Widget home = const SizedBox(key: homeReached),
@@ -152,6 +154,7 @@ Future<FirstRunSettings> pumpFirstRun(
         groups: groups,
         groupsStream: groupsStream,
         subscriptions: subscriptions,
+        noServersStore: noServersStore,
         preferencesStream:
             loaded ? settings.preferencesStream : const Stream.empty(),
       ),

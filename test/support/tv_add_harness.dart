@@ -29,6 +29,7 @@ import 'package:glitch/features/home/presentation/tv/tv_add_config.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import 'fake_listening_link.dart';
+import 'no_servers_store.dart';
 import 'fake_vpn_service.dart';
 import 'fixtures.dart';
 import 'home_harness.dart';
@@ -192,6 +193,9 @@ Future<void> pumpTvAdd(
   ValueNotifier<SubscriptionDetails?>? lateDetails,
   IncomingImport? incoming,
   AppLocale locale = AppLocale.en,
+
+  /// The subscription as its tries leave it, where a test follows them.
+  NoServersStore? store,
 }) async {
   RecordingAddController.stored.clear();
   RecordingAddController.storedWireguardNames.clear();
@@ -230,6 +234,7 @@ Future<void> pumpTvAdd(
       ...homeOverrides(
         vpn: FakeVpnService(),
         preferences: preferences(firstRunDone: true),
+        noServersStore: store,
       ),
       if (lateDetails == null)
         detailsOverride(spellboxDetails(providerId: 7))

@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
-import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
@@ -24,6 +23,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import '../support/first_run_host.dart';
 import '../support/fixtures.dart';
 import '../support/golden_frames.dart';
+import '../support/no_servers_store.dart';
 import '../support/pump_screen.dart';
 import '../support/fake_listening_link.dart';
 import '../support/subscription_details_fixture.dart';
@@ -34,8 +34,8 @@ import '../support/tv_harness.dart';
 // Add servers with nothing added and with Example VPN added, Home style, Settings
 // mode, and the steps after a provider's import link on the phone (OM1 to OM5);
 // the same steps on the desktop (OS1 to OS3) and the tablet (OB1, OB2); the
-// television's one step (TV128) and what follows its first add (TV176 to
-// TV180). A golden cannot see a tap or the crossfade
+// television's one step (TV128), what follows its first add (TV176 to TV178)
+// and a subscription with no servers (TV194). A golden cannot see a tap or the crossfade
 // between steps, which the widget tests of the first run drive.
 
 final _labels = AppLocale.en.translations;
@@ -90,6 +90,9 @@ void _tvFrames(
 
   /// The choice in force once a server is in, which the app settles on.
   ServerSelection? selection,
+
+  /// The subscription with no servers and its reason.
+  NoServersStore Function()? noServersStore,
 }) => goldenFrames(
   file: 'first_run',
   name: name,
@@ -117,6 +120,7 @@ void _tvFrames(
           lastSuccessAt: tvMoment,
         ),
       },
+      noServersStore: noServersStore?.call(),
       home: const HomeShell(animate: false),
       overrides: [
         statusBarMomentProvider.overrideWithValue(tvMoment),
@@ -282,36 +286,10 @@ void main() {
     selection: const SelectedAllProviders(),
   );
 
-  // TV179: the first fetch failed, Try again holding the ring.
-  // Design golden: TV179 goldens/first_run_tv179
-  _tvFrames('tv179', 'television, the first fetch failed', (
-    tester,
-    groups,
-    receiver,
-  ) async {
-    await sendFromPhone(tester, receiver, tvAddedLink);
-    await pressKeys(tester, [LogicalKeyboardKey.select]);
-    RecordingAddController.firstFetch.complete(
-      const Ok(
-        FirstFetchFailed(
-          7,
-          NoServers(
-            NoServersReason.providerDown,
-            failure: FetchFailure(
-              FetchFailureKind.serverUnavailable,
-              status: 503,
-            ),
-          ),
-        ),
-      ),
-    );
-    await settleTv(tester);
-  });
-
-  // TV180: a subscription kept with no servers, over the step.
-  // Design golden: TV180 goldens/first_run_tv180
+  // TV194: a subscription with no servers over the step, and why.
+  // Design golden: TV194 goldens/first_run_tv194
   _tvFrames(
-    'tv180',
+    'tv194',
     'television, a subscription with no servers',
     (tester, groups, receiver) async {},
     groups: [
@@ -320,5 +298,16 @@ void main() {
         servers: const [],
       ),
     ],
+    noServersStore:
+        () => NoServersStore(
+          subscriptionWithProvider(
+            providerId: 7,
+            providerName: 'spellbox.io',
+            noServers: const NoServers(
+              NoServersReason.unreachable,
+              failure: FetchFailure(FetchFailureKind.timeout),
+            ),
+          ),
+        ),
   );
 }
