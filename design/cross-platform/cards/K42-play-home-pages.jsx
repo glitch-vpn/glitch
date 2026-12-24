@@ -48,8 +48,10 @@ function PlayList({ width, selected, connected, switching = null, rows = {}, bus
 // 'none', nothing found). `playPressed` is a finger on Play. While `state` is switching (K9) the status names
 // `selected` and the list keeps `connected` on the last confirmed server. `killSwitch`, on every shell: the kill switch holds
 // traffic, and the status block says it (K15). `page` takes the open provider's place in the page: Auto's or Favourites' head and
-// rows. `balancing`: the status names the pool.
-function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn', wraps = false, killSwitch = false, geoFiles, geoFit, page, balancing, flag }) {
+// rows. `balancing`: the status names the pool. `waiting`, with `empty`: a subscription is in and has no servers: `page` is its head
+// and `waiting` K3's state in the list's place; on the desktop too. A `narrow` bar then leaves Play out: it would float over the
+// state's own button, with nothing to connect.
+function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn', wraps = false, killSwitch = false, geoFiles, geoFit, page, balancing, flag, waiting }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
   return (
@@ -66,8 +68,11 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
                 {search === 'none' ? <NoServersFound /> : <SearchResults rows={PROVIDER_RESULTS.rows} selected={selected} />}
               </div>
             ) : empty ? (
-              <div style={{ position: 'absolute', inset: `0 var(--spacing-md) ${MOBILE_NAV_AREA}px`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <EmptyState layout="mobile" />
+              <div style={{ position: 'absolute', inset: `0 var(--spacing-md) ${MOBILE_NAV_AREA}px`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: waiting ? 'flex-start' : 'center' }}>
+                {waiting && <div style={{ alignSelf: 'stretch', paddingTop: 12 }}>{page}</div>}
+                {waiting && <span style={{ flex: '1 0 16px' }} />}
+                {waiting || <EmptyState layout="mobile" />}
+                {waiting && <span style={{ flex: '1 0 0' }} />}
               </div>
             ) : scrolled ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '4px var(--spacing-md) 0' }}>
@@ -85,7 +90,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
         </LiveRowMode.Provider>
         {scrolled && <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 4 + 32 + 4, height: 16, background: 'linear-gradient(to top, transparent, var(--bg))', pointerEvents: 'none' }} />}
       </div>
-      <PlayBar floating play={collecting ? 'disconnected' : state} disabled={collecting || empty} narrow={narrow} pressed={playPressed} />
+      {waiting && narrow ? <MobileNav active="home" floating /> : <PlayBar floating play={collecting ? 'disconnected' : state} disabled={collecting || empty} narrow={narrow} pressed={playPressed} />}
       {sheet && <ProviderChoiceSheet query={sheetSearch ? ALL_RESULTS_QUERY : null} />}
     </div>
   );
@@ -104,7 +109,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // open row of the tree, 'auto' or 'favourites'.
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 32;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn', killSwitch = false, empty = false, page, balancing, flag }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn', killSwitch = false, empty = false, page, balancing, flag, waiting }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   if (empty) {
     return (
@@ -113,7 +118,16 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
         <DesktopBody rail={<Rail active="home" mode="simple" />}>
           <div style={{ position: 'relative', flex: 1, minWidth: 0, boxSizing: 'border-box', padding: CONTENT_INSET, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {killSwitch && <div style={{ position: 'absolute', inset: `${CONTENT_INSET} ${CONTENT_INSET} auto` }}><PlayStatusHead layout="desktop" killSwitch server={false} mode={mode} /></div>}
-            <EmptyState />
+            {waiting ? (
+              <TvDensity.Provider value={{ name: 'pointer', main: STANDARD_COLUMN, lead: 0, mascot: 0 }}>
+                <div style={{ position: 'absolute', inset: CONTENT_INSET, display: 'flex', flexDirection: 'column' }}>
+                  {page}
+                  <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{waiting}</div>
+                </div>
+              </TvDensity.Provider>
+            ) : (
+              <EmptyState />
+            )}
           </div>
         </DesktopBody>
       </div>

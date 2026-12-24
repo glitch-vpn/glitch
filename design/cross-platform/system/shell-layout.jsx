@@ -111,7 +111,8 @@ function ScrolledToEnd({ short = 0, children }) {
 // drawer: the F12 drawer. With it the body keeps its width and slides left by
 // SIMPLE_SLIDE, the empty state whole, its button too; what the strip does not hold lies under the
 // panel. dialog: an F13 dialog over everything under the top bar.
-function SimpleHome({ drawer, dialog }) {
+// waiting: a subscription is in and has no servers: K3's WaitingState in the empty state's place and, under it, `row`, the subscription.
+function SimpleHome({ drawer, dialog, waiting, row }) {
   return (
     <div style={FILL}>
       <WinHeader blocked={Boolean(dialog)} />
@@ -130,7 +131,8 @@ function SimpleHome({ drawer, dialog }) {
           }}
         >
           <ConnectBtn dimmed />
-          <EmptyState layout="desktop" />
+          {waiting || <EmptyState layout="desktop" />}
+          {row}
         </div>
       </DesktopBody>
       {dialog && <div style={DESKTOP_DIALOG_BOX}>{dialog}</div>}
@@ -140,7 +142,8 @@ function SimpleHome({ drawer, dialog }) {
 
 // drawer: the same F12 drawer as simple; its scrim lies over the servers table, and
 // the details column stays drawn under the panel.
-function AdvancedHome({ drawer }) {
+// waiting: the table's body while a subscription is in and has no servers; subscriptions: the footer's count.
+function AdvancedHome({ drawer, waiting, subscriptions }) {
   return (
     <div style={FILL}>
       <WinHeader />
@@ -149,16 +152,18 @@ function AdvancedHome({ drawer }) {
           <div style={{ width: SERVERS_TABLE, flexShrink: 0, boxSizing: 'border-box', padding: CONTENT_INSET, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', boxShadow: TABLE_RULE }}>
             <Field type="search" />
             <ServersTableHead />
-            <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <EmptyState layout="advanced" />
-            </div>
+            {waiting || (
+              <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <EmptyState layout="advanced" />
+              </div>
+            )}
           </div>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <ConnectBtn width={151.9} dimmed />
               <AdvancedDetails />
             </div>
-            <SubscriptionsFooter />
+            <SubscriptionsFooter count={subscriptions} />
             <ModeLine />
           </div>
         </div>
@@ -168,14 +173,19 @@ function AdvancedHome({ drawer }) {
 }
 
 // sheet: the F6 sheet at MOBILE_OVERLAY_BOX. dialog: an F13 dialog in the same box, over the sheet.
-function MobileHome({ sheet, dialog }) {
+// waiting, row: as in SimpleHome, the row where the select-server button stands on a Home with servers. mascot false: a screen too
+// short for the words and their button, which the mascot leaves, since it cannot be pressed here; a number is its smaller width there. scrolls: the words from their top.
+function MobileHome({ sheet, dialog, waiting, row, mascot = true, scrolls = false }) {
   return (
     <div style={FILL}>
       <MobileHeader />
-      <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-xs) 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
-        <ConnectBtn dimmed />
-        <EmptyState layout="mobile" />
+      <div style={{ flex: 1, minHeight: 0, padding: scrolls ? 'var(--spacing-md)' : 'var(--spacing-xs) 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: scrolls ? 'flex-start' : 'center', gap: 'var(--spacing-lg)', ...(scrolls ? { position: 'relative', overflow: 'hidden' } : null) }}>
+        {mascot && <ConnectBtn dimmed width={mascot === true ? undefined : mascot} />}
+        {waiting || <EmptyState layout="mobile" />}
+        {scrolls && row}
+        {scrolls && <MoreBelow />}
       </div>
+      {row && !scrolls && <div style={{ flexShrink: 0, display: 'flex', justifyContent: 'center', padding: '0 10px 10px' }}>{row}</div>}
       <MobileNav active="home" />
       {sheet && <div style={MOBILE_OVERLAY_BOX}>{sheet}</div>}
       {dialog && <div style={MOBILE_OVERLAY_BOX}>{dialog}</div>}

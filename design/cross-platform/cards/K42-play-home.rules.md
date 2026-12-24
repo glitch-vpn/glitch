@@ -56,6 +56,7 @@ Status: approved 2026-12-01 B-0605
   whose kill switch is off. Not drawn, since K15 has rejected them on every Home: a warning card, and a link to the setting.
 - Desktop: Play on the left, the session's time in the K4 band at the bottom, as in K9 on the desktop; the traffic is not written (it is in Info).
 - With no servers there is no block: there is nothing to name; the K3 empty state stands in the centre (LM6). While the kill switch holds, its line stands there (below, LS19).
+- Proposal: a subscription is in and has no servers — its head stands at the page's top and K3's state in the list's place (LM44, LS22). Where the state itself says that the kill switch holds the download (LS23), the status line over it is not drawn.
 
 ## The list on the phone
 

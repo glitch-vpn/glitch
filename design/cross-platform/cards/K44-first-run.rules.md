@@ -41,4 +41,5 @@ Status: approved 2026-12-03 B-0611
 - Rejected: Connect in place of Done on TV84 — it would bring the VPN disclosure up over a summary, and hide the Home where Connect lives.
 - The band names the page it goes back to (K32): Add servers until a server is in (TV176, TV179), Home after.
 - A subscription with no servers does not end the first run: kept after a failed fetch, or come empty (TV84 then reads Servers 0 and its Done comes here). It stands over the step as «0 servers» with Update in focus (TV180); the code listens for another, and Skip leads to Home. Rejected: Home at once — with no server anywhere it reads «No servers» and does not show the subscription.
+- Proposal: on every shell a subscription that is in with no servers says why in its row, in place of «0 servers» or a check, with Update at its end (OM26, OS4, TV194); Next goes on, and Home says the same (K3, «A subscription with no servers»).
 - No new words: every label is one the app has.

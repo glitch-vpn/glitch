@@ -53,7 +53,7 @@ function TvTile({ tile, look = 'rest', selected = false, run = null, mark = fals
         <span style={{ flex: 1, minWidth: 0, display: 'flex' }}>
           <MetaLine {...tile} style={!d.touch && auto ? { whiteSpace: 'normal' } : undefined} />
         </span>
-        <Ping ms={tile.ping} />
+        {!tile.waiting && <Ping ms={tile.ping} />}
       </span>
     </div>
   );

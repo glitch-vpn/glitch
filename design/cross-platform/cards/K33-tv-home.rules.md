@@ -150,6 +150,7 @@
   the head, focus stays on Update: an error has nothing to press, and a toast with no action would leave
   while the person looks for it. A toast with an action on TV takes focus and stands until OK or Back (K35,
   TV44). An empty provider puts focus on the Update icon over the K3 empty state.
+- Proposal: a provider with no servers says why in its list's place (K3, «A subscription with no servers»): Update with its word holds the focus, Delete beside it, and the Update icon over them goes (TV191–TV193).
 - Where you are in a long list. Chosen: the shelf does not vanish; it folds into a name strip (TvShelfStrip):
   32 high, a tab is the tile's name (Auto and Favourites keep their glyph), the open one surface3 and fg, the
   rest surface and strong-muted; the strip runs to the screen edge into a fade, as the shelf does. Deep in

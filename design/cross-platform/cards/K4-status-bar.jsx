@@ -190,10 +190,10 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true, held = fal
 }
 
 // The advanced footer under the details column, as drawn with no subscriptions (73:16021).
-function SubscriptionsFooter() {
+function SubscriptionsFooter({ count = 'none yet' }) {
   return (
     <div style={{ height: 64, boxSizing: 'border-box', padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-      <SubscriptionsHeader count="none yet" />
+      <SubscriptionsHeader count={count} />
     </div>
   );
 }
