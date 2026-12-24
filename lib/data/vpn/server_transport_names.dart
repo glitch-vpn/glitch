@@ -5,9 +5,12 @@
 import 'dart:convert';
 import 'dart:io' show InternetAddress;
 
+import '../sources/document_server.dart';
 import '../sources/link_syntax.dart';
 import '../sources/mieru_link.dart';
+import '../sources/mihomo_document.dart';
 import '../sources/share_link.dart' show splitHostPort;
+import '../sources/stored_document.dart';
 import '../sources/vmess_link.dart';
 import 'host_spelling.dart';
 
@@ -25,6 +28,13 @@ import 'host_spelling.dart';
   String rawLink, {
   required String address,
 }) {
+  if (StoredDocument.read(rawLink) case final document?) {
+    final names =
+        _TransportNames()
+          ..addDocument(document.chain, mihomo: document.mihomo)
+          ..addOwnBorrowed(address);
+    return (hosts: names.hosts, paths: names.paths);
+  }
   if (rawLink.toLowerCase().startsWith('mieru://')) {
     return (hosts: mieruHosts(rawLink), paths: <String>{});
   }
@@ -118,6 +128,10 @@ class _TransportNames {
     final document =
         _decodedJson(extra) ??
         _decodedJson(unescapeShareText(extra, plusIsSpace: true));
+    addDocument(document);
+  }
+
+  void addDocument(Object? document, {bool mihomo = false}) {
     // A list in place of recursion: the depth is the provider's to choose.
     final pending = [document];
     while (pending.isNotEmpty) {
@@ -125,8 +139,14 @@ class _TransportNames {
         case final List<Object?> items:
           pending.addAll(items);
         case final Map<String, Object?> written:
-          final fields = _loweredKeys(written);
+          final fields = _foldedKeys(written, mihomo: mihomo);
           _addRealityName(fields);
+          if (mihomo && written.namesReality) {
+            borrowed.addAll([
+              for (final key in const ['servername', 'sni'])
+                if (fields.remove(key) case final String name) name,
+            ]);
+          }
           for (final MapEntry(:key, :value) in fields.entries) {
             _addExtraField(key, value, pending);
           }
@@ -136,15 +156,16 @@ class _TransportNames {
 
   void _addExtraField(String key, Object? value, List<Object?> pending) {
     if (key == 'realitysettings') return;
-    if (value is! String) {
-      if (_extraHostKeys.contains(key) && value is List<Object?>) {
-        value.whereType<String>().forEach(addHosts);
+    final isHost = _extraHostKeys.contains(key);
+    final isPath = _extraPathKeys.contains(key);
+    for (final text in value is List<Object?> ? value : [value]) {
+      if (text is! String) {
+        pending.add(text);
+      } else if (isHost) {
+        addHosts(text);
+      } else if (isPath) {
+        addPath(text);
       }
-      pending.add(value);
-    } else if (_extraHostKeys.contains(key)) {
-      addHosts(value);
-    } else if (key == 'path') {
-      addPath(value);
     }
   }
 
@@ -153,13 +174,13 @@ class _TransportNames {
   void _addRealityName(Map<String, Object?> settings) {
     final reality = settings['realitysettings'];
     if (reality is! Map<String, Object?>) return;
-    final name = _loweredKeys(reality)['servername'];
+    final name = _foldedKeys(reality)['servername'];
     if (name is! String) return;
     final transport =
         settings['xhttpsettings'] ?? settings['splithttpsettings'];
     final host =
         transport is Map<String, Object?>
-            ? _loweredKeys(transport)['host']
+            ? _foldedKeys(transport)['host']
             : null;
     if (host is String && host.isNotEmpty) {
       borrowed.add(name);
@@ -169,8 +190,13 @@ class _TransportNames {
   }
 }
 
-Map<String, Object?> _loweredKeys(Map<String, Object?> fields) => {
-  for (final MapEntry(:key, :value) in fields.entries) key.toLowerCase(): value,
+/// The names as the engine matches them.
+Map<String, Object?> _foldedKeys(
+  Map<String, Object?> fields, {
+  bool mihomo = false,
+}) => {
+  for (final MapEntry(:key, :value) in fields.entries)
+    documentKey(key, mihomo: mihomo): value,
 };
 
 /// The host in [written], which may be a URL, carry a port or start with a
@@ -222,10 +248,20 @@ Object? _decodedJson(String? text) {
 
 const _extraHostKeys = {
   'address',
+  'server',
+  'endpoint',
+  'authority',
+  'sni',
   'host',
   'servername',
   'verifypeercertbyname',
+  'name-cert-verify',
+  'query-server-name',
+  'grpc-authority',
+  'ip',
 };
+
+const _extraPathKeys = {'path', 'servicename', 'grpc-service-name'};
 
 const _secondLevelZones = {
   'ac', 'co', 'com', 'edu', 'gob', 'gov', 'ltd', 'mil', 'ne', 'net', 'or', //

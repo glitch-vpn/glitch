@@ -11,6 +11,7 @@ import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/server_choice.dart';
 import 'package:glitch/data/sources/config_blob.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 
@@ -475,6 +476,100 @@ void main() {
     Future<List<SavedServer>> remoteRows() =>
         (db.select(db.servers)
           ..where((s) => s.providerId.equals(remote))).get();
+
+    const entry = 'type: vless, server: node.test, port: 443, uuid: user';
+    Future<void> refreshClash(String proxies) async {
+      final blob = parseConfigBlob('proxies: [$proxies]');
+      expect(blob.failures, isEmpty);
+      valueOf(
+        await repository.refreshServers(
+          remote,
+          blob.servers,
+          isConnected: isNotConnected,
+        ),
+      );
+    }
+
+    test(
+      'a document keeps the selection, favourite and routing target',
+      () async {
+        await refreshClash('{name: Old, $entry}');
+        final before = (await remoteRows()).single;
+        expect(before.rawLink, startsWith('vless://'));
+        await (db.update(db.servers)..where(
+          (row) => row.id.equals(before.id),
+        )).write(const ServersCompanion(lastPingMs: Value(48)));
+        await settings.setSelection(SelectedServer(before.id));
+        valueOf(await repository.toggleServerFavourite(before.id));
+        final group = await db.select(db.ruleGroups).getSingle();
+        final rule = await db
+            .into(db.rules)
+            .insert(
+              RulesCompanion.insert(
+                groupId: group.id,
+                kind: RuleKind.domain,
+                value: 'test.example',
+                outcome: RuleOutcome.route,
+              ),
+            );
+        await db
+            .into(db.ruleTargets)
+            .insert(
+              RuleTargetsCompanion.insert(
+                ruleId: Value(rule),
+                kind: RuleTargetKind.server,
+                serverId: Value(before.id),
+              ),
+            );
+        for (final (name, detail) in [
+          ('New', 'true'),
+          ('Again', 'true'),
+          ('Changed', 'false'),
+        ]) {
+          await refreshClash(
+            '{name: $name, $entry, tfo: $detail, smux: {enabled: true}}',
+          );
+          final after = (await remoteRows()).single;
+          expect(after.rawLink, startsWith('mihomo://'));
+          expect(after.name, name);
+          expect(
+            serverMatchesQuery(after, queryWords('$name vless tcp')),
+            isTrue,
+          );
+          expect(after.lastPingMs, 48);
+          expect(after.id, before.id);
+          expect(after.favourite, isTrue);
+          expect(await settings.readSelection(), SelectedServer(before.id));
+          expect(
+            (await db.select(db.ruleTargets).getSingle()).serverId,
+            before.id,
+          );
+        }
+      },
+    );
+
+    test(
+      'an ambiguous document or new credential never inherits a star',
+      () async {
+        await refreshClash('{name: Old, $entry}');
+        final before = (await remoteRows()).single;
+        valueOf(await repository.toggleServerFavourite(before.id));
+        await refreshClash(
+          '{name: A, $entry, tfo: true}, {name: B, $entry, mptcp: true}',
+        );
+        expect((await remoteRows()).any((row) => row.favourite), isFalse);
+        await refreshClash('{name: A, $entry, tfo: true}');
+        valueOf(
+          await repository.toggleServerFavourite(
+            (await remoteRows()).single.id,
+          ),
+        );
+        await refreshClash(
+          '{name: A, $entry, tfo: true}'.replaceFirst('user', 'other'),
+        );
+        expect((await remoteRows()).single.favourite, isFalse);
+      },
+    );
 
     test('a mierus profile rename keeps the favourite', () async {
       Future<void> refresh(String name) async {

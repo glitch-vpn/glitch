@@ -16,6 +16,7 @@ import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
+import 'package:glitch/data/sources/config_blob.dart';
 import 'package:glitch/data/sources/link_parser.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
@@ -214,6 +215,40 @@ class _UnreadablePreferences extends SettingsRepository {
 }
 
 void main() {
+  test(
+    'a document no engine carries enters no pool, and one not judged yet does',
+    () {
+      final link =
+          parseConfigBlob(
+            'proxies: [{type: vless, uuid: user, server: node.test, port: 443, tfo: true}]',
+          ).servers.single.rawLink;
+      final other = savedServer(2, 'Other');
+      final groups = _groups([
+        savedServer(1, 'Doc').copyWith(rawLink: link),
+        other,
+      ]);
+      for (final supported in [null, false, true]) {
+        final verdicts = LinkVerdicts.of({
+          if (supported != null)
+            (link, ''): linkVerdictResult(xray: false, mihomo: supported),
+          (other.rawLink, ''): linkVerdictResult(),
+        });
+        ConnectPool? pool(ServerSelection selection) => sessionPoolFor(
+          selection,
+          groups,
+          available: const {},
+          mode: EngineMode.auto,
+          verdicts: verdicts,
+        );
+        // The core judges a pinned one, as it does a pinned link.
+        expect(pool(const SelectedServer(1))!.serverIds, [1]);
+        expect(
+          pool(SelectedBalancer.ofProvider(manualProvider.id))?.serverIds,
+          supported == false ? [2] : [1, 2],
+        );
+      }
+    },
+  );
   for (final platform in RoutingPlatform.values) {
     test(
       'a relaunch restores proxy metadata only over an Android session ($platform)',

@@ -13,6 +13,7 @@ import 'parse_failure.dart';
 import 'parsed_server.dart';
 import 'payload_limit.dart';
 import 'share_link_server.dart' show parseReservedBytes;
+import 'stored_document.dart';
 
 export 'clash_yaml.dart' show clashMaxNesting;
 
@@ -119,8 +120,13 @@ LinkParseResult _clashProxy(ClashMap source, String label, _Hops hops) {
       UnsupportedScheme(displayedText(name ?? _unnamed), schemeOrEmpty(type)),
     );
   }
-  if (_fitsLink(type, proxy)) {
-    return switch (type) {
+  if (_fitsLink(type, proxy)) return _asLink(type, proxy, name);
+  final link = documentLink(hops.chainFrom(source), label, mihomo: true);
+  return LinkParsed(mihomoServer([source], label, link));
+}
+
+LinkParseResult _asLink(String type, ClashMap proxy, String? name) =>
+    switch (type) {
       'vless' => _vless(proxy, name),
       'trojan' => _trojan(proxy, name),
       'vmess' => _vmess(proxy, name),
@@ -128,25 +134,61 @@ LinkParseResult _clashProxy(ClashMap source, String label, _Hops hops) {
       'anytls' => _anytls(proxy, name),
       'ss' => _shadowsocks(proxy, name),
       'hysteria2' => _hysteria2(proxy, name),
-      _ => _proxyServer(proxy, name, type),
+      'socks5' || 'http' => _proxyServer(proxy, name, type),
+      _ => LinkFailed(UnsupportedServer(name ?? _unnamed)),
     };
+
+/// The same projection used for a plain link. Only a pairing key, never a
+/// configuration to hand to an engine.
+String clashRefreshLink(String link) {
+  if (!link.startsWith('mihomo://')) return link;
+  final document = StoredDocument.read(link);
+  if (document == null) return link;
+  final proxy = document.chain.first;
+  if (_asLink(_type(proxy), _foldedKeys(proxy), null) case LinkParsed(
+    :final server,
+  )) {
+    return server.rawLink;
   }
-  final link = mihomoLinkOf(hops.chainFrom(source), label);
+  return link;
+}
+
+/// The row of the document [link], which holds [chain].
+ParsedServer mihomoServer(List<ClashMap> chain, String label, String link) {
+  final folded = [for (final hop in chain) _foldedKeys(hop)];
+  for (final hop in folded) {
+    if (!_isDocumentServer(_type(hop), hop)) throw const FormatException();
+  }
+  final proxy = folded.first;
+  final protocol = _protocols[_type(proxy)]!;
   final host = _text(proxy['server'])!;
   final port = _documentPort(proxy)!;
   final display = splitCountryFlag(label);
-  return LinkParsed(
-    ParsedServer(
-      rawLink: link,
-      protocol: protocol,
-      host: host,
-      port: port,
-      name: display.name.nullIfEmpty ?? hostAndPort(host, port),
-      countryCode: display.countryCode,
-      transport: _text(proxy['network']),
-    ),
+  final transport = switch (protocol) {
+    ServerProtocol.hysteria => _text(proxy['protocol']) ?? 'udp',
+    ServerProtocol.mieru =>
+      _text(proxy['transport']) ?? _text(proxy['protocol']) ?? 'tcp',
+    ServerProtocol.vless ||
+    ServerProtocol.vmess ||
+    ServerProtocol.trojan => _text(proxy['network']) ?? 'tcp',
+    _ => _text(proxy['network']),
+  };
+  return ParsedServer(
+    rawLink: link,
+    protocol: protocol,
+    host: host,
+    port: port,
+    name: display.name.nullIfEmpty ?? hostAndPort(host, port),
+    countryCode: display.countryCode,
+    transport: transport?.toLowerCase(),
   );
 }
+
+bool _isDocumentServer(String type, ClashMap proxy) =>
+    _protocols.containsKey(type) &&
+    !_uncheckedHttp(type, proxy) &&
+    _text(proxy['server']) != null &&
+    _documentPort(proxy) != null;
 
 typedef _Hop = ({String outbound, String? next});
 
@@ -162,7 +204,7 @@ class _Hops {
     ClashMap? entry = proxy;
     while (entry != null) {
       final hop = _written.putIfAbsent(entry, () => _write(entry!));
-      if (hop == null || chain.length >= maximumMihomoHops) {
+      if (hop == null || chain.length >= maximumDocumentHops) {
         throw const FormatException();
       }
       chain.add(hop.outbound);
@@ -177,12 +219,7 @@ class _Hops {
       checkMihomoEntry(entry);
       final type = _type(entry);
       final proxy = _foldedKeys(entry);
-      if (!_protocols.containsKey(type) ||
-          _uncheckedHttp(type, proxy) ||
-          _text(proxy['server']) == null ||
-          _documentPort(proxy) == null) {
-        return null;
-      }
+      if (!_isDocumentServer(type, proxy)) return null;
       final outbound = {
         for (final field in entry.entries)
           if (!const {'type', 'dialer-proxy'}.contains(mihomoKey(field.key)))
@@ -190,7 +227,7 @@ class _Hops {
         'type': type,
       };
       return (
-        outbound: mihomoOutbound(outbound),
+        outbound: outboundJson(outbound, mihomo: true),
         next:
             proxy.containsKey('dialer-proxy')
                 ? mihomoName(proxy['dialer-proxy'])
