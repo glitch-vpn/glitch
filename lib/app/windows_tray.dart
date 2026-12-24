@@ -91,6 +91,7 @@ TrayMenu trayMenu(
   Translations translations, {
   ConnectCause? cause,
   ConnectSteps steps = const {},
+  ConnectStep? serverStep,
   bool holdsTraffic = false,
   ConnectionMode mode = ConnectionMode.vpn,
   int? proxyPort,
@@ -176,6 +177,7 @@ TrayMenu trayMenu(
     serverLine: serverLine,
     cause: causeLine,
     step: switch (cause) {
+      FailedConnect(step: ConnectStep.changeServer) => serverStep,
       FailedConnect(:final step?)
           when !step.leavesHome || steps.containsKey(step) =>
         step,
@@ -515,6 +517,13 @@ class _WindowsTray {
       await windowsTrayChannel.invokeMethod<void>('listenForWindowClose');
       _language = LocaleSettings.getLocaleStream().listen((_) => _refresh());
       _ref.listen(trayConnectionProvider, (_, _) => _refresh());
+      _ref.listen(serverGroupsProvider(), weak: true, (_, _) {
+        if (_ref.read(connectCauseProvider) case FailedConnect(
+          step: ConnectStep.changeServer,
+        )) {
+          _refresh();
+        }
+      });
       _ref.listen(
         connectionPhaseProvider,
         (_, phase) => _noticeProxyLost(phase),
@@ -523,9 +532,11 @@ class _WindowsTray {
         if (proxy?.mode == ConnectionMode.proxy) _windowsWasPointed = false;
         _refresh();
       });
-      _ref.listen(connectCauseProvider, (_, cause) {
-        if (cause is FailedConnect) _noticeUnseenFailure(cause);
-        _refresh();
+      _ref.listen(connectCauseProvider, (_, _) => _refresh());
+      _ref.listen(standingConnectFailureProvider, (previous, failure) {
+        if (previous == null && failure != null) {
+          _noticeUnseenFailure(FailedConnect(failure));
+        }
       });
       _ref.listen(windowsKillSwitchHoldsProvider, (_, _) => _refresh());
       _ref.listen(statusModeProvider, (_, _) => _refresh());
@@ -556,12 +567,20 @@ class _WindowsTray {
 
   Future<void> _publish() async {
     final cause = _ref.read(connectCauseProvider);
+    final holdsTraffic = _ref.read(windowsKillSwitchHoldsProvider);
     final menu = trayMenu(
       _ref.read(trayConnectionProvider),
       t,
       cause: cause,
       steps: _ref.read(connectStepsProvider),
-      holdsTraffic: _ref.read(windowsKillSwitchHoldsProvider),
+      serverStep:
+          cause is FailedConnect && cause.step == ConnectStep.changeServer
+              ? serverRecovery(
+                _ref.read(serverGroupsProvider()).value ?? const [],
+                holdsTraffic: holdsTraffic,
+              ).step
+              : null,
+      holdsTraffic: holdsTraffic,
       mode: _ref.read(statusModeProvider),
       proxyPort: _ref.read(runningProxyProvider)?.port,
     );

@@ -20,6 +20,8 @@ part 'connect_cause.g.dart';
 /// The one way on from a cause that another Connect does not help (K9).
 enum ConnectStep {
   changeServer,
+  updateSubscription,
+  addConfiguration,
   vpnSettings,
   openInstalledCopy(leavesHome: true),
   changePort(leavesHome: true),

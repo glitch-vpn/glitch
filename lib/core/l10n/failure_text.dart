@@ -253,6 +253,8 @@ extension ConnectCauseText on ConnectCause {
 extension ConnectStepText on ConnectStep {
   String localized(Translations t) => switch (this) {
     ConnectStep.changeServer => t.home.action.changeServer,
+    ConnectStep.updateSubscription => t.serverSelection.update,
+    ConnectStep.addConfiguration => t.home.empty.action,
     ConnectStep.vpnSettings => t.vpnConsent.vpnSettings,
     ConnectStep.openInstalledCopy || ConnectStep.openRule => t.linkWarning.open,
     ConnectStep.changePort => t.home.action.changePort,

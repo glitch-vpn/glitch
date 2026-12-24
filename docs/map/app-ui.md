@@ -1346,6 +1346,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   page or the platform cannot take the step. `CauseNotice` (`core/ui/cause_notice.dart`) draws it centred under the state;
   List, the table and K3's notice place `CauseTitle` and `CauseButton` themselves. `CauseAnnouncement` has a
   screen reader hear the state and the title as one node. The TV has no button there: its servers are on the page, and it has the VPN alone.
+  On phone, tablet and Windows, a refused sole server leads to Update for its subscription or Add configuration
+  when no download is available. Change server opens the picker where another saved server exists and the page has no list.
   On a phone too short for all of it the mascot narrows from 217 to 152, and then scrolls away above the state.
 - **The steps out of Home** are `ConnectSteps` (`features/home/application/connect_steps.dart`), wired in `lib/app/connect_steps.dart`: the proxy's
   panel at its port, the rule's form (a provider's rule opens Settings › Routing), and the installed copy beside a portable
@@ -1681,7 +1683,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
     is asked once its fetch has ended (`AddConfigFlow.fetchEnded`).
   - A Home that lists providers turns to a subscription with no servers from whatever was open when the last server
     went, and to one just added from another empty one (`emptySubscriptionInPlaceOf`; the television too). A search
-    inside a provider ends when its servers go, since its field goes with them. Connect is not pressable there unless
+    inside a provider ends when its servers go, since its field goes with them. With no servers anywhere, the provider
+    picker keeps its subscription rows and menus and leaves out search and Ping all. Connect is not pressable there unless
     a session is live (`watchConnectPressable`).
   - A live session can be ended from every Home with no server left, with nothing added too: Connect and Play ask
     `watchSessionLive` beside the servers. `EmptySubscriptionLayout.connectStays` keeps the button in a short window,
@@ -1693,8 +1696,11 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
     subscription link opens the add stepper instead: another saved subscription is never written over.
   - The kill switch goes before any reason and has no button, since every fetch would be refused and nothing turns it
     off for one download.
+  - When the browser cannot open a provider's page, Home leaves the address readable and selectable. The next action
+    uses the provider's other page or Update. A return from a successfully opened page updates that subscription.
   - «No internet» is said once: where the page says it of the open subscription, which Update answers, the connection's
-    own is left out (`watchHomeCause`, `offlineSaidOnPage`).
+    own is left out (`watchHomeCause`, `offlineSaidOnPage`). A folded group or a fetching headline leaves the
+    connection's line visible. The status of a live session still says «Waiting for network».
   - The words stand whole first (`EmptySubscriptionLayout`): the picture gives way, then the row goes under the button
     on a scroll. Under 340 the List's head leaves the last try out and, with no session, Play leaves the bar.
   - Where a provider's servers are counted (a tile, a row of the choice, the table, the first run) none is the count,
