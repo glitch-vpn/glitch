@@ -11,14 +11,14 @@ import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/add_config_flow.dart';
 import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
 import 'add_config_panel.dart';
 
 /// Says once that a subscription which had brought no servers has them now
 /// (SM81), whoever asked for the fetch, while the app is on the screen. An add
-/// stepper that is open over that subscription says it itself.
+/// stepper that is open over that subscription says it itself, which one that
+/// fetches is asked once its fetch has ended.
 class ArrivedServersListener extends ConsumerStatefulWidget {
   const ArrivedServersListener({required this.child, super.key});
 
@@ -55,7 +55,7 @@ class _ArrivedServersListenerState
   }
 
   Future<void> _say(int providerId) async {
-    if (_stepperSays(providerId)) return;
+    if (await _stepperSays(providerId) || !mounted) return;
     final arrived = await ref
         .read(homeControllerProvider.notifier)
         .arrivedSubscription(providerId);
@@ -66,12 +66,13 @@ class _ArrivedServersListenerState
     );
   }
 
-  bool _stepperSays(int providerId) {
+  Future<bool> _stepperSays(int providerId) async {
     final flow = ref.read(openAddConfigProvider).flow;
-    if (flow == null || flow.isDisposed) return false;
-    return flow.step == AddConfigStep.fetching ||
-        flow.storedProviderId == providerId ||
-        flow.added?.providerId == providerId;
+    if (flow == null) return false;
+    await flow.fetchEnded;
+    if (flow.isDisposed) return false;
+    return flow.added?.providerId == providerId ||
+        flow.showsTriesOf(providerId);
   }
 
   /// A window that lost the focus is still seen.
