@@ -19,6 +19,7 @@ import 'package:glitch/data/geo/geo_fetcher.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -48,6 +49,26 @@ class _NoFetches implements GeoFetcher {
   }) => throw UnimplementedError();
 }
 
+/// Lets a download land between a build's two reads of one file.
+class _LandingGeoRepository extends GeoRepository {
+  _LandingGeoRepository(super.db);
+
+  /// The address whose next read of its source is followed by [afterRead].
+  String? landingUrl;
+  Future<void> Function()? afterRead;
+
+  @override
+  Future<Result<GeoSource, RepositoryFailure>> ensureSource(String url) async {
+    final read = await super.ensureSource(url);
+    if (url == landingUrl) {
+      final land = afterRead;
+      afterRead = null;
+      await land?.call();
+    }
+    return read;
+  }
+}
+
 /// What a connect through Home records of the routing, against what the notice
 /// reads of the store.
 void main() {
@@ -59,7 +80,7 @@ void main() {
   late int groupId;
   late List<SavedServer> servers;
   late int first;
-  late GeoRepository geo;
+  late _LandingGeoRepository geo;
 
   /// Records a download of [url] holding the codes [held], whose source lists
   /// [listedOnly] too.
@@ -75,7 +96,7 @@ void main() {
     vpn = FakeVpnService()..reportsSteps = true;
     final cache = await Directory.systemTemp.createTemp('glitch-routing-');
     rules = RuleRepository(db);
-    geo = GeoRepository(db);
+    geo = _LandingGeoRepository(db);
     final blobs = GeoBlobStore(() async => cache);
     container = makeContainer(
       db,
@@ -373,6 +394,49 @@ void main() {
       expect(await home().reconnect(), isA<Ok<void, Object>>());
       await pumpEventQueue();
       expect(sentValues(), isEmpty);
+    });
+
+    test('never drops the user\'s own rule of the same file in silence when a '
+        'download lands between the reads of it', () async {
+      valueOf(
+        await rules.replaceProviderGroup(
+          servers.last.providerId,
+          const RuleGroupContent(
+            geositeUrl: _mine,
+            rules: [
+              RuleSpec(
+                kind: RuleKind.geosite,
+                value: 'netflix',
+                outcome: RuleOutcome.route,
+                routeNames: ['second-b'],
+              ),
+            ],
+          ),
+        ),
+      );
+      await download(
+        _mine,
+        ['OTHER'],
+        listedOnly: ['CATEGORY-ADS-ALL', 'NETFLIX'],
+      );
+      geo.landingUrl = _mine;
+      geo.afterRead =
+          () => download(_mine, ['OTHER', 'CATEGORY-ADS-ALL', 'NETFLIX']);
+
+      final connected = await home().connectWithoutDisclosure();
+      await pumpEventQueue();
+
+      expect(geo.afterRead, isNull);
+      expect(connected, isA<Ok<void, Object>>());
+      expect(
+        [
+          for (final group in vpn.groups)
+            for (final rule in group.rules)
+              if (rule.outcome == RuleOutcome.reject) rule.value,
+        ],
+        [endsWith('category-ads-all')],
+      );
+      expect(sentValues().single, endsWith('netflix'));
     });
   });
 }
