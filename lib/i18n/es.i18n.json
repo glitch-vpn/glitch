@@ -24,7 +24,8 @@
     "notNow": "Ahora no",
     "scanWithPhone": "Escanear con la cámara del teléfono",
     "close": "Cerrar",
-    "show": "Mostrar"
+    "show": "Mostrar",
+    "noInternet": "Sin internet"
   },
   "connect": {
     "connect": "CONECTAR",
@@ -34,7 +35,7 @@
   "connectFailure": {
     "nothingSelected": "No hay nada a lo que conectarse",
     "noEngineCarriesGroup": "Ningún motor admite $protocols a la vez. Esta compilación solo incluye $engines",
-    "permissionDenied": "Se denegó el permiso de VPN: concédelo para conectar",
+    "permissionDenied": "Permiso de VPN denegado",
     "tunnelSetupFailed": "No se pudo crear la interfaz del túnel",
     "routeTargetsNotSupported": "No se admiten reglas para un solo servidor",
     "engineStartFailed": "El motor $engine no se inició",
@@ -43,17 +44,23 @@
     "selectionNotSaved": "No se pudo guardar la elección y se perderá en el próximo inicio",
     "invalidOptions": "El motor rechazó las opciones de conexión",
     "invalidConfig": "La configuración del servidor no es válida para el motor",
-    "coreConflict": "Ya hay otro núcleo VPN en ejecución",
+    "coreConflict": "Hay otra VPN activa",
     "adapterHeld": "El servicio del @:appName instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar",
     "administratorRightsNeeded": "Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos",
     "tunnelNotPrepared": "El túnel no está preparado",
-    "tunnelLost": "Se eliminó el túnel VPN. Vuelve a conectar",
-    "other": "No se pudo iniciar la conexión",
+    "tunnelLost": "VPN detenida por el sistema",
+    "other": "No se pudo iniciar la VPN",
     "couldNotSwitch": "No se pudo cambiar. Sigue en $server.",
     "switchUnconfirmed": "No se pudo confirmar el cambio de servidor",
-    "portInUse": "El puerto $port está en uso por otra app",
+    "portInUse": "Puerto $port en uso",
     "killSwitchBlocksProxy": "El proxy no funciona con el kill switch activado. Desactívalo para usar el modo Proxy",
-    "systemProxyRefused": "Windows rechazó el proxy del sistema. Elige Proxy en su lugar"
+    "systemProxyRefused": "Windows rechazó el proxy del sistema. Elige Proxy en su lugar",
+    "serverNotSupported": "Servidor no compatible",
+    "serviceNotRunning": "Servicio VPN no iniciado",
+    "alwaysOnElsewhere": "VPN permanente: otra app",
+    "appAlreadyRunning": "@:appName ya está en ejecución",
+    "notEnoughStorage": "Espacio insuficiente",
+    "invalidRule": "Regla no válida"
   },
   "connectionInfo": {
     "title": "Información de conexión",
@@ -175,9 +182,17 @@
       "noServer": "Sin servidor",
       "collecting": "Recopilando información",
       "switching": "Cambiando",
-      "switchingTo": "Cambiando a $server"
+      "switchingTo": "Cambiando a $server",
+      "waitingForNetwork": "Esperando la red"
     },
-    "killSwitchHolds": "El kill switch bloquea internet"
+    "killSwitchHolds": "El kill switch bloquea internet",
+    "action": {
+      "changeServer": "Cambiar servidor",
+      "changePort": "Cambiar puerto",
+      "vpnMode": "Modo VPN",
+      "restart": "Reiniciar",
+      "connect": "Conectar"
+    }
   },
   "addConfig": {
     "title": "Añadir configuración",
@@ -242,7 +257,10 @@
       "title": "¿Dejar de añadir?",
       "body": "No se guardará nada.",
       "verb": "Detener"
-    }
+    },
+    "appLinks": "Enlaces de $app no compatibles",
+    "oneLinkOnly": "Solo se admite un enlace",
+    "noLinkOrConfig": "No hay enlace ni configuración"
   },
   "editConfig": {
     "title": "Editar configuración",
@@ -302,7 +320,20 @@
     "refill": "recarga $date",
     "resetsOn": "se restablece: $date",
     "updatedAt": "Actualizado el $date",
-    "geoFilesNotDownloaded": "Aún no descargados"
+    "geoFilesNotDownloaded": "Aún no descargados",
+    "noServers": {
+      "unreachable": "Dirección inaccesible",
+      "hostTimedOut": "$host, tiempo de espera agotado",
+      "deviceLimit": "Límite de dispositivos",
+      "expired": "Suscripción vencida",
+      "trafficUsed": "Tráfico agotado",
+      "resets": "Se restablece $date",
+      "unsupportedFormat": "Formato no admitido",
+      "killSwitch": "Kill switch: sin descarga"
+    },
+    "triedAtNext": "Último intento $time, próximo $next",
+    "triedAt": "Último intento $time",
+    "pasteLink": "Pegar enlace"
   },
   "serverSelection": {
     "favourites": "Favoritos",
@@ -347,6 +378,7 @@
       "checkPing": "Medir ping"
     },
     "account": "Cuenta",
+    "renew": "Renovar",
     "support": "Soporte",
     "details": "Detalles",
     "share": "Compartir",
@@ -384,8 +416,8 @@
   "geo": {
     "sourceMissing": "Esta base de datos geo ya no existe",
     "prepFailed": "No se pudieron preparar las bases de datos geo. Revisa tus ajustes",
-    "sitesBypassVpn": "Algunos sitios omiten la VPN por ahora",
-    "sitesBypassProxy": "Algunos sitios omiten el proxy por ahora",
+    "sitesBypassVpn": "Parte del tráfico omite la VPN",
+    "sitesBypassProxy": "Parte del tráfico omite el proxy",
     "refresh": {
       "tooLarge": "La base de datos geo es demasiado grande para descargarla",
       "unreachable": "No se pudo descargar la base de datos geo",
@@ -955,7 +987,8 @@
     },
     "proxy": "Proxy $address",
     "systemProxy": "Proxy del sistema $address",
-    "signInNeedsAdministrator": "VPN no conectada. Se requieren permisos de administrador"
+    "signInNeedsAdministrator": "VPN no conectada. Se requieren permisos de administrador",
+    "signInKillSwitch": "El kill switch bloquea internet"
   },
   "notification": {
     "title": "@:appName",

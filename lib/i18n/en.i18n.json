@@ -24,7 +24,8 @@
     "notNow": "Not now",
     "scanWithPhone": "Scan with your phone's camera",
     "close": "Close",
-    "show": "Show"
+    "show": "Show",
+    "noInternet": "No internet"
   },
   "connect": {
     "connect": "CONNECT",
@@ -34,7 +35,7 @@
   "connectFailure": {
     "nothingSelected": "Nothing to connect to",
     "noEngineCarriesGroup": "No single engine carries $protocols together. This build ships $engines",
-    "permissionDenied": "VPN permission was declined. Allow it to connect",
+    "permissionDenied": "VPN permission denied",
     "tunnelSetupFailed": "The tunnel interface could not be created",
     "routeTargetsNotSupported": "Rules to a single server aren't supported",
     "engineStartFailed": "The $engine engine did not start",
@@ -43,17 +44,23 @@
     "selectionNotSaved": "The choice could not be saved and will be gone at the next launch",
     "invalidOptions": "The engine rejected the connection options",
     "invalidConfig": "The server config is not valid for the engine",
-    "coreConflict": "Another VPN core is already running",
+    "coreConflict": "Another VPN is active",
     "adapterHeld": "The installed @:appName's service holds the VPN adapter. Stop GlitchVpnCore to connect",
     "administratorRightsNeeded": "Administrator rights are needed to connect. Connect again and allow them",
     "tunnelNotPrepared": "The tunnel was not prepared",
-    "tunnelLost": "The VPN tunnel was removed. Connect again",
-    "other": "The connection could not be started",
+    "tunnelLost": "VPN stopped by the system",
+    "other": "VPN failed to start",
     "couldNotSwitch": "Couldn't switch. Still on $server.",
     "switchUnconfirmed": "Couldn't confirm the server switch",
-    "portInUse": "Port $port is in use by another app",
+    "portInUse": "Port $port in use",
     "killSwitchBlocksProxy": "The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode",
-    "systemProxyRefused": "Windows refused the system proxy. Choose Proxy instead"
+    "systemProxyRefused": "Windows refused the system proxy. Choose Proxy instead",
+    "serverNotSupported": "Server not supported",
+    "serviceNotRunning": "VPN service not running",
+    "alwaysOnElsewhere": "Always-on VPN: another app",
+    "appAlreadyRunning": "@:appName is already running",
+    "notEnoughStorage": "Not enough storage",
+    "invalidRule": "Invalid rule"
   },
   "connectionInfo": {
     "title": "Connection info",
@@ -175,9 +182,17 @@
       "noServer": "No server",
       "collecting": "Collecting information",
       "switching": "Switching",
-      "switchingTo": "Switching to $server"
+      "switchingTo": "Switching to $server",
+      "waitingForNetwork": "Waiting for network"
     },
-    "killSwitchHolds": "Internet blocked by kill switch"
+    "killSwitchHolds": "Internet blocked by kill switch",
+    "action": {
+      "changeServer": "Change server",
+      "changePort": "Change port",
+      "vpnMode": "VPN mode",
+      "restart": "Restart",
+      "connect": "Connect"
+    }
   },
   "addConfig": {
     "title": "Add configuration",
@@ -242,7 +257,10 @@
       "title": "Stop adding?",
       "body": "Nothing will be saved.",
       "verb": "Stop"
-    }
+    },
+    "appLinks": "$app links are not supported",
+    "oneLinkOnly": "Only one link is allowed",
+    "noLinkOrConfig": "No link or config found"
   },
   "editConfig": {
     "title": "Edit config",
@@ -302,7 +320,20 @@
     "refill": "refill $date",
     "resetsOn": "resets on: $date",
     "updatedAt": "Updated at $date",
-    "geoFilesNotDownloaded": "Not downloaded yet"
+    "geoFilesNotDownloaded": "Not downloaded yet",
+    "noServers": {
+      "unreachable": "Address unreachable",
+      "hostTimedOut": "$host, timed out",
+      "deviceLimit": "Device limit reached",
+      "expired": "Subscription expired",
+      "trafficUsed": "Traffic used up",
+      "resets": "Resets $date",
+      "unsupportedFormat": "Unsupported server format",
+      "killSwitch": "Download blocked by Kill switch"
+    },
+    "triedAtNext": "Last try $time, next $next",
+    "triedAt": "Last try $time",
+    "pasteLink": "Paste link"
   },
   "serverSelection": {
     "favourites": "Favourites",
@@ -347,6 +378,7 @@
       "checkPing": "Check ping"
     },
     "account": "Account",
+    "renew": "Renew",
     "support": "Support",
     "details": "Details",
     "share": "Share",
@@ -384,8 +416,8 @@
   "geo": {
     "sourceMissing": "This geo database is no longer set up",
     "prepFailed": "Couldn't prepare the geo databases. Check your settings",
-    "sitesBypassVpn": "Some sites bypass the VPN for now",
-    "sitesBypassProxy": "Some sites bypass the proxy for now",
+    "sitesBypassVpn": "Some traffic bypasses the VPN",
+    "sitesBypassProxy": "Some traffic bypasses the proxy",
     "refresh": {
       "tooLarge": "The geo database is too large to download",
       "unreachable": "The geo database could not be downloaded",
@@ -955,7 +987,8 @@
     },
     "proxy": "Proxy $address",
     "systemProxy": "System proxy $address",
-    "signInNeedsAdministrator": "VPN isn't connected. Administrator rights needed"
+    "signInNeedsAdministrator": "VPN isn't connected. Administrator rights needed",
+    "signInKillSwitch": "Kill switch is blocking the internet"
   },
   "notification": {
     "title": "@:appName",

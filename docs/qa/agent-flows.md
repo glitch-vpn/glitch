@@ -636,7 +636,7 @@ Walk it on xray and on mihomo, with the switch off and with it on.
 4. Connect again; change the server; `ipconfig /release Ethernet`, five seconds, `ipconfig /renew Ethernet`.
 
 **Passed when** at step 1 Home leaves Connected within about four seconds, and the toast and the tray's menu and tooltip
-say «The VPN tunnel was removed. Connect again»; the page opens directly with the switch off, and with it on does not,
+say «VPN stopped by the system»; the page opens directly with the switch off, and with it on does not,
 Home reading «Internet blocked by kill switch»; at step 2 it connects, the page opens through the server and no error's
 toast is left; at step 3 Windows shows the tray's notice with the same words; at step 4 nothing ends the session.
 
@@ -1193,7 +1193,7 @@ through the reconnect and the change of server; it comes back at Disconnect, and
 
 **Passed when** at step 1 the setting is ours before Home says the proxy runs, and the person's before Home says it does
 not; at step 2 it is ours at the new port; at step 3 it is the person's in Proxy and in VPN, and ours again after; at step 4 it comes back
-each time; at step 5 the start ends with «Port <port> is in use by another app» and the setting never changes; at step 6
+each time; at step 5 the start ends with «Port <port> in use» and the setting never changes; at step 6
 it never changes;
 at step 7 it comes back and a notice says «System proxy not running»;
 at step 8 Home does not say the proxy runs while the setting is the person's, past the 0.4 s a change of session is

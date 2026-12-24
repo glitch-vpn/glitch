@@ -24,7 +24,8 @@
     "notNow": "Не сейчас",
     "scanWithPhone": "Наведите камеру телефона",
     "close": "Закрыть",
-    "show": "Показать"
+    "show": "Показать",
+    "noInternet": "Нет интернета"
   },
   "connect": {
     "connect": "ПОДКЛЮЧИТЬ",
@@ -34,7 +35,7 @@
   "connectFailure": {
     "nothingSelected": "Не к чему подключаться",
     "noEngineCarriesGroup": "Ни один движок не поддерживает $protocols вместе. В этой сборке только $engines",
-    "permissionDenied": "Разрешение на VPN отклонено. Разрешите его, чтобы подключиться",
+    "permissionDenied": "Нет разрешения на VPN",
     "tunnelSetupFailed": "Не удалось создать туннельный интерфейс",
     "routeTargetsNotSupported": "Правила на отдельный сервер не поддерживаются",
     "engineStartFailed": "Движок $engine не запустился",
@@ -43,17 +44,23 @@
     "selectionNotSaved": "Не удалось сохранить выбор, и он пропадёт при следующем запуске",
     "invalidOptions": "Движок отклонил параметры подключения",
     "invalidConfig": "Конфигурация сервера недопустима для движка",
-    "coreConflict": "Другое ядро VPN уже запущено",
+    "coreConflict": "Активен другой VPN",
     "adapterHeld": "Служба установленного @:appName занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться",
     "administratorRightsNeeded": "Для подключения нужны права администратора. Подключитесь снова и разрешите",
     "tunnelNotPrepared": "Туннель не подготовлен",
-    "tunnelLost": "VPN-туннель отключили. Подключитесь снова",
-    "other": "Не удалось начать подключение",
+    "tunnelLost": "VPN отключён системой",
+    "other": "VPN не запустился",
     "couldNotSwitch": "Не удалось переключиться. Работает прежний сервер: $server.",
     "switchUnconfirmed": "Не удалось подтвердить смену сервера",
-    "portInUse": "Порт $port занят другим приложением",
+    "portInUse": "Порт $port занят",
     "killSwitchBlocksProxy": "Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси",
-    "systemProxyRefused": "Windows не разрешила системный прокси. Выберите «Прокси»"
+    "systemProxyRefused": "Windows не разрешила системный прокси. Выберите «Прокси»",
+    "serverNotSupported": "Сервер не поддерживается",
+    "serviceNotRunning": "Служба VPN не запущена",
+    "alwaysOnElsewhere": "Постоянная VPN: другое приложение",
+    "appAlreadyRunning": "@:appName уже запущен",
+    "notEnoughStorage": "Недостаточно места",
+    "invalidRule": "Ошибка в правиле"
   },
   "connectionInfo": {
     "title": "Сведения о подключении",
@@ -181,9 +188,17 @@
       "noServer": "Нет сервера",
       "collecting": "Сбор информации",
       "switching": "Переключение",
-      "switchingTo": "Переключение на $server"
+      "switchingTo": "Переключение на $server",
+      "waitingForNetwork": "Ожидание сети"
     },
-    "killSwitchHolds": "Kill switch блокирует интернет"
+    "killSwitchHolds": "Kill switch блокирует интернет",
+    "action": {
+      "changeServer": "Другой сервер",
+      "changePort": "Сменить порт",
+      "vpnMode": "Режим VPN",
+      "restart": "Перезапустить",
+      "connect": "Подключить"
+    }
   },
   "addConfig": {
     "title": "Добавление конфигурации",
@@ -248,7 +263,10 @@
       "title": "Прервать добавление?",
       "body": "Данные не сохранятся.",
       "verb": "Прервать"
-    }
+    },
+    "appLinks": "Ссылки $app не поддерживаются",
+    "oneLinkOnly": "Допустима одна ссылка",
+    "noLinkOrConfig": "Ссылка или конфиг не найдены"
   },
   "editConfig": {
     "title": "Изменить конфиг",
@@ -314,7 +332,20 @@
     "refill": "сброс $date",
     "resetsOn": "лимит обновится: $date",
     "updatedAt": "Обновлено $date",
-    "geoFilesNotDownloaded": "Ещё не загружены"
+    "geoFilesNotDownloaded": "Ещё не загружены",
+    "noServers": {
+      "unreachable": "Адрес недоступен",
+      "hostTimedOut": "$host, время ожидания истекло",
+      "deviceLimit": "Лимит устройств исчерпан",
+      "expired": "Подписка истекла",
+      "trafficUsed": "Трафик исчерпан",
+      "resets": "Сброс $date",
+      "unsupportedFormat": "Формат серверов не поддерживается",
+      "killSwitch": "Загрузка заблокирована Kill switch"
+    },
+    "triedAtNext": "Попытка $time, следующая $next",
+    "triedAt": "Попытка $time",
+    "pasteLink": "Вставить ссылку"
   },
   "serverSelection": {
     "favourites": "Избранное",
@@ -365,6 +396,7 @@
       "checkPing": "Замерить пинг"
     },
     "account": "Аккаунт",
+    "renew": "Продлить",
     "support": "Поддержка",
     "details": "Подробнее",
     "share": "Поделиться",
@@ -402,8 +434,8 @@
   "geo": {
     "sourceMissing": "Этой базы geo больше нет",
     "prepFailed": "Не удалось подготовить базы geo. Проверьте настройки",
-    "sitesBypassVpn": "Часть сайтов пока идёт мимо VPN",
-    "sitesBypassProxy": "Часть сайтов пока идёт мимо прокси",
+    "sitesBypassVpn": "Часть трафика идёт без VPN",
+    "sitesBypassProxy": "Часть трафика идёт без прокси",
     "refresh": {
       "tooLarge": "База geo слишком большая для загрузки",
       "unreachable": "Не удалось загрузить базу geo",
@@ -1006,7 +1038,8 @@
     },
     "proxy": "Прокси $address",
     "systemProxy": "Системный прокси $address",
-    "signInNeedsAdministrator": "VPN не подключён. Нужны права администратора"
+    "signInNeedsAdministrator": "VPN не подключён. Нужны права администратора",
+    "signInKillSwitch": "Kill switch блокирует интернет"
   },
   "notification": {
     "title": "@:appName",

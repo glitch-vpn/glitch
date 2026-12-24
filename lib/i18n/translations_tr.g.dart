@@ -125,6 +125,7 @@ class _Translations$common$tr extends Translations$common$en {
 	@override String get scanWithPhone => 'Telefonunuzun kamerasıyla tarayın';
 	@override String get close => 'Kapat';
 	@override String get show => 'Göster';
+	@override String get noInternet => 'İnternet yok';
 }
 
 // Path: connect
@@ -148,7 +149,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	// Translations
 	@override String get nothingSelected => 'Bağlanılacak bir şey yok';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Hiçbir motor ${protocols} protokollerini birlikte desteklemiyor. Bu derlemede yalnızca ${engines} var';
-	@override String get permissionDenied => 'VPN izni reddedildi. Bağlanmak için izin verin';
+	@override String get permissionDenied => 'VPN izni reddedildi';
 	@override String get tunnelSetupFailed => 'Tünel arayüzü oluşturulamadı';
 	@override String get routeTargetsNotSupported => 'Tek bir sunucuya yönelik kurallar desteklenmiyor';
 	@override String engineStartFailed({required Object engine}) => '${engine} motoru başlamadı';
@@ -157,17 +158,23 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get selectionNotSaved => 'Seçim kaydedilemedi ve bir sonraki açılışta kaybolacak';
 	@override String get invalidOptions => 'Motor bağlantı seçeneklerini reddetti';
 	@override String get invalidConfig => 'Sunucu yapılandırması motor için geçersiz';
-	@override String get coreConflict => 'Başka bir VPN çekirdeği zaten çalışıyor';
+	@override String get coreConflict => 'Başka bir VPN etkin';
 	@override String get adapterHeld => 'Yüklü ${_root.appName}\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun';
 	@override String get administratorRightsNeeded => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin';
 	@override String get tunnelNotPrepared => 'Tünel hazırlanmadı';
-	@override String get tunnelLost => 'VPN tüneli kaldırıldı. Yeniden bağlanın';
-	@override String get other => 'Bağlantı başlatılamadı';
+	@override String get tunnelLost => 'VPN\'i sistem kapattı';
+	@override String get other => 'VPN başlatılamadı';
 	@override String couldNotSwitch({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.';
 	@override String get switchUnconfirmed => 'Sunucu değişikliği doğrulanamadı';
-	@override String portInUse({required Object port}) => '${port} portu başka bir uygulamada kullanımda';
+	@override String portInUse({required Object port}) => '${port} portu kullanımda';
 	@override String get killSwitchBlocksProxy => 'Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın';
 	@override String get systemProxyRefused => 'Windows sistem proxy\'sine izin vermedi. Bunun yerine Proxy\'yi seçin';
+	@override String get serverNotSupported => 'Sunucu desteklenmiyor';
+	@override String get serviceNotRunning => 'VPN hizmeti çalışmıyor';
+	@override String get alwaysOnElsewhere => 'Sürekli VPN: başka uygulama';
+	@override String get appAlreadyRunning => '${_root.appName} zaten çalışıyor';
+	@override String get notEnoughStorage => 'Yetersiz depolama alanı';
+	@override String get invalidRule => 'Kuralda hata';
 }
 
 // Path: connectionInfo
@@ -291,6 +298,7 @@ class _Translations$home$tr extends Translations$home$en {
 	@override late final _Translations$home$deleteServer$tr deleteServer = _Translations$home$deleteServer$tr._(_root);
 	@override late final _Translations$home$status$tr status = _Translations$home$status$tr._(_root);
 	@override String get killSwitchHolds => 'Kill switch interneti engelliyor';
+	@override late final _Translations$home$action$tr action = _Translations$home$action$tr._(_root);
 }
 
 // Path: addConfig
@@ -330,6 +338,9 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$tr failure = _Translations$addConfig$failure$tr._(_root);
 	@override late final _Translations$addConfig$exitFailed$tr exitFailed = _Translations$addConfig$exitFailed$tr._(_root);
 	@override late final _Translations$addConfig$exit$tr exit = _Translations$addConfig$exit$tr._(_root);
+	@override String appLinks({required Object app}) => '${app} bağlantıları desteklenmiyor';
+	@override String get oneLinkOnly => 'Yalnızca bir bağlantı girilebilir';
+	@override String get noLinkOrConfig => 'Bağlantı veya yapılandırma bulunamadı';
 }
 
 // Path: editConfig
@@ -419,6 +430,10 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String resetsOn({required Object date}) => 'sıfırlanma: ${date}';
 	@override String updatedAt({required Object date}) => '${date} tarihinde güncellendi';
 	@override String get geoFilesNotDownloaded => 'Henüz indirilmedi';
+	@override late final _Translations$subscription$noServers$tr noServers = _Translations$subscription$noServers$tr._(_root);
+	@override String triedAtNext({required Object time, required Object next}) => 'Son deneme ${time}, sonraki ${next}';
+	@override String triedAt({required Object time}) => 'Son deneme ${time}';
+	@override String get pasteLink => 'Bağlantı yapıştır';
 }
 
 // Path: serverSelection
@@ -449,6 +464,7 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 	);
 	@override late final _Translations$serverSelection$summary$tr summary = _Translations$serverSelection$summary$tr._(_root);
 	@override String get account => 'Hesap';
+	@override String get renew => 'Uzat';
 	@override String get support => 'Destek';
 	@override String get details => 'Ayrıntılar';
 	@override String get share => 'Paylaş';
@@ -513,8 +529,8 @@ class _Translations$geo$tr extends Translations$geo$en {
 	// Translations
 	@override String get sourceMissing => 'Bu geo veritabanı artık yok';
 	@override String get prepFailed => 'Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin';
-	@override String get sitesBypassVpn => 'Bazı siteler şimdilik VPN dışında';
-	@override String get sitesBypassProxy => 'Bazı siteler şimdilik proxy dışında';
+	@override String get sitesBypassVpn => 'Trafiğin bir kısmı VPN dışında';
+	@override String get sitesBypassProxy => 'Trafiğin bir kısmı proxy dışında';
 	@override late final _Translations$geo$refresh$tr refresh = _Translations$geo$refresh$tr._(_root);
 }
 
@@ -702,6 +718,7 @@ class _Translations$tray$tr extends Translations$tray$en {
 	@override String proxy({required Object address}) => 'Proxy ${address}';
 	@override String systemProxy({required Object address}) => 'Sistem proxy\'si ${address}';
 	@override String get signInNeedsAdministrator => 'VPN bağlı değil. Yönetici izni gerekiyor';
+	@override String get signInKillSwitch => 'Kill switch interneti engelliyor';
 }
 
 // Path: notification
@@ -1101,6 +1118,21 @@ class _Translations$home$status$tr extends Translations$home$status$en {
 	@override String get collecting => 'Bilgi toplanıyor';
 	@override String get switching => 'Geçiliyor';
 	@override String switchingTo({required Object server}) => '${server} sunucusuna geçiliyor';
+	@override String get waitingForNetwork => 'Ağ bekleniyor';
+}
+
+// Path: home.action
+class _Translations$home$action$tr extends Translations$home$action$en {
+	_Translations$home$action$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get changeServer => 'Sunucuyu değiştir';
+	@override String get changePort => 'Portu değiştir';
+	@override String get vpnMode => 'VPN modu';
+	@override String get restart => 'Yeniden başlat';
+	@override String get connect => 'Bağlan';
 }
 
 // Path: addConfig.camera
@@ -1194,6 +1226,23 @@ class _Translations$editConfig$discard$tr extends Translations$editConfig$discar
 	@override String get title => 'Değişiklikler silinsin mi?';
 	@override String get body => 'Sunucu mevcut yapılandırmasını korur.';
 	@override String get verb => 'Sil';
+}
+
+// Path: subscription.noServers
+class _Translations$subscription$noServers$tr extends Translations$subscription$noServers$en {
+	_Translations$subscription$noServers$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get unreachable => 'Adrese ulaşılamıyor';
+	@override String hostTimedOut({required Object host}) => '${host}, zaman aşımı';
+	@override String get deviceLimit => 'Cihaz sınırı doldu';
+	@override String get expired => 'Abonelik süresi doldu';
+	@override String get trafficUsed => 'Trafik bitti';
+	@override String resets({required Object date}) => 'Sıfırlanma ${date}';
+	@override String get unsupportedFormat => 'Sunucu biçimi desteklenmiyor';
+	@override String get killSwitch => 'Kill switch indirmeyi engelliyor';
 }
 
 // Path: serverSelection.serverMenu
@@ -2630,12 +2679,13 @@ extension on TranslationsTr {
 			'common.scanWithPhone' => 'Telefonunuzun kamerasıyla tarayın',
 			'common.close' => 'Kapat',
 			'common.show' => 'Göster',
+			'common.noInternet' => 'İnternet yok',
 			'connect.connect' => 'BAĞLAN',
 			'connect.disconnect' => 'KES',
 			'connect.error' => 'TEKRAR DENE',
 			'connectFailure.nothingSelected' => 'Bağlanılacak bir şey yok',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Hiçbir motor ${protocols} protokollerini birlikte desteklemiyor. Bu derlemede yalnızca ${engines} var',
-			'connectFailure.permissionDenied' => 'VPN izni reddedildi. Bağlanmak için izin verin',
+			'connectFailure.permissionDenied' => 'VPN izni reddedildi',
 			'connectFailure.tunnelSetupFailed' => 'Tünel arayüzü oluşturulamadı',
 			'connectFailure.routeTargetsNotSupported' => 'Tek bir sunucuya yönelik kurallar desteklenmiyor',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} motoru başlamadı',
@@ -2644,17 +2694,23 @@ extension on TranslationsTr {
 			'connectFailure.selectionNotSaved' => 'Seçim kaydedilemedi ve bir sonraki açılışta kaybolacak',
 			'connectFailure.invalidOptions' => 'Motor bağlantı seçeneklerini reddetti',
 			'connectFailure.invalidConfig' => 'Sunucu yapılandırması motor için geçersiz',
-			'connectFailure.coreConflict' => 'Başka bir VPN çekirdeği zaten çalışıyor',
+			'connectFailure.coreConflict' => 'Başka bir VPN etkin',
 			'connectFailure.adapterHeld' => 'Yüklü ${_root.appName}\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun',
 			'connectFailure.administratorRightsNeeded' => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin',
 			'connectFailure.tunnelNotPrepared' => 'Tünel hazırlanmadı',
-			'connectFailure.tunnelLost' => 'VPN tüneli kaldırıldı. Yeniden bağlanın',
-			'connectFailure.other' => 'Bağlantı başlatılamadı',
+			'connectFailure.tunnelLost' => 'VPN\'i sistem kapattı',
+			'connectFailure.other' => 'VPN başlatılamadı',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.',
 			'connectFailure.switchUnconfirmed' => 'Sunucu değişikliği doğrulanamadı',
-			'connectFailure.portInUse' => ({required Object port}) => '${port} portu başka bir uygulamada kullanımda',
+			'connectFailure.portInUse' => ({required Object port}) => '${port} portu kullanımda',
 			'connectFailure.killSwitchBlocksProxy' => 'Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın',
 			'connectFailure.systemProxyRefused' => 'Windows sistem proxy\'sine izin vermedi. Bunun yerine Proxy\'yi seçin',
+			'connectFailure.serverNotSupported' => 'Sunucu desteklenmiyor',
+			'connectFailure.serviceNotRunning' => 'VPN hizmeti çalışmıyor',
+			'connectFailure.alwaysOnElsewhere' => 'Sürekli VPN: başka uygulama',
+			'connectFailure.appAlreadyRunning' => '${_root.appName} zaten çalışıyor',
+			'connectFailure.notEnoughStorage' => 'Yetersiz depolama alanı',
+			'connectFailure.invalidRule' => 'Kuralda hata',
 			'connectionInfo.title' => 'Bağlantı bilgisi',
 			'connectionInfo.provider' => 'Sağlayıcı',
 			'connectionInfo.serverName' => 'Sunucu Adı',
@@ -2740,7 +2796,13 @@ extension on TranslationsTr {
 			'home.status.collecting' => 'Bilgi toplanıyor',
 			'home.status.switching' => 'Geçiliyor',
 			'home.status.switchingTo' => ({required Object server}) => '${server} sunucusuna geçiliyor',
+			'home.status.waitingForNetwork' => 'Ağ bekleniyor',
 			'home.killSwitchHolds' => 'Kill switch interneti engelliyor',
+			'home.action.changeServer' => 'Sunucuyu değiştir',
+			'home.action.changePort' => 'Portu değiştir',
+			'home.action.vpnMode' => 'VPN modu',
+			'home.action.restart' => 'Yeniden başlat',
+			'home.action.connect' => 'Bağlan',
 			'addConfig.title' => 'Yapılandırma ekle',
 			'addConfig.titleShort' => 'Yapılandırma ekle',
 			'addConfig.submit' => 'Ekle',
@@ -2792,6 +2854,9 @@ extension on TranslationsTr {
 			'addConfig.exit.title' => 'Ekleme durdurulsun mu?',
 			'addConfig.exit.body' => 'Hiçbir şey kaydedilmeyecek.',
 			'addConfig.exit.verb' => 'Durdur',
+			'addConfig.appLinks' => ({required Object app}) => '${app} bağlantıları desteklenmiyor',
+			'addConfig.oneLinkOnly' => 'Yalnızca bir bağlantı girilebilir',
+			'addConfig.noLinkOrConfig' => 'Bağlantı veya yapılandırma bulunamadı',
 			'editConfig.title' => 'Yapılandırmayı düzenle',
 			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu bulundu, yalnızca birini tutun', ), 
 			'editConfig.duplicate' => 'Zaten ${_root.serverSelection.myOwnServers} içinde',
@@ -2834,6 +2899,17 @@ extension on TranslationsTr {
 			'subscription.resetsOn' => ({required Object date}) => 'sıfırlanma: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
 			'subscription.geoFilesNotDownloaded' => 'Henüz indirilmedi',
+			'subscription.noServers.unreachable' => 'Adrese ulaşılamıyor',
+			'subscription.noServers.hostTimedOut' => ({required Object host}) => '${host}, zaman aşımı',
+			'subscription.noServers.deviceLimit' => 'Cihaz sınırı doldu',
+			'subscription.noServers.expired' => 'Abonelik süresi doldu',
+			'subscription.noServers.trafficUsed' => 'Trafik bitti',
+			'subscription.noServers.resets' => ({required Object date}) => 'Sıfırlanma ${date}',
+			'subscription.noServers.unsupportedFormat' => 'Sunucu biçimi desteklenmiyor',
+			'subscription.noServers.killSwitch' => 'Kill switch indirmeyi engelliyor',
+			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Son deneme ${time}, sonraki ${next}',
+			'subscription.triedAt' => ({required Object time}) => 'Son deneme ${time}',
+			'subscription.pasteLink' => 'Bağlantı yapıştır',
 			'serverSelection.favourites' => 'Favoriler',
 			'serverSelection.noResults' => 'Sunucu bulunamadı',
 			'serverSelection.serverMenu.addFavourite' => 'Favorilere ekle',
@@ -2860,6 +2936,7 @@ extension on TranslationsTr {
 			'serverSelection.summary.limitReached' => 'Sınır (doldu)',
 			'serverSelection.summary.checkPing' => 'Ping\'i ölç',
 			'serverSelection.account' => 'Hesap',
+			'serverSelection.renew' => 'Uzat',
 			'serverSelection.support' => 'Destek',
 			'serverSelection.details' => 'Ayrıntılar',
 			'serverSelection.share' => 'Paylaş',
@@ -2883,8 +2960,8 @@ extension on TranslationsTr {
 			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
 			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
 			'geo.prepFailed' => 'Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin',
-			'geo.sitesBypassVpn' => 'Bazı siteler şimdilik VPN dışında',
-			'geo.sitesBypassProxy' => 'Bazı siteler şimdilik proxy dışında',
+			'geo.sitesBypassVpn' => 'Trafiğin bir kısmı VPN dışında',
+			'geo.sitesBypassProxy' => 'Trafiğin bir kısmı proxy dışında',
 			'geo.refresh.tooLarge' => 'Geo veritabanı indirilemeyecek kadar büyük',
 			'geo.refresh.unreachable' => 'Geo veritabanı indirilemedi',
 			'geo.refresh.unparseable' => 'İndirilen dosya geçerli bir geo veritabanı değil',
@@ -3091,6 +3168,8 @@ extension on TranslationsTr {
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} ekle',
 			'settings.routing.wizard.browse' => 'Gözat…',
 			'settings.routing.wizard.ruleType' => 'Kural türü',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.movesHere.bypass' => '“VPN dışında” listesinden taşınır',
 			'settings.routing.wizard.movesHere.through' => '“VPN üzerinden” listesinden taşınır',
 			'settings.routing.wizard.movesHere.block' => '“Engelle” listesinden taşınır',
@@ -3119,8 +3198,6 @@ extension on TranslationsTr {
 			'settings.autostart.title' => 'Otomatik başlat',
 			'settings.autostart.description' => 'Cihazla birlikte başlar',
 			'settings.autostart.vpnAccess.title' => 'VPN erişimi',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
 			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
@@ -3275,6 +3352,7 @@ extension on TranslationsTr {
 			'tray.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'tray.systemProxy' => ({required Object address}) => 'Sistem proxy\'si ${address}',
 			'tray.signInNeedsAdministrator' => 'VPN bağlı değil. Yönetici izni gerekiyor',
+			'tray.signInKillSwitch' => 'Kill switch interneti engelliyor',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',

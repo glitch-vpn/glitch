@@ -125,6 +125,7 @@ class _Translations$common$es extends Translations$common$en {
 	@override String get scanWithPhone => 'Escanear con la cámara del teléfono';
 	@override String get close => 'Cerrar';
 	@override String get show => 'Mostrar';
+	@override String get noInternet => 'Sin internet';
 }
 
 // Path: connect
@@ -148,7 +149,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	// Translations
 	@override String get nothingSelected => 'No hay nada a lo que conectarse';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ningún motor admite ${protocols} a la vez. Esta compilación solo incluye ${engines}';
-	@override String get permissionDenied => 'Se denegó el permiso de VPN: concédelo para conectar';
+	@override String get permissionDenied => 'Permiso de VPN denegado';
 	@override String get tunnelSetupFailed => 'No se pudo crear la interfaz del túnel';
 	@override String get routeTargetsNotSupported => 'No se admiten reglas para un solo servidor';
 	@override String engineStartFailed({required Object engine}) => 'El motor ${engine} no se inició';
@@ -157,17 +158,23 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get selectionNotSaved => 'No se pudo guardar la elección y se perderá en el próximo inicio';
 	@override String get invalidOptions => 'El motor rechazó las opciones de conexión';
 	@override String get invalidConfig => 'La configuración del servidor no es válida para el motor';
-	@override String get coreConflict => 'Ya hay otro núcleo VPN en ejecución';
+	@override String get coreConflict => 'Hay otra VPN activa';
 	@override String get adapterHeld => 'El servicio del ${_root.appName} instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar';
 	@override String get administratorRightsNeeded => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos';
 	@override String get tunnelNotPrepared => 'El túnel no está preparado';
-	@override String get tunnelLost => 'Se eliminó el túnel VPN. Vuelve a conectar';
-	@override String get other => 'No se pudo iniciar la conexión';
+	@override String get tunnelLost => 'VPN detenida por el sistema';
+	@override String get other => 'No se pudo iniciar la VPN';
 	@override String couldNotSwitch({required Object server}) => 'No se pudo cambiar. Sigue en ${server}.';
 	@override String get switchUnconfirmed => 'No se pudo confirmar el cambio de servidor';
-	@override String portInUse({required Object port}) => 'El puerto ${port} está en uso por otra app';
+	@override String portInUse({required Object port}) => 'Puerto ${port} en uso';
 	@override String get killSwitchBlocksProxy => 'El proxy no funciona con el kill switch activado. Desactívalo para usar el modo Proxy';
 	@override String get systemProxyRefused => 'Windows rechazó el proxy del sistema. Elige Proxy en su lugar';
+	@override String get serverNotSupported => 'Servidor no compatible';
+	@override String get serviceNotRunning => 'Servicio VPN no iniciado';
+	@override String get alwaysOnElsewhere => 'VPN permanente: otra app';
+	@override String get appAlreadyRunning => '${_root.appName} ya está en ejecución';
+	@override String get notEnoughStorage => 'Espacio insuficiente';
+	@override String get invalidRule => 'Regla no válida';
 }
 
 // Path: connectionInfo
@@ -292,6 +299,7 @@ class _Translations$home$es extends Translations$home$en {
 	@override late final _Translations$home$deleteServer$es deleteServer = _Translations$home$deleteServer$es._(_root);
 	@override late final _Translations$home$status$es status = _Translations$home$status$es._(_root);
 	@override String get killSwitchHolds => 'El kill switch bloquea internet';
+	@override late final _Translations$home$action$es action = _Translations$home$action$es._(_root);
 }
 
 // Path: addConfig
@@ -331,6 +339,9 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$es failure = _Translations$addConfig$failure$es._(_root);
 	@override late final _Translations$addConfig$exitFailed$es exitFailed = _Translations$addConfig$exitFailed$es._(_root);
 	@override late final _Translations$addConfig$exit$es exit = _Translations$addConfig$exit$es._(_root);
+	@override String appLinks({required Object app}) => 'Enlaces de ${app} no compatibles';
+	@override String get oneLinkOnly => 'Solo se admite un enlace';
+	@override String get noLinkOrConfig => 'No hay enlace ni configuración';
 }
 
 // Path: editConfig
@@ -422,6 +433,10 @@ class _Translations$subscription$es extends Translations$subscription$en {
 	@override String resetsOn({required Object date}) => 'se restablece: ${date}';
 	@override String updatedAt({required Object date}) => 'Actualizado el ${date}';
 	@override String get geoFilesNotDownloaded => 'Aún no descargados';
+	@override late final _Translations$subscription$noServers$es noServers = _Translations$subscription$noServers$es._(_root);
+	@override String triedAtNext({required Object time, required Object next}) => 'Último intento ${time}, próximo ${next}';
+	@override String triedAt({required Object time}) => 'Último intento ${time}';
+	@override String get pasteLink => 'Pegar enlace';
 }
 
 // Path: serverSelection
@@ -454,6 +469,7 @@ class _Translations$serverSelection$es extends Translations$serverSelection$en {
 	);
 	@override late final _Translations$serverSelection$summary$es summary = _Translations$serverSelection$summary$es._(_root);
 	@override String get account => 'Cuenta';
+	@override String get renew => 'Renovar';
 	@override String get support => 'Soporte';
 	@override String get details => 'Detalles';
 	@override String get share => 'Compartir';
@@ -518,8 +534,8 @@ class _Translations$geo$es extends Translations$geo$en {
 	// Translations
 	@override String get sourceMissing => 'Esta base de datos geo ya no existe';
 	@override String get prepFailed => 'No se pudieron preparar las bases de datos geo. Revisa tus ajustes';
-	@override String get sitesBypassVpn => 'Algunos sitios omiten la VPN por ahora';
-	@override String get sitesBypassProxy => 'Algunos sitios omiten el proxy por ahora';
+	@override String get sitesBypassVpn => 'Parte del tráfico omite la VPN';
+	@override String get sitesBypassProxy => 'Parte del tráfico omite el proxy';
 	@override late final _Translations$geo$refresh$es refresh = _Translations$geo$refresh$es._(_root);
 }
 
@@ -711,6 +727,7 @@ class _Translations$tray$es extends Translations$tray$en {
 	@override String proxy({required Object address}) => 'Proxy ${address}';
 	@override String systemProxy({required Object address}) => 'Proxy del sistema ${address}';
 	@override String get signInNeedsAdministrator => 'VPN no conectada. Se requieren permisos de administrador';
+	@override String get signInKillSwitch => 'El kill switch bloquea internet';
 }
 
 // Path: notification
@@ -1114,6 +1131,21 @@ class _Translations$home$status$es extends Translations$home$status$en {
 	@override String get collecting => 'Recopilando información';
 	@override String get switching => 'Cambiando';
 	@override String switchingTo({required Object server}) => 'Cambiando a ${server}';
+	@override String get waitingForNetwork => 'Esperando la red';
+}
+
+// Path: home.action
+class _Translations$home$action$es extends Translations$home$action$en {
+	_Translations$home$action$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get changeServer => 'Cambiar servidor';
+	@override String get changePort => 'Cambiar puerto';
+	@override String get vpnMode => 'Modo VPN';
+	@override String get restart => 'Reiniciar';
+	@override String get connect => 'Conectar';
 }
 
 // Path: addConfig.camera
@@ -1207,6 +1239,23 @@ class _Translations$editConfig$discard$es extends Translations$editConfig$discar
 	@override String get title => '¿Descartar los cambios?';
 	@override String get body => 'El servidor conserva su configuración.';
 	@override String get verb => 'Descartar';
+}
+
+// Path: subscription.noServers
+class _Translations$subscription$noServers$es extends Translations$subscription$noServers$en {
+	_Translations$subscription$noServers$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get unreachable => 'Dirección inaccesible';
+	@override String hostTimedOut({required Object host}) => '${host}, tiempo de espera agotado';
+	@override String get deviceLimit => 'Límite de dispositivos';
+	@override String get expired => 'Suscripción vencida';
+	@override String get trafficUsed => 'Tráfico agotado';
+	@override String resets({required Object date}) => 'Se restablece ${date}';
+	@override String get unsupportedFormat => 'Formato no admitido';
+	@override String get killSwitch => 'Kill switch: sin descarga';
 }
 
 // Path: serverSelection.serverMenu
@@ -2649,12 +2698,13 @@ extension on TranslationsEs {
 			'common.scanWithPhone' => 'Escanear con la cámara del teléfono',
 			'common.close' => 'Cerrar',
 			'common.show' => 'Mostrar',
+			'common.noInternet' => 'Sin internet',
 			'connect.connect' => 'CONECTAR',
 			'connect.disconnect' => 'DESCONECTAR',
 			'connect.error' => 'REINTENTAR',
 			'connectFailure.nothingSelected' => 'No hay nada a lo que conectarse',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ningún motor admite ${protocols} a la vez. Esta compilación solo incluye ${engines}',
-			'connectFailure.permissionDenied' => 'Se denegó el permiso de VPN: concédelo para conectar',
+			'connectFailure.permissionDenied' => 'Permiso de VPN denegado',
 			'connectFailure.tunnelSetupFailed' => 'No se pudo crear la interfaz del túnel',
 			'connectFailure.routeTargetsNotSupported' => 'No se admiten reglas para un solo servidor',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'El motor ${engine} no se inició',
@@ -2663,17 +2713,23 @@ extension on TranslationsEs {
 			'connectFailure.selectionNotSaved' => 'No se pudo guardar la elección y se perderá en el próximo inicio',
 			'connectFailure.invalidOptions' => 'El motor rechazó las opciones de conexión',
 			'connectFailure.invalidConfig' => 'La configuración del servidor no es válida para el motor',
-			'connectFailure.coreConflict' => 'Ya hay otro núcleo VPN en ejecución',
+			'connectFailure.coreConflict' => 'Hay otra VPN activa',
 			'connectFailure.adapterHeld' => 'El servicio del ${_root.appName} instalado ocupa el adaptador VPN. Detén GlitchVpnCore para conectar',
 			'connectFailure.administratorRightsNeeded' => 'Se necesitan permisos de administrador para conectar. Vuelve a conectar y concédelos',
 			'connectFailure.tunnelNotPrepared' => 'El túnel no está preparado',
-			'connectFailure.tunnelLost' => 'Se eliminó el túnel VPN. Vuelve a conectar',
-			'connectFailure.other' => 'No se pudo iniciar la conexión',
+			'connectFailure.tunnelLost' => 'VPN detenida por el sistema',
+			'connectFailure.other' => 'No se pudo iniciar la VPN',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'No se pudo cambiar. Sigue en ${server}.',
 			'connectFailure.switchUnconfirmed' => 'No se pudo confirmar el cambio de servidor',
-			'connectFailure.portInUse' => ({required Object port}) => 'El puerto ${port} está en uso por otra app',
+			'connectFailure.portInUse' => ({required Object port}) => 'Puerto ${port} en uso',
 			'connectFailure.killSwitchBlocksProxy' => 'El proxy no funciona con el kill switch activado. Desactívalo para usar el modo Proxy',
 			'connectFailure.systemProxyRefused' => 'Windows rechazó el proxy del sistema. Elige Proxy en su lugar',
+			'connectFailure.serverNotSupported' => 'Servidor no compatible',
+			'connectFailure.serviceNotRunning' => 'Servicio VPN no iniciado',
+			'connectFailure.alwaysOnElsewhere' => 'VPN permanente: otra app',
+			'connectFailure.appAlreadyRunning' => '${_root.appName} ya está en ejecución',
+			'connectFailure.notEnoughStorage' => 'Espacio insuficiente',
+			'connectFailure.invalidRule' => 'Regla no válida',
 			'connectionInfo.title' => 'Información de conexión',
 			'connectionInfo.provider' => 'Proveedor',
 			'connectionInfo.serverName' => 'Nombre del servidor',
@@ -2759,7 +2815,13 @@ extension on TranslationsEs {
 			'home.status.collecting' => 'Recopilando información',
 			'home.status.switching' => 'Cambiando',
 			'home.status.switchingTo' => ({required Object server}) => 'Cambiando a ${server}',
+			'home.status.waitingForNetwork' => 'Esperando la red',
 			'home.killSwitchHolds' => 'El kill switch bloquea internet',
+			'home.action.changeServer' => 'Cambiar servidor',
+			'home.action.changePort' => 'Cambiar puerto',
+			'home.action.vpnMode' => 'Modo VPN',
+			'home.action.restart' => 'Reiniciar',
+			'home.action.connect' => 'Conectar',
 			'addConfig.title' => 'Añadir configuración',
 			'addConfig.titleShort' => 'Añadir configuración',
 			'addConfig.submit' => 'Añadir',
@@ -2811,6 +2873,9 @@ extension on TranslationsEs {
 			'addConfig.exit.title' => '¿Dejar de añadir?',
 			'addConfig.exit.body' => 'No se guardará nada.',
 			'addConfig.exit.verb' => 'Detener',
+			'addConfig.appLinks' => ({required Object app}) => 'Enlaces de ${app} no compatibles',
+			'addConfig.oneLinkOnly' => 'Solo se admite un enlace',
+			'addConfig.noLinkOrConfig' => 'No hay enlace ni configuración',
 			'editConfig.title' => 'Editar configuración',
 			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} servidor encontrado, deja uno', other: '${n} servidores encontrados, deja uno', ), 
 			'editConfig.duplicate' => 'Ya está en ${_root.serverSelection.myOwnServers}',
@@ -2853,6 +2918,17 @@ extension on TranslationsEs {
 			'subscription.resetsOn' => ({required Object date}) => 'se restablece: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Actualizado el ${date}',
 			'subscription.geoFilesNotDownloaded' => 'Aún no descargados',
+			'subscription.noServers.unreachable' => 'Dirección inaccesible',
+			'subscription.noServers.hostTimedOut' => ({required Object host}) => '${host}, tiempo de espera agotado',
+			'subscription.noServers.deviceLimit' => 'Límite de dispositivos',
+			'subscription.noServers.expired' => 'Suscripción vencida',
+			'subscription.noServers.trafficUsed' => 'Tráfico agotado',
+			'subscription.noServers.resets' => ({required Object date}) => 'Se restablece ${date}',
+			'subscription.noServers.unsupportedFormat' => 'Formato no admitido',
+			'subscription.noServers.killSwitch' => 'Kill switch: sin descarga',
+			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Último intento ${time}, próximo ${next}',
+			'subscription.triedAt' => ({required Object time}) => 'Último intento ${time}',
+			'subscription.pasteLink' => 'Pegar enlace',
 			'serverSelection.favourites' => 'Favoritos',
 			'serverSelection.noResults' => 'No se encontraron servidores',
 			'serverSelection.serverMenu.addFavourite' => 'Añadir a favoritos',
@@ -2879,6 +2955,7 @@ extension on TranslationsEs {
 			'serverSelection.summary.limitReached' => 'Límite (alcanzado)',
 			'serverSelection.summary.checkPing' => 'Medir ping',
 			'serverSelection.account' => 'Cuenta',
+			'serverSelection.renew' => 'Renovar',
 			'serverSelection.support' => 'Soporte',
 			'serverSelection.details' => 'Detalles',
 			'serverSelection.share' => 'Compartir',
@@ -2902,8 +2979,8 @@ extension on TranslationsEs {
 			'url.schemeUnsupported' => 'Solo se admiten direcciones http y https',
 			'geo.sourceMissing' => 'Esta base de datos geo ya no existe',
 			'geo.prepFailed' => 'No se pudieron preparar las bases de datos geo. Revisa tus ajustes',
-			'geo.sitesBypassVpn' => 'Algunos sitios omiten la VPN por ahora',
-			'geo.sitesBypassProxy' => 'Algunos sitios omiten el proxy por ahora',
+			'geo.sitesBypassVpn' => 'Parte del tráfico omite la VPN',
+			'geo.sitesBypassProxy' => 'Parte del tráfico omite el proxy',
 			'geo.refresh.tooLarge' => 'La base de datos geo es demasiado grande para descargarla',
 			'geo.refresh.unreachable' => 'No se pudo descargar la base de datos geo',
 			'geo.refresh.unparseable' => 'El archivo descargado no es una base de datos geo válida',
@@ -3110,6 +3187,8 @@ extension on TranslationsEs {
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Añadir ${count}',
 			'settings.routing.wizard.browse' => 'Examinar…',
 			'settings.routing.wizard.ruleType' => 'Tipo de regla',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.movesHere.bypass' => 'Se moverá desde «Omite la VPN»',
 			'settings.routing.wizard.movesHere.through' => 'Se moverá desde «Por la VPN»',
 			'settings.routing.wizard.movesHere.block' => 'Se moverá desde «Bloquear»',
@@ -3138,8 +3217,6 @@ extension on TranslationsEs {
 			'settings.autostart.title' => 'Iniciar automáticamente',
 			'settings.autostart.description' => 'Se inicia con el dispositivo',
 			'settings.autostart.vpnAccess.title' => 'Acceso a VPN',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.vpnAccess.allowed' => 'Permitido',
 			'settings.autostart.vpnAccess.notAllowed' => 'No permitido',
 			'settings.autostart.batteryUsage.title' => 'Uso de batería',
@@ -3294,6 +3371,7 @@ extension on TranslationsEs {
 			'tray.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'tray.systemProxy' => ({required Object address}) => 'Proxy del sistema ${address}',
 			'tray.signInNeedsAdministrator' => 'VPN no conectada. Se requieren permisos de administrador',
+			'tray.signInKillSwitch' => 'El kill switch bloquea internet',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'Estado de la VPN',
 			'notification.connecting' => 'Conectando…',
