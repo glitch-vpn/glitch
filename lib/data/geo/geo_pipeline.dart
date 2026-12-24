@@ -18,6 +18,7 @@ import '../net/update_routes.dart' show UpdateOwner;
 import '../repositories/geo_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/rule_repository.dart';
+import '../repositories/store_failure.dart';
 import 'geo_blob_store.dart';
 import 'geo_dat.dart';
 import 'geo_downloads.dart';
@@ -66,10 +67,15 @@ sealed class GeoPipelineFailure {
   const GeoPipelineFailure();
 }
 
+/// Why a body that was fetched is not held, which a person is told in words.
+sealed class GeoStoringFailure extends GeoPipelineFailure {
+  const GeoStoringFailure();
+}
+
 /// The store would not resolve or record the source. Carries the typed
 /// repository failure — itself a coarse kind, never a raw store error — and no
 /// id, because the source could not be resolved to one.
-final class GeoSourceUnavailable extends GeoPipelineFailure {
+final class GeoSourceUnavailable extends GeoStoringFailure {
   const GeoSourceUnavailable(this.failure);
 
   final RepositoryFailure failure;
@@ -93,24 +99,14 @@ final class GeoBlobMissing extends GeoPipelineFailure {
 
 /// The stored bytes are not a well-formed geo list and could not be parsed or
 /// sliced.
-final class GeoDatUnparseable extends GeoPipelineFailure {
+final class GeoDatUnparseable extends GeoStoringFailure {
   const GeoDatUnparseable(this.sourceId);
 
   final int sourceId;
 }
 
-/// The source lists a code a rule reads, but the held file was cut without it
-/// and the download that brings it has not landed: a rule on it cannot be
-/// honoured yet, and is reported rather than dropped.
-final class GeoTagWaiting extends GeoPipelineFailure {
-  const GeoTagWaiting(this.sourceId);
-
-  final int sourceId;
-}
-
 /// The merged slice re-read to a tag set other than the one the slices hold.
-/// Serving mihomo a file it cannot match is worse than not connecting, so this
-/// is a hard block.
+/// mihomo cannot match in such a file, so it is never served.
 final class GeoSliceUnsound extends GeoPipelineFailure {
   const GeoSliceUnsound(this.sourceId);
 
@@ -177,7 +173,7 @@ class GeoPipeline {
   /// failure. [downloads] shows it while it runs and how it ended. [owner] is
   /// whose servers may carry the download when Standard falls back through one:
   /// the provider's for an address its group names, the user's for the rest.
-  Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
+  Future<Result<GeoFetchResult, GeoStoringFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,
@@ -195,7 +191,7 @@ class GeoPipeline {
     }
   });
 
-  Future<Result<GeoFetchResult, GeoPipelineFailure>> _refresh(
+  Future<Result<GeoFetchResult, GeoStoringFailure>> _refresh(
     String url,
     GeoTagKind kind,
     UpdateOwner owner,
@@ -247,8 +243,17 @@ class GeoPipeline {
     if (held == null) return null;
     final blob = await _blobs.fileFor(held);
     if (await blob.exists()) return blob;
-    await _repository.forgetHeld(source);
+    await _repository.forgetHeld(source.id, sha256: held);
     return null;
+  }
+
+  /// A held file that does not parse is forgotten as one whose bytes are gone.
+  Future<Result<void, RepositoryFailure>> _forgetDamaged(
+    int sourceId, {
+    required String sha256,
+  }) async {
+    await _blobs.dropDamaged(sha256);
+    return _repository.forgetHeld(sourceId, sha256: sha256);
   }
 
   /// Brings the held file of [url] in line with what the rules read from it
@@ -327,6 +332,9 @@ class GeoPipeline {
         Ok(value: true) => GeoHold.shrunk,
         Ok(value: false) || Err() => GeoHold.current,
       };
+    } on GeoDatFailure {
+      await _forgetDamaged(source.id, sha256: held);
+      return GeoHold.needsDownload;
     } on Object {
       return GeoHold.needsDownload;
     } finally {
@@ -364,16 +372,16 @@ class GeoPipeline {
   /// A half is the files listed for it, in the order the router reads them,
   /// merged into one: a tag two files both carry comes from the earlier file.
   /// A file that was never fetched or whose bytes are gone is left out, its
-  /// [GeoFileSlice] skipped, so one provider's missing file does not take the
-  /// user's own geo rules with it; the rules of the group naming it are left out
-  /// of the session. It is left out only while the user's own rules do not name
-  /// it: a tag of theirs never resolves against another file, so the build fails
-  /// naming the skipped file; and when no file of either half can be read the
-  /// build fails with the first such cause.
+  /// [GeoFileSlice] skipped, so one missing file does not take the rules of the
+  /// others with it; the rules of the group naming it are left out of the
+  /// session. When no file of either half can be read the build fails with the
+  /// first such cause.
   ///
   /// A file is sliced to the requested tags it holds; a requested tag it lacks
-  /// is absent from its [GeoFileSlice.tags]. A file that will not parse still
-  /// fails.
+  /// is absent from its [GeoFileSlice.tags]. A file that will not parse is
+  /// forgotten and left out as one never fetched.
+  ///
+  /// It never throws, since the start of a session waits for it.
   ///
   /// Each file's tags are renamed into the file's own namespace
   /// ([geoNamespaceOf]), so no tag of one file is the tag of another, and are
@@ -383,6 +391,24 @@ class GeoPipeline {
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
   }) async {
+    try {
+      while (true) {
+        final built = await _buildFromHeld(geoipFiles, geositeFiles);
+        // That file is forgotten, so the next pass goes without it.
+        if (built case Err(failure: GeoDatUnparseable())) continue;
+        return built;
+      }
+    } on StoreFailure catch (failure) {
+      return Err(GeoSourceUnavailable(StoreUnavailable(failure)));
+    } on Object {
+      return const Err(GeoAssetsUnwritable());
+    }
+  }
+
+  Future<Result<GeoAssets, GeoPipelineFailure>> _buildFromHeld(
+    List<GeoFileTags> geoipFiles,
+    List<GeoFileTags> geositeFiles,
+  ) async {
     final geoip = await _resolveHalf(geoipFiles, GeoTagKind.ip);
     if (geoip case Err(:final failure)) return Err(failure);
     final geosite = await _resolveHalf(geositeFiles, GeoTagKind.site);
@@ -397,10 +423,6 @@ class GeoPipeline {
       final skipped =
           geoipResolved.firstSkipped ?? geositeResolved.firstSkipped;
       if (skipped != null) return Err(skipped);
-    }
-    if (geoipResolved.blockingFailure ?? geositeResolved.blockingFailure
-        case final blockingFailure?) {
-      return Err(blockingFailure);
     }
     final hasGeoip = geoipHalf.isNotEmpty;
     final hasGeosite = geositeHalf.isNotEmpty;
@@ -557,7 +579,6 @@ class GeoPipeline {
   ) async {
     GeoPipelineFailure? firstSkipped;
     final requested = <_ResolvedFile?>[];
-    GeoPipelineFailure? blockingFailure;
     for (final file in files) {
       final ensured = await _repository.ensureSource(file.url);
       final int sourceId;
@@ -576,37 +597,24 @@ class GeoPipeline {
       );
       // The source is gone: no rule names its address.
       if (version == null) {
-        final cause = GeoSourceNotFetched(sourceId);
-        firstSkipped ??= cause;
+        firstSkipped ??= GeoSourceNotFetched(sourceId);
         requested.add(null);
-        if (file.userMustHoldTags.isNotEmpty) blockingFailure ??= cause;
         continue;
       }
 
       final (:source, :waiting) = version;
       final sha = source.sha256;
       if (sha == null) {
-        final cause = GeoSourceNotFetched(source.id);
-        firstSkipped ??= cause;
+        firstSkipped ??= GeoSourceNotFetched(source.id);
         requested.add(null);
-        if (file.userMustHoldTags.isNotEmpty) blockingFailure ??= cause;
         continue;
       }
 
       final blob = await _bytesOf(source);
       if (blob == null) {
-        final cause = GeoBlobMissing(source.id);
-        firstSkipped ??= cause;
+        firstSkipped ??= GeoBlobMissing(source.id);
         requested.add(null);
-        if (file.userMustHoldTags.isNotEmpty) blockingFailure ??= cause;
         continue;
-      }
-
-      final mustHold = {
-        for (final tag in file.userMustHoldTags) tag.toLowerCase(),
-      };
-      if (waiting.any(mustHold.contains)) {
-        blockingFailure ??= GeoTagWaiting(source.id);
       }
 
       final resolvedFile = _ResolvedFile(
@@ -620,16 +628,27 @@ class GeoPipeline {
       requested.add(resolvedFile);
     }
 
-    return Ok(
-      _ResolvedHalf(
-        requested: requested,
-        firstSkipped: firstSkipped,
-        blockingFailure: blockingFailure,
-      ),
-    );
+    return Ok(_ResolvedHalf(requested: requested, firstSkipped: firstSkipped));
   }
 
-  static Future<Result<Set<String>, GeoPipelineFailure>> _writeHalf(
+  /// A file that does not parse is forgotten before [GeoDatUnparseable] names it.
+  Future<Result<Set<String>, GeoPipelineFailure>> _writeHalf(
+    List<_ResolvedFile> half,
+    GeoTagKind kind,
+    String destination,
+  ) async {
+    final written = await _sliceHalf(half, kind, destination);
+    if (written case Err(failure: GeoDatUnparseable(:final sourceId))) {
+      final damaged = half.firstWhere((file) => file.sourceId == sourceId);
+      final forgotten = await _forgetDamaged(sourceId, sha256: damaged.sha256);
+      if (forgotten case Err(:final failure)) {
+        return Err(GeoSourceUnavailable(failure));
+      }
+    }
+    return written;
+  }
+
+  static Future<Result<Set<String>, GeoPipelineFailure>> _sliceHalf(
     List<_ResolvedFile> half,
     GeoTagKind kind,
     String destination,
@@ -775,11 +794,7 @@ class GeoPipeline {
 }
 
 class _ResolvedHalf {
-  const _ResolvedHalf({
-    required this.requested,
-    required this.firstSkipped,
-    required this.blockingFailure,
-  });
+  const _ResolvedHalf({required this.requested, required this.firstSkipped});
 
   /// One per file asked for, null where the file was skipped.
   final List<_ResolvedFile?> requested;
@@ -791,10 +806,6 @@ class _ResolvedHalf {
 
   /// Why the first skipped file was skipped, or null when none was.
   final GeoPipelineFailure? firstSkipped;
-
-  /// Why the build cannot go on without a skipped file, or null when no rule
-  /// of the user's depends on one.
-  final GeoPipelineFailure? blockingFailure;
 }
 
 class _ResolvedFile {

@@ -434,11 +434,10 @@ use the proxy. When going the other way, the device has no tunnel until the new 
 - Two kinds of failed replace. `ConnectFailure.keepsRunningSession` marks those the running session outlives: the plugin's
   refusal before it begins (`ReplaceRefused`), a switch that fell back to the previous session (`SwitchFailed`), a
   record that could not be saved, Android always-on refusing a proxy (`AlwaysOnRequiresTunnel`), the Windows
-  traffic block refusing one (`KillSwitchBlocksProxy`), a VPN with no consent (`VpnConsentMissing`), geo files a user's
-  rule needs and the app does not have ready (`GeoNotReady`) and a rule no session can be built with
-  (`RuleUnbuildable`). A rule that cannot be applied yet does not cost the person the session they had. New settings of
-  the running proxy are the exception (`applyProxySettings`): refused for either, they end it, since a login just turned
-  on must not be believed in force on the old listener. The running
+  traffic block refusing one (`KillSwitchBlocksProxy`), a VPN with no consent (`VpnConsentMissing`) and a rule
+  no engine takes (`RuleUnbuildable`). New settings of
+  the running proxy are the exception (`applyProxySettings`): refused for such a rule, they end it, since a login just
+  turned on must not be believed in force on the old listener. The running
   session's record, its kind and the stored choice stand again, whichever of them answered; every one but
   `ReplaceRefused` is told once. Any other ends as a connect that fails, and where the app refused it before the core
   was asked, the controller stops the old session.
@@ -722,7 +721,7 @@ They are not synonyms, and this is the commonest place to get it wrong.
   included; `RoutingRulesService.packagesSentThroughTunnel` names them), and only when a rule sends an app
   through the tunnel (`RoutingRulesService.installedAppsNeed`). When that read fails, no whitelist app is taken and
   the fallback applies, except that a `direct-all` connect with the user's own `app → proxy` rule is refused
-  (`TunnelSetupFailed`, as an unbuildable geo set with a user's block, proxy or route rule is).
+  (`TunnelSetupFailed`).
   A `bypass` list is `app → direct` rules in the provider's group: it takes apps out of the
   tunnel in `proxy-all` and is a no-op in `direct-all`, like any `app → direct` rule.
   A proxy session has no VPN interface to apply these rules. The routing report marks them
@@ -920,8 +919,8 @@ section's first paragraph lists but hands on a regexp only an engine can judge a
 domain: a rule left out in silence lets its traffic past, while the core refuses the start over a regexp it cannot
 compile. A geo code is judged there with its file's namespace in front of it (`maximumNamespacedGeoCodeLength`). A `route`
 rule, and any rule of a provider's group, that still makes no matcher refuses the connect with `RuleUnbuildable`
-(`unbuildableRules`), as a user's `route` rule whose geo code no file holds does; a user's rule of another outcome is
-left out. A provider's `route` rule without its file or its category is left out like its other geo rules, so under
+(`unbuildableRules`); a user's rule of another outcome is
+left out. A `route` rule without its file or its category is left out like every other geo rule, whoever wrote it, so under
 direct-all its sites go past the VPN until a session takes it up, and its row says the file is missing even where its
 target is gone too. «Own» and «provider's» here are the group's: a rule the user adds inside a provider's group is
 treated as the provider's, as their `block` and `proxy` rules there are. The rule list marks every stored rule
@@ -958,21 +957,21 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   holds; `resolveGeoRules` leaves out every `geoip:` / `geosite:` rule outside its half's set when
   the session is assembled (`HomeNotifier`), beside the keyword left out by `isWellFormedMatcher`.
   Only the rule goes, never the geo set. A file that will not parse still fails the build
-  (`GeoDatUnparseable`), and the routing screen keeps marking the missing tag. When the build fails
-  and the session carries a `block`, `proxy` or `route` rule of the user's own that names a tag of a file that
-  failed (`GeoFileTags.userMustHoldTags`), the connect is refused (`GeoNotReady`, which says why
-  and keeps a running session): a `block` rule must not run silently gone, and a `proxy` or `route` rule gone would let
-  its traffic reach a later `direct` tier or the direct catch-all and leave the tunnel. Any other geo rule in that
-  state, a user's `direct` rule or a provider's of any outcome, is left out of the session, and
-  `geoRuleIdsWithoutFile` names it for `ruleSupport` (`geoFileMissing`).
+  (`GeoDatUnparseable`), and the routing screen keeps marking the missing tag.
+- **No geo file refuses a connect** (the person, 2026-12-24), nor a pick, a Reconnect or new proxy settings: with the Kill switch
+  on the file can come only once the VPN is up, so a refusal would wait for the file and the file for the connect. A rule of any
+  outcome, the user's own or a provider's, whose file or category is not there is left out of the session, and
+  `geoRuleIdsWithoutFile` names it for `ruleSupport` (`geoFileMissing`). A build that fails for another reason (a held file
+  that will not parse, a slice that is unsound, a store or a disk that refuses) leaves every geo rule out in the same way,
+  and is told.
 - **What a person is told of missing geo rules** hangs on the session, never on what stands on a screen
   (`SessionGeo.warningUnder`), and is at most one toast, raised once the core has taken the start and never for a
   connect that was refused. Where the session sends the traffic no rule takes direct, as assembled
-  (`AssembledRouting.catchAll`, so not where an Android whitelist holds the chosen apps), and a provider's `proxy` or
+  (`AssembledRouting.catchAll`, so not where an Android whitelist holds the chosen apps), and a `proxy` or
   `route` rule is left out without its file: `geo.sitesBypassVpn`, or
   `geo.sitesBypassProxy` for a proxy session. Otherwise `geo.prepFailed` for a build that failed
-  for more than files never fetched, or for a rule of the user's own left out without its file. A provider's rules that
-  only wait for a download raise nothing: Home's line and the rules' own rows say it.
+  for more than files that are not there. Rules that only wait for a download, a `block` rule of the user's own among them,
+  raise nothing: Home's line and the rules' own rows say it.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so
   each file's records are renamed into a namespace of their own, `g<32 hex>_<TAG>`: the first 32 hex
   digits of the source's SHA-256 (`geoNamespaceOf`), written upper-case in the file. The name comes
@@ -996,9 +995,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   interior `!`.
 - **A skipped geo file leaves its group's rules out.** A file that is not fetched or whose bytes are
   gone is skipped, its slice marked so in `GeoAssets`, and the rules of the groups naming it
-  go. `buildAssets` fails instead when the user's own `block`, `proxy` or `route` rule names a tag from it,
-  since a user's rule never resolves against another file, and the connect is refused as above; a
-  user's `direct` rule is left out with the rest of its file's.
+  go, since a rule never resolves against another group's file.
 - **On Windows the service reads the folder as LocalSystem, and only reads it.** It copies
   `geoip.dat` and `geosite.dat` into a folder of each start's own under `%ProgramData%\GlitchVpnCore`
   and refuses a folder that lacks either file, sits off a local drive, or is reached through a junction

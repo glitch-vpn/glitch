@@ -25,18 +25,18 @@ final class GeoRefreshUnreachable extends GeoRefreshFailure {
 }
 
 /// The bytes arrived but could not be turned into a usable source: the store
-/// refused it, the blob was gone, or the file would not parse.
+/// refused it, or the file would not parse.
 final class GeoRefreshPipelineFailed extends GeoRefreshFailure {
   const GeoRefreshPipelineFailed(this.failure);
 
-  final GeoPipelineFailure failure;
+  final GeoStoringFailure failure;
 }
 
 /// Reduces a refresh result to the one thing the UI surfaces: a fetch that
 /// crossed the wire or was already current is a success, everything else names
 /// its cause.
 Result<void, GeoRefreshFailure> geoRefreshOutcome(
-  Result<GeoFetchResult, GeoPipelineFailure> result,
+  Result<GeoFetchResult, GeoStoringFailure> result,
 ) => switch (result) {
   Err(:final failure) => Err(GeoRefreshPipelineFailed(failure)),
   Ok(:final value) => switch (value) {

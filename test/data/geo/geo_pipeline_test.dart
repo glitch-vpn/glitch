@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_blob_store.dart';
@@ -20,7 +21,9 @@ import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart';
 import 'package:path/path.dart' as p;
 
@@ -74,6 +77,27 @@ class _PathOnlyBlobStore extends GeoBlobStore {
   @override
   Future<Uint8List?> read(String digest) async =>
       throw StateError('Geo builds should pass blob paths to the worker');
+}
+
+class _UnreadableVersions extends GeoRepository {
+  _UnreadableVersions(super.db);
+
+  @override
+  Future<({GeoSource source, Set<String> waiting})?> heldVersion(
+    int sourceId,
+    Set<String> wanted, {
+    required GeoTagKind kind,
+  }) async => throw const StoreUnreadable();
+}
+
+class _RefusesToForget extends GeoRepository {
+  _RefusesToForget(super.db);
+
+  @override
+  Future<Result<void, RepositoryFailure>> forgetHeld(
+    int sourceId, {
+    required String sha256,
+  }) async => const Err(StoreUnavailable(StoreUnwritable()));
 }
 
 void main() {
@@ -509,14 +533,12 @@ void main() {
         });
       });
 
-      test('name the file that will not parse', () async {
+      test('build without one that does not parse, which is '
+          'forgotten', () async {
         await fetched(geoipUrl, datOf([record('ru')]));
-        final badId = await fetched(
-          otherGeoipUrl,
-          Uint8List.fromList(const [0x0A, 0x05, 0x0A]),
-        );
+        await fetched(otherGeoipUrl, truncatedGeoFile);
 
-        final failure = failureOf(
+        final assets = valueOf(
           await pipeline.buildAssets(
             geoipFiles: [
               GeoFileTags(url: geoipUrl, tags: {'ru'}),
@@ -525,7 +547,8 @@ void main() {
           ),
         );
 
-        expect((failure as GeoDatUnparseable).sourceId, badId);
+        expect(namespacesOf(assets), [ns(geoipUrl), null]);
+        expect((await repository.sourceByUrl(otherGeoipUrl))?.sha256, isNull);
       });
 
       test(
@@ -559,7 +582,7 @@ void main() {
         },
       );
 
-      test('build without a provider\'s skipped file whatever tag it was to '
+      test('build without a skipped file whatever tag it was to '
           'supply', () async {
         await fetched(geoipUrl, datOf([record('ru'), record('de')]));
         valueOf(await repository.ensureSource(otherGeoipUrl));
@@ -577,28 +600,7 @@ void main() {
         expect(namespacesOf(assets), [ns(geoipUrl), null]);
       });
 
-      test('fail naming the user\'s file when it is skipped and a rule of '
-          'the user names a tag a provider\'s file holds', () async {
-        await fetched(otherGeoipUrl, datOf([record('ru'), record('de')]));
-        final userFileId = valueOf(await repository.ensureSource(geoipUrl)).id;
-
-        final failure = failureOf(
-          await pipeline.buildAssets(
-            geoipFiles: [
-              GeoFileTags(
-                url: geoipUrl,
-                tags: {'ru'},
-                userMustHoldTags: {'ru'},
-              ),
-              GeoFileTags(url: otherGeoipUrl, tags: {'ru', 'de'}),
-            ],
-          ),
-        );
-
-        expect((failure as GeoSourceNotFetched).sourceId, userFileId);
-      });
-
-      group('a provider\'s file that was never fetched', () {
+      group('a file that was never fetched', () {
         Future<GeoAssets> buildWithSkippedFile() async {
           await fetched(geoipUrl, datOf([record('ru'), record('de')]));
           valueOf(await repository.ensureSource(otherGeoipUrl));
@@ -606,11 +608,7 @@ void main() {
           return valueOf(
             await pipeline.buildAssets(
               geoipFiles: [
-                GeoFileTags(
-                  url: geoipUrl,
-                  tags: {'ru', 'de'},
-                  userMustHoldTags: {'ru'},
-                ),
+                GeoFileTags(url: geoipUrl, tags: {'ru', 'de'}),
                 GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
               ],
             ),
@@ -1013,13 +1011,10 @@ void main() {
       });
     });
 
-    test('malformed stored bytes are unparseable, nothing activated', () async {
-      // A truncated top-level frame: key present, length claims a body that is
-      // not there.
-      final id = await fetched(
-        geoipUrl,
-        Uint8List.fromList(const [0x0A, 0x05, 0x0A]),
-      );
+    test('a held file that does not parse is as one never fetched, its bytes '
+        'deleted', () async {
+      await fetched(geoipUrl, truncatedGeoFile);
+      final digest = (await repository.sourceByUrl(geoipUrl))!.sha256!;
 
       final result = await pipeline.buildAssets(
         geoipFiles: [
@@ -1027,10 +1022,64 @@ void main() {
         ],
       );
 
-      final failure = failureOf(result);
-      expect(failure, isA<GeoDatUnparseable>());
-      expect((failure as GeoDatUnparseable).sourceId, id);
+      expect(failureOf(result), isA<GeoSourceNotFetched>());
+      expect(await (await blobs.fileFor(digest)).exists(), isFalse);
       expect(versionDirs(), isEmpty);
+    });
+
+    group('answers and does not throw', () {
+      Future<GeoPipelineFailure> failureWith({
+        GeoRepository? store,
+        GeoBlobStore? blobStore,
+        Future<Directory> Function()? cacheDirectory,
+      }) async => failureOf(
+        await GeoPipeline(
+          fetcher: fetcher,
+          blobStore: blobStore ?? blobs,
+          repository: store ?? repository,
+          rules: RuleRepository(db),
+          cacheDirectory: cacheDirectory ?? () async => cache,
+        ).buildAssets(
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          ],
+        ),
+      );
+      Future<Directory> closed() async =>
+          throw const FileSystemException('closed');
+
+      setUp(() => fetched(geoipUrl, datOf([record('ru')])));
+
+      test('where the store cannot be read', () async {
+        expect(
+          await failureWith(store: _UnreadableVersions(db)),
+          isA<GeoSourceUnavailable>(),
+        );
+      });
+
+      test('where the held files cannot be reached', () async {
+        expect(
+          await failureWith(blobStore: GeoBlobStore(closed)),
+          isA<GeoAssetsUnwritable>(),
+        );
+      });
+
+      test('where the cache cannot be opened', () async {
+        expect(
+          await failureWith(cacheDirectory: closed),
+          isA<GeoAssetsUnwritable>(),
+        );
+      });
+
+      test('where the store refuses to forget a file that does not '
+          'parse', () async {
+        await fetched(geoipUrl, truncatedGeoFile);
+
+        expect(
+          await failureWith(store: _RefusesToForget(db)),
+          isA<GeoSourceUnavailable>(),
+        );
+      });
     });
 
     test('a source that was never fetched is reported by its id', () async {
@@ -1233,7 +1282,7 @@ void main() {
   });
 
   group('a code the source lists but the held file lacks', () {
-    Future<int> heldRuWaitingUs() async {
+    Future<void> heldRuWaitingUs() async {
       final id = await fetched(geoipUrl, datOf([record('ru')]));
       valueOf(
         await repository.replaceTags(id, const [
@@ -1247,41 +1296,15 @@ void main() {
           ),
         ]),
       );
-      return id;
     }
 
-    test('refuses the build when a rule of the user that blocks or proxies '
-        'names it', () async {
-      final id = await heldRuWaitingUs();
-
-      final failure = failureOf(
-        await pipeline.buildAssets(
-          geoipFiles: [
-            GeoFileTags(
-              url: geoipUrl,
-              tags: {'ru', 'us'},
-              userMustHoldTags: {'us'},
-            ),
-          ],
-        ),
-      );
-
-      expect(failure, isA<GeoTagWaiting>());
-      expect((failure as GeoTagWaiting).sourceId, id);
-    });
-
-    test('is left out of the file and does not stop a build that '
-        'no rule of the user\'s depends on', () async {
+    test('is left out of the file and does not stop the build', () async {
       await heldRuWaitingUs();
 
       final assets = valueOf(
         await pipeline.buildAssets(
           geoipFiles: [
-            GeoFileTags(
-              url: geoipUrl,
-              tags: {'ru', 'us'},
-              userMustHoldTags: {'ru'},
-            ),
+            GeoFileTags(url: geoipUrl, tags: {'ru', 'us'}),
           ],
         ),
       );

@@ -170,14 +170,10 @@ extension RuleLineInvalidText on RuleLineInvalid {
   }
 }
 
-extension GeoPipelineFailureText on GeoPipelineFailure {
+extension GeoStoringFailureText on GeoStoringFailure {
   String localized(Translations t) => switch (this) {
     GeoSourceUnavailable(:final failure) => failure.localized(t),
-    GeoSourceNotFetched() || GeoTagWaiting() => t.geo.refresh.notFetched,
-    GeoBlobMissing() => t.geo.refresh.blobMissing,
     GeoDatUnparseable() => t.geo.refresh.unparseable,
-    GeoSliceUnsound() => t.geo.refresh.sliceUnsound,
-    GeoAssetsUnwritable() => t.geo.refresh.unwritable,
   };
 }
 
@@ -229,7 +225,6 @@ extension ConnectFailureText on ConnectFailure {
     SwitchFailed() => t.connectFailure.other,
     // No string of its own yet; the nearest names the entry that is refused.
     RuleUnbuildable(:final value) => t.routingRules.entryInvalid(value: value),
-    GeoNotReady(:final cause) => cause.localized(t),
     RouteTargetsNotInBuild() => t.connectFailure.routeTargetsNotSupported,
     EngineStartFailed(:final engine) => t.connectFailure.engineStartFailed(
       engine: engine.name,

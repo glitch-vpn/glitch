@@ -2283,20 +2283,8 @@ class Translations$geo$refresh$en {
 	/// en: 'The geo database could not be downloaded'
 	String get unreachable => 'The geo database could not be downloaded';
 
-	/// en: 'The geo database has not been downloaded yet'
-	String get notFetched => 'The geo database has not been downloaded yet';
-
-	/// en: 'The downloaded geo database is missing. Download it again'
-	String get blobMissing => 'The downloaded geo database is missing. Download it again';
-
 	/// en: 'The downloaded file is not a valid geo database'
 	String get unparseable => 'The downloaded file is not a valid geo database';
-
-	/// en: 'The geo database could not be prepared for this connection'
-	String get sliceUnsound => 'The geo database could not be prepared for this connection';
-
-	/// en: 'The geo database could not be saved'
-	String get unwritable => 'The geo database could not be saved';
 }
 
 // Path: settings.reduceMotion
@@ -4746,11 +4734,7 @@ extension on Translations {
 			'geo.sitesBypassProxy' => 'Some sites bypass the proxy for now',
 			'geo.refresh.tooLarge' => 'The geo database is too large to download',
 			'geo.refresh.unreachable' => 'The geo database could not be downloaded',
-			'geo.refresh.notFetched' => 'The geo database has not been downloaded yet',
-			'geo.refresh.blobMissing' => 'The downloaded geo database is missing. Download it again',
 			'geo.refresh.unparseable' => 'The downloaded file is not a valid geo database',
-			'geo.refresh.sliceUnsound' => 'The geo database could not be prepared for this connection',
-			'geo.refresh.unwritable' => 'The geo database could not be saved',
 			'routingRules.groupMissing' => 'This rule group no longer exists',
 			'routingRules.groupManaged' => ({required Object name}) => 'Rules from "${name}" are replaced on every update',
 			'routingRules.ruleMissing' => 'This rule no longer exists',
@@ -4984,12 +4968,12 @@ extension on Translations {
 			'settings.autostart.vpnAccess.allowed' => 'Allowed',
 			'settings.autostart.vpnAccess.notAllowed' => 'Not allowed',
 			'settings.autostart.batteryUsage.title' => 'Battery usage',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Can\'t be checked',
 			'settings.autostart.on' => 'On',
 			'settings.autostart.off' => 'Off',

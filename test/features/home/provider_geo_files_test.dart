@@ -374,13 +374,11 @@ void main() {
       expect(find.text(labels.geo.sitesBypassProxy), findsOne);
     });
 
-    testWidgets('warns that a rule of the user\'s own is left out', (
-      tester,
-    ) async {
+    testWidgets('says nothing of a file for a rule of the user\'s own on its '
+        'way', (tester) async {
       await connect(tester, catchAll: CatchAll.proxyAll, ownRuleWaits: true);
 
-      expect(find.byType(GlitchToast), findsOne);
-      expect(find.text(labels.geo.prepFailed), findsOne);
+      expect(find.byType(GlitchToast), findsNothing);
     });
   });
 

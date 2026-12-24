@@ -1297,11 +1297,7 @@ class _Translations$geo$refresh$de extends Translations$geo$refresh$en {
 	// Translations
 	@override String get tooLarge => 'Die Geo-Datenbank ist zu groß zum Herunterladen';
 	@override String get unreachable => 'Die Geo-Datenbank konnte nicht heruntergeladen werden';
-	@override String get notFetched => 'Die Geo-Datenbank wurde noch nicht heruntergeladen';
-	@override String get blobMissing => 'Die heruntergeladene Geo-Datenbank fehlt. Erneut herunterladen';
 	@override String get unparseable => 'Die heruntergeladene Datei ist keine gültige Geo-Datenbank';
-	@override String get sliceUnsound => 'Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden';
-	@override String get unwritable => 'Die Geo-Datenbank konnte nicht gespeichert werden';
 }
 
 // Path: settings.reduceMotion
@@ -2923,11 +2919,7 @@ extension on TranslationsDe {
 			'geo.sitesBypassProxy' => 'Einige Websites gehen vorerst am Proxy vorbei',
 			'geo.refresh.tooLarge' => 'Die Geo-Datenbank ist zu groß zum Herunterladen',
 			'geo.refresh.unreachable' => 'Die Geo-Datenbank konnte nicht heruntergeladen werden',
-			'geo.refresh.notFetched' => 'Die Geo-Datenbank wurde noch nicht heruntergeladen',
-			'geo.refresh.blobMissing' => 'Die heruntergeladene Geo-Datenbank fehlt. Erneut herunterladen',
 			'geo.refresh.unparseable' => 'Die heruntergeladene Datei ist keine gültige Geo-Datenbank',
-			'geo.refresh.sliceUnsound' => 'Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden',
-			'geo.refresh.unwritable' => 'Die Geo-Datenbank konnte nicht gespeichert werden',
 			'routingRules.groupMissing' => 'Diese Regelgruppe existiert nicht mehr',
 			'routingRules.groupManaged' => ({required Object name}) => 'Regeln aus „${name}“ werden bei jeder Aktualisierung ersetzt',
 			'routingRules.ruleMissing' => 'Diese Regel existiert nicht mehr',
@@ -3161,12 +3153,12 @@ extension on TranslationsDe {
 			'settings.autostart.vpnAccess.allowed' => 'Erlaubt',
 			'settings.autostart.vpnAccess.notAllowed' => 'Nicht erlaubt',
 			'settings.autostart.batteryUsage.title' => 'Akkunutzung',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => 'Uneingeschränkt',
 			'settings.autostart.batteryUsage.optimized' => 'Optimiert',
 			'settings.autostart.batteryUsage.restricted' => 'Eingeschränkt',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Nicht prüfbar',
 			'settings.autostart.on' => 'An',
 			'settings.autostart.off' => 'Aus',

@@ -36,16 +36,17 @@ void main() {
   final notice = find.text(labels.appliesOnNextConnection);
 
   /// The D-pad on Ads and trackers, over a running session that took what the
-  /// store holds.
+  /// store holds: with [adsHeld] the rule, and a file that lists [heldCategory].
   Future<HeldGeoDownloads> openRouting(
     WidgetTester tester, {
     bool adsHeld = false,
+    String heldCategory = adsGeositeTag,
     AppDatabase? db,
   }) async {
     final files = HeldGeoDownloads(db ?? inMemoryStore());
     if (adsHeld) {
       await holdGeoFile(files.db, defaultGeositeUrl, GeoTagKind.site, [
-        adsGeositeTag,
+        heldCategory,
       ]);
       await files.rules.addRule(
         groupId: await files.rules.defaultGroupId(),
@@ -105,6 +106,12 @@ void main() {
     await pumpFrames(tester);
     expect(notice, findsNothing);
     expect(focusedSpot(), labels.adsPreset);
+  });
+
+  testWidgets('a file with no such list is said on the row', (tester) async {
+    await openRouting(tester, adsHeld: true, heldCategory: 'google');
+
+    expect(find.text(labels.entryLeftOut.geoMissing), findsOneWidget);
   });
 
   testWidgets('a DNS server is told, and the one the session runs is '

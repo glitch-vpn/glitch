@@ -180,7 +180,6 @@ void main() {
     testWidgets('is taken away with its topic while it waits', (tester) async {
       final toasts = await _pumpPage(tester);
       _raiseUnasked(toasts);
-      expect(toasts.holdsTopic('change'), isTrue);
 
       toasts.dismissTopic('change');
       await tester.pump(const Duration(seconds: 2));

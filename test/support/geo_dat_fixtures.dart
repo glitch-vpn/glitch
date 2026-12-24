@@ -54,3 +54,7 @@ Uint8List datOf(List<Uint8List> records) {
   }
   return out.toBytes();
 }
+
+/// A file cut off in its first record: the length names a body that is not
+/// there.
+final truncatedGeoFile = Uint8List.fromList(const [0x0A, 0x05, 0x0A]);

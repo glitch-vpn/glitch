@@ -1308,17 +1308,14 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `GeoPipeline.buildAssets` and calls `VpnService.connect` (`docs/map/README.md`, *Routing reaches the
   engine*). A geo build that fails still connects, with an empty folder. The warning, where there is one, is a
   `GeoWarning` on a signal of its own that the shell listens to (`sessionGeoWarningProvider`), because
-  `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`. A build that a user's `block`,
-  `proxy` or `route` rule needs refuses the connect instead (`GeoNotReady`), and only the refusal is told.
+  `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`.
 - **«Applies on next connection»** (K16) is raised by `showReconnectNotice` (`core/ui/reconnect_notice.dart`) alone,
-  for a routing change and an edited config: a new one takes the place of the one standing. A Reconnect from a
-  routing change that the geo files are not ready for keeps the session, and the notice returns with the reason.
+  for a routing change and an edited config: a new one takes the place of the one standing.
   For routing `HeldRoutingChange` compares what the session took with what a connect would take now, each as one
   `routingDigest` (`docs/map/vpn.md`), and `HeldRoutingListener` in `HomeShell` shows the answer over whatever screen is
   open. It looks after a routing write, when a geo download ends and when the core has a session up. Equal, the notice goes, so
-  taking a change back or an Undo needs no word of its own. While a file read by the rules in force is coming it waits.
-  Where a user's `block`, `proxy` or `route` rule then has no file, the notice says why in place of its words, since a Reconnect
-  would be refused, also where the same change was offered before. A write is answered each time it leaves a difference,
+  taking a change back or an Undo needs no word of its own. While a file read by the rules in force is coming it waits;
+  one that did not come holds nothing back. A write is answered each time it leaves a difference,
   one made while the core reconnects once it has; what comes by itself does not repeat a notice.
   Only the row (`GeoFileWaitLine`) reports a failed download on its own. A session whose record says nothing of its
   routing (one an older version started, or after a switch nobody confirmed) is told of after a write only, and then of

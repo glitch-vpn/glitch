@@ -377,11 +377,7 @@
     "refresh": {
       "tooLarge": "geo 数据库太大，无法下载",
       "unreachable": "无法下载 geo 数据库",
-      "notFetched": "geo 数据库尚未下载",
-      "blobMissing": "下载的 geo 数据库丢失，请重新下载",
-      "unparseable": "下载的文件不是有效的 geo 数据库",
-      "sliceUnsound": "无法为此连接准备 geo 数据库",
-      "unwritable": "无法保存 geo 数据库"
+      "unparseable": "下载的文件不是有效的 geo 数据库"
     }
   },
   "routingRules": {

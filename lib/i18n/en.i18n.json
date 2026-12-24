@@ -383,11 +383,7 @@
     "refresh": {
       "tooLarge": "The geo database is too large to download",
       "unreachable": "The geo database could not be downloaded",
-      "notFetched": "The geo database has not been downloaded yet",
-      "blobMissing": "The downloaded geo database is missing. Download it again",
-      "unparseable": "The downloaded file is not a valid geo database",
-      "sliceUnsound": "The geo database could not be prepared for this connection",
-      "unwritable": "The geo database could not be saved"
+      "unparseable": "The downloaded file is not a valid geo database"
     }
   },
   "routingRules": {

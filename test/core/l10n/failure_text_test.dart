@@ -29,7 +29,6 @@ const _failures = <ConnectFailure>[
   AdministratorRightsNeeded(),
   ConsentClosedAtOnce(),
   TunnelSetupFailed(),
-  GeoNotReady(GeoSourceNotFetched(1)),
   RouteTargetsNotInBuild(),
   CoreRefusedStart(),
   AnotherVpnActive(),
@@ -50,19 +49,15 @@ const _storeFailures = <StoreFailure>[
   StoreUnwritable(),
 ];
 
-const _geoPipelineFailures = <GeoPipelineFailure>[
+const _geoStoringFailures = <GeoStoringFailure>[
   GeoSourceUnavailable(GeoSourceMissing(1)),
-  GeoSourceNotFetched(1),
-  GeoBlobMissing(1),
   GeoDatUnparseable(1),
-  GeoSliceUnsound(1),
-  GeoAssetsUnwritable(),
 ];
 
 const _geoRefreshFailures = <GeoRefreshFailure>[
   GeoRefreshTooLarge(),
   GeoRefreshUnreachable(),
-  GeoRefreshPipelineFailed(GeoBlobMissing(1)),
+  GeoRefreshPipelineFailed(GeoDatUnparseable(1)),
 ];
 
 final _repositoryFailures = <RepositoryFailure>[
@@ -456,10 +451,10 @@ void main() {
     }
   });
 
-  test('every geo pipeline failure has a message in every locale', () async {
+  test('every geo storing failure has a message in every locale', () async {
     for (final locale in AppLocale.values) {
       final translations = await locale.build();
-      for (final failure in _geoPipelineFailures) {
+      for (final failure in _geoStoringFailures) {
         expect(
           failure.localized(translations).trim(),
           isNotEmpty,
@@ -470,14 +465,14 @@ void main() {
     }
   });
 
-  test('no two geo pipeline failures read the same', () async {
+  test('no two geo storing failures read the same', () async {
     for (final locale in AppLocale.values) {
       final translations = await locale.build();
       final messages =
-          _geoPipelineFailures.map((f) => f.localized(translations)).toSet();
+          _geoStoringFailures.map((f) => f.localized(translations)).toSet();
       expect(
         messages,
-        hasLength(_geoPipelineFailures.length),
+        hasLength(_geoStoringFailures.length),
         reason: '${locale.languageCode} reuses a message across variants',
       );
     }

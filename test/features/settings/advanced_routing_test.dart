@@ -28,13 +28,12 @@ import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart'
     show manualProviderDefaultName;
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_pipeline.dart' show GeoSourceNotFetched;
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/vpn/engine_support.dart' show EngineMode;
 import 'package:glitch/data/vpn/vpn_service.dart'
-    show ConnectFailure, GeoNotReady, NothingSelected;
+    show ConnectFailure, NothingSelected;
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/application/server_group_choices.dart';
@@ -346,7 +345,6 @@ void main() {
   });
 
   group('the notice that a change waits for the next connection', () {
-    final cause = AppLocale.en.translations.geo.refresh.notFetched;
     late FakeVpnService vpn;
     late int reconnects;
 
@@ -379,74 +377,23 @@ void main() {
       expect(find.byType(GlitchToast), findsNothing);
     });
 
-    testWidgets('comes back with the cause when the geo files are not ready', (
+    testWidgets('stays for a change made while a Reconnect runs', (
       tester,
     ) async {
-      await pumpPage(
-        tester,
-        vpn: vpn,
-        reconnect: () async {
-          reconnects++;
-          return const Err(GeoNotReady(GeoSourceNotFetched(1)));
-        },
-      );
+      final answer = Completer<Result<void, ConnectFailure>>();
+      await pumpPage(tester, vpn: vpn, reconnect: () => answer.future);
 
       await addDomainRule(tester, 'example.org');
       await tester.tap(find.text(labels.reconnect));
       await pumpFrames(tester);
-
-      expect(find.byType(GlitchToast), findsOneWidget);
-      expect(find.text(cause), findsOneWidget);
-      await tester.tap(find.text(labels.reconnect));
-      await pumpFrames(tester);
-      expect(reconnects, 2);
-      expect(find.byType(GlitchToast), findsOneWidget);
-    });
-
-    testWidgets('offers no Reconnect once the session has ended', (
-      tester,
-    ) async {
-      await pumpPage(
-        tester,
-        vpn: vpn,
-        reconnect: () async {
-          vpn.emit(VpnStatus.disconnected);
-          return const Err(GeoNotReady(GeoSourceNotFetched(1)));
-        },
-      );
-
-      await addDomainRule(tester, 'example.org');
-      await tester.tap(find.text(labels.reconnect));
+      await addDomainRule(tester, 'example.net');
+      answer.complete(const Ok(null));
       await pumpFrames(tester);
 
-      expect(find.text(cause), findsOneWidget);
-      expect(find.text(labels.reconnect), findsNothing);
+      expect(find.byType(GlitchToast), findsOneWidget);
+      expect(find.byType(GlitchToastBehind), findsNothing);
+      expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
     });
-
-    for (final (outcome, result) in const [
-      ('succeeds', Ok<void, ConnectFailure>(null)),
-      (
-        'is refused',
-        Err<void, ConnectFailure>(GeoNotReady(GeoSourceNotFetched(1))),
-      ),
-    ]) {
-      testWidgets('stays for a change made while a Reconnect runs that '
-          '$outcome', (tester) async {
-        final answer = Completer<Result<void, ConnectFailure>>();
-        await pumpPage(tester, vpn: vpn, reconnect: () => answer.future);
-
-        await addDomainRule(tester, 'example.org');
-        await tester.tap(find.text(labels.reconnect));
-        await pumpFrames(tester);
-        await addDomainRule(tester, 'example.net');
-        answer.complete(result);
-        await pumpFrames(tester);
-
-        expect(find.byType(GlitchToast), findsOneWidget);
-        expect(find.byType(GlitchToastBehind), findsNothing);
-        expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
-      });
-    }
   });
 
   testWidgets('says nothing about the next connection while none is up', (

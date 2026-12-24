@@ -23,6 +23,7 @@ import '../../application/standard_routing.dart';
 import '../geo_file_wait_line.dart';
 import '../routing_changes.dart';
 import '../standard_dns_section.dart';
+import '../standard_routing_rows.dart';
 import 'tv_choice_host.dart';
 import 'tv_split_tunneling_screen.dart';
 
@@ -94,7 +95,13 @@ class _Routing extends ConsumerWidget {
         TvSettingsRow(
           icon: tokens.icons.blocked,
           label: t.adsPreset,
-          detail: adsWait == null ? null : GeoFileWaitLine(wait: adsWait),
+          detail: switch (adsWait) {
+            final wait? => GeoFileWaitLine(wait: wait),
+            null when projection.adsMissingInGeoFile => StandardStatusText(
+              t.entryLeftOut.geoMissing,
+            ),
+            null => null,
+          },
           control: GlitchRowToggle(value: projection.adsBlocked),
           onSelect: () => _toggleAds(context, ref),
         ),

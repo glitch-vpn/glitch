@@ -239,9 +239,17 @@ class _AdsPresetRow extends ConsumerWidget {
             ? watchGeoFileWait(ref, projection.adsRuleIds)
             : null;
 
+    final Widget? status = switch (wait) {
+      final wait? => GeoFileWaitLine(wait: wait),
+      null when projection.adsMissingInGeoFile => StandardStatusText(
+        context.t.settings.routing.entryLeftOut.geoMissing,
+      ),
+      null => null,
+    };
+
     return StandardRow(
       grouped: true,
-      tall: wait != null,
+      tall: status != null,
       wraps: wait is GeoFileFailed,
       lead: GlyphSlot(
         icon: tokens.icons.blocked,
@@ -260,7 +268,7 @@ class _AdsPresetRow extends ConsumerWidget {
           context.t.settings.routing.adsPreset,
           style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
         ),
-        if (wait != null) GeoFileWaitLine(wait: wait),
+        if (status != null) status,
       ],
       trailing: _withRefresh(
         context,
@@ -345,14 +353,17 @@ class _EntryRow extends ConsumerWidget {
     final leftOut = _appRuleLeftOut(ref, t, entry);
 
     final Widget? status = switch (entry) {
-      StandardEntry(geoFileMissing: true) => _StatusText(
+      StandardEntry(geoFileMissing: true) => StandardStatusText(
         t.settings.routing.entryLeftOut.geoMissing,
       ),
-      _ when leftOut != null => _StatusText(leftOut),
+      _ when leftOut != null => StandardStatusText(leftOut),
       _ when wait != null => GeoFileWaitLine(wait: wait),
       StandardEntry(ipOnly: true, kind: StandardEntryKind.country) =>
-        _StatusText(t.settings.routing.entryStatus.ipOnly, warning: true),
-      _ when overridden != null => _StatusText(
+        StandardStatusText(
+          t.settings.routing.entryStatus.ipOnly,
+          warning: true,
+        ),
+      _ when overridden != null => StandardStatusText(
         t.settings.routing.entryStatus.overrides(provider: overridden),
         warning: true,
       ),
@@ -400,27 +411,6 @@ String? _appRuleLeftOut(WidgetRef ref, Translations t, StandardEntry entry) {
     }
   }
   return null;
-}
-
-class _StatusText extends StatelessWidget {
-  const _StatusText(this.text, {this.warning = false});
-
-  final String text;
-  final bool warning;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: tokens.typography.bodyS.copyWith(
-        color: warning ? tokens.colors.warningFg : tokens.colors.mutedFg,
-      ),
-    );
-  }
 }
 
 /// How many of a provider's rules an opened group lists before the link to

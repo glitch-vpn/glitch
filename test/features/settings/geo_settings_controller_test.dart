@@ -36,7 +36,7 @@ import '../../support/results.dart';
 class _FakePipeline implements GeoPipeline {
   _FakePipeline(this.result, {this.onRefresh, this.gate});
 
-  final Result<GeoFetchResult, GeoPipelineFailure> result;
+  final Result<GeoFetchResult, GeoStoringFailure> result;
   final Future<void> Function(
     String url,
     void Function(int received, int total) onProgress,
@@ -62,7 +62,7 @@ class _FakePipeline implements GeoPipeline {
   }
 
   @override
-  Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
+  Future<Result<GeoFetchResult, GeoStoringFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,

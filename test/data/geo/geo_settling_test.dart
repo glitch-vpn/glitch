@@ -24,6 +24,7 @@ import 'package:glitch/data/sources/rule_content.dart';
 import 'package:path/path.dart' as p;
 
 import '../../support/geo_dat_fixtures.dart';
+import '../../support/geo_downloads.dart';
 import '../../support/geo_stack.dart';
 import '../../support/results.dart';
 import '../../support/scripted_server.dart';
@@ -110,15 +111,13 @@ void main() {
   /// What an earlier build left: the whole upstream under its own digest, its
   /// every tag held and the digest its own upstream.
   Future<void> storeWhole() async {
-    final digest = sha256.convert(upstream).toString();
+    final digest = await holdGeoBlob(
+      GeoBlobStore(() async => stack.cache),
+      upstream,
+    );
     final created = valueOf(
       await stack.repository.ensureSource(url.toString()),
     );
-    final blobs = GeoBlobStore(() async => stack.cache);
-    final scratch = await blobs.createScratch();
-    await scratch.writeAsBytes(upstream);
-    await blobs.adopt(scratch, digest);
-    blobs.release(digest);
     valueOf(
       await stack.repository.recordFetch(
         created.id,
@@ -218,7 +217,8 @@ void main() {
       expect(await heldTags(), {'ru', 'us'});
     });
 
-    test('a shrink that cannot read the file asks for a download', () async {
+    test('a shrink of a file that does not parse forgets it and asks for a '
+        'download', () async {
       await read('ru');
       await read('us');
       serve();
@@ -231,7 +231,11 @@ void main() {
       ).writeAsBytes(const [0x0A]);
 
       expect(await settle(), GeoHold.needsDownload);
-      expect((await heldTags()), {'ru', 'us'});
+      expect(await stack.repository.sourceByUrl(url.toString()), isNull);
+
+      serve();
+      await fetch();
+      expect(await heldTags(), {'ru'});
     });
 
     group('a file refused for size', () {

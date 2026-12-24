@@ -335,3 +335,25 @@ String outcomeWord(Translations t, RuleOutcome outcome) {
     RuleOutcome.reject => words.block,
   };
 }
+
+/// The second line of a Standard row that says what stands in the way of it.
+class StandardStatusText extends StatelessWidget {
+  const StandardStatusText(this.text, {this.warning = false, super.key});
+
+  final String text;
+  final bool warning;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: tokens.typography.bodyS.copyWith(
+        color: warning ? tokens.colors.warningFg : tokens.colors.mutedFg,
+      ),
+    );
+  }
+}

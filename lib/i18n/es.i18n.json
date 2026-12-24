@@ -383,11 +383,7 @@
     "refresh": {
       "tooLarge": "La base de datos geo es demasiado grande para descargarla",
       "unreachable": "No se pudo descargar la base de datos geo",
-      "notFetched": "La base de datos geo aún no se ha descargado",
-      "blobMissing": "Falta la base de datos geo descargada: descárgala de nuevo",
-      "unparseable": "El archivo descargado no es una base de datos geo válida",
-      "sliceUnsound": "No se pudo preparar la base de datos geo para esta conexión",
-      "unwritable": "No se pudo guardar la base de datos geo"
+      "unparseable": "El archivo descargado no es una base de datos geo válida"
     }
   },
   "routingRules": {

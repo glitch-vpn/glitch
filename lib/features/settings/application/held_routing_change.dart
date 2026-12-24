@@ -13,6 +13,7 @@ import '../../../data/repositories/rule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/vpn/routing_plan.dart';
+import '../../../data/vpn/session_geo.dart' show GeoFileWaitsInForce;
 import '../../../data/vpn/session_routing.dart';
 import 'routing_reconnect.dart';
 
@@ -20,10 +21,8 @@ part 'held_routing_change.g.dart';
 
 /// Shows the one notice for the changes that wait for the next connection.
 abstract interface class HeldRoutingNotice {
-  /// [late] is a notice no press brought just now. [missing] is why a Reconnect
-  /// cannot take the changes up: a user's `block`, `proxy` or `route` rule has
-  /// no geo file.
-  void show({required bool late, GeoFileWait? missing});
+  /// [late] is a notice no press brought just now.
+  void show({required bool late});
 
   void dismiss();
 }
@@ -39,7 +38,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
 
   /// What the notice was last shown for, which it does not repeat by itself.
   /// With no digest it repeats whatever still differs.
-  ({String? digest, bool refused})? _told;
+  ({String? digest})? _told;
 
   /// The digest of the session [_told] belongs to.
   String? _session;
@@ -119,7 +118,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
     if (notice == null || !active.confirmed) {
       // The check that comes once the core has the session up answers the
       // write, as if nothing had been told before it.
-      if (_unanswered && _told != null) _told = (digest: null, refused: false);
+      if (_unanswered && _told != null) _told = (digest: null);
       _unanswered = false;
       return;
     }
@@ -152,40 +151,25 @@ class HeldRoutingChange extends _$HeldRoutingChange {
       return _withdraw();
     }
 
-    final ruleIds = {
-      for (final entry in groupsInForce(groups: groups, scope: scope))
-        for (final rule in entry.rules) rule.id,
-    };
     final waits = GeoFileWaits.read(
       groups,
       ref.read(geoPipelineProvider).downloads,
     );
-    final waiting = waits.rules.where((wait) => ruleIds.contains(wait.rule.id));
-    if (waiting.any((wait) => waits.file(wait.url)!.coming)) {
+    if (waits.inForce(scope).any((wait) => waits.file(wait.url)!.coming)) {
       _unanswered = false;
       return;
     }
 
-    final missing = waits.ofRules({
-      for (final wait in waiting)
-        if (connectNeedsGeoFile(wait.group, wait.rule)) wait.rule.id,
-    });
-    if (!_unanswered && _told == (digest: digest, refused: missing != null)) {
-      return;
-    }
-    _tell(notice, digest: digest, missing: missing);
+    if (!_unanswered && _told == (digest: digest)) return;
+    _tell(notice, digest: digest);
   }
 
-  void _tell(
-    HeldRoutingNotice notice, {
-    required String? digest,
-    GeoFileWait? missing,
-  }) {
+  void _tell(HeldRoutingNotice notice, {required String? digest}) {
     final late = !_unanswered;
     _changed = true;
     _unanswered = false;
-    _told = (digest: digest, refused: missing != null);
-    notice.show(late: late, missing: missing);
+    _told = (digest: digest);
+    notice.show(late: late);
   }
 
   void _withdraw() {

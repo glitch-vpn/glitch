@@ -1525,10 +1525,6 @@ void main() {
           'https://linked.example/geoip.dat': {'cn'},
         },
       );
-      expect(
-        geo.geoip.every((file) => file.userMustHoldTags.isNotEmpty),
-        isTrue,
-      );
     });
   });
 
@@ -1615,70 +1611,38 @@ void main() {
       );
     });
 
-    group('a route rule left out of the groups', () {
+    group('a rule that refuses the connect', () {
       const target = RouteTarget.server(serverId: 1, name: 'one');
-      final routed = ruleGroupWithRules(
-        rules: [
-          routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.route),
-          routingRule(2, RuleKind.geoip, 'de', RuleOutcome.route),
-          routingRule(3, RuleKind.geosite, 'missing', RuleOutcome.proxy),
-          routingRule(4, RuleKind.domain, 'a.example', RuleOutcome.route),
-        ],
-        targets: {1: target, 2: target, 4: target},
-      );
 
-      List<RuleGroupWithRules> resolve(Set<String> geoipTags) =>
-          resolveGeoRules(
-            [routed],
-            inputs: resolveGeoInputs([routed]),
-            geoipFiles: [GeoFileSlice(namespace: nsA, tags: geoipTags)],
-            geositeFiles: [GeoFileSlice(namespace: nsA, tags: const {})],
-          );
+      for (final provider in [false, true]) {
+        test(
+          'is not a ${provider ? 'provider\'s' : 'user\'s'} without its file '
+          'or its category',
+          () {
+            final routed = ruleGroupWithRules(
+              provider: provider,
+              rules: [
+                routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.route),
+                routingRule(2, RuleKind.geosite, 'missing', RuleOutcome.route),
+                routingRule(3, RuleKind.geosite, 'missing', RuleOutcome.proxy),
+              ],
+              targets: {1: target, 2: target},
+            );
 
-      test('is named, so the connect can refuse rather than let it fall to '
-          'the catch-all', () {
-        final dropped = unbuildableRules([
-          routed,
-        ], resolve({'gaaaaaaaaaaaa_ru'}));
-
-        expect([for (final rule in dropped) rule.id], [2]);
-      });
-
-      test('is none when every route rule resolved', () {
-        expect(
-          unbuildableRules([
-            routed,
-          ], resolve({'gaaaaaaaaaaaa_ru', 'gaaaaaaaaaaaa_de'})),
-          isEmpty,
+            expect(
+              unbuildableRules(
+                resolveGeoRules(
+                  [routed],
+                  inputs: resolveGeoInputs([routed]),
+                  geoipFiles: const [GeoFileSlice.skipped()],
+                  geositeFiles: [GeoFileSlice(namespace: nsA, tags: const {})],
+                ),
+              ),
+              isEmpty,
+            );
+          },
         );
-      });
-
-      test('is not a provider\'s, whose file may still come', () {
-        final provided = ruleGroupWithRules(
-          provider: true,
-          rules: routed.rules,
-          targets: routed.targets,
-        );
-
-        expect(
-          unbuildableRules(
-            [provided],
-            resolveGeoRules(
-              [provided],
-              inputs: resolveGeoInputs([provided]),
-              geoipFiles: const [GeoFileSlice.skipped()],
-              geositeFiles: const [GeoFileSlice.skipped()],
-            ),
-          ),
-          isEmpty,
-        );
-      });
-
-      test('is not a block or proxy rule with the same gap', () {
-        final dropped = unbuildableRules([routed], resolve(const {}));
-
-        expect([for (final rule in dropped) rule.id], [1, 2]);
-      });
+      }
 
       test('is a stored one that makes no matcher, and so is any rule of a '
           'provider', () {
@@ -1694,7 +1658,7 @@ void main() {
             targets: {1: target},
           );
           return [
-            for (final rule in unbuildableRules([group], [group])) rule.id,
+            for (final rule in unbuildableRules([group])) rule.id,
           ];
         }
 
@@ -1722,7 +1686,7 @@ void main() {
         geositeFiles: [slice()],
       );
 
-      expect(unbuildableRules([group], resolved), isEmpty);
+      expect(unbuildableRules(resolved), isEmpty);
       expect(
         _assemble(
           engine: VpnEngine.xray,
@@ -1935,49 +1899,6 @@ void main() {
       expect(geo.geoip.single.tags, {'ru', 'us'});
     });
 
-    test('the tags of the user\'s own block and proxy rules are marked on '
-        'their file, a direct rule\'s is not', () {
-      final geo = resolveGeoInputs([
-        ruleGroupWithRules(
-          id: 1,
-          geoipUrl: 'https://one/geoip.dat',
-          rules: [
-            geoipRule(1, 'ru', RuleOutcome.direct),
-            geoipRule(2, 'de', RuleOutcome.proxy),
-            geoipRule(3, 'us', RuleOutcome.reject),
-          ],
-        ),
-      ]);
-
-      expect(geo.geoip.single.tags, {'ru', 'de', 'us'});
-      expect(geo.geoip.single.userMustHoldTags, {'de', 'us'});
-    });
-
-    test('only the user\'s own groups mark tags on their file', () {
-      final geo = resolveGeoInputs([
-        ruleGroupWithRules(
-          id: 1,
-          geoipUrl: 'https://one/geoip.dat',
-          rules: [geoipRule(1, 'ru', RuleOutcome.reject)],
-        ),
-        ruleGroupWithRules(
-          id: 2,
-          provider: true,
-          geoipUrl: 'https://one/geoip.dat',
-          rules: [geoipRule(2, 'us')],
-        ),
-        ruleGroupWithRules(
-          id: 3,
-          provider: true,
-          geoipUrl: 'https://two/geoip.dat',
-          rules: [geoipRule(3, 'de')],
-        ),
-      ]);
-
-      expect(geo.geoip[0].userMustHoldTags, {'ru'});
-      expect(geo.geoip[1].userMustHoldTags, isEmpty);
-    });
-
     test('groups naming different files give one entry each, first read '
         'first', () {
       final user = ruleGroupWithRules(
@@ -2030,7 +1951,7 @@ void main() {
         ),
       ]);
       expect(providerNamed.geoip.single.url, defaultGeoipUrl);
-      expect(providerNamed.geoip.single.userMustHoldTags, {'ru'});
+      expect(providerNamed.geoip.single.tags, {'ru'});
     });
 
     test('neither group naming a file falls back to the built-in pair', () {

@@ -3,14 +3,18 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_blob_store.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
+import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_file_waits.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
@@ -76,19 +80,35 @@ Override providerGeoFilesOverride(Map<int, ProviderGeoFile> files) {
   return geoFileWaitsOverride(groups, downloads);
 }
 
+/// Puts [bytes] among the held files under the digest of [content], its own
+/// where left out, as a download does.
+Future<String> holdGeoBlob(
+  GeoBlobStore blobs,
+  Uint8List bytes, {
+  Uint8List? content,
+}) async {
+  final digest = crypto.sha256.convert(content ?? bytes).toString();
+  final scratch = await blobs.createScratch();
+  await scratch.writeAsBytes(bytes);
+  await blobs.adopt(scratch, digest);
+  blobs.release(digest);
+  return digest;
+}
+
 /// The store's record that the file of [url] is held with [tags].
 Future<void> holdGeoFile(
   AppDatabase db,
   String url,
   GeoTagKind kind,
-  Iterable<String> tags,
-) async {
+  Iterable<String> tags, {
+  String sha256 = 'held',
+}) async {
   final geo = GeoRepository(db);
   final source = valueOf(await geo.ensureSource(url));
   valueOf(
     await geo.recordFetch(
       source.id,
-      sha256: 'held',
+      sha256: sha256,
       bytes: 1,
       at: DateTime.utc(2026, 12, 23),
       tags: [
@@ -153,7 +173,7 @@ class HeldGeoDownloads implements GeoPipeline {
           : GeoHold.needsDownload;
 
   @override
-  Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
+  Future<Result<GeoFetchResult, GeoStoringFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,
@@ -177,4 +197,45 @@ class HeldGeoDownloads implements GeoPipeline {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+/// Downloads whose files a session can be built from once they have landed.
+class SessionGeoDownloads extends HeldGeoDownloads {
+  SessionGeoDownloads(
+    super.db, {
+    super.backgroundAllowed,
+    super.windowsAutomaticTrafficAllowed,
+  });
+
+  @override
+  Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
+    List<GeoFileTags> geoipFiles = const [],
+    List<GeoFileTags> geositeFiles = const [],
+  }) async {
+    final file = geositeFiles.single;
+    final source = await GeoRepository(db).sourceByUrl(file.url);
+    if (source?.sha256 == null) return const Err(GeoSourceNotFetched(1));
+    return Ok(
+      GeoAssets(
+        directory: '/geo/v1',
+        hasGeoip: false,
+        hasGeosite: true,
+        geositeFiles: [
+          GeoFileSlice(
+            namespace: 'gaa_',
+            tags: {for (final tag in file.tags) 'gaa_$tag'},
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Future<void> pruneStale({
+    String? keep,
+    bool Function()? stillCurrent,
+  }) async {}
+
+  @override
+  Future<void> pruneUnreferencedSources(Set<String> urlsInUse) async {}
 }

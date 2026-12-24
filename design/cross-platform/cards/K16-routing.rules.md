@@ -94,11 +94,12 @@ there yet. It comes in a second, in half a minute, or not at all.
   row gets Refresh, K17's F1 ghost reset, before the switch or the × (NS39, NM72, TB46): Standard has no Geo files row. No
   toast: the session runs as it did. The rule stays on. An automatic retry shows «Downloading…» again, and Refresh does so
   at once.
-- Another change beside it is not left unsaid. A rule of the bypass list without its file does not stop a Reconnect, so
-  «Applies on next connection» comes as usual. A rule that blocks or goes through the VPN does, so the toast says the
-  reason in its place.
+- Another change beside it is not left unsaid. A rule without its file stops neither a Connect nor a Reconnect, whatever it does with its
+  sites (the person, 2026-12-24): the session runs without it, and «Applies on next connection» comes as usual.
+- Until the file is there a blocked site is not blocked, and the row says so; under Only selected K4's warning tells of sites that go direct.
 - Not there and nothing bringing it — after a restart, or with background downloads held: «Not downloaded yet» in muted, K17's word,
-  with the same Refresh. «Geo file missing» stays for a file that is there and has no such country.
+  with the same Refresh. «Geo file missing» stays for a file that is there and has no such country, or no
+  such list for Ads and trackers, whose switch stays on.
 - Two rules, one file — each waiting row shows the same line with the same numbers, and Refresh on either row
   fetches for both. A country that waits for both files adds their sizes up; while one size is not known, the words alone.
 - Turned off or removed while the file comes — the line goes at once with no toast, since the session never had the

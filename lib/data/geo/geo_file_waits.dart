@@ -94,7 +94,7 @@ class GeoWaitingRule {
 /// file of each stands. A category the file does not list is not waited for,
 /// since no download brings it, nor is a code no engine reads.
 class GeoFileWaits {
-  GeoFileWaits._(this.rules, this._files);
+  GeoFileWaits._(this.groups, this.rules, this._files);
 
   factory GeoFileWaits.read(
     List<RuleGroupWithRules> groups,
@@ -112,11 +112,13 @@ class GeoFileWaits {
                 url: addressOf(entry.group, rule.kind),
               ),
     ];
-    return GeoFileWaits._(rules, {
+    return GeoFileWaits._(groups, rules, {
       for (final waiting in rules) waiting.url: downloads.of(waiting.url),
     });
   }
 
+  /// The stored groups, those with nothing to wait for among them.
+  final List<RuleGroupWithRules> groups;
   final List<GeoWaitingRule> rules;
   final Map<String, GeoDownloadState> _files;
 
@@ -178,12 +180,6 @@ Stream<GeoFileWaits> watchGeoFileWaits(
     }
   };
 });
-
-/// Whether a connect is refused while [rule] of [group] has no geo file: a
-/// `block`, `proxy` or `route` rule of the user's own would leave traffic
-/// unguarded.
-bool connectNeedsGeoFile(RuleGroup group, RoutingRule rule) =>
-    group.providerId == null && rule.outcome != RuleOutcome.direct;
 
 /// Whether no geo file held for [rule] carries its category yet.
 bool waitsForGeoFile(RoutingRule rule) =>

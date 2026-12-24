@@ -1340,11 +1340,7 @@ class _Translations$geo$refresh$ru extends Translations$geo$refresh$en {
 	// Translations
 	@override String get tooLarge => 'База geo слишком большая для загрузки';
 	@override String get unreachable => 'Не удалось загрузить базу geo';
-	@override String get notFetched => 'База geo ещё не загружена';
-	@override String get blobMissing => 'Загруженная база geo отсутствует. Загрузите её снова';
 	@override String get unparseable => 'Загруженный файл не является корректной базой geo';
-	@override String get sliceUnsound => 'Не удалось подготовить базу geo для этого подключения';
-	@override String get unwritable => 'Не удалось сохранить базу geo';
 }
 
 // Path: settings.reduceMotion
@@ -2989,11 +2985,7 @@ extension on TranslationsRu {
 			'geo.sitesBypassProxy' => 'Часть сайтов пока идёт мимо прокси',
 			'geo.refresh.tooLarge' => 'База geo слишком большая для загрузки',
 			'geo.refresh.unreachable' => 'Не удалось загрузить базу geo',
-			'geo.refresh.notFetched' => 'База geo ещё не загружена',
-			'geo.refresh.blobMissing' => 'Загруженная база geo отсутствует. Загрузите её снова',
 			'geo.refresh.unparseable' => 'Загруженный файл не является корректной базой geo',
-			'geo.refresh.sliceUnsound' => 'Не удалось подготовить базу geo для этого подключения',
-			'geo.refresh.unwritable' => 'Не удалось сохранить базу geo',
 			'routingRules.groupMissing' => 'Этой группы правил больше нет',
 			'routingRules.groupManaged' => ({required Object name}) => 'Правила из «${name}» заменяются при каждом обновлении',
 			'routingRules.ruleMissing' => 'Этого правила больше нет',
@@ -3227,12 +3219,12 @@ extension on TranslationsRu {
 			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
 			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
 			'settings.autostart.batteryUsage.title' => 'Использование батареи',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
 			'settings.autostart.batteryUsage.optimized' => 'С оптимизацией',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Не удаётся проверить',
 			'settings.autostart.on' => 'Вкл',
 			'settings.autostart.off' => 'Выкл',

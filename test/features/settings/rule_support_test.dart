@@ -297,8 +297,8 @@ void main() {
     );
   });
 
-  test('a provider\'s routed rule with neither its file nor its server is '
-      'missing its file, not blocked', () async {
+  test('a routed rule with neither its file nor its server is missing its '
+      'file, not blocked', () async {
     const gone = RouteTarget.server(serverId: null, name: 'Oslo');
     RoutingRuleView routed(int id, int groupId, {bool held = false}) =>
         ruleView(
@@ -313,7 +313,7 @@ void main() {
     final states = await marks(
       RoutingState(
         groups: [
-          group(1, 0, [routed(1, 1)]),
+          group(1, 0, [routed(1, 1), routed(4, 1, held: true)]),
           routingGroup(
             id: 2,
             position: 1,
@@ -325,9 +325,12 @@ void main() {
       selection: const SelectedServer(1),
     );
 
-    expect(states[1], RuleSupportState.targetMissing);
-    expect(states[2], RuleSupportState.geoFileMissing);
-    expect(states[3], RuleSupportState.targetMissing);
+    for (final withoutFile in [1, 2]) {
+      expect(states[withoutFile], RuleSupportState.geoFileMissing);
+    }
+    for (final withFile in [3, 4]) {
+      expect(states[withFile], RuleSupportState.targetMissing);
+    }
   });
 
   Future<RuleSupportReport> chainReport({

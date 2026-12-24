@@ -376,7 +376,7 @@ void main() {
   }
 
   for (final (interval, failure)
-      in <(String, Result<GeoFetchResult, GeoPipelineFailure>)>[
+      in <(String, Result<GeoFetchResult, GeoStoringFailure>)>[
         ('hour', const Ok(GeoTransportFailed(0, TransportFailure.unreachable))),
         ('twelve hours', const Err(GeoDatUnparseable(0))),
       ]) {
@@ -1238,7 +1238,7 @@ class _RecordingPipeline implements GeoPipeline {
 
   /// Runs while a held file is being looked at.
   Future<void> Function()? onSettle;
-  Result<GeoFetchResult, GeoPipelineFailure> answer = Ok(GeoNotModified(0));
+  Result<GeoFetchResult, GeoStoringFailure> answer = Ok(GeoNotModified(0));
 
   @override
   Future<GeoHold> settleHeld(
@@ -1252,7 +1252,7 @@ class _RecordingPipeline implements GeoPipeline {
   }
 
   @override
-  Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
+  Future<Result<GeoFetchResult, GeoStoringFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,

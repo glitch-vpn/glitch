@@ -20,7 +20,6 @@ import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_pipeline.dart' show GeoSourceNotFetched;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
@@ -237,13 +236,13 @@ void main() {
       });
     }
 
-    const refusedForGeo = GeoNotReady(GeoSourceNotFetched(1));
+    const refusedForRule = RuleUnbuildable('a,b');
 
-    testWidgets('a Connect refused for its geo files is untold once a session '
+    testWidgets('a Connect refused for a rule is untold once a session '
         'is connected', (tester) async {
       final vpn = await _pumpShell(tester);
       connectFailureReporter(tester.element(find.byType(HomeScreen)))(
-        const Err(refusedForGeo),
+        const Err(refusedForRule),
       );
       await pumpFrames(tester);
       expect(find.byType(GlitchToast), findsOneWidget);
@@ -255,7 +254,7 @@ void main() {
       expect(find.byType(GlitchToast), findsNothing);
     });
 
-    testWidgets('a change refused for its geo files is still told over the '
+    testWidgets('a change refused for a rule is still told over the '
         'session it left', (tester) async {
       final vpn = await _pumpShell(tester);
       vpn.emit(VpnStatus.connected);
@@ -267,7 +266,7 @@ void main() {
       await pumpFrames(tester);
 
       connectFailureReporter(tester.element(find.byType(HomeScreen)))(
-        const Err(refusedForGeo),
+        const Err(refusedForRule),
       );
       starts.end(refused);
       await pumpFrames(tester);

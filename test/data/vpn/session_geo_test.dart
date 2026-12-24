@@ -7,6 +7,8 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/session_geo.dart';
 
@@ -41,10 +43,6 @@ void main() {
     geoipUrl: 'https://example.test/geoip.dat',
     rules: [routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct)],
   );
-  final blockingGroup = ruleGroupWithRules(
-    geoipUrl: 'https://example.test/geoip.dat',
-    rules: [routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.reject)],
-  );
   final plainGroup = ruleGroupWithRules(
     rules: [routingRule(1, RuleKind.domain, 'a.example', RuleOutcome.direct)],
   );
@@ -59,7 +57,6 @@ void main() {
     );
 
     expect(geo.assets?.directory, '/geo/v1');
-    expect(geo.refusesConnect, isFalse);
     expect(pipeline.builds, 1);
   });
 
@@ -106,12 +103,11 @@ void main() {
     final geo = await prepareSessionGeo(
       pipeline: () => pipeline,
       scope: const ProviderServers(1),
-      groups: [blockingGroup],
+      groups: [geoRuleGroup],
     );
 
     expect(geo.assets, isNull);
     expect(geo.failure, isA<GeoAssetsUnwritable>());
-    expect(geo.refusesConnect, isTrue);
   });
 
   group('under direct-all', () {
@@ -123,14 +119,15 @@ void main() {
       RuleOutcome outcome, {
       Result<GeoAssets, GeoPipelineFailure> built = notFetched,
       CatchAll catchAll = CatchAll.directAll,
+      bool own = false,
     }) async {
       final geo = await prepareSessionGeo(
         pipeline: () => _Pipeline(built),
         scope: const ProviderServers(2),
         groups: [
           ruleGroupWithRules(
-            provider: true,
-            providerId: 2,
+            provider: !own,
+            providerId: own ? null : 2,
             geoipUrl: 'https://example.test/geoip.dat',
             rules: [routingRule(1, RuleKind.geoip, 'ru', outcome)],
           ),
@@ -145,10 +142,15 @@ void main() {
       (RuleOutcome.direct, null),
       (RuleOutcome.reject, null),
     ]) {
-      test('a provider\'s ${outcome.name} rule with no file yet warns of '
-          '${warning?.name ?? 'nothing'}', () async {
-        expect(await warningFor(outcome), warning);
-      });
+      for (final own in [true, false]) {
+        test(
+          '${own ? 'the user\'s own' : 'a provider\'s'} ${outcome.name} '
+          'rule with no file yet warns of ${warning?.name ?? 'nothing'}',
+          () async {
+            expect(await warningFor(outcome, own: own), warning);
+          },
+        );
+      }
     }
 
     test('a session that sends the rest through the VPN warns of '
@@ -158,6 +160,20 @@ void main() {
         isNull,
       );
     });
+
+    for (final failure in const <GeoPipelineFailure>[
+      GeoSourceUnavailable(StoreUnavailable(StoreUnreadable())),
+      GeoSliceUnsound(1),
+      GeoAssetsUnwritable(),
+    ]) {
+      test('${failure.runtimeType}, which no download mends, is told of before '
+          'the sites that go direct', () async {
+        expect(
+          await warningFor(RuleOutcome.proxy, built: Err(failure), own: true),
+          GeoWarning.preparationFailed,
+        );
+      });
+    }
 
     test('a category the file does not have warns of nothing', () async {
       const lacking = Ok<GeoAssets, GeoPipelineFailure>(

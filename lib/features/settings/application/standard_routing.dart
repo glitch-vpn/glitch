@@ -84,6 +84,7 @@ class StandardProjection {
     required this.blocked,
     required this.adsRuleIds,
     required this.adsAwaitGeoFile,
+    required this.adsMissingInGeoFile,
     required this.hiddenRuleCount,
     required this.appCount,
     required this.defaultGroupId,
@@ -106,6 +107,10 @@ class StandardProjection {
 
   /// The preset is on and no geo file held carries its tag yet.
   final bool adsAwaitGeoFile;
+
+  /// The preset is on and the geo file held has no such category, so nothing is
+  /// blocked.
+  final bool adsMissingInGeoFile;
   final int hiddenRuleCount;
 
   /// The apps the default group names, whichever list they are in: what Split
@@ -170,12 +175,15 @@ class StandardProjection {
     final entries = _entries(mine.rules, appKind);
     final adsRuleIds = <int>[];
     var adsAwaitGeoFile = false;
+    var adsMissingInGeoFile = false;
     for (final rule in mine.rules) {
       if (rule.kind == RuleKind.geosite &&
           rule.outcome == RuleOutcome.reject &&
           rule.value.trim().toLowerCase() == adsGeositeTag) {
         adsRuleIds.add(rule.id);
         adsAwaitGeoFile = adsAwaitGeoFile || waitsForGeoFile(rule);
+        adsMissingInGeoFile =
+            adsMissingInGeoFile || rule.geoTagPresent == false;
       }
     }
     // Entries in the list this mode does not draw are not shown either, so
@@ -230,6 +238,7 @@ class StandardProjection {
       ),
       adsRuleIds: adsRuleIds,
       adsAwaitGeoFile: adsAwaitGeoFile,
+      adsMissingInGeoFile: adsMissingInGeoFile,
       hiddenRuleCount: hidden,
       appCount:
           entries.where((entry) => entry.kind == StandardEntryKind.app).length,
