@@ -44,12 +44,11 @@ VmessLink? readVmessLink(String link) {
     return null;
   }
 
-  final body = trimmed.substring(_scheme.length);
-  final hash = body.indexOf('#');
-  final payload = hash < 0 ? body : body.substring(0, hash);
-  return payload.contains('@')
-      ? _readUri(trimmed)
-      : _readJson(trimLikeGo(payload));
+  if (!isVmessJsonLink(trimmed)) return _readUri(trimmed);
+  final hash = trimmed.indexOf('#');
+  return _readJson(
+    trimLikeGo(trimmed.substring(_scheme.length, hash < 0 ? null : hash)),
+  );
 }
 
 const _scheme = 'vmess://';
@@ -238,15 +237,6 @@ String _canonicalNetwork(String network) => switch (trimLikeGo(
   'splithttp' => 'xhttp',
   final other => other,
 };
-
-/// Whether [link] is v2rayN's base64 JSON form rather than the URI form, the
-/// test `readVmessLink` makes.
-bool isVmessJsonForm(String link) {
-  final body = trimLikeGo(link);
-  final hash = body.indexOf('#');
-  final payload = body.substring(_scheme.length, hash < 0 ? body.length : hash);
-  return !payload.contains('@');
-}
 
 final _psField = RegExp(r'"ps"\s*:\s*("(?:[^"\\]|\\.)*"|[^,}\s]+)');
 

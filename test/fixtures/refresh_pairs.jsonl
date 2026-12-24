@@ -1,0 +1,46 @@
+{"id":"Remnawave VLESS REALITY","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"Remnawave VLESS REALITY with ML-KEM","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"Remnawave VLESS WebSocket","first":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Remnawave VLESS WebSocket with early data","first":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Remnawave VLESS gRPC","first":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Remnawave Trojan","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"Remnawave Shadowsocks","first":{"name":true,"port":false,"id":false,"type":true},"later":{"name":true,"port":false,"id":false,"type":true}}
+{"id":"Marzban VLESS REALITY","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"Marzban VLESS WebSocket","first":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Marzban VLESS over raw","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"Marzban Trojan WebSocket","first":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Marzban VMess","first":{"name":false,"port":false,"sni":false,"id":false,"type":false},"later":{"name":false,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"Marzban VMess HTTPUpgrade","first":{"name":false,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":false,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Marzban VMess with an HTTP header","first":{"name":false,"port":false,"path":false,"id":false,"type":false},"later":{"name":false,"port":false,"path":false,"id":false,"type":false}}
+{"id":"Marzban Shadowsocks","first":{"name":true,"port":false,"id":false,"type":true},"later":{"name":true,"port":false,"id":false,"type":true}}
+{"id":"3x-ui VLESS REALITY","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"3x-ui VLESS TLS","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"3x-ui VLESS in the clear","first":{"name":true,"port":false,"path":false,"id":false,"type":false},"later":{"name":true,"port":false,"path":false,"id":false,"type":false}}
+{"id":"3x-ui VMess","first":{"name":false,"port":false,"path":false,"id":false,"type":false},"later":{"name":false,"port":false,"path":false,"id":false,"type":false}}
+{"id":"3x-ui Trojan","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"3x-ui Shadowsocks","first":{"name":true,"port":false,"id":false,"type":true},"later":{"name":true,"port":false,"id":false,"type":true}}
+{"id":"3x-ui Hysteria2","first":{"name":true,"port":false,"sni":false,"id":false},"later":{"name":true,"port":false,"sni":false,"id":false}}
+{"id":"3x-ui TUIC","first":{"name":true,"port":false,"sni":false,"id":false},"later":{"name":true,"port":false,"sni":false,"id":false}}
+{"id":"3x-ui TUIC with 0-RTT","first":{"name":true,"port":false,"id":false},"later":{"name":true,"port":false,"id":false}}
+{"id":"3x-ui WireGuard","first":{"name":true,"port":false,"id":false},"later":{"name":true,"port":false,"id":false}}
+{"id":"3x-ui WireGuard with DNS","first":{"name":true,"port":false,"id":false},"later":{"name":true,"port":false,"id":false}}
+{"id":"3x-ui AmneziaWG","first":{"name":true,"port":false,"id":false},"later":{"name":true,"port":false,"id":false}}
+{"id":"Xboard VLESS in the clear","first":{"name":true,"port":false,"id":false,"type":false},"later":{"name":true,"port":false,"id":false,"type":false}}
+{"id":"Xboard VLESS REALITY","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"Xboard VMess","first":{"name":false,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":false,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Xboard VMess HTTP/2","first":{"name":false,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":false,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Xboard Trojan","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"Xboard Hysteria2","first":{"name":true,"port":false,"sni":false,"id":false},"later":{"name":true,"port":false,"sni":false,"id":false}}
+{"id":"Xboard TUIC","first":{"name":true,"port":false,"sni":false,"id":false},"later":{"name":true,"port":false,"sni":false,"id":false}}
+{"id":"Xboard AnyTLS","first":{"name":true,"port":false,"sni":false,"id":false},"later":{"name":true,"port":false,"sni":false,"id":false}}
+{"id":"Xboard Shadowsocks","first":{"name":true,"port":false,"id":false},"later":{"name":true,"port":false,"id":false}}
+{"id":"Xboard SOCKS5","first":{"name":true,"port":false,"id":false},"later":{"name":true,"port":false,"id":false}}
+{"id":"Xboard HTTPS","first":{"name":true,"port":false,"id":false},"later":{"name":true,"port":false,"id":false}}
+{"id":"Hiddify VLESS REALITY","first":{"name":true,"port":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"sni":false,"id":false,"type":false}}
+{"id":"Hiddify VMess","first":{"name":false,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":false,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Hiddify VMess with an HTTP header","first":{"name":false,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":false,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Hiddify Trojan gRPC","first":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false},"later":{"name":true,"port":false,"path":false,"sni":false,"id":false,"type":false}}
+{"id":"Hiddify Hysteria2","first":{"name":true,"port":false,"id":false},"later":{"name":true,"port":false,"id":false}}
+{"id":"Hiddify TUIC","first":{"name":true,"port":false,"sni":false,"id":false},"later":{"name":true,"port":false,"sni":false,"id":false}}
+{"id":"Hiddify Shadowsocks","first":{"name":true,"port":false,"id":false},"later":{"name":true,"port":false,"id":false}}
+{"id":"Hiddify WireGuard","first":{"name":true,"port":false,"id":false},"later":{"name":true,"port":false,"id":false}}
