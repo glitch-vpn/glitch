@@ -169,4 +169,45 @@ void main() {
     await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
     expect(holdsFocus(tester, verb), isTrue);
   });
+
+  testWidgets('a hugging pair gives the answer what the other button leaves', (
+    tester,
+  ) async {
+    Future<void> pump(String verb) => pumpScreen(
+      tester,
+      Material(
+        child: Center(
+          child: SizedBox(
+            width: _width,
+            child: GlitchButtonPair.hugging(
+              leading: GlitchButton.secondary(
+                label: 'Later',
+                block: true,
+                onPressed: () {},
+              ),
+              trailing: GlitchButton.secondary(
+                label: verb,
+                block: true,
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pump('Try again');
+    final gap =
+        tester.element(find.byType(GlitchButtonPair)).tokens.metrics.spacingSm;
+    final later = button(tester, 'Later');
+    final verb = button(tester, 'Try again');
+    expect(verb.top, later.top);
+    expect(verb.left - later.right, gap);
+    expect(verb.width, greaterThan(later.width));
+    expect(later.width + gap + verb.width, _width);
+
+    const long = 'Try the subscription again';
+    await pump(long);
+    expect(button(tester, 'Later').top - button(tester, long).bottom, gap);
+  });
 }

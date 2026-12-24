@@ -20,8 +20,17 @@ class GlitchButtonPair extends StatelessWidget {
     required this.leading,
     required this.trailing,
     super.key,
-  });
+  }) : _leadingHugs = false;
 
+  /// [leading] is as wide as its label and [trailing] takes the rest, so the
+  /// eye lands on the main answer (K7, step 3.1).
+  const GlitchButtonPair.hugging({
+    required this.leading,
+    required this.trailing,
+    super.key,
+  }) : _leadingHugs = true;
+
+  final bool _leadingHugs;
   final Widget leading;
 
   /// The main answer of the two.
@@ -33,8 +42,9 @@ class GlitchButtonPair extends StatelessWidget {
     return _PairLayout(
       leading: leading,
       trailing: trailing,
+      leadingHugs: _leadingHugs,
       besideGap: metrics.spacingSm,
-      stackedGap: metrics.spacingXs,
+      stackedGap: _leadingHugs ? metrics.spacingSm : metrics.spacingXs,
     );
   }
 }
@@ -45,12 +55,14 @@ class _PairLayout
   const _PairLayout({
     required this.leading,
     required this.trailing,
+    required this.leadingHugs,
     required this.besideGap,
     required this.stackedGap,
   });
 
   final Widget leading;
   final Widget trailing;
+  final bool leadingHugs;
   final double besideGap;
   final double stackedGap;
 
@@ -68,13 +80,17 @@ class _PairLayout
 
   @override
   _RenderPair createRenderObject(BuildContext context) =>
-      _RenderPair(besideGap, stackedGap);
+      _RenderPair(leadingHugs, besideGap, stackedGap);
 
   @override
   void updateRenderObject(
     BuildContext context,
     covariant _RenderPair renderObject,
-  ) => renderObject.setGaps(beside: besideGap, stacked: stackedGap);
+  ) => renderObject.configure(
+    leadingHugs: leadingHugs,
+    besideGap: besideGap,
+    stackedGap: stackedGap,
+  );
 }
 
 /// Visits the buttons in their order on screen, which is the order a remote's
@@ -96,18 +112,28 @@ class _RenderPair extends RenderBox
     with
         SlottedContainerRenderObjectMixin<GlitchButtonPairSlot, RenderBox>,
         PlacedSlots<GlitchButtonPairSlot> {
-  _RenderPair(this._besideGap, this._stackedGap);
+  _RenderPair(this._leadingHugs, this._besideGap, this._stackedGap);
 
+  bool _leadingHugs;
   double _besideGap;
   double _stackedGap;
 
   bool get stacked => _stacked;
   bool _stacked = false;
 
-  void setGaps({required double beside, required double stacked}) {
-    if (beside == _besideGap && stacked == _stackedGap) return;
-    _besideGap = beside;
-    _stackedGap = stacked;
+  void configure({
+    required bool leadingHugs,
+    required double besideGap,
+    required double stackedGap,
+  }) {
+    if (leadingHugs == _leadingHugs &&
+        besideGap == _besideGap &&
+        stackedGap == _stackedGap) {
+      return;
+    }
+    _leadingHugs = leadingHugs;
+    _besideGap = besideGap;
+    _stackedGap = stackedGap;
     markNeedsLayout();
   }
 
@@ -116,17 +142,22 @@ class _RenderPair extends RenderBox
     final leading = childForSlot(GlitchButtonPairSlot.leading)!;
     final trailing = childForSlot(GlitchButtonPairSlot.trailing)!;
     final width = constraints.maxWidth;
-    final half = (width - _besideGap) / 2;
-    _stacked = [
-      leading,
-      trailing,
-    ].any((button) => button.getMaxIntrinsicWidth(double.infinity) > half);
+    final room = width - _besideGap;
+    final leadingNeeds = leading.getMaxIntrinsicWidth(double.infinity);
+    final leadingWidth = _leadingHugs ? leadingNeeds : room / 2;
+    final trailingWidth = room - leadingWidth;
+    _stacked =
+        leadingNeeds > leadingWidth ||
+        trailing.getMaxIntrinsicWidth(double.infinity) > trailingWidth;
 
-    final slotConstraints = BoxConstraints.tightFor(
-      width: stacked ? width : half,
+    leading.layout(
+      BoxConstraints.tightFor(width: stacked ? width : leadingWidth),
+      parentUsesSize: true,
     );
-    leading.layout(slotConstraints, parentUsesSize: true);
-    trailing.layout(slotConstraints, parentUsesSize: true);
+    trailing.layout(
+      BoxConstraints.tightFor(width: stacked ? width : trailingWidth),
+      parentUsesSize: true,
+    );
 
     if (stacked) {
       final under = trailing.size.height + _stackedGap;
@@ -139,7 +170,7 @@ class _RenderPair extends RenderBox
     place(leading, Offset(0, (height - leading.size.height) / 2));
     place(
       trailing,
-      Offset(half + _besideGap, (height - trailing.size.height) / 2),
+      Offset(leadingWidth + _besideGap, (height - trailing.size.height) / 2),
     );
     size = constraints.constrain(Size(width, height));
   }
