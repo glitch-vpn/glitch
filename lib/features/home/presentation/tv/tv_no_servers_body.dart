@@ -2,36 +2,33 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/format/notice_markup.dart';
-import '../../../../core/l10n/no_servers_text.dart';
 import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/time/clock.dart';
 import '../../../../core/ui/cause_notice.dart';
 import '../../../../core/ui/glitch_button.dart';
+import '../../../../core/ui/measure_line_width.dart';
 import '../../../../core/ui/tv_focus.dart';
-import '../../../../data/data_providers.dart';
-import '../../../../data/repositories/subscription_repository.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/no_servers_step.dart';
+import '../no_servers_notice.dart';
 import '../provider_words_card.dart';
 import 'tv_focus_hub.dart';
-
-/// Whether the subscription [providerId] is being asked for its servers, by the
-/// person or by the app.
-bool watchFetchOf(WidgetRef ref, int providerId) =>
-    ref.watch(fetchingSubscriptionsProvider).contains(providerId);
 
 /// The body of a subscription with no servers on the television's Home (TV191 to
 /// TV193): why, what the provider said, and Delete and Update side by side.
 /// While the servers are on their way Delete leaves, and the room of what stood
 /// under the title is kept, so nothing moves.
+///
+/// Nothing here scrolls, since the D-pad stops only on the buttons: the
+/// provider's words give way, and the support address and the buttons stay.
 class TvNoServersBody extends ConsumerWidget {
   const TvNoServersBody({
     required this.providerId,
-    required this.subscription,
     required this.hub,
     required this.onKeyEvent,
     required this.onUpdate,
@@ -54,8 +51,6 @@ class TvNoServersBody extends ConsumerWidget {
 
   final int providerId;
 
-  /// Null until the subscription's row is read.
-  final SubscriptionWithProvider? subscription;
   final TvFocusHub hub;
   final KeyEventResult Function(TvSpot spot, KeyEvent event) onKeyEvent;
   final VoidCallback onUpdate;
@@ -67,22 +62,20 @@ class TvNoServersBody extends ConsumerWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final t = context.t;
-    final fetching = watchFetchOf(ref, providerId);
-    final noServers = subscription?.noServers;
-    final words =
-        noServers == null
-            ? (title: t.addConfig.fetching, detail: null)
-            : noServersWords(
-              t,
-              noServers,
-              subscription: subscription,
-              now: ref.watch(currentMomentProvider),
-            );
-    final providerText = noServers?.providerText;
+    final status = watchEmptySubscription(ref, providerId);
+    if (status == null) return const SizedBox.shrink();
+
+    final fetching = status.fetching;
+    final noServers = status.noServers;
+    final words = status.why(t);
+    final providerText = switch (noServers?.providerText) {
+      final text? => noticeWithoutBreaks(plainNoticeText(text)),
+      null => null,
+    };
     final supportAddress =
         noServers == null
             ? null
-            : supportAddressFor(noServers.reason, subscription);
+            : supportAddressFor(noServers.reason, status.subscription);
 
     Widget heldWhileFetching(Widget child) => Visibility(
       visible: !fetching,
@@ -105,45 +98,37 @@ class TvNoServersBody extends ConsumerWidget {
           spacing: metrics.spacingMd,
           children: [
             Flexible(
-              child: SingleChildScrollView(
-                child: CauseAnnouncement(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: metrics.spacingSm,
-                    children: [
-                      CauseTitle(
-                        fetching ? t.addConfig.fetching : words.title,
-                        centred: true,
-                      ),
-                      if (words.detail case final detail?)
-                        heldWhileFetching(
-                          Text(
-                            detail,
-                            textAlign: TextAlign.center,
-                            style: tokens.typography.body.copyWith(
-                              color: colors.strongMuted,
-                            ),
+              child: CauseAnnouncement(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: metrics.spacingSm,
+                  children: [
+                    CauseTitle(status.words(t).title, centred: true),
+                    if (words.detail case final detail?)
+                      heldWhileFetching(
+                        Text(
+                          detail,
+                          textAlign: TextAlign.center,
+                          style: tokens.typography.body.copyWith(
+                            color: colors.strongMuted,
                           ),
                         ),
-                      if (providerText != null || supportAddress != null)
-                        heldWhileFetching(
+                      ),
+                    if (providerText != null || supportAddress != null)
+                      Flexible(
+                        child: heldWhileFetching(
                           ProviderWordsCard(
                             // No link: the D-pad has no way to one here.
                             words:
                                 providerText == null
                                     ? null
-                                    : Text(
-                                      plainNoticeText(providerText),
-                                      style: tokens.typography.body.copyWith(
-                                        color: colors.fg,
-                                      ),
-                                    ),
+                                    : _WordsInRoom(providerText),
                             fill: colors.surface,
                             supportAddress: supportAddress,
                           ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -185,6 +170,31 @@ class TvNoServersBody extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// [text] in as many whole lines as its height takes, ending in an ellipsis
+/// where that is not all of it.
+class _WordsInRoom extends StatelessWidget {
+  const _WordsInRoom(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final style = tokens.typography.body;
+    final lineHeight = lineHeightOf(context, style);
+
+    return LayoutBuilder(
+      builder:
+          (context, constraints) => Text(
+            text,
+            maxLines: math.max(1, (constraints.maxHeight / lineHeight).floor()),
+            overflow: TextOverflow.ellipsis,
+            style: style.copyWith(color: tokens.colors.fg),
+          ),
     );
   }
 }
