@@ -163,7 +163,12 @@ class _HeroOverNote extends StatelessWidget {
                   (context, constraints) => CentredScroll(
                     restsAtEnd: restsAtEnd,
                     child: Padding(
-                      padding: EdgeInsets.only(top: noteHeight),
+                      padding: EdgeInsets.only(
+                        top: noteHeight,
+                        // Off the button below where it rests at its end.
+                        bottom:
+                            restsAtEnd ? context.tokens.metrics.spacingXs : 0,
+                      ),
                       child: hero(constraints.maxHeight - noteHeight),
                     ),
                   ),
