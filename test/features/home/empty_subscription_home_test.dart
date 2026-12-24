@@ -588,6 +588,59 @@ void main() {
       expect(find.text(emptyHost), findsWidgets);
     });
 
+    for (final (name, noServers, lastTryHour, killSwitch) in [
+      ('only that there are none, once', noServersInAnswer, null, false),
+      ('that there are none beside the last try', noServersInAnswer, 13, false),
+      ('the kill switch', noServersInAnswer, null, true),
+      ('what the provider said', deviceLimit, null, false),
+    ]) {
+      testWidgets('in the table under a provider that works, says $name', (
+        tester,
+      ) async {
+        await pumpEmptySubscriptionHome(
+          tester,
+          store: NoServersStore(
+            subscriptionWithProvider(
+              providerId: 2,
+              providerName: emptyHost,
+              noServers: noServers,
+              lastTryAt:
+                  lastTryHour == null
+                      ? null
+                      : DateTime(2026, 8, 12, lastTryHour),
+            ),
+          ),
+          groups: [workingProvider(), spellbox()],
+          mode: ShellMode.desktopAdvanced,
+          killSwitchHolds: killSwitch,
+        );
+        expect(find.text(_t.serverSelection.serverCount(n: 0)), findsOneWidget);
+        expect(find.text(_t.home.empty.title), findsNothing);
+        expect(
+          find.text(_t.subscription.noServers.killSwitch),
+          killSwitch ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.text(_t.subscription.noServers.deviceLimit),
+          noServers == deviceLimit ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    testWidgets('in the choice with the count of none, as any other', (
+      tester,
+    ) async {
+      await pumpEmptySubscriptionHome(
+        tester,
+        store: NoServersStore(emptySubscription(noServersInAnswer)),
+        groups: [workingProvider(), spellbox()],
+      );
+      showServerSelection(tester.element(find.byType(Overlay).last));
+      await pumpFrames(tester);
+      expect(find.text(_t.serverSelection.serverCount(n: 0)), findsOneWidget);
+      expect(find.text(_t.home.empty.title), findsNothing);
+    });
+
     testWidgets('in the table, with no refresh the kill switch would refuse', (
       tester,
     ) async {
