@@ -204,8 +204,9 @@ UI), and under always-on VPN the system start does not tear the tunnel down or l
 - **Time:** 45 min.
 
 A leak is a packet this machine sends through its own adapter to anything but the VPN server or the local network, and
-any DNS lookup of the probe's names, even to the local resolver. The service itself looks the server's name up at the
-local resolver once per connect: that one is allowed. Local traffic (DHCP, mDNS, SSDP, neighbours) is allowed too.
+any DNS lookup but the server's, even to the local resolver. The service itself looks the server's name up there once
+per connect. Local traffic (DHCP, mDNS, SSDP, neighbours) is allowed too. A reset that carries nothing, of a connection
+made before the switch went on, is no leak: Windows sends it past any filter.
 
 **Setup**
 
@@ -239,10 +240,9 @@ local resolver once per connect: that one is allowed. Local traffic (DHCP, mDNS,
    ```
 
    Copy both files out and read them on the host: `python leaks.py <pcapng> <the adapter's MAC, no dashes>
-   <the server's address> [HH:MM:SS-HH:MM:SS]` and `python timeline.py <log>`, run from that folder. The server's address is the remote one in
+   <the server's address>,<its name> [HH:MM:SS-HH:MM:SS]` and `python timeline.py <log>`, run from that folder. The server's address is the remote one in
    `Get-NetTCPConnection -OwningProcess <the service's id>` while Connected.
-   `leaks.py` lists lookups of other names at the local resolver on a line of their own, not as leaks: while the switch
-   holds, that line names the server alone.
+   The window starts as the switch goes on, so that `leaks.py` knows the connections made before it.
 
 Only the HTTPS probe shows that traffic really went through: while a tunnel is up, the engine itself accepts TCP and
 answers DNS, so the others succeed with the cable out. Its `exit-…` tag is a hash of the address the far side saw, one

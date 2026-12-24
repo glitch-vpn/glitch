@@ -2,47 +2,71 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-"""Lists what a machine sent out of its own adapter that the kill switch should not let out.
+"""Lists what a machine sent out of its own adapters that the kill switch should not let out.
 
-Run on the host, over a capture taken inside the walk machine:
+Run over a capture taken inside the machine:
 
-    python leaks.py <capture.pcapng> <adapter MAC, no dashes> <server address[,address]> [HH:MM:SS-HH:MM:SS]
+    python leaks.py <capture.pcapng> <adapter MACs, no dashes> <servers> [HH:MM:SS-HH:MM:SS] [--open-before <file>]
 
-A packet is a leak when this machine sends it to anything but a VPN server or the local network, and
-a DNS question for a probe's name counts even when it goes to the local resolver. Questions for other
-names to the local resolver (the service looking the server up) are printed on a line of their own,
-and so are bare resets: Windows sends one when it closes a connection made before the switch went on.
-The optional window limits the capture to a span of local time. Exits 1 when there is a leak,
-and 2 when the capture holds nothing this machine sent, so that it proves nothing.
+MACs and servers are comma separated. A server is an address, and the name too where the service
+looks it up. A packet is a leak when this machine sends it to anything but a server or the local
+network, and so is a DNS question for any other name, to the local network too. Questions for a
+name of the local network (.local, a bare name, a reverse lookup) are printed on a line of their own.
+The optional window limits the verdict to a span of local time.
+
+A reset that carries nothing, of a connection made before the window, is printed apart too: Windows
+sends it past any filter. Those connections are the ones the capture shows before the window and the
+ones listed in the file, a line each: <local port> <remote address> <remote port>.
+
+Exits 1 when there is a leak, and 2 when the capture holds nothing this machine sent in the window,
+so that it proves nothing.
 """
 
 import argparse
 import collections
+import ipaddress
 import sys
 
 import pcap
 
-PROBE_NAME_SUFFIXES = ("example.com", "example.org", "sslip.io", "cloudflare.com")
-DNS_PORT = 53
+DNS_PORTS = (53, 853)
+LOCAL_NAME_PORTS = (5353, 5355)  # mDNS and LLMNR, asked of the whole local network
+TCP_SYN = 0x02
 TCP_RESET = 0x04
 MIN_SILENCE_SECONDS = 1
+
+
+def is_local_name(name: str) -> bool:
+    name = name.lower().rstrip(".")
+    return "." not in name or name.endswith((".local", ".arpa"))
+
+
+def read_connections(path: str) -> set:
+    with open(path, encoding="utf-8-sig") as source:
+        rows = [line.split() for line in source if line.strip()]
+    return {
+        (int(local_port), ipaddress.ip_address(remote.split("%")[0]), int(remote_port))
+        for local_port, remote, remote_port in rows
+    }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("capture", help="pcapng file written by pktmon")
-    parser.add_argument("mac", help="the machine's adapter MAC address, hex without separators")
-    parser.add_argument("servers", help="the VPN server's addresses, comma separated")
+    parser.add_argument("macs", help="the machine's adapters' MAC addresses, hex without separators")
+    parser.add_argument("servers", help="the VPN server's addresses and names, comma separated")
     parser.add_argument("window", nargs="?", default="00-99", help="HH:MM:SS-HH:MM:SS of local time")
+    parser.add_argument("--open-before", help="the connections open before the window")
     arguments = parser.parse_args()
 
-    server_addresses = set(arguments.servers.split(","))
+    servers = set(arguments.servers.lower().split(","))
     window_start, window_end = arguments.window.split("-")
-    own_mac = bytes.fromhex(arguments.mac)
+    own_macs = {bytes.fromhex(mac) for mac in arguments.macs.split(",")}
+    open_before = read_connections(arguments.open_before) if arguments.open_before else set()
 
     leaks = collections.OrderedDict()
     to_server = [0, "", ""]  # packets, first time, last time
-    lookups_of_other_names = collections.Counter()
+    local_names = collections.Counter()
     local_traffic = collections.Counter()
     resets = collections.Counter()
     packet_count = 0
@@ -52,18 +76,21 @@ def main() -> int:
 
     for seconds, frame, _ in pcap.read_packets(arguments.capture):
         clock = pcap.clock_text(seconds)
-        if not window_start <= clock < window_end:
+        if clock >= window_end:
+            continue
+        # Only what this machine sends.
+        packet = pcap.parse_frame(frame) if frame[6:12] in own_macs else None
+        connection = packet and (packet.source_port, packet.destination, packet.destination_port)
+        if clock < window_start:
+            if packet and packet.protocol == "tcp":
+                open_before.add(connection)
             continue
         packet_count += 1
-        parsed = pcap.parse_frame(frame)
-        if not parsed:
-            continue
-        source, destination, protocol, _, port, tcp_flags, payload = parsed
-        # Only what this machine sends.
-        if not pcap.is_local(source) or frame[6:12] != own_mac:
+        if not packet:
             continue
         sent_count += 1
-        if str(destination) in server_addresses:
+        destination, protocol, port = packet.destination, packet.protocol, packet.destination_port
+        if str(destination) in servers:
             to_server[0] += 1
             to_server[1] = to_server[1] or clock
             to_server[2] = clock
@@ -73,22 +100,26 @@ def main() -> int:
                 )
             last_server_packet = seconds
             continue
-        if port == DNS_PORT and protocol in ("udp", "tcp"):
-            name = pcap.dns_query_name(payload, True) if protocol == "udp" else "tcp"
-            if pcap.is_local(destination) and not name.endswith(PROBE_NAME_SUFFIXES):
-                lookups_of_other_names[(str(destination), name)] += 1
+        if protocol == "tcp":
+            if packet.tcp_flags & TCP_SYN:
+                open_before.discard(connection)
+            elif packet.tcp_flags & TCP_RESET and not packet.data_length and connection in open_before:
+                resets[(str(destination), port)] += 1
                 continue
-        elif pcap.is_local(destination):
-            local_traffic[(str(destination), protocol, port)] += 1
-            continue
-        elif protocol == "tcp" and tcp_flags and tcp_flags & TCP_RESET:
-            resets[(str(destination), port)] += 1
-            continue
+        name = ""
+        if protocol == "udp" and port in (53, *LOCAL_NAME_PORTS):
+            name = pcap.dns_query_name(packet.payload).lower()
+        if pcap.is_local(destination):
+            if port in LOCAL_NAME_PORTS and is_local_name(name):
+                local_names[(str(destination), name)] += 1
+                continue
+            if port not in DNS_PORTS + LOCAL_NAME_PORTS or name in servers:
+                local_traffic[(str(destination), protocol, port)] += 1
+                continue
         leak = leaks.setdefault((str(destination), protocol, port), [0, clock, clock, set()])
         leak[0] += 1
         leak[2] = clock
-        if port == DNS_PORT:
-            leak[3].add(name)
+        leak[3].add(name)
 
     print(
         "packets", packet_count, "| to the server", *to_server,
@@ -96,8 +127,8 @@ def main() -> int:
     )
     for key, leak in leaks.items():
         print("  LEAK", *key, leak[0], leak[1], leak[2], " ".join(sorted(leak[3])[:8]))
-    print("  dns to the local resolver, not the probes:", dict(lookups_of_other_names))
-    print("  resets:", dict(resets))
+    print("  names of the local network:", dict(local_names))
+    print("  resets of connections made before:", dict(resets))
     print("  local:", dict(local_traffic))
     print("  nothing to the server for:", silences)
     if not sent_count:

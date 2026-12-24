@@ -111,6 +111,55 @@ class Client
         }
     }
 
+    static Socket kept;
+
+    // Goes on sending on one connection, as a page opened before the switch went on does: the lines
+    // of a request that never ends. A connection that broke is opened anew.
+    static string SendOnKept()
+    {
+        bool isNew = kept == null;
+        try
+        {
+            if (isNew)
+            {
+                kept = ConnectTcp("1.1.1.1", 80, 1500);
+            }
+            kept.Send(Encoding.ASCII.GetBytes(isNew ? "GET / HTTP/1.1\r\nHost: example.com\r\n" : "X-Kept: 1\r\n"));
+            return "1.1.1.1";
+        }
+        catch
+        {
+            if (kept != null)
+            {
+                kept.Close();
+            }
+            kept = null;
+            throw;
+        }
+    }
+
+    // Opens a connection and first sends on it after a while, as a chat that was quiet does.
+    static string SendAfterSilence(int seconds)
+    {
+        using (Socket socket = ConnectTcp("1.1.1.1", 80, 1500))
+        {
+            Thread.Sleep(seconds * 1000);
+            socket.Send(Encoding.ASCII.GetBytes("GET / HTTP/1.1\r\n"));
+            return seconds + "s";
+        }
+    }
+
+    // Sends one datagram and waits for nothing, so that it can be sent often.
+    static string UdpByAddress(string address)
+    {
+        var ipAddress = IPAddress.Parse(address);
+        using (var socket = new Socket(ipAddress.AddressFamily, SocketType.Dgram, ProtocolType.Udp))
+        {
+            socket.SendTo(new byte[] { 0 }, new IPEndPoint(ipAddress, 443));
+            return address;
+        }
+    }
+
     // Asks the resolver at the address, over UDP, for a made-up name under example.com.
     static string DnsOverUdp(string resolverAddress)
     {
@@ -240,6 +289,17 @@ class Client
         Loop("https", 400, HttpsExitTag);
         Loop("icmp", 300, Ping1111);
         Loop("tcp6", 500, () => TcpByAddress("2606:4700:4700::1111", 443));
+        Loop("tcpdns", 500, () => TcpByAddress("1.1.1.1", 53));
+        Loop("udpdns6", 500, () => DnsOverUdp("2606:4700:4700::1111"));
+        Loop("kept", 300, SendOnKept);
+        foreach (int seconds in new[] { 4, 8, 12, 16 })
+        {
+            int silence = seconds;
+            Loop("silent" + silence, 300, () => SendAfterSilence(silence));
+        }
+        // The densest, for a way out that opens for a moment.
+        Loop("udp4", 50, () => UdpByAddress("1.1.1.1"));
+        Loop("udp6", 50, () => UdpByAddress("2606:4700:4700::1111"));
 
         while (!File.Exists(stopFile))
         {
