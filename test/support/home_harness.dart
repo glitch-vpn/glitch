@@ -30,6 +30,7 @@ import 'package:glitch/features/notifications/application/notices.dart';
 import 'fake_vpn_service.dart';
 import 'fixtures.dart' as fixtures;
 import 'geo_downloads.dart';
+import 'no_servers_store.dart';
 import 'pump_screen.dart';
 
 /// Closed with the test, so no drift query stream outlives the tree it was
@@ -55,6 +56,10 @@ List<Override> homeOverrides({
   List<ProviderWithServers> groups = const [],
   Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider> subscriptions = const {},
+
+  /// A subscription whose tries the test drives, in place of the fixed
+  /// [subscriptions].
+  NoServersStore? noServersStore,
   List<NoticeItem> notices = const [],
 
   /// Notices that change as the test writes them, in place of the fixed
@@ -91,7 +96,10 @@ List<Override> homeOverrides({
     (ref) => groupsStream ?? Stream.value(groups),
   ),
   geoFileWaits ?? geoFileWaitsOverride(const [], GeoDownloads()),
-  subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
+  if (noServersStore != null)
+    ...noServersStore.overrides
+  else
+    subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
   noticeItemsProvider.overrideWith(
     (ref) => noticesStream ?? Stream.value(notices),
   ),

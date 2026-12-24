@@ -157,8 +157,10 @@ areas:
       - test/support/send_to_tv_options.dart
       - test/support/scan_flow.dart
       - test/support/no_servers_store.dart
+      - test/support/empty_subscription_home.dart
       - test/features/home/home_screen_test.dart
       - test/features/home/home_cause_test.dart
+      - test/features/home/empty_subscription_home_test.dart
       - test/features/home/stopped_tunnel_notice_test.dart
       - test/features/home/taken_tunnel_notice_test.dart
       - test/features/home/phone_home_layout_test.dart
@@ -245,12 +247,14 @@ areas:
       - test/golden/goldens/screen_*
       - test/golden/add_stepper_golden_test.dart
       - test/golden/goldens/add_stepper_*
+      - test/golden/no_servers_home_golden_test.dart
       - lib/core/ui/empty_state.dart
       - lib/core/ui/cause_notice.dart
       - test/golden/home_cause_golden_test.dart
     tests:
       - flutter test test/features/home test/app/receive_from_tv_test.dart
       - flutter test test/golden/home_kill_switch_windows_golden_test.dart
+      - flutter test test/golden/no_servers_home_golden_test.dart
       - flutter test test/golden/proxy_session_golden_test.dart
       - flutter test test/golden/home_golden_test.dart test/golden/receive_from_tv_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/send_to_tv_golden_test.dart test/golden/send_to_tv_phone_golden_test.dart test/golden/send_to_tv_from_options_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/server_favourites_golden_test.dart test/golden/edit_config_golden_test.dart test/golden/share_server_golden_test.dart test/golden/subscription_details_golden_test.dart test/golden/subscription_move_golden_test.dart test/golden/select_server_golden_test.dart test/golden/advanced_home_golden_test.dart test/golden/reduce_motion_home_golden_test.dart test/golden/play_home_golden_test.dart test/golden/link_lost_home_golden_test.dart test/golden/home_cause_golden_test.dart test/golden/provider_geo_files_golden_test.dart
     checks: [AF-01/shells, AF-06, AF-07, AF-10/send, AF-10/link]

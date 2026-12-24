@@ -17,6 +17,7 @@ import '../../../core/ui/subscriptions_footer.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 import '../application/live_node.dart';
@@ -27,6 +28,7 @@ import 'connection_mode_line.dart';
 import 'connect_press.dart';
 import 'home_connect.dart';
 import 'home_status_line.dart';
+import 'no_servers_notice.dart';
 import 'server_selection_panel.dart';
 import 'servers_table.dart';
 
@@ -182,7 +184,18 @@ class ConnectedDetails extends ConsumerWidget {
     final reconnecting = ref.watch(linkLostProvider);
     final shown = ref.watch(statusPhaseProvider);
     final statusLine = watchHomeStatusLine(ref, translations);
-    final cause = watchHomeCause(context, ref, serversOnPage: true);
+    final empty = emptySubscriptionOfHome(
+      ref.watch(serverGroupsProvider()).value ?? const [],
+    );
+    final cause = watchHomeCause(
+      context,
+      ref,
+      serversOnPage: true,
+      offlineSaidOnPage:
+          empty != null &&
+          (watchEmptySubscription(ref, empty.provider!.id)?.saysOffline ??
+              false),
+    );
     if (!phase.carriesSession || cause != null) {
       return AdvancedDetails(
         phase: shown,

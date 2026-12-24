@@ -177,6 +177,7 @@ SubscriptionWithProvider subscriptionWithProvider({
   DateTime? refillAt,
   bool announceEnabled = true,
   NoServers? noServers,
+  DateTime? lastTryAt,
 }) => SubscriptionWithProvider(
   providerId: providerId,
   providerName: providerName,
@@ -188,6 +189,7 @@ SubscriptionWithProvider subscriptionWithProvider({
   subscriptionPort: subscriptionPort,
   announceEnabled: announceEnabled,
   noServers: noServers,
+  lastTryAt: lastTryAt,
   lastSuccessAt: lastSuccessAt,
   updateIntervalHours: updateIntervalHours,
   refreshInterval: refreshInterval,

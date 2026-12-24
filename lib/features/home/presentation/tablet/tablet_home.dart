@@ -15,6 +15,7 @@ import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/store_failure_card.dart';
 import '../../../../i18n/translations.g.dart';
+import '../../application/empty_subscription.dart';
 import '../../application/live_node.dart';
 import '../held_server_order.dart';
 import '../home_hero.dart';
@@ -50,8 +51,10 @@ class _TabletHomeState extends ConsumerState<TabletHome>
   Widget build(BuildContext context) {
     final tablet = TabletLayout.of(context);
     final groups = watchGroups();
-    final empty = groups.hasValue && !anyServers(groups.requireValue);
     final settled = groups.hasValue;
+    final empty = settled && !anyServers(groups.requireValue);
+    final nothingAdded =
+        empty && emptySubscriptionOfHome(groups.requireValue) == null;
     final model = settled ? buildModel(context, groups.requireValue) : null;
 
     return Row(
@@ -66,6 +69,8 @@ class _TabletHomeState extends ConsumerState<TabletHome>
             child: Center(
               child: HomeHero(
                 dimmed: empty,
+                offlineSaidOnPage:
+                    model != null && watchOfflineSaidOnPage(ref, model),
                 animate: widget.animate,
                 slotWidth: tablet.mascotWidth,
                 width: tablet.lead,
@@ -78,7 +83,7 @@ class _TabletHomeState extends ConsumerState<TabletHome>
         Expanded(
           child: FocusTraversalGroup(
             child:
-                empty
+                nothingAdded
                     ? Center(
                       child: EmptyState(
                         title: context.t.home.empty.title,

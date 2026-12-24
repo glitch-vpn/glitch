@@ -16,7 +16,6 @@ import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import 'country_server_list.dart';
 import 'held_server_order.dart';
-import 'pool_pane.dart';
 import 'provider_servers.dart';
 import 'shelf_tiles.dart';
 import 'tablet/tablet_country_column.dart';
@@ -68,10 +67,13 @@ class ProviderListArea extends ConsumerWidget {
     final layout = model.layout;
     if (layout == null) {
       return _PullToRefresh(
-        onRefresh: handlers.refreshEverySubscription,
+        onRefresh:
+            model.openEmptySubscription == null
+                ? handlers.refreshEverySubscription
+                : () => handlers.update(id),
         child: Padding(
           padding: EdgeInsets.only(bottom: bottomRoom),
-          child: const EmptyPoolBody(),
+          child: EmptyListBody(model: model),
         ),
       );
     }
