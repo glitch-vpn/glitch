@@ -12,6 +12,7 @@ import '../core/l10n/failure_text.dart';
 import '../data/connect_cause.dart';
 import '../data/data_providers.dart';
 import '../data/live_session.dart';
+import '../data/vpn/vpn_service.dart';
 import '../i18n/translations.g.dart';
 
 part 'connect_failure_notice.g.dart';
@@ -30,32 +31,41 @@ const connectFailureChannel = MethodChannel(
 @Riverpod(keepAlive: true)
 void connectFailureNotice(Ref ref) {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
-  Future<void> call(String method, [Map<String, String>? words]) async {
-    try {
-      await connectFailureChannel.invokeMethod<void>(method, words);
-    } on PlatformException {
-      // The shade stays as it is, and Home still says it.
-    } on MissingPluginException {
-      // The same.
-    }
-  }
-
-  ref.listen(connectCauseProvider, (previous, cause) {
-    if (cause is FailedConnect) {
-      if (ref.read(appOnScreenProvider)()) return;
-      unawaited(
-        call('show', {
-          'title': cause.localized(t),
-          'text': t.tray.status.failed,
-        }),
-      );
-    } else if (previous is FailedConnect) {
-      unawaited(call('cancel'));
+  ref.listen(standingConnectFailureProvider, (previous, failure) {
+    if (failure != null && previous == null) {
+      unawaited(showConnectFailureNotice(ref.container, failure));
+    } else if (failure == null && previous != null) {
+      unawaited(_callNotice('cancel'));
     }
   });
   ref.listen(connectionPhaseProvider, (_, phase) {
     if (phase == ConnectionPhase.connecting || phase.carriesSession) {
-      unawaited(call('cancel'));
+      unawaited(_callNotice('cancel'));
     }
   }, fireImmediately: true);
+}
+
+Future<void> showConnectFailureNotice(
+  ProviderContainer container,
+  ConnectFailure failure,
+) async {
+  if (kIsWeb ||
+      defaultTargetPlatform != TargetPlatform.android ||
+      container.read(appOnScreenProvider)()) {
+    return;
+  }
+  await _callNotice('show', {
+    'title': FailedConnect(failure).localized(t),
+    'text': t.tray.status.failed,
+  });
+}
+
+Future<void> _callNotice(String method, [Map<String, String>? words]) async {
+  try {
+    await connectFailureChannel.invokeMethod<void>(method, words);
+  } on PlatformException {
+    // Home still says why the connect failed.
+  } on MissingPluginException {
+    // The shade is unavailable in this engine.
+  }
 }

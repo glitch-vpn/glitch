@@ -21,6 +21,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late FakeVpnService vpn;
+  late FakeDeviceNetwork network;
   late List<MethodCall> calls;
 
   Future<StandingConnectFailure> start({required bool onScreen}) async {
@@ -29,6 +30,7 @@ void main() {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     vpn = FakeVpnService();
+    network = FakeDeviceNetwork();
     calls = [];
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -43,7 +45,7 @@ void main() {
       db,
       overrides: [
         vpnServiceProvider.overrideWithValue(vpn),
-        deviceNetworkProvider.overrideWithValue(FakeDeviceNetwork()),
+        deviceNetworkProvider.overrideWithValue(network),
         appOnScreenProvider.overrideWithValue(() => onScreen),
       ],
     )..listen(connectFailureNoticeProvider, (_, _) {});
@@ -81,4 +83,18 @@ void main() {
     await pumpEventQueue();
     expect(calls.single.method, 'cancel');
   });
+
+  test(
+    'returning to the network does not post the same failure again',
+    () async {
+      final standing = await start(onScreen: false);
+      standing.tell(const NoEngineCarriesGroup());
+      await pumpEventQueue();
+      network.leave();
+      await pumpEventQueue();
+      network.arrive();
+      await pumpEventQueue();
+      expect(calls.where((call) => call.method == 'show'), hasLength(1));
+    },
+  );
 }
