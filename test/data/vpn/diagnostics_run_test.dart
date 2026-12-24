@@ -375,34 +375,46 @@ void main() {
     });
   });
 
-  test('only lines naming the server or a check host are kept, per server', () {
-    fakeAsync((async) {
-      final harness = _Harness();
-      harness.client.holding = Completer<void>();
-      harness.start();
-      _settle(async);
-      harness.vpn.emitLog(
-        _line('dial uuid 0b1e8d52-2d4c-4f6e-9a3b-1c2d3e4f5a6b'),
-      );
-      harness.vpn.emitLog(
-        _line(
-          'dial tcp:s1.example.com:443 id 0b1e8d52-2d4c-4f6e-9a3b-1c2d3e4f5a6b',
-        ),
-      );
-      harness.vpn.emitLog(_line('accepted tcp:bank.foreign-example.com:443'));
-      _settle(async);
-      harness.client.holding!.complete();
-      _settle(async);
-      expect(harness.latest.servers.every((s) => s is ServerAnswered), isTrue);
+  for (final phase in ['pings', 'checks']) {
+    test(
+      'only lines naming the server or a check host are kept, per server, '
+      'during the $phase',
+      () => fakeAsync((async) {
+        final harness = _Harness();
+        final held = Completer<void>();
+        if (phase == 'pings') {
+          harness.vpn.pingGate = held;
+        } else {
+          harness.client.holding = held;
+        }
+        harness.start();
+        _settle(async);
+        harness.vpn.emitLog(
+          _line('dial uuid 0b1e8d52-2d4c-4f6e-9a3b-1c2d3e4f5a6b'),
+        );
+        harness.vpn.emitLog(
+          _line(
+            'dial tcp:s1.example.com:443 id 0b1e8d52-2d4c-4f6e-9a3b-1c2d3e4f5a6b',
+          ),
+        );
+        harness.vpn.emitLog(_line('accepted tcp:bank.foreign-example.com:443'));
+        _settle(async);
+        held.complete();
+        _settle(async);
+        expect(
+          harness.latest.servers.every((s) => s is ServerAnswered),
+          isTrue,
+        );
 
-      final first = (harness.latest.servers[0] as ServerAnswered).log;
-      final second = (harness.latest.servers[1] as ServerAnswered).log;
-      expect(first, hasLength(1));
-      expect(first.single.messageText, contains('s1.example.com'));
-      expect(first.single.messageText, isNot(contains('0b1e8d52')));
-      expect(second, isEmpty);
-    });
-  });
+        final first = (harness.latest.servers[0] as ServerAnswered).log;
+        final second = (harness.latest.servers[1] as ServerAnswered).log;
+        expect(first, hasLength(1));
+        expect(first.single.messageText, contains('s1.example.com'));
+        expect(first.single.messageText, isNot(contains('0b1e8d52')));
+        expect(second, isEmpty);
+      }),
+    );
+  }
 
   test('a kept line keeps the check host and masks any other host', () {
     fakeAsync((async) {

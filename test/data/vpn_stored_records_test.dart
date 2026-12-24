@@ -41,6 +41,8 @@ void main() {
           SubscriptionsCompanion.insert(
             providerId: Value(providerId),
             url: 'https://sub.provider-example.org/feed/secret',
+            fallbackUrl: const Value('https://backup.spare-example.org/feed'),
+            autoroutingUrl: const Value('https://rules.other-example.org/ru'),
           ),
         );
     await db
@@ -68,9 +70,13 @@ void main() {
     );
 
     final line = redactor.text(
-      'GET sub.provider-example.org then node.example.net via Frankfurt Premium',
+      'GET sub.provider-example.org backup.spare-example.org '
+      'rules.other-example.org then node.example.net via Frankfurt Premium',
     );
-    expect(line.value, 'GET <server> then <server> via <proxy>');
+    expect(
+      line.value,
+      'GET <server> <server> <server> then <server> via <proxy>',
+    );
   });
 
   group('what names a stored server besides its address', () {

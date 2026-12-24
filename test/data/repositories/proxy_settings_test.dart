@@ -123,8 +123,9 @@ void main() {
       expect(isValidProxyCredential(password), isTrue);
     });
 
-    test('draws from a secure source when none is handed in', () {
+    test('draws anew each time when no source is handed in', () {
       expect(mintProxyLogin(), isNot(mintProxyLogin()));
+      expect(mintProxyPassword(), isNot(mintProxyPassword()));
     });
   });
 
