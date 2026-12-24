@@ -114,8 +114,8 @@ jobs:
         timeout-minutes: 8
         run: |
           dart pub global run patrol_cli:main test --target "$(paste -sd, scenarios.txt)" --show-flutter-logs
-          results=$(find build/app/outputs/androidTest-results/connected -name 'TEST-*.xml')
-          ran=$(($(cat $results | grep -c '<testcase ') - $(cat $results | grep -c '<skipped' || true)))
+          count() { find build/app/outputs/androidTest-results/connected -name 'TEST-*.xml' -exec cat {} + | grep -c "$1" || true; }
+          ran=$(($(count '<testcase ') - $(count '<skipped')))
           test "$ran" = "$(wc -l < scenarios.txt)" || { echo "::error::$ran scenarios ran of $(wc -l < scenarios.txt)"; exit 1; }
 
       - name: Keep the device's log
