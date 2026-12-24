@@ -229,7 +229,7 @@ follows `.github/pull_request_template.md`, whose first line `Closes #<number>` 
 
 CI (`.github/workflows/ci.yml`; `docs/map/release.md`, *What CI runs*) runs on the pull request's head,
 not on each commit: the generators' no-diff check, the analyzer, `dart run tool/areas.dart --check`,
-the whole suite on Ubuntu and the goldens on Windows. A failure is fixed on the branch and pushed
+the whole suite on Ubuntu, the goldens on Windows and the scenarios on Android and Windows. A failure is fixed on the branch and pushed
 again. A golden CI reports moved is redrawn by that pull request's own builder, who looks at every
 image it redraws (the `goldens` skill). No whole suite and no golden pass run on this machine.
 

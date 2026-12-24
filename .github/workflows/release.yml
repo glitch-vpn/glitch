@@ -124,7 +124,6 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
 
       # The Gradle build signs a release with android/key.properties. The secrets reach this
       # step only on a final or candidate tag; a test tag, or a fork without them, signs with a
@@ -234,7 +233,6 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
 
       - name: Build Windows app
         run: flutter build windows --release
@@ -310,7 +308,6 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
 
       # Version notes, release.json and Play's «What's new» come from releases/<version>.json.
       - name: Write the release's description
@@ -357,7 +354,6 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          cache: true
 
       - name: Rewrite release.json
         env:
