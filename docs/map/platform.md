@@ -56,9 +56,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   stops showing its dialog, which the camera plugin cannot tell from a first refusal:
   `MainActivity`'s channel `io.github.glitchvpn/camera` answers `canAskAgain` and opens the app's settings
   page (the QR bullet of `docs/map/app-ui.md`).
-- **Whether the network carries a limit** is `MainActivity`'s channel `io.github.glitchvpn/network`:
-  `isMetered` answers `ConnectivityManager.isActiveNetworkMetered`, under `ACCESS_NETWORK_STATE`, which the
-  manifest already declares. The data layer asks it only when the user turned «Background downloads on
+- **Whether the network carries a limit** is `DeviceNetwork.kt`'s channel `io.github.glitchvpn/network`:
+  `isOffline` answers whether there is an active network at all, `io.github.glitchvpn/network_arrivals` tells of a
+  network that arrives where there was none while the app listens, and `isMetered` answers `ConnectivityManager.isActiveNetworkMetered`, under `ACCESS_NETWORK_STATE`, which the
+  manifest already declares. The data layer asks `isMetered` only when the user turned «Background downloads on
   Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the plugin's service names the network beneath
   it as the VPN's underlying network on every change (B-0678), so the VPN is metered exactly when that
   network is; before that, the VPN lacked `NOT_METERED` even over Wi-Fi (measured on a Redmi Note 10 Pro,

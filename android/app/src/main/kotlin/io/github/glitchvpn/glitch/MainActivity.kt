@@ -10,7 +10,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -90,8 +89,7 @@ class MainActivity : FlutterActivity() {
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CAMERA_CHANNEL)
             .setMethodCallHandler(::handleCamera)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NETWORK_CHANNEL)
-            .setMethodCallHandler(::handleNetwork)
+        DeviceNetwork.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NOTIFICATIONS_CHANNEL)
             .setMethodCallHandler(::handleNotifications)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_SETTINGS_CHANNEL)
@@ -462,15 +460,6 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun handleNetwork(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method == "isMetered") {
-            val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            result.success(connectivity.isActiveNetworkMetered)
-        } else {
-            result.notImplemented()
-        }
-    }
-
     private fun handleAutostart(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "read" -> result.success(readXiaomiAutostart())
@@ -594,8 +583,6 @@ class MainActivity : FlutterActivity() {
         const val CHANNEL = "io.github.glitchvpn/links"
         // The same name is in `camera_qr_scanner.dart`.
         const val CAMERA_CHANNEL = "io.github.glitchvpn/camera"
-        // The same name is in `background_download_gate.dart`.
-        const val NETWORK_CHANNEL = "io.github.glitchvpn/network"
         // The same name is in `system_consents.dart`.
         const val NOTIFICATIONS_CHANNEL = "io.github.glitchvpn/notifications"
         // The same name is `systemSettingsChannel` in `system_kill_switch.dart`.

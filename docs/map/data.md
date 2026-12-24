@@ -630,7 +630,7 @@ break device counting when a provider moves domains.
   already downloading is not asked for beside it; what that download's categories leave lacking is fetched
   after it. The files
   stay due, so the tick after the network changes takes them. The gate reads the platform's answer
-  through `NetworkMeter` (Android's connectivity service over the channel `io.github.glitchvpn/network`;
+  through `NetworkMeter` (Android's connectivity service, `DeviceNetwork.kt`, over the channel `io.github.glitchvpn/network`;
   every other platform is unmetered), and an answer that cannot be had reads as unmetered.
 
 ### A subscription's first fetch, and how often one refreshes
