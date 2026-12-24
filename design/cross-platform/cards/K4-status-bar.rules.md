@@ -63,8 +63,8 @@
   typing overlay, and OK or Back returns the focus to where it was taken from.
 - What Connect tells depends on what the session is, never on what stands on a screen, and is one toast at most. Rules that only
   wait for a download raise none: the line and the rules' rows in Settings (K16) say it. Under Only selected, when a rule that
-  sends its sites through the VPN or to a named server is left out for want of its file, the warning «Some sites bypass the VPN
-  for now», in a proxy session «Some sites bypass the proxy for now»: the line speaks of files and not of that. It is not raised where the chosen apps go through the VPN whole (Android), for a
+  sends its sites through the VPN or to a named server is left out for want of its file, the warning «Some traffic bypasses
+  the VPN», in a proxy session «Some traffic bypasses the proxy»: the line speaks of files and not of that. It is not raised where the chosen apps go through the VPN whole (Android), for a
   block or direct rule, or for a category the file does not have. The person's own rules are told of as a provider's are.
   «Couldn't prepare the geo databases. Check your settings» is
   for what no download mends, no room for the files among it, and goes before the other. A file that is here and
@@ -107,6 +107,7 @@
 - Reset and expiry dates: DD.MM in this year; MM.YYYY in the next; HH:MM today. The device's
   time zone. The prepositions on / at for the date and the time in en, and their equivalents in the other languages.
 - The reset date is warning-fg at 70–100% of traffic used, and muted-fg below 70%.
+- Past the date the line keeps its place and says «Expired» in danger-fg, on every Home and from the minute it ended. An empty place there read as a subscription with no end.
 - Expiry is muted-fg from two weeks down to a week, warning-fg from a week down to 4 days, danger under 4 days.
 - A bar of nearly used traffic is accent-yellow, its figures warning-fg: the fill stays an accent, the text takes
   the warning's text colour.

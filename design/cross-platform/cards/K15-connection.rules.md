@@ -70,14 +70,11 @@ Status: approved 2026-12-09 B-0186
   nothing moves. Rejected: the words always there — two equal lines in a panel whose values are generated, read by people who never type
   one. The character kept and the value refused as an error — a field with nothing saved in it, and a second step to put it
   right. A toast — far from the field, and gone before the next look. The dropped character named — a paste drops several.
-- Connect refused in a proxy mode (#34, approved 2026-12-17) reads as every refused Connect: an F8 error toast, a fact and the way
-  out, with no action. The port taken — «Port 10808 is in use by another app»: the engine tried, so Home stands at the
-  error with RETRY (SS40, SM56). The kill switch — «The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode»,
-  Windows — «Windows refused the system proxy. Choose Proxy instead» (a policy of the organization, or the app running as
-  another account than the desktop's): nothing was started, so Home stays at not running (SS41, SS42). In a proxy mode a
-  refresh the kill switch holds says the same as Connect, not «Connect first». Rejected: a Settings action on the toast —
-  no refused Connect has one, and the words name the place; one wording for every refusal — the three have three ways
-  out; a standing line under the mode for Windows' refusal — the app learns it only when it writes, and a policy may
+- Connect refused in a proxy mode reads as every refused Connect: the error, and its cause under the state (K9; approved 2026-12-24, #1068). The port
+  taken — «Port 10808 in use», Change port (SS40, SM56). The kill switch — «Kill switch blocks the proxy», VPN mode (SS41). Windows — «Windows
+  refused the system proxy», Proxy mode, a policy of the organization, or the app running as another account than the
+  desktop's (SS42). Rejected: one wording for every refusal — the three have three ways out;
+  a standing line under the mode for Windows' refusal — the app learns it only when it writes, and a policy may
   change between two attempts.
 
 ## No proxy mode on the TV (approved 2026-12-22, #34)
