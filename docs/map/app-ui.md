@@ -941,12 +941,17 @@ components and the containers, and this file does not repeat them.
 - Standard Routing (`standard_routing_body.dart`, K16) asks what goes through the VPN — everything except,
   or only what the user chooses — and each answer keeps its own list: Bypass VPN lists the default group's
   `direct` rules and Through VPN its `proxy` rules, Block its `reject` rules and the «Ads and trackers»
-  preset (`geosite:category-ads-all`). An entry is a projection of one or two rules (a site is `domain:`, a
-  country is its `geoip:` and `geosite:` pair, an app is `app` or, on the desktop, `process`, an address is
+  preset (`geosite:category-ads-all`). An entry is a projection of one or more rules (a site is `domain:`, a
+  country is its `geoip:` and what names its sites, `countrySiteRules` in `lib/data/geo/country_rules.dart`, an app is `app` or, on the desktop, `process`, an address is
   `ip`); `StandardProjection` reads them and counts every other rule as «N more rules in Advanced mode», a provider's `route` rules among them, and
   `StandardRoutingEditor` writes only the rules an entry names, so Standard never rewrites what it cannot
   show. The Add rule wizard (`add_rule_wizard.dart`, `AddRuleFlow`) writes through the same editor and moves
-  a rule another list holds rather than doubling it. Provider groups are blocks of their own, read-only,
+  a rule another list holds rather than doubling it. A country's rules read as its row whoever wrote them: `domain:tr` or
+  `geosite:category-ru` typed in Advanced joins the row once `geoip:` of that country is in the same list, and moves and
+  goes with it; alone, the first is a site and the second is counted. So does `geosite:ru`, which a file of the user's own
+  can have; the wizard itself writes only the names of `countrySiteRules`. The wizard says «Moves from …» when any rule of
+  what is added is in another list, and an addition takes rules out of that one list alone, the one that would beat it
+  where several hold it. «IP only» means that no rule by name can match, «Geo file missing» that none by address can either. Provider groups are blocks of their own, read-only,
   with a switch; the toolbar's mode segments wrap under Add rule when both do not fit whole; Priority is `reorderGroups` with the default group first or last. The DNS server choice is
   the section's last list (`standard_dns_section.dart`), `setStandardDns` and the default group's resolvers
   for Custom. Country presets list the device's region first, then RU CN IR TR BY KZ UZ TM AE SA PK EG VN

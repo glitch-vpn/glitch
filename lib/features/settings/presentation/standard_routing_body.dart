@@ -325,18 +325,13 @@ class _EntryRow extends ConsumerWidget {
     final report = RoutingWriteReporter(context, ref);
     final editor = ref.read(standardRoutingEditorProvider);
 
-    final removed = await editor.remove(entry);
-    if (removed case Err()) {
-      report(removed);
-      return;
+    final result = await editor.remove(entry);
+    switch (result) {
+      case Ok(value: final removed):
+        report.removed(() => editor.restore(removed));
+      case Err():
+        report(result);
     }
-    report.removed(
-      () => editor.add(
-        kind: entry.kind,
-        value: entry.value,
-        outcome: entry.outcome,
-      ),
-    );
   }
 
   @override

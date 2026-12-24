@@ -12,6 +12,8 @@ import 'package:glitch/features/settings/application/add_rule_flow.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/geo_downloads.dart';
+import '../../support/results.dart';
 
 void main() {
   late AppDatabase db;
@@ -168,7 +170,7 @@ void main() {
       (RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
       (RuleKind.app, 'org.telegram.messenger', RuleOutcome.direct),
       (RuleKind.geoip, 'tr', RuleOutcome.direct),
-      (RuleKind.geosite, 'tr', RuleOutcome.direct),
+      (RuleKind.domain, 'tr', RuleOutcome.direct),
     ]);
     final standard = await read();
     expect(standard.listed.map((entry) => entry.kind), [
@@ -179,6 +181,223 @@ void main() {
     ]);
     expect(standard.listed.last.ruleIds, hasLength(2));
     expect(standard.hiddenRuleCount, 0);
+  });
+
+  group('a country', () {
+    Future<void> hold(
+      RuleKind kind,
+      String value, [
+      RuleOutcome outcome = RuleOutcome.direct,
+    ]) async => valueOf(
+      await rules.addRule(
+        groupId: mine,
+        kind: kind,
+        value: value,
+        outcome: outcome,
+      ),
+    );
+
+    Future<void> add(String code, [RuleOutcome outcome = RuleOutcome.direct]) =>
+        editor.add(
+          kind: StandardEntryKind.country,
+          value: code,
+          outcome: outcome,
+        );
+
+    Future<RuleOutcome?> movesFrom(String code, AddRuleAction action) async =>
+        (AddRuleFlow(projection: await read())
+              ..pickKind(StandardEntryKind.country)
+              ..setAction(action))
+            .movesFrom(code);
+
+    for (final code in countryChoices('de')) {
+      test(
+        '$code is one row, written, moved, removed and undone whole, in every '
+        'list',
+        () async {
+          List<(RuleKind, String, RuleOutcome)> whole(RuleOutcome outcome) => [
+            for (final (kind, value) in rulesOfEntry(
+              StandardEntryKind.country,
+              code,
+              RuleKind.app,
+            ))
+              (kind, value, outcome),
+          ];
+
+          await add(code);
+          expect(await stored(), whole(RuleOutcome.direct));
+          final bypassed = await read();
+          expect(bypassed.listed.single.value, code);
+          expect(bypassed.listed.single.ipOnly, isFalse);
+          expect(bypassed.hiddenRuleCount, 0);
+
+          await add(code, RuleOutcome.reject);
+          expect(await stored(), whole(RuleOutcome.reject));
+          expect((await read()).blocked.single.value, code);
+          expect((await read()).listed, isEmpty);
+
+          await add(code, RuleOutcome.proxy);
+          final selected = await read(mode: CatchAll.directAll);
+          expect(selected.listed.single.value, code);
+          expect(selected.hiddenRuleCount, 0);
+
+          final removed = valueOf(await editor.remove(selected.listed.single));
+          expect(await stored(), isEmpty);
+          await editor.restore(removed);
+          expect(await stored(), whole(RuleOutcome.proxy));
+        },
+      );
+    }
+
+    test(
+      'takes in the top-level domain typed by hand in the same list',
+      () async {
+        await hold(RuleKind.domain, '.TR');
+        expect((await read()).listed.single.kind, StandardEntryKind.site);
+
+        await add('tr');
+
+        final entry = (await read()).listed.single;
+        expect((entry.kind, entry.value), (StandardEntryKind.country, 'tr'));
+        expect(await stored(), [
+          (RuleKind.domain, '.TR', RuleOutcome.direct),
+          (RuleKind.geoip, 'tr', RuleOutcome.direct),
+        ]);
+      },
+    );
+
+    test('leaves a category typed by hand to Advanced until its addresses are '
+        'there too', () async {
+      await hold(RuleKind.geosite, 'category-ru');
+      expect((await read()).listed, isEmpty);
+      expect((await read()).hiddenRuleCount, 1);
+
+      await add('ru');
+
+      expect((await read()).listed.single.value, 'ru');
+      expect((await read()).hiddenRuleCount, 0);
+      expect(await stored(), hasLength(2));
+    });
+
+    test('leaves its name typed by hand for another list a rule of its '
+        'own', () async {
+      await hold(RuleKind.geoip, 'tr');
+      await hold(RuleKind.domain, 'tr', RuleOutcome.reject);
+
+      final standard = await read();
+
+      expect(standard.listed.single.ipOnly, isTrue);
+      expect(standard.blocked.single.kind, StandardEntryKind.site);
+    });
+
+    test('reads the category a file of the user\'s own has by its code, and '
+        'keeps it through a move and an undo', () async {
+      const address = 'https://files.example.com/geosite.dat';
+      await holdGeoFile(db, address, GeoTagKind.site, ['ru']);
+      valueOf(await rules.setUserGeoUrls(geoipUrl: null, geositeUrl: address));
+      await hold(RuleKind.geoip, 'ru');
+      await hold(RuleKind.geosite, 'ru');
+
+      final entry = (await read()).listed.single;
+      expect(entry.ipOnly, isFalse);
+
+      await add('ru', RuleOutcome.reject);
+      const moved = [
+        (RuleKind.geoip, 'ru', RuleOutcome.reject),
+        (RuleKind.geosite, 'ru', RuleOutcome.reject),
+      ];
+      expect(await stored(), moved);
+
+      final blocked = (await read()).blocked.single;
+      final removed = valueOf(await editor.remove(blocked));
+      expect(await stored(), isEmpty);
+      await editor.restore(removed);
+      expect(await stored(), moved, reason: 'undone');
+    });
+
+    test('is left out only when neither its addresses nor its names '
+        'run', () async {
+      const geoip = 'https://files.example.com/geoip.dat';
+      const geosite = 'https://files.example.com/geosite.dat';
+      await holdGeoFile(db, geoip, GeoTagKind.ip, ['other']);
+      await holdGeoFile(db, geosite, GeoTagKind.site, ['other']);
+      valueOf(await rules.setUserGeoUrls(geoipUrl: geoip, geositeUrl: geosite));
+
+      await add('ru');
+      await add('tr');
+
+      expect(
+        {
+          for (final entry in (await read()).listed)
+            entry.value: entry.geoFileMissing,
+        },
+        {'ru': true, 'tr': false},
+      );
+    });
+
+    test('says which list it moves from, one with a rule typed by hand '
+        'too', () async {
+      await add('tr', RuleOutcome.reject);
+      await hold(RuleKind.geosite, 'category-ru', RuleOutcome.proxy);
+
+      expect(await movesFrom('tr', AddRuleAction.list), RuleOutcome.reject);
+      expect(await movesFrom('tr', AddRuleAction.block), isNull);
+      expect(await movesFrom('ru', AddRuleAction.list), RuleOutcome.proxy);
+      expect(await movesFrom('kz', AddRuleAction.list), isNull);
+    });
+
+    for (final first in [RuleOutcome.direct, RuleOutcome.reject]) {
+      final second =
+          first == RuleOutcome.direct ? RuleOutcome.reject : RuleOutcome.direct;
+      test('in both lists, ${first.name} stored first, says it moves from the '
+          'other and takes out of that one alone', () async {
+        for (final outcome in [first, second]) {
+          await hold(RuleKind.geoip, 'tr', outcome);
+          await hold(RuleKind.domain, 'tr', outcome);
+        }
+
+        expect(await movesFrom('tr', AddRuleAction.list), RuleOutcome.reject);
+        expect(await movesFrom('tr', AddRuleAction.block), RuleOutcome.direct);
+
+        await add('tr');
+
+        expect(await stored(), [
+          (RuleKind.geoip, 'tr', RuleOutcome.direct),
+          (RuleKind.domain, 'tr', RuleOutcome.direct),
+        ]);
+      });
+    }
+
+    test('in three lists takes out of the one it names alone', () async {
+      await hold(RuleKind.geoip, 'tr', RuleOutcome.proxy);
+      await hold(RuleKind.geoip, 'tr', RuleOutcome.reject);
+
+      expect(await movesFrom('tr', AddRuleAction.list), RuleOutcome.reject);
+      await add('tr');
+
+      expect(
+        await stored(),
+        unorderedEquals([
+          (RuleKind.geoip, 'tr', RuleOutcome.proxy),
+          (RuleKind.geoip, 'tr', RuleOutcome.direct),
+          (RuleKind.domain, 'tr', RuleOutcome.direct),
+        ]),
+      );
+    });
+
+    test('is by address alone where the file lacks its category', () async {
+      const address = 'https://files.example.com/geosite.dat';
+      await holdGeoFile(db, address, GeoTagKind.site, ['other']);
+      valueOf(await rules.setUserGeoUrls(geoipUrl: null, geositeUrl: address));
+
+      await add('ru');
+      await add('tr');
+
+      expect(
+        {for (final entry in (await read()).listed) entry.value: entry.ipOnly},
+        {'ru': true, 'tr': false},
+      );
+    });
   });
 
   test('adding what another list holds moves it and writes no copy', () async {
@@ -325,7 +544,7 @@ void main() {
               RuleOutcome.direct,
             ),
             routingRule(5, RuleKind.geoip, 'tr', RuleOutcome.direct),
-            routingRule(6, RuleKind.geosite, 'tr', RuleOutcome.direct),
+            routingRule(6, RuleKind.domain, 'tr', RuleOutcome.direct),
             routingRule(
               7,
               RuleKind.domain,
@@ -402,7 +621,7 @@ void main() {
             ),
             routingRule(
               8002,
-              RuleKind.geosite,
+              RuleKind.domain,
               'tr',
               RuleOutcome.proxy,
               groupId: 3,
@@ -441,7 +660,10 @@ void main() {
       );
 
       String? of(String value, StandardEntryKind kind) {
-        final entry = standard.holding(kind, value)!;
+        final entry = [
+          ...standard.listed,
+          ...standard.blocked,
+        ].firstWhere((entry) => entry.kind == kind && entry.value == value);
         return standard.overrides[StandardProjection.overrideKeyOf(entry)];
       }
 

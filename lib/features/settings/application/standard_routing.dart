@@ -10,6 +10,7 @@ import '../../../core/result.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/geo/country_rules.dart';
 import '../../../data/geo/geo_file_waits.dart' show waitsForGeoFile;
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/rule_repository.dart';
@@ -19,7 +20,7 @@ import 'routing_notifier.dart';
 
 part 'standard_routing.g.dart';
 
-/// What Standard calls the four things a user adds. Each is one or two rules of
+/// What Standard calls the four things a user adds. Each is one or more rules of
 /// the default group; no matcher is ever picked by hand.
 enum StandardEntryKind { site, app, country, address }
 
@@ -33,10 +34,6 @@ RuleOutcome listedOutcomeOf(CatchAll mode) => switch (mode) {
 /// The geosite tag the «Ads and trackers» preset blocks.
 const adsGeositeTag = 'category-ads-all';
 
-/// A country is its address list and its category list: Standard writes both
-/// and reads the pair as one entry.
-final _countryTag = RegExp(r'^[a-z]{2}$');
-
 /// One row of a Standard list: the rules behind it, and what the geo files say
 /// about it.
 class StandardEntry {
@@ -44,7 +41,7 @@ class StandardEntry {
     required this.kind,
     required this.value,
     required this.outcome,
-    required this.ruleIds,
+    required this.rules,
     this.ipOnly = false,
     this.geoFileMissing = false,
     this.awaitingGeoFile = false,
@@ -56,20 +53,26 @@ class StandardEntry {
   /// lower-case ISO code.
   final String value;
   final RuleOutcome outcome;
-  final List<int> ruleIds;
+  final List<RoutingRule> rules;
 
-  /// A country whose categories the geo file lacks, so its addresses alone
-  /// match.
+  /// A country none of whose rules by name can match, so its addresses alone
+  /// do.
   final bool ipOnly;
 
-  /// A country the geo file has no addresses for: the entry is left out of the
-  /// connection.
+  /// A country the geo file has no addresses for and whose rules by name do
+  /// not run either: the entry is left out of the connection.
   final bool geoFileMissing;
 
   /// A country one of whose tags no geo file held carries yet.
   final bool awaitingGeoFile;
 
   String get key => '${kind.name}:$value';
+
+  List<int> get ruleIds => [for (final rule in rules) rule.id];
+
+  List<(RuleKind, String)> get _matchers => [
+    for (final rule in rules) (rule.kind, rule.value),
+  ];
 }
 
 enum StandardPriority { mine, provider }
@@ -95,6 +98,7 @@ class StandardProjection {
     required this.providerSetsDns,
     required this.customDnsServers,
     required this.appKind,
+    required this.defaultRules,
     required this.geoipUrl,
     required this.geositeUrl,
   });
@@ -143,6 +147,9 @@ class StandardProjection {
   /// The rule kind an App entry is on this platform.
   final RuleKind appKind;
 
+  /// The default group's rules, whether Standard draws them or not.
+  final List<RoutingRule> defaultRules;
+
   /// The default group's own geo addresses, null for the defaults.
   final String? geoipUrl;
   final String? geositeUrl;
@@ -150,13 +157,13 @@ class StandardProjection {
   bool get adsBlocked => adsRuleIds.isNotEmpty;
   RuleOutcome get listedOutcome => listedOutcomeOf(mode);
 
-  /// The entry that already holds [kind] and [value], in either list.
-  StandardEntry? holding(StandardEntryKind kind, String value) {
-    for (final entry in [...listed, ...blocked]) {
-      if (entry.kind == kind && entry.value == value) return entry;
-    }
-    return null;
-  }
+  /// The list an addition of [value] to [outcome] would take a rule out of,
+  /// null when it takes none.
+  RuleOutcome? movesFrom(
+    StandardEntryKind kind,
+    String value,
+    RuleOutcome outcome,
+  ) => _additionOf(defaultRules, kind, value, outcome, appKind).from;
 
   /// The entries of Standard's four kinds among [rules], whatever their list. A
   /// rule that routes to a server or a chain is none: Standard only counts it.
@@ -266,6 +273,7 @@ class StandardProjection {
       ),
       customDnsServers: mine.group.dnsServers,
       appKind: appKind,
+      defaultRules: mine.rules,
       geoipUrl: mine.group.geoipUrl,
       geositeUrl: mine.group.geositeUrl,
     );
@@ -275,16 +283,17 @@ class StandardProjection {
     List<RoutingRule> rules,
     RuleKind appKind,
   ) {
-    final categoryOf = <String, RoutingRule>{
-      for (final rule in rules)
-        if (rule.kind == RuleKind.geosite &&
-            _countryTag.hasMatch(rule.value.trim().toLowerCase()))
-          '${rule.outcome.name}:${rule.value.trim().toLowerCase()}': rule,
+    final siteRulesOf = _countrySiteRulesHeld(rules);
+    final inCountries = {
+      for (final siteRules in siteRulesOf.values)
+        for (final rule in siteRules) rule.id,
     };
 
     final entries = <StandardEntry>[];
     for (final rule in rules) {
-      if (rule.outcome == RuleOutcome.route) continue;
+      if (rule.outcome == RuleOutcome.route || inCountries.contains(rule.id)) {
+        continue;
+      }
       final value = rule.value.trim();
       switch (rule.kind) {
         case RuleKind.domain:
@@ -293,7 +302,7 @@ class StandardProjection {
               kind: StandardEntryKind.site,
               value: value,
               outcome: rule.outcome,
-              ruleIds: [rule.id],
+              rules: [rule],
             ),
           );
         case RuleKind.app || RuleKind.process when rule.kind == appKind:
@@ -302,7 +311,7 @@ class StandardProjection {
               kind: StandardEntryKind.app,
               value: value,
               outcome: rule.outcome,
-              ruleIds: [rule.id],
+              rules: [rule],
             ),
           );
         case RuleKind.ip:
@@ -311,23 +320,22 @@ class StandardProjection {
               kind: StandardEntryKind.address,
               value: value,
               outcome: rule.outcome,
-              ruleIds: [rule.id],
+              rules: [rule],
             ),
           );
-        case RuleKind.geoip when _countryTag.hasMatch(value.toLowerCase()):
-          final tag = value.toLowerCase();
-          final category = categoryOf['${rule.outcome.name}:$tag'];
+        case RuleKind.geoip when siteRulesOf.containsKey(rule.id):
+          final siteRules = siteRulesOf[rule.id]!;
           entries.add(
             StandardEntry(
               kind: StandardEntryKind.country,
-              value: tag,
+              value: value.toLowerCase(),
               outcome: rule.outcome,
-              ruleIds: [rule.id, if (category != null) category.id],
-              geoFileMissing: rule.geoTagPresent == false,
+              rules: [rule, ...siteRules],
+              geoFileMissing:
+                  rule.geoTagPresent == false && _noneCanMatch(siteRules),
               awaitingGeoFile:
-                  waitsForGeoFile(rule) ||
-                  (category != null && waitsForGeoFile(category)),
-              ipOnly: category == null || category.geoTagPresent == false,
+                  waitsForGeoFile(rule) || siteRules.any(waitsForGeoFile),
+              ipOnly: _noneCanMatch(siteRules),
             ),
           );
         default:
@@ -336,6 +344,103 @@ class StandardProjection {
     }
     return entries;
   }
+}
+
+/// Whether no rule of [siteRules] can match, now or once its file is there.
+bool _noneCanMatch(List<RoutingRule> siteRules) =>
+    siteRules.every((rule) => rule.geoTagPresent == false);
+
+/// What an addition touches among a group's rules: the list it takes rules out
+/// of, the matchers the lists know the value by, and the keys of those the
+/// added-to list holds afterwards.
+typedef _Addition =
+    ({RuleOutcome? from, List<(RuleKind, String)> known, Set<String> wanted});
+
+_Addition _additionOf(
+  List<RoutingRule> rules,
+  StandardEntryKind kind,
+  String value,
+  RuleOutcome outcome,
+  RuleKind appKind,
+) {
+  final entries = [
+    for (final entry in StandardProjection.entriesOf(rules, appKind))
+      if (entry.kind == kind && entry.value == value) entry,
+  ];
+  final usual = rulesOfEntry(kind, value, appKind);
+  final known = [for (final entry in entries) ...entry._matchers, ...usual];
+  final knownKeys = {
+    for (final (ruleKind, ruleValue) in known) matcherKey(ruleKind, ruleValue),
+  };
+  final listsHolding = {
+    for (final rule in rules)
+      if (knownKeys.contains(matcherKey(rule.kind, rule.value))) rule.outcome,
+  };
+  // One list is named and taken from, the one that would beat the addition
+  // where several hold the value.
+  final from =
+      const [
+            RuleOutcome.reject,
+            RuleOutcome.direct,
+            RuleOutcome.proxy,
+            RuleOutcome.route,
+          ]
+          .where((list) => list != outcome && listsHolding.contains(list))
+          .firstOrNull;
+
+  StandardEntry? entryIn(RuleOutcome? list) =>
+      entries.where((entry) => entry.outcome == list).firstOrNull;
+  final target = entryIn(outcome);
+  final source = entryIn(from);
+  // What is held whole moves as it is: a file of the user's own can name a
+  // country by another category than the one written here.
+  final held = target ?? source;
+  return (
+    from: from,
+    known: known,
+    wanted: {
+      for (final (ruleKind, ruleValue) in [
+        ...?target?._matchers,
+        ...?source?._matchers,
+        if (held == null || held.ipOnly) ...usual,
+      ])
+        matcherKey(ruleKind, ruleValue),
+    },
+  );
+}
+
+/// The rules by name that make one entry with each country's `geoip:` rule of
+/// [rules], by the id of the latter: those of the same outcome that say what
+/// [countrySiteRules] does, and the category a file of the user's own can have
+/// by the bare code.
+Map<int, List<RoutingRule>> _countrySiteRulesHeld(List<RoutingRule> rules) {
+  final countries = [
+    for (final rule in rules)
+      if (rule.kind == RuleKind.geoip &&
+          rule.outcome != RuleOutcome.route &&
+          countryCodePattern.hasMatch(rule.value.trim().toLowerCase()))
+        rule,
+  ];
+  if (countries.isEmpty) return const {};
+
+  final byMatcher = {
+    for (final rule in rules)
+      if (rule.kind == RuleKind.geosite || rule.kind == RuleKind.domain)
+        (rule.outcome, matcherKey(rule.kind, rule.value)): rule,
+  };
+  return {
+    for (final country in countries)
+      country.id: [
+        for (final matcher in {
+          for (final (kind, value) in [
+            ...?countrySiteRules[country.value.trim().toLowerCase()],
+            (RuleKind.geosite, country.value),
+          ])
+            matcherKey(kind, value),
+        })
+          if (byMatcher[(country.outcome, matcher)] case final rule?) rule,
+      ],
+  };
 }
 
 /// One provider rule that can override an entry, in the order the groups are read.
@@ -408,7 +513,7 @@ List<(RuleKind, String)> rulesOfEntry(
   StandardEntryKind.address => [(RuleKind.ip, value)],
   StandardEntryKind.country => [
     (RuleKind.geoip, value.toLowerCase()),
-    (RuleKind.geosite, value.toLowerCase()),
+    ...?countrySiteRules[value.toLowerCase()],
   ],
 };
 
@@ -516,37 +621,57 @@ class StandardRoutingEditor {
         (await _rules.loadGroups())
             .firstWhere((group) => group.group.id == groupId)
             .rules;
-
-    for (final (ruleKind, ruleValue) in rulesOfEntry(kind, value, appKind)) {
+    final addition = _additionOf(existing, kind, value, outcome, appKind);
+    final visited = <String>{};
+    for (final (ruleKind, ruleValue) in addition.known) {
       final key = matcherKey(ruleKind, ruleValue);
-      final held = existing.where(
-        (rule) => matcherKey(rule.kind, rule.value) == key,
-      );
-      final Result<void, RepositoryFailure> written;
-      if (held.isEmpty) {
-        written = await _rules.addRule(
-          groupId: groupId,
-          kind: ruleKind,
-          value: ruleValue,
-          outcome: outcome,
-        );
-      } else if (held.first.outcome != outcome) {
-        written = await _rules.updateRule(held.first.id, outcome: outcome);
-      } else {
-        continue;
+      if (!visited.add(key)) continue;
+      final sameMatcher = [
+        for (final rule in existing)
+          if (matcherKey(rule.kind, rule.value) == key) rule,
+      ];
+      var listed = sameMatcher.any((rule) => rule.outcome == outcome);
+      for (final rule in sameMatcher.where(
+        (rule) => rule.outcome == addition.from,
+      )) {
+        final Result<Object?, RepositoryFailure> taken =
+            listed
+                ? await _rules.deleteRule(rule.id)
+                : await _rules.updateRule(rule.id, outcome: outcome);
+        if (taken case Err(:final failure)) return Err(failure);
+        listed = true;
       }
-      if (written case Err()) return written;
+      if (listed || !addition.wanted.contains(key)) continue;
+      final added = await _rules.addRule(
+        groupId: groupId,
+        kind: ruleKind,
+        value: ruleValue,
+        outcome: outcome,
+      );
+      if (added case Err()) return added;
     }
     return const Ok(null);
   }
 
-  Future<Result<void, RepositoryFailure>> remove(StandardEntry entry) async {
+  /// Takes an entry's rules out and hands them back for [restore].
+  Future<Result<List<RemovedRule>, RepositoryFailure>> remove(
+    StandardEntry entry,
+  ) async {
+    final removed = <RemovedRule>[];
     for (final id in entry.ruleIds) {
-      final deleted = await _rules.deleteRule(id);
-      if (deleted case Err()) return deleted;
+      switch (await _rules.deleteRule(id)) {
+        case Ok(:final value):
+          removed.add(value);
+        case Err(:final failure):
+          return Err(failure);
+      }
     }
-    return const Ok(null);
+    return Ok(removed);
   }
+
+  /// Puts the rules [remove] took out back where they were.
+  Future<Result<void, RepositoryFailure>> restore(List<RemovedRule> removed) =>
+      _rules.restoreRules(removed);
 
   Future<Result<void, RepositoryFailure>> setAdsBlocked(
     StandardProjection standard, {

@@ -191,6 +191,28 @@ void main() {
     expect(notice, findsOneWidget);
   });
 
+  testWidgets('a country with no addresses in its file shows the download of '
+      'the file for its name, and Refresh when that does not come', (
+    tester,
+  ) async {
+    await holdGeoFile(db, typedGeoipUrl, GeoTagKind.ip, ['other']);
+    await pumpBody(tester);
+    await tester.tap(find.text('add Russia'));
+    await pumpFrames(tester);
+    final missing = find.text(labels.entryLeftOut.geoMissing);
+
+    expect(downloading, findsOneWidget);
+    expect(missing, findsNothing);
+
+    files.fail(typedGeositeUrl);
+    await pumpFrames(tester);
+    if (files.asked.length > 1) files.fail(typedGeositeUrl);
+    await pumpFrames(tester);
+    expect(unreachable, findsOneWidget);
+    expect(refresh, findsOneWidget);
+    expect(missing, findsNothing);
+  });
+
   testWidgets('a rule turned off while its file is coming loses its line, and '
       'no notice follows', (tester) async {
     await pumpBody(tester);
