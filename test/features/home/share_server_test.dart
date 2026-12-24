@@ -2,15 +2,21 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_qr_code.dart';
+import 'package:glitch/core/ui/text_sharer.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
-import 'package:glitch/core/ui/text_sharer.dart';
+import 'package:glitch/data/sources/config_blob.dart';
+import 'package:glitch/data/sources/incoming_link.dart';
+import 'package:glitch/data/sources/link_parser.dart' show maximumLinkLength;
+import 'package:glitch/data/sources/server_share_link.dart';
 import 'package:glitch/features/home/presentation/share_server.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -58,6 +64,104 @@ void main() {
           ),
           overrides: overrides(),
         );
+
+    test('a document with no room for its new name is shared under the old', () {
+      String document(int length) =>
+          'mihomo://${base64Url.encode(utf8.encode('[{"password":"${'p' * length}",'
+          '"port":443,"server":"a.test","type":"trojan"}]')).replaceAll('=', '')}#Old';
+      final link = document(49000);
+      expect(link.length, lessThanOrEqualTo(maximumLinkLength));
+      final server = _server.copyWith(rawLink: link, name: 'New' * 200);
+      expect(sharedLinkOf(server), link);
+      expect(sharedServerText(sharedLinkOf(server)), startsWith('proxies: '));
+      expect(
+        sharedLinkOf(server.copyWith(rawLink: document(10))),
+        endsWith('#${'New' * 200}'),
+      );
+    });
+
+    for (final scheme in ['mihomo', 'xray']) {
+      testWidgets('copy a $scheme config and scan the same server', (
+        tester,
+      ) async {
+        final payload =
+            scheme == 'mihomo'
+                ? '{"type":"vless","uuid":"fake","server":"one.test","port":443,"tfo":true}'
+                : '{"protocol":"vless","settings":{"address":"one.test","port":443,"id":"fake"}}';
+        final raw =
+            '$scheme://${base64Url.encode(utf8.encode('[$payload]')).replaceAll('=', '')}';
+        await pumpBody(
+          tester,
+          server: _server.copyWith(rawLink: raw, name: 'Renamed'),
+        );
+        final code =
+            tester.widget<GlitchQrCode>(find.byType(GlitchQrCode)).data;
+        expect(code, startsWith('glitch://import/'));
+        final received = incomingLinkFrom(code) as IncomingServer;
+        expect(received.server.name, 'Renamed');
+        expect(
+          find.text(_labels.serverSelection.shareRows.config),
+          findsOneWidget,
+        );
+        await tester.tap(findIconButton(_labels.accessibility.copy));
+        await tester.pump();
+        if (scheme == 'mihomo') {
+          expect(clipboard, startsWith('proxies:'));
+          expect(parseConfigBlob(clipboard!).servers.single, received.server);
+        } else {
+          final config = jsonDecode(clipboard!) as Map;
+          expect(config['remarks'], 'Renamed');
+          expect(
+            (config['outbounds'] as List).single,
+            containsPair('protocol', 'vless'),
+          );
+        }
+        await tester.tap(findIconButton(_labels.accessibility.share));
+        await tester.pump();
+        expect(shared, [clipboard]);
+        await tester.pump(GlitchButton.copiedDuration);
+      });
+    }
+
+    testWidgets('a large config can still be copied without a QR code', (
+      tester,
+    ) async {
+      final raw =
+          parseConfigBlob(
+            'proxies: [{type: vless, uuid: user, server: node.test, port: 443, extra: "${'a' * 3000}"}]',
+          ).servers.single.rawLink;
+      await pumpBody(tester, server: _server.copyWith(rawLink: raw));
+      expect(find.byType(GlitchQrCode), findsNothing);
+      await tester.tap(findIconButton(_labels.accessibility.copy));
+      await tester.pump();
+      expect(parseConfigBlob(clipboard!).servers.single.host, 'node.test');
+      await tester.pump(GlitchButton.copiedDuration);
+    });
+
+    testWidgets('a chain travels intact, never as its first server alone', (
+      tester,
+    ) async {
+      const chain =
+          '[{"type":"socks5","server":"one.test","port":443},{"type":"socks5","server":"next.test","port":1080}]';
+      final raw =
+          'mihomo://${base64Url.encode(utf8.encode(chain)).replaceAll('=', '')}';
+      await pumpBody(tester, server: _server.copyWith(rawLink: raw));
+      await tester.tap(findIconButton(_labels.accessibility.copy));
+      await tester.pump();
+      expect(clipboard, startsWith('glitch://import/'));
+      final server = (incomingLinkFrom(clipboard!) as IncomingServer).server;
+      expect(server.rawLink, contains('#Own'));
+      expect(server.host, 'one.test');
+      expect(
+        utf8.decode(
+          base64Url.decode(
+            base64Url.normalize(server.rawLink.split('#').first.substring(9)),
+          ),
+        ),
+        contains('next.test'),
+      );
+      await tester.pump(GlitchButton.copiedDuration);
+    });
 
     testWidgets('carries the name the user gave in the QR, the copy and the '
         'share', (tester) async {

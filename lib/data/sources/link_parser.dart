@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'amnezia_vpn_key.dart';
+import 'document_server.dart';
 import 'flexible_base64.dart';
 import 'link_syntax.dart';
 import 'mieru_link.dart';
@@ -149,6 +150,7 @@ LinkParseResult _parseSingleLink(String input, {String? wireguardConfigName}) {
 
   final scheme = trimmed.substring(0, schemeEnd).toLowerCase();
   return switch (scheme) {
+    'mihomo' || 'xray' => readDocumentServer(input),
     'vless' => _parseAuthorityLink(
       trimmed,
       ServerProtocol.vless,

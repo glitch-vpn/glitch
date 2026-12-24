@@ -1899,7 +1899,7 @@ void main() {
     await controller().selectServer(server.id);
     await (db.update(db.servers)).write(
       const ServersCompanion(
-        rawLink: Value('ss://aes-256-gcm:pw@192.0.2.1:8388?plugin=obfs-local'),
+        rawLink: Value('mihomo://W3sidHlwZSI6ImRpcmVjdCJ9XQ'),
       ),
     );
 
@@ -1922,9 +1922,7 @@ void main() {
       await (db.update(db.servers)
         ..where((row) => row.id.equals(server.id))).write(
         ServersCompanion(
-          rawLink: Value(
-            'ss://aes-256-gcm:pw@192.0.2.${server.id}:8388?plugin=obfs-local',
-          ),
+          rawLink: Value('mihomo://W3sidHlwZSI6ImRpcmVjdCJ9XQ#${server.id}'),
         ),
       );
     }

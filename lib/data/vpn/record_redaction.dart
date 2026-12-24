@@ -163,7 +163,9 @@ const _fileExtensions = {
 /// The scheme's length is bounded, so a long run of letters is read once. A
 /// backslash at the end escapes the quote that follows and is no part of the link.
 final _url = RegExp(
+  r'(?:mihomo|xray)://[^\s"<>\x60]+|'
   r'[A-Za-z][A-Za-z0-9+.\-]{0,31}://[^\s"\x27<>`]*[^\s"\x27<>`\\]',
+  caseSensitive: false,
 );
 
 /// The account's name in a path under Windows' `Users`, which may hold spaces
@@ -225,7 +227,7 @@ final _appField = RegExp(
 
 /// Link schemes whose whole address is a credential or a name.
 final _shareLinkScheme = RegExp(
-  r'^(?:ss|ssr|vless|vmess|trojan|hysteria2?|hy2?|mierus?|masque|tuic|anytls|awg|wireguard|wg|vpn|amneziawg)$',
+  r'^(?:mihomo|xray|ss|ssr|vless|vmess|trojan|hysteria2?|hy2?|mierus?|masque|tuic|anytls|awg|wireguard|wg|vpn|amneziawg)$',
   caseSensitive: false,
 );
 
