@@ -5,6 +5,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/live_session.dart';
@@ -37,15 +38,18 @@ void main() {
   });
 }
 
-/// Picks [server] in the list Home opens. Ends when Home names it.
+/// Picks [server] in the list Home opens, by its rows: on Windows Home stays in
+/// sight beside the list and carries the same names. Ends when Home names it.
 Future<void> choose(Glitch glitch, FakeVlessServer server) async {
   if (Platform.isAndroid) {
     await glitch.pressOn(find.byType(SelectServerButton));
   } else {
     await glitch.press(t.serverSelection.change);
   }
-  await glitch.press(liveProviderTitle);
-  await glitch.press(server.name);
+  await glitch.pressOn(
+    find.widgetWithText(ProviderChoiceRow, liveProviderTitle),
+  );
+  await glitch.pressOn(find.widgetWithText(ServerChoiceRow, server.name));
   await glitch.see(find.widgetWithText(SelectServerButton, server.name));
 }
 
