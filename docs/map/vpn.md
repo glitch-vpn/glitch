@@ -361,9 +361,9 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   proxy, as the core reads it. A remark that does not decode is used as written, and naming never
   throws. A server's hosts are its address and what else its link names it by
   (`serverTransportNames`): the transport's Host and authority, the TLS server name, the certificate
-  names to check, the name an ECH record is asked for and the hosts of an XHTTP download server, each
-  masked in every spelling (as written, in punycode, percent-encoded). A value that is no address and no
-  name under a public suffix (`tcp`, `com`) masks nothing. The parts of a path or a gRPC service name are
+  names to check, the name an ECH record is asked for, the hosts of an XHTTP download server and every
+  endpoint in a mieru config. Each is masked in every spelling (as written, in punycode, percent-encoded).
+  A transport hint with no address or name under a public suffix (`tcp`, `com`) masks nothing. The parts of a path or a gRPC service name are
   masked in a path or in xray's gRPC field alone, since as words they stand all over a log.
   A REALITY link's server name is left readable while it is a site the server borrows: a masked host is
   masked wherever it stands, so the user's own connections to that site would be hidden with it. It is

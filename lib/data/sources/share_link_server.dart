@@ -412,17 +412,18 @@ bool isUnencryptedProxyLink(ServerProtocol protocol, String rawLink) =>
 String _linkOption(String? value) => trimLikeGo(value ?? '').toLowerCase();
 
 /// Whether [rawLink] has the core connect without checking the server's
-/// certificate, as `mihomoconfig`'s `hysteria2Proxy`, `tuicProxy` and
+/// certificate, as `mihomoconfig`'s `hysteriaProxy`, `tuicProxy` and
 /// `applyCertChecks` read it; the xray engine refuses such a link. A link that pins the
 /// certificate or names the one to verify is still checked, and REALITY
 /// authenticates the server by its key.
 bool skipsCertificateCheck(ServerProtocol protocol, String rawLink) {
   switch (protocol) {
-    case ServerProtocol.hysteria2:
-      // This converter reads one spelling, untrimmed.
+    case ServerProtocol.hysteria || ServerProtocol.hysteria2:
       final query = firstQueryValues(rawLinkQuery(rawLink));
-      return const {'1', 'true'}.contains(query['insecure']?.toLowerCase()) &&
-          (query['pinSHA256'] ?? '').isEmpty;
+      if (query['pinSHA256'] case final pin? when pin.isNotEmpty) {
+        query['pcs'] = pin;
+      }
+      return _skipsUnpinned(query);
     case ServerProtocol.tuic:
       // mihomo skips the check on a TUIC link that sends no server name.
       final query = firstQueryValues(rawLinkQuery(rawLink));
@@ -440,6 +441,8 @@ bool skipsCertificateCheck(ServerProtocol protocol, String rawLink) {
       return _linkOption(parameters['security']) != 'reality' &&
           _skipsUnpinned(parameters);
     case ServerProtocol.shadowsocks ||
+        ServerProtocol.shadowsocksR ||
+        ServerProtocol.mieru ||
         ServerProtocol.socks ||
         ServerProtocol.http ||
         ServerProtocol.wireguard ||

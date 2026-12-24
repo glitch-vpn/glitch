@@ -12,6 +12,14 @@ import '../../core/utils/untrusted_input.dart' show percentDecoded;
 
 bool isValidPort(int port) => port > 0 && port <= 65535;
 
+int? firstPortInList(String ports) {
+  final first = _firstPort.matchAsPrefix(ports.trim())?.group(0);
+  final port = first == null ? null : int.tryParse(first);
+  return port != null && isValidPort(port) ? port : null;
+}
+
+final _firstPort = RegExp(r'[0-9]+(?=[,-]|$)');
+
 /// Go's `strconv.Atoi` for a base-10 text: an optional sign and digits, where
 /// Dart's [int.tryParse] also takes `0x`.
 int? parseDecimal(String text) =>

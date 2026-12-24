@@ -47,7 +47,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K5** `design/cross-platform/cards/K5-advanced-table.jsx:181` — Advanced — the server table’s header and the connection details; rules `design/cross-platform/cards/K5-advanced-table.rules.md`; approved 2026-11-30 B-0595
 - **K6** `design/cross-platform/cards/K6-supported-formats.jsx:83` — Supported formats — the list of formats; rules `design/cross-platform/cards/K6-supported-formats.rules.md`; unmarked
 - **K7** `design/cross-platform/cards/K7-add-stepper.jsx:256` — add-config-stepper — the 7 steps of adding; rules `design/cross-platform/cards/K7-add-stepper.rules.md`; unmarked
-- **K8** `design/cross-platform/cards/K8-ping-protocol.jsx:259` — Ping and protocol — ping thresholds, protocol colours, the mark on an unencrypted server; rules `design/cross-platform/cards/K8-ping-protocol.rules.md`; approved 2026-12-07 B-0675
+- **K8** `design/cross-platform/cards/K8-ping-protocol.jsx:264` — Ping and protocol — ping thresholds, protocol colours, the mark on an unencrypted server; rules `design/cross-platform/cards/K8-ping-protocol.rules.md`; approved 2026-12-07 B-0675
 - **K9** `design/cross-platform/cards/K9-mascot-status.jsx:232` — Status under the mascot — desktop simple and mobile, four states, and reconnecting when the link is lost; rules `design/cross-platform/cards/K9-mascot-status.rules.md`; approved 2026-12-03 B-0610
 - **K10** `design/cross-platform/cards/K10-provider-choice.jsx:151` — Provider choice — choose-provider: Auto, providers, the meta line; rules `design/cross-platform/cards/K10-provider-choice.rules.md`; approved 2026-12-23 #968
 - **K11** `design/cross-platform/cards/K11-server-choice.jsx:214` — Server choice — choose-server: the subscription summary, servers; rules `design/cross-platform/cards/K11-server-choice.rules.md`; unmarked
@@ -2039,16 +2039,16 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/cards/K8-ping-protocol.jsx`
 
-- `ServerMark` :33 — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 297 more (14 cards, 295 frames)
-- `UnencryptedMark` :42 — used by K48, US15, US16, UM22, UM23, TV137, TV138
-- `ProtocolLine` :55 — K8 — `protocol security transport` in code-s: the protocol and its security in the protocol's colour, one space between the words, the transport in muted-fg;… — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 290 more (13 cards, 289 frames)
-- `securityTvList` :80 — used by K8
-- `RejectedSecurityLook` :100 — The looks the proposal set aside, drawn beside the chosen one so the person compares them on one line. — used by K8
-- `securityRows` :111 — `pingAbove` false draws the row with the ping in a column of its own beside both lines: the rejected first proposal's row, where the line gives way. — used by K8
-- `securityTvRows` :122 — The D-pad in the list (the column folded) holds every row's button slots; in the countries (the column open) it does not, and a row keeps only its star's slot. — used by K8
-- `SecuritySpecimens` :136 — used by K8
-- `unverifiedLine` :211 — The mark beside the unencrypted one, the longest line a link with the flag can have, and the phone's confirmation at 390 and at 320. — used by K8
-- `UnverifiedSpecimens` :219 — used by K8
+- `ServerMark` :36 — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 297 more (14 cards, 295 frames)
+- `UnencryptedMark` :45 — used by K48, US15, US16, UM22, UM23, TV137, TV138
+- `ProtocolLine` :58 — K8 — `protocol security transport` in code-s: the protocol and its security in the protocol's colour, one space between the words, the transport in muted-fg;… — used by K8, K11, K12, K16, K21, K22, K29, K32, K33, K36, K38, K39 and 290 more (13 cards, 289 frames)
+- `securityTvList` :83 — used by K8
+- `RejectedSecurityLook` :103 — The looks the proposal set aside, drawn beside the chosen one so the person compares them on one line. — used by K8
+- `securityRows` :114 — `pingAbove` false draws the row with the ping in a column of its own beside both lines: the rejected first proposal's row, where the line gives way. — used by K8
+- `securityTvRows` :125 — The D-pad in the list (the column folded) holds every row's button slots; in the countries (the column open) it does not, and a row keeps only its star's slot. — used by K8
+- `SecuritySpecimens` :139 — used by K8
+- `unverifiedLine` :216 — The mark beside the unencrypted one, the longest line a link with the flag can have, and the phone's confirmation at 390 and at 320. — used by K8
+- `UnverifiedSpecimens` :224 — used by K8
 
 ### `design/cross-platform/cards/K9-mascot-status.jsx`
 

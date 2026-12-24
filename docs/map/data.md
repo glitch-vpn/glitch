@@ -82,18 +82,24 @@ A provider is a source of servers, and every server came from one:
    (`subscription_client.dart`), and `base64:` is decoded after that.
 2. **A Clash or mihomo YAML** subscription.
 3. **Single links** — `vless://`, `vmess://` (v2rayN's base64 JSON and the URI form), `ss://`,
-   `trojan://`, `hysteria2://`, `tuic://`, `anytls://`, `awg://`, `vpn://` (AmneziaVPN and 3x-ui),
+   `trojan://`, `hysteria2://` / `hy2://`, `hysteria://`, `mieru://` / `mierus://`, `tuic://`,
+   `anytls://`, `awg://`, `vpn://` (AmneziaVPN and 3x-ui),
    `amneziawg://` (INCY), `wireguard://` / `wg://` (v2rayNG, v2rayN and
    Hiddify spellings), `socks://`, `socks5://`, `socks5h://`, `http://` and `https://` proxies — and raw
    AmneziaWG INI (`[Interface]`): the «My own» tab.
 
-   A Trojan, Hysteria2, TUIC or AnyTLS link that names no port means 443, as each format says; a VLESS
+   A Trojan, Hysteria, TUIC or AnyTLS link that names no port uses 443. A Hysteria2 port list in
+   the address is shown by its first port, one in `mport` by the address's own, which is what the core reports. Each server
+   in the active mieru profile gets its own row and link, with all its bindings and profile settings.
+   A single server keeps its original link. The first binding supplies the port and transport.
+   Protobuf hosts are literal addresses or domain names. The log mask includes every endpoint.
+   Sharing writes the name to the active profile and its selector, or the simple link's `profile` query. A VLESS
    link must name it. VLESS, Trojan, TUIC and AnyTLS links with no credential are refused. An `ss://` link
    is SIP002's (user info base64 or percent-encoded, an optional `/` and query after the port) or the
    whole-base64 one, read as the core's `sharelink.ParseShadowsocks` reads it: a `/` that panels write in
    the user info is part of it, but an `@` before that `/` leaves two hosts to read and the link is
-   refused. One that asks for a `plugin`, and a Clash `ss` proxy that does, is counted
-   among the servers the app does not support (`UnsupportedServer`): no engine's builder carries a plugin.
+   refused. The core judges a link that asks for a `plugin`. A Clash `ss` proxy that asks for
+   a plugin is counted among unsupported servers by the document reader (`UnsupportedServer`).
    A stored server whose link is refused, and an Auto left with none that reads, read as not supported at
    Connect (`NoEngineCarriesGroup`). A name never costs a server: a `%` in it that starts no escape is a `%`.
 
@@ -105,7 +111,7 @@ A provider is a source of servers, and every server came from one:
    as the core's `ParseINI` and `PrimaryPeer` read it (`wireguard_config.dart`): exact section names, the last
    value of a repeated key, and of several peers the one with the widest route, so the host shown is the one
    the core dials. Import rejects
-   `socks4://` and `socks4a://` (counted as a provider's own unread
+   `socks4://`, `socks4a://` and `masque://` (counted as a provider's own unread
    line), an `https` proxy asking to skip verification, a login that is neither `user:pass` nor its
    base64. An `http(s)://` line is a server only in the strict shape of a proxy link (explicit port, empty
    path or `/`, no query but `sni` and `pcs`), and then only in a subscription body a provider vouched for
@@ -230,7 +236,7 @@ in a server name but takes them literally in a subscription header: read both. A
 server's name becomes its country and is stripped from the name, or it draws twice; a delimiter
 (`|`, `-`, `–`, `—`, `·`, `:`, `/`, with its spaces) that followed a leading flag goes with it. A refresh
 keeps a subscription's row when the link is the same, or when a dropped row and a new link read the
-same without their names (`linkWithoutName`: the fragment, or VMess `ps`, and nothing else; a
+same without their names (`linkWithoutName`: the fragment, VMess `ps` or the mieru profile name; a
 reordered query is another server) and that text is one dropped row and one new link, none other on
 either side. The kept row keeps its id, so the selection and rules that name it survive a provider's
 rename. It takes the fresh link, name, protocol, transport, host and port from the parse: where the

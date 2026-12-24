@@ -124,10 +124,14 @@ void main() {
 
         final parsed = parseSubscriptionBody(response.text);
         expect(parsed.failures, isEmpty);
-        expect(parsed.servers, hasLength(11));
+        expect(parsed.servers, hasLength(12));
         expect(
           parsed.servers.map((server) => server.protocol).toSet(),
-          ServerProtocol.values.toSet(),
+          // No engine runs Hysteria 1, and ShadowsocksR has no link.
+          ServerProtocol.values.toSet().difference({
+            ServerProtocol.hysteria,
+            ServerProtocol.shadowsocksR,
+          }),
         );
         expect(
           parsed.servers.every((server) => _isTestNetHost(server.host)),
@@ -144,7 +148,7 @@ void main() {
 
       final parsed = parseSubscriptionBody(response.text);
       expect(parsed.failures, isEmpty);
-      expect(parsed.servers, hasLength(11));
+      expect(parsed.servers, hasLength(12));
       expect(
         parseMetadataHeaders(response.headers).title,
         'Fake Provider (Base64)',
@@ -509,7 +513,7 @@ void main() {
       final response = await fetch('/sub/redirect');
 
       expect((response.status as StatusCode).value, 200);
-      expect(parseSubscriptionBody(response.text).servers, hasLength(11));
+      expect(parseSubscriptionBody(response.text).servers, hasLength(12));
     });
   });
 

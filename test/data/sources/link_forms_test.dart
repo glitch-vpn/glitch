@@ -9,8 +9,11 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/sources/incoming_link.dart';
 import 'package:glitch/data/sources/link_parser.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
+import 'package:glitch/data/sources/server_share_link.dart';
+import 'package:glitch/data/sources/subscription_body.dart';
 
 void main() {
   final userInfo = base64Url
@@ -130,16 +133,188 @@ void main() {
     }
   });
 
-  test('counts a link that asks for a plugin as not supported', () {
+  test('keeps plugin options in the parsed Shadowsocks link', () {
     for (final link in [
       'ss://$userInfo@192.0.2.1:8388/?plugin=obfs-local%3Bobfs%3Dhttp#name',
       'ss://$userInfo@192.0.2.1:8388?plugin=v2ray-plugin;tls',
       'ss://$legacy?plugin=obfs-local',
       'ss://$userInfo@192.0.2.1:8388?plugin=&plugin=obfs-local',
+      'ss://$userInfo@192.0.2.1:8388?plugin=unknown-plugin',
     ]) {
       final result = parseLink(link);
-      expect(result, isA<LinkFailed>(), reason: link);
-      expect((result as LinkFailed).failure, isA<UnsupportedServer>());
+      expect(result, isA<LinkParsed>(), reason: link);
+      expect((result as LinkParsed).server.rawLink, link);
+    }
+  });
+
+  test('reads Hysteria endpoints without rewriting the engine input', () {
+    for (final (link, endpoint, label) in [
+      (
+        'hysteria2://pw@192.0.2.1:443,20000-30000/#Hop',
+        '192.0.2.1 443',
+        'hysteria2',
+      ),
+      (
+        'hy2://pw@[2001:db8::1]:20000-30000,443',
+        '2001:db8::1 20000',
+        'hysteria2',
+      ),
+      (
+        'hysteria2://pw@192.0.2.1?mport=20000-30000',
+        '192.0.2.1 443',
+        'hysteria2',
+      ),
+      (
+        'hysteria://192.0.2.1:36712?auth=pw&protocol=udp',
+        '192.0.2.1 36712',
+        'hysteria',
+      ),
+      ('hysteria://192.0.2.1?auth=pw', '192.0.2.1 443', 'hysteria'),
+    ]) {
+      expect(read(link), endpoint, reason: link);
+      final server = (parseLink(link) as LinkParsed).server;
+      expect(server.rawLink, link);
+      expect(server.protocol.label, label);
+    }
+    expect(
+      (parseLink('hysteria://192.0.2.1?auth=pw') as LinkParsed)
+          .server
+          .transport,
+      'udp',
+    );
+    expect(read('hy2://pw@192.0.2.1:0,443'), isNull);
+    expect(read('trojan://pw@192.0.2.1:443,8443'), isNull);
+  });
+
+  test('reads the standard and simple mieru sharing links', () {
+    const simple =
+        'mierus://alice:pw@192.0.2.1?profile=example'
+        '&port=20000-20010&port=443&protocol=TCP&protocol=UDP#Example';
+    const standard =
+        'mieru://CigKBW90aGVyEgsKBWFsaWNlEgJwdxoSCgoxOTIuMC4yLjEw'
+        'GgQIUBACCikKB2V4YW1wbGUSCwoFYWxpY2USAnB3GhEKCTE5Mi4wLjIuMRoECDUQAhIHZXhhbXBsZSAF';
+    for (final (link, endpoint, name) in [
+      (simple, '192.0.2.1 20000', 'Example'),
+      (standard, '192.0.2.1 53', 'example'),
+    ]) {
+      expect(read(link), endpoint, reason: link);
+      final server = (parseLink(link) as LinkParsed).server;
+      expect(server.rawLink, link);
+      expect(server.name, name, reason: link);
+      expect(server.protocol.label, 'mieru');
+      expect(server.transport, 'tcp');
+    }
+    expect(read('mieru://!broken'), isNull);
+    expect(read('mierus://alice:pw@192.0.2.1?profile=example'), isNull);
+  });
+
+  test('mieru only takes a literal host from the protobuf', () {
+    String link(String host) {
+      final bytes = utf8.encode(host);
+      final server = [18, bytes.length, ...bytes, 26, 4, 8, 53, 16, 2];
+      final profile = [10, 1, 65, 26, server.length, ...server];
+      final payload = base64.encode([
+        10,
+        profile.length,
+        ...profile,
+        18,
+        1,
+        65,
+      ]);
+      return 'mieru://$payload';
+    }
+
+    for (final host in [
+      'a%0Ab%2Fc.example.com',
+      'https://evil.example/ x',
+      'one.example:443',
+      'bad\nhost',
+      'a@b',
+      'a..b',
+      'a b',
+      'a/b',
+      'a#b',
+    ]) {
+      expect(read(link(host)), isNull, reason: host);
+    }
+    for (final host in ['one.example.com', '192.0.2.1', '2001:db8::1']) {
+      expect(read(link(host)), '$host 53');
+    }
+  });
+
+  const twoServers =
+      'mieru://CkQKA09uZRILCgVhbGljZRICcHcaFxIPb25lLmV4YW1wbGUuY29tGgQINRACGhcSD3R3by5leGFtcGxlLmNvbRoECDUQAhIDT25lIAU=';
+
+  test(
+    'each mieru server has its own importable link with the profile settings',
+    () {
+      final body = parseSubscriptionBody(twoServers);
+      expect(body.failures, isEmpty);
+      expect(body.servers.map((server) => server.host), [
+        'one.example.com',
+        'two.example.com',
+      ]);
+      expect(body.servers.map((server) => server.rawLink), [
+        'mieru://CisKA09uZRILCgVhbGljZRICcHcaFxIPb25lLmV4YW1wbGUuY29tGgQINRACEgNPbmUgBQ==',
+        'mieru://CisKA09uZRILCgVhbGljZRICcHcaFxIPdHdvLmV4YW1wbGUuY29tGgQINRACEgNPbmUgBQ==',
+      ]);
+      expect(
+        (scannedImportFrom(twoServers) as IncomingConfigs).servers,
+        body.servers,
+      );
+      expect(
+        (receivedConfigFrom(twoServers) as IncomingConfigs).servers,
+        body.servers,
+      );
+      for (final server in body.servers) {
+        expect(read(server.rawLink), '${server.host} 53');
+      }
+    },
+  );
+
+  test('a bad second mieru host is counted beside the valid server', () {
+    final bytes = base64.decode(twoServers.substring('mieru://'.length));
+    final second = ascii
+        .decode(bytes, allowInvalid: true)
+        .indexOf('two.example.com');
+    bytes[second] = 0x2f;
+    final body = parseSubscriptionBody('mieru://${base64.encode(bytes)}');
+    expect(body.servers.single.host, 'one.example.com');
+    expect(body.failures.single, isA<MalformedLink>());
+    expect(body.failures.single.entry, 'mieru://…');
+  });
+
+  test('names MASQUE as an unsupported proxy scheme', () {
+    expect(unsupportedProxySchemes, contains('masque'));
+    final failure = (parseLink('masque://example.com') as LinkFailed).failure;
+    expect(
+      failure,
+      isA<UnsupportedScheme>().having(
+        (failure) => failure.scheme,
+        'scheme',
+        'masque',
+      ),
+    );
+  });
+
+  test('subscription, QR and TV transfer read the same links', () {
+    const links = [
+      'hy2://pw@192.0.2.1:443,20000-30000#Hop',
+      'hysteria://192.0.2.1:443?auth=pw&protocol=wechat-video#Video',
+      'mierus://alice:pw@192.0.2.1?profile=example&port=443&protocol=TCP',
+      'ss://aes-256-gcm:pw@192.0.2.1:8388?plugin=obfs-local%3Bobfs%3Dhttp',
+    ];
+    final body = parseSubscriptionBody(
+      [...links, 'masque://192.0.2.1'].join('\n'),
+    );
+    expect(body.servers.map((server) => server.rawLink), links);
+    expect((body.failures.single as UnsupportedScheme).scheme, 'masque');
+    expect(body.servers[1].transport, 'wechat-video');
+    for (final link in links) {
+      final shared = incomingLinkFrom(serverShareLink(link));
+      expect((shared as IncomingServer).server.rawLink, link);
+      expect((scannedImportFrom(link) as IncomingServer).server.rawLink, link);
+      expect((receivedConfigFrom(link) as IncomingServer).server.rawLink, link);
     }
   });
 

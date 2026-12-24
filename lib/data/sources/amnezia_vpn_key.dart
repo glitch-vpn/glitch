@@ -12,22 +12,12 @@ import 'payload_limit.dart';
 
 typedef AmneziaTunnel = ({String config, String? name});
 
-/// Counts inflated bytes across all the AmneziaVPN keys in one import.
-class AmneziaExportBudget {
-  var _remaining = maximumPayloadBytes;
-
-  void _take(int length) {
-    if (length > _remaining) throw const FormatException();
-    _remaining -= length;
-  }
-}
-
 /// An AmneziaVPN export contains a JSON document framed by Qt's qCompress.
 /// 3x-ui uses the same scheme for a plain WireGuard config.
 ({List<AmneziaTunnel> tunnels, List<ParseFailure> failures}) readAmneziaVpnKey(
   String payload,
   String entry,
-  AmneziaExportBudget? budget,
+  ImportExpansionBudget? budget,
 ) {
   try {
     final bytes = decodeBase64Bytes(payload);
@@ -131,7 +121,7 @@ const _maximumExportBytes = 1024 * 1024;
 const _maximumContainers = 32;
 const _maximumExportDepth = 32;
 
-String _inflateExport(Uint8List bytes, AmneziaExportBudget? budget) {
+String _inflateExport(Uint8List bytes, ImportExpansionBudget? budget) {
   // Qt prefixes the zlib stream with its decoded size in big-endian order.
   const headerLength = 4;
   const checksumLength = 4;
@@ -144,7 +134,7 @@ String _inflateExport(Uint8List bytes, AmneziaExportBudget? budget) {
   if (length == 0 || length > _maximumExportBytes) {
     throw const FormatException();
   }
-  budget?._take(length);
+  budget?.take(length);
 
   final output = _ExportBytes(length);
   ZLibDecoder()

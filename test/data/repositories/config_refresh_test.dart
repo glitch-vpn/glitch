@@ -476,6 +476,33 @@ void main() {
         (db.select(db.servers)
           ..where((s) => s.providerId.equals(remote))).get();
 
+    test('a mierus profile rename keeps the favourite', () async {
+      Future<void> refresh(String name) async {
+        final blob = parseConfigBlob(
+          'mierus://alice:pw@h.example.com?port=443&profile=$name&protocol=TCP',
+        );
+        valueOf(
+          await repository.refreshServers(
+            remote,
+            blob.servers,
+            isConnected: isNotConnected,
+          ),
+        );
+      }
+
+      await refresh('Old');
+      final before = (await remoteRows()).single;
+      expect(
+        valueOf(await repository.toggleServerFavourite(before.id)),
+        isTrue,
+      );
+      await refresh('New');
+      final after = (await remoteRows()).single;
+      expect(after.name, 'New');
+      expect(after.favourite, isTrue);
+      expect(after.id, before.id);
+    });
+
     test('keeps the row, the selection and the new name', () async {
       await repository.refreshServers(remote, [
         named('vless://u@h:443?x=1', 'Old'),
