@@ -131,11 +131,15 @@ void main() {
       valueOf(await settings.setUpdateServer(selection));
 
   group('downloading directly', () {
-    test('is one direct route in Advanced, whatever fails', () async {
+    test('falls back the same way in Advanced', () async {
       await goAdvanced();
+      answerWith({'alpha-1.example.com': 80, 'alpha-2.example.com': 20});
 
-      expect(await tried(ProviderOwner(alphaId)), [const DirectUpdates()]);
-      expect(vpn.relayLinks, isEmpty);
+      final attempts = await tried(ProviderOwner(alphaId));
+
+      expect(attempts.first, const DirectUpdates());
+      expect(attempts.skip(1), everyElement(isA<RelayedUpdates>()));
+      expect(hostsRelayed(), ['alpha-2.example.com', 'alpha-1.example.com']);
     });
 
     test(
@@ -492,12 +496,13 @@ void main() {
       expect(hostsRelayed(), ['own-1.example.com']);
     });
 
-    test('is one direct route in Advanced', () async {
+    test('falls back the same way in Advanced', () async {
       await goAdvanced();
 
-      expect(await tried(const UserOwner(), builtInFiles.first), [
-        const DirectUpdates(),
-      ]);
+      final attempts = await tried(const UserOwner(), builtInFiles.first);
+
+      expect(attempts, hasLength(1 + DownloadRoutes.maximumServerAttempts));
+      expect(attempts.first, const DirectUpdates());
     });
 
     test(

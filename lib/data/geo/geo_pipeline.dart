@@ -223,7 +223,7 @@ class GeoPipeline {
   /// transport failure — is returned as `Ok`; a pipeline cause is an `Err`.
   /// [GeoNotModified] leaves the held file and its tags standing, as does a
   /// failure. [downloads] shows it while it runs and how it ended. [owner] is
-  /// whose servers may carry the download when Standard falls back through one:
+  /// whose servers may carry the download when a download falls back through one:
   /// the provider's for an address its group names, the user's for the rest.
   ///
   /// It can wait for other work on the address, so [mayBegin] is asked right
