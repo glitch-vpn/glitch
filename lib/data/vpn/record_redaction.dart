@@ -13,8 +13,10 @@ import '../../core/utils/untrusted_input.dart'
         clippedToLength,
         maximumDisplayedText,
         maximumDocumentLine,
+        percentDecoded,
         spellUnsafeCharacters;
 import '../repositories/proxy_settings.dart' show ProxyCredentials;
+import 'host_spelling.dart';
 import 'route_targets.dart';
 import 'session_records.dart';
 
@@ -245,6 +247,59 @@ final _nameCharacter = RegExp(r'[A-Za-z0-9_-]');
 final _hostToken = RegExp(r'[A-Za-z0-9_-]+(?:\.[A-Za-z0-9][A-Za-z0-9_-]*)*');
 final _plainHost = RegExp(r'^[a-z0-9_-]+(?:\.[a-z0-9][a-z0-9_-]*)*$');
 
+/// A token that may be a host outside ASCII, as written or percent-encoded, as
+/// Go writes one in a URL.
+final _internationalHostToken = RegExp(
+  r'[\p{L}\p{N}\p{M}\p{So}%_-]+(?:\.[\p{L}\p{N}\p{M}\p{So}%_-]+)*',
+  unicode: true,
+);
+final _outsidePlainToken = RegExp(r'[%\u0080-\uFFFF]');
+
+/// The most labels a DNS name holds.
+const _mostHostLabels = 127;
+
+/// The most characters DNS carries in a label.
+const _longestHostLabel = 63;
+
+final _pathRun = RegExp(r'/[^\s"\x27<>`]*');
+final _pathSegment = RegExp('[^/|]+');
+const _closingPunctuation = '),.:;]';
+
+/// xray's gRPC lines, which quote a service name and a stream name.
+final _grpcName = RegExp(r'(?<=\b(?:service|stream) name: `)[^`]+');
+
+/// The names xray and the panels give a gRPC service by themselves.
+const _commonGrpcNames = {'GunService', 'Tun', 'TunMulti'};
+
+/// The authority Go's `x509` suspects, by the name in its certificate.
+final _candidateAuthority = RegExp(
+  r'(?<=candidate authority certificate ")(?:[^"\\]|\\.)*',
+);
+
+/// The parts of Go's `x509` errors that quote the names in the certificate a
+/// server showed. They are the provider's, or whoever's it stands behind, and
+/// no stored link holds them.
+Iterable<_Span> _certificateNameSpans(String text) sync* {
+  const validFor = 'certificate is valid for ';
+  final valid = text.indexOf(validFor);
+  if (valid >= 0) {
+    final start = valid + validFor.length;
+    final wanted = text.lastIndexOf(', not ');
+    final end = wanted > start ? wanted : text.length;
+    if (end > start) yield (start: start, end: end, mark: _serverMark);
+  }
+  const signFor = 'not authorized to sign for this name: ';
+  final sign = text.indexOf(signFor);
+  if (sign >= 0 && sign + signFor.length < text.length) {
+    yield (start: sign + signFor.length, end: text.length, mark: _serverMark);
+  }
+  for (final match in _candidateAuthority.allMatches(text)) {
+    if (match.end > match.start) {
+      yield (start: match.start, end: match.end, mark: _serverMark);
+    }
+  }
+}
+
 bool _isAsciiAlnum(int unit) =>
     (unit >= 0x30 && unit <= 0x39) ||
     (unit >= 0x41 && unit <= 0x5A) ||
@@ -272,15 +327,20 @@ class _NameTrie {
   final List<_TrieNode?> _asciiRoot = List<_TrieNode?>.filled(128, null);
   Map<int, _TrieNode>? _nonAsciiRoot;
 
-  /// Every leftmost, longest match in [text] with no letter or digit at either
-  /// side of it.
-  List<_Span> matchesIn(String text) {
+  /// Every leftmost, longest match in [text] that [mayStart] and [mayEnd]
+  /// allow, by default one with no letter or digit at either side of it.
+  List<_Span> matchesIn(
+    String text, {
+    String mark = _proxyMark,
+    bool Function(String text, int start) mayStart = _nameMayStart,
+    bool Function(String text, int end) mayEnd = _nameMayEnd,
+  }) {
     final length = text.length;
     final matches = <_Span>[];
     var i = 0;
 
     while (i < length) {
-      if (!_nameMayStart(text, i)) {
+      if (!mayStart(text, i)) {
         i++;
         continue;
       }
@@ -292,7 +352,7 @@ class _NameTrie {
       }
 
       var bestEnd = -1;
-      if (node.isTerminal && _nameMayEnd(text, i + 1)) {
+      if (node.isTerminal && mayEnd(text, i + 1)) {
         bestEnd = i + 1;
       }
       var j = i + 1;
@@ -302,13 +362,13 @@ class _NameTrie {
         node = children[text.codeUnitAt(j)];
         if (node == null) break;
         j++;
-        if (node.isTerminal && _nameMayEnd(text, j)) {
+        if (node.isTerminal && mayEnd(text, j)) {
           bestEnd = j;
         }
       }
 
       if (bestEnd != -1) {
-        matches.add((start: i, end: bestEnd, mark: _proxyMark));
+        matches.add((start: i, end: bestEnd, mark: mark));
         i = bestEnd;
       } else {
         i++;
@@ -364,13 +424,43 @@ bool _nameMayStart(String text, int start) =>
 bool _nameMayEnd(String text, int end) =>
     end == text.length || !_isAsciiAlnum(text.codeUnitAt(end));
 
-RegExp? _nonPlainHostPatternOf(Set<String> hosts) {
-  if (hosts.isEmpty) return null;
-  final sorted = hosts.toList()..sort((a, b) => b.length.compareTo(a.length));
-  return RegExp(
-    '(?<![A-Za-z0-9_-])(?:${sorted.map(RegExp.escape).join('|')})(?![A-Za-z0-9_-]|\\.[A-Za-z0-9])',
-    caseSensitive: false,
-  );
+bool _isHostCharacter(int unit) =>
+    _isAsciiAlnum(unit) || unit == 0x5F || unit == 0x2D;
+
+bool _hostMayStart(String text, int start) =>
+    start == 0 || !_isHostCharacter(text.codeUnitAt(start - 1));
+
+bool _hostMayEnd(String text, int end) {
+  if (end == text.length) return true;
+  final next = text.codeUnitAt(end);
+  if (_isHostCharacter(next)) return false;
+  return next != 0x2E ||
+      end + 1 == text.length ||
+      !_isAsciiAlnum(text.codeUnitAt(end + 1));
+}
+
+final _asciiCapitals = RegExp('[A-Z]+');
+
+/// [text] lowered in ASCII alone, so every position in it stays.
+String _asciiLowered(String text) =>
+    text.replaceAllMapped(_asciiCapitals, (match) => match[0]!.toLowerCase());
+
+/// Whether the slash at [slash] opens a path: nothing touches it, or a host or
+/// a port does. The one in `i/o`, `GeoSite/telegram` or the name of an engine's
+/// module does not.
+bool _opensPath(String text, int slash) {
+  final earliest = math.max(0, slash - _longestHostLabel - 1);
+  for (var index = slash - 1; index >= earliest; index--) {
+    final unit = text.codeUnitAt(index);
+    if (_isHostCharacter(unit)) continue;
+    // `.`, `:`, `>` and `]`, which a host, a port and a mark hold.
+    return index == slash - 1 ||
+        unit == 0x2E ||
+        unit == 0x3A ||
+        unit == 0x3E ||
+        unit == 0x5D;
+  }
+  return slash == 0;
 }
 
 /// One pattern for each login and password as given, and for `login:password`
@@ -437,6 +527,7 @@ class RecordRedactor {
     storedHosts: const {},
     minHostLength: 0,
     storedNonPlainHosts: const {},
+    storedPaths: const {},
     proxyNames: const {},
     poolProxyNames: const {},
     credentialPattern: null,
@@ -448,6 +539,7 @@ class RecordRedactor {
     required Set<String> subscriptionHosts,
     required Set<String> proxyNames,
     required Set<String> poolProxyNames,
+    Set<String> serverPaths = const {},
     Iterable<ProxyCredentials> proxyCredentials = const [],
   }) {
     final plainHosts = <String>{};
@@ -460,6 +552,7 @@ class RecordRedactor {
         host = host.substring(1, host.length - 1);
       }
       if (host.isEmpty) continue;
+      host = asciiHost(host);
       if (_plainHost.hasMatch(host)) {
         plainHosts.add(host);
         if (minHostLength == 0 || host.length < minHostLength) {
@@ -479,6 +572,9 @@ class RecordRedactor {
       storedHosts: plainHosts,
       minHostLength: minHostLength,
       storedNonPlainHosts: nonPlainHosts,
+      storedPaths: {
+        for (final part in serverPaths) ...{part, percentDecoded(part)},
+      },
       proxyNames: cleanProxyNames,
       poolProxyNames: Set<String>.of(poolProxyNames),
       credentialPattern: _credentialPatternOf(proxyCredentials),
@@ -489,6 +585,7 @@ class RecordRedactor {
     required Set<String> storedHosts,
     required int minHostLength,
     required Set<String> storedNonPlainHosts,
+    required Set<String> storedPaths,
     required Set<String> proxyNames,
     required Set<String> poolProxyNames,
     required RegExp? credentialPattern,
@@ -496,6 +593,7 @@ class RecordRedactor {
   }) : _storedHosts = storedHosts,
        _minHostLength = minHostLength,
        _storedNonPlainHosts = storedNonPlainHosts,
+       _storedPaths = storedPaths,
        _proxyNames = proxyNames,
        _poolProxyNames = poolProxyNames,
        _credentialPattern = credentialPattern,
@@ -504,6 +602,10 @@ class RecordRedactor {
   final Set<String> _storedHosts;
   final int _minHostLength;
   final Set<String> _storedNonPlainHosts;
+
+  /// The parts of the stored servers' paths, masked in a path alone: as words
+  /// they stand all over a log.
+  final Set<String> _storedPaths;
   final bool _maskEverything;
 
   /// Every spelling of the proxy logins and passwords a record may carry; null
@@ -526,9 +628,8 @@ class RecordRedactor {
   late final _NameTrie? _proxyTrie =
       _proxyNames.isEmpty ? null : _NameTrie(_proxyNames);
 
-  late final RegExp? _nonPlainHostPattern = _nonPlainHostPatternOf(
-    _storedNonPlainHosts,
-  );
+  late final _NameTrie? _nonPlainHostTrie =
+      _storedNonPlainHosts.isEmpty ? null : _NameTrie(_storedNonPlainHosts);
 
   /// A copy carrying only the plain sets so a worker isolate does not pay to
   /// copy built tries across the isolate boundary.
@@ -536,6 +637,7 @@ class RecordRedactor {
     storedHosts: _storedHosts,
     minHostLength: _minHostLength,
     storedNonPlainHosts: _storedNonPlainHosts,
+    storedPaths: _storedPaths,
     proxyNames: _proxyNames,
     poolProxyNames: _poolProxyNames,
     credentialPattern: _credentialPattern,
@@ -625,7 +727,7 @@ class RecordRedactor {
       return _serverMark;
     }
     var out = _dropBracketedNames(_hideNamesLinksAndAccounts(raw));
-    out = _hideStoredHosts(out);
+    out = _hideStoredPaths(_hideStoredHosts(out));
     out = out.replaceAll(_uuid, _idMark);
     if (hideAppNames) out = _hideApps(out);
     out = out.replaceAllMapped(_secretField, (m) => '${m[1]}$_secretMark');
@@ -644,13 +746,17 @@ class RecordRedactor {
     return out;
   }
 
-  /// The three are found in the text as it came and cut together: a provider
+  /// All are found in the text as it came and cut together: a provider
   /// chooses a server's name, and one that spells a part of a link or of a path
   /// would otherwise hide the rest of it from the other patterns.
   String _hideNamesLinksAndAccounts(String raw) => _replaceSpans(
     raw,
     _mergedSpans([
       ..._namesIn(raw),
+      ..._certificateNameSpans(raw),
+      for (final match in _grpcName.allMatches(raw))
+        if (!_commonGrpcNames.contains(match[0]))
+          (start: match.start, end: match.end, mark: _serverMark),
       for (final match in _url.allMatches(raw)) _linkSpan(match),
       for (final match in _accountInPath.allMatches(raw))
         (
@@ -701,9 +807,23 @@ class RecordRedactor {
   String _hideStoredHosts(String value) {
     if (_maskEverything && value.isNotEmpty) return _serverMark;
     var out = value;
-    final nonPlain = _nonPlainHostPattern;
+    final nonPlain = _nonPlainHostTrie;
     if (nonPlain != null) {
-      out = out.replaceAll(nonPlain, _serverMark);
+      out = _replaceSpans(
+        out,
+        nonPlain.matchesIn(
+          _asciiLowered(out),
+          mark: _serverMark,
+          mayStart: _hostMayStart,
+          mayEnd: _hostMayEnd,
+        ),
+      );
+    }
+    if (_storedHosts.isNotEmpty && _outsidePlainToken.hasMatch(out)) {
+      out = out.replaceAllMapped(
+        _internationalHostToken,
+        (match) => _maskedInternationalHost(match[0]!),
+      );
     }
     if (_storedHosts.isNotEmpty) {
       out = out.replaceAllMapped(_hostToken, (match) {
@@ -729,6 +849,58 @@ class RecordRedactor {
     }
     return out;
   }
+
+  String _maskedInternationalHost(String token) {
+    if (!_outsidePlainToken.hasMatch(token)) return token;
+    final labels = token.split('.');
+    final outsideCount = math.max(0, labels.length - _mostHostLabels);
+    final asciiLabels = labels.skip(outsideCount).map(asciiHost).toList();
+    for (var index = 0; index < asciiLabels.length; index++) {
+      if (_storedHosts.contains(asciiLabels.sublist(index).join('.'))) {
+        return [...labels.take(outsideCount + index), _serverMark].join('.');
+      }
+    }
+    return token;
+  }
+
+  String _hideStoredPaths(String value) {
+    if (_storedPaths.isEmpty) return value;
+    return value.replaceAllMapped(
+      _pathRun,
+      (match) =>
+          _opensPath(value, match.start) ? _maskedPath(match[0]!) : match[0]!,
+    );
+  }
+
+  String _maskedPath(String run) {
+    final queryStart = run.indexOf('?');
+    final path = queryStart < 0 ? run : run.substring(0, queryStart);
+    final masked = path.replaceAllMapped(
+      _pathSegment,
+      (match) => _maskedPathPart(match[0]!),
+    );
+    if (queryStart < 0) return masked;
+    // The query goes with a path that is a server's.
+    final query = run.substring(queryStart + 1);
+    return '$masked?${masked == path ? _maskedPathPart(query) : _serverMark}';
+  }
+
+  /// [part], or the mark in place of what stands before the punctuation that
+  /// closes it.
+  String _maskedPathPart(String part) {
+    if (_isStoredPath(part)) return _serverMark;
+    var end = part.length;
+    while (end > 0 && _closingPunctuation.contains(part[end - 1])) {
+      end--;
+    }
+    return end < part.length && _isStoredPath(part.substring(0, end))
+        ? '$_serverMark${part.substring(end)}'
+        : part;
+  }
+
+  bool _isStoredPath(String part) =>
+      _storedPaths.contains(part) ||
+      _storedPaths.contains(percentDecoded(part));
 
   /// Only a tag the core spells itself goes out; anything else is a name.
   String _outboundTag(VpnConnEvent event) => switch (routeOutcomeOf(

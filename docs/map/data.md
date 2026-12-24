@@ -66,9 +66,9 @@ each server's last ping, the field the cap ranks by.
 A pool the cap leaves whole does not, so a ping save recomputes nothing for it. A subscription
 refresh batches server writes and skips rows whose stored values match.
 
-Stored names and hosts update the VPN record redactor. A large update builds the names in portions,
-and from the moment the service remembers the new store the redactor masks every host and name until
-the new one is ready. Between an add's commit and the snapshot's publication the previous redactor still
+Stored names and hosts, those a link's transport settings name included, update the VPN record
+redactor. A large update builds both in portions, and from the moment the service remembers the new
+store the redactor masks every host and name until the new one is ready. Between an add's commit and the snapshot's publication the previous redactor still
 answers, as it did before the snapshot existed, so a record taken in that window shows a new host.
 
 ### Where a server comes from
