@@ -21,59 +21,66 @@
 
 ## A subscription with no servers (approved 2026-12-24, #1060)
 
-- Stands wherever «No servers» would, once a subscription is in: what a person has added is never answered with «Add your VPN subscription». Three
-  lines and a button: what happened (headline, fg), what helps (body, strong-muted), a warning on the action if it has one (body-s, warning-fg),
-  and one btn-primary, the step that works from there.
-- The reasons and their steps, in this order of precedence. The kill switch holds the request — «Kill switch blocks the download», Turn off and load. No
-  network — «No internet», Update. The address does not answer: no name, a refused or timed-out connection, a failed handshake — «spellbox.io doesn't
-  open», Update. 5xx or 429 — «The provider's server is down», Update. The device limit — «Too many devices», Account. 402, or an expiry in the
-  past — «This subscription has ended», Renew. Any other 4xx — «The provider didn't accept this link», Paste new link. An answer with servers none of which
-  the app reads — «Glitch can't read these servers», Support. An answer with nothing in it — «No servers in the subscription», Support.
-- Account, Renew and Support open the addresses the provider gave (profile-web-page-url, support-url). With neither known the step is Update, and the
-  line under the title still says what to ask for. After any of them the app tries again by itself when the person comes back to it.
-- Update stands beside every other action as a btn-secondary: on the phone under it, on the desktop and the tablet to its left. Not beside Turn off and
-  load: it would be refused again.
-- What the provider said takes the second line's place: its announcement, or the text of its refusal by K46's rules, in a card (surface, on a sheet or a drawer
+- Stands wherever «No servers» would, once a subscription is in: what a person has added is never answered with «Add your VPN subscription». What
+  happened (headline, fg), where the app can name it one more fact under it (body, strong-muted), and one btn-primary, the step that works from there.
+- The words are facts, not advice; what to do is the button. A frame drawn with other words follows these.
+- The reasons and their steps, in this order of precedence. The kill switch holds the request — «Download blocked by Kill switch», no button. No
+  network — «No internet», Update. The address does not answer: no name, a refused or timed-out connection, a failed handshake — «Address unreachable»,
+  under it «spellbox.io, timed out», Update. 5xx, 408 or 429 — «Server unavailable (503)», Update. The device limit — «Device limit reached», Account.
+  402, or an expiry in the past — «Subscription expired», Renew. The traffic is spent — «Traffic used up», under it «Resets 12.08» where the provider
+  named the day, Renew. Any other 4xx — «Rejected by the provider (403)», «Not found (404)», Paste link. An answer with servers none of which the app
+  reads — «Unsupported server format», Support. An answer with nothing in it — «No servers», Support.
+- With no reason known — the last server was deleted by hand, or the app has not tried since it opened — «No servers», Update.
+  «Fetching server configs…» stands only while something is fetched.
+- Account, Renew and Support open the addresses the provider gave (profile-web-page-url, support-url). With neither known the step is Update. After any
+  of them the app tries again by itself when the person comes back to it.
+- Update stands beside every other action as a btn-secondary: on the phone under it, on the desktop and the tablet to its left. Not under the
+  kill switch: it would be refused.
+- What the provider said, its announcement or the text of its refusal by K46's rules, stands under the facts in a card (surface, on a sheet or a drawer
   surface2, radius 12, padding 12), «From the provider» in label-s muted-fg over the words in body fg. Up to 300 characters, whole; links live as in K30. The TV, which has no
   browser, adds the support address under them in code-s.
-- The technical reason («Timed out», «Not found (404)») is not on Home: it is in K7's step, and in Details.
-- «Try another Wi-Fi network or mobile data» is the phone's and the tablet's; a computer and a TV read «Try another network, such as your phone's hotspot».
 
 ## The subscription itself (approved 2026-12-24, #1060)
 
 - Its name is its address's host until the first answer names it, as in the first run (TV194).
-- Button (SM79, SS57): an F19 row 361 wide in the select-server button's place — vpn_lock, the name, «Last try at 13:04, next at 13:09» and ⋮ with Details
+- Button (SM79, SS57): an F19 row 361 wide in the select-server button's place — vpn_lock, the name, «Last try 13:04, next 13:09» and ⋮ with Details
   and Delete. Home keeps the shape it will have with servers. The next try is left out with no network and under the kill switch: no hour brings it.
 - List (LM44, LS22), the tablet (TB52), the TV (TV191): its head, the last try where the facts stand, ⋮ as always; no Ping all, no Auto, no search and no
   countries, since there is nothing in them. Update is the state's own button and not a second one in the head. Play and Connect are at rest and
   not pressable, as with no servers.
+- While a session runs, on every Home, with nothing added too: Connect or Play stands in the session's own look and stops it. The desktop's List heads the
+  page with Play and the state, and on the TV the D-pad reaches Connect; once the session is over the focus goes to the page's own button.
 - The table (SP37): its group — the last try in the count's place, Refresh and ⋮, no Ping and no Automatic — and the state in the body under it. Folded, the
   group is its head alone. While the kill switch holds there is no Refresh either.
 - The TV: Delete stands beside Update, since a head has no ⋮ there and a long OK on the tile is nothing a new person knows. Focus opens on Update.
   Nothing there scrolls: the provider's words lose their line breaks and end in an ellipsis where they do not fit, and the support address and the
   buttons stay on the screen.
 - With several providers in and at least one server anywhere, Home is the usual one. The one with no servers keeps its place in the choice (K10, K12, the
-  shelf), the reason in its meta's place, and opened it shows this state in its list's place (SM86). With several and no server anywhere, Home shows the one
+  shelf), the reason in its meta's place, and opened it shows this state in its list's place (SM86). Where servers are counted, an empty
+  answer is the count, «0 servers»; the headline alone reads «No servers». In the table the
+  reason stands under the group unless it only repeats that count. With several and no server anywhere, Home shows the one
   added last, and its row ends in › to the choice in place of ⋮. Whatever was open when the last server went, a favourite's list or a search, gives way to
   it, and so does another empty one when a subscription is added.
 
 ## The app tries by itself (approved 2026-12-24, #1060)
 
 - When the network comes back, when the app returns to the screen (at most once a minute), and on the schedule: 1, 5, 15, 30 and 60 minutes, then every hour.
-  Also after a change made for it: Turn off and load, a new link.
-- It looks exactly as a press on Update: «Loading servers…», the loader in the button at its width, «Updating…» in the row; the second line's room stays,
+  Also after a new link.
+- It looks exactly as a press on Update: «Fetching server configs…», the loader in the button at its width, «Updating…» in the row; the second line's room stays,
   so nothing moves. A try that fails puts back the reason it met, which may be another one, and the new times. No toast.
 - The servers are in: Home with servers, and one success toast «15 servers loaded» if the app is on the screen (SM81). Nothing connects by itself.
 - Adding a link that is already in is no second subscription: the one that is in is fetched.
 
 ## Where the room is short (approved 2026-12-24, #1060)
 
-- The words and the button stand whole first. The mascot gives way: 217, then 152 (SM82), then not drawn (SM84), since it cannot be pressed here. Then the
-  subscription's row goes under the button on a scroll; under 340 the List's head leaves the last try out, and the floating Play leaves (LM46).
+- The words and the button stand whole first. The mascot gives way: 217, then 152 (SM82), then not drawn (SM84), since it cannot be pressed here; while it
+  stops a session it stays at 152 and the page scrolls. Then the
+  subscription's row goes under the button on a scroll; under 340 the List's head leaves the last try out, and the floating Play leaves (LM46) unless
+  a session runs.
 
 ## Decided, and rejected (approved 2026-12-24, #1060)
 
 - Chosen: Home's own shape with the reason as its one focus (SM79). Rejected: one card with everything (SM85) — the reason becomes small print at the
   bottom of an empty screen, Delete stands as large as Update, and List, the tablet and the TV, which have the name in their head, would say it twice.
-- Rejected: «No servers» as the title with the reason under it — it names what the person sees and not why. A toast for the failure — it leaves while the
+- Rejected: «No servers» over a known reason — it names what the person sees and not why. A toast for the failure — it leaves while the
   reason still holds. A countdown to the next try — it moves the eye to what needs nothing from it.
