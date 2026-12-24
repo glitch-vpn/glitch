@@ -42,6 +42,9 @@ object QuickActions {
     const val CHANNEL = "io.github.glitchvpn/quick_actions"
     const val EXTRA_CONNECT = "connect"
 
+    // Also EXTRA_SHOW_HOME in packages/hand_disconnect's ConnectFailureNotice.kt.
+    private const val EXTRA_SHOW_HOME = "show_home"
+
     private const val SHORTCUT_ID = "quick_action"
     private const val PREFERENCES = "quick_actions"
     private const val PUBLICATION = "publication"
@@ -68,8 +71,8 @@ object QuickActions {
 
     /**
      * Dart calls `publish` and `takeLaunchConnect`; the host calls `connect` when a launch that asks the
-     * interface to connect reaches the running app, and `connect` and `disconnect` for a press while the
-     * session is being ended.
+     * interface to connect reaches the running app, `showHome` when one from the notice of a failed connect
+     * does, and `connect` and `disconnect` for a press while the session is being ended.
      */
     fun register(context: Context, messenger: BinaryMessenger): AutoCloseable {
         val app = context.applicationContext
@@ -119,8 +122,9 @@ object QuickActions {
         return true
     }
 
-    /** Tells Dart that a launch asked it to connect while the app was running. */
-    fun launched() {
+    /** Tells Dart what a launch asked of it while the app was running: to connect, or to show Home. */
+    fun launched(intent: Intent) {
+        if (intent.getBooleanExtra(EXTRA_SHOW_HOME, false)) dartChannel?.invokeMethod("showHome", null)
         if (takeConnectRequest()) dartChannel?.invokeMethod("connect", null)
     }
 

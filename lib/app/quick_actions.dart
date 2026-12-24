@@ -17,13 +17,16 @@ import '../data/repositories/server_group.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
 import '../i18n/translations.g.dart';
+import 'shell/shell_controller.dart';
+import 'shell/shell_destination.dart';
 
 part 'quick_actions.g.dart';
 
 /// `QuickActions.CHANNEL` in `QuickActions.kt`: Dart calls `publish` with what
 /// the quick settings tile and the launcher's shortcut cannot read themselves,
 /// and `takeLaunchConnect`; the host calls `connect` when a press that needs
-/// Android's consent opens the app that is already running.
+/// Android's consent opens the app that is already running, and `showHome` when
+/// a press on the notice of a failed connect does.
 @visibleForTesting
 const quickActionsChannel = MethodChannel('io.github.glitchvpn/quick_actions');
 
@@ -197,6 +200,10 @@ Stream<int> quickConnectRequests(Ref ref) {
     switch (call.method) {
       case 'connect':
         ask();
+      case 'showHome':
+        ref
+            .read(shellControllerProvider.notifier)
+            .select(ShellDestination.home);
       case 'disconnect':
         await ref.read(homeControllerProvider.notifier).disconnect();
     }
