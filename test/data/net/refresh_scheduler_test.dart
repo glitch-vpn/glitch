@@ -864,6 +864,87 @@ void main() {
         expect(scheduler.trying.value, isEmpty);
       });
 
+      test('at a new address never has the answer of the old one, whoever '
+          'asks meanwhile', () async {
+        final id = await stored();
+        final held = HeldSubscriptionTransport([
+          fetchResponse(
+            200,
+            body: servers,
+            headers: const {'profile-title': 'Old panel'},
+          ),
+          fetchResponse(404),
+        ]);
+        final scheduler = schedulerWith(through: held);
+        final first = scheduler.refreshNow(id);
+        await held.entered.future;
+
+        final changed = scheduler.changeAddress(
+          id,
+          () => subscriptions.replaceAddress(id, 'https://new.example.com/sub'),
+        );
+        await pumpEventQueue();
+        expect(
+          await subscriptions.subscriptionUrl(id),
+          'https://panel.example.com/sub',
+          reason: 'the open fetch still writes under the address it asked',
+        );
+        held.release();
+        await first;
+        valueOf(await changed);
+        final second = await scheduler.refreshNow(id);
+
+        expect(held.calls.map((call) => call.url.host), [
+          'panel.example.com',
+          'new.example.com',
+        ]);
+        expect(valueOf(second).noServers!.reason, NoServersReason.refused);
+      });
+
+      test(
+        'asked for while its address is being written, is fetched at the new '
+        'one',
+        () async {
+          final id = await stored();
+          final scheduler = schedulerWith(responses: [fetchResponse(404)]);
+          final writing = Completer<void>();
+
+          final changed = scheduler.changeAddress(id, () async {
+            await writing.future;
+            return subscriptions.replaceAddress(
+              id,
+              'https://new.example.com/sub',
+            );
+          });
+          final fetch = scheduler.refreshNow(id);
+          await pumpEventQueue();
+          expect(transport.calls, isEmpty);
+          writing.complete();
+          await changed;
+          await fetch;
+
+          expect(transport.calls.single.url.host, 'new.example.com');
+        },
+      );
+
+      test('a new address is not held by what the old one asked', () async {
+        final id = await stored();
+        final scheduler = schedulerWith(
+          responses: [
+            fetchResponse(429, retryAfter: const Duration(minutes: 20)),
+          ],
+        );
+        await scheduler.refreshNow(id);
+        await scheduler.changeAddress(
+          id,
+          () => subscriptions.replaceAddress(id, 'https://new.example.com/sub'),
+        );
+
+        await scheduler.appReturned();
+
+        expect(transport.calls, hasLength(2));
+      });
+
       test('keeps to a Retry-After after a restart, and says why and until '
           'when', () async {
         final id = await stored();

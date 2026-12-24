@@ -21,11 +21,14 @@ import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/net/background_download_gate.dart';
+import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/net/response_policy.dart'
     show FetchFailureKind, firstFetchDefaultWait, firstFetchRetries;
 import 'package:glitch/data/repositories/active_connection.dart';
+import 'package:glitch/data/repositories/carried_servers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -5992,6 +5995,172 @@ void main() {
       );
     });
 
+    test('the same link again fetches the subscription there is, and leaves '
+        'nothing for an abandoned add to delete', () async {
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(404),
+        fetchResponse(200, body: oneServerLink),
+        fetchResponse(404),
+      ]);
+      final other = overTransport(transport);
+      final notifier = other.read(homeControllerProvider.notifier);
+      const url = 'https://panel.example.com/sub';
+      final created = <int>[];
+
+      final first = valueOf(
+        await notifier.addSubscription(url, onCreated: created.add),
+      );
+      final second = valueOf(
+        await notifier.addSubscription(url, onCreated: created.add),
+      );
+      final third = valueOf(
+        await notifier.addSubscription(url, onCreated: created.add),
+      );
+
+      expect(first, isA<FirstFetchFailed>());
+      expect(second, isA<FirstFetchLanded>());
+      expect(third, isA<FirstFetchLanded>());
+      expect(created, [(first as FirstFetchFailed).providerId]);
+      expect(transport.calls, hasLength(3));
+      expect(
+        await other.read(subscriptionRepositoryProvider).watchAll().first,
+        hasLength(1),
+      );
+    });
+
+    test('a stored subscription no fetch has answered is not one this add '
+        'made', () async {
+      final other = overTransport(
+        FakeSubscriptionTransport([fetchResponse(404)]),
+      );
+      const url = 'https://panel.example.com/sub';
+      valueOf(
+        await other
+            .read(subscriptionRepositoryProvider)
+            .createSubscription(url),
+      );
+      final created = <int>[];
+
+      await other
+          .read(homeControllerProvider.notifier)
+          .addSubscription(url, onCreated: created.add);
+
+      expect(created, isEmpty);
+    });
+
+    test('a server kept only for the running session is no success', () async {
+      final other = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(FakeVpnService()),
+          carriedServersProvider.overrideWithValue(const _EveryServerCarried()),
+          subscriptionTransportProvider.overrideWithValue(
+            FakeSubscriptionTransport([
+              fetchResponse(200, body: oneServerLink),
+              fetchResponse(200, headers: const {'profile-title': 'Panel'}),
+            ]),
+          ),
+        ],
+      );
+      final notifier = other.read(homeControllerProvider.notifier);
+      const url = 'https://panel.example.com/sub';
+      final landed =
+          valueOf(await notifier.addSubscription(url)) as FirstFetchLanded;
+
+      final again = valueOf(await notifier.addSubscription(url));
+
+      final groups = await other.read(configRepositoryProvider).loadProviders();
+      expect(
+        groups
+            .singleWhere((g) => g.provider.id == landed.added.providerId)
+            .servers
+            .single
+            .pendingRemoval,
+        isTrue,
+      );
+      expect(again, isA<FirstFetchFailed>());
+      expect(
+        await notifier.arrivedSubscription(landed.added.providerId),
+        isNull,
+      );
+    });
+
+    test('a new link takes the place of a refused one, and one that is stored '
+        'already leaves a single subscription', () async {
+      final other = overTransport(
+        FakeSubscriptionTransport([
+          fetchResponse(404),
+          fetchResponse(200, body: oneServerLink),
+        ]),
+      );
+      final notifier = other.read(homeControllerProvider.notifier);
+      final subscriptions = other.read(subscriptionRepositoryProvider);
+      final refused =
+          valueOf(
+                await notifier.addSubscription('https://panel.example.com/old'),
+              )
+              as FirstFetchFailed;
+
+      final replaced =
+          valueOf(
+                await notifier.replaceSubscriptionLink(
+                  refused.providerId,
+                  'https://panel.example.com/new',
+                ),
+              )
+              as FirstFetchLanded;
+      expect(replaced.added.providerId, refused.providerId);
+
+      final another =
+          valueOf(
+            await subscriptions.createSubscription(
+              'https://panel.example.com/empty',
+            ),
+          ).providerId;
+      final kept =
+          valueOf(
+                await notifier.replaceSubscriptionLink(
+                  another,
+                  'https://panel.example.com/new',
+                ),
+              )
+              as FirstFetchLanded;
+      expect(kept.added.providerId, refused.providerId);
+      expect(await subscriptions.watchAll().first, hasLength(1));
+    });
+
+    test('another link takes the waiting offer of the old one to move away, '
+        'the same link leaves it', () async {
+      final other = overTransport(
+        FakeSubscriptionTransport([fetchResponse(503)]),
+      );
+      final notifier = other.read(homeControllerProvider.notifier);
+      const old = 'https://panel.example.com/old';
+      final id =
+          (valueOf(await notifier.addSubscription(old)) as FirstFetchFailed)
+              .providerId;
+      final offers = other.read(moveOffersProvider)..consider(
+        id,
+        old,
+        const PendingMove(newUrl: 'https://moved.example.com/sub'),
+        NamingSource(
+          Uri.parse(old),
+          everyHopOnUsersNetwork: false,
+          anyHopHttps: true,
+        ),
+      );
+      expect(offers.pendingFor(id), isNotNull);
+
+      await notifier.replaceSubscriptionLink(id, old);
+      expect(offers.pendingFor(id), isNotNull);
+
+      await notifier.replaceSubscriptionLink(
+        id,
+        'https://panel.example.com/new',
+      );
+      expect(offers.pendingFor(id), isNull);
+    });
+
     test('starts no ping when the first fetch fails', () async {
       final measuring = FakeVpnService();
       final other = overTransport(
@@ -6405,4 +6574,17 @@ void main() {
       },
     );
   });
+}
+
+class _EveryServerCarried implements CarriedServers {
+  const _EveryServerCarried();
+
+  @override
+  Future<void> get restored async {}
+
+  @override
+  bool get isLive => true;
+
+  @override
+  bool carries(SavedServer server) => true;
 }

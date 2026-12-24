@@ -649,6 +649,12 @@ break device counting when a provider moves domains.
   (`rejectedRetryInterval`, or the subscription's own interval when that is longer) and never stops,
   since a `403` is often a middlebox and a block outlasts any window. Only `410` ends the automatic
   refresh.
+- One address is one subscription: `createSubscription` answers with the row that asks it already (host case, the
+  default port and the name after `#` aside), and `addSubscription` fetches that one anew. A new link for a
+  subscription that brought no servers replaces its address (`replaceSubscriptionLink`): the name goes back to the
+  host, and the plan, the expiry, the provider's addresses, the routing rules it delivered, the move it offered and its
+  standing notices go with the old link, since the new one may be another provider's. The user's interval,
+  announcement switch and rule group switch stay. A provider's own move keeps all of it.
 - The [fake-provider walk's debug override](../qa/fake-provider.md#walking-automatic-refresh) replaces
   the refresh and retry intervals and the foreground tick.
   It does not restart an ended subscription, bypass `Retry-After`, or reschedule the Android job.
@@ -709,7 +715,9 @@ break device counting when a provider moves domains.
 - `RefreshScheduler._tryIfDue` alone decides whether a try of the app's own is made, and judges the row as it stands
   when its turn comes. The timer is set again after every fetch and every sweep, and both before and after the tries
   of a wake, since one of them can hang past another's hour.
-- Whoever asks for a provider whose fetch is open gets the answer of that fetch.
+- Whoever asks for a provider whose fetch is open gets the answer of that fetch. An address is therefore changed
+  through `RefreshScheduler.changeAddress` (a new link, a move): it waits for the open fetch, and the next one waits
+  for the write.
 
 ### Failures
 

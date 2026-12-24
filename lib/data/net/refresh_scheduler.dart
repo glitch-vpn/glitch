@@ -159,6 +159,10 @@ class RefreshScheduler {
   /// The providers a fetch is open for, whoever asked for it.
   ValueListenable<Set<int>> get trying => _trying;
 
+  /// The write of a new address under way for a provider, which its next fetch
+  /// waits for.
+  final Map<int, Future<void>> _addressChanges = {};
+
   void start() {
     _timer?.cancel();
     _rulesWatch?.cancel();
@@ -201,6 +205,38 @@ class RefreshScheduler {
     int providerId,
   ) => _fetch(providerId);
 
+  /// Runs [write], which puts another address in place of [providerId]'s, once
+  /// the fetch open at the old one has written its answer. A fetch asked for
+  /// meanwhile waits for the write, so no answer lands under an address it did
+  /// not come from. A `Retry-After` was the old address's and goes with it.
+  Future<Result<void, RepositoryFailure>> changeAddress(
+    int providerId,
+    Future<Result<void, RepositoryFailure>> Function() write,
+  ) async {
+    while (true) {
+      final open = _open[providerId] ?? _addressChanges[providerId];
+      if (open == null) break;
+      await open;
+    }
+
+    Future<Result<void, RepositoryFailure>> change() async {
+      final written = await write();
+      if (written is Ok) {
+        // Whoever asks for the hold next asks after this.
+        unawaited(_holds.replace(providerId, null, now: _nowUtc()));
+      }
+      return written;
+    }
+
+    final changed = change();
+    _addressChanges[providerId] = changed.then((_) {}, onError: (_) {});
+    try {
+      return await changed;
+    } finally {
+      unawaited(_addressChanges.remove(providerId));
+    }
+  }
+
   Future<Result<RefreshOutcome, RepositoryFailure>> _fetch(
     int providerId, {
     bool background = false,
@@ -211,6 +247,7 @@ class RefreshScheduler {
 
     Future<Result<RefreshOutcome, RepositoryFailure>> refresh() async {
       try {
+        await _addressChanges[providerId];
         final result = await _refresher.refresh(
           providerId,
           background: background,

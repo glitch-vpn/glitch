@@ -7,9 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/no_servers.dart';
+import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/data/sources/rule_content.dart';
 
 import '../../support/console.dart';
 import '../../support/results.dart';
@@ -803,6 +807,160 @@ void main() {
 
       expect(failure, isA<StoreUnavailable>());
       expect('$failure', isNot(contains(_url)));
+    });
+  });
+
+  group('one address', () {
+    Future<Subscription> create(String url) async =>
+        valueOf(await repository.createSubscription(url));
+
+    test('is one subscription, however the link spells it', () async {
+      final first = await create('https://panel.example.com/sub/Token?a=1');
+      for (final again in [
+        'https://panel.example.com/sub/Token?a=1',
+        ' https://PANEL.example.com:443/sub/Token?a=1#My%20VPN ',
+      ]) {
+        expect((await create(again)).providerId, first.providerId);
+      }
+      for (final other in [
+        'https://panel.example.com/sub/token?a=1',
+        'https://panel.example.com/sub/Token?a=2',
+        'http://panel.example.com/sub/Token?a=1',
+      ]) {
+        expect((await create(other)).providerId, isNot(first.providerId));
+      }
+    });
+
+    test('is replaced with what the old one named, the subscription staying '
+        'the same', () async {
+      final id = (await create('https://old.example.com/sub')).providerId;
+      await repository.applySuccess(
+        id,
+        at: DateTime.utc(2026),
+        etag: '"1"',
+        fallbackUrl: 'https://fallback.example.com/sub',
+        noServers: const NoServers(NoServersReason.empty),
+      );
+
+      valueOf(
+        await repository.replaceAddress(id, 'https://new.example.com/sub'),
+      );
+
+      final row = (await repository.read(id))!;
+      expect(row.url, 'https://new.example.com/sub');
+      expect(row.etag, isNull);
+      expect(row.fallbackUrl, isNull);
+      expect(repository.noServersOf(id), isNull);
+    });
+
+    test('replaced by another is told by nothing the old one said', () async {
+      final id = (await create('https://old.example.com/sub')).providerId;
+      final at = DateTime.utc(2026);
+      await repository.setRefreshInterval(id, RefreshInterval.hour4);
+      await repository.applySuccess(
+        id,
+        at: at,
+        title: 'Old panel',
+        supportUrl: 'https://old.example.com/support',
+        webPageUrl: 'https://old.example.com/renew',
+        updateIntervalHours: 6,
+        trafficUp: 1,
+        trafficDown: 2,
+        trafficTotal: 3,
+        expiresAt: at,
+        refillAt: at,
+        hideTraffic: true,
+        announce: 'Renew at the old panel',
+        paymentRequired: true,
+      );
+
+      valueOf(
+        await repository.replaceAddress(id, 'https://new.example.com/sub'),
+      );
+
+      expect(
+        await repository.read(id),
+        Subscription(
+          providerId: id,
+          url: 'https://new.example.com/sub',
+          state: SubscriptionState.ok,
+          hideTraffic: false,
+          announceEnabled: true,
+          refreshIntervalHours: RefreshInterval.hour4.hours,
+        ),
+      );
+      final shown = (await repository.watchAll().first).single;
+      expect(shown.providerName, 'new.example.com');
+      expect(
+        (await storedNotices(db)).where((notice) => notice.withdrawnAt == null),
+        isEmpty,
+      );
+    });
+
+    test("another link takes the old one's routing rules away and leaves "
+        "the user's switch, a provider's own move keeps them", () async {
+      final rules = RuleRepository(db);
+      final id = (await create('https://old.example.com/sub')).providerId;
+      valueOf(
+        await rules.replaceProviderGroup(
+          id,
+          const RuleGroupContent(
+            rules: [
+              RuleSpec(
+                kind: RuleKind.domain,
+                value: 'example.com',
+                outcome: RuleOutcome.direct,
+              ),
+            ],
+            geoipUrl: 'https://old.example.com/geoip.dat',
+          ),
+        ),
+      );
+      Future<RuleGroupWithRules> delivered() async => (await rules.loadGroups())
+          .singleWhere((group) => group.group.providerId == id);
+      valueOf(await rules.setGroupEnabled((await delivered()).group.id, false));
+
+      valueOf(
+        await repository.applyMove(
+          id,
+          const MoveProposal(
+            target: 'https://moved.example.com/sub',
+            maskedCurrent: '',
+            maskedTarget: '',
+            warning: null,
+            refused: false,
+            arrivedOverHttp: false,
+            everyHopOnUsersNetwork: false,
+          ),
+        ),
+      );
+      expect((await delivered()).rules, hasLength(1));
+
+      valueOf(
+        await repository.replaceAddress(id, 'https://new.example.com/sub'),
+      );
+      final left = await delivered();
+      expect(left.rules, isEmpty);
+      expect(left.group.geoipUrl, isNull);
+      expect(left.group.enabled, isFalse);
+    });
+
+    test('replaced by itself keeps what it said', () async {
+      final id = (await create('https://panel.example.com/sub')).providerId;
+      await repository.applySuccess(
+        id,
+        at: DateTime.utc(2026),
+        title: 'Panel',
+        expiresAt: DateTime.utc(2026),
+      );
+      final before = await repository.read(id);
+
+      valueOf(
+        await repository.replaceAddress(id, 'https://PANEL.example.com/sub#a'),
+      );
+
+      expect(await repository.read(id), before);
+      expect((await repository.watchAll().first).single.providerName, 'Panel');
     });
   });
 }
