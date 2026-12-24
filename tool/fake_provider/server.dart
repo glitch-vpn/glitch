@@ -19,6 +19,9 @@ const Duration defaultSlowResponseDelay = Duration(seconds: 15);
 /// exhaust memory.
 const int maximumControlBodyBytes = 16 * 1024;
 
+/// What the provider of the `live` subscription is called.
+const liveProviderTitle = 'Fake Live';
+
 class FakeProviderServer {
   FakeProviderServer._(
     this._server, {
@@ -778,7 +781,7 @@ class FakeProviderServer {
       case 'slow':
         headers['profile-title'] = 'Fake Provider';
       case 'live':
-        headers['profile-title'] = 'Fake Live';
+        headers['profile-title'] = liveProviderTitle;
       case 'base64':
         headers['profile-title'] = 'Fake Provider (Base64)';
         encoding = query['encoding']?.toLowerCase() ?? 'base64';
