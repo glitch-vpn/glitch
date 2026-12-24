@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/deadline.dart' show DeadlineTone;
 import '../../../core/l10n/provider_fact_text.dart';
@@ -15,6 +16,7 @@ import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../core/ui/tv_running_text.dart';
+import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart'
     show ProviderWithServers;
@@ -252,6 +254,7 @@ List<ShelfTile> shelfTiles(
   required Map<int, SubscriptionWithProvider> subscriptions,
   required HomeState home,
   required DateTime now,
+  required Map<Object, int?> pings,
   required List<GlitchMenuItem>? Function(ServerGroup group, String name)
   menuOf,
 }) {
@@ -270,7 +273,7 @@ List<ShelfTile> shelfTiles(
         name: translations.serverSelection.auto.title,
         meta: translations.serverSelection.auto.allProviders,
         metaColor: tokens.colors.mutedFg,
-        pingMilliseconds: bestPingOf(every),
+        pingMilliseconds: pings[autoTileId],
         chosen: home.selectedAllProviders,
       ),
     for (final group in groups)
@@ -279,10 +282,23 @@ List<ShelfTile> shelfTiles(
         group,
         group.provider == null ? null : subscriptions[group.provider!.id],
         now,
+        pingMilliseconds: pings[group.key],
         chosen: group.key == chosenGroup,
         menuOf: menuOf,
       ),
   ];
+}
+
+Map<Object, int?> watchShelfPings(WidgetRef ref, List<ServerGroup> groups) {
+  int? pingOf(GroupKey? group) => ref.watch(
+    autoChoicePoolProvider(
+      group,
+    ).select((pool) => bestPingOf(pool.value?.savedServers ?? const [])),
+  );
+  return {
+    autoTileId: pingOf(null),
+    for (final group in groups) group.key: pingOf(group.key),
+  };
 }
 
 /// The tile the choice in force stands in. With no choice yet the default is
@@ -357,6 +373,7 @@ ShelfTile _groupTile(
   SubscriptionWithProvider? subscription,
   DateTime now, {
   required bool chosen,
+  required int? pingMilliseconds,
   required List<GlitchMenuItem>? Function(ServerGroup group, String name)
   menuOf,
 }) {
@@ -394,7 +411,7 @@ ShelfTile _groupTile(
         (provider == null || !providerHasDefaultManualName(provider)),
     meta: fact.text,
     metaColor: deadlineToneColor(colors, fact.tone),
-    pingMilliseconds: bestPingOf(group.poolServers),
+    pingMilliseconds: pingMilliseconds,
     chosen: chosen,
     menuItems:
         provider == null || provider.kind != ProviderKind.subscription

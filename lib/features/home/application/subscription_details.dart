@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -13,7 +11,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/rule_repository.dart';
-import '../../../data/repositories/stored_configs.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/sources/dns_editor_text.dart';
 import '../../../data/vpn/engine_support.dart';
@@ -61,40 +59,15 @@ ProviderWithServers? _providerGroup(
 ) => groups?.where((group) => group.provider.id == providerId).firstOrNull;
 
 @riverpod
-FutureOr<VpnEngine> subscriptionPoolEngine(Ref ref, int providerId) {
-  final source = ref.watch(
-    configGroupsProvider.select((groups) {
-      final group = _providerGroup(groups.value, providerId);
-      return group == null
-          ? null
-          : StoredPoolSources(
-            [group],
-            favourites: false,
-            routeNames: false,
-            poolCap: autoPoolSize,
-          );
-    }),
-  );
-  if (source == null) return VpnEngine.xray;
-  final group = source.groups.single;
+VpnEngine subscriptionPoolEngine(Ref ref, int providerId) {
   final preferences = ref.watch(preferencesProvider).value;
-  final mode = preferences?.engineMode ?? EngineMode.auto;
-  final available =
-      ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
-  final verdicts = ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty;
-  final fingerprint = group.provider.fingerprint ?? preferences?.tlsFingerprint;
-  final cache = ref.watch(storedLinkCacheProvider);
-  VpnEngine engine() => autoPoolEngine(
-    group.servers,
-    mode,
-    verdicts: verdicts,
-    available: available,
-    fingerprint: fingerprint,
-    parse: cache.parse,
+  return autoPoolEngine(
+    ref.watch(autoChoicePoolProvider(ProviderGroupKey(providerId))).value,
+    preferences?.engineMode ?? EngineMode.auto,
+    verdicts: ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
+    available: ref.watch(availableEnginesProvider).value ?? const {},
+    globalFingerprint: preferences?.tlsFingerprint,
   );
-  return group.servers.length > storedConfigPortion
-      ? cache.ready.then((_) => engine())
-      : engine();
 }
 
 /// Null while any of the stores is loading, and for a provider with no
@@ -121,9 +94,7 @@ SubscriptionDetails? subscriptionDetails(Ref ref, int providerId) {
           .where((candidate) => candidate.group.providerId == providerId)
           .firstOrNull
           ?.group;
-  final engine =
-      ref.watch(subscriptionPoolEngineProvider(providerId)).value ??
-      VpnEngine.xray;
+  final engine = ref.watch(subscriptionPoolEngineProvider(providerId));
 
   return SubscriptionDetails(
     subscription: subscription,

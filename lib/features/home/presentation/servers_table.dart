@@ -253,7 +253,6 @@ class _ServersTableState extends ConsumerState<ServersTable>
         ) {
           return autoRow(
             _AutoBlock(
-              servers: servers,
               selected: selectedAll,
               onTap: () => _pick(const SelectedAllProviders()),
             ),
@@ -969,13 +968,8 @@ class _AutoChip extends StatelessWidget {
 
 /// K12's Auto line, with the gap under it.
 class _AutoBlock extends StatelessWidget {
-  const _AutoBlock({
-    required this.servers,
-    required this.selected,
-    required this.onTap,
-  });
+  const _AutoBlock({required this.selected, required this.onTap});
 
-  final List<SavedServer> servers;
   final bool selected;
   final VoidCallback onTap;
 
@@ -984,29 +978,26 @@ class _AutoBlock extends StatelessWidget {
     final metrics = context.tokens.metrics;
     return Padding(
       padding: EdgeInsets.only(bottom: metrics.spacingXs),
-      child: _AutoLine(servers: servers, selected: selected, onTap: onTap),
+      child: _AutoLine(selected: selected, onTap: onTap),
     );
   }
 }
 
 /// K12's Auto line shares the ping, protocol and action columns with servers.
 /// The ping is [bestPingOf]; the protocol is that server's.
-class _AutoLine extends StatelessWidget {
-  const _AutoLine({
-    required this.servers,
-    required this.selected,
-    required this.onTap,
-  });
+class _AutoLine extends ConsumerWidget {
+  const _AutoLine({required this.selected, required this.onTap});
 
-  final List<SavedServer> servers;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final translations = context.t;
+    final servers =
+        ref.watch(autoChoicePoolProvider(null)).value?.savedServers ?? const [];
     final ping = bestPingOf(servers);
     final fastest = _serverAtBestPing(servers, ping);
 
@@ -1050,7 +1041,7 @@ class _AutoLine extends StatelessWidget {
 /// The server whose ping [best] is, the earliest in [servers] when several
 /// share it. [best] null is none measured, and the earliest server stands in
 /// the protocol column.
-SavedServer? _serverAtBestPing(List<SavedServer> servers, int? best) {
+SavedServer? _serverAtBestPing(Iterable<SavedServer> servers, int? best) {
   if (best == null) return servers.firstOrNull;
   for (final server in servers) {
     if (server.lastPingMs == best) return server;

@@ -62,17 +62,18 @@ final class NothingSelected extends ConnectFailure {
   const NothingSelected();
 }
 
-/// No single engine carries every protocol in the group. [available] is what
-/// this build does link, which is what tells the user whether another build
-/// would help.
+/// The selected pool has no engine it can start on. [pinnedEngine] identifies a
+/// pin the user can change when another linked engine carries a candidate.
 final class NoEngineCarriesGroup extends ConnectFailure {
   const NoEngineCarriesGroup({
     required this.protocols,
     required this.available,
+    this.pinnedEngine,
   });
 
   final Set<ServerProtocol> protocols;
   final Set<VpnEngine> available;
+  final VpnEngine? pinnedEngine;
 }
 
 /// The system consent dialog was declined. Connecting again shows it once more.

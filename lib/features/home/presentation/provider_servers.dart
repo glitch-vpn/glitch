@@ -287,12 +287,14 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     final tokens = context.tokens;
     final textScaler = MediaQuery.textScalerOf(context);
     final locale = Localizations.localeOf(context);
+    final pings = watchShelfPings(ref, ordered);
     final cached = _cachedModel;
     final sameFacts =
         cached != null &&
         identical(ordered, _cachedGroups) &&
         identical(heldServerOrder, _cachedHeld) &&
         identical(subscriptions, _cachedSubscriptions) &&
+        cached.tiles.every((tile) => tile.pingMilliseconds == pings[tile.id]) &&
         now == _cachedNow &&
         tokens.variant == _cachedVariant &&
         tokens.metrics.scale == _cachedScale &&
@@ -341,6 +343,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       subscriptions: subscriptions,
       home: home,
       now: now,
+      pings: pings,
       menuOf: (group, name) => _providerMenu(group, name, subscriptions),
     );
     final openId = openTileId(ordered, home, tiles, stored: stored);
@@ -750,7 +753,11 @@ class ProviderAutoRow extends ConsumerWidget {
     return AutoChoiceRow(
       title: context.t.serverSelection.auto.title,
       pingMilliseconds: bestPingOf(
-        model.openGroup?.poolServers ?? model.allServers,
+        ref
+                .watch(autoChoicePoolProvider(model.openGroup?.key))
+                .value
+                ?.savedServers ??
+            const [],
       ),
       selected: selected,
       onPage: true,
@@ -930,6 +937,7 @@ watchShelf(
     subscriptions: subscriptions,
     home: home,
     now: ref.watch(statusBarMomentProvider),
+    pings: watchShelfPings(ref, groups),
     menuOf: (group, name) => menuOf(group, name, subscriptions),
   );
   final openId = openTileId(

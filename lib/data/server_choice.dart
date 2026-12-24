@@ -34,8 +34,9 @@ int? bestPingOf(Iterable<SavedServer> servers) {
   return measured.isEmpty ? null : measured.reduce((a, b) => a < b ? a : b);
 }
 
-/// K11 lists a provider's servers by ping, a server that was not measured
-/// after every one that was; two with the same ping keep the store's order.
+/// K11 lists a provider's servers by ping: every one that answered, then those
+/// not measured, then those whose ping failed; two of a kind keep the store's
+/// order.
 List<SavedServer> serversByPing(List<SavedServer> servers) {
   onServerListSort?.call();
   final ranked =
@@ -114,7 +115,15 @@ SubscriptionUsage usageOf(SubscriptionWithProvider? subscription) {
   );
 }
 
+/// Whether the last ping of [server] is known to have failed. One that was
+/// never measured has not.
+bool pingFailed(SavedServer server) =>
+    server.alive == false || (server.lastPingMs ?? 0) < 0;
+
 bool _measured(int? milliseconds) => milliseconds != null && milliseconds >= 0;
 
-int _pingRank(int? milliseconds) =>
-    _measured(milliseconds) ? milliseconds! : 1 << 62;
+int _pingRank(int? milliseconds) => switch (milliseconds) {
+  null => 1 << 61,
+  final measured when _measured(measured) => measured,
+  _ => 1 << 62,
+};
