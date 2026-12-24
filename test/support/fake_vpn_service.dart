@@ -122,6 +122,13 @@ class FakeVpnService extends VpnService {
   ConnectFailure? swapFailure;
   Completer<void>? refusalGate;
 
+  /// The geo files, by their namespaces, that the engine does not start over. It
+  /// names the first a start reads, as mihomo does.
+  final brokenGeoFiles = <String>{};
+
+  /// What each start that reached the core read, in order.
+  final geoFilesRead = <Set<String>>[];
+
   /// What the service itself answers before it asks `confirmStart`, as the
   /// Windows traffic block does to a proxy.
   ConnectFailure? refusalBeforeHandover;
@@ -284,6 +291,7 @@ class FakeVpnService extends VpnService {
     ServerScope scope = const EveryProviderServers({}),
     AppPreferences? preferences,
     String geoAssetsDir = '',
+    Set<String> geoNamespaces = const {},
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
@@ -295,12 +303,24 @@ class FakeVpnService extends VpnService {
     if (preferences != null) onAssembled?.call(preferences.catchAll);
     if (confirmStart != null && !await confirmStart()) return const Ok(null);
     elevationAllowed.add(allowElevation);
+    startsWithGeoFiles(geoNamespaces, engines.first);
+    geoFilesRead.add(geoNamespaces);
+    final broken = geoNamespaces.where(brokenGeoFiles.contains).firstOrNull;
+    final brokenReason =
+        broken == null
+            ? null
+            : '[mihomo] Failed to start: [mihomo] config build: rules[1] '
+                '[GEOIP,${broken}de,REJECT,no-resolve] error: [GeoIP] error when '
+                'loading GeoIP: invalid IP: h';
     _startAbandoned = false;
     if (dropsWhileConnecting) {
       emit(VpnStatus.disconnected);
       await Future<void>.delayed(Duration.zero);
     }
     if (replace && _sessionIsUp) {
+      if (geoFileRefusedIn(brokenReason) case final refusal?) {
+        return Err(SwitchFailed(null, refusal));
+      }
       if (swapFailure case final failed?) {
         await refusalGate?.future;
         if (failed case SwitchSessionEnded()) await _step(VpnStatus.error);
@@ -316,6 +336,11 @@ class FakeVpnService extends VpnService {
     if (reportsSteps) await _step(VpnStatus.connecting);
     await connectGate?.future;
     if (_startAbandoned) return const Ok(null);
+    if (brokenReason != null) {
+      emit(VpnStatus.connecting);
+      Timer.run(() => emit(VpnStatus.error, reason: brokenReason));
+      return const Ok(null);
+    }
     connected = servers;
     xrayStrategy = xrayBalancerStrategy;
     mihomoStrategy = mihomoBalancerStrategy;

@@ -281,7 +281,7 @@ Future<void> connectAndRecordAutomaticStart(
   VpnSystemStart? systemStart,
 }) async {
   final vpn = container.read(vpnServiceProvider);
-  final outcome = Completer<VpnStatusUpdate>();
+  var outcome = Completer<VpnStatusUpdate>();
   var started = false;
   // Connect can report its outcome before it returns acceptance.
   final reports = vpn.onStatusChanged.listen((update) {
@@ -290,27 +290,40 @@ Future<void> connectAndRecordAutomaticStart(
       outcome.complete(update);
     }
   });
+  Future<VpnStatusUpdate> settled() async {
+    final latest = vpn.status;
+    return outcome.isCompleted || !_settled(latest.status)
+        ? await outcome.future
+        : latest;
+  }
+
   try {
-    final result = await automaticConnect(
+    var result = await automaticConnect(
       container,
       connect,
       connectionMode: connectionMode,
       systemStart: systemStart,
     );
+    // A start the engine refuses over a geo file is made again without it.
+    while (result is Ok &&
+        vpn.geoFileRefusedIn((await settled()).reason) != null) {
+      final again =
+          container.read(homeControllerProvider.notifier).startUnderway;
+      if (again == null) break;
+      started = false;
+      outcome = Completer();
+      result = await again;
+    }
     final String? reason;
     switch (result) {
       case Err(:final failure):
         debugPrint('Automatic start declined: ${failure.runtimeType}');
         reason = connectFailedReason(failure);
       case Ok():
-        final latest = vpn.status;
-        final settled =
-            outcome.isCompleted || !_settled(latest.status)
-                ? await outcome.future
-                : latest;
-        reason = switch (settled.status) {
+        final end = await settled();
+        reason = switch (end.status) {
           VpnStatus.connected => null,
-          VpnStatus.error => _failureAfterAcceptance(settled),
+          VpnStatus.error => _failureAfterAcceptance(end),
           VpnStatus.disconnected ||
           VpnStatus.connecting ||
           VpnStatus

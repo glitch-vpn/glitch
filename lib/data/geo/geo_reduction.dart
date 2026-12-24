@@ -13,8 +13,9 @@ import 'chunked_sha256.dart';
 import 'geo_file_tags.dart' show isGeoCodeTag, maximumNamespacedGeoCodeLength;
 
 /// A `.dat` that is not a well-formed GeoIPList / GeoSiteList: a truncated
-/// varint, a length reaching past the end, an unknown wire type or a tag that is
-/// not UTF-8. [offset] is where reading gave up.
+/// varint, a length reaching past the end, an unknown wire type or a text that is
+/// not UTF-8. No engine reads a list with one of these. What only one of them
+/// refuses, a domain or a network it cannot use, is that engine's to judge. [offset] is where reading gave up.
 final class GeoDatFailure implements Exception {
   const GeoDatFailure(this.reason, this.offset);
 
@@ -84,7 +85,7 @@ GeoReduction _reduce(
   final output = File(destinationPath).openSync(mode: FileMode.write);
   try {
     final kept = _KeptWriter(output, hashed: true);
-    final tallies = _copyWanted(sourcePath, wanted, kept);
+    final tallies = _copyWanted(sourcePath, wanted, kept, _recordOf(kind));
     return GeoReduction(
       tags: [for (final tally in tallies) tally.toSpec(kind, held: tally.held)],
       sha256: kept.finish(),
@@ -114,8 +115,9 @@ Future<List<GeoTagSpec>> listGeoFile(File source, GeoTagKind kind) {
 Iterable<_Tally> _copyWanted(
   String path,
   Set<String> wanted,
-  _KeptWriter? kept,
-) {
+  _KeptWriter? kept, [
+  _Message record = const _Message(),
+]) {
   final input = File(path).openSync();
   try {
     final window = _Window(input);
@@ -123,9 +125,14 @@ Iterable<_Tally> _copyWanted(
     while (window.position < window.length) {
       final start = window.position;
       final end = _openRecord(window);
+      final body = window.position;
       final (:tag, :entries, codes: _) = _scanBody(window, end);
       final code = tag.toLowerCase();
       final keep = isGeoCodeTag(tag) && wanted.contains(code);
+      if (keep) {
+        window.position = body;
+        _checkMessage(window, end, record);
+      }
       final tally =
           tallies[code] ??=
               tallies.length < maximumGeoTags
@@ -377,7 +384,7 @@ int _openRecord(_Window window) {
           if (codes.length == _maximumRecordCodes) {
             throw GeoDatFailure('too many country codes', window.position);
           }
-          tag = _decodeTag(window.read(length), window.position);
+          tag = _decodeText(window.read(length), window.position);
           codes.add((from: fieldStart, to: window.position));
         } else {
           if (field == 2) entries++;
@@ -397,11 +404,72 @@ int _openRecord(_Window window) {
   return (tag: tag, entries: entries, codes: codes);
 }
 
-String _decodeTag(Uint8List bytes, int at) {
+/// A message of the list as both engines decode it: which field is a text, and
+/// which one is a message of its own.
+class _Message {
+  const _Message({this.text, this.nested, this.message});
+
+  final int? text;
+  final int? nested;
+  final _Message? message;
+}
+
+_Message _recordOf(GeoTagKind kind) => switch (kind) {
+  GeoTagKind.ip => const _Message(nested: 2, message: _Message()),
+  GeoTagKind.site => const _Message(
+    nested: 2,
+    message: _Message(text: 2, nested: 3, message: _Message(text: 1)),
+  ),
+};
+
+/// Reads [message] up to [end] and throws [GeoDatFailure] where neither engine
+/// could. A text larger than the reader's window is left to them.
+void _checkMessage(_Window window, int end, _Message message) {
+  while (window.position < end) {
+    final key = window.readVarint();
+    final field = key >> 3;
+    if (field < 1 || field > _maximumField) {
+      throw GeoDatFailure('invalid field number', window.position);
+    }
+    switch (key & 7) {
+      case 0:
+        window.readVarint();
+      case 1:
+        window.skip(8, end);
+      case 5:
+        window.skip(4, end);
+      case 2:
+        final length = window.readVarint();
+        if (length < 0 || length > end - window.position) {
+          throw GeoDatFailure('field runs past end', window.position);
+        }
+        if (field == message.nested) {
+          _checkMessage(window, window.position + length, message.message!);
+        } else if (field == message.text && length <= _windowBytes) {
+          _decodeText(window.read(length), window.position);
+        } else {
+          window.skip(length, end);
+        }
+      // A group, which the engines pass over and no list has.
+      case 3 || 4:
+        window.position = end;
+      case final wire:
+        throw GeoDatFailure('unknown wire type $wire', window.position);
+    }
+    if (window.position > end) {
+      throw GeoDatFailure('field runs past end', window.position);
+    }
+  }
+}
+
+/// The largest field number protobuf allows.
+const _maximumField = (1 << 29) - 1;
+
+String _decodeText(Uint8List bytes, int at) {
   try {
     return utf8.decode(bytes);
   } on FormatException {
-    throw GeoDatFailure('country_code is not valid UTF-8', at);
+    throw GeoDatFailure('a text is not valid UTF-8', at);
   }
 }
 

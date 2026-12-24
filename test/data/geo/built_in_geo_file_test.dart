@@ -653,6 +653,19 @@ void main() {
       expect(session.warningUnder(CatchAll.proxyAll), GeoWarning.filesDamaged);
     });
 
+    test('a carried file the engine refuses is told of as damaged', () async {
+      await block(_ads);
+
+      final built = await pipeline.buildAssets(
+        geositeFiles: [
+          GeoFileTags(url: builtInGeosite.url, tags: const {_ads}),
+        ],
+        refused: {carriedNamespace()},
+      );
+
+      expect(failureOf(built), isA<GeoFileNotPrepared>());
+    });
+
     test('a damaged carried file gives way to the fetched one, though older '
         'and without a category', () async {
       await block(_ads);
@@ -757,6 +770,31 @@ void main() {
       expect(await valuesRunning(session), {_ads, 'category-ru'});
       // One release speaks for every rule, never a part of each.
       expect(session.assets!.geositeFiles.single.namespace, carriedNamespace());
+    });
+
+    test('an engine refuses gives way to the carried one until another '
+        'comes', () async {
+      await block(_ads);
+      await block(_onlyNewer);
+      await fetchNewer([_ads, _onlyNewer]);
+      valueOf(
+        await GeoRepository(db).recordRefusal((
+          namespace: geoNamespaceOf(network.digestOf(builtInGeosite)),
+          engine: VpnEngine.mihomo,
+        )),
+      );
+
+      expect(await markOf(_ads), isTrue);
+      expect(await markOf(_onlyNewer), isFalse);
+      expect(
+        (await connect()).assets!.geositeFiles.single.namespace,
+        carriedNamespace(),
+      );
+
+      await fetchNewer([_ads, _onlyNewer, 'category-ru']);
+
+      expect(await markOf(_onlyNewer), isTrue);
+      expect(await valuesRunning(await connect()), {_ads, _onlyNewer});
     });
 
     test('last known to be the latest before the carried one came out gives '

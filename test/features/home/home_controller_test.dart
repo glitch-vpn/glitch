@@ -269,6 +269,8 @@ class _FakeGeoPipeline implements GeoPipeline {
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
+    Set<String> refused = const {},
+    Future<VpnEngine?> Function()? engine,
   }) async {
     await gate?.future;
     return result;

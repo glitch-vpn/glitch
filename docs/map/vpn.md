@@ -1005,7 +1005,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
     judges the rules by the app's own files again.
 - **Two engines of the app can prepare files at once**, a start from the tile beside the interface, and share nothing but
   the folders and the database. Each has version folders of its own (`GeoFileOwner`: `geo/` and `geo/system_start/`).
-  The rest only the interface writes: the start from the tile reads the fetched files and their rows, and passes over a
+  The rest only the interface writes, but for the engine that refused a file: the start from the tile reads the fetched files and their rows, and passes over a
   damaged one. In the interface one turn at a time (`GeoBlobStore.inTurn`) covers putting a held cut in place until its row
   is recorded, dropping a damaged one, and a sweep from its reading of the groups' addresses to its last delete. A version folder is
   never replaced: a sound one is used, and beside a damaged one the build takes another name. A file replaced
@@ -1040,6 +1040,18 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   `geoRuleIdsWithoutFile` names it for `ruleSupport` (`geoFileMissing`). A build that fails for another reason (a slice that is
   unsound, a store or a disk that refuses) leaves every geo rule out in the same way, and is told:
   `GeoPipeline.buildAssets` never throws, since a throw there would end the session a change of server replaces.
+- **A file the engine does not start over costs a second start, not the connect.** Each engine refuses the whole session over one
+  entry it cannot use, names the file by its namespace (`refusedGeoNamespace`) and takes entries the other refuses: Xray starts over
+  a bad expression, a domain that ends in a dot and an address of three bytes, mihomo over none of them. So the reader before them
+  refuses only what neither decodes (the frame of a message, a text that is not UTF-8), which keeps the held file through such an
+  update, and the engine judges the rest. `HomeController` answers a refusal of a file its start read by the same start without
+  it, whoever asked for the first one, and says nothing of it (`VpnService.geoFileRefusedIn`); with two broken files there are two
+  such starts. `geo_sources.refused_by` keeps the engine that refused the held file, whatever cut of it, until the address serves
+  another one: sessions on that engine go without it, and its rules wait as for a file that is missing. A session on the other
+  engine takes the file and clears the mark. Of the app's own files the carried release serves in the place of a refused renewal.
+  An error of opening or finding the file blames nobody.
+  With the app closed on Android the second start needs the plugin: `sessionOver` destroys the isolate of a system start as soon as
+  its engine has failed, and ends the attempt it may connect in.
 - **A press asks for the files its session lacks** (`HomeController._bringingGeoFiles`: Connect, a pick, a Reconnect, new proxy
   settings), once the core has the session up: also a file whose download failed within the hour, and also where
   background downloads wait for Wi-Fi. A session gets one attempt; what fails again is the scheduler's. Before each file it is

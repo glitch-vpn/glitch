@@ -12,6 +12,7 @@ import 'package:collection/collection.dart' show SetEquality;
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:path/path.dart' as p;
 
 import '../../core/result.dart';
@@ -73,6 +74,13 @@ final class GeoAssets {
 
   /// Whether an earlier session's folder serves this one.
   final bool reused;
+
+  /// The namespace of every file here.
+  Set<String> get namespaces =>
+      [
+        ...geoipFiles,
+        ...geositeFiles,
+      ].map((file) => file.namespace).nonNulls.toSet();
 }
 
 /// Why a sliced pair could not be produced, one case per real cause. A source is
@@ -176,8 +184,9 @@ enum GeoHold {
 /// directory and clears that cache only when the path changes.
 ///
 /// The engine a start from the tile runs in ([GeoFileOwner.systemStart]) only
-/// reads what is fetched and its rows, and writes its version folders alone: the
-/// interface, which can be up beside it, is the one that writes the rest.
+/// reads what is fetched and its rows, and writes its version folders and which
+/// engine refused a file: the interface, which can be up beside it, is the one
+/// that writes the rest.
 class GeoPipeline {
   GeoPipeline({
     required GeoFetcher fetcher,
@@ -481,12 +490,19 @@ class GeoPipeline {
   /// Of a file the app carries, the release that [renewedServes] says is unpacked
   /// beside the pair and cut, with no network and without waiting for a renewal.
   /// One that is damaged gives way to the other.
+  ///
+  /// A file in [refused], the namespaces the start has already failed over, is
+  /// left out as one never fetched, and so is one the session's own engine
+  /// refused in an earlier start. [engine] is asked only where some engine has.
+  /// Null, or no answer, leaves the file out.
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
+    Set<String> refused = const {},
+    Future<VpnEngine?> Function()? engine,
   }) async {
     final duration = Stopwatch()..start();
-    final leftOut = _LeftOut();
+    final leftOut = _LeftOut(refused, engine);
     try {
       // Each pass that ends without an answer has left one more file or half out.
       while (true) {
@@ -749,14 +765,17 @@ class GeoPipeline {
       held: file.codes.intersection(asked),
       packed: (bytes: file.bytes, load: () => _loadAsset(file.asset)),
     );
-    final carriedFailure = leftOut.files[carried.path];
+    final carriedFailure =
+        leftOut.refused.contains(carried.namespace)
+            ? const GeoFileNotPrepared(GeoPreparationFault.installation)
+            : leftOut.files[carried.path];
 
     final row = await _repository.heldVersion(file.url, asked, kind: file.kind);
     if (row case (
       :final source,
       :final held,
       waiting: _,
-    ) when source.sha256 != null) {
+    ) when source.sha256 != null && !await _isRefused(source, leftOut)) {
       final packed = renewedGeoFile(
         await _supportDirectory(),
         file,
@@ -807,6 +826,9 @@ class GeoPipeline {
         return Err(missing ?? GeoSourceNotFetched(version?.source.id));
       }
       final (:source, :held, :waiting) = version;
+      if (await _isRefused(source, leftOut)) {
+        return Err(GeoSourceNotFetched(source.id));
+      }
       final blob = await _bytesOf(source);
       if (blob == null) {
         if (missing != null) return Err(missing);
@@ -827,6 +849,17 @@ class GeoPipeline {
         ),
       );
     }
+  }
+
+  /// Whether the session goes without the held file of [source]. One that only
+  /// another engine refused serves, and its rules read as working again.
+  Future<bool> _isRefused(GeoSource source, _LeftOut leftOut) async {
+    if (leftOut.refused.contains(geoNamespaceOf(source.sha256!))) return true;
+    if (source.refusedBy == null) return false;
+    final engine = await leftOut.engine?.call();
+    if (engine == null || engine == source.refusedBy) return true;
+    await _repository.withdrawRefusal(source);
+    return false;
   }
 
   /// Writes [half] to [destination] and gives its tags, or null once what stood
@@ -1037,6 +1070,12 @@ class GeoPipeline {
 
 /// What the passes of one build go without, and why.
 class _LeftOut {
+  _LeftOut(this.refused, this.engine);
+
+  /// The namespaces of the files the engine has refused this start over.
+  final Set<String> refused;
+  final Future<VpnEngine?> Function()? engine;
+
   /// By [_ResolvedFile.path].
   final Map<String, GeoPipelineFailure> files = {};
   final Map<GeoTagKind, GeoPipelineFailure> halves = {};

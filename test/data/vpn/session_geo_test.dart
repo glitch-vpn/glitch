@@ -11,6 +11,7 @@ import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/session_geo.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../support/fixtures.dart';
 
@@ -25,6 +26,8 @@ class _Pipeline implements GeoPipeline {
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
+    Set<String> refused = const {},
+    Future<VpnEngine?> Function()? engine,
   }) async {
     builds++;
     return _result;

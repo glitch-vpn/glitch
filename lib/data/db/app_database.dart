@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
@@ -80,7 +81,7 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
 
-  static const latestSchemaVersion = 52;
+  static const latestSchemaVersion = 53;
 
   /// SQLite's count of commits made by other connections: it moves for none of
   /// this connection's own.
@@ -731,6 +732,12 @@ class AppDatabase extends _$AppDatabase {
           await _blankSeededGeoAddresses();
           await _forgetGeoFilesAtBuiltInAddresses();
           await transaction(_nameCountrySitesByWhatExists);
+        });
+      }
+      // Before the verdicts below, which read the column.
+      if (from < 53) {
+        await _step('upgrade-to-53', () async {
+          await _addColumnOnce(m, geoSources, geoSources.refusedBy);
         });
       }
       if (from < 52) {

@@ -14,11 +14,13 @@ import 'package:glitch/data/geo/disk_full.dart';
 import 'package:glitch/data/geo/geo_blob_store.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_fetcher.dart';
+import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_transport.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:path/path.dart' as p;
 
 import '../../support/geo_dat_fixtures.dart';
@@ -175,6 +177,62 @@ void main() {
       ..fetchCalled = false;
     return row();
   }
+
+  test('an update no engine reads leaves the held file as it was', () async {
+    final before = await heldRu();
+    transport.body = datOf([
+      recordOf('ru', [
+        [8, 2, 18, 40, 1],
+      ]),
+    ]);
+
+    expect(await fetch(before, wanted: {'ru'}), isA<GeoUnparseable>());
+
+    expect((await row()).sha256, before.sha256);
+    expect((await row()).etag, before.etag);
+  });
+
+  group('a file an engine refused', () {
+    late GeoSource refused;
+
+    setUp(() async {
+      final held = await heldRu();
+      valueOf(
+        await repository.recordRefusal((
+          namespace: geoNamespaceOf(held.sha256!),
+          engine: VpnEngine.mihomo,
+        )),
+      );
+      refused = await row();
+    });
+
+    test('is not downloaded again while the address serves it', () async {
+      await fetch(refused, wanted: {'ru'});
+
+      expect(transport.sentEtag, '"v1"');
+      expect((await row()).refusedBy, VpnEngine.mihomo);
+    });
+
+    test('stays refused when one more rule reads it', () async {
+      transport.body = datOf([
+        record('ru', entries: 2),
+        record('us', entries: 3),
+      ]);
+
+      await fetch(refused, wanted: {'ru', 'us'});
+
+      expect((await row()).sha256, isNot(refused.sha256));
+      expect((await row()).refusedBy, VpnEngine.mihomo);
+    });
+
+    test('is refused no more once the address serves another', () async {
+      transport.body = datOf([record('ru', entries: 5)]);
+
+      await fetch(refused, wanted: {'ru'});
+
+      expect((await row()).refusedBy, isNull);
+    });
+  });
 
   group('a url the transport will not dial', () {
     test(

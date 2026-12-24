@@ -17,6 +17,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/ping_runs.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/geo/geo_file_tags.dart' show GeoFileRefusal;
 import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
 import '../../../data/net/first_fetch.dart';
@@ -282,6 +283,13 @@ class HomeController extends _$HomeController {
   /// when it started a VPN, which none of them reach.
   ProxySettings? _startedProxy;
 
+  /// Makes the last start again without the geo file its engine refuses.
+  void Function(GeoFileRefusal refusal)? _startAgainWithout;
+
+  /// The start under way, for whoever waits for the end of one that was made
+  /// again. Null when there is none.
+  Future<Result<void, ConnectFailure>>? get startUnderway => _startUnderway;
+
   /// The session whose missing geo files a press has asked for.
   SessionRouting? _geoFilesAskedFor;
 
@@ -418,6 +426,10 @@ class HomeController extends _$HomeController {
         unawaited(ref.read(activeConnectionProvider).adoptReported());
       case VpnStatus.disconnecting:
         break;
+    }
+    if (ref.read(vpnServiceProvider).geoFileRefusedIn(update.reason)
+        case final refusal?) {
+      _startAgainWithout?.call(refusal);
     }
   }
 
@@ -1613,8 +1625,51 @@ class HomeController extends _$HomeController {
     ConnectFailure? proxyRefusal,
     ConnectFailure? vpnRefusal,
     ConnectionMode? proxyMode,
+    Set<String> refusedGeoFiles = const {},
   }) async {
     final active = ref.read(activeConnectionProvider);
+
+    // Each time without one file more, so it ends. Where the store does not take
+    // the refusal, only this start goes without the file.
+    Future<Result<void, ConnectFailure>> startWithout(
+      GeoFileRefusal refusal, {
+      required int cancelsAtStart,
+      required bool replaces,
+    }) async {
+      await ref.read(geoRepositoryProvider).recordRefusal(refusal);
+      return _startTunnel(
+        selection,
+        cancelsAtStart: cancelsAtStart,
+        allowElevation: allowElevation,
+        replaces: replaces,
+        disclosed: disclosed,
+        proxyRefusal: proxyRefusal,
+        vpnRefusal: vpnRefusal,
+        proxyMode: proxyMode,
+        refusedGeoFiles: {...refusedGeoFiles, refusal.namespace},
+      );
+    }
+
+    _startAgainWithout = (refusal) {
+      _startAgainWithout = null;
+      final again =
+          _startUnderway = _asOneStart(
+            replaces: false,
+            (cancelsAtStart) => startWithout(
+              refusal,
+              cancelsAtStart: cancelsAtStart,
+              replaces: false,
+            ),
+          );
+      // Whoever asked for the start has had its answer.
+      unawaited(
+        again.then((result) {
+          if (result case Err(:final failure) when ref.mounted) {
+            ref.read(serviceResumeFailureProvider.notifier).tell(failure);
+          }
+        }),
+      );
+    };
     // A throw would otherwise leave the record standing with no status event
     // coming to clear it, and every later delete of that server is refused.
     try {
@@ -1631,8 +1686,16 @@ class HomeController extends _$HomeController {
                 proxyRefusal: proxyRefusal,
                 vpnRefusal: vpnRefusal,
                 proxyMode: proxyMode,
+                refusedGeoFiles: refusedGeoFiles,
               );
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
+      if (result case Err(failure: SwitchFailed(geoFile: final refusal?))) {
+        return startWithout(
+          refusal,
+          cancelsAtStart: cancelsAtStart,
+          replaces: replaces,
+        );
+      }
       switch (result) {
         case Err(failure: VpnConsentMissing()):
         case Err(failure: KillSwitchBlocksProxy() || AlwaysOnRequiresTunnel())
@@ -1698,6 +1761,7 @@ class HomeController extends _$HomeController {
     required ConnectFailure? proxyRefusal,
     required ConnectFailure? vpnRefusal,
     required ConnectionMode? proxyMode,
+    required Set<String> refusedGeoFiles,
   }) async {
     bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
 
@@ -1824,6 +1888,7 @@ class HomeController extends _$HomeController {
         proxyRefusal: proxyRefusal,
         vpnRefusal: vpnRefusal,
         proxyMode: proxyMode,
+        refusedGeoFiles: refusedGeoFiles,
       );
     }
 
@@ -1831,7 +1896,28 @@ class HomeController extends _$HomeController {
 
     final SessionGeo geo;
     final List<RuleGroupWithRules> resolved;
-    switch (await _prepareGeo(ruleGroups, scope)) {
+    final prepared = await _prepareGeo(
+      ruleGroups,
+      scope,
+      refused: refusedGeoFiles,
+      engine: () async {
+        final settled = await ref
+            .read(vpnServiceProvider)
+            .settleEngine(
+              servers: [for (final pooled in pool.servers) pooled.parsed],
+              groups: ruleGroups,
+              scope: scope,
+              preferences: preferences,
+              providers: groups,
+              fingerprint: pool.fingerprint,
+            );
+        return switch (settled) {
+          Ok(:final value) => value.engine,
+          Err() => null,
+        };
+      },
+    );
+    switch (prepared) {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value):
@@ -1871,6 +1957,7 @@ class HomeController extends _$HomeController {
             scope: scope,
             preferences: preferences,
             geoAssetsDir: geo.assets?.directory ?? '',
+            geoNamespaces: geo.assets?.namespaces ?? const {},
             geoRuleIdsWithoutFile: geo.ruleIdsWithoutFile,
             providers: groups,
             allowElevation: allowElevation,
@@ -2002,11 +2089,18 @@ class HomeController extends _$HomeController {
       ConnectFailure
     >
   >
-  _prepareGeo(List<RuleGroupWithRules> groups, ServerScope scope) async {
+  _prepareGeo(
+    List<RuleGroupWithRules> groups,
+    ServerScope scope, {
+    required Set<String> refused,
+    required Future<VpnEngine?> Function() engine,
+  }) async {
     final geo = await prepareSessionGeo(
       pipeline: () => ref.read(geoPipelineProvider),
       groups: groups,
       scope: scope,
+      refused: refused,
+      engine: engine,
     );
     final resolved = geo.resolve();
     final unbuildable = unbuildableRules(resolved);
@@ -2077,6 +2171,7 @@ class HomeController extends _$HomeController {
     void Function(ActiveConnection active) record,
   ) async {
     unawaited(_resume.end());
+    _startAgainWithout = null;
     final starts = _starts;
     final vpn = ref.read(vpnServiceProvider);
     // The start call returns once the core accepts it, so a start the core is
