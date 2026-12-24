@@ -76,7 +76,8 @@
   inactive button, and outline against fill reads with no colour (the person's decision; star_outline in the
   font beside star). OK on ★ swaps outline for fill and back, at once.
 - The provider's geo files still coming, or not here (#1012): K4's note in the dates' place, after the traffic (TV184,
-  TV185). It takes no focus and moves nothing; Update, → from Auto, fetches them again. The rest, the toast and its focus
+  TV185), and in Auto's head or Favourites' after the number of servers, led by the provider's name (TV187, TV188). It takes no
+  focus and moves nothing; Update, → from Auto, fetches them again; Favourites has none, and the provider's own tile does. The rest, the toast and its focus
   (TV186) included: K4 «Geo files of the provider».
 
 ## A list without focus, and the end (B-0565, B-0564; the person's review, 2026-11-24)
