@@ -21,6 +21,7 @@ import '../data/vpn/system_proxy_session.dart';
 import '../data/vpn/vpn_service.dart';
 import '../features/home/application/home_notifier.dart';
 import 'app_container.dart';
+import 'connect_failure_notice.dart';
 import 'notification_disconnect.dart';
 import 'start_with_system.dart';
 
@@ -171,6 +172,7 @@ Future<void> _onVpnSystemStart(
     if (initialized case Ok()) {
       await applyStoredLocale(preferences.localeCode);
     }
+    container.listen(connectFailureNoticeProvider, (_, _) {});
     final hasServer = await anySavedServer(container);
     final vpnConsentMissing =
         initialized is Ok &&

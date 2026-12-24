@@ -59,6 +59,11 @@ that xray judges by its address, and a hop of a chain over UDP on mihomo. That i
 
 Of a server that does not answer nothing is known, and «Reconnecting» stays.
 
+On Android a connect that failed with no interface on the screen, from the tile or with the device, leaves a notification in the tunnel's
+channel (`lib/app/connect_failure_notice.dart`), since the service takes its own away. The native half is in `packages/hand_disconnect`: a headless
+engine has the plugins and none of `MainActivity`'s channels. A session that comes up in any later process or a tap takes it away; none is posted under a disguise. A tap shows Home,
+as does a press on a Windows notice about the connection.
+
 ### Proxy sessions
 
 Home reads the connection preferences for each start and hands them to `VpnService.connect`.
