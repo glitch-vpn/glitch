@@ -229,7 +229,14 @@ nothing deleted. The uninstall removes `glitch://` where the installer wrote it.
 An update over the proprietary layout removes `glitch_vpn.exe`, `libxrayawg.dll` and
 `glitch_vpn_core_plugin.dll`.
 
-A change to the `.iss` is checked by installing it, which needs the person or an elevated session.
+A change to the `.iss` is checked by installing it, and `.github/workflows/installed.yml` does that on GitHub's Windows.
+`integration_test/installed/installed.Tests.ps1` (Pester) asks the shipped app from outside, through `curl`, the registry
+and a packet capture: an update over a connected copy, the service and the app killed, the tunnel's adapter disabled, the
+system proxy given back, an uninstall. `seed.dart` beside it is the copy a person already uses. The workflow runs on a
+pull request that touches the paths it lists, and `release.yml` runs it over the installer of the release, whose draft
+waits for it. It never runs on a PC in use: it cuts the internet and changes the system proxy. Its limits, 20 minutes
+and 8 for the checks, are not raised: a check that does not fit replaces another. Its records are the `installed-records`
+artefact.
 
 ### Commands
 

@@ -16,11 +16,10 @@ wrong is corrected here in the same change as the report.
 
 | Id | Flow | Sections | Domains | Time |
 |---|---|---|---|---|
-| AF-01 | The Windows app, from this commit | tray, reattach | app-ui, platform, vpn, data | 20 min |
 | AF-02 | The Android app on the phone or the emulator | install, connect, reattach, restart, quick-tile, self-update-reconnect | app-ui, platform, vpn | 20 min |
-| AF-05 | The Windows kill switch holds, on a VM | on, crash, service-start, network, app-killed, off, tunnel-lost | platform, vpn | 45 min |
+| AF-05 | The Windows kill switch holds, on a VM | on, network, off, tunnel-lost | platform, vpn | 45 min |
 | AF-09 | Logs through the system's share window | logs-share | app-ui, vpn | 15 min |
-| AF-11 | Windows' proxy setting comes back, on a VM | point, killed, killed-both, power-off, update, uninstall | platform, vpn, release | 90 min |
+| AF-11 | Windows' proxy setting comes back, on a VM | point, power-off | platform, vpn, release | 90 min |
 
 Times are the most a whole flow takes; its own text says what the builds add or save.
 
@@ -38,6 +37,8 @@ CI runs each of these on a pull request that touches the code (`docs/map/release
   its two apps are built.
 - **The engines' tests**, `test/engines`, the app's code over the pinned core with no device, on Linux:
   `docs/map/vpn.md`, *Tests*.
+- **The installed app's checks**, `integration_test/installed`, the shipped Windows app asked from outside, on GitHub's
+  Windows alone, never on a PC in use: `docs/map/release.md`, `installed.yml`.
 - **The Windows runner's own tests and Android's**, with no session: `docs/map/platform.md`, *Tests*.
 
 ## How a flow is laid out
@@ -69,56 +70,6 @@ named ones before walking Setup: one that needs another's work says so.
   into its report. For subscription walks, use the local fake provider (`docs/qa/fake-provider.md`).
 - Leave the machine as found: disconnect what the flow connected, stop what it started, by its id, and
   touch nothing it did not start — the installed Glitch and its service included.
-
-## AF-01 The Windows app, from this commit
-
-- **Domains:** app-ui, platform, vpn, data
-- **Needs:** Windows with the Flutter desktop toolchain; `windows-host`; a server added for testing.
-- **Shell:** PowerShell.
-- **Time:** 20 min cold, 8 warm.
-
-**Setup**
-
-1. Note what already runs and leave it alone: `Get-Process glitch -ErrorAction SilentlyContinue`,
-   `Get-Service GlitchVpnCore -ErrorAction SilentlyContinue`. A debug build runs a core of its own and
-   leaves the installed service as it found it.
-2. `flutter build windows --debug -t tool/qa/main_marionette.dart`; compare the time of
-   `build\windows\x64\runner\Debug\glitch.exe` with the merged commit's.
-3. Start it as the `marionette` skill says. A section that connects needs the app elevated from its
-   start: an administrator shell runs `flutter run` with `--vmservice-out-file` (`marionette`, Windows).
-
-**Ready when** the window appears and the console holds no exception.
-
-**Afterwards:** disconnect if connected; stop the `glitch` process this flow started, by its id.
-
-### AF-01/tray — Close to the tray and quit
-
-Driving the tray from a script (Win32 through `ctypes`): send the app's tray window its callback message to open
-the menu; the menu runs with `TPM_RETURNCMD`, so a `WM_COMMAND` sent to it chooses nothing — pick an item with the
-keyboard (arrows, then Enter). Closing is the main window's `WM_CLOSE`, the same as the header's ×.
-
-1. On a fresh Windows profile, open Settings › General. Minimize to tray on close starts on.
-   Launch at sign-in and Connect on launch follow it, both off. Connect to the test server.
-2. Close the window, check for the Windows notification, then left-click the tray icon. Close a
-   second time and check that the notification does not repeat.
-3. Right-click the tray icon. Check the server status and Disconnect, Show window and Quit Glitch
-   VPN. Disconnect, then reconnect from the menu. Quit from the menu and repeat by turning off
-   Minimize to tray on close and using the window's close button.
-4. With the Windows service running, leave Launch at sign-in off. Turn on Connect on launch,
-   quit and start Glitch again. Check that it connects to the selected server. In the other
-   desktop mode, turn Connect on launch off, quit and start again. Check that it stays off
-   and Glitch stays disconnected. Launch at sign-in stays off throughout.
-
-**Passed when** a close to the tray leaves the connection up, both quit paths end it, and the icon,
-tooltip and actions follow the connection on both light and dark Windows taskbars. Use UC-05 for a
-real Windows sign-in.
-
-### AF-01/reattach — A relaunch over a live tunnel
-
-1. Connect. While connected, stop the app's process by its id; start it again.
-
-**Passed when** the restarted app reads connected, with the same server and external IP, without a
-new connect.
 
 ## AF-02 The Android app on the phone or the emulator
 
@@ -312,29 +263,10 @@ capture's own clock lags by the time the machine was saved.
 **Passed when** the leaks end as the switch turns on and there are none after it; Home reads «Internet blocked by kill
 switch» while not connected; after Connect HTTPS passes with the tunnel's tag and the only address reached is the server's.
 
-### AF-05/crash — The core dies in a session
+### AF-05/service-start — Connect brings back a disabled service
 
-Needs the switch on and Connected, as AF-05/on leaves it; so does every section below.
-
-1. Start the capture, wait five seconds, and inside the machine run `taskkill /f /im glitch_vpn_core_service.exe`.
-2. Watch Home for a minute, pressing nothing. Windows starts the service again after 1 second, after 1 more the second
-   time and after 5 from the third on. Home reads Reconnecting within a second of the death, and the app connects by
-   itself about 1.5 seconds after the service is back.
-
-**Passed when** there are no leaks from the death to the new session; Home stops reading Connected once the session is
-gone, and reads Reconnecting, then Connected, without a press; HTTPS passes again with the tunnel's tag.
-
-### AF-05/service-start — Connect starts a stopped service
-
-Needs the installed app, signed in as an unelevated user, not connected.
-
-1. `sc.exe stop GlitchVpnCore` as an administrator; the service reads `STOPPED`.
-2. In the app, Connect on Home.
-
-**Passed when** no administrator prompt appears and the app is not restarted; Home reads Connecting, then Connected;
-`sc.exe query GlitchVpnCore` reads `RUNNING`.
-
-Stopped and disabled first (`sc.exe config GlitchVpnCore start= disabled`), three checks more:
+Needs the installed app, signed in as an unelevated user, not connected, and the service stopped and disabled
+(`sc.exe config GlitchVpnCore start= disabled`).
 
 1. Connect, and No to Windows' question: Home says «VPN service not running», and nothing asks again by itself.
 2. Connect, and Yes: Home reads Connected; `sc.exe qc GlitchVpnCore` reads `AUTO_START`. The same from the tray's
@@ -343,20 +275,14 @@ Stopped and disabled first (`sc.exe config GlitchVpnCore start= disabled`), thre
 
 ### AF-05/network — The network goes away and comes back
 
+Needs the switch on and Connected, as AF-05/on leaves it; so does AF-05/off.
+
 1. Start the capture. On the host, `Disconnect-VMNetworkAdapter -VMName <machine>`; after 16 seconds,
    `Connect-VMNetworkAdapter -VMName <machine> -SwitchName 'Default Switch'`; wait 25 seconds.
 2. Inside the machine, `ipconfig /release Ethernet`, five seconds, `ipconfig /renew Ethernet`; wait 20 seconds.
 
 **Passed when** there are no leaks; Home reads Reconnecting while the network is gone and Connected after it returns;
 HTTPS passes again within a few seconds with the tunnel's tag and nobody pressing anything.
-
-### AF-05/app-killed — The app's process is ended
-
-1. Start the capture. Inside the machine, `taskkill /f /im glitch.exe`; wait 30 seconds.
-2. Start the app again as Setup does, and look at Home.
-
-**Passed when** there are no leaks; the session ends within about ten seconds of the app; the reopened app reads
-«Not connected» and «Internet blocked by kill switch».
 
 ### AF-05/off — The switch off gives the internet back
 
@@ -418,7 +344,7 @@ Traffic is made from the shell user, which is inside the tunnel: `adb shell curl
 
 - **Domains:** platform, vpn, release
 - **Needs:** the walk machine in Hyper-V (`windows-vm`), never the host: every section changes the proxy setting a
-  person's programs use. The release installer; a server added for testing. killed and power-off are walked on
+  person's programs use. The release installer; a server added for testing. power-off is walked on
   Windows 10 too.
 - **Shell:** PowerShell on the host, and inside the machine as the console user: the setting is each account's own.
 - **Time:** 90 min.
@@ -467,23 +393,6 @@ SignIn, and no `glitch.exe` is left but what the section started. Each section s
 shows it going direct; `Exceptions` reads `localhost;127.0.0.1;<local>`; the setting stays ours
 through the reconnect and the change of server; it comes back at Disconnect, and Edge opens a site with no restart.
 
-### AF-11/killed — The app is killed
-
-1. `Stop-Process -Force -Id <the glitch.exe without the switch>`; read the setting after two seconds.
-
-2. Start the app and connect. In Task Manager › Processes choose the app's row and press End task; read the setting.
-3. The same from Details › End process tree.
-
-**Passed when** it comes back each time and Edge opens a site.
-
-### AF-11/killed-both — The app is killed with its watcher
-
-1. `taskkill /f /im glitch.exe`; read the setting: it is still ours.
-2. Start the app, and do not connect.
-3. Connect, run step 1 again, then sign out and in without starting the app.
-
-**Passed when** it comes back at step 2 before Home is drawn, and at step 3 after the sign-in.
-
 ### AF-11/power-off — The power is cut
 
 1. Ten seconds after connecting, `Stop-VM -TurnOff` on the host. Start the machine and sign in; do not start the app.
@@ -497,26 +406,3 @@ through the reconnect and the change of server; it comes back at Disconnect, and
 **Passed when** at step 1 it comes back within a minute of the sign-in with no window shown; at step 2 the setting is
 ours, and SignIn holds `--restore-system-proxy-at-sign-in` again; at step 3 SignIn holds `--restore-system-proxy` after
 the first sign-in, and it comes back after the second.
-
-### AF-11/update — An update over a connected app
-
-1. Run the installer again with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`.
-2. With the app connected in a second signed-in account's session, run it again from the first.
-3. Connect, `taskkill /f /im glitch.exe`, and run it again.
-4. From `clean`, install the last release without System proxy, start it, and run this installer over it.
-
-**Passed when** at step 1 the app is back, connected, with the setting ours, and Disconnect gives the person's back;
-at step 2 the second account's setting comes back though its app is not started again; at step 3 it comes back once
-Setup has finished, and the app is not started; at step 4 the update ends by itself, with no second window of the old app.
-
-### AF-11/uninstall — An uninstall gives it back
-
-1. Connected, with the watcher killed first so that the uninstaller is the one to do it, uninstall with `/VERYSILENT`.
-2. From `clean` again: pointed in two accounts' sessions, with the watchers alive, uninstall from the first. Read the
-   second account's setting in its own session.
-3. Once more with another client's address set after the app's.
-
-**Passed when** it comes back at step 1 for the uninstalling account and at step 2 for both, each by its own watcher,
-and Edge opens a site in each; at step 3 the other client's address stays. With the second account's watcher killed
-first, its setting stays ours, after a sign-in too, until it starts a portable copy or turns the proxy off by hand:
-that is the documented gap, not a failure.
