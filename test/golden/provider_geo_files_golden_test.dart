@@ -132,6 +132,10 @@ void main() {
   }
 
   // Auto with one provider.
+  // Design golden: SM76 goldens/provider_geo_files_sm76
+  // Design golden: SM77 goldens/provider_geo_files_sm77
+  // Design golden: SM78 goldens/provider_geo_files_sm78
+  // Design golden: SS56 goldens/provider_geo_files_ss56
   for (final (name, mode, size, file, locale) in const [
     ('sm76', ShellMode.mobile, null, _coming, AppLocale.en),
     ('sm77', ShellMode.mobile, playPhone360, _failed, AppLocale.de),
@@ -159,6 +163,12 @@ void main() {
     });
   }
 
+  // Design golden: LM40 goldens/provider_geo_files_lm40
+  // Design golden: LM41 goldens/provider_geo_files_lm41
+  // Design golden: LM42 goldens/provider_geo_files_lm42
+  // Design golden: LM43 goldens/provider_geo_files_lm43
+  // Design golden: LS20 goldens/provider_geo_files_ls20
+  // Design golden: LS21 goldens/provider_geo_files_ls21
   for (final (name, mode, size, file, pooled, locale) in const [
     ('lm40', ShellMode.mobile, null, _coming, true, AppLocale.en),
     ('lm41', ShellMode.mobile, null, _failed, false, AppLocale.en),
@@ -190,6 +200,8 @@ void main() {
     });
   }
 
+  // Design golden: TB50 goldens/provider_geo_files_tb50
+  // Design golden: TB51 goldens/provider_geo_files_tb51
   for (final (name, file, pooled) in const [
     ('tb50', _coming, true),
     ('tb51', _failed, false),
@@ -213,6 +225,8 @@ void main() {
     });
   }
 
+  // Design golden: TV187 goldens/provider_geo_files_tv187
+  // Design golden: TV188 goldens/provider_geo_files_tv188
   for (final (name, file, pooled) in const [
     ('tv187', _coming, true),
     ('tv188', _failed, false),
