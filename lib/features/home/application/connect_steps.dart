@@ -13,18 +13,13 @@ import 'live_node.dart';
 part 'connect_steps.g.dart';
 
 ({ConnectStep step, ({int serverId, int providerId})? subscription})
-serverRecovery(
-  List<ServerGroup> groups, {
-  required bool holdsTraffic,
-  int? refreshedServerId,
-}) {
+serverRecovery(List<ServerGroup> groups, {int? refreshedServerId}) {
   final servers = allServers(groups);
   if (servers.length > 1) {
     return (step: ConnectStep.changeServer, subscription: null);
   }
   if (servers.singleOrNull case final server?
       when server.id != refreshedServerId &&
-          !holdsTraffic &&
           groupIn(
                 groups,
                 ProviderGroupKey(server.providerId),

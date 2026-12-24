@@ -579,7 +579,6 @@ class _WindowsTray {
           cause is FailedConnect && cause.step == ConnectStep.changeServer
               ? serverRecovery(
                 _ref.read(serverGroupsProvider()).value ?? const [],
-                holdsTraffic: holdsTraffic,
                 refreshedServerId:
                     recoveryUpdate?.loading == false
                         ? recoveryUpdate?.serverId

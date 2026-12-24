@@ -9,14 +9,18 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
+import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/kill_switch_step.dart';
 import 'package:glitch/features/home/application/let_through_offer.dart';
+import 'package:glitch/features/home/application/subscription_updates.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -166,6 +170,70 @@ void main() {
   });
 
   group('an update while the kill switch holds', () {
+    test(
+      'one Allow reaches the address just accepted from the provider',
+      () async {
+        const target = 'https://new.example.com:8443/list';
+        final transport = FakeSubscriptionTransport([
+          fetchResponse(200, body: oneServerLink),
+        ]);
+        final container = over(const [], transport: transport);
+        final id = await stored(container);
+        container.listen(subscriptionsProvider, (_, _) {});
+        await container.read(subscriptionsProvider.future);
+        final updates = container.read(subscriptionUpdatesProvider.notifier);
+        final proposal =
+            judgeMove(
+              storedUrl: _url,
+              move: const PendingMove(newUrl: target),
+              source: NamingSource.direct(Uri.parse(_url)),
+            )!;
+        final repository = container.read(subscriptionRepositoryProvider);
+        valueOf(
+          await container
+              .read(refreshSchedulerProvider)
+              .changeAddress(id, () => repository.applyMove(id, proposal)),
+        );
+
+        expect(failureOf(await updates.update(id)), isA<KillSwitchHolding>());
+        final offer = (await readUpdatePastKillSwitch(container, id))!;
+        expect((offer.step as AskToLetThrough).address, 'new.example.com:8443');
+        final result = valueOf(await updates.letThrough(id, offer.leave!));
+        expect(result.fetchFailed, isFalse);
+        final call = transport.calls.single;
+        expect(call.url, Uri.parse(target));
+        expect(call.letThrough!.origins, {FetchOrigin.of(call.url)});
+      },
+    );
+
+    test(
+      'a second Allow during the same update sends no second request',
+      () async {
+        final transport = HeldSubscriptionTransport([
+          fetchResponse(200, body: oneServerLink),
+        ]);
+        final container = over(const [], transport: transport);
+        final id = await stored(container);
+        final updates = container.read(subscriptionUpdatesProvider.notifier);
+        final first = updates.letThrough(id, leave());
+        await transport.entered.future;
+        final second = updates.letThrough(id, leave());
+        transport.release();
+        await Future.wait([first, second]);
+        expect(transport.calls, hasLength(1));
+      },
+    );
+
+    test('a failed Android update never asks about Windows passes', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final container = over(const []);
+      final id = await stored(container);
+      container.listen(subscriptionsProvider, (_, _) {});
+      await container.read(subscriptionsProvider.future);
+      await readUpdatePastKillSwitch(container, id, unanswered: true);
+      expect(container.exists(fetchPassSupportedProvider), isFalse);
+    });
+
     test('goes with a leave alone, and says how it ended', () async {
       final transport = FakeSubscriptionTransport([
         endedBy(const BrokenOff()),

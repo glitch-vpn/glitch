@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/home/application/link_lost.dart';
 
 import 'fake_vpn_service.dart';
@@ -26,7 +27,11 @@ class KillSwitchHold {
   final FakeVpnService vpn;
   final _Phase _phase;
   final killSwitch = FakeWindowsKillSwitch(
-    const WindowsKillSwitchState(on: true, reported: true),
+    const WindowsKillSwitchState(
+      service: WindowsServicePresence.running,
+      on: true,
+      reported: true,
+    ),
   );
 
   set phase(ConnectionPhase phase) => _phase.phase = phase;

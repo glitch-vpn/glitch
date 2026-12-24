@@ -11,6 +11,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/net/fetch_leave.dart';
 import '../../../data/net/no_servers.dart';
 import '../../../data/repositories/repository_failure.dart';
+import '../../../data/repositories/store_failure.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import 'home_notifier.dart';
@@ -163,7 +164,15 @@ Future<UpdatePastKillSwitch?> readUpdatePastKillSwitch(
   int providerId, {
   bool unanswered = false,
 }) async {
-  final subscription = container.read(subscriptionsProvider).value?[providerId];
+  if (defaultTargetPlatform != TargetPlatform.windows) return null;
+  // A move can be committed before the stream has delivered the new host.
+  final SubscriptionWithProvider? subscription;
+  try {
+    final rows = await container.refresh(subscriptionsProvider.future);
+    subscription = rows[providerId];
+  } on StoreFailure {
+    return null;
+  }
   if (subscription == null) return null;
   final holds = container.read(windowsKillSwitchHoldsProvider);
   if (holds || unanswered) {

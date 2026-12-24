@@ -12,15 +12,18 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/features/home/presentation/server_actions.dart';
+import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/features/home/presentation/subscription_details_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -78,13 +81,14 @@ void main() {
     KillSwitchHold? hold,
     Map<int, SubscriptionWithProvider>? subscriptions,
     bool refuses = true,
+    ShellMode mode = ShellMode.desktopAdvanced,
   }) async {
     final controller = _Controller([...answers], refuses: refuses);
     final held = hold ?? KillSwitchHold();
     final rows = subscriptions ?? {1: subscriptionWithProvider()};
     await pumpHome(
       tester,
-      mode: ShellMode.desktopAdvanced,
+      mode: mode,
       root: const HomeShell(animate: false),
       overrides: [
         ...homeOverrides(
@@ -157,6 +161,48 @@ void main() {
     expect(inToast(_letThrough.allow), findsOneWidget);
   }, variant: windows);
 
+  testWidgets('a failed connection to the only server leads to Allow', (
+    tester,
+  ) async {
+    final controller = await pump(
+      tester,
+      mode: ShellMode.desktopSimple,
+      hold: KillSwitchHold(phase: ConnectionPhase.error),
+    );
+    ProviderScope.containerOf(tester.element(find.byType(HomeShell)))
+        .read(standingConnectFailureProvider.notifier)
+        .tell(const NoEngineCarriesGroup());
+    await pumpFrames(tester);
+    await tester.tap(
+      find.widgetWithText(GlitchButton, _t.serverSelection.update),
+    );
+    await pumpFrames(tester);
+    expect(said(tester), held);
+    await press(tester, _letThrough.allow);
+    expect(controller.asked.last.$2!.origins, {own});
+  }, variant: windows);
+
+  testWidgets('the Kill switch button on an update closes Details', (
+    tester,
+  ) async {
+    await pump(tester, hold: KillSwitchHold(supported: false));
+    showSubscriptionDetails(tester.element(find.byType(Overlay).last), 1);
+    await pumpFrames(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SubscriptionDetailsBody),
+        matching: find.bySemanticsLabel(_t.accessibility.update),
+      ),
+    );
+    await pumpFrames(tester);
+    await press(tester, _t.settings.killSwitch.title);
+    expect(find.byType(SubscriptionDetailsBody), findsNothing);
+    expect(
+      find.text(_t.settings.killSwitch.title).hitTestable(),
+      findsOneWidget,
+    );
+  }, variant: windows);
+
   testWidgets('a cut download says so, and Try again asks anew', (
     tester,
   ) async {
@@ -221,11 +267,15 @@ void main() {
   ) async {
     final controller = await pump(
       tester,
+      mode: ShellMode.desktopSimple,
       subscriptions: {
         for (final id in [1, 2]) id: subscriptionWithProvider(providerId: id),
       },
     );
-    await updateAll(tester, controller);
+    showServerSelection(tester.element(find.byType(Overlay).last));
+    await pumpFrames(tester);
+    await tester.tap(find.byTooltip(_t.serverSelection.updateAll).last);
+    await pumpFrames(tester);
     expect(said(tester), '${_words.killSwitch}\n${_words.connectOrTurnOff}');
     await press(tester, _t.settings.killSwitch.title);
     expect(
@@ -233,6 +283,11 @@ void main() {
         tester.element(find.byType(HomeShell)),
       ).read(shellControllerProvider).destination,
       ShellDestination.settings,
+    );
+    expect(find.byType(ProviderChoiceBody), findsNothing);
+    expect(
+      find.text(_t.settings.killSwitch.title).hitTestable(),
+      findsOneWidget,
     );
     expect(controller.asked, isEmpty);
   }, variant: windows);

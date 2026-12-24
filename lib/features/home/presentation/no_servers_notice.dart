@@ -154,6 +154,7 @@ KillSwitchButton? updateButtonPastKillSwitch(
     onOpenSetting:
         () => openKillSwitchSetting(
           ProviderScope.containerOf(context, listen: false),
+          from: ModalRoute.of(context),
         ),
   );
 }

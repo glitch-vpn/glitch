@@ -674,6 +674,10 @@ void main() {
             .tell(const NoEngineCarriesGroup());
         await pumpEventQueue();
         expect(trayUpdates.last['stepLabel'], words.serverSelection.update);
+        vpn.reportBlock(on: true);
+        await pumpEventQueue();
+        expect(trayUpdates.last['killSwitchHolds'], words.home.killSwitchHolds);
+        expect(trayUpdates.last['stepLabel'], words.serverSelection.update);
         onScreen = false;
         network.leave();
         await pumpEventQueue();

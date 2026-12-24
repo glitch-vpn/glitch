@@ -237,12 +237,14 @@ Future<bool> refreshProvider(
 class _UpdateReport {
   _UpdateReport.of(BuildContext context)
     : _container = ProviderScope.containerOf(context, listen: false),
+      _route = ModalRoute.of(context),
       _translations = context.t,
       _icons = context.tokens.icons,
       _toasts = GlitchToastMessenger.maybeOf(context),
       _report = repositoryFailureReporter(context);
 
   final ProviderContainer _container;
+  final ModalRoute<Object?>? _route;
   final Translations _translations;
   final AppIcons _icons;
   final GlitchToastMessenger? _toasts;
@@ -342,7 +344,7 @@ class _UpdateReport {
         updateAgain(leave: offered ? heldUpdate.leave : null);
       },
       onTryAgain: updateAgain,
-      onOpenSetting: () => openKillSwitchSetting(_container),
+      onOpenSetting: () => openKillSwitchSetting(_container, from: _route),
     );
     _toasts?.dismissTopic(_killSwitchTopic);
     _toasts?.show(

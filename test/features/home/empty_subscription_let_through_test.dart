@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
@@ -20,6 +20,7 @@ import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/features/settings/application/settings_section.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -285,6 +286,31 @@ void main() {
     expect(controller.leaves.single!.isCancelled, isTrue);
     answer.complete(_endedBy(const BrokenOff()));
   }, variant: windows);
+
+  testWidgets(
+    'the empty provider closes its panel for the Kill switch row',
+    (tester) async {
+      await pumpEmptySubscriptionHome(
+        tester,
+        store: NoServersStore(emptySubscription(null)),
+        groups: [workingProvider(), spellbox()],
+        mode: ShellMode.desktopSimple,
+        hold: KillSwitchHold(supported: false),
+      );
+      unawaited(showServerSelection(tester.element(find.byType(Overlay).last)));
+      await pumpFrames(tester);
+      await tester.tap(find.text(emptyHost));
+      await pumpFrames(tester);
+      await tester.tap(setting);
+      await pumpFrames(tester);
+      expect(find.byType(ServerChoiceBody), findsNothing);
+      expect(
+        find.text(_t.settings.killSwitch.title).hitTestable(),
+        findsOneWidget,
+      );
+    },
+    variant: windows,
+  );
 
   for (final (name, hold, host) in [
     ('a core without passes', KillSwitchHold(supported: false), emptyHost),

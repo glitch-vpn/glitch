@@ -509,6 +509,7 @@ void main() {
     AddConfigFlow newFlow({
       IncomingConfig? incoming,
       bool savedBefore = false,
+      Future<Result<void, RepositoryFailure>> Function(int)? deleteSubscription,
       PastedLinkReader? readLink,
     }) {
       Future<Result<FirstFetch, RepositoryFailure>> answer() async {
@@ -540,7 +541,8 @@ void main() {
           replaced.add((providerId, url));
           return answer();
         },
-        deleteSubscription: (_) async => fail('nothing is deleted'),
+        deleteSubscription:
+            deleteSubscription ?? (_) async => fail('nothing is deleted'),
         addConfigs: (_, {wireguardConfigName}) async => fail('no config'),
         readLink: readLink ?? (text) async => ImportedSubscription(text.trim()),
         incoming: incoming,
@@ -1075,6 +1077,52 @@ void main() {
         expect(flow.letThroughEnd, isNull);
         expect(flow.noServers, same(none));
       });
+
+      test(
+        'another link ends the allowed try of a stored subscription',
+        () async {
+          final flow = await failedFlow(savedBefore: true);
+          answers = [const Err(KillSwitchHolding())];
+          await flow.tryAgain();
+          held = Completer<void>();
+          final download = flow.letThrough();
+          await pumpEventQueue();
+          final leave = leaves.last!;
+
+          final taken = flow.confirmIncoming(
+            const IncomingSubscription(url: other, maskedAddress: 'sub'),
+            replacing: false,
+          );
+          held!.complete();
+          await download;
+          expect(taken, isTrue);
+          expect(leave.isCancelled, isTrue);
+          expect(flow.input.text, other);
+        },
+      );
+
+      test(
+        'Stop cancels even when deletion fails and the panel stays open',
+        () async {
+          final flow = newFlow(
+            deleteSubscription: (id) async => Err(ProviderMissing(id)),
+          );
+          answers = [const Err(KillSwitchHolding())];
+          flow.input.text = link;
+          await pumpEventQueue();
+          await flow.submit();
+          held = Completer<void>();
+          final download = flow.letThrough();
+          await pumpEventQueue();
+          expect(
+            await flow.stopFetching(),
+            isA<Err<void, RepositoryFailure>>(),
+          );
+          expect(leaves.last!.isCancelled, isTrue);
+          held!.complete();
+          await download;
+        },
+      );
 
       test('ends when the container closes over it', () async {
         final flow = newFlow();

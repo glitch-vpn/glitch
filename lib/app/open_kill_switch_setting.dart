@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/data_providers.dart';
@@ -15,7 +16,11 @@ import 'shell/shell_destination.dart';
 /// Opens Settings on Connection and moves the keyboard onto the kill switch's
 /// row. The ring is the one the keyboard draws, and it stays while the focus
 /// does. The first run ends with it, since Settings stands behind it.
-void openKillSwitchSetting(ProviderContainer container) {
+void openKillSwitchSetting(
+  ProviderContainer container, {
+  ModalRoute<Object?>? from,
+}) {
+  if (from is PopupRoute<Object?> && from.isCurrent) from.navigator!.pop();
   if (container.read(firstRunDoneProvider) == false) {
     unawaited(container.read(settingsRepositoryProvider).markFirstRunDone());
   }
