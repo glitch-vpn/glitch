@@ -78,6 +78,8 @@ A provider is a source of servers, and every server came from one:
 1. **A subscription URL** answering a base64 or plain list of links. Its `subscription-userinfo`
    header becomes the provider card's limit and expiry — the de-facto standard of Marzban,
    Remnawave, 3x-ui and v2rayNG.
+   A header whose bytes are UTF-8 reads as that text, any other as Latin-1
+   (`subscription_client.dart`), and `base64:` is decoded after that.
 2. **A Clash or mihomo YAML** subscription.
 3. **Single links** — `vless://`, `vmess://` (v2rayN's base64 JSON and the URI form), `ss://`,
    `hysteria2://`, `tuic://`, `anytls://`, `awg://`, `wireguard://` / `wg://` (v2rayNG, v2rayN and
