@@ -212,6 +212,7 @@ Future<bool> refreshProvider(
   WidgetRef ref,
   int providerId, {
   bool toastsFetchFailure = true,
+  VoidCallback? onUpdated,
 }) async {
   final controller = ref.read(homeControllerProvider.notifier);
   final translations = context.t;
@@ -247,6 +248,7 @@ Future<bool> refreshProvider(
       ].take(GlitchToast.maxLines).join('\n'),
     );
   }
+  if (result case Ok(:final value) when !value.fetchFailed) onUpdated?.call();
   return switch (result) {
     Ok(:final value) => value.fetchFailed,
     Err() => false,

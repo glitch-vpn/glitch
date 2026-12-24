@@ -61,21 +61,50 @@ CauseAction? connectCauseAction(
 }) {
   var step = cause.step;
   if (step == null || context.shellMode.isTelevision) return null;
-  int? providerId;
+  ({int serverId, int providerId})? subscription;
+  var loading = false;
   if (step == ConnectStep.changeServer) {
     final read = watch ? ref.watch : ref.read;
+    final update = read(serverRecoveryUpdateProvider);
     final recovery = serverRecovery(
       read(serverGroupsProvider()).value ?? const [],
       holdsTraffic: read(windowsKillSwitchHoldsProvider),
+      refreshedServerId: update?.loading == false ? update?.serverId : null,
     );
     step = recovery.step;
-    providerId = recovery.providerId;
+    subscription = recovery.subscription;
+    if (subscription case (:final providerId, :final serverId)) {
+      loading =
+          (update?.loading == true && update?.serverId == serverId) ||
+          read(
+            homeControllerProvider.select(
+              (home) => home.refreshing.contains(providerId),
+            ),
+          );
+    }
   }
   final VoidCallback? onPressed = switch (step) {
     ConnectStep.changeServer =>
       serversOnPage ? null : () => unawaited(showServerSelection(context)),
-    ConnectStep.updateSubscription =>
-      () => unawaited(refreshProvider(context, ref, providerId!)),
+    ConnectStep.updateSubscription => () {
+      final (:providerId, :serverId) = subscription!;
+      if (ref.read(homeControllerProvider).refreshing.contains(providerId)) {
+        return;
+      }
+      unawaited(
+        ref
+            .read(serverRecoveryUpdateProvider.notifier)
+            .refresh(
+              serverId,
+              (onUpdated) => refreshProvider(
+                context,
+                ref,
+                providerId,
+                onUpdated: onUpdated,
+              ),
+            ),
+      );
+    },
     ConnectStep.addConfiguration =>
       () => unawaited(showAddConfig(context, ref)),
     ConnectStep.vpnSettings =>
@@ -95,7 +124,11 @@ CauseAction? connectCauseAction(
   };
   return onPressed == null
       ? null
-      : CauseAction(label: step.localized(context.t), onPressed: onPressed);
+      : CauseAction(
+        label: step.localized(context.t),
+        onPressed: onPressed,
+        loading: loading,
+      );
 }
 
 Future<void> _connectIn(

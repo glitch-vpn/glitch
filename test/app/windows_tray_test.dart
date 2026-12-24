@@ -682,6 +682,12 @@ void main() {
         await pumpEventQueue();
         expect(trayUpdates.last['stepLabel'], words.serverSelection.update);
         expect(trayNotices, isEmpty);
+
+        await container
+            .read(serverRecoveryUpdateProvider.notifier)
+            .refresh(11, (onUpdated) async => onUpdated());
+        await pumpEventQueue();
+        expect(trayUpdates.last['stepLabel'], words.home.empty.action);
       },
     );
 
