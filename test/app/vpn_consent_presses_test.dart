@@ -203,30 +203,14 @@ void main() {
     await pumpFrames(tester);
   }
 
-  /// Riverpod asserts, in debug alone, when the route over Home closes on
-  /// providers that changed behind it (`_updateTickerMode`): that one error is
-  /// left out here, and every other still fails the test.
   Future<void> answer(WidgetTester tester, String label) async {
-    final report = FlutterError.onError;
-    FlutterError.onError = (details) {
-      final fromRiverpod =
-          details.exceptionAsString().contains('called during build') &&
-          '${details.stack}'.contains(
-            'ConsumerStatefulElement._updateTickerMode',
-          );
-      if (!fromRiverpod) report?.call(details);
-    };
-    try {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(GlitchButton),
-          matching: find.text(label),
-        ),
-      );
-      await pumpFrames(tester);
-    } finally {
-      FlutterError.onError = report;
-    }
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlitchButton),
+        matching: find.text(label),
+      ),
+    );
+    await pumpFrames(tester);
   }
 
   Future<void> disconnect(WidgetTester tester) async {
