@@ -105,6 +105,38 @@ void main() {
     expect((await repository.read()).backgroundWifiOnly, isTrue);
   });
 
+  group('the autostart switches', () {
+    test('Start automatically turns Connect on launch on', () async {
+      await repository.setStartWithSystem(true);
+
+      final preferences = await repository.read();
+      expect(preferences.startWithSystem, isTrue);
+      expect(preferences.connectOnLaunch, isTrue);
+    });
+
+    test('turning Start automatically off keeps Connect on launch', () async {
+      await repository.setStartWithSystem(true);
+      await repository.setStartWithSystem(false);
+
+      expect((await repository.read()).connectOnLaunch, isTrue);
+    });
+
+    test('Connect on launch off turns Start automatically off', () async {
+      await repository.setStartWithSystem(true);
+      await repository.setConnectOnLaunch(false);
+
+      final preferences = await repository.read();
+      expect(preferences.startWithSystem, isFalse);
+      expect(preferences.connectOnLaunch, isFalse);
+    });
+
+    test('Connect on launch on leaves Start automatically alone', () async {
+      await repository.setConnectOnLaunch(true);
+
+      expect((await repository.read()).startWithSystem, isFalse);
+    });
+  });
+
   group('the probe address', () {
     test('is the default until chosen', () async {
       final preferences = await repository.read();
