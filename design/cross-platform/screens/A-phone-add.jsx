@@ -1,7 +1,6 @@
-// Area: add | AM0–AM7, AM15, AM18, AM35 · Adding a config on the phone: the empty home, then the stepper's steps (K7) in the F6 sheet
+// Area: add | AM0–AM7, AM35 · Adding a config on the phone: the empty home, then the stepper's steps (K7) in the F6 sheet
 // without ×, capped at 675 — 80 % of the 844 screen, not of the box under the status bar. AM7 is step 2.2 being
-// closed: the F13 exit dialog over the container. AM15 is step 3.1, the first fetch failed; AM18 is step 3.1 being
-// closed. The titles and the exit's work are system/add-shared.jsx's.
+// closed: the F13 exit dialog over the container. The titles are system/add-shared.jsx's; step 3.1 is A-no-servers.jsx's.
 
 function MobileStep({ step, closing = false }) {
   return (
@@ -11,7 +10,7 @@ function MobileStep({ step, closing = false }) {
           <AddConfigStepper step={step} width="100%" />
         </Sheet>
       }
-      dialog={closing ? <ExitDialog work={exitWorkFor(step)} /> : null}
+      dialog={closing ? <ExitDialog /> : null}
     />
   );
 }
@@ -38,7 +37,5 @@ Object.assign(XP.screens, {
   AM5: () => <MobileStep step="3" />,
   AM6: () => <MobileStep step="4" />,
   AM7: () => <MobileStep step="2.2" closing />,
-  AM15: () => <MobileStep step="3.1" />,
-  AM18: () => <MobileStep step="3.1" closing />,
   AM35: () => <TypingOnSmallPhone />,
 });

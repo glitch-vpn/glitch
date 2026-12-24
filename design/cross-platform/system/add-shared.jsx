@@ -10,7 +10,6 @@ const DETAILS_TITLE = 'Subscription details';
 const IMPORT_TITLE = 'Import routing profile';
 
 const titleFor = (step) => (step === '4' ? ADDED_TITLE : ADD_TITLE);
-const exitWorkFor = (step) => (step === '3.1' ? 'failed' : 'checked');
 
 const CELL_LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
 
@@ -335,7 +334,6 @@ const LINKED_FIELD = masked(LINKED.subscription.host);
 
 Object.assign(window, {
   titleFor,
-  exitWorkFor,
   ADD_TITLE,
   ADDED_TITLE,
   DETAILS_TITLE,
