@@ -43,6 +43,11 @@ typedef AmneziaTunnel = ({String config, String? name});
 ) {
   final export = _readObject(text);
   final containers = export['containers'];
+  if (export.containsKey('hostName') &&
+      export.containsKey('userName') &&
+      export.containsKey('password')) {
+    return (tunnels: const [], failures: [FullAccessAmneziaKey(entry)]);
+  }
   // Telegram and Amnezia Gateway keys must be redeemed by their own client.
   if (const {1, 2}.contains(export['config_version']) ||
       export.containsKey('api_config') ||

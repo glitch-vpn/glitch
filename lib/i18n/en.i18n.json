@@ -258,6 +258,7 @@
     }
   },
   "configImport": {
+    "fullAccessAmneziaKey": "AmneziaVPN key with full access",
     "unsupportedScheme": "Unsupported scheme \"$scheme\"",
     "notAConfigLink": "Not a config link",
     "malformedLink": "This link could not be read",

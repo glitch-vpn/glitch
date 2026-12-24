@@ -353,6 +353,7 @@ class _Translations$configImport$zh extends Translations$configImport$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get fullAccessAmneziaKey => '具有完全访问权限的 AmneziaVPN 密钥';
 	@override String unsupportedScheme({required Object scheme}) => '不支持的协议“${scheme}”';
 	@override String get notAConfigLink => '这不是配置链接';
 	@override String get malformedLink => '无法解析该链接';
@@ -2821,6 +2822,7 @@ extension on TranslationsZh {
 			'editConfig.discard.title' => '放弃更改？',
 			'editConfig.discard.body' => '服务器将保留原有配置。',
 			'editConfig.discard.verb' => '放弃',
+			'configImport.fullAccessAmneziaKey' => '具有完全访问权限的 AmneziaVPN 密钥',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '不支持的协议“${scheme}”',
 			'configImport.notAConfigLink' => '这不是配置链接',
 			'configImport.malformedLink' => '无法解析该链接',
@@ -3141,9 +3143,9 @@ extension on TranslationsZh {
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://',
 			'settings.disableIpv6.title' => '禁用 IPv6',
-			'settings.disableIpv6.description' => '防止 IPv6 泄露',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableIpv6.description' => '防止 IPv6 泄露',
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 无法使用',
 			'settings.tlsFingerprint.title' => 'TLS 指纹',

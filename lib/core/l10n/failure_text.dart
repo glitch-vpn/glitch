@@ -55,6 +55,7 @@ extension ParseFailureText on ParseFailure {
     UnsupportedScheme(:final scheme) => t.configImport.unsupportedScheme(
       scheme: scheme,
     ),
+    FullAccessAmneziaKey() => t.configImport.fullAccessAmneziaKey,
     UnsupportedServer() => t.subscription.noServers.unsupportedFormat,
     MalformedLink() => t.configImport.malformedLink,
     MissingEndpoint() => t.configImport.missingEndpoint,
@@ -65,7 +66,9 @@ List<String> configRejectionLines(
   List<ParseFailure> rejected,
   Translations t,
 ) => [
-  if (rejected.isNotEmpty) t.addConfig.rejected(count: rejected.length),
+  if (rejected.isNotEmpty &&
+      (rejected.length != 1 || rejected.single is! FullAccessAmneziaKey))
+    t.addConfig.rejected(count: rejected.length),
   if (rejected.whereType<UnsupportedServer>().firstOrNull case final failure?)
     failure.localized(t),
 ];

@@ -255,6 +255,7 @@
     }
   },
   "configImport": {
+    "fullAccessAmneziaKey": "Tam erişimli AmneziaVPN anahtarı",
     "unsupportedScheme": "“$scheme” şeması desteklenmiyor",
     "notAConfigLink": "Bu bir yapılandırma bağlantısı değil",
     "malformedLink": "Bağlantı okunamadı",

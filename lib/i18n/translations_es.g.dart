@@ -355,6 +355,7 @@ class _Translations$configImport$es extends Translations$configImport$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
+	@override String get fullAccessAmneziaKey => 'Clave de AmneziaVPN con acceso completo';
 	@override String unsupportedScheme({required Object scheme}) => 'Esquema «${scheme}» no admitido';
 	@override String get notAConfigLink => 'Esto no es un enlace de configuración';
 	@override String get malformedLink => 'No se pudo leer el enlace';
@@ -2841,6 +2842,7 @@ extension on TranslationsEs {
 			'editConfig.discard.title' => '¿Descartar los cambios?',
 			'editConfig.discard.body' => 'El servidor conserva su configuración.',
 			'editConfig.discard.verb' => 'Descartar',
+			'configImport.fullAccessAmneziaKey' => 'Clave de AmneziaVPN con acceso completo',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Esquema «${scheme}» no admitido',
 			'configImport.notAConfigLink' => 'Esto no es un enlace de configuración',
 			'configImport.malformedLink' => 'No se pudo leer el enlace',
@@ -3161,9 +3163,9 @@ extension on TranslationsEs {
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'Desactivar IPv6',
-			'settings.disableIpv6.description' => 'Evita fugas de IPv6',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableIpv6.description' => 'Evita fugas de IPv6',
 			'settings.disableUdp.title' => 'Desactivar UDP',
 			'settings.disableUdp.warning' => 'QUIC, DoH y WebRTC dejan de funcionar',
 			'settings.tlsFingerprint.title' => 'Huella TLS',
