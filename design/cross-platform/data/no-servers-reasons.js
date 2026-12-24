@@ -18,7 +18,7 @@ const NO_SERVERS = {
   refused: { title: "The provider didn't accept this link", body: 'Ask the provider for a new one', action: 'paste', detail: 'Not found (404)' },
   empty: { title: 'No servers in the subscription', body: 'Ask the provider why its list is empty', action: 'support' },
   unreadable: { title: "Glitch can't read these servers", body: 'Ask the provider for a Clash or Xray link', action: 'support' },
-  killSwitch: { title: 'Kill switch blocks the download', body: 'Turn it off for the download, it comes back on by itself', action: 'pause', note: 'Until then apps go online without the VPN' },
+  killSwitch: { title: 'Download blocked by Kill switch' },
 };
 
 const NO_SERVERS_ACTION = {
@@ -27,10 +27,9 @@ const NO_SERVERS_ACTION = {
   renew: 'Renew',
   support: 'Support',
   paste: 'Paste new link',
-  pause: 'Turn off and load',
 };
 
-const NO_SERVERS_ICON = { update: 'reset', account: 'account_circle', renew: 'account_circle', support: 'help_center', paste: 'content_paste', pause: 'arrow_downward' };
+const NO_SERVERS_ICON = { update: 'reset', account: 'account_circle', renew: 'account_circle', support: 'help_center', paste: 'content_paste' };
 
 const LOADING_SERVERS = 'Loading servers…';
 // The app's own next try stands beside the last one; with no network, or while the kill switch holds, there is no time to name.

@@ -41,21 +41,20 @@ function ProviderSaid({ text = PROVIDER_SAID, support, words = 'From the provide
 // again), Delete on the TV, whose head has no ⋮; null for none.
 // words: the actions in another language than the pages'. The body keeps its line
 // while loading, so nothing moves.
-function WaitingState({ reason = NO_SERVERS.offline, layout = 'desktop', message, support, loading = false, focus = false, second = ['update', 'pause'].includes(reason.action) ? null : NO_SERVERS_ACTION.update, words = {} }) {
+function WaitingState({ reason = NO_SERVERS.offline, layout = 'desktop', message, support, loading = false, focus = false, second = reason.action && reason.action !== 'update' ? NO_SERVERS_ACTION.update : null, words = {} }) {
   const mobile = layout === 'mobile';
   const label = words[reason.action] || NO_SERVERS_ACTION[reason.action];
-  const primary = <BtnPrimary label={label} block={mobile} state={loading ? 'loading' : focus ? 'focus' : 'calm'} style={mobile ? undefined : { minWidth: 120 }} />;
+  const primary = label && <BtnPrimary label={label} block={mobile} state={loading ? 'loading' : focus ? 'focus' : 'calm'} style={mobile ? undefined : { minWidth: 120 }} />;
   const other = second && !loading && <BtnSecondary label={second} block={mobile} style={mobile ? undefined : { minWidth: 88 }} />;
   return (
     <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: layout === 'advanced' ? 'var(--spacing-md)' : 'var(--spacing-lg)', width: mobile ? 300 : 340, maxWidth: '100%' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-sm)', width: '100%', color: 'var(--strong-muted)', textAlign: 'center' }}>
         <span style={{ ...T.headline, color: 'var(--fg)', textWrap: 'balance', overflowWrap: 'anywhere' }}>{loading ? LOADING_SERVERS : reason.title}</span>
-        {message && !loading ? <ProviderSaid text={message} support={support} /> : <span style={{ ...T.body, textWrap: 'balance', visibility: loading ? 'hidden' : undefined }}>{reason.body}</span>}
-        {reason.note && !loading && <span style={{ ...T.bodyS, color: 'var(--warning-fg)', textWrap: 'balance' }}>{reason.note}</span>}
+        {message && !loading ? <ProviderSaid text={message} support={support} /> : reason.body && <span style={{ ...T.body, textWrap: 'balance', visibility: loading ? 'hidden' : undefined }}>{reason.body}</span>}
       </div>
-      <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', justifyContent: 'center', gap: 'var(--spacing-sm)', width: mobile ? '100%' : undefined }}>
+      {(primary || other) && <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', justifyContent: 'center', gap: 'var(--spacing-sm)', width: mobile ? '100%' : undefined }}>
         {mobile ? <>{primary}{other}</> : <>{other}{primary}</>}
-      </div>
+      </div>}
     </div>
   );
 }
