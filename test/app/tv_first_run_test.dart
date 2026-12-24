@@ -237,6 +237,27 @@ void main() {
   );
 
   testWidgets(
+    'a link of a subscription saved before is not called an added one',
+    (tester) => underAndroid(() async {
+      final tv = await _pumpTv(tester);
+
+      await sendFromPhone(tester, tv.receiver, tvAddedLink);
+      await _ok(tester);
+      landFirstFetch(
+        added: const AddedSubscription(
+          providerId: 5,
+          name: _name,
+          serverCount: 1,
+        ),
+      );
+      await settleTv(tester);
+
+      expect(find.text(_t.subscriptionDetails.title), findsOneWidget);
+      expect(find.text(_t.addConfig.addedTitle), findsNothing);
+    }),
+  );
+
+  testWidgets(
     'a subscription typed on the TV ends it the same way',
     (tester) => underAndroid(() async {
       final tv = await _pumpTv(tester);

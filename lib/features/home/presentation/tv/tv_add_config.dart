@@ -458,6 +458,7 @@ class _TvAddConfigReadStepState extends ConsumerState<_TvAddConfigReadStep> {
                     key: const ValueKey('added'),
                     backLabel: wayBack,
                     added: flow.added!,
+                    isNew: flow.addedIsNew,
                     onDone: actions.close,
                   ),
                   AddConfigStep.linkConfirm => TvScreen(
@@ -575,23 +576,29 @@ Widget _bandAction(
       ),
 );
 
-/// TV84: what a subscription just added brought, with Done in the band.
+/// TV84: what a subscription brought, with Done in the band. One that was saved
+/// before is not [isNew].
 class _TvSubscriptionAdded extends StatelessWidget {
   const _TvSubscriptionAdded({
     required this.backLabel,
     required this.added,
     required this.onDone,
+    this.isNew = true,
     super.key,
   });
 
   final String backLabel;
   final AddedSubscription added;
+  final bool isNew;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) => TvScreen(
     backLabel: backLabel,
-    title: context.t.addConfig.addedTitle,
+    title:
+        isNew
+            ? context.t.addConfig.addedTitle
+            : context.t.subscriptionDetails.title,
     main: false,
     actions: [
       _bandAction(
