@@ -14,6 +14,8 @@ import 'package:glitch/app/quick_actions.dart';
 import 'package:glitch/app/windows_tray.dart';
 import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/app/shell/shell_controller.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
@@ -844,8 +846,9 @@ void main() {
           'error',
         ]);
         expect(trayNotices.single, {
-          'title': words.tray.status.failed,
-          'body': words.connectFailure.systemProxyRefused,
+          'title': words.connectFailure.systemProxyRefused,
+          'body': words.tray.status.failed,
+          'connects': false,
         });
       });
 
@@ -989,8 +992,8 @@ void main() {
         expect(trayNotices, [
           if (!onScreen)
             {
-              'title': words.tray.status.failed,
-              'body': lost,
+              'title': lost,
+              'body': words.tray.status.failed,
               'connects': false,
             },
         ]);
@@ -1037,6 +1040,30 @@ void main() {
         expect(trayUpdates.last['step'], isNull);
       },
     );
+
+    test('a press on a notice about the connection shows Home', () async {
+      final container = await start(appOnScreen: () => false);
+      container.listen(shellControllerProvider, (_, _) {});
+      final shell = container.read(shellControllerProvider.notifier);
+      ShellDestination page() =>
+          container.read(shellControllerProvider).destination;
+
+      await trayAction('windowClose');
+      await pumpEventQueue();
+      expect(trayNotices, hasLength(1));
+      shell.select(ShellDestination.settings);
+      await trayAction('noticeOpened');
+      expect(page(), ShellDestination.settings);
+
+      container.read(_phaseProvider.notifier).report(ConnectionPhase.error);
+      container
+          .read(standingConnectFailureProvider.notifier)
+          .tell(const TunnelSetupFailed());
+      await pumpEventQueue();
+      expect(trayNotices, hasLength(2));
+      await trayAction('noticeOpened');
+      expect(page(), ShellDestination.home);
+    });
 
     test('connect does nothing without servers', () async {
       await start(hasServers: false);

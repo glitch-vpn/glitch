@@ -24,6 +24,8 @@ import '../features/home/application/live_node.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
 import 'quick_actions.dart';
+import 'shell/shell_controller.dart';
+import 'shell/shell_destination.dart';
 import 'windows_tray_settings.dart';
 
 part 'windows_tray.g.dart';
@@ -318,7 +320,11 @@ class _WindowsTray {
             )).firstCloseNotified,
     show: () {
       final words = t.tray.firstClose;
-      return _showNotice(title: words.title, body: words.body);
+      return _showNotice(
+        title: words.title,
+        body: words.body,
+        aboutConnection: false,
+      );
     },
     markNotified:
         () => windowsTrayChannel.invokeMethod<void>(
@@ -330,19 +336,26 @@ class _WindowsTray {
   var _windowsWasPointed = false;
   var _proxyWasLost = false;
 
+  /// Whether a press on the latest notice leads to Home. Any other brings the
+  /// window back as it was.
+  var _noticeAboutConnection = false;
+
   /// With [connects] a press on the notice connects instead of opening the
   /// window.
   Future<bool> _showNotice({
     required String title,
     required String body,
+    bool aboutConnection = true,
     bool connects = false,
-  }) async =>
-      await windowsTrayChannel.invokeMethod<bool>('showNotice', {
-        'title': title,
-        'body': body,
-        'connects': connects,
-      }) ??
-      false;
+  }) async {
+    _noticeAboutConnection = aboutConnection;
+    return await windowsTrayChannel.invokeMethod<bool>('showNotice', {
+          'title': title,
+          'body': body,
+          'connects': connects,
+        }) ??
+        false;
+  }
 
   /// A sign-in that does not connect leaves the kill switch blocking the
   /// internet with no window to say why. The launch is one per sign-in, so is
@@ -389,17 +402,20 @@ class _WindowsTray {
   }
 
   /// A window out of sight shows nobody that a session ended unasked.
-  void _noticeUnseenEnd(String body) {
+  void _noticeUnseenEnd(String body, {String? title}) {
     if (_ref.read(appOnScreenProvider)()) return;
     unawaited(
-      _reportErrors(() => _showNotice(title: t.tray.status.failed, body: body)),
+      _reportErrors(
+        () => _showNotice(title: title ?? t.tray.status.failed, body: body),
+      ),
     );
   }
 
   /// Once the phase has told whether a System proxy session went with it, which
   /// has a notice of its own.
   void _noticeUnseenFailure(FailedConnect cause) => scheduleMicrotask(() {
-    if (_ref.mounted && !_proxyWasLost) _noticeUnseenEnd(cause.localized(t));
+    if (!_ref.mounted || _proxyWasLost) return;
+    _noticeUnseenEnd(t.tray.status.failed, title: cause.localized(t));
   });
 
   /// A System proxy session that ends unasked sends every program direct at
@@ -468,6 +484,12 @@ class _WindowsTray {
           await _reportErrors(_disconnect);
         case 'noticeConnect':
           await _reportErrors(_connectFromNotice);
+        case 'noticeOpened':
+          if (_noticeAboutConnection) {
+            _ref
+                .read(shellControllerProvider.notifier)
+                .select(ShellDestination.home);
+          }
         case 'step':
           // The menu was drawn for the failure of when it was opened.
           if (call.arguments == _lastMenu?.step?.name) {
