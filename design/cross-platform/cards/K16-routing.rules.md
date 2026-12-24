@@ -109,7 +109,8 @@ there yet. It comes in a second, in half a minute, or not at all.
 - Leaving and coming back — the download is the app's, not the screen's: the row shows where it stands. The toast comes over
   whatever screen is open. With the app in the background it waits, as every toast does (F8).
 - Not connected — the same lines. A Disconnect ends the wait and the toast. A connection that began without a rule's file,
-  the person's own or a provider's (K4), gets the toast once the file is there, with no press.
+  the person's own or a provider's (K4), takes it up by itself once the file is there, with no press and no toast (the person,
+  2026-12-24). The toast comes only where the app could not: something else changed too, or the switch was refused.
 - In a group that is switched off a rule fetches nothing and says nothing. Switching the group on fetches at once.
 - Advanced — under the rule's row, where a left-out reason stands: «Downloading…» in muted with no bar, or the reason in
   danger-fg with no ring, the row not dimmed (NP45, NP46, NM73, NM74). The Geo files row says «Downloading…» too, and the
