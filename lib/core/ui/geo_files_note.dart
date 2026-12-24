@@ -155,75 +155,25 @@ class GeoFilesNote extends StatelessWidget {
       ],
     );
 
-    return _Standing(
-      child: Semantics(
-        container: true,
-        // Refresh is a control of its own, not part of the sentence.
-        explicitChildNodes: true,
-        liveRegion: true,
-        label: [providerName, title, state].nonNulls.join(' '),
-        child:
-            _refreshes && touch
-                ? GlitchTapReachTarget(
-                  minimum: metrics.iconButtonHit,
-                  child: GlitchTapTarget(
-                    semanticLabel: refreshLabel,
-                    focus: GlitchSurfaceFocus.outside,
-                    radius: metrics.roundControl,
-                    onTap: onRefresh,
-                    child: words,
-                  ),
-                )
-                : words,
-      ),
+    return Semantics(
+      container: true,
+      // Refresh is a control of its own, not part of the sentence.
+      explicitChildNodes: true,
+      liveRegion: true,
+      label: [providerName, title, state].nonNulls.join(' '),
+      child:
+          _refreshes && touch
+              ? GlitchTapReachTarget(
+                minimum: metrics.iconButtonHit,
+                child: GlitchTapTarget(
+                  semanticLabel: refreshLabel,
+                  focus: GlitchSurfaceFocus.outside,
+                  radius: metrics.roundControl,
+                  onTap: onRefresh,
+                  child: words,
+                ),
+              )
+              : words,
     );
   }
-}
-
-/// Where the [GeoFilesNote]s built below enter themselves for as long as they
-/// stand, so what would say the same can tell that it is said.
-class StandingGeoFilesNotes extends InheritedWidget {
-  const StandingGeoFilesNotes({
-    required this.notes,
-    required super.child,
-    super.key,
-  });
-
-  final Set<Object> notes;
-
-  @override
-  bool updateShouldNotify(StandingGeoFilesNotes old) => notes != old.notes;
-}
-
-class _Standing extends StatefulWidget {
-  const _Standing({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_Standing> createState() => _StandingState();
-}
-
-class _StandingState extends State<_Standing> {
-  Set<Object>? _notes;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _notes?.remove(this);
-    _notes =
-        context
-            .dependOnInheritedWidgetOfExactType<StandingGeoFilesNotes>()
-            ?.notes
-          ?..add(this);
-  }
-
-  @override
-  void dispose() {
-    _notes?.remove(this);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }

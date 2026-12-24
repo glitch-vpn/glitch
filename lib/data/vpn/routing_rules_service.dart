@@ -104,6 +104,7 @@ enum RuleSupportState {
 class AssembledRouting {
   const AssembledRouting({
     this.routing,
+    this.catchAll = CatchAll.proxyAll,
     this.dns,
     this.domainStrategy = '',
     this.splitTunnelingType,
@@ -112,6 +113,9 @@ class AssembledRouting {
   });
 
   final VpnRouting? routing;
+
+  /// Where the session sends the traffic no rule takes: [routing]'s mode.
+  final CatchAll catchAll;
   final VpnDns? dns;
   final String domainStrategy;
   final SplitTunnelingType? splitTunnelingType;
@@ -445,11 +449,10 @@ class RoutingRulesService {
         split != null &&
         split.type == SplitTunnelingType.whitelist &&
         split.apps.isNotEmpty;
+    final catchAll = tunHoldsListedAppsOnly ? CatchAll.proxyAll : plan.catchAll;
 
     final routing = VpnRouting(
-      mode: _modeFor(
-        tunHoldsListedAppsOnly ? CatchAll.proxyAll : plan.catchAll,
-      ),
+      mode: _modeFor(catchAll),
       tiers: [
         for (final group in included)
           if (_bucket(group.rules, routes) case final tier?) tier,
@@ -462,6 +465,7 @@ class RoutingRulesService {
 
     return AssembledRouting(
       routing: routing,
+      catchAll: catchAll,
       dns: VpnDns(
         mode: plan.dns.mode,
         servers: plan.dns.servers,

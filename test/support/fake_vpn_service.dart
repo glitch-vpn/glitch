@@ -21,6 +21,7 @@ import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/data/db/tables.dart' show CatchAll;
 import 'package:glitch/data/vpn/link_verdicts.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart'
@@ -284,9 +285,11 @@ class FakeVpnService extends VpnService {
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
     bool replace = false,
+    void Function(CatchAll catchAll)? onAssembled,
     Future<bool> Function()? confirmStart,
   }) async {
     if (refusalBeforeHandover case final refused?) return Err(refused);
+    if (preferences != null) onAssembled?.call(preferences.catchAll);
     if (confirmStart != null && !await confirmStart()) return const Ok(null);
     elevationAllowed.add(allowElevation);
     _startAbandoned = false;

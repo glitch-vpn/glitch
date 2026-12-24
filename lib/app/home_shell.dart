@@ -11,7 +11,6 @@ import '../core/layout/shell_mode.dart';
 import '../core/result.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/failure_reporter.dart';
-import '../core/ui/geo_files_note.dart';
 import '../core/ui/glitch_toast.dart';
 import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
@@ -19,6 +18,7 @@ import '../data/db/tables.dart';
 import '../data/live_session.dart';
 import '../data/vpn/autostart_permissions.dart';
 import '../data/vpn/service_resume.dart';
+import '../data/vpn/session_geo.dart' show GeoWarning;
 import '../data/vpn/system_proxy_session.dart';
 import '../data/vpn/vpn_service.dart'
     show EngineRefused, ProxyPortInUse, SystemProxyRefused;
@@ -31,7 +31,6 @@ import '../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
-import '../features/home/application/provider_geo_files.dart';
 import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/presentation/connect_press.dart';
@@ -85,12 +84,7 @@ class HomeShell extends ConsumerWidget {
     child: NoticeToastListener(
       child: HeldRoutingListener(
         child: TakenTunnelNotice(
-          child: StoppedTunnelNotice(
-            child: StandingGeoFilesNotes(
-              notes: ref.watch(standingGeoFilesNotesProvider),
-              child: _shell(context, ref),
-            ),
-          ),
+          child: StoppedTunnelNotice(child: _shell(context, ref)),
         ),
       ),
     ),
@@ -168,12 +162,20 @@ class HomeShell extends ConsumerWidget {
       if (failure != null) connectFailureReporter(context)(Err(failure));
     });
 
-    // A geo-prep failure of a connect is toasted from the shell, which outlives
-    // the home body the connect was pressed on.
-    ref.listen(geoPrepWarningProvider, (_, _) {
-      GlitchToastMessenger.maybeOf(
-        context,
-      )?.show(type: GlitchToastType.warning, message: context.t.geo.prepFailed);
+    // What a session lacks of its geo rules is toasted from the shell, which
+    // outlives the home body the connect was pressed on.
+    ref.listen(sessionGeoWarningProvider, (_, raised) {
+      if (raised == null) return;
+      GlitchToastMessenger.maybeOf(context)?.show(
+        type: GlitchToastType.warning,
+        message: switch (raised.warning) {
+          GeoWarning.sitesGoDirect =>
+            ref.read(activeConnectionProvider).proxy == null
+                ? context.t.geo.sitesBypassVpn
+                : context.t.geo.sitesBypassProxy,
+          GeoWarning.preparationFailed => context.t.geo.prepFailed,
+        },
+      );
     });
 
     final hotspotShown = ref.watch(hotspotShownProvider);

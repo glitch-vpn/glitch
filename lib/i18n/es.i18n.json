@@ -378,6 +378,8 @@
   "geo": {
     "sourceMissing": "Esta base de datos geo ya no existe",
     "prepFailed": "No se pudieron preparar las bases de datos geo. Revisa tus ajustes",
+    "sitesBypassVpn": "Algunos sitios omiten la VPN por ahora",
+    "sitesBypassProxy": "Algunos sitios omiten el proxy por ahora",
     "refresh": {
       "tooLarge": "La base de datos geo es demasiado grande para descargarla",
       "unreachable": "No se pudo descargar la base de datos geo",

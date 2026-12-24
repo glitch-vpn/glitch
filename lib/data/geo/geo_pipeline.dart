@@ -38,8 +38,7 @@ const _writtenFormat = 2;
 /// The on-disk geoip/geosite pair `connect(geoAssetsDir:)` points at: the
 /// absolute [directory] holding them and which halves it holds. A half is
 /// absent when its URL was not supplied — the directory is still complete for
-/// what the rules reference. [unreadable] names each source whose file could
-/// not be read and so contributed nothing: its tags are absent from the pair.
+/// what the rules reference.
 final class GeoAssets {
   const GeoAssets({
     required this.directory,
@@ -47,7 +46,6 @@ final class GeoAssets {
     required this.hasGeosite,
     this.geoipFiles = const [],
     this.geositeFiles = const [],
-    this.unreadable = const [],
   });
 
   final String directory;
@@ -58,7 +56,6 @@ final class GeoAssets {
   /// it.
   final List<GeoFileSlice> geoipFiles;
   final List<GeoFileSlice> geositeFiles;
-  final List<GeoPipelineFailure> unreadable;
 }
 
 /// Why a sliced pair could not be produced, one case per real cause. A source is
@@ -366,8 +363,8 @@ class GeoPipeline {
   /// service — which refuses to create a caller-supplied path — finds it there.
   /// A half is the files listed for it, in the order the router reads them,
   /// merged into one: a tag two files both carry comes from the earlier file.
-  /// A file that was never fetched or whose bytes are gone is left out and named
-  /// on [GeoAssets.unreadable], so one provider's missing file does not take the
+  /// A file that was never fetched or whose bytes are gone is left out, its
+  /// [GeoFileSlice] skipped, so one provider's missing file does not take the
   /// user's own geo rules with it; the rules of the group naming it are left out
   /// of the session. It is left out only while the user's own rules do not name
   /// it: a tag of theirs never resolves against another file, so the build fails
@@ -396,12 +393,10 @@ class GeoPipeline {
         (geosite as Ok<_ResolvedHalf, GeoPipelineFailure>).value;
     final geoipHalf = geoipResolved.files;
     final geositeHalf = geositeResolved.files;
-    final unreadable = [
-      ...geoipResolved.unreadable,
-      ...geositeResolved.unreadable,
-    ];
-    if (geoipHalf.isEmpty && geositeHalf.isEmpty && unreadable.isNotEmpty) {
-      return Err(unreadable.first);
+    if (geoipHalf.isEmpty && geositeHalf.isEmpty) {
+      final skipped =
+          geoipResolved.firstSkipped ?? geositeResolved.firstSkipped;
+      if (skipped != null) return Err(skipped);
     }
     if (geoipResolved.blockingFailure ?? geositeResolved.blockingFailure
         case final blockingFailure?) {
@@ -434,7 +429,6 @@ class GeoPipeline {
             hasGeosite: hasGeosite,
             geoipFiles: _slicesOf(geoipResolved, reused.geoip),
             geositeFiles: _slicesOf(geositeResolved, reused.geosite),
-            unreadable: unreadable,
           ),
         );
       }
@@ -494,7 +488,6 @@ class GeoPipeline {
         hasGeosite: hasGeosite,
         geoipFiles: _slicesOf(geoipResolved, geoipTags),
         geositeFiles: _slicesOf(geositeResolved, geositeTags),
-        unreadable: unreadable,
       ),
     );
   }
@@ -557,7 +550,7 @@ class GeoPipeline {
     List<GeoFileTags> files,
     GeoTagKind kind,
   ) async {
-    final unreadable = <GeoPipelineFailure>[];
+    GeoPipelineFailure? firstSkipped;
     final requested = <_ResolvedFile?>[];
     GeoPipelineFailure? blockingFailure;
     for (final file in files) {
@@ -579,7 +572,7 @@ class GeoPipeline {
       // The source is gone: no rule names its address.
       if (version == null) {
         final cause = GeoSourceNotFetched(sourceId);
-        unreadable.add(cause);
+        firstSkipped ??= cause;
         requested.add(null);
         if (file.userMustHoldTags.isNotEmpty) blockingFailure ??= cause;
         continue;
@@ -589,7 +582,7 @@ class GeoPipeline {
       final sha = source.sha256;
       if (sha == null) {
         final cause = GeoSourceNotFetched(source.id);
-        unreadable.add(cause);
+        firstSkipped ??= cause;
         requested.add(null);
         if (file.userMustHoldTags.isNotEmpty) blockingFailure ??= cause;
         continue;
@@ -598,19 +591,17 @@ class GeoPipeline {
       final blob = await _bytesOf(source);
       if (blob == null) {
         final cause = GeoBlobMissing(source.id);
-        unreadable.add(cause);
+        firstSkipped ??= cause;
         requested.add(null);
         if (file.userMustHoldTags.isNotEmpty) blockingFailure ??= cause;
         continue;
       }
 
-      if (waiting.isNotEmpty) {
-        final cause = GeoTagWaiting(source.id);
-        unreadable.add(cause);
-        final mustHold = {
-          for (final tag in file.userMustHoldTags) tag.toLowerCase(),
-        };
-        if (waiting.any(mustHold.contains)) blockingFailure ??= cause;
+      final mustHold = {
+        for (final tag in file.userMustHoldTags) tag.toLowerCase(),
+      };
+      if (waiting.any(mustHold.contains)) {
+        blockingFailure ??= GeoTagWaiting(source.id);
       }
 
       final resolvedFile = _ResolvedFile(
@@ -627,7 +618,7 @@ class GeoPipeline {
     return Ok(
       _ResolvedHalf(
         requested: requested,
-        unreadable: unreadable,
+        firstSkipped: firstSkipped,
         blockingFailure: blockingFailure,
       ),
     );
@@ -781,7 +772,7 @@ class GeoPipeline {
 class _ResolvedHalf {
   const _ResolvedHalf({
     required this.requested,
-    required this.unreadable,
+    required this.firstSkipped,
     required this.blockingFailure,
   });
 
@@ -792,7 +783,9 @@ class _ResolvedHalf {
     for (final file in requested)
       if (file != null) file,
   ];
-  final List<GeoPipelineFailure> unreadable;
+
+  /// Why the first skipped file was skipped, or null when none was.
+  final GeoPipelineFailure? firstSkipped;
 
   /// Why the build cannot go on without a skipped file, or null when no rule
   /// of the user's depends on one.

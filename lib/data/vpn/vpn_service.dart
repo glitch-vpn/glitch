@@ -19,7 +19,7 @@ import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../core/result.dart';
-import '../db/tables.dart' show ConnectionMode;
+import '../db/tables.dart' show CatchAll, ConnectionMode;
 import '../geo/geo_pipeline.dart' show GeoPipelineFailure;
 import '../net/check_addresses.dart' show defaultProbeAddress;
 import '../repositories/config_repository.dart' show ProviderWithServers;
@@ -1069,6 +1069,9 @@ class VpnService {
   /// core but Windows' proxy setting, where the running session has to give it
   /// back. False starts nothing, which is [Ok]. A traffic block that came on
   /// while it was asked still refuses a proxy.
+  ///
+  /// [onAssembled] is told before that where the session sends the traffic no
+  /// rule takes.
   Future<Result<void, ConnectFailure>> connect({
     required List<ParsedServer> servers,
     required VpnNotificationTexts notification,
@@ -1083,6 +1086,7 @@ class VpnService {
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
     bool replace = false,
+    void Function(CatchAll catchAll)? onAssembled,
     Future<bool> Function()? confirmStart,
   }) async {
     // Before any line of this connect can be logged, and whether or not the
@@ -1284,6 +1288,7 @@ class VpnService {
             return const Err(RouteTargetsNotInBuild());
           }
         }
+        onAssembled?.call(assembled.catchAll);
       }
       if (await declined() case final answer?) return answer;
       if (systemProxy != null) {

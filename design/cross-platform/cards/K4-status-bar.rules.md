@@ -37,8 +37,8 @@
   Rejected on the TV: an Update beside Ping all only while the files are missing — a stop of the D-pad that comes and goes, and it
   would leave from under the focus.
 - While another provider is open the head is that one's and says nothing of these files. On the desktop List the bar at the bottom
-  says it then, and only then: one line at a time. The phone's List, the tablet and the TV have no second line, so there Connect
-  raises the toast.
+  says it then, and only then: one line at a time. The phone's List, the
+  tablet and the TV have no second line, and nothing says it there until the provider's head is open again.
 - The desktop's bar under Auto: it stands before the connect too when every server of the pool is of one provider, since the provider is
   known, with its traffic and date and, on Button, the note (SS56). It stands whether files are missing or not, so nothing
   appears and leaves with the note, and nothing appears at the connect. With several providers it stands from the
@@ -54,11 +54,13 @@
   beside Auto: ↓ from the shelf to Auto, → to Update (TV185); OK leaves the focus on it. Only the toast takes the
   focus, by K35's rules for one that comes late: once the remote has been still for a second, not over a dialog, a menu or the
   typing overlay, and OK or Back returns the focus to where it was taken from.
-- Connect raises no toast about them, neither while they come nor after they did not: the line has said it before the press and
-  goes on saying it. «Couldn't prepare the geo databases. Check your settings» stays for what Home does not say: these files while
-  the line is not on Home, as above, or a failed update's words stand in its place; a rule of the user's own left out, whose row in Settings says why (K16), and files that are here and cannot be read. Rejected: the toast
-  beside the line — one thing said twice, and in Settings there is nothing to change; no toast at all — a rule of the
-  user's own would be left out in silence.
+- What Connect tells depends on what the session is, never on what stands on a screen, and is one toast at most. Rules that only
+  wait for a download raise none: the line and the rules' rows in Settings (K16) say it. Under Only selected, when a rule that
+  sends its sites through the VPN or to a named server is left out for want of its file, the warning «Some sites bypass the VPN
+  for now», in a proxy session «Some sites bypass the proxy for now»: the line speaks of files and not of that. It is not raised where the chosen apps go through the VPN whole (Android), for a
+  block or direct rule, or for a category the file does not have. «Couldn't prepare the geo databases. Check your settings» is
+  for the rest: files that are here and cannot be read, no room for them, a rule of the user's own left out. Rejected: a toast wherever no
+  line stands — what is told would change with the page that is open.
 - Shown only when a rule waits for a file that is not on the device. A newer copy of a file that is here comes silently, so a
   usual refresh shows nothing, and the line changes once in a provider's life.
 - Only rules that a connect would take now. A provider's rules hold on its own servers only (K16), so the line speaks for the

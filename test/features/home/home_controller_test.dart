@@ -42,11 +42,11 @@ import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
 import 'package:glitch/data/vpn/session_routing.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
+import 'package:glitch/data/vpn/session_geo.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/home/application/provider_geo_files.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnEngine, VpnSessionKind;
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
@@ -326,6 +326,9 @@ class _MeteredNetwork implements NetworkMeter {
   @override
   Future<bool> isMetered() async => true;
 }
+
+GeoWarning? _warningOf(ProviderContainer container) =>
+    container.read(sessionGeoWarningProvider)?.warning;
 
 /// Gives the user group one geoip rule per outcome, each with a tag of its own
 /// (`tag0`, `tag1`), and a geoip URL so a connect resolves geo inputs and
@@ -2794,10 +2797,7 @@ void main() {
         Result<void, ConnectFailure> result,
       })
     >
-    connectWith(
-      Result<GeoAssets, GeoPipelineFailure> built, {
-      bool noteStands = false,
-    }) async {
+    connectWith(Result<GeoAssets, GeoPipelineFailure> built) async {
       final geoVpn = FakeVpnService();
       final geoContainer = makeContainer(
         db,
@@ -2807,9 +2807,6 @@ void main() {
         ],
       );
       final geoController = geoContainer.read(homeControllerProvider.notifier);
-      if (noteStands) {
-        geoContainer.read(standingGeoFilesNotesProvider).add(Object());
-      }
       await geoController.selectServer(serverId);
       final result = await geoController.connect();
       return (vpn: geoVpn, container: geoContainer, result: result);
@@ -3027,10 +3024,7 @@ void main() {
           final connected = await connectWith(failed);
 
           expect(connected.result, isA<Ok<void, ConnectFailure>>());
-          expect(
-            connected.container.read(geoPrepWarningProvider),
-            greaterThan(0),
-          );
+          expect(_warningOf(connected.container), GeoWarning.preparationFailed);
         },
       );
 
@@ -3041,60 +3035,43 @@ void main() {
         });
 
         const besideAnother = Ok<GeoAssets, GeoPipelineFailure>(
-          GeoAssets(
-            directory: '/geo/v1',
-            hasGeoip: true,
-            hasGeosite: false,
-            unreadable: [GeoTagWaiting(1), GeoBlobMissing(2)],
-          ),
+          GeoAssets(directory: '/geo/v1', hasGeoip: true, hasGeosite: false),
         );
 
         for (final (cause, built) in const [
           ('its file has not come', failed),
           ('other files were built', besideAnother),
         ]) {
-          test('the shell is not warned where $cause and a note says '
-              'it', () async {
-            final connected = await connectWith(built, noteStands: true);
+          test('the shell is not warned where $cause', () async {
+            final connected = await connectWith(built);
 
             expect(connected.result, isA<Ok<void, ConnectFailure>>());
             expect(connected.vpn.geoRuleIdsWithoutFile, await allRuleIds());
-            expect(connected.container.read(geoPrepWarningProvider), 0);
+            expect(_warningOf(connected.container), isNull);
           });
         }
-
-        test('the shell is warned where no note stands', () async {
-          final connected = await connectWith(failed);
-
-          expect(
-            connected.container.read(geoPrepWarningProvider),
-            greaterThan(0),
-          );
-        });
 
         test('the shell is warned where the user\'s own is left out '
             'too', () async {
           await _seedUserGeoRules(db, outcomes: [RuleOutcome.direct]);
 
-          final connected = await connectWith(failed, noteStands: true);
+          final connected = await connectWith(failed);
 
-          expect(
-            connected.container.read(geoPrepWarningProvider),
-            greaterThan(0),
-          );
+          expect(_warningOf(connected.container), GeoWarning.preparationFailed);
         });
 
         for (final failure in const <GeoPipelineFailure>[
           GeoDatUnparseable(1),
+          GeoBlobMissing(1),
           GeoAssetsUnwritable(),
         ]) {
           test('the shell is warned of ${failure.runtimeType}', () async {
-            final connected = await connectWith(Err(failure), noteStands: true);
+            final connected = await connectWith(Err(failure));
 
             expect(connected.result, isA<Ok<void, ConnectFailure>>());
             expect(
-              connected.container.read(geoPrepWarningProvider),
-              greaterThan(0),
+              _warningOf(connected.container),
+              GeoWarning.preparationFailed,
             );
           });
         }
@@ -3109,7 +3086,7 @@ void main() {
             final connected = await connectWith(failed);
 
             expect(connected.result, isA<Err<void, ConnectFailure>>());
-            expect(connected.container.read(geoPrepWarningProvider), 0);
+            expect(_warningOf(connected.container), isNull);
           },
         );
       }
@@ -3253,10 +3230,7 @@ void main() {
         expect(connected.result, isA<Ok<void, ConnectFailure>>());
         expect(sentValues(connected.vpn), isEmpty);
         expect(connected.vpn.geoRuleIdsWithoutFile, {ruleId});
-        expect(
-          connected.container.read(geoPrepWarningProvider),
-          greaterThan(0),
-        );
+        expect(_warningOf(connected.container), isNull);
       });
 
       for (final (target, kind) in [
@@ -3472,7 +3446,7 @@ void main() {
         );
         expect(pipeline.keptVersions, isEmpty);
         expect(pipeline.pruned, isEmpty);
-        expect(running.read(geoPrepWarningProvider), 0);
+        expect(_warningOf(running), isNull);
       }
 
       test(
@@ -3649,7 +3623,6 @@ void main() {
                 directory: '/geo/v1',
                 hasGeoip: true,
                 hasGeosite: false,
-                unreadable: [GeoSourceNotFetched(2)],
               ),
             ),
           ),
@@ -3662,7 +3635,7 @@ void main() {
     expect(await geoController.connect(), isA<Ok<void, ConnectFailure>>());
 
     expect(geoVpn.geoAssetsDir, '/geo/v1');
-    expect(geoContainer.read(geoPrepWarningProvider), greaterThan(0));
+    expect(_warningOf(geoContainer), GeoWarning.preparationFailed);
   });
 
   /// Only the home screen watches the group stream, so an action that reads it

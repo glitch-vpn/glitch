@@ -529,15 +529,11 @@ void main() {
       });
 
       test(
-        'build from the files that can be read and name the others',
+        'build from the files that can be read and skip the others',
         () async {
           await fetched(geoipUrl, datOf([record('ru'), record('de')]));
-          final unfetchedId =
-              valueOf(await repository.ensureSource(otherGeoipUrl)).id;
-          final goneId = await fetched(
-            'https://example.com/gone.dat',
-            datOf([record('us')]),
-          );
+          valueOf(await repository.ensureSource(otherGeoipUrl));
+          await fetched('https://example.com/gone.dat', datOf([record('us')]));
           final gone = valueOf(
             await repository.ensureSource('https://example.com/gone.dat'),
           );
@@ -559,22 +555,14 @@ void main() {
             '${ns(geoipUrl)}de',
             'cn',
           });
-          expect(assets.unreadable, [
-            isA<GeoSourceNotFetched>().having(
-              (f) => f.sourceId,
-              'sourceId',
-              unfetchedId,
-            ),
-            isA<GeoBlobMissing>().having((f) => f.sourceId, 'sourceId', goneId),
-          ]);
+          expect(namespacesOf(assets), [ns(geoipUrl), null, null]);
         },
       );
 
       test('build without a provider\'s skipped file whatever tag it was to '
-          'supply, naming it', () async {
+          'supply', () async {
         await fetched(geoipUrl, datOf([record('ru'), record('de')]));
-        final skippedId =
-            valueOf(await repository.ensureSource(otherGeoipUrl)).id;
+        valueOf(await repository.ensureSource(otherGeoipUrl));
 
         final assets = valueOf(
           await pipeline.buildAssets(
@@ -587,10 +575,6 @@ void main() {
 
         expect(heldTags(assets), {'${ns(geoipUrl)}ru'});
         expect(namespacesOf(assets), [ns(geoipUrl), null]);
-        expect(
-          (assets.unreadable.single as GeoSourceNotFetched).sourceId,
-          skippedId,
-        );
       });
 
       test('fail naming the user\'s file when it is skipped and a rule of '
@@ -633,10 +617,9 @@ void main() {
           );
         }
 
-        test('is named and the pair is built without it', () async {
+        test('the pair is built without it', () async {
           final assets = await buildWithSkippedFile();
 
-          expect(assets.unreadable, hasLength(1));
           expect(namespacesOf(assets), [ns(geoipUrl), null]);
         });
 
@@ -1274,9 +1257,9 @@ void main() {
       expect((failure as GeoTagWaiting).sourceId, id);
     });
 
-    test('is left out of the file, named, and does not stop a build that '
+    test('is left out of the file and does not stop a build that '
         'no rule of the user\'s depends on', () async {
-      final id = await heldRuWaitingUs();
+      await heldRuWaitingUs();
 
       final assets = valueOf(
         await pipeline.buildAssets(
@@ -1292,8 +1275,6 @@ void main() {
 
       expect(assets.geoipFiles.single.waiting, {'us'});
       expect(assets.geoipFiles.single.tags, {'${ns(geoipUrl)}ru'});
-      expect(assets.unreadable.single, isA<GeoTagWaiting>());
-      expect((assets.unreadable.single as GeoTagWaiting).sourceId, id);
     });
 
     test('a code the source never listed is not waiting', () async {
@@ -1308,7 +1289,6 @@ void main() {
       );
 
       expect(assets.geoipFiles.single.waiting, isEmpty);
-      expect(assets.unreadable, isEmpty);
     });
   });
 }
