@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'amnezia_vpn_key.dart';
 import 'clash_document.dart';
 import 'config_blob.dart';
 import 'flexible_base64.dart';
@@ -80,7 +81,7 @@ bool _isPlaceholder(ParsedServer server) =>
 SubscriptionBody _readBody(String raw) {
   final body = _decodedWholeBody(raw) ?? raw;
 
-  if (body.contains('[Interface]')) {
+  if (isRawWireguardConfig(body)) {
     final blob = parseConfigBlob(body);
     return (
       servers: blob.servers,
@@ -139,7 +140,7 @@ String? _decodedWholeBody(String raw) {
   final decoded = decodeBase64Flexible(packed);
   if (decoded == null) return null;
 
-  return decoded.contains('://') || decoded.contains('[Interface]')
+  return decoded.contains('://') || isRawWireguardConfig(decoded)
       ? decoded
       : null;
 }
@@ -149,6 +150,7 @@ SubscriptionBody _readLines(String body) {
   final failures = <ParseFailure>[];
   final hashLines = <String>[];
   final signedOnly = <ParsedServer>[];
+  final exportBudget = AmneziaExportBudget();
 
   for (final raw in body.split('\n')) {
     final line = raw.trim();
@@ -159,12 +161,14 @@ SubscriptionBody _readLines(String body) {
       continue;
     }
 
-    switch (parseLink(line)) {
-      case LinkParsed(:final server):
-        servers.add(server);
-        if (server.protocol == ServerProtocol.http) signedOnly.add(server);
-      case LinkFailed(:final failure):
-        failures.add(failure);
+    for (final result in parseLinkEntries(line, exportBudget: exportBudget)) {
+      switch (result) {
+        case LinkParsed(:final server):
+          servers.add(server);
+          if (server.protocol == ServerProtocol.http) signedOnly.add(server);
+        case LinkFailed(:final failure):
+          failures.add(failure);
+      }
     }
   }
 

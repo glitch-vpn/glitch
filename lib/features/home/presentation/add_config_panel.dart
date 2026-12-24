@@ -18,7 +18,6 @@ import '../../../data/data_providers.dart';
 import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/incoming_link.dart';
-import '../../../data/sources/parse_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/config_sender.dart';
@@ -280,11 +279,7 @@ String? _outcomeMessage(Translations translations, AddConfigOutcome outcome) {
     if (outcome.added > 0) translations.addConfig.added(count: outcome.added),
     if (outcome.duplicates > 0)
       translations.addConfig.duplicates(count: outcome.duplicates),
-    if (outcome.rejected.isNotEmpty)
-      translations.addConfig.rejected(count: outcome.rejected.length),
-    if (outcome.rejected.whereType<UnsupportedServer>().firstOrNull
-        case final refused?)
-      refused.localized(translations),
+    ...configRejectionLines(outcome.rejected, translations),
     if (outcome.unstored.isNotEmpty)
       translations.addConfig.unstored(count: outcome.unstored.length),
   ];

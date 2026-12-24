@@ -375,6 +375,45 @@ void main() {
       expect(servers.single.protocol, ServerProtocol.http);
     });
 
+    test('AmneziaWG links are stored from a signed or unsigned list', () async {
+      final config = '''
+[Interface]
+PrivateKey = $wireguardPrivateKey
+Address = 10.24.0.2/32
+Jc = 4
+
+[Peer]
+PublicKey = $wireguardPublicKey
+AllowedIPs = 0.0.0.0/0
+Endpoint = awg.example.invalid:51820
+''';
+      final payload = base64Url.encode(utf8.encode(config)).replaceAll('=', '');
+      for (final headers in <Map<String, String>>[
+        {},
+        {'profile-title': 'Panel'},
+      ]) {
+        final id = await create();
+        await refresherWith([
+          fetchResponse(
+            200,
+            headers: headers,
+            body: 'vpn://$payload#Panel\namneziawg://$payload#INCY',
+          ),
+        ]).refresh(id);
+
+        final servers = await serversOf(id);
+        expect(
+          servers.map((server) => server.name),
+          unorderedEquals(['Panel', 'INCY']),
+        );
+        expect(
+          servers.map((server) => server.rawLink),
+          everyElement(startsWith('awg://')),
+        );
+        expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
+      }
+    });
+
     test('a 200 naming only a web page keeps the list', () async {
       final id = await create();
       await configs.addConfigs(oneServerLink, providerId: id);

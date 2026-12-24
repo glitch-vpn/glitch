@@ -3,11 +3,22 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 /// Accepts standard and URL-safe alphabets, padded or not, because the Go core
 /// is equally permissive (`awgconfig.decodeBase64Flexible`) — rejecting here
 /// what the core would run turns valid links into import errors.
 String? decodeBase64Flexible(String input) {
+  final bytes = decodeBase64Bytes(input);
+  if (bytes == null) return null;
+  try {
+    return utf8.decode(bytes);
+  } on FormatException {
+    return null;
+  }
+}
+
+Uint8List? decodeBase64Bytes(String input) {
   final trimmed = input.trim();
   if (trimmed.isEmpty) return null;
 
@@ -15,7 +26,7 @@ String? decodeBase64Flexible(String input) {
   final padded = normalised.padRight((normalised.length + 3) & ~3, '=');
 
   try {
-    return utf8.decode(base64.decode(padded));
+    return base64.decode(padded);
   } on FormatException {
     return null;
   }

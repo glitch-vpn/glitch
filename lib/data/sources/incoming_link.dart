@@ -9,6 +9,7 @@ import 'config_blob.dart';
 import 'deep_link_schemes.dart';
 import 'import_link.dart';
 import 'link_syntax.dart';
+import 'parse_failure.dart';
 import 'parsed_server.dart';
 import 'payload_limit.dart';
 import 'share_link_server.dart';
@@ -121,10 +122,13 @@ final class IncomingDeviceLink extends IncomingLink {
 
 /// A link that carries nothing the app may import.
 final class IncomingRefused extends IncomingLink {
-  const IncomingRefused({this.encryptedFor});
+  const IncomingRefused({this.encryptedFor, this.rejected = const []});
 
-  /// The app an encrypted link was made for; null where the link does not read.
+  /// The app an encrypted link was made for.
   final String? encryptedFor;
+
+  /// Refused entries from a payload that names an unsupported server.
+  final List<ParseFailure> rejected;
 }
 
 /// What a server link sets, each cut and cleaned to be drawn beside the app's
@@ -292,7 +296,9 @@ IncomingLink _server(String blob, {String? wireguardConfigName}) {
     wireguardConfigName: wireguardConfigName,
   );
   if (result.servers.isEmpty) {
-    return const IncomingRefused();
+    return result.failures.any((failure) => failure is UnsupportedServer)
+        ? IncomingRefused(rejected: List.unmodifiable(result.failures))
+        : const IncomingRefused();
   }
   if (result.servers.length > 1) {
     return IncomingConfigs(blob, servers: result.servers);

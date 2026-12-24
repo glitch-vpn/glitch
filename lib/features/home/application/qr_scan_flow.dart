@@ -187,7 +187,7 @@ class QrScanFlow extends ChangeNotifier {
       if (_disposed || _cancelled || _connectingHost != null) return;
 
       switch (incoming) {
-        case IncomingRefused(encryptedFor: null):
+        case IncomingRefused(encryptedFor: null, rejected: []):
           _ignoredText = text;
           if (!_notGlitchCode) {
             _notGlitchCode = true;

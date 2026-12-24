@@ -53,6 +53,7 @@ areas:
     what: Single links, subscription bodies, Clash documents, WireGuard and AmneziaWG configs, the DNS editor's text
     paths:
       - lib/data/sources/link_parser.dart
+      - lib/data/sources/amnezia_vpn_key.dart
       - lib/data/sources/link_label.dart
       - lib/data/sources/config_blob.dart
       - lib/data/sources/subscription_body.dart
@@ -70,6 +71,7 @@ areas:
       - lib/data/sources/dns_editor_text.dart
       - test/data/sources/link_forms_test.dart
       - test/data/sources/link_parser_test.dart
+      - test/data/sources/amnezia_links_test.dart
       - test/data/sources/link_syntax_test.dart
       - test/data/sources/link_host_grammar_test.dart
       - test/data/sources/link_label_test.dart
@@ -83,7 +85,7 @@ areas:
       - test/support/base64_text.dart
       - test/support/vmess_json_link.dart
     tests:
-      - flutter test test/data/sources/link_forms_test.dart test/data/sources/link_parser_test.dart test/data/sources/link_syntax_test.dart test/data/sources/link_host_grammar_test.dart test/data/sources/link_label_test.dart test/data/sources/share_link_test.dart test/data/sources/subscription_body_test.dart test/data/sources/subscription_metadata_test.dart test/data/sources/provider_app_list_test.dart test/data/sources/dns_editor_text_test.dart
+      - flutter test test/data/sources/link_forms_test.dart test/data/sources/link_parser_test.dart test/data/sources/amnezia_links_test.dart test/data/sources/link_syntax_test.dart test/data/sources/link_host_grammar_test.dart test/data/sources/link_label_test.dart test/data/sources/share_link_test.dart test/data/sources/subscription_body_test.dart test/data/sources/subscription_metadata_test.dart test/data/sources/provider_app_list_test.dart test/data/sources/dns_editor_text_test.dart
     checks: []
     checklists: [UC-06]
 
