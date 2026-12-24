@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/features/connection_info/application/connection_info.dart';
@@ -40,6 +41,7 @@ void main() {
         mode: ShellMode.desktopAdvanced,
         size: Size(width, 40),
         overrides: [
+          statusModeProvider.overrideWithValue(ConnectionMode.vpn),
           connectionInfoProvider(
             ConnectionSelection.none,
           ).overrideWithValue(info(name)),
