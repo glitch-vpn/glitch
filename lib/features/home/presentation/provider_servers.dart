@@ -95,23 +95,41 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   ProviderServersModel? model;
   final _shelf = ShelfGroups();
 
+  /// The groups of the last build, which tell a subscription just added.
+  Set<GroupKey>? _knownGroups;
+
   AsyncValue<List<ServerGroup>> watchGroups() {
     final stored = ref.watch(openProviderTileProvider);
     final open = stored ?? model?.openId;
     final groups = _shelf.watch(ref, open);
     final loaded = groups.value;
     if (loaded == null) return groups;
+    final known = _knownGroups;
+    _knownGroups = {for (final group in loaded) group.key};
+    if (emptySubscriptionOfHome(loaded) != null) {
+      if (stored != null &&
+          emptySubscriptionInPlaceOf(stored, loaded, known: known) != null) {
+        _openAfterFrame(null, from: stored);
+      }
+      return groups;
+    }
     final removed = open is GroupKey && groupIn(loaded, open) == null;
     final next =
         removed ? autoTileId : (stored == null ? _shelf.keepOpen : null);
     if (next != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && ref.read(openProviderTileProvider) == stored) {
-          ref.read(openProviderTileProvider.notifier).open(next);
-        }
-      });
+      _openAfterFrame(next, from: stored);
     }
     return groups;
+  }
+
+  /// Opens [tile], or follows the choice in force for null, unless another was
+  /// opened in place of [from] meanwhile.
+  void _openAfterFrame(Object? tile, {required Object? from}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(openProviderTileProvider) == from) {
+        ref.read(openProviderTileProvider.notifier).open(tile);
+      }
+    });
   }
 
   /// The model last built, and what it was built from. A ping updates
@@ -393,7 +411,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     TextScaler textScaler,
     Locale locale,
   ) {
-    if (built.openId != model?.openId) searchQuery = '';
+    // The field goes with the servers it searches, and comes back empty.
+    if (built.openId != model?.openId || built.openServers.isEmpty) {
+      searchQuery = '';
+    }
     _cachedModel = built;
     _cachedGroups = ordered;
     _cachedHeld = heldServerOrder;
@@ -454,14 +475,15 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
 }
 
 /// The tile a page lists: the one the person opened, else the one the choice in
-/// force stands in.
+/// force stands in. With no server anywhere it is a subscription, so that none
+/// is left with no way to it.
 Object openTileId(
   List<ServerGroup> ordered,
   HomeState home,
   List<ShelfTile> tiles, {
   required Object? stored,
 }) =>
-    stored == null
+    stored == null || emptySubscriptionInPlaceOf(stored, ordered) != null
         ? chosenTileId(ordered, home, tiles)
         : tiles.any((tile) => tile.id == stored)
         ? stored
@@ -667,7 +689,7 @@ class ProviderPaneHead extends ConsumerWidget {
     final emptyId = model.openEmptySubscription;
     final facts =
         emptyId != null
-            ? _triedFacts(context, ref, emptyId, now)
+            ? _triedFacts(context, ref, emptyId)
             : poolFacts(
               context,
               id: id,
@@ -681,8 +703,7 @@ class ProviderPaneHead extends ConsumerWidget {
                 context,
                 subscription: subscription,
                 // Auto's Update all is its Refresh, where there is one.
-                offersRefresh:
-                    id != autoTileId || model.subscriptions.isEmpty,
+                offersRefresh: id != autoTileId || model.subscriptions.isEmpty,
               ),
             );
     final menu = model.open?.menuItems;
@@ -740,17 +761,9 @@ class ProviderPaneHead extends ConsumerWidget {
 
 /// When a subscription with no servers was last tried and is tried next. A
 /// phone too narrow for the line leaves it out (LM46).
-List<Widget> _triedFacts(
-  BuildContext context,
-  WidgetRef ref,
-  int providerId,
-  DateTime now,
-) {
+List<Widget> _triedFacts(BuildContext context, WidgetRef ref, int providerId) {
   final tokens = context.tokens;
-  final tried = watchEmptySubscription(
-    ref,
-    providerId,
-  )?.triedText(context.t, now);
+  final tried = watchEmptySubscription(ref, providerId)?.triedText(context.t);
   if (tried == null || isNarrowPhone(context)) return const [];
   return [
     Text(

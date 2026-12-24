@@ -40,7 +40,6 @@ import '../../../core/ui/inline_name_field.dart';
 import '../../../core/ui/server_row_actions.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/utils/timestamp_format.dart';
-import '../../../core/time/clock.dart';
 import '../../../data/connect_cause.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/table_column_widths.dart';
@@ -513,7 +512,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                         lines[index].build(context),
                               ),
                             ),
-                            if (noticed?.provider case final provider?)
+                            if (noticed?.provider case final provider?
+                                when !provider.folded)
                               SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: Padding(
@@ -647,10 +647,7 @@ class _GroupTable extends ConsumerWidget {
       child: _GroupHeader(
         name: name,
         count:
-            emptySubscription?.triedText(
-              translations,
-              ref.watch(currentMomentProvider),
-            ) ??
+            emptySubscription?.triedText(translations) ??
             translations.serverSelection.serverCount(n: members.length),
         geoFiles: switch (provider == null || emptySubscription != null
             ? null
@@ -684,7 +681,9 @@ class _GroupTable extends ConsumerWidget {
             empty ? null : () => measureGroupPings(context, ref, group.key),
         refreshing: refreshing,
         onRefresh:
-            provider != null && group.kind.hasSubscription
+            provider != null &&
+                    group.kind.hasSubscription &&
+                    !(emptySubscription?.killSwitchHolds ?? false)
                 ? () => refreshProvider(
                   context,
                   ref,
@@ -743,7 +742,7 @@ class _WhyEmptyLine extends ConsumerWidget {
     }
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final words = noServersNoticeWords(context.t, ref, status);
+    final words = status.words(context.t);
     final said = status.noServers?.providerText ?? words.detail;
     final refused = switch (status.noServers) {
       final noServers? when !status.loading =>

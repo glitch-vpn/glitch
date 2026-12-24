@@ -9,6 +9,7 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
 import '../../../data/repositories/server_selection.dart';
+import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import 'permission_flow.dart';
@@ -50,6 +51,16 @@ Future<void> pressConnect(
   }
   await connectSelection(context, ref);
 }
+
+/// Whether a press on Connect does anything. Over a subscription with no servers
+/// there is nothing to connect, and nothing to add either.
+bool watchConnectPressable(WidgetRef ref) =>
+    ref.watch(connectionPhaseProvider.select(_isLive)) ||
+    ref.watch(
+      serverGroupsProvider().select(
+        (groups) => emptySubscriptionOfHome(groups.value ?? const []) == null,
+      ),
+    );
 
 /// Connects the selection as Home's Connect does, through the VPN disclosure
 /// where the system's consent is not granted, and reports a failure.
@@ -94,12 +105,12 @@ Future<void> pickThroughDisclosure(
   if (result != null) report(result);
 }
 
-bool _sessionLive(WidgetRef ref) {
-  final phase = ref.read(connectionPhaseProvider);
-  return phase == ConnectionPhase.connected ||
-      phase == ConnectionPhase.connecting ||
-      phase == ConnectionPhase.switching;
-}
+bool _sessionLive(WidgetRef ref) => _isLive(ref.read(connectionPhaseProvider));
+
+bool _isLive(ConnectionPhase phase) =>
+    phase == ConnectionPhase.connected ||
+    phase == ConnectionPhase.connecting ||
+    phase == ConnectionPhase.switching;
 
 /// Ends a connected tunnel or a connect in progress; false where there is
 /// neither and a press has something else to do.
