@@ -19,15 +19,13 @@ void main() {
           .toSet(),
       // The notice kinds, provider filter, Clear all and Notification settings
       // draw glyphs other roles also draw (K46).
-      hasLength(icons.all.length - 12),
+      hasLength(icons.all.length - 10),
     );
   });
 
   test(
     'the notice roles draw the glyphs of the roles they share with (K46)',
     () {
-      expect(icons.noticeEnding, icons.sessionTime);
-      expect(icons.noticeEnded, icons.linkClosed);
       expect(icons.noticeRefused, icons.blocked);
       expect(icons.noticeProviderFilter, icons.inspector);
       expect(icons.clearAll, icons.discardPending);

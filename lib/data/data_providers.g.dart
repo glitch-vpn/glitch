@@ -1730,7 +1730,7 @@ final class RefreshSchedulerProvider
   }
 }
 
-String _$refreshSchedulerHash() => r'904054e65d2c96d89320022df16f197e1ceb25cd';
+String _$refreshSchedulerHash() => r'7ed2413429eca2d5efde66de0c493e0907ab9a21';
 
 @ProviderFor(ruleRepository)
 final ruleRepositoryProvider = RuleRepositoryProvider._();

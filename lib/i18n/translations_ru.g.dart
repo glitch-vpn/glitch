@@ -759,7 +759,6 @@ class _Translations$notification$ru extends Translations$notification$en {
 	@override String get disconnectAction => 'Отключиться';
 	@override late final _Translations$notification$units$ru units = _Translations$notification$units$ru._(_root);
 	@override String get channelUpdates => 'Обновления приложения';
-	@override String get channelEnding => 'Окончание подписки';
 	@override String get channelAnnouncements => 'Объявления';
 	@override String proxy({required Object address}) => 'Прокси ${address}';
 }
@@ -790,7 +789,6 @@ class _Translations$notificationCentre$ru extends Translations$notificationCentr
 		other: '${n} новых уведомления',
 	);
 	@override String get private => 'Новое уведомление';
-	@override late final _Translations$notificationCentre$action$ru action = _Translations$notificationCentre$action$ru._(_root);
 }
 
 // Path: subscriptionDetails
@@ -1826,18 +1824,7 @@ class _Translations$notificationCentre$kind$ru extends Translations$notification
 	// Translations
 	@override late final _Translations$notificationCentre$kind$version$ru version = _Translations$notificationCentre$kind$version$ru._(_root);
 	@override late final _Translations$notificationCentre$kind$security$ru security = _Translations$notificationCentre$kind$security$ru._(_root);
-	@override late final _Translations$notificationCentre$kind$ending$ru ending = _Translations$notificationCentre$kind$ending$ru._(_root);
 	@override late final _Translations$notificationCentre$kind$refused$ru refused = _Translations$notificationCentre$kind$refused$ru._(_root);
-}
-
-// Path: notificationCentre.action
-class _Translations$notificationCentre$action$ru extends Translations$notificationCentre$action$en {
-	_Translations$notificationCentre$action$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get renew => 'Продлить';
 }
 
 // Path: subscriptionDetails.section
@@ -2055,7 +2042,7 @@ class _Translations$onboarding$notifications$ru extends Translations$onboarding$
 
 	// Translations
 	@override String get title => 'Уведомления';
-	@override String get line => 'Состояние подключения, объявления, окончание подписки и обновления приложения.';
+	@override String get line => 'Состояние подключения, объявления и обновления приложения.';
 	@override String get next => 'Далее Android попросит разрешить уведомления.';
 	@override String get dontAskAgain => 'Больше не спрашивать';
 }
@@ -2626,22 +2613,6 @@ class _Translations$notificationCentre$kind$security$ru extends Translations$not
 	// Translations
 	@override String get title => 'Обновление безопасности';
 	@override String text({required Object version}) => '${_root.appName} ${version} исправляет уязвимость';
-}
-
-// Path: notificationCentre.kind.ending
-class _Translations$notificationCentre$kind$ending$ru extends Translations$notificationCentre$kind$ending$en {
-	_Translations$notificationCentre$kind$ending$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
-		zero: 'Подписка закончится через ${n} дней, ${date}',
-		one: 'Подписка закончится через ${n} день, ${date}',
-		few: 'Подписка закончится через ${n} дня, ${date}',
-		many: 'Подписка закончится через ${n} дней, ${date}',
-		other: 'Подписка закончится через ${n} дня, ${date}',
-	);
 }
 
 // Path: notificationCentre.kind.refused
@@ -3384,7 +3355,6 @@ extension on TranslationsRu {
 			'notification.units.gigabytes' => 'ГБ',
 			'notification.units.terabytes' => 'ТБ',
 			'notification.channelUpdates' => 'Обновления приложения',
-			'notification.channelEnding' => 'Окончание подписки',
 			'notification.channelAnnouncements' => 'Объявления',
 			'notification.proxy' => ({required Object address}) => 'Прокси ${address}',
 			'notificationCentre.title' => 'Уведомления',
@@ -3406,12 +3376,10 @@ extension on TranslationsRu {
 			'notificationCentre.kind.version.text' => ({required Object version}) => 'Доступна версия ${_root.appName} ${version}',
 			'notificationCentre.kind.security.title' => 'Обновление безопасности',
 			'notificationCentre.kind.security.text' => ({required Object version}) => '${_root.appName} ${version} исправляет уязвимость',
-			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Подписка закончится через ${n} дней, ${date}', one: 'Подписка закончится через ${n} день, ${date}', few: 'Подписка закончится через ${n} дня, ${date}', many: 'Подписка закончится через ${n} дней, ${date}', other: 'Подписка закончится через ${n} дня, ${date}', ), 
 			'notificationCentre.kind.refused.text' => 'Не удалось обновить подписку',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
 			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} новых уведомлений', one: '${n} новое уведомление', few: '${n} новых уведомления', many: '${n} новых уведомлений', other: '${n} новых уведомления', ), 
 			'notificationCentre.private' => 'Новое уведомление',
-			'notificationCentre.action.renew' => 'Продлить',
 			'subscriptionDetails.title' => 'Подробности подписки',
 			'subscriptionDetails.section.subscription' => 'Подписка',
 			'subscriptionDetails.section.updates' => 'Обновления',
@@ -3559,7 +3527,7 @@ extension on TranslationsRu {
 			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} подключается через службу VPN Android. Kill switch работает только для приложений, которым она разрешена.',
 			'onboarding.vpnDisclosure.killSwitchNext' => 'Далее Android попросит разрешить подключение, затем откроются настройки VPN.',
 			'onboarding.notifications.title' => 'Уведомления',
-			'onboarding.notifications.line' => 'Состояние подключения, объявления, окончание подписки и обновления приложения.',
+			'onboarding.notifications.line' => 'Состояние подключения, объявления и обновления приложения.',
 			'onboarding.notifications.next' => 'Далее Android попросит разрешить уведомления.',
 			'onboarding.notifications.dontAskAgain' => 'Больше не спрашивать',
 			'vpnConsent.alwaysOnElsewhere' => 'Постоянный VPN включён для другого приложения',

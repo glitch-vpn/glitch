@@ -54,7 +54,6 @@ class AppPreferences {
     this.notificationRationaleShownCount = 0,
     this.notificationRationaleDeclined = false,
     this.appUpdateChecks = true,
-    this.endingNotices = true,
     this.announcementsEnabled = true,
     this.startWithSystem = false,
     this.connectOnLaunch = false,
@@ -102,9 +101,6 @@ class AppPreferences {
   /// The daily check of the app's release, and its notice (Settings ›
   /// Notifications › App updates).
   final bool appUpdateChecks;
-
-  /// Settings › Notifications › Subscription ending.
-  final bool endingNotices;
 
   /// Settings › Notifications › Announcements › All providers.
   final bool announcementsEnabled;
@@ -568,9 +564,6 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setAppUpdateChecks(bool enabled) =>
       _write(AppSettingsCompanion(appUpdateChecks: Value(enabled)));
 
-  Future<Result<void, RepositoryFailure>> setEndingNotices(bool on) =>
-      _write(AppSettingsCompanion(endingNotices: Value(on)));
-
   Future<Result<void, RepositoryFailure>> setAnnouncementsEnabled(bool on) =>
       _write(AppSettingsCompanion(announcementsEnabled: Value(on)));
 
@@ -680,7 +673,6 @@ class SettingsRepository {
       notificationRationaleShownCount: row.notificationRationaleShownCount,
       notificationRationaleDeclined: row.notificationRationaleDeclined,
       appUpdateChecks: row.appUpdateChecks,
-      endingNotices: row.endingNotices,
       announcementsEnabled: row.announcementsEnabled,
       startWithSystem: row.startWithSystem,
       connectOnLaunch: row.connectOnLaunch,

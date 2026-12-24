@@ -299,39 +299,6 @@ void main() {
       expect((await notices(providerId)).single.body, text);
     });
 
-    test('a 402 notes the end, and a later answer that is not one lets it '
-        'be noted again', () async {
-      final providerId = await create();
-      Future<List<Notice>> ended() async => [
-        for (final n in await notices(providerId))
-          if (n.kind == NoticeKind.subscriptionEnded) n,
-      ];
-
-      await repository.applySuccess(
-        providerId,
-        at: DateTime(2026, 8, 5),
-        paymentRequired: true,
-      );
-      await repository.applySuccess(
-        providerId,
-        at: DateTime(2026, 8, 6),
-        paymentRequired: true,
-      );
-      expect(await ended(), hasLength(1));
-
-      await repository.touchFetched(providerId, DateTime(2026, 8, 7));
-      await repository.applySuccess(
-        providerId,
-        at: DateTime(2026, 8, 8),
-        paymentRequired: true,
-      );
-
-      final recorded = await ended();
-      expect(recorded, hasLength(2));
-      expect(recorded.first.withdrawnAt, DateTime(2026, 8, 7));
-      expect(recorded.last.withdrawnAt, isNull);
-    });
-
     test('a success ends a run of refused updates', () async {
       final providerId = await create();
       await NoticeRepository(db).recordUpdateRefused(
@@ -345,47 +312,6 @@ void main() {
       expect(
         (await notices(providerId)).single.withdrawnAt,
         DateTime(2026, 8, 6),
-      );
-    });
-
-    group('the expiry the notices judge against', () {
-      Future<DateTime?> seen(int providerId) async =>
-          (await repository.read(providerId))!.expiresAtSeenAt;
-
-      test('is judged from the first response that names it', () async {
-        final providerId = await create();
-        await repository.applySuccess(
-          providerId,
-          at: DateTime(2026, 8, 5),
-          expiresAt: DateTime.utc(2026, 8, 6),
-        );
-
-        expect(await seen(providerId), DateTime(2026, 8, 5));
-      });
-
-      test(
-        'starts over when the expiry moves, and not when it stands',
-        () async {
-          final providerId = await create();
-          await repository.applySuccess(
-            providerId,
-            at: DateTime(2026, 8, 5),
-            expiresAt: DateTime.utc(2026, 9, 1),
-          );
-          await repository.applySuccess(
-            providerId,
-            at: DateTime(2026, 8, 6),
-            expiresAt: DateTime.utc(2026, 9, 1),
-          );
-          expect(await seen(providerId), DateTime(2026, 8, 5));
-
-          await repository.applySuccess(
-            providerId,
-            at: DateTime(2026, 8, 7),
-            expiresAt: DateTime.utc(2026, 10, 1),
-          );
-          expect(await seen(providerId), DateTime(2026, 8, 7));
-        },
       );
     });
 
@@ -621,26 +547,6 @@ void main() {
 
         expect(await refusals(), hasLength(2));
       });
-    });
-
-    test('a success judges the expiry it carried', () async {
-      final providerId = await create();
-      final end = DateTime.utc(2026, 8, 20, 12);
-      await repository.applySuccess(
-        providerId,
-        at: DateTime.utc(2026, 8, 1),
-        expiresAt: end,
-      );
-
-      await repository.applySuccess(
-        providerId,
-        at: end.subtract(const Duration(hours: 20)),
-        expiresAt: end,
-      );
-
-      expect((await storedNotices(db)).map((n) => n.kind), [
-        NoticeKind.subscriptionEnding,
-      ]);
     });
 
     test('reports the group it could not find', () async {

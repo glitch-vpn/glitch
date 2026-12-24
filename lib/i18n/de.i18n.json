@@ -965,7 +965,6 @@
       "terabytes": "TB"
     },
     "channelUpdates": "App-Updates",
-    "channelEnding": "Ablauf des Abos",
     "channelAnnouncements": "Ankündigungen",
     "proxy": "Proxy $address"
   },
@@ -1001,12 +1000,6 @@
         "title": "Sicherheitsupdate",
         "text": "@:appName $version behebt eine Sicherheitslücke"
       },
-      "ending": {
-        "text": {
-          "one": "Dieses Abo endet in einem Tag, am $date",
-          "other": "Dieses Abo endet in $n Tagen, am $date"
-        }
-      },
       "refused": {
         "text": "Abo konnte nicht aktualisiert werden",
         "code": "HTTP $code"
@@ -1016,10 +1009,7 @@
       "one": "$n neue Benachrichtigung",
       "other": "$n neue Benachrichtigungen"
     },
-    "private": "Neue Benachrichtigung",
-    "action": {
-      "renew": "Verlängern"
-    }
+    "private": "Neue Benachrichtigung"
   },
   "subscriptionDetails": {
     "title": "Abo-Details",
@@ -1222,7 +1212,7 @@
     },
     "notifications": {
       "title": "Benachrichtigungen",
-      "line": "Verbindungsstatus, Ankündigungen, Ablauf von Abos und App-Updates.",
+      "line": "Verbindungsstatus, Ankündigungen und App-Updates.",
       "next": "Als Nächstes fragt Android, ob Benachrichtigungen erlaubt werden sollen.",
       "dontAskAgain": "Nicht mehr fragen"
     }

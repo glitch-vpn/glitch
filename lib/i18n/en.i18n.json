@@ -965,7 +965,6 @@
       "terabytes": "TB"
     },
     "channelUpdates": "App updates",
-    "channelEnding": "Subscription ending",
     "channelAnnouncements": "Announcements",
     "proxy": "Proxy $address"
   },
@@ -1001,12 +1000,6 @@
         "title": "Security update",
         "text": "@:appName $version fixes a security issue"
       },
-      "ending": {
-        "text": {
-          "one": "This subscription ends in a day, on $date",
-          "other": "This subscription ends in $n days, on $date"
-        }
-      },
       "refused": {
         "text": "Couldn't update the subscription",
         "code": "HTTP $code"
@@ -1016,10 +1009,7 @@
       "one": "$n new notification",
       "other": "$n new notifications"
     },
-    "private": "New notification",
-    "action": {
-      "renew": "Renew"
-    }
+    "private": "New notification"
   },
   "subscriptionDetails": {
     "title": "Subscription details",
@@ -1222,7 +1212,7 @@
     },
     "notifications": {
       "title": "Notifications",
-      "line": "Connection status, announcements, subscription endings and app updates.",
+      "line": "Connection status, announcements and app updates.",
       "next": "Android asks you to allow notifications next.",
       "dontAskAgain": "Don't ask again"
     }

@@ -965,7 +965,6 @@
       "terabytes": "TB"
     },
     "channelUpdates": "Actualizaciones de la app",
-    "channelEnding": "Fin de suscripción",
     "channelAnnouncements": "Anuncios",
     "proxy": "Proxy $address"
   },
@@ -1001,12 +1000,6 @@
         "title": "Actualización de seguridad",
         "text": "@:appName $version corrige una vulnerabilidad"
       },
-      "ending": {
-        "text": {
-          "one": "Esta suscripción finaliza en un día, el $date",
-          "other": "Esta suscripción finaliza en $n días, el $date"
-        }
-      },
       "refused": {
         "text": "No se pudo actualizar la suscripción",
         "code": "HTTP $code"
@@ -1016,10 +1009,7 @@
       "one": "$n notificación nueva",
       "other": "$n notificaciones nuevas"
     },
-    "private": "Nueva notificación",
-    "action": {
-      "renew": "Renovar"
-    }
+    "private": "Nueva notificación"
   },
   "subscriptionDetails": {
     "title": "Detalles de la suscripción",
@@ -1222,7 +1212,7 @@
     },
     "notifications": {
       "title": "Notificaciones",
-      "line": "Estado de la conexión, anuncios, fin de suscripciones y actualizaciones de la app.",
+      "line": "Estado de la conexión, anuncios y actualizaciones de la app.",
       "next": "A continuación, Android pedirá permiso para las notificaciones.",
       "dontAskAgain": "No volver a preguntar"
     }

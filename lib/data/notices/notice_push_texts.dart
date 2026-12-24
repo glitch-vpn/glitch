@@ -9,12 +9,10 @@ import '../repositories/notice_repository.dart';
 class NoticeChannelNames {
   const NoticeChannelNames({
     required this.announcements,
-    required this.subscriptionEnding,
     required this.appUpdates,
   });
 
   final String announcements;
-  final String subscriptionEnding;
   final String appUpdates;
 }
 

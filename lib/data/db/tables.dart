@@ -13,15 +13,9 @@ enum ProviderKind { manual, subscription }
 enum SubscriptionState { ok, transient, paymentRequired, rejected, ended }
 
 /// What a notice says. An announcement is the provider's own text; the rest
-/// are the client's: a subscription close to its end or past it, an update the
-/// provider refused for good, and a release of the app.
-enum NoticeKind {
-  announcement,
-  subscriptionEnding,
-  subscriptionEnded,
-  updateRefused,
-  newVersion,
-}
+/// are the client's: an update the provider refused for good, and a release of
+/// the app.
+enum NoticeKind { announcement, updateRefused, newVersion }
 
 /// The cadence used when a subscription names none of its own with
 /// `profile-update-interval`.
@@ -375,8 +369,7 @@ class AppSettings extends Table {
   BoolColumn get appUpdateChecks =>
       boolean().withDefault(const Constant(true))();
 
-  /// Settings › Notifications › Subscription ending: whether ending notices are
-  /// made at all.
+  /// Read by nothing: the stored choice of the «Subscription ending» switch.
   BoolColumn get endingNotices => boolean().withDefault(const Constant(true))();
 
   /// Settings › Notifications › Announcements › All providers: off silences every
@@ -457,9 +450,7 @@ class Subscriptions extends Table {
   BoolColumn get announceEnabled =>
       boolean().withDefault(const Constant(true))();
 
-  /// The moment [expiresAt] was last judged against the notice thresholds, so
-  /// a notice fires only for a threshold crossed since. Null before the first
-  /// judgement.
+  /// Read by nothing.
   DateTimeColumn get expiresAtSeenAt => dateTime().nullable()();
 
   /// The longest announcement the client keeps, in characters.
@@ -511,7 +502,7 @@ class Notices extends Table {
   // text, which NoticeItem.releaseNotes carries and no screen draws as text.
   TextColumn get body => text().nullable()();
 
-  /// The expiry a subscription notice was judged against.
+  /// Read by nothing.
   DateTimeColumn get endsAt => dateTime().nullable()();
 
   /// The release a [NoticeKind.newVersion] names, and whether it carries a

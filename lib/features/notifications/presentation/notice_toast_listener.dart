@@ -7,13 +7,10 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../i18n/translations.g.dart';
-import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/notice_repository.dart';
 import '../application/notice_centre.dart';
-import '../application/notices.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import 'notice_card.dart';
 import 'notice_toast.dart';
@@ -82,24 +79,12 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
       context.tokens,
     );
 
-    // Renew goes where the centre's card sends it: the provider's page, else its
-    // support address, else there is no action.
-    final renewUrl = switch (notice.kind) {
-      NoticeKind.subscriptionEnding ||
-      NoticeKind.subscriptionEnded => renewAddress(
-        (ref.read(subscriptionsProvider).value ?? const {})[notice.providerId],
-      ),
-      _ => null,
-    };
     showNoticeToast(
       context,
       title: texts.title,
       text: texts.body,
       icon: icon,
       iconColor: iconColor,
-      actionLabel:
-          renewUrl == null ? null : context.t.notificationCentre.action.renew,
-      onAction: renewUrl == null ? null : () => openExternalUrl(renewUrl),
       openCentre: openCentre,
     );
   }

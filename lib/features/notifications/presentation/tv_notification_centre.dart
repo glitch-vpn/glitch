@@ -25,7 +25,6 @@ enum _NoticeLevel { history, provider, settings, announcements }
 typedef TvNoticeSettingsBuilder =
     Widget Function({
       required FocusNode updates,
-      required FocusNode ending,
       required FocusNode announcements,
       required ScrollController scroll,
       required VoidCallback onAnnouncements,
@@ -55,7 +54,6 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
   final _region = FocusNode(canRequestFocus: false, skipTraversal: true);
   final _history = GlobalKey<TvNoticeHistoryState>();
   final _updates = FocusNode(debugLabel: 'tv notification updates');
-  final _ending = FocusNode();
   final _announcements = FocusNode(debugLabel: 'tv notification announcements');
   final _settingsScroll = ScrollController(keepScrollOffset: false);
   final _seen = <int>{};
@@ -93,7 +91,6 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
     if (unreadSeen.isNotEmpty) unawaited(_readSeen(unreadSeen));
     _region.dispose();
     _updates.dispose();
-    _ending.dispose();
     _announcements.dispose();
     _settingsScroll.dispose();
     super.dispose();
@@ -228,7 +225,6 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
         ),
         _NoticeLevel.settings => widget.buildSettings(
           updates: _updates,
-          ending: _ending,
           announcements: _announcements,
           scroll: _settingsScroll,
           onAnnouncements:
@@ -247,7 +243,7 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
                         return;
                       }
                       (_announcements.context == null
-                              ? _ending
+                              ? _updates
                               : _announcements)
                           .requestFocus();
                     },

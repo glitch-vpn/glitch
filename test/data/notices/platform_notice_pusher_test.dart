@@ -82,6 +82,19 @@ void main() {
     expect(await notices.unpushed(), isEmpty);
   });
 
+  test('posts a refused update in the announcements channel', () async {
+    await notices.recordUpdateRefused(
+      providerId,
+      statusCode: 403,
+      at: DateTime(2026, 8, 1),
+    );
+
+    await pusher().push();
+
+    final post = posts().single.arguments as Map<Object?, Object?>;
+    expect(post['channel'], 'announcements');
+  });
+
   test('records without posting while the app is on screen', () async {
     onScreen = true;
     await notices.recordAnnouncement(
@@ -238,7 +251,6 @@ void main() {
 
     expect(calls.single.arguments, {
       'announcements': 'Announcements',
-      'ending': 'Ending',
       'updates': 'Updates',
     });
   });

@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import '../core/format/day_and_month_name.dart';
 import '../data/db/tables.dart';
 import '../data/notices/notice_push_texts.dart';
 import '../data/repositories/notice_repository.dart';
@@ -16,7 +15,6 @@ class SlangNoticePushTexts implements NoticePushTexts {
   @override
   NoticeChannelNames get channelNames => NoticeChannelNames(
     announcements: t.notification.channelAnnouncements,
-    subscriptionEnding: t.notification.channelEnding,
     appUpdates: t.notification.channelUpdates,
   );
 
@@ -32,17 +30,6 @@ class SlangNoticePushTexts implements NoticePushTexts {
     switch (notice.kind) {
       case NoticeKind.announcement:
         return (title: provider, body: notice.text ?? '');
-      case NoticeKind.subscriptionEnding:
-        final end = notice.endsAt;
-        return (
-          title: provider,
-          body: t.notificationCentre.kind.ending.text(
-            n: notice.endingDays,
-            date: end == null ? '' : formatDayAndMonthName(end.toLocal(), t),
-          ),
-        );
-      case NoticeKind.subscriptionEnded:
-        return (title: provider, body: t.subscription.ended);
       case NoticeKind.updateRefused:
         return (title: provider, body: t.notificationCentre.kind.refused.text);
       case NoticeKind.newVersion:

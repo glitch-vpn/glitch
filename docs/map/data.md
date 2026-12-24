@@ -366,11 +366,11 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
 ### Notices
 
 Everything the notification centre lists is one table, `notices` (`NoticeRepository`): a provider's
-announcement, a subscription close to its end or past it, a refused update, a release of the app
+announcement, a refused update, a release of the app
 (`NoticeKind`). A row is final: it is read, dismissed or withdrawn (`withdrawn_at`: the source stopped
 standing behind it), never edited, so the centre is a history, and a dismissed text is hidden but kept, which
 is why the same text is not new again. `dedupe_key` says what makes two notices one (the announcement's text;
-`3d@`, `1d@` or `0d@` with the expiry; `refused`; `payment-required`; the version), and a unique partial index
+`refused`; the version), and a unique partial index
 holds one standing notice per (kind, provider, key); every insert ignores a conflict, so the interface and a
 background run cannot add one twice. `provider_id` cascades on a provider's delete and is null only for the
 app's own `newVersion`.
@@ -381,20 +381,7 @@ app's own `newVersion`.
   The 20 newest announcements of each provider are kept, pruned in the inserting transaction, with no age
   limit, and the standing one is never pruned. A provider switched off still records; its notices are hidden,
   and `unpushed` decides them as not pushed, so an old text does not push when the switch comes back on.
-- A subscription's end is noted at 3 days and 1 day before `expires_at` and at the end
-  (`recordEnding`, no network): a threshold fires when `now ≥ expires_at − d` and `expires_at − d` lies later
-  than `subscriptions.expires_at_seen_at` plus the subscription's refresh interval (`refreshIntervalOf`: the
-  user's, else the provider's, else `defaultRefreshInterval`, the scheduler's own). `expires_at_seen_at` is when
-  the expiry was first read: `applySuccess` moves it only when `expires_at` changes (`isAtSameMomentAs`), and
-  `recordEnding` writes it only for a first judgement or a notice it made, so an idle tick writes nothing. A
-  monthly plan notes 3 days, 1 day and the end once each; a plan added 2 days before its end notes 1 day and
-  the end; a daily-renewing plan, whose expiry moves on each refresh and lies about a day ahead (1 s ahead of
-  the device, or 24–36 h), notes nothing. Several missed thresholds insert only the most severe, and the notice
-  stays after a renewal (notices are final). `applySuccess` judges after each success, and the scheduler on
-  every tick after its fetches, so a plan renewed on the tick is judged by its new date. A `402` is
-  `recordEnded` (`payment-required`), cleared by any later answer that is not one; the end of a subscription is
-  one notice, whether the date or the `402` came first.
-- A definitive refusal of an update (a 4xx but 402, 408 and 429; a 402 is the end) is `recordUpdateRefused`:
+- A definitive refusal of an update (a 4xx but 402, 408 and 429; a 402 is the subscription's state, not a notice) is `recordUpdateRefused`:
   the status code and the response's text, without tags, scripts and styles, whitespace collapsed and cut to
   `Notices.refusedTextLimit`, one notice per subscription while it keeps
   failing; a success (`applySuccess`, `touchFetched`) clears the run, so a later failure is new. A
@@ -402,7 +389,7 @@ app's own `newVersion`.
 - `recordNewVersion` keeps one standing release notice, replaced by a newer version, and
   `clearNewVersion` deletes it once installed.
 - The record methods `applySuccess` calls take the time they are given and join its transaction, and throw;
-  `recordEnding`, `recordNewVersion` and `clearNewVersion` are entry points of their own and return a
+  `recordNewVersion` and `clearNewVersion` are entry points of their own and return a
   `Result`. The user's own
   (`read`, `readAll`, `dismiss(ids)`, `markPushed`) read the clock; `restore(ids)` brings back exactly
   the dismissed ids it is given, as Undo after Clear all does. `NoticePusher` and `CarriedServers`
@@ -663,7 +650,7 @@ break device counting when a provider moves domains.
   since a `403` is often a middlebox and a block outlasts any window. Only `410` ends the automatic
   refresh.
 - The [fake-provider walk's debug override](../qa/fake-provider.md#walking-automatic-refresh) replaces
-  the refresh and retry intervals, the foreground tick, and the interval in the ending threshold.
+  the refresh and retry intervals and the foreground tick.
   It does not restart an ended subscription, bypass `Retry-After`, or reschedule the Android job.
 - What a response with no server means — empty or unreadable, with a subscription header or without —
   is `responses.md`'s (`ResponseBody`, `_classify`). One mechanic is the app's: an answer no provider
@@ -816,12 +803,11 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   says (`checkNow`). A newer version is recorded through `NoticeRepository.recordNewVersion`, the running one clears it;
   an install from Google Play (`package_info_plus`' `installerStore`, `com.android.vending`) is told only when the file's
   `play` is true. `runDailyUpdateCheck(container)` in `app_update.dart` is the one call the Android background job makes; a version found there keeps its notes in the notice's `body` (`ReleaseManifest.storedNotes`), which `NoticeItem.releaseNotes` carries and `text` does not.
-- Schema 46 adds `app_settings.ending_notices` (default on: Settings › Notifications › Subscription ending) and
-  `announcements_enabled` (default on: All providers in the Announcements list). `NoticeRepository.recordEnding` runs
-  its threshold judgement whether `ending_notices` is on or not and leaves only the insert out while it is off, so
-  `expires_at_seen_at` moves only when a threshold is crossed, as when on: one that passes while off is not announced
-  late, a later one still is, and a tick that crosses nothing writes nothing. `recordEnded` (a 402) makes no notice while
-  it is off. With `announcements_enabled` off `watchVisible`, the listed count and `unpushed` treat every announcement
+- Schema 46 adds `app_settings.ending_notices`, which nothing reads, and `announcements_enabled` (default on: All
+  providers in the Announcements list). `app_settings` keeps `ending_notices`, `notices` keeps `ends_at` and
+  `subscriptions` keeps `expires_at_seen_at` unread. Opening the database deletes the notices of the kinds
+  `subscriptionEnding` and `subscriptionEnded`. With `announcements_enabled` off `watchVisible`, the listed count and
+  `unpushed` treat every announcement
   as hidden, and a hidden notice is decided as not pushed; each provider's own `announce_enabled` is untouched, so on
   again the list is as the user left it.
 - Schema 47 adds `app_settings.start_with_system` and `connect_on_launch` (both default off), the

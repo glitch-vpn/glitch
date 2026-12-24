@@ -2,25 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:math';
-
 import 'package:drift/drift.dart';
 
 import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
-import '../net/subscription_refresh_interval.dart';
 import 'repository_failure.dart';
 import 'store_failure.dart';
 
-/// How long before `expires_at` a subscription's ending is announced, longest
-/// first, and the end itself. A notice fires for the first threshold crossed
-/// since the expiry was last judged.
-const endingThresholds = [Duration(days: 3), Duration(days: 1), Duration.zero];
-
 const _refusedKey = 'refused';
-const _paymentRequiredKey = 'payment-required';
 
 /// One notice as the centre and the push read it. A projection rather than the
 /// row, so the text of a provider that is switched off never reaches a widget
@@ -34,7 +25,6 @@ class NoticeItem {
     this.providerName,
     this.text,
     this.releaseNotes,
-    this.endsAt,
     this.version,
     this.security = false,
     this.statusCode,
@@ -54,7 +44,6 @@ class NoticeItem {
   /// The notes a release notice kept, as `ReleaseManifest.storedNotes` wrote
   /// them; null on every other kind.
   final String? releaseNotes;
-  final DateTime? endsAt;
   final String? version;
   final bool security;
   final int? statusCode;
@@ -66,26 +55,14 @@ class NoticeItem {
   final DateTime? pushedAt;
 
   bool get unread => readAt == null;
-
-  /// The whole days left when an ending notice arrived, rounded up: it arrives
-  /// at one of [endingThresholds], or later when the device was off.
-  int get endingDays {
-    final left = endsAt?.difference(arrivedAt) ?? Duration.zero;
-    return max(1, (left.inMinutes / Duration.minutesPerDay).ceil());
-  }
 }
 
 class NoticeRepository {
-  NoticeRepository(
-    this._db, {
-    DateTime Function() clock = DateTime.now,
-    Duration? Function() debugInterval = debugRefreshInterval,
-  }) : _clock = clock,
-       _debugInterval = debugInterval;
+  NoticeRepository(this._db, {DateTime Function() clock = DateTime.now})
+    : _clock = clock;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
-  final Duration? Function() _debugInterval;
 
   /// What the centre lists, newest first: every notice not dismissed, leaving
   /// out a provider's announcements while the user has them switched off.
@@ -237,71 +214,6 @@ class NoticeRepository {
     await _pruneAnnouncements(providerId);
   });
 
-  /// Judges a subscription's expiry against [endingThresholds] and notes the
-  /// most severe one crossed: `expires_at − d` has come, and lies later than
-  /// `expires_at_seen_at` plus the subscription's refresh interval. The seen
-  /// time is when the expiry was first read (it moves only when the expiry
-  /// does), and the interval is the scheduler's own, so a plan that renews on
-  /// each refresh, whose expiry is always about a day ahead, never has a
-  /// threshold fall later than the next fetch, and says nothing; a monthly plan
-  /// says 3 days, 1 day and the end once each; one added 2 days before its end
-  /// says 1 day and the end. Several missed thresholds make one notice, and a
-  /// subscription never judged before only records the moment. The end itself
-  /// adds no notice beside the one a 402 made ([recordEnded]). No network is
-  /// involved, and a call that notes nothing writes nothing. With Subscription
-  /// ending off the same judgement runs and only the notice is left out, so a
-  /// threshold that passes meanwhile is not announced late when the switch comes
-  /// on, and a later one still is.
-  Future<Result<void, RepositoryFailure>> recordEnding(
-    int providerId, {
-    required DateTime now,
-  }) => guardedWrite(
-    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      final row =
-          await (_db.select(_db.subscriptions)
-            ..where((s) => s.providerId.equals(providerId))).getSingleOrNull();
-      if (row == null) return const Ok(null);
-
-      final seen = row.expiresAtSeenAt;
-      final end = row.expiresAt;
-      if (seen == null) {
-        await _setExpiryJudged(providerId, now);
-        return const Ok(null);
-      }
-      if (end == null) return const Ok(null);
-
-      final earliest = seen.add(
-        refreshIntervalOf(
-          row,
-          fallback: defaultRefreshInterval,
-          debugInterval: _debugInterval,
-        ),
-      );
-      final making = await _endingNoticesOn();
-      for (final threshold in endingThresholds.reversed) {
-        final due = end.subtract(threshold);
-        if (now.isBefore(due) || !due.isAfter(earliest)) continue;
-
-        final ended = threshold == Duration.zero;
-        if (making && (!ended || !await _hasStandingRefusalToPay(providerId))) {
-          await _insert(
-            kind:
-                ended
-                    ? NoticeKind.subscriptionEnded
-                    : NoticeKind.subscriptionEnding,
-            providerId: providerId,
-            dedupeKey: '${threshold.inDays}d@${end.toUtc().toIso8601String()}',
-            at: now,
-            endsAt: end,
-          );
-        }
-        await _setExpiryJudged(providerId, now);
-        break;
-      }
-      return const Ok(null);
-    }),
-  );
-
   /// Whether the provider's announcements are listed: its own switch and All
   /// providers are both on.
   Future<bool> _announcementsShown(int? providerId) async {
@@ -315,55 +227,6 @@ class NoticeRepository {
           ..where((s) => s.providerId.equals(providerId))).getSingleOrNull();
     return subscription?.announceEnabled == true;
   }
-
-  Future<bool> _endingNoticesOn() async =>
-      (await (_db.select(_db.appSettings)
-            ..where((s) => s.id.equals(settingsRowId))).getSingleOrNull())
-          ?.endingNotices ??
-      true;
-
-  /// Starts judging from [now] again: the expiry moved, so thresholds that lie
-  /// behind it are not news.
-  Future<void> restartEnding(int providerId, {required DateTime now}) =>
-      _setExpiryJudged(providerId, now);
-
-  /// The provider answered that payment is required, which is the end of the
-  /// subscription. One notice stands until a response says otherwise, and none
-  /// is added when the expiry date already made the notice of this end.
-  Future<void> recordEnded(int providerId, {required DateTime at}) =>
-      _db.transaction(() async {
-        if (!await _endingNoticesOn()) return;
-        final expiresAt =
-            (await (_db.select(_db.subscriptions)..where(
-                  (s) => s.providerId.equals(providerId),
-                )).getSingleOrNull())
-                ?.expiresAt;
-        final standing = await _standing(
-          providerId,
-          NoticeKind.subscriptionEnded,
-        );
-        final endNoted = standing.any(
-          (notice) =>
-              expiresAt != null &&
-              notice.endsAt?.isAtSameMomentAs(expiresAt) == true,
-        );
-        if (endNoted) return;
-        await _insert(
-          kind: NoticeKind.subscriptionEnded,
-          providerId: providerId,
-          dedupeKey: _paymentRequiredKey,
-          at: at,
-        );
-      });
-
-  /// A response that does not require payment: a later 402 is news again.
-  Future<void> clearEnded(int providerId, {required DateTime at}) =>
-      _withdrawKey(
-        providerId,
-        NoticeKind.subscriptionEnded,
-        _paymentRequiredKey,
-        at,
-      );
 
   /// A definitive refusal of an update (a 4xx other than 408 and 429): its
   /// status and the response's text, plain and cut. One notice stands while the
@@ -427,18 +290,6 @@ class NoticeRepository {
         return const Ok(null);
       });
 
-  Future<bool> _hasStandingRefusalToPay(int providerId) async =>
-      (await _standing(
-        providerId,
-        NoticeKind.subscriptionEnded,
-      )).any((notice) => notice.dedupeKey == _paymentRequiredKey);
-
-  Future<void> _setExpiryJudged(int providerId, DateTime at) async {
-    await (_db.update(_db.subscriptions)..where(
-      (s) => s.providerId.equals(providerId),
-    )).write(SubscriptionsCompanion(expiresAtSeenAt: Value(at)));
-  }
-
   Future<List<Notice>> _standing(int? providerId, NoticeKind kind) =>
       (_db.select(_db.notices)..where(
         (n) =>
@@ -483,7 +334,6 @@ class NoticeRepository {
     required String dedupeKey,
     required DateTime at,
     String? text,
-    DateTime? endsAt,
     String? version,
     bool security = false,
     int? statusCode,
@@ -504,7 +354,6 @@ class NoticeRepository {
             arrivedAt: at,
             pushedAt: Value(hidden ? at : null),
             body: Value(text),
-            endsAt: Value(endsAt),
             version: Value(version),
             security: Value(security),
             statusCode: Value(statusCode),
@@ -566,7 +415,6 @@ class NoticeRepository {
       providerName: row.readTableOrNull(_db.providers)?.name,
       text: notice.kind == NoticeKind.newVersion ? null : notice.body,
       releaseNotes: notice.kind == NoticeKind.newVersion ? notice.body : null,
-      endsAt: notice.endsAt,
       version: notice.version,
       security: notice.security,
       statusCode: notice.statusCode,

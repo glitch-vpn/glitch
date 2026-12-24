@@ -389,7 +389,6 @@ RefreshScheduler refreshScheduler(Ref ref) {
   final scheduler = RefreshScheduler(
     subscriptions: ref.watch(subscriptionRepositoryProvider),
     refresher: ref.watch(subscriptionRefresherProvider),
-    notices: ref.watch(noticeRepositoryProvider),
     nowUtc: () => clock().toUtc(),
     geoFetcher: ref.watch(geoGroupFetcherProvider),
     windowsAutomaticTrafficAllowed:

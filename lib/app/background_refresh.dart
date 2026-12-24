@@ -6,7 +6,6 @@ import 'dart:ui' show DartPluginRegistrant;
 
 import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -20,7 +19,6 @@ import '../data/net/refresh_scheduler.dart';
 import '../data/net/subscription_refresher.dart';
 import '../data/repositories/carried_servers.dart';
 import '../data/updates/app_update.dart';
-import '../i18n/translations.g.dart';
 import 'slang_notice_push_texts.dart';
 
 /// Android's background job starts a headless engine here when the interface is
@@ -82,16 +80,12 @@ Future<ProviderContainer> backgroundContainer({
   );
 }
 
-/// Refreshes what is due, notes the subscriptions near their end, asks whether
-/// a newer version of the app is out, and pushes what that recorded. «Through a
+/// Refreshes what is due, asks whether a newer version of the app is out, and pushes what that recorded. «Through a
 /// server» and the geo files wait for the foreground: the first needs the core,
 /// and the second a network the user allowed for it.
 Future<void> runBackgroundRefresh(ProviderContainer container) async {
   final settings = container.read(settingsRepositoryProvider);
-  final locale = await applyStoredLocale((await settings.read()).localeCode);
-  // An ending notice names its month, and with no window open nothing else
-  // loads the date symbols the foreground's localizations load.
-  await GlobalMaterialLocalizations.delegate.load(locale.flutterLocale);
+  await applyStoredLocale((await settings.read()).localeCode);
   final subscriptions = container.read(subscriptionRepositoryProvider);
   final refresher = SubscriptionRefresher(
     transport: container.read(subscriptionTransportProvider),
@@ -106,7 +100,6 @@ Future<void> runBackgroundRefresh(ProviderContainer container) async {
   await RefreshScheduler(
     subscriptions: subscriptions,
     refresher: refresher,
-    notices: container.read(noticeRepositoryProvider),
     nowUtc: () => DateTime.now().toUtc(),
   ).refreshDueNow();
   await runDailyUpdateCheck(container);

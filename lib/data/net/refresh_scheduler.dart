@@ -8,7 +8,6 @@ import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_group_fetcher.dart';
-import '../repositories/notice_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/subscription_repository.dart';
 import 'response_policy.dart';
@@ -65,7 +64,6 @@ class RefreshScheduler {
   RefreshScheduler({
     required SubscriptionRepository subscriptions,
     required SubscriptionRefresher refresher,
-    required NoticeRepository notices,
     required DateTime Function() nowUtc,
     Duration tick = defaultSchedulerTick,
     Duration fallbackInterval = defaultRefreshInterval,
@@ -76,7 +74,6 @@ class RefreshScheduler {
        _windowsAutomaticTrafficAllowed = windowsAutomaticTrafficAllowed,
        _subscriptions = subscriptions,
        _refresher = refresher,
-       _notices = notices,
        _nowUtc = nowUtc,
        _tick = _debugTick(debugInterval()) ?? tick,
        _fallbackInterval = fallbackInterval,
@@ -92,7 +89,6 @@ class RefreshScheduler {
 
   final SubscriptionRepository _subscriptions;
   final SubscriptionRefresher _refresher;
-  final NoticeRepository _notices;
   final DateTime Function() _nowUtc;
   final Duration _tick;
   final Duration _fallbackInterval;
@@ -162,9 +158,6 @@ class RefreshScheduler {
         _inFlight.remove(providerId);
       }
     }
-    // After the fetches, so a renewal that moved an expiry is judged by its
-    // new date and not by the one it replaced.
-    await _judgeEndings(_nowUtc());
   }
 
   void stop() {
@@ -188,20 +181,6 @@ class RefreshScheduler {
   bool _heldBack(int providerId, DateTime now) {
     final until = _notBefore[providerId];
     return until != null && now.isBefore(until);
-  }
-
-  /// Thresholds pass with the clock, not with a response, so every tick judges
-  /// each expiry the store holds.
-  Future<void> _judgeEndings(DateTime now) async {
-    try {
-      for (final projection in await _subscriptions.watchAll().first) {
-        final row = await _subscriptions.read(projection.providerId);
-        if (row?.expiresAt == null) continue;
-        await _notices.recordEnding(projection.providerId, now: now);
-      }
-    } on Object {
-      // A store that will not answer is judged again on the next tick.
-    }
   }
 
   Future<List<int>> _dueProviderIds(DateTime now) async {

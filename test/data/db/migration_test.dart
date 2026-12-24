@@ -71,6 +71,7 @@ import 'schema/schema_v47.dart';
 import 'schema/schema_v48.dart';
 import 'schema/schema_v49.dart';
 import 'schema/schema_v50.dart';
+import 'schema/schema_v51.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -3280,5 +3281,28 @@ void main() {
       expect(settings.proxyPort, 10808);
       expect(settings.connectionMode, ConnectionMode.vpn);
     });
+  });
+
+  test('opening drops the stored notices of a subscription\'s end', () async {
+    final schema = await verifier.schemaAt(51);
+    final old = DatabaseAtV51(schema.newConnection());
+    await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+    for (final kind in const [
+      'subscriptionEnding',
+      'subscriptionEnded',
+      'newVersion',
+    ]) {
+      await old.customStatement(
+        'INSERT INTO notices (kind, dedupe_key, arrived_at) VALUES (?, ?, 0)',
+        [kind, kind],
+      );
+    }
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    final stored = await db.select(db.notices).get();
+    expect(stored.map((notice) => notice.kind), [NoticeKind.newVersion]);
   });
 }

@@ -48,7 +48,6 @@ class PlatformNoticePusher implements NoticePusher {
     final names = _texts.channelNames;
     return _channel.invokeMethod<void>('createChannels', {
       'announcements': names.announcements,
-      'ending': names.subscriptionEnding,
       'updates': names.appUpdates,
     });
   }
@@ -120,10 +119,7 @@ class PlatformNoticePusher implements NoticePusher {
   }
 
   static String _channelOf(NoticeKind kind) => switch (kind) {
-    NoticeKind.announcement => 'announcements',
-    NoticeKind.subscriptionEnding ||
-    NoticeKind.subscriptionEnded ||
-    NoticeKind.updateRefused => 'ending',
+    NoticeKind.announcement || NoticeKind.updateRefused => 'announcements',
     NoticeKind.newVersion => 'updates',
   };
 }

@@ -10,7 +10,6 @@ class FakeNoticePushTexts implements NoticePushTexts {
   @override
   NoticeChannelNames get channelNames => const NoticeChannelNames(
     announcements: 'Announcements',
-    subscriptionEnding: 'Ending',
     appUpdates: 'Updates',
   );
 

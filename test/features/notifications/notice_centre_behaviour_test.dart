@@ -177,66 +177,6 @@ void main() {
     expect(groups.single.day, NoticeDay.thisWeek);
   });
 
-  group('Renew', () {
-    SubscriptionWithProvider with_({String? web, String? support}) =>
-        subscriptionWithProvider(webPageUrl: web, supportUrl: support);
-
-    test('goes to the provider\'s page when that is a web address', () {
-      expect(
-        renewAddress(
-          with_(web: 'https://a.example/pay', support: 'https://b.example'),
-        ),
-        'https://a.example/pay',
-      );
-    });
-
-    test('falls back to the support address when the page is not one', () {
-      expect(
-        renewAddress(
-          with_(web: 'javascript:alert(1)', support: 'https://b.example'),
-        ),
-        'https://b.example',
-      );
-      expect(
-        renewAddress(with_(support: 'http://b.example/help')),
-        'http://b.example/help',
-      );
-    });
-
-    test('is nowhere when neither is a web address', () {
-      expect(renewAddress(with_(web: 'tg://resolve?domain=x')), isNull);
-      expect(
-        renewAddress(with_(web: 'not a url', support: 'file:///etc')),
-        isNull,
-      );
-      expect(renewAddress(with_()), isNull);
-      expect(renewAddress(null), isNull);
-    });
-
-    testWidgets('a card of a provider without a web address has no button', (
-      tester,
-    ) async {
-      await _pumpShellWithBell(
-        tester,
-        items: [
-          NoticeItem(
-            id: 1,
-            kind: NoticeKind.subscriptionEnded,
-            providerId: 1,
-            providerName: 'Example VPN',
-            arrivedAt: _now.subtract(const Duration(hours: 1)),
-          ),
-        ],
-      );
-      await _openFromBell(tester);
-
-      expect(
-        tester.widget<GlitchInboxCard>(find.byType(GlitchInboxCard)).action,
-        isNull,
-      );
-    });
-  });
-
   group('on a phone', () {
     final items = [
       _announcement(1, 1, 'Example VPN', 'One'),

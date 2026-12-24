@@ -719,7 +719,6 @@ class _Translations$notification$tr extends Translations$notification$en {
 	@override String get disconnectAction => 'Bağlantıyı kes';
 	@override late final _Translations$notification$units$tr units = _Translations$notification$units$tr._(_root);
 	@override String get channelUpdates => 'Uygulama güncellemeleri';
-	@override String get channelEnding => 'Abonelik bitişi';
 	@override String get channelAnnouncements => 'Duyurular';
 	@override String proxy({required Object address}) => 'Proxy ${address}';
 }
@@ -746,7 +745,6 @@ class _Translations$notificationCentre$tr extends Translations$notificationCentr
 		other: '${n} yeni bildirim',
 	);
 	@override String get private => 'Yeni bildirim';
-	@override late final _Translations$notificationCentre$action$tr action = _Translations$notificationCentre$action$tr._(_root);
 }
 
 // Path: subscriptionDetails
@@ -1751,18 +1749,7 @@ class _Translations$notificationCentre$kind$tr extends Translations$notification
 	// Translations
 	@override late final _Translations$notificationCentre$kind$version$tr version = _Translations$notificationCentre$kind$version$tr._(_root);
 	@override late final _Translations$notificationCentre$kind$security$tr security = _Translations$notificationCentre$kind$security$tr._(_root);
-	@override late final _Translations$notificationCentre$kind$ending$tr ending = _Translations$notificationCentre$kind$ending$tr._(_root);
 	@override late final _Translations$notificationCentre$kind$refused$tr refused = _Translations$notificationCentre$kind$refused$tr._(_root);
-}
-
-// Path: notificationCentre.action
-class _Translations$notificationCentre$action$tr extends Translations$notificationCentre$action$en {
-	_Translations$notificationCentre$action$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get renew => 'Uzat';
 }
 
 // Path: subscriptionDetails.section
@@ -1980,7 +1967,7 @@ class _Translations$onboarding$notifications$tr extends Translations$onboarding$
 
 	// Translations
 	@override String get title => 'Bildirimler';
-	@override String get line => 'Bağlantı durumu, duyurular, abonelik bitişleri ve uygulama güncellemeleri.';
+	@override String get line => 'Bağlantı durumu, duyurular ve uygulama güncellemeleri.';
 	@override String get next => 'Ardından Android bildirimlere izin vermenizi isteyecek.';
 	@override String get dontAskAgain => 'Bir daha sorma';
 }
@@ -2544,18 +2531,6 @@ class _Translations$notificationCentre$kind$security$tr extends Translations$not
 	// Translations
 	@override String get title => 'Güvenlik güncellemesi';
 	@override String text({required Object version}) => '${_root.appName} ${version} bir güvenlik açığını kapatıyor';
-}
-
-// Path: notificationCentre.kind.ending
-class _Translations$notificationCentre$kind$ending$tr extends Translations$notificationCentre$kind$ending$en {
-	_Translations$notificationCentre$kind$ending$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
-		other: 'Bu abonelik ${n} gün sonra, ${date} tarihinde sona erecek',
-	);
 }
 
 // Path: notificationCentre.kind.refused
@@ -3298,7 +3273,6 @@ extension on TranslationsTr {
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
 			'notification.channelUpdates' => 'Uygulama güncellemeleri',
-			'notification.channelEnding' => 'Abonelik bitişi',
 			'notification.channelAnnouncements' => 'Duyurular',
 			'notification.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'notificationCentre.title' => 'Bildirimler',
@@ -3320,12 +3294,10 @@ extension on TranslationsTr {
 			'notificationCentre.kind.version.text' => ({required Object version}) => '${_root.appName} ${version} sürümü kullanıma hazır',
 			'notificationCentre.kind.security.title' => 'Güvenlik güncellemesi',
 			'notificationCentre.kind.security.text' => ({required Object version}) => '${_root.appName} ${version} bir güvenlik açığını kapatıyor',
-			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Bu abonelik ${n} gün sonra, ${date} tarihinde sona erecek', ), 
 			'notificationCentre.kind.refused.text' => 'Abonelik güncellenemedi',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
 			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} yeni bildirim', ), 
 			'notificationCentre.private' => 'Yeni bildirim',
-			'notificationCentre.action.renew' => 'Uzat',
 			'subscriptionDetails.title' => 'Abonelik ayrıntıları',
 			'subscriptionDetails.section.subscription' => 'Abonelik',
 			'subscriptionDetails.section.updates' => 'Güncellemeler',
@@ -3473,7 +3445,7 @@ extension on TranslationsTr {
 			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName}, Android\'in VPN hizmeti üzerinden bağlanır. Kill switch yalnızca bu hizmete izin verilen uygulamalar için çalışır.',
 			'onboarding.vpnDisclosure.killSwitchNext' => 'Ardından Android bağlantıya izin vermenizi isteyecek, sonra VPN ayarları açılacak.',
 			'onboarding.notifications.title' => 'Bildirimler',
-			'onboarding.notifications.line' => 'Bağlantı durumu, duyurular, abonelik bitişleri ve uygulama güncellemeleri.',
+			'onboarding.notifications.line' => 'Bağlantı durumu, duyurular ve uygulama güncellemeleri.',
 			'onboarding.notifications.next' => 'Ardından Android bildirimlere izin vermenizi isteyecek.',
 			'onboarding.notifications.dontAskAgain' => 'Bir daha sorma',
 			'vpnConsent.alwaysOnElsewhere' => 'Başka bir uygulama her zaman açık VPN olarak ayarlı',

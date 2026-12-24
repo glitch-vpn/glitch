@@ -9,7 +9,6 @@ import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/notice_repository.dart';
-import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/updates/app_update.dart';
 import '../../../data/updates/release_manifest.dart';
 
@@ -17,8 +16,8 @@ part 'notices.g.dart';
 
 /// One item of the notification centre (K46): a provider's announcement, or a
 /// notice the app wrote itself. [text] is the announcement's, markup and all
-/// (`NoticeText` reads it), or a refusal's response; the other kinds' texts are made where they are drawn, from
-/// [endsAt] and [version].
+/// (`NoticeText` reads it), or a refusal's response; a release's texts are made where they are drawn, from
+/// [version].
 class NoticeEntry {
   const NoticeEntry({
     required this.noticeId,
@@ -28,14 +27,11 @@ class NoticeEntry {
     this.providerId,
     this.providerName = '',
     this.text,
-    this.endsAt,
-    this.endingDays = 1,
     this.version,
     this.releaseNotes,
     this.canUpdate = false,
     this.security = false,
     this.statusCode,
-    this.renewUrl,
   });
 
   final int noticeId;
@@ -48,10 +44,6 @@ class NoticeEntry {
   final String providerName;
 
   final String? text;
-  final DateTime? endsAt;
-
-  /// The days an ending notice counts, as the notice itself says.
-  final int endingDays;
   final String? version;
   final String? releaseNotes;
 
@@ -60,9 +52,6 @@ class NoticeEntry {
   final bool canUpdate;
   final bool security;
   final int? statusCode;
-
-  /// Where Renew goes ([renewAddress]); null leaves the notice without it.
-  final String? renewUrl;
 }
 
 /// The notices the repository lists: every one not dismissed, newest first.
@@ -70,26 +59,11 @@ class NoticeEntry {
 Stream<List<NoticeItem>> noticeItems(Ref ref) =>
     ref.watch(noticeRepositoryProvider).watchVisible();
 
-/// Where Renew goes: the provider's page when it is an http(s) address, else its
-/// support address when that is one, else nowhere and the card has no action.
-String? renewAddress(SubscriptionWithProvider? subscription) {
-  for (final address in [subscription?.webPageUrl, subscription?.supportUrl]) {
-    final uri = address == null ? null : Uri.tryParse(address.trim());
-    if (uri != null &&
-        uri.host.isNotEmpty &&
-        (uri.isScheme('http') || uri.isScheme('https'))) {
-      return address;
-    }
-  }
-  return null;
-}
-
 /// What the centre lists before the filter: every notice not dismissed, newest
 /// first.
 @riverpod
 List<NoticeEntry> notices(Ref ref) {
   final items = ref.watch(noticeItemsProvider).value ?? const [];
-  final subscriptions = ref.watch(subscriptionsProvider).value ?? const {};
   final runningVersion = ref.watch(appVersionProvider);
   final liveRelease = ref.watch(appUpdateProvider).release?.version;
 
@@ -115,8 +89,6 @@ List<NoticeEntry> notices(Ref ref) {
             clampedForDisplay(text, maximum: maximumDocumentLine),
           final text => displayedText(text),
         },
-        endsAt: item.endsAt,
-        endingDays: item.endingDays,
         version: item.version,
         releaseNotes: item.releaseNotes,
         canUpdate:
@@ -129,7 +101,6 @@ List<NoticeEntry> notices(Ref ref) {
         statusCode: item.statusCode,
         arrivedAt: item.arrivedAt,
         unread: item.unread,
-        renewUrl: renewAddress(subscriptions[item.providerId]),
       ),
   ];
 }
