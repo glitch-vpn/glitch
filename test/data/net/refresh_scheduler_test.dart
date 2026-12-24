@@ -1348,6 +1348,9 @@ class _FakeNetwork implements DeviceNetwork {
 
   @override
   Stream<void> get arrivals => _arrivals.stream;
+
+  @override
+  Stream<bool> get offlineChanges => const Stream.empty();
 }
 
 class _FakeSubscriptions implements SubscriptionRepository {

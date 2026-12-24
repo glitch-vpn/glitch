@@ -679,9 +679,9 @@ break device counting when a provider moves domains.
   provider's support and account addresses and the traffic and expiry of the row. A screen reads it and works
   nothing out of a status.
 - A reason is what the answer, or its absence, stated. `offline` is the system's word (`DeviceNetwork`: Android's
-  active network, Windows' connectivity hint), and where the system cannot say, the address is
-  `unreachable`. The order of precedence is `noServersIn`'s, which follows K3's: a `5xx`, a `408` or a
-  `429` goes before the header of a device limit.
+  networks, Windows' routes out of the device and its connectivity hint for each, both without a VPN's own),
+  and where the system cannot say, the address is `unreachable`. The order of precedence is `noServersIn`'s,
+  which follows K3's: a `5xx`, a `408` or a `429` goes before the header of a device limit.
 - The device limit is a header. Remnawave (an empty `200`) and 3x-ui (a `404`) send `x-hwid-max-devices-reached:
   true` with that refusal alone. `x-hwid-limit: true` counts only without `x-hwid-not-supported`, since
   Remnawave sends the two together when the request named no device, and 3x-ui sends it with a full list whose
