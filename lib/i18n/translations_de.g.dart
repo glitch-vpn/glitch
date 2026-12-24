@@ -1228,6 +1228,7 @@ class _Translations$subscription$noServers$de extends Translations$subscription$
 	@override String resets({required Object date}) => 'Reset am ${date}';
 	@override String get unsupportedFormat => 'Falsches Serverformat';
 	@override String get killSwitch => 'Kill Switch blockiert Download';
+	@override late final _Translations$subscription$noServers$letThrough$de letThrough = _Translations$subscription$noServers$letThrough$de._(_root);
 }
 
 // Path: serverSelection.serverMenu
@@ -2065,6 +2066,23 @@ class _Translations$appUpdate$tvAllow$de extends Translations$appUpdate$tvAllow$
 	@override String get path => 'Einstellungen › Geräteeinstellungen › Sicherheit & Einschränkungen › Unbekannte Herkunft';
 }
 
+// Path: subscription.noServers.letThrough
+class _Translations$subscription$noServers$letThrough$de extends Translations$subscription$noServers$letThrough$en {
+	_Translations$subscription$noServers$letThrough$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String onceTo({required Object host}) => '${host}, einmal ohne VPN';
+	@override String onceToUnencrypted({required Object host}) => '${host}, einmal ohne VPN und Verschlüsselung';
+	@override String redirect({required Object host}) => 'Weiterleitung zu ${host}';
+	@override String get once => 'einmal ohne VPN';
+	@override String get onceUnencrypted => 'einmal ohne VPN und Verschlüsselung';
+	@override String get allow => 'Erlauben';
+	@override String get notLetThrough => 'Kill Switch hat den Download blockiert';
+	@override String get interrupted => 'Download abgebrochen';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$de extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -2880,6 +2898,14 @@ extension on TranslationsDe {
 			'subscription.noServers.resets' => ({required Object date}) => 'Reset am ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Falsches Serverformat',
 			'subscription.noServers.killSwitch' => 'Kill Switch blockiert Download',
+			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, einmal ohne VPN',
+			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, einmal ohne VPN und Verschlüsselung',
+			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Weiterleitung zu ${host}',
+			'subscription.noServers.letThrough.once' => 'einmal ohne VPN',
+			'subscription.noServers.letThrough.onceUnencrypted' => 'einmal ohne VPN und Verschlüsselung',
+			'subscription.noServers.letThrough.allow' => 'Erlauben',
+			'subscription.noServers.letThrough.notLetThrough' => 'Kill Switch hat den Download blockiert',
+			'subscription.noServers.letThrough.interrupted' => 'Download abgebrochen',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Versucht ${time}, erneut ${next}',
 			'subscription.triedAt' => ({required Object time}) => 'Versucht ${time}',
 			'subscription.pasteLink' => 'Link einfügen',
@@ -3151,6 +3177,8 @@ extension on TranslationsDe {
 			'settings.routing.selected' => ({required Object count}) => '${count} ausgewählt',
 			'settings.routing.filter.all' => 'Alle',
 			'settings.routing.filter.errors' => 'Fehler',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.filter.unsupported' => 'Nicht unterstützt',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://',
@@ -3159,8 +3187,6 @@ extension on TranslationsDe {
 			'settings.disableUdp.title' => 'UDP deaktivieren',
 			'settings.disableUdp.warning' => 'QUIC, DoH und WebRTC funktionieren nicht mehr',
 			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
-			_ => null,
-		} ?? switch (path) {
 			'settings.tlsFingerprint.description' => 'Ersetzt den Fingerabdruck des Servers',
 			'settings.tlsFingerprint.fromServer' => 'Vom Server',
 			'settings.pingAddress.title' => 'Ping-Adresse',

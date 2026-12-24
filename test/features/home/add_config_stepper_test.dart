@@ -17,6 +17,7 @@ import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/utils/timestamp_format.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -30,10 +31,12 @@ import 'package:glitch/features/home/application/qr_scanner.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch/data/live_session.dart' show ConnectionPhase;
 
 import '../../support/copy_button.dart';
 import '../../support/fake_qr_scanner.dart';
 import '../../support/fixtures.dart';
+import '../../support/kill_switch_hold.dart';
 import '../../support/no_servers_store.dart';
 import '../../support/panel_host.dart';
 import '../../support/recording_url_launcher.dart';
@@ -76,6 +79,7 @@ class _Run {
     this.mode = ShellMode.mobile,
     this.savedBefore = false,
     NoServersStore? store,
+    this.hold,
     this.outcome = const AddConfigOutcome(
       added: 1,
       duplicates: 0,
@@ -94,6 +98,8 @@ class _Run {
   final deletedProviders = <int>[];
   bool Function()? cancelledProbe;
   final NoServersStore store;
+  final KillSwitchHold? hold;
+  final leaves = <FetchLeave?>[];
   final fetchedUrls = <String>[];
   final replacedLinks = <(int, String)>[];
   final storedBlobs = <String>[];
@@ -101,12 +107,19 @@ class _Run {
   /// What Paste finds.
   String clipboard = '';
   late final AddConfigFlow flow = AddConfigFlow(
-    replaceSubscriptionLink: (providerId, url, {onCreated, cancelled}) {
+    replaceSubscriptionLink: (
+      providerId,
+      url, {
+      onCreated,
+      cancelled,
+      letThrough,
+    }) {
       replacedLinks.add((providerId, url));
       return fetch(url);
     },
-    addSubscription: (url, {onCreated, cancelled}) {
+    addSubscription: (url, {onCreated, cancelled, letThrough}) {
       fetchedUrls.add(url);
+      leaves.add(letThrough);
       cancelledProbe = cancelled;
       if (!savedBefore) onCreated?.call(7);
       return fetch(url);
@@ -136,7 +149,11 @@ class _Run {
       size: size,
       locale: locale,
       scale: interfaceScale,
-      overrides: [detailsOverride(spellboxDetails()), ...store.overrides],
+      overrides: [
+        detailsOverride(spellboxDetails()),
+        ...store.overrides,
+        ...?hold?.overrides,
+      ],
     );
     final host = tester.element(find.byKey(const Key('panel-host-body')));
     unawaited(showAddConfigPanel(host, flow: flow));
@@ -869,32 +886,401 @@ void main() {
       });
     }
 
-    testWidgets('the kill switch keeps the drawer and the link', (
-      tester,
-    ) async {
-      final answers = <_Fetched>[
-        const Err(KillSwitchHolding()),
-        Ok(FirstFetchLanded(_summary)),
-      ];
-      final run = _Run(
-        fetch: (_) async => answers.removeAt(0),
-        mode: ShellMode.desktopSimple,
-      );
-      await run.open(tester);
-      await _enter(tester, _subscriptionLink);
-      await _tapAdd(tester);
+    testWidgets(
+      'the kill switch keeps the drawer and the link',
+      (tester) async {
+        final answers = <_Fetched>[
+          const Err(KillSwitchHolding()),
+          Ok(FirstFetchLanded(_summary)),
+        ];
+        final run = _Run(
+          fetch: (_) async => answers.removeAt(0),
+          mode: ShellMode.desktopSimple,
+          hold: KillSwitchHold(supported: false),
+        );
+        await run.open(tester);
+        await _enter(tester, _subscriptionLink);
+        await _tapAdd(tester);
 
-      expect(find.byType(GlitchDrawer), findsOneWidget);
-      expect(find.byType(GlitchToast), findsNothing);
-      expect(find.text(words.noServers.killSwitch), findsOneWidget);
-      expect(run.flow.input.text, _subscriptionLink);
-      // Nothing is stored, so closing would drop the link.
-      expect(later, findsNothing);
-      expect(run.flow.asksBeforeClosing, isTrue);
+        expect(find.byType(GlitchDrawer), findsOneWidget);
+        expect(find.byType(GlitchToast), findsNothing);
+        expect(find.text(words.noServers.killSwitch), findsOneWidget);
+        expect(run.flow.input.text, _subscriptionLink);
+        // Nothing is stored, so closing would drop the link.
+        expect(later, findsNothing);
+        expect(run.flow.asksBeforeClosing, isTrue);
 
-      await tester.tap(tryAgain);
-      await _pumpStep(tester);
-      expect(run.flow.step, AddConfigStep.added);
+        await tester.tap(tryAgain);
+        await _pumpStep(tester);
+        expect(run.flow.step, AddConfigStep.added);
+      },
+      variant: const TargetPlatformVariant({TargetPlatform.windows}),
+    );
+
+    group('the kill switch holds the download', () {
+      const windows = TargetPlatformVariant({TargetPlatform.windows});
+      final letThrough = words.noServers.letThrough;
+      final allow = find.text(letThrough.allow);
+      final host = letThroughOriginOf(_subscriptionLink)!.host;
+      final cdn = FetchOrigin.of(Uri.parse('https://cdn.example.com/list'));
+      const unreachable = NoServers(NoServersReason.unreachable);
+
+      Future<_Run> open(
+        WidgetTester tester,
+        List<_Fetched> answers, {
+        KillSwitchHold? hold,
+        ShellMode mode = ShellMode.desktopSimple,
+        String link = _subscriptionLink,
+      }) async {
+        final run = _Run(
+          fetch: (_) async => answers.removeAt(0),
+          mode: mode,
+          hold: hold ?? KillSwitchHold(),
+        );
+        await run.open(tester);
+        await _enter(tester, link);
+        await _tapAdd(tester);
+        return run;
+      }
+
+      for (final mode in [ShellMode.desktopSimple, ShellMode.desktopAdvanced]) {
+        testWidgets('Allow names the host and leads to the servers, '
+            '${mode.name}', (tester) async {
+          final run = await open(tester, [
+            const Err(KillSwitchHolding()),
+            Ok(FirstFetchLanded(_summary)),
+          ], mode: mode);
+
+          expect(find.text(words.noServers.killSwitch), findsOneWidget);
+          expect(find.text(letThrough.onceTo(host: host)), findsOneWidget);
+          expect(tryAgain, findsNothing);
+          expect(later, findsNothing);
+          expect(run.leaves, [null]);
+
+          await tester.tap(allow);
+          await _pumpStep(tester);
+          expect(run.leaves.last!.origins, {
+            letThroughOriginOf(_subscriptionLink),
+          });
+          expect(run.flow.step, AddConfigStep.added);
+        }, variant: windows);
+      }
+
+      testWidgets('an http link says it goes without encryption', (
+        tester,
+      ) async {
+        await open(tester, [
+          const Err(KillSwitchHolding()),
+        ], link: _insecureLink);
+        expect(
+          find.text(letThrough.onceToUnencrypted(host: host)),
+          findsOneWidget,
+        );
+      }, variant: windows);
+
+      testWidgets('a redirect is told and asked about', (tester) async {
+        final run = await open(tester, [
+          const Err(KillSwitchHolding()),
+          Ok(FirstFetchFailed(7, unreachable, letThroughEnd: NeedsOrigin(cdn))),
+          Ok(FirstFetchLanded(_summary)),
+        ]);
+        await tester.tap(allow);
+        await _pumpStep(tester);
+        expect(find.text(letThrough.redirect(host: cdn.host)), findsOneWidget);
+        expect(find.text(letThrough.once), findsOneWidget);
+        expect(later, findsOneWidget);
+
+        await tester.tap(allow);
+        await _pumpStep(tester);
+        expect(
+          run.leaves.last!.allows(Uri.parse('https://cdn.example.com')),
+          isTrue,
+        );
+        expect(run.flow.step, AddConfigStep.added);
+      }, variant: windows);
+
+      for (final (end, title) in [
+        (const NotLetThrough(), letThrough.notLetThrough),
+        (const BrokenOff(), letThrough.interrupted),
+      ]) {
+        testWidgets('«$title», and Try again asks to allow anew', (
+          tester,
+        ) async {
+          final run = await open(tester, [
+            const Err(KillSwitchHolding()),
+            Ok(FirstFetchFailed(7, unreachable, letThroughEnd: end)),
+            const Err(KillSwitchHolding()),
+          ]);
+          await tester.tap(allow);
+          await _pumpStep(tester);
+          expect(find.text(title), findsOneWidget);
+          expect(allow, findsNothing);
+
+          await tester.tap(tryAgain);
+          await _pumpStep(tester);
+          expect(run.leaves.last, isNull);
+          expect(find.text(letThrough.onceTo(host: host)), findsOneWidget);
+          expect(allow, findsOneWidget);
+        }, variant: windows);
+      }
+
+      testWidgets('any other end has the words it always has', (tester) async {
+        await open(tester, [
+          const Err(KillSwitchHolding()),
+          const Ok(FirstFetchFailed(7, down)),
+        ]);
+        await tester.tap(allow);
+        await _pumpStep(tester);
+        expect(
+          find.text(_labels.failure.serverUnavailable(status: 503)),
+          findsOneWidget,
+        );
+        expect(tryAgain, findsOneWidget);
+      }, variant: windows);
+
+      final service = _translations.settings.killSwitch;
+      for (final (running, title) in [
+        (false, service.unavailable),
+        (true, service.needsRestart),
+      ]) {
+        testWidgets('«$title», and Try again asks under the same leave', (
+          tester,
+        ) async {
+          final run = await open(tester, [
+            const Err(KillSwitchHolding()),
+            Ok(
+              FirstFetchFailed(
+                7,
+                unreachable,
+                letThroughEnd: NoServiceAnswer(running: running),
+              ),
+            ),
+            Ok(FirstFetchLanded(_summary)),
+          ]);
+          await tester.tap(allow);
+          await _pumpStep(tester);
+          expect(find.text(title), findsOneWidget);
+          expect(allow, findsNothing);
+
+          await tester.tap(tryAgain);
+          await _pumpStep(tester);
+          final [_, first, second] = run.leaves;
+          expect(second, isNot(same(first)));
+          expect(second!.origins, first!.origins);
+          expect(run.flow.step, AddConfigStep.added);
+        }, variant: windows);
+      }
+
+      testWidgets('without a service, once the switch goes off, the next press '
+          'is an ordinary one', (tester) async {
+        final hold = KillSwitchHold();
+        final run = await open(tester, [
+          const Err(KillSwitchHolding()),
+          const Ok(
+            FirstFetchFailed(
+              7,
+              unreachable,
+              letThroughEnd: NoServiceAnswer(running: false),
+            ),
+          ),
+          Ok(FirstFetchLanded(_summary)),
+        ], hold: hold);
+        await tester.tap(allow);
+        await _pumpStep(tester);
+        hold.killSwitch.setOn(false);
+        await _pumpStep(tester);
+        expect(find.text(service.unavailable), findsNothing);
+
+        await tester.tap(tryAgain);
+        await _pumpStep(tester);
+        expect(run.leaves.last, isNull);
+      }, variant: windows);
+
+      for (final (link, target, name) in [
+        (
+          _subscriptionLink,
+          Uri.parse(_subscriptionLink).replace(port: 8443),
+          '$host:8443',
+        ),
+        (
+          '${Uri.parse(_subscriptionLink).replace(port: 8443)}',
+          Uri.parse(_subscriptionLink),
+          '$host:443',
+        ),
+        (
+          _subscriptionLink,
+          Uri.parse('https://cdn.example.com:8443/list'),
+          'cdn.example.com:8443',
+        ),
+      ]) {
+        testWidgets('a redirect to $name is told with its port', (
+          tester,
+        ) async {
+          await open(tester, [
+            const Err(KillSwitchHolding()),
+            Ok(
+              FirstFetchFailed(
+                7,
+                unreachable,
+                letThroughEnd: NeedsOrigin(FetchOrigin.of(target)),
+              ),
+            ),
+          ], link: link);
+          await tester.tap(allow);
+          await _pumpStep(tester);
+          expect(find.text(letThrough.redirect(host: name)), findsOneWidget);
+        }, variant: windows);
+      }
+
+      testWidgets('closing ends the download at the press', (tester) async {
+        final pending = Completer<_Fetched>();
+        final answers = [
+          Future<_Fetched>.value(const Err(KillSwitchHolding())),
+          Future<_Fetched>.value(
+            Ok(
+              FirstFetchFailed(7, unreachable, letThroughEnd: NeedsOrigin(cdn)),
+            ),
+          ),
+          pending.future,
+        ];
+        final run = _Run(
+          fetch: (_) => answers.removeAt(0),
+          mode: ShellMode.desktopSimple,
+          hold: KillSwitchHold(),
+        );
+        await run.open(tester);
+        await _enter(tester, _subscriptionLink);
+        await _tapAdd(tester);
+        await tester.tap(allow);
+        await _pumpStep(tester);
+        await tester.tap(allow);
+        await _pumpStep(tester);
+        expect(find.text(_labels.fetching), findsOneWidget);
+        expect(run.leaves.last!.isCancelled, isFalse);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        expect(run.leaves.last!.isCancelled, isTrue);
+
+        pending.complete(
+          const Ok(
+            FirstFetchFailed(7, unreachable, letThroughEnd: BrokenOff()),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.byType(GlitchDrawer), findsOneWidget);
+        expect(find.text(letThrough.interrupted), findsNothing);
+        await tester.pumpAndSettle();
+        expect(find.byType(GlitchDrawer), findsNothing);
+      }, variant: windows);
+
+      for (final (what, supported, link) in [
+        ('', true, _subscriptionLink),
+        (' of a core without passes', false, _subscriptionLink),
+        (' in the local network', true, _localLink),
+      ]) {
+        for (final (name, release) in <(String, void Function(KillSwitchHold))>[
+          (
+            'the VPN comes up',
+            (hold) => hold.phase = ConnectionPhase.connected,
+          ),
+          ('the switch goes off', (hold) => hold.killSwitch.setOn(false)),
+        ]) {
+          testWidgets('once $name the next press$what is an ordinary one', (
+            tester,
+          ) async {
+            final hold = KillSwitchHold(supported: supported);
+            final run = await open(
+              tester,
+              [const Err(KillSwitchHolding()), Ok(FirstFetchLanded(_summary))],
+              hold: hold,
+              link: link,
+            );
+            expect(find.text(words.noServers.killSwitch), findsOneWidget);
+
+            release(hold);
+            await _pumpStep(tester);
+            expect(allow, findsNothing);
+            expect(find.text(words.noServers.killSwitch), findsNothing);
+            expect(run.fetchedUrls, hasLength(1));
+
+            await tester.tap(tryAgain);
+            await _pumpStep(tester);
+            expect(run.leaves, [null, null]);
+            expect(run.flow.step, AddConfigStep.added);
+          }, variant: windows);
+        }
+      }
+
+      for (final (name, hold, link) in [
+        (
+          'a core without passes',
+          KillSwitchHold(supported: false),
+          _subscriptionLink,
+        ),
+        ('the local network', KillSwitchHold(), _localLink),
+      ]) {
+        testWidgets('$name leaves Try again alone', (tester) async {
+          await open(
+            tester,
+            [const Err(KillSwitchHolding())],
+            hold: hold,
+            link: link,
+          );
+          expect(find.text(words.noServers.killSwitch), findsOneWidget);
+          expect(allow, findsNothing);
+          expect(tryAgain, findsOneWidget);
+        }, variant: windows);
+      }
+
+      testWidgets('a connected VPN that lost its link offers it once an '
+          'ordinary download went unanswered, and not after one let through', (
+        tester,
+      ) async {
+        await open(
+          tester,
+          [
+            const Ok(FirstFetchFailed(7, unreachable)),
+            const Ok(FirstFetchFailed(7, unreachable)),
+          ],
+          hold: KillSwitchHold(
+            phase: ConnectionPhase.connected,
+            linkLost: true,
+          ),
+        );
+        expect(find.text(words.noServers.killSwitch), findsOneWidget);
+        await tester.tap(allow);
+        await _pumpStep(tester);
+        expect(find.text(words.noServers.unreachable), findsOneWidget);
+        expect(tryAgain, findsOneWidget);
+      }, variant: windows);
+
+      testWidgets('Stop over the loader ends the download', (tester) async {
+        final answers = [
+          Future<_Fetched>.value(const Err(KillSwitchHolding())),
+          Completer<_Fetched>().future,
+        ];
+        final run = _Run(
+          fetch: (_) => answers.removeAt(0),
+          mode: ShellMode.desktopSimple,
+          hold: KillSwitchHold(),
+        );
+        await run.open(tester);
+        await _enter(tester, _subscriptionLink);
+        await _tapAdd(tester);
+        await tester.tap(allow);
+        await _pumpStep(tester);
+        expect(find.text(_labels.fetching), findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await _pumpStep(tester);
+        await tester.tap(find.text(_labels.exit.verb));
+        await _pumpStep(tester);
+        expect(run.leaves.last!.isCancelled, isTrue);
+        expect(run.deletedProviders, [7]);
+        await tester.pumpAndSettle();
+        expect(find.byType(GlitchDrawer), findsNothing);
+      }, variant: windows);
     });
 
     testWidgets('the date the traffic comes back stays on a short sheet, where '

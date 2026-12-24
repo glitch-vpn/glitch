@@ -1215,6 +1215,7 @@ class _Translations$subscription$noServers$tr extends Translations$subscription$
 	@override String resets({required Object date}) => 'Sıfırlanma ${date}';
 	@override String get unsupportedFormat => 'Sunucu biçimi desteklenmiyor';
 	@override String get killSwitch => 'Kill switch indirmeyi engelliyor';
+	@override late final _Translations$subscription$noServers$letThrough$tr letThrough = _Translations$subscription$noServers$letThrough$tr._(_root);
 }
 
 // Path: serverSelection.serverMenu
@@ -2048,6 +2049,23 @@ class _Translations$appUpdate$tvAllow$tr extends Translations$appUpdate$tvAllow$
 	@override String get path => 'Ayarlar › Cihaz Tercihleri › Güvenlik ve kısıtlamalar › Bilinmeyen kaynaklar';
 }
 
+// Path: subscription.noServers.letThrough
+class _Translations$subscription$noServers$letThrough$tr extends Translations$subscription$noServers$letThrough$en {
+	_Translations$subscription$noServers$letThrough$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String onceTo({required Object host}) => '${host}, bir kez VPN olmadan';
+	@override String onceToUnencrypted({required Object host}) => '${host}, bir kez VPN ve şifreleme olmadan';
+	@override String redirect({required Object host}) => 'Yönlendirilen adres: ${host}';
+	@override String get once => 'bir kez VPN olmadan';
+	@override String get onceUnencrypted => 'bir kez VPN ve şifreleme olmadan';
+	@override String get allow => 'İzin ver';
+	@override String get notLetThrough => 'Kill switch indirmeyi engelledi';
+	@override String get interrupted => 'İndirme kesildi';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$tr extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -2861,6 +2879,14 @@ extension on TranslationsTr {
 			'subscription.noServers.resets' => ({required Object date}) => 'Sıfırlanma ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Sunucu biçimi desteklenmiyor',
 			'subscription.noServers.killSwitch' => 'Kill switch indirmeyi engelliyor',
+			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, bir kez VPN olmadan',
+			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, bir kez VPN ve şifreleme olmadan',
+			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Yönlendirilen adres: ${host}',
+			'subscription.noServers.letThrough.once' => 'bir kez VPN olmadan',
+			'subscription.noServers.letThrough.onceUnencrypted' => 'bir kez VPN ve şifreleme olmadan',
+			'subscription.noServers.letThrough.allow' => 'İzin ver',
+			'subscription.noServers.letThrough.notLetThrough' => 'Kill switch indirmeyi engelledi',
+			'subscription.noServers.letThrough.interrupted' => 'İndirme kesildi',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Son deneme ${time}, sonraki ${next}',
 			'subscription.triedAt' => ({required Object time}) => 'Son deneme ${time}',
 			'subscription.pasteLink' => 'Bağlantı yapıştır',
@@ -3132,6 +3158,8 @@ extension on TranslationsTr {
 			'settings.routing.selected' => ({required Object count}) => '${count} seçili',
 			'settings.routing.filter.all' => 'Tümü',
 			'settings.routing.filter.errors' => 'Hatalar',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.filter.unsupported' => 'Desteklenmeyen',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (port isteğe bağlı), https://, quic://, tls://, tcp://',
@@ -3140,8 +3168,6 @@ extension on TranslationsTr {
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
 			'settings.tlsFingerprint.title' => 'TLS parmak izi',
-			_ => null,
-		} ?? switch (path) {
 			'settings.tlsFingerprint.description' => 'Sunucunun parmak izini değiştirir',
 			'settings.tlsFingerprint.fromServer' => 'Sunucudan',
 			'settings.pingAddress.title' => 'Ping adresi',

@@ -21,6 +21,7 @@ import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -74,8 +75,9 @@ class _Controller extends HomeController {
 
   @override
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
-    int providerId,
-  ) async {
+    int providerId, {
+    FetchLeave? letThrough,
+  }) async {
     asked.add('update $providerId');
     return refreshOutcome ?? const Ok(RefreshRefusals(fetchFailed: true));
   }
@@ -89,6 +91,7 @@ class _Controller extends HomeController {
     String url, {
     void Function(int providerId)? onCreated,
     bool Function()? cancelled,
+    FetchLeave? letThrough,
   }) async {
     asked.add('replace $providerId $url');
     return Ok(FirstFetchFailed(providerId, unreachable));
@@ -767,9 +770,11 @@ void main() {
       Completer<Result<FirstFetch, RepositoryFailure>> fetch,
     ) async {
       final flow = AddConfigFlow(
-        addSubscription: (_, {onCreated, cancelled}) => fetch.future,
+        addSubscription:
+            (_, {onCreated, cancelled, letThrough}) => fetch.future,
         replaceSubscriptionLink:
-            (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+            (_, _, {onCreated, cancelled, letThrough}) =>
+                fail('no link is replaced'),
         deleteSubscription: (_) async => const Ok(null),
         addConfigs: (_, {wireguardConfigName}) => fail('nothing is stored'),
         readLink: (text) async => pastedLinkFrom(text),

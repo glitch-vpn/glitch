@@ -1271,6 +1271,7 @@ class _Translations$subscription$noServers$ru extends Translations$subscription$
 	@override String resets({required Object date}) => 'Сброс ${date}';
 	@override String get unsupportedFormat => 'Формат серверов не поддерживается';
 	@override String get killSwitch => 'Загрузка заблокирована Kill switch';
+	@override late final _Translations$subscription$noServers$letThrough$ru letThrough = _Translations$subscription$noServers$letThrough$ru._(_root);
 }
 
 // Path: serverSelection.serverMenu
@@ -2123,6 +2124,23 @@ class _Translations$appUpdate$tvAllow$ru extends Translations$appUpdate$tvAllow$
 	@override String get path => 'Настройки › Настройки устройства › Безопасность и ограничения › Неизвестные источники';
 }
 
+// Path: subscription.noServers.letThrough
+class _Translations$subscription$noServers$letThrough$ru extends Translations$subscription$noServers$letThrough$en {
+	_Translations$subscription$noServers$letThrough$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String onceTo({required Object host}) => '${host}, один раз без VPN';
+	@override String onceToUnencrypted({required Object host}) => '${host}, один раз без VPN и шифрования';
+	@override String redirect({required Object host}) => 'Перенаправление на ${host}';
+	@override String get once => 'один раз без VPN';
+	@override String get onceUnencrypted => 'один раз без VPN и шифрования';
+	@override String get allow => 'Разрешить';
+	@override String get notLetThrough => 'Kill switch не пропустил загрузку';
+	@override String get interrupted => 'Загрузка прервана';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$ru extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -2943,6 +2961,14 @@ extension on TranslationsRu {
 			'subscription.noServers.resets' => ({required Object date}) => 'Сброс ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Формат серверов не поддерживается',
 			'subscription.noServers.killSwitch' => 'Загрузка заблокирована Kill switch',
+			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, один раз без VPN',
+			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, один раз без VPN и шифрования',
+			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Перенаправление на ${host}',
+			'subscription.noServers.letThrough.once' => 'один раз без VPN',
+			'subscription.noServers.letThrough.onceUnencrypted' => 'один раз без VPN и шифрования',
+			'subscription.noServers.letThrough.allow' => 'Разрешить',
+			'subscription.noServers.letThrough.notLetThrough' => 'Kill switch не пропустил загрузку',
+			'subscription.noServers.letThrough.interrupted' => 'Загрузка прервана',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Попытка ${time}, следующая ${next}',
 			'subscription.triedAt' => ({required Object time}) => 'Попытка ${time}',
 			'subscription.pasteLink' => 'Вставить ссылку',
@@ -3214,6 +3240,8 @@ extension on TranslationsRu {
 			'settings.routing.selected' => ({required Object count}) => 'Выбрано: ${count}',
 			'settings.routing.filter.all' => 'Все',
 			'settings.routing.filter.errors' => 'Ошибки',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.filter.unsupported' => 'Не поддерживаются',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://',
@@ -3222,8 +3250,6 @@ extension on TranslationsRu {
 			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
-			_ => null,
-		} ?? switch (path) {
 			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
 			'settings.tlsFingerprint.fromServer' => 'От сервера',
 			'settings.pingAddress.title' => 'Адрес для пинга',

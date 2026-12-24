@@ -19,6 +19,7 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/core/ui/empty_state.dart';
 import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -34,6 +35,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import '../support/fake_link_opener.dart';
 import '../support/fake_qr_scanner.dart';
 import '../support/fixtures.dart';
+import '../support/kill_switch_hold.dart';
 import '../support/no_servers_store.dart';
 import '../support/pump_screen.dart';
 import '../support/small_phone.dart';
@@ -166,6 +168,7 @@ Future<void> _pumpEmptyHome(
   Size? size,
   AppLocale locale = AppLocale.en,
   NoServersStore? store,
+  KillSwitchHold? hold,
   Widget? body,
 }) => pumpScreen(
   tester,
@@ -184,6 +187,7 @@ Future<void> _pumpEmptyHome(
   locale: locale,
   overrides: [
     ...?store?.overrides,
+    ...?hold?.overrides,
     detailsOverride(spellboxDetails()),
     configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
   ],
@@ -227,8 +231,9 @@ Future<void> _drive(
   final host = tester.element(find.byKey(_hostBodyKey));
   final flow = AddConfigFlow(
     replaceSubscriptionLink:
-        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
-    addSubscription: (_, {onCreated, cancelled}) {
+        (_, _, {onCreated, cancelled, letThrough}) =>
+            fail('no link is replaced'),
+    addSubscription: (_, {onCreated, cancelled, letThrough}) {
       onCreated?.call(_summary.providerId);
       return fetching.future;
     },
@@ -289,12 +294,12 @@ const _noServers = {
   ),
 };
 
-/// Step 3.1 over [noServers], or over the kill switch where it is null.
+/// Step 3.1 over [noServers].
 Future<void> _driveNoServers(
   WidgetTester tester, {
   required ShellMode mode,
   required ThemeVariant variant,
-  required NoServers? noServers,
+  required NoServers noServers,
   Size? size,
   AppLocale locale = AppLocale.en,
 }) async {
@@ -318,12 +323,11 @@ Future<void> _driveNoServers(
   final host = tester.element(find.byKey(_hostBodyKey));
   final flow = AddConfigFlow(
     replaceSubscriptionLink:
-        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+        (_, _, {onCreated, cancelled, letThrough}) =>
+            fail('no link is replaced'),
     addSubscription:
-        (_, {onCreated, cancelled}) async =>
-            noServers == null
-                ? const Err(KillSwitchHolding())
-                : Ok(FirstFetchFailed(1, noServers)),
+        (_, {onCreated, cancelled, letThrough}) async =>
+            Ok(FirstFetchFailed(1, noServers)),
     deleteSubscription: (_) async => const Ok(null),
     addConfigs: _storeNothing,
     readLink: _readLink,
@@ -339,6 +343,54 @@ Future<void> _driveNoServers(
   await _pumpSteps(tester);
 }
 
+/// Step 3.1 over a kill switch that holds the download of [link], or, with
+/// [end], over a download that was let through and ended so.
+Future<void> _driveKillSwitch(
+  WidgetTester tester, {
+  required ShellMode mode,
+  required ThemeVariant variant,
+  required String link,
+  required LetThroughEnd? end,
+}) async {
+  await _pumpEmptyHome(
+    tester,
+    mode: mode,
+    variant: variant,
+    store: NoServersStore(),
+    hold: KillSwitchHold(),
+  );
+  final flow = AddConfigFlow(
+    replaceSubscriptionLink:
+        (_, _, {onCreated, cancelled, letThrough}) =>
+            fail('no link is replaced'),
+    addSubscription:
+        (_, {onCreated, cancelled, letThrough}) async =>
+            letThrough == null
+                ? const Err(KillSwitchHolding())
+                : Ok(
+                  FirstFetchFailed(
+                    1,
+                    const NoServers(NoServersReason.unreachable),
+                    letThroughEnd: end,
+                  ),
+                ),
+    deleteSubscription: (_) async => const Ok(null),
+    addConfigs: _storeNothing,
+    readLink: _readLink,
+  );
+  unawaited(
+    showAddConfigPanel(tester.element(find.byKey(_hostBodyKey)), flow: flow),
+  );
+  await _pumpSteps(tester);
+  await tester.enterText(find.byType(TextField), link);
+  await _pumpSteps(tester);
+  unawaited(flow.submit());
+  await _pumpSteps(tester);
+  if (end != null) unawaited(flow.letThrough());
+  await _pumpSteps(tester);
+  await _pumpSteps(tester);
+}
+
 /// Step 1 over [text], which it cannot take.
 Future<void> _driveUnreadable(
   WidgetTester tester, {
@@ -350,9 +402,11 @@ Future<void> _driveUnreadable(
   final host = tester.element(find.byKey(_hostBodyKey));
   final flow = AddConfigFlow(
     replaceSubscriptionLink:
-        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+        (_, _, {onCreated, cancelled, letThrough}) =>
+            fail('no link is replaced'),
     addSubscription:
-        (_, {onCreated, cancelled}) => fail('no subscription is added'),
+        (_, {onCreated, cancelled, letThrough}) =>
+            fail('no subscription is added'),
     deleteSubscription: (_) async => const Ok(null),
     addConfigs: _storeNothing,
     readLink: (_) async => link,
@@ -412,8 +466,9 @@ Future<void> _driveIncoming(
   final host = tester.element(find.byKey(_hostBodyKey));
   final flow = AddConfigFlow(
     replaceSubscriptionLink:
-        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
-    addSubscription: (_, {onCreated, cancelled}) {
+        (_, _, {onCreated, cancelled, letThrough}) =>
+            fail('no link is replaced'),
+    addSubscription: (_, {onCreated, cancelled, letThrough}) {
       onCreated?.call(_summary.providerId);
       return fetching.future;
     },
@@ -601,7 +656,6 @@ void main() {
   // Design golden: AM40 goldens/add_stepper_am40
   // Design golden: AM41 goldens/add_stepper_am41
   // Design golden: AS28 goldens/add_stepper_as28
-  // Design golden: AS29 goldens/add_stepper_as29
   // Design golden: AS30 goldens/add_stepper_as30
   for (final variant in goldenVariants.entries) {
     for (final (id, mode, reason) in const [
@@ -611,7 +665,6 @@ void main() {
       ('am40', ShellMode.mobile, 'refused'),
       ('am41', ShellMode.mobile, 'unreadable'),
       ('as28', ShellMode.desktopSimple, 'unreachable'),
-      ('as29', ShellMode.desktopSimple, 'kill switch'),
       ('as30', ShellMode.desktopSimple, 'devices'),
     ]) {
       testWidgets('${id.toUpperCase()} no servers: $reason, ${variant.key}', (
@@ -621,10 +674,44 @@ void main() {
           tester,
           mode: mode,
           variant: variant.value,
-          noServers: _noServers[reason],
+          noServers: _noServers[reason]!,
         );
         await _expect(tester, '${id}_${variant.key}');
       });
+    }
+
+    // The kill switch and one download past it: the offer, an http link, a
+    // redirect, and the two ways a download let through can end.
+    // Design golden: AS29 goldens/add_stepper_as29
+    // Design golden: AS31 goldens/add_stepper_as31
+    // Design golden: AS32 goldens/add_stepper_as32
+    // Design golden: AS33 goldens/add_stepper_as33
+    // Design golden: AS34 goldens/add_stepper_as34
+    for (final (id, link, end) in [
+      ('as29', _subscriptionLink, null),
+      ('as31', _httpLink, null),
+      (
+        'as32',
+        _subscriptionLink,
+        NeedsOrigin(FetchOrigin.of(Uri.parse('https://cdn.example.com/list'))),
+      ),
+      ('as33', _subscriptionLink, const NotLetThrough()),
+      ('as34', _subscriptionLink, const BrokenOff()),
+    ]) {
+      testWidgets(
+        '${id.toUpperCase()} the kill switch, ${variant.key}',
+        (tester) async {
+          await _driveKillSwitch(
+            tester,
+            mode: ShellMode.desktopSimple,
+            variant: variant.value,
+            link: link,
+            end: end,
+          );
+          await _expect(tester, '${id}_${variant.key}');
+        },
+        variant: const TargetPlatformVariant({TargetPlatform.windows}),
+      );
     }
 
     // Design golden: AM42 goldens/add_stepper_am42
@@ -660,7 +747,7 @@ void main() {
       tester,
       mode: ShellMode.mobile,
       variant: ThemeVariant.dark,
-      noServers: _noServers['unreachable'],
+      noServers: _noServers['unreachable']!,
       size: smallPhoneSize,
       locale: AppLocale.de,
     );
@@ -673,7 +760,7 @@ void main() {
       tester,
       mode: ShellMode.desktopAdvanced,
       variant: ThemeVariant.dark,
-      noServers: _noServers['unreachable'],
+      noServers: _noServers['unreachable']!,
     );
     await _expect(tester, 'ap17_dark');
   });

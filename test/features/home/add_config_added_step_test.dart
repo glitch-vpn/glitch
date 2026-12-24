@@ -48,8 +48,9 @@ Future<void> _openAddedStep(WidgetTester tester) async {
   );
   final flow = AddConfigFlow(
     replaceSubscriptionLink:
-        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
-    addSubscription: (_, {onCreated, cancelled}) async {
+        (_, _, {onCreated, cancelled, letThrough}) =>
+            fail('no link is replaced'),
+    addSubscription: (_, {onCreated, cancelled, letThrough}) async {
       onCreated?.call(_summary.providerId);
       return Ok(FirstFetchLanded(_summary));
     },
@@ -105,8 +106,9 @@ Future<void> _openSheet(WidgetTester tester, FirstFetch result) async {
   );
   final flow = AddConfigFlow(
     replaceSubscriptionLink:
-        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
-    addSubscription: (_, {onCreated, cancelled}) async {
+        (_, _, {onCreated, cancelled, letThrough}) =>
+            fail('no link is replaced'),
+    addSubscription: (_, {onCreated, cancelled, letThrough}) async {
       await Future<void>.delayed(const Duration(milliseconds: 800));
       return Ok(result);
     },
