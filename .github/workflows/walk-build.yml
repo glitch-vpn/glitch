@@ -1,0 +1,115 @@
+name: Walk build
+on:
+  push:
+    branches: ["walk-build/**"]
+permissions:
+  contents: read
+env:
+  FLUTTER_VERSION: 3.44.6
+  WALK_VERSION: v1.0.0-walk.6
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    steps:
+    - name: Free disk space
+      run: 'sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/swift
+
+        df -h /
+
+        '
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - name: Set version from tag
+      env:
+        RUN_NUMBER: ${{ github.run_number }}
+      run: 'VERSION="${WALK_VERSION#v}"
+
+        sed -i "s/^version: .*/version: ${VERSION}+${RUN_NUMBER}/" pubspec.yaml
+
+        grep ''^version:'' pubspec.yaml
+
+        '
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+      with:
+        distribution: temurin
+        java-version: '17'
+    - name: Install Android NDK
+      run: 'NDK_VERSION=$(sed -n ''s/^ *ndkVersion = "\(.*\)"/\1/p'' android/app/build.gradle.kts)
+
+        test -n "$NDK_VERSION"
+
+        ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;${NDK_VERSION}"
+
+        '
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        channel: stable
+        cache: true
+    - name: Set up signing
+      env:
+        KEYSTORE_BASE64: ''
+        KEYSTORE_PASSWORD: ''
+        KEY_ALIAS: ''
+        KEY_PASSWORD: ''
+      run: "if [ -n \"$KEYSTORE_BASE64\" ]; then\n  echo \"$KEYSTORE_BASE64\" | base64 -d > android/upload-keystore.jks\nelse\n  echo \"::warning title=Throwaway signing key::These APKs are signed with a key made for this run and lost with it. No other build installs over them.\"\n  KEYSTORE_PASSWORD=ci-throwaway\n  KEY_PASSWORD=ci-throwaway\n  KEY_ALIAS=ci\n  keytool -genkeypair -keystore android/upload-keystore.jks -storepass \"$KEYSTORE_PASSWORD\" \\\n    -keypass \"$KEY_PASSWORD\" -alias \"$KEY_ALIAS\" -keyalg RSA -keysize 2048 -validity 2 \\\n    -dname \"CN=Glitch VPN CI\"\nfi\nprintf 'storePassword=%s\\nkeyPassword=%s\\nkeyAlias=%s\\nstoreFile=../upload-keystore.jks\\n' \\\n  \"$KEYSTORE_PASSWORD\" \"$KEY_PASSWORD\" \"$KEY_ALIAS\" > android/key.properties\n"
+    - name: Build APKs
+      run: flutter build apk --release --flavor github --split-per-abi --target-platform android-arm,android-arm64,android-x64
+    - name: Name the artefacts
+      run: "VERSION=\"${WALK_VERSION#v}\"\nmkdir -p dist/apk\nfor abi in armeabi-v7a arm64-v8a x86_64; do\n  cp \"build/app/outputs/flutter-apk/app-${abi}-github-release.apk\" \"dist/apk/Glitch-${VERSION}-${abi}.apk\"\ndone\n"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: android-apk
+        path: dist/apk/
+        if-no-files-found: error
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - name: Set version from tag
+      shell: bash
+      env:
+        RUN_NUMBER: ${{ github.run_number }}
+      run: 'VERSION="${WALK_VERSION#v}"
+
+        sed -i "s/^version: .*/version: ${VERSION}+${RUN_NUMBER}/" pubspec.yaml
+
+        grep ''^version:'' pubspec.yaml
+
+        '
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        channel: stable
+        cache: true
+    - name: Build Windows app
+      run: flutter build windows --release
+    - name: Install missing Inno Setup languages
+      shell: bash
+      run: "ISL=\"C:/Program Files (x86)/Inno Setup 6/Languages/ChineseSimplified.isl\"\nif [ ! -f \"$ISL\" ]; then\n  curl -fsSL \"https://raw.githubusercontent.com/jrsoftware/issrc/1f29baac6c6dfd35e04c237af2ea51c482ee782a/Files/Languages/ChineseSimplified.isl\" -o \"$ISL\"\n  echo \"e0b0b350e2245f3c5e65586dfe43d574f6e7f06f2261149aba284954b3fc9a8d *$ISL\" | sha256sum -c -\nfi\n"
+    - name: Build installer
+      shell: bash
+      env:
+        MSYS2_ARG_CONV_EXCL: '*'
+      run: 'VERSION="${WALK_VERSION#v}"
+
+        "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DMyAppVersion=${VERSION}" installer/inno/glitch_vpn.iss
+
+        mkdir -p dist
+
+        cp build/installers/inno/Glitch-setup.exe "dist/Glitch-${VERSION}.exe"
+
+        '
+    - name: Build portable ZIP
+      shell: pwsh
+      run: "$version = $env:WALK_VERSION.Substring(1)\n$release = 'build/windows/x64/runner/Release'\n$staging = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())\nNew-Item -ItemType Directory -Path $staging | Out-Null\n# Same names as lib/data/app_folders.dart, windows/runner/utils.cpp,\n# and installer/inno/glitch_vpn.iss.\nGet-ChildItem -LiteralPath $release -Force |\n  Where-Object { $_.Name -notin @('portable', 'userdata') } |\n  Copy-Item -Destination $staging -Recurse -Force\nNew-Item -ItemType File -Path \"$staging/portable\" | Out-Null\n& \"$env:SystemRoot/System32/tar.exe\" -a -cf \"dist/Glitch-$version-portable.zip\" -C $staging .\n"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: windows-builds
+        path: dist/
+        if-no-files-found: error
