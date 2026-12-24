@@ -527,7 +527,8 @@ class GeoPipeline {
   ///
   /// The sweep ends once [stillCurrent] says no: a later start can take up any
   /// folder. It is asked before each delete, and the delete runs in the same
-  /// turn, so no start comes between them.
+  /// turn, so no start comes between them. A folder that is in use or gone by
+  /// then is passed over.
   Future<void> pruneStale({String? keep, bool Function()? stillCurrent}) async {
     final versions = Directory(
       p.join((await _cacheDirectory()).path, 'geo', 'versions'),
@@ -542,7 +543,11 @@ class GeoPipeline {
         continue;
       }
       if (stillCurrent != null && !stillCurrent()) return;
-      entry.deleteSync(recursive: true);
+      try {
+        entry.deleteSync(recursive: true);
+      } on FileSystemException {
+        continue;
+      }
     }
   }
 
