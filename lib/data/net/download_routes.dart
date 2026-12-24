@@ -15,7 +15,6 @@ import '../repositories/settings_repository.dart';
 import '../repositories/store_failure.dart';
 import '../repositories/update_route_resetter.dart';
 import '../vpn/engine_support.dart';
-import '../vpn/routing_plan.dart' show RoutingDepth, routingDepthOf;
 import '../vpn/vpn_service.dart';
 import 'server_relay_routes.dart';
 import 'update_route.dart';
@@ -23,10 +22,10 @@ import 'update_routes.dart';
 
 /// The routes a download tries, as the user chose them.
 ///
-/// `directly` is one route; under Standard it is followed by the owner's
-/// servers when it fails, the best by ping, a provider's through that
-/// provider's and the user's through the user's, so a provider's address never
-/// reaches another provider's server. A built-in geo address says nothing of the
+/// `directly`, which a person who chose nothing has, is the device's own network
+/// and, when that fails, the owner's servers, the best by ping: a provider's
+/// address goes through that provider's and the user's through the user's, so a
+/// provider's address never reaches another provider's server. A built-in geo address says nothing of the
 /// user or of a provider, so any server may carry the user's download of it:
 /// theirs first, then the others, none pinged, each download taking up after the
 /// servers that failed the one before or answered it with no file. `proxy` is one
@@ -86,8 +85,7 @@ class DownloadRoutes extends UpdateRoutes {
     switch (preferences.updateRoute) {
       case UpdateRouteChoice.directly:
         yield const DirectUpdates();
-        if (routingDepthOf(preferences) == RoutingDepth.standard &&
-            !isLocalHost(url.host)) {
+        if (!isLocalHost(url.host)) {
           if (owner is UserOwner && isBuiltInGeoAddress(url)) {
             yield* _throughAnyServerInTurn(url, preferences.engineMode);
           } else {
