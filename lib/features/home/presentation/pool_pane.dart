@@ -3,10 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/deadline.dart';
 import '../../../core/format/subscription_usage.dart';
 import '../../../core/format/units.dart';
+import '../../../core/l10n/provider_name.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tv_layout.dart';
@@ -18,13 +20,15 @@ import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../core/ui/traffic_bar.dart';
 import '../../../core/utils/timestamp_format.dart';
-import '../../../data/geo/geo_file_waits.dart';
+
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_choice.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/provider_geo_files.dart';
 import 'pool_pane_head.dart' show WholeFact;
+import 'server_actions.dart';
 import 'shelf_tiles.dart' show autoTileId;
 
 /// Whether the open tile's Update runs, which the television's pane and the
@@ -53,16 +57,14 @@ List<Widget> poolFacts(
   required int everyServerCount,
   required DateTime now,
   required bool updating,
-  required GeoFileWait? geoFiles,
+  required GeoFilesNote? geoFiles,
 }) {
   final translations = context.t;
 
   return switch (id) {
     autoTileId => [
-      _plainFact(
-        context,
-        translations.serverSelection.serverCount(n: everyServerCount),
-      ),
+      _CountFact(translations.serverSelection.serverCount(n: everyServerCount)),
+      if (geoFiles != null) geoFiles,
     ],
     _ when subscription != null => _subscriptionFacts(
       context,
@@ -72,12 +74,38 @@ List<Widget> poolFacts(
       geoFiles: geoFiles,
     ),
     _ => [
-      _plainFact(
-        context,
+      _CountFact(
         translations.serverSelection.serverCount(n: group?.members.length ?? 0),
       ),
+      if (geoFiles != null) geoFiles,
     ],
   };
+}
+
+/// K4's note for the head of the open tile. A subscription's head speaks for
+/// its own provider; any other speaks for the provider in use, by name, and
+/// where [offersRefresh] and the head has no Update of its own, offers Refresh.
+GeoFilesNote? watchHeadGeoFiles(
+  WidgetRef ref,
+  BuildContext context, {
+  required Object id,
+  required SubscriptionWithProvider? subscription,
+  required bool offersRefresh,
+}) {
+  if (subscription != null) {
+    final wait = ref.watch(providerGeoFilesProvider(subscription.providerId));
+    return wait == null ? null : GeoFilesNote(wait: wait);
+  }
+  final inUse = ref.watch(geoFilesInUseProvider);
+  if (inUse == null) return null;
+  return GeoFilesNote(
+    wait: inUse.wait,
+    providerName: providerDisplayName(context.t, inUse.provider),
+    onRefresh:
+        offersRefresh && id != autoTileId
+            ? () => refreshProvider(context, ref, inUse.provider.id)
+            : null,
+  );
 }
 
 /// The facts of a subscription, one line of slots with no separators: K4's bar
@@ -89,7 +117,7 @@ List<Widget> _subscriptionFacts(
   SubscriptionWithProvider subscription, {
   required DateTime now,
   required bool updating,
-  required GeoFileWait? geoFiles,
+  required GeoFilesNote? geoFiles,
 }) {
   final tokens = context.tokens;
   final colors = tokens.colors;
@@ -114,7 +142,7 @@ List<Widget> _subscriptionFacts(
         ),
       ),
     if (geoFiles != null)
-      GeoFilesNote(wait: geoFiles)
+      geoFiles
     else ...[
       if (expiry != null)
         Text(
@@ -136,15 +164,26 @@ List<Widget> _subscriptionFacts(
   ];
 }
 
-/// A fact that is only words: a server count.
-Widget _plainFact(BuildContext context, String text) {
-  final tokens = context.tokens;
+/// How many servers the pool holds. Beside a [GeoFilesNote] it is the first to
+/// go.
+class _CountFact extends StatelessWidget implements WholeFact {
+  const _CountFact(this.text);
 
-  return Text(
-    text,
-    maxLines: 1,
-    style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
-  );
+  final String text;
+
+  @override
+  _CountFact get shorter => this;
+
+  TextStyle _style(BuildContext context) => context.tokens.typography.bodyS
+      .copyWith(color: context.tokens.colors.mutedFg);
+
+  @override
+  double widthOf(BuildContext context) =>
+      measureLineWidth(context, text, _style(context));
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, maxLines: 1, style: _style(context));
 }
 
 class EmptyPoolBody extends StatelessWidget {

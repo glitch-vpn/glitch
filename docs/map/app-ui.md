@@ -1548,18 +1548,22 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`core/ui/geo_files_note.dart`), in every place, and it reads no state of its own. All of it speaks only of the
   provider whose rules a connect on the choice would take (`geoFilesInUseProvider` in
   `features/home/application/provider_geo_files.dart`): a server's or a provider's Auto's, and under a pool across
-  providers the one provider only where the pool holds its servers alone. A head or a table header
-  (`providerGeoFilesProvider`, through `poolFacts` and `_GroupHeader`) shows it when that provider is the one in use;
+  providers the one provider only where the pool holds its servers alone (`soleProviderOfPoolProvider`). An open
+  head (`watchHeadGeoFiles`) says it for its own subscription, and a head without one (Auto, Favourites, My own
+  servers) leads with the name of the provider in use; Favourites and My own servers have no Update, so there the note
+  offers Refresh, but never on the television. A table header says its own provider's (`providerGeoFilesProvider`);
   K4's line and the note over the phone's button (`PhoneHomeLayout.note`) read `geoFilesInUseProvider`. It stands in
-  the dates' place and its words are never cut: what is beside it gives way, the bar first. On the desktop's List the
-  head says it, and the bar only while another provider is open. A note on a screen enters itself
-  (`StandingGeoFilesNotes`, `standingGeoFilesNotesProvider`), and a connect raises its geo toast for a provider's
-  waiting rules only when none stands. A provider's refresh asked for (`HomeController.refreshSubscription`) fetches
-  the files its rules wait for at once, so Update and Refresh are one thing.
+  the dates' place and its words are never cut: what is beside it gives way, the bar first, and in a head the server
+  count first. On the desktop's List the head says it, and the bar only while another subscription's head is open. A
+  note on a screen enters itself (`StandingGeoFilesNotes`, `standingGeoFilesNotesProvider`), and a connect raises its
+  geo toast for a provider's waiting rules only when none stands, which is where the phone's List, the tablet or the
+  television has another provider open, or a failed update's words stand in the note's place. A provider's refresh
+  asked for (`HomeController.refreshSubscription`) fetches the files its rules wait for at once, so Update and Refresh
+  are one thing.
 - **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, the one of the
   selection's provider (`statusBarSubscription`): a server's, or the provider whose Auto is selected; under
-  Auto across every provider, the provider of the live node while a session runs, and none before the core
-  names one. A provider with no subscription, such as the user's own servers, draws no bar. The simple shell draws it as the 48 bar across the window (`GlitchShell.statusBar`,
+  Auto across every provider, the provider of the live node while a session runs, and before the core
+  names one, on the desktop only, the provider whose servers are the whole pool (`soleProviderOfPool`). A provider with no subscription, such as the user's own servers, draws no bar. The simple shell draws it as the 48 bar across the window (`GlitchShell.statusBar`,
   which the drawer's bottom inset leaves clear) on home and settings, with the live session first and
   Details floating above it; the phone draws one line under the button, and only when the status has something to say
   (`SubscriptionStatus.hasPhoneLine`: metered traffic, a deadline or a state line). The phone home is
