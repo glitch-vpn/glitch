@@ -15,13 +15,16 @@ import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode, HomeStyle;
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch/features/home/application/connect_steps.dart';
+import 'package:glitch/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -29,6 +32,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import '../../support/fake_device_network.dart';
 import '../../support/fake_system_kill_switch.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 import '../../support/tablet_harness.dart';
 import '../../support/tv_harness.dart';
@@ -143,6 +147,35 @@ void main() {
     ).read(standingConnectFailureProvider.notifier).tell(failure);
     await pumpFrames(tester);
   }
+
+  testWidgets('a refused sole manual server leads to Add server', (
+    tester,
+  ) async {
+    await pumpHomeOver(
+      tester,
+      mode: ShellMode.mobile,
+      root: const HomeShell(animate: false),
+      groups: [
+        ProviderWithServers(
+          provider: manualProvider,
+          servers: [
+            savedServer(11, 'Amsterdam 1', providerId: manualProvider.id),
+          ],
+        ),
+      ],
+      selection: const SelectedServer(11),
+    );
+    await fail(tester, _refusedServer);
+    expect(find.text(_labels.home.action.changeServer), findsNothing);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CauseButton),
+        matching: find.text(_labels.home.empty.action),
+      ),
+    );
+    await pumpFrames(tester);
+    expect(find.byType(AddConfigStepperBody), findsOneWidget);
+  });
 
   /// The state and the cause are read out as one node, once.
   void expectSaidOnce(WidgetTester tester, String state, String title) {

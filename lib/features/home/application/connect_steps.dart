@@ -6,9 +6,29 @@ import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/connect_cause.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/vpn/vpn_service.dart';
+import 'live_node.dart';
 
 part 'connect_steps.g.dart';
+
+({ConnectStep step, int? providerId}) serverRecovery(
+  List<ServerGroup> groups, {
+  required bool holdsTraffic,
+}) {
+  final servers = allServers(groups);
+  if (servers.length > 1) {
+    return (step: ConnectStep.changeServer, providerId: null);
+  }
+  final providerId = servers.singleOrNull?.providerId;
+  if (providerId != null &&
+      !holdsTraffic &&
+      groupIn(groups, ProviderGroupKey(providerId))?.kind.hasSubscription ==
+          true) {
+    return (step: ConnectStep.updateSubscription, providerId: providerId);
+  }
+  return (step: ConnectStep.addConfiguration, providerId: null);
+}
 
 /// The steps from a failed connect that lead out of Home, where this device can
 /// take them. Home never imports what they open: the app wires them
