@@ -498,7 +498,7 @@ proxies:
       expect(body.failures.single.entry, 'NoId');
     });
 
-    test('keeps VMess with REALITY in a document', () {
+    test('keeps VMess with REALITY in the link', () {
       final reality = parseSubscriptionBody('''
 proxies:
   - name: Reality
@@ -512,7 +512,10 @@ proxies:
 ''');
 
       expect(reality.failures, isEmpty);
-      expect(reality.servers.single.rawLink, startsWith('mihomo://'));
+      final server = reality.servers.single;
+      expect(server.rawLink, startsWith('vmess://'));
+      expect(server.security, 'reality');
+      expect(server.isUnencrypted, isFalse);
     });
   });
 

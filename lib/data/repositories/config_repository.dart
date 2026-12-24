@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
@@ -11,12 +12,11 @@ import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/sql_chunks.dart';
 import '../db/tables.dart';
-import '../sources/clash_document.dart' show clashRefreshLink;
 import '../sources/config_blob.dart';
-import '../sources/link_label.dart';
 import '../sources/link_parser.dart';
 import '../sources/parse_failure.dart';
 import '../sources/parsed_server.dart';
+import '../sources/refresh_identity.dart';
 import 'carried_servers.dart';
 import 'repository_failure.dart';
 import 'server_group.dart' show FavouritesGroupKey, ProviderGroupKey;
@@ -26,6 +26,15 @@ import 'stored_configs.dart' show nextStoredConfigPortion;
 import 'update_route_resetter.dart';
 
 part 'config_snapshot.dart';
+
+/// The most servers of an answer paired between two frames.
+const _pairedInPlace = 500;
+
+/// Apart from the repository, whose database the closure would carry along.
+Future<Map<String, String>> _pairOnWorker(
+  List<String> saved,
+  List<ParsedServer> answer,
+) => Isolate.run(() => pairRefreshedServers(saved, answer));
 
 class ProviderWithServers {
   const ProviderWithServers({required this.provider, required this.servers});
@@ -357,7 +366,7 @@ class ConfigRepository {
   }
 
   /// A subscription refresh diffs its response against the group by `rawLink`,
-  /// then by [_renamedLinks]: a link in both keeps its row — id, ping history and sort index survive; a
+  /// then by [pairRefreshedServers]: a link in both keeps its row — id, ping history and sort index survive; a
   /// new link is appended after the current maximum; a link the response dropped
   /// is deleted, unless the tunnel is carrying it, when the row is marked
   /// [Servers.pendingRemoval] and kept. A dropped link that returns clears the
@@ -479,10 +488,13 @@ class ConfigRepository {
 
     final existing = await _readProviderServers(_db, providerId);
     final incoming = {for (final server in servers) server.rawLink: server};
-    final renamed =
-        namedByProvider
-            ? _renamedLinks(existing, incoming)
-            : const <String, String>{};
+    final saved = [for (final row in existing) row.rawLink];
+    final reworded =
+        !namedByProvider
+            ? const <String, String>{}
+            : incoming.length <= _pairedInPlace
+            ? pairRefreshedServers(saved, incoming.values)
+            : await _pairOnWorker(saved, [...incoming.values]);
     var nextIndex = existing.fold<int>(
       -1,
       (max, s) => s.sortIndex > max ? s.sortIndex : max,
@@ -491,7 +503,7 @@ class ConfigRepository {
     final updates = <int, ServersCompanion>{};
     final deletions = <int, SavedServer>{};
     for (final row in existing) {
-      final fresh = incoming[row.rawLink] ?? incoming[renamed[row.rawLink]];
+      final fresh = incoming[row.rawLink] ?? incoming[reworded[row.rawLink]];
       if (fresh != null) {
         final name = namedByProvider ? fresh.name : row.name;
         final country =
@@ -531,7 +543,7 @@ class ConfigRepository {
       }
     }
 
-    final known = {...existing.map((s) => s.rawLink), ...renamed.values};
+    final known = {...existing.map((s) => s.rawLink), ...reworded.values};
     final addedAt = DateTime.now();
     final inserts = [
       for (final server in servers)
@@ -644,40 +656,6 @@ class ConfigRepository {
     sortIndex: Value(sortIndex),
     addedAt: addedAt,
   );
-
-  /// The rows of a provider's group a refresh renamed, as old link to new link.
-  /// A row whose link the response dropped pairs with a new link only when
-  /// both read the same without their names (`linkWithoutName`) or, of those
-  /// left, are one WireGuard server ([wireguardLinkIdentity]) or one server
-  /// with other options ([clashRefreshLink]), and exactly one dropped row and
-  /// one new link are: with two on either side, which row became which link is
-  /// a guess, and a wrong guess would point the user's selection and rules at
-  /// another server.
-  Map<String, String> _renamedLinks(
-    List<SavedServer> existing,
-    Map<String, ParsedServer> incoming,
-  ) {
-    final existingLinks = {for (final row in existing) row.rawLink};
-    final dropped = existingLinks.difference(incoming.keys.toSet());
-    final added = incoming.keys.toSet().difference(existingLinks);
-    final renamed = <String, String>{};
-    for (final identity in [
-      linkWithoutName,
-      wireguardLinkIdentity,
-      (String link) => linkWithoutName(clashRefreshLink(link)),
-    ]) {
-      final addedByIdentity = added.groupListsBy(identity);
-      for (final MapEntry(:key, value: links)
-          in dropped.groupListsBy(identity).entries) {
-        final matches = addedByIdentity[key];
-        if (key == null || links.length != 1 || matches?.length != 1) continue;
-        renamed[links.single] = matches!.single;
-        dropped.remove(links.single);
-        added.remove(matches.single);
-      }
-    }
-    return renamed;
-  }
 
   Future<Result<T, RepositoryFailure>> _announcingMoves<T>(
     Future<Result<T, RepositoryFailure>> Function() write,

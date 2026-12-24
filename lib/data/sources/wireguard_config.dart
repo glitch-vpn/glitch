@@ -102,19 +102,6 @@ WireguardConfig? readWireguardIni(String ini) {
   );
 }
 
-/// What names the first peer of [ini] as one server of one user: its endpoint
-/// and keys. Never log it. Null where one of them is missing.
-String? wireguardIdentity(String ini) {
-  final (:interface, :peers) = _readSections(ini);
-  if (peers.isEmpty) return null;
-  final parts = [
-    interface['privatekey'],
-    peers.first['publickey'],
-    peers.first['endpoint'],
-  ];
-  return parts.contains(null) ? null : parts.join('\n');
-}
-
 /// The core's `ParseINI`: a repeated key keeps its last value, and the keys of
 /// a section that is neither `[Interface]` nor `[Peer]` are ignored.
 ({Map<String, String> interface, List<Map<String, String>> peers})
