@@ -14,9 +14,11 @@ import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
 import '../../core/theme/theme_variant.dart';
 import '../app_folders.dart';
+import '../geo/country_rules.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_rule_validation.dart';
 import '../sources/parsed_server.dart';
+import '../sources/rule_values.dart' show matcherKey;
 import '../vpn/engine_support.dart';
 import 'database_key.dart';
 import 'key_protection.dart';
@@ -728,6 +730,7 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnOnce(m, geoSources, geoSources.nextTryAt);
           await _blankSeededGeoAddresses();
           await _forgetGeoFilesAtBuiltInAddresses();
+          await transaction(_nameCountrySitesByWhatExists);
         });
       }
       if (from < 52) {
@@ -1069,6 +1072,68 @@ class AppDatabase extends _$AppDatabase {
         'WHERE is_default = 1 AND trim($column) = ?',
         [seeded],
       );
+    }
+  }
+
+  /// Standard wrote a country as `geoip:ru` beside `geosite:ru`, a category the
+  /// app's own file does not have. Each such pair of the default group gets what
+  /// [countrySiteRules] says instead, in the list it is in. A rule whose file has
+  /// the category stays, and so does one whose file of the user's own was not
+  /// read. A name the user already typed stays theirs alone, in whichever list,
+  /// and the empty category goes.
+  Future<void> _nameCountrySitesByWhatExists() async {
+    final stored =
+        await customSelect(
+          'SELECT s.id, s.group_id, s.kind, s.value, s.outcome, '
+          "trim(coalesce(g.geosite_url, '')) IN ('', ?) AS reads_own_file, "
+          's.geo_tag_present FROM "rules" s '
+          'JOIN rule_groups g ON g.id = s.group_id '
+          "WHERE g.is_default = 1 AND s.kind IN ('geoip', 'geosite', 'domain') "
+          'ORDER BY s.sort_index, s.id',
+          variables: [Variable<String>(builtInGeosite.url)],
+        ).get();
+    String keyOf(QueryRow rule) => matcherKey(
+      RuleKind.values.byName(rule.read<String>('kind')),
+      rule.read<String>('value'),
+    );
+    final typed = {for (final rule in stored) keyOf(rule)};
+    final filed = {
+      for (final rule in stored) (rule.read<String>('outcome'), keyOf(rule)),
+    };
+
+    for (final rule in stored) {
+      final code = rule.read<String>('value').trim().toLowerCase();
+      final outcome = rule.read<String>('outcome');
+      final names = countrySiteRules[code];
+      final categoryPresent = rule.readNullable<bool>('geo_tag_present');
+      final fileLacksCategory =
+          categoryPresent == false ||
+          categoryPresent == null &&
+              rule.read<bool>('reads_own_file') &&
+              !builtInGeosite.codes.contains(code);
+      if (rule.read<String>('kind') != RuleKind.geosite.name ||
+          outcome == RuleOutcome.route.name ||
+          names == null ||
+          names.contains((RuleKind.geosite, code)) ||
+          !fileLacksCategory ||
+          !filed.contains((outcome, matcherKey(RuleKind.geoip, code)))) {
+        continue;
+      }
+
+      final groupId = rule.read<int>('group_id');
+      await customStatement('DELETE FROM "rules" WHERE id = ?', [
+        rule.read<int>('id'),
+      ]);
+      for (final (kind, value) in names) {
+        final key = matcherKey(kind, value);
+        if (typed.contains(key) || !filed.add((outcome, key))) continue;
+        await customStatement(
+          'INSERT INTO "rules" (group_id, kind, value, outcome, sort_index) '
+          'SELECT ?, ?, ?, ?, coalesce(max(sort_index), -1) + 1 '
+          'FROM "rules" WHERE group_id = ?',
+          [groupId, kind.name, value, outcome, groupId],
+        );
+      }
     }
   }
 
