@@ -31,6 +31,7 @@ import '../../../data/net/no_servers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
+import '../application/kill_switch_step.dart';
 import '../application/no_servers_step.dart';
 import '../application/send_to_tv_flow.dart';
 import 'add_config_typing.dart';
@@ -45,8 +46,8 @@ import 'supported_formats.dart';
 /// actions are the footer, so a drawer pins them to its bottom and a sheet
 /// keeps them under the body.
 ///
-/// [onTryAgain] is step 3.1's and [onPasteLink] that step's and Paste's; the
-/// caller owns them because a refusal closes the container. In a drawer that step's buttons stand with
+/// [onTryAgain] and [onLetThrough] are step 3.1's and [onPasteLink] that step's
+/// and Paste's; the caller owns them because a refusal closes the container. In a drawer that step's buttons stand with
 /// its words under the field: the drawer's foot is a window away from them.
 ///
 /// [fillSheet] holds a phone's sheet at K7's height from one step to the
@@ -56,6 +57,7 @@ GlitchPanelContent addConfigStepperContent(
   AddConfigFlow flow, {
   required VoidCallback onSubmit,
   required VoidCallback onTryAgain,
+  required VoidCallback onLetThrough,
   required VoidCallback onPasteLink,
   bool fillSheet = false,
 }) {
@@ -70,6 +72,7 @@ GlitchPanelContent addConfigStepperContent(
       flow: flow,
       onSubmit: onSubmit,
       onTryAgain: onTryAgain,
+      onLetThrough: onLetThrough,
       onPasteLink: onPasteLink,
       onClose: () => closeGlitchPanel(context),
     );
@@ -152,6 +155,7 @@ GlitchPanelContent addConfigStepperContent(
     flow: flow,
     onSubmit: onSubmit,
     onTryAgain: onTryAgain,
+    onLetThrough: onLetThrough,
     onPasteLink: onPasteLink,
     onClose: () => closeGlitchPanel(context),
   );
@@ -321,14 +325,13 @@ class AddConfigStepperBody extends StatelessWidget {
                   ),
             ),
             if (step == AddConfigStep.noServers)
-              Padding(
-                padding: EdgeInsets.only(
-                  top:
-                      actionsUnderField == null
-                          ? metrics.spacingSm
-                          : metrics.spacingLg,
-                ),
-                child: _NoServersWords(flow: flow, remote: remote),
+              _NoServersWords(
+                flow: flow,
+                remote: remote,
+                gapAbove:
+                    actionsUnderField == null
+                        ? metrics.spacingSm
+                        : metrics.spacingLg,
               ),
             if (actionsUnderField case final actions?)
               Padding(
@@ -554,6 +557,7 @@ class AddConfigStepperActions extends StatelessWidget {
     required this.onTryAgain,
     required this.onPasteLink,
     required this.onClose,
+    this.onLetThrough,
     this.remote,
     super.key,
   });
@@ -580,6 +584,9 @@ class AddConfigStepperActions extends StatelessWidget {
   final VoidCallback onSubmit;
   final VoidCallback onTryAgain;
   final VoidCallback onPasteLink;
+
+  /// Allow's press; null where no kill switch of the app's can hold a download.
+  final VoidCallback? onLetThrough;
 
   /// Step 3.1's Later and the summary's Done: the container is closed.
   final VoidCallback onClose;
@@ -629,6 +636,7 @@ class AddConfigStepperActions extends StatelessWidget {
       AddConfigStep.noServers => _NoServersActions(
         flow: flow,
         onTryAgain: onTryAgain,
+        onLetThrough: onLetThrough,
         onPasteLink: onPasteLink,
         onLater: onClose,
         remote: remote,
@@ -705,6 +713,7 @@ class _NoServersActions extends ConsumerWidget {
   const _NoServersActions({
     required this.flow,
     required this.onTryAgain,
+    required this.onLetThrough,
     required this.onPasteLink,
     required this.onLater,
     required this.remote,
@@ -712,6 +721,7 @@ class _NoServersActions extends ConsumerWidget {
 
   final AddConfigFlow flow;
   final VoidCallback onTryAgain;
+  final VoidCallback? onLetThrough;
   final VoidCallback onPasteLink;
   final VoidCallback onLater;
   final RemoteControls? remote;
@@ -730,7 +740,18 @@ class _NoServersActions extends ConsumerWidget {
               ref.watch(subscriptionsProvider).value?[flow.storedProviderId],
               unopened: flow.unopenedPages,
             );
+    final killSwitch = watchKillSwitchStep(ref, flow);
     final (icon, label, onPressed) = switch (step) {
+      _ when killSwitch is AskToLetThrough && onLetThrough != null => (
+        null,
+        t.subscription.noServers.letThrough.allow,
+        onLetThrough!,
+      ),
+      _ when killSwitch is NoServiceToLetThrough && onLetThrough != null => (
+        icons.refresh,
+        t.appUpdate.tryAgain,
+        onLetThrough!,
+      ),
       FetchAgain() => (icons.refresh, t.appUpdate.tryAgain, onTryAgain),
       PasteAnotherLink() => (
         icons.paste,
@@ -795,15 +816,53 @@ Future<void> _openPage(AddConfigFlow flow, String address) async {
   if (!await openExternalUrl(address)) flow.pageDidNotOpen(address);
 }
 
+/// The words of [step], or null where the kill switch holds nothing.
+({String title, String? detail})? _killSwitchWords(
+  Translations t,
+  KillSwitchStep step,
+) {
+  final words = t.subscription.noServers;
+  final letThrough = words.letThrough;
+  final service = t.settings.killSwitch;
+  return switch (step) {
+    AskToLetThrough(:final origin, :final address, redirected: true) => (
+      title: letThrough.redirect(host: address),
+      detail: origin.isEncrypted ? letThrough.once : letThrough.onceUnencrypted,
+    ),
+    AskToLetThrough(:final origin, :final address) => (
+      title: words.killSwitch,
+      detail:
+          origin.isEncrypted
+              ? letThrough.onceTo(host: address)
+              : letThrough.onceToUnencrypted(host: address),
+    ),
+    NoServiceToLetThrough(:final running) => (
+      title: running ? service.needsRestart : service.unavailable,
+      detail: null,
+    ),
+    DownloadHeld() => (title: words.killSwitch, detail: null),
+    LetThroughFailed(:final brokenOff) => (
+      title: brokenOff ? letThrough.interrupted : letThrough.notLetThrough,
+      detail: null,
+    ),
+    HoldEnded() => null,
+  };
+}
+
 /// Step 3.1's words: the fact, another beside it where there is one, and what
 /// the provider said, on a television with its support address in text. They
 /// come into view as they appear, so a short sheet opens on them, with the field
 /// a scroll up (AM44).
 class _NoServersWords extends ConsumerStatefulWidget {
-  const _NoServersWords({required this.flow, required this.remote});
+  const _NoServersWords({
+    required this.flow,
+    required this.remote,
+    required this.gapAbove,
+  });
 
   final AddConfigFlow flow;
   final RemoteControls? remote;
+  final double gapAbove;
 
   @override
   ConsumerState<_NoServersWords> createState() => _NoServersWordsState();
@@ -830,15 +889,17 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
     final noServers = flow.noServers;
     final subscription =
         ref.watch(subscriptionsProvider).value?[flow.storedProviderId];
+    final killSwitch = watchKillSwitchStep(ref, flow);
     final words =
-        noServers == null
-            ? (title: t.subscription.noServers.killSwitch, detail: null)
+        killSwitch != null || noServers == null
+            ? _killSwitchWords(t, killSwitch ?? const DownloadHeld())
             : noServersWords(
               t,
               noServers,
               subscription: subscription,
               now: ref.watch(currentMomentProvider),
             );
+    if (words == null) return const SizedBox.shrink();
     final providerText = noServers?.providerText;
     final supportAddress =
         widget.remote == null || noServers == null
@@ -855,7 +916,9 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
               context,
             ).scale(AddConfigStepperBody.sheetHeight * metrics.scale);
     final detail =
-        short && noServers?.reason == NoServersReason.unreachable
+        short &&
+                killSwitch == null &&
+                noServers?.reason == NoServersReason.unreachable
             ? null
             : words.detail;
 
@@ -869,7 +932,7 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
       child: child,
     );
 
-    return Column(
+    final blocks = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingSm,
       children: [
@@ -919,6 +982,10 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
             ),
           ),
       ],
+    );
+    return Padding(
+      padding: EdgeInsets.only(top: widget.gapAbove),
+      child: blocks,
     );
   }
 }
