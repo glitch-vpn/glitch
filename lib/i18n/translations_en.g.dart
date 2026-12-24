@@ -231,6 +231,9 @@ class Translations$connectFailure$en {
 	/// en: 'Port $port in use'
 	String portInUse({required Object port}) => 'Port ${port} in use';
 
+	/// en: 'Not enough storage'
+	String get notEnoughStorage => 'Not enough storage';
+
 	/// en: 'Windows refused the system proxy'
 	String get systemProxyRefused => 'Windows refused the system proxy';
 
@@ -4532,6 +4535,7 @@ extension on Translations {
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Couldn\'t switch. Still on ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Couldn\'t confirm the server switch',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} in use',
+			'connectFailure.notEnoughStorage' => 'Not enough storage',
 			'connectFailure.systemProxyRefused' => 'Windows refused the system proxy',
 			'connectFailure.serverNotSupported' => 'Server not supported',
 			'connectFailure.serviceNotRunning' => 'VPN service not running',
@@ -5007,10 +5011,10 @@ extension on Translations {
 			'settings.disableIpv6.title' => 'Disable IPv6',
 			'settings.disableIpv6.description' => 'Prevents IPv6 leaks',
 			'settings.disableUdp.title' => 'Disable UDP',
-			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
-			'settings.tlsFingerprint.title' => 'TLS fingerprint',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
+			'settings.tlsFingerprint.title' => 'TLS fingerprint',
 			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',
 			'settings.tlsFingerprint.fromServer' => 'From the server',
 			'settings.pingAddress.title' => 'Ping address',

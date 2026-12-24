@@ -156,6 +156,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String couldNotSwitch({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.';
 	@override String get switchUnconfirmed => 'Не удалось подтвердить смену сервера';
 	@override String portInUse({required Object port}) => 'Порт ${port} занят';
+	@override String get notEnoughStorage => 'Недостаточно места';
 	@override String get systemProxyRefused => 'Windows отклонила системный прокси';
 	@override String get serverNotSupported => 'Сервер не поддерживается';
 	@override String get serviceNotRunning => 'Служба VPN не запущена';
@@ -2747,6 +2748,7 @@ extension on TranslationsRu {
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Не удалось подтвердить смену сервера',
 			'connectFailure.portInUse' => ({required Object port}) => 'Порт ${port} занят',
+			'connectFailure.notEnoughStorage' => 'Недостаточно места',
 			'connectFailure.systemProxyRefused' => 'Windows отклонила системный прокси',
 			'connectFailure.serverNotSupported' => 'Сервер не поддерживается',
 			'connectFailure.serviceNotRunning' => 'Служба VPN не запущена',
@@ -3222,10 +3224,10 @@ extension on TranslationsRu {
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableIpv6.description' => 'Предотвращает утечки IPv6',
 			'settings.disableUdp.title' => 'Отключить UDP',
-			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
-			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
+			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
 			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
 			'settings.tlsFingerprint.fromServer' => 'От сервера',
 			'settings.pingAddress.title' => 'Адрес для пинга',

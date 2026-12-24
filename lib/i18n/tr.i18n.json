@@ -42,6 +42,7 @@
     "couldNotSwitch": "Geçilemedi. Hâlâ $server sunucusunda.",
     "switchUnconfirmed": "Sunucu değişikliği doğrulanamadı",
     "portInUse": "$port portu kullanımda",
+    "notEnoughStorage": "Yetersiz depolama alanı",
     "systemProxyRefused": "Windows sistem proxy'sine izin vermedi",
     "serverNotSupported": "Sunucu desteklenmiyor",
     "serviceNotRunning": "VPN hizmeti çalışmıyor",
