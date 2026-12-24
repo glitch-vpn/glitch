@@ -1140,7 +1140,7 @@ class _TvEmptySubscriptionRow extends ConsumerWidget {
       icon: icons.vpnLock,
       label: providerDisplayName(t, provider),
       value:
-          status == null || fetching || status.loading
+          status == null || fetching
               ? t.subscription.updating
               : status.why(t).title,
       control: _remote.sideways(

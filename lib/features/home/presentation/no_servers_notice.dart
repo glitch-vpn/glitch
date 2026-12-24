@@ -48,13 +48,13 @@ class EmptySubscriptionStatus {
 
   NoServers? get noServers => killSwitchHolds ? null : subscription.noServers;
 
-  /// Also before the first try since the app started has answered.
-  bool get loading =>
-      !killSwitchHolds && (fetching || subscription.noServers == null);
+  bool get loading => fetching && !killSwitchHolds;
 
   bool get saysOffline => noServers?.reason == NoServersReason.offline;
 
-  /// What stops it, the kill switch before any reason of its own.
+  /// What stops it, the kill switch before any reason of its own. No reason is
+  /// known until a try since the app started has answered, and once the person
+  /// has deleted the last of its servers.
   NoServersWords why(Translations t) => switch (noServers) {
     final noServers? => noServersWords(
       t,
@@ -62,7 +62,11 @@ class EmptySubscriptionStatus {
       subscription: subscription,
       now: now,
     ),
-    null => (title: t.subscription.noServers.killSwitch, detail: null),
+    null when killSwitchHolds => (
+      title: t.subscription.noServers.killSwitch,
+      detail: null,
+    ),
+    null => (title: t.home.empty.title, detail: null),
   };
 
   /// What it says of itself: that it loads, or [why] it does not.
