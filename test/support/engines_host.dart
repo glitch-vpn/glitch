@@ -187,7 +187,10 @@ class Glitch {
     final handed = _vpn.onServerSelectionChanged.first;
     final over = _vpn.status.status == VpnStatus.connected;
     valueOf(await (over ? _home.reconnect() : _home.connect()));
-    await up;
+    await up.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () => fail('No session: ${_vpn.status.reason}'),
+    );
     final VpnServerSelection(:engine, :servers) = await handed;
     expect(engine, _engine.name);
     pool = [for (final server in servers) server.name];
