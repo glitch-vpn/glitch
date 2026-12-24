@@ -18,7 +18,9 @@ class ShellState {
   final ShellDestination destination;
 }
 
-@riverpod
+/// Kept alive, since Settings can be asked for while the first run stands in the
+/// shell's place.
+@Riverpod(keepAlive: true)
 class ShellController extends _$ShellController {
   @override
   ShellState build() => const ShellState();

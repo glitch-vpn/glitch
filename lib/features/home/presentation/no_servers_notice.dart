@@ -8,6 +8,7 @@ import 'package:flutter/material.dart' show SelectionArea;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/open_kill_switch_setting.dart';
 import '../../../core/l10n/no_servers_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -20,11 +21,13 @@ import '../../../core/ui/notice_text.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/net/fetch_leave.dart';
 import '../../../data/net/no_servers.dart';
 import '../../../data/repositories/subscription_repository.dart';
-import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/no_servers_step.dart';
+import '../application/subscription_updates.dart';
+import 'kill_switch_words.dart';
 import 'paste_subscription_link.dart';
 import 'provider_words_card.dart';
 import 'server_actions.dart';
@@ -35,50 +38,53 @@ class EmptySubscriptionStatus {
   const EmptySubscriptionStatus({
     required this.subscription,
     required this.fetching,
-    required this.killSwitchHolds,
+    required this.pastKillSwitch,
     required this.now,
   });
 
   final SubscriptionWithProvider subscription;
   final bool fetching;
 
-  /// Nothing is fetched, which goes before any reason of the subscription's.
-  final bool killSwitchHolds;
+  /// What the kill switch leaves to do, which goes before any reason of the
+  /// subscription's; null where that reason stands.
+  final UpdatePastKillSwitch? pastKillSwitch;
 
   /// When it was read, so that no time already past is told as the next.
   final DateTime now;
 
-  NoServers? get noServers => killSwitchHolds ? null : subscription.noServers;
-
-  bool get loading => fetching && !killSwitchHolds;
+  NoServers? get noServers =>
+      pastKillSwitch == null ? subscription.noServers : null;
 
   bool get saysOffline =>
-      !loading && noServers?.reason == NoServersReason.offline;
+      !fetching && noServers?.reason == NoServersReason.offline;
 
   /// What stops it, the kill switch before any reason of its own. No reason is
   /// known until a try since the app started has answered, and once the person
   /// has deleted the last of its servers.
-  NoServersWords why(Translations t) => switch (noServers) {
-    final noServers? => noServersWords(
-      t,
-      noServers,
-      subscription: subscription,
-      now: now,
-    ),
-    null when killSwitchHolds => (
-      title: t.subscription.noServers.killSwitch,
-      detail: null,
-    ),
-    null => (title: t.home.empty.title, detail: null),
-  };
+  NoServersWords why(Translations t) {
+    final killSwitch = switch (pastKillSwitch) {
+      (:final step, leave: _) => killSwitchWords(t, step),
+      null => null,
+    };
+    if (killSwitch != null) return killSwitch;
+    return switch (noServers) {
+      final noServers? => noServersWords(
+        t,
+        noServers,
+        subscription: subscription,
+        now: now,
+      ),
+      null => (title: t.home.empty.title, detail: null),
+    };
+  }
 
-  /// What it says of itself: that it loads, or [why] it does not.
+  /// What it says of itself: that it is fetched, or [why] it does not.
   NoServersWords words(Translations t) =>
-      loading ? (title: t.addConfig.fetching, detail: null) : why(t);
+      fetching ? (title: t.addConfig.fetching, detail: null) : why(t);
 
   /// [words]' title in a row that would hold the count of its servers.
   String inCountPlace(Translations t) =>
-      loading || killSwitchHolds
+      fetching || pastKillSwitch != null
           ? words(t).title
           : noServersInCountPlace(
             t,
@@ -89,7 +95,7 @@ class EmptySubscriptionStatus {
 
   /// When it was last tried and is tried next, or that it is being tried.
   String? triedText(Translations t) {
-    if (loading) return t.subscription.updating;
+    if (fetching) return t.subscription.updating;
     final last = subscription.lastTryAt?.toLocal();
     if (last == null) return null;
     final next = noServers?.nextTryAt;
@@ -115,8 +121,40 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
         (fetching) => fetching.contains(providerId),
       ),
     ),
-    killSwitchHolds: ref.watch(windowsKillSwitchHoldsProvider),
+    pastKillSwitch: watchUpdatePastKillSwitch(ref, subscription),
     now: ref.watch(clockProvider)(),
+  );
+}
+
+/// The button of [status] where the kill switch goes first, for a place that
+/// says [EmptySubscriptionStatus.why] itself; null where it does not.
+KillSwitchButton? updateButtonPastKillSwitch(
+  BuildContext context,
+  WidgetRef ref,
+  EmptySubscriptionStatus status,
+) {
+  final heldUpdate = status.pastKillSwitch;
+  if (heldUpdate == null) return null;
+  final providerId = status.subscription.providerId;
+  void update({FetchLeave? leave}) => unawaited(
+    refreshProvider(
+      context,
+      ref,
+      providerId,
+      letThrough: leave,
+      saidInPlace: true,
+    ),
+  );
+  return killSwitchButton(
+    context.t,
+    context.tokens.icons,
+    heldUpdate.step,
+    onLetThrough: () => update(leave: heldUpdate.leave),
+    onTryAgain: update,
+    onOpenSetting:
+        () => openKillSwitchSetting(
+          ProviderScope.containerOf(context, listen: false),
+        ),
   );
 }
 
@@ -124,7 +162,9 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
 /// what the provider said, the step that works and Update beside it. While a
 /// fetch runs, whoever asked for it, the button shows it and nothing moves.
 ///
-/// Under the kill switch there is no button: every fetch would be refused.
+/// Under the kill switch the words and the one button are the add stepper's
+/// ([killSwitchWords], [killSwitchButton]), and nothing is fetched before a
+/// press.
 class NoServersNotice extends ConsumerStatefulWidget {
   const NoServersNotice({
     required this.providerId,
@@ -175,12 +215,8 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
     super.dispose();
   }
 
-  Future<void> _update() => refreshProvider(
-    context,
-    ref,
-    widget.providerId,
-    toastsFetchFailure: false,
-  );
+  Future<void> _update() =>
+      refreshProvider(context, ref, widget.providerId, saidInPlace: true);
 
   Future<void> _openPage(String address) async {
     final page = openExternalUrl(address);
@@ -217,7 +253,7 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
     final metrics = tokens.metrics;
     final mode = context.shellMode;
     final noServers = status.noServers;
-    final loading = status.loading || _pasting;
+    final loading = status.fetching || _pasting;
     // Read while it loads too: their room is kept.
     final words = status.why(t);
     final providerText = noServers?.providerText;
@@ -240,7 +276,13 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
 
     final update = t.serverSelection.update;
     final block = !mode.isWide;
+    final killSwitch = updateButtonPastKillSwitch(context, ref, status);
     final action = CauseButton(switch (step) {
+      _ when killSwitch != null => CauseAction(
+        label: killSwitch.label,
+        onPressed: killSwitch.onPressed,
+        loading: loading,
+      ),
       FetchAgain() => CauseAction(
         label: update,
         onPressed: () => unawaited(_update()),
@@ -342,20 +384,19 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
                 ),
             ],
           ),
-          if (!status.killSwitchHolds)
-            block
-                ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: metrics.spacingSm,
-                  children: [action, if (beside != null) beside],
-                )
-                : Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: metrics.spacingSm,
-                  runSpacing: metrics.spacingSm,
-                  children: [if (beside != null) beside, action],
-                ),
+          block
+              ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: metrics.spacingSm,
+                children: [action, if (beside != null) beside],
+              )
+              : Wrap(
+                alignment: WrapAlignment.center,
+                spacing: metrics.spacingSm,
+                runSpacing: metrics.spacingSm,
+                children: [if (beside != null) beside, action],
+              ),
         ],
       ),
     );

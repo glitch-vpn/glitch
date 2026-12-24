@@ -303,7 +303,7 @@ class _BlocksState extends ConsumerState<_Blocks> {
       context,
       ref,
       widget.providerId,
-      toastsFetchFailure: false,
+      saidInPlace: true,
     );
     if (mounted) setState(() => _updateFailed = failed);
   }

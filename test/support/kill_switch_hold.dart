@@ -20,10 +20,10 @@ class KillSwitchHold {
     ConnectionPhase phase = ConnectionPhase.disconnected,
     this.linkLost = false,
   }) : _phase = _Phase(phase),
-       _vpn = FakeVpnService()..supportsFetchPass = supported;
+       vpn = FakeVpnService()..supportsFetchPass = supported;
 
   final bool linkLost;
-  final FakeVpnService _vpn;
+  final FakeVpnService vpn;
   final _Phase _phase;
   final killSwitch = FakeWindowsKillSwitch(
     const WindowsKillSwitchState(on: true, reported: true),
@@ -32,7 +32,12 @@ class KillSwitchHold {
   set phase(ConnectionPhase phase) => _phase.phase = phase;
 
   late final List<Override> overrides = [
-    vpnServiceProvider.overrideWithValue(_vpn),
+    vpnServiceProvider.overrideWithValue(vpn),
+    ...stateOverrides,
+  ];
+
+  /// [overrides] for a tree whose own overrides are given [vpn].
+  late final List<Override> stateOverrides = [
     windowsKillSwitchProvider.overrideWith(() => killSwitch),
     connectionPhaseProvider.overrideWith((ref) => ref.watch(_phaseProvider)),
     connectedTunnelProvider.overrideWith(
