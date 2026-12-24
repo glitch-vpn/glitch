@@ -20,11 +20,7 @@ Map<String, Set<String>> geoTagsWantedByUrl(
   for (final kind in [RuleKind.geoip, RuleKind.geosite]) {
     for (final entry in allGroups) {
       if (!entry.group.enabled) continue;
-      final tags = {
-        for (final rule in entry.rules)
-          if (rule.kind == kind && rule.value.trim().isNotEmpty)
-            geoRuleTag(kind, rule.value),
-      };
+      final tags = geoTagsRead(entry, kind);
       if (tags.isEmpty) continue;
       wanted.putIfAbsent(addressOf(entry.group, kind), () => {}).addAll(tags);
     }
@@ -32,13 +28,24 @@ Map<String, Set<String>> geoTagsWantedByUrl(
   return wanted;
 }
 
+/// The codes [entry]'s rules of [kind] read, lower-cased.
+Set<String> geoTagsRead(RuleGroupWithRules entry, RuleKind kind) => {
+  for (final rule in entry.rules)
+    if (rule.kind == kind && rule.value.trim().isNotEmpty)
+      geoRuleTag(kind, rule.value),
+};
+
 /// The address a group's `geoip:` or `geosite:` rules read: its own, else the
 /// [inheritedGeoAddress].
 String Function(RuleGroup group, RuleKind kind) geoAddresses(
   Iterable<RuleGroup> allGroups,
 ) =>
     (group, kind) =>
-        _named(_urlOf(group, kind)) ?? inheritedGeoAddress(allGroups, kind);
+        namedGeoAddress(group, kind) ?? inheritedGeoAddress(allGroups, kind);
+
+/// The address [group] names for [kind] itself, null when it names none.
+String? namedGeoAddress(RuleGroup group, RuleKind kind) =>
+    _named(_urlOf(group, kind));
 
 /// The address a group that names none reads: the one the default group of
 /// [allGroups] names while it is on, else the built-in one.

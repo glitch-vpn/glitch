@@ -68,10 +68,12 @@ class GeoGroupFetcher {
   /// Asked before a fetch nobody asked for; null lets every one run.
   final BackgroundDownloadGate? _backgroundAllowed;
   final bool Function()? _windowsAutomaticTrafficAllowed;
+  bool get _windowsAllowsTraffic =>
+      _windowsAutomaticTrafficAllowed?.call() ?? true;
 
-  /// The addresses a scheduled fetch is running for, so a second schedule for
-  /// one is dropped rather than queued behind it.
-  final Set<String> _fetching = {};
+  /// The download under way for each address. A second asked for meanwhile is
+  /// not started beside it.
+  final Map<String, Future<void>> _fetching = {};
   final Set<Future<void>> _pending = {};
 
   /// When a download of each address last gave a file that is no geo list, so
@@ -96,6 +98,8 @@ class GeoGroupFetcher {
   ///
   /// [background] says the schedule started this, not the user, so the fetch
   /// waits for the network the user allows for downloads nobody asked for.
+  /// Otherwise the files the group reads from an address it does not name come
+  /// too, unless they are already held.
   void scheduleProvider(
     int providerId, {
     required bool Function(String url) allowed,
@@ -216,11 +220,17 @@ class GeoGroupFetcher {
     required bool background,
   }) async {
     try {
+      final groups = await _rules.loadGroups();
       final addresses = _watchedAddressesOf(
-        await _rules.loadGroups(),
+        groups,
         naming: naming,
         allowed: allowed,
       );
+      final inheritedUrls = {
+        if (!background)
+          for (final url in _inheritedFilesOf(groups, naming).keys)
+            if (!(addresses[url]?.download ?? false)) url,
+      };
       await _whileExpected(
         [
           for (final MapEntry(key: url, value: target) in addresses.entries)
@@ -228,13 +238,17 @@ class GeoGroupFetcher {
                 (!background || await _backgroundTryAllowed(url)) &&
                 (!onlyDue || await _due(url, target.kind, target.wanted)))
               url,
+          ...inheritedUrls,
         ],
-        (url) => _downloadIfRead(
-          url,
-          background: background,
-          naming: naming,
-          allowed: allowed,
-        ),
+        (url) =>
+            inheritedUrls.contains(url)
+                ? _downloadIfLacking(url, naming)
+                : _downloadIfRead(
+                  url,
+                  background: background,
+                  naming: naming,
+                  allowed: allowed,
+                ),
       );
     } on Object {
       // A background fetch reaches no caller; the file stands as it was.
@@ -248,20 +262,42 @@ class GeoGroupFetcher {
     required bool background,
     bool Function(RuleGroup group)? naming,
     bool Function(String url) Function(RuleGroupWithRules entry)? allowed,
-  }) async {
-    if (background && !await _backgroundTryAllowed(url)) return;
+  }) => _downloadWhenFree(url, () async {
+    if (background && !await _backgroundTryAllowed(url)) return null;
     final current =
         _watchedAddressesOf(
           await _rules.loadGroups(),
           naming: naming,
           allowed: allowed,
         )[url];
-    if (current == null ||
-        !current.download ||
-        !(_windowsAutomaticTrafficAllowed?.call() ?? true)) {
-      return;
+    if (current == null || !current.download || !_windowsAllowsTraffic) {
+      return null;
     }
-    await _download(url, current.kind, owner: current.owner);
+    return (kind: current.kind, owner: current.owner);
+  });
+
+  /// Downloads [url] as [judge] answers, null for not at all. A download under
+  /// way took the categories read when it began, so after it only a file still
+  /// lacking one is judged again and fetched.
+  Future<void> _downloadWhenFree(
+    String url,
+    Future<({GeoTagKind kind, UpdateOwner owner})?> Function() judge,
+  ) async {
+    var target = await judge();
+    while (target != null) {
+      final underWay = _fetching[url];
+      if (underWay == null) {
+        return _download(url, target.kind, owner: target.owner);
+      }
+      await underWay;
+      final hold = await _pipeline.settleHeld(
+        url,
+        target.kind,
+        groups: await _rules.loadGroups(),
+      );
+      if (hold != GeoHold.needsDownload) return;
+      target = await judge();
+    }
   }
 
   /// Runs [work] for each of [urls] in turn. Every one of them is shown as
@@ -282,6 +318,52 @@ class GeoGroupFetcher {
     }
   }
 
+  /// Fetches the file the groups of [naming] read at [url] without naming it,
+  /// unless the held one lacks nothing the rules read from it.
+  Future<void> _downloadIfLacking(
+    String url,
+    bool Function(RuleGroup group) naming,
+  ) => _downloadWhenFree(url, () async {
+    final groups = await _rules.loadGroups();
+    final kind = _inheritedFilesOf(groups, naming)[url];
+    if (kind == null) return null;
+    final hold = await _pipeline.settleHeld(url, kind, groups: groups);
+    if (hold != GeoHold.needsDownload) return null;
+    // Looked at last: the group can be switched off, and Windows can stop
+    // letting traffic out, while the held file is read.
+    if (!_inheritedFilesOf(
+          await _rules.loadGroups(),
+          naming,
+        ).containsKey(url) ||
+        !_windowsAllowsTraffic) {
+      return null;
+    }
+    return (kind: kind, owner: const UserOwner());
+  });
+
+  /// The addresses that the enabled groups of [naming] read without naming: the
+  /// user's own or the built-in one.
+  Map<String, GeoTagKind> _inheritedFilesOf(
+    List<RuleGroupWithRules> groups,
+    bool Function(RuleGroup group) naming,
+  ) {
+    final allGroups = groups.map((entry) => entry.group);
+    final files = <String, GeoTagKind>{};
+    for (final entry in groups) {
+      if (!entry.group.enabled || !naming(entry.group)) continue;
+      for (final (ruleKind, kind) in [
+        (RuleKind.geoip, GeoTagKind.ip),
+        (RuleKind.geosite, GeoTagKind.site),
+      ]) {
+        if (namedGeoAddress(entry.group, ruleKind) == null &&
+            geoTagsRead(entry, ruleKind).isNotEmpty) {
+          files[inheritedGeoAddress(allGroups, ruleKind)] = kind;
+        }
+      }
+    }
+    return files;
+  }
+
   /// Fetches [address] at once, whatever its last download gave.
   Future<void> refresh(
     String address,
@@ -295,26 +377,36 @@ class GeoGroupFetcher {
     String address,
     GeoTagKind kind, {
     required UpdateOwner owner,
-  }) async {
-    if (!_fetching.add(address)) return;
-    try {
-      final refreshed = await _pipeline.refreshSource(
-        address,
-        kind,
-        owner: owner,
-      );
-      _unparseableAt.remove(address);
-      _unreachableAt.remove(address);
-      switch (refreshed) {
-        case Err(failure: GeoDatUnparseable()):
-          _unparseableAt[address] = _nowUtc();
-        case Ok(value: GeoTransportFailed()):
-          _unreachableAt[address] = _nowUtc();
-        case Ok() || Err():
-          break;
-      }
-    } finally {
+  }) {
+    if (_fetching.containsKey(address)) return Future.value();
+    return _fetching[address] = _refreshAndRecord(
+      address,
+      kind,
+      owner: owner,
+    ).whenComplete(() {
       _fetching.remove(address);
+    });
+  }
+
+  Future<void> _refreshAndRecord(
+    String address,
+    GeoTagKind kind, {
+    required UpdateOwner owner,
+  }) async {
+    final refreshed = await _pipeline.refreshSource(
+      address,
+      kind,
+      owner: owner,
+    );
+    _unparseableAt.remove(address);
+    _unreachableAt.remove(address);
+    switch (refreshed) {
+      case Err(failure: GeoDatUnparseable()):
+        _unparseableAt[address] = _nowUtc();
+      case Ok(value: GeoTransportFailed()):
+        _unreachableAt[address] = _nowUtc();
+      case Ok() || Err():
+        break;
     }
   }
 
