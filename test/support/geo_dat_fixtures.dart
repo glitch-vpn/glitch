@@ -47,6 +47,21 @@ Uint8List record(String tag, {int entries = 0}) {
   return framed.toBytes();
 }
 
+/// One record of [tag] whose only entry is [entry], as it lies in the file.
+Uint8List recordWithEntry(String tag, List<int> entry) {
+  final body = [
+    ...lengthDelimited(1, utf8.encode(tag)),
+    ...lengthDelimited(2, entry),
+  ];
+  return Uint8List.fromList(lengthDelimited(1, body));
+}
+
+List<int> lengthDelimited(int field, List<int> bytes) => [
+  field << 3 | 2,
+  ...varint(bytes.length),
+  ...bytes,
+];
+
 /// Concatenates framed [records] into one buffer.
 Uint8List datOf(List<Uint8List> records) {
   final out = BytesBuilder();

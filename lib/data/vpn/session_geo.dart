@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+
 import '../../core/result.dart';
 import '../db/tables.dart' show CatchAll, RuleOutcome;
 import '../geo/geo_file_waits.dart';
@@ -113,10 +115,13 @@ class SessionGeo {
 }
 
 /// Builds the files this [scope] reads, using the same addresses as the loader.
+/// [refused] and [engine] are for [GeoPipeline.buildAssets].
 Future<SessionGeo> prepareSessionGeo({
   required GeoPipeline Function() pipeline,
   required List<RuleGroupWithRules> groups,
   required ServerScope scope,
+  Set<String> refused = const {},
+  Future<VpnEngine?> Function()? engine,
 }) async {
   final included = groupsInForce(groups: groups, scope: scope);
   final inputs = resolveGeoInputs(included, allGroups: groups);
@@ -126,6 +131,8 @@ Future<SessionGeo> prepareSessionGeo({
   final built = await pipeline().buildAssets(
     geoipFiles: inputs.geoip,
     geositeFiles: inputs.geosite,
+    refused: refused,
+    engine: engine,
   );
   return switch (built) {
     Ok(:final value) => SessionGeo(

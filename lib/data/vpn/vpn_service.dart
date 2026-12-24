@@ -7,7 +7,7 @@ import 'dart:isolate';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, TargetPlatform, visibleForTesting;
+    show defaultTargetPlatform, protected, TargetPlatform, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -20,6 +20,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../core/result.dart';
 import '../db/tables.dart' show CatchAll, ConnectionMode;
+import '../geo/geo_file_tags.dart' show GeoFileRefusal, refusedGeoNamespace;
 import '../net/check_addresses.dart' show defaultProbeAddress;
 import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/proxy_settings.dart' show ProxyCredentials;
@@ -229,9 +230,13 @@ final class ReplaceRefused extends ConnectFailure {
 /// The new engine did not start. The session that was running is still up,
 /// and [server] is what Home calls it.
 final class SwitchFailed extends ConnectFailure {
-  const SwitchFailed([this.server]);
+  const SwitchFailed([this.server, this.geoFile]);
 
   final String? server;
+
+  /// The file to make the change again without, where that is what the engine
+  /// refused.
+  final GeoFileRefusal? geoFile;
 
   @override
   bool get keepsRunningSession => true;
@@ -561,7 +566,28 @@ class VpnService {
 
   Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
 
-  /// Every [isEngineRefusal] the plugin reports.
+  Set<String> _geoFilesOfStart = const {};
+  VpnEngine? _engineOfStart;
+
+  /// Remembers for [geoFileRefusedIn] what a start on [engine] reads.
+  @protected
+  void startsWithGeoFiles(Set<String> namespaces, VpnEngine engine) {
+    _geoFilesOfStart = namespaces;
+    _engineOfStart = engine;
+  }
+
+  /// The geo file of the last start that [reason], the engine's for not coming
+  /// up, blames. That start is made again without it, so nobody is told of the
+  /// refusal.
+  GeoFileRefusal? geoFileRefusedIn(String? reason) {
+    final engine = _engineOfStart;
+    final namespace = reason == null ? null : refusedGeoNamespace(reason);
+    return engine != null && _geoFilesOfStart.contains(namespace)
+        ? (namespace: namespace!, engine: engine)
+        : null;
+  }
+
+  /// Every [isEngineRefusal] the plugin reports that a person is told of.
   Stream<ReportedConnectFailure> get onEngineRefused {
     // Before the first event only a connected session is known to be up: a
     // listener that attaches over anything else cannot tell a failed start
@@ -571,7 +597,7 @@ class VpnService {
       if (update.status == VpnStatus.connected) sessionWasUp = true;
       if (update.status == VpnStatus.connecting) sessionWasUp = false;
       return [
-        if (isEngineRefusal(update))
+        if (isEngineRefusal(update) && geoFileRefusedIn(update.reason) == null)
           _reportedFailure(update.reason!.trim(), sessionWasUp: sessionWasUp),
       ];
     });
@@ -1039,6 +1065,7 @@ class VpnService {
   /// back. False starts nothing, which is [Ok]. A traffic block that came on
   /// while it was asked still refuses a proxy.
   ///
+  /// [geoNamespaces] are the files in [geoAssetsDir], for [geoFileRefusedIn].
   /// [onAssembled] is told before that where the session sends the traffic no
   /// rule takes.
   Future<Result<void, ConnectFailure>> connect({
@@ -1051,6 +1078,7 @@ class VpnService {
     ServerScope scope = const EveryProviderServers({}),
     AppPreferences? preferences,
     String geoAssetsDir = '',
+    Set<String> geoNamespaces = const {},
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
@@ -1116,53 +1144,24 @@ class VpnService {
     if (proxy != null && _isWindows) await _awaitTrafficBlock();
     if (abandoned() case final failure?) return failure;
     if (killSwitchBlocksProxy()) return const Err(KillSwitchBlocksProxy());
-    final available = await availableEngines();
-    if (abandoned() case final failure?) return failure;
-    final mode = preferences?.engineMode ?? EngineMode.auto;
     final wantedFingerprint = fingerprint ?? preferences?.tlsFingerprint;
-    // The engine also has to carry the servers a rule names one by one; when no
-    // engine does, the pool decides and those rules are marked not carried.
-    final inForce =
-        preferences == null
-            ? const <RuleGroupWithRules>[]
-            : groupsInForce(groups: groups, scope: scope);
-    final targets = routeTargetLinks(inForce, providers);
-
-    if (abandoned() case final failure?) return failure;
-    final checked = await ensureLinkVerdictBatches(
-      verdictBatchesForConnect(
-        pool: servers,
-        routeTargets: [
-          ...targets.named,
-          ...targets.firstHops,
-          ...targets.laterHops,
-          ...targets.groupMembers,
-        ],
-        wantedFingerprint: wantedFingerprint,
-      ),
+    final settled = await settleEngine(
+      servers: servers,
+      groups: groups,
+      scope: scope,
+      preferences: preferences,
+      providers: providers,
+      fingerprint: fingerprint,
     );
     if (abandoned() case final failure?) return failure;
-    final LinkVerdicts verdicts;
-    switch (checked) {
+    final SettledEngine session;
+    switch (settled) {
       case Ok(:final value):
-        verdicts = value;
-      case Err():
-        return const Err(LinkCheckFailed());
+        session = value;
+      case Err(:final failure):
+        return Err(failure);
     }
-
-    final engine = sessionEngine(
-      pool: servers,
-      named: targets.named,
-      firstHops: targets.firstHops,
-      laterHops: targets.laterHops,
-      available: available,
-      mode: mode,
-      verdicts: verdicts,
-      fingerprint: wantedFingerprint,
-    );
-    if (engine == null) {
-      return const Err(NoEngineCarriesGroup());
-    }
+    final (:engine, :verdicts, :targets) = session;
 
     _knowSession(
       pool: servers,
@@ -1263,6 +1262,7 @@ class VpnService {
         if (abandoned() case final answer?) return answer;
       }
       if (killSwitchBlocksProxy()) return const Err(KillSwitchBlocksProxy());
+      startsWithGeoFiles(geoNamespaces, engine);
       await _core.connect(
         engine: engine,
         config: config,
@@ -1295,7 +1295,7 @@ class VpnService {
         case _alwaysOnRefusal:
           return const Err(AlwaysOnRequiresTunnel());
         case 'SWAP_FAILED':
-          return const Err(SwitchFailed());
+          return Err(SwitchFailed(null, geoFileRefusedIn(error.message)));
         case 'SWAP_RESTORE_FAILED':
         case 'SWAP_INTERFACE_CHANGED':
           return const Err(SwitchSessionEnded());
@@ -1323,6 +1323,62 @@ class VpnService {
       }
     }
     return const Ok(null);
+  }
+
+  /// The engine a session on [servers] with these rules runs on, and what the
+  /// core said of their links on the way.
+  Future<Result<SettledEngine, ConnectFailure>> settleEngine({
+    required List<ParsedServer> servers,
+    required List<RuleGroupWithRules> groups,
+    required ServerScope scope,
+    required AppPreferences? preferences,
+    required List<ProviderWithServers> providers,
+    String? fingerprint,
+  }) async {
+    final available = await availableEngines();
+    final wantedFingerprint = fingerprint ?? preferences?.tlsFingerprint;
+    // The engine also has to carry the servers a rule names one by one; when no
+    // engine does, the pool decides and those rules are marked not carried.
+    final inForce =
+        preferences == null
+            ? const <RuleGroupWithRules>[]
+            : groupsInForce(groups: groups, scope: scope);
+    final targets = routeTargetLinks(inForce, providers);
+
+    final checked = await ensureLinkVerdictBatches(
+      verdictBatchesForConnect(
+        pool: servers,
+        routeTargets: [
+          ...targets.named,
+          ...targets.firstHops,
+          ...targets.laterHops,
+          ...targets.groupMembers,
+        ],
+        wantedFingerprint: wantedFingerprint,
+      ),
+    );
+    final LinkVerdicts verdicts;
+    switch (checked) {
+      case Ok(:final value):
+        verdicts = value;
+      case Err():
+        return const Err(LinkCheckFailed());
+    }
+
+    final engine = sessionEngine(
+      pool: servers,
+      named: targets.named,
+      firstHops: targets.firstHops,
+      laterHops: targets.laterHops,
+      available: available,
+      mode: preferences?.engineMode ?? EngineMode.auto,
+      verdicts: verdicts,
+      fingerprint: wantedFingerprint,
+    );
+    if (engine == null) {
+      return const Err(NoEngineCarriesGroup());
+    }
+    return Ok((engine: engine, verdicts: verdicts, targets: targets));
   }
 
   /// The installed service replays event 601 when the status port is
@@ -1538,6 +1594,10 @@ Stream<PingResult> _pingRunRefused(Stream<PingResult> source) =>
         },
       ),
     );
+
+/// What [VpnService.settleEngine] answers.
+typedef SettledEngine =
+    ({VpnEngine engine, LinkVerdicts verdicts, RouteTargetLinks targets});
 
 /// `DENIED` is the consent dialog declined. `CONSENT_CLOSED_AT_ONCE` is
 /// Android closing it before drawing it, which is another app set as

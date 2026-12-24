@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:drift/drift.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../core/theme/theme_variant.dart';
 import '../sources/parsed_server.dart';
@@ -666,6 +667,10 @@ class GeoSources extends Table {
   /// lands. `sha256` names the blob and the namespace of its tags.
   TextColumn get sha256 => text().nullable()();
   IntColumn get bytes => integer().nullable()();
+
+  /// The engine that refused to start over the held file, whose sessions go
+  /// without it until the address serves another one. Null while none has.
+  TextColumn get refusedBy => textEnum<VpnEngine>().nullable()();
 
   /// The digest and size of the file the address served, which the held file
   /// was cut from. The published `.sha256` sidecar is checked against this one.

@@ -25,6 +25,7 @@ import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import 'fixtures.dart' show routingRule, ruleGroupWithRules;
 import 'results.dart';
@@ -240,6 +241,8 @@ class SessionGeoDownloads extends HeldGeoDownloads {
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
+    Set<String> refused = const {},
+    Future<VpnEngine?> Function()? engine,
   }) async {
     final file = geositeFiles.single;
     final source = await GeoRepository(db).sourceByUrl(file.url);

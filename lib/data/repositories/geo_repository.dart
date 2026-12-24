@@ -3,13 +3,15 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:drift/drift.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/sql_chunks.dart';
 import '../db/tables.dart';
 import '../geo/geo_defaults.dart' show BuiltInGeoFile;
-import '../geo/geo_file_tags.dart' show isGeoCodeTag;
+import '../geo/geo_file_tags.dart'
+    show GeoFileRefusal, geoNamespaceOf, isGeoCodeTag;
 import '../geo/geo_rule_validation.dart';
 import 'repository_failure.dart';
 import 'store_failure.dart';
@@ -68,16 +70,21 @@ class GeoRepository {
     List<GeoTagSpec>? tags,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-      if (await _findSource(sourceId) == null) {
-        return Err(GeoSourceMissing(sourceId));
-      }
+      final source = await _findSource(sourceId);
+      if (source == null) return Err(GeoSourceMissing(sourceId));
 
+      final upstream = upstreamSha256 ?? sha256;
       await _update(
         sourceId,
         GeoSourcesCompanion(
           sha256: Value(sha256),
           bytes: Value(bytes),
-          upstreamSha256: Value(upstreamSha256 ?? sha256),
+          // Another cut of the refused file is as broken.
+          refusedBy:
+              upstream == source.upstreamSha256
+                  ? const Value.absent()
+                  : const Value(null),
+          upstreamSha256: Value(upstream),
           upstreamBytes: Value(upstreamBytes ?? bytes),
           etag: Value(etag),
           lastModified: Value(lastModified),
@@ -90,6 +97,35 @@ class GeoRepository {
       return const Ok(null);
     }),
   );
+
+  /// Records on every source holding the file of [refusal] that its engine does
+  /// not start over it. A file fetched in its place since is not blamed.
+  Future<Result<void, RepositoryFailure>> recordRefusal(
+    GeoFileRefusal refusal,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      for (final source in await _db.select(_db.geoSources).get()) {
+        final held = source.sha256;
+        if (held == null || geoNamespaceOf(held) != refusal.namespace) continue;
+        await _setRefusedBy(source, refusal.engine);
+      }
+      return const Ok(null);
+    }),
+  );
+
+  /// Records that a session on another engine takes the held file of [source].
+  Future<Result<void, RepositoryFailure>> withdrawRefusal(GeoSource source) =>
+      guardedWrite(
+        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+          await _setRefusedBy(source, null);
+          return const Ok(null);
+        }),
+      );
+
+  Future<void> _setRefusedBy(GeoSource source, VpnEngine? engine) async {
+    await _update(source.id, GeoSourcesCompanion(refusedBy: Value(engine)));
+    await recordGeoTagChecks(_db, sourceUrl: source.url);
+  }
 
   /// Records that [at] the address was checked and gave nothing to keep, a
   /// download that was no geo list or an answer that the file is unchanged,
@@ -175,6 +211,7 @@ class GeoRepository {
         GeoSourcesCompanion(
           sha256: Value(sha256),
           bytes: Value(bytes),
+          refusedBy: const Value(null),
           fetchedAt: Value(at),
           nextTryAt: Value(nextTryAt),
         ),

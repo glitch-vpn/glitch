@@ -103,6 +103,12 @@ ParsedServer _server(ServerProtocol protocol) => ParsedServer(
   port: 443,
 );
 
+const _geoFile = 'g0123456789abcdef0123456789abcdef_';
+const _geoFileRefusal =
+    '[mihomo] Failed to start: [mihomo] config build: rules[1] '
+    '[GEOIP,${_geoFile}ru,DIRECT] error: [GeoIP] error when loading GeoIP: '
+    'invalid IP: h';
+
 void main() {
   setUpAll(() {
     registerFallbackValue(VpnEngine.mihomo);
@@ -1076,6 +1082,7 @@ void main() {
     Future<Result<void, ConnectFailure>> replaceWith({
       AppPreferences? preferences,
       Object? error,
+      Set<String> geoNamespaces = const {},
       Future<bool> Function()? confirmStart,
     }) {
       replaces = [];
@@ -1106,6 +1113,7 @@ void main() {
         notification: testNotificationTexts,
         servers: [_server(ServerProtocol.vless)],
         preferences: preferences,
+        geoNamespaces: geoNamespaces,
         replace: true,
         confirmStart: confirmStart,
       );
@@ -1120,6 +1128,22 @@ void main() {
         expect(replaces, [true]);
       }
       verifyNever(() => core.disconnect());
+    });
+
+    test('names the geo file it was refused over', () async {
+      final failure = failureOf(
+        await replaceWith(
+          error: PlatformException(
+            code: 'SWAP_FAILED',
+            message: _geoFileRefusal,
+          ),
+          geoNamespaces: {_geoFile},
+        ),
+      );
+      expect((failure as SwitchFailed).geoFile, (
+        namespace: _geoFile,
+        engine: VpnEngine.xray,
+      ));
     });
 
     final sessionEnded = isA<SwitchSessionEnded>().having(
@@ -1435,6 +1459,44 @@ void main() {
         expect(serviceChoices, [false]);
       },
     );
+  });
+
+  group('a start refused over a geo file', () {
+    late StreamController<VpnStatusUpdate> statuses;
+    late VpnService service;
+
+    setUp(() {
+      statuses = StreamController<VpnStatusUpdate>.broadcast();
+      when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
+      service = _Build(const {VpnEngine.mihomo}, core: core);
+    });
+
+    Future<Result<void, ConnectFailure>> start(Set<String> files) =>
+        service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+          preferences: preferences(),
+          geoNamespaces: files,
+          replace: true,
+        );
+
+    for (final (name, files, told) in [
+      ('of its own is not told, since it is made again', {_geoFile}, 0),
+      ('it did not read is told as any other', <String>{}, 1),
+    ]) {
+      test(name, () async {
+        await start(files);
+        final refusals = <ReportedConnectFailure>[];
+        service.onEngineRefused.listen(refusals.add);
+
+        statuses.add(
+          VpnStatusUpdate.now(VpnStatus.error, reason: _geoFileRefusal),
+        );
+        await pumpEventQueue();
+
+        expect(refusals, hasLength(told));
+      });
+    }
   });
 
   group('a session on mihomo', () {

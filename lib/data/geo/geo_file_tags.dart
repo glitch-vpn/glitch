@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+
 /// One geo file a session reads and the tags the session takes from it.
 class GeoFileTags {
   const GeoFileTags({required this.url, required this.tags});
@@ -55,6 +57,28 @@ const maximumNamespacedGeoCodeLength = _codeByteLimit;
 /// a later session must name the same list.
 String geoNamespaceOf(String sha256) =>
     'g${sha256.substring(0, _namespaceHexLength)}_';
+
+/// The geo file an [engine] refused to start over, by its [namespace].
+typedef GeoFileRefusal = ({String namespace, VpnEngine engine});
+
+/// Where an engine says that it cannot use what a geo file holds. The second
+/// half is mihomo's, which says the same of a file it could not open or read,
+/// and that is no fault of the file's.
+final _refusedFile = RegExp(
+  r'error unmarshal (?:ip|site) in geo(?:ip|site)\.dat:(g[0-9a-f]{32}_)'
+  r'|\[geo(?:ip|site),!?(g[0-9a-f]{32}_)[^\]]*\] error: '
+  r'(?:load geosite data error, |\[geoip\] )'
+  r'(?!(?:failed to decode geodata file: \S+ base error: )?'
+  r'(?:failed to open |open |read |list |country code ))',
+  caseSensitive: false,
+);
+
+/// The namespace of the geo file whose contents an engine's [reason] for not
+/// starting blames, null when it blames none.
+String? refusedGeoNamespace(String reason) {
+  final match = _refusedFile.firstMatch(reason);
+  return (match?[1] ?? match?[2])?.toLowerCase();
+}
 
 /// Whether [tag] can be written as a code the engines read: ASCII letters,
 /// digits, `_`, `!` and `-`, no more than [longest]. By default that leaves room

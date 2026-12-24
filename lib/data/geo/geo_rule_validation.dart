@@ -208,7 +208,8 @@ GeoRuleStatus? recordedGeoStatus(RoutingRule rule) => switch (rule.kind) {
 };
 
 /// The matching tags of [kind] stored for the source at [url] among
-/// [wantedTags] (lower-cased), and the ones of them the held file carries, or
+/// [wantedTags] (lower-cased), and the ones of them the held file carries, none
+/// for one an engine refused, or
 /// null when the source has no row or no tags yet — the distinction the unknown
 /// state depends on. Nothing is waited for at the address of a file the app
 /// carries: what neither the carried release nor the fetched one has is missing.
@@ -239,7 +240,7 @@ Future<({Set<String> listed, Set<String> held})?> _storedInventoryForTags(
         )).get();
     for (final row in rows) {
       listed.add(row.tag);
-      if (row.held) held.add(row.tag);
+      if (row.held && source.refusedBy == null) held.add(row.tag);
     }
   }
   if (carried != null) return (listed: held, held: held);

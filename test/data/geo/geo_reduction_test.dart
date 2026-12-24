@@ -218,6 +218,80 @@ void main() {
     }
   });
 
+  group('an entry of a kept category', () {
+    List<int> domain(int type, List<int> value) => [
+      8,
+      type,
+      ...lengthDelimited(2, value),
+    ];
+    final tooLong = List.filled(300 * 1024, 0xFF);
+
+    for (final (name, kind, entry) in [
+      ('that runs past its end', GeoTagKind.site, [8, 2, 18, 40, 1]),
+      ('of an unknown wire type', GeoTagKind.ip, [0x0F]),
+      ('with a field zero', GeoTagKind.ip, [0x02, 0x00]),
+      (
+        'with a domain that is not UTF-8',
+        GeoTagKind.site,
+        domain(2, [0x61, 0xFF]),
+      ),
+      (
+        'with an attribute that is not UTF-8',
+        GeoTagKind.site,
+        lengthDelimited(3, lengthDelimited(1, [0xFF])),
+      ),
+    ]) {
+      test('$name is read by no engine and refuses the file', () {
+        final file = datOf([recordWithEntry('ru', entry)]);
+        expect(reduce(file, {'ru'}, kind: kind), throwsA(isA<GeoDatFailure>()));
+      });
+    }
+
+    // Xray starts over each of these, with mihomo refusing it.
+    for (final (name, kind, entry) in [
+      ('an expression', GeoTagKind.site, domain(1, 'ads('.codeUnits)),
+      ('a dot at the end', GeoTagKind.site, domain(2, 'a.com.'.codeUnits)),
+      ('an empty domain', GeoTagKind.site, domain(3, const [])),
+      (
+        'an address of three bytes',
+        GeoTagKind.ip,
+        [
+          ...lengthDelimited(1, [104, 16, 132]),
+          16,
+          24,
+        ],
+      ),
+      (
+        'a prefix of 99',
+        GeoTagKind.ip,
+        [
+          ...lengthDelimited(1, [104, 16, 132, 1]),
+          16,
+          99,
+        ],
+      ),
+      ('a text larger than the window', GeoTagKind.site, domain(2, tooLong)),
+    ]) {
+      test('is left to the engine for $name', () async {
+        final file = datOf([recordWithEntry('ru', entry)]);
+        await reduce(file, {'ru'}, kind: kind);
+        expect(held(), file);
+      });
+    }
+
+    test('is not looked into where nothing reads the category', () async {
+      final kept = record('ru', entries: 1);
+      await reduce(
+        datOf([
+          recordWithEntry('us', [8, 2, 18, 40, 1]),
+          kept,
+        ]),
+        {'ru'},
+      );
+      expect(held(), kept);
+    });
+  });
+
   group('GeoMergeWriter', () {
     File source(String name, List<Uint8List> records) =>
         File(p.join(directory.path, name))..writeAsBytesSync(datOf(records));
