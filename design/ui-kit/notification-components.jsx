@@ -57,7 +57,7 @@ UIKIT.cards.F8 = () => (
           <div style={{ borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8, borderBottom: '1px solid var(--surface3)' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif" }}>Subscription ends soon</span>
+                <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif" }}>Security update</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: '0', height: 16 }}>
                   <span style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', flexShrink: '0' }}>
                     <span style={{ position: 'absolute', width: 12, height: 12, borderRadius: 12, background: 'var(--accent-pink)', opacity: '0.5', animation: 'nt-pulse 0.9s ease-in-out infinite' }} />
@@ -66,11 +66,11 @@ UIKIT.cards.F8 = () => (
                   <glitch-icon name="close" size="12" style={{ color: 'var(--muted-fg)' }} />
                 </div>
               </div>
-              <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>2 days left. Renew it with your provider.</span>
+              <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Glitch 1.4.1 fixes a security issue</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 32 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>2 h ago</span>
-              <div style={{ alignSelf: 'flex-start', height: 32, padding: '0 12px', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Renew</div>
+              <div style={{ alignSelf: 'flex-start', height: 32, padding: '0 12px', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Update</div>
             </div>
           </div>
         </div>
@@ -331,7 +331,6 @@ UIKIT.cards.F8 = () => (
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>unread · read · a live link is accent-blue and underlined, any other is text · no cta</span>
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>approved 2026-12-04 B-0651 · an app notification with a kind icon and an action; the card on TV (K46)</span>
       <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 358px)', gap: '16px 24px', justifyContent: 'start', alignItems: 'start' }}>
-        <InboxCard title="Example VPN" icon="avg_time" iconColor="var(--danger-fg)" unread time="2 h ago" width={358} body="This subscription ends in 3 days, on 4 December" action="Renew" />
         <InboxCard title="New version" icon="download" iconColor="var(--strong-muted)" remote focus time="Yesterday" width={358} body="Glitch 1.4.0 is available" action="Update" />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>icon 16 before the title, gap 8, in the fact’s tone — app notifications only, a provider announcement never has one · TV: no ×, the focus ring on the card’s edge</span>
@@ -347,7 +346,6 @@ UIKIT.cards.F8 = () => (
         <PushToast title="Security update" icon="shield_lock" iconColor="var(--warning-mark)" body="Glitch 1.4.1 fixes a security issue" action="Update" progress={30} width={358} />
       </div>
       <div data-platform="desktop" style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexWrap: 'wrap', gap: '16px 24px', alignItems: 'flex-start' }}>
-        <PushToast title="Example VPN" icon="avg_time" iconColor="var(--danger-fg)" body="This subscription ends in a day, on 4 December" action="Renew" />
         <PushToast title="SecureNet VPN" body="Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status." remote />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>a warning-mark edge · a kind icon, as in the centre · text up to 2 lines, links as text · the item’s action under the text · phone 358, desktop by the text from 328 to 400, TV with no × and no action · 5s, on desktop and TV +2s a line</span>
@@ -385,7 +383,7 @@ UIKIT.cards.F8 = () => (
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Radius 12, padding 12. The content is separated from the footer by a surface3 line.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Unread: surface2 + border and an 8 dot in a 12 ring (accent-pink 50%). Read: surface + surface3, and the 16 dot slot stays — the row does not jump.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Footer: the time in code-s muted-fg, the cta on the right — F1 secondary compact.</span>
-        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Approved 2026-12-04, B-0651: a notification the app itself writes (a version, a subscription’s expiry) carries a 16 icon of its kind before the title, gap 8, in the fact’s tone; a provider announcement never does, so its text cannot be taken for an app notification. On TV the card has no × and a D-pad ring on its edge (K46).</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Approved 2026-12-04, B-0651: a notification the app itself writes (a version, a refused update) carries a 16 icon of its kind before the title, gap 8, in the fact’s tone; a provider announcement never does, so its text cannot be taken for an app notification. On TV the card has no × and a D-pad ring on its edge (K46).</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>In the app the same card (the InboxCard replica) fills the notification centre’s column (K30): the × is a dense ghost icon-btn 24 with a 12 glyph in muted-fg, as on the app toast; a link in the text is the text’s size, accent-blue, underlined 1px with offset 3, as an F1 link; the footer keeps the compact-button line even with no cta.</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

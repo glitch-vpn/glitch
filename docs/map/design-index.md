@@ -83,8 +83,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K42** `design/cross-platform/cards/K42-play-home.jsx:356` — Home with Play — a round Play button by the bottom bar, the state and the chosen server at the top, countries in a strip, server search, a row in Settings; rules `design/cross-platform/cards/K42-play-home.rules.md`; approved 2026-12-01 B-0605
 - **K43** `design/cross-platform/cards/K43-home-style.jsx:268` — Home style and connect button — Home style (Button, List, Table) and Connect button (Glitch Dog, Power Comet) as thumbnails, the Advanced settings switch on its own; rules `design/cross-platform/cards/K43-home-style.rules.md`; approved 2026-12-02 B-0628
 - **K44** `design/cross-platform/cards/K44-first-run.jsx:270` — First run — at most three steps, each one skippable: Add servers, Home style as K43 thumbnails, Settings mode; phone, tablet, desktop, TV; rules `design/cross-platform/cards/K44-first-run.rules.md`; approved 2026-12-03 B-0611
-- **K45** `design/cross-platform/cards/K45-permissions.jsx:513` — Permission screens — the VPN disclosure before the system consent, at Connect and at Kill switch’s row, the notification explanation before Android’s request, after a denial, and a row in Settings; the VPN refused or taken, Battery usage after a stop by the system, Xiaomi’s Autostart, and the system’s state at the head of Connection; rules `design/cross-platform/cards/K45-permissions.rules.md`; approved 2026-12-09 B-0151
-- **K46** `design/cross-platform/cards/K46-notification-history.jsx:551` — Notification centre with history — providers’ announcements and the app’s notices (a version, a subscription ending), Clear all, notification settings, channels and the Android notification, the centre on TV; rules `design/cross-platform/cards/K46-notification-history.rules.md`; approved 2026-12-04 B-0651
+- **K45** `design/cross-platform/cards/K45-permissions.jsx:512` — Permission screens — the VPN disclosure before the system consent, at Connect and at Kill switch’s row, the notification explanation before Android’s request, after a denial, and a row in Settings; the VPN refused or taken, Battery usage after a stop by the system, Xiaomi’s Autostart, and the system’s state at the head of Connection; rules `design/cross-platform/cards/K45-permissions.rules.md`; approved 2026-12-09 B-0151
+- **K46** `design/cross-platform/cards/K46-notification-history.jsx:549` — Notification centre with history — providers’ announcements and the app’s notices (a version, a refused update), Clear all, notification settings, channels and the Android notification, the centre on TV; rules `design/cross-platform/cards/K46-notification-history.rules.md`; approved 2026-12-04 B-0651
 - **K47** `design/cross-platform/cards/K47-app-update.jsx:491` — App updates — a new-version window by the install source, and its variant for a security fix, the About row with Check now, one switch in Notifications, a GitHub build updating itself on Android (B-0149); rules `design/cross-platform/cards/K47-app-update.rules.md`; approved 2026-12-04 B-0149
 - **K48** `design/cross-platform/cards/K48-notice-links.jsx:92` — Plain markup and links in a notice — italic, bold, https and http links, the full address before it opens, a warning with the host and the address, a QR on TV, plain text in the sheet; rules `design/cross-platform/cards/K48-notice-links.rules.md`; approved 2026-12-04 B-0651
 - **K49** `design/cross-platform/cards/K49-tray.jsx:280` — Window and tray (Windows) — the Minimize to tray on close, Launch at sign-in and Connect on launch switches, the tray icon in four states, a tooltip, the right-click menu, the notice the first time the window closes; rules `design/cross-platform/cards/K49-tray.rules.md`; approved 2026-12-05 B-0147
@@ -503,7 +503,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **US13** `design/cross-platform/screens/U-desktop-history.jsx:30` — U Notifications · Desktop · simple · The filter open — All providers and the providers by name, the list scrolls after ten; built test/golden/goldens/notification_centre_filter_open_simple_dark.png
 - **US9** `design/cross-platform/screens/U-desktop-history.jsx:19` — U Notifications · Desktop · simple · General — the Notifications section, Announcements ›; built test/golden/goldens/notifications_simple_dark.png
 - **US10** `design/cross-platform/screens/U-desktop-history.jsx:20` — U Notifications · Desktop · simple · Announcements — All providers off: the rows at 0.4, in Settings — Off; built test/golden/goldens/notifications_providers_simple_dark.png
-- **US11** `design/cross-platform/screens/U-desktop-history.jsx:21` — U Notifications · Desktop · simple · It arrived in the app — a push toast under the bell, the term with Renew; approved 2026-12-04 B-0651
+- **US11** `design/cross-platform/screens/U-desktop-history.jsx:21` — U Notifications · Desktop · simple · It arrived in the app — a push toast under the bell, a refused update; approved 2026-12-04 B-0651
 - **US14** `design/cross-platform/screens/U-desktop-links.jsx:6` — U Notifications · Desktop · simple · The pointer on a link in the drawer — an underline of 2, a bubble with the host and the address under it; built test/golden/goldens/notice_links_hover_simple_dark.png
 - **US15** `design/cross-platform/screens/U-desktop-links.jsx:7` — U Notifications · Desktop · simple · The warning — the address fits on one line; approved 2026-12-04 B-0651
 - **US16** `design/cross-platform/screens/U-desktop-links.jsx:8` — U Notifications · Desktop · simple · The warning — a long address: 2.5 lines, a scroll down and a thumb; approved 2026-12-04 B-0651
@@ -512,17 +512,17 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **UM2** `design/cross-platform/screens/U-phone-notifications.jsx:7` — U Notifications · Mobile · The longest announcement; built test/golden/goldens/notification_centre_at_limit_mobile_dark.png
 - **UM4** `design/cross-platform/screens/U-phone-notifications.jsx:9` — U Notifications · Mobile · Empty; built test/golden/goldens/notification_centre_empty_mobile_dark.png
 - **UM3** `design/cross-platform/screens/U-phone-notifications.jsx:8` — U Notifications · Mobile · Settings, the provider switches; unmarked
-- **UM5** `design/cross-platform/screens/U-phone-history.jsx:33` — U Notifications · Mobile · History under the top bar — a head with the filter, Mark all as read and ⋮; Today and This week, new on top, the term in a day with Renew, a version, the term in 3 days; built test/golden/goldens/notification_centre_history_mobile_dark.png
+- **UM5** `design/cross-platform/screens/U-phone-history.jsx:33` — U Notifications · Mobile · History under the top bar — a head with the filter, Mark all as read and ⋮; Today and This week, new on top, an announcement and a version; built test/golden/goldens/notification_centre_history_mobile_dark.png
 - **UM6** `design/cross-platform/screens/U-phone-history.jsx:34` — U Notifications · Mobile · A long history in the middle — the November header pinned under the head, items from 20 providers, the thumb at the middle of 412; built test/golden/goldens/notification_centre_scrolled_mobile_dark.png
 - **UM17** `design/cross-platform/screens/U-phone-history.jsx:46` — U Notifications · Mobile · The centre’s ⋮ menu — Notification settings and Clear all last; built test/golden/goldens/notification_centre_menu_mobile_dark.png
 - **UM18** `design/cross-platform/screens/U-phone-history.jsx:47` — U Notifications · Mobile · The filter — a Provider sheet: All providers and the providers by name; built test/golden/goldens/notification_centre_filter_sheet_mobile_dark.png
 - **UM19** `design/cross-platform/screens/U-phone-history.jsx:53` — U Notifications · Mobile · The filter on SecureNet VPN — its announcements and the notifications about its subscription, by date; built test/golden/goldens/notification_centre_filtered_mobile_dark.png
-- **UM7** `design/cross-platform/screens/U-phone-history.jsx:35` — U Notifications · Mobile · Edge cases — one word, a long name, a security fix, a term with no site, text past 300 characters; built test/golden/goldens/notification_centre_corners_mobile_dark.png
-- **UM9** `design/cross-platform/screens/U-phone-history.jsx:36` — U Notifications · Mobile · Settings — Notifications: App updates, Subscription ending, Announcements ›; System notifications — the Android channels; built test/golden/goldens/notifications_mobile_dark.png
+- **UM7** `design/cross-platform/screens/U-phone-history.jsx:35` — U Notifications · Mobile · Edge cases — one word, a long name, a security fix, text past 300 characters; built test/golden/goldens/notification_centre_corners_mobile_dark.png
+- **UM9** `design/cross-platform/screens/U-phone-history.jsx:36` — U Notifications · Mobile · Settings — Notifications: App updates, Announcements ›; System notifications — the Android channels; built test/golden/goldens/notifications_mobile_dark.png
 - **UM10** `design/cross-platform/screens/U-phone-history.jsx:37` — U Notifications · Mobile · The Android shade — the tunnel’s status and the app’s notification group, collapsed; approved 2026-12-04 B-0651
-- **UM11** `design/cross-platform/screens/U-phone-history.jsx:38` — U Notifications · Mobile · Android settings — the app’s four channels; approved 2026-12-04 B-0651
+- **UM11** `design/cross-platform/screens/U-phone-history.jsx:38` — U Notifications · Mobile · Android settings — the app’s three channels; approved 2026-12-04 B-0651
 - **UM12** `design/cross-platform/screens/U-phone-history.jsx:39` — U Notifications · Mobile · The Android shade — the group expanded, a security fix on top with Update; approved 2026-12-04 B-0651
-- **UM13** `design/cross-platform/screens/U-phone-history.jsx:42` — U Notifications · Mobile · Could not update — 403 with a long response, 410 with no response; 402 — the subscription has ended; built test/golden/goldens/notification_centre_refusals_mobile_dark.png
+- **UM13** `design/cross-platform/screens/U-phone-history.jsx:42` — U Notifications · Mobile · Could not update — 403 with a long response, 410 with no response; built test/golden/goldens/notification_centre_refusals_mobile_dark.png
 - **UM14** `design/cross-platform/screens/U-phone-history.jsx:43` — U Notifications · Mobile · Announcements — a sheet with the provider list; built test/golden/goldens/notifications_providers_mobile_dark.png
 - **UM15** `design/cross-platform/screens/U-phone-history.jsx:44` — U Notifications · Mobile · It arrived in the app — an announcement’s push toast over Home; approved 2026-12-04 B-0651
 - **UM16** `design/cross-platform/screens/U-phone-history.jsx:45` — U Notifications · Mobile · It arrived in the app — a security fix, Update as an ordinary button; approved 2026-12-04 B-0651
@@ -847,7 +847,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **OM5** `design/cross-platform/screens/O-phone-first-run.jsx:12` — O First run and permissions · First run · phone · Opened by a provider import link — after Done in K7 the steps start at Home style, one of two; built test/golden/goldens/first_run_om5_dark.png
 - **OM6** `design/cross-platform/screens/O-phone-first-run.jsx:15` — O First run and permissions · VPN disclosure · phone · The VPN disclosure on the first Connect — its own screen, two facts as lines: traffic through the chosen server, no telemetry; Continue is the system dialog, Not now goes back to Home; built test/golden/goldens/permission_vpn_disclosure_mobile_dark.png
 - **OM9** `design/cross-platform/screens/O-phone-first-run.jsx:16` — O First run and permissions · VPN disclosure · phone · The Android system dialog after Continue — «Connection request», Cancel and OK; this is the system's screen, not the app's; approved 2026-12-03 B-0611
-- **OM10** `design/cross-platform/screens/O-phone-first-run.jsx:28` — O First run and permissions · Notifications · phone · The first Connected — the «Notifications» screen, the same kind as the disclosure: connection status, announcements, a subscription ending and updates; the thumbnail is the status and the app's notice group; Continue is the Android request, Not now closes it; built test/golden/goldens/permission_notifications_mobile_dark.png
+- **OM10** `design/cross-platform/screens/O-phone-first-run.jsx:28` — O First run and permissions · Notifications · phone · The first Connected — the «Notifications» screen, the same kind as the disclosure: connection status, announcements and updates; the thumbnail is the status and the app's notice group; Continue is the Android request, Not now closes it; built test/golden/goldens/permission_notifications_mobile_dark.png
 - **OM11** `design/cross-platform/screens/O-phone-first-run.jsx:29` — O First run and permissions · Notifications · phone · The Android 13+ system request after Continue — Allow and Don't allow; approved 2026-12-03 B-0611
 - **OM12** `design/cross-platform/screens/O-phone-first-run.jsx:37` — O First run and permissions · Notifications · phone · After a refusal, the first Connected of the next session — the same «Notifications» screen, with a way out Don't ask again; the app will not ask on its own again; built test/golden/goldens/permission_notifications_again_mobile_dark.png
 - **OM13** `design/cross-platform/screens/O-phone-first-run.jsx:52` — O First run and permissions · Notifications · phone · Settings › Notifications — VPN status under System notifications: Off, and ↗ opens the app's notification settings in Android; proposal #963
@@ -1788,56 +1788,56 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `AndroidNotificationPrompt` :197 — POST_NOTIFICATIONS's prompt, Android 13 and later. — used by K45, OM11
 - `PreviewHead` :214 — The app's mark and name, the head of every notification in the miniature; `count` is a group's number of notices. — used by K45, OM10, OM12, OB4
 - `StatusNotificationPreview` :228 — The notification as Android draws it, in miniature on the screen: the app's mark and name, Connected, the traffic down and up in their own slots, the Disconn… — used by K45, OM10, OM12, OB4
-- `NoticeGroupPreview` :256 — used by K45, OM10, OM12, OB4
-- `NotificationsPreview` :273 — The miniature of the shade: the status first, then the app's group, 8 apart. — used by K45, OM10, OM12, OB4
-- `notifyWayOut` :286 — used by K45, OM10, OM12, OB4
-- `NotifyRationaleBody` :288 — used by K45
-- `PhoneNotifyRationale` :296 — used by OM10, OM12
-- `TabletNotifyRationale` :304 — used by OB4
-- `StatusNotificationGroup` :314 — The row that stays, first in Settings › Connection: VPN status, the state Android holds as its value, and ↗ — the permission is Android's, so the row opens t… — used by K45
-- `AndroidBatteryRequest` :343 — REQUEST_IGNORE_BATTERY_OPTIMIZATIONS's dialog, as Android 12–15 words it. — used by K45, OM17
-- `SystemStateGroup` :373 — used by K45, K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58 and 68 more (2 cards, 78 frames)
-- `MiuiSwitch` :406 — used by OM20, OM23
-- `MiuiAppRow` :414 — used by OM20
-- `MiuiAppGroup` :426 — used by OM20
-- `MiuiAutostartList` :435 — used by OM20
-- `AndroidVpnAppRow` :459 — used by OM23
-- `AndroidVpnSettings` :473 — used by OM23
-- `permissionStage` :499 — used by K45
-- `permissionSpecimen` :505 — used by K45
+- `NoticeGroupPreview` :255 — used by K45, OM10, OM12, OB4
+- `NotificationsPreview` :272 — The miniature of the shade: the status first, then the app's group, 8 apart. — used by K45, OM10, OM12, OB4
+- `notifyWayOut` :285 — used by K45, OM10, OM12, OB4
+- `NotifyRationaleBody` :287 — used by K45
+- `PhoneNotifyRationale` :295 — used by OM10, OM12
+- `TabletNotifyRationale` :303 — used by OB4
+- `StatusNotificationGroup` :313 — The row that stays, first in Settings › Connection: VPN status, the state Android holds as its value, and ↗ — the permission is Android's, so the row opens t… — used by K45
+- `AndroidBatteryRequest` :342 — REQUEST_IGNORE_BATTERY_OPTIMIZATIONS's dialog, as Android 12–15 words it. — used by K45, OM17
+- `SystemStateGroup` :372 — used by K45, K51, NM1, NM69, NM51, NM52, NM53, NM54, NM55, NM56, NM57, NM58 and 68 more (2 cards, 78 frames)
+- `MiuiSwitch` :405 — used by OM20, OM23
+- `MiuiAppRow` :413 — used by OM20
+- `MiuiAppGroup` :425 — used by OM20
+- `MiuiAutostartList` :434 — used by OM20
+- `AndroidVpnAppRow` :458 — used by OM23
+- `AndroidVpnSettings` :472 — used by OM23
+- `permissionStage` :498 — used by K45
+- `permissionSpecimen` :504 — used by K45
 
 ### `design/cross-platform/cards/K46-notification-history.jsx`
 
 - `RefusalDetail` :12 — A refusal's detail under its text: the status code in code-s, then the answer's text as plain text, if it gave one. — used by K46, K48, US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18 and 10 more (2 cards, 20 frames)
 - `NoticeCard` :26 — One item of the history on the F8 inbox card. — used by K46, K48, US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18 and 10 more (2 cards, 20 frames)
-- `CentreHead` :65 — used by K46, US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19 and 6 more (1 cards, 17 frames)
-- `DateHead` :79 — A date head: the overline of the day's group — Today, This week, then each month — pinned under the centre's head while its items scroll under it, until the… — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 8 more (0 cards, 20 frames)
-- `byDay` :88 — Items into their date groups, in order: an item's `day` names its group. — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 8 more (0 cards, 20 frames)
-- `DatedList` :100 — The list under its date heads, groups 24 apart and items 12 apart; `headTop` is where a head pins — under the centre's head on the phone and the desktop, at… — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 8 more (0 cards, 20 frames)
-- `ScrolledTo` :124 — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 8 more (0 cards, 20 frames)
-- `HistoryCentre` :164 — The centre's body: the head, then every item newest first under its date head — the providers' announcements, the old ones among them, and the app's notices… — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 5 more (0 cards, 17 frames)
-- `HistoryDrawer` :175 — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 5 more (0 cards, 17 frames)
-- `ProviderFilterSheet` :185 — The filter's choices on the phone: a sheet over the centre, All providers first and then the providers by name, the radio alone marking the one in force; a p… — used by UM18
-- `PhoneCentre` :196 — used by UM5, UM6, UM17, UM18, UM19, UM7, UM13, UM20, UM21, UM22, UM23
-- `NotificationsSection` :217 — The section «Notifications»: one F19 block of the app's notices, each a switch, then the providers' announcements as one row with how many are on, which open… — used by K46, K47, US9, US10, UM9, UM14, OM13
-- `SystemNotificationsSection` :236 — Android's side, on the phone only: a row per channel, the system's verdict as its value — Sound, Silent or Off, re-read when the app comes back — and ↗ to th… — used by K46, UM9, UM14, OM13
-- `AnnouncementList` :252 — The providers' announcements in a list of their own: at its head All providers, a switch over the whole list, then a row per provider with a subscription, it… — used by US10, UM14
-- `AnnouncementSheet` :268 — used by UM14
-- `AnnouncementDrawer` :274 — used by US10
-- `AndroidAppIcon` :283 — The app's small icon in Android's chrome: the glyph on its plate. — used by K46, K48, UM10, UM12, UM25, UM24, QM1
-- `AndroidAction` :294 — used by K46, K48, UM10, UM12, UM25, UM24, QM1
-- `AndroidNotification` :301 — Android's own chrome, drawn on the theme's tokens like K45's dialogs: a notification in the shade. — used by K48, UM10, UM12, UM25, UM24, QM1
-- `AndroidGroup` :351 — The app's notices grouped under one summary (setGroup with a group summary), whatever their channel: collapsed, the summary's header carries the count and a… — used by K46, UM10, UM12, UM25, UM24
-- `AndroidShade` :398 — Android's shade pulled over the phone: the clock and the date, the quick settings as a row of tiles (VPN lit), then the tunnel's notification and the app's g… — used by UM10, UM12, UM25, UM24
-- `AndroidChannelSettings` :425 — Android's page for the app's notifications (Settings › Apps › Glitch › Notifications): the app-wide switch, the permission K45 asks for, then the four channels. — used by UM11
-- `TvCentreHead` :457 — The section's main column: the head as rows a D-pad walks — Provider, the filter, whose value opens its choices in place (TV135); Mark all as read; Notificat… — used by TV130, TV134, TV136
-- `TvHistoryBody` :467 — used by TV130, TV134, TV136
-- `TvNoticeLevel` :481 — A level opened in place on the TV: the name of the level above it over the title, then its rows; a level taller than the column runs under its foot into a fa… — used by TV135, TV131, TV132
-- `TvNoticeSwitches` :500 — Notification settings opened in place: the app's notices as switches, then Announcements with how many are on, which opens the providers' list as a level of… — used by TV131
-- `TvNoticeSettings` :516 — used by TV131
-- `TvAnnouncementSwitches` :524 — The providers' switches as a level: All providers first, apart, then a row per provider; with All providers off the rows stand at 0.4 and the D-pad passes ov… — used by TV132
-- `TvProviderFilter` :541 — The filter's choices opened in place: All providers, then the providers by name, the radio alone marking the one in force; OK picks and returns to the histor… — used by TV135
-- `noticeStage` :549 — used by K46
+- `CentreHead` :64 — used by K46, US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19 and 6 more (1 cards, 17 frames)
+- `DateHead` :78 — A date head: the overline of the day's group — Today, This week, then each month — pinned under the centre's head while its items scroll under it, until the… — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 8 more (0 cards, 20 frames)
+- `byDay` :87 — Items into their date groups, in order: an item's `day` names its group. — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 8 more (0 cards, 20 frames)
+- `DatedList` :99 — The list under its date heads, groups 24 apart and items 12 apart; `headTop` is where a head pins — under the centre's head on the phone and the desktop, at… — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 8 more (0 cards, 20 frames)
+- `ScrolledTo` :123 — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 8 more (0 cards, 20 frames)
+- `HistoryCentre` :163 — The centre's body: the head, then every item newest first under its date head — the providers' announcements, the old ones among them, and the app's notices… — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 5 more (0 cards, 17 frames)
+- `HistoryDrawer` :174 — used by US8, US12, US13, US14, US15, US16, UM5, UM6, UM17, UM18, UM19, UM7 and 5 more (0 cards, 17 frames)
+- `ProviderFilterSheet` :184 — The filter's choices on the phone: a sheet over the centre, All providers first and then the providers by name, the radio alone marking the one in force; a p… — used by UM18
+- `PhoneCentre` :195 — used by UM5, UM6, UM17, UM18, UM19, UM7, UM13, UM20, UM21, UM22, UM23
+- `NotificationsSection` :216 — The section «Notifications»: one F19 block of the app's notices, each a switch, then the providers' announcements as one row with how many are on, which open… — used by K46, K47, US9, US10, UM9, UM14, OM13
+- `SystemNotificationsSection` :235 — Android's side, on the phone only: a row per channel, the system's verdict as its value — Sound, Silent or Off, re-read when the app comes back — and ↗ to th… — used by K46, UM9, UM14, OM13
+- `AnnouncementList` :251 — The providers' announcements in a list of their own: at its head All providers, a switch over the whole list, then a row per provider with a subscription, it… — used by US10, UM14
+- `AnnouncementSheet` :267 — used by UM14
+- `AnnouncementDrawer` :273 — used by US10
+- `AndroidAppIcon` :282 — The app's small icon in Android's chrome: the glyph on its plate. — used by K46, K48, UM10, UM12, UM25, UM24, QM1
+- `AndroidAction` :293 — used by K46, K48, UM10, UM12, UM25, UM24, QM1
+- `AndroidNotification` :300 — Android's own chrome, drawn on the theme's tokens like K45's dialogs: a notification in the shade. — used by K48, UM10, UM12, UM25, UM24, QM1
+- `AndroidGroup` :349 — The app's notices grouped under one summary (setGroup with a group summary), whatever their channel: collapsed, the summary's header carries the count and a… — used by K46, UM10, UM12, UM25, UM24
+- `AndroidShade` :396 — Android's shade pulled over the phone: the clock and the date, the quick settings as a row of tiles (VPN lit), then the tunnel's notification and the app's g… — used by UM10, UM12, UM25, UM24
+- `AndroidChannelSettings` :423 — Android's page for the app's notifications (Settings › Apps › Glitch › Notifications): the app-wide switch, the permission K45 asks for, then the four channels. — used by UM11
+- `TvCentreHead` :455 — The section's main column: the head as rows a D-pad walks — Provider, the filter, whose value opens its choices in place (TV135); Mark all as read; Notificat… — used by TV130, TV134, TV136
+- `TvHistoryBody` :465 — used by TV130, TV134, TV136
+- `TvNoticeLevel` :479 — A level opened in place on the TV: the name of the level above it over the title, then its rows; a level taller than the column runs under its foot into a fa… — used by TV135, TV131, TV132
+- `TvNoticeSwitches` :498 — Notification settings opened in place: the app's notices as switches, then Announcements with how many are on, which opens the providers' list as a level of… — used by TV131
+- `TvNoticeSettings` :514 — used by TV131
+- `TvAnnouncementSwitches` :522 — The providers' switches as a level: All providers first, apart, then a row per provider; with All providers off the rows stand at 0.4 and the D-pad passes ov… — used by TV132
+- `TvProviderFilter` :539 — The filter's choices opened in place: All providers, then the providers by name, the radio alone marking the one in force; OK picks and returns to the histor… — used by TV135
+- `noticeStage` :547 — used by K46
 
 ### `design/cross-platform/cards/K47-app-update.jsx`
 

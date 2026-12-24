@@ -201,12 +201,12 @@ function AndroidNotificationPrompt() {
 // ── The notifications' rationale ──
 
 // What the app notifies about (approved 2026-12-04 B-0651): the tunnel's status and K46's notices — providers'
-// announcements, a subscription about to end or ended, an app update. The words are the copywriter's draft
+// announcements, an app update. The words are the copywriter's draft
 // (onboarding.notifications.title, .line).
 const NOTIFY_RATIONALE = {
   icon: 'notifications',
   title: 'Notifications',
-  line: 'Connection status, announcements, subscription endings and app updates.',
+  line: 'Connection status, announcements and app updates.',
   next: 'Android asks you to allow notifications next.',
 };
 
@@ -245,11 +245,10 @@ function StatusNotificationPreview() {
 
 // K46's group of the app's notices under the status (approved 2026-12-04 B-0651), as the shade draws it collapsed (UM10): the
 // count, then a line per notice — its title, then its text cut to the line —, one of each kind the line names: a
-// provider's announcement, a subscription ending, an app update. The status and one group show the four kinds in
+// provider's announcement, an app update. The status and one group show the three kinds in
 // two miniatures, where four notifications would push the actions off a small screen.
 const PREVIEW_NOTICES = [
   ['SecureNet VPN', 'Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC.'],
-  ['SpeedyVPN', 'This subscription ends in a day, on 4 December'],
   ['New version', 'Glitch 1.4.0 is available'],
 ];
 
