@@ -37,6 +37,7 @@ import 'route_targets.dart';
 import 'routing_rules_service.dart';
 import 'session_records.dart';
 import 'server_relay.dart';
+import 'server_names.dart';
 import 'system_proxy.dart';
 import 'system_proxy_session.dart';
 import 'traffic_block.dart';
@@ -622,14 +623,16 @@ class VpnService {
 
   // What is stored (told by [rememberStored]) and what the last connect handed
   // the core. A session outlives the process, so a relaunch knows the stored
-  // records and no connect; a name or host too many is safe.
-  var _storedServerHosts = const <String>{};
-  var _storedProxyNames = const <String>{};
+  // records and no connect; a name or host too many is safe. What leaves either
+  // is kept apart, so a large refresh pushes no name of a session out.
+  var _storedNames = const ServerNames();
   var _subscriptionHosts = const <String>{};
-  var _sessionServerHosts = const <String>{};
-  var _sessionProxyNames = const <String>{};
+  var _sessionNames = const ServerNames();
+  final _departedStoredNames = DepartedServerNames();
+  final _departedSessionNames = DepartedServerNames();
   var _sessionPoolNames = const <String>{};
   var _redactedHosts = const <String>{};
+  var _redactedPaths = const <String>{};
   var _redactedNames = const <String>{};
   var _redactedPoolNames = const <String>{};
   var _proxyCredentials = const <ProxyCredentials>{};
@@ -676,6 +679,10 @@ class VpnService {
       return;
     }
     _rememberedProviders = providers;
+    _departedStoredNames.keepWhatLeft(
+      ServerNames(hosts: _subscriptionHosts),
+      ServerNames(hosts: subscriptionHosts),
+    );
     _subscriptionHosts = subscriptionHosts;
     final version = ++_storedRecordsVersion;
     final count = providers.fold<int>(
@@ -687,15 +694,26 @@ class VpnService {
       return;
     }
     _rememberingStored = null;
-    _storedServerHosts = {
-      for (final provider in providers)
-        for (final saved in provider.servers) saved.host,
-    };
-    _storedProxyNames = mihomoProxyNames([
-      for (final provider in providers)
-        for (final saved in provider.servers)
-          (name: saved.name, rawLink: saved.rawLink),
-    ]);
+    final servers = [for (final provider in providers) ...provider.servers];
+    final found = ServerHostsAndPaths();
+    for (final saved in servers) {
+      found.add(host: saved.host, rawLink: saved.rawLink);
+    }
+    _replaceStoredNames(
+      ServerNames(
+        hosts: found.hosts,
+        paths: found.paths,
+        proxyNames: mihomoProxyNames([
+          for (final saved in servers)
+            (name: saved.name, rawLink: saved.rawLink),
+        ]),
+      ),
+    );
+  }
+
+  void _replaceStoredNames(ServerNames names) {
+    _departedStoredNames.keepWhatLeft(_storedNames, names);
+    _storedNames = names;
     _rebuildRedactor();
   }
 
@@ -704,13 +722,13 @@ class VpnService {
     int version,
   ) async {
     try {
-      final hosts = <String>{};
+      final found = ServerHostsAndPaths();
       final names = <ProxyLink>[];
       for (final group in providers) {
         for (final portion in group.servers.slices(storedConfigPortion)) {
           if (_storedRecordsVersion != version) return;
           for (final row in portion) {
-            hosts.add(row.host);
+            found.add(host: row.host, rawLink: row.rawLink);
             names.add((name: row.name, rawLink: row.rawLink));
           }
           await nextStoredConfigPortion();
@@ -718,9 +736,13 @@ class VpnService {
       }
       final proxyNames = await mihomoProxyNamesInPortions(names);
       if (_storedRecordsVersion != version) return;
-      _storedServerHosts = hosts;
-      _storedProxyNames = proxyNames;
-      _rebuildRedactor();
+      _replaceStoredNames(
+        ServerNames(
+          hosts: found.hosts,
+          paths: found.paths,
+          proxyNames: proxyNames,
+        ),
+      );
       _rememberingStored = null;
     } on Object {
       // Keep the conservative redactor until another snapshot is prepared.
@@ -746,19 +768,31 @@ class VpnService {
       rawLink: server.rawLink,
     );
     final servers = [...pool, ...named];
-    _sessionServerHosts = {for (final server in servers) server.host};
-    _sessionProxyNames = mihomoProxyNames(servers.map(linkOf));
+    final found = ServerHostsAndPaths();
+    for (final server in servers) {
+      found.add(host: server.host, rawLink: server.rawLink);
+    }
+    final names = ServerNames(
+      hosts: found.hosts,
+      paths: found.paths,
+      proxyNames: mihomoProxyNames(servers.map(linkOf)),
+    );
+    _departedSessionNames.keepWhatLeft(_sessionNames, names);
+    _sessionNames = names;
     _sessionPoolNames = mihomoPoolNames(pool.map(linkOf));
     _rebuildRedactor();
   }
 
   void _rebuildRedactor() {
-    final hosts = {..._storedServerHosts, ..._sessionServerHosts};
+    final ServerNames(:hosts, :paths, :proxyNames) = _storedNames
+        .union(_sessionNames)
+        .union(_departedStoredNames.names)
+        .union(_departedSessionNames.names);
     final allHosts = {...hosts, ..._subscriptionHosts};
-    final names = {..._storedProxyNames, ..._sessionProxyNames};
     const equality = SetEquality<String>();
     if (equality.equals(_redactedHosts, allHosts) &&
-        equality.equals(_redactedNames, names) &&
+        equality.equals(_redactedPaths, paths) &&
+        equality.equals(_redactedNames, proxyNames) &&
         equality.equals(_redactedPoolNames, _sessionPoolNames) &&
         const SetEquality<ProxyCredentials>().equals(
           _redactedProxyCredentials,
@@ -768,12 +802,14 @@ class VpnService {
     }
     _redactedProxyCredentials = _proxyCredentials;
     _redactedHosts = allHosts;
-    _redactedNames = names;
+    _redactedPaths = paths;
+    _redactedNames = proxyNames;
     _redactedPoolNames = _sessionPoolNames;
     _redactor = RecordRedactor(
       serverHosts: hosts,
       subscriptionHosts: _subscriptionHosts,
-      proxyNames: names,
+      serverPaths: paths,
+      proxyNames: proxyNames,
       poolProxyNames: _sessionPoolNames,
       proxyCredentials: _proxyCredentials,
     );

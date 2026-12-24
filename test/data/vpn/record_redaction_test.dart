@@ -756,8 +756,18 @@ void main() {
       subscriptionHosts: {},
       proxyNames: {'DE Node'},
       poolProxyNames: {},
+      serverPaths: {'acme-ws'},
     );
     for (final piece in [
+      '/',
+      '/a.',
+      '/a?',
+      '/,.;',
+      'п',
+      'п.',
+      '%D0.',
+      'certificate is valid for ',
+      'service name: `',
       'a',
       'a.',
       'ab ',

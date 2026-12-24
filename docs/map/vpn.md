@@ -319,7 +319,7 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
 - `VpnConnEvent` carries the source address and is not scrubbed by the core. Screens draw `VpnLog` and
   `VpnConnEvent` as they are; Share and Copy JSON take only `SharedLogLine` and `SharedConnection`,
   which `RecordRedactor` (`record_redaction.dart`) makes, bar the `ReceivedLogLine` of a report a TV sent, which is that TV's own redaction read back, its constructor spelling out each unsafe character of the received text so no instance holds a raw one: the source is dropped, a stored server's
-  or subscription's host is `<server>`, IP literals, URL userinfo, paths and queries, UUIDs, keys and
+  hosts and a subscription's host are `<server>`, IP literals, URL userinfo, paths and queries, UUIDs, keys and
   tokens are removed, the account's name in a Windows path is `<user>`, share links are dropped whole, the app behind a connection is masked unless the caller passes
   `hideAppNames: false` (Share's switch; every other redaction stays whatever it is), and an
   outbound goes out as a tag of the core's own, else as a placeholder, never the name of a server or
@@ -331,7 +331,21 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   `mihomoProxyNames` is every name a stored link's proxy may carry, in every spelling:
   `VpnService.recordRedactor` cuts it from text. A vmess JSON link has no `#`: its `ps` names the
   proxy, as the core reads it. A remark that does not decode is used as written, and naming never
-  throws. The masked set and the hosts cover every stored server and the hosts of every stored
+  throws. A server's hosts are its address and what else its link names it by
+  (`serverTransportNames`): the transport's Host and authority, the TLS server name, the certificate
+  names to check, the name an ECH record is asked for and the hosts of an XHTTP download server, each
+  masked in every spelling (as written, in punycode, percent-encoded). A value that is no address and no
+  name under a public suffix (`tcp`, `com`) masks nothing. The parts of a path or a gRPC service name are
+  masked in a path or in xray's gRPC field alone, since as words they stand all over a log.
+  A REALITY link's server name is left readable while it is a site the server borrows: a masked host is
+  masked wherever it stands, so the user's own connections to that site would be hidden with it. It is
+  masked where it shares its registrable domain with the server's address or another of its hosts, and
+  where an XHTTP download server with REALITY has no host, since xray then writes that name as the host.
+  The names in the certificate a server showed, which Go's `x509` errors quote and no link holds, are
+  masked by the error's wording. What leaves the store or the session stays masked while the process
+  lives, as its lines may still be in the log: the latest 10000 names of each kind
+  (`DepartedServerNames`), the session's kept apart from the store's.
+  The masked set and the hosts cover every stored server and the hosts of every stored
   subscription, told by `vpnStoredRecordsProvider` through `rememberStored`, and the last connect's
   servers, so a relaunch over a live tunnel hides the same. The stored side watches the hosts, names
   and links from the shared config state and the subscription hosts. The redactor keeps its patterns
