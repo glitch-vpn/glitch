@@ -333,7 +333,14 @@ void WindowsTray::HandleCall(
     data.dwInfoFlags = NIIF_INFO;
     CopyShellText(data.szInfoTitle, WideText(*args, "title"));
     CopyShellText(data.szInfo, WideText(*args, "body"));
-    result->Success(EncodableValue(Shell_NotifyIconW(NIM_MODIFY, &data) != FALSE));
+    const bool shown = Shell_NotifyIconW(NIM_MODIFY, &data) != FALSE;
+    // A refused notice leaves the one still up with its own press.
+    if (shown) {
+      const auto connects = args->find(EncodableValue("connects"));
+      notice_connects_ = connects != args->end() &&
+                         connects->second == EncodableValue(true);
+    }
+    result->Success(EncodableValue(shown));
   } else {
     result->NotImplemented();
   }
@@ -385,9 +392,15 @@ bool WindowsTray::HandleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
   }
   if (message != kTrayCallback || HIWORD(lparam) != kTrayIcon) return false;
   switch (LOWORD(lparam)) {
+    case NIN_BALLOONUSERCLICK:
+      if (notice_connects_) {
+        notice_connects_ = false;
+        channel_.InvokeMethod("noticeConnect", nullptr);
+        break;
+      }
+      [[fallthrough]];
     case NIN_SELECT:
     case NIN_KEYSELECT:
-    case NIN_BALLOONUSERCLICK:
       SendMessageW(window_, kGlitchVpnRestoreMessage, 0, 0);
       break;
     case WM_CONTEXTMENU:

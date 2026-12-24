@@ -158,6 +158,57 @@ final class LaunchNeedsAdministratorProvider
 String _$launchNeedsAdministratorHash() =>
     r'db0c715e3c51bb37c4a58f450afe86e4ba973873';
 
+/// Completes when a launch at sign-in ends without a connect because Connect on
+/// launch is off.
+
+@ProviderFor(launchSignedInUnconnected)
+final launchSignedInUnconnectedProvider = LaunchSignedInUnconnectedProvider._();
+
+/// Completes when a launch at sign-in ends without a connect because Connect on
+/// launch is off.
+
+final class LaunchSignedInUnconnectedProvider
+    extends
+        $FunctionalProvider<Completer<void>, Completer<void>, Completer<void>>
+    with $Provider<Completer<void>> {
+  /// Completes when a launch at sign-in ends without a connect because Connect on
+  /// launch is off.
+  LaunchSignedInUnconnectedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'launchSignedInUnconnectedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$launchSignedInUnconnectedHash();
+
+  @$internal
+  @override
+  $ProviderElement<Completer<void>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Completer<void> create(Ref ref) {
+    return launchSignedInUnconnected(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Completer<void> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Completer<void>>(value),
+    );
+  }
+}
+
+String _$launchSignedInUnconnectedHash() =>
+    r'72961aa0d173cfc95d279ab88e4531777f0c5e72';
+
 /// A press on the tile or the shortcut that needs Android's consent opens the
 /// app and asks it to connect. A launch that lacks the consent asks the same
 /// way, unless the question has stood in this process already. Each request is

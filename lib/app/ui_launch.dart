@@ -95,6 +95,7 @@ Future<void> connectNotedLaunch(
   final launches = gate ?? uiLaunchGate;
   var lacksConsent = false;
   var lacksAdministratorRights = false;
+  var signedInUnconnected = false;
   await runOneAutomaticConnect(() async {
     if (!launches.take()) return;
     // Before the core's replay: ActiveConnection clears the record once that
@@ -113,6 +114,7 @@ Future<void> connectNotedLaunch(
     }
     if (afterUpdate && !resumeSession && !elevatedConnect) return;
     if (!elevatedConnect && !resumeSession && !preferences.connectOnLaunch) {
+      signedInUnconnected = atSignIn;
       return;
     }
 
@@ -181,6 +183,9 @@ Future<void> connectNotedLaunch(
   if (lacksConsent) _completeOnce(container.read(launchLacksConsentProvider));
   if (lacksAdministratorRights) {
     _completeOnce(container.read(launchNeedsAdministratorProvider));
+  }
+  if (signedInUnconnected) {
+    _completeOnce(container.read(launchSignedInUnconnectedProvider));
   }
 }
 

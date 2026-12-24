@@ -310,15 +310,56 @@ class _WindowsTray {
 
   var _windowsWasPointed = false;
 
+  /// With [connects] a press on the notice connects instead of opening the
+  /// window.
   Future<bool> _showNotice({
     required String title,
     required String body,
+    bool connects = false,
   }) async =>
       await windowsTrayChannel.invokeMethod<bool>('showNotice', {
         'title': title,
         'body': body,
+        'connects': connects,
       }) ??
       false;
+
+  /// A sign-in that does not connect leaves the kill switch blocking the
+  /// internet with no window to say why. The launch is one per sign-in, so is
+  /// the notice.
+  Future<void> _noticeKillSwitchAtSignIn() async {
+    if (!_ref.mounted) return;
+    final known = Completer<void>();
+    final watch = _ref.listen(windowsKillSwitchProvider, (_, state) {
+      if (state.known && !known.isCompleted) known.complete();
+    }, fireImmediately: true);
+    await known.future;
+    watch.close();
+    if (!_ref.mounted || _ref.read(appOnScreenProvider)()) return;
+    if (!_ref.read(windowsKillSwitchHoldsProvider)) return;
+    await _showNotice(
+      title: t.home.killSwitchHolds,
+      body: t.tray.connect,
+      connects: true,
+    );
+  }
+
+  /// The press on the sign-in notice. A choice of server not yet made is made
+  /// in the window.
+  Future<void> _connectFromNotice() async {
+    await _ref.read(homeControllerProvider.notifier).selectionRestored;
+    // Read after the wait: the tray's Connect ends a connect begun meanwhile.
+    final phase = _ref.read(trayConnectionProvider).phase;
+    if (phase != ConnectionPhase.disconnected &&
+        phase != ConnectionPhase.error) {
+      return;
+    }
+    if (_ref.read(homeControllerProvider).selection == null) {
+      await revealDesktopWindow();
+      return;
+    }
+    await _connect();
+  }
 
   /// A sign-in launch opens no window, so only the tray can say why the VPN
   /// is off.
@@ -398,6 +439,8 @@ class _WindowsTray {
           await _reportErrors(_connect);
         case 'disconnect':
           await _reportErrors(_disconnect);
+        case 'noticeConnect':
+          await _reportErrors(_connectFromNotice);
       }
     });
     _exitListener = AppLifecycleListener(
@@ -444,6 +487,12 @@ class _WindowsTray {
             .read(launchNeedsAdministratorProvider)
             .future
             .then((_) => _reportErrors(_noticeNeedsAdministrator)),
+      );
+      unawaited(
+        _ref
+            .read(launchSignedInUnconnectedProvider)
+            .future
+            .then((_) => _reportErrors(_noticeKillSwitchAtSignIn)),
       );
     });
     return _hasIcon;

@@ -81,11 +81,12 @@ No item here has been walked yet.
   service, then restore the sign-in window, connect and accept UAC. Close the elevated window to the tray, then
   run the same executable from a non-administrator shell, once without arguments and once with a
   `glitch://import/aHR0cHM6Ly9leGFtcGxlLmludmFsaWQvc3Vi` link. Hide the window again between
-  the two launches and dismiss the import confirmation without adding the subscription.
+  the two launches and dismiss the import confirmation without adding the subscription. With the Kill switch on and Connect on
+  launch off, sign out and back in, and click the notice.
 - **Look for:** closing to the tray keeps the tunnel up and shows a notice only once; quitting
   stops the tunnel. Launch at sign-in opens Glitch in the tray without a window or elevation
   prompt. Without the service it does not connect, and Logs says `did not connect by itself (connect
-  on launch): no administrator rights`. With the service running, it connects only when Connect on launch is on. With Launch
+  on launch): no administrator rights`. The Kill switch sign-in shows «Internet blocked by kill switch» once, and clicking it connects with no window. With the service running, it connects only when Connect on launch is on. With Launch
   at sign-in off, Glitch stays closed even when Connect on launch is on. The
   elevation relaunch is visible; each non-administrator launch restores the same window, and the
   link opens the import confirmation there.
