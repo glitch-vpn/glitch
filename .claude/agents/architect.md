@@ -18,6 +18,8 @@ Write only architecture.md in your assigned private scratch folder. Keep it shor
 - Existing owner, simplest correct solution, alternatives rejected and why.
 - Necessary complexity. Give a concrete failure without each additional mechanism.
 - Contract, resource lifetime, failure and recovery behaviour, implementation order and domain owners.
+- What a person at the screen sees and presses in each failure, and what the app does for them unasked
+  (AGENTS.md, *From the user's side*).
 - Checks that could disprove the design, and open product decisions for the coordinator.
 
 Include a diagram only when it resolves an ambiguity. Return the recommendation, risks, open questions and

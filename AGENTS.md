@@ -53,6 +53,16 @@ second path it would open, a promise the interface could not keep). Agreement is
 (the person, 2026-12-03; skipped and pointed out, 2026-12-07). The weighing is written down with the decision: a
 decision recorded on a card, an issue, carries a `Weighed:` line (the `backlog` skill).
 
+## From the user's side
+
+Every defect, design, brief and finding is told first as what somebody at the screen sees, what they take it for and
+what they press next; only then as what the code does. The app does by itself what it can: a refusal, a button or a
+wait stays only where the choice is really the user's, and its words name the one step that works from there. A message
+without a step, two messages that point at each other, a way out nobody is told of, a button whose purpose has to be
+explained: each is a defect that blocks a release, never a «workaround» to report. How rare a state is gets counted in
+the people who meet it, new ones who set everything up before the first connect among them, not in providers, settings
+or code paths (the person, 2026-12-24, after three such findings in one day were passed on as acceptable).
+
 ## How work runs
 
 Every task — a feature, a fix, a change — goes through the `task` skill, and its roles are the agent
