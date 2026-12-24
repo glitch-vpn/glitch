@@ -118,7 +118,9 @@ const trayStatus = (state, server = SAMPLE_TRAY_SERVER) => TRAY_STATUS[state](se
 
 // The status's lines. In a proxy mode (K15, #34) not connected is K9's phrase, and while the proxy runs the mode's word and
 // the address lead and the server's bare name follows, as on Home, with no «Connected».
-const trayLines = (state, server = SAMPLE_TRAY_SERVER, mode = 'vpn') => {
+// A cause (K9-status-cause.jsx) stands under the state, whose words a waiting session takes from it.
+const trayLines = (state, server = SAMPLE_TRAY_SERVER, mode = 'vpn', cause) => {
+  if (cause) return [causeWord(state, cause) || trayStatus(state, server), causeOf(cause).title];
   if (mode === 'vpn') return [trayStatus(state, server)];
   if (state === 'disconnected') return [PROXY_NOT_RUNNING[mode]];
   return state === 'connected' ? [proxyRunning(mode), server] : [trayStatus(state, server)];
@@ -156,13 +158,15 @@ const TrayMenuSeparator = () => <div style={{ height: 1, margin: '4px 0', backgr
 // Windows' popup menu (TrackPopupMenu) as Windows 11 draws it: radius 8, padding 4, items 28 with the check column's 32
 // before the label, Segoe UI 12. `hover`: the item under the pointer, by its label.
 // `mode`: the connection mode's (trayLines). `killSwitch`: the kill switch holds traffic (K15, B-0186) — its line greyed under the status, not connected or after an error.
-function TrayMenu({ state = 'connected', server, hover = null, killSwitch = false, mode, style }) {
+function TrayMenu({ state = 'connected', server, hover = null, killSwitch = false, mode, cause, style }) {
+  const why = causeOf(cause);
   const action = trayAction(state);
   return (
     <div role="menu" style={{ minWidth: 200, boxSizing: 'border-box', padding: 4, borderRadius: 8, background: 'var(--surface2)', boxShadow: '0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column', ...style }}>
-      {trayLines(state, server, mode).map((line) => <TrayMenuItem key={line} label={line} disabled />)}
+      {trayLines(state, server, mode, cause).map((line) => <TrayMenuItem key={line} label={line} disabled />)}
       {killSwitch && trayHolds(state) && <TrayMenuItem label={KILL_SWITCH_HOLDS} disabled />}
       <TrayMenuSeparator />
+      {why && why.step && <TrayMenuItem label={why.step} hover={hover === why.step} />}
       <TrayMenuItem label={action} hover={hover === action} />
       <TrayMenuItem label="Show window" hover={hover === 'Show window'} />
       <TrayMenuSeparator />
@@ -172,11 +176,11 @@ function TrayMenu({ state = 'connected', server, hover = null, killSwitch = fals
 }
 
 // The icon's tooltip: the app's name over the status line; `killSwitch` adds its line under them (K15, B-0186).
-function TrayTooltip({ state = 'connected', server, killSwitch = false, mode, style }) {
+function TrayTooltip({ state = 'connected', server, killSwitch = false, mode, cause, style }) {
   return (
     <div role="tooltip" style={{ ...WINDOWS_TEXT, boxSizing: 'border-box', padding: '4px 8px', borderRadius: 4, background: 'var(--surface2)', boxShadow: '0 0 0 1px var(--border)', color: 'var(--fg)', whiteSpace: 'nowrap', ...style }}>
       <div>Glitch</div>
-      {trayLines(state, server, mode).map((line) => <div key={line}>{line}</div>)}
+      {trayLines(state, server, mode, cause).map((line) => <div key={line}>{line}</div>)}
       {killSwitch && trayHolds(state) && <div>{KILL_SWITCH_HOLDS}</div>}
     </div>
   );
@@ -186,20 +190,27 @@ function TrayTooltip({ state = 'connected', server, killSwitch = false, mode, st
 // still running. Windows' toast at its geometry: 364 wide, radius 8, padding 16, the app's name in its header. Drafts.
 const TRAY_FIRST_CLOSE = { title: 'Still running in the tray', body: "Quit from the tray icon's menu." };
 
-function TrayFirstCloseNotice({ style }) {
+// A notice of Windows'. `action`: its one button.
+function WindowsNotice({ title, body, action, state = 'connected', style }) {
   return (
     <div role="status" style={{ width: 364, boxSizing: 'border-box', padding: 16, borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--border)', color: 'var(--fg)', display: 'flex', flexDirection: 'column', gap: 12, ...style }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <TrayIcon state="connected" />
-        <span style={WINDOWS_TEXT}>Glitch</span>
+        <TrayIcon state={state} />
+        <span style={{ ...WINDOWS_TEXT, flex: 1 }}>Glitch</span>
+        {action && <Icon name="close" size={12} color="var(--strong-muted)" />}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ ...WINDOWS_TEXT, fontSize: 14, lineHeight: '20px', fontWeight: 600 }}>{TRAY_FIRST_CLOSE.title}</span>
-        <span style={{ ...WINDOWS_TEXT, fontSize: 14, lineHeight: '20px', color: 'var(--strong-muted)' }}>{TRAY_FIRST_CLOSE.body}</span>
+        <span style={{ ...WINDOWS_TEXT, fontSize: 14, lineHeight: '20px', fontWeight: 600 }}>{title}</span>
+        <span style={{ ...WINDOWS_TEXT, fontSize: 14, lineHeight: '20px', color: 'var(--strong-muted)' }}>{body}</span>
       </div>
+      {action && (
+        <div style={{ ...WINDOWS_TEXT, fontSize: 14, lineHeight: '20px', height: 32, borderRadius: 4, background: 'var(--surface3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{action}</div>
+      )}
     </div>
   );
 }
+
+const TrayFirstCloseNotice = ({ style }) => <WindowsNotice {...TRAY_FIRST_CLOSE} style={style} />;
 
 // Another app's icon in the tray: a neutral plate, so the eye goes to ours.
 const OtherTrayIcon = () => <span style={{ width: 16, height: 16, borderRadius: 4, background: 'var(--border)', flexShrink: 0 }} />;
@@ -320,6 +331,7 @@ Object.assign(window, {
   TrayMenu,
   TrayTooltip,
   TrayFirstCloseNotice,
+  WindowsNotice,
   TrayCorner,
   trayStatus,
 });

@@ -133,9 +133,11 @@ const DETAILS_STATUS = {
 // the line, which holds the server's place while connected, names the one it goes to, `switchingTo`.
 // `session`: another session's `place` and `protocol` than the sample's.
 // `ipv6`: another exit address than the sample's; one longer than its cell takes a second line.
+// `cause`: why there is no VPN (K9-status-cause.jsx), in the place of the values, which say nothing without a session.
 // The copy button is 24 beside a label of 16: it takes 4 from the gap above it and 4 from the gap to the value, so the
 // addresses' cells are as tall as the others.
-function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'vpn', switchingTo, session = CONNECTED_DETAILS, ipv6 = CONNECTED_DETAILS.ipv6 }) {
+function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'vpn', switchingTo, session = CONNECTED_DETAILS, ipv6 = CONNECTED_DETAILS.ipv6, cause }) {
+  const why = causeOf(cause);
   const connected = state === 'connected' || state === 'switching';
   const held = state === 'reconnecting';
   const holds = killSwitch && (state === 'disconnected' || state === 'error');
@@ -155,18 +157,23 @@ function AdvancedDetails({ state = 'disconnected', killSwitch = false, mode = 'v
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px var(--spacing-md)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', minWidth: 0 }}>
           <span style={{ width: 8, height: 8, borderRadius: 999, background: status.dot, opacity: 0.8, flexShrink: 0 }} />
-          <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{mode !== 'vpn' && state === 'disconnected' ? PROXY_NOT_RUNNING[mode] : state === 'switching' ? `${status.word} ${switchingTo}` : state === 'connected' ? d.place : status.word}</span>
+          <span style={{ ...T.title, color: 'var(--strong-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{mode !== 'vpn' && state === 'disconnected' ? PROXY_NOT_RUNNING[mode] : state === 'switching' ? `${status.word} ${switchingTo}` : state === 'connected' ? d.place : causeWord(state, cause) || status.word}</span>
         </div>
         {holds && <KillSwitchNote />}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr)', gap: 'var(--spacing-sm)', alignItems: 'start' }}>
+      {why ? (
+        <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
+          <CauseTitle cause={why} />
+          {why.step && !why.listed && <div style={{ paddingTop: 4 }}><CauseStep cause={why} /></div>}
+        </div>
+      ) : <div style={{ display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr)', gap: 'var(--spacing-sm)', alignItems: 'start' }}>
         {cell('Duration', d.duration)}
         {cell('Protocol', d.protocol)}
         {cell('Downloaded', d.downloaded)}
         {cell('Uploaded', d.uploaded)}
         {cell('IPv4', d.ipv4, { copy: true })}
         {cell('IPv6', d.ipv6 && ipv6, { copy: true })}
-      </div>
+      </div>}
     </div>
   );
 }

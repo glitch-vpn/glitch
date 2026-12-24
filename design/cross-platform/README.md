@@ -239,6 +239,8 @@ Each card's rules are in `.rules.md` beside it. The Receive frames open K28's re
 | `system/servers-shared.jsx` | What the servers' cards share: the picked green and the selected row, the flag, a row's options and their menu, the list row, the rename field, the Auto row, the cards' stages |
 | `cards/K8-ping-protocol.jsx` | K8, ping and protocol: the protocol's colour, the protocol line, the mark of a server that sends in the clear |
 | `cards/K9-mascot-status.jsx` | K9, the status under the mascot: the shell area's card, drawn with the servers' pieces and on the homes here |
+| `cards/K9-status-cause.jsx`, `data/connect-causes.js` | K9, why there is no VPN, under the state on every Home, and the words of every cause |
+| `screens/S-causes.jsx`, `flows/flow-S-steps-causes.js` | The causes on every Home, in the tray and in the shade, and deleting the provider in use; the flow file adds the rows of flows L, B, T and W too |
 | `cards/K10-provider-choice.jsx` | K10, the provider choice: a provider's row and its one fact, Favourites, the head's actions, the list |
 | `cards/K11-server-choice.jsx` | K11, the server choice: a server's row and its actions, the subscription summary, the count head, the list |
 | `cards/K12-servers-table.jsx` | K12, the advanced servers table: a server line, the Auto line, the Automatic chip, a group's head, Favourites, the body |

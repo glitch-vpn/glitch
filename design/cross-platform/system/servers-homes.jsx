@@ -19,8 +19,9 @@ const SELECT_BUTTON_WIDTH = 361;
 // allowance: the subscription K4's row names, where the frame's sample is not the bar's own (K52).
 // killSwitch: the kill switch holds traffic, K9 carries its line (K15, B-0186); on the phone and in advanced too.
 // geoFiles: the state of the provider's geo files in K4's bar (GeoFilesNote).
+// cause: why there is no VPN (K9-status-cause.jsx); on the phone and in advanced too.
 // duration: the session's time in K4's bar, where the frame's moment is not the bar's own 23m 58s (K9, #840).
-function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false, allowance, killSwitch = false, duration, geoFiles }) {
+function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = false, mode = 'vpn', selection = SELECTION[state], connectHover = false, allowance, killSwitch = false, duration, geoFiles, cause }) {
   const comet = useConnectLook() === 'comet';
   return (
     <div style={FILL}>
@@ -41,7 +42,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
           }}
         >
           <HomeConnect state={state} hover={connectHover} />
-          <ConnectionStatus state={state} location={selection.title} mode={mode} killSwitch={killSwitch} />
+          <ConnectionStatus state={state} location={selection.title} mode={mode} killSwitch={killSwitch} cause={cause} />
           <SelectServerBtn variant="desktop" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
         </div>
       </DesktopBody>
@@ -58,7 +59,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 // F4 keeps under the dog is the room between them (K5).
 // favourites: the Favourites group's lines, after Auto. switchingTo: the server the
 // `switching` state goes to, which the details name. ipv6: the exit's address, where the frame's is not K5's sample. session: K5's.
-function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6 }) {
+function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6, cause }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -74,7 +75,7 @@ function AdvancedServerHome({ connected = false, state = connected ? 'connected'
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <HomeConnect state={state} width={151.9} />
-              <AdvancedDetails state={state} killSwitch={killSwitch} mode={mode} switchingTo={switchingTo} session={session} ipv6={ipv6} />
+              <AdvancedDetails state={state} killSwitch={killSwitch} mode={mode} switchingTo={switchingTo} session={session} ipv6={ipv6} cause={cause} />
             </div>
             <div style={{ flexShrink: 0, padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
               <StatusBar variant="advanced-mode" />
@@ -105,20 +106,21 @@ const MOBILE_COLUMN = { width: 370, maxWidth: 'calc(100% - 20px)' };
 // the start before the core's first status: the layout the saved servers set, the mascot at rest at 60 %
 // and not pressable, K9 «Collecting information». status: K9's own values (duration, down, up) where the frame's moment
 // needs them, such as the first second of a session. connectPressed: a finger on Connect. allowance: K4's bar, as on the desktop.
-// geoFiles: as on the desktop, `geoFit` how K4's line holds the note on a narrower screen; where no K4 bar is drawn, `geoNote`
+// mascot: its width where a cause needs the room, 152 at least; `statusFirst` the body scrolled to K9, where 152 is not enough either.
+// dialog: an F13 dialog over it. geoFiles: as on the desktop, `geoFit` how K4's line holds the note on a narrower screen; where no K4 bar is drawn, `geoNote`
 // is the note 8 over the button, in the room that is empty there, so nothing moves; `geoFit` 'lines' puts it in the column.
-function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription, status, connectPressed = false, allowance, killSwitch = false, geoFiles, geoFit, geoNote }) {
+function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription, status, connectPressed = false, allowance, killSwitch = false, geoFiles, geoFit, geoNote, cause, dialog, mascot, statusFirst = false }) {
   const selection = subscription ? choice : { ...choice, ...OWN_SERVER };
   const collecting = state === 'collecting';
   return (
     <div style={FILL}>
       <MobileHeader unread={unread} />
       <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', paddingBottom: MOBILE_COLUMN_BOTTOM, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'safe center', gap: 'var(--spacing-lg)', clipPath: 'inset(0 -100vw)' }}>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingBottom: statusFirst ? 8 : 0, justifyContent: statusFirst ? 'flex-end' : 'safe center', gap: 'var(--spacing-lg)', clipPath: 'inset(0 -100vw)' }}>
           <div data-text-keeps-size="" style={{ display: 'contents' }}>
-            <HomeConnect state={collecting ? 'disconnected' : state} dimmed={collecting} hover={connectPressed} />
+            <HomeConnect state={collecting ? 'disconnected' : state} dimmed={collecting} hover={connectPressed} width={mascot} />
           </div>
-          <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} killSwitch={killSwitch} {...status} />
+          <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} killSwitch={killSwitch} cause={cause} {...status} />
         </div>
         <div style={{ ...MOBILE_COLUMN, position: 'relative', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           {geoNote && <div style={geoFit === 'lines' ? { alignSelf: 'stretch', padding: '8px 8px 0', display: 'flex' } : { position: 'absolute', left: 0, right: 0, bottom: 'calc(100% + 8px)', display: 'flex', justifyContent: 'center' }}>{geoNote}</div>}
@@ -127,7 +129,7 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
         </div>
       </div>
       <MobileNav active="home" />
-      {sheet && <div style={MOBILE_OVERLAY_BOX}>{sheet}</div>}
+      {(sheet || dialog) && <div style={MOBILE_OVERLAY_BOX}>{sheet || dialog}</div>}
     </div>
   );
 }

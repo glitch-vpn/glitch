@@ -48,16 +48,16 @@ function PlayList({ width, selected, connected, switching = null, rows = {}, bus
 // 'none', nothing found). `playPressed` is a finger on Play. While `state` is switching (K9) the status names
 // `selected` and the list keeps `connected` on the last confirmed server. `killSwitch`, on every shell: the kill switch holds
 // traffic, and the status block says it (K15). `page` takes the open provider's place in the page: Auto's or Favourites' head and
-// rows. `balancing`: the status names the pool. `waiting`, with `empty`: a subscription is in and has no servers: `page` is its head
+// rows. `balancing`: the status names the pool. `cause`, `word`: PlayStatusHead's. `waiting`, with `empty`: a subscription is in and has no servers: `page` is its head
 // and `waiting` K3's state in the list's place; on the desktop too. A `narrow` bar then leaves Play out: it would float over the
 // state's own button, with nothing to connect.
-function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn', wraps = false, killSwitch = false, geoFiles, geoFit, page, balancing, flag, waiting }) {
+function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn', wraps = false, killSwitch = false, geoFiles, geoFit, page, balancing, flag, waiting, cause, word }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
   return (
     <div style={FILL}>
       <MobileHeader unread={unread} />
-      {!empty && <PlayStatusHead state={state} name={state === 'switching' ? selected : connected || selected} flag={flag} balancing={balancing} traffic={width >= 340} mode={mode} wraps={wraps} killSwitch={killSwitch} />}
+      {!empty && <PlayStatusHead state={state} name={state === 'switching' ? selected : connected || selected} flag={flag} balancing={balancing} traffic={width >= 340} mode={mode} wraps={wraps} killSwitch={killSwitch} cause={cause} word={word} />}
       <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         <LiveRowMode.Provider value={mode}>
           <TvDensity.Provider value={density}>
@@ -109,7 +109,7 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // open row of the tree, 'auto' or 'favourites'.
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 32;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn', killSwitch = false, empty = false, page, balancing, flag, waiting }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn', killSwitch = false, empty = false, page, balancing, flag, waiting, cause }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   if (empty) {
     return (
@@ -138,7 +138,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
       <WinHeader />
       <DesktopBody rail={<Rail active="home" mode="simple" />} footed>
         <div style={{ flex: 1, minWidth: 0, minHeight: 0, boxSizing: 'border-box', padding: `${CONTENT_INSET} ${CONTENT_INSET} 0`, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', overflow: 'hidden' }}>
-          <PlayStatusHead layout="desktop" state={state} name={connected || selected} flag={flag} balancing={balancing} play={state === 'collecting' ? { disabled: true } : { state, focus: playFocus, hover: playHover }} mode={mode} killSwitch={killSwitch} />
+          <PlayStatusHead layout="desktop" state={state} name={connected || selected} flag={flag} balancing={balancing} play={state === 'collecting' ? { disabled: true } : { state, focus: playFocus, hover: playHover }} mode={mode} killSwitch={killSwitch} cause={cause} />
           <TvDensity.Provider value={{ name: 'pointer', main: STANDARD_COLUMN, lead: 0, mascot: 0 }}>
             <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 'var(--spacing-md)' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
@@ -167,7 +167,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
           </TvDensity.Provider>
         </div>
       </DesktopBody>
-      <StatusBar variant="desktop-collapsed" connected={state === 'connected'} allowance={allowance} />
+      <StatusBar variant="desktop-collapsed" connected={state === 'connected' || state === 'reconnecting'} held={state === 'reconnecting'} allowance={allowance} />
     </div>
   );
 }

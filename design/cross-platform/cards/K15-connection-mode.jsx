@@ -39,14 +39,6 @@ const PROXY = {
   scope: "Apps that don't use the proxy connect directly",
 };
 
-// Why Connect cannot start in a proxy mode: F8 error toasts, as every refused Connect is, each a fact and, where there is
-// one, the way out. Drafts until the copywriter.
-const PROXY_REFUSALS = {
-  port: { tone: 'error', title: `Port ${PROXY_SAMPLE.port} is in use by another app` },
-  killSwitch: { tone: 'error', title: "The proxy doesn't work with Kill switch on. Turn it off to use Proxy mode" },
-  system: { tone: 'error', title: 'Windows refused the system proxy. Choose Proxy instead' },
-};
-
 // A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg.
 function SettingWarning({ text }) {
   return (
@@ -224,7 +216,6 @@ Object.assign(window, {
   CONNECTION_MODE,
   PROXY_ADDRESS,
   PROXY,
-  PROXY_REFUSALS,
   SettingWarning,
   ConnectionModeRow,
   proxyAsksLogin,

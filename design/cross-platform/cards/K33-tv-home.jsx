@@ -21,15 +21,19 @@ const TV_HERO = {
 
 // `killSwitch`: the kill switch holds traffic (K15, B-0186): not connected or after an error its line takes the
 // empty traffic line. `mode` proxy (K15), a tablet's alone, since the TV has the VPN alone: K9's words, the proxy's
-// address in the state's place. `hero.balancing`: Auto before the core names a node, a name with no flag.
-function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD, run = null, mark = false, killSwitch = false, mode = 'vpn' }) {
+// address in the state's place. `cause`: why there is no VPN (K9-status-cause.jsx), in the place of the name, the provider and the
+// traffic; `touch` the tablet, which has the cause's step. `hero.balancing`: Auto before the core names a node, a name with no flag.
+function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD, run = null, mark = false, killSwitch = false, mode = 'vpn', cause, touch = false }) {
+  const why = causeOf(cause, !touch);
   const tone = state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)';
   return (
     <div style={{ width, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
       <span style={{ ...T.bodyS, color: tone, display: 'flex', gap: 8, whiteSpace: 'nowrap' }}>
-        <StatusWords state={state} mode={mode} word={hero.status} />
-        {hero.timer && <span style={{ ...T.codeS, color: hero.held ? 'var(--muted-fg)' : 'var(--accent-green-fg)' }}>{hero.timer}</span>}
+        <StatusWords state={state} mode={mode} word={causeWord(state, cause) || hero.status} />
+        {hero.timer && !why && <span style={{ ...T.codeS, color: hero.held ? 'var(--muted-fg)' : 'var(--accent-green-fg)' }}>{hero.timer}</span>}
       </span>
+      {why && <CentredCause cause={why} gap={4} listed />}
+      {!why && <>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%', minWidth: 0 }}>
         {!hero.balancing && <Flag code={hero.flag} width={24} />}
         {run ? (
@@ -57,20 +61,21 @@ function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = T
         )}
         {killSwitch && (state === 'disconnected' || state === 'error') && <KillSwitchNote />}
       </span>
+      </>}
     </div>
   );
 }
 
 // On a tablet the logo and the navigation are the band's and the hero is the mascot and its status alone (`head`
 // false); the mascot is the phone's D 217, its status 24 under it as K9 stands on the phone.
-function TvHero({ state = 'disconnected', focus = false, navFocus = null, navDot = null, empty = false, head = true, density, choice, mode }) {
+function TvHero({ state = 'disconnected', focus = false, navFocus = null, navDot = null, empty = false, head = true, density, choice, mode, cause }) {
   const d = useDensity(density);
   return (
     <div style={{ width: d.lead, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       {head && <TvLeadHead active="home" focus={navFocus} dot={navDot} />}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: d.statusGap }}>
         <HomeConnect state={empty ? 'disconnected' : state} width={d.mascot} dimmed={empty} focus={focus} focusWidth={TV_FOCUS_PX} focusHover={!d.touch} />
-        {!empty && <TvHeroStatus state={state} hero={{ ...TV_HERO[state], ...choice }} width={d.lead} mode={mode} />}
+        {!empty && <TvHeroStatus state={state} hero={{ ...TV_HERO[state], ...choice }} width={d.lead} mode={mode} cause={cause} touch={d.touch} />}
       </div>
     </div>
   );
@@ -86,11 +91,11 @@ function TvHero({ state = 'disconnected', focus = false, navFocus = null, navDot
 // `tileMenuAt` and `tileMenu` are a provider's options, opened by a long OK on its tile (TvShelf's `menuAt`, `menu`).
 // `navDot`: the navigation item with the unread dot (K46). `waiting`: a subscription is in and has no servers, so the shelf stands and
 // the mascot rests as with none.
-function TvHome({ state = 'disconnected', focus = null, navFocus = null, navDot = null, tiles = TV_TILES, tileFocus = null, open = 'Example VPN', selected = 'Example VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, focusedTileRun = null, overlay, choice, waiting = false, children }) {
+function TvHome({ state = 'disconnected', focus = null, navFocus = null, navDot = null, tiles = TV_TILES, tileFocus = null, open = 'Example VPN', selected = 'Example VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, focusedTileRun = null, overlay, choice, waiting = false, cause, children }) {
   return (
     <TvStage overlay={overlay}>
       <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
-        <TvHero state={state} focus={focus === 'mascot'} navFocus={navFocus} navDot={navDot} empty={empty || waiting} choice={choice} />
+        <TvHero state={state} focus={focus === 'mascot'} navFocus={navFocus} navDot={navDot} empty={empty || waiting} choice={choice} cause={cause} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
           {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} menuAt={tileMenuAt} menu={tileMenu} focusedRun={focusedTileRun} />}
           {scrolled && !empty && <TvShelfStrip tiles={tiles} open={open} start={shelfStart} />}
