@@ -141,16 +141,17 @@ object QuickActionsPolicy {
     fun tile(publication: QuickPublication?, phase: SessionPhase, disguised: Boolean): TileFace {
         if (disguised) return TileFace(TileTint.Unavailable, null, TileIcon.Neutral)
         if (publication == null) return unpublished(phase)
-        if (!publication.hasServer) {
+        val shown = shownPhase(publication, phase)
+        if (!publication.hasServer && shown == SessionPhase.Idle) {
             return TileFace(TileTint.Unavailable, publication.words.noServer, TileIcon.Outline)
         }
         val words = publication.words
-        val shown = shownPhase(publication, phase)
         val face = when (shown) {
             SessionPhase.Idle -> TileFace(TileTint.Inactive, words.notConnected, TileIcon.Outline)
             SessionPhase.Connecting, SessionPhase.LinkLost ->
                 TileFace(TileTint.Inactive, words.connecting, TileIcon.Dots)
-            SessionPhase.Connected -> TileFace(TileTint.Active, publication.serverName, TileIcon.Filled)
+            SessionPhase.Connected ->
+                TileFace(TileTint.Active, publication.serverName.takeIf { publication.hasServer }, TileIcon.Filled)
             SessionPhase.Disconnecting -> TileFace(TileTint.Inactive, words.disconnecting, TileIcon.Filled)
         }
         val switching = publication.switching
@@ -174,7 +175,7 @@ object QuickActionsPolicy {
 
     /** The shortcut's word, or null where there is no shortcut: before a server is chosen. */
     fun shortcutLabel(publication: QuickPublication?, phase: SessionPhase): String? {
-        if (publication == null || !publication.hasServer) return null
+        if (publication == null || press(publication, phase) == Press.Nothing) return null
         val words = publication.words
         return (if (shortcutConnects(publication, phase)) words.connect else words.disconnect).ifBlank { null }
     }
@@ -212,10 +213,9 @@ object QuickActionsPolicy {
      * ended the tap connects: the app holds it until the stop is done, or the plugin's service with no app.
      */
     fun press(publication: QuickPublication?, phase: SessionPhase): Press {
-        if (publication != null && !publication.hasServer) return Press.Nothing
-        if (publication == null && !connectionLive(phase)) return Press.Nothing
         return when (shownPhase(publication, phase)) {
-            SessionPhase.Idle, SessionPhase.Disconnecting -> Press.Connect
+            SessionPhase.Idle, SessionPhase.Disconnecting ->
+                if (publication?.hasServer == true) Press.Connect else Press.Nothing
             SessionPhase.Connecting, SessionPhase.Connected, SessionPhase.LinkLost -> Press.Disconnect
         }
     }
