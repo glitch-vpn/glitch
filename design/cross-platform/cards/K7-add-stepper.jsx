@@ -54,8 +54,7 @@ function SubscriptionSummary() {
   );
 }
 
-// Step 3.1: `reason` (NO_SERVERS) says what happened in plain words, then what helps, then the technical reason in
-// muted-fg. Later closes with the subscription kept on Home; the action takes the rest of the row and holds the TV's focus.
+// Step 3.1: `reason` (NO_SERVERS, KILL_SWITCH_DOWNLOAD) says what happened and one more fact in muted-fg. Later closes with the subscription kept on Home; the action takes the rest of the row and holds the TV's focus.
 // A `reason` whose link is not stored (`stored: false`) has no Later: closing would drop the link, and asks first.
 // stacked: the two do not fit one line, so the action stands over Later.
 function NoServersFailure({ reason, message, support, focusAction = false, words = {}, stacked = false }) {
@@ -65,8 +64,7 @@ function NoServersFailure({ reason, message, support, focusAction = false, words
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)', width: '100%' }}>
       <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
         <span style={{ ...T.title, color: 'var(--fg)', overflowWrap: 'anywhere' }}>{reason.title}</span>
-        {!message && reason.body && <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{reason.body}</span>}
-        {reason.detail && <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{reason.detail}</span>}
+        {reason.body && <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{reason.body}</span>}
       </div>
       {message && <ProviderSaid text={message} support={support} raised />}
       <div style={{ display: 'flex', flexDirection: stacked ? 'column-reverse' : undefined, gap: 'var(--spacing-sm)', width: '100%' }}>

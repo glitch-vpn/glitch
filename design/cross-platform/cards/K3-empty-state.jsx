@@ -35,13 +35,13 @@ function ProviderSaid({ text = PROVIDER_SAID, support, words = 'From the provide
   );
 }
 
-// reason: an entry of NO_SERVERS. message: ProviderSaid's text, in the body's place. loading: the fetch runs, started by the
+// reason: an entry of NO_SERVERS or KILL_SWITCH_DOWNLOAD. message: ProviderSaid's text, in the body's place. loading: the fetch runs, started by the
 // person or by the app itself: the title says so, the action holds its place and width with the F1 loader. second: a quieter
-// button beside the action — Update where the action is another one (not while the kill switch holds: it would be refused
-// again), Delete on the TV, whose head has no ⋮; null for none.
+// button beside the action — Update where the action is another one (not under the kill switch, whose button is the only step),
+// Delete on the TV, whose head has no ⋮; null for none.
 // words: the actions in another language than the pages'. The body keeps its line
 // while loading, so nothing moves.
-function WaitingState({ reason = NO_SERVERS.offline, layout = 'desktop', message, support, loading = false, focus = false, second = reason.action && reason.action !== 'update' ? NO_SERVERS_ACTION.update : null, words = {} }) {
+function WaitingState({ reason = NO_SERVERS.offline, layout = 'desktop', message, support, loading = false, focus = false, second = ['update', 'allow', 'again', 'setting'].includes(reason.action) ? null : NO_SERVERS_ACTION.update, words = {} }) {
   const mobile = layout === 'mobile';
   const label = words[reason.action] || NO_SERVERS_ACTION[reason.action];
   const primary = label && <BtnPrimary label={label} block={mobile} state={loading ? 'loading' : focus ? 'focus' : 'calm'} style={mobile ? undefined : { minWidth: 120 }} />;
@@ -80,7 +80,16 @@ const WAITING_CAPTIONS = {
   refused: 'any other 4xx',
   empty: 'an answer with nothing in it',
   unreadable: 'servers no engine of the app carries',
-  killSwitch: 'the kill switch holds the request',
+  spent: 'the traffic is spent',
+};
+
+// Windows alone (approved 2026-12-24, #1059).
+const HELD_CAPTIONS = {
+  ask: 'the kill switch holds the download',
+  redirect: 'the provider redirects to a host that was not named',
+  notLetThrough: 'the service did not let it through',
+  noPass: 'it cannot be let through',
+  noService: 'the service does not start',
 };
 
 XP.specs.K3 = () => (
@@ -105,6 +114,9 @@ XP.specs.K3 = () => (
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {Object.entries(WAITING_CAPTIONS).map(([id, caption]) => (
         <Specimen key={id} caption={caption}><Stage padding={24}><WaitingState layout="mobile" reason={NO_SERVERS[id]} /></Stage></Specimen>
+      ))}
+      {Object.entries(HELD_CAPTIONS).map(([id, caption]) => (
+        <Specimen key={id} caption={caption}><Stage platform="desktop" padding={24}><WaitingState reason={KILL_SWITCH_DOWNLOAD[id]} /></Stage></Specimen>
       ))}
       <Specimen caption="the provider said something: its words in the body's place"><Stage padding={24}><WaitingState layout="mobile" reason={NO_SERVERS.devices} message={PROVIDER_SAID} /></Stage></Specimen>
       <Specimen caption="a fetch runs, the person's or the app's own"><Stage padding={24}><WaitingState layout="mobile" loading /></Stage></Specimen>
