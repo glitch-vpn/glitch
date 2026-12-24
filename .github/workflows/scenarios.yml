@@ -19,9 +19,10 @@ concurrency:
 
 env:
   FLUTTER_VERSION: '3.44.6'
-  # Every scenario of integration_test/, one to a file. Both jobs run this list
-  # and check that as many ran.
-  FIND_SCENARIOS: find integration_test -name '*_test.dart' | sort | tee scenarios.txt
+  # The scenarios of integration_test/, one to a file, but for those a file's own
+  # annotation holds back here (LEAVE_OUT). Both jobs run this list and check
+  # that as many ran.
+  FIND_SCENARIOS: find integration_test -name '*_test.dart' | sort | xargs grep -LE "$LEAVE_OUT" | tee scenarios.txt
 
 jobs:
   android:
@@ -32,6 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      LEAVE_OUT: '^@Skip'
       SYSTEM_IMAGE: system-images;android-34;default;x86_64
       # Without it avdmanager writes and the emulator reads two different folders here.
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -141,6 +143,8 @@ jobs:
       && (github.event.action != 'labeled' || github.event.label.name == 'scenarios'))
     runs-on: windows-latest
     timeout-minutes: 20
+    env:
+      LEAVE_OUT: "^@Skip|^@TestOn\\('android'\\)"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

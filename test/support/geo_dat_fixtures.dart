@@ -47,6 +47,19 @@ Uint8List record(String tag, {int entries = 0}) {
   return framed.toBytes();
 }
 
+Uint8List recordWithEntry(String tag, List<int> entry) {
+  final code = utf8.encode(tag);
+  final body = [
+    10,
+    ...varint(code.length),
+    ...code,
+    18,
+    ...varint(entry.length),
+    ...entry,
+  ];
+  return Uint8List.fromList([10, ...varint(body.length), ...body]);
+}
+
 /// Concatenates framed [records] into one buffer.
 Uint8List datOf(List<Uint8List> records) {
   final out = BytesBuilder();

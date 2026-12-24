@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -105,6 +106,22 @@ void main() {
         'not$siteBehindServer:80',
         '$siteBehindServer:81',
       ]);
+    });
+
+    test('is silent while it does not answer, and answers after', () async {
+      final server = await FakeVlessServer.start(name: 'Harbor 01');
+      addTearDown(server.close);
+
+      server.answers = false;
+      final unanswered = _open(
+        server,
+        siteBehindServer,
+      ).timeout(const Duration(milliseconds: 300));
+      await expectLater(unanswered, throwsA(isA<TimeoutException>()));
+      server.answers = true;
+      final answer = await _open(server, siteBehindServer);
+
+      expect(answer, endsWith(server.page));
     });
 
     test('shuts a client with another id out', () async {

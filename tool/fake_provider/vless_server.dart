@@ -18,6 +18,7 @@ const pingBehindServer = 'ping.glitch.test';
 /// A VLESS server on loopback for a session with no provider behind it. It is
 /// the whole internet of that session: [siteBehindServer] gives [page],
 /// [pingBehindServer] an empty answer, and every other connection is closed.
+/// While it does not answer, it takes connections and stays silent.
 class FakeVlessServer {
   FakeVlessServer._(this._server, this.name, this._userId) {
     _server.listen((client) => unawaited(_serve(client)));
@@ -35,6 +36,10 @@ class FakeVlessServer {
   final ServerSocket _server;
   final String name;
   final Uint8List _userId;
+
+  /// What is asked while this is false is never answered, also once the server
+  /// is back.
+  var answers = true;
 
   /// What the tunnel asked for, as `host:port`, in order.
   final List<String> asked = [];
@@ -67,6 +72,7 @@ class FakeVlessServer {
     try {
       final (host, port) = await _readRequest(incoming);
       asked.add('$host:$port');
+      if (!answers) return await incoming.readToEnd();
       final answer = switch ((host, port)) {
         (siteBehindServer, 80) => _httpAnswer('200 OK', page),
         (pingBehindServer, 80) => _httpAnswer('204 No Content', ''),
@@ -132,6 +138,10 @@ class _ByteReader {
     final taken = Uint8List.sublistView(_held, 0, count);
     _held = Uint8List.sublistView(_held, count);
     return taken;
+  }
+
+  Future<void> readToEnd() async {
+    while (await _chunks.moveNext()) {}
   }
 
   Future<void> readThrough(List<int> ending) async {

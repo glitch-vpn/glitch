@@ -19,6 +19,9 @@ const Duration defaultSlowResponseDelay = Duration(seconds: 15);
 /// exhaust memory.
 const int maximumControlBodyBytes = 16 * 1024;
 
+/// What the provider of the `live` subscription is called.
+const liveProviderTitle = 'Fake Live';
+
 class FakeProviderServer {
   FakeProviderServer._(
     this._server, {
@@ -67,6 +70,21 @@ class FakeProviderServer {
   int _revision = 1;
   DateTime _lastModifiedAt;
 
+  /// The file the rules of [giveRules] read, at [ruleFileUri]: a request waits
+  /// for it. Null while there is none, which answers 404.
+  Future<List<int>>? ruleFile;
+
+  Uri get ruleFileUri => baseUri.replace(path: _ruleFilePath);
+
+  static const _ruleFilePath = '/routing/rules.dat';
+
+  /// Has the `live` subscription carry the routing [profile].
+  void giveRules(Map<String, Object?> profile) =>
+      control.byScenario['live'] =
+          ControlOverrides()
+            ..hasRouting = true
+            ..routing = base64.encode(utf8.encode(jsonEncode(profile)));
+
   int get port => _server.port;
 
   String get host => _server.address.address;
@@ -109,6 +127,15 @@ class FakeProviderServer {
           detail: 'routing profile (legacy)',
           hasHwid: hasHwid,
         );
+        return;
+      }
+
+      if ((path, ruleFile) case (_ruleFilePath, final file?)) {
+        final bytes = await file;
+        request.response.contentLength = bytes.length;
+        request.response.add(bytes);
+        _log(request, HttpStatus.ok, detail: 'rule file', hasHwid: hasHwid);
+        await request.response.close();
         return;
       }
 
@@ -778,7 +805,7 @@ class FakeProviderServer {
       case 'slow':
         headers['profile-title'] = 'Fake Provider';
       case 'live':
-        headers['profile-title'] = 'Fake Live';
+        headers['profile-title'] = liveProviderTitle;
       case 'base64':
         headers['profile-title'] = 'Fake Provider (Base64)';
         encoding = query['encoding']?.toLowerCase() ?? 'base64';
