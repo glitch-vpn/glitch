@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,8 @@ import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
+import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/live_session.dart';
@@ -30,6 +34,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/kill_switch_hold.dart';
+import '../../support/no_servers_store.dart';
 import '../../support/pump_screen.dart';
 
 final _t = AppLocale.en.translations;
@@ -47,6 +52,9 @@ class _Controller extends HomeController {
   final bool refuses;
   final asked = <(int, FetchLeave?)>[];
 
+  /// Holds an answer back until it completes.
+  Completer<void>? answering;
+
   @override
   Future<_Refreshed> refreshSubscription(
     int providerId, {
@@ -54,6 +62,7 @@ class _Controller extends HomeController {
   }) async {
     asked.add((providerId, letThrough));
     if (letThrough == null && refuses) return const Err(KillSwitchHolding());
+    await answering?.future;
     return answers.isEmpty
         ? const Ok(RefreshRefusals.empty)
         : answers.removeAt(0);
@@ -82,6 +91,7 @@ void main() {
     Map<int, SubscriptionWithProvider>? subscriptions,
     bool refuses = true,
     ShellMode mode = ShellMode.desktopAdvanced,
+    NoServersStore? store,
   }) async {
     final controller = _Controller([...answers], refuses: refuses);
     final held = hold ?? KillSwitchHold();
@@ -101,6 +111,7 @@ void main() {
               ),
           ],
           subscriptions: rows,
+          noServersStore: store,
         ),
         ...held.stateOverrides,
         homeCollectingProvider.overrideWithValue(false),
@@ -180,6 +191,14 @@ void main() {
     expect(said(tester), held);
     await press(tester, _letThrough.allow);
     expect(controller.asked.last.$2!.origins, {own});
+    expect(
+      find.widgetWithText(GlitchButton, _t.home.empty.action),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(GlitchButton, _t.serverSelection.update),
+      findsNothing,
+    );
   }, variant: windows);
 
   testWidgets('the Kill switch button on an update closes Details', (
@@ -261,6 +280,107 @@ void main() {
     await updateAll(tester, controller);
     expect(said(tester), held);
   }, variant: windows);
+
+  testWidgets('an address that did not answer says so on another page', (
+    tester,
+  ) async {
+    final controller = await pump(
+      tester,
+      hold: KillSwitchHold(phase: ConnectionPhase.connected, linkLost: true),
+      refuses: false,
+      answers: [const Ok(RefreshRefusals(fetchFailed: true, unanswered: true))],
+    );
+    controller.answering = Completer();
+    await tester.tap(find.byTooltip(_t.accessibility.update).first);
+    await pumpFrames(tester);
+    ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    ).read(shellControllerProvider.notifier).select(ShellDestination.info);
+    await pumpFrames(tester);
+
+    controller.answering!.complete();
+    await pumpFrames(tester);
+    expect(said(tester), held);
+  }, variant: windows);
+
+  testWidgets('a store that fails leaves the kill switch to be named', (
+    tester,
+  ) async {
+    final store = NoServersStore(subscriptionWithProvider());
+    final controller = await pump(tester, store: store);
+    store.fails = true;
+    await tester.tap(find.byTooltip(_t.accessibility.update).first);
+    await pumpFrames(tester);
+    expect(controller.asked, [(1, null)]);
+    expect(said(tester), '${_words.killSwitch}\n${_words.connectOrTurnOff}');
+    expect(inToast(_t.settings.killSwitch.title), findsOneWidget);
+  }, variant: windows);
+
+  group('the Kill switch button, pressed over what was opened since,', () {
+    BuildContext page(WidgetTester tester) =>
+        tester.element(find.byType(HomeShell));
+
+    Future<void> hold(WidgetTester tester) async {
+      final controller = await pump(
+        tester,
+        mode: ShellMode.desktopSimple,
+        subscriptions: {
+          for (final id in [1, 2]) id: subscriptionWithProvider(providerId: id),
+        },
+      );
+      await updateAll(tester, controller);
+    }
+
+    void expectRow() => expect(
+      find.text(_t.settings.killSwitch.title).hitTestable(),
+      findsOneWidget,
+    );
+
+    testWidgets('closes a panel and the question over it', (tester) async {
+      await hold(tester);
+      showServerSelection(page(tester)).ignore();
+      await pumpFrames(tester);
+      showGlitchDialog(
+        page(tester),
+        title: 'Question',
+        cancel: 'No',
+        verb: 'Yes',
+        mode: ShellMode.desktopSimple,
+      ).ignore();
+      await pumpFrames(tester);
+
+      await press(tester, _t.settings.killSwitch.title);
+      expect(find.byType(GlitchDialog), findsNothing);
+      expect(find.byType(ProviderChoiceBody), findsNothing);
+      expectRow();
+    }, variant: windows);
+
+    testWidgets('leaves a guarded panel to its own question', (tester) async {
+      await hold(tester);
+      var asked = 0;
+      showGlitchPanel<void>(
+        page(tester),
+        mode: ShellMode.desktopSimple,
+        builder:
+            (_) => GlitchPanelContent(
+              title: 'Report',
+              body: PopScope<Object?>(
+                canPop: false,
+                onPopInvokedWithResult: (_, _) => asked++,
+                child: const Text('Unsaved'),
+              ),
+            ),
+      ).ignore();
+      await pumpFrames(tester);
+
+      await press(tester, _t.settings.killSwitch.title);
+      expect(asked, 1);
+      expect(find.text('Unsaved'), findsOneWidget);
+      closeGlitchPanel(tester.element(find.text('Unsaved')));
+      await pumpFrames(tester);
+      expectRow();
+    }, variant: windows);
+  });
 
   testWidgets('Update all over several leads to the kill switch', (
     tester,

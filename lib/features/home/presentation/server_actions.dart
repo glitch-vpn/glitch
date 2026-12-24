@@ -225,36 +225,36 @@ Future<bool> refreshProvider(
   FetchLeave? letThrough,
   bool saidInPlace = false,
   VoidCallback? onUpdated,
-}) => _UpdateReport.of(context).update(
-  providerId,
-  letThrough: letThrough,
-  saidInPlace: saidInPlace,
+}) => _UpdateReport.of(
+  context,
   onUpdated: onUpdated,
-);
+).update(providerId, letThrough: letThrough, saidInPlace: saidInPlace);
 
 /// Updates subscriptions and says what came of it. It reads the tree once, so a
 /// toast's button works after the place that asked is gone.
 class _UpdateReport {
-  _UpdateReport.of(BuildContext context)
+  _UpdateReport.of(BuildContext context, {this.onUpdated})
     : _container = ProviderScope.containerOf(context, listen: false),
-      _route = ModalRoute.of(context),
+      _navigator = Navigator.of(context),
       _translations = context.t,
       _icons = context.tokens.icons,
       _toasts = GlitchToastMessenger.maybeOf(context),
       _report = repositoryFailureReporter(context);
 
   final ProviderContainer _container;
-  final ModalRoute<Object?>? _route;
+  final NavigatorState _navigator;
   final Translations _translations;
   final AppIcons _icons;
   final GlitchToastMessenger? _toasts;
   final FailureReport<RepositoryFailure> _report;
 
+  /// Runs once the servers have come, by a press on a toast of this update too.
+  final VoidCallback? onUpdated;
+
   Future<bool> update(
     int providerId, {
     FetchLeave? letThrough,
     bool saidInPlace = false,
-    VoidCallback? onUpdated,
   }) async {
     final updates = _container.read(subscriptionUpdatesProvider.notifier);
     final result =
@@ -344,7 +344,7 @@ class _UpdateReport {
         updateAgain(leave: offered ? heldUpdate.leave : null);
       },
       onTryAgain: updateAgain,
-      onOpenSetting: () => openKillSwitchSetting(_container, from: _route),
+      onOpenSetting: () => openKillSwitchSetting(_container, _navigator),
     );
     _toasts?.dismissTopic(_killSwitchTopic);
     _toasts?.show(

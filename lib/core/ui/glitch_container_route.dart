@@ -330,6 +330,26 @@ void closeGlitchPanel(BuildContext panelContext) {
   }
 }
 
+/// Closes every container over [navigator]'s page, so that what the page shows is
+/// in front of the person. One that guards its close asks through its guard; those
+/// under it go once it does, and stay if it stays.
+Future<void> closeGlitchContainers(NavigatorState navigator) async {
+  final open = [
+    for (final container in _openContainers)
+      if (container.navigator == navigator && container.isActive) container,
+  ];
+  for (final container in open.reversed) {
+    if (!container.isActive) continue;
+    if (!container.isCurrent) return;
+    if (container.popDisposition == RoutePopDisposition.doNotPop) {
+      unawaited(navigator.maybePop());
+      await container.popped;
+      continue;
+    }
+    navigator.pop();
+  }
+}
+
 // The containers that are up, so that a tap shield stands down for a container
 // the pick opened, such as a confirmation over a closing sheet.
 final _openContainers = <_ContainerRoute<Object?>>{};

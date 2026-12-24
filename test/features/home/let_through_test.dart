@@ -179,8 +179,6 @@ void main() {
         ]);
         final container = over(const [], transport: transport);
         final id = await stored(container);
-        container.listen(subscriptionsProvider, (_, _) {});
-        await container.read(subscriptionsProvider.future);
         final updates = container.read(subscriptionUpdatesProvider.notifier);
         final proposal =
             judgeMove(
@@ -228,8 +226,6 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       final container = over(const []);
       final id = await stored(container);
-      container.listen(subscriptionsProvider, (_, _) {});
-      await container.read(subscriptionsProvider.future);
       await readUpdatePastKillSwitch(container, id, unanswered: true);
       expect(container.exists(fetchPassSupportedProvider), isFalse);
     });

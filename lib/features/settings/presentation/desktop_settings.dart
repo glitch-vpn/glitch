@@ -334,6 +334,7 @@ class _WindowAndTraySettings extends ConsumerWidget {
                     ? null
                     : () async {
                       final container = ProviderScope.containerOf(context);
+                      final navigator = Navigator.of(context);
                       final turningLaunchOff =
                           setting == WindowsTraySwitch.launchAtSignIn && value;
                       final killSwitchOn =
@@ -356,7 +357,8 @@ class _WindowAndTraySettings extends ConsumerWidget {
                         type: GlitchToastType.warning,
                         message: warning,
                         actionLabel: context.t.common.show,
-                        onAction: () => openKillSwitchSetting(container),
+                        onAction:
+                            () => openKillSwitchSetting(container, navigator),
                       );
                     },
           ),

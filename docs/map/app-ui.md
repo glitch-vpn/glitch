@@ -1714,6 +1714,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   - Any other Update (`refreshProvider`: the table's group, the choice, Details, an address the provider moved to) says the same in a
     toast with the same button (SP39). Update all offers the download where one subscription is in, and over several leads to
     the kill switch's row, since one press lets out one download. `saidInPlace` leaves it to a page that says it itself.
+    Its Kill switch button closes whatever stands over the page when it is pressed (`closeGlitchContainers`): a guarded close asks its own
+    question.
   - When the browser cannot open a provider's page, Home leaves the address readable and selectable. The next action
     uses the provider's other page or Update. A return from a successfully opened page updates that subscription.
   - «No internet» is said once: where the page says it of the open subscription, which Update answers, the connection's

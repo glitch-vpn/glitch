@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/ui/glitch_container_route.dart';
 import '../data/data_providers.dart';
 import '../features/settings/application/kill_switch_row_focus.dart';
 import '../features/settings/application/settings_section.dart';
@@ -15,12 +16,14 @@ import 'shell/shell_destination.dart';
 
 /// Opens Settings on Connection and moves the keyboard onto the kill switch's
 /// row. The ring is the one the keyboard draws, and it stays while the focus
-/// does. The first run ends with it, since Settings stands behind it.
+/// does. The first run ends with it, since Settings stands behind it. Whatever
+/// stands over the page of [navigator] closes, through its own guard where
+/// it has one.
 void openKillSwitchSetting(
-  ProviderContainer container, {
-  ModalRoute<Object?>? from,
-}) {
-  if (from is PopupRoute<Object?> && from.isCurrent) from.navigator!.pop();
+  ProviderContainer container,
+  NavigatorState navigator,
+) {
+  unawaited(closeGlitchContainers(navigator));
   if (container.read(firstRunDoneProvider) == false) {
     unawaited(container.read(settingsRepositoryProvider).markFirstRunDone());
   }

@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 
 /// The store's rows and the scheduler's open fetches as step 3.1 reads them, in
@@ -25,10 +26,14 @@ class NoServersStore {
     _rows.add({row.providerId: row});
   }
 
+  /// Refuses every read from here on.
+  bool fails = false;
+
   set fetching(Set<int> providers) => _fetching.providers = providers;
 
   List<Override> get overrides => [
     subscriptionsProvider.overrideWith((ref) async* {
+      if (fails) throw const StoreUnreadable();
       yield {if (_row case final row?) row.providerId: row};
       yield* _rows.stream;
     }),

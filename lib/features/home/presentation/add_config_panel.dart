@@ -190,6 +190,7 @@ Future<void> showAddConfigPanel(
   final report = repositoryFailureReporter(context);
   final mode = context.shellMode;
   final container = ProviderScope.containerOf(context, listen: false);
+  final navigator = Navigator.of(context);
 
   return showGlitchPanel<void>(
     context,
@@ -200,7 +201,7 @@ Future<void> showAddConfigPanel(
       void openKillSwitch() {
         container.read(openAddConfigProvider).keptLink = flow.linkToKeep;
         close();
-        openKillSwitchSetting(container);
+        openKillSwitchSetting(container, navigator);
       }
 
       final actions = AddConfigActions(

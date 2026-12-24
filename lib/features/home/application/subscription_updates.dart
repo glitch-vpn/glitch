@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -157,6 +159,30 @@ UpdatePastKillSwitch? watchUpdatePastKillSwitch(
   return _pastKillSwitch(update, watchKillSwitchStep(ref, update));
 }
 
+/// The subscriptions read anew, since a move can be committed before the stream
+/// has delivered the new host; null where the store does not answer. It listens
+/// while it reads: a stream no screen on view watches is paused.
+Future<Map<int, SubscriptionWithProvider>?> _storedSubscriptions(
+  ProviderContainer container,
+) async {
+  final failed = Completer<Map<int, SubscriptionWithProvider>?>();
+  container.invalidate(subscriptionsProvider);
+  final hold = container.listen(subscriptionsProvider, (_, rows) {
+    // The provider's own retries outlast the person's wait.
+    if (rows.retrying && !failed.isCompleted) failed.complete();
+  });
+  try {
+    return await Future.any([
+      container.read(subscriptionsProvider.future),
+      failed.future,
+    ]);
+  } on StoreFailure {
+    return null;
+  } finally {
+    hold.close();
+  }
+}
+
 /// The same once, after an update of [providerId] that ended just now;
 /// [unanswered] where it went as any other and the address did not answer.
 Future<UpdatePastKillSwitch?> readUpdatePastKillSwitch(
@@ -165,16 +191,13 @@ Future<UpdatePastKillSwitch?> readUpdatePastKillSwitch(
   bool unanswered = false,
 }) async {
   if (defaultTargetPlatform != TargetPlatform.windows) return null;
-  // A move can be committed before the stream has delivered the new host.
-  final SubscriptionWithProvider? subscription;
-  try {
-    final rows = await container.refresh(subscriptionsProvider.future);
-    subscription = rows[providerId];
-  } on StoreFailure {
-    return null;
-  }
-  if (subscription == null) return null;
+  final rows = await _storedSubscriptions(container);
   final holds = container.read(windowsKillSwitchHoldsProvider);
+  if (rows == null) {
+    return holds ? (step: const DownloadHeld(), leave: null) : null;
+  }
+  final subscription = rows[providerId];
+  if (subscription == null) return null;
   if (holds || unanswered) {
     await container.read(fetchPassSupportedProvider.future);
   }

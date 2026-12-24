@@ -47,6 +47,8 @@ class ServerRecoveryUpdate extends _$ServerRecoveryUpdate {
     return null;
   }
 
+  /// [update] can end before the servers come: a download the kill switch held
+  /// is let through by a later press, and `onUpdated` counts then too.
   Future<void> refresh(
     int serverId,
     Future<void> Function(VoidCallback onUpdated) update,
@@ -54,13 +56,13 @@ class ServerRecoveryUpdate extends _$ServerRecoveryUpdate {
     if (state?.loading ?? false) return;
     final attempt = _attempt = Object();
     state = (serverId: serverId, loading: true);
-    var updated = false;
+    bool stands() => ref.mounted && identical(_attempt, attempt);
     try {
-      await update(() => updated = true);
+      await update(() {
+        if (stands()) state = (serverId: serverId, loading: false);
+      });
     } finally {
-      if (ref.mounted && identical(_attempt, attempt)) {
-        state = updated ? (serverId: serverId, loading: false) : null;
-      }
+      if (stands() && (state?.loading ?? false)) state = null;
     }
   }
 }
