@@ -8,7 +8,6 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart' show AppDatabase;
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -44,8 +43,9 @@ void main() {
     AppDatabase? db,
   }) async {
     final files = HeldGeoDownloads(db ?? inMemoryStore());
+    await typeGeoAddresses(files.rules);
     if (adsHeld) {
-      await holdGeoFile(files.db, defaultGeositeUrl, GeoTagKind.site, [
+      await holdGeoFile(files.db, typedGeositeUrl, GeoTagKind.site, [
         heldCategory,
       ]);
       await files.rules.addRule(
@@ -153,7 +153,7 @@ void main() {
     expect(downloading, findsOneWidget);
     expect(focusedSpot(), labels.adsPreset);
 
-    files.land(defaultGeositeUrl);
+    files.land(typedGeositeUrl);
     await pumpFrames(tester);
     expect(downloading, findsNothing);
     expect(notice, findsNothing);
@@ -175,7 +175,7 @@ void main() {
       tester.element(downloading),
       listen: false,
     );
-    files.land(defaultGeositeUrl);
+    files.land(typedGeositeUrl);
     await pumpFrames(tester);
     expect(downloading, findsNothing);
     await container.read(activeConnectionProvider).started([1]);
@@ -192,7 +192,7 @@ void main() {
       tester.element(downloading),
       listen: false,
     );
-    files.land(defaultGeositeUrl);
+    files.land(typedGeositeUrl);
     await pumpFrames(tester, frames: 30);
     expect(notice, findsOneWidget);
     await container.read(activeConnectionProvider).started([1]);
@@ -206,7 +206,7 @@ void main() {
     (tester) async {
       final files = await turnAdsOn(tester);
 
-      files.fail(defaultGeositeUrl);
+      files.fail(typedGeositeUrl);
       await pumpFrames(tester);
       expect(find.text(t.geo.refresh.unreachable), findsOneWidget);
       expect(focusedSpot(), labels.adsPreset);
@@ -221,7 +221,7 @@ void main() {
       await pressKeys(tester, [_select]);
       await pumpFrames(tester);
 
-      expect(files.asked, [defaultGeositeUrl, defaultGeositeUrl]);
+      expect(files.asked, [typedGeositeUrl, typedGeositeUrl]);
       expect(downloading, findsOneWidget);
       expect(focusedSpot(), labels.adsPreset);
     },
@@ -233,7 +233,7 @@ void main() {
     await pressKeys(tester, [LogicalKeyboardKey.arrowUp, _select]);
     await pumpFrames(tester);
 
-    files.land(defaultGeositeUrl);
+    files.land(typedGeositeUrl);
     await pumpFrames(tester, frames: 40);
     expect(notice, findsNothing);
 

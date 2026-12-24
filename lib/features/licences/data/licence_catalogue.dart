@@ -178,6 +178,10 @@ final _licenceMarkers = <(RegExp, String? Function(Match match, String head))>[
   (RegExp(r'apache license,? (?:version )?2\.0'), (_, _) => 'Apache-2.0'),
   (RegExp(r'sil open font license,? version 1\.1'), (_, _) => 'OFL-1.1'),
   (
+    RegExp(r'creative commons attribution-sharealike 4\.0'),
+    (_, _) => 'CC-BY-SA-4.0',
+  ),
+  (
     RegExp(r'\bmit license\b|permission is hereby granted, free of charge'),
     (_, head) => _isDualLicensed(head) ? null : 'MIT',
   ),

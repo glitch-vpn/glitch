@@ -15,6 +15,13 @@ enum GeoWarning {
   /// Sites a rule sends through the VPN or the proxy go direct.
   sitesGoDirect,
 
+  /// The device has no room for the files.
+  notEnoughStorage,
+
+  /// The app's own copy of a file is gone or damaged, or what lies where the
+  /// session's files go lets none be written.
+  filesDamaged,
+
   /// The files that are held could not be made ready.
   preparationFailed,
 }
@@ -51,8 +58,8 @@ class SessionGeo {
   /// Null when nothing was built.
   final GeoAssets? assets;
 
-  /// Why the pipeline could not produce the files the rules reference. Null
-  /// when it did, or was not asked.
+  /// Why the pipeline could not produce the files the rules reference, or one of
+  /// the app's own among them. Null when it did, or was not asked.
   final GeoPipelineFailure? failure;
 
   List<RuleGroupWithRules> resolve() => resolveGeoRules(
@@ -75,6 +82,11 @@ class SessionGeo {
   /// and the rules' own rows say it.
   GeoWarning? warningUnder(CatchAll catchAll) {
     switch (failure) {
+      case GeoFileNotPrepared(:final fault):
+        return switch (fault) {
+          GeoPreparationFault.storage => GeoWarning.notEnoughStorage,
+          GeoPreparationFault.installation => GeoWarning.filesDamaged,
+        };
       case GeoSourceUnavailable() ||
           GeoDatUnparseable() ||
           GeoSliceUnsound() ||
@@ -120,6 +132,7 @@ Future<SessionGeo> prepareSessionGeo({
       inputs: inputs,
       included: included,
       assets: value,
+      failure: value.unprepared,
     ),
     Err(:final failure) => SessionGeo(
       inputs: inputs,

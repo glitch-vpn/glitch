@@ -531,7 +531,8 @@ class _Translations$geo$de extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Diese Geo-Datenbank existiert nicht mehr';
-	@override String get prepFailed => 'Die Geo-Datenbanken konnten nicht vorbereitet werden. Einstellungen prüfen';
+	@override String get prepFailed => 'Die Geo-Datenbanken konnten nicht vorbereitet werden';
+	@override String get filesDamaged => 'Geo-Dateien beschädigt';
 	@override String get sitesBypassVpn => 'Teils am VPN vorbei';
 	@override String get sitesBypassProxy => 'Teils am Proxy vorbei';
 	@override late final _Translations$geo$refresh$de refresh = _Translations$geo$refresh$de._(_root);
@@ -2956,7 +2957,8 @@ extension on TranslationsDe {
 			'duration.hours' => 'h',
 			'url.schemeUnsupported' => 'Nur http- und https-Adressen werden unterstützt',
 			'geo.sourceMissing' => 'Diese Geo-Datenbank existiert nicht mehr',
-			'geo.prepFailed' => 'Die Geo-Datenbanken konnten nicht vorbereitet werden. Einstellungen prüfen',
+			'geo.prepFailed' => 'Die Geo-Datenbanken konnten nicht vorbereitet werden',
+			'geo.filesDamaged' => 'Geo-Dateien beschädigt',
 			'geo.sitesBypassVpn' => 'Teils am VPN vorbei',
 			'geo.sitesBypassProxy' => 'Teils am Proxy vorbei',
 			'geo.refresh.tooLarge' => 'Die Geo-Datenbank ist zu groß zum Herunterladen',
@@ -3170,9 +3172,9 @@ extension on TranslationsDe {
 			'settings.routing.wizard.movesHere.block' => 'Wird aus „Blockieren“ verschoben',
 			'settings.routing.form.type' => 'Typ',
 			'settings.routing.form.value' => 'Wert',
-			'settings.routing.form.action' => 'Aktion',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => 'Aktion',
 			'settings.routing.form.editTitle' => 'Regel bearbeiten',
 			'settings.routing.selected' => ({required Object count}) => '${count} ausgewählt',
 			'settings.routing.filter.all' => 'Alle',

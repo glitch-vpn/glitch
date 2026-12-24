@@ -8,6 +8,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'data_providers.dart';
+import 'geo/geo_defaults.dart';
 
 part 'pending_removal_sweeper.g.dart';
 
@@ -51,15 +52,20 @@ bool _sessionLive(VpnStatus status) => switch (status) {
 /// Geo downloads outlive the rules that named them: a provider taking its
 /// profile back, or a user editing a URL, leaves tens of megabytes on disk that
 /// nothing points at. Swept once on the way up, so a withdrawal that landed in
-/// the background does not keep its file until the next connect.
+/// the background does not keep its file until the next connect. The rules on the
+/// files the app carries are judged again on the way.
 @Riverpod(keepAlive: true)
 void geoSourceSweeper(Ref ref) {
-  final rules = ref.watch(ruleRepositoryProvider);
   final pipeline = ref.watch(geoPipelineProvider);
+  final geo = ref.watch(geoRepositoryProvider);
 
   unawaited(
     Future(() async {
-      await pipeline.pruneUnreferencedSources(await rules.geoUrlsInUse());
+      // An update of the app brings its own files in another release.
+      for (final file in builtInGeoFiles) {
+        await geo.recheckRules(file.url);
+      }
+      await pipeline.pruneUnreferencedSources();
     }),
   );
 }

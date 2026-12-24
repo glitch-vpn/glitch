@@ -563,15 +563,16 @@ List<ProviderWithServers> sampleProviders() => [
 
 /// The default group's geo files in the states K17 draws: the built-in address
 /// as a placeholder with [geoipDownload] running, and an address of the user's
-/// own whose last download failed. Work's are read-only, one loaded and one not.
+/// own whose last download failed. Work's are read-only, one fetched and one the
+/// app carries.
 GeoSettingsState _geoState(int groupId, {GeoTransfer? geoipDownload}) =>
     switch (groupId) {
       1 => GeoSettingsState(
         geoip: GeoSourceView(
-          url: defaultGeoipUrl,
+          url: builtInGeoip.url,
           inherited: true,
-          fetchedAt: null,
-          bytes: null,
+          fetchedAt: builtInGeoip.released,
+          bytes: builtInGeoip.bytes,
           refusedTooLarge: false,
           download: GeoDownloadState(transfer: geoipDownload),
         ),
@@ -585,17 +586,12 @@ GeoSettingsState _geoState(int groupId, {GeoTransfer? geoipDownload}) =>
       ),
       _ => GeoSettingsState(
         geoip: GeoSourceView(
-          url: defaultGeoipUrl,
+          url: builtInGeoip.url,
           fetchedAt: DateTime(2026, 8, 2, 14, 1),
           bytes: 32 * 1024 * 1024,
           refusedTooLarge: false,
         ),
-        geosite: const GeoSourceView(
-          url: defaultGeositeUrl,
-          fetchedAt: null,
-          bytes: null,
-          refusedTooLarge: false,
-        ),
+        geosite: GeoSourceView.unread(builtInGeosite.url, inherited: false),
       ),
     };
 

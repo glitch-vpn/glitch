@@ -5,7 +5,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_file_waits.dart';
 import 'package:glitch/data/geo/geo_refresh_failure.dart';
@@ -13,10 +12,13 @@ import 'package:glitch/data/repositories/geo_repository.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/geo_downloads.dart';
 import '../../support/results.dart';
 
 void main() {
   RuleGroupWithRules countryAndAds() => ruleGroupWithRules(
+    geoipUrl: typedGeoipUrl,
+    geositeUrl: typedGeositeUrl,
     rules: [
       routingRule(
         1,
@@ -50,7 +52,7 @@ void main() {
 
   test('two rules that wait for one file say the same', () {
     downloads.progress(
-      defaultGeositeUrl,
+      typedGeositeUrl,
       const GeoTransfer(received: 1, total: 4),
     );
 
@@ -62,12 +64,12 @@ void main() {
   test('a country adds up the sizes of its two files, and says none while one '
       'is not known', () {
     downloads
-      ..expect([defaultGeoipUrl, defaultGeositeUrl])
-      ..progress(defaultGeoipUrl, const GeoTransfer(received: 1, total: 4));
+      ..expect([typedGeoipUrl, typedGeositeUrl])
+      ..progress(typedGeoipUrl, const GeoTransfer(received: 1, total: 4));
     expect(read().ofRules({1, 2}), const GeoFileComing(received: 1));
 
     downloads.progress(
-      defaultGeositeUrl,
+      typedGeositeUrl,
       const GeoTransfer(received: 2, total: 6),
     );
     expect(read().ofRules({1, 2}), const GeoFileComing(received: 3, total: 10));
@@ -76,12 +78,12 @@ void main() {
   test('a file that did not come says why, by rule, by group and by '
       'address', () {
     const unreachable = GeoRefreshUnreachable();
-    downloads.finish(defaultGeositeUrl, failure: unreachable);
+    downloads.finish(typedGeositeUrl, failure: unreachable);
 
     final waits = read();
     expect(waits.ofRules({3}), const GeoFileFailed(unreachable));
     expect(waits.ofGroup(1), const GeoFileFailed(unreachable));
-    expect(waits.file(defaultGeositeUrl)!.failure, unreachable);
+    expect(waits.file(typedGeositeUrl)!.failure, unreachable);
     expect(waits.ofRules({1}), isA<GeoFileNotDownloaded>());
   });
 
@@ -96,6 +98,7 @@ void main() {
       addTearDown(db.close);
       final rules = RuleRepository(db);
       final geo = GeoRepository(db);
+      await typeGeoAddresses(rules);
       valueOf(
         await rules.addRule(
           groupId: await rules.defaultGroupId(),
@@ -104,7 +107,7 @@ void main() {
           outcome: RuleOutcome.direct,
         ),
       );
-      downloads.progress(defaultGeositeUrl, const GeoTransfer(received: 0));
+      downloads.progress(typedGeositeUrl, const GeoTransfer(received: 0));
       final said = <GeoFileWait?>[];
       final subscription = watchGeoFileWaits(rules, downloads).listen(
         (waits) => said.add(
@@ -115,13 +118,13 @@ void main() {
       await pumpEventQueue();
       expect(said.toSet(), {const GeoFileComing(received: 0)});
 
-      final source = valueOf(await geo.ensureSource(defaultGeositeUrl));
+      final source = valueOf(await geo.ensureSource(typedGeositeUrl));
       valueOf(
         await geo.replaceTags(source.id, const [
           GeoTagSpec(kind: GeoTagKind.site, tag: 'RU', entries: 1, bytes: 1),
         ]),
       );
-      downloads.finish(defaultGeositeUrl);
+      downloads.finish(typedGeositeUrl);
       await pumpEventQueue();
 
       expect(said.toSet(), {const GeoFileComing(received: 0), null});

@@ -115,7 +115,7 @@ class _StubGeoFetcher implements GeoFetcher {
   }) async => GeoNotModified(source.id);
 }
 
-/// The file a source names as held, whose content no test here reads.
+/// The file a source names as held, empty, for a row that records no bytes.
 Future<void> _keepBytes(Directory cache, String digest) async =>
     (await GeoBlobStore(() async => cache).fileFor(digest)).create();
 
@@ -426,6 +426,7 @@ void main() {
           repository: geo,
           rules: rules,
           cacheDirectory: () async => tempDir,
+          supportDirectory: () async => tempDir,
         );
 
         const geositeUrl = 'https://provider.example/geosite.dat';
@@ -439,7 +440,6 @@ void main() {
         await scratch.writeAsBytes(bytes);
         final sha = 'a' * 64;
         await blobs.adopt(scratch, sha);
-        blobs.release(sha);
 
         valueOf(
           await geo.recordFetch(
@@ -547,6 +547,7 @@ void main() {
           repository: geo,
           rules: rules,
           cacheDirectory: () async => tempDir,
+          supportDirectory: () async => tempDir,
         );
 
         const geositeUrl = 'https://provider.example/geosite.dat';
@@ -559,7 +560,7 @@ void main() {
           await geo.recordFetch(
             source.id,
             sha256: 'held-sha',
-            bytes: 100,
+            bytes: 0,
             at: DateTime.utc(2026, 12, 14),
             tags: [
               const GeoTagSpec(
@@ -788,7 +789,7 @@ void main() {
         await geo.recordFetch(
           geositeSource.id,
           sha256: 'geosite-sha',
-          bytes: 1000,
+          bytes: 0,
           at: now,
           tags: [
             for (var i = 0; i < 1500; i++)
@@ -806,7 +807,7 @@ void main() {
         await geo.recordFetch(
           geoipSource.id,
           sha256: 'geoip-sha',
-          bytes: 1000,
+          bytes: 0,
           at: now,
           tags: [
             for (var i = 0; i < 300; i++)
@@ -858,6 +859,7 @@ void main() {
         repository: geo,
         rules: rules,
         cacheDirectory: () async => tempDir,
+        supportDirectory: () async => tempDir,
       );
       final fetcher = GeoGroupFetcher(
         pipeline: pipeline,

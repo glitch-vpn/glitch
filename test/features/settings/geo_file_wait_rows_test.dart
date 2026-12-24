@@ -12,7 +12,6 @@ import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch/data/vpn/routing_plan.dart' show ProviderServers;
@@ -62,6 +61,7 @@ void main() {
 
   /// Standard Routing over a running session that took what the store holds.
   Future<void> pumpBody(WidgetTester tester, {int providerId = 1}) async {
+    await typeGeoAddresses(files.rules);
     final watching = files.fetcher.watchRules();
     addTearDown(watching.cancel);
     await pumpScreen(
@@ -134,7 +134,7 @@ void main() {
     expect(refresh, findsNothing);
     expect(notice, findsNothing);
 
-    files.land(defaultGeositeUrl);
+    files.land(typedGeositeUrl);
     await pumpFrames(tester);
 
     expect(downloading, findsNothing);
@@ -147,7 +147,7 @@ void main() {
       await pumpBody(tester);
       await pressAds(tester);
 
-      files.fail(defaultGeositeUrl);
+      files.fail(typedGeositeUrl);
       await pumpFrames(tester);
       expect(unreachable, findsOneWidget);
       expect(reason, findsOneWidget);
@@ -156,11 +156,11 @@ void main() {
 
       await tester.tap(refresh);
       await pumpFrames(tester);
-      expect(files.asked, [defaultGeositeUrl, defaultGeositeUrl]);
+      expect(files.asked, [typedGeositeUrl, typedGeositeUrl]);
       expect(unreachable, findsNothing);
       expect(downloading, findsOneWidget);
 
-      files.land(defaultGeositeUrl);
+      files.land(typedGeositeUrl);
       await pumpFrames(tester);
       expect(notice, findsOneWidget);
     },
@@ -168,16 +168,16 @@ void main() {
 
   testWidgets('two rules that wait for one file say the same, and one Refresh '
       'fetches it for both', (tester) async {
-    await holdGeoFile(db, defaultGeoipUrl, GeoTagKind.ip, ['ru']);
+    await holdGeoFile(db, typedGeoipUrl, GeoTagKind.ip, ['ru']);
     await pumpBody(tester);
     await pressAds(tester);
     await tester.tap(find.text('add Russia'));
     await pumpFrames(tester);
     expect(downloading, findsNWidgets(2));
 
-    files.fail(defaultGeositeUrl);
+    files.fail(typedGeositeUrl);
     await pumpFrames(tester);
-    if (files.asked.length > 1) files.fail(defaultGeositeUrl);
+    if (files.asked.length > 1) files.fail(typedGeositeUrl);
     await pumpFrames(tester);
     expect(unreachable, findsNWidgets(2));
     final asked = files.asked.length;
@@ -186,7 +186,7 @@ void main() {
     await pumpFrames(tester);
     expect(files.asked, hasLength(asked + 1));
 
-    files.land(defaultGeositeUrl);
+    files.land(typedGeositeUrl);
     await pumpFrames(tester);
     expect(notice, findsOneWidget);
   });
@@ -198,7 +198,7 @@ void main() {
 
     await pressAds(tester);
     expect(downloading, findsNothing);
-    files.land(defaultGeositeUrl);
+    files.land(typedGeositeUrl);
     await pumpFrames(tester);
 
     expect(notice, findsNothing);
@@ -216,7 +216,7 @@ void main() {
     );
     await pumpFrames(tester, frames: 30);
 
-    files.land(defaultGeositeUrl);
+    files.land(typedGeositeUrl);
     await pumpFrames(tester);
 
     expect(find.text('elsewhere'), findsOneWidget);
@@ -225,7 +225,7 @@ void main() {
 
   testWidgets('Ads and trackers says that the file has no such list, and stays '
       'on', (tester) async {
-    await holdGeoFile(db, defaultGeositeUrl, GeoTagKind.site, ['google']);
+    await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, ['google']);
     await files.rules.addRule(
       groupId: await files.rules.defaultGroupId(),
       kind: RuleKind.geosite,
@@ -253,7 +253,7 @@ void main() {
       }
 
       testWidgets('Ads and trackers', (tester) async {
-        await holdGeoFile(db, defaultGeositeUrl, GeoTagKind.site, [
+        await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, [
           adsGeositeTag,
         ]);
         await files.rules.addRule(
@@ -370,7 +370,7 @@ void main() {
     await pressAds(tester);
     vpn.emit(VpnStatus.disconnected);
 
-    files.land(defaultGeositeUrl);
+    files.land(typedGeositeUrl);
     await pumpFrames(tester);
 
     expect(notice, findsNothing);

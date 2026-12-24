@@ -14,7 +14,6 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_progress_bar.dart';
-import '../../../core/utils/timestamp_format.dart';
 import '../../../data/db/tables.dart' show GeoTagKind;
 import '../../../data/geo/geo_defaults.dart';
 import '../../../data/geo/geo_downloads.dart' show GeoTransfer;
@@ -34,8 +33,8 @@ String geoFilesSummary(Translations t, GeoSettingsState state) {
   final geoip = state.geoip.fetchedAt;
   final geosite = state.geosite.fetchedAt;
   if (geoip == null || geosite == null) return labels.never;
-  final older = geoip.isBefore(geosite) ? geoip : geosite;
-  return labels.updated(date: formatTimestamp(older.toLocal()));
+  final older = geoip.isBefore(geosite) ? state.geoip : state.geosite;
+  return labels.updated(date: older.dateText!);
 }
 
 /// K17: the two geo files of a routing group, in the panel its row opens, geoip
@@ -102,10 +101,13 @@ class GeoSettingsSection extends ConsumerWidget {
             )
             .value ??
         GeoSettingsState(
-          geoip: _pending(geoipUrl ?? defaultGeoipUrl, geoipUrl == null),
-          geosite: _pending(
-            geositeUrl ?? defaultGeositeUrl,
-            geositeUrl == null,
+          geoip: GeoSourceView.unread(
+            geoipUrl ?? builtInGeoip.url,
+            inherited: geoipUrl == null,
+          ),
+          geosite: GeoSourceView.unread(
+            geositeUrl ?? builtInGeosite.url,
+            inherited: geositeUrl == null,
           ),
         );
 
@@ -134,14 +136,6 @@ class GeoSettingsSection extends ConsumerWidget {
       ],
     );
   }
-
-  GeoSourceView _pending(String url, bool inherited) => GeoSourceView(
-    url: url,
-    inherited: inherited,
-    fetchedAt: null,
-    bytes: null,
-    refusedTooLarge: false,
-  );
 }
 
 class _Geodat extends StatelessWidget {
@@ -256,13 +250,11 @@ class _Status extends StatelessWidget {
     } else if (failure != null) {
       danger = true;
       leading = failure.localized(t);
-    } else if (view.fetchedAt == null) {
-      leading = labels.never;
-    } else {
-      leading = labels.updated(
-        date: formatTimestamp(view.fetchedAt!.toLocal()),
-      );
+    } else if (view.dateText case final date?) {
+      leading = labels.updated(date: date);
       trailing = size == null ? null : formatBytes(size, units);
+    } else {
+      leading = labels.never;
     }
 
     final tone = danger ? colors.dangerFg : colors.mutedFg;

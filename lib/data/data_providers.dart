@@ -18,8 +18,10 @@ import '../core/theme/theme_variant.dart';
 import '../core/time/clock.dart';
 import 'app_folders.dart';
 import 'db/app_database.dart';
+import 'geo/built_in_geo_renewal.dart';
 import 'geo/geo_blob_store.dart';
 import 'geo/geo_fetcher.dart';
+import 'geo/geo_file_owner.dart';
 import 'geo/geo_file_waits.dart';
 import 'geo/geo_group_fetcher.dart';
 import 'geo/geo_pipeline.dart';
@@ -434,24 +436,31 @@ RuleRepository ruleRepository(Ref ref) =>
 GeoRepository geoRepository(Ref ref) =>
     GeoRepository(ref.watch(appDatabaseProvider));
 
+/// Which engine of the app this container belongs to.
+@Riverpod(keepAlive: true)
+GeoFileOwner geoFileOwner(Ref ref) => GeoFileOwner.interface;
+
 @Riverpod(keepAlive: true)
 GeoBlobStore geoBlobStore(Ref ref) =>
     GeoBlobStore(ref.watch(appFoldersProvider).cacheDirectory);
 
 @Riverpod(keepAlive: true)
-GeoFetcher geoFetcher(Ref ref) {
+GeoTransport geoTransport(Ref ref) {
   final transport = GeoTransport(
     version: ref.watch(appVersionProvider),
     routes: ref.watch(updateRoutesProvider),
   );
   ref.onDispose(transport.close);
-  return GeoFetcher(
-    transport: transport,
-    blobStore: ref.watch(geoBlobStoreProvider),
-    repository: ref.watch(geoRepositoryProvider),
-    now: () => DateTime.now().toUtc(),
-  );
+  return transport;
 }
+
+@Riverpod(keepAlive: true)
+GeoFetcher geoFetcher(Ref ref) => GeoFetcher(
+  transport: ref.watch(geoTransportProvider),
+  blobStore: ref.watch(geoBlobStoreProvider),
+  repository: ref.watch(geoRepositoryProvider),
+  now: () => DateTime.now().toUtc(),
+);
 
 @Riverpod(keepAlive: true)
 GeoPipeline geoPipeline(Ref ref) => GeoPipeline(
@@ -460,6 +469,21 @@ GeoPipeline geoPipeline(Ref ref) => GeoPipeline(
   repository: ref.watch(geoRepositoryProvider),
   rules: ref.watch(ruleRepositoryProvider),
   cacheDirectory: ref.watch(appFoldersProvider).cacheDirectory,
+  supportDirectory: ref.watch(appFoldersProvider).supportDirectory,
+  owner: ref.watch(geoFileOwnerProvider),
+);
+
+@Riverpod(keepAlive: true)
+BuiltInGeoRenewal builtInGeoRenewal(Ref ref) => BuiltInGeoRenewal(
+  transport: ref.watch(geoTransportProvider),
+  repository: ref.watch(geoRepositoryProvider),
+  rules: ref.watch(ruleRepositoryProvider),
+  downloads: ref.watch(geoPipelineProvider).downloads,
+  supportDirectory: ref.watch(appFoldersProvider).supportDirectory,
+  nowUtc: () => DateTime.now().toUtc(),
+  backgroundAllowed: ref.watch(backgroundGateProvider),
+  windowsAutomaticTrafficAllowed:
+      () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
 );
 
 @Riverpod(keepAlive: true)
@@ -467,6 +491,7 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
   pipeline: ref.watch(geoPipelineProvider),
   rules: ref.watch(ruleRepositoryProvider),
   geo: ref.watch(geoRepositoryProvider),
+  renewal: ref.watch(builtInGeoRenewalProvider),
   nowUtc: () => DateTime.now().toUtc(),
   backgroundAllowed: ref.watch(backgroundGateProvider),
   windowsAutomaticTrafficAllowed:

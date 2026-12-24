@@ -116,7 +116,7 @@ void main() {
     valueOf(await rules.setGroupEnabled(await rules.defaultGroupId(), false));
 
     expect(await wanted(), {
-      defaultGeoipUrl: {'ru'},
+      builtInGeoip.url: {'ru'},
     });
   });
 
@@ -127,8 +127,8 @@ void main() {
     );
 
     expect(await wanted(), {
-      defaultGeoipUrl: {'ru'},
-      defaultGeositeUrl: {'category-ads'},
+      builtInGeoip.url: {'ru'},
+      builtInGeosite.url: {'category-ads'},
     });
   });
 

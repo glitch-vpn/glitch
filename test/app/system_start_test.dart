@@ -17,7 +17,6 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart'
     show ConnectionMode, RuleKind, RuleOutcome;
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/automatic_start_repository.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
@@ -273,6 +272,7 @@ void main() {
         );
         adoptUiContainer(open);
         await seedServer();
+        await typeGeoAddresses(files.rules);
         valueOf(
           await files.rules.addRule(
             groupId: await files.rules.defaultGroupId(),
@@ -287,7 +287,7 @@ void main() {
         await pumpEventQueue();
 
         expect(vpn.connected, isNotNull);
-        expect(files.asked, isPress ? [defaultGeositeUrl] : isEmpty);
+        expect(files.asked, isPress ? [typedGeositeUrl] : isEmpty);
       });
     }
 

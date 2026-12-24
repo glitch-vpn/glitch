@@ -176,7 +176,7 @@ void main() {
   // Design golden: TV44 goldens/tv_settings_tv44
   _frames('tv44', 'the Reconnect toast', (tester, variant) async {
     final db = inMemoryStore();
-    await holdGeoFile(db, defaultGeositeUrl, GeoTagKind.site, [adsGeositeTag]);
+    await holdGeoFile(db, builtInGeosite.url, GeoTagKind.site, [adsGeositeTag]);
     await pumpTvSettings(tester, variant: variant, sessionUp: true, db: db);
     await pressKeys(tester, [_down, _down, _right, _down, _select]);
   });

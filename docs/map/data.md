@@ -590,7 +590,7 @@ break device counting when a provider moves domains.
   the user for the groups made from a routing link and the geo addresses the user typed (a subscription
   is always a provider's, and the user's servers are the ones of «My configs»). So under Standard's
   fallback a provider's address never reaches another provider's server or the user's. The two built-in
-  geo addresses and their `.sha256` (`isBuiltInGeoAddress`), when they are the user's to download, may go
+  geo addresses and their `.sha256sum` (`isBuiltInGeoAddress`), when they are the user's to download, may go
   through any saved server, since they are the same for everybody and carry no token: the user's own
   first, then the others in their stored order, at most three in one download and none pinged for the
   sake of the route. A later download takes up after the servers that failed or answered with something
@@ -630,7 +630,7 @@ break device counting when a provider moves domains.
   when it starts, which is the first emission of the groups stream. A manual refresh, a rule or an
   address the user changed and a pressed connect never ask, and a subscription's own refresh is never held back. A
   subscription the person adds or refreshes brings the files its group reads at once, those of an
-  address it does not name (the user's own or the built-in one) too, where they are not held. A file
+  address it does not name (the user's own or the built-in one) too, where they are not held. The files the app carries are not among them (`BuiltInGeoRenewal`). A file
   already downloading is not asked for beside it; what that download's categories leave lacking is fetched
   after it. The files
   stay due, so the tick after the network changes takes them. The gate reads the platform's answer
@@ -923,7 +923,8 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
 - Schema 52 makes the default group's geo addresses blank where they hold the text the app seeded up to v51, each on its
   own. Blank means the files the app carries, whichever release that is; the seeded text would pass for an address the user typed. A user who typed that very address cannot be told apart and gets the app's own file, which is renewed. An
   address of a provider's or a link's group stays, and the rules that read the default group's files are judged again. The
-  first run writes both blank.
+  first run writes both blank. It also adds `geo_sources.next_try_at` and
+  deletes the rows at the two addresses of the app's own files, which can name a cut where the whole release belongs.
 - Key material of an installed copy never lands in a plain column or file: an encrypted column, or `database_key/sealed` for the
   database's own key.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no

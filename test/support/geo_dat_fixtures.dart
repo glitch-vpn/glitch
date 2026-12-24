@@ -24,7 +24,8 @@ List<int> varint(int value) {
   return out;
 }
 
-/// Frames one record: country_code [tag] then [entries] dummy field-#2 payloads.
+/// Frames one record: country_code [tag] then [entries] field-#2 payloads, each
+/// a domain of one letter.
 Uint8List record(String tag, {int entries = 0}) {
   final body = BytesBuilder();
   final tagBytes = utf8.encode(tag);
@@ -32,7 +33,7 @@ Uint8List record(String tag, {int entries = 0}) {
   body.add(varint(tagBytes.length));
   body.add(tagBytes);
   for (var i = 0; i < entries; i++) {
-    final payload = List<int>.filled(3, 0x41 + i);
+    final payload = [0x12, 0x01, 0x41 + i % 26];
     body.addByte(0x12);
     body.add(varint(payload.length));
     body.add(payload);
@@ -53,6 +54,41 @@ Uint8List datOf(List<Uint8List> records) {
     out.add(r);
   }
   return out.toBytes();
+}
+
+/// The records of [dat] in order: the tag as it is written, how many entries
+/// and how many framed bytes each has.
+List<({String tag, int entries, int bytes})> recordsOf(Uint8List dat) {
+  var offset = 0;
+  int readVarint() {
+    var value = 0;
+    for (var shift = 0; ; shift += 7) {
+      final byte = dat[offset++];
+      value |= (byte & 0x7f) << shift;
+      if (byte & 0x80 == 0) return value;
+    }
+  }
+
+  final records = <({String tag, int entries, int bytes})>[];
+  while (offset < dat.length) {
+    final start = offset;
+    if (readVarint() != 0x0A) throw FormatException('not a record', dat, start);
+    final length = readVarint();
+    final end = offset + length;
+    String? tag;
+    var entries = 0;
+    while (offset < end) {
+      final field = readVarint();
+      final size = readVarint();
+      if (field == 0x0A) {
+        tag = utf8.decode(dat.sublist(offset, offset + size));
+      }
+      if (field == 0x12) entries++;
+      offset += size;
+    }
+    records.add((tag: tag!, entries: entries, bytes: end - start));
+  }
+  return records;
 }
 
 /// A file cut off in its first record: the length names a body that is not

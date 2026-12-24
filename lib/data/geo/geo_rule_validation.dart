@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 import '../db/app_database.dart';
 import '../db/sql_chunks.dart';
 import '../db/tables.dart';
+import 'geo_defaults.dart' show builtInGeoFileAt;
 import 'geo_wanted_tags.dart' show geoAddresses;
 
 /// Whether a `geoip:`/`geosite:` rule names a tag its group's geo file carries.
@@ -209,21 +210,25 @@ GeoRuleStatus? recordedGeoStatus(RoutingRule rule) => switch (rule.kind) {
 /// The matching tags of [kind] stored for the source at [url] among
 /// [wantedTags] (lower-cased), and the ones of them the held file carries, or
 /// null when the source has no row or no tags yet — the distinction the unknown
-/// state depends on.
+/// state depends on. Nothing is waited for at the address of a file the app
+/// carries: what neither the carried release nor the fetched one has is missing.
 Future<({Set<String> listed, Set<String> held})?> _storedInventoryForTags(
   AppDatabase db,
   GeoTagKind kind,
   String url,
   Set<String> wantedTags,
 ) async {
+  final carried = builtInGeoFileAt(url)?.codes.intersection(wantedTags);
   final source =
       await (db.select(db.geoSources)
         ..where((s) => s.url.equals(url))).getSingleOrNull();
-  if (source == null) return null;
+  if (source == null) {
+    return carried == null ? null : (listed: carried, held: carried);
+  }
 
   final wantedList = wantedTags.toList();
   final listed = <String>{};
-  final held = <String>{};
+  final held = <String>{...?carried};
   for (final chunk in chunksOf(wantedList)) {
     final rows =
         await (db.select(db.geoTags)..where(
@@ -237,6 +242,7 @@ Future<({Set<String> listed, Set<String> held})?> _storedInventoryForTags(
       if (row.held) held.add(row.tag);
     }
   }
+  if (carried != null) return (listed: held, held: held);
   if (listed.isNotEmpty) return (listed: listed, held: held);
 
   final anyRow =

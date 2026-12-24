@@ -173,6 +173,9 @@ class HomeShell extends ConsumerWidget {
             ref.read(activeConnectionProvider).proxy == null
                 ? context.t.geo.sitesBypassVpn
                 : context.t.geo.sitesBypassProxy,
+          GeoWarning.notEnoughStorage =>
+            context.t.connectFailure.notEnoughStorage,
+          GeoWarning.filesDamaged => context.t.geo.filesDamaged,
           GeoWarning.preparationFailed => context.t.geo.prepFailed,
         },
       );

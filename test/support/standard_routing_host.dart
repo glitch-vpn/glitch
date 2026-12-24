@@ -4,7 +4,6 @@
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
@@ -16,6 +15,7 @@ import 'geo_downloads.dart';
 /// of them switched off: every row Standard Routing draws.
 final _sampleGroups = [
   ruleGroupWithRules(
+    geoipUrl: typedGeoipUrl,
     rules: [
       routingRule(1, RuleKind.domain, 'sberbank.ru', RuleOutcome.direct),
       routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.direct),
@@ -60,7 +60,9 @@ List<Override> standardRoutingOverrides({
 }) {
   final shown = groups ?? _sampleGroups;
   final downloads = GeoDownloads();
-  if (geoipTransfer != null) downloads.progress(defaultGeoipUrl, geoipTransfer);
+  if (geoipTransfer != null) {
+    downloads.progress(typedGeoipUrl, geoipTransfer);
+  }
   return [
     standardRoutingProvider.overrideWith(
       (ref) => Stream.value(

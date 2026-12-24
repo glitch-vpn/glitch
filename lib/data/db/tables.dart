@@ -679,6 +679,11 @@ class GeoSources extends Table {
   /// When the held file was fetched: `fetchedAt` is also stamped by an attempt
   /// that gave nothing to keep, a refusal included, and this is not.
   DateTimeColumn get heldAt => dateTime().nullable()();
+
+  /// Until when nobody but a person looks for a newer release of a file the app
+  /// carries. Only the row of such a file has it. That row holds the fetched
+  /// release, whole, or null in [sha256] while there is none.
+  DateTimeColumn get nextTryAt => dateTime().nullable()();
   BoolColumn get refusedTooLarge =>
       boolean().withDefault(const Constant(false))();
 }

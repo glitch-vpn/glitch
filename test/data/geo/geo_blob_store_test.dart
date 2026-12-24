@@ -43,9 +43,11 @@ void main() {
     final scratch = await store.createScratch();
     await scratch.writeAsBytes(bytes);
     await store.adopt(scratch, digest);
-    store.release(digest);
     return digest;
   }
+
+  Future<Uint8List> contentOf(String digest) async =>
+      (await store.fileFor(digest)).readAsBytes();
 
   group('the address is the content', () {
     test('a written blob is addressed by the sha256 of its bytes', () async {
@@ -61,11 +63,11 @@ void main() {
       final bytes = bytesOf('geosite-payload');
       final digest = await put(bytes);
 
-      expect(await store.read(digest), bytes);
+      expect(await contentOf(digest), bytes);
     });
 
-    test('a digest that was never stored reads back null', () async {
-      expect(await store.read('0' * 64), isNull);
+    test('a digest that was never stored has no blob', () async {
+      expect(await store.whole('0' * 64, bytes: null), isNull);
     });
 
     test('the file lives under geo/blobs, named by its digest', () async {
@@ -94,49 +96,30 @@ void main() {
       expect(blobFiles(), hasLength(2));
     });
 
-    test('a present blob is not rewritten', () async {
-      final bytes = bytesOf('immutable');
-      final digest = await put(bytes);
+    for (final (damage, left) in [
+      ('cut short', 'who'),
+      ('emptied', ''),
+      ('of the right length', 'WHOLE'),
+    ]) {
+      test('a blob $damage gives way to the same content', () async {
+        final digest = await put(bytesOf('whole'));
+        await (await store.fileFor(digest)).writeAsBytes(bytesOf(left));
 
-      // Corrupt the stored blob, then ask for the same content again. A rewrite
-      // would restore the original; skipping the write leaves the sentinel.
-      final file = await store.fileFor(digest);
-      await file.writeAsBytes(bytesOf('sentinel'));
-
-      final again = await put(bytes);
-
-      expect(again, digest);
-      expect(await store.read(digest), bytesOf('sentinel'));
-    });
+        expect(await put(bytesOf('whole')), digest);
+        expect(await contentOf(digest), bytesOf('whole'));
+      });
+    }
   });
 
   group('a scratch file', () {
     test('is adopted by name and leaves no scratch file behind', () async {
       final digest = await put(bytesOf('held'));
 
-      expect(await store.read(digest), bytesOf('held'));
+      expect(await contentOf(digest), bytesOf('held'));
       expect(blobs().listSync().map((entry) => p.basename(entry.path)), [
         '$digest.dat',
       ]);
     });
-
-    test(
-      'is adopted under a digest the sweep spares until it is released',
-      () async {
-        final bytes = bytesOf('held, not yet recorded');
-        final digest = sha256.convert(bytes).toString();
-        final scratch = await store.createScratch();
-        await scratch.writeAsBytes(bytes);
-        await store.adopt(scratch, digest);
-
-        await store.sweepExcept(const {});
-        expect(await store.read(digest), bytes);
-
-        store.release(digest);
-        await store.sweepExcept(const {});
-        expect(await store.read(digest), isNull);
-      },
-    );
 
     test('survives a sweep while it is being filled', () async {
       final scratch = await store.createScratch();
@@ -155,14 +138,87 @@ void main() {
       expect(await scratch.exists(), isFalse);
     });
 
-    test('is swept once its work is over and it was left behind', () async {
+    test('a crash left behind is swept', () async {
       final scratch = await store.createScratch();
-      await scratch.writeAsBytes(bytesOf('abandoned'));
-      final restarted = GeoBlobStore(() async => root);
 
-      await restarted.sweepExcept(const {});
+      await GeoBlobStore(() async => root).sweepExcept(const {});
 
       expect(await scratch.exists(), isFalse);
     });
   });
+
+  test('a sweep ends quietly where the system clears the folder under it', () {
+    return IOOverrides.runZoned(
+      () => expectLater(store.sweepExcept(const {}), completes),
+      createDirectory: _ClearedDirectory.new,
+    );
+  });
+
+  test('a listed folder that was cleared meanwhile holds nothing', () {
+    final gone = Directory(p.join(root.path, 'gone'));
+
+    expect(listWhileThere(gone), emitsDone);
+  });
+
+  group('taking turns', () {
+    test('a sweep whose reading of the rows began before a blob was adopted '
+        'and recorded leaves it', () async {
+      final recorded = <String>{};
+      final digest = sha256.convert(bytesOf('landing')).toString();
+      final scratch = await store.createScratch();
+      await scratch.writeAsBytes(bytesOf('landing'));
+
+      final adopting = store.inTurn(() async {
+        await store.adopt(scratch, digest);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        recorded.add(digest);
+      });
+      final sweeping = store.inTurn(() => store.sweepExcept({...recorded}));
+      await Future.wait([adopting, sweeping]);
+
+      expect(await contentOf(digest), bytesOf('landing'));
+    });
+
+    test('one that throws lets the next begin', () async {
+      final failing = store.inTurn<void>(() => throw StateError('boom'));
+      final next = store.inTurn(() async => 'done');
+
+      await expectLater(failing, throwsStateError);
+      expect(await next, 'done');
+    });
+  });
+
+  group('a report of damage', () {
+    test('deletes the damaged blob', () async {
+      final digest = await put(bytesOf('whole'));
+      await (await store.fileFor(digest)).writeAsBytes(bytesOf('WHOLE'));
+
+      expect(await store.soundOrDropped(digest), isNull);
+      expect(await (await store.fileFor(digest)).exists(), isFalse);
+    });
+
+    test('that comes after the repair deletes nothing', () async {
+      final digest = await put(bytesOf('whole'));
+
+      expect(await store.soundOrDropped(digest), isNotNull);
+      expect(await contentOf(digest), bytesOf('whole'));
+    });
+  });
+}
+
+/// Created, and gone by the time it is listed.
+class _ClearedDirectory extends Fake implements Directory {
+  _ClearedDirectory(this.path);
+
+  @override
+  final String path;
+
+  @override
+  Future<Directory> create({bool recursive = false}) async => this;
+
+  @override
+  Stream<FileSystemEntity> list({
+    bool recursive = false,
+    bool followLinks = true,
+  }) => Stream.error(PathNotFoundException(path, const OSError()));
 }

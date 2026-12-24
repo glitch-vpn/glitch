@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/geo/disk_full.dart';
 import 'package:glitch/data/geo/geo_transport.dart';
 import 'package:glitch/data/net/update_route.dart';
 import 'package:glitch/data/net/update_routes.dart';
@@ -23,6 +24,43 @@ class _TwoRoutes extends UpdateRoutes {
   @override
   Stream<UpdateRoute> attempts(UpdateOwner owner, Uri url) =>
       Stream.fromIterable(const [DirectUpdates(), DirectUpdates()]);
+}
+
+/// A file that opens on a disk with no room for a byte of it.
+class _FileOnFullDisk extends Fake implements File {
+  bool _there = false;
+
+  @override
+  Future<RandomAccessFile> open({FileMode mode = FileMode.read}) async {
+    _there = true;
+    return _FullDiskWriter();
+  }
+
+  @override
+  Future<bool> exists() async => _there;
+
+  @override
+  Future<FileSystemEntity> delete({bool recursive = false}) async {
+    _there = false;
+    return this;
+  }
+}
+
+class _FullDiskWriter extends Fake implements RandomAccessFile {
+  @override
+  Future<RandomAccessFile> writeFrom(
+    List<int> buffer, [
+    int start = 0,
+    int? end,
+  ]) async =>
+      throw FileSystemException(
+        'full',
+        'geo',
+        OSError('', Platform.isWindows ? 112 : 28),
+      );
+
+  @override
+  Future<void> close() async {}
 }
 
 void main() {
@@ -539,6 +577,30 @@ void main() {
       expect(result, isA<GeoHttpFailed>());
       expect(asked, 1);
     });
+  });
+
+  test('a disk that fills is thrown as that, with no file left and no other '
+      'route tried', () async {
+    var asked = 0;
+    final server = await serve((request) {
+      asked++;
+      request.response
+        ..add(const [1])
+        ..close();
+    });
+    final destination = _FileOnFullDisk();
+
+    await expectLater(
+      transport(routes: const _TwoRoutes()).fetch(
+        urlOf(server),
+        owner: const UserOwner(),
+        destination: destination,
+      ),
+      throwsA(isA<FileSystemException>().having(isDiskFull, 'full', isTrue)),
+    );
+
+    expect(await destination.exists(), isFalse);
+    expect(asked, 1);
   });
 
   group('download progress', () {

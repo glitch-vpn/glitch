@@ -4,8 +4,9 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show CouldNotRollBackException;
 import 'package:flutter/foundation.dart';
-import 'package:sqlite3/sqlite3.dart' show SqliteException;
+import 'package:sqlite3/sqlite3.dart' show SqlError, SqliteException;
 
 import '../../core/result.dart';
 import '../db/database_key.dart';
@@ -31,11 +32,27 @@ final class StoreUnwritable extends StoreFailure {
   const StoreUnwritable();
 }
 
+/// The disk has no room for the write.
+final class StoreFull extends StoreFailure {
+  const StoreFull();
+}
+
 StoreFailure reportReadFailure(Object error, StackTrace stackTrace) =>
     _report(error, stackTrace, const StoreUnreadable());
 
-StoreFailure reportWriteFailure(Object error, StackTrace stackTrace) =>
-    _report(error, stackTrace, const StoreUnwritable());
+StoreFailure reportWriteFailure(Object error, StackTrace stackTrace) => _report(
+  error,
+  stackTrace,
+  _isDiskFull(error) ? const StoreFull() : const StoreUnwritable(),
+);
+
+/// SQLite rolls a transaction back itself when the disk is full, so drift's own
+/// rollback then fails and wraps the error that caused it.
+bool _isDiskFull(Object error) => switch (error) {
+  SqliteException(:final resultCode) => resultCode == SqlError.SQLITE_FULL,
+  CouldNotRollBackException(:final cause) => _isDiskFull(cause),
+  _ => false,
+};
 
 /// Riverpod hands a stream error back as an `Object`, so the family the
 /// repository streams raise is recovered here rather than at every reader.

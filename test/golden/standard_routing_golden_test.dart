@@ -10,7 +10,6 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/vpn/installed_apps_source.dart';
 import 'package:glitch/features/settings/application/app_picker_controller.dart';
@@ -28,6 +27,7 @@ const _telegram = 'org.telegram.messenger';
 
 final _groups = [
   ruleGroupWithRules(
+    geoipUrl: typedGeoipUrl,
     dnsServers: '["https://dns.nextdns.io/3f9a1c"]',
     rules: [
       routingRule(1, RuleKind.domain, 'sberbank.ru', RuleOutcome.direct),
@@ -118,7 +118,7 @@ const _pickerApps = [
 /// The file with the countries' addresses, on its way.
 final _downloads =
     GeoDownloads()..progress(
-      defaultGeoipUrl,
+      typedGeoipUrl,
       const GeoTransfer(received: 12 * 1024 * 1024, total: 32 * 1024 * 1024),
     );
 

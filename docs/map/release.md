@@ -105,11 +105,26 @@ Output names carry it: `app-github-debug.apk`, `app-<abi>-github-release.apk`,
   (`assets/LICENSE`); its exceptions are third-party works with their own terms — Tektur, Fira Sans and
   JetBrains Mono under the OFL, and the icon vectors, with the font built from them, as Material
   Symbols derivatives under Apache-2.0 (`assets/icons_src/LICENSE`); the flags are country-flag-icons under MIT,
-  drawn from a pinned release by `tool/make_flags.py`, never edited by hand. `assets/LICENSE` lists them, and
+  drawn from a pinned release by `tool/make_flags.py`, never edited by hand; `assets/geo/` is v2fly's geoip, CC-BY-SA-4.0
+  with DB-IP's data under CC-BY-4.0, and domain-list-community, MIT. `assets/LICENSE` lists them, and
   `assets/icons_src/NOTICE` stays accurate when a glyph is added or its provenance changes.
 - No registered trademark exists, so never write that one does — and never write the opposite, since
   rights in an unregistered mark arise from use and a public waiver gives them away. `TRADEMARK.md`
   says what is licensed, what is not and what forks are asked to do, and stays silent on legal status.
+
+### Renewing the geo files
+
+- The geo files the app carries (`docs/map/vpn.md`, *The geo databases are ours, not the core's*) are the floor under the
+  ones it fetches, so a release takes the latest: `python -I tool/renew_geo.py` takes those of v2fly/geoip and
+  v2fly/domain-list-community, checks each against the digest published beside it, and writes the packed files, their
+  licence texts, the digest, size and release in `geo_defaults.dart` and the categories in `built_in_geo_codes.dart`. `--pinned` writes the releases already named
+  again, to the same bytes.
+- The script stops when a project's `LICENSE` has another title or its README no longer has the sentence on DB-IP's data.
+  It cannot tell what the data was built from: before a geoip is committed, a person reads the `config.json` and the
+  build workflow at its tag. Another database than DB-IP's can carry terms that forbid shipping it.
+- They are committed, so a build, a test and the source archive need no network for them. A renewal adds about 5 MB to
+  the repository's history.
+- Their ending is `.packed`: Android's packaging unpacks a `.gz` asset and drops the ending.
 
 ### Corresponding source
 

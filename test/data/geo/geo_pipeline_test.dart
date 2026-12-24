@@ -13,12 +13,13 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_blob_store.dart';
-import 'package:glitch/data/geo/geo_dat.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_fetcher.dart';
+import 'package:glitch/data/geo/geo_file_owner.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -73,21 +74,41 @@ class _PathOnlyBlobStore extends GeoBlobStore {
     await (await fileFor(digest)).writeAsBytes(bytes);
     return digest;
   }
-
-  @override
-  Future<Uint8List?> read(String digest) async =>
-      throw StateError('Geo builds should pass blob paths to the worker');
 }
 
 class _UnreadableVersions extends GeoRepository {
   _UnreadableVersions(super.db);
 
   @override
-  Future<({GeoSource source, Set<String> waiting})?> heldVersion(
-    int sourceId,
+  Future<({GeoSource source, Set<String> held, Set<String> waiting})?>
+  heldVersion(
+    String url,
     Set<String> wanted, {
     required GeoTagKind kind,
   }) async => throw const StoreUnreadable();
+}
+
+/// Has something happen between the first reading of a row and that of its file.
+class _InterruptedVersions extends GeoRepository {
+  _InterruptedVersions(super.db, this._interrupt);
+
+  final Future<void> Function() _interrupt;
+  bool _interrupted = false;
+
+  @override
+  Future<({GeoSource source, Set<String> held, Set<String> waiting})?>
+  heldVersion(
+    String url,
+    Set<String> wanted, {
+    required GeoTagKind kind,
+  }) async {
+    final version = await super.heldVersion(url, wanted, kind: kind);
+    if (!_interrupted) {
+      _interrupted = true;
+      await _interrupt();
+    }
+    return version;
+  }
 }
 
 class _RefusesToForget extends GeoRepository {
@@ -125,6 +146,7 @@ void main() {
       repository: repository,
       rules: RuleRepository(db),
       cacheDirectory: () async => cache,
+      supportDirectory: () async => cache,
     );
   });
 
@@ -142,10 +164,7 @@ void main() {
 
   /// The lower-cased tags a written file holds, as the pipeline reports them.
   Set<String> tagsIn(Uint8List bytes) =>
-      geoInventory(
-        bytes,
-        GeoTagKind.ip,
-      ).map((s) => s.tag.toLowerCase()).toSet();
+      recordsOf(bytes).map((s) => s.tag.toLowerCase()).toSet();
 
   final namespaces = <String, String>{};
 
@@ -161,9 +180,14 @@ void main() {
   /// The namespace the pipeline gives the file fetched from [url].
   String ns(String url) => namespaces[url]!;
 
-  /// Records a fetched source and puts its content in the blob store, the state
-  /// the pipeline needs before it can slice.
-  Future<int> fetched(String url, Uint8List content) async {
+  /// Records a fetched source with its [listed] tags, those of [content] where
+  /// left out, and puts its content in the blob store, the state the pipeline
+  /// needs before it can slice.
+  Future<int> fetched(
+    String url,
+    Uint8List content, {
+    List<String>? listed,
+  }) async {
     final source = valueOf(await repository.ensureSource(url));
     final sha = await blobs.seed(content);
     namespaces[url] = geoNamespaceOf(sha);
@@ -173,6 +197,16 @@ void main() {
         sha256: sha,
         bytes: content.length,
         at: now,
+        tags: [
+          for (final tag
+              in listed ?? recordsOf(content).map((record) => record.tag))
+            GeoTagSpec(
+              kind: url == geositeUrl ? GeoTagKind.site : GeoTagKind.ip,
+              tag: tag,
+              entries: 1,
+              bytes: 1,
+            ),
+        ],
       ),
     );
     return source.id;
@@ -239,11 +273,11 @@ void main() {
       fetcher.onFetch = (s) => GeoFetched(s.id, sha256: 'a' * 64, bytes: 7);
 
       final result = valueOf(
-        await pipeline.refreshSource(
+        (await pipeline.refreshSource(
           geoipUrl,
           GeoTagKind.ip,
           owner: const UserOwner(),
-        ),
+        ))!,
       );
 
       expect(result, isA<GeoFetched>());
@@ -379,39 +413,37 @@ void main() {
       );
     });
 
-    test('a failed refresh clears its transfer', () async {
+    test('a refresh that throws says so and clears its transfer', () async {
       valueOf(await repository.ensureSource(geoipUrl));
       fetcher
         ..progress = const [(1, 2)]
         ..onFetch = (_) => throw StateError('boom');
 
-      await expectLater(
-        pipeline.refreshSource(
-          geoipUrl,
-          GeoTagKind.ip,
-          owner: const UserOwner(),
+      expect(
+        failureOf(
+          (await pipeline.refreshSource(
+            geoipUrl,
+            GeoTagKind.ip,
+            owner: const UserOwner(),
+          ))!,
         ),
-        throwsStateError,
+        isA<GeoSourceUnavailable>(),
       );
 
-      expect(
-        await pipeline.downloads
-            .watch(geoipUrl)
-            .map((file) => file.transfer)
-            .first,
-        isNull,
-      );
+      final download = pipeline.downloads.of(geoipUrl);
+      expect(download.transfer, isNull);
+      expect(download.failure, isA<GeoRefreshPipelineFailed>());
     });
 
     test('a not-modified response is passed on', () async {
       fetcher.onFetch = (s) => GeoNotModified(s.id);
 
       final result = valueOf(
-        await pipeline.refreshSource(
+        (await pipeline.refreshSource(
           geoipUrl,
           GeoTagKind.ip,
           owner: const UserOwner(),
-        ),
+        ))!,
       );
 
       expect(result, isA<GeoNotModified>());
@@ -421,11 +453,12 @@ void main() {
       final source = valueOf(await repository.ensureSource(geoipUrl));
       fetcher.onFetch = (s) => GeoUnparseable(s.id);
 
-      final result = await pipeline.refreshSource(
-        geoipUrl,
-        GeoTagKind.ip,
-        owner: const UserOwner(),
-      );
+      final result =
+          (await pipeline.refreshSource(
+            geoipUrl,
+            GeoTagKind.ip,
+            owner: const UserOwner(),
+          ))!;
 
       final failure = failureOf(result);
       expect(failure, isA<GeoDatUnparseable>());
@@ -504,9 +537,8 @@ void main() {
         ]);
 
         int entriesOf(Uint8List bytes, String tag) =>
-            geoInventory(
+            recordsOf(
               bytes,
-              GeoTagKind.ip,
             ).where((s) => s.tag == tag.toUpperCase()).single.entries;
         for (final merged in [listedFirst, listedSecond]) {
           expect(entriesOf(merged, '${ns(geoipUrl)}RU'), 1);
@@ -536,7 +568,7 @@ void main() {
       test('build without one that does not parse, which is '
           'forgotten', () async {
         await fetched(geoipUrl, datOf([record('ru')]));
-        await fetched(otherGeoipUrl, truncatedGeoFile);
+        await fetched(otherGeoipUrl, truncatedGeoFile, listed: const ['ru']);
 
         final assets = valueOf(
           await pipeline.buildAssets(
@@ -662,7 +694,7 @@ void main() {
       );
       final geoip =
           File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
-      final specs = geoInventory(geoip, GeoTagKind.ip);
+      final specs = recordsOf(geoip);
       expect(
         specs
             .firstWhere((s) => s.tag == '${ns(geoipUrl)}cn'.toUpperCase())
@@ -712,6 +744,9 @@ void main() {
       Future<GeoAssets> build() async =>
           valueOf(await pipeline.buildAssets(geoipFiles: [request]));
 
+      Set<String> builtTags(GeoAssets assets) =>
+          tagsIn(File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync());
+
       test('written before tags were namespaced is not reused', () async {
         final content = datOf([record('ru'), record('us')]);
         await fetched(geoipUrl, content);
@@ -738,9 +773,8 @@ void main() {
 
         final second = await build();
 
-        expect(second.directory, first.directory);
         expect(heldTags(second), {'${ns(geoipUrl)}ru'});
-        expect(tagsIn(file.readAsBytesSync()), {'${ns(geoipUrl)}ru', 'cn'});
+        expect(builtTags(second), {'${ns(geoipUrl)}ru', 'cn'});
       });
 
       test('with a record of another namespace is rebuilt', () async {
@@ -755,9 +789,9 @@ void main() {
           ]),
         );
 
-        await build();
+        final second = await build();
 
-        expect(tagsIn(file.readAsBytesSync()), {'${ns(geoipUrl)}ru', 'cn'});
+        expect(builtTags(second), {'${ns(geoipUrl)}ru', 'cn'});
       });
     });
 
@@ -851,9 +885,7 @@ void main() {
         );
         final written =
             File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
-        return [
-          for (final spec in geoInventory(written, GeoTagKind.ip)) spec.tag,
-        ];
+        return [for (final spec in recordsOf(written)) spec.tag];
       }
 
       test('is upper-case', () async {
@@ -1013,8 +1045,10 @@ void main() {
 
     test('a held file that does not parse is as one never fetched, its bytes '
         'deleted', () async {
-      await fetched(geoipUrl, truncatedGeoFile);
+      await fetched(geoipUrl, datOf([record('cn')]));
       final digest = (await repository.sourceByUrl(geoipUrl))!.sha256!;
+      final damaged = await blobs.fileFor(digest);
+      await damaged.writeAsBytes(List.filled(await damaged.length(), 0xFF));
 
       final result = await pipeline.buildAssets(
         geoipFiles: [
@@ -1026,6 +1060,26 @@ void main() {
       expect(await (await blobs.fileFor(digest)).exists(), isFalse);
       expect(versionDirs(), isEmpty);
     });
+
+    for (final (damage, left) in [
+      ('cut short between two records', datOf([record('cn')])),
+      ('emptied', Uint8List(0)),
+    ]) {
+      test('a held file $damage is as one never fetched', () async {
+        await fetched(geoipUrl, datOf([record('cn'), record('ru')]));
+        final digest = (await repository.sourceByUrl(geoipUrl))!.sha256!;
+        await (await blobs.fileFor(digest)).writeAsBytes(left);
+
+        final result = await pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'cn', 'ru'}),
+          ],
+        );
+
+        expect(failureOf(result), isA<GeoBlobMissing>());
+        expect((await repository.sourceByUrl(geoipUrl))?.sha256, isNull);
+      });
+    }
 
     group('answers and does not throw', () {
       Future<GeoPipelineFailure> failureWith({
@@ -1039,6 +1093,7 @@ void main() {
           repository: store ?? repository,
           rules: RuleRepository(db),
           cacheDirectory: cacheDirectory ?? () async => cache,
+          supportDirectory: () async => cache,
         ).buildAssets(
           geoipFiles: [
             GeoFileTags(url: geoipUrl, tags: {'ru'}),
@@ -1073,13 +1128,34 @@ void main() {
 
       test('where the store refuses to forget a file that does not '
           'parse', () async {
-        await fetched(geoipUrl, truncatedGeoFile);
+        await fetched(geoipUrl, truncatedGeoFile, listed: const ['ru']);
 
         expect(
           await failureWith(store: _RefusesToForget(db)),
           isA<GeoSourceUnavailable>(),
         );
       });
+    });
+
+    test('a version that holds none of the tags asked for is reused, not '
+        'replaced', () async {
+      final id = await fetched(geoipUrl, datOf([record('us')]));
+      valueOf(
+        await repository.replaceTags(id, const [
+          GeoTagSpec(kind: GeoTagKind.ip, tag: 'us', entries: 1, bytes: 6),
+        ]),
+      );
+      Future<String> build() async =>
+          valueOf(
+            await pipeline.buildAssets(
+              geoipFiles: [
+                GeoFileTags(url: geoipUrl, tags: {'ru'}),
+              ],
+            ),
+          ).directory;
+
+      expect(await build(), await build());
+      expect(versionDirs(), hasLength(1));
     });
 
     test('a source that was never fetched is reported by its id', () async {
@@ -1139,7 +1215,112 @@ void main() {
     );
   });
 
+  for (final owner in GeoFileOwner.values) {
+    test('a cut replaced between its row and its bytes is read by the row '
+        'again, ${owner.name}', () async {
+      final before = datOf([record('ru')]);
+      await fetched(geoipUrl, before);
+      final reading = GeoPipeline(
+        fetcher: fetcher,
+        blobStore: blobs,
+        repository: _InterruptedVersions(db, () async {
+          await fetched(geoipUrl, datOf([record('ru'), record('us')]));
+          await (await blobs.fileFor(
+            sha256.convert(before).toString(),
+          )).delete();
+        }),
+        rules: RuleRepository(db),
+        cacheDirectory: () async => cache,
+        supportDirectory: () async => cache,
+        owner: owner,
+      );
+
+      final assets = valueOf(
+        await reading.buildAssets(
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru'}),
+          ],
+        ),
+      );
+
+      expect(assets.geoipFiles.single.tags, {'${ns(geoipUrl)}ru'});
+    });
+  }
+
+  for (final length in [60, 93]) {
+    test('a category of $length characters runs, and the others of its '
+        'file', () async {
+      final long = 'c' * length;
+      await fetched(geositeUrl, datOf([record(long), record('ru')]));
+      final files = [
+        GeoFileTags(url: geositeUrl, tags: {long, 'ru'}),
+      ];
+
+      for (final reused in [false, true]) {
+        final assets = valueOf(await pipeline.buildAssets(geositeFiles: files));
+        expect(assets.reused, reused);
+        expect(assets.geositeFiles.single.tags, {
+          '${ns(geositeUrl)}$long',
+          '${ns(geositeUrl)}ru',
+        });
+      }
+    });
+  }
+
+  test('a disk that fills during a download is told as that', () async {
+    fetcher.onFetch =
+        (_) =>
+            throw FileSystemException(
+              'full',
+              'geo',
+              OSError('', Platform.isWindows ? 112 : 28),
+            );
+
+    final result = await pipeline.refreshSource(
+      geoipUrl,
+      GeoTagKind.ip,
+      owner: const UserOwner(),
+    );
+
+    expect(
+      failureOf(result!),
+      isA<GeoFileNotPrepared>().having(
+        (failure) => failure.fault,
+        'fault',
+        GeoPreparationFault.storage,
+      ),
+    );
+    expect(
+      pipeline.downloads.of(geoipUrl).failure,
+      isA<GeoRefreshPipelineFailed>(),
+    );
+  });
+
   group('pruneUnreferencedSources', () {
+    /// Has the default group name these addresses alone.
+    Future<void> name({String? geoip, String? geosite}) async => valueOf(
+      await RuleRepository(
+        db,
+      ).setUserGeoUrls(geoipUrl: geoip, geositeUrl: geosite),
+    );
+
+    test('keeps a source that a group names again before its turn', () async {
+      final content = datOf([record('ru')]);
+      await fetched(geoipUrl, content);
+      final earlierTurn = Completer<void>();
+      unawaited(blobs.inTurn(() => earlierTurn.future));
+
+      final sweeping = pipeline.pruneUnreferencedSources();
+      await pumpEventQueue();
+      await name(geoip: geoipUrl);
+      earlierTurn.complete();
+      await sweeping;
+
+      expect(await repository.sourceByUrl(geoipUrl), isNotNull);
+      final blob = await blobs.fileFor(sha256.convert(content).toString());
+      expect(await blob.exists(), isTrue);
+    });
+
     test('drops a source no group names, rows and bytes together', () async {
       final content = datOf([record('ru'), record('us')]);
       final id = await fetched(geoipUrl, content);
@@ -1147,7 +1328,7 @@ void main() {
       final blob = await blobs.fileFor(digest);
       expect(await blob.exists(), isTrue);
 
-      await pipeline.pruneUnreferencedSources(const {});
+      await pipeline.pruneUnreferencedSources();
 
       expect(await repository.sourceByUrl(geoipUrl), isNull);
       expect(await blob.exists(), isFalse);
@@ -1162,7 +1343,8 @@ void main() {
       valueOf(await repository.ensureSource(geositeUrl));
       final digest = sha256.convert(content).toString();
 
-      await pipeline.pruneUnreferencedSources({geositeUrl});
+      await name(geosite: geositeUrl);
+      await pipeline.pruneUnreferencedSources();
 
       expect(await repository.sourceByUrl(geoipUrl), isNull);
       expect(await (await blobs.fileFor(digest)).exists(), isFalse);
@@ -1172,7 +1354,8 @@ void main() {
       final content = datOf([record('ru'), record('us')]);
       await fetched(geoipUrl, content);
 
-      await pipeline.pruneUnreferencedSources({geoipUrl});
+      await name(geoip: geoipUrl);
+      await pipeline.pruneUnreferencedSources();
 
       expect(await repository.sourceByUrl(geoipUrl), isNotNull);
       final blob = await blobs.fileFor(sha256.convert(content).toString());
@@ -1185,7 +1368,8 @@ void main() {
       await fetched(geositeUrl, content);
       final digest = sha256.convert(content).toString();
 
-      await pipeline.pruneUnreferencedSources({geositeUrl});
+      await name(geosite: geositeUrl);
+      await pipeline.pruneUnreferencedSources();
 
       expect(await repository.sourceByUrl(geoipUrl), isNull);
       expect(await repository.sourceByUrl(geositeUrl), isNotNull);
@@ -1217,25 +1401,31 @@ void main() {
       expect(versionDirs().map((d) => p.basename(d.path)), ['bbb']);
     });
 
-    test('leaves a folder still being built, which another start can own, and '
-        'clears one a crash left', () async {
-      String building(Duration ago) {
-        final begun = DateTime.now().subtract(ago).microsecondsSinceEpoch;
-        return 'aaa.$begun-0.tmp';
-      }
-
+    test('clears a folder a crash left half built', () async {
       final keep = makeVersion('bbb');
-      final underWay = building(const Duration(minutes: 5));
-      makeVersion(underWay);
-      makeVersion(building(const Duration(hours: 2)));
-      makeVersion('ccc.tmp');
+      makeVersion('aaa.1-0.tmp');
 
       await pipeline.pruneStale(keep: keep.path);
 
-      expect(
-        versionDirs().map((d) => p.basename(d.path)),
-        unorderedEquals(['bbb', underWay]),
+      expect(versionDirs().map((d) => p.basename(d.path)), ['bbb']);
+    });
+
+    test('leaves a folder another start is building', () async {
+      await fetched(geoipUrl, datOf([record('ru')]));
+      final building = pipeline.buildAssets(
+        geoipFiles: [
+          GeoFileTags(url: geoipUrl, tags: {'ru'}),
+        ],
       );
+      var swept = 0;
+      while (!versionsDir().existsSync() || versionDirs().isEmpty) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      await pipeline.pruneStale(
+        stillCurrent: () => swept++ == 0 && versionDirs().isEmpty,
+      );
+
+      expect(valueOf(await building).hasGeoip, isTrue);
     });
 
     test('stops once a later start has taken over', () async {

@@ -296,16 +296,16 @@ class _FakeGeoPipeline implements GeoPipeline {
   }) => throw UnimplementedError();
 
   @override
-  Future<void> pruneUnreferencedSources(Set<String> urlsInUse) async =>
-      pruned.add(urlsInUse);
+  Future<void> pruneUnreferencedSources() async => sweeps++;
 
-  final List<Set<String>> pruned = [];
+  int sweeps = 0;
 
   @override
   Future<Result<GeoFetchResult, GeoStoringFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,
+    DownloadPermission? mayBegin,
   }) => throw UnimplementedError();
 
   @override
@@ -323,6 +323,7 @@ class _DownloadingGeoPipeline extends _FakeGeoPipeline {
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,
+    DownloadPermission? mayBegin,
   }) async {
     downloaded.add(url);
     return const Err(GeoDatUnparseable(1));
@@ -2896,7 +2897,7 @@ void main() {
       await stalled;
       await pumpEventQueue();
       expect(pipeline.keptVersions, isEmpty);
-      expect(pipeline.pruned, isEmpty);
+      expect(pipeline.sweeps, 0);
 
       expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
       expect(pipeline.keptVersions, ['/geo/v1']);
@@ -3027,20 +3028,21 @@ void main() {
           });
         }
 
-        for (final failure in const <GeoPipelineFailure>[
-          GeoSourceUnavailable(GeoSourceMissing(1)),
-          GeoDatUnparseable(1),
-          GeoSliceUnsound(1),
-          GeoAssetsUnwritable(),
-        ]) {
+        for (final (failure, warning)
+            in const <(GeoPipelineFailure, GeoWarning)>[
+              (
+                GeoSourceUnavailable(GeoSourceMissing(1)),
+                GeoWarning.preparationFailed,
+              ),
+              (GeoDatUnparseable(1), GeoWarning.preparationFailed),
+              (GeoSliceUnsound(), GeoWarning.preparationFailed),
+              (GeoAssetsUnwritable(), GeoWarning.preparationFailed),
+            ]) {
           test('the shell is warned of ${failure.runtimeType}', () async {
             final connected = await connectWith(Err(failure));
 
             expect(connected.result, isA<Ok<void, ConnectFailure>>());
-            expect(
-              _warningOf(connected.container),
-              GeoWarning.preparationFailed,
-            );
+            expect(_warningOf(connected.container), warning);
           });
         }
       });
@@ -3403,7 +3405,7 @@ void main() {
           SelectedServer(serverId),
         );
         expect(pipeline.keptVersions, isEmpty);
-        expect(pipeline.pruned, isEmpty);
+        expect(pipeline.sweeps, 0);
         expect(_warningOf(running), isNull);
       }
 
@@ -3428,7 +3430,7 @@ void main() {
           expect(rule.outcome, RuleOutcome.reject);
           expect(rule.value, 'gabcdef012345_tag0');
           expect(pipeline.keptVersions, ['/geo/v1']);
-          expect(pipeline.pruned, hasLength(1));
+          expect(pipeline.sweeps, 1);
         },
       );
 

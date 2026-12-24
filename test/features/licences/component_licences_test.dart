@@ -31,6 +31,8 @@ const _shippedEverywhere = [
   'JetBrains Mono',
   'Material Symbols',
   'country-flag-icons',
+  'v2fly geoip',
+  'v2fly domain-list-community',
   'SQLite3 Multiple Ciphers',
 ];
 
@@ -153,8 +155,10 @@ void main() {
       final english = AppLocale.en.translations;
 
       expect(
-        catalogue.groups[LicenceGroup.app]!.single.displayName(english),
-        english.appName,
+        catalogue.groups[LicenceGroup.app]!.map(
+          (item) => item.displayName(english),
+        ),
+        contains(english.appName),
       );
       expect(
         core

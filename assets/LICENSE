@@ -22,4 +22,10 @@ Exceptions, which are third-party works and carry their own terms:
   images/sq-flags/        Drawn from country-flag-icons by catamphetamine, MIT — see
                           licenses/country-flag-icons.txt.
 
+  geo/geoip.dat.packed    geoip by the V2Fly community, CC-BY-SA-4.0, with IP Geolocation data by
+                          DB-IP, CC-BY-4.0 — see licenses/v2fly-geoip.txt.
+
+  geo/geosite.dat.packed  domain-list-community by V2Ray and its contributors, MIT — see
+                          licenses/v2fly-domain-list-community.txt.
+
   fonts/glitch_icons/     Generated from icons_src/, so it inherits the same terms.

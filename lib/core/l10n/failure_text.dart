@@ -174,6 +174,10 @@ extension GeoStoringFailureText on GeoStoringFailure {
   String localized(Translations t) => switch (this) {
     GeoSourceUnavailable(:final failure) => failure.localized(t),
     GeoDatUnparseable() => t.geo.refresh.unparseable,
+    GeoFileNotPrepared(fault: GeoPreparationFault.storage) =>
+      t.connectFailure.notEnoughStorage,
+    GeoFileNotPrepared(fault: GeoPreparationFault.installation) =>
+      t.geo.filesDamaged,
   };
 }
 
@@ -190,6 +194,7 @@ extension StoreFailureText on StoreFailure {
     StoreKeyUnavailable() => t.storeFailure.keyUnavailable,
     StoreUnreadable() => t.storeFailure.unreadable,
     StoreUnwritable() => t.storeFailure.notSaved,
+    StoreFull() => t.connectFailure.notEnoughStorage,
   };
 }
 

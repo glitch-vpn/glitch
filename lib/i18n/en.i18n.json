@@ -407,7 +407,8 @@
   },
   "geo": {
     "sourceMissing": "This geo database is no longer set up",
-    "prepFailed": "Couldn't prepare the geo databases. Check your settings",
+    "prepFailed": "Couldn't prepare the geo databases",
+    "filesDamaged": "Geo files damaged",
     "sitesBypassVpn": "Some traffic bypasses the VPN",
     "sitesBypassProxy": "Some traffic bypasses the proxy",
     "refresh": {

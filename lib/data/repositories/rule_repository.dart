@@ -1114,8 +1114,7 @@ class RuleRepository {
     final groups = await _db.select(_db.ruleGroups).get();
 
     return {
-      defaultGeoipUrl,
-      defaultGeositeUrl,
+      for (final file in builtInGeoFiles) file.url,
       for (final group in groups)
         for (final url in [group.geoipUrl, group.geositeUrl])
           if (url?.trim() case final named? when named.isNotEmpty) named,

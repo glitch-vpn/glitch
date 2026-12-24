@@ -13,6 +13,7 @@ import '../net/response_policy.dart';
 import '../net/routed_http_client.dart';
 import '../net/update_route.dart';
 import '../net/update_routes.dart';
+import 'disk_full.dart';
 
 /// The most bytes a `.dat` may have: a file of exactly this many is kept, one
 /// byte more is refused.
@@ -91,7 +92,8 @@ final class GeoHttpFailed extends GeoHttpResult {
 /// redirect's host or a body cut short included, and the next one starts from
 /// the first address. A status other than `200`, a file over the ceiling, a
 /// redirect the policy refuses and a disk that cannot take the file are not the
-/// route's: no other is tried.
+/// route's: no other is tried. A full disk is thrown, as the [FileSystemException]
+/// it is ([isDiskFull]).
 class GeoTransport {
   GeoTransport({
     required String version,
@@ -129,7 +131,9 @@ class GeoTransport {
   /// [onProgress] reports the bytes read so far and the declared
   /// total, `-1` when the server omits `Content-Length`. [owner] is whose
   /// servers may carry the download if the route the user chose does not
-  /// connect.
+  /// connect. [permission] is asked as [attemptAcross] asks it.
+  ///
+  /// Throws the [FileSystemException] of a disk that has no room for the file.
   Future<GeoHttpResult> fetch(
     Uri url, {
     required UpdateOwner owner,
@@ -137,36 +141,40 @@ class GeoTransport {
     String? etag,
     String? lastModified,
     void Function(int received, int total)? onProgress,
+    DownloadPermission? permission,
   }) async {
-    final result = await _fetch(
-      url,
-      owner: owner,
-      into: destination,
-      etag: etag,
-      lastModified: lastModified,
-      maximumBytes: _maximumBytes,
-      onProgress: onProgress,
-    );
-    switch (result) {
-      case GeoHttpDownloaded():
-        break;
-      case GeoHttpBody() ||
-          GeoHttpNotModified() ||
-          GeoHttpTooLarge() ||
-          GeoHttpFailed():
-        if (await destination.exists()) await destination.delete();
+    var downloaded = false;
+    try {
+      final result = await _fetch(
+        url,
+        owner: owner,
+        permission: permission,
+        into: destination,
+        etag: etag,
+        lastModified: lastModified,
+        maximumBytes: _maximumBytes,
+        onProgress: onProgress,
+      );
+      downloaded = result is GeoHttpDownloaded;
+      return result;
+    } finally {
+      if (!downloaded && await destination.exists()) await destination.delete();
     }
-    return result;
   }
 
   /// Reads a `<file>.sha256` sidecar, returning the lower-cased 64-hex digest it
   /// carries or null when there is none to read — a missing sidecar, a body that
   /// is not a digest, or a fetch that failed. The caller falls back to a
   /// conditional GET on any null.
-  Future<String?> fetchDigest(Uri url, {required UpdateOwner owner}) async {
+  Future<String?> fetchDigest(
+    Uri url, {
+    required UpdateOwner owner,
+    DownloadPermission? permission,
+  }) async {
     final result = await _fetch(
       url,
       owner: owner,
+      permission: permission,
       maximumBytes: _sidecarMaxBytes,
     );
     switch (result) {
@@ -189,6 +197,7 @@ class GeoTransport {
   Future<GeoHttpResult> _fetch(
     Uri url, {
     required UpdateOwner owner,
+    required DownloadPermission? permission,
     File? into,
     String? etag,
     String? lastModified,
@@ -205,6 +214,8 @@ class GeoTransport {
       maximumBytes: maximumBytes,
       onProgress: onProgress,
     ),
+    permission: permission,
+    refused: () => const GeoHttpFailed(TransportFailure.unreachable),
   );
 
   Future<RouteAttempt<GeoHttpResult>> _fetchVia(
@@ -317,6 +328,7 @@ class GeoTransport {
         return answered(GeoHttpTooLarge(tooLarge.bytes));
       } on Object catch (error) {
         request?.abort();
+        if (isDiskFull(error)) rethrow;
         return (
           outcome: GeoHttpFailed(_transportFailure(error)),
           routeFailed: !serverRefused && error is! FileSystemException,

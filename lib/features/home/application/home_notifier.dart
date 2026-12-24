@@ -2001,10 +2001,14 @@ class HomeController extends _$HomeController {
       ),
     );
     unawaited(
-      ref
-          .read(ruleRepositoryProvider)
-          .geoUrlsInUse()
-          .then(pipeline.pruneUnreferencedSources),
+      Future(() async {
+        try {
+          await pipeline.pruneUnreferencedSources();
+        } on StoreFailure {
+          // A start from the tile closes the store behind itself. The next one
+          // sweeps again.
+        }
+      }),
     );
   }
 

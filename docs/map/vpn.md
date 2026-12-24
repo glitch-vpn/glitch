@@ -929,10 +929,55 @@ treated as the provider's, as their `block` and `proxy` rules there are. The rul
 ### The geo databases are ours, not the core's
 
 The plugin has no downloader and bundles nothing. `connect(geoAssetsDir:)` takes an absolute path to
-a folder holding `geoip.dat` and `geosite.dat`; a relative one is refused before dispatch. Fetching,
+a folder holding `geoip.dat`, `geosite.dat` or both; a relative one is refused before dispatch. Fetching,
 revalidating, rotating, deduplicating and slicing to the tags a session references are this
 domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly when missed:
 
+- **The app carries two files of its own**, v2fly's geoip and geosite, whole and gzipped in `assets/geo/`; a group that
+  names no address reads them. `geo_defaults.dart` has the digest, size and release of each and `built_in_geo_codes.dart`
+  the categories that have an entry, all written by `tool/renew_geo.py` (`docs/map/release.md`, *Renewing the geo files*).
+  Their address is v2fly's `latest`, the same in every version of the app. Beside the carried release stands at most one
+  fetched one (`BuiltInGeoRenewal`), whole too: `geo/<kind>-<digest>.packed` in the support folder, beside the database,
+  since the system can clear the cache. Its row in `geo_sources` names it, with its categories in `geo_tags`; a row
+  whose `sha256` is null has none.
+  - **Which one serves is worked out at each connect** (`renewedServes`) and noted nowhere: the newer one, unless it lacks a
+    category the rules ask for while the other has every one that either has. The fetched one is the newer when it was still
+    the latest (`fetchedAt`) once the carried one was out. All the rules of a session read one release: a mix of two can
+    say of a site what neither says. Where each has a category the other lacks, the rule that loses its category does not
+    run, though its mark says it does. An attribute (`whatsapp@ads`) is not looked at: one that no entry of the serving release has
+    matches nothing.
+  - **A connect unpacks it** into its own staging folder, cuts it to the session and deletes it; a folder made before is
+    reused. It asks no network and waits for no renewal. gzip's checksum and the unpacked length find damage: a damaged
+    release gives way to the other one. A half that cannot be made is left out and the other one built. A full disk and a
+    damaged asset are `GeoFileNotPrepared`, told as the cause. `Geo files prepared in … ms` (or `reused`) in the debug log
+    says how long it took.
+  - **A rule on them never waits**: its mark is true where either release has the category and false otherwise
+    (`recordGeoTagChecks`), judged again at each start of the interface, since an update brings another carried release.
+  - **A newer release is looked for** on the user groups' tick, every 7 days for the sites and every 30 for the addresses
+    (`BuiltInGeoFile.renewEvery`), for a file that a rule of a group that is on reads. `geo_sources.next_try_at` is
+    written a day ahead before the first request, so one that fails or is cut off is made again in a day, over a new
+    start too, and set to the interval once it ends. `<file>.sha256sum` is read first: equal to either release means
+    nothing to download, and a file that does not match it is not taken. The digest guards against a damaged transfer, not
+    against a bad release of v2fly's. A release that lacks a category a rule reads and either release has is not taken,
+    judged with the commit of its row. The file lands before the row, and the one before it goes after.
+  - **Whether it may go on** (the Kill switch; without a press also Wi-Fi only and a rule that still reads the file) is
+    asked for the digest and for the file alike: before each route, ahead of starting a server for it, and again once the
+    route stands, right before the request (`attemptAcross`).
+  - It is quiet: nothing says that it comes or failed, unless a person presses Refresh on K17, also meanwhile. Refresh
+    does not wait for the day. A session keeps its folder, and since `routingDigest` holds the address and not the content,
+    a renewal brings no notice and no reconnect, unless a rule marked false can run now.
+  - They stand in for nothing: a typed address or a provider's own file that is not there never falls back to them. Their own
+    address, typed or named by a provider, is theirs.
+  - The daily background job has no geo loader. A profile it changes is served by the next connect.
+  - An older version of the app reads a blank address as the July 2026 releases and downloads them. Coming back up
+    judges the rules by the app's own files again.
+- **Two engines of the app can prepare files at once**, a start from the tile beside the interface, and share nothing but
+  the folders and the database. Each has version folders of its own (`GeoFileOwner`: `geo/` and `geo/system_start/`).
+  The rest only the interface writes: the start from the tile reads the fetched files and their rows, and passes over a
+  damaged one. In the interface one turn at a time (`GeoBlobStore.inTurn`) covers putting a held cut in place until its row
+  is recorded, dropping a damaged one, and a sweep from its reading of the groups' addresses to its last delete. A version folder is
+  never replaced: a sound one is used, and beside a damaged one the build takes another name. A file replaced
+  between its row and its bytes has its row read again.
 - **Android has no fallback** for an empty `geoAssetsDir`, so geo rules there need the path. A
   desktop engine looks beside the core binary.
 - **The folder must already exist.** The Windows service refuses to create a path a caller hands it,
@@ -941,11 +986,11 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   path changes, so files rewritten in place keep serving the old data until the process restarts.
   `GeoPipeline` builds a content-versioned folder before connect; `pruneStale` deletes old ones once the core
   has taken the start that is still current, since a session kept over a refusal or rolled back to runs on the old
-  folder. It stops once a later start begins, which can take up any of them, and never deletes a staging folder
-  younger than an hour, which another start may be building. The
+  folder. It stops once a later start begins, which can take up any of them, and never deletes a folder
+  that another start is building. The
   name holds a format number raised whenever what is written changes, and a folder is reused only
-  if its records carry exactly the namespaces of the files asked for: one that does not is built
-  again.
+  if its records are exactly the tags asked for that the files have: beside one that is not, another
+  is built.
 - **mihomo refuses a file with no `cn` entry**: it validates by loading that list. A slice xray takes
   can fail there. An entry named `cn` with no records is enough (6 bytes); keep the real one when a
   rule references it, and never put an empty `cn` ahead of a real one, since the loader takes the
@@ -973,8 +1018,9 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   through a server.
 - **What a person is told of missing geo rules** hangs on the session, never on what stands on a screen
   (`SessionGeo.warningUnder`), and is at most one toast, raised once the core has taken the start and never for a
-  connect that was refused. `geo.prepFailed` comes first, for a build that failed for more than files that are not there: no
-  download mends it. Otherwise, where the session sends the traffic no rule takes direct, as assembled
+  connect that was refused. What no download mends comes first: `connectFailure.notEnoughStorage` for a full disk and
+  `geo.filesDamaged` for a damaged installation, also where the other files could be prepared, and `geo.prepFailed` for
+  any other build that failed for more than files that are not there. Otherwise, where the session sends the traffic no rule takes direct, as assembled
   (`AssembledRouting.catchAll`, so not where an Android whitelist holds the chosen apps), and a `proxy` or
   `route` rule is left out without its file: `geo.sitesBypassVpn`, or
   `geo.sitesBypassProxy` for a proxy session. Rules that only wait for a download, a `block` rule of the user's own among them,
@@ -1004,8 +1050,8 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   gone is skipped, its slice marked so in `GeoAssets`, and the rules of the groups naming it
   go, since a rule never resolves against another group's file.
 - **On Windows the service reads the folder as LocalSystem, and only reads it.** It copies
-  `geoip.dat` and `geosite.dat` into a folder of each start's own under `%ProgramData%\GlitchVpnCore`
-  and refuses a folder that lacks either file, sits off a local drive, or is reached through a junction
+  `geoip.dat` and `geosite.dat`, whichever are there, into a folder of each start's own under
+  `%ProgramData%\GlitchVpnCore` and refuses a folder that holds neither, sits off a local drive, or is reached through a junction
   or a symlink anywhere on its path — so a profile relocated through a junction gets every geo connect
   refused under the service. An installed copy's cache is in LocalAppData. A portable copy
   uses `userdata\cache` beside the executable and its core reads the files in-process.
@@ -1038,8 +1084,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   only way to get it) or the held blob is gone. A download that will not parse leaves the held file
   and the row as they were (`GeoUnparseable`), and records the attempt (`fetchedAt`, which the
   settings card also shows as the last check) so the address is due again after the usual interval. The cut is put in place as a blob first, then the record and the tags are
-  written in one transaction, then the download is dropped; the blob is spared by the sweep until the
-  record is written, and a failure leaves the file held before. Jobs on one address, a manual refresh
+  written in one transaction, both in one turn that no sweep comes between, then the download is dropped; a failure leaves the file held before. Jobs on one address, a manual refresh
   included, run one at a time in `GeoPipeline`, and a local shrink applies only while the row still
   names the file it cut.
 - **What is coming down, what failed and why has one owner, by address**: `GeoPipeline.downloads` (`GeoDownloads`), written by
@@ -1052,7 +1097,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   adds, changes or switches on goes at once, including when they switch a provider's group back on.
   Each queued file is checked again against the groups still on before its download starts.
   Downloads at startup and for new rules from a provider wait for the network the user allows.
-  After a failed transfer the schedule leaves the address alone for an hour
+  After a failed transfer, or one that filled the disk, the schedule leaves the address alone for an hour
   (`geoUnreachableInterval`). Both are asked before each file of a batch. `GeoPipeline.settleHeld`
   cuts a code no rule reads any more out of the held file in place, with no network, and reports
   `needsDownload` when a code a rule reads is not held, the address was never fetched, or a file
@@ -1060,12 +1105,15 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   under the rule of its stored subscription address (`storedGeoAddressAllowed`), a link's under `linkGeoAddressAllowed`, the user's as typed). The start-up pass is
   what cuts a file held whole and fetches a row refused below the ceiling. `validateGeoRules` reads a listed code the held file lacks as `GeoRuleStatus.notHeld`,
   recorded on the rule like an unfetched file (unverified), not as a missing tag.
-  A group naming no address reads the default group's while that one is on, else the built-in one, and that address is settled too.
+  A group naming no address reads the default group's while that one is on, else the built-in one, which is not settled or downloaded here.
   A source whose bytes are gone from the cache is forgotten where it is met (`GeoPipeline.heldSource`: a settle, a tick, a
   connect), so its rules wait for the file and it is fetched again. One that does not parse is forgotten the same way
-  where a settle or a connect reads it, its bytes deleted too: the next download of the same content would take them for its own.
+  where a settle or a connect reads it, as is one of another length than its row records. Its bytes are deleted unless they
+  match their digest by then: a download can have repaired them.
   A code still waiting at connect counts as a file without the tag: the rule on it, whoever wrote it, is left out and named in
   `ruleSupport` (`GeoFileSlice.waiting`).
+- **A disk that fills during a download is told as that**, wherever it was met: the transfer and the cut throw the
+  `FileSystemException` (`isDiskFull`), and a row SQLite has no room for is `StoreFull`.
 - **A failure names its source, never its address**: `GeoPipelineFailure` carries the source id, since
   a provider's geo address may carry a token.
 
@@ -1235,8 +1283,9 @@ Areas: `docs/map/areas/vpn.yaml`.
   out; each exe is listed once. Icons come from the plugin's `appIcons` by path.
 - `lib/data/geo/` — `geo_transport` (streamed fetch, revalidation, the cap), `geo_fetcher`,
   `geo_reduction` (`reduceGeoFile`, the streaming cut), `geo_wanted_tags` (`geoTagsWantedByUrl`),
-  `geo_blob_store` (held files, scratch files), `chunked_sha256`,
-  `geo_dat` (the `.dat` inventory, the slice, the merge of a half's slices, the `cn` entry), `geo_pipeline` (`buildAssets`,
+  `geo_file_owner`, `geo_blob_store` (held files, scratch files), `chunked_sha256`, `built_in_geo_renewal`,
+  `renewed_geo_file` (which release serves), `geo_packing`,
+  `geo_reduction` (reads a `.dat` in pieces: the cut, the merge of a half, the `cn` entry), `geo_pipeline` (`buildAssets`,
   `settleHeld`, `pruneStale`), `geo_downloads`, `geo_file_waits`, `geo_group_fetcher`, `geo_rule_validation`, `geo_defaults`.
 - The plugin: `pubspec.yaml`'s `glitch_vpn_core` ref; its source in the pub cache.
 

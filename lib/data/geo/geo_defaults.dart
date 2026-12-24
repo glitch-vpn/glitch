@@ -2,19 +2,90 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-const defaultGeoipUrl =
-    'https://github.com/v2fly/geoip/releases/download/202607050337/geoip.dat';
+import '../db/tables.dart' show GeoTagKind;
+import 'built_in_geo_codes.dart';
 
-const defaultGeositeUrl =
-    'https://github.com/v2fly/domain-list-community/releases/download/20260711103457/dlc.dat';
+/// A geo file read where no group names another. The app carries one release of
+/// it whole, and fetches a newer one from [url].
+final class BuiltInGeoFile {
+  const BuiltInGeoFile({
+    required this.kind,
+    required this.codes,
+    required this.renewEvery,
+    required this.url,
+    required this.asset,
+    required this.sha256,
+    required this.bytes,
+    required this.released,
+  });
 
-/// Whether [url] is one of the two addresses the app brings itself, or the
-/// digest published beside it.
-bool isBuiltInGeoAddress(Uri url) => _builtInGeoAddresses.contains('$url');
+  final GeoTagKind kind;
 
-const _builtInGeoAddresses = {
-  defaultGeoipUrl,
-  '$defaultGeoipUrl.sha256',
-  defaultGeositeUrl,
-  '$defaultGeositeUrl.sha256',
+  /// The lower-cased categories of the carried release that have entries.
+  final Set<String> codes;
+
+  /// How long after one look for a newer release the next one is due.
+  final Duration renewEvery;
+
+  /// Where its latest release is published, the same in every version of the
+  /// app.
+  final String url;
+
+  /// The carried file, gzip inside. Its ending is not `.gz`, which Android's
+  /// packaging unpacks and drops.
+  final String asset;
+
+  /// The digest and the size of the carried file, unpacked.
+  final String sha256;
+  final int bytes;
+
+  /// When the carried release was made.
+  final DateTime released;
+
+  Uri get publishedDigest => Uri.parse('$url.sha256sum');
+}
+
+// What follows the address in both is written by tool/renew_geo.py.
+final builtInGeoip = BuiltInGeoFile(
+  kind: GeoTagKind.ip,
+  codes: builtInGeoipCodes,
+  // Its source is a monthly set, and each release is 23 MB.
+  renewEvery: const Duration(days: 30),
+  url: 'https://github.com/v2fly/geoip/releases/latest/download/geoip.dat',
+  asset: 'assets/geo/geoip.dat.packed',
+  // Release 202607050337.
+  sha256: 'b71d1999439dde2de2d2b6844a2befa50c50211ff739785c005ca7c230a17d6a',
+  bytes: 22765206,
+  released: DateTime.utc(2026, 7, 5, 3, 37),
+);
+
+final builtInGeosite = BuiltInGeoFile(
+  kind: GeoTagKind.site,
+  codes: builtInGeositeCodes,
+  renewEvery: const Duration(days: 7),
+  url:
+      'https://github.com/v2fly/domain-list-community/releases/latest/download/dlc.dat',
+  asset: 'assets/geo/geosite.dat.packed',
+  // Release 20260711103457.
+  sha256: '1d09df82a533dd9bcdeaa8ddabb81be4cfa031dea211102ab09d115f984fbe36',
+  bytes: 2250217,
+  released: DateTime.utc(2026, 7, 11, 10, 34, 57),
+);
+
+final builtInGeoFiles = [builtInGeoip, builtInGeosite];
+
+/// The file the app carries for [url], null when [url] is any other address.
+BuiltInGeoFile? builtInGeoFileAt(String url) => _builtInGeoFiles[url];
+
+final _builtInGeoFiles = {for (final file in builtInGeoFiles) file.url: file};
+
+final _builtInGeoAddresses = {
+  for (final file in _builtInGeoFiles.values) ...[
+    file.url,
+    '${file.publishedDigest}',
+  ],
 };
+
+/// Whether [url] is one a built-in file or its published digest is fetched
+/// from.
+bool isBuiltInGeoAddress(Uri url) => _builtInGeoAddresses.contains('$url');

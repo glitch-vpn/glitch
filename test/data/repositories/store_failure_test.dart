@@ -3,11 +3,15 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/database_key.dart';
+import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../../support/console.dart';
+import '../../support/results.dart';
 
 const _path = r'C:\Users\someone\AppData\Roaming\app.glitch.vpn\glitch.db';
 const _keyFragment = 'aG9sZHRoaXNrZXk9PQ';
@@ -183,6 +187,31 @@ void main() {
         isNot(isA<StoreUnreadable>()),
       );
     });
+
+    for (final inTransaction in [false, true]) {
+      test('tells a full disk from the rest'
+          '${inTransaction ? ' inside a transaction' : ''}', () async {
+        final db = AppDatabase.inMemory();
+        addTearDown(db.close);
+        await db.customStatement('CREATE TABLE filler (content BLOB)');
+        final pages = await db.customSelect('PRAGMA page_count').getSingle();
+        await db.customStatement(
+          'PRAGMA max_page_count = ${pages.read<int>('page_count')}',
+        );
+        Future<void> fill() =>
+            db.customStatement('INSERT INTO filler VALUES (zeroblob(1000000))');
+
+        final written = await guardedWrite<void>(() async {
+          await (inTransaction ? db.transaction(fill) : fill());
+          return const Ok(null);
+        });
+
+        expect(
+          (failureOf(written) as StoreUnavailable).failure,
+          isA<StoreFull>(),
+        );
+      });
+    }
 
     test('still names the keychain, which fails either way', () {
       expect(

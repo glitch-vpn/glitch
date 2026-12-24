@@ -67,7 +67,7 @@ final class GeoSettingsControllerProvider
 }
 
 String _$geoSettingsControllerHash() =>
-    r'4bdba47b7d6e6ba95bbb1a62a4af880cb3b5b7e7';
+    r'3744b23e7fab36427f7506e08d2b29babc5f7231';
 
 /// Backs the Geoip.dat / Geosite.dat cards inside a routing rule group, keyed by
 /// the group and its two stored URLs. It reads each source's last-fetch time and

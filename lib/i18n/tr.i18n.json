@@ -401,7 +401,8 @@
   },
   "geo": {
     "sourceMissing": "Bu geo veritabanı artık yok",
-    "prepFailed": "Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin",
+    "prepFailed": "Geo veritabanları hazırlanamadı",
+    "filesDamaged": "Geo dosyaları bozuk",
     "sitesBypassVpn": "Trafiğin bir kısmı VPN dışında",
     "sitesBypassProxy": "Trafiğin bir kısmı proxy dışında",
     "refresh": {

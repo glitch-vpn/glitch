@@ -7,10 +7,13 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/result.dart';
+import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show GeoTagKind, RuleKind;
+import '../../../data/geo/geo_defaults.dart';
 import '../../../data/geo/geo_downloads.dart';
 import '../../../data/geo/geo_wanted_tags.dart' show inheritedGeoAddress;
+import '../../../data/geo/renewed_geo_file.dart';
 import '../../../data/net/update_routes.dart' show UserOwner;
 import '../../../data/repositories/geo_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -22,7 +25,9 @@ part 'geo_settings_controller.g.dart';
 
 /// One geo-source card's data: the address it fetches from ([url] — the group's
 /// own, or the one a group that names none reads), when it was last fetched
-/// ([fetchedAt], UTC, the held file's own, null before one is held), the size of
+/// ([fetchedAt], UTC, the held file's own, null before one is held; a file the
+/// app carries has the date of its release, or that a newer one was last known to
+/// be the latest), the size of
 /// the file at the address ([bytes], null before any fetch), whether the last
 /// fetch was refused for crossing the size ceiling ([refusedTooLarge]), and the
 /// [download] of the address, whoever asked for it.
@@ -36,11 +41,34 @@ class GeoSourceView {
     this.inherited = false,
   });
 
+  /// The card of the file at [url] while no record says more. A file the app
+  /// carries is there without one, dated by its release.
+  factory GeoSourceView.unread(String url, {required bool inherited}) {
+    final builtIn = builtInGeoFileAt(url);
+    return GeoSourceView(
+      url: url,
+      inherited: inherited,
+      fetchedAt: builtIn?.released,
+      bytes: builtIn?.bytes,
+      refusedTooLarge: false,
+    );
+  }
+
   final String url;
   final DateTime? fetchedAt;
   final int? bytes;
   final bool refusedTooLarge;
   final GeoDownloadState download;
+
+  /// The day or the moment [fetchedAt] stands for. A file the app carries has no
+  /// time, and the day of its release is the same everywhere.
+  String? get dateText => switch ((fetchedAt, builtInGeoFileAt(url))) {
+    (null, _) => null,
+    (final at?, null) => formatTimestamp(at.toLocal()),
+    (final at?, final file?) => formatDate(
+      at.isAtSameMomentAs(file.released) ? at.toUtc() : at.toLocal(),
+    ),
+  };
 
   /// The group names no address, so the card shows [url] as a placeholder, not
   /// as a value.
@@ -110,6 +138,18 @@ class GeoSettingsController extends _$GeoSettingsController {
 
   Future<GeoSourceView> _read(String url, {required bool inherited}) async {
     final source = await _geo.sourceByUrl(url);
+    if (builtInGeoFileAt(url) case final file?) {
+      if (source == null || !renewedIsNewer(source, file)) {
+        return GeoSourceView.unread(url, inherited: inherited);
+      }
+      return GeoSourceView(
+        inherited: inherited,
+        url: url,
+        fetchedAt: source.fetchedAt,
+        bytes: source.bytes,
+        refusedTooLarge: false,
+      );
+    }
     return GeoSourceView(
       inherited: inherited,
       url: url,

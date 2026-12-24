@@ -53,7 +53,7 @@ String inheritedGeoAddress(Iterable<RuleGroup> allGroups, RuleKind kind) {
   final shared =
       allGroups.where((group) => group.isDefault && group.enabled).firstOrNull;
   return _named(shared == null ? null : _urlOf(shared, kind)) ??
-      (kind == RuleKind.geoip ? defaultGeoipUrl : defaultGeositeUrl);
+      (kind == RuleKind.geoip ? builtInGeoip : builtInGeosite).url;
 }
 
 String? _urlOf(RuleGroup group, RuleKind kind) =>

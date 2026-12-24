@@ -951,8 +951,11 @@ class Translations$geo$en {
 	/// en: 'This geo database is no longer set up'
 	String get sourceMissing => 'This geo database is no longer set up';
 
-	/// en: 'Couldn't prepare the geo databases. Check your settings'
-	String get prepFailed => 'Couldn\'t prepare the geo databases. Check your settings';
+	/// en: 'Couldn't prepare the geo databases'
+	String get prepFailed => 'Couldn\'t prepare the geo databases';
+
+	/// en: 'Geo files damaged'
+	String get filesDamaged => 'Geo files damaged';
 
 	/// en: 'Some traffic bypasses the VPN'
 	String get sitesBypassVpn => 'Some traffic bypasses the VPN';
@@ -4826,7 +4829,8 @@ extension on Translations {
 			'duration.hours' => 'h',
 			'url.schemeUnsupported' => 'Only http and https addresses are supported',
 			'geo.sourceMissing' => 'This geo database is no longer set up',
-			'geo.prepFailed' => 'Couldn\'t prepare the geo databases. Check your settings',
+			'geo.prepFailed' => 'Couldn\'t prepare the geo databases',
+			'geo.filesDamaged' => 'Geo files damaged',
 			'geo.sitesBypassVpn' => 'Some traffic bypasses the VPN',
 			'geo.sitesBypassProxy' => 'Some traffic bypasses the proxy',
 			'geo.refresh.tooLarge' => 'The geo database is too large to download',
@@ -5040,9 +5044,9 @@ extension on Translations {
 			'settings.routing.wizard.movesHere.block' => 'Moves from Block',
 			'settings.routing.form.type' => 'Type',
 			'settings.routing.form.value' => 'Value',
-			'settings.routing.form.action' => 'Action',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => 'Action',
 			'settings.routing.form.editTitle' => 'Edit rule',
 			'settings.routing.selected' => ({required Object count}) => '${count} selected',
 			'settings.routing.filter.all' => 'All',

@@ -1682,6 +1682,14 @@ class GeoSources extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> nextTryAt = GeneratedColumn<int>(
+    'next_try_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<int> refusedTooLarge = GeneratedColumn<int>(
     'refused_too_large',
     aliasedName,
@@ -1704,6 +1712,7 @@ class GeoSources extends Table with TableInfo {
     lastModified,
     fetchedAt,
     heldAt,
+    nextTryAt,
     refusedTooLarge,
   ];
   @override

@@ -53,6 +53,7 @@ class GeoStack {
       repository: repository,
       rules: harness.rules,
       cacheDirectory: () async => cache,
+      supportDirectory: () async => cache,
     );
     return GeoStack._(
       cache: cache,

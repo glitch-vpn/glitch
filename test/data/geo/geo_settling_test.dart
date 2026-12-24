@@ -98,14 +98,14 @@ void main() {
   Future<Uint8List> heldBytes() async =>
       (await GeoBlobStore(
         () async => stack.cache,
-      ).read((await source()).sha256!))!;
+      ).fileFor((await source()).sha256!)).readAsBytes();
 
   Future<void> fetch() async => valueOf(
-    await stack.pipeline.refreshSource(
+    (await stack.pipeline.refreshSource(
       url.toString(),
       GeoTagKind.ip,
       owner: const UserOwner(),
-    ),
+    ))!,
   );
 
   /// What an earlier build left: the whole upstream under its own digest, its

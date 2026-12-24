@@ -8,6 +8,7 @@ import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/sql_chunks.dart';
 import '../db/tables.dart';
+import '../geo/geo_defaults.dart' show BuiltInGeoFile;
 import '../geo/geo_file_tags.dart' show isGeoCodeTag;
 import '../geo/geo_rule_validation.dart';
 import 'repository_failure.dart';
@@ -105,6 +106,105 @@ class GeoRepository {
     await _update(sourceId, GeoSourcesCompanion(fetchedAt: Value(at)));
     return const Ok(null);
   });
+
+  /// Notes, before anything is asked of the address, that the file the app
+  /// carries is not looked for again until [nextTryAt], and gives its row.
+  Future<Result<GeoSource, RepositoryFailure>> claimRenewal(
+    BuiltInGeoFile file, {
+    required DateTime nextTryAt,
+  }) async {
+    final ensured = await ensureSource(file.url);
+    if (ensured case Ok(value: final source)) {
+      final claimed = await settleRenewal(source.id, nextTryAt: nextTryAt);
+      if (claimed case Err(:final failure)) return Err(failure);
+    }
+    return ensured;
+  }
+
+  /// Ends a look for a newer release that left the files as they were.
+  /// [confirmedAt] says that the fetched one was still the latest then.
+  Future<Result<void, RepositoryFailure>> settleRenewal(
+    int sourceId, {
+    required DateTime nextTryAt,
+    DateTime? confirmedAt,
+  }) => guardedWrite(() async {
+    await _update(
+      sourceId,
+      GeoSourcesCompanion(
+        nextTryAt: Value(nextTryAt),
+        fetchedAt: Value.absentIfNull(confirmedAt),
+      ),
+    );
+    return const Ok(null);
+  });
+
+  /// Records the release of [file] with [sha256] and [bytes], unpacked, in place
+  /// of the one fetched before, its [tags] with it. Whether it was: not when it
+  /// lacks a category that [asked] says a rule reads and that the carried file or
+  /// the one before has.
+  Future<Result<bool, RepositoryFailure>> recordRenewal(
+    int sourceId,
+    BuiltInGeoFile file, {
+    required String sha256,
+    required int bytes,
+    required DateTime at,
+    required DateTime nextTryAt,
+    required List<GeoTagSpec> tags,
+    required Future<Set<String>> Function() asked,
+  }) => guardedWrite(
+    () => _db.transaction<Result<bool, RepositoryFailure>>(() async {
+      final wanted = await asked();
+      final had = {
+        ...file.codes,
+        ...await wantedAndHeld(sourceId, wanted, kind: file.kind),
+      };
+      final has = {
+        for (final tag in tags)
+          if (tag.held) tag.tag.toLowerCase(),
+      };
+      if (wanted.intersection(had).difference(has).isNotEmpty) {
+        await _update(
+          sourceId,
+          GeoSourcesCompanion(nextTryAt: Value(nextTryAt)),
+        );
+        return const Ok(false);
+      }
+
+      await _update(
+        sourceId,
+        GeoSourcesCompanion(
+          sha256: Value(sha256),
+          bytes: Value(bytes),
+          fetchedAt: Value(at),
+          nextTryAt: Value(nextTryAt),
+        ),
+      );
+      await _replaceTags(sourceId, tags);
+      return const Ok(true);
+    }),
+  );
+
+  /// Forgets the fetched release at [url] while [sha256] is still the one its row
+  /// names, since its file cannot be read. When the next look is due stays.
+  Future<Result<void, RepositoryFailure>> forgetRenewal(
+    String url, {
+    required String sha256,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final source = await _findSourceByUrl(url);
+      if (source == null || source.sha256 != sha256) return const Ok(null);
+      await _update(
+        source.id,
+        const GeoSourcesCompanion(
+          sha256: Value(null),
+          bytes: Value(null),
+          fetchedAt: Value(null),
+        ),
+      );
+      await _replaceTags(source.id, const []);
+      return const Ok(null);
+    }),
+  );
 
   /// Records that the held file [from] was cut down again without a download:
   /// its new digest and size, and the tags of [kept] (lower-cased) as the only
@@ -239,6 +339,20 @@ class GeoRepository {
     int sourceId,
     Set<String> wanted, {
     required GeoTagKind kind,
+  }) => _listed(sourceId, wanted, kind: kind, held: false);
+
+  /// The codes of [wanted] (lower-cased) the held file carries.
+  Future<Set<String>> wantedAndHeld(
+    int sourceId,
+    Set<String> wanted, {
+    required GeoTagKind kind,
+  }) => _listed(sourceId, wanted, kind: kind, held: true);
+
+  Future<Set<String>> _listed(
+    int sourceId,
+    Set<String> wanted, {
+    required GeoTagKind kind,
+    required bool held,
   }) => guardedRead(() async {
     final wantedLower = [
       for (final tag in wanted)
@@ -246,7 +360,7 @@ class GeoRepository {
     ];
     if (wantedLower.isEmpty) return const {};
 
-    final missing = <String>{};
+    final listed = <String>{};
     for (final chunk in chunksOf(wantedLower)) {
       final rows =
           await (_db.select(_db.geoTags)..where(
@@ -254,33 +368,32 @@ class GeoRepository {
                 t.sourceId.equals(sourceId) &
                 t.kind.equalsValue(kind) &
                 t.tag.lower().isIn(chunk) &
-                t.held.equals(false),
+                t.held.equals(held),
           )).get();
       for (final row in rows) {
-        if (isGeoCodeTag(row.tag)) missing.add(row.tag.toLowerCase());
+        if (isGeoCodeTag(row.tag)) listed.add(row.tag.toLowerCase());
       }
     }
-    return missing;
+    return listed;
   });
 
-  /// The source [sourceId] with what its held file lacks of [wanted]
-  /// ([wantedButNotHeld]), read as one: a download that lands cannot pair the
-  /// bytes of one version with the inventory of another. Null when the source
-  /// is gone.
-  Future<({GeoSource source, Set<String> waiting})?> heldVersion(
-    int sourceId,
-    Set<String> wanted, {
-    required GeoTagKind kind,
-  }) => guardedRead(
-    () => _db.transaction(() async {
-      final source = await _findSource(sourceId);
-      if (source == null) return null;
-      return (
-        source: source,
-        waiting: await wantedButNotHeld(sourceId, wanted, kind: kind),
+  /// The source of [url] with what its held file has and lacks of [wanted]
+  /// ([wantedAndHeld], [wantedButNotHeld]), read as one: a download that lands
+  /// cannot pair the bytes of one version with the inventory of another. Null
+  /// when there is none.
+  Future<({GeoSource source, Set<String> held, Set<String> waiting})?>
+  heldVersion(String url, Set<String> wanted, {required GeoTagKind kind}) =>
+      guardedRead(
+        () => _db.transaction(() async {
+          final source = await _findSourceByUrl(url);
+          if (source == null) return null;
+          return (
+            source: source,
+            held: await wantedAndHeld(source.id, wanted, kind: kind),
+            waiting: await wantedButNotHeld(source.id, wanted, kind: kind),
+          );
+        }),
       );
-    }),
-  );
 
   /// The codes the held file carries that none of [wanted] (lower-cased) reads.
   Future<Set<String>> heldButNotWanted(
@@ -343,15 +456,24 @@ class GeoRepository {
     }),
   );
 
-  /// Drops the source and, by cascade, the tags indexed from it. The bytes it
-  /// addressed are the blob store's to remove: another source may name the same
-  /// digest, so only the caller that knows the whole set can say.
-  Future<Result<void, RepositoryFailure>> deleteSource(int sourceId) =>
-      guardedWrite(() async {
+  /// Drops every source whose address [inUse] does not name and, by cascade, the
+  /// tags indexed from it. The addresses are read in the same transaction, so one
+  /// a group comes to name meanwhile keeps its source or comes after the delete.
+  /// The bytes are the blob store's to remove, since a source that stays may name
+  /// the same digest.
+  Future<Result<void, RepositoryFailure>> deleteSourcesExcept(
+    Future<Set<String>> Function() inUse,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final named = await inUse();
+      for (final source in await _db.select(_db.geoSources).get()) {
+        if (named.contains(source.url)) continue;
         await (_db.delete(_db.geoSources)
-          ..where((s) => s.id.equals(sourceId))).go();
-        return const Ok(null);
-      });
+          ..where((s) => s.id.equals(source.id))).go();
+      }
+      return const Ok(null);
+    }),
+  );
 
   Future<GeoSource?> sourceByUrl(String url) =>
       guardedRead(() => _findSourceByUrl(url));

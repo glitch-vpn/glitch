@@ -526,7 +526,8 @@ class _Translations$geo$zh extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => '该 geo 数据库已不存在';
-	@override String get prepFailed => '无法准备 geo 数据库，请检查设置';
+	@override String get prepFailed => '无法准备 geo 数据库';
+	@override String get filesDamaged => 'Geo 文件已损坏';
 	@override String get sitesBypassVpn => '部分流量绕过 VPN';
 	@override String get sitesBypassProxy => '部分流量绕过代理';
 	@override late final _Translations$geo$refresh$zh refresh = _Translations$geo$refresh$zh._(_root);
@@ -2936,7 +2937,8 @@ extension on TranslationsZh {
 			'duration.hours' => '时',
 			'url.schemeUnsupported' => '仅支持 http 和 https 地址',
 			'geo.sourceMissing' => '该 geo 数据库已不存在',
-			'geo.prepFailed' => '无法准备 geo 数据库，请检查设置',
+			'geo.prepFailed' => '无法准备 geo 数据库',
+			'geo.filesDamaged' => 'Geo 文件已损坏',
 			'geo.sitesBypassVpn' => '部分流量绕过 VPN',
 			'geo.sitesBypassProxy' => '部分流量绕过代理',
 			'geo.refresh.tooLarge' => 'geo 数据库太大，无法下载',
@@ -3150,9 +3152,9 @@ extension on TranslationsZh {
 			'settings.routing.wizard.movesHere.block' => '将从“拦截”移入',
 			'settings.routing.form.type' => '类型',
 			'settings.routing.form.value' => '值',
-			'settings.routing.form.action' => '操作',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => '操作',
 			'settings.routing.form.editTitle' => '编辑规则',
 			'settings.routing.selected' => ({required Object count}) => '已选 ${count} 项',
 			'settings.routing.filter.all' => '全部',

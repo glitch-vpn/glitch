@@ -12,8 +12,8 @@ import '../net/update_routes.dart' show UpdateOwner;
 import '../repositories/geo_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/store_failure.dart';
+import 'disk_full.dart';
 import 'geo_blob_store.dart';
-import 'geo_dat.dart' show GeoDatFailure;
 import 'geo_fetch_result.dart';
 import 'geo_reduction.dart';
 import 'geo_transport.dart';
@@ -41,6 +41,9 @@ class GeoFetcher {
 
   /// [wanted] is every code (lower-cased) a rule reads from this address, and
   /// [owner] whose servers may carry the download.
+  ///
+  /// Throws the [FileSystemException] of a disk that has no room for the file or
+  /// for its cut.
   Future<GeoFetchResult> fetch(
     GeoSource source, {
     required UpdateOwner owner,
@@ -115,11 +118,12 @@ class GeoFetcher {
     }
   }
 
-  /// Whether the held file is on disk: a row that names a blob swept away has
-  /// nothing a "not modified" could stand for.
+  /// Whether the held file is on disk and whole: a row that names a blob swept
+  /// away has nothing a "not modified" could stand for.
   Future<bool> _holdsFile(GeoSource source) async {
     final digest = source.sha256;
-    return digest != null && await (await _blobs.fileFor(digest)).exists();
+    return digest != null &&
+        await _blobs.whole(digest, bytes: source.bytes) != null;
   }
 
   /// `Uri.fragment` and query ride along untouched; only the path grows the
@@ -174,18 +178,9 @@ class GeoFetcher {
         Err(:final failure) => GeoStoreFailed(sourceId, failure),
         Ok() => GeoUnparseable(sourceId),
       };
-    } on Object {
+    } on Object catch (error) {
       await _blobs.discard(held);
-      return GeoStoreFailed(
-        sourceId,
-        const StoreUnavailable(StoreUnwritable()),
-      );
-    }
-
-    try {
-      await _blobs.adopt(held, reduction.sha256);
-    } on FileSystemException {
-      await _blobs.discard(held);
+      if (isDiskFull(error)) rethrow;
       return GeoStoreFailed(
         sourceId,
         const StoreUnavailable(StoreUnwritable()),
@@ -194,19 +189,27 @@ class GeoFetcher {
 
     final Result<void, RepositoryFailure> recorded;
     try {
-      recorded = await _repository.recordFetch(
+      recorded = await _blobs.inTurn(() async {
+        await _blobs.adopt(held, reduction.sha256);
+        return _repository.recordFetch(
+          sourceId,
+          sha256: reduction.sha256,
+          bytes: reduction.bytes,
+          upstreamSha256: download.sha256,
+          upstreamBytes: download.bytes,
+          at: _now(),
+          etag: download.etag,
+          lastModified: download.lastModified,
+          tags: reduction.tags,
+        );
+      });
+    } on FileSystemException catch (error) {
+      await _blobs.discard(held);
+      if (isDiskFull(error)) rethrow;
+      return GeoStoreFailed(
         sourceId,
-        sha256: reduction.sha256,
-        bytes: reduction.bytes,
-        upstreamSha256: download.sha256,
-        upstreamBytes: download.bytes,
-        at: _now(),
-        etag: download.etag,
-        lastModified: download.lastModified,
-        tags: reduction.tags,
+        const StoreUnavailable(StoreUnwritable()),
       );
-    } finally {
-      _blobs.release(reduction.sha256);
     }
     return switch (recorded) {
       Err(:final failure) => GeoStoreFailed(sourceId, failure),

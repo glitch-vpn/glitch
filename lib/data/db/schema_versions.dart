@@ -17549,7 +17549,7 @@ final class Schema52 extends i0.VersionedSchema {
     ),
     alias: null,
   );
-  late final Shape30 geoSources = Shape30(
+  late final Shape64 geoSources = Shape64(
     source: i0.VersionedTable(
       entityName: 'geo_sources',
       withoutRowId: false,
@@ -17566,6 +17566,7 @@ final class Schema52 extends i0.VersionedSchema {
         _column_38,
         _column_66,
         _column_93,
+        _column_169,
         _column_67,
       ],
       attachedDatabase: database,
@@ -17657,6 +17658,42 @@ final class Schema52 extends i0.VersionedSchema {
   );
 }
 
+class Shape64 extends i0.VersionedTable {
+  Shape64({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get url =>
+      columnsByName['url']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get sha256 =>
+      columnsByName['sha256']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get bytes =>
+      columnsByName['bytes']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get upstreamSha256 =>
+      columnsByName['upstream_sha256']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get upstreamBytes =>
+      columnsByName['upstream_bytes']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get etag =>
+      columnsByName['etag']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get lastModified =>
+      columnsByName['last_modified']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get fetchedAt =>
+      columnsByName['fetched_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get heldAt =>
+      columnsByName['held_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get nextTryAt =>
+      columnsByName['next_try_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get refusedTooLarge =>
+      columnsByName['refused_too_large']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_169(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'next_try_at',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,

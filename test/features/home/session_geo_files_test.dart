@@ -13,7 +13,6 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_blob_store.dart';
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_fetcher.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
@@ -100,6 +99,7 @@ void main() {
         windowsKillSwitchProvider.overrideWith(() => killSwitch),
       ],
     );
+    await typeGeoAddresses(files.rules);
     container.listen(windowsAutomaticTrafficAllowedProvider, (_, _) {});
     home = container.read(homeControllerProvider.notifier);
     await home.addConfigs('vless://uuid@a.example.com:443#A');
@@ -127,7 +127,7 @@ void main() {
   }
 
   Future<void> failDownload() async {
-    files.fail(defaultGeositeUrl);
+    files.fail(typedGeositeUrl);
     await pumpEventQueue();
   }
 
@@ -142,16 +142,16 @@ void main() {
 
     await expectOk(home.connect());
     expect(sentRules(), isEmpty);
-    expect(files.asked, [defaultGeositeUrl]);
+    expect(files.asked, [typedGeositeUrl]);
     expect(notices.said, isEmpty);
 
-    files.land(defaultGeositeUrl);
+    files.land(typedGeositeUrl);
     await pumpEventQueue();
     expect(notices.said, [appliesLate]);
 
     await expectOk(home.reconnect());
     expect(sentRules(), ['gaa_$_ads']);
-    expect(files.asked, [defaultGeositeUrl]);
+    expect(files.asked, [typedGeositeUrl]);
   });
 
   test('a file that failed a moment before the press is tried again through '
@@ -187,7 +187,7 @@ void main() {
     await pumpEventQueue();
     await failDownload();
 
-    expect(files.asked, [defaultGeositeUrl]);
+    expect(files.asked, [typedGeositeUrl]);
   });
 
   test('is not asked for when the session does not come up', () async {
@@ -210,7 +210,7 @@ void main() {
     expect(files.asked, isEmpty);
     await expectOk(home.reconnect());
 
-    expect(files.asked, [defaultGeositeUrl]);
+    expect(files.asked, [typedGeositeUrl]);
   });
 
   test('nothing is asked of a session whose rules lack nothing', () async {
@@ -251,7 +251,7 @@ void main() {
     test('is asked for while the session runs', () async {
       await landFirst();
 
-      expect(files.asked.toSet(), {defaultGeoipUrl, defaultGeositeUrl});
+      expect(files.asked.toSet(), {typedGeoipUrl, typedGeositeUrl});
     });
 
     test('is not asked for past a Disconnect', () async {
@@ -270,15 +270,15 @@ void main() {
 
       stopping.complete();
       await expectOk(moved);
-      expect(files.asked.toSet(), {defaultGeoipUrl, defaultGeositeUrl});
+      expect(files.asked.toSet(), {typedGeoipUrl, typedGeositeUrl});
       expect(files.asked, hasLength(2));
     });
 
     test('is not fetched again once another download has brought it', () async {
       final second =
-          files.asked.single == defaultGeoipUrl
-              ? (defaultGeositeUrl, GeoTagKind.site, _ads)
-              : (defaultGeoipUrl, GeoTagKind.ip, 'de');
+          files.asked.single == typedGeoipUrl
+              ? (typedGeositeUrl, GeoTagKind.site, _ads)
+              : (typedGeoipUrl, GeoTagKind.ip, 'de');
       await holdGeoFile(db, second.$1, second.$2, [second.$3]);
       await landFirst();
 
@@ -320,6 +320,7 @@ void main() {
               repository: geo,
               rules: rules,
               cacheDirectory: folder,
+              supportDirectory: folder,
             ),
           ),
         ],
@@ -342,7 +343,7 @@ void main() {
         truncatedGeoFile,
         content: served,
       );
-      await holdGeoFile(db, defaultGeoipUrl, GeoTagKind.ip, [
+      await holdGeoFile(db, typedGeoipUrl, GeoTagKind.ip, [
         'de',
       ], sha256: digest);
       await home.selectServer((await db.select(db.servers).get()).first.id);

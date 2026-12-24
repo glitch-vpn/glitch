@@ -47,6 +47,7 @@ const _storeFailures = <StoreFailure>[
   StoreKeyUnavailable(),
   StoreUnreadable(),
   StoreUnwritable(),
+  StoreFull(),
 ];
 
 const _geoStoringFailures = <GeoStoringFailure>[

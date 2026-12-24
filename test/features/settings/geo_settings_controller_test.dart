@@ -66,6 +66,7 @@ class _FakePipeline implements GeoPipeline {
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,
+    DownloadPermission? mayBegin,
   }) async {
     calls++;
     asked.add(url);
@@ -115,10 +116,7 @@ class _FakePipeline implements GeoPipeline {
   }) => throw UnimplementedError();
 
   @override
-  Future<void> pruneUnreferencedSources(Set<String> urlsInUse) async =>
-      pruned.add(urlsInUse);
-
-  final List<Set<String>> pruned = [];
+  Future<void> pruneUnreferencedSources() async {}
 }
 
 void main() {
@@ -137,7 +135,8 @@ void main() {
     await geo.recordFetch(source.id, sha256: 'sha', bytes: 1, at: at);
   }
 
-  test('a source with no fetch reports its default url and no time', () async {
+  test('a group that names no address has the file the app carries, dated by '
+      'the day of its release wherever it is read', () async {
     final container = makeContainer(db);
 
     final state = await container.read(
@@ -148,10 +147,30 @@ void main() {
       ).future,
     );
 
-    expect(state.geoip.url, defaultGeoipUrl);
-    expect(state.geoip.fetchedAt, isNull);
-    expect(state.geoip.bytes, isNull);
+    expect(state.geoip.url, builtInGeoip.url);
+    expect(state.geoip.fetchedAt, builtInGeoip.released);
+    expect(state.geoip.bytes, builtInGeoip.bytes);
     expect(state.geoip.download.coming, isFalse);
+    expect(state.geoip.dateText, '05.07.2026');
+    expect(state.geosite.dateText, '11.07.2026');
+  });
+
+  test('a newer release fetched has the day of its download, and one older '
+      'than the app carries is not dated', () async {
+    final fetched = DateTime.utc(2026, 12, 24, 12);
+    await recordFetch(builtInGeoip.url, fetched);
+    await recordFetch(builtInGeosite.url, DateTime.utc(2026, 2));
+
+    final state = await makeContainer(db).read(
+      geoSettingsControllerProvider(
+        groupId: 1,
+        geoipUrl: null,
+        geositeUrl: null,
+      ).future,
+    );
+
+    expect(state.geoip.dateText, '24.12.2026');
+    expect(state.geosite.dateText, '11.07.2026');
   });
 
   test('a source cut down to nothing reports the size of the file at its '

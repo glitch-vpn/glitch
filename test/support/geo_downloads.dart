@@ -29,6 +29,18 @@ import 'package:glitch/data/repositories/rule_repository.dart';
 import 'fixtures.dart' show routingRule, ruleGroupWithRules;
 import 'results.dart';
 
+/// Addresses the user typed, for a suite that lands or fails a download: the
+/// files the app carries are never downloaded.
+const typedGeoipUrl = 'https://files.example.com/geoip.dat';
+const typedGeositeUrl = 'https://files.example.com/geosite.dat';
+
+Future<void> typeGeoAddresses(RuleRepository rules) async => valueOf(
+  await rules.setUserGeoUrls(
+    geoipUrl: typedGeoipUrl,
+    geositeUrl: typedGeositeUrl,
+  ),
+);
+
 /// What the rules of [groups] say of their files, each file as [downloads] has
 /// it, with no stream that outlives the tree.
 Override geoFileWaitsOverride(
@@ -100,7 +112,6 @@ Future<String> holdGeoBlob(
   final scratch = await blobs.createScratch();
   await scratch.writeAsBytes(bytes);
   await blobs.adopt(scratch, digest);
-  blobs.release(digest);
   return digest;
 }
 
@@ -194,6 +205,7 @@ class HeldGeoDownloads implements GeoPipeline {
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,
+    DownloadPermission? mayBegin,
   }) async {
     asked.add(url);
     downloads.progress(url, const GeoTransfer(received: 1, total: 4));
@@ -254,5 +266,5 @@ class SessionGeoDownloads extends HeldGeoDownloads {
   }) async {}
 
   @override
-  Future<void> pruneUnreferencedSources(Set<String> urlsInUse) async {}
+  Future<void> pruneUnreferencedSources() async {}
 }
