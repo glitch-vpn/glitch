@@ -14,6 +14,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
@@ -250,6 +251,46 @@ void main() {
       expect(opened.active.handedOver, [serverId]);
       expect(opened.active.proxy?.port, 10900);
     });
+
+    for (final leftOver in [false, true]) {
+      test(
+        'is known when the core had nothing to replay between its record and '
+        'its start${leftOver ? ', over the record of a killed one' : ''}',
+        () async {
+          final settings = SettingsRepository(db);
+          final selection = SelectedServer(serverId);
+          Future<void> record() =>
+              settings.setConnectedServerIds([serverId], selection: selection);
+          final replay = Completer<void>();
+          await (leftOver ? settings.setConnectedServerIds([-1]) : record());
+          final opened = _Isolate(db, replay: replay);
+          await pumpEventQueue();
+          if (leftOver) await record();
+          replay.complete();
+          await opened.active.restored;
+          expect(opened.active.handedOver, isNull);
+          await opened.active.recorded;
+          expect(await storedSession(), isNull);
+
+          opened.vpn
+            ..reportedSessionKind = VpnSessionKind.tunnel
+            ..emit(VpnStatus.connecting);
+          opened.vpn.emit(VpnStatus.connected);
+          await pumpEventQueue();
+
+          expect(opened.active.handedOver, [serverId]);
+          expect(opened.active.selection, selection);
+          await opened.active.recorded;
+          expect((await storedSession())?.serverIds, [serverId]);
+
+          opened.vpn.emit(VpnStatus.disconnected);
+          await pumpEventQueue();
+          opened.vpn.emit(VpnStatus.connecting);
+          await pumpEventQueue();
+          expect(opened.active.handedOver, isNull);
+        },
+      );
+    }
 
     test('has the login its isolate stored after the core began to '
         'connect', () async {
