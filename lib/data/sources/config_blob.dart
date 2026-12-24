@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'amnezia_vpn_key.dart';
 import 'clash_document.dart';
 import 'link_parser.dart';
 import 'parse_failure.dart';
@@ -26,7 +25,7 @@ BlobParseResult parseConfigBlob(String blob, {String? wireguardConfigName}) {
 
   final servers = <ParsedServer>[];
   final failures = <ParseFailure>[];
-  final exportBudget = AmneziaExportBudget();
+  final exportBudget = ImportExpansionBudget();
 
   final entries =
       wireguardConfigName != null && isRawWireguardConfig(blob)

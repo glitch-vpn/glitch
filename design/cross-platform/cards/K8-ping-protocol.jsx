@@ -1,7 +1,7 @@
 // Area: servers | K8 · Ping and protocol: the protocol's colour by transport family, the protocol line, the mark of a server that
 // sends in the clear and of one whose certificate is not checked. Its rules: K8-ping-protocol.rules.md.
 
-// Colour by transport family: TLS-based blue, QUIC-based green, WireGuard-based yellow; shadowsocks and
+// Colour by transport family: TLS-based blue, QUIC-based green, WireGuard-based yellow; ss, ssr, mieru and
 // the plain proxies (socks, http), which have no family of their own, strong-muted. An https proxy is a
 // proxy over TLS: it reads `https` and takes the TLS blue. The keys are the words the line prints.
 const PROTOCOL_COLOR = {
@@ -10,11 +10,14 @@ const PROTOCOL_COLOR = {
   trojan: 'var(--accent-blue-fg)',
   anytls: 'var(--accent-blue-fg)',
   https: 'var(--accent-blue-fg)',
+  hysteria: 'var(--accent-green-fg)',
   hysteria2: 'var(--accent-green-fg)',
   tuic: 'var(--accent-green-fg)',
   wg: 'var(--warning-fg)',
   awg: 'var(--warning-fg)',
   ss: 'var(--strong-muted)',
+  ssr: 'var(--strong-muted)',
+  mieru: 'var(--strong-muted)',
   socks: 'var(--strong-muted)',
   http: 'var(--strong-muted)',
 };
@@ -44,7 +47,7 @@ const UnencryptedMark = ({ compact }) => <ServerMark mark={UNENCRYPTED} compact=
 // K8 — `protocol security transport` in code-s: the protocol and its security in the protocol's colour, one
 // space between the words, the transport in muted-fg; security and transport are optional. `security` (proposal
 // B-0675) is the link's TLS layer where the link chooses one — `reality` or `tls` for vless, vmess and trojan — and is
-// absent where the protocol fixes it (hysteria2, tuic, anytls, https) or has none (wg, awg, ss, socks, http, a vless
+// absent where the protocol fixes it (hysteria, hysteria2, tuic, anytls, https) or has none (wg, awg, ss, ssr, mieru, socks, http, a vless
 // or vmess link without TLS). The line is never cut: the rows that carry it give it the room (K11's and K33's ping on
 // the name's line, TwoLinesPingAbove; the advanced table's Protocol column of 160), and the transport's ellipsis is
 // only a guard for a surface narrower than the ones measured on the card.
@@ -154,8 +157,10 @@ function SecuritySpecimens() {
                 specRow('vmess · no TLS', <ProtocolLine transport="vmess" network="ws" />),
                 specRow('vless · no TLS, with encryption', <ProtocolLine transport="vless" network="xhttp" />),
                 specRow('vless · no TLS and no encryption', <ProtocolLine transport="vless" network="tcp" unencrypted />),
+                specRow('hysteria', <ProtocolLine transport="hysteria" network="udp" />),
+                specRow('mieru', <ProtocolLine transport="mieru" network="tcp" />),
                 specRow('hysteria2, tuic, anytls, https', <ProtocolLine transport="hysteria2" />),
-                specRow('wg, awg, ss', <ProtocolLine transport="awg" />),
+                specRow('wg, awg, ss, ssr', <ProtocolLine transport="awg" />),
               ]}
             />
           </Stage>
@@ -282,11 +287,14 @@ XP.specs.K8 = () => (
             specRow('vmess', <ProtocolLine transport="vmess" network="ws" />),
             specRow('trojan', <ProtocolLine transport="trojan" network="tcp" />),
             specRow('anytls', <ProtocolLine transport="anytls" network="tcp" />),
+            specRow('hysteria', <ProtocolLine transport="hysteria" network="udp" />),
             specRow('hysteria2', <ProtocolLine transport="hysteria2" />),
             specRow('tuic', <ProtocolLine transport="tuic" />),
             specRow('wg', <ProtocolLine transport="wg" />),
             specRow('awg', <ProtocolLine transport="awg" />),
             specRow('ss', <ProtocolLine transport="ss" />),
+            specRow('ssr', <ProtocolLine transport="ssr" />),
+            specRow('mieru', <ProtocolLine transport="mieru" network="tcp" />),
             specRow('socks', <ProtocolLine transport="socks" unencrypted />),
             specRow('http', <ProtocolLine transport="http" unencrypted />),
             specRow('https', <ProtocolLine transport="https" />),

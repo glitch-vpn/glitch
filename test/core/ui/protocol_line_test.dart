@@ -62,7 +62,11 @@ void main() {
   });
 
   testWidgets('colours a protocol by its transport family', (tester) async {
-    await pumpScreen(tester, const SizedBox());
+    await pumpScreen(
+      tester,
+      const SizedBox(),
+      variant: goldenVariants['light']!,
+    );
     final colors = tester.element(find.byType(SizedBox).first).tokens.colors;
 
     for (final protocol in [
@@ -71,22 +75,48 @@ void main() {
       ServerProtocol.trojan,
       ServerProtocol.anytls,
     ]) {
-      expect(protocolAccent(colors, protocol), colors.accentBlue);
+      expect(protocolAccent(colors, protocol), colors.accentBlueFg);
     }
-    for (final protocol in [ServerProtocol.hysteria2, ServerProtocol.tuic]) {
-      expect(protocolAccent(colors, protocol), colors.accentGreen);
+    for (final protocol in [
+      ServerProtocol.hysteria,
+      ServerProtocol.hysteria2,
+      ServerProtocol.tuic,
+    ]) {
+      expect(protocolAccent(colors, protocol), colors.accentGreenFg);
     }
     for (final protocol in [
       ServerProtocol.wireguard,
       ServerProtocol.amneziaWg,
     ]) {
-      expect(protocolAccent(colors, protocol), colors.accentYellow);
+      expect(protocolAccent(colors, protocol), colors.warningFg);
     }
-    expect(
-      protocolAccent(colors, ServerProtocol.shadowsocks),
-      colors.strongMuted,
-    );
+    for (final protocol in [
+      ServerProtocol.shadowsocks,
+      ServerProtocol.shadowsocksR,
+      ServerProtocol.mieru,
+    ]) {
+      expect(protocolAccent(colors, protocol), colors.strongMuted);
+    }
   });
+
+  testWidgets(
+    'K8 shows the transport for Hysteria and mieru and the short label for ShadowsocksR',
+    (tester) async {
+      await pumpScreen(
+        tester,
+        const Column(
+          children: [
+            ProtocolLine(protocol: ServerProtocol.hysteria, transport: 'udp'),
+            ProtocolLine(protocol: ServerProtocol.mieru, transport: 'tcp'),
+            ProtocolLine(protocol: ServerProtocol.shadowsocksR),
+          ],
+        ),
+      );
+      for (final line in ['hysteria udp', 'mieru tcp', 'ssr']) {
+        expect(find.text(line, findRichText: true), findsOneWidget);
+      }
+    },
+  );
 
   group('the unverified certificate mark', () {
     const link = 'hysteria2://p@h:443?insecure=1';

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/repositories/proxy_settings.dart'
     show ProxyCredentials;
 import 'package:glitch/data/vpn/record_redaction.dart';
+import 'package:glitch/data/vpn/server_names.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
@@ -57,6 +58,28 @@ VpnConnEvent _connection({
 );
 
 void main() {
+  test('a stored mieru profile masks every endpoint in shared logs', () {
+    final names =
+        ServerHostsAndPaths()..add(
+          host: 'one.example.com',
+          rawLink:
+              'mieru://CkQKA09uZRILCgVhbGljZRICcHcaFxIPb25lLmV4YW1wbGUuY29tGgQINRACGhcSD3R3by5leGFtcGxlLmNvbRoECDUQAhIDT25lIAU=',
+        );
+    final redactor = RecordRedactor(
+      serverHosts: names.hosts,
+      subscriptionHosts: {},
+      proxyNames: {},
+      poolProxyNames: {},
+    );
+    final text =
+        redactor
+            .log(_line('dial one.example.com:53 then two.example.com:53'))
+            .message
+            .value;
+    expect(text, isNot(contains('example.com')));
+    expect(text, contains('then'));
+  });
+
   group('report log lines', () {
     const keep = {'check.example.net', 'node9.vpn-example.net'};
     String reported(String raw, {String component = 'core'}) =>
@@ -220,6 +243,11 @@ void main() {
         'vmess://eyJhZGQiOiJ4In0=',
         'trojan://pw@h.example.com:443',
         'hysteria2://pw@h.example.com:443',
+        'hy2://pw@h.example.com:443,8000-8010?mport=9000#private',
+        'hysteria://h.example.com:443?auth=private',
+        'mieru://shortopaque#private',
+        'mierus://alice:pw@h.example.com?profile=private&port=443&protocol=TCP',
+        'masque://token@h.example.com:443',
         'tuic://u:p@h.example.com:443',
         'anytls://pw@h.example.com:443',
         'awg://abc',

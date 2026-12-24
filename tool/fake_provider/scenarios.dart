@@ -331,6 +331,9 @@ class FakeServerFixtures {
       'https://fakeuser:$httpPassword@192.0.2.21:8443'
           '?sni=proxy.example.invalid'
           '#${Uri.encodeComponent('\u{1F1EB}\u{1F1EE} Helsinki 11')}',
+      'mierus://fakeuser:${_secret(random)}@192.0.2.22'
+          '?profile=${Uri.encodeQueryComponent('\u{1F1F3}\u{1F1F1} Amsterdam 12')}'
+          '&port=443&protocol=TCP',
     ];
   }
 
