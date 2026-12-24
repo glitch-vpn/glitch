@@ -168,15 +168,18 @@ void main() {
       expect(_note(), isNull);
     });
 
-    test('ignores an end that has already gone by', () {
+    test('says an end that has gone by lapsed, whatever refill is ahead', () {
       expect(
         _note(expiresAt: DateTime(2026, 7, 31, 23, 59), resetsAt: _refill),
-        _onDate('12.08', DeadlineKind.refill, DeadlineTone.calm),
+        isA<DeadlineLapsed>(),
       );
     });
 
-    test('draws nothing for an end that has gone by and no refill', () {
-      expect(_note(expiresAt: DateTime(2026, 7, 31, 23, 59)), isNull);
+    test('says an unmetered plan past its end lapsed', () {
+      expect(
+        _note(expiresAt: DateTime(2026, 7, 31, 23, 59), usage: _unmetered),
+        isA<DeadlineLapsed>(),
+      );
     });
   });
 
@@ -269,6 +272,13 @@ void main() {
       expect(
         _bar(resetsAt: _refill, usage: _spent),
         _onDate('12.08.2026 22:30', DeadlineKind.refill, DeadlineTone.warning),
+      );
+    });
+
+    test('says an end that has gone by lapsed, whatever refill is ahead', () {
+      expect(
+        _bar(expiresAt: DateTime(2026, 7, 31, 23, 59), resetsAt: _refill),
+        isA<DeadlineLapsed>(),
       );
     });
 
