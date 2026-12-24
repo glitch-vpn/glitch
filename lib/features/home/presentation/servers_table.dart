@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -39,6 +40,8 @@ import '../../../core/ui/inline_name_field.dart';
 import '../../../core/ui/server_row_actions.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/utils/timestamp_format.dart';
+import '../../../core/time/clock.dart';
+import '../../../data/connect_cause.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/table_column_widths.dart';
 import '../../../data/db/app_database.dart';
@@ -47,9 +50,11 @@ import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
 import 'connect_press.dart';
 import '../application/live_node.dart';
+import '../application/no_servers_step.dart';
 import '../application/provider_geo_files.dart';
 import '../../../data/server_choice.dart';
 import 'add_config_panel.dart';
@@ -61,6 +66,8 @@ import 'edit_config_panel.dart';
 import 'ping_all_button.dart';
 import 'server_actions.dart';
 import 'send_to_tv_from_options.dart';
+import 'no_servers_notice.dart';
+import 'paste_subscription_link.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
 import 'share_server.dart';
 import 'subscription_details_body.dart';
@@ -219,6 +226,10 @@ class _ServersTableState extends ConsumerState<ServersTable>
     required List<SavedServer> servers,
     required bool selectedAll,
     required Map<int, SubscriptionWithProvider> subscriptions,
+    required List<ServerGroup> groups,
+
+    /// The subscription whose reason stands whole under the lines.
+    required ServerGroup? noticed,
   }) {
     final showAuto = !searching && servers.length > 1;
     final stamp = <Object?>[
@@ -233,7 +244,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
       metrics.density,
       heldServerOrder,
       _favouriteRows,
-      ..._shownGroups,
+      noticed?.key,
+      ...groups,
     ];
     final kept = _keptLines;
     final previous = _lineStamp;
@@ -261,7 +273,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
         }),
       );
     }
-    for (final group in _shownGroups) {
+    for (final group in groups) {
       final members =
           group.key == GroupKey.favourites
               ? _favouriteRows ?? group.members
@@ -271,7 +283,8 @@ class _ServersTableState extends ConsumerState<ServersTable>
       final ranked =
           folded ? const <GroupMember>[] : _rankedOf(group.key, members);
       final provider = group.provider;
-      final headerLast = ranked.isEmpty;
+      final empty = isEmptySubscription(group);
+      final headerLast = ranked.isEmpty && (folded || !empty);
       final headerExtent =
           metrics.listRow + (headerLast ? metrics.spacingXs : 0);
       lines.add(
@@ -306,6 +319,15 @@ class _ServersTableState extends ConsumerState<ServersTable>
           );
         }),
       );
+      if (empty && !folded && group.key != noticed?.key) {
+        lines.add(
+          _BodyLine(
+            ValueKey(('why', group.key)),
+            rowExtent + metrics.spacingXs,
+            (context) => _WhyEmptyLine(providerId: provider!.id),
+          ),
+        );
+      }
       for (var index = 0; index < ranked.length; index++) {
         final member = ranked[index];
         final last = index == ranked.length - 1;
@@ -400,15 +422,25 @@ class _ServersTableState extends ConsumerState<ServersTable>
     _keepShown(groups, words);
     final servers = _servers;
     final serverCount = servers.length;
+    final noticed = emptySubscriptionOfHome(groups);
     final lines =
-        serverCount == 0
+        serverCount == 0 && noticed == null
             ? const <_BodyLine>[]
             : _bodyLines(
               metrics: metrics,
-              searching: searching,
+              searching: searching && noticed == null,
               servers: servers,
               selectedAll: selectedAll,
               subscriptions: subscriptions,
+              // There is nothing for a search to leave out.
+              groups:
+                  noticed == null
+                      ? _shownGroups
+                      : [
+                        for (final group in groups)
+                          if (isEmptySubscription(group)) group,
+                      ],
+              noticed: noticed,
             );
 
     // The search and the body take explicit places: by position alone, rows
@@ -453,7 +485,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
             child: FocusTraversalOrder(
               order: const NumericFocusOrder(1),
               child:
-                  serverCount == 0
+                  lines.isEmpty && serverCount == 0
                       ? Center(
                         child: EmptyState(
                           title: translations.home.empty.title,
@@ -481,6 +513,18 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                         lines[index].build(context),
                               ),
                             ),
+                            if (noticed?.provider case final provider?)
+                              SliverFillRemaining(
+                                hasScrollBody: false,
+                                child: Padding(
+                                  padding: EdgeInsets.all(metrics.spacingMd),
+                                  child: Center(
+                                    child: NoServersNotice(
+                                      providerId: provider.id,
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -586,18 +630,29 @@ class _GroupTable extends ConsumerWidget {
       ),
     );
     final refreshingId = provider?.id;
-    final refreshing = ref.watch(
-      homeControllerProvider.select(
-        (home) =>
-            refreshingId != null && home.refreshing.contains(refreshingId),
-      ),
-    );
+    final emptySubscription =
+        provider != null && isEmptySubscription(group)
+            ? watchEmptySubscription(ref, provider.id)
+            : null;
+    final bool refreshing =
+        emptySubscription?.fetching ??
+        ref.watch(
+          homeControllerProvider.select<bool>(
+            (home) =>
+                refreshingId != null && home.refreshing.contains(refreshingId),
+          ),
+        );
 
     final head = GlitchFocusGroup(
       child: _GroupHeader(
         name: name,
-        count: translations.serverSelection.serverCount(n: members.length),
-        geoFiles: switch (provider == null
+        count:
+            emptySubscription?.triedText(
+              translations,
+              ref.watch(currentMomentProvider),
+            ) ??
+            translations.serverSelection.serverCount(n: members.length),
+        geoFiles: switch (provider == null || emptySubscription != null
             ? null
             : ref.watch(providerGeoFilesProvider(provider.id))) {
           null => null,
@@ -630,7 +685,12 @@ class _GroupTable extends ConsumerWidget {
         refreshing: refreshing,
         onRefresh:
             provider != null && group.kind.hasSubscription
-                ? () => refreshProvider(context, ref, provider.id)
+                ? () => refreshProvider(
+                  context,
+                  ref,
+                  provider.id,
+                  toastsFetchFailure: emptySubscription == null,
+                )
                 : null,
         menuItems:
             provider == null
@@ -661,6 +721,76 @@ class _GroupTable extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: context.tokens.metrics.spacingXs),
       child: head,
+    );
+  }
+}
+
+/// Why a subscription has no servers, on one line of the table under its group
+/// while other groups have some. Refresh and the provider's pages are among the
+/// group's own actions; a refused link is replaced from here.
+class _WhyEmptyLine extends ConsumerWidget {
+  const _WhyEmptyLine({required this.providerId});
+
+  final int providerId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = watchEmptySubscription(ref, providerId);
+    // The details beside the table say that there is no internet.
+    if (status == null ||
+        status.saysOffline && ref.watch(connectCauseProvider) is NoNetwork) {
+      return const SizedBox.shrink();
+    }
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final words = noServersNoticeWords(context.t, ref, status);
+    final said = status.noServers?.providerText ?? words.detail;
+    final refused = switch (status.noServers) {
+      final noServers? when !status.loading =>
+        noServersStepFor(noServers.reason, status.subscription)
+            is PasteAnotherLink,
+      _ => false,
+    };
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: _GroupHeader.chevronBox * metrics.scale + metrics.spacingSm,
+        bottom: metrics.spacingXs,
+      ),
+      child: Row(
+        spacing: metrics.spacingSm,
+        children: [
+          Text(
+            words.title,
+            maxLines: 1,
+            style: tokens.typography.bodyS.copyWith(color: tokens.colors.fg),
+          ),
+          if (said != null && !status.loading)
+            Flexible(
+              child: Tooltip(
+                message: said,
+                excludeFromSemantics: true,
+                child: Text(
+                  said,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.bodyS.copyWith(
+                    color: tokens.colors.mutedFg,
+                  ),
+                ),
+              ),
+            ),
+          if (refused)
+            GlitchButton.secondary(
+              label: context.t.subscription.pasteLink,
+              size: GlitchButtonSize.compact,
+              onPressed:
+                  () => unawaited(
+                    pasteSubscriptionLink(context, ref, providerId),
+                  ),
+            ),
+        ],
+      ),
     );
   }
 }

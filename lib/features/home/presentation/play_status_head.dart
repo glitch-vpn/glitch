@@ -45,19 +45,26 @@ import 'home_status_line.dart';
 /// stands after the status, and goes under it where the two do not fit (LS17).
 /// With no servers the desktop draws the status and that line alone (LS19).
 class PlayStatusHead extends ConsumerWidget {
-  const PlayStatusHead({this.padding, super.key})
-    : play = null,
-      _desktop = false,
-      _hasServer = true;
+  const PlayStatusHead({
+    this.padding,
+    this.offlineSaidOnPage = false,
+    super.key,
+  }) : play = null,
+       _desktop = false,
+       _hasServer = true;
 
-  const PlayStatusHead.desktop({required Widget this.play, super.key})
-    : padding = EdgeInsets.zero,
-      _desktop = true,
-      _hasServer = true;
+  const PlayStatusHead.desktop({
+    required Widget this.play,
+    this.offlineSaidOnPage = false,
+    super.key,
+  }) : padding = EdgeInsets.zero,
+       _desktop = true,
+       _hasServer = true;
 
   /// The desktop's block with no saved server: no Play and no server line.
   const PlayStatusHead.withoutServers({super.key})
     : play = null,
+      offlineSaidOnPage = false,
       padding = EdgeInsets.zero,
       _desktop = true,
       _hasServer = false;
@@ -66,6 +73,9 @@ class PlayStatusHead extends ConsumerWidget {
   final Widget? play;
   final bool _desktop;
   final bool _hasServer;
+
+  /// See [watchHomeCause].
+  final bool offlineSaidOnPage;
 
   /// The block's room, where it is not the phone's.
   final EdgeInsets? padding;
@@ -120,7 +130,14 @@ class PlayStatusHead extends ConsumerWidget {
     final killSwitchHolds =
         watchHomeKillSwitchHolds(ref) && !phase.carriesSession;
     final cause =
-        _hasServer ? watchHomeCause(context, ref, serversOnPage: true) : null;
+        _hasServer
+            ? watchHomeCause(
+              context,
+              ref,
+              serversOnPage: true,
+              offlineSaidOnPage: offlineSaidOnPage,
+            )
+            : null;
     final hasTrafficRoom = ref.watch(statusModeProvider) == ConnectionMode.vpn;
     final words = ProxyStatusWords(
       status: statusLine.status,

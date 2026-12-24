@@ -9,20 +9,38 @@ import '../../i18n/translations.g.dart';
 import '../format/deadline.dart';
 import '../format/subscription_usage.dart';
 import '../format/units.dart';
+import 'no_servers_text.dart';
 
 /// K10's one fact about a provider, in the words and the tone of its rung. The
 /// provider choice of the home and of the diagnostics read it the same way.
 ///
 /// A provider with nothing else to say is its server count; [serversToCheck],
 /// given by the diagnostics where a run checks only a part, adds how many.
+///
+/// Why a subscription has no servers goes before any other fact, unless
+/// [saysWhyEmpty] is false: the page then says it itself.
 ({String text, DeadlineTone tone}) providerFactText(
   Translations translations, {
   required ProviderWithServers group,
   required SubscriptionWithProvider? subscription,
   required DateTime now,
   int? serversToCheck,
+  bool saysWhyEmpty = true,
 }) {
   final labels = translations.serverSelection;
+  final empty = group.servers.isEmpty;
+  if (empty && !saysWhyEmpty) {
+    return (text: labels.serverCount(n: 0), tone: DeadlineTone.calm);
+  }
+  if (subscription?.noServers case final noServers? when empty) {
+    final words = noServersWords(
+      translations,
+      noServers,
+      subscription: subscription,
+      now: now,
+    );
+    return (text: words.title, tone: DeadlineTone.calm);
+  }
 
   return switch (providerFact(
     expiresAt: subscription?.expiresAt,

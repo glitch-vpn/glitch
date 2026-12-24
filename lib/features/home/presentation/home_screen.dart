@@ -33,6 +33,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
+import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 import '../application/live_node.dart';
@@ -41,9 +42,12 @@ import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
 import 'advanced_home.dart';
 import 'connect_press.dart';
+import 'empty_subscription_layout.dart';
+import 'empty_subscription_row.dart';
 import 'home_cause.dart';
 import 'home_connect.dart';
 import 'home_status_line.dart';
+import 'no_servers_notice.dart';
 import 'phone_home_layout.dart';
 import 'server_selection_panel.dart';
 import 'subscription_status_host.dart';
@@ -78,6 +82,15 @@ class HomeScreen extends ConsumerWidget {
     );
     final connect = connectIn(null);
     final hasServers = anyServers(groups.value ?? const []);
+    final empty = emptySubscriptionOfHome(groups.value ?? const []);
+    if (empty != null && !groups.hasError) {
+      return _EmptySubscriptionHome(
+        providerId: empty.provider!.id,
+        oneOfSeveral: groups.requireValue.where(isEmptySubscription).length > 1,
+        connect: connect,
+        animate: animate,
+      );
+    }
     // A stream that fails before its first value leaves the provider loading
     // with the error attached, which `when` reads as loading and never draws.
     final list = switch (groups) {
@@ -325,6 +338,76 @@ String? _location({
   };
 }
 
+/// Home while a subscription is in and no provider has a server: Connect at
+/// rest, why, and the subscription itself in the select button's place.
+class _EmptySubscriptionHome extends ConsumerWidget {
+  const _EmptySubscriptionHome({
+    required this.providerId,
+    required this.oneOfSeveral,
+    required this.connect,
+    required this.animate,
+  });
+
+  final int providerId;
+  final bool oneOfSeveral;
+
+  /// Connect with the connection's state, for a session that still runs or
+  /// failed: the only time the state says what the words do not.
+  final Widget connect;
+  final bool animate;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metrics = context.tokens.metrics;
+    final desktop = context.shellMode.isDesktopScope;
+    final layout = EmptySubscriptionLayout(
+      connect:
+          ref.watch(connectionPhaseProvider) == ConnectionPhase.disconnected
+              ? HomeConnect(
+                phase: ConnectionPhase.disconnected,
+                animate: animate,
+                dimmed: true,
+              )
+              : connect,
+      words: NoServersNotice(providerId: providerId),
+      row: LayoutBuilder(
+        builder:
+            (context, constraints) => Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal:
+                    desktop
+                        ? 0
+                        : PhoneHomeLayout.insetOf(
+                          constraints.maxWidth,
+                          metrics.scale,
+                        ),
+              ),
+              child: _SelectWidth(
+                child: EmptySubscriptionRow(
+                  providerId: providerId,
+                  oneOfSeveral: oneOfSeveral,
+                ),
+              ),
+            ),
+      ),
+      rowUnderWords: desktop,
+    );
+
+    return Padding(
+      padding:
+          desktop
+              ? EdgeInsets.all(metrics.spacingMd)
+              : EdgeInsets.only(
+                top: metrics.spacingXs,
+                bottom:
+                    BottomBarPlayScope.clearanceOf(context) +
+                    PhoneHomeLayout.bottomGap * metrics.scale,
+              ),
+      child: layout,
+    );
+  }
+}
+
 /// The home's own empty state; the servers are chosen in the container the
 /// select-server button opens.
 class _EmptyHome extends ConsumerWidget {
@@ -407,7 +490,6 @@ class _SelectServer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final translations = context.t;
-    final scale = context.tokens.metrics.scale;
     // A balanced session names the provider of its live node.
     final nodeProvider = switch (live) {
       LiveSavedServer(:final provider) when balancer => provider,
@@ -430,34 +512,47 @@ class _SelectServer extends StatelessWidget {
     final shown = liveNode ?? server;
 
     return Center(
-      child: LayoutBuilder(
-        builder:
-            (context, constraints) => ConstrainedBox(
-              // The phone's shell in a wide window holds its column, which the
-              // button fills (TB16).
-              constraints: BoxConstraints(
-                maxWidth:
-                    !mode.isDesktopScope &&
-                            PhoneHomeLayout.fillsColumn(
-                              constraints.maxWidth,
-                              scale,
-                            )
-                        ? double.infinity
-                        : SelectServerButton.maxWidth * scale,
-              ),
-              child: SelectionServerButton(
-                mode: mode,
-                server: shown,
-                balancer: balancer,
-                providerName: providerName,
-                autoPingMilliseconds: bestPingOf(
-                  balancerGroup?.servers ?? pool,
-                ),
-                emptyTitle: translations.connectionInfo.notSelected,
-                onPressed: () => showServerSelection(context, now: now),
-              ),
-            ),
+      child: _SelectWidth(
+        child: SelectionServerButton(
+          mode: mode,
+          server: shown,
+          balancer: balancer,
+          providerName: providerName,
+          autoPingMilliseconds: bestPingOf(balancerGroup?.servers ?? pool),
+          emptyTitle: translations.connectionInfo.notSelected,
+          onPressed: () => showServerSelection(context, now: now),
+        ),
       ),
+    );
+  }
+}
+
+/// The width of what stands in the select button's place.
+class _SelectWidth extends StatelessWidget {
+  const _SelectWidth({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = context.tokens.metrics.scale;
+    return LayoutBuilder(
+      builder:
+          (context, constraints) => ConstrainedBox(
+            // The phone's shell in a wide window holds its column, which the
+            // button fills (TB16).
+            constraints: BoxConstraints(
+              maxWidth:
+                  !context.shellMode.isDesktopScope &&
+                          PhoneHomeLayout.fillsColumn(
+                            constraints.maxWidth,
+                            scale,
+                          )
+                      ? double.infinity
+                      : SelectServerButton.maxWidth * scale,
+            ),
+            child: child,
+          ),
     );
   }
 }

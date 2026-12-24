@@ -22,6 +22,7 @@ import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_choice.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart' show allServers;
 
@@ -259,6 +260,9 @@ List<ShelfTile> shelfTiles(
   final tokens = context.tokens;
   final every = allServers(groups);
   final chosenGroup = _chosenGroup(groups, home);
+  // The page of the only subscription says why it is empty itself.
+  final onlyEmpty =
+      every.isEmpty && groups.where(isEmptySubscription).length == 1;
 
   return [
     if (every.isNotEmpty)
@@ -280,6 +284,7 @@ List<ShelfTile> shelfTiles(
         group.provider == null ? null : subscriptions[group.provider!.id],
         now,
         chosen: group.key == chosenGroup,
+        saysWhyEmpty: !onlyEmpty,
         menuOf: menuOf,
       ),
   ];
@@ -287,12 +292,15 @@ List<ShelfTile> shelfTiles(
 
 /// The tile the choice in force stands in. With no choice yet the default is
 /// about to settle on Auto across every provider, so that is the tile drawn as
-/// open, not the first provider's.
+/// open, not the first provider's. With no server anywhere it is the
+/// subscription Home speaks for.
 Object chosenTileId(
   List<ServerGroup> groups,
   HomeState home,
   List<ShelfTile> tiles,
 ) {
+  final empty = emptySubscriptionOfHome(groups);
+  if (empty != null) return empty.key;
   final every = allServers(groups);
   final firstProvider =
       groups.where((group) => group.provider != null).firstOrNull;
@@ -357,6 +365,7 @@ ShelfTile _groupTile(
   SubscriptionWithProvider? subscription,
   DateTime now, {
   required bool chosen,
+  required bool saysWhyEmpty,
   required List<GlitchMenuItem>? Function(ServerGroup group, String name)
   menuOf,
 }) {
@@ -377,6 +386,7 @@ ShelfTile _groupTile(
       ),
       subscription: subscription,
       now: now,
+      saysWhyEmpty: saysWhyEmpty,
     ),
   };
 
