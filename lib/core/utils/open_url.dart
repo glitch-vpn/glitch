@@ -2,19 +2,34 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Hands [url] to the system browser, and only then. A subscription's support
 /// and site links are provider-supplied, so scheme and host are checked before
 /// the launcher sees it: a `javascript:`, `file:` or `intent:` address never
 /// reaches the platform, an authority-less `http:foo` is dropped for parity with
-/// `isFetchableUrl`, and malformed text is dropped rather than thrown.
-Future<void> openExternalUrl(String url) async {
-  final uri = Uri.tryParse(url.trim());
-  if (uri == null ||
-      uri.host.isEmpty ||
-      (!uri.isScheme('http') && !uri.isScheme('https'))) {
-    return;
+/// `isFetchableUrl`, and malformed text is dropped rather than thrown. Answers
+/// whether a browser took it.
+Future<bool> openExternalUrl(String url) async {
+  final uri = _browsable(url);
+  if (uri == null) return false;
+  try {
+    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } on PlatformException {
+    return false;
   }
-  await launchUrl(uri, mode: LaunchMode.externalApplication);
+}
+
+/// Whether [openExternalUrl] opens [url]; an action over an address it drops
+/// would do nothing.
+bool opensInBrowser(String? url) => url != null && _browsable(url) != null;
+
+Uri? _browsable(String url) {
+  final uri = Uri.tryParse(url.trim());
+  return uri != null &&
+          uri.host.isNotEmpty &&
+          (uri.isScheme('http') || uri.isScheme('https'))
+      ? uri
+      : null;
 }
