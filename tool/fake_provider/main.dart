@@ -68,6 +68,9 @@ Future<void> main(List<String> arguments) async {
                 (place) => stdout.writeln('Harbor 01 was asked for $place'),
           )
           : null;
+  if (liveServer != null) {
+    stdout.writeln('Harbor 01 answers: ${liveServer.page}');
+  }
   final server = await FakeProviderServer.start(
     port: port,
     liveLinks: [if (liveServer != null) liveServer.link],
