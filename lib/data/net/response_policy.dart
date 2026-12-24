@@ -32,7 +32,7 @@ enum TransportFailure { unreachable, dns, tls, timeout }
 
 /// What a successful body carried, as the caller's parse read it. Carrying no
 /// servers is not one case: [empty] and [metadataOnly] are the provider's own
-/// empty list and clear it, [unsupportedOnly] is a list this app cannot read
+/// empty list and clear it, [unreadable] is a list this app cannot read
 /// and leaves it standing, and the two unsigned ones are an answer no provider
 /// signed — no subscription header, no metadata line — so the list stands.
 /// They are apart because a `402` and a `204` treat them differently:
@@ -42,7 +42,7 @@ enum ResponseBody {
   servers,
   empty,
   metadataOnly,
-  unsupportedOnly,
+  unreadable,
   unsignedEmpty,
   unsignedUnreadable,
 }
@@ -161,19 +161,27 @@ const firstFetchLongestWait = Duration(seconds: 5);
 const firstFetchDefaultWait = Duration(seconds: 2);
 
 /// How long the add stepper waits before dialling again, or null when the
-/// failure is not worth another try under the loader. Only a server error and
-/// a `429` are transient in that sense: a timeout already spent its own
-/// budget, and TLS, `404` and the other `4xx` answer the same way again.
-Duration? firstFetchRetryDelay(FetchFailure failure, {Duration? retryAfter}) {
+/// failure is certain: `404`, the other `4xx` and an unexpected status answer
+/// the same way again. A connection that broke or an address that did not answer
+/// is a weak network as often as a closed one. [retries] is how many tries were
+/// repeated already: a timeout spends its own long budget each time, so it is
+/// repeated once.
+Duration? firstFetchRetryDelay(
+  FetchFailure failure, {
+  Duration? retryAfter,
+  int retries = 0,
+}) {
   switch (failure.kind) {
     case FetchFailureKind.serverUnavailable || FetchFailureKind.tooManyRequests:
       if (retryAfter == null) return firstFetchDefaultWait;
       return retryAfter > firstFetchLongestWait ? null : retryAfter;
-    case FetchFailureKind.timeout ||
-        FetchFailureKind.tls ||
-        FetchFailureKind.notFound ||
-        FetchFailureKind.rejected ||
-        FetchFailureKind.other:
+    case FetchFailureKind.timeout:
+      return retries == 0 ? firstFetchDefaultWait : null;
+    case FetchFailureKind.tls:
+      return firstFetchDefaultWait;
+    case FetchFailureKind.other:
+      return failure.status == null ? firstFetchDefaultWait : null;
+    case FetchFailureKind.notFound || FetchFailureKind.rejected:
       return null;
   }
 }
@@ -194,9 +202,8 @@ bool shouldTryFallback({
 
 FetchOutcome _bodyOutcome(ResponseBody body, {required bool paymentRequired}) =>
     switch (body) {
-      ResponseBody.servers || ResponseBody.unsupportedOnly => ApplyBody(
-        paymentRequired: paymentRequired,
-      ),
+      ResponseBody.servers ||
+      ResponseBody.unreadable => ApplyBody(paymentRequired: paymentRequired),
       // A `200` with no server and no word from a provider is a broken deploy,
       // a stranger's host or a network's stub: the list stands and the fetch is
       // retried. A `402` is the provider's own statement, headers or not, so an

@@ -13,6 +13,7 @@ import '../../../core/ui/config_editor/config_editing_controller.dart';
 import '../../../core/ui/external_input_hold.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/net/device_link/link_invitation.dart';
+import '../../../data/net/no_servers.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/config_blob.dart';
@@ -342,8 +343,15 @@ class AddConfigFlow extends ChangeNotifier {
   AddConfigFieldError? get fieldError => _fieldError;
   AddedSubscription? get added => _added;
 
-  /// What the first fetch came to, on step 3.1.
-  FetchFailure? get fetchFailure => _failed?.failure;
+  /// Why the subscription brought no servers, on step 3.1.
+  NoServers? get noServers => _failed?.noServers;
+
+  /// The technical reason of [noServers], on step 3.1.
+  FetchFailure? get fetchFailure => switch (_failed) {
+    null => null,
+    FirstFetchFailed(:final noServers) =>
+      noServers.failure ?? const FetchFailure(FetchFailureKind.other),
+  };
 
   bool get isDisposed => _disposed;
 

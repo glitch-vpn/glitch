@@ -10,6 +10,7 @@ import '../../core/utils/untrusted_input.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../net/address_policy.dart';
+import '../net/no_servers.dart';
 import '../net/subscription_move.dart';
 import 'notice_repository.dart';
 import 'repository_failure.dart';
@@ -29,6 +30,8 @@ class SubscriptionWithProvider {
     required this.subscriptionHost,
     this.subscriptionPort,
     required this.announceEnabled,
+    this.noServers,
+    this.lastTryAt,
     this.lastSuccessAt,
     this.updateIntervalHours,
     this.refreshInterval = RefreshInterval.auto,
@@ -60,6 +63,14 @@ class SubscriptionWithProvider {
 
   /// The user's switch for this provider's announcements.
   final bool announceEnabled;
+
+  /// Why the last try brought no servers, whether or not servers from before
+  /// still stand. Null when it brought some, and until the first try since the
+  /// app started has answered, which the app makes as it opens.
+  final NoServers? noServers;
+
+  /// When the last try ended, whatever it came to.
+  final DateTime? lastTryAt;
   final DateTime? lastSuccessAt;
   final int? updateIntervalHours;
 
@@ -81,6 +92,13 @@ class SubscriptionRepository {
 
   final AppDatabase _db;
   final NoticeRepository _notices;
+
+  /// What each provider's last try came to, where it brought no servers. Held
+  /// for the process alone: what kept a try from landing before a restart says
+  /// nothing about the network the app wakes up on, and the app tries again as
+  /// it opens. Every change comes with a write of the row it belongs to, which
+  /// is what carries it to [watchAll].
+  final Map<int, NoServers> _noServers = {};
 
   Stream<List<SubscriptionWithProvider>> watchAll() =>
       _joined().watch().map(_rows).reportingReadFailures();
@@ -112,6 +130,29 @@ class SubscriptionRepository {
 
   Future<Subscription?> read(int providerId) =>
       guardedRead(() => _find(providerId));
+
+  /// Why the last try of [providerId] brought no servers; see
+  /// [SubscriptionWithProvider.noServers].
+  NoServers? noServersOf(int providerId) => _noServers[providerId];
+
+  /// Keeps why [providerId] has no servers when no try writes it: the row is as
+  /// it was, and [watchAll] is told all the same.
+  void noteNoServers(int providerId, NoServers noServers) {
+    _setNoServers(providerId, noServers);
+    _db.markTablesUpdated([_db.subscriptions]);
+  }
+
+  /// The subscriptions that hold no server. A row that only waits for the
+  /// session to end before it goes is none.
+  Future<List<Subscription>> withoutServers() => guardedRead(() {
+    final servers = _db.servers;
+    final held =
+        _db.selectOnly(servers)
+          ..addColumns([servers.providerId])
+          ..where(servers.pendingRemoval.equals(false));
+    return (_db.select(_db.subscriptions)
+      ..where((s) => s.providerId.isNotInQuery(held))).get();
+  });
 
   /// What the fetcher dials. Kept off [watchAll] and asked for one group at a
   /// time, so the address reaches nothing that only means to draw a card.
@@ -188,11 +229,13 @@ class SubscriptionRepository {
     bool hideTraffic = false,
     String? announce,
     bool paymentRequired = false,
+    NoServers? noServers,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       final existing = await _find(providerId);
       if (existing == null) return Err(ProviderMissing(providerId));
 
+      _setNoServers(providerId, noServers);
       await _update(
         providerId,
         SubscriptionsCompanion(
@@ -252,13 +295,17 @@ class SubscriptionRepository {
   /// [statusCode] and [responseText] are what the host answered, when it
   /// answered. A definitive refusal, a 4xx other than 402, 408 and 429, notes
   /// `updateRefused` with them; a network error, a 5xx and the two temporary
-  /// 4xx note nothing. 402 is the subscription's own end.
+  /// 4xx note nothing. 402 is the subscription's own end. A refusal may name
+  /// where to turn, so [supportUrl] and [webPageUrl] are kept when it does.
   Future<Result<void, RepositoryFailure>> applyFailure(
     int providerId, {
     required DateTime at,
     required SubscriptionState state,
     int? statusCode,
     String? responseText,
+    String? supportUrl,
+    String? webPageUrl,
+    NoServers? noServers,
   }) {
     assert(state != SubscriptionState.ok, 'a failed fetch is not an ok state');
 
@@ -267,9 +314,17 @@ class SubscriptionRepository {
         final row = await _find(providerId);
         if (row == null) return Err(ProviderMissing(providerId));
 
+        _setNoServers(providerId, noServers);
+        final support = _openableUrl(supportUrl);
+        final webPage = _openableUrl(webPageUrl);
         await _update(
           providerId,
-          SubscriptionsCompanion(state: Value(state), lastFetchAt: Value(at)),
+          SubscriptionsCompanion(
+            state: Value(state),
+            lastFetchAt: Value(at),
+            supportUrl: support == null ? const Value.absent() : Value(support),
+            webPageUrl: webPage == null ? const Value.absent() : Value(webPage),
+          ),
         );
         if (statusCode != null && isDefinitiveRefusal(statusCode)) {
           await _notices.recordUpdateRefused(
@@ -294,15 +349,18 @@ class SubscriptionRepository {
   /// A `304 Not Modified`: the list stands and only the "updated" time moves.
   /// It cannot go through [applySuccess], which writes every metadata field as
   /// it arrives and would wipe the title and URLs a 304 carries none of.
+  /// [noServers] is set when there was no list to stand.
   Future<Result<void, RepositoryFailure>> touchFetched(
     int providerId,
-    DateTime at,
-  ) => guardedWrite(
+    DateTime at, {
+    NoServers? noServers,
+  }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       if (await _find(providerId) == null) {
         return Err(ProviderMissing(providerId));
       }
 
+      _setNoServers(providerId, noServers);
       await _update(
         providerId,
         SubscriptionsCompanion(
@@ -378,18 +436,28 @@ class SubscriptionRepository {
         return const Err(SubscriptionUrlInvalid());
       }
 
-      await _update(
-        providerId,
-        SubscriptionsCompanion(
-          url: Value(judged.target),
-          etag: const Value(null),
-          lastModified: const Value(null),
-          fallbackUrl: const Value(null),
-          autoroutingUrl: const Value(null),
-        ),
-      );
+      await _setAddress(providerId, judged.target);
       return const Ok(null);
     }),
+  );
+
+  void _setNoServers(int providerId, NoServers? noServers) {
+    if (noServers == null) {
+      _noServers.remove(providerId);
+    } else {
+      _noServers[providerId] = noServers;
+    }
+  }
+
+  Future<void> _setAddress(int providerId, String address) => _update(
+    providerId,
+    SubscriptionsCompanion(
+      url: Value(address),
+      etag: const Value(null),
+      lastModified: const Value(null),
+      fallbackUrl: const Value(null),
+      autoroutingUrl: const Value(null),
+    ),
   );
 
   JoinedSelectStatement<HasResultSet, dynamic> _joined() =>
@@ -422,6 +490,8 @@ class SubscriptionRepository {
       subscriptionPort:
           address != null && address.hasPort ? address.port : null,
       announceEnabled: row.announceEnabled,
+      noServers: _noServers[row.providerId],
+      lastTryAt: row.lastFetchAt,
       lastSuccessAt: row.lastSuccessAt,
       updateIntervalHours: row.updateIntervalHours,
       refreshInterval: RefreshInterval.ofHours(row.refreshIntervalHours),

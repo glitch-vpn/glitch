@@ -16,7 +16,7 @@ import '../data/live_session.dart';
 import '../core/ui/connection_status.dart';
 import '../core/ui/select_server_button.dart';
 import '../core/result.dart';
-import '../data/net/response_policy.dart';
+import '../data/net/no_servers.dart';
 import '../features/home/application/add_config_flow.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/add_config_stepper.dart';
@@ -108,7 +108,7 @@ class _GalleryAddStepperState extends State<GalleryAddStepper> {
   late final AddConfigFlow _flow = AddConfigFlow(
     addSubscription:
         (_, {onCreated, cancelled}) async =>
-            const Ok(FirstFetchFailed(0, FetchFailure(FetchFailureKind.other))),
+            const Ok(FirstFetchFailed(0, NoServers(NoServersReason.empty))),
     deleteSubscription: (_) async => const Ok(null),
     addConfigs:
         (_, {wireguardConfigName}) async => const AddConfigOutcome(

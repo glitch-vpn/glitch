@@ -506,6 +506,7 @@ rules:
         expect(
           refreshDue(
             row,
+            hasServers: row.lastSuccessAt != null,
             fetched.add(defaultRefreshInterval - const Duration(minutes: 1)),
             fallbackInterval: defaultRefreshInterval,
           ),
@@ -515,6 +516,7 @@ rules:
         expect(
           refreshDue(
             row,
+            hasServers: row.lastSuccessAt != null,
             fetched.add(defaultRefreshInterval),
             fallbackInterval: defaultRefreshInterval,
           ),
@@ -539,6 +541,7 @@ rules:
         expect(
           refreshDue(
             row,
+            hasServers: row.lastSuccessAt != null,
             fetched.add(const Duration(hours: 2)),
             fallbackInterval: defaultRefreshInterval,
           ),
@@ -547,6 +550,7 @@ rules:
         expect(
           refreshDue(
             row,
+            hasServers: row.lastSuccessAt != null,
             fetched.add(const Duration(hours: 3)),
             fallbackInterval: defaultRefreshInterval,
           ),

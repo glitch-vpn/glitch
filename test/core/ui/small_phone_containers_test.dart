@@ -28,6 +28,7 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/device_link/link_failure.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/sources/import_link.dart';
@@ -115,7 +116,13 @@ Future<void> _openAddConfig(
     const Ok(
       FirstFetchFailed(
         1,
-        FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+        NoServers(
+          NoServersReason.providerDown,
+          failure: FetchFailure(
+            FetchFailureKind.serverUnavailable,
+            status: 503,
+          ),
+        ),
       ),
     ),
   );

@@ -21,6 +21,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/check_addresses.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/sources/import_link.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/vpn/diagnostics.dart';
 import 'package:glitch/features/diagnostics/application/report_files.dart';
@@ -302,7 +303,13 @@ Future<void> _addConfig(WidgetTester tester, _Run run) async {
     const Ok(
       FirstFetchFailed(
         1,
-        FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+        NoServers(
+          NoServersReason.providerDown,
+          failure: FetchFailure(
+            FetchFailureKind.serverUnavailable,
+            status: 503,
+          ),
+        ),
       ),
     ),
   );

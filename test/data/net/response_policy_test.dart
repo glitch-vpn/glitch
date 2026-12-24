@@ -107,8 +107,8 @@ void main() {
       }
     });
 
-    test('a body whose links are all unsupported keeps the previous list', () {
-      final outcome = _outcome(200, body: ResponseBody.unsupportedOnly);
+    test('a list the app cannot read keeps the previous list', () {
+      final outcome = _outcome(200, body: ResponseBody.unreadable);
 
       expect(outcome, isA<ApplyBody>());
       expect(outcome, isNot(isA<ClearServers>()));

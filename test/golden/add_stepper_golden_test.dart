@@ -19,6 +19,7 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/core/ui/empty_state.dart';
 import 'package:glitch/data/net/device_link/link_failure.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/sources/import_link.dart';
@@ -250,7 +251,13 @@ Future<void> _drive(
       const Ok(
         FirstFetchFailed(
           1,
-          FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+          NoServers(
+            NoServersReason.providerDown,
+            failure: FetchFailure(
+              FetchFailureKind.serverUnavailable,
+              status: 503,
+            ),
+          ),
         ),
       ),
     );

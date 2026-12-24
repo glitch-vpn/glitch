@@ -49,11 +49,13 @@ void refreshLifecycle(Ref ref) {
   }, fireImmediately: true);
   final listener = AppLifecycleListener(
     // Focus returns without a pause or a hide, and the sweep is already
-    // running. The daily check still runs; it skips what is not due.
+    // running. A subscription with no servers is tried again, and the daily
+    // check still runs; it skips what is not due.
     onResume: () {
       foreground = true;
       final trafficAllowed = ref.read(windowsAutomaticTrafficAllowedProvider);
       if (running && trafficAllowed) {
+        unawaited(scheduler.appReturned());
         unawaited(ref.read(appUpdateProvider.notifier).checkDaily());
       } else {
         reconcile(trafficAllowed);

@@ -26,8 +26,10 @@ import 'geo/geo_pipeline.dart';
 import 'geo/geo_transport.dart';
 import 'live_session.dart';
 import 'net/background_download_gate.dart';
+import 'net/device_network.dart';
 import 'net/download_routes.dart';
 import 'net/refresh_scheduler.dart';
+import 'net/retry_holds.dart';
 import 'net/server_relay_routes.dart';
 import 'net/subscription_client.dart';
 import 'net/subscription_move.dart';
@@ -326,6 +328,9 @@ UpdateRoutes updateRoutes(Ref ref) => DownloadRoutes(
 NetworkMeter networkMeter(Ref ref) => PlatformNetworkMeter();
 
 @Riverpod(keepAlive: true)
+DeviceNetwork deviceNetwork(Ref ref) => platformDeviceNetwork();
+
+@Riverpod(keepAlive: true)
 SystemConsents systemConsents(Ref ref) => PlatformSystemConsents();
 
 @Riverpod(keepAlive: true)
@@ -377,8 +382,14 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) {
     nowUtc: () => clock().toUtc(),
     geoFetcher: ref.watch(geoGroupFetcherProvider),
     moveOffers: ref.watch(moveOffersProvider),
+    isOffline: ref.watch(deviceNetworkProvider).isOffline,
   );
 }
+
+/// What each provider's `Retry-After` still holds back, across restarts.
+@Riverpod(keepAlive: true)
+RetryHolds retryHolds(Ref ref) =>
+    RetryHolds(directory: ref.watch(appFoldersProvider).supportDirectory);
 
 /// Provided but not started here: `refreshLifecycle` drives
 /// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground
@@ -391,11 +402,28 @@ RefreshScheduler refreshScheduler(Ref ref) {
     refresher: ref.watch(subscriptionRefresherProvider),
     nowUtc: () => clock().toUtc(),
     geoFetcher: ref.watch(geoGroupFetcherProvider),
+    network: ref.watch(deviceNetworkProvider),
+    holds: ref.watch(retryHoldsProvider),
     windowsAutomaticTrafficAllowed:
         () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
   );
   ref.onDispose(scheduler.stop);
   return scheduler;
+}
+
+/// The subscriptions being fetched now, whoever asked: the person, the
+/// schedule, the network that came back. The app's own try of a subscription
+/// with no servers looks the same as a press on Update.
+@Riverpod(keepAlive: true)
+class FetchingSubscriptions extends _$FetchingSubscriptions {
+  @override
+  Set<int> build() {
+    final trying = ref.watch(refreshSchedulerProvider).trying;
+    void adopt() => state = trying.value;
+    trying.addListener(adopt);
+    ref.onDispose(() => trying.removeListener(adopt));
+    return trying.value;
+  }
 }
 
 @Riverpod(keepAlive: true)

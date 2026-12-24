@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/refresh_lifecycle.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
@@ -55,6 +56,15 @@ void main() {
   // the real async clock, so the scheduler's fetch runs and pumpEventQueue drains
   // it — under testWidgets' fake async pumpEventQueue would never settle.
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  /// Waits until [transport] was asked [count] times: a sweep reads the store
+  /// on real time, which a fixed number of event turns may not cover.
+  Future<void> fetches(FakeSubscriptionTransport transport, int count) async {
+    for (var turn = 0; turn < 200 && transport.calls.length < count; turn++) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    await pumpEventQueue();
+  }
 
   group('the refresh lifecycle', () {
     for (final on in [false, true]) {
@@ -117,8 +127,8 @@ void main() {
             expect(update.checks, 0);
             vpn.emit(VpnStatus.connected);
             await container.pump();
-            await pumpEventQueue();
           }
+          await fetches(transport, 1);
           expect(transport.calls, hasLength(1));
           expect(update.checks, 1);
 
@@ -139,7 +149,7 @@ void main() {
           expect(update.checks, 1);
           vpn.reportBlock(on: false);
           await container.pump();
-          await pumpEventQueue();
+          await fetches(transport, 2);
           expect(transport.calls, hasLength(2));
           expect(update.checks, 2);
         },
@@ -221,6 +231,42 @@ void main() {
         expect(update.checks, 2);
       },
     );
+
+    test('a resume with the sweep running tries a subscription with no servers '
+        'again', () async {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      valueOf(
+        await SubscriptionRepository(
+          db,
+        ).createSubscription('https://panel.example.com/sub'),
+      );
+      final transport = FakeSubscriptionTransport([fetchResponse(404)]);
+      var now = DateTime.utc(2026, 12, 24, 12);
+      final container = makeContainer(
+        db,
+        overrides: [
+          clockProvider.overrideWithValue(() => now),
+          geoGroupFetcherProvider.overrideWithValue(_NoGeoFiles()),
+          subscriptionTransportProvider.overrideWithValue(transport),
+          vpnServiceProvider.overrideWithValue(FakeVpnService()),
+          appUpdateProvider.overrideWith(_RecordingUpdate.new),
+        ],
+      );
+      Future<void> settle() =>
+          Future<void>.delayed(const Duration(milliseconds: 100));
+      container.listen(refreshLifecycleProvider, (_, _) {});
+      await settle();
+      expect(transport.calls, hasLength(1));
+
+      now = now.add(const Duration(seconds: 61));
+      final binding = TestWidgetsFlutterBinding.instance;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle();
+
+      expect(transport.calls, hasLength(2));
+    });
 
     test(
       'a resume leaves the daily check waiting while the switch holds',

@@ -14,6 +14,7 @@ import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/sources/import_link.dart';
@@ -451,7 +452,13 @@ void main() {
         const Ok(
           FirstFetchFailed(
             7,
-            FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+            NoServers(
+              NoServersReason.providerDown,
+              failure: FetchFailure(
+                FetchFailureKind.serverUnavailable,
+                status: 503,
+              ),
+            ),
           ),
         ),
       );
@@ -515,7 +522,10 @@ void main() {
   group('a first fetch that did not land', () {
     const failure = FirstFetchFailed(
       7,
-      FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+      NoServers(
+        NoServersReason.providerDown,
+        failure: FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+      ),
     );
 
     for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {

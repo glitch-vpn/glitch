@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
+import 'package:glitch/data/net/retry_holds.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/net/subscription_refresher.dart';
@@ -154,8 +155,15 @@ class _SettlingRefresher extends SubscriptionRefresher {
   Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
     int providerId, {
     bool background = false,
+    int scheduledTries = 0,
+    RetryHold? held,
   }) async {
-    final result = await super.refresh(providerId, background: background);
+    final result = await super.refresh(
+      providerId,
+      background: background,
+      scheduledTries: scheduledTries,
+      held: held,
+    );
     await _geoFetcher?.idle;
     return result;
   }

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/subscription_move.dart';
@@ -274,20 +275,32 @@ void main() {
       expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
     });
 
-    test('a 200 of malformed links with a subscription header clears the '
-        'list', () async {
-      final id = await create();
-      await configs.addConfigs(oneServerLink, providerId: id);
+    test('a list nobody can read leaves the servers, signed or not, and says '
+        'why to a subscription without any', () async {
+      const signed = {'profile-title': 'Panel'};
+      for (final (status, headers, body) in [
+        (200, signed, 'vless://example.com'),
+        (402, signed, 'vless://example.com'),
+        (200, signed, 'vless://example.com\nssr://a'),
+        (200, const <String, String>{}, 'vless://example.com\nssr://a'),
+      ]) {
+        final id = await create(
+          'https://panel.example.com/$status/${headers.length}/${body.length}',
+        );
+        await configs.addConfigs(oneServerLink, providerId: id);
+        await refresherWith([
+          fetchResponse(status, body: body, headers: headers),
+        ]).refresh(id);
+        expect(await serversOf(id), hasLength(1), reason: '$status $body');
+      }
 
+      final empty = await create('https://panel.example.com/empty');
       await refresherWith([
-        fetchResponse(
-          200,
-          body: 'vless://broken',
-          headers: {'profile-title': 'Ended'},
-        ),
-      ]).refresh(id);
-
-      expect(await serversOf(id), isEmpty);
+        fetchResponse(200, body: 'vless://example.com', headers: signed),
+      ]).refresh(empty);
+      final noServers = subscriptions.noServersOf(empty)!;
+      expect(noServers.reason, NoServersReason.unreadable);
+      expect(noServers.unreadCount, 1);
     });
 
     test('a 200 of malformed links and no subscription header keeps the '
@@ -887,6 +900,101 @@ void main() {
         (await subscriptions.read(id))!.fallbackUrl,
         'http://backup.example.com/sub',
       );
+    });
+
+    test('that cannot be reached leaves the answer of the primary, its '
+        'Retry-After included', () async {
+      for (final status in [429, 503]) {
+        final id = await create('https://panel.example.com/$status');
+        await withFallback(id, 'https://fallback.example.com/sub');
+
+        final outcome = valueOf(
+          await refresherWith([
+            fetchResponse(status, retryAfter: const Duration(hours: 1)),
+            FetchResponse.failed(const TransportFailed(TransportFailure.dns)),
+          ]).refresh(id),
+        );
+
+        final until = now.add(const Duration(hours: 1));
+        expect(transport.calls, hasLength(2));
+        expect(outcome.held, (until: until, status: status));
+        expect(outcome.noServers!.reason, NoServersReason.providerDown);
+        expect(outcome.noServers!.nextTryAt, until);
+      }
+
+      final refused = await create('https://panel.example.com/refused');
+      await withFallback(refused, 'https://fallback.example.com/sub');
+      await refresherWith([
+        fetchResponse(404, body: 'No such user'),
+        FetchResponse.failed(const TransportFailed(TransportFailure.dns)),
+      ]).refresh(refused);
+      final noServers = subscriptions.noServersOf(refused)!;
+      expect(noServers.reason, NoServersReason.refused);
+      expect(noServers.providerText, 'No such user');
+    });
+
+    test('that cannot be reached is asked again after a refusal of the '
+        'primary, which ends nothing alone', () async {
+      for (final (status, state) in [
+        (410, SubscriptionState.transient),
+        (404, SubscriptionState.rejected),
+      ]) {
+        final id = await create('https://panel.example.com/$status');
+        await refresherWith([
+          fetchResponse(200, body: oneServerLink),
+        ]).refresh(id);
+        await withFallback(id, 'https://fallback.example.com/sub');
+        final refresher = refresherWith([
+          for (var refresh = 0; refresh < 2; refresh++) ...[
+            fetchResponse(status),
+            FetchResponse.failed(const TransportFailed(TransportFailure.dns)),
+          ],
+        ]);
+
+        final outcome = valueOf(await refresher.refresh(id));
+        expect(outcome.failure!.status, status);
+        expect((await subscriptions.read(id))!.state, state);
+        expect(await serversOf(id), hasLength(1));
+
+        await refresher.refresh(id);
+        expect(transport.calls.map((call) => call.url.host), [
+          'panel.example.com',
+          'fallback.example.com',
+          'panel.example.com',
+          'fallback.example.com',
+        ]);
+      }
+    });
+
+    test('that cannot be reached leaves a subscription without servers its '
+        'next try after a 410', () async {
+      final id = await create();
+      await subscriptions.applySuccess(id, at: now);
+      await withFallback(id, 'https://fallback.example.com/sub');
+
+      await refresherWith([
+        fetchResponse(410),
+        FetchResponse.failed(const TransportFailed(TransportFailure.dns)),
+      ]).refresh(id);
+
+      final noServers = subscriptions.noServersOf(id)!;
+      expect(noServers.reason, NoServersReason.refused);
+      expect(noServers.nextTryAt, now.add(const Duration(minutes: 1)));
+    });
+
+    test('that fails as well does not lift the Retry-After of the '
+        'primary', () async {
+      final id = await create();
+      await withFallback(id, 'https://fallback.example.com/sub');
+
+      final outcome = valueOf(
+        await refresherWith([
+          fetchResponse(429, retryAfter: const Duration(hours: 1)),
+          fetchResponse(503),
+        ]).refresh(id),
+      );
+
+      expect(outcome.held!.until, now.add(const Duration(hours: 1)));
     });
 
     test('is not tried when the primary answers', () async {
@@ -2673,6 +2781,178 @@ void main() {
         failureOf(await refresherWith([fetchResponse(200)]).refresh(4242)),
         isA<ProviderMissing>(),
       );
+    });
+  });
+
+  group('an answer that brings no servers', () {
+    const servers = 'vless://uuid@a.example.com:443#A';
+
+    Future<SubscriptionWithProvider> projected() async =>
+        (await subscriptions.watchAll().first).single;
+
+    test('is kept with the subscription until servers come', () async {
+      final id = await create();
+      final refresher = refresherWith([
+        fetchResponse(
+          404,
+          body: 'Device limit reached',
+          headers: const {
+            'x-hwid-max-devices-reached': 'true',
+            'support-url': 'https://t.me/example_support',
+          },
+        ),
+        fetchResponse(200, body: servers),
+      ]);
+
+      final outcome = valueOf(await refresher.refresh(id));
+
+      final refused = await projected();
+      expect(refused.noServers, same(outcome.noServers));
+      expect(refused.noServers!.reason, NoServersReason.deviceLimit);
+      expect(refused.noServers!.providerText, 'Device limit reached');
+      expect(refused.supportUrl, 'https://t.me/example_support');
+      expect(refused.lastTryAt!.isAtSameMomentAs(now), isTrue);
+      expect(refused.noServers!.nextTryAt, now.add(const Duration(minutes: 1)));
+
+      await refresher.refresh(id);
+      expect((await projected()).noServers, isNull);
+    });
+
+    test('clears a list the provider emptied and leaves one the app cannot '
+        'replace, saying why either way', () async {
+      final emptied = await create('https://emptied.example.com/sub');
+      final unread = await create('https://unread.example.com/sub');
+      const signed = {'profile-title': 'Panel'};
+      for (final id in [emptied, unread]) {
+        await refresherWith([fetchResponse(200, body: servers)]).refresh(id);
+      }
+
+      await refresherWith([
+        fetchResponse(200, headers: signed),
+      ]).refresh(emptied);
+      await refresherWith([
+        fetchResponse(200, headers: signed, body: 'ssr://a'),
+      ]).refresh(unread);
+
+      expect(await serversOf(emptied), isEmpty);
+      expect(subscriptions.noServersOf(emptied)!.reason, NoServersReason.empty);
+      expect(await serversOf(unread), hasLength(1));
+      final kept = subscriptions.noServersOf(unread)!;
+      expect(kept.reason, NoServersReason.unreadable);
+      expect(kept.nextTryAt, isNull);
+    });
+
+    test("does not store a panel's links to nowhere as servers", () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(
+          200,
+          body:
+              'vless://00000000-0000-0000-0000-000000000000@0.0.0.0:1'
+              '?security=none#Subscription%20expired',
+        ),
+      ]).refresh(id);
+
+      expect(await serversOf(id), isEmpty);
+      expect(
+        subscriptions.noServersOf(id)!.providerText,
+        'Subscription expired',
+      );
+    });
+
+    group('of links to nowhere', () {
+      const nowhere =
+          'vless://00000000-0000-0000-0000-000000000000@0.0.0.0:1'
+          '?security=none#Subscription%20expired';
+
+      Future<int> withServers(String url) async {
+        final id = await create(url);
+        await refresherWith([fetchResponse(200, body: servers)]).refresh(id);
+        expect(await serversOf(id), hasLength(1));
+        return id;
+      }
+
+      test('clears a list when it is signed or came over https', () async {
+        final secure = await withServers('https://panel.example.com/sub');
+        await refresherWith([
+          fetchResponse(200, body: nowhere),
+        ]).refresh(secure);
+        expect(await serversOf(secure), isEmpty);
+
+        final signed = await withServers('http://panel.example.com/sub');
+        await refresherWith([
+          fetchResponse(
+            200,
+            body: nowhere,
+            headers: const {'profile-title': 'Panel'},
+          ),
+        ]).refresh(signed);
+        expect(await serversOf(signed), isEmpty);
+      });
+
+      test('leaves the list when anybody on the way could have written it, a '
+          '402 too', () async {
+        final id = await withServers('http://panel.example.com/sub');
+        for (final status in [200, 402]) {
+          await refresherWith([
+            fetchResponse(status, body: nowhere),
+          ]).refresh(id);
+          expect(await serversOf(id), hasLength(1), reason: '$status');
+        }
+      });
+    });
+
+    test('is kept as a reason when a 304 comes to a subscription that holds no '
+        'list', () async {
+      final id = await create();
+
+      final outcome = valueOf(
+        await refresherWith([fetchResponse(304)]).refresh(id),
+      );
+
+      final kept = (await projected()).noServers!;
+      expect(outcome.noServers, same(kept));
+      expect(kept.reason, NoServersReason.empty);
+      expect(kept.failure!.status, 304);
+      expect(kept.nextTryAt, now.add(const Duration(minutes: 1)));
+    });
+
+    test("has the provider's words of a 402, in text or in JSON", () async {
+      for (final body in ['Renew your plan', '{"message":"Renew your plan"}']) {
+        final id = await create('https://panel.example.com/${body.length}');
+        await refresherWith([fetchResponse(402, body: body)]).refresh(id);
+
+        final noServers = subscriptions.noServersOf(id)!;
+        expect(noServers.reason, NoServersReason.ended);
+        expect(noServers.providerText, 'Renew your plan');
+      }
+    });
+
+    test('a list in a 402 is never shown as words', () async {
+      final id = await create();
+      await refresherWith([
+        fetchResponse(402, body: 'ssr://c2VjcmV0\nsnell://secret'),
+      ]).refresh(id);
+
+      final noServers = subscriptions.noServersOf(id)!;
+      expect(noServers.providerText, isNull);
+      expect(noServers.unreadCount, 2);
+    });
+
+    test('is asked for whole the next time, so a 304 never answers a '
+        'subscription with no servers', () async {
+      final id = await create();
+      await subscriptions.applySuccess(id, at: now, etag: '"stored"');
+
+      final refresher = refresherWith([
+        fetchResponse(200, etag: '"empty"', headers: const {'announce': 'Hi'}),
+      ]);
+      await refresher.refresh(id);
+      await refresher.refresh(id);
+
+      expect(transport.calls.map((call) => call.etag), [null, null]);
+      expect((await subscriptions.read(id))!.etag, isNull);
     });
   });
 }

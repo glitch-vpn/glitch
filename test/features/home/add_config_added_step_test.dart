@@ -14,6 +14,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/features/home/application/add_config_flow.dart';
@@ -182,7 +183,13 @@ void main() {
         tester,
         const FirstFetchFailed(
           1,
-          FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+          NoServers(
+            NoServersReason.providerDown,
+            failure: FetchFailure(
+              FetchFailureKind.serverUnavailable,
+              status: 503,
+            ),
+          ),
         ),
       );
       await tester.enterText(find.byType(TextField), _address);

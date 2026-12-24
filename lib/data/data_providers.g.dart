@@ -1356,6 +1356,47 @@ final class NetworkMeterProvider
 
 String _$networkMeterHash() => r'2bcd70e0162d112d2eb4b2536da34d56d401b7ce';
 
+@ProviderFor(deviceNetwork)
+final deviceNetworkProvider = DeviceNetworkProvider._();
+
+final class DeviceNetworkProvider
+    extends $FunctionalProvider<DeviceNetwork, DeviceNetwork, DeviceNetwork>
+    with $Provider<DeviceNetwork> {
+  DeviceNetworkProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'deviceNetworkProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$deviceNetworkHash();
+
+  @$internal
+  @override
+  $ProviderElement<DeviceNetwork> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DeviceNetwork create(Ref ref) {
+    return deviceNetwork(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DeviceNetwork value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DeviceNetwork>(value),
+    );
+  }
+}
+
+String _$deviceNetworkHash() => r'232e38a699a8135dbb6aba04acd22cc6440cdc22';
+
 @ProviderFor(systemConsents)
 final systemConsentsProvider = SystemConsentsProvider._();
 
@@ -1673,7 +1714,53 @@ final class SubscriptionRefresherProvider
 }
 
 String _$subscriptionRefresherHash() =>
-    r'2ba57d0fd156d54b05134c0cd7bd75e6f84b803b';
+    r'7828072eff877e56871aa4e2d37979f0e85be567';
+
+/// What each provider's `Retry-After` still holds back, across restarts.
+
+@ProviderFor(retryHolds)
+final retryHoldsProvider = RetryHoldsProvider._();
+
+/// What each provider's `Retry-After` still holds back, across restarts.
+
+final class RetryHoldsProvider
+    extends $FunctionalProvider<RetryHolds, RetryHolds, RetryHolds>
+    with $Provider<RetryHolds> {
+  /// What each provider's `Retry-After` still holds back, across restarts.
+  RetryHoldsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'retryHoldsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$retryHoldsHash();
+
+  @$internal
+  @override
+  $ProviderElement<RetryHolds> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  RetryHolds create(Ref ref) {
+    return retryHolds(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RetryHolds value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RetryHolds>(value),
+    );
+  }
+}
+
+String _$retryHoldsHash() => r'35621ddd7bfed300b46bc966d7812f638630ddcf';
 
 /// Provided but not started here: `refreshLifecycle` drives
 /// [RefreshScheduler.start] and [RefreshScheduler.stop] off the foreground
@@ -1730,7 +1817,74 @@ final class RefreshSchedulerProvider
   }
 }
 
-String _$refreshSchedulerHash() => r'7ed2413429eca2d5efde66de0c493e0907ab9a21';
+String _$refreshSchedulerHash() => r'6c54bb3a212242e0099b67e1896406b6a88c8240';
+
+/// The subscriptions being fetched now, whoever asked: the person, the
+/// schedule, the network that came back. The app's own try of a subscription
+/// with no servers looks the same as a press on Update.
+
+@ProviderFor(FetchingSubscriptions)
+final fetchingSubscriptionsProvider = FetchingSubscriptionsProvider._();
+
+/// The subscriptions being fetched now, whoever asked: the person, the
+/// schedule, the network that came back. The app's own try of a subscription
+/// with no servers looks the same as a press on Update.
+final class FetchingSubscriptionsProvider
+    extends $NotifierProvider<FetchingSubscriptions, Set<int>> {
+  /// The subscriptions being fetched now, whoever asked: the person, the
+  /// schedule, the network that came back. The app's own try of a subscription
+  /// with no servers looks the same as a press on Update.
+  FetchingSubscriptionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'fetchingSubscriptionsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$fetchingSubscriptionsHash();
+
+  @$internal
+  @override
+  FetchingSubscriptions create() => FetchingSubscriptions();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<int> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<int>>(value),
+    );
+  }
+}
+
+String _$fetchingSubscriptionsHash() =>
+    r'8f52a81b400c0af91482da58fdd8c05d8b2df3fc';
+
+/// The subscriptions being fetched now, whoever asked: the person, the
+/// schedule, the network that came back. The app's own try of a subscription
+/// with no servers looks the same as a press on Update.
+
+abstract class _$FetchingSubscriptions extends $Notifier<Set<int>> {
+  Set<int> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Set<int>, Set<int>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Set<int>, Set<int>>,
+              Set<int>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 @ProviderFor(ruleRepository)
 final ruleRepositoryProvider = RuleRepositoryProvider._();
