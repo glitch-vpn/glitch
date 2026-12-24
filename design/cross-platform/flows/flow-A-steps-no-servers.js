@@ -21,8 +21,8 @@ const ADD_NO_SERVERS = {
   TV189: 'The address does not open. D-pad: focus on Try again (OK — step 3); ← Later (OK — Home, TV191); ↑ or Back — Home, the subscription kept, no question',
   TV190: 'Too many devices: no browser on a TV, so the support address is text and the step is Try again. D-pad: as TV189',
 };
-const addFrame = (id) => ({ id, label: ADD_NO_SERVERS[id], status: 'proposal' });
-const NOTE = 'K7 «Step 3.1, as proposed», a proposal.';
+const addFrame = (id) => ({ id, label: ADD_NO_SERVERS[id], status: 'approved 2026-12-24 #1060' });
+const NOTE = 'K7 «Step 3.1, as proposed», approved 2026-12-24, #1060.';
 
 XP.flows.A.rows.push(
   { name: 'Mobile — no servers came', size: '390 × 844', note: NOTE, w: '390px', h: '844px', r: '0px', frames: ['AM37', 'AM38', 'AM39', 'AM40', 'AM41', 'AM42', 'AM43'].map(addFrame) },

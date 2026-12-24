@@ -252,11 +252,11 @@ const STEP_CAPTIONS = {
 };
 
 const FAILURE_SPECIMENS = [
-  ['unreachable', 'proposal · 3.1 · the address does not open'],
-  ['down', 'proposal · 3.1 · the provider answers 503'],
-  ['devices', 'proposal · 3.1 · the device limit, with the provider\'s words', { message: PROVIDER_SAID }],
-  ['refused', 'proposal · 3.1 · refused for good: the action is Paste, so the row over it goes'],
-  ['unreadable', 'proposal · 3.1 · servers the app cannot read'],
+  ['unreachable', 'approved · 3.1 · the address does not open'],
+  ['down', 'approved · 3.1 · the provider answers 503'],
+  ['devices', 'approved · 3.1 · the device limit, with the provider\'s words', { message: PROVIDER_SAID }],
+  ['refused', 'approved · 3.1 · refused for good: the action is Paste, so the row over it goes'],
+  ['unreadable', 'approved · 3.1 · servers the app cannot read'],
 ];
 
 // The editor on its own in the sheet's 358 column, one value per known format and the plain link.
@@ -313,10 +313,10 @@ XP.specs.K7 = () => (
           </div>
         </Specimen>
       ))}
-      <Specimen caption="proposal · 2.4 · a link for another app">
+      <Specimen caption="approved · 2.4 · a link for another app">
         <div style={K7_SURFACE}><AddConfigStepper step="2.4" /></div>
       </Specimen>
-      <Specimen caption="proposal · 2.5 · two links in the text">
+      <Specimen caption="approved · 2.5 · two links in the text">
         <div style={K7_SURFACE}><AddConfigStepper step="2.5" /></div>
       </Specimen>
     </div>
