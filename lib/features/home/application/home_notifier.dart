@@ -34,7 +34,7 @@ import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../data/vpn/autostart_permissions.dart';
-import '../../../data/vpn/engine_support.dart' show engineFor;
+import '../../../data/vpn/engine_support.dart' show candidateEngines, engineFor;
 import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
@@ -1731,7 +1731,7 @@ class HomeController extends _$HomeController {
     var available = const <VpnEngine>{};
     var verdicts = LinkVerdicts.empty;
     var fingerprint = built.fingerprint;
-    if (selection.poolsAcrossProviders) {
+    if (selection is! SelectedServer) {
       final vpn = ref.read(vpnServiceProvider);
       if (vpn.coreUnavailable) return const Err(CoreUnavailable());
       available = await vpn.availableEngines();
@@ -1757,19 +1757,37 @@ class HomeController extends _$HomeController {
       verdicts: verdicts,
       fingerprint: fingerprint,
     );
-    if (pool == null) {
-      return Err(
-        NoEngineCarriesGroup(
-          protocols: {
-            for (final pooled in built.servers) pooled.parsed.protocol,
-          },
-          available: available,
-        ),
-      );
-    }
     // A record made after the disconnect would refuse deletes with no session
     // and forget that the user disconnected.
     if (!stillCurrent()) return const Ok(null);
+    if (pool == null) {
+      final pinned = engineFor(preferences.engineMode);
+      final candidates = candidateEngines(available);
+      final canChangeEngine =
+          pinned != null &&
+          candidates.any(
+            (engine) =>
+                engine != pinned &&
+                built.servers.any(
+                  (server) =>
+                      verdicts.carries(
+                        engine,
+                        server.parsed.rawLink,
+                        fingerprint: fingerprint,
+                      ) ==
+                      true,
+                ),
+          );
+      return Err(
+        NoEngineCarriesGroup(
+          protocols: {
+            for (final server in built.servers) server.parsed.protocol,
+          },
+          available: available,
+          pinnedEngine: canChangeEngine ? pinned : null,
+        ),
+      );
+    }
     active.preparing(pool.serverIds);
 
     // From here on a delete of these servers is refused. One made since the

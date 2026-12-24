@@ -2,46 +2,51 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+
 import '../db/app_database.dart' show SavedServer;
 import '../repositories/active_connection.dart'
-    show ConnectPool, PooledServer, asPoolLink, autoPoolOf, autoPoolSize;
+    show autoPoolSize, sessionPoolFor;
 import '../repositories/config_repository.dart' show ProviderWithServers;
+import '../repositories/server_selection.dart' show SelectedBalancer;
 import '../server_choice.dart' show serversByPing;
 import '../sources/link_parser.dart';
+import 'engine_support.dart' show EngineMode;
+import 'link_verdicts.dart' show LinkVerdicts;
 
 /// The servers a diagnostics run checks. A provider of [autoPoolSize] servers
 /// or fewer has all of them checked. A larger one has exactly [autoPoolSize]:
 /// the server in use, when it is this provider's, then the servers Auto would
-/// take, best ping first, then, where fewer can be ranked because
-/// their links do not parse, the provider's others in their order. No server is
-/// there twice. [parse] reads a link, so one parsed before is not parsed again.
+/// take, best ping first, then the provider's other servers in store order.
+/// The other servers can still be useful in a report to the provider.
 List<SavedServer> diagnosticsServersOf(
   ProviderWithServers provider, {
   required int? selectedServerId,
   required LinkParseResult Function(String rawLink) parse,
+  Set<VpnEngine> available = const {},
+  EngineMode mode = EngineMode.auto,
+  LinkVerdicts verdicts = LinkVerdicts.empty,
+  String? globalFingerprint,
 }) {
   final servers = provider.servers;
   if (servers.length <= autoPoolSize) return servers;
 
-  final pool = autoPoolOf(
-    ConnectPool(
-      providers: [provider.provider],
-      servers: [
-        for (final saved in servers)
-          if (parse(saved.rawLink) case LinkParsed(:final server))
-            PooledServer(saved: saved, parsed: asPoolLink(server)),
-      ],
-      xrayBalancerStrategy: null,
-      mihomoBalancerStrategy: null,
-      fingerprint: null,
-    ),
+  final pool = sessionPoolFor(
+    SelectedBalancer.ofProvider(provider.provider.id),
+    [provider],
+    available: available,
+    mode: mode,
+    verdicts: verdicts,
+    globalFingerprint: globalFingerprint,
+    parse: parse,
   );
 
   final selected =
       servers.where((saved) => saved.id == selectedServerId).firstOrNull;
   final ranked = serversByPing([
-    for (final pooled in pool.servers)
-      if (pooled.saved.id != selected?.id) pooled.saved,
+    if (pool != null)
+      for (final pooled in pool.servers)
+        if (pooled.saved.id != selected?.id) pooled.saved,
   ]);
   final chosen = [
     if (selected != null) selected,

@@ -13,6 +13,7 @@ import 'package:glitch/app/os_link_listener.dart';
 import 'package:glitch/app/os_link_source.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
@@ -146,7 +147,7 @@ Future<FirstRunSettings> pumpFirstRun(
     variant: variant,
     overrides: [
       ...homeOverrides(
-        vpn: FakeVpnService(),
+        vpn: FakeVpnService(engines: const {VpnEngine.xray, VpnEngine.mihomo}),
         db: db,
         groups: groups,
         groupsStream: groupsStream,

@@ -2534,6 +2534,81 @@ final class StoredPoolSourcesFamily extends $Family
   String toString() => r'storedPoolSourcesProvider';
 }
 
+@ProviderFor(autoChoicePool)
+final autoChoicePoolProvider = AutoChoicePoolFamily._();
+
+final class AutoChoicePoolProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ConnectPool?>,
+          ConnectPool?,
+          FutureOr<ConnectPool?>
+        >
+    with $FutureModifier<ConnectPool?>, $FutureProvider<ConnectPool?> {
+  AutoChoicePoolProvider._({
+    required AutoChoicePoolFamily super.from,
+    required GroupKey? super.argument,
+  }) : super(
+         retry: null,
+         name: r'autoChoicePoolProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$autoChoicePoolHash();
+
+  @override
+  String toString() {
+    return r'autoChoicePoolProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ConnectPool?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ConnectPool?> create(Ref ref) {
+    final argument = this.argument as GroupKey?;
+    return autoChoicePool(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AutoChoicePoolProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$autoChoicePoolHash() => r'046323f5628b2da1b5a10c4e342742752bfc6dd1';
+
+final class AutoChoicePoolFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ConnectPool?>, GroupKey?> {
+  AutoChoicePoolFamily._()
+    : super(
+        retry: null,
+        name: r'autoChoicePoolProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  AutoChoicePoolProvider call(GroupKey? group) =>
+      AutoChoicePoolProvider._(argument: group, from: this);
+
+  @override
+  String toString() => r'autoChoicePoolProvider';
+}
+
 /// Provider rows offered outside Home, where there is no open list or Undo.
 
 @ProviderFor(listedProviders)

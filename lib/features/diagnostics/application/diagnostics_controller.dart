@@ -112,10 +112,15 @@ class DiagnosticsController extends _$DiagnosticsController {
       return const Ok(null);
     }
 
+    final vpn = ref.read(vpnServiceProvider);
     final servers = diagnosticsServersOf(
       provider,
       selectedServerId: preferences.selection?.pinnedServerId,
       parse: ref.read(storedLinkCacheProvider).parse,
+      available: ref.read(availableEnginesProvider).value ?? const {},
+      mode: preferences.engineMode,
+      verdicts: vpn.linkVerdicts,
+      globalFingerprint: preferences.tlsFingerprint,
     );
     final serversToCheck = servers.length;
     state = DiagnosticsRunning(
@@ -123,7 +128,7 @@ class DiagnosticsController extends _$DiagnosticsController {
       serversToCheck: serversToCheck,
     );
     final run = ref.read(diagnosticsStarterProvider)(
-      vpn: ref.read(vpnServiceProvider),
+      vpn: vpn,
       client: CheckClient(),
       servers: servers,
       checkAddresses: preferences.checkAddresses,

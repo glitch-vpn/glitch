@@ -64,6 +64,7 @@ import '../../support/fake_vpn_service.dart';
 import '../../support/fake_windows_kill_switch.dart';
 import '../../support/fixtures.dart';
 import '../../support/gated_settings.dart';
+import '../../support/link_verdicts.dart';
 import '../../support/provider_container.dart';
 import '../../support/routing_fixtures.dart';
 import '../../support/results.dart';
@@ -2109,8 +2110,7 @@ void main() {
         (controller, configs, providerId) =>
             controller.selectGroupAuto(ProviderGroupKey(providerId)),
         (providerId) => SelectedBalancer.ofProvider(providerId),
-        // A provider's own pool is not narrowed to the engine.
-        [ServerProtocol.vless, ServerProtocol.amneziaWg],
+        [ServerProtocol.vless],
       ),
       (
         'Favourites',
@@ -6525,9 +6525,88 @@ void main() {
     );
   });
 
-  group('auto across providers waits on core verdicts', () {
+  group('Auto waits on core verdicts', () {
     test(
-      'holds connect until link check completes and narrows with its answers',
+      'provider Auto starts its 50 fastest eligible servers on their engine',
+      () async {
+        final linked = FakeVpnService(
+          engines: const {VpnEngine.xray, VpnEngine.mihomo},
+        );
+        final other = makeContainer(
+          db,
+          overrides: [vpnServiceProvider.overrideWithValue(linked)],
+        );
+        final notifier = other.read(homeControllerProvider.notifier);
+        await notifier.addConfigs(
+          [
+            for (var index = 1; index <= 61; index++)
+              'vless://uuid@s$index.example.com:443?security=tls#S$index',
+            'hysteria2://pass@h.example.com:443#H',
+          ].join('\n'),
+        );
+        final configs = other.read(configRepositoryProvider);
+        final provider = (await configs.loadProviders()).first;
+        final fastest = provider.servers.singleWhere(
+          (server) => server.name == 'S1',
+        );
+        linked.stubVerdicts[fastest.rawLink] = linkVerdictResult(mihomo: false);
+        valueOf(
+          await configs.savePings([
+            for (final server in provider.servers)
+              if (server.protocol == ServerProtocol.vless)
+                ServerPing(
+                  serverId: server.id,
+                  alive: true,
+                  delayMs: int.parse(server.name.substring(1)),
+                ),
+          ]),
+        );
+        await notifier.selectGroupAuto(ProviderGroupKey(provider.provider.id));
+
+        valueOf(await notifier.connect());
+
+        expect(linked.connected!.map((server) => server.name), [
+          for (var index = 1; index <= 50; index++) 'S$index',
+        ]);
+      },
+    );
+
+    test(
+      'a provider Auto with no eligible server names the protocols and engines',
+      () async {
+        final linked = FakeVpnService(engines: const {VpnEngine.xray});
+        final other = makeContainer(
+          db,
+          overrides: [vpnServiceProvider.overrideWithValue(linked)],
+        );
+        final notifier = other.read(homeControllerProvider.notifier);
+        await notifier.addConfigs('hysteria2://pass@h.example.com:443#H');
+        final groups =
+            await other.read(configRepositoryProvider).loadProviders();
+        await notifier.selectGroupAuto(
+          ProviderGroupKey(groups.first.provider.id),
+        );
+
+        expect(
+          failureOf(await notifier.connect()),
+          isA<NoEngineCarriesGroup>()
+              .having((failure) => failure.protocols, 'protocols', {
+                ServerProtocol.hysteria2,
+              })
+              .having((failure) => failure.available, 'available', {
+                VpnEngine.xray,
+              }),
+        );
+        expect(linked.connected, isNull);
+        expect(
+          await other.read(settingsRepositoryProvider).readConnectedServerIds(),
+          isNull,
+        );
+      },
+    );
+
+    test(
+      'a stored provider Auto narrows with the core verdicts before start',
       () async {
         final gate = Completer<void>();
         final narrowVpn = FakeVpnService(engines: const {VpnEngine.xray})
@@ -6541,17 +6620,55 @@ void main() {
           'vless://uuid@a.example.com:443?security=tls#A\n'
           'hysteria2://pass@h.example.com:443#H',
         );
-        await other
-            .read(settingsRepositoryProvider)
-            .setSelection(const SelectedAllProviders());
+        final groups =
+            await other.read(configRepositoryProvider).loadProviders();
+        final selection = SelectedBalancer.ofProvider(groups.first.provider.id);
+        await other.read(settingsRepositoryProvider).setSelection(selection);
 
-        final connecting = notifier.connect();
+        final connecting = notifier.connectStoredSelection();
         await pumpEventQueue();
         expect(narrowVpn.connected, isNull);
 
         gate.complete();
         expect(await connecting, isA<Ok<void, ConnectFailure>>());
         expect(narrowVpn.connected!.map((server) => server.name), ['A']);
+        expect(
+          await other.read(settingsRepositoryProvider).readConnectedServerIds(),
+          [groups.first.servers.first.id],
+        );
+      },
+    );
+
+    test(
+      'a provider Auto identifies a pinned engine that carries none of it',
+      () async {
+        final linked = FakeVpnService(
+          engines: const {VpnEngine.xray, VpnEngine.mihomo},
+        );
+        final other = makeContainer(
+          db,
+          overrides: [vpnServiceProvider.overrideWithValue(linked)],
+        );
+        final notifier = other.read(homeControllerProvider.notifier);
+        final settings = other.read(settingsRepositoryProvider);
+        await settings.setEngineMode(EngineMode.xray);
+        await notifier.addConfigs('hysteria2://pass@h.example.com:443#H');
+        final groups =
+            await other.read(configRepositoryProvider).loadProviders();
+        await notifier.selectGroupAuto(
+          ProviderGroupKey(groups.first.provider.id),
+        );
+
+        expect(
+          failureOf(await notifier.connect()),
+          isA<NoEngineCarriesGroup>().having(
+            (failure) => failure.pinnedEngine,
+            'pinned engine',
+            VpnEngine.xray,
+          ),
+        );
+        expect(linked.connected, isNull);
+        expect((await settings.read()).engineMode, EngineMode.xray);
       },
     );
 

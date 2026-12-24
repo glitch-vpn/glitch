@@ -228,8 +228,10 @@ SavedServer savedServer(
 );
 
 /// A link xray carries, which one with no security to a public host is not.
-String xrayCarriedLink(String scheme, String name) =>
-    '$scheme://uuid@$name.example.com:443?security=tls#$name';
+String xrayCarriedLink(String scheme, String name) {
+  final host = name.replaceAll(' ', '-');
+  return '$scheme://uuid@$host.example.com:443?security=tls#${Uri.encodeComponent(name)}';
+}
 
 /// One entry of the pool as the core names it. [host] defaults to the one
 /// [savedServer] gives the row of the same name, so the two match.

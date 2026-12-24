@@ -56,7 +56,7 @@ ServerScope? choiceScope(Ref ref) {
     homeControllerProvider.select((home) => home.selection),
   );
   if (selection == null) return null;
-  if (!selection.poolsAcrossProviders) {
+  if (selection is SelectedServer) {
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
     final provider =
         selectionIn(groups, HomeState(selection: selection)).provider;
