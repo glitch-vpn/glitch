@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <string_view>
 
+#include "link_forwarding.h"
 #include "resource.h"
 #include "utils.h"
 #include "win32_window.h"

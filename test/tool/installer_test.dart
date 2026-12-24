@@ -50,7 +50,7 @@ void main() {
       'if (const auto exit_code = RunHotspotSwitch(arguments)) return *exit_code;',
     );
     expect(dispatch, isPositive);
-    expect(dispatch, lessThan(start.indexOf('::CreateMutexExW(')));
+    expect(dispatch, lessThan(start.indexOf('OpenInstanceMutex(')));
   });
 
   test('the uninstaller runs the switch where settings are saved', () {

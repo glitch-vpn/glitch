@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "link_forwarding.h"
 #include "system_proxy.h"
 #include "win32_window.h"
 #include "windows_tray.h"
@@ -27,7 +28,7 @@ class FlutterWindow : public Win32Window {
   virtual ~FlutterWindow();
 
   // The link the process was started with, answered to Dart once it asks.
-  void SetInitialLink(std::string link) { initial_link_ = std::move(link); }
+  void SetInitialLink(std::string link) { waiting_link_.Hold(std::move(link)); }
 
  protected:
   // Win32Window:
@@ -49,7 +50,7 @@ class FlutterWindow : public Win32Window {
   // lib/app/os_link_source.dart and in MainActivity.kt.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       link_channel_;
-  std::string initial_link_;
+  WaitingLink waiting_link_;
 
   // The channel Dart reads the system's animation setting from:
   // `io.github.glitchvpn/device`, named also in
