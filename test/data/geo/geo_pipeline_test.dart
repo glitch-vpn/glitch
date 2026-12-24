@@ -1217,6 +1217,19 @@ void main() {
       await pipeline.pruneStale(keep: 'anything');
       expect(versionsDir().existsSync(), isFalse);
     });
+
+    test('passes over a version that is gone by its turn', () async {
+      final version = makeVersion('aaa');
+
+      await pipeline.pruneStale(
+        stillCurrent: () {
+          version.deleteSync();
+          return true;
+        },
+      );
+
+      expect(versionDirs(), isEmpty);
+    });
   });
 
   group('a code the source lists but the held file lacks', () {
