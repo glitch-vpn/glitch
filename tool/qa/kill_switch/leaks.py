@@ -10,21 +10,25 @@ Run on the host, over a capture taken inside the walk machine:
 
 A packet is a leak when this machine sends it to anything but a VPN server or the local network, and
 a DNS question for a probe's name counts even when it goes to the local resolver. Questions for other
-names to the local resolver (the service looking the server up) are printed on a line of their own.
-The optional window limits the capture to a span of local time.
+names to the local resolver (the service looking the server up) are printed on a line of their own,
+and so are bare resets: Windows sends one when it closes a connection made before the switch went on.
+The optional window limits the capture to a span of local time. Exits 1 when there is a leak,
+and 2 when the capture holds nothing this machine sent, so that it proves nothing.
 """
 
 import argparse
 import collections
+import sys
 
 import pcap
 
 PROBE_NAME_SUFFIXES = ("example.com", "example.org", "sslip.io", "cloudflare.com")
 DNS_PORT = 53
+TCP_RESET = 0x04
 MIN_SILENCE_SECONDS = 1
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("capture", help="pcapng file written by pktmon")
     parser.add_argument("mac", help="the machine's adapter MAC address, hex without separators")
@@ -40,7 +44,9 @@ def main() -> None:
     to_server = [0, "", ""]  # packets, first time, last time
     lookups_of_other_names = collections.Counter()
     local_traffic = collections.Counter()
+    resets = collections.Counter()
     packet_count = 0
+    sent_count = 0
     last_server_packet = None
     silences = []
 
@@ -52,10 +58,11 @@ def main() -> None:
         parsed = pcap.parse_frame(frame)
         if not parsed:
             continue
-        source, destination, protocol, _, port, _, payload = parsed
+        source, destination, protocol, _, port, tcp_flags, payload = parsed
         # Only what this machine sends.
         if not pcap.is_local(source) or frame[6:12] != own_mac:
             continue
+        sent_count += 1
         if str(destination) in server_addresses:
             to_server[0] += 1
             to_server[1] = to_server[1] or clock
@@ -74,6 +81,9 @@ def main() -> None:
         elif pcap.is_local(destination):
             local_traffic[(str(destination), protocol, port)] += 1
             continue
+        elif protocol == "tcp" and tcp_flags and tcp_flags & TCP_RESET:
+            resets[(str(destination), port)] += 1
+            continue
         leak = leaks.setdefault((str(destination), protocol, port), [0, clock, clock, set()])
         leak[0] += 1
         leak[2] = clock
@@ -87,9 +97,13 @@ def main() -> None:
     for key, leak in leaks.items():
         print("  LEAK", *key, leak[0], leak[1], leak[2], " ".join(sorted(leak[3])[:8]))
     print("  dns to the local resolver, not the probes:", dict(lookups_of_other_names))
+    print("  resets:", dict(resets))
     print("  local:", dict(local_traffic))
     print("  nothing to the server for:", silences)
+    if not sent_count:
+        return 2
+    return 1 if leaks else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
