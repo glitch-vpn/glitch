@@ -8,6 +8,7 @@ Status: approved 2026-12-23 #968
   8.
 - Server 208 is what remains in 648 inside the column of 680: 8 + 208 + 56 + 120 + 80 + 64 + 4 × 24 + 16 = 648.
 - Every row has an actions cell, and Auto's is empty — the columns do not shift.
+- Proposal: a group of a subscription with no servers has its last try in the count's place, Refresh and ⋮, no Ping and no Automatic; why it has none stands under it (SP37, K3).
 - Column widths (B-0436): the edge of ping, Protocol and Updated can be dragged in the header; the handle sits in the gap of 24 before the column, a zone of 24
   × 24 of the header, a hairline of 1 × 12 centred on the line: border, muted-fg under the pointer, fg while dragging. The pointer on it is
   a column resize (col-resize). Dragging left makes the column wider, and Server gives up the width: it takes what the others left.

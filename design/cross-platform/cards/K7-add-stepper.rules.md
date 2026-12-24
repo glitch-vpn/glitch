@@ -144,3 +144,35 @@
 - Rejected: a form per protocol (a second path, much more to build; card B-0691); the server's name as the title (a long name
   takes the two-line budget, and the action reads less clearly than the words just tapped); a success toast «Server
   updated» (restates the closing editor); a QR beside Paste (the add flow's QR does not fill the field).
+
+## Step 3.1, as proposed
+
+- Takes the place of step 3.1 above once approved: AM37–AM41 for AM15, AS28–AS30 for AS13, AP17 for AP11, TV189 for the same step on the TV (TV179),
+  and the dialogs AS16 and AM18 go. Also for an answer with no servers in it: step 4 is reached only with servers.
+- What happened (title, fg), what helps (body, strong-muted), a warning on the action (body-s, warning-fg), and last the technical reason, body-s
+  muted-fg, in the words step 3.1 has now: it is for support, not for the person. The reasons, their words and steps are K3's
+  («A subscription with no servers»), as is the provider's own text in the second line's place.
+- Two buttons, 12 apart: Later hugs its word, the step takes the rest, so the eye and the D-pad land on it. Try again starts the fetch at step 3;
+  Account, Renew and Support open the browser, and the app tries again by itself when the person is back. Where the two do not fit one line, they stand
+  one over the other, the step first (AM44).
+- Later, ×, Esc, the scrim, a swipe and Back all do the same: close, with the subscription kept and shown on Home with its Delete. No question is
+  asked: nothing is lost either way. Rejected: Delete here — a failed network is no reason to throw the link away, and it stood where Try again belongs; Keep —
+  its promise «Retried every hour if kept» had to be read to choose; «Delete the subscription?» on a swipe.
+- The field stays live with the link in it, with Paste and QR; the line «Config subscription · valid» goes, since «valid» over a failure says the opposite. A
+  changed text turns the step back into 2.1–2.3 with Add, and Add replaces this subscription's address: no second one appears. A link from outside, and the TV,
+  keep the field masked and disabled.
+- A link refused for good: Paste new link stands in the step's place and the Paste row goes, since both would paste (AM40).
+- In the drawer the words stand 24 under the field, not at its foot: in a window 730 high the two were 400 apart. On the phone they keep the bottom, where the
+  loader was.
+- The kill switch (Windows) holds the request only if the core cannot let it through; then it is this step and never a toast over a closed drawer, and the
+  link stays (AS29). Turn off and load: the kill switch goes off, the servers load, it goes on again, whether they came or not. Where the core lets
+  the request through, this reason does not exist, and nothing else here changes.
+- On a small phone at a large text size the sheet opens on what happened, the field a scroll up, and the technical reason is left out (AM44).
+
+## What step 1 cannot take, as proposed
+
+- A link for another app (happ://crypt…): «This link is for Happ only. Ask the provider for a regular subscription link», danger-fg under the field, in
+  «crypt links are not supported»'s place (AM42). This line may take two or three lines: nothing is reserved for it anyway.
+- A text with one address in it, as a bot's whole message: the field takes the address alone, and it is step 2.2. Two or more: «2 links found, keep one» (AM43), as
+  Edit config says it of servers.
+- Anything else: «No link or config in this text», in «unsupported format»'s place.

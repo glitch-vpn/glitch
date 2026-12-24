@@ -48,7 +48,7 @@ function AddServersBody({ camera = true, added = null }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       {added && (
         <SettingsGroup>
-          <SettingsGroupRow icon="vpn_lock" label={added.name} value={added.servers} control={<Icon name="check" size={16} color="var(--accent-green-fg)" />} />
+          <SettingsGroupRow icon="vpn_lock" label={added.name} value={added.servers} description={added.waiting?.body} control={added.waiting ? <BtnSecondary label="Update" icon="reset" /> : <Icon name="check" size={16} color="var(--accent-green-fg)" />} />
         </SettingsGroup>
       )}
       <SettingsGroup>
@@ -220,7 +220,8 @@ function TabletFirstRun({ step = 'add', added = null, look, mode }) {
 // first run, so none with servers is ever drawn here.
 const TV_FIRST_RUN_LINES = ['In Glitch on the other device, choose Send to TV and enter the address and code', 'Same network on both devices'];
 
-function TvFirstRunSubscriptions({ subscriptions, focus }) {
+// waiting: why it has none, as proposed (NO_SERVERS): the title in the count's place and what helps under it.
+function TvFirstRunSubscriptions({ subscriptions, focus, waiting }) {
   return (
     <SettingsGroup>
       {subscriptions.map((name) => (
@@ -229,7 +230,8 @@ function TvFirstRunSubscriptions({ subscriptions, focus }) {
           density="desktop"
           icon="vpn_lock"
           label={name}
-          value="0 servers"
+          value={waiting ? waiting.title : '0 servers'}
+          description={waiting?.body}
           control={<BtnSecondary label="Update" icon="reset" state={focus === 'update' ? 'focus' : 'calm'} />}
         />
       ))}
@@ -237,7 +239,7 @@ function TvFirstRunSubscriptions({ subscriptions, focus }) {
   );
 }
 
-function TvFirstRun({ focus = 'ways', subscriptions = [] }) {
+function TvFirstRun({ focus = 'ways', subscriptions = [], waiting }) {
   return (
     <TvStage>
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
@@ -249,7 +251,7 @@ function TvFirstRun({ focus = 'ways', subscriptions = [] }) {
           <BtnSecondary label="Skip" state={focus === 'skip' ? 'focus' : 'calm'} />
         </div>
         <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: TV_GUTTER, padding: FOCUS_ROOM, margin: -FOCUS_ROOM }}>
-          <TvLinkText lines={TV_FIRST_RUN_LINES} what={subscriptions.length > 0 && <TvFirstRunSubscriptions subscriptions={subscriptions} focus={focus} />}>
+          <TvLinkText lines={TV_FIRST_RUN_LINES} what={subscriptions.length > 0 && <TvFirstRunSubscriptions subscriptions={subscriptions} focus={focus} waiting={waiting} />}>
             <div><BtnSecondary label="Other ways" icon="add" state={focus === 'ways' ? 'focus' : 'calm'} /></div>
           </TvLinkText>
           <TvLinkCode />

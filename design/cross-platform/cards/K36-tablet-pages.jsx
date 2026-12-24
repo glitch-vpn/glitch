@@ -8,14 +8,15 @@
 // and the open tile's head and servers in the main. Nothing scrolls away: the shelf and the head stand, and the
 // list and the countries column each scroll on their own under the head — about six rows of 56 at 1280 × 800.
 // `typing` is the search typed in over the keyboard: no shelf.
-// `scroll`, `swiping` and `press` are the shelf's (TvShelf); `empty` is K3's no-servers home.
-function TabletHome({ width = TABLET.width, state = 'disconnected', tiles = TV_TILES, open = 'Example VPN', selected = 'Example VPN', scroll = null, swiping = false, press = null, empty = false, unread = false, overlay, keyboard = false, typing = false, mode = 'vpn', choice, children }) {
+// `scroll`, `swiping` and `press` are the shelf's (TvShelf); `empty` is K3's no-servers home; `waiting` keeps the shelf over a mascot
+// at rest, a subscription being in with no servers.
+function TabletHome({ width = TABLET.width, state = 'disconnected', tiles = TV_TILES, open = 'Example VPN', selected = 'Example VPN', scroll = null, swiping = false, press = null, empty = false, unread = false, overlay, keyboard = false, typing = false, mode = 'vpn', choice, waiting = false, children }) {
   return (
     <TabletStage width={width} overlay={overlay} keyboard={keyboard}>
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: TABLET_EDGE }}>
         <TabletBand active="home" unread={unread} />
         <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: TABLET_GUTTER }}>
-          <TvHero state={state} empty={empty} head={false} mode={mode} choice={choice} />
+          <TvHero state={state} empty={empty || waiting} head={false} mode={mode} choice={choice} />
           <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: TABLET_EDGE }}>
             {!empty && !typing && <TvShelf tiles={tiles} open={open} selected={selected} add={false} scroll={scroll} swiping={swiping} press={press} />}
             <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>

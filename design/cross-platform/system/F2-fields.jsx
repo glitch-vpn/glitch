@@ -244,7 +244,7 @@ function Field({ type = 'config', state = 'default', size = 'regular', value, me
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%', ...sizing, ...style }}>
       {input}
-      <span style={{ ...T.bodyS, height: 16, flexShrink: 0, color: FIELD_MESSAGE_COLOR[state] || 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{note}</span>
+      <span style={{ ...T.bodyS, flexShrink: 0, color: FIELD_MESSAGE_COLOR[state] || 'var(--muted-fg)', ...(editor ? { minHeight: 16 } : { height: 16, whiteSpace: 'nowrap' }) }}>{note}</span>
     </div>
   );
 }

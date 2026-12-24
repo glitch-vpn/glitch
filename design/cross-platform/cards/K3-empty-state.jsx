@@ -1,4 +1,5 @@
-// Area: shell | K3 · The empty state, No servers. Its rules: K3-empty-state.rules.md.
+// Area: shell | K3 · The empty state, No servers, and the same place while a subscription is in and has brought none.
+// Its rules: K3-empty-state.rules.md.
 
 // ── Empty state "No servers" ──
 // layout: desktop (simple body) · advanced (servers-table, text-to-button gap 16) · mobile (full-width button).
@@ -20,6 +21,69 @@ function EmptyState({ layout = 'desktop', actions = true, focus = false, title =
   );
 }
 
+// ── The same place, a subscription in and no servers ──
+
+// What the provider's answer said, in the body's place: a card with the provider's words, their link the only thing to press.
+// `raised`: on a sheet or a drawer, itself surface, the card is surface2. `support` adds the support address in text where nothing opens a browser (the TV).
+function ProviderSaid({ text = PROVIDER_SAID, support, words = 'From the provider', raised = false }) {
+  return (
+    <div style={{ width: '100%', boxSizing: 'border-box', padding: 12, borderRadius: 'var(--round-card)', background: raised ? 'var(--surface2)' : 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 4, textAlign: 'left' }}>
+      <span style={{ ...T.labelS, color: 'var(--muted-fg)' }}>{words}</span>
+      <span style={{ ...T.body, color: 'var(--fg)', overflowWrap: 'break-word' }}>{text}</span>
+      {support && <span style={{ ...T.codeS, color: 'var(--strong-muted)', overflowWrap: 'anywhere' }}>{support}</span>}
+    </div>
+  );
+}
+
+// reason: an entry of NO_SERVERS. message: ProviderSaid's text, in the body's place. loading: the fetch runs, started by the
+// person or by the app itself: the title says so, the action holds its place and width with the F1 loader. second: a quieter
+// button beside the action — Update where the action is another one (not while the kill switch holds: it would be refused
+// again), Delete on the TV, whose head has no ⋮; null for none.
+// words: the actions in another language than the pages'. The body keeps its line
+// while loading, so nothing moves.
+function WaitingState({ reason = NO_SERVERS.offline, layout = 'desktop', message, support, loading = false, focus = false, second = ['update', 'pause'].includes(reason.action) ? null : NO_SERVERS_ACTION.update, words = {} }) {
+  const mobile = layout === 'mobile';
+  const label = words[reason.action] || NO_SERVERS_ACTION[reason.action];
+  const primary = <BtnPrimary label={label} block={mobile} state={loading ? 'loading' : focus ? 'focus' : 'calm'} style={mobile ? undefined : { minWidth: 120 }} />;
+  const other = second && !loading && <BtnSecondary label={second} block={mobile} style={mobile ? undefined : { minWidth: 88 }} />;
+  return (
+    <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: layout === 'advanced' ? 'var(--spacing-md)' : 'var(--spacing-lg)', width: mobile ? 300 : 340, maxWidth: '100%' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-sm)', width: '100%', color: 'var(--strong-muted)', textAlign: 'center' }}>
+        <span style={{ ...T.headline, color: 'var(--fg)', textWrap: 'balance', overflowWrap: 'anywhere' }}>{loading ? LOADING_SERVERS : reason.title}</span>
+        {message && !loading ? <ProviderSaid text={message} support={support} /> : <span style={{ ...T.body, textWrap: 'balance', visibility: loading ? 'hidden' : undefined }}>{reason.body}</span>}
+        {reason.note && !loading && <span style={{ ...T.bodyS, color: 'var(--warning-fg)', textWrap: 'balance' }}>{reason.note}</span>}
+      </div>
+      <div style={{ display: 'flex', flexDirection: mobile ? 'column' : 'row', justifyContent: 'center', gap: 'var(--spacing-sm)', width: mobile ? '100%' : undefined }}>
+        {mobile ? <>{primary}{other}</> : <>{other}{primary}</>}
+      </div>
+    </div>
+  );
+}
+
+// The subscription itself where Home has no head for it (Button): in the select-server button's place, F19's row with its name, when
+// it was last tried and ⋮ with Details and Delete.
+const WAITING_MENU = [{ icon: 'info', label: 'Details' }, { icon: 'delete_forever', label: 'Delete', danger: true }];
+
+function WaitingSubscriptionRow({ name = WAITING_HOST, tried = LAST_TRY, loading = false, menu = false }) {
+  return (
+    <SettingsGroup style={{ width: 361, maxWidth: '100%', ...(menu ? { overflow: 'visible' } : null) }}>
+      <SettingsGroupRow icon="vpn_lock" label={name} value={loading ? 'Updating…' : tried} control={<Menu items={WAITING_MENU} open={menu} anchor={{ up: true, end: true }} />} />
+    </SettingsGroup>
+  );
+}
+
+const WAITING_CAPTIONS = {
+  offline: 'no internet',
+  unreachable: "the provider's address does not open: no answer, a closed host, a failed handshake",
+  down: 'the provider answers 5xx or 429',
+  devices: 'the device limit',
+  ended: 'ended or not paid: 402, an expiry in the past',
+  refused: 'any other 4xx',
+  empty: 'an answer with nothing in it',
+  unreadable: 'servers no engine of the app carries',
+  killSwitch: 'the kill switch holds the request',
+};
+
 XP.specs.K3 = () => (
   <Spec>
     <SpecGrid
@@ -38,10 +102,24 @@ XP.specs.K3 = () => (
         },
       ]}
     />
-    <SpecRules columns={3} rules={rulesFrom('cards/K3-empty-state.rules.md')} />
+    <span style={SPEC_HEAD}>A subscription is in and has no servers — why, and the one step from there (proposal)</span>
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      {Object.entries(WAITING_CAPTIONS).map(([id, caption]) => (
+        <Specimen key={id} caption={caption}><Stage padding={24}><WaitingState layout="mobile" reason={NO_SERVERS[id]} /></Stage></Specimen>
+      ))}
+      <Specimen caption="the provider said something: its words in the body's place"><Stage padding={24}><WaitingState layout="mobile" reason={NO_SERVERS.devices} message={PROVIDER_SAID} /></Stage></Specimen>
+      <Specimen caption="a fetch runs, the person's or the app's own"><Stage padding={24}><WaitingState layout="mobile" loading /></Stage></Specimen>
+      <Specimen caption="desktop and tablet: the buttons side by side"><Stage platform="desktop" padding={24}><WaitingState reason={NO_SERVERS.devices} /></Stage></Specimen>
+      <Specimen caption="the subscription on the Button Home"><Stage padding={16}><div style={{ width: 361 }}><WaitingSubscriptionRow /></div></Stage></Specimen>
+    </div>
+    <SpecRules columns={4} rules={rulesFrom('cards/K3-empty-state.rules.md')} />
   </Spec>
 );
 
 Object.assign(window, {
   EmptyState,
+  ProviderSaid,
+  WaitingState,
+  WaitingSubscriptionRow,
+  WAITING_MENU,
 });

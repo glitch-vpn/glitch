@@ -14,6 +14,8 @@ const STEP_FIELD = {
   2.1: { state: 'filled', value: SAMPLE_INI },
   2.2: { state: 'filled', value: SAMPLE_LINK },
   2.3: { state: 'warning', value: SAMPLE_HTTP_LINK },
+  2.4: { state: 'error', value: HAPP_LINK, message: 'This link is for Happ only. Ask the provider for a regular subscription link' },
+  2.5: { state: 'error', value: TWO_SUBSCRIPTION_LINKS, message: '2 links found, keep one' },
   3: { state: 'disabled', value: SAMPLE_LINK },
   3.1: { state: 'disabled', value: SAMPLE_LINK },
 };
@@ -73,6 +75,29 @@ function FetchFailure({ reason = 'Server unavailable (503)', focusKeep = false }
   );
 }
 
+// Step 3.1 as proposed: `reason` (NO_SERVERS) says what happened in plain words, then what helps, then the technical reason in
+// muted-fg. Later closes with the subscription kept on Home; the action takes the rest of the row and holds the TV's focus.
+// stacked: the two do not fit one line, so the action stands over Later.
+function NoServersFailure({ reason, message, support, focusAction = false, words = {}, stacked = false }) {
+  const again = reason.action === 'update';
+  const label = again ? words.again || 'Try again' : NO_SERVERS_ACTION[reason.action];
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)', width: '100%' }}>
+      <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
+        <span style={{ ...T.title, color: 'var(--fg)', overflowWrap: 'anywhere' }}>{reason.title}</span>
+        {!message && <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{reason.body}</span>}
+        {reason.note && <span style={{ ...T.bodyS, color: 'var(--warning-fg)' }}>{reason.note}</span>}
+        {reason.detail && <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{reason.detail}</span>}
+      </div>
+      {message && <ProviderSaid text={message} support={support} raised />}
+      <div style={{ display: 'flex', flexDirection: stacked ? 'column-reverse' : undefined, gap: 'var(--spacing-sm)', width: '100%' }}>
+        <BtnSecondary label={words.later || 'Later'} block={stacked} />
+        <BtnSecondary label={label} icon={NO_SERVERS_ICON[reason.action]} block state={focusAction ? 'focus' : 'calm'} style={stacked ? undefined : { flex: '1 1 0', width: 'auto', minWidth: 0 }} />
+      </div>
+    </div>
+  );
+}
+
 // step: '1' empty · '2.1' raw config, valid · '2.2' subscription link, valid · '2.3' http link,
 //       a warning · '3' fetching · '3.1' the fetch failed · '4' added.
 // qr: the square QR button beside Paste — the phone's sheet only; it opens the «Scan QR code» sheet (F20) a step deeper.
@@ -91,9 +116,15 @@ function FetchFailure({ reason = 'Server unavailable (503)', focusKeep = false }
 // sendToTv: K38's way to a TV, the F1 link · icon «Send to TV» at the right end of the formats line — step 1 only,
 //     while the field is empty: once a value is in the field the person is adding it here.
 // typing: the caret is in the field.
-function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true, sendToTv = true, typing = false }) {
+// reason: step 3.1 as proposed (NoServersFailure), with `message` and `support` of the provider and `words` in another language: the
+//     field, Paste and QR stay live over it, and the «valid» line goes. A masked address (a link from outside) keeps its field disabled.
+function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true, sendToTv = true, typing = false, reason, message, support, words, stacked }) {
   const failed = step === '3.1';
-  const fetching = step === '3' || failed;
+  const fetching = step === '3' || (failed && !reason);
+  const live = reason && value === undefined ? { state: 'filled' } : null;
+  // The drawer is as tall as its window: the words stand under the field they speak of, not at the far end.
+  const besideField = reason && typeof height !== 'number';
+  const pastes = reason?.action === 'paste';
   const added = step === '4';
   const grows = failed || (added && Boolean(details)) || (formats === 'open' && typeof height === 'number' && !fetching && !added);
   const most = maxHeight ?? (typeof height === 'number' ? PHONE_SHEET_MAX - SHEET_CHROME : height);
@@ -119,11 +150,11 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
             </div>
           ) : (
             <>
-              <Field type="config" {...STEP_FIELD[step]} {...(value !== undefined ? { value } : null)} {...(typing ? { state: 'focused' } : null)} editor messageLine={MESSAGE_STATES.includes(STEP_FIELD[step].state)} />
-              {paste && <PasteRow qr={qr} disabled={fetching} />}
+              <Field type="config" {...STEP_FIELD[step]} {...live} {...(value !== undefined ? { value } : null)} {...(typing ? { state: 'focused' } : null)} editor messageLine={MESSAGE_STATES.includes(STEP_FIELD[step].state)} />
+              {paste && !pastes && <PasteRow qr={qr} disabled={fetching} />}
             </>
           )}
-          {!added && !fetching && <SupportedFormats open={formats === 'open'} trailing={sendToTv && step === '1' ? <BtnLink icon="send" label="Send to TV" /> : null} />}
+          {!added && !fetching && !failed && <SupportedFormats open={formats === 'open'} trailing={sendToTv && step === '1' ? <BtnLink icon="send" label="Send to TV" /> : null} />}
           {fetching && (
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: 'var(--spacing-xs) 0', opacity: 0.4 }}>
               <span style={{ ...T.title, color: 'var(--fg)' }}>Config subscription</span>
@@ -133,8 +164,10 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
           {added && <SubscriptionSummary />}
           {added && details && <div style={{ width: '100%', marginTop: 'var(--spacing-xs)' }}>{details}</div>}
         </div>
-        <div style={{ flex: '1 0 auto', width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center' }}>
-          {failed ? (
+        <div style={{ flex: '1 0 auto', width: '100%', display: 'flex', flexDirection: 'column', justifyContent: besideField ? 'flex-start' : 'flex-end', paddingTop: besideField ? 'var(--spacing-xs)' : 0, alignItems: 'center' }}>
+          {reason ? (
+            <NoServersFailure reason={reason} message={message} support={support} focusAction={focusAction} words={words} stacked={stacked} />
+          ) : failed ? (
             <FetchFailure focusKeep={focusAction} />
           ) : fetching ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', width: '100%' }}>
@@ -144,7 +177,7 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
           ) : added ? (
             <BtnSecondary label="Done" icon="check" block state={focusAction ? 'focus' : 'calm'} />
           ) : (
-            <BtnSecondary label="Add" icon="add" state={step === '1' ? 'disabled' : focusAction ? 'focus' : 'calm'} block />
+            <BtnSecondary label="Add" icon="add" state={['1', '2.4', '2.5'].includes(step) ? 'disabled' : focusAction ? 'focus' : 'calm'} block />
           )}
         </div>
       </div>
@@ -218,6 +251,14 @@ const STEP_CAPTIONS = {
   4: '4 · subscription added',
 };
 
+const FAILURE_SPECIMENS = [
+  ['unreachable', 'proposal · 3.1 · the address does not open'],
+  ['down', 'proposal · 3.1 · the provider answers 503'],
+  ['devices', 'proposal · 3.1 · the device limit, with the provider\'s words', { message: PROVIDER_SAID }],
+  ['refused', 'proposal · 3.1 · refused for good: the action is Paste, so the row over it goes'],
+  ['unreadable', 'proposal · 3.1 · servers the app cannot read'],
+];
+
 // The editor on its own in the sheet's 358 column, one value per known format and the plain link.
 const EDITOR_SPECIMENS = [
   { value: SAMPLE_WIREGUARD, caption: 'WireGuard — sections, keys, =, values, a comment' },
@@ -262,6 +303,21 @@ XP.specs.K7 = () => (
         <div style={K7_SURFACE}>
           <AddConfigStepper step="2.1" value={SAMPLE_LONG} />
         </div>
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+      {FAILURE_SPECIMENS.map(([id, caption, props]) => (
+        <Specimen key={id} caption={caption}>
+          <div style={K7_SURFACE}>
+            <AddConfigStepper step="3.1" reason={NO_SERVERS[id]} {...props} />
+          </div>
+        </Specimen>
+      ))}
+      <Specimen caption="proposal · 2.4 · a link for another app">
+        <div style={K7_SURFACE}><AddConfigStepper step="2.4" /></div>
+      </Specimen>
+      <Specimen caption="proposal · 2.5 · two links in the text">
+        <div style={K7_SURFACE}><AddConfigStepper step="2.5" /></div>
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
