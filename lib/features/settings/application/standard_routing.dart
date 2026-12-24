@@ -81,6 +81,7 @@ class StandardProjection {
   const StandardProjection({
     required this.mode,
     required this.listed,
+    required this.allTrafficDirect,
     required this.blocked,
     required this.adsRuleIds,
     required this.adsAwaitGeoFile,
@@ -100,6 +101,10 @@ class StandardProjection {
 
   final CatchAll mode;
   final List<StandardEntry> listed;
+
+  /// Selected only with no rule in force, the user's or a provider's, that
+  /// sends anything through the VPN.
+  final bool allTrafficDirect;
   final List<StandardEntry> blocked;
 
   /// The ids of the rules making the ads preset; empty when it is off.
@@ -229,6 +234,17 @@ class StandardProjection {
     return StandardProjection(
       mode: mode,
       listed: listed,
+      allTrafficDirect:
+          mode == CatchAll.directAll &&
+          !groups.any(
+            (group) =>
+                group.group.enabled &&
+                group.rules.any(
+                  (rule) =>
+                      rule.outcome == RuleOutcome.proxy ||
+                      rule.outcome == RuleOutcome.route,
+                ),
+          ),
       blocked: blocked,
       overrides: _overridesOf(
         priority: priority,

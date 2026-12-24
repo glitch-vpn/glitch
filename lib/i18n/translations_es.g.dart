@@ -1415,6 +1415,7 @@ class _Translations$settings$routing$es extends Translations$settings$routing$en
 	@override String get providerRules => 'Reglas de proveedores';
 	@override String get rulesLabel => 'Reglas';
 	@override String get noRules => 'Sin reglas';
+	@override String get noRulesAllDirect => 'Sin reglas, todo el tráfico va directo';
 	@override String get addRule => 'Añadir regla';
 	@override late final _Translations$settings$routing$invalid$es invalid = _Translations$settings$routing$invalid$es._(_root);
 	@override late final _Translations$settings$routing$ruleKind$es ruleKind = _Translations$settings$routing$ruleKind$es._(_root);
@@ -2961,6 +2962,7 @@ extension on TranslationsEs {
 			'settings.routing.providerRules' => 'Reglas de proveedores',
 			'settings.routing.rulesLabel' => 'Reglas',
 			'settings.routing.noRules' => 'Sin reglas',
+			'settings.routing.noRulesAllDirect' => 'Sin reglas, todo el tráfico va directo',
 			'settings.routing.addRule' => 'Añadir regla',
 			'settings.routing.invalid.geosite' => 'Categoría no encontrada en el archivo geosite',
 			'settings.routing.invalid.geoip' => 'País no encontrado en el archivo geoip',
@@ -3136,9 +3138,9 @@ extension on TranslationsEs {
 			'settings.autostart.title' => 'Iniciar automáticamente',
 			'settings.autostart.description' => 'Se inicia con el dispositivo',
 			'settings.autostart.vpnAccess.title' => 'Acceso a VPN',
-			'settings.autostart.vpnAccess.allowed' => 'Permitido',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.vpnAccess.allowed' => 'Permitido',
 			'settings.autostart.vpnAccess.notAllowed' => 'No permitido',
 			'settings.autostart.batteryUsage.title' => 'Uso de batería',
 			'settings.autostart.batteryUsage.unrestricted' => 'Sin restricciones',

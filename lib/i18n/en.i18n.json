@@ -471,6 +471,7 @@
       "providerRules": "Provider rules",
       "rulesLabel": "Rules",
       "noRules": "No rules",
+      "noRulesAllDirect": "No rules, all traffic direct",
       "addRule": "Add rule",
       "invalid": {
         "geosite": "Category not found in the geosite file",

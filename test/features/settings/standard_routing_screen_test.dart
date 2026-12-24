@@ -221,6 +221,34 @@ void main() {
     timeout: const Timeout(Duration(minutes: 3)),
   );
 
+  testWidgets('an empty list in Selected only says all traffic goes direct', (
+    tester,
+  ) async {
+    final projection = StandardProjection.read(
+      mode: CatchAll.directAll,
+      appKind: RuleKind.app,
+      groups: [ruleGroupWithRules()],
+    );
+    await pumpScreen(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          child: StandardRoutingBody(onOpenMode: () {}),
+        ),
+      ),
+      overrides: [
+        preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
+        standardRoutingProvider.overrideWith((ref) => Stream.value(projection)),
+      ],
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+
+    expect(find.text(labels.noRulesAllDirect), findsOneWidget);
+    expect(find.text(labels.noRules), findsNothing);
+  });
+
   testWidgets('an app rule a proxy leaves out says so', (tester) async {
     final projection = StandardProjection.read(
       mode: CatchAll.proxyAll,

@@ -89,6 +89,8 @@ class _Standard extends ConsumerWidget {
           children: [
             _Rows(
               empty: projection.listed.isEmpty,
+              emptyText:
+                  projection.allTrafficDirect ? t.noRulesAllDirect : t.noRules,
               children: [
                 for (final entry in projection.listed)
                   _EntryRow(
@@ -105,6 +107,7 @@ class _Standard extends ConsumerWidget {
           children: [
             _Rows(
               empty: false,
+              emptyText: t.noRules,
               children: [
                 _AdsPresetRow(projection: projection),
                 for (final entry in projection.blocked)
@@ -202,11 +205,16 @@ class _Toolbar extends ConsumerWidget {
   }
 }
 
-/// A list's rows as one F19 block. An empty list says «No rules».
+/// A list's rows as one F19 block. An empty list says [emptyText].
 class _Rows extends StatelessWidget {
-  const _Rows({required this.empty, required this.children});
+  const _Rows({
+    required this.empty,
+    required this.emptyText,
+    required this.children,
+  });
 
   final bool empty;
+  final String emptyText;
   final List<Widget> children;
 
   @override
@@ -217,7 +225,7 @@ class _Rows extends StatelessWidget {
       return ConstrainedBox(
         constraints: BoxConstraints(minHeight: 16 * tokens.metrics.scale),
         child: Text(
-          context.t.settings.routing.noRules,
+          emptyText,
           style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
         ),
       );

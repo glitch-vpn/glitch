@@ -1458,6 +1458,7 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override String get providerRules => 'Правила провайдеров';
 	@override String get rulesLabel => 'Правила';
 	@override String get noRules => 'Нет правил';
+	@override String get noRulesAllDirect => 'Нет правил, весь трафик напрямую';
 	@override String get addRule => 'Добавить правило';
 	@override late final _Translations$settings$routing$invalid$ru invalid = _Translations$settings$routing$invalid$ru._(_root);
 	@override late final _Translations$settings$routing$ruleKind$ru ruleKind = _Translations$settings$routing$ruleKind$ru._(_root);
@@ -3024,6 +3025,7 @@ extension on TranslationsRu {
 			'settings.routing.providerRules' => 'Правила провайдеров',
 			'settings.routing.rulesLabel' => 'Правила',
 			'settings.routing.noRules' => 'Нет правил',
+			'settings.routing.noRulesAllDirect' => 'Нет правил, весь трафик напрямую',
 			'settings.routing.addRule' => 'Добавить правило',
 			'settings.routing.invalid.geosite' => 'Категория не найдена в файле geosite',
 			'settings.routing.invalid.geoip' => 'Страна не найдена в файле geoip',
@@ -3199,9 +3201,9 @@ extension on TranslationsRu {
 			'settings.autostart.title' => 'Запускать автоматически',
 			'settings.autostart.description' => 'Запускается вместе с устройством',
 			'settings.autostart.vpnAccess.title' => 'Доступ к VPN',
-			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
 			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
 			'settings.autostart.batteryUsage.title' => 'Использование батареи',
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',

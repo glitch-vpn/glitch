@@ -2475,6 +2475,9 @@ class Translations$settings$routing$en {
 	/// en: 'No rules'
 	String get noRules => 'No rules';
 
+	/// en: 'No rules, all traffic direct'
+	String get noRulesAllDirect => 'No rules, all traffic direct';
+
 	/// en: 'Add rule'
 	String get addRule => 'Add rule';
 
@@ -4781,6 +4784,7 @@ extension on Translations {
 			'settings.routing.providerRules' => 'Provider rules',
 			'settings.routing.rulesLabel' => 'Rules',
 			'settings.routing.noRules' => 'No rules',
+			'settings.routing.noRulesAllDirect' => 'No rules, all traffic direct',
 			'settings.routing.addRule' => 'Add rule',
 			'settings.routing.invalid.geosite' => 'Category not found in the geosite file',
 			'settings.routing.invalid.geoip' => 'Country not found in the geoip file',
@@ -4956,9 +4960,9 @@ extension on Translations {
 			'settings.autostart.title' => 'Start automatically',
 			'settings.autostart.description' => 'Starts with the device',
 			'settings.autostart.vpnAccess.title' => 'VPN access',
-			'settings.autostart.vpnAccess.allowed' => 'Allowed',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.vpnAccess.allowed' => 'Allowed',
 			'settings.autostart.vpnAccess.notAllowed' => 'Not allowed',
 			'settings.autostart.batteryUsage.title' => 'Battery usage',
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
