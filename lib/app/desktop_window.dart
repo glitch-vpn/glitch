@@ -37,29 +37,59 @@ const _topInsetFromBuild = 22000;
 
 typedef WindowBounds = ({Size size, Size minimum});
 
+/// The physical pixels a window may take on its screen: the work area, and past
+/// its sides and bottom the resize border, which is invisible.
+typedef WindowSpace = ({int left, int top, int width, int height});
+
 /// The logical size and minimum to hand `window_manager` so the client area
-/// holds [frame] at [ratio], never smaller at any scale.
+/// holds [frame] at [ratio], never smaller at any scale, or as much of it as
+/// [space] does.
 ///
 /// The frame is rounded up to whole physical pixels and the border added. The
 /// plugin truncates logical × ratio for the size, so the size carries half a
 /// pixel more and lands on the whole one. It truncates the minimum to whole
 /// logical pixels before scaling, so the minimum is rounded up to the next
 /// whole logical pixel; where that overshoots the size, the window comes out a
-/// physical pixel larger than the frame rather than a pixel smaller.
+/// physical pixel larger than the frame rather than a pixel smaller. Only a
+/// minimum that would pass [space] that way is rounded down.
 @visibleForTesting
-WindowBounds windowBounds(Size frame, double ratio, {required int topInset}) {
-  final width = (frame.width * ratio).ceil() + 2 * _resizeBorder;
-  final height = (frame.height * ratio).ceil() + _resizeBorder + topInset;
+WindowBounds windowBounds(
+  Size frame,
+  double ratio, {
+  required int topInset,
+  WindowSpace? space,
+}) {
+  final width = _side(
+    (frame.width * ratio).ceil() + 2 * _resizeBorder,
+    ratio,
+    longest: space?.width,
+  );
+  final height = _side(
+    (frame.height * ratio).ceil() + _resizeBorder + topInset,
+    ratio,
+    longest: space?.height,
+  );
   return (
-    size: Size((width + 0.5) / ratio, (height + 0.5) / ratio),
-    minimum: Size(
-      (width / ratio).ceilToDouble(),
-      (height / ratio).ceilToDouble(),
-    ),
+    size: Size(width.size, height.size),
+    minimum: Size(width.minimum, height.minimum),
   );
 }
 
-WindowBounds _boundsFor(ShellMode mode) {
+({double size, double minimum}) _side(
+  int pixels,
+  double ratio, {
+  required int? longest,
+}) {
+  final held = math.min(pixels, longest ?? pixels);
+  final minimum = (held / ratio).ceilToDouble();
+  final passesSpace = longest != null && (minimum * ratio).truncate() > longest;
+  return (
+    size: (held + 0.5) / ratio,
+    minimum: passesSpace ? minimum - 1 : minimum,
+  );
+}
+
+WindowBounds _boundsFor(ShellMode mode, {WindowSpace? space}) {
   final frame = mode.frame;
   if (defaultTargetPlatform != TargetPlatform.windows) {
     return (size: frame, minimum: frame);
@@ -73,6 +103,7 @@ WindowBounds _boundsFor(ShellMode mode) {
     frame,
     windowManager.getDevicePixelRatio(),
     topInset: (build ?? 0) >= _topInsetFromBuild ? 1 : 0,
+    space: space,
   );
 }
 
@@ -83,11 +114,9 @@ Future<void> showDesktopWindow(ShellMode mode, {bool reveal = true}) async {
   if (!hasDesktopWindow) return;
 
   await windowManager.ensureInitialized();
-  final bounds = _boundsFor(mode);
   await windowManager.waitUntilReadyToShow(
     WindowOptions(
-      size: bounds.size,
-      minimumSize: bounds.minimum,
+      size: _boundsFor(mode).size,
       center: true,
       title: t.appName,
       // The top bar draws the wordmark and the window's own controls, so a
@@ -95,6 +124,8 @@ Future<void> showDesktopWindow(ShellMode mode, {bool reveal = true}) async {
       titleBarStyle: TitleBarStyle.hidden,
     ),
   );
+  // Centring chooses the screen, and only then is the room on it known.
+  await resizeToShell(mode);
   if (reveal) await revealDesktopWindow();
 }
 
@@ -137,43 +168,66 @@ final _resizes = WindowResizes(_applyFrame);
 
 Future<void> resizeToShell(ShellMode mode) => _resizes.add(mode);
 
-/// Switching shells resets the window to the new shell's frame, whatever size
-/// it had been dragged to, and keeps it on the screen it is on.
+/// Gives the window the shell's frame, whatever size it had been dragged to, or
+/// as much of it as the screen the window is on holds, and keeps it there.
 Future<void> _applyFrame(ShellMode mode) async {
   if (!hasDesktopWindow) return;
 
-  final bounds = _boundsFor(mode);
+  final space = await _spaceIfKnown();
+  final bounds = _boundsFor(mode, space: space);
   await windowManager.setMinimumSize(bounds.minimum);
   // One call for both, so the window never crosses onto a neighbouring screen
   // on the way.
   await windowManager.setBounds(
     null,
     size: bounds.size,
-    position: await _positionOnScreenIfKnown(bounds),
+    position:
+        space == null ? null : await _positionInSpaceIfKnown(bounds, space),
   );
+}
+
+/// The room on the window's screen, from the work area the runner reports as
+/// left, top, right and bottom in physical pixels. A window whose screen cannot
+/// be found out still takes its frame.
+Future<WindowSpace?> _spaceIfKnown() async {
+  if (defaultTargetPlatform != TargetPlatform.windows) return null;
+  try {
+    final area = await deviceChannel.invokeListMethod<int>('windowWorkArea');
+    if (area == null) return null;
+    final [left, top, right, bottom] = area;
+    return (
+      left: left - _resizeBorder,
+      top: top,
+      width: right - left + 2 * _resizeBorder,
+      height: bottom - top + _resizeBorder,
+    );
+  } catch (error) {
+    debugPrint('window screen failed: ${_describe(error)}');
+    return null;
+  }
 }
 
 /// A window whose place cannot be found out still takes its size, where it
 /// stands: the minimum has changed by then.
-Future<Offset?> _positionOnScreenIfKnown(WindowBounds bounds) async {
+Future<Offset?> _positionInSpaceIfKnown(
+  WindowBounds bounds,
+  WindowSpace space,
+) async {
   try {
-    return await _positionOnScreen(bounds);
+    return await _positionInSpace(bounds, space);
   } catch (error) {
     debugPrint('window placement failed: ${_describe(error)}');
     return null;
   }
 }
 
-/// Where the window has to go to be whole on its screen at [bounds], or null to
-/// leave it where it is. The runner reports the screen's work area as left, top,
-/// right and bottom in physical pixels, and none for a maximised or minimised
-/// window.
-Future<Offset?> _positionOnScreen(WindowBounds bounds) async {
-  if (defaultTargetPlatform != TargetPlatform.windows) return null;
-  final area = await deviceChannel.invokeListMethod<int>('windowWorkArea');
-  if (area == null) return null;
+/// Where the window has to go to be whole in [space] at [bounds], or null to
+/// leave it where it is, as a maximised or minimised one is.
+Future<Offset?> _positionInSpace(WindowBounds bounds, WindowSpace space) async {
+  if (await windowManager.isMaximized() || await windowManager.isMinimized()) {
+    return null;
+  }
 
-  final [left, top, right, bottom] = area;
   final ratio = windowManager.getDevicePixelRatio();
   final current = await windowManager.getBounds();
   final x = (current.left * ratio).round();
@@ -184,31 +238,16 @@ Future<Offset?> _positionOnScreen(WindowBounds bounds) async {
     (minimum.truncate() * ratio).truncate(),
   );
 
-  // The resize border is invisible, so it may hang past the screen's sides and
-  // bottom.
-  final keptX = _keptInside(
-    x,
-    physical(bounds.size.width, bounds.minimum.width),
-    left - _resizeBorder,
-    right + _resizeBorder,
-  );
-  final keptY = _keptInside(
-    y,
-    physical(bounds.size.height, bounds.minimum.height),
-    top,
-    bottom + _resizeBorder,
-  );
+  final width = physical(bounds.size.width, bounds.minimum.width);
+  final height = physical(bounds.size.height, bounds.minimum.height);
+  final keptX = x.clamp(space.left, space.left + space.width - width);
+  final keptY = y.clamp(space.top, space.top + space.height - height);
   if (keptX == x && keptY == y) return null;
 
   // Half a pixel away from zero, which the plugin truncates back to the whole.
   double logical(int pixel) => (pixel + (pixel < 0 ? -0.5 : 0.5)) / ratio;
   return Offset(logical(keptX), logical(keptY));
 }
-
-/// [start] moved as little as holds [extent] between [low] and [high]; an extent
-/// longer than that stays where it starts.
-int _keptInside(int start, int extent, int low, int high) =>
-    extent > high - low ? start : start.clamp(low, high - extent);
 
 Future<void> startWindowDrag() async {
   if (hasDesktopWindow) await windowManager.startDragging();

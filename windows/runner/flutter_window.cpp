@@ -51,12 +51,10 @@ std::string VpnServicePresence() {
 }
 
 // Left, top, right and bottom of the work area on the window's monitor, in
-// physical pixels; null while the window is maximised or minimised, when it is
-// not the app's to place.
+// physical pixels; for a minimised window, the monitor it restores to.
 flutter::EncodableValue WorkAreaOfWindow(HWND window) {
   MONITORINFO monitor = {sizeof(monitor)};
-  if (::IsZoomed(window) || ::IsIconic(window) ||
-      !::GetMonitorInfoW(
+  if (!::GetMonitorInfoW(
           ::MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) {
     return flutter::EncodableValue();
   }

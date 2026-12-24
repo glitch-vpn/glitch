@@ -355,13 +355,16 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   each other, so the installer ships the service of the same release as the plugin the app pins. The
   service runs the engines out of `%ProgramData%\GlitchVpnCore`, which the installer creates for
   LocalSystem and the Administrators alone; what that means for the geo folder is in `docs/map/vpn.md`.
-- The window can be resized, with its shell's frame as both its default size and its minimum. What a
+- The window can be resized, with its shell's frame, or as much of it as its screen holds, as both its default size
+  and its minimum. What a
   free resize between and beyond the two desktop frames does is undecided: ask before wiring any
   resize behaviour (B-0033).
-- A shell's resize keeps the window on the screen it is on: `_applyFrame` moves it only as far as the new size overflows
-  the work area the runner reports (`windowWorkArea` on `io.github.glitchvpn/device`), by one `setBounds` call. A
-  maximised or minimised window is not moved, and an axis the screen cannot hold keeps its position. A size set on a
-  minimised window is lost: Windows restores the one it had.
+- The window is never larger than the work area the runner reports (`windowWorkArea` on `io.github.glitchvpn/device`):
+  `_applyFrame`, at the start and at each change of the shell, cuts the frame and the minimum to it and moves the window
+  only as far as it overflows, by one `setBounds` call. Full HD at 150 % leaves 672 of the 730. Only the invisible resize
+  border passes the sides and the bottom. A maximised or minimised window is not moved. A size set on a minimised window
+  is lost: Windows restores the one it had. The interface scale does not change the window's size, and a window dragged to
+  a smaller screen keeps its size and its minimum until the shell changes.
 - `window_manager` drives one window for the whole process, so two resizes in flight can land out of
   order and leave the window below its new minimum: chain them, so that one failing is reported
   and the next still runs.
