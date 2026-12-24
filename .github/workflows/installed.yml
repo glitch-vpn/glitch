@@ -14,8 +14,12 @@ on:
     paths:
       - windows/**
       - installer/**
+      - lib/main.dart
       - lib/app/**
+      - lib/data/data_providers.dart
       - lib/data/vpn/**
+      - lib/features/home/application/**
+      - pubspec.yaml
       - pubspec.lock
       - integration_test/installed/**
       - tool/fake_provider/**
@@ -32,6 +36,7 @@ concurrency:
 # The job keeps no cache, as none in ci.yml does.
 env:
   FLUTTER_VERSION: '3.44.6'
+  PESTER_VERSION: '5.9.0'
 
 jobs:
   installed:
@@ -47,6 +52,15 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
+
+      - name: The verbs stay short
+        shell: bash
+        run: |
+          lines=$(wc -l < integration_test/installed/steps.ps1)
+          test "$lines" -le 80 || { echo "::error::steps.ps1 holds $lines lines, 80 at most"; exit 1; }
+
+      - name: What counts as a leak
+        run: python tool/qa/kill_switch/test_leaks.py
 
       - run: flutter pub get
 
@@ -88,17 +102,36 @@ jobs:
       - name: Check the installed app
         timeout-minutes: 8
         run: |
+          Install-Module Pester -RequiredVersion $env:PESTER_VERSION -Force -SkipPublisherCheck -Scope CurrentUser
+          Import-Module Pester -RequiredVersion $env:PESTER_VERSION
           $checks = New-PesterConfiguration
           $checks.Run.Path = 'integration_test/installed'
           $checks.Run.Exit = $true
-          $checks.Run.SkipRemainingOnFailure = 'Block'
+          $checks.Run.SkipRemainingOnFailure = 'Run'
           $checks.Output.Verbosity = 'Detailed'
           Invoke-Pester -Configuration $checks
 
-      # The Kill switch outlives a check that was cut off, and holds the runner's own internet.
+      # The first failure ends the checks, so the app is still on the screen as it was.
+      - name: Keep a picture of the screen
+        if: failure()
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [Windows.Forms.SystemInformation]::VirtualScreen
+          $picture = [Drawing.Bitmap]::new($screen.Width, $screen.Height)
+          [Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [Drawing.Point]::Empty, $screen.Size)
+          $picture.Save("$PWD\build\installed\records\screen.png")
+
+      # A session and the Kill switch outlive a check that was cut off, and hold the runner's own internet:
+      # without this GitHub loses the job, and its records with it.
       - name: Give the internet back
         if: always()
-        run: if (Test-Path 'C:\Program Files\Glitch') { & 'C:\Program Files\Glitch\glitch_vpn_core_service.exe' repair }
+        timeout-minutes: 1
+        run: |
+          if (Test-Path 'C:\Program Files\Glitch') {
+            Stop-Process -Name glitch -Force -ErrorAction Ignore
+            Stop-Service GlitchVpnCore -Force -ErrorAction Continue
+            & 'C:\Program Files\Glitch\glitch_vpn_core_service.exe' repair
+          }
 
       - name: Keep what Windows says of the service
         if: always()

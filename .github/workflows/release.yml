@@ -69,7 +69,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # The release runs no tests: the merge queue ran them on the commit it put on main.
+      # The merge queue ran the tests on the commit it put on main. The release runs only the checks of its installer.
       # A fork has no such queue.
       - name: The tagged commit passed the merge queue
         if: github.repository == 'glitch-vpn/glitch'
