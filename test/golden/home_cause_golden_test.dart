@@ -213,10 +213,19 @@ void main() {
           ).read(standingConnectFailureProvider.notifier).tell(failure);
         } else {
           vpn.emit(VpnStatus.connected);
+          await pumpFrames(tester);
           network.leave();
           vpn.emitStats(VpnStats.now(0, 0, 0, linkUp: false));
         }
         await pumpFrames(tester);
+        if (frame.failure == null) {
+          final words = frame.locale.translations;
+          expect(
+            find.text(words.home.status.waitingForNetwork),
+            findsOneWidget,
+          );
+          expect(find.text(words.common.noInternet), findsOneWidget);
+        }
       },
     );
   }
