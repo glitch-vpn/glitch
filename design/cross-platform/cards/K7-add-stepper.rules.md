@@ -77,18 +77,28 @@
 
 ## Step 3.1
 
-- The top is as on step 3: the field, Paste and QR disabled, the line Config subscription · valid at 40%. Only the bottom changes:
-  instead of the loader, a failure and two actions.
-- Couldn't fetch the subscription (title, fg); 4 under it — what failed, in a few words, body-s danger, with no
-  address: «Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)»,
-  «Rejected by the provider (403)» for other 4xx and «Couldn't be fetched» for the rest; 4 on — «Retried every
-  hour if kept» (body, muted-fg).
-- 8 on — two btn-secondary of equal width, 12 apart: Delete (delete_forever) on the left, Keep (check) on the right. No danger:
-  this is not an F13 confirmation.
-- Keep closes the container: the subscription is added, empty, and retries every hour. Delete removes it and closes the
-  container. The container's title is Add configuration.
-- Closing step 3.1 any other way — ×, Esc, the scrim, a swipe — means not choosing: an F13 dialog opens, «Delete the subscription?»
-  (AS16, AM18). Delete in it removes the subscription, Cancel returns to the step.
+- Approved 2026-12-24, #1060: AM37–AM41, AM44, AS28–AS30, AP17, on the TV TV189, TV190. Any answer without a server leads here, an answer
+  that came and holds none too: step 4 is reached only with servers.
+- What happened (title, fg), and where the app can name it, one fact beside it (body-s, muted-fg). The reasons, their words and steps are K3's
+  («A subscription with no servers»), as is the provider's own text under them.
+- Two buttons, 12 apart: Later hugs its word, the step takes the rest, so the eye and the D-pad land on it. Try again starts the fetch at step 3;
+  Account, Renew and Support open the browser, and the app tries again by itself when the person is back. Where the two do not fit one line, they stand
+  one over the other, the step first (AM44).
+- Later, ×, Esc, the scrim, a swipe and Back all do the same: close, with the subscription kept and shown on Home with its Delete. No question is
+  asked: nothing is lost either way. Rejected: Delete here — a failed network is no reason to throw the link away, and it stood where Try again belongs; Keep —
+  its promise «Retried every hour if kept» had to be read to choose; «Delete the subscription?» on a swipe.
+- The field stays live with the link in it, with Paste and QR; the line «Config subscription · valid» goes, since «valid» over a failure says the opposite. A
+  changed text turns the step back into 2.1–2.3 with Add, and Add replaces this subscription's address: no second one appears. A link from outside, and the TV,
+  keep the field masked and disabled.
+- A link refused for good: Paste link stands in the step's place and the Paste row goes, since both would paste (AM40).
+- In the drawer the words stand 24 under the field, not at its foot: in a window 730 high the two were 400 apart. On the phone they keep the bottom, where the
+  loader was.
+- The kill switch (Windows) refuses the request: this step says «Download blocked by Kill switch» and offers Try again alone (AS29). The link is
+  not stored yet, so closing asks «Stop adding?».
+- On a small phone at a large text size the sheet opens on what happened, the field a scroll up, and the technical reason is left out (AM44).
+- Paste with nothing on the clipboard says «No link or config found» only where the field holds no link that may still work.
+- On the TV nothing on the step is out of the remote's reach: the line breaks of the provider's words become spaces, so its support address
+  and the buttons stay on the screen.
 
 ## Step 4
 
@@ -106,8 +116,7 @@
 - Closing the sheet or the drawer (×, Esc, the scrim, a swipe) after useful work that is not finished — the link is checked or
   the servers are in, and Add was not pressed — opens an F13 dialog (UI-kit), «Stop adding?» (AS7, AM7).
 - The text: «Nothing will be saved.» The buttons: Cancel (secondary, left) · Stop (danger, right).
-- Step 3.1 closes the same way, through a dialog: «Delete the subscription?», «It couldn't be fetched.» The buttons: Cancel · Delete
-  (danger) — Delete removes the subscription (AS16, AM18).
+- Step 3.1 over a stored subscription closes at once: it stays on Home.
 - With no unfinished work the container closes at once.
 - The dialog's icon is playlist_remove.
 
@@ -144,30 +153,6 @@
 - Rejected: a form per protocol (a second path, much more to build; card B-0691); the server's name as the title (a long name
   takes the two-line budget, and the action reads less clearly than the words just tapped); a success toast «Server
   updated» (restates the closing editor); a QR beside Paste (the add flow's QR does not fill the field).
-
-## Step 3.1, as proposed
-
-- Approved 2026-12-24, #1060. Takes the place of step 3.1 above once built: AM37–AM41 for AM15, AS28–AS30 for AS13, AP17 for AP11, TV189 for the same step on the TV (TV179),
-  and the dialogs AS16 and AM18 go. Also for an answer with no servers in it: step 4 is reached only with servers.
-- What happened (title, fg), what helps (body, strong-muted), a warning on the action (body-s, warning-fg), and last the technical reason, body-s
-  muted-fg, in the words step 3.1 has now: it is for support, not for the person. The reasons, their words and steps are K3's
-  («A subscription with no servers»), as is the provider's own text in the second line's place.
-- Two buttons, 12 apart: Later hugs its word, the step takes the rest, so the eye and the D-pad land on it. Try again starts the fetch at step 3;
-  Account, Renew and Support open the browser, and the app tries again by itself when the person is back. Where the two do not fit one line, they stand
-  one over the other, the step first (AM44).
-- Later, ×, Esc, the scrim, a swipe and Back all do the same: close, with the subscription kept and shown on Home with its Delete. No question is
-  asked: nothing is lost either way. Rejected: Delete here — a failed network is no reason to throw the link away, and it stood where Try again belongs; Keep —
-  its promise «Retried every hour if kept» had to be read to choose; «Delete the subscription?» on a swipe.
-- The field stays live with the link in it, with Paste and QR; the line «Config subscription · valid» goes, since «valid» over a failure says the opposite. A
-  changed text turns the step back into 2.1–2.3 with Add, and Add replaces this subscription's address: no second one appears. A link from outside, and the TV,
-  keep the field masked and disabled.
-- A link refused for good: Paste new link stands in the step's place and the Paste row goes, since both would paste (AM40).
-- In the drawer the words stand 24 under the field, not at its foot: in a window 730 high the two were 400 apart. On the phone they keep the bottom, where the
-  loader was.
-- The kill switch (Windows) holds the request only if the core cannot let it through; then it is this step and never a toast over a closed drawer, and the
-  link stays (AS29). Turn off and load: the kill switch goes off, the servers load, it goes on again, whether they came or not. Where the core lets
-  the request through, this reason does not exist, and nothing else here changes.
-- On a small phone at a large text size the sheet opens on what happened, the field a scroll up, and the technical reason is left out (AM44).
 
 ## What step 1 cannot take, as proposed
 
