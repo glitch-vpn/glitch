@@ -86,7 +86,7 @@ No item here has been walked yet.
 - **Look for:** closing to the tray keeps the tunnel up and shows a notice only once; quitting
   stops the tunnel. Launch at sign-in opens Glitch in the tray without a window or elevation
   prompt. Without the service it does not connect, and Logs says `did not connect by itself (connect
-  on launch): no administrator rights`. The Kill switch sign-in shows «Internet blocked by kill switch» once, and clicking it connects with no window. With the service running, it connects only when Connect on launch is on. With Launch
+  on launch): no administrator rights`. The Kill switch sign-in shows «Kill switch is blocking the internet» once, and clicking it connects with no window. With the service running, it connects only when Connect on launch is on. With Launch
   at sign-in off, Glitch stays closed even when Connect on launch is on. The
   elevation relaunch is visible; each non-administrator launch restores the same window, and the
   link opens the import confirmation there.

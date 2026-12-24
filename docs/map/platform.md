@@ -421,7 +421,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   log says `no administrator rights` and the tray raises one notice saying so, unless the window is on screen. A click
   on any of the tray's notices opens the window, on Home where the notice is about the connection, except on
   one sent with `connects`: a sign-in launch with Connect on launch off that finds the Kill switch blocking the
-  internet raises «Internet blocked by kill switch» once, unless the window is on screen, and a click on it
+  internet raises «Kill switch is blocking the internet» once, unless the window is on screen, and a click on it
   connects, or opens the window where no server is chosen. An
   elevated relaunch waits for the launching process to release the instance mutex, opens a
   visible window even if the first launch began at sign-in, and connects the stored selection
