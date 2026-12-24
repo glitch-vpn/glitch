@@ -21,7 +21,6 @@ import 'package:glitch/core/ui/subscription_status_bar.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/net/subscription_client.dart';
@@ -207,6 +206,7 @@ void main() {
           ruleGroupWithRules(
             isDefault: false,
             serverGroupIds: {3},
+            geositeUrl: typedGeositeUrl,
             rules: [routingRule(1, RuleKind.geosite, 'ru', RuleOutcome.reject)],
           ),
         ], GeoDownloads()),
@@ -450,9 +450,13 @@ void main() {
                   outcome: ownRule,
                 ),
               );
-          await (db.update(db.ruleGroups)..where(
-            (group) => group.id.equals(own.id),
-          )).write(const RuleGroupsCompanion(enabled: Value(true)));
+          await (db.update(db.ruleGroups)
+            ..where((group) => group.id.equals(own.id))).write(
+            const RuleGroupsCompanion(
+              enabled: Value(true),
+              geositeUrl: Value('https://files.example.com/geosite.dat'),
+            ),
+          );
         }
       });
       await pumpHome(
@@ -719,7 +723,7 @@ void main() {
   group('Refresh', () {
     group('fetches the files that rules wait for at once', () {
       const provided = 'https://panel.example.com/geosite.dat';
-      const own = defaultGeositeUrl;
+      const own = typedGeositeUrl;
       late HeldGeoDownloads files;
       late HomeController home;
 
@@ -734,6 +738,7 @@ void main() {
             subscriptionTransportProvider.overrideWithValue(_SilentTransport()),
           ],
         );
+        await typeGeoAddresses(files.rules);
         for (final id in [2, 3]) {
           await seedSubscription(
             db,

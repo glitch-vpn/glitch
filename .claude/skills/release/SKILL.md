@@ -22,6 +22,8 @@ rules it keeps — channels, secrets, licences, the installer — are `docs/map/
    the notes in six locales (the `copywriter` agent writes them; ask the person for the highlights). A
    security fix's notes say only «fixes a security issue». The tag fails without this file, a test
    tag too.
+   Renew the app's geo files: `python -I tool/renew_geo.py`, then `flutter test test/data/geo/built_in_geo_file_test.dart`,
+   and commit them on their own (`docs/map/release.md`, *Renewing the geo files*).
 3. **Check — all must pass before anything is built:**
    ```sh
    dart run build_runner build --delete-conflicting-outputs   # no generated drift

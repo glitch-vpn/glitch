@@ -10,8 +10,20 @@ import 'dart:typed_data';
 import '../db/tables.dart' show GeoTagKind;
 import '../repositories/geo_repository.dart' show GeoTagSpec;
 import 'chunked_sha256.dart';
-import 'geo_dat.dart' show GeoDatFailure;
-import 'geo_file_tags.dart' show isGeoCodeTag;
+import 'geo_file_tags.dart' show isGeoCodeTag, maximumNamespacedGeoCodeLength;
+
+/// A `.dat` that is not a well-formed GeoIPList / GeoSiteList: a truncated
+/// varint, a length reaching past the end, an unknown wire type or a tag that is
+/// not UTF-8. [offset] is where reading gave up.
+final class GeoDatFailure implements Exception {
+  const GeoDatFailure(this.reason, this.offset);
+
+  final String reason;
+  final int offset;
+
+  @override
+  String toString() => 'GeoDatFailure($reason @ $offset)';
+}
 
 /// What cutting a `.dat` down to the wanted categories produced: every record
 /// the source had as a [GeoTagSpec] whose `held` says whether the cut kept it,
@@ -37,13 +49,17 @@ const _maximumTagBytes = 1024;
 
 const _windowBytes = 256 * 1024;
 
+/// The most codes one record may give. A real one gives one, and each is kept in
+/// memory where it stands.
+const _maximumRecordCodes = 16;
+
 /// Streams [source], a GeoIPList or GeoSiteList, through a fixed window on a
 /// worker isolate and writes to [destination] the records whose tag is in
 /// [wanted], verbatim and in source order, so a file of any size costs no
 /// more memory than a small one. Matching is case-insensitive, and a record whose raw
-/// tag is not a code the engines read is never kept, as in `geoSlice`.
+/// tag is not a code the engines read is never kept.
 ///
-/// Throws [GeoDatFailure] for a source that is not a well-formed list, and
+/// Throws [GeoDatFailure] for a file that is not a well-formed list, and
 /// leaves a partly written [destination] for the caller to delete.
 Future<GeoReduction> reduceGeoFile({
   required File source,
@@ -65,68 +81,181 @@ GeoReduction _reduce(
   Set<String> wanted,
   GeoTagKind kind,
 ) {
-  final input = File(sourcePath).openSync();
   final output = File(destinationPath).openSync(mode: FileMode.write);
   try {
-    final window = _Window(input);
-    final kept = _KeptWriter(output);
-    final tallies = <String, _Tally>{};
-    final order = <_Tally>[];
-
-    while (window.position < window.length) {
-      final start = window.position;
-      final key = window.readVarint();
-      if (key >> 3 != 1 || key & 7 != 2) {
-        throw GeoDatFailure(
-          'top-level field is not #1 length-delimited',
-          start,
-        );
-      }
-      final length = window.readVarint();
-      if (length < 0 || length > window.length - window.position) {
-        throw GeoDatFailure('field runs past end', start);
-      }
-      final end = window.position + length;
-
-      final (:tag, :entries) = _scanBody(window, end);
-      final isKept = isGeoCodeTag(tag) && wanted.contains(tag.toLowerCase());
-      if (isKept) {
-        window.copy(start, end, kept.add);
-        window.position = end;
-      }
-
-      final tally = tallies[tag];
-      if (tally == null) {
-        if (order.length >= maximumGeoTags) {
-          throw GeoDatFailure('too many distinct tags', start);
-        }
-        final first = _Tally(tag);
-        tallies[tag] = first;
-        order.add(first);
-        first.add(entries, end - start, isKept);
-      } else {
-        tally.add(entries, end - start, isKept);
-      }
-    }
-
+    final kept = _KeptWriter(output, hashed: true);
+    final tallies = _copyWanted(sourcePath, wanted, kept);
     return GeoReduction(
-      tags: [
-        for (final tally in order)
-          GeoTagSpec(
-            kind: kind,
-            tag: tally.tag,
-            entries: tally.entries,
-            bytes: tally.bytes,
-            held: tally.held,
-          ),
-      ],
+      tags: [for (final tally in tallies) tally.toSpec(kind, held: tally.held)],
       sha256: kept.finish(),
       bytes: kept.written,
     );
   } finally {
-    input.closeSync();
     output.closeSync();
   }
+}
+
+/// The categories of [source], read as [reduceGeoFile] reads it. One is held when
+/// the engines can seek its code and it has an entry.
+///
+/// Throws [GeoDatFailure] for a file that is not a well-formed list.
+Future<List<GeoTagSpec>> listGeoFile(File source, GeoTagKind kind) {
+  final path = source.path;
+  return Isolate.run(
+    () => [
+      for (final tally in _copyWanted(path, const {}, null))
+        tally.toSpec(kind, held: tally.entries > 0 && isGeoCodeTag(tally.tag)),
+    ],
+  );
+}
+
+/// Adds to [kept] the records of the file at [path] whose lower-cased code is in
+/// [wanted], and tells what every tag of the file adds up to.
+Iterable<_Tally> _copyWanted(
+  String path,
+  Set<String> wanted,
+  _KeptWriter? kept,
+) {
+  final input = File(path).openSync();
+  try {
+    final window = _Window(input);
+    final tallies = <String, _Tally>{};
+    while (window.position < window.length) {
+      final start = window.position;
+      final end = _openRecord(window);
+      final (:tag, :entries, codes: _) = _scanBody(window, end);
+      final code = tag.toLowerCase();
+      final keep = isGeoCodeTag(tag) && wanted.contains(code);
+      final tally =
+          tallies[code] ??=
+              tallies.length < maximumGeoTags
+                  ? _Tally(tag)
+                  : throw GeoDatFailure('too many distinct tags', start);
+      tally.add(entries, end - start, keep);
+      if (keep && kept != null) window.copy(start, end, kept.add);
+    }
+    return tallies.values;
+  } finally {
+    input.closeSync();
+  }
+}
+
+/// The lower-cased codes of the records in the merged [file] that an engine can
+/// seek, each with the namespace in front of it. Throws [GeoDatFailure] for a
+/// file that is not a well-formed list.
+Set<String> geoCodesIn(File file) {
+  final input = file.openSync();
+  try {
+    final window = _Window(input);
+    final codes = <String>{};
+    while (window.position < window.length) {
+      final tag = _scanBody(window, _openRecord(window)).tag;
+      if (isGeoCodeTag(tag, longest: maximumNamespacedGeoCodeLength)) {
+        codes.add(tag.toLowerCase());
+      }
+    }
+    return codes;
+  } finally {
+    input.closeSync();
+  }
+}
+
+/// Appends to one `.dat` the records of several, each code renamed into the
+/// namespace of its file, a buffer at a time.
+class GeoMergeWriter {
+  GeoMergeWriter(File destination)
+    : _output = destination.openSync(mode: FileMode.write);
+
+  /// The empty `cn` record, framed as the published lists write it. mihomo
+  /// validates a geo file by loading that list.
+  static final _emptyCn = Uint8List.fromList([
+    _listField,
+    4,
+    _listField,
+    2,
+    ...[0x43, 0x4E],
+  ]);
+
+  final RandomAccessFile _output;
+  late final _KeptWriter _kept = _KeptWriter(_output, hashed: false);
+  final Set<String> _written = {};
+
+  /// Adds the records of [source] whose code is in [wanted] (lower-cased), each
+  /// as [prefix] and the code, upper-case: xray seeks the exact upper-case bytes
+  /// of a code. A code an earlier source brought stands. The lower-cased names
+  /// this file has in the merged one.
+  ///
+  /// Throws [GeoDatFailure] for a source that is not a well-formed list.
+  Set<String> add(File source, Set<String> wanted, {required String prefix}) {
+    final input = source.openSync();
+    try {
+      final window = _Window(input);
+      final names = <String>{};
+      while (window.position < window.length) {
+        final end = _openRecord(window);
+        final start = window.position;
+        final (:tag, entries: _, :codes) = _scanBody(window, end);
+        if (!isGeoCodeTag(tag) || !wanted.contains(tag.toLowerCase())) continue;
+        final name = '$prefix$tag'.toLowerCase();
+        names.add(name);
+        if (_written.contains(name)) continue;
+        _copyRenamed(window, start, end, codes, name.toUpperCase());
+        window.position = end;
+      }
+      _written.addAll(names);
+      return names;
+    } finally {
+      input.closeSync();
+    }
+  }
+
+  /// The record body `[start, end)` with [name] in place of its [codes].
+  void _copyRenamed(
+    _Window window,
+    int start,
+    int end,
+    List<({int from, int to})> codes,
+    String name,
+  ) {
+    final code = utf8.encode(name);
+    final codeFrame = [_listField, ..._varint(code.length), ...code];
+    var length = end - start + codeFrame.length;
+    for (final old in codes) {
+      length -= old.to - old.from;
+    }
+    _addBytes([_listField, ..._varint(length), ...codeFrame]);
+    var from = start;
+    for (final old in codes) {
+      window.copy(from, old.from, _kept.add);
+      from = old.to;
+    }
+    window.copy(from, end, _kept.add);
+  }
+
+  void _addBytes(List<int> bytes) =>
+      _kept.add(Uint8List.fromList(bytes), 0, bytes.length);
+
+  /// Ends the file with the empty `cn`.
+  void finish() {
+    _kept.add(_emptyCn, 0, _emptyCn.length);
+    _kept.flush();
+  }
+
+  void close() => _output.closeSync();
+}
+
+/// Field #1, length-delimited: a record of the list, and the code of a record.
+const _listField = 0x0A;
+
+List<int> _varint(int value) {
+  final bytes = <int>[];
+  var rest = value;
+  while (rest >= 0x80) {
+    bytes.add((rest & 0x7f) | 0x80);
+    rest >>= 7;
+  }
+  bytes.add(rest);
+  return bytes;
 }
 
 /// What the records of one tag add up to; a tag listed twice is one row.
@@ -143,24 +272,33 @@ class _Tally {
     bytes += moreBytes;
     held = held || kept;
   }
+
+  GeoTagSpec toSpec(GeoTagKind kind, {required bool held}) => GeoTagSpec(
+    kind: kind,
+    tag: tag,
+    entries: entries,
+    bytes: bytes,
+    held: held,
+  );
 }
 
-/// Collects the kept records into one buffer and writes and hashes it a buffer
-/// at a time, since a file of millions of tiny records would otherwise cost a
-/// write and a hash update for each.
+/// Collects the kept records into one buffer and writes it, and with `hashed`
+/// hashes it, a buffer at a time, since a file of millions of tiny records would
+/// otherwise cost a write and a hash update for each.
 class _KeptWriter {
-  _KeptWriter(this._output);
+  _KeptWriter(this._output, {required bool hashed})
+    : _hasher = hashed ? ChunkedSha256() : null;
 
   final RandomAccessFile _output;
   final Uint8List _pending = Uint8List(_windowBytes);
-  final ChunkedSha256 _hasher = ChunkedSha256();
+  final ChunkedSha256? _hasher;
   int _used = 0;
   int written = 0;
 
   void add(Uint8List buffer, int from, int to) {
     var offset = from;
     while (offset < to) {
-      if (_used == _pending.length) _flush();
+      if (_used == _pending.length) _writePending();
       final take = (to - offset).clamp(0, _pending.length - _used);
       _pending.setRange(_used, _used + take, buffer, offset);
       _used += take;
@@ -169,29 +307,54 @@ class _KeptWriter {
     written += to - from;
   }
 
-  String finish() {
-    _flush();
+  void flush() {
+    _writePending();
     _output.flushSync();
-    return _hasher.close();
   }
 
-  void _flush() {
+  /// Ends a hashed file and gives its digest.
+  String finish() {
+    flush();
+    return _hasher!.close();
+  }
+
+  void _writePending() {
     if (_used == 0) return;
     _output.writeFromSync(_pending, 0, _used);
-    _hasher.add(Uint8List.sublistView(_pending, 0, _used));
+    _hasher?.add(Uint8List.sublistView(_pending, 0, _used));
     _used = 0;
   }
 }
 
-/// Reads a record body up to [end]: its `country_code` (field #1) and how many
-/// field-#2 entries it holds, skipping each entry unread. A body with no
+/// Passes the frame of the record [window] stands at and says where its body
+/// ends. The top level admits nothing but records.
+int _openRecord(_Window window) {
+  final start = window.position;
+  if (window.readVarint() != _listField) {
+    throw GeoDatFailure('top-level field is not #1 length-delimited', start);
+  }
+  final length = window.readVarint();
+  if (length < 0 || length > window.length - window.position) {
+    throw GeoDatFailure('field runs past end', start);
+  }
+  return window.position + length;
+}
+
+/// Reads a record body up to [end]: its `country_code` (field #1), where the
+/// frame of each such field lies, the last being the one that counts, and how
+/// many field-#2 entries it holds, skipping each entry unread. A body with no
 /// `country_code` is malformed.
-({String tag, int entries}) _scanBody(_Window window, int end) {
+({String tag, int entries, List<({int from, int to})> codes}) _scanBody(
+  _Window window,
+  int end,
+) {
   final bodyStart = window.position;
   String? tag;
   var entries = 0;
+  final codes = <({int from, int to})>[];
 
   while (window.position < end) {
+    final fieldStart = window.position;
     final key = window.readVarint();
     final field = key >> 3;
     final wire = key & 7;
@@ -211,7 +374,11 @@ class _KeptWriter {
           if (length < 0 || length > end - window.position) {
             throw GeoDatFailure('field runs past end', window.position);
           }
+          if (codes.length == _maximumRecordCodes) {
+            throw GeoDatFailure('too many country codes', window.position);
+          }
           tag = _decodeTag(window.read(length), window.position);
+          codes.add((from: fieldStart, to: window.position));
         } else {
           if (field == 2) entries++;
           window.skip(length, end);
@@ -227,7 +394,7 @@ class _KeptWriter {
   if (tag == null) {
     throw GeoDatFailure('record without country_code', bodyStart);
   }
-  return (tag: tag, entries: entries);
+  return (tag: tag, entries: entries, codes: codes);
 }
 
 String _decodeTag(Uint8List bytes, int at) {

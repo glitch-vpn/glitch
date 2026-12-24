@@ -136,6 +136,11 @@ void main() {
               'under the SIL Open Font License, Version 1.1.',
           'OFL-1.1',
         ),
+        'a Creative Commons share-alike notice': (
+          'geoip.dat, under the Creative Commons Attribution-ShareAlike 4.0 '
+              'International licence below.',
+          'CC-BY-SA-4.0',
+        ),
         'a text it does not know': ('Some other terms.', null),
       };
 
@@ -231,7 +236,7 @@ THIS SOFTWARE IS PROVIDED "AS IS"''',
             final panel = await open(tester, mode: mode);
             await tester.drag(
               find.byType(Scrollable).last,
-              const Offset(0, -600),
+              const Offset(0, -800),
             );
             await tester.pumpAndSettle();
             final before = offset(tester);

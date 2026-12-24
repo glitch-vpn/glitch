@@ -526,7 +526,8 @@ class _Translations$geo$tr extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Bu geo veritabanı artık yok';
-	@override String get prepFailed => 'Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin';
+	@override String get prepFailed => 'Geo veritabanları hazırlanamadı';
+	@override String get filesDamaged => 'Geo dosyaları bozuk';
 	@override String get sitesBypassVpn => 'Trafiğin bir kısmı VPN dışında';
 	@override String get sitesBypassProxy => 'Trafiğin bir kısmı proxy dışında';
 	@override late final _Translations$geo$refresh$tr refresh = _Translations$geo$refresh$tr._(_root);
@@ -2937,7 +2938,8 @@ extension on TranslationsTr {
 			'duration.hours' => 'sa',
 			'url.schemeUnsupported' => 'Yalnızca http ve https adresleri desteklenir',
 			'geo.sourceMissing' => 'Bu geo veritabanı artık yok',
-			'geo.prepFailed' => 'Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin',
+			'geo.prepFailed' => 'Geo veritabanları hazırlanamadı',
+			'geo.filesDamaged' => 'Geo dosyaları bozuk',
 			'geo.sitesBypassVpn' => 'Trafiğin bir kısmı VPN dışında',
 			'geo.sitesBypassProxy' => 'Trafiğin bir kısmı proxy dışında',
 			'geo.refresh.tooLarge' => 'Geo veritabanı indirilemeyecek kadar büyük',
@@ -3151,9 +3153,9 @@ extension on TranslationsTr {
 			'settings.routing.wizard.movesHere.block' => '“Engelle” listesinden taşınır',
 			'settings.routing.form.type' => 'Tür',
 			'settings.routing.form.value' => 'Değer',
-			'settings.routing.form.action' => 'Eylem',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => 'Eylem',
 			'settings.routing.form.editTitle' => 'Kuralı düzenle',
 			'settings.routing.selected' => ({required Object count}) => '${count} seçili',
 			'settings.routing.filter.all' => 'Tümü',

@@ -315,9 +315,9 @@ void main() {
 
   group('downloading a built-in geo file directly', () {
     final builtInFiles = [
-      for (final address in [defaultGeoipUrl, defaultGeositeUrl]) ...[
+      for (final address in [builtInGeoip.url, builtInGeosite.url]) ...[
         Uri.parse(address),
-        Uri.parse('$address.sha256'),
+        Uri.parse('$address.sha256sum'),
       ],
     ];
 
@@ -344,6 +344,55 @@ void main() {
         }
       },
     );
+
+    test('starts no server once the download may not go on', () async {
+      var allowed = true;
+
+      final outcome = await attemptAcross<UpdateRoute?>(
+        routes.attempts(const UserOwner(), builtInFiles.first),
+        (route) async {
+          allowed = false;
+          return (outcome: route, routeFailed: true);
+        },
+        permission: () async => allowed,
+        refused: () => null,
+      );
+
+      expect(outcome, isA<DirectUpdates>());
+      expect(hostsRelayed(), isEmpty);
+    });
+
+    test('makes no request once it may not go on while a server '
+        'starts', () async {
+      await deleteOwnServers();
+      final tried = <UpdateRoute>[];
+
+      final outcome = await attemptAcross<UpdateRoute?>(
+        routes.attempts(const UserOwner(), builtInFiles.first),
+        (route) async {
+          tried.add(route);
+          return (outcome: route, routeFailed: true);
+        },
+        permission: () async => hostsRelayed().isEmpty,
+        refused: () => null,
+      );
+
+      expect(hostsRelayed(), hasLength(1));
+      expect(tried, [const DirectUpdates()]);
+      expect(outcome, const DirectUpdates());
+    });
+
+    test('takes no route at all where it may not begin', () async {
+      final outcome = await attemptAcross<UpdateRoute?>(
+        routes.attempts(const UserOwner(), builtInFiles.first),
+        (route) async => (outcome: route, routeFailed: false),
+        permission: () async => false,
+        refused: () => null,
+      );
+
+      expect(outcome, isNull);
+      expect(hostsRelayed(), isEmpty);
+    });
 
     test(
       'tries the user\'s own servers first, three in all, and pings none',

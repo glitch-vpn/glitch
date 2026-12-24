@@ -196,6 +196,20 @@ const licensedComponents = <LicensedComponent>[
     group: LicenceGroup.fonts,
     assets: ['assets/licenses/country-flag-icons.txt'],
   ),
+  // assets/geo/geoip.dat.packed. The text credits DB-IP, whose data it is made of.
+  LicensedComponent(
+    name: 'v2fly geoip',
+    licence: 'CC-BY-SA-4.0',
+    group: LicenceGroup.app,
+    assets: ['assets/licenses/v2fly-geoip.txt'],
+  ),
+  // assets/geo/geosite.dat.packed
+  LicensedComponent(
+    name: 'v2fly domain-list-community',
+    licence: 'MIT',
+    group: LicenceGroup.app,
+    assets: ['assets/licenses/v2fly-domain-list-community.txt'],
+  ),
   // libsqlite3mc.so and sqlite3mc.dll, the library the `sqlite3` package's build
   // hook downloads for `source: sqlite3mc` in `pubspec.yaml`; the text names the
   // release and holds the notices of the code the library carries.

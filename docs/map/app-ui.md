@@ -1548,6 +1548,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   provider goes. A balancer has no flag: `vpn_lock` stands in the flag's slot, sized as K10's Auto row.
   The desktop ends in F1 «Change» and the card is still; the phone's whole card is the target and ends
   in the `expand` chevron.
+- **The app's own geo files are always there** (`docs/map/vpn.md`, *The geo databases are ours, not the core's*): a rule's
+  row and Home never say they are coming or not downloaded; one that could not be prepared is told by a toast at the
+  connect. K17 gives them a day and no time (`GeoSourceView.dateText`): of the release the app carries, read in UTC, or, once a
+  newer one is fetched, the day it was last known to be the latest. A look nobody asked for never shows there.
 - **Geo files on Home** (K4, *Geo files of the provider*) are one widget, `GeoFilesNote`
   (`core/ui/geo_files_note.dart`), in every place, and it reads no state of its own. All of it speaks of the files that
   a connect on the choice would lack, for the user's own rules and a provider's in one line (`geoFilesInUseProvider` in

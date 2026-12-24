@@ -9,12 +9,3 @@ int _counter = 0;
 /// under before renaming into place.
 String uniqueTempSuffix() =>
     '${DateTime.now().microsecondsSinceEpoch}-${_counter++}';
-
-/// Whether [name], made with [uniqueTempSuffix], is younger than [age]. Another
-/// isolate can be writing under it.
-bool isTempNameWithin(Duration age, String name) {
-  final begun = RegExp(r'(\d+)-\d+\.tmp$').firstMatch(name)?.group(1);
-  if (begun == null) return false;
-  final now = DateTime.now().microsecondsSinceEpoch;
-  return now - int.parse(begun) < age.inMicroseconds;
-}

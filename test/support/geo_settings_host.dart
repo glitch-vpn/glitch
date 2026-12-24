@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/features/settings/application/geo_settings_controller.dart';
 
 /// The state a [StaticGeoSettingsController] answers with, from the addresses
@@ -9,16 +10,19 @@ import 'package:glitch/features/settings/application/geo_settings_controller.dar
 typedef GeoSettingsStateOf =
     GeoSettingsState Function(String? geoipUrl, String? geositeUrl);
 
-const _emptySource = GeoSourceView(
-  url: 'https://example.com/geo.dat',
-  fetchedAt: null,
-  bytes: null,
-  refusedTooLarge: false,
-);
-
-/// Both geo cards unfetched, whatever addresses the group was built for.
+/// Both geo cards with nothing fetched: one of an address the group names, or one
+/// of the file the app carries.
 GeoSettingsState emptyGeoSettingsState(String? geoipUrl, String? geositeUrl) =>
-    const GeoSettingsState(geoip: _emptySource, geosite: _emptySource);
+    GeoSettingsState(
+      geoip: GeoSourceView.unread(
+        geoipUrl ?? builtInGeoip.url,
+        inherited: geoipUrl == null,
+      ),
+      geosite: GeoSourceView.unread(
+        geositeUrl ?? builtInGeosite.url,
+        inherited: geositeUrl == null,
+      ),
+    );
 
 /// Stands in for the real geo-settings controller so a test shows a fixed state
 /// and never touches the store.

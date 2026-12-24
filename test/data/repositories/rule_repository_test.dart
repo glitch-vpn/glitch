@@ -375,10 +375,8 @@ void main() {
 
   group('the geo addresses in use', () {
     test('always count the built-in pair, however groups are set', () async {
-      expect(await repository.geoUrlsInUse(), {
-        defaultGeoipUrl,
-        defaultGeositeUrl,
-      });
+      final builtIn = {builtInGeoip.url, builtInGeosite.url};
+      expect(await repository.geoUrlsInUse(), builtIn);
 
       await repository.setUserGeoUrls(
         geoipUrl: 'https://mirror.example/geoip.dat',
@@ -387,8 +385,7 @@ void main() {
 
       expect(await repository.geoUrlsInUse(), {
         'https://mirror.example/geoip.dat',
-        defaultGeoipUrl,
-        defaultGeositeUrl,
+        ...builtIn,
       });
     });
 

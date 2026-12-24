@@ -8,7 +8,6 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_dat.dart';
 import 'package:glitch/data/geo/geo_reduction.dart';
 import 'package:path/path.dart' as p;
 
@@ -97,7 +96,7 @@ void main() {
     },
   );
 
-  test('agrees with geoSlice and geoInventory on the same bytes', () async {
+  test('counts the entries and the bytes of every record', () async {
     final source = datOf([
       record('cn', entries: 4),
       record('ru', entries: 2),
@@ -106,8 +105,7 @@ void main() {
 
     final reduction = await reduce(source, {'ads', 'ru'});
 
-    expect(held(), geoSlice(source, {'ads', 'ru'}, ensureCn: false));
-    final inventory = geoInventory(source, GeoTagKind.site);
+    final inventory = recordsOf(source);
     expect(
       [for (final tag in reduction.tags) (tag.tag, tag.entries, tag.bytes)],
       [for (final tag in inventory) (tag.tag, tag.entries, tag.bytes)],
@@ -123,6 +121,16 @@ void main() {
 
     expect(held(), datOf([big, after]));
     expect(reduction.tags.first.entries, 120000);
+  });
+
+  test('a record of codes alone is refused, not kept in memory', () async {
+    final body = Uint8List(4 << 20);
+    for (var offset = 0; offset < body.length; offset += 2) {
+      body[offset] = 0x0A;
+    }
+    final source = Uint8List.fromList([0x0A, ...varint(body.length), ...body]);
+
+    await expectLater(reduce(source, const {}), throwsA(isA<GeoDatFailure>()));
   });
 
   test('a tag listed twice is one row that is held when either is', () async {
@@ -189,6 +197,12 @@ void main() {
         ...List.filled(9, 0xFF),
         0x01,
       ]),
+      'a field of an unknown wire type': Uint8List.fromList([
+        0x0A,
+        0x05,
+        0x1B,
+        ...[0x0A, 0x02, 0x72, 0x75],
+      ]),
       'a record without a country code': Uint8List.fromList([
         0x0A,
         0x03,
@@ -202,5 +216,88 @@ void main() {
         expect(reduce(value, {'ru'}), throwsA(isA<GeoDatFailure>()));
       });
     }
+  });
+
+  group('GeoMergeWriter', () {
+    File source(String name, List<Uint8List> records) =>
+        File(p.join(directory.path, name))..writeAsBytesSync(datOf(records));
+
+    File merged() => File(p.join(directory.path, 'merged.dat'));
+
+    test('renames each wanted code, whole and upper-case, and keeps its '
+        'entries', () {
+      final first = source('first.dat', [
+        record('cn', entries: 4),
+        record('Ru', entries: 2),
+        record('us', entries: 1),
+      ]);
+      final second = source('second.dat', [record('ru', entries: 7)]);
+      final destination = merged();
+
+      final writer = GeoMergeWriter(destination);
+      expect(writer.add(first, {'cn', 'ru'}, prefix: 'g1_'), {
+        'g1_cn',
+        'g1_ru',
+      });
+      expect(writer.add(second, {'ru', 'missing'}, prefix: 'g2_'), {'g2_ru'});
+      writer
+        ..finish()
+        ..close();
+
+      final bytes = destination.readAsBytesSync();
+      expect(
+        [for (final record in recordsOf(bytes)) (record.tag, record.entries)],
+        [('G1_CN', 4), ('G1_RU', 2), ('G2_RU', 7), ('CN', 0)],
+      );
+      expect(bytes.sublist(bytes.length - 6), [10, 4, 10, 2, 0x43, 0x4E]);
+      expect(geoCodesIn(destination), {'g1_cn', 'g1_ru', 'g2_ru', 'cn'});
+    });
+
+    test('keeps a code written after the entries, once', () {
+      final late = source('late.dat', [
+        Uint8List.fromList([
+          ...[0x0A, 0x09],
+          ...[0x12, 0x03, 0x41, 0x41, 0x41],
+          ...[0x0A, 0x02, 0x72, 0x75],
+        ]),
+      ]);
+      final destination = merged();
+
+      GeoMergeWriter(destination)
+        ..add(late, {'ru'}, prefix: 'g1_')
+        ..finish()
+        ..close();
+
+      expect(recordsOf(destination.readAsBytesSync()).first, (
+        tag: 'G1_RU',
+        entries: 1,
+        bytes: 14,
+      ));
+    });
+
+    test('writes one record of a file two groups read', () {
+      final shared = source('shared.dat', [record('ru', entries: 1)]);
+      final destination = merged();
+
+      GeoMergeWriter(destination)
+        ..add(shared, {'ru'}, prefix: 'g1_')
+        ..add(shared, {'ru'}, prefix: 'g1_')
+        ..finish()
+        ..close();
+
+      expect(recordsOf(destination.readAsBytesSync()), hasLength(2));
+    });
+
+    test('refuses a source that is not a list', () {
+      final broken = File(p.join(directory.path, 'broken.dat'))
+        ..writeAsBytesSync(truncatedGeoFile);
+      final writer = GeoMergeWriter(merged());
+      addTearDown(writer.close);
+
+      expect(
+        () => writer.add(broken, {'ru'}, prefix: 'g1_'),
+        throwsA(isA<GeoDatFailure>()),
+      );
+    });
   });
 }

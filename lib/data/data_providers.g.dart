@@ -1968,6 +1968,52 @@ final class GeoRepositoryProvider
 
 String _$geoRepositoryHash() => r'b3e3218d89869926c60f0dba806af2005d00acdc';
 
+/// Which engine of the app this container belongs to.
+
+@ProviderFor(geoFileOwner)
+final geoFileOwnerProvider = GeoFileOwnerProvider._();
+
+/// Which engine of the app this container belongs to.
+
+final class GeoFileOwnerProvider
+    extends $FunctionalProvider<GeoFileOwner, GeoFileOwner, GeoFileOwner>
+    with $Provider<GeoFileOwner> {
+  /// Which engine of the app this container belongs to.
+  GeoFileOwnerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoFileOwnerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoFileOwnerHash();
+
+  @$internal
+  @override
+  $ProviderElement<GeoFileOwner> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GeoFileOwner create(Ref ref) {
+    return geoFileOwner(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GeoFileOwner value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GeoFileOwner>(value),
+    );
+  }
+}
+
+String _$geoFileOwnerHash() => r'c0e1b32e3e4db04cf935bd9ce631f91af5d2e667';
+
 @ProviderFor(geoBlobStore)
 final geoBlobStoreProvider = GeoBlobStoreProvider._();
 
@@ -2009,6 +2055,47 @@ final class GeoBlobStoreProvider
 
 String _$geoBlobStoreHash() => r'a8371a0a2f40f6417adbb768e0e4ff1cbc121be9';
 
+@ProviderFor(geoTransport)
+final geoTransportProvider = GeoTransportProvider._();
+
+final class GeoTransportProvider
+    extends $FunctionalProvider<GeoTransport, GeoTransport, GeoTransport>
+    with $Provider<GeoTransport> {
+  GeoTransportProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoTransportProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoTransportHash();
+
+  @$internal
+  @override
+  $ProviderElement<GeoTransport> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GeoTransport create(Ref ref) {
+    return geoTransport(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GeoTransport value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GeoTransport>(value),
+    );
+  }
+}
+
+String _$geoTransportHash() => r'99af109e50bd16e4aba9ebadbf5ea4f93ab2f8a0';
+
 @ProviderFor(geoFetcher)
 final geoFetcherProvider = GeoFetcherProvider._();
 
@@ -2048,7 +2135,7 @@ final class GeoFetcherProvider
   }
 }
 
-String _$geoFetcherHash() => r'd09562b5a7d398df4098e9e67b7308dbeff51826';
+String _$geoFetcherHash() => r'f5807f812478b7a7da40cf4c2f44c353c28e0801';
 
 @ProviderFor(geoPipeline)
 final geoPipelineProvider = GeoPipelineProvider._();
@@ -2089,7 +2176,54 @@ final class GeoPipelineProvider
   }
 }
 
-String _$geoPipelineHash() => r'abc2b18ad839939705dd3dfd42cb569bc6f71c63';
+String _$geoPipelineHash() => r'311d38e7baef3a78efe0251f908e61c4d409c0bb';
+
+@ProviderFor(builtInGeoRenewal)
+final builtInGeoRenewalProvider = BuiltInGeoRenewalProvider._();
+
+final class BuiltInGeoRenewalProvider
+    extends
+        $FunctionalProvider<
+          BuiltInGeoRenewal,
+          BuiltInGeoRenewal,
+          BuiltInGeoRenewal
+        >
+    with $Provider<BuiltInGeoRenewal> {
+  BuiltInGeoRenewalProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'builtInGeoRenewalProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$builtInGeoRenewalHash();
+
+  @$internal
+  @override
+  $ProviderElement<BuiltInGeoRenewal> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  BuiltInGeoRenewal create(Ref ref) {
+    return builtInGeoRenewal(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BuiltInGeoRenewal value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BuiltInGeoRenewal>(value),
+    );
+  }
+}
+
+String _$builtInGeoRenewalHash() => r'aa366360d13faa1253b5980c279920f4a7fbbbc9';
 
 @ProviderFor(geoGroupFetcher)
 final geoGroupFetcherProvider = GeoGroupFetcherProvider._();
@@ -2131,7 +2265,7 @@ final class GeoGroupFetcherProvider
   }
 }
 
-String _$geoGroupFetcherHash() => r'9d032ec0884ecd2953d9253a8dc9036dcf751c36';
+String _$geoGroupFetcherHash() => r'0822ad03d6322bb44e86684eceb4ee351f4a0991';
 
 /// The rules that wait for a geo file and where each file stands, for every
 /// screen that says so.

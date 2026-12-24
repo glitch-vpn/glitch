@@ -86,6 +86,9 @@ flutter:
     - assets/licenses/
     # The path is commonRootsAsset in lib/data/net/common_roots.dart.
     - assets/certificates/common_roots.pem
+    # The paths are in lib/data/geo/geo_defaults.dart.
+    - assets/geo/geoip.dat.packed
+    - assets/geo/geosite.dat.packed
     - assets/fonts/tektur/OFL.txt
     - assets/fonts/fira_sans/OFL.txt
     - assets/fonts/jetbrains_mono/OFL.txt

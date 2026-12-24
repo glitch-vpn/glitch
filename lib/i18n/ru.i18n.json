@@ -425,7 +425,8 @@
   },
   "geo": {
     "sourceMissing": "Этой базы geo больше нет",
-    "prepFailed": "Не удалось подготовить базы geo. Проверьте настройки",
+    "prepFailed": "Не удалось подготовить базы geo",
+    "filesDamaged": "Geo-файлы повреждены",
     "sitesBypassVpn": "Часть трафика идёт без VPN",
     "sitesBypassProxy": "Часть трафика идёт без прокси",
     "refresh": {

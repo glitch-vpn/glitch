@@ -64,7 +64,8 @@ String _$pendingRemovalSweeperHash() =>
 /// Geo downloads outlive the rules that named them: a provider taking its
 /// profile back, or a user editing a URL, leaves tens of megabytes on disk that
 /// nothing points at. Swept once on the way up, so a withdrawal that landed in
-/// the background does not keep its file until the next connect.
+/// the background does not keep its file until the next connect. The rules on the
+/// files the app carries are judged again on the way.
 
 @ProviderFor(geoSourceSweeper)
 final geoSourceSweeperProvider = GeoSourceSweeperProvider._();
@@ -72,7 +73,8 @@ final geoSourceSweeperProvider = GeoSourceSweeperProvider._();
 /// Geo downloads outlive the rules that named them: a provider taking its
 /// profile back, or a user editing a URL, leaves tens of megabytes on disk that
 /// nothing points at. Swept once on the way up, so a withdrawal that landed in
-/// the background does not keep its file until the next connect.
+/// the background does not keep its file until the next connect. The rules on the
+/// files the app carries are judged again on the way.
 
 final class GeoSourceSweeperProvider
     extends $FunctionalProvider<void, void, void>
@@ -80,7 +82,8 @@ final class GeoSourceSweeperProvider
   /// Geo downloads outlive the rules that named them: a provider taking its
   /// profile back, or a user editing a URL, leaves tens of megabytes on disk that
   /// nothing points at. Swept once on the way up, so a withdrawal that landed in
-  /// the background does not keep its file until the next connect.
+  /// the background does not keep its file until the next connect. The rules on the
+  /// files the app carries are judged again on the way.
   GeoSourceSweeperProvider._()
     : super(
         from: null,
@@ -114,4 +117,4 @@ final class GeoSourceSweeperProvider
   }
 }
 
-String _$geoSourceSweeperHash() => r'8ba9ad5ef4a03538aff1d8d6671ecfe7789265eb';
+String _$geoSourceSweeperHash() => r'1748fc7b591224bed4dd77d037da2646cf3da848';

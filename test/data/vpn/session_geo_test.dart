@@ -163,7 +163,7 @@ void main() {
 
     for (final failure in const <GeoPipelineFailure>[
       GeoSourceUnavailable(StoreUnavailable(StoreUnreadable())),
-      GeoSliceUnsound(1),
+      GeoSliceUnsound(),
       GeoAssetsUnwritable(),
     ]) {
       test('${failure.runtimeType}, which no download mends, is told of before '
@@ -173,6 +173,26 @@ void main() {
           GeoWarning.preparationFailed,
         );
       });
+    }
+
+    for (final (fault, warning) in const [
+      (GeoPreparationFault.storage, GeoWarning.notEnoughStorage),
+      (GeoPreparationFault.installation, GeoWarning.filesDamaged),
+    ]) {
+      test(
+        'a file of the app that could not be prepared, $fault, is told of by '
+        'its cause',
+        () async {
+          expect(
+            await warningFor(
+              RuleOutcome.proxy,
+              built: Err(GeoFileNotPrepared(fault)),
+              own: true,
+            ),
+            warning,
+          );
+        },
+      );
     }
 
     test('a category the file does not have warns of nothing', () async {

@@ -295,29 +295,44 @@ void main() {
       );
     }
 
-    test('a group that names no address is judged by the file it reads, the '
-        'built-in one', () async {
-      valueOf(await rules.setUserGeoUrls(geoipUrl: null, geositeUrl: null));
-      valueOf(
-        await rules.addRule(
-          groupId: await rules.defaultGroupId(),
-          kind: RuleKind.geoip,
-          value: 'ru',
-          outcome: RuleOutcome.direct,
-        ),
-      );
-      Future<GeoRuleStatus?> status() async =>
-          recordedGeoStatus((await db.select(db.rules).get()).single);
-      expect(await status(), GeoRuleStatus.unknownNoInventory);
+    test('a rule on a file the app carries never waits: it is judged by the '
+        'carried release and the fetched one', () async {
+      Future<GeoRuleStatus?> statusOf(String category) async {
+        valueOf(
+          await rules.addRule(
+            groupId: await rules.defaultGroupId(),
+            kind: RuleKind.geoip,
+            value: category,
+            outcome: RuleOutcome.direct,
+          ),
+        );
+        return recordedGeoStatus(
+          (await db.select(db.rules).get()).singleWhere(
+            (rule) => rule.value == category,
+          ),
+        );
+      }
 
-      final source = valueOf(await geo.ensureSource(defaultGeoipUrl));
+      expect(await statusOf('ru'), GeoRuleStatus.ok);
+      expect(await statusOf('no-such-category'), GeoRuleStatus.tagMissing);
+
+      final source = valueOf(await geo.ensureSource(builtInGeoip.url));
       valueOf(
         await geo.replaceTags(source.id, const [
-          GeoTagSpec(kind: GeoTagKind.ip, tag: 'RU', entries: 1, bytes: 1),
+          GeoTagSpec(kind: GeoTagKind.ip, tag: 'NEWER', entries: 1, bytes: 1),
+          GeoTagSpec(
+            kind: GeoTagKind.ip,
+            tag: 'EMPTY',
+            entries: 0,
+            bytes: 1,
+            held: false,
+          ),
         ]),
       );
 
-      expect(await status(), GeoRuleStatus.ok);
+      expect(await statusOf('newer'), GeoRuleStatus.ok);
+      expect(await statusOf('us'), GeoRuleStatus.ok);
+      expect(await statusOf('empty'), GeoRuleStatus.tagMissing);
     });
 
     Future<Map<String, GeoRuleStatus?>> statuses() async => {
@@ -434,20 +449,20 @@ void main() {
         await rules.addRule(
           groupId: groupId,
           kind: RuleKind.geoip,
-          value: 'ru',
+          value: 'jp',
           outcome: RuleOutcome.direct,
         ),
       );
       expect(
         recordedGeoStatus((await db.select(db.rules).get()).single),
-        GeoRuleStatus.unknownNoInventory,
+        GeoRuleStatus.ok,
       );
 
       valueOf(await rules.setUserGeoUrls(geoipUrl: url, geositeUrl: null));
 
       expect(
         recordedGeoStatus((await db.select(db.rules).get()).single),
-        GeoRuleStatus.ok,
+        GeoRuleStatus.tagMissing,
       );
     });
   });

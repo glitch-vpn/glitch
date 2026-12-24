@@ -92,16 +92,30 @@ class FixedUpdateRoute extends UpdateRoutes {
 /// server answered is never one.
 typedef RouteAttempt<T> = ({T outcome, bool routeFailed});
 
+/// Whether a download may go on: the network the user allows for it can be gone,
+/// or the VPN it was to go through.
+typedef DownloadPermission = Future<bool> Function();
+
 /// Runs [attempt] on each of [routes] until one does not fail, and returns what
-/// the last one came to.
+/// the last one came to. [permission] is asked before each route is produced,
+/// which can start a server, and again once it stands, since that takes time.
+/// Once it is refused the answer is what came before, [refused] where nothing
+/// did.
 Future<T> attemptAcross<T>(
   Stream<UpdateRoute> routes,
-  Future<RouteAttempt<T>> Function(UpdateRoute route) attempt,
-) async {
+  Future<RouteAttempt<T>> Function(UpdateRoute route) attempt, {
+  DownloadPermission? permission,
+  T Function()? refused,
+}) async {
+  Future<bool> allowed() async => await permission?.call() ?? true;
+
   RouteAttempt<T>? last;
-  await for (final route in routes) {
-    last = await attempt(route);
-    if (!last.routeFailed) break;
+  if (await allowed()) {
+    await for (final route in routes) {
+      if (!await allowed()) break;
+      last = await attempt(route);
+      if (!last.routeFailed || !await allowed()) break;
+    }
   }
-  return last!.outcome;
+  return last == null ? refused!() : last.outcome;
 }

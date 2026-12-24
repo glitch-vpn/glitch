@@ -531,7 +531,8 @@ class _Translations$geo$es extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Esta base de datos geo ya no existe';
-	@override String get prepFailed => 'No se pudieron preparar las bases de datos geo. Revisa tus ajustes';
+	@override String get prepFailed => 'No se pudieron preparar las bases de datos geo';
+	@override String get filesDamaged => 'Archivos geo dañados';
 	@override String get sitesBypassVpn => 'Parte del tráfico omite la VPN';
 	@override String get sitesBypassProxy => 'Parte del tráfico omite el proxy';
 	@override late final _Translations$geo$refresh$es refresh = _Translations$geo$refresh$es._(_root);
@@ -2956,7 +2957,8 @@ extension on TranslationsEs {
 			'duration.hours' => 'h',
 			'url.schemeUnsupported' => 'Solo se admiten direcciones http y https',
 			'geo.sourceMissing' => 'Esta base de datos geo ya no existe',
-			'geo.prepFailed' => 'No se pudieron preparar las bases de datos geo. Revisa tus ajustes',
+			'geo.prepFailed' => 'No se pudieron preparar las bases de datos geo',
+			'geo.filesDamaged' => 'Archivos geo dañados',
 			'geo.sitesBypassVpn' => 'Parte del tráfico omite la VPN',
 			'geo.sitesBypassProxy' => 'Parte del tráfico omite el proxy',
 			'geo.refresh.tooLarge' => 'La base de datos geo es demasiado grande para descargarla',
@@ -3170,9 +3172,9 @@ extension on TranslationsEs {
 			'settings.routing.wizard.movesHere.block' => 'Se moverá desde «Bloquear»',
 			'settings.routing.form.type' => 'Tipo',
 			'settings.routing.form.value' => 'Valor',
-			'settings.routing.form.action' => 'Acción',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => 'Acción',
 			'settings.routing.form.editTitle' => 'Editar regla',
 			'settings.routing.selected' => ({required Object count}) => 'Seleccionados: ${count}',
 			'settings.routing.filter.all' => 'Todas',

@@ -407,7 +407,8 @@
   },
   "geo": {
     "sourceMissing": "Diese Geo-Datenbank existiert nicht mehr",
-    "prepFailed": "Die Geo-Datenbanken konnten nicht vorbereitet werden. Einstellungen prüfen",
+    "prepFailed": "Die Geo-Datenbanken konnten nicht vorbereitet werden",
+    "filesDamaged": "Geo-Dateien beschädigt",
     "sitesBypassVpn": "Teils am VPN vorbei",
     "sitesBypassProxy": "Teils am Proxy vorbei",
     "refresh": {

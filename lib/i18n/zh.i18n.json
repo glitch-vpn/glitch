@@ -401,7 +401,8 @@
   },
   "geo": {
     "sourceMissing": "该 geo 数据库已不存在",
-    "prepFailed": "无法准备 geo 数据库，请检查设置",
+    "prepFailed": "无法准备 geo 数据库",
+    "filesDamaged": "Geo 文件已损坏",
     "sitesBypassVpn": "部分流量绕过 VPN",
     "sitesBypassProxy": "部分流量绕过代理",
     "refresh": {

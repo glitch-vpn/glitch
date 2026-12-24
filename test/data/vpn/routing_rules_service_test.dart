@@ -1521,7 +1521,7 @@ void main() {
       expect(
         {for (final file in geo.geoip) file.url: file.tags},
         {
-          defaultGeoipUrl: {'ru'},
+          builtInGeoip.url: {'ru'},
           'https://linked.example/geoip.dat': {'cn'},
         },
       );
@@ -1950,7 +1950,7 @@ void main() {
           geoipUrl: 'https://provider/geoip.dat',
         ),
       ]);
-      expect(providerNamed.geoip.single.url, defaultGeoipUrl);
+      expect(providerNamed.geoip.single.url, builtInGeoip.url);
       expect(providerNamed.geoip.single.tags, {'ru'});
     });
 
@@ -1966,8 +1966,8 @@ void main() {
         ruleGroupWithRules(id: 2, provider: true),
       ]);
 
-      expect(geo.geoip.single.url, defaultGeoipUrl);
-      expect(geo.geosite.single.url, defaultGeositeUrl);
+      expect(geo.geoip.single.url, builtInGeoip.url);
+      expect(geo.geosite.single.url, builtInGeosite.url);
     });
 
     test('no geo rules yield no files', () {
@@ -1990,7 +1990,7 @@ void main() {
         ruleGroupWithRules(id: 2, provider: true, geoipUrl: '  '),
       ]);
 
-      expect(geo.geoip.single.url, defaultGeoipUrl);
+      expect(geo.geoip.single.url, builtInGeoip.url);
     });
   });
 }

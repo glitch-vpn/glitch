@@ -12,6 +12,8 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/database_key.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_defaults.dart';
+import 'package:glitch/data/repositories/geo_repository.dart';
 import 'package:glitch/data/repositories/hotspot_repository.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
@@ -20,6 +22,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
+import '../../support/results.dart';
 import 'schema/schema.dart';
 import 'schema/schema_v1.dart';
 import 'schema/schema_v2.dart';
@@ -137,14 +140,117 @@ void main() {
       expect(group.geositeUrl, isNull);
     });
 
-    test('and keeps what a link or a provider named', () async {
-      final groups = await upgraded([
-        (true, null, null),
-        (false, seededGeoip, seededGeosite),
-      ]);
+    /// A v51 store as a build of that version leaves it: the default group with
+    /// the seeded text, a provider's group and a link's, both naming the seeded
+    /// address of geosite, and one that inherits it. The file of that address is
+    /// held, and the rule each group has on it is marked present.
+    Future<void> store51(DatabaseAtV51 old) async {
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (7, 'P', 'subscription')",
+      );
+      for (final (id, isDefault, providerId, geosite) in [
+        (1, 1, null, seededGeosite),
+        (2, 0, 7, seededGeosite),
+        (3, 0, null, seededGeosite),
+        (4, 0, null, null),
+      ]) {
+        await old.customStatement(
+          'INSERT INTO rule_groups '
+          '(id, is_default, provider_id, geoip_url, geosite_url) '
+          'VALUES (?, ?, ?, ?, ?)',
+          [id, isDefault, providerId, null, geosite],
+        );
+        await old.customStatement(
+          'INSERT INTO "rules" '
+          '(group_id, kind, value, outcome, geo_tag_present) '
+          "VALUES (?, 'geosite', 'category-ads-all', 'reject', 1)",
+          [id],
+        );
+      }
+      await old.customStatement(
+        'INSERT INTO geo_sources (id, url, sha256) VALUES (1, ?, ?)',
+        [seededGeosite, 'a' * 64],
+      );
+      await old.customStatement(
+        'INSERT INTO geo_tags (source_id, kind, tag, entries, bytes) '
+        "VALUES (1, 'site', 'category-ads-all', 1, 6)",
+      );
+    }
 
-      expect(groups.last.geoipUrl, seededGeoip);
-      expect(groups.last.geositeUrl, seededGeosite);
+    Future<Map<int, (String?, bool?)>> addressesAndMarks(AppDatabase db) async {
+      final groups = await db.select(db.ruleGroups).get();
+      final rules = await db.select(db.rules).get();
+      return {
+        for (final group in groups)
+          group.id: (
+            group.geositeUrl,
+            rules.singleWhere((rule) => rule.groupId == group.id).geoTagPresent,
+          ),
+      };
+    }
+
+    const migrated = {
+      1: (null, true),
+      2: (seededGeosite, true),
+      3: (seededGeosite, true),
+      4: (null, true),
+    };
+
+    test(
+      'and keeps what a provider and a link named, while the rules that read '
+      'the app\'s own file are judged by it',
+      () async {
+        final schema = await verifier.schemaAt(51);
+        final old = DatabaseAtV51(schema.newConnection());
+        await store51(old);
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+
+        expect(await addressesAndMarks(db), migrated);
+      },
+    );
+
+    test('and on the way back from an older build does so again, and forgets '
+        'what that one held for the app\'s own address', () async {
+      final schema = await verifier.schemaAt(51);
+      final old = DatabaseAtV51(schema.newConnection());
+      await store51(old);
+      await old.close();
+      final first = AppDatabase(schema.newConnection());
+      final repository = GeoRepository(first);
+      final own = valueOf(await repository.ensureSource(builtInGeosite.url));
+      valueOf(
+        await repository.recordFetch(
+          own.id,
+          sha256: 'b' * 64,
+          bytes: 1,
+          at: DateTime.utc(2026, 12, 24),
+          tags: const [
+            GeoTagSpec(
+              kind: GeoTagKind.site,
+              tag: 'category-ads-all',
+              entries: 1,
+              bytes: 6,
+            ),
+          ],
+        ),
+      );
+      // An older build stores its own version number and reads the blank as the
+      // July address, whose verdict it marks the rules with.
+      await first.customStatement('UPDATE "rules" SET geo_tag_present = 0');
+      await first.customStatement('PRAGMA user_version = 51');
+      await first.close();
+      final back = AppDatabase(schema.newConnection());
+      addTearDown(back.close);
+      await verifier.migrateAndValidate(back, AppDatabase.latestSchemaVersion);
+
+      expect(await addressesAndMarks(back), migrated);
+      final sources = await back.select(back.geoSources).get();
+      expect(sources.map((source) => source.url), [seededGeosite]);
+      expect(await back.select(back.geoTags).get(), hasLength(1));
     });
   });
 

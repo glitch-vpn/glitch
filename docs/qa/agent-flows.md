@@ -409,8 +409,8 @@ UI), and under always-on VPN the system start does not tear the tunnel down or l
 ## AF-03 The geo databases on a live connect
 
 - **Domains:** vpn, app-ui
-- **Needs:** Windows (AF-01's build) or the phone (AF-02's); network access to the default geo
-  addresses. On Android the folders are `<app data>/cache/geo/versions/<hash>/`, read with `run-as` on
+- **Needs:** Windows (AF-01's build) or the phone (AF-02's); no network but the
+  provider's server is needed for the app's own geo files. On Android the folders are `<app data>/cache/geo/versions/<hash>/`, for a start from the tile with the app closed `<app data>/cache/geo/system_start/versions/<hash>/`, read with `run-as` on
   the debug build; no core line about geo reaches logcat.
 - **Time:** 20 min.
 
@@ -421,14 +421,14 @@ UI), and under always-on VPN the system start does not tear the tunnel down or l
    provider's group and the geo cards, the user's group has Add rule (kind `geosite`, the value, the
    outcome, the check).
 
-**Ready when** the geo card shows both files downloaded.
+**Ready when** the rule stands in the group with no line of a missing file.
 
 ### AF-03/slice — The files are sliced to the tags in use
 
 1. Connect with the mihomo engine pinned.
 
-**Passed when** a new folder appears under the app's cache directory holding `geoip.dat` and
-`geosite.dat`, each far smaller than its download.
+**Passed when** a new folder appears under the app's cache directory holding a file for
+each kind of geo rule in use, far smaller than the whole list.
 
 ### AF-03/accepted — mihomo takes the slices
 

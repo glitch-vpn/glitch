@@ -546,7 +546,8 @@ class _Translations$geo$ru extends Translations$geo$en {
 
 	// Translations
 	@override String get sourceMissing => 'Этой базы geo больше нет';
-	@override String get prepFailed => 'Не удалось подготовить базы geo. Проверьте настройки';
+	@override String get prepFailed => 'Не удалось подготовить базы geo';
+	@override String get filesDamaged => 'Geo-файлы повреждены';
 	@override String get sitesBypassVpn => 'Часть трафика идёт без VPN';
 	@override String get sitesBypassProxy => 'Часть трафика идёт без прокси';
 	@override late final _Translations$geo$refresh$ru refresh = _Translations$geo$refresh$ru._(_root);
@@ -3019,7 +3020,8 @@ extension on TranslationsRu {
 			'duration.hours' => 'ч',
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',
-			'geo.prepFailed' => 'Не удалось подготовить базы geo. Проверьте настройки',
+			'geo.prepFailed' => 'Не удалось подготовить базы geo',
+			'geo.filesDamaged' => 'Geo-файлы повреждены',
 			'geo.sitesBypassVpn' => 'Часть трафика идёт без VPN',
 			'geo.sitesBypassProxy' => 'Часть трафика идёт без прокси',
 			'geo.refresh.tooLarge' => 'База geo слишком большая для загрузки',
@@ -3233,9 +3235,9 @@ extension on TranslationsRu {
 			'settings.routing.wizard.movesHere.block' => 'Перенесётся из «Блокировка»',
 			'settings.routing.form.type' => 'Тип',
 			'settings.routing.form.value' => 'Значение',
-			'settings.routing.form.action' => 'Действие',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => 'Действие',
 			'settings.routing.form.editTitle' => 'Изменить правило',
 			'settings.routing.selected' => ({required Object count}) => 'Выбрано: ${count}',
 			'settings.routing.filter.all' => 'Все',

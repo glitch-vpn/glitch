@@ -168,6 +168,8 @@ areas:
     what: The geo databases — fetch, revalidation, the blob store, the .dat inventory and slice, the versioned folder
     paths:
       - lib/data/geo/**
+      - assets/geo/**
+      - tool/renew_geo.py
       - lib/data/net/download_file.dart
       - test/data/geo/**
       - test/support/geo_dat_fixtures.dart

@@ -10,6 +10,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/disk_full.dart';
 import 'package:glitch/data/geo/geo_blob_store.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_fetcher.dart';
@@ -56,6 +57,7 @@ class _FakeGeoTransport implements GeoTransport {
     String? etag,
     String? lastModified,
     void Function(int received, int total)? onProgress,
+    DownloadPermission? permission,
   }) async {
     fetchCalled = true;
     fetchedUrl = url;
@@ -77,7 +79,11 @@ class _FakeGeoTransport implements GeoTransport {
   }
 
   @override
-  Future<String?> fetchDigest(Uri url, {required UpdateOwner owner}) async {
+  Future<String?> fetchDigest(
+    Uri url, {
+    required UpdateOwner owner,
+    DownloadPermission? permission,
+  }) async {
     digestCalled = true;
     owners.add(owner);
     digestUrl = url;
@@ -86,6 +92,19 @@ class _FakeGeoTransport implements GeoTransport {
 
   @override
   void close() {}
+}
+
+/// Has no room left when a finished cut is put in place.
+class _FullBlobStore extends GeoBlobStore {
+  _FullBlobStore(super.baseDirectory);
+
+  @override
+  Future<void> adopt(File scratch, String digest) async =>
+      throw FileSystemException(
+        'full',
+        scratch.path,
+        OSError('', Platform.isWindows ? 112 : 28),
+      );
 }
 
 void main() {
@@ -386,7 +405,7 @@ void main() {
         expect(stored.fetchedAt, now);
         expect(stored.refusedTooLarge, isFalse);
 
-        expect(await blobs.read(fetched.sha256), ru);
+        expect(await (await blobs.fileFor(fetched.sha256)).readAsBytes(), ru);
         final tags = await repository.tags(source.id);
         expect(
           {for (final tag in tags) tag.tag: tag.held},
@@ -491,6 +510,15 @@ void main() {
     });
   });
 
+  test('a held file cut short is fetched again, not revalidated', () async {
+    final held = await heldRu();
+    await (await blobs.fileFor(held.sha256!)).writeAsBytes(const []);
+
+    await fetch(held, wanted: {'ru'});
+
+    expect(transport.sentEtag, isNull);
+  });
+
   group('a download that fails leaves the held file', () {
     test('a transport failure keeps the row and the blob', () async {
       final held = await heldRu();
@@ -500,7 +528,7 @@ void main() {
 
       final stored = await row();
       expect(stored.sha256, held.sha256);
-      expect(await blobs.read(held.sha256!), isNotNull);
+      expect(await (await blobs.fileFor(held.sha256!)).exists(), isTrue);
       expect(
         (await repository.tags(held.id)).where((t) => t.held),
         hasLength(1),
@@ -518,7 +546,7 @@ void main() {
         expect(result, isA<GeoUnparseable>());
         expect(result.sourceId, held.id);
         expect((await row()).sha256, held.sha256);
-        expect(await blobs.read(held.sha256!), isNotNull);
+        expect(await (await blobs.fileFor(held.sha256!)).exists(), isTrue);
         expect(blobNames(), ['${held.sha256}.dat']);
       },
     );
@@ -564,6 +592,30 @@ void main() {
       expect(result, isA<GeoStoreFailed>());
       expect((result as GeoStoreFailed).failure, isA<GeoSourceMissing>());
     });
+  });
+
+  test('a disk with no room for the cut is thrown as that, and leaves no '
+      'scratch file', () async {
+    transport.body = datOf([record('ru')]);
+    final full = GeoFetcher(
+      transport: transport,
+      blobStore: _FullBlobStore(() async => cache),
+      repository: repository,
+      now: () => now,
+    );
+
+    await expectLater(
+      full.fetch(
+        await ensure(),
+        owner: const UserOwner(),
+        kind: GeoTagKind.site,
+        wanted: const {'ru'},
+      ),
+      throwsA(isA<FileSystemException>().having(isDiskFull, 'full', isTrue)),
+    );
+
+    expect(blobNames(), isEmpty);
+    expect(transport.broughtNothing, isEmpty);
   });
 
   group('a file refused for size', () {

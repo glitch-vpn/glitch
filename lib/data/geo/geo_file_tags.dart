@@ -45,7 +45,7 @@ const _codeByteLimit = 127;
 /// written, since no file could hold it.
 const maximumGeoCodeLength = _codeByteLimit - _namespaceLength;
 
-/// The longest code of a rule moved into its file's namespace.
+/// The longest code moved into its file's namespace, in a rule or a merged file.
 const maximumNamespacedGeoCodeLength = _codeByteLimit;
 
 /// The namespace a file's tags carry in the merged file and in the rules sent
@@ -57,12 +57,10 @@ String geoNamespaceOf(String sha256) =>
     'g${sha256.substring(0, _namespaceHexLength)}_';
 
 /// Whether [tag] can be written as a code the engines read: ASCII letters,
-/// digits, `_`, `!` and `-`, short enough that a namespace in front of it keeps
-/// the code within 127 bytes.
-bool isGeoCodeTag(String tag) =>
-    tag.isNotEmpty &&
-    tag.length <= maximumGeoCodeLength &&
-    _geoCodeCharacters.hasMatch(tag);
+/// digits, `_`, `!` and `-`, no more than [longest]. By default that leaves room
+/// for a namespace in front of it.
+bool isGeoCodeTag(String tag, {int longest = maximumGeoCodeLength}) =>
+    tag.isNotEmpty && tag.length <= longest && _geoCodeCharacters.hasMatch(tag);
 
 final _geoCodeCharacters = RegExp(r'^[A-Za-z0-9_!-]+$');
 

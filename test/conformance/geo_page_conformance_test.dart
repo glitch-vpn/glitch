@@ -37,7 +37,6 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_dat.dart';
 import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
@@ -174,17 +173,17 @@ void main() {
   }
 
   Future<GeoFetchResult> fetchOf(Uri url, GeoTagKind kind) async => valueOf(
-    await pipeline.refreshSource(
+    (await pipeline.refreshSource(
       url.toString(),
       kind,
       owner: const UserOwner(),
-    ),
+    ))!,
   );
 
   /// The lists a written file holds, each without the namespace of the file it
   /// came from (`g<32 hex>_`), which is how the engine tells two files apart.
-  Set<String> tagsIn(String path, GeoTagKind kind) => {
-    for (final spec in geoInventory(File(path).readAsBytesSync(), kind))
+  Set<String> tagsIn(String path) => {
+    for (final spec in recordsOf(File(path).readAsBytesSync()))
       spec.tag.toLowerCase().replaceFirst(RegExp(r'^g[0-9a-f]{32}_'), ''),
   };
 
@@ -211,15 +210,16 @@ void main() {
   }
 
   group('Geo databases', () {
-    test('the client bundles none: the built-in addresses are downloads', () {
-      final bundled = [
-        for (final entry in Directory('assets').listSync(recursive: true))
-          if (entry.path.endsWith('.dat')) entry.path,
-      ];
+    test('the client carries its own two', () {
+      final bundled = {
+        for (final entry in Directory('assets/geo').listSync())
+          p.basename(entry.path),
+      };
 
-      expect(bundled, isEmpty);
-      expect(Uri.parse(defaultGeoipUrl).scheme, 'https');
-      expect(Uri.parse(defaultGeositeUrl).scheme, 'https');
+      expect(bundled, {
+        p.basename(builtInGeoip.asset),
+        p.basename(builtInGeosite.asset),
+      });
     });
 
     test('a routing profile names the files that define its tags', () async {
@@ -562,10 +562,7 @@ void main() {
         ),
       );
 
-      expect(tagsIn(p.join(assets.directory, 'geoip.dat'), GeoTagKind.ip), {
-        'ru',
-        'cn',
-      });
+      expect(tagsIn(p.join(assets.directory, 'geoip.dat')), {'ru', 'cn'});
     });
   });
 
@@ -766,8 +763,8 @@ void main() {
 
         final geoip = p.join(assets.directory, 'geoip.dat');
         final geosite = p.join(assets.directory, 'geosite.dat');
-        expect(tagsIn(geoip, GeoTagKind.ip), {'ru', 'cn'});
-        expect(tagsIn(geosite, GeoTagKind.site), {'category-ru', 'cn'});
+        expect(tagsIn(geoip), {'ru', 'cn'});
+        expect(tagsIn(geosite), {'category-ru', 'cn'});
         expect(File(geoip).lengthSync(), lessThan(_v2flyGeoip.length));
         expect(File(geosite).lengthSync(), lessThan(_v2flyGeosite.length));
       });
@@ -781,14 +778,11 @@ void main() {
           geositeTags: {'category-ru'},
         );
 
-        expect(tagsIn(p.join(assets.directory, 'geoip.dat'), GeoTagKind.ip), {
-          'us',
+        expect(tagsIn(p.join(assets.directory, 'geoip.dat')), {'us', 'cn'});
+        expect(tagsIn(p.join(assets.directory, 'geosite.dat')), {
+          'category-ru',
           'cn',
         });
-        expect(
-          tagsIn(p.join(assets.directory, 'geosite.dat'), GeoTagKind.site),
-          {'category-ru', 'cn'},
-        );
       });
 
       test(
@@ -796,9 +790,7 @@ void main() {
         () async {
           final assets = await sliced(geoip: _renamedGeoip, geoipTags: {'ru'});
 
-          expect(tagsIn(p.join(assets.directory, 'geoip.dat'), GeoTagKind.ip), {
-            'cn',
-          });
+          expect(tagsIn(p.join(assets.directory, 'geoip.dat')), {'cn'});
         },
       );
 

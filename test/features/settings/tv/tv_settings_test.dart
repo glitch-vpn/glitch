@@ -939,7 +939,7 @@ void main() {
     Future<List<String>> pumpWithSession(WidgetTester tester) async {
       final reconnects = <String>[];
       final db = inMemoryStore();
-      await holdGeoFile(db, defaultGeositeUrl, GeoTagKind.site, [
+      await holdGeoFile(db, builtInGeosite.url, GeoTagKind.site, [
         adsGeositeTag,
       ]);
       await pumpTvSettings(

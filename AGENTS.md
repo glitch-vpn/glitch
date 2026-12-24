@@ -150,8 +150,9 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   none, the core's probes (liveness, a balancer's health check, ping) to the user's
   ping address, by default Google's generate_204, the routing profile at an address a subscription
   named in its own answer (`autorouting`, held to that subscription's transport), geo databases from
-  addresses the user can change or an enabled provider's routing profile named (held to the same
-  origin rules as `autorouting`), and, inside the tunnel while connected, the echo naming the exit's
+  addresses the user can change, or that an enabled provider's routing profile (held to the same
+  origin rules as `autorouting`) or a routing link the user imported named, by default v2fly's latest releases on
+  GitHub about once a week (the addresses once a month), or once a day while they do not come, as long as a rule reads them, and, inside the tunnel while connected, the echo naming the exit's
   IPv4, IPv6 and country, asked of Cloudflare's trace by address and of ipify only when the trace does
   not answer: one request per family when the session's exit is chosen, again when the server
   changes or the link comes back, and IPv6 only until its answer is known

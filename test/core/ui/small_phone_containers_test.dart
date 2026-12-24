@@ -54,6 +54,7 @@ import '../../support/diagnostics_run.dart';
 import '../../support/fake_link_opener.dart';
 import '../../support/fake_qr_scanner.dart';
 import '../../support/fixtures.dart';
+import '../../support/geo_downloads.dart';
 import '../../support/no_servers_store.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
@@ -370,6 +371,7 @@ void main() {
         overrides: standardRoutingOverrides(
           groups: [
             ruleGroupWithRules(
+              geoipUrl: typedGeoipUrl,
               rules: [
                 routingRule(
                   1,

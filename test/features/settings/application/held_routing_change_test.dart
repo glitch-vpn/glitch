@@ -51,6 +51,7 @@ void main() {
     db = reads.database;
     files = HeldGeoDownloads(db);
     groupId = await files.rules.defaultGroupId();
+    await typeGeoAddresses(files.rules);
     final watching = files.fetcher.watchRules();
     await launch();
     addTearDown(() async {
@@ -186,6 +187,26 @@ void main() {
     return (providerId: providerId, groupId: group.group.id, url: url);
   }
 
+  test(
+    'a newer release of the app\'s own file that lands is not told, whatever '
+    'the session reads from it',
+    () async {
+      valueOf(
+        await files.rules.setUserGeoUrls(geoipUrl: null, geositeUrl: null),
+      );
+      await write(RuleKind.geosite, _ads);
+      await hold(builtInGeosite.url, GeoTagKind.site, [_ads]);
+      await start();
+
+      await holdGeoFile(db, builtInGeosite.url, GeoTagKind.site, [
+        _ads,
+      ], sha256: 'newer');
+      await press();
+
+      expect(notices.said, isEmpty);
+    },
+  );
+
   for (final relaunched in [false, true]) {
     group(relaunched ? 'after a relaunch over the session,' : 'in one run,', () {
       Future<void> begin() async {
@@ -239,7 +260,7 @@ void main() {
         await blockAds();
         expect(notices.said, isEmpty);
 
-        await land(defaultGeositeUrl);
+        await land(typedGeositeUrl);
 
         expect(notices.said, [appliesLate]);
       });
@@ -250,12 +271,12 @@ void main() {
         () async {
           await begin();
           await blockAds();
-          await fail(defaultGeositeUrl);
+          await fail(typedGeositeUrl);
           expect(notices.said, isEmpty);
 
-          final refreshed = files.fetcher.refreshAwaited({defaultGeositeUrl});
+          final refreshed = files.fetcher.refreshAwaited({typedGeositeUrl});
           await pumpEventQueue();
-          await land(defaultGeositeUrl);
+          await land(typedGeositeUrl);
           await refreshed;
 
           expect(notices.said, [appliesLate]);
@@ -268,7 +289,7 @@ void main() {
         await blockAds();
 
         await remove(_ads);
-        await land(defaultGeositeUrl);
+        await land(typedGeositeUrl);
 
         expect(notices.said, isEmpty);
       });
@@ -290,7 +311,7 @@ void main() {
     test('live Ads and trackers off, on and off, with a download ending '
         'between', () async {
       final other = await addProvider('remote');
-      await hold(defaultGeositeUrl, GeoTagKind.site, [_ads]);
+      await hold(typedGeositeUrl, GeoTagKind.site, [_ads]);
       await write(RuleKind.geosite, _ads);
       await pumpEventQueue();
       await start();
@@ -305,7 +326,7 @@ void main() {
 
     test('live Ads and trackers off, on while its file is fetched anew, and '
         'off', () async {
-      await hold(defaultGeositeUrl, GeoTagKind.site, [_ads]);
+      await hold(typedGeositeUrl, GeoTagKind.site, [_ads]);
       await write(RuleKind.geosite, _ads);
       await pumpEventQueue();
       await start();
@@ -314,9 +335,9 @@ void main() {
       // The category is cut out of the file once no rule reads it.
       await db.delete(db.geoTags).go();
       await blockAds();
-      expect(files.asked, [defaultGeositeUrl]);
+      expect(files.asked, [typedGeositeUrl]);
       expect(notices.said, [applies]);
-      await land(defaultGeositeUrl);
+      await land(typedGeositeUrl);
       expect(notices.said, [applies, dismissed]);
       await remove(_ads);
 
@@ -398,7 +419,7 @@ void main() {
       final link = valueOf(
         await files.rules.createEmptyGroup('Work', defaultGroupTitle: 'Mine'),
       );
-      await hold(defaultGeositeUrl, GeoTagKind.site, ['ru']);
+      await hold(typedGeositeUrl, GeoTagKind.site, ['ru']);
       await hold('https://mine.example/dlc.dat', GeoTagKind.site, ['ru']);
       valueOf(
         await files.rules.addRule(
@@ -450,7 +471,7 @@ void main() {
           )..where((rule) => rule.value.equals('one.example.org'))).getSingle();
       valueOf(await files.rules.deleteRule(written.id));
       final second = press();
-      files.fail(defaultGeoipUrl);
+      files.fail(typedGeoipUrl);
       await pumpEventQueue();
       reads.release();
       await Future.wait([first, second]);
@@ -467,7 +488,7 @@ void main() {
       await chooseDns(StandardDns.quad9);
       expect(notices.said, isEmpty);
 
-      await land(defaultGeositeUrl);
+      await land(typedGeositeUrl);
 
       expect(notices.said, [appliesLate]);
     });
@@ -479,7 +500,7 @@ void main() {
       await blockAds();
       expect(notices.said, [applies]);
 
-      await fail(defaultGeositeUrl);
+      await fail(typedGeositeUrl);
 
       expect(notices.said, [applies]);
     });
@@ -496,7 +517,7 @@ void main() {
         await chooseDns(StandardDns.quad9);
         expect(notices.said, isEmpty);
 
-        await fail(defaultGeoipUrl);
+        await fail(typedGeoipUrl);
 
         expect(notices.said, [appliesLate]);
       });
@@ -518,9 +539,9 @@ void main() {
       await write(RuleKind.geoip, 'ru', outcome: RuleOutcome.direct);
       await add(RuleKind.geosite, 'ru', outcome: RuleOutcome.direct);
 
-      await land(defaultGeoipUrl);
+      await land(typedGeoipUrl);
       expect(notices.said, isEmpty);
-      await land(defaultGeositeUrl);
+      await land(typedGeositeUrl);
 
       expect(notices.said, [appliesLate]);
     });
@@ -531,9 +552,9 @@ void main() {
       await bypassRussia();
       await blockAds();
 
-      await fail(defaultGeoipUrl);
+      await fail(typedGeoipUrl);
       expect(notices.said, isEmpty);
-      await land(defaultGeositeUrl);
+      await land(typedGeositeUrl);
 
       expect(notices.said, [appliesLate]);
     });
@@ -542,8 +563,8 @@ void main() {
       await start();
       await blockAds();
 
-      await holdGeoFile(db, defaultGeositeUrl, GeoTagKind.site, ['other']);
-      await fail(defaultGeositeUrl);
+      await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, ['other']);
+      await fail(typedGeositeUrl);
 
       expect(notices.said, isEmpty);
     });
@@ -554,8 +575,8 @@ void main() {
       final undo = await remove(_ads);
       await undo();
 
-      await land(defaultGeositeUrl);
-      if (files.asked.length > 1) await land(defaultGeositeUrl);
+      await land(typedGeositeUrl);
+      if (files.asked.length > 1) await land(typedGeositeUrl);
 
       expect(notices.said, [appliesLate]);
     });
@@ -579,7 +600,7 @@ void main() {
       );
       await press();
       expect(notices.said, isEmpty);
-      await fail(defaultGeositeUrl);
+      await fail(typedGeositeUrl);
 
       expect(notices.said, [appliesLate]);
     });
@@ -591,7 +612,7 @@ void main() {
 
     await chooseDns(StandardDns.quad9);
     await bypassRussia();
-    await fail(defaultGeoipUrl);
+    await fail(typedGeoipUrl);
     expect(notices.said, [applies]);
     await blockSite();
 
@@ -606,7 +627,7 @@ void main() {
 
     await press();
     expect(notices.said, isEmpty);
-    await land(defaultGeoipUrl);
+    await land(typedGeoipUrl);
 
     expect(notices.said, [appliesLate]);
   });
@@ -630,7 +651,7 @@ void main() {
     await start();
 
     await remove('ru');
-    await land(defaultGeoipUrl);
+    await land(typedGeoipUrl);
 
     expect(notices.said, isEmpty);
   });
@@ -653,7 +674,7 @@ void main() {
       await write(RuleKind.geoip, 'ru', outcome: RuleOutcome.direct);
       await pumpEventQueue();
 
-      await land(defaultGeoipUrl);
+      await land(typedGeoipUrl);
 
       expect(notices.said, isEmpty);
     });

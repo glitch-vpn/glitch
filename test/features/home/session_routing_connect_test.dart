@@ -19,7 +19,6 @@ import 'package:glitch/data/geo/geo_fetcher.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
-import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -49,23 +48,27 @@ class _NoFetches implements GeoFetcher {
   }) => throw UnimplementedError();
 }
 
-/// Lets a download land between a build's two reads of one file.
+/// Lets a download land right before a build reads one file.
 class _LandingGeoRepository extends GeoRepository {
   _LandingGeoRepository(super.db);
 
-  /// The address whose next read of its source is followed by [afterRead].
+  /// The address whose next read of its held file [beforeRead] precedes.
   String? landingUrl;
-  Future<void> Function()? afterRead;
+  Future<void> Function()? beforeRead;
 
   @override
-  Future<Result<GeoSource, RepositoryFailure>> ensureSource(String url) async {
-    final read = await super.ensureSource(url);
+  Future<({GeoSource source, Set<String> held, Set<String> waiting})?>
+  heldVersion(
+    String url,
+    Set<String> wanted, {
+    required GeoTagKind kind,
+  }) async {
     if (url == landingUrl) {
-      final land = afterRead;
-      afterRead = null;
+      final land = beforeRead;
+      beforeRead = null;
       await land?.call();
     }
-    return read;
+    return super.heldVersion(url, wanted, kind: kind);
   }
 }
 
@@ -110,6 +113,7 @@ void main() {
             repository: geo,
             rules: rules,
             cacheDirectory: () async => cache,
+            supportDirectory: () async => cache,
           ),
         ),
       ],
@@ -167,7 +171,12 @@ void main() {
       (server) => server.id.isIn([servers[0].id, servers[2].id]),
     )).write(const ServersCompanion(favourite: Value(true)));
 
-    valueOf(await rules.setUserGeoUrls(geoipUrl: null, geositeUrl: _mine));
+    valueOf(
+      await rules.setUserGeoUrls(
+        geoipUrl: 'https://mine.example/geoip.dat',
+        geositeUrl: _mine,
+      ),
+    );
     for (final (kind, value, outcome) in [
       (RuleKind.domain, 'Example.org', RuleOutcome.direct),
       (RuleKind.app, 'org.example.mail', RuleOutcome.direct),
@@ -420,13 +429,13 @@ void main() {
         listedOnly: ['CATEGORY-ADS-ALL', 'NETFLIX'],
       );
       geo.landingUrl = _mine;
-      geo.afterRead =
+      geo.beforeRead =
           () => download(_mine, ['OTHER', 'CATEGORY-ADS-ALL', 'NETFLIX']);
 
       final connected = await home().connectWithoutDisclosure();
       await pumpEventQueue();
 
-      expect(geo.afterRead, isNull);
+      expect(geo.beforeRead, isNull);
       expect(connected, isA<Ok<void, Object>>());
       expect(
         [

@@ -53,6 +53,8 @@ Third-party works bundled there keep their own terms, each with its licence besi
 | Tektur | SIL OFL 1.1 — `assets/fonts/tektur/OFL.txt` |
 | Fira Sans | SIL OFL 1.1 — `assets/fonts/fira_sans/OFL.txt` |
 | JetBrains Mono | SIL OFL 1.1 — `assets/fonts/jetbrains_mono/OFL.txt` |
+| `assets/geo/geoip.dat.packed`: [v2fly/geoip](https://github.com/v2fly/geoip), made with [IP Geolocation data by DB-IP](https://db-ip.com), CC-BY-4.0 | CC-BY-SA-4.0 — `assets/licenses/v2fly-geoip.txt` |
+| `assets/geo/geosite.dat.packed`: [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community) | MIT — `assets/licenses/v2fly-domain-list-community.txt` |
 | The icon set, and the font generated from it | Substantially derived from Google's Material Symbols, Apache-2.0 — `assets/icons_src/LICENSE`, with the required statement of changes in `assets/icons_src/NOTICE` |
 
 ## Name, logo and mascot

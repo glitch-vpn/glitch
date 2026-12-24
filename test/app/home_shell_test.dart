@@ -144,26 +144,28 @@ void main() {
   /// A connect whose geo files will not build still connects, so the failure
   /// never reaches the connect reporter; it rides its own signal, which the
   /// shell toasts from wherever the connect was pressed.
-  testWidgets('a geo preparation failure surfaces as a warning', (
-    tester,
-  ) async {
-    await _pumpShell(tester);
-    expect(find.byType(GlitchToast), findsNothing);
+  for (final (warning, text) in [
+    (GeoWarning.notEnoughStorage, _labels.connectFailure.notEnoughStorage),
+    (GeoWarning.filesDamaged, _labels.geo.filesDamaged),
+    (GeoWarning.preparationFailed, _labels.geo.prepFailed),
+  ]) {
+    testWidgets('${warning.name} surfaces as a warning', (tester) async {
+      await _pumpShell(tester);
+      expect(find.byType(GlitchToast), findsNothing);
 
-    ProviderScope.containerOf(
-          tester.element(find.byType(HomeShell)),
-          listen: false,
-        )
-        .read(sessionGeoWarningProvider.notifier)
-        .raise(GeoWarning.preparationFailed);
-    await pumpFrames(tester);
+      ProviderScope.containerOf(
+        tester.element(find.byType(HomeShell)),
+        listen: false,
+      ).read(sessionGeoWarningProvider.notifier).raise(warning);
+      await pumpFrames(tester);
 
-    expect(find.text(_labels.geo.prepFailed), findsOneWidget);
-    expect(
-      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.warning,
-    );
-  });
+      expect(find.text(text), findsOneWidget);
+      expect(
+        tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+        GlitchToastType.warning,
+      );
+    });
+  }
 
   group('a start the core refuses after the connect returned Ok', () {
     testWidgets('is shown by its kind', (tester) async {

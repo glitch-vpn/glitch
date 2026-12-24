@@ -8,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../core/result.dart';
 import '../data/data_providers.dart';
+import '../data/geo/geo_file_owner.dart';
 import '../data/repositories/proxy_settings.dart' show ProxySettings;
 import '../data/repositories/settings_repository.dart';
 import '../data/vpn/service_resume.dart';
@@ -21,12 +22,15 @@ import 'television.dart';
 
 /// The composition root: the one place the overrides every entry point needs
 /// are listed, shared by the UI and by the isolate Android starts for a
-/// system-started tunnel.
-Future<ProviderContainer> appContainer() async {
+/// system-started tunnel, which names itself in [geoFiles].
+Future<ProviderContainer> appContainer({
+  GeoFileOwner geoFiles = GeoFileOwner.interface,
+}) async {
   final info = await PackageInfo.fromPlatform();
   final container = ProviderContainer(
     overrides: [
       appVersionProvider.overrideWithValue(info.version),
+      geoFileOwnerProvider.overrideWithValue(geoFiles),
       noticePushTextsProvider.overrideWithValue(const SlangNoticePushTexts()),
       settingsRepositoryProvider.overrideWith(settingsOnThisDevice),
       routingReconnectProvider.overrideWith(reconnectHome),
@@ -106,7 +110,9 @@ Future<T> withSystemStartContainer<T>(
   final running = _uiContainer;
   if (running != null) return body(running);
   final shared =
-      _headlessContainer ??= (headlessContainerForTesting ?? appContainer)();
+      _headlessContainer ??=
+          headlessContainerForTesting?.call() ??
+          appContainer(geoFiles: GeoFileOwner.systemStart);
   _headlessBodies++;
   ProviderContainer? own;
   try {

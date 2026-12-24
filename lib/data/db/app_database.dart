@@ -14,6 +14,7 @@ import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
 import '../../core/theme/theme_variant.dart';
 import '../app_folders.dart';
+import '../geo/geo_defaults.dart';
 import '../geo/geo_rule_validation.dart';
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
@@ -723,7 +724,11 @@ class AppDatabase extends _$AppDatabase {
         });
       }
       if (from < 52) {
-        await _step('upgrade-to-52', _blankSeededGeoAddresses);
+        await _step('upgrade-to-52', () async {
+          await _addColumnOnce(m, geoSources, geoSources.nextTryAt);
+          await _blankSeededGeoAddresses();
+          await _forgetGeoFilesAtBuiltInAddresses();
+        });
       }
       if (from < 52) {
         // What the rules of the default group, and of every group that reads its
@@ -1064,6 +1069,21 @@ class AppDatabase extends _$AppDatabase {
         'WHERE is_default = 1 AND trim($column) = ?',
         [seeded],
       );
+    }
+  }
+
+  /// A row at an address of the app's own files can be of a user who typed it,
+  /// and names a cut where the whole release belongs from v52 on.
+  Future<void> _forgetGeoFilesAtBuiltInAddresses() async {
+    for (final file in builtInGeoFiles) {
+      await customStatement(
+        'DELETE FROM geo_tags WHERE source_id IN '
+        '(SELECT id FROM geo_sources WHERE url = ?)',
+        [file.url],
+      );
+      await customStatement('DELETE FROM geo_sources WHERE url = ?', [
+        file.url,
+      ]);
     }
   }
 }

@@ -15,7 +15,6 @@ import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/reconnect_notice.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/features/settings/application/app_picker_controller.dart';
@@ -50,11 +49,11 @@ void main() {
   setUpAll(loadAppFonts);
 
   GeoDownloads downloads(_File file) => switch (file) {
-    _File.coming => GeoDownloads()..progress(defaultGeositeUrl, _transfer),
+    _File.coming => GeoDownloads()..progress(typedGeositeUrl, _transfer),
     _File.there => GeoDownloads(),
     _File.failed =>
       GeoDownloads()
-        ..finish(defaultGeositeUrl, failure: const GeoRefreshUnreachable()),
+        ..finish(typedGeositeUrl, failure: const GeoRefreshUnreachable()),
   };
 
   /// Standard's rows and what they say of the file.
@@ -62,6 +61,7 @@ void main() {
     final held = file == _File.there;
     final groups = [
       ruleGroupWithRules(
+        geositeUrl: typedGeositeUrl,
         rules: [
           routingRule(1, RuleKind.domain, 'sberbank.ru', RuleOutcome.direct),
           routingRule(2, RuleKind.app, _telegram, RuleOutcome.direct),
@@ -243,6 +243,7 @@ void main() {
         await underAndroid(() async {
           final groups = [
             ruleGroupWithRules(
+              geositeUrl: typedGeositeUrl,
               rules: [
                 for (final (index, app) in ['mail', 'maps', 'bank'].indexed)
                   routingRule(
@@ -346,7 +347,10 @@ void main() {
                       : null,
             ),
             geoFileWaitsOverride([
-              ruleGroupWithRules(rules: [for (final view in rules) view.rule]),
+              ruleGroupWithRules(
+                geositeUrl: typedGeositeUrl,
+                rules: [for (final view in rules) view.rule],
+              ),
             ], downloads(file)),
           ],
           settle: false,
