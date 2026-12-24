@@ -18,6 +18,7 @@ import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_search_field.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/play_button.dart';
+import 'package:glitch/core/utils/timestamp_format.dart';
 import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
@@ -318,6 +319,44 @@ void main() {
       );
     }
   }
+
+  testWidgets('a refill and an end that come while Home is open are not still '
+      'to come', (tester) async {
+    var now = DateTime(2026, 8, 12, 13, 5);
+    final refillAt = DateTime(2026, 8, 12, 14);
+    await pumpEmptySubscriptionHome(
+      tester,
+      store: NoServersStore(
+        subscriptionWithProvider(
+          providerId: 2,
+          providerName: emptyHost,
+          trafficTotal: 100,
+          trafficDown: 100,
+          refillAt: refillAt,
+          expiresAt: DateTime(2026, 8, 12, 18),
+          noServers: const NoServers(NoServersReason.ended),
+        ),
+      ),
+      clock: () => now,
+    );
+    Future<void> comes(DateTime moment) async {
+      now = moment;
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+    }
+
+    final words = _t.subscription.noServers;
+    final resets = words.resets(date: formatDayAndMonth(refillAt));
+    expect(find.text(words.trafficUsed), findsOneWidget);
+    expect(find.text(resets), findsOneWidget);
+
+    await comes(DateTime(2026, 8, 12, 14, 1));
+    expect(find.text(words.trafficUsed), findsOneWidget);
+    expect(find.text(resets), findsNothing);
+
+    await comes(DateTime(2026, 8, 12, 18, 1));
+    expect(find.text(words.expired), findsOneWidget);
+  });
 
   testWidgets('no connect can be pressed over an empty subscription', (
     tester,

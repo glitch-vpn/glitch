@@ -10,6 +10,7 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_icons.g.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
@@ -75,6 +76,7 @@ class _Run {
     Future<_Fetched> Function(String url)? fetch,
     this.mode = ShellMode.mobile,
     this.savedBefore = false,
+    this.clock = DateTime.now,
     NoServersStore? store,
     this.outcome = const AddConfigOutcome(
       added: 1,
@@ -90,6 +92,7 @@ class _Run {
 
   /// Whether every address asked for is a subscription's that was there already.
   final bool savedBefore;
+  final DateTime Function() clock;
   final AddConfigOutcome outcome;
   final deletedProviders = <int>[];
   bool Function()? cancelledProbe;
@@ -136,7 +139,11 @@ class _Run {
       size: size,
       locale: locale,
       scale: interfaceScale,
-      overrides: [detailsOverride(spellboxDetails()), ...store.overrides],
+      overrides: [
+        detailsOverride(spellboxDetails()),
+        clockProvider.overrideWithValue(clock),
+        ...store.overrides,
+      ],
     );
     final host = tester.element(find.byKey(const Key('panel-host-body')));
     unawaited(showAddConfigPanel(host, flow: flow));
@@ -935,6 +942,37 @@ void main() {
       await _pumpStep(tester);
       expect(find.text(words.noServers.unreachable), findsOneWidget);
       expect(find.text('spellbox.io'), findsNothing);
+    });
+
+    testWidgets('a refill that comes while the step is open is not still to '
+        'come', (tester) async {
+      var now = DateTime(2026, 8, 12, 13, 5);
+      final refillAt = DateTime(2026, 8, 12, 14);
+      const ended = NoServers(NoServersReason.ended);
+      final run = _Run(
+        fetch: (_) async => none(ended),
+        clock: () => now,
+        store: NoServersStore(
+          subscriptionWithProvider(
+            providerId: 7,
+            trafficTotal: 100,
+            trafficDown: 100,
+            refillAt: refillAt,
+            noServers: ended,
+          ),
+        ),
+      );
+      await run.open(tester);
+      await _enter(tester, _subscriptionLink);
+      await _tapAdd(tester);
+      final resets = words.noServers.resets(date: formatDayAndMonth(refillAt));
+      expect(find.text(resets), findsOneWidget);
+
+      now = DateTime(2026, 8, 12, 14, 1);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+      expect(find.text(words.noServers.trafficUsed), findsOneWidget);
+      expect(find.text(resets), findsNothing);
     });
 
     testWidgets('the words of the drawer stand under the field', (

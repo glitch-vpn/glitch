@@ -119,6 +119,7 @@ Future<StreamController<List<ProviderWithServers>>> pumpEmptySubscriptionHome(
   AppLocale locale = AppLocale.en,
   bool killSwitchHolds = false,
   DeviceNetwork network = const UnknownDeviceNetwork(),
+  DateTime Function()? clock,
   List<Override> extraOverrides = const [],
 }) async {
   final shown = StreamController<List<ProviderWithServers>>.broadcast();
@@ -145,7 +146,7 @@ Future<StreamController<List<ProviderWithServers>>> pumpEmptySubscriptionHome(
       ),
       homeCollectingProvider.overrideWithValue(false),
       homeStyleProvider.overrideWithValue(style),
-      clockProvider.overrideWithValue(() => _now),
+      clockProvider.overrideWithValue(clock ?? () => _now),
       if (killSwitchHolds)
         windowsKillSwitchHoldsProvider.overrideWithValue(true),
       ...extraOverrides,
