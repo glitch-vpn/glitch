@@ -1942,7 +1942,7 @@ only the first, a launch through an import link without the first (`FirstRunImpo
 marks when a provider's import or several servers arrive from outside; a link the person scans does not).
 - A step opens at its top, whatever the step before it was scrolled to.
 - Add servers reaches the top bar's own entry points (`showAddConfig`, `showQrScanner`), so what it adds is stored as
-  anywhere else, and the block above its rows lists subscriptions and My servers once it has a server. Skip stands while nothing is stored and goes on to Home style, like Next, and the television's one step ends the
+  anywhere else, and the block above its rows lists subscriptions and My servers once it has a server. A subscription with no servers says why in its row, with Update (OM26, OS4), and counts as added. Skip stands while nothing is stored and goes on to Home style, like Next, and the television's one step ends the
   first run; once something is stored the action is Next, the television apart. Home style and Settings mode write as the choice is made
   (`setHomeStyle`, `setDesktopAdvanced`), and Done on the last step calls `markFirstRunDone`.
 - The Home style tiles are `ThumbnailTile(grow:, caption:)` over `HomeStyleThumbnail(magnification:)`: twice on a touch
