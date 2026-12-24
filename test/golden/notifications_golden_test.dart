@@ -67,7 +67,6 @@ List<Override> _overrides(
       channels: {
         NoticeChannel.vpnStatus: ChannelSound.silent,
         NoticeChannel.announcements: ChannelSound.silent,
-        NoticeChannel.subscriptionEnding: ChannelSound.silent,
         NoticeChannel.appUpdates: ChannelSound.sound,
       },
     ),

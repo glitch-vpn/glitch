@@ -74,9 +74,9 @@ List<Widget> notificationsSection(BuildContext context, WidgetRef ref) => [
     ),
 ];
 
-/// One F19 block: App updates and Subscription ending as switches, and
-/// Announcements as a row whose value opens the providers' list. Each row
-/// carries the glyph of its notice in the centre.
+/// One F19 block: App updates as a switch, and Announcements as a row whose
+/// value opens the providers' list. Each row carries the glyph of its notice in
+/// the centre.
 class NotificationsBlock extends ConsumerWidget {
   const NotificationsBlock({super.key});
 
@@ -86,7 +86,6 @@ class NotificationsBlock extends ConsumerWidget {
     final icons = context.tokens.icons;
     final preferences = ref.watch(preferencesProvider).value;
     final appUpdates = preferences?.appUpdateChecks ?? true;
-    final ending = preferences?.endingNotices ?? true;
     final summary = ref.watch(announcementsSummaryProvider);
 
     return GlitchSettingsGroup(
@@ -96,12 +95,6 @@ class NotificationsBlock extends ConsumerWidget {
           label: t.notification.channelUpdates,
           value: appUpdates,
           write: (repository) => repository.setAppUpdateChecks(!appUpdates),
-        ),
-        SettingToggleRow(
-          icon: icons.sessionTime,
-          label: t.notification.channelEnding,
-          value: ending,
-          write: (repository) => repository.setEndingNotices(!ending),
         ),
         if (summary.total > 0)
           GlitchSettingsRow(
@@ -170,7 +163,7 @@ class AnnouncementSwitches extends ConsumerWidget {
   }
 }
 
-/// A row for each of the app's four Android channels, valued as the system
+/// A row for each of the app's three Android channels, valued as the system
 /// holds it, which a tap opens the page of. The value is read again whenever
 /// the app returns from there.
 class SystemNotificationsBlock extends ConsumerStatefulWidget {
@@ -254,11 +247,6 @@ class _SystemNotificationsBlockState
           NoticeChannel.announcements,
           icons.notifications,
           t.notification.channelAnnouncements,
-        ),
-        row(
-          NoticeChannel.subscriptionEnding,
-          icons.sessionTime,
-          t.notification.channelEnding,
         ),
         row(
           NoticeChannel.appUpdates,

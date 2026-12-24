@@ -3244,8 +3244,7 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// and its notice, one switch for both.
   final bool appUpdateChecks;
 
-  /// Settings › Notifications › Subscription ending: whether ending notices are
-  /// made at all.
+  /// Read by nothing: the stored choice of the «Subscription ending» switch.
   final bool endingNotices;
 
   /// Settings › Notifications › Announcements › All providers: off silences every
@@ -5750,9 +5749,7 @@ class Subscription extends DataClass implements Insertable<Subscription> {
   /// response writes it.
   final bool announceEnabled;
 
-  /// The moment [expiresAt] was last judged against the notice thresholds, so
-  /// a notice fires only for a threshold crossed since. Null before the first
-  /// judgement.
+  /// Read by nothing.
   final DateTime? expiresAtSeenAt;
   const Subscription({
     required this.providerId,
@@ -10489,7 +10486,7 @@ class Notice extends DataClass implements Insertable<Notice> {
   /// the kinds that say nothing of their own.
   final String? body;
 
-  /// The expiry a subscription notice was judged against.
+  /// Read by nothing.
   final DateTime? endsAt;
 
   /// The release a [NoticeKind.newVersion] names, and whether it carries a

@@ -45,7 +45,6 @@ NoticeItem _item(
   int? providerId,
   String? providerName,
   String? text,
-  DateTime? endsAt,
   String? version,
   bool security = false,
   int? statusCode,
@@ -57,7 +56,6 @@ NoticeItem _item(
   providerId: providerId,
   providerName: providerName,
   text: text,
-  endsAt: endsAt,
   version: version,
   security: security,
   statusCode: statusCode,
@@ -74,14 +72,6 @@ final _history = [
     providerName: 'Example VPN',
     text: 'Servers restart tonight',
     age: const Duration(minutes: 12),
-  ),
-  _item(
-    2,
-    NoticeKind.subscriptionEnding,
-    providerId: 1,
-    providerName: 'Example VPN',
-    endsAt: DateTime(2026, 12, 4, 12),
-    age: const Duration(hours: 2),
   ),
   _item(
     3,
@@ -102,9 +92,10 @@ final _history = [
   ),
   _item(
     5,
-    NoticeKind.subscriptionEnded,
+    NoticeKind.announcement,
     providerId: 3,
     providerName: 'VPN Cloud',
+    text: 'Prices stay the same',
     age: const Duration(days: 3),
     unread: false,
   ),
@@ -292,44 +283,6 @@ void main() {
       expect(card.unread, isTrue);
     });
 
-    testWidgets('a subscription ending names the date and offers Renew', (
-      tester,
-    ) async {
-      await _openStatic(tester);
-
-      final card = tester.widget<GlitchInboxCard>(
-        find.byWidgetPredicate(
-          (w) =>
-              w is GlitchInboxCard &&
-              w.title == 'Example VPN' &&
-              w.icon != null,
-          description: 'the ending',
-        ),
-      );
-      expect(card.title, 'Example VPN');
-      expect(card.action!.label, _centre.action.renew);
-      expect(
-        find.textContaining('This subscription ends in', findRichText: true),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining('4 December', findRichText: true),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('an ended subscription without a site has no action', (
-      tester,
-    ) async {
-      await _openStatic(tester);
-
-      final card = tester.widget<GlitchInboxCard>(
-        _card(_translations.subscription.ended),
-      );
-      expect(card.title, 'VPN Cloud');
-      expect(card.action, isNull);
-    });
-
     testWidgets('a security update takes the warning look and an ordinary '
         'Update', (tester) async {
       var updated = 0;
@@ -491,7 +444,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(_translations.subscription.ended), findsOneWidget);
+      expect(
+        find.text('Prices stay the same', findRichText: true),
+        findsOneWidget,
+      );
       expect(
         find.text('Servers restart tonight', findRichText: true),
         findsNothing,

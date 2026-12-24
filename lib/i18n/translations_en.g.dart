@@ -1303,9 +1303,6 @@ class Translations$notification$en {
 	/// en: 'App updates'
 	String get channelUpdates => 'App updates';
 
-	/// en: 'Subscription ending'
-	String get channelEnding => 'Subscription ending';
-
 	/// en: 'Announcements'
 	String get channelAnnouncements => 'Announcements';
 
@@ -1358,8 +1355,6 @@ class Translations$notificationCentre$en {
 
 	/// en: 'New notification'
 	String get private => 'New notification';
-
-	late final Translations$notificationCentre$action$en action = Translations$notificationCentre$action$en.internal(_root);
 }
 
 // Path: subscriptionDetails
@@ -3045,20 +3040,7 @@ class Translations$notificationCentre$kind$en {
 	// Translations
 	late final Translations$notificationCentre$kind$version$en version = Translations$notificationCentre$kind$version$en.internal(_root);
 	late final Translations$notificationCentre$kind$security$en security = Translations$notificationCentre$kind$security$en.internal(_root);
-	late final Translations$notificationCentre$kind$ending$en ending = Translations$notificationCentre$kind$ending$en.internal(_root);
 	late final Translations$notificationCentre$kind$refused$en refused = Translations$notificationCentre$kind$refused$en.internal(_root);
-}
-
-// Path: notificationCentre.action
-class Translations$notificationCentre$action$en {
-	Translations$notificationCentre$action$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: 'Renew'
-	String get renew => 'Renew';
 }
 
 // Path: subscriptionDetails.section
@@ -3405,8 +3387,8 @@ class Translations$onboarding$notifications$en {
 	/// en: 'Notifications'
 	String get title => 'Notifications';
 
-	/// en: 'Connection status, announcements, subscription endings and app updates.'
-	String get line => 'Connection status, announcements, subscription endings and app updates.';
+	/// en: 'Connection status, announcements and app updates.'
+	String get line => 'Connection status, announcements and app updates.';
 
 	/// en: 'Android asks you to allow notifications next.'
 	String get next => 'Android asks you to allow notifications next.';
@@ -4350,21 +4332,6 @@ class Translations$notificationCentre$kind$security$en {
 	String text({required Object version}) => '${_root.appName} ${version} fixes a security issue';
 }
 
-// Path: notificationCentre.kind.ending
-class Translations$notificationCentre$kind$ending$en {
-	Translations$notificationCentre$kind$ending$en.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// en: '(one) {This subscription ends in a day, on $date} (other) {This subscription ends in $n days, on $date}'
-	String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'This subscription ends in a day, on ${date}',
-		other: 'This subscription ends in ${n} days, on ${date}',
-	);
-}
-
 // Path: notificationCentre.kind.refused
 class Translations$notificationCentre$kind$refused$en {
 	Translations$notificationCentre$kind$refused$en.internal(this._root);
@@ -5133,7 +5100,6 @@ extension on Translations {
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
 			'notification.channelUpdates' => 'App updates',
-			'notification.channelEnding' => 'Subscription ending',
 			'notification.channelAnnouncements' => 'Announcements',
 			'notification.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'notificationCentre.title' => 'Notifications',
@@ -5155,12 +5121,10 @@ extension on Translations {
 			'notificationCentre.kind.version.text' => ({required Object version}) => '${_root.appName} ${version} is available',
 			'notificationCentre.kind.security.title' => 'Security update',
 			'notificationCentre.kind.security.text' => ({required Object version}) => '${_root.appName} ${version} fixes a security issue',
-			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'This subscription ends in a day, on ${date}', other: 'This subscription ends in ${n} days, on ${date}', ), 
 			'notificationCentre.kind.refused.text' => 'Couldn\'t update the subscription',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
 			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} new notification', other: '${n} new notifications', ), 
 			'notificationCentre.private' => 'New notification',
-			'notificationCentre.action.renew' => 'Renew',
 			'subscriptionDetails.title' => 'Subscription details',
 			'subscriptionDetails.section.subscription' => 'Subscription',
 			'subscriptionDetails.section.updates' => 'Updates',
@@ -5308,7 +5272,7 @@ extension on Translations {
 			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} connects through Android\'s VPN service. Kill switch works only for apps allowed to use it.',
 			'onboarding.vpnDisclosure.killSwitchNext' => 'Android asks you to allow the connection next, then its VPN settings open.',
 			'onboarding.notifications.title' => 'Notifications',
-			'onboarding.notifications.line' => 'Connection status, announcements, subscription endings and app updates.',
+			'onboarding.notifications.line' => 'Connection status, announcements and app updates.',
 			'onboarding.notifications.next' => 'Android asks you to allow notifications next.',
 			'onboarding.notifications.dontAskAgain' => 'Don\'t ask again',
 			'vpnConsent.alwaysOnElsewhere' => 'Another app is set as always-on VPN',

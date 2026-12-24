@@ -24,7 +24,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * The notices the app posts to the shade, behind the channel `io.github.glitchvpn/notices`: the three
+ * The notices the app posts to the shade, behind the channel `io.github.glitchvpn/notices`: the two
  * channels of its own (the VPN status channel is the plugin's), a notice's post with its group summary, and
  * its cancel. Dart decides what is posted and in which words; this only draws it. Every notice is private
  * on the lock screen, with a neutral public version, and nothing is posted while the launcher is disguised,
@@ -52,7 +52,7 @@ class Notices(private val context: Context) {
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "createChannels" -> {
-                createChannels(call.argument<String>("announcements"), call.argument<String>("ending"), call.argument<String>("updates"))
+                createChannels(call.argument<String>("announcements"), call.argument<String>("updates"))
                 result.success(null)
             }
             "post" -> result.success(post(call))
@@ -75,23 +75,23 @@ class Notices(private val context: Context) {
     }
 
     // Creating a channel again renames it, so a change of language reaches the system's settings too.
-    // The announcement and ending channels are made silent (low importance) and the updates channel with
-    // sound; Android lets the user change a channel's sound only in its own settings once it exists, so
-    // a notice never overrides it.
-    private fun createChannels(announcements: String?, ending: String?, updates: String?) {
+    // The announcement channel is made silent (low importance) and the updates channel with sound; Android
+    // lets the user change a channel's sound only in its own settings once it exists, so a notice never
+    // overrides it.
+    private fun createChannels(announcements: String?, updates: String?) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val system = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         for ((id, name, importance) in listOf(
             Triple(ANNOUNCEMENTS_CHANNEL, announcements, NotificationManager.IMPORTANCE_LOW),
-            Triple(ENDING_CHANNEL, ending, NotificationManager.IMPORTANCE_LOW),
             Triple(UPDATES_CHANNEL, updates, NotificationManager.IMPORTANCE_DEFAULT),
         )) {
             system.createNotificationChannel(NotificationChannel(id, name ?: id, importance))
         }
+        system.deleteNotificationChannel(SUBSCRIPTION_ENDING_CHANNEL)
     }
 
     /**
-     * What the system holds for each of the app's four channels that exists, as `sound`, `silent` or
+     * What the system holds for each of the app's three channels that exists, as `sound`, `silent` or
      * `off`. A channel not made yet is left out, as is every channel below Android 8, which has none:
      * Dart then shows no value for it.
      */
@@ -99,7 +99,7 @@ class Notices(private val context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return emptyMap()
         val system = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val states = mutableMapOf<String, String>()
-        for (id in listOf(STATUS_CHANNEL, ANNOUNCEMENTS_CHANNEL, ENDING_CHANNEL, UPDATES_CHANNEL)) {
+        for (id in listOf(STATUS_CHANNEL, ANNOUNCEMENTS_CHANNEL, UPDATES_CHANNEL)) {
             val channel = system.getNotificationChannel(id) ?: continue
             states[id] = when {
                 channel.importance == NotificationManager.IMPORTANCE_NONE -> "off"
@@ -145,7 +145,6 @@ class Notices(private val context: Context) {
         val id = call.argument<Int>("id") ?: return DECLINED
         val channel = when (call.argument<String>("channel")) {
             "announcements" -> ANNOUNCEMENTS_CHANNEL
-            "ending" -> ENDING_CHANNEL
             "updates" -> UPDATES_CHANNEL
             else -> return DECLINED
         }
@@ -250,7 +249,7 @@ class Notices(private val context: Context) {
         // in `system_consents.dart`.
         const val STATUS_CHANNEL = "glitch_vpn_core"
         const val ANNOUNCEMENTS_CHANNEL = "announcements"
-        const val ENDING_CHANNEL = "subscription_ending"
+        const val SUBSCRIPTION_ENDING_CHANNEL = "subscription_ending"
         const val UPDATES_CHANNEL = "app_updates"
         // The same three answers are in `platform_notice_pusher.dart`.
         const val POSTED = "posted"

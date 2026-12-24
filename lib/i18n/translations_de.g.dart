@@ -728,7 +728,6 @@ class _Translations$notification$de extends Translations$notification$en {
 	@override String get disconnectAction => 'Trennen';
 	@override late final _Translations$notification$units$de units = _Translations$notification$units$de._(_root);
 	@override String get channelUpdates => 'App-Updates';
-	@override String get channelEnding => 'Ablauf des Abos';
 	@override String get channelAnnouncements => 'Ankündigungen';
 	@override String proxy({required Object address}) => 'Proxy ${address}';
 }
@@ -756,7 +755,6 @@ class _Translations$notificationCentre$de extends Translations$notificationCentr
 		other: '${n} neue Benachrichtigungen',
 	);
 	@override String get private => 'Neue Benachrichtigung';
-	@override late final _Translations$notificationCentre$action$de action = _Translations$notificationCentre$action$de._(_root);
 }
 
 // Path: subscriptionDetails
@@ -1768,18 +1766,7 @@ class _Translations$notificationCentre$kind$de extends Translations$notification
 	// Translations
 	@override late final _Translations$notificationCentre$kind$version$de version = _Translations$notificationCentre$kind$version$de._(_root);
 	@override late final _Translations$notificationCentre$kind$security$de security = _Translations$notificationCentre$kind$security$de._(_root);
-	@override late final _Translations$notificationCentre$kind$ending$de ending = _Translations$notificationCentre$kind$ending$de._(_root);
 	@override late final _Translations$notificationCentre$kind$refused$de refused = _Translations$notificationCentre$kind$refused$de._(_root);
-}
-
-// Path: notificationCentre.action
-class _Translations$notificationCentre$action$de extends Translations$notificationCentre$action$en {
-	_Translations$notificationCentre$action$de._(TranslationsDe root) : this._root = root, super.internal(root);
-
-	final TranslationsDe _root; // ignore: unused_field
-
-	// Translations
-	@override String get renew => 'Verlängern';
 }
 
 // Path: subscriptionDetails.section
@@ -1997,7 +1984,7 @@ class _Translations$onboarding$notifications$de extends Translations$onboarding$
 
 	// Translations
 	@override String get title => 'Benachrichtigungen';
-	@override String get line => 'Verbindungsstatus, Ankündigungen, Ablauf von Abos und App-Updates.';
+	@override String get line => 'Verbindungsstatus, Ankündigungen und App-Updates.';
 	@override String get next => 'Als Nächstes fragt Android, ob Benachrichtigungen erlaubt werden sollen.';
 	@override String get dontAskAgain => 'Nicht mehr fragen';
 }
@@ -2563,19 +2550,6 @@ class _Translations$notificationCentre$kind$security$de extends Translations$not
 	// Translations
 	@override String get title => 'Sicherheitsupdate';
 	@override String text({required Object version}) => '${_root.appName} ${version} behebt eine Sicherheitslücke';
-}
-
-// Path: notificationCentre.kind.ending
-class _Translations$notificationCentre$kind$ending$de extends Translations$notificationCentre$kind$ending$en {
-	_Translations$notificationCentre$kind$ending$de._(TranslationsDe root) : this._root = root, super.internal(root);
-
-	final TranslationsDe _root; // ignore: unused_field
-
-	// Translations
-	@override String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
-		one: 'Dieses Abo endet in einem Tag, am ${date}',
-		other: 'Dieses Abo endet in ${n} Tagen, am ${date}',
-	);
 }
 
 // Path: notificationCentre.kind.refused
@@ -3318,7 +3292,6 @@ extension on TranslationsDe {
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
 			'notification.channelUpdates' => 'App-Updates',
-			'notification.channelEnding' => 'Ablauf des Abos',
 			'notification.channelAnnouncements' => 'Ankündigungen',
 			'notification.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'notificationCentre.title' => 'Benachrichtigungen',
@@ -3340,12 +3313,10 @@ extension on TranslationsDe {
 			'notificationCentre.kind.version.text' => ({required Object version}) => '${_root.appName} ${version} ist verfügbar',
 			'notificationCentre.kind.security.title' => 'Sicherheitsupdate',
 			'notificationCentre.kind.security.text' => ({required Object version}) => '${_root.appName} ${version} behebt eine Sicherheitslücke',
-			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Dieses Abo endet in einem Tag, am ${date}', other: 'Dieses Abo endet in ${n} Tagen, am ${date}', ), 
 			'notificationCentre.kind.refused.text' => 'Abo konnte nicht aktualisiert werden',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
 			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} neue Benachrichtigung', other: '${n} neue Benachrichtigungen', ), 
 			'notificationCentre.private' => 'Neue Benachrichtigung',
-			'notificationCentre.action.renew' => 'Verlängern',
 			'subscriptionDetails.title' => 'Abo-Details',
 			'subscriptionDetails.section.subscription' => 'Abo',
 			'subscriptionDetails.section.updates' => 'Aktualisierungen',
@@ -3493,7 +3464,7 @@ extension on TranslationsDe {
 			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} verbindet sich über den VPN-Dienst von Android. Der Kill Switch funktioniert nur für Apps, die diesen Dienst nutzen dürfen.',
 			'onboarding.vpnDisclosure.killSwitchNext' => 'Als Nächstes fragt Android, ob die Verbindung erlaubt werden soll, dann öffnen sich die VPN-Einstellungen.',
 			'onboarding.notifications.title' => 'Benachrichtigungen',
-			'onboarding.notifications.line' => 'Verbindungsstatus, Ankündigungen, Ablauf von Abos und App-Updates.',
+			'onboarding.notifications.line' => 'Verbindungsstatus, Ankündigungen und App-Updates.',
 			'onboarding.notifications.next' => 'Als Nächstes fragt Android, ob Benachrichtigungen erlaubt werden sollen.',
 			'onboarding.notifications.dontAskAgain' => 'Nicht mehr fragen',
 			'vpnConsent.alwaysOnElsewhere' => 'Eine andere App ist als durchgehend aktives VPN festgelegt',

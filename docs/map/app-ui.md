@@ -94,7 +94,7 @@ components and the containers, and this file does not repeat them.
 - `NoticeText` (`core/ui/notice_text.dart`) draws the spans (Fira Sans Italic and Medium Italic are bundled) and is
   the only place a link in a provider's text opens from: the centre's card (`NoticeCard`) hands each to
   `showLinkWarning` (`core/ui/link_warning.dart`), never straight to `openExternalUrl`, and an address written bare is text.
-  Renew and the other actions are not links in text: they open the provider's page with no warning. Its bubble of the whole address shows on a long press (touch), after the pointer's
+  Its bubble of the whole address shows on a long press (touch), after the pointer's
   500 ms rest or while Tab holds a link (desktop), and while the D-pad holds one (television); a link is a stop of
   the focus order on the desktop and the television only.
 - The warning is F13's dialog in `GlitchDialogTone.leaving` (both buttons ordinary) over `LinkAddressScope`: the host
@@ -106,8 +106,8 @@ components and the containers, and this file does not repeat them.
   under the pointer, and on the desktop its place under the bell. `NoticeToastListener` (wrapped round `HomeShell`)
   raises it for what `PlatformNoticePusher` hands over through `noticeArrivals`: a notice a refresh recorded while
   the app is on screen, on every platform (a desktop has no system shade, so `postsToSystem` is false there and the
-  pusher only hands over); an ending or ended notice carries Renew where `renewAddress` finds a page, and a new version
-  none (its own window tells of it). While the centre is on screen the notice stands at the top of the history.
+  pusher only hands over); a new version carries no action
+  (its own window tells of it). While the centre is on screen the notice stands at the top of the history.
   The drawer reports this through `noticeCentreOpenProvider` and the TV centre reports through
   `tvNoticeHistoryPresenceProvider` while its history is on screen (neither a sub-level nor a pushed screen over it).
 - Android's shade takes the same text as plain text with `styledPlainNoticeText`'s ranges, which `Notices.kt` makes
@@ -1705,14 +1705,13 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 - Settings › Connection leads with Battery usage and, on Xiaomi, Autostart (OM18, OM19).
   The tablet also shows VPN status there (OB5). Each opens its system page. The value turns warning
   while Start automatically needs that permission. For the phone's warning under the switch see GM8 above.
-- Settings › Notifications (K46: UM9, UM14, US9, US10, TV131, TV132) is `NotificationsBlock`: App updates and
-  Subscription ending as stored switches (`appUpdateChecks`, `endingNotices`, on by default; the first also governs
-  B-0149's daily check, and `NoticeRepository.recordEnding` and `recordEnded` make nothing while the second is off),
+- Settings › Notifications (K46: UM9, UM14, US9, US10, TV131, TV132) is `NotificationsBlock`: App updates, a
+  stored switch (`appUpdateChecks`, on by default, which also governs B-0149's daily check),
   and Announcements, a row valued «13 of 15 on» (Off while All providers is) that opens `AnnouncementSwitches` in a
   sheet, a drawer or, on the television, a level (`TvAnnouncementsLevel`). All providers is the stored
   `announcementsEnabled`: off, the notice repository hides and never pushes every announcement and the rows stand at
   0.4, while each provider's own `announce_enabled` stays as it was. The phone and the tablet add System notifications
-  under it (`SystemNotificationsBlock`): a row for each of the four Android channels with the system's Sound, Silent or
+  under it (`SystemNotificationsBlock`): a row for each of the three Android channels with the system's Sound, Silent or
   Off from `SystemConsents.channelSounds`, read again on resume, whose tap opens that channel's page
   (`openChannelSettings`). On the phone the VPN status row also reflects the app permission (OM13).
   It reads Off if the app or channel is blocked, On before the channel exists if allowed, and otherwise
@@ -1744,14 +1743,12 @@ group per date head, `groupNotices`: Today, the six days before it as This week,
 (`CentreHead`) stays above it and holds the filter (`noticeFilterProvider`, reset on every opening; a select on
 the wide shells, the Provider sheet of `RadioChoiceItem` rows over the centre on the phone), Mark all as read
 (with its tooltip) and the ⋮ menu. A card (`NoticeCard`, `GlitchInboxCard`) carries a glyph only for the app's
-own notices; a dot pulses as its card first appears, not each time scrolling builds it. Renew opens the
-subscription's page when that is an http(s) address, else its support address when that is one, else the card
-has no action (`renewAddress`); Update is the `onUpdate` the caller gives (disabled without one). Clear all
+own notices; a dot pulses as its card first appears, not each time scrolling builds it. Update is the `onUpdate` the caller gives (disabled without one). Clear all
 dismisses exactly the shown ids in one transaction (`NoticeRepository.dismiss(ids)`) and its toast's Undo puts
 those ids back (`restore`). Closing the centre reads what it showed and nothing else. The bell's dot
 (`hasUnreadNoticeProvider`) goes out then; × dismisses. A Settings switch per provider with a subscription is in
 Settings › Notifications › Announcements on the phone and desktop, and in the Announcements level under
-Notification settings on the TV. It writes `announceEnabled`. Month heads and the ending's date read
+Notification settings on the TV. It writes `announceEnabled`. Month heads read
 `intl`'s date symbols, which the app's localisation delegates load; a widget test that draws them loads
 `GlobalMaterialLocalizations.delegate`.
 

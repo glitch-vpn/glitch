@@ -949,7 +949,6 @@
       "terabytes": "TB"
     },
     "channelUpdates": "应用更新",
-    "channelEnding": "订阅到期",
     "channelAnnouncements": "公告",
     "proxy": "代理 $address"
   },
@@ -984,11 +983,6 @@
         "title": "安全更新",
         "text": "@:appName $version 修复了一个安全漏洞"
       },
-      "ending": {
-        "text": {
-          "other": "此订阅将在 $n 天后（$date）到期"
-        }
-      },
       "refused": {
         "text": "无法更新订阅",
         "code": "HTTP $code"
@@ -997,10 +991,7 @@
     "several": {
       "other": "$n 条新通知"
     },
-    "private": "新通知",
-    "action": {
-      "renew": "续订"
-    }
+    "private": "新通知"
   },
   "subscriptionDetails": {
     "title": "订阅详情",
@@ -1201,7 +1192,7 @@
     },
     "notifications": {
       "title": "通知",
-      "line": "连接状态、公告、订阅到期和应用更新。",
+      "line": "连接状态、公告和应用更新。",
       "next": "接下来 Android 会请求你允许通知。",
       "dontAskAgain": "不再询问"
     }

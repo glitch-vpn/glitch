@@ -719,7 +719,6 @@ class _Translations$notification$zh extends Translations$notification$en {
 	@override String get disconnectAction => '断开';
 	@override late final _Translations$notification$units$zh units = _Translations$notification$units$zh._(_root);
 	@override String get channelUpdates => '应用更新';
-	@override String get channelEnding => '订阅到期';
 	@override String get channelAnnouncements => '公告';
 	@override String proxy({required Object address}) => '代理 ${address}';
 }
@@ -746,7 +745,6 @@ class _Translations$notificationCentre$zh extends Translations$notificationCentr
 		other: '${n} 条新通知',
 	);
 	@override String get private => '新通知';
-	@override late final _Translations$notificationCentre$action$zh action = _Translations$notificationCentre$action$zh._(_root);
 }
 
 // Path: subscriptionDetails
@@ -1750,18 +1748,7 @@ class _Translations$notificationCentre$kind$zh extends Translations$notification
 	// Translations
 	@override late final _Translations$notificationCentre$kind$version$zh version = _Translations$notificationCentre$kind$version$zh._(_root);
 	@override late final _Translations$notificationCentre$kind$security$zh security = _Translations$notificationCentre$kind$security$zh._(_root);
-	@override late final _Translations$notificationCentre$kind$ending$zh ending = _Translations$notificationCentre$kind$ending$zh._(_root);
 	@override late final _Translations$notificationCentre$kind$refused$zh refused = _Translations$notificationCentre$kind$refused$zh._(_root);
-}
-
-// Path: notificationCentre.action
-class _Translations$notificationCentre$action$zh extends Translations$notificationCentre$action$en {
-	_Translations$notificationCentre$action$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get renew => '续订';
 }
 
 // Path: subscriptionDetails.section
@@ -1979,7 +1966,7 @@ class _Translations$onboarding$notifications$zh extends Translations$onboarding$
 
 	// Translations
 	@override String get title => '通知';
-	@override String get line => '连接状态、公告、订阅到期和应用更新。';
+	@override String get line => '连接状态、公告和应用更新。';
 	@override String get next => '接下来 Android 会请求你允许通知。';
 	@override String get dontAskAgain => '不再询问';
 }
@@ -2543,18 +2530,6 @@ class _Translations$notificationCentre$kind$security$zh extends Translations$not
 	// Translations
 	@override String get title => '安全更新';
 	@override String text({required Object version}) => '${_root.appName} ${version} 修复了一个安全漏洞';
-}
-
-// Path: notificationCentre.kind.ending
-class _Translations$notificationCentre$kind$ending$zh extends Translations$notificationCentre$kind$ending$en {
-	_Translations$notificationCentre$kind$ending$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
-		other: '此订阅将在 ${n} 天后（${date}）到期',
-	);
 }
 
 // Path: notificationCentre.kind.refused
@@ -3297,7 +3272,6 @@ extension on TranslationsZh {
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
 			'notification.channelUpdates' => '应用更新',
-			'notification.channelEnding' => '订阅到期',
 			'notification.channelAnnouncements' => '公告',
 			'notification.proxy' => ({required Object address}) => '代理 ${address}',
 			'notificationCentre.title' => '通知',
@@ -3319,12 +3293,10 @@ extension on TranslationsZh {
 			'notificationCentre.kind.version.text' => ({required Object version}) => '${_root.appName} ${version} 已推出',
 			'notificationCentre.kind.security.title' => '安全更新',
 			'notificationCentre.kind.security.text' => ({required Object version}) => '${_root.appName} ${version} 修复了一个安全漏洞',
-			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '此订阅将在 ${n} 天后（${date}）到期', ), 
 			'notificationCentre.kind.refused.text' => '无法更新订阅',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
 			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条新通知', ), 
 			'notificationCentre.private' => '新通知',
-			'notificationCentre.action.renew' => '续订',
 			'subscriptionDetails.title' => '订阅详情',
 			'subscriptionDetails.section.subscription' => '订阅',
 			'subscriptionDetails.section.updates' => '更新',
@@ -3472,7 +3444,7 @@ extension on TranslationsZh {
 			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} 通过 Android 的 VPN 服务连接。断网保护仅适用于获准使用该服务的应用。',
 			'onboarding.vpnDisclosure.killSwitchNext' => '接下来 Android 会请求你允许连接，然后打开 VPN 设置。',
 			'onboarding.notifications.title' => '通知',
-			'onboarding.notifications.line' => '连接状态、公告、订阅到期和应用更新。',
+			'onboarding.notifications.line' => '连接状态、公告和应用更新。',
 			'onboarding.notifications.next' => '接下来 Android 会请求你允许通知。',
 			'onboarding.notifications.dontAskAgain' => '不再询问',
 			'vpnConsent.alwaysOnElsewhere' => '另一个应用已设为始终开启的 VPN',

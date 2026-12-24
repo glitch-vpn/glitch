@@ -15,7 +15,6 @@ import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/updates/app_update_checker.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/i18n/translations.g.dart';
-import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../support/fake_transport.dart';
@@ -179,15 +178,6 @@ void main() {
         expect(
           version['text'],
           ru.notificationCentre.kind.version.text(version: '9.9.9'),
-        );
-      });
-
-      test('loads its month names, which no window loaded', () async {
-        await runBackgroundRefresh(container);
-
-        expect(
-          DateFormat.MMMMd('ru').format(DateTime(2026, 12, 4)),
-          '4 декабря',
         );
       });
     });

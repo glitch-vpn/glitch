@@ -59,7 +59,6 @@ NoticeItem _notice(
   int? providerId,
   String? provider,
   String? text,
-  DateTime? endsAt,
   String? version,
   bool security = false,
   int? statusCode,
@@ -70,7 +69,6 @@ NoticeItem _notice(
   providerId: providerId,
   providerName: provider,
   text: text,
-  endsAt: endsAt,
   version: version,
   security: security,
   statusCode: statusCode,
@@ -135,27 +133,10 @@ final _history = [
     age: const Duration(minutes: 12),
   ),
   _notice(
-    2,
-    NoticeKind.subscriptionEnding,
-    providerId: 1,
-    provider: 'Example VPN',
-    endsAt: DateTime(2026, 8, 6, 9),
-    age: const Duration(hours: 2),
-  ),
-  _notice(
     3,
     NoticeKind.newVersion,
     version: '1.4.0',
     age: const Duration(days: 1),
-    unread: false,
-  ),
-  _notice(
-    4,
-    NoticeKind.subscriptionEnding,
-    providerId: 1,
-    provider: 'Example VPN',
-    endsAt: DateTime(2026, 8, 6, 12),
-    age: const Duration(days: 2),
     unread: false,
   ),
   _announcement(
@@ -176,9 +157,8 @@ final _history = [
   ),
 ];
 
-// UM7: a one-word text, a name longer than its line, a security fix, an ended
-// subscription with no site to renew at, and a text cut at 300 characters, newest
-// first.
+// UM7: a one-word text, a name longer than its line, a security fix, and a
+// text cut at 300 characters, newest first.
 final _corners = [
   _announcement(1, 4, 'SpeedyVPN', 'Thanks!', age: const Duration(minutes: 1)),
   _announcement(
@@ -196,14 +176,6 @@ final _corners = [
     security: true,
     age: const Duration(hours: 3),
   ),
-  _notice(
-    4,
-    NoticeKind.subscriptionEnded,
-    providerId: 5,
-    provider: 'VPN Cloud',
-    age: const Duration(days: 1),
-    unread: false,
-  ),
   _announcement(
     5,
     2,
@@ -219,7 +191,7 @@ final _corners = [
 ];
 
 // UM13: a refusal with a long answer, one with none, a security fix beside the
-// ordinary update, and a subscription that has ended.
+// ordinary update.
 final _refusals = [
   _notice(
     1,
@@ -247,14 +219,6 @@ final _refusals = [
     version: '1.4.1',
     security: true,
     age: const Duration(hours: 4),
-    unread: false,
-  ),
-  _notice(
-    4,
-    NoticeKind.subscriptionEnded,
-    providerId: 7,
-    provider: 'Northwind',
-    age: const Duration(days: 1),
     unread: false,
   ),
   _notice(
@@ -288,7 +252,6 @@ Map<int, SubscriptionWithProvider> _subscriptionsOf(List<NoticeItem> items) => {
         providerId: id,
         providerName: item.providerName ?? '',
         subscriptionHost: id == 2 ? 'securenet.example' : 'example.net',
-        webPageUrl: id == 1 ? 'https://example.net/account' : null,
       ),
 };
 

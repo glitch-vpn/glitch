@@ -728,7 +728,6 @@ class _Translations$notification$es extends Translations$notification$en {
 	@override String get disconnectAction => 'Desconectar';
 	@override late final _Translations$notification$units$es units = _Translations$notification$units$es._(_root);
 	@override String get channelUpdates => 'Actualizaciones de la app';
-	@override String get channelEnding => 'Fin de suscripción';
 	@override String get channelAnnouncements => 'Anuncios';
 	@override String proxy({required Object address}) => 'Proxy ${address}';
 }
@@ -756,7 +755,6 @@ class _Translations$notificationCentre$es extends Translations$notificationCentr
 		other: '${n} notificaciones nuevas',
 	);
 	@override String get private => 'Nueva notificación';
-	@override late final _Translations$notificationCentre$action$es action = _Translations$notificationCentre$action$es._(_root);
 }
 
 // Path: subscriptionDetails
@@ -1768,18 +1766,7 @@ class _Translations$notificationCentre$kind$es extends Translations$notification
 	// Translations
 	@override late final _Translations$notificationCentre$kind$version$es version = _Translations$notificationCentre$kind$version$es._(_root);
 	@override late final _Translations$notificationCentre$kind$security$es security = _Translations$notificationCentre$kind$security$es._(_root);
-	@override late final _Translations$notificationCentre$kind$ending$es ending = _Translations$notificationCentre$kind$ending$es._(_root);
 	@override late final _Translations$notificationCentre$kind$refused$es refused = _Translations$notificationCentre$kind$refused$es._(_root);
-}
-
-// Path: notificationCentre.action
-class _Translations$notificationCentre$action$es extends Translations$notificationCentre$action$en {
-	_Translations$notificationCentre$action$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get renew => 'Renovar';
 }
 
 // Path: subscriptionDetails.section
@@ -1997,7 +1984,7 @@ class _Translations$onboarding$notifications$es extends Translations$onboarding$
 
 	// Translations
 	@override String get title => 'Notificaciones';
-	@override String get line => 'Estado de la conexión, anuncios, fin de suscripciones y actualizaciones de la app.';
+	@override String get line => 'Estado de la conexión, anuncios y actualizaciones de la app.';
 	@override String get next => 'A continuación, Android pedirá permiso para las notificaciones.';
 	@override String get dontAskAgain => 'No volver a preguntar';
 }
@@ -2563,19 +2550,6 @@ class _Translations$notificationCentre$kind$security$es extends Translations$not
 	// Translations
 	@override String get title => 'Actualización de seguridad';
 	@override String text({required Object version}) => '${_root.appName} ${version} corrige una vulnerabilidad';
-}
-
-// Path: notificationCentre.kind.ending
-class _Translations$notificationCentre$kind$ending$es extends Translations$notificationCentre$kind$ending$en {
-	_Translations$notificationCentre$kind$ending$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String text({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
-		one: 'Esta suscripción finaliza en un día, el ${date}',
-		other: 'Esta suscripción finaliza en ${n} días, el ${date}',
-	);
 }
 
 // Path: notificationCentre.kind.refused
@@ -3318,7 +3292,6 @@ extension on TranslationsEs {
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
 			'notification.channelUpdates' => 'Actualizaciones de la app',
-			'notification.channelEnding' => 'Fin de suscripción',
 			'notification.channelAnnouncements' => 'Anuncios',
 			'notification.proxy' => ({required Object address}) => 'Proxy ${address}',
 			'notificationCentre.title' => 'Notificaciones',
@@ -3340,12 +3313,10 @@ extension on TranslationsEs {
 			'notificationCentre.kind.version.text' => ({required Object version}) => '${_root.appName} ${version} ya está disponible',
 			'notificationCentre.kind.security.title' => 'Actualización de seguridad',
 			'notificationCentre.kind.security.text' => ({required Object version}) => '${_root.appName} ${version} corrige una vulnerabilidad',
-			'notificationCentre.kind.ending.text' => ({required num n, required Object date}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Esta suscripción finaliza en un día, el ${date}', other: 'Esta suscripción finaliza en ${n} días, el ${date}', ), 
 			'notificationCentre.kind.refused.text' => 'No se pudo actualizar la suscripción',
 			'notificationCentre.kind.refused.code' => ({required Object code}) => 'HTTP ${code}',
 			'notificationCentre.several' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} notificación nueva', other: '${n} notificaciones nuevas', ), 
 			'notificationCentre.private' => 'Nueva notificación',
-			'notificationCentre.action.renew' => 'Renovar',
 			'subscriptionDetails.title' => 'Detalles de la suscripción',
 			'subscriptionDetails.section.subscription' => 'Suscripción',
 			'subscriptionDetails.section.updates' => 'Actualizaciones',
@@ -3493,7 +3464,7 @@ extension on TranslationsEs {
 			'onboarding.vpnDisclosure.killSwitchLine' => '${_root.appName} se conecta mediante el servicio VPN de Android. El kill switch solo funciona con las apps que pueden usar ese servicio.',
 			'onboarding.vpnDisclosure.killSwitchNext' => 'A continuación, Android pedirá permiso para la conexión y después se abrirán los ajustes de VPN.',
 			'onboarding.notifications.title' => 'Notificaciones',
-			'onboarding.notifications.line' => 'Estado de la conexión, anuncios, fin de suscripciones y actualizaciones de la app.',
+			'onboarding.notifications.line' => 'Estado de la conexión, anuncios y actualizaciones de la app.',
 			'onboarding.notifications.next' => 'A continuación, Android pedirá permiso para las notificaciones.',
 			'onboarding.notifications.dontAskAgain' => 'No volver a preguntar',
 			'vpnConsent.alwaysOnElsewhere' => 'Otra app está configurada como VPN siempre activada',

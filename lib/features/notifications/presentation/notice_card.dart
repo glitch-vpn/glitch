@@ -6,13 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/notice_age.dart';
-import '../../../core/format/day_and_month_name.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_inbox_card.dart';
 import '../../../core/ui/link_warning.dart';
 import '../../../core/ui/notice_text.dart';
-import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
@@ -46,15 +44,6 @@ class NoticeCard extends ConsumerWidget {
     final (icon, iconColor) = noticeEmblem(entry.kind, entry.security, tokens);
 
     final now = ref.watch(noticeMomentProvider).toLocal();
-    final renewUrl = entry.renewUrl;
-    final renew =
-        remote || renewUrl == null
-            ? null
-            : InboxAction(
-              label: centre.action.renew,
-              onPressed: () => openExternalUrl(renewUrl),
-            );
-
     final version = entry.version ?? '';
     final card = switch (entry.kind) {
       NoticeKind.announcement => (
@@ -84,18 +73,6 @@ class NoticeCard extends ConsumerWidget {
                   onPressed: onUpdate,
                 )
                 : null,
-      ),
-      NoticeKind.subscriptionEnding => (
-        title: entry.providerName,
-        body: Text(_endingText(translations)),
-        detail: null,
-        action: renew,
-      ),
-      NoticeKind.subscriptionEnded => (
-        title: entry.providerName,
-        body: Text(translations.subscription.ended),
-        detail: null,
-        action: renew,
       ),
       NoticeKind.updateRefused => (
         title: entry.providerName,
@@ -130,15 +107,6 @@ class NoticeCard extends ConsumerWidget {
       },
     );
   }
-
-  /// The ending's text names the date, so it stays true as the notice ages.
-  String _endingText(Translations translations) {
-    final endsAt = entry.endsAt?.toLocal() ?? entry.arrivedAt.toLocal();
-    return translations.notificationCentre.kind.ending.text(
-      n: entry.endingDays,
-      date: formatDayAndMonthName(endsAt, translations),
-    );
-  }
 }
 
 /// The app's own notice kinds carry the same glyph and tone in cards and toasts.
@@ -153,14 +121,6 @@ class NoticeCard extends ConsumerWidget {
     tokens.colors.warningMark,
   ),
   NoticeKind.newVersion => (tokens.icons.download, tokens.colors.strongMuted),
-  NoticeKind.subscriptionEnding => (
-    tokens.icons.noticeEnding,
-    tokens.colors.dangerFg,
-  ),
-  NoticeKind.subscriptionEnded => (
-    tokens.icons.noticeEnded,
-    tokens.colors.dangerFg,
-  ),
   NoticeKind.updateRefused => (
     tokens.icons.noticeRefused,
     tokens.colors.dangerFg,

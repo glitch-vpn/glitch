@@ -37,9 +37,8 @@ flutter build apk --debug --dart-define=GLITCH_REFRESH_MINUTES=2
 flutter build apk --debug -t tool/qa/main_marionette.dart --dart-define=GLITCH_REFRESH_MINUTES=2
 ```
 
-In debug builds this sets when a subscription is due, how often the foreground scheduler checks,
-and how long after the app sees an expiry a threshold must fall to qualify for a notice. Profile
-and release builds ignore it.
+In debug builds this sets when a subscription is due and how often the foreground scheduler checks.
+Profile and release builds ignore it.
 
 On Android, the background job still runs on its hourly schedule. Open the app with the fake
 subscription so its refresh job is registered. Press Home to background the app, wait two minutes

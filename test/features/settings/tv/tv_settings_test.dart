@@ -168,20 +168,6 @@ void main() {
     expect(focusedSpot(), _section('about'), reason: 'the last one holds');
   });
 
-  testWidgets('Subscription ending is a stored switch, OK flips it', (
-    tester,
-  ) async {
-    await pumpTvSettings(tester);
-    await _toSection(tester, 'notifications');
-    await openTvNoticeSettings(tester);
-    await pressKeys(tester, [_down]);
-    expect(focusedSpot(), _notices.notification.channelEnding);
-
-    await pressKeys(tester, [_select]);
-
-    expect((await _stored(tester)).endingNotices, isFalse);
-  });
-
   testWidgets(
     'Announcements opens the providers in place with the D-pad on All '
     'providers, and Back returns to its row',
@@ -189,7 +175,7 @@ void main() {
       await pumpTvSettings(tester);
       await _toSection(tester, 'notifications');
       await openTvNoticeSettings(tester);
-      await pressKeys(tester, [_down, _down, _select]);
+      await pressKeys(tester, [_down, _select]);
 
       expect(focusedSpot(), _notices.serverSelection.auto.allProviders);
       expect(find.text('Example VPN'), findsOneWidget);

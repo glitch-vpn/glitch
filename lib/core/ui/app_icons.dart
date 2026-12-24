@@ -98,15 +98,12 @@ class AppIcons {
   IconData get scanQr => GlitchIcons.qrScan;
   IconData get notifications => GlitchIcons.notifications;
 
-  /// The notification centre's head and the kinds of notice the app writes
-  /// itself (K46): a subscription about to end, one that ended, one its
-  /// server refuses.
+  /// The notification centre's head, and the notice of a subscription its
+  /// server refuses (K46).
   IconData get noticeProviderFilter => GlitchIcons.categorySearch;
   IconData get markAllAsRead => GlitchIcons.markAllAsRead;
   IconData get clearAll => GlitchIcons.playlistRemove;
   IconData get notificationSettings => GlitchIcons.tune;
-  IconData get noticeEnding => GlitchIcons.avgTime;
-  IconData get noticeEnded => GlitchIcons.timerOff;
   IconData get noticeRefused => GlitchIcons.block;
 
   IconData get vpnLock => GlitchIcons.vpnLock;
@@ -261,8 +258,6 @@ class AppIcons {
     markAllAsRead,
     clearAll,
     notificationSettings,
-    noticeEnding,
-    noticeEnded,
     noticeRefused,
     vpnLock,
     battery,

@@ -237,9 +237,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `assets/icons_src`. The tile shows the filled mask while it disconnects, as the tray does.
 - **Notices are posted by `Notices.kt`, over `MainActivity`'s channel `io.github.glitchvpn/notices`.** Dart decides
   what is posted and in which words (`PlatformNoticePusher`, `lib/data/notices/`, with the texts a
-  `NoticePushTexts` supplies); Kotlin draws it. `createChannels` makes the three channels of the app's own
-  (`announcements` and `subscription_ending` at low importance, so silent until the user raises them in Android, and
-  `app_updates` at default importance) at launch and
+  `NoticePushTexts` supplies); Kotlin draws it. `createChannels` makes the two channels of the app's own
+  (`announcements`, which also carries a refused update, at low importance, so silent until the user raises it in
+  Android, and `app_updates` at default importance) and deletes `subscription_ending` where it exists, at launch and
   again after a language change, which renames them; the VPN status channel is the plugin's
   (`glitch_vpn_core`, named once in `Notices.STATUS_CHANNEL`, a copy until the plugin exports it). A notice
   is posted with tag `notice` and id `notices.id`, so a second post replaces the first (the plugin's foreground
@@ -249,13 +249,13 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   none, and Dart records the notice as pushed; `noChannel` leaves it undecided for the next push, which makes
   the channels first. Pushes run one at a time. The headless engine registers `Notices` too, since the push
   posts through it once the interface is gone. An update's sound is the channel's and only a security
-  update uses it; any other update posts silent, and the other two channels leave the sound to what the user set
+  update uses it; any other update posts silent, and the announcements channel leaves the sound to what the user set
   in Android. Reading, dismissing or withdrawing a notice cancels its push: the
   interface calls `NoticePusher.cancel`, and every `push` takes down what is posted but no longer unread and
   standing. A tap opens `MainActivity` with the extra `noticeId`; Dart reads it from `takeLaunchNotice` at launch and
   the host calls `opened` while running. The centre's navigation is the interface's. Text in the shade is plain:
   links as their text, emphasis without its marks (`plainNoticeText`). Settings reads the channels through the same
-  channel: `channelStates` answers `sound`, `silent` or `off` for each of the four that exists (the plugin makes
+  channel: `channelStates` answers `sound`, `silent` or `off` for each of the three that exists (the plugin makes
   `glitch_vpn_core` only on its first start, so it may be missing, and below Android 8 none exists), and
   `openChannel` opens Android's page for one (a ROM without it gets the app's notification settings, then its
   details page); `SystemConsents` falls back to the app's notification settings when
@@ -277,10 +277,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   starts mid-run is seen), a fetch goes the way the stored choice says (`BackgroundUpdateRoutes`: directly with
   no fallback, through the user's proxy, and through a server not at all: that subscription waits for the
   foreground, since an explicit choice never falls back to direct), and the geo files and the server fallback wait.
-  A fetch that reaches no server is not written to the subscription (`recordsNoAnswer`). The scheduler notes each
-  subscription's ending, as in the foreground. The run sets the stored language and loads its date symbols
-  (`GlobalMaterialLocalizations.delegate.load`) before it pushes: only a window's localizations load them
-  otherwise, and intl's `DateFormat` throws without them. `onBackgroundRefresh` is kept in the build only by
+  A fetch that reaches no server is not written to the subscription (`recordsNoAnswer`). The run sets the stored language before it pushes. `onBackgroundRefresh` is kept in the build only by
   `main.dart` importing its library. The database opens with
   `PRAGMA busy_timeout = 5000`, since two connections share the file.
   The debug build alone has a receiver guarded by `android.permission.DUMP`. It enqueues the same

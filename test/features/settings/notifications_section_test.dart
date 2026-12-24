@@ -50,7 +50,6 @@ void main() {
       channels: {
         NoticeChannel.vpnStatus: ChannelSound.silent,
         NoticeChannel.announcements: ChannelSound.off,
-        NoticeChannel.subscriptionEnding: ChannelSound.silent,
         NoticeChannel.appUpdates: ChannelSound.sound,
       },
     );
@@ -157,19 +156,13 @@ void main() {
         expect(find.text(_labels.notification.channelUpdates), findsWidgets);
       });
 
-      screenTest('App updates and Subscription ending are stored switches', (
-        tester,
-      ) async {
+      screenTest('App updates is a stored switch', (tester) async {
         await pumpSettings(tester, mode);
         await reveal(tester, _labels.notification.channelUpdates);
         await tester.tap(find.text(_labels.notification.channelUpdates).first);
         await pumpFrames(tester);
-        await reveal(tester, _labels.notification.channelEnding);
-        await tester.tap(find.text(_labels.notification.channelEnding).first);
-        await pumpFrames(tester);
 
         expect(await storedSwitch(tester, (p) => p.appUpdateChecks), isFalse);
-        expect(await storedSwitch(tester, (p) => p.endingNotices), isFalse);
       });
 
       screenTest(
@@ -259,10 +252,7 @@ void main() {
         _labels.settings.notifications.systemSection.toUpperCase(),
       );
 
-      expect(
-        find.text(_labels.settings.notifications.silent),
-        findsNWidgets(2),
-      );
+      expect(find.text(_labels.settings.notifications.silent), findsOneWidget);
       expect(find.text(_labels.settings.notifications.sound), findsOneWidget);
       expect(find.text(_labels.settings.notifications.off), findsWidgets);
 
@@ -321,7 +311,7 @@ void main() {
       expect(find.text(_labels.settings.notifications.sound), findsNothing);
       expect(
         find.text(_labels.settings.notifications.silent),
-        findsNWidgets(4),
+        findsNWidgets(3),
       );
     });
 

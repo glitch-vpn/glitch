@@ -950,7 +950,6 @@
       "terabytes": "TB"
     },
     "channelUpdates": "Uygulama güncellemeleri",
-    "channelEnding": "Abonelik bitişi",
     "channelAnnouncements": "Duyurular",
     "proxy": "Proxy $address"
   },
@@ -985,11 +984,6 @@
         "title": "Güvenlik güncellemesi",
         "text": "@:appName $version bir güvenlik açığını kapatıyor"
       },
-      "ending": {
-        "text": {
-          "other": "Bu abonelik $n gün sonra, $date tarihinde sona erecek"
-        }
-      },
       "refused": {
         "text": "Abonelik güncellenemedi",
         "code": "HTTP $code"
@@ -998,10 +992,7 @@
     "several": {
       "other": "$n yeni bildirim"
     },
-    "private": "Yeni bildirim",
-    "action": {
-      "renew": "Uzat"
-    }
+    "private": "Yeni bildirim"
   },
   "subscriptionDetails": {
     "title": "Abonelik ayrıntıları",
@@ -1202,7 +1193,7 @@
     },
     "notifications": {
       "title": "Bildirimler",
-      "line": "Bağlantı durumu, duyurular, abonelik bitişleri ve uygulama güncellemeleri.",
+      "line": "Bağlantı durumu, duyurular ve uygulama güncellemeleri.",
       "next": "Ardından Android bildirimlere izin vermenizi isteyecek.",
       "dontAskAgain": "Bir daha sorma"
     }

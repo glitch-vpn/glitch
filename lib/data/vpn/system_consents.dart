@@ -17,7 +17,6 @@ import 'system_kill_switch.dart';
 enum NoticeChannel {
   vpnStatus('glitch_vpn_core'),
   announcements('announcements'),
-  subscriptionEnding('subscription_ending'),
   appUpdates('app_updates');
 
   const NoticeChannel(this.systemId);

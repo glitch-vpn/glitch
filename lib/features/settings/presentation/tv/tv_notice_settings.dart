@@ -23,7 +23,6 @@ import '../notifications_section.dart';
 class TvNoticeSettings extends ConsumerWidget {
   const TvNoticeSettings({
     required this.updates,
-    required this.ending,
     required this.announcements,
     required this.scroll,
     required this.onAnnouncements,
@@ -32,7 +31,6 @@ class TvNoticeSettings extends ConsumerWidget {
   });
 
   final FocusNode updates;
-  final FocusNode ending;
   final FocusNode announcements;
   final ScrollController scroll;
   final VoidCallback onAnnouncements;
@@ -47,7 +45,6 @@ class TvNoticeSettings extends ConsumerWidget {
     final clearBelow = TvLayout.lazyClearBelow * metrics.scale;
     final preferences = ref.watch(preferencesProvider).value;
     final appUpdates = preferences?.appUpdateChecks ?? true;
-    final endingEnabled = preferences?.endingNotices ?? true;
     final summary = ref.watch(announcementsSummaryProvider);
 
     Future<void> write(
@@ -73,17 +70,6 @@ class TvNoticeSettings extends ConsumerWidget {
             onSelect:
                 () => write(
                   (repository) => repository.setAppUpdateChecks(!appUpdates),
-                ),
-          ),
-          TvSettingsRow(
-            icon: icons.noticeEnding,
-            label: t.notification.channelEnding,
-            focusNode: ending,
-            control: GlitchRowToggle(value: endingEnabled),
-            clearBelow: clearBelow,
-            onSelect:
-                () => write(
-                  (repository) => repository.setEndingNotices(!endingEnabled),
                 ),
           ),
           if (summary.total > 0)

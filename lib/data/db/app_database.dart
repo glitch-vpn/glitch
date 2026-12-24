@@ -732,8 +732,16 @@ class AppDatabase extends _$AppDatabase {
       }
     },
     beforeOpen:
-        (details) =>
-            _step('open', () => customStatement('PRAGMA foreign_keys = ON')),
+        (details) => _step('open', () async {
+          await customStatement('PRAGMA foreign_keys = ON');
+          // The stored notices of kinds outside [NoticeKind] go.
+          if (details.versionNow >= 44) {
+            await customStatement(
+              'DELETE FROM notices WHERE kind IN '
+              "('subscriptionEnding', 'subscriptionEnded')",
+            );
+          }
+        }),
   );
 
   /// The read order `override_provider_rules` stood for, as positions: with the

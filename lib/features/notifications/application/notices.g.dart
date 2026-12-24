@@ -105,7 +105,7 @@ final class NoticesProvider
   }
 }
 
-String _$noticesHash() => r'86c93b3aa9158d6f59ffe8d178dd1450f34fb0f7';
+String _$noticesHash() => r'7cec3ac35886dcc635d7d93b85ebcb9ea1879cb2';
 
 /// Whether the header's bell carries its dot: a listed notice not read.
 

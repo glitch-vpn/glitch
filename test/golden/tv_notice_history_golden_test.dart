@@ -73,15 +73,6 @@ List<NoticeItem> _history({bool unread = true}) => [
     unread: unread,
   ),
   NoticeItem(
-    id: 2,
-    kind: NoticeKind.subscriptionEnding,
-    providerId: _providers.indexOf('Example VPN') + 1,
-    providerName: 'Example VPN',
-    arrivedAt: _moment.subtract(const Duration(hours: 2)),
-    endsAt: DateTime(2026, 12, 4),
-    readAt: unread ? null : _moment,
-  ),
-  NoticeItem(
     id: 3,
     kind: NoticeKind.newVersion,
     arrivedAt: DateTime(2026, 12, 2),
