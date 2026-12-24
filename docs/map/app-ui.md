@@ -1617,7 +1617,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   there is one, takes its own height and the 8 gap under the button, and an absent bar reserves
   nothing. The mascot and K9 centre in what is above (SM1, SM2, SM6, SM7). Both take the deadline in their
   own slot's form and `state.line` in place of the figures when the subscription did not answer well.
-  `statusBarMomentProvider` is the bar's clock. Details gives each address an F1 icon button (`copy`,
+  `statusBarMomentProvider` is the bar's clock: `currentMomentProvider` (`lib/core/time/clock.dart`) reads the wall
+  clock again every minute and stops while the window is not seen. A subscription with no servers and the add-config
+  steps count from it too. Details gives each address an F1 icon button (`copy`,
   `confirmsCopy`), disabled until the core has reported one; it is an overlay entry anchored above the bar,
   because a `Stack` does not hit-test a child outside its own box and the controls would be dead.
 - **A subscription's details** (`subscription_details_body.dart`, B-0200's AS12, AP10, AM14, and under step 4 of

@@ -66,20 +66,32 @@ final class ClockProvider
 
 String _$clockHash() => r'3f65ad34ac6fcd532de9004042bdf2ed2bd85b13';
 
-/// The moment the widgets count their times from, read from [clock] when they
-/// are built.
+/// The moment the widgets count their times from, read from [clock] afresh every
+/// minute: a day turns, an hour comes and a time zone changes with no timer set
+/// for any of them. A tree nobody sees pauses its widgets' reads, and the timer
+/// stops with them. A resume reads afresh only where the minute has passed: a
+/// provider that watches this one resumes it by its own recomputation, and would
+/// otherwise set off the next without end.
 
 @ProviderFor(currentMoment)
 final currentMomentProvider = CurrentMomentProvider._();
 
-/// The moment the widgets count their times from, read from [clock] when they
-/// are built.
+/// The moment the widgets count their times from, read from [clock] afresh every
+/// minute: a day turns, an hour comes and a time zone changes with no timer set
+/// for any of them. A tree nobody sees pauses its widgets' reads, and the timer
+/// stops with them. A resume reads afresh only where the minute has passed: a
+/// provider that watches this one resumes it by its own recomputation, and would
+/// otherwise set off the next without end.
 
 final class CurrentMomentProvider
     extends $FunctionalProvider<DateTime, DateTime, DateTime>
     with $Provider<DateTime> {
-  /// The moment the widgets count their times from, read from [clock] when they
-  /// are built.
+  /// The moment the widgets count their times from, read from [clock] afresh every
+  /// minute: a day turns, an hour comes and a time zone changes with no timer set
+  /// for any of them. A tree nobody sees pauses its widgets' reads, and the timer
+  /// stops with them. A resume reads afresh only where the minute has passed: a
+  /// provider that watches this one resumes it by its own recomputation, and would
+  /// otherwise set off the next without end.
   CurrentMomentProvider._()
     : super(
         from: null,
@@ -113,4 +125,4 @@ final class CurrentMomentProvider
   }
 }
 
-String _$currentMomentHash() => r'c0bbfa2e873340c853c89ce7d0aa300ed214c93c';
+String _$currentMomentHash() => r'1e2641dff9055f8620e003c2f403a637c36a1262';

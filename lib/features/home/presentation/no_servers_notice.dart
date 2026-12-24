@@ -116,7 +116,7 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
       ),
     ),
     killSwitchHolds: ref.watch(windowsKillSwitchHoldsProvider),
-    now: ref.watch(clockProvider)(),
+    now: ref.watch(currentMomentProvider),
   );
 }
 

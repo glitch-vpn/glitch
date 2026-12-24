@@ -5,7 +5,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/window_seen.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/subscription_status_bar.dart';
 import 'package:glitch/core/ui/traffic_bar.dart';
@@ -21,6 +23,7 @@ import 'package:glitch/features/home/presentation/home_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../../support/app_lifecycle.dart';
 import '../../support/copy_button.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
@@ -54,6 +57,18 @@ SubscriptionWithProvider _subscription(
   trafficTotal: total,
   expiresAt: expiresAt,
 );
+
+/// An instant whose local time follows the device to another time zone, which a
+/// test cannot change for the process.
+class _MovingInstant extends Fake implements DateTime {
+  _MovingInstant(this._local);
+
+  final DateTime _local;
+  Duration zoneShift = Duration.zero;
+
+  @override
+  DateTime toLocal() => _local.add(zoneShift);
+}
 
 List<ProviderWithServers> _groups() => [
   ProviderWithServers(
@@ -216,6 +231,89 @@ void main() {
 
       expect(find.text('16 GB / 20 GB'), findsOneWidget);
       expect(find.text('expires in 3 days'), findsOneWidget);
+    });
+
+    group('left open for days', () {
+      late DateTime clock;
+      late int looks;
+
+      Future<void> pumpExpiring(
+        WidgetTester tester, {
+        DateTime? expiresAt,
+      }) async {
+        clock = DateTime(2026, 8, 10, 23, 30);
+        looks = 0;
+        await pumpHome(
+          tester,
+          root: const WindowSeenTickers(child: HomeScreen()),
+          overrides: [
+            ...homeOverrides(
+              vpn: FakeVpnService(),
+              groups: _groups(),
+              subscriptions: {
+                2: _subscription(
+                  2,
+                  'Example VPN',
+                  expiresAt: expiresAt ?? DateTime(2026, 8, 12, 12),
+                ),
+              },
+            ),
+            clockProvider.overrideWithValue(() {
+              looks++;
+              return clock;
+            }),
+          ],
+        );
+        await _select(tester, (controller) => controller.selectServer(1));
+        expect(find.text('expires in 2 days'), findsOneWidget);
+      }
+
+      Future<void> pass(WidgetTester tester, Duration time) async {
+        clock = clock.add(time);
+        await tester.pump(const Duration(minutes: 1));
+        await tester.pump();
+      }
+
+      testWidgets('counts from the day it is and says when the plan ended', (
+        tester,
+      ) async {
+        await pumpExpiring(tester);
+
+        await pass(tester, const Duration(hours: 1));
+        expect(find.text('expires in 1 day'), findsOneWidget);
+
+        await pass(tester, const Duration(days: 2));
+        expect(find.text(_labels.subscription.expired), findsOneWidget);
+      });
+
+      testWidgets('counts in the time zone the device has moved to', (
+        tester,
+      ) async {
+        final expiresAt = _MovingInstant(DateTime(2026, 8, 12, 23, 30));
+        await pumpExpiring(tester, expiresAt: expiresAt);
+        expect(find.text('expires in 2 days'), findsOneWidget);
+
+        expiresAt.zoneShift = const Duration(hours: 1);
+        await pass(tester, const Duration(minutes: 1));
+        expect(find.text('expires in 3 days'), findsOneWidget);
+      });
+
+      testWidgets('looks at the clock again once it is seen, and not before', (
+        tester,
+      ) async {
+        await pumpExpiring(tester);
+
+        goToBackground(tester);
+        looks = 0;
+        await pass(tester, const Duration(days: 3));
+        expect(looks, 0);
+
+        returnFromBackground(tester);
+        await tester.pump();
+        await tester.pump(Duration.zero);
+        await tester.pump();
+        expect(find.text(_labels.subscription.expired), findsOneWidget);
+      });
     });
 
     testWidgets('says payment is required instead of the figures', (
