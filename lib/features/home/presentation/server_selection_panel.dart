@@ -276,11 +276,16 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     final tokens = context.tokens;
     final translations = context.t;
     final stored = ref.watch(serverGroupsProvider(byLastUse: true));
+    final loaded = stored.value;
+    final hasServers = !stored.hasError && loaded != null && anyServers(loaded);
+    if (!hasServers && _query.isNotEmpty) {
+      _query = '';
+      releaseHeldOrder();
+    }
 
     if (stored case AsyncValue(:final error?)) {
       return SliverToBoxAdapter(child: StoreFailureCard(error: error));
     }
-    final loaded = stored.value;
     if (loaded == null) {
       return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }
@@ -289,8 +294,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
       for (final group in loaded)
         if (group.provider != null) group,
     ];
-    final hasServers = anyServers(loaded);
-    final words = hasServers ? queryWords(_query) : const <String>[];
+    final words = queryWords(_query);
     final found = <({ServerGroup group, SavedServer server})>[
       if (words.isNotEmpty)
         for (final group in providerGroups)
