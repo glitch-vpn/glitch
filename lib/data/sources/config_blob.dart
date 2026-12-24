@@ -3,11 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'clash_document.dart';
+import 'entry_reader.dart';
 import 'link_parser.dart';
 import 'parse_failure.dart';
-import 'parsed_server.dart';
 import 'payload_limit.dart';
 import 'share_link_server.dart' show isBareHttpAddress, unreadHttpEntry;
+import 'xray_document.dart';
 
 Future<BlobParseResult?> readConfigBlob(
   String blob, {
@@ -17,14 +18,16 @@ Future<BlobParseResult?> readConfigBlob(
   (text) => parseConfigBlob(text, wireguardConfigName: wireguardConfigName),
 );
 
-BlobParseResult parseConfigBlob(String blob, {String? wireguardConfigName}) {
-  // A Clash document is one thing rather than a list of links, so it is read
-  // whole before the blob is split into entries.
-  final clash = parseClashProxies(blob);
-  if (clash != null) return clash;
+/// The servers of a Clash or an Xray configuration, null for any other text.
+BlobParseResult? parseConfiguration(String text) =>
+    parseClashProxies(text) ?? parseXrayConfigurations(text);
 
-  final servers = <ParsedServer>[];
-  final failures = <ParseFailure>[];
+BlobParseResult parseConfigBlob(String blob, {String? wireguardConfigName}) {
+  // A configuration is one thing rather than a list of links, so it is read
+  // whole before the blob is split into entries.
+  if (parseConfiguration(blob) case final document?) return document;
+
+  final reader = EntryReader();
   final exportBudget = ImportExpansionBudget();
 
   final entries =
@@ -32,36 +35,49 @@ BlobParseResult parseConfigBlob(String blob, {String? wireguardConfigName}) {
           ? [blob]
           : splitBlobEntries(blob);
   for (final entry in entries) {
-    for (final result in parseLinkEntries(
-      entry,
-      wireguardConfigName: wireguardConfigName,
-      exportBudget: exportBudget,
-    )) {
-      switch (result) {
-        // A pasted `http(s)://host:port` alone is a subscription address.
-        case LinkParsed() when isBareHttpAddress(entry):
-          failures.add(unreadHttpEntry(entry));
-        case LinkParsed(:final server):
-          servers.add(server);
-        case LinkFailed(:final failure):
-          failures.add(failure);
-      }
-    }
+    reader.read(
+      () => parseLinkEntries(
+        entry,
+        wireguardConfigName: wireguardConfigName,
+        exportBudget: exportBudget,
+      ).map(
+        (result) => switch (result) {
+          // A pasted `http(s)://host:port` alone is a subscription address.
+          LinkParsed() when isBareHttpAddress(entry) => LinkFailed(
+            unreadHttpEntry(entry),
+          ),
+          _ => result,
+        },
+      ),
+      MalformedLink(redactEntry(entry), 'unreadable link'),
+    );
   }
 
-  return BlobParseResult(servers: servers, failures: failures);
+  return reader.result;
 }
 
 /// A raw AmneziaWG INI stays one entry despite spanning lines, matching the
-/// core's `splitEngineLinks`.
+/// core's `splitEngineLinks`. Among links it ends where the next one starts.
 List<String> splitBlobEntries(String blob) {
   final trimmed = blob.trim();
   if (trimmed.isEmpty) return const [];
   if (isRawWireguardConfig(trimmed)) return [trimmed];
 
-  return trimmed
-      .split('\n')
-      .map((line) => line.trim())
-      .where((line) => line.isNotEmpty)
-      .toList();
+  final entries = <List<String>>[];
+  List<String>? config;
+  for (final raw in trimmed.split('\n')) {
+    final line = raw.trim();
+    if (line.isEmpty) continue;
+    final entry = [line];
+    if (isRawWireguardConfig(line)) {
+      config = entry;
+    } else if (line.contains('://')) {
+      config = null;
+    } else if (config != null && !line.startsWith('#')) {
+      config.add(line);
+      continue;
+    }
+    entries.add(entry);
+  }
+  return [for (final lines in entries) lines.join('\n')];
 }

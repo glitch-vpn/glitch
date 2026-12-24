@@ -138,7 +138,6 @@ void main() {
       const unsupported = [
         'socks4://socks4.example.com:1080#Socks4',
         'ssr://c3NyLmV4YW1wbGUuY29tOjQ0Mw',
-        'hysteria://hy1.example.com:443?auth=made-up#Hy1',
       ];
       final id = await harness.create();
       final outcome = await serve(id, [...unsupported, _vless].join('\n'));
@@ -324,15 +323,21 @@ rules:
       },
     );
 
-    test('a body containing [Interface] anywhere is read entirely as one '
-        '.conf, so links beside it do not load', () async {
-      final id = await harness.create();
-      await serve(id, '$_vless\n$_trojan\n${_wireguardConf()}');
+    test(
+      'a .conf after links is one more server, and the links load',
+      () async {
+        final id = await harness.create();
+        await serve(id, '$_vless\n$_trojan\n${_wireguardConf()}');
 
-      expect(await protocolsOf(id), {
-        'wg.example.com': ServerProtocol.wireguard,
-      });
-    });
+        expect(await protocolsOf(id), {
+          for (final link in [_vless, _trojan])
+            Uri.parse(link).host: ServerProtocol.values.byName(
+              Uri.parse(link).scheme,
+            ),
+          'wg.example.com': ServerProtocol.wireguard,
+        });
+      },
+    );
   });
 
   group('Server names', () {

@@ -393,10 +393,7 @@ Map<String, String>? proxyLinkParameters(
   }
   final parameters = proxyLinkParameters(protocol, rawLink);
   final security = switch (_linkOption(parameters?['security'])) {
-    'reality'
-        when protocol == ServerProtocol.vless ||
-            protocol == ServerProtocol.trojan =>
-      'reality',
+    'reality' => 'reality',
     'tls' => 'tls',
     _ when protocol == ServerProtocol.trojan => 'tls',
     _ => null,
