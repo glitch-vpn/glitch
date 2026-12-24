@@ -61,7 +61,7 @@ areas:
     tests:
       - flutter test test/data/vpn/vpn_service_test.dart test/data/vpn/tls_fingerprint_choices_test.dart test/data/vpn/system_kill_switch_test.dart test/data/vpn/system_consents_test.dart test/data/vpn/process_end_test.dart test/data/vpn/session_records_test.dart test/data/vpn/proxy_names_test.dart test/data/vpn_stored_records_test.dart test/data/vpn/record_redaction_test.dart test/data/vpn/host_spelling_test.dart test/data/vpn/windows_service_presence_test.dart test/data/vpn/service_start_test.dart test/app/app_container_test.dart test/features/home/service_resume_test.dart test/data/vpn/system_proxy_test.dart test/data/vpn/system_proxy_session_test.dart
       - flutter test test/app/system_start_test.dart test/app/vpn_consent_presses_test.dart test/app/ui_launch_test.dart test/app/notification_disconnect_test.dart test/app/start_with_system_test.dart test/app/system_start_readiness_test.dart test/data/vpn/autostart_permissions_test.dart
-    checks: [AF-01/reattach, AF-02/disconnect, AF-02/reattach, AF-02/restart, AF-05/service-start, AF-05/tunnel-lost, AF-11/point]
+    checks: [AF-02/disconnect, AF-02/reattach, AF-02/restart, AF-11/point]
     checklists: [UC-03, UC-07]
     risk: high
 

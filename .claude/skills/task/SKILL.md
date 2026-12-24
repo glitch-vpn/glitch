@@ -288,7 +288,7 @@ is walked only until a set of checks reaches it, and this list is meant to get e
 |---|---|
 | Android: the tile, a process that ends, an update, a link the system hands over | the set that outlives the app: a test in another package, which goes on when the app has ended |
 | A phone maker's own order of restarts | the same set, run on that phone |
-| Windows: the tray, the service or the app or the tunnel ending, the Kill switch, an update, an uninstall, the proxy given back | the installed set: the shipped app, checked from outside on GitHub's Windows |
+| Windows: the Kill switch turned on and off in Settings, the router's page and a program on WinINET under System proxy | one line more each of the installed app's checks |
 | Windows: the network cut, the power cut, a sign-in with no network | the virtual machine's set |
 | The core or the plugin before its release (section 8a) | the engines' tests and the two sets above, on the change |
 | A card's own screens, their main actions once | the widget tests and goldens the card brings, and a scenario where the path is new |

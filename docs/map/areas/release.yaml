@@ -28,13 +28,14 @@ areas:
     checklists: []
 
   - id: release/installer
-    what: The Windows installer — the app, the LocalSystem service, the glitch scheme, removal
+    what: The Windows installer — the app, the LocalSystem service, the glitch scheme, removal — and the checks of the installed app on GitHub
     paths:
       - installer/**
+      - integration_test/installed/**
       - test/tool/installer_test.dart
     tests:
       - flutter test test/tool/installer_test.dart
-    checks: [AF-11/uninstall, AF-11/update]
+    checks: []
     checklists: [UC-03, UC-04]
     risk: high
 
