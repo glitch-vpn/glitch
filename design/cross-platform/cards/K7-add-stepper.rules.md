@@ -147,7 +147,7 @@
 
 ## Step 3.1, as proposed
 
-- Approved 2026-12-24, #1060. Takes the place of step 3.1 above once built: AM37–AM41 for AM15, AS28–AS30 for AS13, AP17 for AP11, TV189 for the same step on the TV (TV179),
+- Approved 2026-12-24, #1060. Takes the place of step 3.1 above once built: AM37–AM41 for AM15, AS28–AS34 for AS13, AP17 for AP11, TV189 for the same step on the TV (TV179),
   and the dialogs AS16 and AM18 go. Also for an answer with no servers in it: step 4 is reached only with servers.
 - What happened (title, fg), what helps (body, strong-muted), a warning on the action (body-s, warning-fg), and last the technical reason, body-s
   muted-fg, in the words step 3.1 has now: it is for support, not for the person. The reasons, their words and steps are K3's
@@ -164,9 +164,16 @@
 - A link refused for good: Paste new link stands in the step's place and the Paste row goes, since both would paste (AM40).
 - In the drawer the words stand 24 under the field, not at its foot: in a window 730 high the two were 400 apart. On the phone they keep the bottom, where the
   loader was.
-- The kill switch (Windows) holds the request only if the core cannot let it through; then it is this step and never a toast over a closed drawer, and the
-  link stays (AS29). Turn off and load: the kill switch goes off, the servers load, it goes on again, whether they came or not. Where the core lets
-  the request through, this reason does not exist, and nothing else here changes.
+- The kill switch (Windows) holds the download: this step, never a toast over a closed drawer, and the link stays. Nothing is asked, looked up or
+  stored before the press. Approved 2026-12-24, #1059: under the title, body-s muted-fg, the host and «once without the VPN», for an http link «once without
+  the VPN or encryption», and one button, Allow, with no icon (AS29, AS31). Allow lets that one download out over step 3's loader; the kill switch stays on.
+  A redirect to a host that was not named asks again, naming it (AS32), with its port where the host alone would not tell what changed. A download the
+  service did not let through (AS33) or that was cut (AS34) says so over Try again, which asks to allow anew; any other end has its own reason above.
+  Allow starts a stopped service by itself. One that does not start says «The VPN service isn't running», and one that does not answer or is older than
+  the app «The VPN service needs a restart», over Try again, which goes on with what was allowed. After the first press the subscription is stored, so
+  Later is back. With the VPN up or the switch off meanwhile the words go and the button is Try again, an ordinary download. Where it cannot be let
+  through (an address in the local network, a core without passes) the title stands over Try again alone. Rejected: Turn off and load, which opened the
+  whole computer for one download.
 - On a small phone at a large text size the sheet opens on what happened, the field a scroll up, and the technical reason is left out (AM44).
 
 ## What step 1 cannot take, as proposed

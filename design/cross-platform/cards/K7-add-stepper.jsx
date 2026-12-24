@@ -77,6 +77,7 @@ function FetchFailure({ reason = 'Server unavailable (503)', focusKeep = false }
 
 // Step 3.1 as proposed: `reason` (NO_SERVERS) says what happened in plain words, then what helps, then the technical reason in
 // muted-fg. Later closes with the subscription kept on Home; the action takes the rest of the row and holds the TV's focus.
+// A `reason` whose link is not stored (`stored: false`) has no Later: closing would drop the link, and asks first.
 // stacked: the two do not fit one line, so the action stands over Later.
 function NoServersFailure({ reason, message, support, focusAction = false, words = {}, stacked = false }) {
   const again = reason.action === 'update';
@@ -85,13 +86,13 @@ function NoServersFailure({ reason, message, support, focusAction = false, words
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)', width: '100%' }}>
       <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
         <span style={{ ...T.title, color: 'var(--fg)', overflowWrap: 'anywhere' }}>{reason.title}</span>
-        {!message && <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{reason.body}</span>}
+        {!message && reason.body && <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{reason.body}</span>}
         {reason.note && <span style={{ ...T.bodyS, color: 'var(--warning-fg)' }}>{reason.note}</span>}
         {reason.detail && <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{reason.detail}</span>}
       </div>
       {message && <ProviderSaid text={message} support={support} raised />}
       <div style={{ display: 'flex', flexDirection: stacked ? 'column-reverse' : undefined, gap: 'var(--spacing-sm)', width: '100%' }}>
-        <BtnSecondary label={words.later || 'Later'} block={stacked} />
+        {reason.stored !== false && <BtnSecondary label={words.later || 'Later'} block={stacked} />}
         <BtnSecondary label={label} icon={NO_SERVERS_ICON[reason.action]} block state={focusAction ? 'focus' : 'calm'} style={stacked ? undefined : { flex: '1 1 0', width: 'auto', minWidth: 0 }} />
       </div>
     </div>
@@ -121,7 +122,7 @@ function NoServersFailure({ reason, message, support, focusAction = false, words
 function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true, sendToTv = true, typing = false, reason, message, support, words, stacked }) {
   const failed = step === '3.1';
   const fetching = step === '3' || (failed && !reason);
-  const live = reason && value === undefined ? { state: 'filled' } : null;
+  const live = reason && !value?.includes('***') ? { state: 'filled' } : null;
   // The drawer is as tall as its window: the words stand under the field they speak of, not at the far end.
   const besideField = reason && typeof height !== 'number';
   const pastes = reason?.action === 'paste';
