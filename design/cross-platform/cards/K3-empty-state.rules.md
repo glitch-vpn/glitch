@@ -41,17 +41,21 @@
 
 ## The subscription itself (approved 2026-12-24, #1060)
 
-- Its name is its address's host until the first answer names it, as in the first run (TV180).
+- Its name is its address's host until the first answer names it, as in the first run (TV194).
 - Button (SM79, SS57): an F19 row 361 wide in the select-server button's place — vpn_lock, the name, «Last try at 13:04, next at 13:09» and ⋮ with Details
   and Delete. Home keeps the shape it will have with servers. The next try is left out with no network and under the kill switch: no hour brings it.
 - List (LM44, LS22), the tablet (TB52), the TV (TV191): its head, the last try where the facts stand, ⋮ as always; no Ping all, no Auto, no search and no
   countries, since there is nothing in them. Update is the state's own button and not a second one in the head. Play and Connect are at rest and
   not pressable, as with no servers.
-- The table (SP37): its group — the last try in the count's place, Refresh and ⋮, no Ping and no Automatic — and the state in the body under it.
+- The table (SP37): its group — the last try in the count's place, Refresh and ⋮, no Ping and no Automatic — and the state in the body under it. Folded, the
+  group is its head alone. While the kill switch holds there is no Refresh either.
 - The TV: Delete stands beside Update, since a head has no ⋮ there and a long OK on the tile is nothing a new person knows. Focus opens on Update.
+  Nothing there scrolls: the provider's words lose their line breaks and end in an ellipsis where they do not fit, and the support address and the
+  buttons stay on the screen.
 - With several providers in and at least one server anywhere, Home is the usual one. The one with no servers keeps its place in the choice (K10, K12, the
   shelf), the reason in its meta's place, and opened it shows this state in its list's place (SM86). With several and no server anywhere, Home shows the one
-  added last, and its row ends in › to the choice in place of ⋮.
+  added last, and its row ends in › to the choice in place of ⋮. Whatever was open when the last server went, a favourite's list or a search, gives way to
+  it, and so does another empty one when a subscription is added.
 
 ## The app tries by itself (approved 2026-12-24, #1060)
 
