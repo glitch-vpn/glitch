@@ -6,14 +6,17 @@ import 'dart:async';
 import 'dart:io';
 
 import 'server.dart';
+import 'vless_server.dart';
 
 const _usage = '''
-usage: dart run tool/fake_provider/main.dart [--port 18580]
+usage: dart run tool/fake_provider/main.dart [--port 18580] [--live]
 
-Starts a loopback-only fake subscription provider for manual and agent QA walks.''';
+Starts a loopback-only fake subscription provider for manual and agent QA walks.
+With --live, /sub/live hands out a server that runs beside it.''';
 
 Future<void> main(List<String> arguments) async {
   var port = defaultFakeProviderPort;
+  var live = false;
 
   for (var i = 0; i < arguments.length; i++) {
     final argument = arguments[i];
@@ -22,6 +25,8 @@ Future<void> main(List<String> arguments) async {
       case '--help':
         stdout.writeln(_usage);
         return;
+      case '--live':
+        live = true;
       case '--port':
       case '-p':
         if (i + 1 >= arguments.length) {
@@ -55,8 +60,17 @@ Future<void> main(List<String> arguments) async {
     }
   }
 
+  final liveServer =
+      live
+          ? await FakeVlessServer.start(
+            name: 'Harbor 01',
+            onAsked:
+                (place) => stdout.writeln('Harbor 01 was asked for $place'),
+          )
+          : null;
   final server = await FakeProviderServer.start(
     port: port,
+    liveLinks: [if (liveServer != null) liveServer.link],
     onLog: stdout.writeln,
   );
   stdout.writeln(
@@ -81,4 +95,5 @@ Future<void> main(List<String> arguments) async {
   await sigint.cancel();
   await sigterm?.cancel();
   await server.close();
+  await liveServer?.close();
 }

@@ -20,7 +20,7 @@ const pingBehindServer = 'ping.glitch.test';
 /// [pingBehindServer] an empty answer, and every other connection is closed.
 /// While it does not answer, it takes connections and stays silent.
 class FakeVlessServer {
-  FakeVlessServer._(this._server, this.name, this._userId) {
+  FakeVlessServer._(this._server, this.name, this._userId, this._onAsked) {
     _server.listen((client) => unawaited(_serve(client)));
   }
 
@@ -30,6 +30,7 @@ class FakeVlessServer {
     required String name,
     int port = 0,
     List<int>? userId,
+    void Function(String place)? onAsked,
   }) async {
     final source = Random.secure();
     return FakeVlessServer._(
@@ -38,12 +39,14 @@ class FakeVlessServer {
       Uint8List.fromList(
         userId ?? [for (var i = 0; i < 16; i++) source.nextInt(256)],
       ),
+      onAsked,
     );
   }
 
   final ServerSocket _server;
   final String name;
   final Uint8List _userId;
+  final void Function(String place)? _onAsked;
 
   /// What is asked while this is false is never answered, also once the server
   /// is back.
@@ -80,6 +83,7 @@ class FakeVlessServer {
     try {
       final (host, port) = await _readRequest(incoming);
       asked.add('$host:$port');
+      _onAsked?.call('$host:$port');
       if (!answers) return await incoming.readToEnd();
       final answer = switch ((host, port)) {
         (siteBehindServer, 80) => _httpAnswer('200 OK', page),
