@@ -156,6 +156,7 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String couldNotSwitch({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.';
 	@override String get switchUnconfirmed => 'Serverwechsel konnte nicht bestätigt werden';
 	@override String portInUse({required Object port}) => 'Port ${port} belegt';
+	@override String get notEnoughStorage => 'Zu wenig Speicher';
 	@override String get systemProxyRefused => 'Windows hat den Systemproxy abgelehnt';
 	@override String get serverNotSupported => 'Server nicht unterstützt';
 	@override String get serviceNotRunning => 'VPN-Dienst läuft nicht';
@@ -2684,6 +2685,7 @@ extension on TranslationsDe {
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Serverwechsel konnte nicht bestätigt werden',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} belegt',
+			'connectFailure.notEnoughStorage' => 'Zu wenig Speicher',
 			'connectFailure.systemProxyRefused' => 'Windows hat den Systemproxy abgelehnt',
 			'connectFailure.serverNotSupported' => 'Server nicht unterstützt',
 			'connectFailure.serviceNotRunning' => 'VPN-Dienst läuft nicht',
@@ -3159,10 +3161,10 @@ extension on TranslationsDe {
 			'settings.disableIpv6.title' => 'IPv6 deaktivieren',
 			'settings.disableIpv6.description' => 'Verhindert IPv6-Lecks',
 			'settings.disableUdp.title' => 'UDP deaktivieren',
-			'settings.disableUdp.warning' => 'QUIC, DoH und WebRTC funktionieren nicht mehr',
-			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.warning' => 'QUIC, DoH und WebRTC funktionieren nicht mehr',
+			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
 			'settings.tlsFingerprint.description' => 'Ersetzt den Fingerabdruck des Servers',
 			'settings.tlsFingerprint.fromServer' => 'Vom Server',
 			'settings.pingAddress.title' => 'Ping-Adresse',

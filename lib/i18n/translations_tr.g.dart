@@ -156,6 +156,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String couldNotSwitch({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.';
 	@override String get switchUnconfirmed => 'Sunucu değişikliği doğrulanamadı';
 	@override String portInUse({required Object port}) => '${port} portu kullanımda';
+	@override String get notEnoughStorage => 'Yetersiz depolama alanı';
 	@override String get systemProxyRefused => 'Windows sistem proxy\'sine izin vermedi';
 	@override String get serverNotSupported => 'Sunucu desteklenmiyor';
 	@override String get serviceNotRunning => 'VPN hizmeti çalışmıyor';
@@ -2665,6 +2666,7 @@ extension on TranslationsTr {
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.',
 			'connectFailure.switchUnconfirmed' => 'Sunucu değişikliği doğrulanamadı',
 			'connectFailure.portInUse' => ({required Object port}) => '${port} portu kullanımda',
+			'connectFailure.notEnoughStorage' => 'Yetersiz depolama alanı',
 			'connectFailure.systemProxyRefused' => 'Windows sistem proxy\'sine izin vermedi',
 			'connectFailure.serverNotSupported' => 'Sunucu desteklenmiyor',
 			'connectFailure.serviceNotRunning' => 'VPN hizmeti çalışmıyor',
@@ -3140,10 +3142,10 @@ extension on TranslationsTr {
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableIpv6.description' => 'IPv6 sızıntılarını önler',
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
-			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
-			'settings.tlsFingerprint.title' => 'TLS parmak izi',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
+			'settings.tlsFingerprint.title' => 'TLS parmak izi',
 			'settings.tlsFingerprint.description' => 'Sunucunun parmak izini değiştirir',
 			'settings.tlsFingerprint.fromServer' => 'Sunucudan',
 			'settings.pingAddress.title' => 'Ping adresi',

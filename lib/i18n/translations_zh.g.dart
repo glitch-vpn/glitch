@@ -156,6 +156,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String couldNotSwitch({required Object server}) => '无法切换。仍连接 ${server}。';
 	@override String get switchUnconfirmed => '无法确认是否已切换服务器';
 	@override String portInUse({required Object port}) => '端口 ${port} 已被占用';
+	@override String get notEnoughStorage => '存储空间不足';
 	@override String get systemProxyRefused => 'Windows 拒绝了系统代理';
 	@override String get serverNotSupported => '不支持此服务器';
 	@override String get serviceNotRunning => 'VPN 服务未运行';
@@ -2664,6 +2665,7 @@ extension on TranslationsZh {
 			'connectFailure.couldNotSwitch' => ({required Object server}) => '无法切换。仍连接 ${server}。',
 			'connectFailure.switchUnconfirmed' => '无法确认是否已切换服务器',
 			'connectFailure.portInUse' => ({required Object port}) => '端口 ${port} 已被占用',
+			'connectFailure.notEnoughStorage' => '存储空间不足',
 			'connectFailure.systemProxyRefused' => 'Windows 拒绝了系统代理',
 			'connectFailure.serverNotSupported' => '不支持此服务器',
 			'connectFailure.serviceNotRunning' => 'VPN 服务未运行',
@@ -3139,10 +3141,10 @@ extension on TranslationsZh {
 			'settings.disableIpv6.title' => '禁用 IPv6',
 			'settings.disableIpv6.description' => '防止 IPv6 泄露',
 			'settings.disableUdp.title' => '禁用 UDP',
-			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 无法使用',
-			'settings.tlsFingerprint.title' => 'TLS 指纹',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 无法使用',
+			'settings.tlsFingerprint.title' => 'TLS 指纹',
 			'settings.tlsFingerprint.description' => '替换服务器的指纹',
 			'settings.tlsFingerprint.fromServer' => '来自服务器',
 			'settings.pingAddress.title' => '延迟测试地址',

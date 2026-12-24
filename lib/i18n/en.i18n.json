@@ -42,6 +42,7 @@
     "couldNotSwitch": "Couldn't switch. Still on $server.",
     "switchUnconfirmed": "Couldn't confirm the server switch",
     "portInUse": "Port $port in use",
+    "notEnoughStorage": "Not enough storage",
     "systemProxyRefused": "Windows refused the system proxy",
     "serverNotSupported": "Server not supported",
     "serviceNotRunning": "VPN service not running",
