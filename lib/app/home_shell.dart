@@ -113,7 +113,12 @@ class HomeShell extends ConsumerWidget {
       final cause = ref.read(connectCauseProvider);
       if (cause is! FailedConnect) return;
       controller.select(ShellDestination.home);
-      connectStepPress(cause, context, ref, serversOnPage: false)?.call();
+      connectCauseAction(
+        cause,
+        context,
+        ref,
+        serversOnPage: false,
+      )?.onPressed();
     });
 
     // Home says why a connect failed. Anywhere else a toast does.

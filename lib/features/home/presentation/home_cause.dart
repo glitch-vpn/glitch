@@ -15,10 +15,13 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../data/connect_cause.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show ConnectionMode;
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/connect_steps.dart';
 import '../application/home_notifier.dart';
+import 'add_config_panel.dart';
 import 'connect_press.dart';
+import 'server_actions.dart';
 import 'server_selection_panel.dart';
 
 /// Why there is no VPN, for whichever Home draws it (K9), or null. Where
@@ -34,42 +37,47 @@ CauseWords? watchHomeCause(
   if (ref.watch(homeCollectingProvider)) return null;
   final cause = ref.watch(connectCauseProvider);
   if (cause == null || cause is NoNetwork && offlineSaidOnPage) return null;
-  final press = switch (cause) {
-    FailedConnect() => connectStepPress(
+  final action = switch (cause) {
+    FailedConnect() => connectCauseAction(
       cause,
       context,
       ref,
       serversOnPage: serversOnPage,
+      watch: true,
     ),
     NoNetwork() => null,
   };
-  return CauseWords(
-    title: cause.localized(context.t),
-    action: switch (cause) {
-      FailedConnect(:final step?) when press != null => CauseAction(
-        label: step.localized(context.t),
-        onPressed: press,
-      ),
-      _ => null,
-    },
-  );
+  return CauseWords(title: cause.localized(context.t), action: action);
 }
 
 /// Takes the step of [cause]. Null where it has none, or where the platform or
 /// the page cannot.
-VoidCallback? connectStepPress(
+CauseAction? connectCauseAction(
   FailedConnect cause,
   BuildContext context,
   WidgetRef ref, {
   required bool serversOnPage,
+  bool watch = false,
 }) {
-  final step = cause.step;
-  // A television has its servers on the page, no page of VPN settings and the
-  // VPN alone.
+  var step = cause.step;
   if (step == null || context.shellMode.isTelevision) return null;
-  return switch (step) {
+  int? providerId;
+  if (step == ConnectStep.changeServer) {
+    final read = watch ? ref.watch : ref.read;
+    final recovery = serverRecovery(
+      read(serverGroupsProvider()).value ?? const [],
+      holdsTraffic: read(windowsKillSwitchHoldsProvider),
+    );
+    step = recovery.step;
+    providerId = recovery.providerId;
+  }
+  final VoidCallback? onPressed = switch (step) {
     ConnectStep.changeServer =>
       serversOnPage ? null : () => unawaited(showServerSelection(context)),
+    ConnectStep.updateSubscription =>
+      () => unawaited(refreshProvider(context, ref, providerId!)),
+    ConnectStep.addConfiguration =>
+      () => unawaited(showAddConfig(context, ref)),
     ConnectStep.vpnSettings =>
       () => unawaited(ref.read(systemKillSwitchProvider).openSettings()),
     ConnectStep.vpnMode =>
@@ -85,6 +93,9 @@ VoidCallback? connectStepPress(
       null => null,
     },
   };
+  return onPressed == null
+      ? null
+      : CauseAction(label: step.localized(context.t), onPressed: onPressed);
 }
 
 Future<void> _connectIn(

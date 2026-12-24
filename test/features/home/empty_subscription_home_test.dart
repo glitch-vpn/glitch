@@ -26,6 +26,7 @@ import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/sources/import_link.dart';
+import 'package:glitch/data/vpn/vpn_service.dart' show NoEngineCarriesGroup;
 import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/pasted_link_reader.dart';
@@ -588,6 +589,51 @@ void main() {
       expect(find.text(emptyHost), findsWidgets);
     });
 
+    testWidgets('a folded group leaves the connection saying No internet', (
+      tester,
+    ) async {
+      await pumpEmptySubscriptionHome(
+        tester,
+        store: NoServersStore(emptySubscription(offline)),
+        groups: [
+          ProviderWithServers(
+            provider: subscriptionProvider(2, emptyHost, folded: true),
+            servers: const [],
+          ),
+        ],
+        mode: ShellMode.desktopAdvanced,
+        network: FakeDeviceNetwork()..offline = true,
+      );
+      expect(find.byType(NoServersNotice), findsNothing);
+      expect(find.text(_t.common.noInternet), findsOneWidget);
+    });
+
+    testWidgets(
+      'the choice keeps empty subscriptions and omits unusable controls',
+      (tester) async {
+        await pumpEmptySubscriptionHome(
+          tester,
+          store: NoServersStore(emptySubscription(offline)),
+          groups: [spellbox(), spellbox(id: 3)],
+          killSwitchHolds: true,
+        );
+        await tester.tap(find.text(emptyHost).last);
+        await pumpFrames(tester);
+        final choice = find.byType(ProviderChoiceBody);
+        expect(choice, findsOneWidget);
+        expect(
+          find.descendant(of: choice, matching: find.text(emptyHost)),
+          findsNWidgets(2),
+        );
+        expect(
+          find.descendant(of: choice, matching: find.byType(GlitchSearchField)),
+          findsNothing,
+        );
+        expect(find.byTooltip(_t.serverSelection.pingAll), findsNothing);
+        expect(find.byTooltip(_t.serverSelection.updateAll), findsNothing);
+      },
+    );
+
     for (final (name, noServers, lastTryHour, killSwitch) in [
       ('only that there are none, once', noServersInAnswer, null, false),
       ('that there are none beside the last try', noServersInAnswer, 13, false),
@@ -759,6 +805,72 @@ void main() {
   });
 
   group('the step', () {
+    testWidgets(
+      'a refused sole subscription server can be updated from the cause',
+      (tester) async {
+        await pumpEmptySubscriptionHome(
+          tester,
+          store: NoServersStore(emptySubscription(null)),
+          groups: [spellbox(servers: 1)],
+          extraOverrides: [
+            homeControllerProvider.overrideWith(
+              () => _Controller(asked, chosen: const SelectedServer(200)),
+            ),
+          ],
+        );
+        ProviderScope.containerOf(tester.element(find.byType(Overlay).first))
+            .read(standingConnectFailureProvider.notifier)
+            .tell(const NoEngineCarriesGroup());
+        await pumpFrames(tester);
+        expect(find.text(_t.home.action.changeServer), findsNothing);
+        await tester.tap(update());
+        await pumpFrames(tester);
+        expect(asked, ['update 2']);
+      },
+    );
+
+    testWidgets(
+      'a refused browser launch leaves the provider address readable',
+      (tester) async {
+        final launcher = RecordingUrlLauncher()..opens = false;
+        launcher.install();
+        await pumpEmptySubscriptionHome(
+          tester,
+          store: NoServersStore(
+            subscriptionWithProvider(
+              providerId: 2,
+              noServers: deviceLimit,
+              webPageUrl: 'https://$emptyHost/account',
+              supportUrl: 'https://$emptyHost/support',
+            ),
+          ),
+          extraOverrides: [
+            homeControllerProvider.overrideWith(() => _Controller(asked)),
+          ],
+        );
+        await tester.tap(find.text(_t.serverSelection.account));
+        await pumpFrames(tester);
+        expect(find.textContaining('$emptyHost/account'), findsOneWidget);
+        expect(find.text(_t.serverSelection.support), findsOneWidget);
+        await tester.tap(find.text(_t.serverSelection.support));
+        await pumpFrames(tester);
+        expect(find.textContaining('$emptyHost/support'), findsOneWidget);
+        expect(find.text(_t.serverSelection.update), findsOneWidget);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await pumpFrames(tester);
+        expect(asked, isEmpty);
+        expect(launcher.launched, [
+          'https://$emptyHost/account',
+          'https://$emptyHost/support',
+        ]);
+      },
+    );
+
     testWidgets('opens the provider\'s page, and the return asks again', (
       tester,
     ) async {
