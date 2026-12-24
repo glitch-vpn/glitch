@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/material.dart' show SelectionArea;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +14,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/ui/cause_notice.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/link_address.dart';
 import '../../../core/ui/link_warning.dart';
 import '../../../core/ui/notice_text.dart';
 import '../../../core/utils/open_url.dart';
@@ -50,7 +52,8 @@ class EmptySubscriptionStatus {
 
   bool get loading => fetching && !killSwitchHolds;
 
-  bool get saysOffline => noServers?.reason == NoServersReason.offline;
+  bool get saysOffline =>
+      !loading && noServers?.reason == NoServersReason.offline;
 
   /// What stops it, the kill switch before any reason of its own. No reason is
   /// known until a try since the app started has answered, and once the person
@@ -144,9 +147,8 @@ class NoServersNotice extends ConsumerStatefulWidget {
 class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
   late final AppLifecycleListener _lifecycle;
 
-  /// The person is on the provider's page. What they settle there is why they
-  /// went, so their return asks again.
-  bool _onProviderPage = false;
+  Future<bool>? _providerPage;
+  final _unopenedPages = <String>{};
   bool _pasting = false;
 
   @override
@@ -154,11 +156,17 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onResume: () {
-        if (!_onProviderPage) return;
-        _onProviderPage = false;
-        unawaited(_update());
+        if (_providerPage case final page?) unawaited(_returnFromPage(page));
       },
     );
+  }
+
+  @override
+  void didUpdateWidget(NoServersNotice oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.providerId == widget.providerId) return;
+    _providerPage = null;
+    _unopenedPages.clear();
   }
 
   @override
@@ -174,9 +182,20 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
     toastsFetchFailure: false,
   );
 
-  Future<void> _openPage(String address) {
-    _onProviderPage = true;
-    return openExternalUrl(address);
+  Future<void> _openPage(String address) async {
+    final page = openExternalUrl(address);
+    _providerPage = page;
+    if (await page || !mounted || _providerPage != page) return;
+    setState(() {
+      _providerPage = null;
+      _unopenedPages.add(address);
+    });
+  }
+
+  Future<void> _returnFromPage(Future<bool> page) async {
+    if (!await page || !mounted || _providerPage != page) return;
+    _providerPage = null;
+    await _update();
   }
 
   Future<void> _pasteLink() async {
@@ -205,7 +224,11 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
     final step =
         noServers == null
             ? const FetchAgain()
-            : noServersStepFor(noServers.reason, status.subscription);
+            : noServersStepFor(
+              noServers.reason,
+              status.subscription,
+              unopened: _unopenedPages,
+            );
 
     Widget heldWhileLoading(Widget child) => Visibility(
       visible: !loading,
@@ -308,6 +331,13 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
                         widget.onPanel
                             ? tokens.colors.surface2
                             : tokens.colors.surface,
+                  ),
+                ),
+              for (final address in _unopenedPages)
+                Semantics(
+                  liveRegion: true,
+                  child: SelectionArea(
+                    child: LinkAddressScope(link: LinkAddress.of(address)),
                   ),
                 ),
             ],
