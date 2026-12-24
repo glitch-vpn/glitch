@@ -22,6 +22,7 @@ import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/pasted_link_reader.dart';
 import 'package:glitch/features/home/presentation/pool_pane_head.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/features/home/presentation/tv/tv_no_servers_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/fake_listening_link.dart';
@@ -543,7 +544,8 @@ void main() {
       await _ok(tester);
 
       expect(tv.settings.done, isTrue);
-      expect(find.text(_t.home.empty.title), findsOneWidget);
+      expect(find.text(_t.subscription.noServers.unreachable), findsOneWidget);
+      expect(focusedSpot(), TvNoServersBody.updateSpot.toString());
     }),
   );
 

@@ -32,6 +32,10 @@ enum TvZone {
   favourite,
   serverPing,
 
+  /// Update and Delete of a subscription with no servers.
+  fetchServers,
+  deleteSubscription,
+
   /// The empty state's one button.
   addConfig,
 
@@ -54,7 +58,9 @@ class TvSpot {
     TvZone.country ||
     TvZone.server ||
     TvZone.favourite ||
-    TvZone.serverPing => true,
+    TvZone.serverPing ||
+    TvZone.fetchServers ||
+    TvZone.deleteSubscription => true,
     _ => false,
   };
 
