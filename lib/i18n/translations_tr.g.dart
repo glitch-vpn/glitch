@@ -1284,11 +1284,7 @@ class _Translations$geo$refresh$tr extends Translations$geo$refresh$en {
 	// Translations
 	@override String get tooLarge => 'Geo veritabanı indirilemeyecek kadar büyük';
 	@override String get unreachable => 'Geo veritabanı indirilemedi';
-	@override String get notFetched => 'Geo veritabanı henüz indirilmedi';
-	@override String get blobMissing => 'İndirilen geo veritabanı eksik. Tekrar indirin';
 	@override String get unparseable => 'İndirilen dosya geçerli bir geo veritabanı değil';
-	@override String get sliceUnsound => 'Geo veritabanı bu bağlantı için hazırlanamadı';
-	@override String get unwritable => 'Geo veritabanı kaydedilemedi';
 }
 
 // Path: settings.reduceMotion
@@ -2903,11 +2899,7 @@ extension on TranslationsTr {
 			'geo.sitesBypassProxy' => 'Bazı siteler şimdilik proxy dışında',
 			'geo.refresh.tooLarge' => 'Geo veritabanı indirilemeyecek kadar büyük',
 			'geo.refresh.unreachable' => 'Geo veritabanı indirilemedi',
-			'geo.refresh.notFetched' => 'Geo veritabanı henüz indirilmedi',
-			'geo.refresh.blobMissing' => 'İndirilen geo veritabanı eksik. Tekrar indirin',
 			'geo.refresh.unparseable' => 'İndirilen dosya geçerli bir geo veritabanı değil',
-			'geo.refresh.sliceUnsound' => 'Geo veritabanı bu bağlantı için hazırlanamadı',
-			'geo.refresh.unwritable' => 'Geo veritabanı kaydedilemedi',
 			'routingRules.groupMissing' => 'Bu kural grubu artık yok',
 			'routingRules.groupManaged' => ({required Object name}) => '“${name}” kuralları her güncellemede değiştirilir',
 			'routingRules.ruleMissing' => 'Bu kural artık yok',
@@ -3141,12 +3133,12 @@ extension on TranslationsTr {
 			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
 			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',
 			'settings.autostart.batteryUsage.optimized' => 'Optimize edilmiş',
 			'settings.autostart.batteryUsage.restricted' => 'Kısıtlı',
 			'settings.autostart.xiaomiAutostart' => 'Otomatik başlatma',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Kontrol edilemiyor',
 			'settings.autostart.on' => 'Açık',
 			'settings.autostart.off' => 'Kapalı',

@@ -517,14 +517,10 @@ void main() {
 
         final built = await pipeline.buildAssets(
           geositeFiles: [
-            const GeoFileTags(
-              url: geositeUrl,
-              tags: {'ru-held', 'ru-blocked'},
-              userMustHoldTags: {'ru-blocked'},
-            ),
+            const GeoFileTags(url: geositeUrl, tags: {'ru-held', 'ru-blocked'}),
           ],
         );
-        expect(failureOf(built), isA<GeoTagWaiting>());
+        expect(valueOf(built).geositeFiles.single.waiting, {'ru-blocked'});
       },
     );
   });

@@ -84,8 +84,17 @@ class GeoBlobStore {
 
   Future<void> discard(File scratch) async {
     _scratch.remove(_scratchName(scratch));
+    await _delete(scratch);
+  }
+
+  /// Deletes the blob named [digest], whose bytes are not what the name says.
+  /// Left in place, it would be taken for the next download of that content.
+  Future<void> dropDamaged(String digest) async =>
+      _delete(await fileFor(digest));
+
+  Future<void> _delete(File file) async {
     try {
-      if (await scratch.exists()) await scratch.delete();
+      if (await file.exists()) await file.delete();
     } on FileSystemException {
       // Left for the next sweep.
     }

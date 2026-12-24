@@ -327,19 +327,21 @@ class GeoRepository {
   Future<List<GeoSource>> sources() =>
       guardedRead(() => _db.select(_db.geoSources).get());
 
-  /// Drops [source] unless a download has given it another file since it was
-  /// read: its bytes are gone, so the rules that read it wait for a download.
-  Future<Result<void, RepositoryFailure>> forgetHeld(GeoSource source) =>
-      guardedWrite(
-        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-          final current = await _findSource(source.id);
-          if (current?.sha256 != source.sha256) return const Ok(null);
-          await (_db.delete(_db.geoSources)
-            ..where((s) => s.id.equals(source.id))).go();
-          await recordGeoTagChecks(_db, sourceUrl: source.url);
-          return const Ok(null);
-        }),
-      );
+  /// Drops the source [sourceId] while [sha256] is still the file it holds: that
+  /// file cannot be read, so the rules that read it wait for a download.
+  Future<Result<void, RepositoryFailure>> forgetHeld(
+    int sourceId, {
+    required String sha256,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final current = await _findSource(sourceId);
+      if (current == null || current.sha256 != sha256) return const Ok(null);
+      await (_db.delete(_db.geoSources)
+        ..where((s) => s.id.equals(sourceId))).go();
+      await recordGeoTagChecks(_db, sourceUrl: current.url);
+      return const Ok(null);
+    }),
+  );
 
   /// Drops the source and, by cascade, the tags indexed from it. The bytes it
   /// addressed are the blob store's to remove: another source may name the same

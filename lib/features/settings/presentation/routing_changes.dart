@@ -7,24 +7,20 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/failure_text.dart';
 import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/reconnect_notice.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/repositories/repository_failure.dart';
-import '../../../data/vpn/vpn_service.dart' show GeoNotReady;
 import '../../../i18n/translations.g.dart';
 import '../application/held_routing_change.dart';
 import '../application/routing_reconnect.dart';
 
 /// Raises the notice of the changes that wait for the next connection
 /// ([HeldRoutingChange]) over whatever screen is open, and offers to start it
-/// again now. Where a Reconnect cannot take them up, before one is pressed or
-/// after, the session stays as it was and the notice says why. It stands with
-/// the shell, since a session can lack a rule nobody has just pressed.
+/// again now. It stands with the shell, since a session can lack a rule nobody
+/// has just pressed.
 class HeldRoutingListener extends ConsumerStatefulWidget {
   const HeldRoutingListener({required this.child, super.key});
 
@@ -54,25 +50,7 @@ class _HeldRoutingListenerState extends ConsumerState<HeldRoutingListener>
   }
 
   @override
-  void show({required bool late, GeoFileWait? missing}) => _offerReconnect(
-    reason: switch (missing) {
-      null => null,
-      GeoFileFailed(:final failure) => failure.localized(context.t),
-      GeoFileComing() ||
-      GeoFileNotDownloaded() => context.t.geo.refresh.notFetched,
-    },
-    late: late,
-  );
-
-  @override
-  void dismiss() =>
-      dismissReconnectNotice(GlitchToastMessenger.maybeOf(context));
-
-  void _offerReconnect({
-    String? reason,
-    bool refused = false,
-    bool late = false,
-  }) {
+  void show({required bool late}) {
     final active = ref.read(activeConnectionProvider);
     final session = active.handedOver;
     bool current() =>
@@ -81,28 +59,18 @@ class _HeldRoutingListenerState extends ConsumerState<HeldRoutingListener>
         identical(active.handedOver, session);
     final reconnect = ref.read(routingReconnectProvider);
     final report = connectFailureReporter(context);
-    final translations = context.t;
 
     showReconnectNotice(
       GlitchToastMessenger.maybeOf(context),
-      translations,
-      reason: reason,
-      refused: refused,
+      context.t,
       unasked: late ? current : null,
-      onReconnect: () async {
-        final result = await reconnect();
-        switch (result) {
-          case Err(:final GeoNotReady failure) when current():
-            _offerReconnect(
-              reason: failure.localized(translations),
-              refused: true,
-            );
-          case Ok() || Err():
-            report(result);
-        }
-      },
+      onReconnect: () async => report(await reconnect()),
     );
   }
+
+  @override
+  void dismiss() =>
+      dismissReconnectNotice(GlitchToastMessenger.maybeOf(context));
 
   @override
   Widget build(BuildContext context) => widget.child;

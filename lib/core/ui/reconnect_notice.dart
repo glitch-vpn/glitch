@@ -14,10 +14,7 @@ void dismissReconnectNotice(GlitchToastMessenger? toasts) =>
 
 /// K16's first toast: a change waits for the next connection, with Reconnect to
 /// take it up now. One stands at a time, since one Reconnect takes up every
-/// change made before it. [reason] is told in place of the usual words when a
-/// Reconnect cannot take the change up. The reason of a Reconnect just [refused]
-/// is not told when a newer change has raised its own notice since the press: it
-/// can be one that change took away.
+/// change made before it.
 ///
 /// [unasked] is given when the notice comes a while after its change, by itself
 /// ([GlitchToastMessenger.show]).
@@ -28,18 +25,15 @@ void showReconnectNotice(
   GlitchToastMessenger? toasts,
   Translations translations, {
   required VoidCallback onReconnect,
-  String? reason,
-  bool refused = false,
   bool Function()? unasked,
 }) {
   if (toasts == null) return;
-  if (refused && toasts.holdsTopic(_waitingChange)) return;
   final labels = translations.settings.routing;
   toasts
     ..dismissTopic(_waitingChange)
     ..show(
       type: GlitchToastType.warning,
-      message: reason ?? labels.appliesOnNextConnection,
+      message: labels.appliesOnNextConnection,
       actionLabel: labels.reconnect,
       onAction: onReconnect,
       topic: _waitingChange,

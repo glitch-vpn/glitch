@@ -472,21 +472,8 @@ void main() {
       expect(notices.said, [appliesLate]);
     });
 
-    test('a change is told with the reason when a blocking rule\'s file fails, '
-        'and plainly once that rule is off', () async {
-      await start();
-      await blockAds();
-      await chooseDns(StandardDns.quad9);
-
-      await fail(defaultGeositeUrl);
-      expect(notices.said, [refusedLate]);
-      await remove(_ads);
-
-      expect(notices.said, [refusedLate, applies]);
-    });
-
-    test('a change told before it is told again with the reason when a '
-        'blocking rule\'s file fails', () async {
+    test('a change told before it is not told again when a blocking rule\'s '
+        'file fails', () async {
       await start();
       await chooseDns(StandardDns.quad9);
       await blockAds();
@@ -494,20 +481,26 @@ void main() {
 
       await fail(defaultGeositeUrl);
 
-      expect(notices.said, [applies, refusedLate]);
+      expect(notices.said, [applies]);
     });
 
-    test('a change is told plainly when a bypass rule\'s file '
-        'fails', () async {
-      await start();
-      await bypassRussia();
-      await chooseDns(StandardDns.quad9);
-      expect(notices.said, isEmpty);
+    for (final (list, outcome) in [
+      ('bypass', RuleOutcome.direct),
+      ('block', RuleOutcome.reject),
+      ('VPN', RuleOutcome.proxy),
+    ]) {
+      test('a change is told once the file of a rule of the $list list '
+          'fails', () async {
+        await start();
+        await add(RuleKind.geoip, 'ru', outcome: outcome);
+        await chooseDns(StandardDns.quad9);
+        expect(notices.said, isEmpty);
 
-      await fail(defaultGeoipUrl);
+        await fail(defaultGeoipUrl);
 
-      expect(notices.said, [appliesLate]);
-    });
+        expect(notices.said, [appliesLate]);
+      });
+    }
 
     test('a change is told at once when the rule that waits is '
         'off', () async {
@@ -568,9 +561,9 @@ void main() {
     });
   });
 
-  for (final (list, outcome, told) in [
-    ('bypass', RuleOutcome.direct, appliesLate),
-    ('block', RuleOutcome.reject, refusedLate),
+  for (final (list, outcome) in [
+    ('bypass', RuleOutcome.direct),
+    ('block', RuleOutcome.reject),
   ]) {
     test('a live site of the $list list made a category whose file fails is '
         'told', () async {
@@ -588,7 +581,7 @@ void main() {
       expect(notices.said, isEmpty);
       await fail(defaultGeositeUrl);
 
-      expect(notices.said, [told]);
+      expect(notices.said, [appliesLate]);
     });
   }
 

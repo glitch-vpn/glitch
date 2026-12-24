@@ -3,10 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart';
-import 'package:glitch/data/geo/geo_file_waits.dart';
-import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/session_routing.dart';
 import 'package:glitch/features/settings/application/held_routing_change.dart';
@@ -16,9 +13,6 @@ const applies = 'Applies';
 /// [applies] that no press brought just now.
 const appliesLate = 'Applies, late';
 
-/// The reason of a file that did not come stands in the place of [applies].
-const refused = 'the reason';
-const refusedLate = 'the reason, late';
 const dismissed = 'dismissed';
 
 /// What the notice was asked to do, in order.
@@ -26,17 +20,7 @@ class SaidNotices implements HeldRoutingNotice {
   final List<String> said = [];
 
   @override
-  void show({required bool late, GeoFileWait? missing}) {
-    if (missing != null) {
-      expect(missing, const GeoFileFailed(GeoRefreshUnreachable()));
-    }
-    said.add(switch ((late, missing)) {
-      (false, null) => applies,
-      (true, null) => appliesLate,
-      (false, _) => refused,
-      (true, _) => refusedLate,
-    });
-  }
+  void show({required bool late}) => said.add(late ? appliesLate : applies);
 
   @override
   void dismiss() => said.add(dismissed);

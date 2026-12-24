@@ -20,7 +20,6 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../core/result.dart';
 import '../db/tables.dart' show CatchAll, ConnectionMode;
-import '../geo/geo_pipeline.dart' show GeoPipelineFailure;
 import '../net/check_addresses.dart' show defaultProbeAddress;
 import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/proxy_settings.dart' show ProxyCredentials;
@@ -164,29 +163,14 @@ final class RouteTargetsNotInBuild extends ConnectFailure {
   const RouteTargetsNotInBuild();
 }
 
-/// A rule the session cannot be built without: one of the user's own that routes
-/// to a named target matches a geo code no file holds, or such a rule or a
-/// provider's makes no matcher. Starting without it would send what it matches
-/// to the catch-all.
+/// A rule that no engine takes: one of the user's own that routes to a named
+/// target, or any of a provider's, makes no matcher. Starting without it would
+/// send what it matches to the catch-all.
 final class RuleUnbuildable extends ConnectFailure {
   const RuleUnbuildable(this.value);
 
   /// What the rule matches.
   final String value;
-
-  @override
-  bool get keepsRunningSession => true;
-
-  @override
-  bool get endsOnceConnected => true;
-}
-
-/// The geo files a user's `block`, `proxy` or `route` rule reads could not be
-/// made ready, so the app refused the start before the core was asked.
-final class GeoNotReady extends ConnectFailure {
-  const GeoNotReady(this.cause);
-
-  final GeoPipelineFailure cause;
 
   @override
   bool get keepsRunningSession => true;

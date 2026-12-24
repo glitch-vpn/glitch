@@ -223,6 +223,24 @@ void main() {
     expect(notice, findsOneWidget);
   });
 
+  testWidgets('Ads and trackers says that the file has no such list, and stays '
+      'on', (tester) async {
+    await holdGeoFile(db, defaultGeositeUrl, GeoTagKind.site, ['google']);
+    await files.rules.addRule(
+      groupId: await files.rules.defaultGroupId(),
+      kind: RuleKind.geosite,
+      value: adsGeositeTag,
+      outcome: RuleOutcome.reject,
+    );
+    await pumpBody(tester);
+
+    expect(find.text(labels.entryLeftOut.geoMissing), findsOneWidget);
+    expect(refresh, findsNothing);
+
+    await pressAds(tester);
+    expect(find.text(labels.entryLeftOut.geoMissing), findsNothing);
+  });
+
   group(
     'a press on what the session runs is told, and taking it back takes the '
     'notice away:',

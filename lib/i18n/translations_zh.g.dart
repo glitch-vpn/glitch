@@ -1284,11 +1284,7 @@ class _Translations$geo$refresh$zh extends Translations$geo$refresh$en {
 	// Translations
 	@override String get tooLarge => 'geo 数据库太大，无法下载';
 	@override String get unreachable => '无法下载 geo 数据库';
-	@override String get notFetched => 'geo 数据库尚未下载';
-	@override String get blobMissing => '下载的 geo 数据库丢失，请重新下载';
 	@override String get unparseable => '下载的文件不是有效的 geo 数据库';
-	@override String get sliceUnsound => '无法为此连接准备 geo 数据库';
-	@override String get unwritable => '无法保存 geo 数据库';
 }
 
 // Path: settings.reduceMotion
@@ -2902,11 +2898,7 @@ extension on TranslationsZh {
 			'geo.sitesBypassProxy' => '部分网站暂时绕过代理',
 			'geo.refresh.tooLarge' => 'geo 数据库太大，无法下载',
 			'geo.refresh.unreachable' => '无法下载 geo 数据库',
-			'geo.refresh.notFetched' => 'geo 数据库尚未下载',
-			'geo.refresh.blobMissing' => '下载的 geo 数据库丢失，请重新下载',
 			'geo.refresh.unparseable' => '下载的文件不是有效的 geo 数据库',
-			'geo.refresh.sliceUnsound' => '无法为此连接准备 geo 数据库',
-			'geo.refresh.unwritable' => '无法保存 geo 数据库',
 			'routingRules.groupMissing' => '该分组已不存在',
 			'routingRules.groupManaged' => ({required Object name}) => '“${name}”的规则会在每次更新时被替换',
 			'routingRules.ruleMissing' => '该规则已不存在',
@@ -3140,12 +3132,12 @@ extension on TranslationsZh {
 			'settings.autostart.vpnAccess.allowed' => '已允许',
 			'settings.autostart.vpnAccess.notAllowed' => '未允许',
 			'settings.autostart.batteryUsage.title' => '电池用量',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => '无限制',
 			'settings.autostart.batteryUsage.optimized' => '优化',
 			'settings.autostart.batteryUsage.restricted' => '受限',
 			'settings.autostart.xiaomiAutostart' => '自启动',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.unreadable' => '无法检查',
 			'settings.autostart.on' => '开启',
 			'settings.autostart.off' => '关闭',

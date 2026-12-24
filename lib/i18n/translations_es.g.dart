@@ -1297,11 +1297,7 @@ class _Translations$geo$refresh$es extends Translations$geo$refresh$en {
 	// Translations
 	@override String get tooLarge => 'La base de datos geo es demasiado grande para descargarla';
 	@override String get unreachable => 'No se pudo descargar la base de datos geo';
-	@override String get notFetched => 'La base de datos geo aún no se ha descargado';
-	@override String get blobMissing => 'Falta la base de datos geo descargada: descárgala de nuevo';
 	@override String get unparseable => 'El archivo descargado no es una base de datos geo válida';
-	@override String get sliceUnsound => 'No se pudo preparar la base de datos geo para esta conexión';
-	@override String get unwritable => 'No se pudo guardar la base de datos geo';
 }
 
 // Path: settings.reduceMotion
@@ -2923,11 +2919,7 @@ extension on TranslationsEs {
 			'geo.sitesBypassProxy' => 'Algunos sitios omiten el proxy por ahora',
 			'geo.refresh.tooLarge' => 'La base de datos geo es demasiado grande para descargarla',
 			'geo.refresh.unreachable' => 'No se pudo descargar la base de datos geo',
-			'geo.refresh.notFetched' => 'La base de datos geo aún no se ha descargado',
-			'geo.refresh.blobMissing' => 'Falta la base de datos geo descargada: descárgala de nuevo',
 			'geo.refresh.unparseable' => 'El archivo descargado no es una base de datos geo válida',
-			'geo.refresh.sliceUnsound' => 'No se pudo preparar la base de datos geo para esta conexión',
-			'geo.refresh.unwritable' => 'No se pudo guardar la base de datos geo',
 			'routingRules.groupMissing' => 'Este grupo de reglas ya no existe',
 			'routingRules.groupManaged' => ({required Object name}) => 'Las reglas de «${name}» se reemplazan en cada actualización',
 			'routingRules.ruleMissing' => 'Esta regla ya no existe',
@@ -3161,12 +3153,12 @@ extension on TranslationsEs {
 			'settings.autostart.vpnAccess.allowed' => 'Permitido',
 			'settings.autostart.vpnAccess.notAllowed' => 'No permitido',
 			'settings.autostart.batteryUsage.title' => 'Uso de batería',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.batteryUsage.unrestricted' => 'Sin restricciones',
 			'settings.autostart.batteryUsage.optimized' => 'Optimizado',
 			'settings.autostart.batteryUsage.restricted' => 'Restringido',
 			'settings.autostart.xiaomiAutostart' => 'Inicio automático',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'No se puede comprobar',
 			'settings.autostart.on' => 'Activado',
 			'settings.autostart.off' => 'Desactivado',

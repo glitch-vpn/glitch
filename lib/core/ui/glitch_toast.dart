@@ -601,9 +601,6 @@ class GlitchToastMessenger {
   /// Takes away every toast raised with [topic], those behind the newest too.
   void dismissTopic(String topic) => _host.dismissTopic(topic);
 
-  /// Whether a toast raised with [topic] stands or waits.
-  bool holdsTopic(String topic) => _host.holdsTopic(topic);
-
   /// Raises [GlitchToast.pushed]: the toast of a notice that arrived while the
   /// app is on screen. A press runs [onTap] and closes it; on the television it
   /// takes no press and no focus.
@@ -789,11 +786,6 @@ class _ToastHost {
       _show(waiting);
     }
   }
-
-  bool holdsTopic(String topic) =>
-      _waiting?.topic == topic ||
-      _atRest?.message.topic == topic ||
-      messages.value.any((message) => message.topic == topic);
 
   void dismissTopic(String topic) {
     if (_waiting?.topic == topic) _waiting = null;

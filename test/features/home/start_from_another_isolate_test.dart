@@ -157,22 +157,25 @@ void main() {
           .insert(
             RulesCompanion.insert(
               groupId: userGroup.id,
-              kind: RuleKind.geoip,
-              value: 'ru',
-              outcome: RuleOutcome.reject,
+              kind: RuleKind.keyword,
+              value: 'domain:x',
+              outcome: RuleOutcome.route,
               sortIndex: const Value(0),
             ),
           );
-      await (db.update(db.ruleGroups)
-        ..where((group) => group.id.equals(userGroup.id))).write(
-        const RuleGroupsCompanion(
-          enabled: Value(true),
-          geoipUrl: Value('https://example.test/geoip.dat'),
-        ),
-      );
+      await (db.update(db.ruleGroups)..where(
+        (group) => group.id.equals(userGroup.id),
+      )).write(const RuleGroupsCompanion(enabled: Value(true)));
       preparation.complete();
 
-      expect(await losing, isA<Err<void, ConnectFailure>>());
+      expect(
+        await losing,
+        isA<Err<void, ConnectFailure>>().having(
+          (refused) => refused.failure,
+          'failure',
+          isA<RuleUnbuildable>(),
+        ),
+      );
       await loser.active.recorded;
 
       expect(loser.askedTheCore, isFalse);

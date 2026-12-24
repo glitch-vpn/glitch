@@ -4,6 +4,7 @@
 
 import '../../core/result.dart';
 import '../db/tables.dart' show CatchAll, RuleOutcome;
+import '../geo/geo_file_waits.dart';
 import '../geo/geo_pipeline.dart';
 import '../repositories/rule_repository.dart' show RuleGroupWithRules;
 import 'routing_plan.dart';
@@ -11,11 +12,25 @@ import 'routing_rules_service.dart';
 
 /// What a person is told of a session that runs without some of its geo rules.
 enum GeoWarning {
-  /// Sites a provider's rule sends through the VPN or the proxy go direct.
+  /// Sites a rule sends through the VPN or the proxy go direct.
   sitesGoDirect,
 
-  /// The files could not be made ready, or a rule of the user's own is left out.
+  /// The files that are held could not be made ready.
   preparationFailed,
+}
+
+extension GeoFileWaitsInForce on GeoFileWaits {
+  /// The rules a session on [scope] would take, were their files there.
+  List<GeoWaitingRule> inForce(ServerScope scope) {
+    final groupIds = {
+      for (final entry in groupsInForce(groups: groups, scope: scope))
+        entry.group.id,
+    };
+    return [
+      for (final waiting in rules)
+        if (groupIds.contains(waiting.group.id)) waiting,
+    ];
+  }
 }
 
 /// What a session's geo build leaves for the connect: the folder, and the tags
@@ -40,16 +55,6 @@ class SessionGeo {
   /// when it did, or was not asked.
   final GeoPipelineFailure? failure;
 
-  /// A user's `block`, `proxy` or `route` rule without its file would leave
-  /// traffic unguarded, so a failed build refuses the connect when one needs
-  /// the file.
-  bool get refusesConnect =>
-      failure != null &&
-      [
-        ...inputs.geoip,
-        ...inputs.geosite,
-      ].any((file) => file.userMustHoldTags.isNotEmpty);
-
   List<RuleGroupWithRules> resolve() => resolveGeoRules(
     included,
     inputs: inputs,
@@ -65,40 +70,33 @@ class SessionGeo {
   );
 
   /// What to tell of a session that sends the traffic no rule takes by
-  /// [catchAll]. A provider's rules that only wait for a download are told of
-  /// where their sites go direct meanwhile; elsewhere Home and the rules'
-  /// own rows say it.
+  /// [catchAll]. What no download mends comes first. Rules that only wait for a
+  /// download are told of where their sites go direct meanwhile; elsewhere Home
+  /// and the rules' own rows say it.
   GeoWarning? warningUnder(CatchAll catchAll) {
-    final withoutFile = ruleIdsWithoutFile;
-    final leftOut = [
-      for (final entry in included)
-        for (final rule in entry.rules)
-          if (withoutFile.contains(rule.id))
-            (isOwn: entry.group.providerId == null, outcome: rule.outcome),
-    ];
+    switch (failure) {
+      case GeoSourceUnavailable() ||
+          GeoDatUnparseable() ||
+          GeoSliceUnsound() ||
+          GeoAssetsUnwritable():
+        return GeoWarning.preparationFailed;
+      // A file whose bytes are gone waits for a download as one never fetched.
+      case null || GeoSourceNotFetched() || GeoBlobMissing():
+        break;
+    }
 
+    final withoutFile = ruleIdsWithoutFile;
     final sitesGoDirect =
         catchAll == CatchAll.directAll &&
-        leftOut.any(
-          (rule) =>
-              !rule.isOwn &&
-              (rule.outcome == RuleOutcome.proxy ||
-                  rule.outcome == RuleOutcome.route),
-        );
-    if (sitesGoDirect) return GeoWarning.sitesGoDirect;
-
-    final buildFailed = switch (failure) {
-      null || GeoSourceNotFetched() => false,
-      GeoSourceUnavailable() ||
-      GeoBlobMissing() ||
-      GeoDatUnparseable() ||
-      GeoTagWaiting() ||
-      GeoSliceUnsound() ||
-      GeoAssetsUnwritable() => true,
-    };
-    return buildFailed || leftOut.any((rule) => rule.isOwn)
-        ? GeoWarning.preparationFailed
-        : null;
+        included
+            .expand((entry) => entry.rules)
+            .any(
+              (rule) =>
+                  withoutFile.contains(rule.id) &&
+                  (rule.outcome == RuleOutcome.proxy ||
+                      rule.outcome == RuleOutcome.route),
+            );
+    return sitesGoDirect ? GeoWarning.sitesGoDirect : null;
   }
 }
 

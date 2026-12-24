@@ -1461,7 +1461,7 @@ class HomeController extends _$HomeController {
         // New settings of the running proxy are not among what a refusal may
         // leave waiting: a login just turned on would be believed in force on
         // a listener that asks for none.
-        case Err(failure: GeoNotReady() || RuleUnbuildable())
+        case Err(failure: RuleUnbuildable())
             when _sessionIsUp && proxyMode == null:
           active.preparationEnded();
         case Err(failure: ReplaceRefused()) || Err(failure: SwitchFailed()):
@@ -1802,8 +1802,9 @@ class HomeController extends _$HomeController {
 
   /// Builds the geo files the session's rules reference ([prepareSessionGeo])
   /// and resolves the rules against them. A rule whose file is missing is left
-  /// out of the session, and [SessionGeo.warningUnder] says what the person is
-  /// told of it. One the session must not run without refuses the connect.
+  /// out of the session, whoever wrote it, and [SessionGeo.warningUnder] says
+  /// what the person is told of it. Only a rule no engine takes refuses the
+  /// connect.
   Future<
     Result<
       ({SessionGeo geo, List<RuleGroupWithRules> resolved}),
@@ -1816,11 +1817,8 @@ class HomeController extends _$HomeController {
       groups: groups,
       scope: scope,
     );
-    final failure = geo.failure;
-    if (failure != null && geo.refusesConnect) return Err(GeoNotReady(failure));
-
     final resolved = geo.resolve();
-    final unbuildable = unbuildableRules(geo.included, resolved);
+    final unbuildable = unbuildableRules(resolved);
     if (unbuildable.isNotEmpty) {
       return Err(RuleUnbuildable(unbuildable.first.value));
     }

@@ -383,11 +383,7 @@
     "refresh": {
       "tooLarge": "Die Geo-Datenbank ist zu groß zum Herunterladen",
       "unreachable": "Die Geo-Datenbank konnte nicht heruntergeladen werden",
-      "notFetched": "Die Geo-Datenbank wurde noch nicht heruntergeladen",
-      "blobMissing": "Die heruntergeladene Geo-Datenbank fehlt. Erneut herunterladen",
-      "unparseable": "Die heruntergeladene Datei ist keine gültige Geo-Datenbank",
-      "sliceUnsound": "Die Geo-Datenbank konnte für diese Verbindung nicht vorbereitet werden",
-      "unwritable": "Die Geo-Datenbank konnte nicht gespeichert werden"
+      "unparseable": "Die heruntergeladene Datei ist keine gültige Geo-Datenbank"
     }
   },
   "routingRules": {

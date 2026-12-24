@@ -377,11 +377,7 @@
     "refresh": {
       "tooLarge": "Geo veritabanı indirilemeyecek kadar büyük",
       "unreachable": "Geo veritabanı indirilemedi",
-      "notFetched": "Geo veritabanı henüz indirilmedi",
-      "blobMissing": "İndirilen geo veritabanı eksik. Tekrar indirin",
-      "unparseable": "İndirilen dosya geçerli bir geo veritabanı değil",
-      "sliceUnsound": "Geo veritabanı bu bağlantı için hazırlanamadı",
-      "unwritable": "Geo veritabanı kaydedilemedi"
+      "unparseable": "İndirilen dosya geçerli bir geo veritabanı değil"
     }
   },
   "routingRules": {

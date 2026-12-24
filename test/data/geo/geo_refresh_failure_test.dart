@@ -40,12 +40,12 @@ void main() {
     });
 
     test('a pipeline cause is carried through', () {
-      final outcome = geoRefreshOutcome(const Err(GeoBlobMissing(1)));
+      final outcome = geoRefreshOutcome(const Err(GeoDatUnparseable(1)));
       final failure = (outcome as Err).failure;
       expect(failure, isA<GeoRefreshPipelineFailed>());
       expect(
         (failure as GeoRefreshPipelineFailed).failure,
-        isA<GeoBlobMissing>(),
+        isA<GeoDatUnparseable>(),
       );
     });
 
