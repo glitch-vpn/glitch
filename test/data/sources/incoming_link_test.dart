@@ -78,8 +78,7 @@ void main() {
     test('warns insecure for any http address and local for a local https '
         'one', () {
       SubscriptionAddressWarning? warning(String address) =>
-          (_read('glitch://import/$address') as IncomingSubscription)
-              .warning;
+          (_read('glitch://import/$address') as IncomingSubscription).warning;
 
       expect(warning('https://sub.example.invalid/t'), isNull);
       expect(
@@ -280,9 +279,7 @@ void main() {
 
   group('a routing link', () {
     test('hands its profile on as JSON', () {
-      final link = _read(
-        'glitch://routing/add/${base64Text('{"Name":"x"}')}',
-      );
+      final link = _read('glitch://routing/add/${base64Text('{"Name":"x"}')}');
 
       expect((link as IncomingRoutingProfile).json, '{"Name":"x"}');
     });
@@ -409,7 +406,7 @@ void main() {
     test('names a crypt link as encrypted', () {
       final link = _read('glitch://crypt2/abcdef');
 
-      expect((link as IncomingRefused).reason, IncomingRefusal.encrypted);
+      expect((link as IncomingRefused).encryptedFor, 'Happ');
     });
 
     for (final value in [

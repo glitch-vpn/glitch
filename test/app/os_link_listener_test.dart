@@ -467,7 +467,7 @@ void main() {
       source.controller.add('glitch://crypt2/abcdef');
       await pumpFrames(tester);
 
-      expect(find.text(_labels.cryptUnsupported), findsOneWidget);
+      expect(find.text(_labels.appLinks(app: 'Happ')), findsOneWidget);
     });
 
     testWidgets('of another scheme opens nothing and says nothing', (

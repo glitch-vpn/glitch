@@ -187,13 +187,13 @@ class QrScanFlow extends ChangeNotifier {
       if (_disposed || _cancelled || _connectingHost != null) return;
 
       switch (incoming) {
-        case IncomingRefused(reason: IncomingRefusal.unreadable):
+        case IncomingRefused(encryptedFor: null):
           _ignoredText = text;
           if (!_notGlitchCode) {
             _notGlitchCode = true;
             notifyListeners();
           }
-        case IncomingRefused(reason: IncomingRefusal.encrypted):
+        case IncomingRefused():
           // The same toast a link from outside shows; the camera reads on.
           _ignoredText = text;
           _notGlitchCode = false;

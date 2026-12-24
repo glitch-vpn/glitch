@@ -103,13 +103,19 @@ void main() {
     });
 
     test('a crypt link is named as unreadable rather than refused', () {
-      for (final link in const [
-        'happ://crypt2/QUJD',
-        'happ://crypt3/QUJD',
-        'happ://crypt4/QUJD',
-        'incy://crypt1/QUJD',
+      for (final (link, app) in const [
+        ('happ://crypt2/QUJD', 'Happ'),
+        ('happ://crypt3/QUJD', 'Happ'),
+        ('happ://crypt4/QUJD', 'Happ'),
+        ('incy://crypt1/QUJD', 'INCY'),
+        ('INCY://crypt1/QUJD', 'INCY'),
+        ('://crypt1/QUJD', 'INCY'),
       ]) {
-        expect(importedLinkFrom(link), isA<ImportedEncrypted>(), reason: link);
+        expect(
+          importedLinkFrom(link),
+          isA<ImportedEncrypted>().having((i) => i.app, 'app', app),
+          reason: link,
+        );
       }
     });
 

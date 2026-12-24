@@ -55,7 +55,7 @@ final _summary = AddedSubscription(
 /// without the worker isolate, which the test clock never completes.
 Future<ImportedLink> _readLink(String text) async {
   final trimmed = text.trim();
-  if (trimmed.startsWith('crypt')) return const ImportedEncrypted();
+  if (trimmed.startsWith('crypt')) return const ImportedEncrypted('INCY');
   if (trimmed.startsWith('http')) return ImportedSubscription(trimmed);
   if (trimmed.startsWith('vless://')) return ImportedConfigs(trimmed);
   return const ImportedUnreadable();

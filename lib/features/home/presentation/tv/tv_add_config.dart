@@ -140,8 +140,8 @@ Future<LinkHandOff> _receivedConfig(
       },
       discard: () {},
     ),
-    IncomingRefused(reason: IncomingRefusal.encrypted) => Refuse(
-      (t) => t.addConfig.cryptUnsupported,
+    IncomingRefused(encryptedFor: final app?) => Refuse(
+      (t) => t.addConfig.appLinks(app: app),
     ),
     IncomingRefused() ||
     IncomingDeviceLink() => Refuse((t) => t.configImport.malformedLink),

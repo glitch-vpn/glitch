@@ -37,7 +37,10 @@ final class ImportedConfigs extends ImportedLink {
 /// (`happ://crypt2…` is RSA, `incy://crypt1` is AES-GCM), so no third-party
 /// client can read it. Recognised only to say so.
 final class ImportedEncrypted extends ImportedLink {
-  const ImportedEncrypted();
+  const ImportedEncrypted(this.app);
+
+  /// The name of the app the link was made for.
+  final String app;
 }
 
 /// A `routing/add` or `routing/onadd` link's profile, as the JSON text peeled
@@ -107,7 +110,11 @@ ImportedLink? _fromDeepLink(String value) {
   if (rest == null) return null;
 
   final lower = rest.toLowerCase();
-  if (_cryptAction.hasMatch(lower)) return const ImportedEncrypted();
+  if (_cryptAction.hasMatch(lower)) {
+    // A link with no scheme is INCY's form too.
+    final fromIncy = RegExp('^(?:incy)?://', caseSensitive: false);
+    return ImportedEncrypted(fromIncy.hasMatch(value) ? 'INCY' : 'Happ');
+  }
 
   if (lower.startsWith('routing/') || lower.startsWith('autorouting/')) {
     return switch (routingDeliveryFrom(value)) {
