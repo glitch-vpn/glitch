@@ -1341,10 +1341,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   A screen that writes anything a connect reads takes a `RoutingWriteReporter` before its first write is awaited, hands it
   every result and says no more than that: the write can land after the screen has closed, and those that landed are told
   beside one that failed. Split tunneling on the television hands its writes over together, on leaving.
-- **Why there is no VPN** (K9, «The cause under the state») is `CauseWords`: a title, a quieter detail where there is one, and at most one
+- **Why there is no VPN** (K9, «The cause under the state») is `CauseWords`: a title and at most one
   button. `watchHomeCause` makes it of `connectCauseProvider` (`docs/map/vpn.md`, *Why there is no VPN*), and leaves the button out where the
-  page or the platform cannot take the step. `CauseNotice` (`core/ui/cause_notice.dart`) draws it centred, under a state or, with no
-  state, as the whole of what Home says; List and the table place `CauseTitle` and `CauseButton` themselves. `CauseAnnouncement` has a
+  page or the platform cannot take the step. `CauseNotice` (`core/ui/cause_notice.dart`) draws it centred under the state;
+  List, the table and K3's notice place `CauseTitle` and `CauseButton` themselves. `CauseAnnouncement` has a
   screen reader hear the state and the title as one node. The TV has no button there: its servers are on the page, and it has the VPN alone.
   On a phone too short for all of it the mascot narrows from 217 to 152, and then scrolls away above the state.
 - **The steps out of Home** are `ConnectSteps` (`features/home/application/connect_steps.dart`), wired in `lib/app/connect_steps.dart`: the proxy's
