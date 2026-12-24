@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/cause_notice.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
@@ -61,10 +62,11 @@ const _homes = <String, _Home>{
 
 /// Records what Home asks for, and answers of servers that came.
 class _Controller extends HomeController {
-  _Controller(this.asked, {this.chosen});
+  _Controller(this.asked, {this.chosen, this.refreshOutcome});
 
   final List<String> asked;
   final ServerSelection? chosen;
+  final Future<Result<RefreshRefusals, RepositoryFailure>>? refreshOutcome;
 
   @override
   HomeState build() =>
@@ -75,7 +77,7 @@ class _Controller extends HomeController {
     int providerId,
   ) async {
     asked.add('update $providerId');
-    return const Ok(RefreshRefusals(fetchFailed: true));
+    return refreshOutcome ?? const Ok(RefreshRefusals(fetchFailed: true));
   }
 
   @override
@@ -458,6 +460,45 @@ void main() {
   });
 
   group('stays in reach', () {
+    testWidgets('the provider picker drops its query with the last server', (
+      tester,
+    ) async {
+      final groups = await pumpEmptySubscriptionHome(
+        tester,
+        store: NoServersStore(emptySubscription(null)),
+        groups: [spellbox(servers: 1)],
+        extraOverrides: [
+          homeControllerProvider.overrideWith(() => _Controller(asked)),
+        ],
+      );
+      unawaited(showServerSelection(tester.element(find.byType(Overlay).last)));
+      await pumpFrames(tester);
+      final picker = find.byType(ProviderChoiceBody);
+      final search = find.descendant(
+        of: picker,
+        matching: find.byType(GlitchSearchField),
+      );
+      await tester.enterText(search, 'zzz');
+      await pumpFrames(tester);
+      expect(find.text(_t.serverSelection.noResults), findsOneWidget);
+
+      groups.add([spellbox()]);
+      await pumpFrames(tester);
+      expect(search, findsNothing);
+      groups.add([spellbox(servers: 1)]);
+      await pumpFrames(tester);
+      final field = find.descendant(
+        of: search,
+        matching: find.byType(EditableText),
+      );
+      expect(tester.widget<EditableText>(field).controller.text, isEmpty);
+      expect(find.text(_t.serverSelection.noResults), findsNothing);
+      expect(
+        find.descendant(of: picker, matching: find.text(emptyHost)),
+        findsOneWidget,
+      );
+    });
+
     ProviderContainer containerOf(WidgetTester tester) =>
         ProviderScope.containerOf(tester.element(find.byType(HomeShell)));
 
@@ -805,6 +846,60 @@ void main() {
   });
 
   group('the step', () {
+    for (final fetchFailed in [false, true]) {
+      testWidgets(
+        'a refused server shows the update until it finishes (failed: $fetchFailed)',
+        (tester) async {
+          final outcome =
+              Completer<Result<RefreshRefusals, RepositoryFailure>>();
+          await pumpEmptySubscriptionHome(
+            tester,
+            store: NoServersStore(emptySubscription(null)),
+            groups: [spellbox(servers: 1)],
+            extraOverrides: [
+              homeControllerProvider.overrideWith(
+                () => _Controller(
+                  asked,
+                  chosen: const SelectedServer(200),
+                  refreshOutcome: outcome.future,
+                ),
+              ),
+            ],
+          );
+          final standing = ProviderScope.containerOf(
+            tester.element(find.byType(Overlay).first),
+          ).read(standingConnectFailureProvider.notifier);
+          standing.tell(const NoEngineCarriesGroup());
+          await pumpFrames(tester);
+          final causeButton = find.byType(CauseButton);
+          CauseAction action() =>
+              tester.widget<CauseButton>(causeButton).action;
+          expect(action().label, _t.serverSelection.update);
+          await tester.tap(causeButton);
+          await pumpFrames(tester);
+          expect(action().loading, isTrue);
+          await tester.tap(causeButton, warnIfMissed: false);
+          expect(asked, ['update 2']);
+
+          outcome.complete(Ok(RefreshRefusals(fetchFailed: fetchFailed)));
+          await pumpFrames(tester);
+          expect(action().loading, isFalse);
+          expect(
+            action().label,
+            fetchFailed ? _t.serverSelection.update : _t.home.empty.action,
+          );
+          expect(
+            find.text(_t.connectFailure.serverNotSupported),
+            findsOneWidget,
+          );
+          if (fetchFailed) return;
+          await tester.tap(causeButton);
+          await pumpFrames(tester);
+          expect(find.byType(AddConfigStepperBody), findsOneWidget);
+        },
+      );
+    }
+
     testWidgets(
       'a refused sole subscription server can be updated from the cause',
       (tester) async {

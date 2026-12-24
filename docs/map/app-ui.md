@@ -1352,7 +1352,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   List, the table and K3's notice place `CauseTitle` and `CauseButton` themselves. `CauseAnnouncement` has a
   screen reader hear the state and the title as one node. The TV has no button there: its servers are on the page, and it has the VPN alone.
   On phone, tablet and Windows, a refused sole server leads to Update for its subscription or Add configuration
-  when no download is available. Change server opens the picker where another saved server exists and the page has no list.
+  when no download is available. Update shows progress and gives way to Add configuration if the fetch succeeds and
+  the refused server remains the only one. Change server opens the picker where another saved server exists and the page has no list.
   On a phone too short for all of it the mascot narrows from 217 to 152, and then scrolls away above the state.
 - **The steps out of Home** are `ConnectSteps` (`features/home/application/connect_steps.dart`), wired in `lib/app/connect_steps.dart`: the proxy's
   panel at its port, the rule's form (a provider's rule opens Settings › Routing), and the installed copy beside a portable
@@ -1696,7 +1697,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   - A Home that lists providers turns to a subscription with no servers from whatever was open when the last server
     went, and to one just added from another empty one (`emptySubscriptionInPlaceOf`; the television too). A search
     inside a provider ends when its servers go, since its field goes with them. With no servers anywhere, the provider
-    picker keeps its subscription rows and menus and leaves out search and Ping all. Connect is not pressable there unless
+    picker keeps its subscription rows and menus, clears the search and leaves out Ping all. Connect is not pressable there unless
     a session is live (`watchConnectPressable`).
   - A live session can be ended from every Home with no server left, with nothing added too: Connect and Play ask
     `watchSessionLive` beside the servers. `EmptySubscriptionLayout.connectStays` keeps the button in a short window,

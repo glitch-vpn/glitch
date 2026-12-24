@@ -8,6 +8,79 @@ part of 'connect_steps.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The subscription update offered for the current failed connection.
+
+@ProviderFor(ServerRecoveryUpdate)
+final serverRecoveryUpdateProvider = ServerRecoveryUpdateProvider._();
+
+/// The subscription update offered for the current failed connection.
+final class ServerRecoveryUpdateProvider
+    extends
+        $NotifierProvider<
+          ServerRecoveryUpdate,
+          ({bool loading, int serverId})?
+        > {
+  /// The subscription update offered for the current failed connection.
+  ServerRecoveryUpdateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'serverRecoveryUpdateProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$serverRecoveryUpdateHash();
+
+  @$internal
+  @override
+  ServerRecoveryUpdate create() => ServerRecoveryUpdate();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(({bool loading, int serverId})? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<({bool loading, int serverId})?>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$serverRecoveryUpdateHash() =>
+    r'89b93dc50a2e404651a4380b2518043e9ec16970';
+
+/// The subscription update offered for the current failed connection.
+
+abstract class _$ServerRecoveryUpdate
+    extends $Notifier<({bool loading, int serverId})?> {
+  ({bool loading, int serverId})? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref
+            as $Ref<
+              ({bool loading, int serverId})?,
+              ({bool loading, int serverId})?
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                ({bool loading, int serverId})?,
+                ({bool loading, int serverId})?
+              >,
+              ({bool loading, int serverId})?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 @ProviderFor(connectSteps)
 final connectStepsProvider = ConnectStepsProvider._();
