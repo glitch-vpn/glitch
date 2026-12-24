@@ -706,12 +706,12 @@ class _GroupTable extends ConsumerWidget {
         onRefresh:
             provider != null &&
                     group.kind.hasSubscription &&
-                    !(emptySubscription?.killSwitchHolds ?? false)
+                    emptySubscription?.pastKillSwitch == null
                 ? () => refreshProvider(
                   context,
                   ref,
                   provider.id,
-                  toastsFetchFailure: emptySubscription == null,
+                  saidInPlace: emptySubscription != null,
                 )
                 : null,
         menuItems:
@@ -767,8 +767,9 @@ class _WhyEmptyLine extends ConsumerWidget {
     final metrics = tokens.metrics;
     final words = status.words(context.t);
     final said = status.noServers?.providerText ?? words.detail;
+    final killSwitch = updateButtonPastKillSwitch(context, ref, status);
     final refused = switch (status.noServers) {
-      final noServers? when !status.loading =>
+      final noServers? when !status.fetching =>
         noServersStepFor(noServers.reason, status.subscription)
             is PasteAnotherLink,
       _ => false,
@@ -787,7 +788,7 @@ class _WhyEmptyLine extends ConsumerWidget {
             maxLines: 1,
             style: tokens.typography.bodyS.copyWith(color: tokens.colors.fg),
           ),
-          if (said != null && !status.loading)
+          if (said != null && !status.fetching)
             Flexible(
               child: Tooltip(
                 message: said,
@@ -801,6 +802,13 @@ class _WhyEmptyLine extends ConsumerWidget {
                   ),
                 ),
               ),
+            ),
+          if (killSwitch != null)
+            GlitchButton.secondary(
+              label: killSwitch.label,
+              size: GlitchButtonSize.compact,
+              loading: status.fetching,
+              onPressed: killSwitch.onPressed,
             ),
           if (refused)
             GlitchButton.secondary(

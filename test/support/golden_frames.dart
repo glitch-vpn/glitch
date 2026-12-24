@@ -22,10 +22,11 @@ void goldenFrames({
   Map<String, ThemeVariant> variants = goldenTelevisionVariants,
   Type subject = MaterialApp,
   bool settleDPad = false,
+  TargetPlatform platform = TargetPlatform.android,
 }) {
   for (final variant in variants.entries) {
     testWidgets('$name $label, ${variant.key}', (tester) async {
-      await underAndroid(() async {
+      await underPlatform(platform, () async {
         await pump(tester, variant.value);
         if (settleDPad) await settleTv(tester);
         await expectLater(

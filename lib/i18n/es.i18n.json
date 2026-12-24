@@ -311,6 +311,8 @@
       "resets": "Se restablece $date",
       "unsupportedFormat": "Formato no admitido",
       "killSwitch": "Descarga bloqueada por Kill switch",
+      "connectOrTurnOff": "Conéctate o desactiva Kill switch",
+      "restartComputer": "Reinicia el ordenador",
       "letThrough": {
         "onceTo": "$host, una vez sin VPN",
         "onceToUnencrypted": "$host, una vez sin VPN ni cifrado",

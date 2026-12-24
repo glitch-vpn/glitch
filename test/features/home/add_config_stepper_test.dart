@@ -5,7 +5,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/shell/shell_controller.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -893,10 +896,11 @@ void main() {
           const Err(KillSwitchHolding()),
           Ok(FirstFetchLanded(_summary)),
         ];
+        final hold = KillSwitchHold();
         final run = _Run(
           fetch: (_) async => answers.removeAt(0),
           mode: ShellMode.desktopSimple,
-          hold: KillSwitchHold(supported: false),
+          hold: hold,
         );
         await run.open(tester);
         await _enter(tester, _subscriptionLink);
@@ -910,6 +914,8 @@ void main() {
         expect(later, findsNothing);
         expect(run.flow.asksBeforeClosing, isTrue);
 
+        hold.killSwitch.setOn(false);
+        await _pumpStep(tester);
         await tester.tap(tryAgain);
         await _pumpStep(tester);
         expect(run.flow.step, AddConfigStep.added);
@@ -1060,6 +1066,7 @@ void main() {
           await tester.tap(allow);
           await _pumpStep(tester);
           expect(find.text(title), findsOneWidget);
+          expect(find.text(words.noServers.restartComputer), findsOneWidget);
           expect(allow, findsNothing);
 
           await tester.tap(tryAgain);
@@ -1220,17 +1227,38 @@ void main() {
         ),
         ('the local network', KillSwitchHold(), _localLink),
       ]) {
-        testWidgets('$name leaves Try again alone', (tester) async {
-          await open(
-            tester,
-            [const Err(KillSwitchHolding())],
-            hold: hold,
-            link: link,
-          );
-          expect(find.text(words.noServers.killSwitch), findsOneWidget);
-          expect(allow, findsNothing);
-          expect(tryAgain, findsOneWidget);
-        }, variant: windows);
+        testWidgets(
+          '$name leads to the kill switch\'s row, and the link stays',
+          (tester) async {
+            final run = await open(
+              tester,
+              [const Err(KillSwitchHolding())],
+              hold: hold,
+              link: link,
+            );
+            expect(find.text(words.noServers.killSwitch), findsOneWidget);
+            expect(find.text(words.noServers.connectOrTurnOff), findsOneWidget);
+            expect(allow, findsNothing);
+            expect(tryAgain, findsNothing);
+
+            final container = ProviderScope.containerOf(
+              tester.element(find.byType(GlitchDrawer)),
+            );
+            await tester.tap(
+              find.text(_translations.settings.killSwitch.title),
+            );
+            await tester.pumpAndSettle();
+            expect(find.byType(GlitchDrawer), findsNothing);
+            expect(
+              container.read(shellControllerProvider).destination,
+              ShellDestination.settings,
+            );
+            final kept = container.read(openAddConfigProvider).keptLink!;
+            expect((kept.link as IncomingConfigs).blob, link);
+            expect(run.deletedProviders, isEmpty);
+          },
+          variant: windows,
+        );
       }
 
       testWidgets('a connected VPN that lost its link offers it once an '

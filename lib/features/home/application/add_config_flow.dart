@@ -23,6 +23,7 @@ import '../../../data/vpn/engine_support.dart';
 import 'config_sender.dart';
 import 'device_link_steps.dart' show endUnshownStep;
 import 'home_notifier.dart';
+import 'kill_switch_step.dart';
 import 'qr_scan_flow.dart';
 import 'qr_scanner.dart';
 import 'send_to_tv_flow.dart';
@@ -464,24 +465,42 @@ class AddConfigFlow extends ChangeNotifier {
   /// not the subscription is why no servers came.
   LetThroughEnd? get letThroughEnd => _letThroughEnd;
 
-  /// What [letThrough] would let the download reach: the link's own origin
-  /// where nothing was asked or nothing answered, or the one the provider
-  /// redirected to. Null where the last fetch gives nothing to ask about.
-  FetchOrigin? get originToLetThrough => switch (_letThroughEnd) {
-    NeedsOrigin(:final origin) => origin,
-    NotLetThrough() || BrokenOff() => null,
-    NoServiceAnswer() => letThroughOriginOf(_askedUrl ?? ''),
-    null =>
-      _killSwitchHolds ||
-              (_leave == null &&
-                  noServers?.reason == NoServersReason.unreachable)
-          ? letThroughOriginOf(_askedUrl ?? '')
-          : null,
-  };
+  /// The link the last fetch was refused for while it is stored nowhere, for a
+  /// stepper that opens later, with the subscription it takes the place of.
+  /// Null where closing loses nothing.
+  ({IncomingConfig link, int? replacedProviderId})? get linkToKeep {
+    final url = _askedUrl;
+    if (url == null || linkIsStored) return null;
+    if (!_addressMasked) {
+      return (
+        link: IncomingConfigs(url, servers: const []),
+        replacedProviderId: _replacedBy(url),
+      );
+    }
+    final address = Uri.tryParse(url.trim());
+    return (
+      link: IncomingSubscription(
+        url: url,
+        maskedAddress: input.text,
+        warning:
+            address == null ? null : SubscriptionAddressWarning.of(address),
+      ),
+      replacedProviderId: null,
+    );
+  }
 
-  /// Whether the last leave was for [host], at whatever port.
-  bool hostIsAllowed(String host) =>
-      _leave?.origins.any((origin) => origin.host == host) ?? false;
+  /// The last download as the kill switch sees it; null while the app tries by
+  /// itself.
+  HeldDownload? get heldDownload =>
+      appIsTrying
+          ? null
+          : HeldDownload(
+            ownOrigin: letThroughOriginOf(_askedUrl ?? ''),
+            refused: _killSwitchHolds,
+            unanswered: noServers?.reason == NoServersReason.unreachable,
+            leave: _leave,
+            end: _letThroughEnd,
+          );
 
   /// The stored subscription step 3.1 is about, and null until there is one.
   int? get storedProviderId => _waiting?.providerId;
@@ -714,6 +733,15 @@ class AddConfigFlow extends ChangeNotifier {
       url == waiting.url ||
       (waiting.providerId == _createdProviderId &&
           _hostOf(url) == _hostOf(waiting.url));
+
+  /// The stored subscription whose address a link of [url] takes the place of,
+  /// or null where it is an add of its own.
+  int? _replacedBy(String url) => switch (_waiting) {
+    final waiting? when _isLinkOf(waiting, url) =>
+      url == waiting.url ? null : waiting.providerId,
+    _ when url.trim() == _replacingText?.trim() => replacedProviderId,
+    _ => null,
+  };
 
   static String? _hostOf(String url) => Uri.tryParse(url.trim())?.host;
 
@@ -998,22 +1026,17 @@ class AddConfigFlow extends ChangeNotifier {
   }
 
   /// Step 3.1's Allow: the same subscription, asked once past the kill switch,
-  /// at [originToLetThrough] and at what was allowed on the way to it. Its Try
-  /// again too, where no service was there to let through what was allowed.
+  /// with [HeldDownload.nextLeave]. Its Try again too, where no service was there
+  /// to let through what was allowed.
   Future<AddConfigSubmission> letThrough() async {
     final url = _askedUrl;
-    final origin = originToLetThrough;
+    final leave = heldDownload?.nextLeave;
     if (url == null ||
-        origin == null ||
+        leave == null ||
         step != AddConfigStep.noServers ||
         _submitting) {
       return const NothingSubmitted();
     }
-    final leave = FetchLeave({
-      if (_letThroughEnd is NeedsOrigin || _letThroughEnd is NoServiceAnswer)
-        ...?_leave?.origins,
-      origin,
-    });
     return _runSubmission(() => _fetch(url, letThrough: leave));
   }
 
@@ -1030,11 +1053,7 @@ class AddConfigFlow extends ChangeNotifier {
       _ => null,
     };
     if (mended == null) _leaveWaiting();
-    final replacedId = switch (mended) {
-      null when url.trim() == _replacingText?.trim() => replacedProviderId,
-      final waiting? when url != waiting.url => waiting.providerId,
-      _ => null,
-    };
+    final replacedId = _replacedBy(url);
     _askedUrl = url;
     _fieldError = null;
     _killSwitchHolds = false;

@@ -1273,6 +1273,8 @@ class _Translations$subscription$noServers$ru extends Translations$subscription$
 	@override String resets({required Object date}) => 'Сброс ${date}';
 	@override String get unsupportedFormat => 'Формат серверов не поддерживается';
 	@override String get killSwitch => 'Загрузка заблокирована Kill switch';
+	@override String get connectOrTurnOff => 'Подключитесь или выключите Kill switch';
+	@override String get restartComputer => 'Перезагрузите компьютер';
 	@override late final _Translations$subscription$noServers$letThrough$ru letThrough = _Translations$subscription$noServers$letThrough$ru._(_root);
 }
 
@@ -2964,6 +2966,8 @@ extension on TranslationsRu {
 			'subscription.noServers.resets' => ({required Object date}) => 'Сброс ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Формат серверов не поддерживается',
 			'subscription.noServers.killSwitch' => 'Загрузка заблокирована Kill switch',
+			'subscription.noServers.connectOrTurnOff' => 'Подключитесь или выключите Kill switch',
+			'subscription.noServers.restartComputer' => 'Перезагрузите компьютер',
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, один раз без VPN',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, один раз без VPN и шифрования',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Перенаправление на ${host}',
@@ -3240,10 +3244,10 @@ extension on TranslationsRu {
 			'settings.routing.form.type' => 'Тип',
 			'settings.routing.form.value' => 'Значение',
 			'settings.routing.form.action' => 'Действие',
-			'settings.routing.form.editTitle' => 'Изменить правило',
-			'settings.routing.selected' => ({required Object count}) => 'Выбрано: ${count}',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.editTitle' => 'Изменить правило',
+			'settings.routing.selected' => ({required Object count}) => 'Выбрано: ${count}',
 			'settings.routing.filter.all' => 'Все',
 			'settings.routing.filter.errors' => 'Ошибки',
 			'settings.routing.filter.unsupported' => 'Не поддерживаются',

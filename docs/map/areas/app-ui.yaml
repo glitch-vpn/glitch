@@ -23,6 +23,7 @@ areas:
       - lib/app/move_offer_listener.dart
       - lib/app/update_route_reset_listener.dart
       - lib/app/kill_switch_not_kept.dart
+      - lib/app/open_kill_switch_setting.dart
       - lib/app/route_observer.dart
       - lib/app/os_link_source.dart
       - test/app/os_link_listener_test.dart
@@ -163,6 +164,8 @@ areas:
       - test/features/home/home_screen_test.dart
       - test/features/home/home_cause_test.dart
       - test/features/home/empty_subscription_home_test.dart
+      - test/features/home/empty_subscription_let_through_test.dart
+      - test/features/home/update_let_through_test.dart
       - test/features/home/stopped_tunnel_notice_test.dart
       - test/features/home/taken_tunnel_notice_test.dart
       - test/features/home/phone_home_layout_test.dart

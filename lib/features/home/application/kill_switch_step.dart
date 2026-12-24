@@ -2,14 +2,98 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/net/fetch_leave.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
-import 'add_config_flow.dart';
 import 'let_through_offer.dart';
 
-/// What the kill switch has to do with step 3.1, where it goes before the
+/// What the last download of one subscription left the kill switch to answer
+/// for, whoever asked for it: the add stepper or an update.
+@immutable
+class HeldDownload {
+  const HeldDownload({
+    required this.ownOrigin,
+    this.refused = false,
+    this.unanswered = false,
+    this.leave,
+    this.end,
+  });
+
+  /// Where the subscription's own address goes, or null where it is never let
+  /// through.
+  final FetchOrigin? ownOrigin;
+
+  /// The kill switch refused it, and nothing was asked.
+  final bool refused;
+
+  /// It went as any other and the address did not answer.
+  final bool unanswered;
+
+  /// The person's leave it went with, null where it went without.
+  final FetchLeave? leave;
+
+  /// How it ended, where that and not the subscription is why no answer came.
+  final LetThroughEnd? end;
+
+  /// What the next leave would let it reach: the subscription's own origin
+  /// where nothing was asked or nothing answered, or the one the provider
+  /// redirected to. Null where the download gives nothing to ask about.
+  FetchOrigin? get originToLetThrough => switch (end) {
+    NeedsOrigin(:final origin) => origin,
+    NotLetThrough() || BrokenOff() => null,
+    NoServiceAnswer() => ownOrigin,
+    null => refused || leave == null && unanswered ? ownOrigin : null,
+  };
+
+  /// The leave a press gives: [originToLetThrough], and what was allowed on the
+  /// way to it.
+  FetchLeave? get nextLeave {
+    final origin = originToLetThrough;
+    if (origin == null) return null;
+    return FetchLeave({
+      if (end is NeedsOrigin || end is NoServiceAnswer) ...?leave?.origins,
+      origin,
+    });
+  }
+
+  /// Whether the last leave was for [host], at whatever port.
+  bool _hostIsAllowed(String host) =>
+      leave?.origins.any((origin) => origin.host == host) ?? false;
+
+  /// Where it stands with the kill switch, or null where the reason is the
+  /// subscription's own. [offered]: the person can be asked to let a download
+  /// through; [holds]: the kill switch refuses an ordinary one.
+  KillSwitchStep? step({required bool offered, required bool holds}) {
+    switch (end) {
+      case NotLetThrough():
+        return const LetThroughFailed(brokenOff: false);
+      case BrokenOff():
+        return const LetThroughFailed(brokenOff: true);
+      case NeedsOrigin() || NoServiceAnswer() || null:
+        break;
+    }
+
+    final origin = originToLetThrough;
+    if (origin != null && offered) {
+      return switch (end) {
+        NoServiceAnswer(:final running) => NoServiceToLetThrough(
+          running: running,
+        ),
+        _ => AskToLetThrough(
+          origin,
+          redirected: end != null,
+          namesPort: !origin.hasDefaultPort || _hostIsAllowed(origin.host),
+        ),
+      };
+    }
+    if (!refused && end == null) return null;
+    return holds ? const DownloadHeld() : const HoldEnded();
+  }
+}
+
+/// What the kill switch has to do with a download, where it goes before the
 /// subscription's own reason.
 sealed class KillSwitchStep {
   const KillSwitchStep();
@@ -61,39 +145,11 @@ final class LetThroughFailed extends KillSwitchStep {
   final bool brokenOff;
 }
 
-/// Where [flow]'s step 3.1 stands with the kill switch, or null where the
-/// reason is the subscription's own or the app tries by itself.
-KillSwitchStep? watchKillSwitchStep(WidgetRef ref, AddConfigFlow flow) {
-  if (flow.appIsTrying) return null;
-  final end = flow.letThroughEnd;
-  switch (end) {
-    case NotLetThrough():
-      return const LetThroughFailed(brokenOff: false);
-    case BrokenOff():
-      return const LetThroughFailed(brokenOff: true);
-    case NeedsOrigin() || NoServiceAnswer() || null:
-      break;
-  }
-
-  final origin = flow.originToLetThrough;
-  final holdsBack = flow.killSwitchHolds || end != null;
-  if (origin != null &&
-      ref.watch(
-        letThroughOfferedProvider(afterFailedFetch: !flow.killSwitchHolds),
-      )) {
-    return switch (end) {
-      NoServiceAnswer(:final running) => NoServiceToLetThrough(
-        running: running,
+/// Where [download] stands with the kill switch.
+KillSwitchStep? watchKillSwitchStep(WidgetRef ref, HeldDownload download) =>
+    download.step(
+      offered: ref.watch(
+        letThroughOfferedProvider(afterFailedFetch: !download.refused),
       ),
-      _ => AskToLetThrough(
-        origin,
-        redirected: end != null,
-        namesPort: !origin.hasDefaultPort || flow.hostIsAllowed(origin.host),
-      ),
-    };
-  }
-  if (!holdsBack) return null;
-  return ref.watch(windowsKillSwitchHoldsProvider)
-      ? const DownloadHeld()
-      : const HoldEnded();
-}
+      holds: ref.watch(windowsKillSwitchHoldsProvider),
+    );

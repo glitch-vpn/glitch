@@ -2209,6 +2209,12 @@ class Translations$subscription$noServers$en {
 	/// en: 'Download blocked by Kill switch'
 	String get killSwitch => 'Download blocked by Kill switch';
 
+	/// en: 'Connect or turn off Kill switch'
+	String get connectOrTurnOff => 'Connect or turn off Kill switch';
+
+	/// en: 'Restart the computer'
+	String get restartComputer => 'Restart the computer';
+
 	late final Translations$subscription$noServers$letThrough$en letThrough = Translations$subscription$noServers$letThrough$en.internal(_root);
 }
 
@@ -4768,6 +4774,8 @@ extension on Translations {
 			'subscription.noServers.resets' => ({required Object date}) => 'Resets ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Unsupported server format',
 			'subscription.noServers.killSwitch' => 'Download blocked by Kill switch',
+			'subscription.noServers.connectOrTurnOff' => 'Connect or turn off Kill switch',
+			'subscription.noServers.restartComputer' => 'Restart the computer',
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, once without the VPN',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, once without the VPN or encryption',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Redirect to ${host}',
@@ -5044,10 +5052,10 @@ extension on Translations {
 			'settings.routing.form.type' => 'Type',
 			'settings.routing.form.value' => 'Value',
 			'settings.routing.form.action' => 'Action',
-			'settings.routing.form.editTitle' => 'Edit rule',
-			'settings.routing.selected' => ({required Object count}) => '${count} selected',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.editTitle' => 'Edit rule',
+			'settings.routing.selected' => ({required Object count}) => '${count} selected',
 			'settings.routing.filter.all' => 'All',
 			'settings.routing.filter.errors' => 'Errors',
 			'settings.routing.filter.unsupported' => 'Unsupported',

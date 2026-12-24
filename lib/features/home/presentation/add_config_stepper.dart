@@ -36,6 +36,7 @@ import '../application/no_servers_step.dart';
 import '../application/send_to_tv_flow.dart';
 import 'add_config_typing.dart';
 import 'link_confirm.dart';
+import 'kill_switch_words.dart';
 import 'provider_words_card.dart';
 import 'qr_scan_view.dart';
 import 'send_to_tv_step.dart';
@@ -46,9 +47,10 @@ import 'supported_formats.dart';
 /// actions are the footer, so a drawer pins them to its bottom and a sheet
 /// keeps them under the body.
 ///
-/// [onTryAgain] and [onLetThrough] are step 3.1's and [onPasteLink] that step's
-/// and Paste's; the caller owns them because a refusal closes the container. In a drawer that step's buttons stand with
-/// its words under the field: the drawer's foot is a window away from them.
+/// [onTryAgain], [onLetThrough] and [onOpenKillSwitch] are step 3.1's and
+/// [onPasteLink] that step's and Paste's; the caller owns them because they can
+/// close the container. In a drawer that step's buttons stand with its words
+/// under the field: the drawer's foot is a window away from them.
 ///
 /// [fillSheet] holds a phone's sheet at K7's height from one step to the
 /// next; a drawer fills its own height.
@@ -58,6 +60,7 @@ GlitchPanelContent addConfigStepperContent(
   required VoidCallback onSubmit,
   required VoidCallback onTryAgain,
   required VoidCallback onLetThrough,
+  required VoidCallback onOpenKillSwitch,
   required VoidCallback onPasteLink,
   bool fillSheet = false,
 }) {
@@ -73,6 +76,7 @@ GlitchPanelContent addConfigStepperContent(
       onSubmit: onSubmit,
       onTryAgain: onTryAgain,
       onLetThrough: onLetThrough,
+      onOpenKillSwitch: onOpenKillSwitch,
       onPasteLink: onPasteLink,
       onClose: () => closeGlitchPanel(context),
     );
@@ -156,6 +160,7 @@ GlitchPanelContent addConfigStepperContent(
     onSubmit: onSubmit,
     onTryAgain: onTryAgain,
     onLetThrough: onLetThrough,
+    onOpenKillSwitch: onOpenKillSwitch,
     onPasteLink: onPasteLink,
     onClose: () => closeGlitchPanel(context),
   );
@@ -558,6 +563,7 @@ class AddConfigStepperActions extends StatelessWidget {
     required this.onPasteLink,
     required this.onClose,
     this.onLetThrough,
+    this.onOpenKillSwitch,
     this.remote,
     super.key,
   });
@@ -585,8 +591,10 @@ class AddConfigStepperActions extends StatelessWidget {
   final VoidCallback onTryAgain;
   final VoidCallback onPasteLink;
 
-  /// Allow's press; null where no kill switch of the app's can hold a download.
+  /// Allow's press, and the one that leads to the kill switch's row; null where
+  /// no kill switch of the app's can hold a download.
   final VoidCallback? onLetThrough;
+  final VoidCallback? onOpenKillSwitch;
 
   /// Step 3.1's Later and the summary's Done: the container is closed.
   final VoidCallback onClose;
@@ -637,6 +645,7 @@ class AddConfigStepperActions extends StatelessWidget {
         flow: flow,
         onTryAgain: onTryAgain,
         onLetThrough: onLetThrough,
+        onOpenKillSwitch: onOpenKillSwitch,
         onPasteLink: onPasteLink,
         onLater: onClose,
         remote: remote,
@@ -714,6 +723,7 @@ class _NoServersActions extends ConsumerWidget {
     required this.flow,
     required this.onTryAgain,
     required this.onLetThrough,
+    required this.onOpenKillSwitch,
     required this.onPasteLink,
     required this.onLater,
     required this.remote,
@@ -722,6 +732,7 @@ class _NoServersActions extends ConsumerWidget {
   final AddConfigFlow flow;
   final VoidCallback onTryAgain;
   final VoidCallback? onLetThrough;
+  final VoidCallback? onOpenKillSwitch;
   final VoidCallback onPasteLink;
   final VoidCallback onLater;
   final RemoteControls? remote;
@@ -740,35 +751,37 @@ class _NoServersActions extends ConsumerWidget {
               ref.watch(subscriptionsProvider).value?[flow.storedProviderId],
               unopened: flow.unopenedPages,
             );
-    final killSwitch = watchKillSwitchStep(ref, flow);
-    final (icon, label, onPressed) = switch (step) {
-      _ when killSwitch is AskToLetThrough && onLetThrough != null => (
-        null,
-        t.subscription.noServers.letThrough.allow,
-        onLetThrough!,
+    final killSwitch = _watchKillSwitchStep(ref, flow);
+    final (:icon, :label, :onPressed) = switch (step) {
+      _ when killSwitch != null => killSwitchButton(
+        t,
+        icons,
+        killSwitch,
+        onLetThrough: onLetThrough ?? onTryAgain,
+        onTryAgain: onTryAgain,
+        onOpenSetting: onOpenKillSwitch ?? onTryAgain,
       ),
-      _ when killSwitch is NoServiceToLetThrough && onLetThrough != null => (
-        icons.refresh,
-        t.appUpdate.tryAgain,
-        onLetThrough!,
+      FetchAgain() => (
+        icon: icons.refresh,
+        label: t.appUpdate.tryAgain,
+        onPressed: onTryAgain,
       ),
-      FetchAgain() => (icons.refresh, t.appUpdate.tryAgain, onTryAgain),
       PasteAnotherLink() => (
-        icons.paste,
-        t.subscription.pasteLink,
-        onPasteLink,
+        icon: icons.paste,
+        label: t.subscription.pasteLink,
+        onPressed: onPasteLink,
       ),
       OpenProviderPage(:final page, :final address) => (
-        switch (page) {
+        icon: switch (page) {
           ProviderPage.account || ProviderPage.renew => icons.account,
           ProviderPage.support => icons.support,
         },
-        switch (page) {
+        label: switch (page) {
           ProviderPage.account => t.serverSelection.account,
           ProviderPage.renew => t.serverSelection.renew,
           ProviderPage.support => t.serverSelection.support,
         },
-        () => unawaited(_openPage(flow, address)),
+        onPressed: () => unawaited(_openPage(flow, address)),
       ),
     };
 
@@ -808,45 +821,20 @@ class _NoServersActions extends ConsumerWidget {
   }
 }
 
+/// Null where step 3.1 of [flow] has the subscription's own reason, or the app
+/// tries by itself.
+KillSwitchStep? _watchKillSwitchStep(WidgetRef ref, AddConfigFlow flow) =>
+    switch (flow.heldDownload) {
+      final download? => watchKillSwitchStep(ref, download),
+      null => null,
+    };
+
 /// Hands [address] to the browser. The stepper tries again when the person is
 /// back, since what the page settled is why they went.
 Future<void> _openPage(AddConfigFlow flow, String address) async {
   // The app can be back before the launch answers.
   flow.leaveForPage();
   if (!await openExternalUrl(address)) flow.pageDidNotOpen(address);
-}
-
-/// The words of [step], or null where the kill switch holds nothing.
-({String title, String? detail})? _killSwitchWords(
-  Translations t,
-  KillSwitchStep step,
-) {
-  final words = t.subscription.noServers;
-  final letThrough = words.letThrough;
-  final service = t.settings.killSwitch;
-  return switch (step) {
-    AskToLetThrough(:final origin, :final address, redirected: true) => (
-      title: letThrough.redirect(host: address),
-      detail: origin.isEncrypted ? letThrough.once : letThrough.onceUnencrypted,
-    ),
-    AskToLetThrough(:final origin, :final address) => (
-      title: words.killSwitch,
-      detail:
-          origin.isEncrypted
-              ? letThrough.onceTo(host: address)
-              : letThrough.onceToUnencrypted(host: address),
-    ),
-    NoServiceToLetThrough(:final running) => (
-      title: running ? service.needsRestart : service.unavailable,
-      detail: null,
-    ),
-    DownloadHeld() => (title: words.killSwitch, detail: null),
-    LetThroughFailed(:final brokenOff) => (
-      title: brokenOff ? letThrough.interrupted : letThrough.notLetThrough,
-      detail: null,
-    ),
-    HoldEnded() => null,
-  };
 }
 
 /// Step 3.1's words: the fact, another beside it where there is one, and what
@@ -889,10 +877,10 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
     final noServers = flow.noServers;
     final subscription =
         ref.watch(subscriptionsProvider).value?[flow.storedProviderId];
-    final killSwitch = watchKillSwitchStep(ref, flow);
+    final killSwitch = _watchKillSwitchStep(ref, flow);
     final words =
         killSwitch != null || noServers == null
-            ? _killSwitchWords(t, killSwitch ?? const DownloadHeld())
+            ? killSwitchWords(t, killSwitch ?? const DownloadHeld())
             : noServersWords(
               t,
               noServers,

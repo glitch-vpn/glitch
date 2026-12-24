@@ -1010,7 +1010,10 @@ void main() {
         () async {
           final flow = await heldFlow();
           expect(leaves, [null]);
-          expect(flow.originToLetThrough, letThroughOriginOf(link));
+          expect(
+            flow.heldDownload!.originToLetThrough,
+            letThroughOriginOf(link),
+          );
 
           held = Completer<void>();
           final press = flow.letThrough();
@@ -1024,7 +1027,7 @@ void main() {
           // The provider answered and gave no servers: its own reason stands, and
           // the next try is asked about anew.
           expect(flow.noServers, same(none));
-          expect(flow.originToLetThrough, isNull);
+          expect(flow.heldDownload!.originToLetThrough, isNull);
           await flow.tryAgain();
           expect(leaves.last, isNull);
         },
@@ -1038,7 +1041,7 @@ void main() {
           Ok(FirstFetchLanded(arrived)),
         ];
         await flow.letThrough();
-        expect(flow.originToLetThrough, cdn);
+        expect(flow.heldDownload!.originToLetThrough, cdn);
         expect(flow.noServers, isNull);
 
         await flow.letThrough();
