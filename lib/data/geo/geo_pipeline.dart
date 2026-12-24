@@ -562,14 +562,30 @@ class GeoPipeline {
     GeoPipelineFailure? blockingFailure;
     for (final file in files) {
       final ensured = await _repository.ensureSource(file.url);
-      final GeoSource source;
+      final int sourceId;
       switch (ensured) {
         case Err(:final failure):
           return Err(GeoSourceUnavailable(failure));
         case Ok(:final value):
-          source = value;
+          sourceId = value.id;
       }
 
+      final wanted = {for (final tag in file.tags) tag.toLowerCase()};
+      final version = await _repository.heldVersion(
+        sourceId,
+        wanted,
+        kind: kind,
+      );
+      // Pruned since it was recorded: no rule names its address any more.
+      if (version == null) {
+        final cause = GeoSourceNotFetched(sourceId);
+        unreadable.add(cause);
+        requested.add(null);
+        if (file.userMustHoldTags.isNotEmpty) blockingFailure ??= cause;
+        continue;
+      }
+
+      final (:source, :waiting) = version;
       final sha = source.sha256;
       if (sha == null) {
         final cause = GeoSourceNotFetched(source.id);
@@ -588,12 +604,6 @@ class GeoPipeline {
         continue;
       }
 
-      final wanted = {for (final tag in file.tags) tag.toLowerCase()};
-      final waiting = await _repository.wantedButNotHeld(
-        source.id,
-        wanted,
-        kind: kind,
-      );
       if (waiting.isNotEmpty) {
         final cause = GeoTagWaiting(source.id);
         unreadable.add(cause);

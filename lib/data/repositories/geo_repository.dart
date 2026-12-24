@@ -263,6 +263,25 @@ class GeoRepository {
     return missing;
   });
 
+  /// The source [sourceId] with what its held file lacks of [wanted]
+  /// ([wantedButNotHeld]), read as one: a download that lands cannot pair the
+  /// bytes of one version with the inventory of another. Null when the source
+  /// is gone.
+  Future<({GeoSource source, Set<String> waiting})?> heldVersion(
+    int sourceId,
+    Set<String> wanted, {
+    required GeoTagKind kind,
+  }) => guardedRead(
+    () => _db.transaction(() async {
+      final source = await _findSource(sourceId);
+      if (source == null) return null;
+      return (
+        source: source,
+        waiting: await wantedButNotHeld(sourceId, wanted, kind: kind),
+      );
+    }),
+  );
+
   /// The codes the held file carries that none of [wanted] (lower-cased) reads.
   Future<Set<String>> heldButNotWanted(
     int sourceId,
