@@ -243,6 +243,9 @@ class Translations$connectFailure$en {
 	/// en: 'Always-on VPN: another app'
 	String get alwaysOnElsewhere => 'Always-on VPN: another app';
 
+	/// en: 'Always-on VPN blocks the proxy'
+	String get alwaysOnBlocksProxy => 'Always-on VPN blocks the proxy';
+
 	/// en: 'Glitch is already running'
 	String get appAlreadyRunning => '${_root.appName} is already running';
 
@@ -4533,6 +4536,7 @@ extension on Translations {
 			'connectFailure.serverNotSupported' => 'Server not supported',
 			'connectFailure.serviceNotRunning' => 'VPN service not running',
 			'connectFailure.alwaysOnElsewhere' => 'Always-on VPN: another app',
+			'connectFailure.alwaysOnBlocksProxy' => 'Always-on VPN blocks the proxy',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} is already running',
 			'connectFailure.invalidRule' => 'Invalid rule',
 			'connectionInfo.title' => 'Connection info',

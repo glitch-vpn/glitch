@@ -160,6 +160,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get serverNotSupported => '不支持此服务器';
 	@override String get serviceNotRunning => 'VPN 服务未运行';
 	@override String get alwaysOnElsewhere => '始终开启的 VPN：其他应用';
+	@override String get alwaysOnBlocksProxy => '始终开启的 VPN 会阻止代理';
 	@override String get appAlreadyRunning => '${_root.appName} 已在运行';
 	@override String get invalidRule => '规则无效';
 }
@@ -2667,6 +2668,7 @@ extension on TranslationsZh {
 			'connectFailure.serverNotSupported' => '不支持此服务器',
 			'connectFailure.serviceNotRunning' => 'VPN 服务未运行',
 			'connectFailure.alwaysOnElsewhere' => '始终开启的 VPN：其他应用',
+			'connectFailure.alwaysOnBlocksProxy' => '始终开启的 VPN 会阻止代理',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} 已在运行',
 			'connectFailure.invalidRule' => '规则无效',
 			'connectionInfo.title' => '连接信息',
