@@ -624,6 +624,10 @@ class ActiveConnection implements CarriedServers {
   /// process started that session or changed it, and has not kept its mark since.
   bool _expectsMark = false;
   bool _recordedThisProcess = false;
+
+  /// The record [_restore] cleared with no session up. On Android it can be of a
+  /// headless start, which stores it before it asks the core.
+  ConnectedSession? _clearedByRestore;
   Future<void> _pending = Future.value();
 
   /// Completes once a record left by an earlier process is read back, or dropped
@@ -856,6 +860,10 @@ class ActiveConnection implements CarriedServers {
           if (_recordedThisProcess) return;
           _noteSystemStopped(systemKilledTheTunnel(previousExit));
         }
+        if (_service.proxyCanOutliveInterface) {
+          _clearedByRestore = await _settings.readConnectedSession();
+          if (_recordedThisProcess) return;
+        }
         await _remember(null);
       }
     } on StoreFailure {
@@ -900,6 +908,10 @@ class ActiveConnection implements CarriedServers {
     ConnectedSession? stored;
     try {
       stored = await _settings.readConnectedSession();
+      if (stored == null && !_recordedThisProcess && _sessionIsUnaccounted) {
+        stored = _clearedByRestore;
+        if (stored != null) unawaited(_remember(stored));
+      }
     } on StoreFailure {
       stored = null;
     }
