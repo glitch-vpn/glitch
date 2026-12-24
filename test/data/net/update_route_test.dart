@@ -12,6 +12,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/geo/geo_transport.dart';
 import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/net/socks5_connector.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_route.dart';
 import 'package:glitch/data/net/update_routes.dart';
@@ -175,7 +176,8 @@ class _Socks5Proxy {
       );
       client.add([5, 0, 0, 1, 127, 0, 0, 1, 0, 0]);
       reader.relayTo(upstream);
-      upstream.listen(client.add, onDone: client.destroy);
+      // Destroying the connection would drop what it has not sent yet.
+      upstream.listen(client.add, onDone: () => unawaited(client.close()));
     } on Object {
       client.destroy();
     }
@@ -235,6 +237,7 @@ void main() {
 
   Future<({HttpServer server, List<String> hits})> origin({
     bool secure = false,
+    String body = 'origin',
   }) async {
     final hits = <String>[];
     final HttpServer server;
@@ -254,7 +257,7 @@ void main() {
     server.listen((request) {
       hits.add(request.headers.host ?? '');
       request.response
-        ..write('origin')
+        ..write(body)
         ..close();
     });
     closers.add(() => server.close(force: true));
@@ -510,6 +513,212 @@ void main() {
       expect(result, isA<GeoHttpDownloaded>());
       expect(proxy.requested, ['geo.test']);
     });
+  });
+
+  test('a cancelled dial closes its connection in the middle of TLS', () async {
+    final proxy = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    closers.add(proxy.close);
+    final greeted = Completer<void>();
+    final closed = Completer<void>();
+    proxy.listen((client) async {
+      final reader = _Reader(client);
+      await reader.take(3);
+      client.add([5, 0]);
+      await reader.take(4);
+      await reader.take((await reader.take(1))[0] + 2);
+      client.add([5, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
+      // The first byte of TLS, which is left without an answer.
+      await reader.take(1);
+      greeted.complete();
+      reader._subscription.onDone(closed.complete);
+    });
+
+    final dial = await connectThroughSocks5(
+      Uri.parse('https://provider.test/'),
+      (ProxyAddress.parse('socks5://127.0.0.1:${proxy.port}')
+              as Ok<ProxyAddress, Object?>)
+          .value,
+      timeout: const Duration(seconds: 2),
+    );
+    final refused = expectLater(dial.socket, throwsA(isA<SocketException>()));
+    await greeted.future;
+    dial.cancel();
+
+    await refused;
+    await closed.future.timeout(const Duration(seconds: 1));
+  });
+
+  group('a connection through a SOCKS5 proxy', () {
+    /// The app's end of a connection that stands, and the host's. With
+    /// [securedBy] that one stands between, and TLS is up.
+    Future<({Socket app, Socket host, _Reader reader})> connected({
+      SecureServerSocket? securedBy,
+    }) async {
+      final proxy = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      closers.add(proxy.close);
+      final carried = Completer<(Socket, _Reader)>();
+      proxy.listen((client) async {
+        client.done.ignore();
+        final reader = _Reader(client);
+        await reader.take(3);
+        client.add([5, 0]);
+        await reader.take(4);
+        await reader.take((await reader.take(1))[0] + 2);
+        client.add([5, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
+        if (securedBy != null) {
+          final behind = await Socket.connect('127.0.0.1', securedBy.port);
+          addTearDown(behind.destroy);
+          reader.relayTo(behind);
+          behind.listen(client.add, onError: (Object _) {});
+        }
+        carried.complete((client, reader));
+      });
+      final dial = await connectThroughSocks5(
+        Uri.parse(
+          securedBy == null ? 'http://provider.test/' : 'https://localhost/',
+        ),
+        (ProxyAddress.parse('socks5://127.0.0.1:${proxy.port}')
+                as Ok<ProxyAddress, Object?>)
+            .value,
+        timeout: const Duration(seconds: 2),
+      );
+      final app = await dial.socket;
+      addTearDown(app.destroy);
+      app.done.ignore();
+      final (host, reader) = await carried.future;
+      addTearDown(host.destroy);
+      return (app: app, host: host, reader: reader);
+    }
+
+    /// Writes until the host, which reads nothing, takes no more.
+    Future<({int flushed, Future<void> waiting})> fill(Socket app) async {
+      final chunk = Uint8List(60000);
+      for (var flushed = 0; ; flushed += chunk.length) {
+        app.add(chunk);
+        final waiting = app.flush();
+        final isOut = await Future.any([
+          waiting.then((_) => true),
+          Future.delayed(const Duration(milliseconds: 300), () => false),
+        ]);
+        if (!isOut) return (flushed: flushed, waiting: waiting);
+      }
+    }
+
+    test(
+      'calls a write flushed no sooner than a Socket does',
+      () async {
+        final (:app, host: _, :reader) = await connected();
+        reader._subscription.pause();
+        final (:flushed, :waiting) = await fill(app);
+        waiting.ignore();
+
+        final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        closers.add(server.close);
+        server.listen((host) {
+          addTearDown(host.destroy);
+          host.listen(null).pause();
+        });
+        final socket = await Socket.connect('127.0.0.1', server.port);
+        addTearDown(socket.destroy);
+        final plain = await fill(socket);
+        plain.waiting.ignore();
+
+        expect(flushed, lessThanOrEqualTo(plain.flushed));
+        // Only Windows takes a write before it is out.
+      },
+      skip: !Platform.isWindows,
+    );
+
+    test('sends everything to a host that has closed its own side', () async {
+      final (:app, :host, :reader) = await connected();
+      reader._subscription.pause();
+      final hostClosed = Completer<void>();
+      app.listen(null, onDone: hostClosed.complete);
+      unawaited(host.close());
+      await hostClosed.future;
+      app.add(Uint8List(3000000));
+      final closing = app.close();
+      var count = 0;
+      final received = Completer<int>();
+      reader._subscription
+        ..onData((bytes) => count += bytes.length)
+        ..onDone(() => received.complete(count))
+        ..resume();
+
+      await closing;
+      expect(await received.future, 3000000);
+    });
+
+    test(
+      'tells the writer that it broke, whoever closes it for that',
+      () async {
+        SecurityContext.defaultContext.setTrustedCertificatesBytes(
+          utf8.encode(localhostCertificate),
+        );
+        final server = await SecureServerSocket.bind(
+          InternetAddress.loopbackIPv4,
+          0,
+          localhostServerContext(),
+        );
+        closers.add(server.close);
+        server.listen((_) {});
+        final (:app, :host, :reader) = await connected(securedBy: server);
+        app.listen(null, onError: (Object _) => app.destroy());
+        reader._subscription.pause();
+        final (flushed: _, :waiting) = await fill(app);
+        final broken = expectLater(waiting, throwsA(isA<TlsException>()));
+        host.add(Uint8List(100));
+
+        await broken;
+      },
+    );
+
+    test('tells the writer of an error in what it was given', () async {
+      final (:app, host: _, reader: _) = await connected();
+
+      await expectLater(
+        app.addStream(Stream.error(const FormatException())),
+        throwsFormatException,
+      );
+    });
+  });
+
+  test('a long body read slowly comes whole from a host that closes behind '
+      'it', () async {
+    SecurityContext.defaultContext.setTrustedCertificatesBytes(
+      utf8.encode(localhostCertificate),
+    );
+    final body = List.generate(60000, (line) => 'line $line').join('\n');
+    final proxy = await socks5();
+    final address =
+        (ProxyAddress.parse('socks5://127.0.0.1:${proxy.port}')
+                as Ok<ProxyAddress, Object?>)
+            .value;
+    final client =
+        HttpClient()
+          ..findProxy = ((_) => 'DIRECT')
+          ..connectionFactory =
+              (url, proxyHost, proxyPort) => connectThroughSocks5(
+                url,
+                address,
+                timeout: const Duration(seconds: 2),
+              );
+    addTearDown(() => client.close(force: true));
+
+    for (final scheme in ['http', 'https']) {
+      final site = await origin(secure: scheme == 'https', body: body);
+      final request = await client.getUrl(
+        Uri.parse('$scheme://localhost:${site.server.port}/'),
+      );
+      request.persistentConnection = false;
+      final received = BytesBuilder();
+      await for (final chunk in await request.close()) {
+        received.add(chunk);
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+
+      expect(utf8.decode(received.takeBytes()), body, reason: scheme);
+    }
   });
 
   group('a download through a relay', () {

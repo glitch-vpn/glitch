@@ -26,31 +26,52 @@ class Socks5Refused implements Exception {
 ///
 /// The target's name goes to the proxy as a name unless it is an address, so
 /// the lookup is the proxy's. No path of this function dials the target itself.
+///
+/// Cancelling the task closes the connection at once, in the middle of the
+/// proxy's handshake or of TLS as well. That needs the raw socket: a `Socket`
+/// handed to `SecureSocket.secure` can no longer be closed until TLS is done.
 Future<ConnectionTask<Socket>> connectThroughSocks5(
   Uri target,
   ProxyAddress proxy, {
   required Duration timeout,
 }) async {
-  final dialing = Socket.startConnect(proxy.host, proxy.port);
+  final dialing = RawSocket.startConnect(proxy.host, proxy.port);
+  final cancelled = Completer<Socket>();
+  RawSocket? open;
+
+  void close() => unawaited(open?.close());
+
   Future<Socket> established() async {
-    final raw = await (await dialing).socket.timeout(timeout);
-    final inbox = _Inbox(raw);
+    final raw = open = await (await dialing).socket.timeout(timeout);
     try {
-      await _negotiate(raw, inbox, proxy, target).timeout(timeout);
+      if (cancelled.isCompleted) throw const SocketException.closed();
+      final wire = _HandshakeWire(raw);
+      await _negotiate(wire, proxy, target).timeout(timeout);
+      if (cancelled.isCompleted) throw const SocketException.closed();
+      if (target.scheme != 'https') {
+        return _DialledSocket(raw, wire.subscription);
+      }
+      final secured = await RawSecureSocket.secure(
+        raw,
+        subscription: wire.subscription,
+        host: target.host,
+      );
+      return _DialledSocket(secured);
     } on Object {
-      raw.destroy();
+      close();
       rethrow;
     }
-    if (target.scheme == 'https') {
-      inbox.pause();
-      return SecureSocket.secure(raw, host: target.host);
-    }
-    return _ResumedSocket(raw, inbox);
   }
 
-  return ConnectionTask.fromSocket(established(), () async {
-    (await dialing).cancel();
-  });
+  return ConnectionTask.fromSocket(
+    Future.any([established(), cancelled.future]),
+    () {
+      if (cancelled.isCompleted) return;
+      cancelled.completeError(const SocketException('Connection cancelled'));
+      unawaited(dialing.then((task) => task.cancel(), onError: (_) {}));
+      close();
+    },
+  );
 }
 
 const _version = 5;
@@ -59,17 +80,16 @@ const _passwordAuthentication = 2;
 const _noAcceptableMethod = 0xff;
 
 Future<void> _negotiate(
-  Socket socket,
-  _Inbox inbox,
+  _HandshakeWire wire,
   ProxyAddress proxy,
   Uri target,
 ) async {
-  socket.add(
+  await wire.send(
     proxy.hasLogin
         ? [_version, 2, _noAuthentication, _passwordAuthentication]
         : [_version, 1, _noAuthentication],
   );
-  final choice = await inbox.take(2);
+  final choice = await wire.take(2);
   if (choice[0] != _version || choice[1] == _noAcceptableMethod) {
     throw const Socks5Refused('method');
   }
@@ -80,8 +100,8 @@ Future<void> _negotiate(
     if (user.length > 255 || password.length > 255) {
       throw const Socks5Refused('login');
     }
-    socket.add([1, user.length, ...user, password.length, ...password]);
-    final verdict = await inbox.take(2);
+    await wire.send([1, user.length, ...user, password.length, ...password]);
+    final verdict = await wire.take(2);
     if (verdict[1] != 0) throw const Socks5Refused('login');
   } else if (choice[1] != _noAuthentication) {
     throw const Socks5Refused('method');
@@ -100,28 +120,34 @@ Future<void> _negotiate(
       ...address.rawAddress,
     ],
   };
-  socket.add([_version, 1, 0, ...destination, port >> 8, port & 0xff]);
+  await wire.send([_version, 1, 0, ...destination, port >> 8, port & 0xff]);
 
-  final head = await inbox.take(4);
+  final head = await wire.take(4);
   if (head[0] != _version) throw const Socks5Refused('reply');
   if (head[1] != 0) throw Socks5Refused('code ${head[1]}');
   final addressLength = switch (head[3]) {
     1 => 4,
     4 => 16,
-    3 => (await inbox.take(1))[0],
+    3 => (await wire.take(1))[0],
     _ => throw const Socks5Refused('reply'),
   };
-  await inbox.take(addressLength + 2);
+  await wire.take(addressLength + 2);
 }
 
-/// One subscription on the socket's bytes, read a count at a time during the
-/// handshake. The subscription stays open after it: a `Socket` is listened to
-/// once, so what follows reads from this one.
-class _Inbox {
-  _Inbox(Socket socket) {
-    subscription = socket.listen(
-      (chunk) {
-        _held.add(chunk);
+/// The raw socket during the proxy's handshake: whole messages out, and a count
+/// of bytes at a time in. It never reads past what is asked for, so everything
+/// after the proxy's reply is left to whoever takes [subscription] over.
+class _HandshakeWire {
+  _HandshakeWire(this._raw) {
+    _raw
+      ..readEventsEnabled = false
+      ..writeEventsEnabled = false;
+    subscription = _raw.listen(
+      (event) {
+        if (event == RawSocketEvent.readClosed ||
+            event == RawSocketEvent.closed) {
+          _closed = true;
+        }
         _wake();
       },
       onError: (Object error, StackTrace stackTrace) {
@@ -135,8 +161,8 @@ class _Inbox {
     );
   }
 
-  late final StreamSubscription<Uint8List> subscription;
-  final BytesBuilder _held = BytesBuilder(copy: false);
+  final RawSocket _raw;
+  late final StreamSubscription<RawSocketEvent> subscription;
   Completer<void>? _waiting;
   bool _closed = false;
   (Object, StackTrace)? _failure;
@@ -147,34 +173,102 @@ class _Inbox {
     waiting?.complete();
   }
 
-  Future<Uint8List> take(int count) async {
-    while (_held.length < count) {
-      final failure = _failure;
-      if (failure != null) {
-        Error.throwWithStackTrace(failure.$1, failure.$2);
-      }
-      if (_closed) throw const Socks5Refused('closed');
-      final waiting = _waiting = Completer<void>();
-      await waiting.future;
+  Future<void> _nextEvent() {
+    if (_failure case (final error, final stackTrace)?) {
+      Error.throwWithStackTrace(error, stackTrace);
     }
-    final all = _held.takeBytes();
-    _held.add(Uint8List.sublistView(all, count));
-    return Uint8List.sublistView(all, 0, count);
+    if (_closed) throw const Socks5Refused('closed');
+    return (_waiting = Completer<void>()).future;
   }
 
-  /// What the proxy sent past the reply, which a well-behaved one does not.
-  Uint8List takeRest() => _held.takeBytes();
+  Future<void> send(List<int> message) async {
+    var sent = _raw.write(message);
+    while (sent < message.length) {
+      final event = _nextEvent();
+      _raw.writeEventsEnabled = true;
+      await event;
+      sent += _raw.write(message, sent);
+    }
+  }
 
-  void pause() => subscription.pause();
+  Future<Uint8List> take(int count) async {
+    final taken = BytesBuilder(copy: false);
+    while (true) {
+      final chunk = _raw.read(count - taken.length);
+      if (chunk != null) taken.add(chunk);
+      if (taken.length == count) return taken.takeBytes();
+      final event = _nextEvent();
+      _raw.readEventsEnabled = true;
+      await event;
+      _raw.readEventsEnabled = false;
+    }
+  }
 }
 
-/// The socket after the handshake: its writes are the socket's own, and its one
-/// listener takes over the subscription the handshake read with.
-class _ResumedSocket extends Stream<Uint8List> implements Socket {
-  _ResumedSocket(this._socket, this._inbox);
+/// A [Socket] over a raw one, plain or secured, which `dart:io` makes for its
+/// own sockets only.
+class _DialledSocket extends Stream<Uint8List> implements Socket {
+  /// [subscription] is the one [_raw] is listened to with already: a raw socket
+  /// is listened to once.
+  _DialledSocket(
+    this._raw, [
+    StreamSubscription<RawSocketEvent>? subscription,
+  ]) {
+    _raw
+      ..readEventsEnabled = false
+      ..writeEventsEnabled = false;
+    _incoming
+      ..onListen = _followReader
+      ..onPause = _followReader
+      ..onResume = _followReader
+      ..onCancel = _endReading;
+    (subscription ?? _raw.listen(null))
+      ..onData(_onEvent)
+      ..onError(_onError)
+      ..onDone(_end);
+  }
 
-  final Socket _socket;
-  final _Inbox _inbox;
+  final RawSocket _raw;
+  final _incoming = StreamController<Uint8List>(sync: true);
+  late final _outgoing = _RawSocketConsumer(this);
+  late final IOSink _sink = IOSink(_outgoing);
+  bool _closed = false;
+
+  void _followReader() {
+    if (_closed) return;
+    _raw.readEventsEnabled = _incoming.hasListener && !_incoming.isPaused;
+  }
+
+  void _onEvent(RawSocketEvent event) {
+    if (_closed) return;
+    if (event == RawSocketEvent.read) {
+      final chunk = _raw.read();
+      if (chunk != null) _incoming.add(chunk);
+    } else if (event == RawSocketEvent.write) {
+      _outgoing.proceed();
+    } else {
+      unawaited(_incoming.close());
+    }
+  }
+
+  /// The reader has the end of what the host sends, or wants no more of it.
+  /// What is still being written goes on.
+  void _endReading() {
+    if (!_closed) _raw.shutdown(SocketDirection.receive);
+  }
+
+  /// The writer hears of it first: a reader can destroy the socket for the same
+  /// error, which would end the writing without one.
+  void _onError(Object error, StackTrace stackTrace) {
+    _outgoing.end(error, stackTrace);
+    if (!_incoming.isClosed) _incoming.addError(error, stackTrace);
+    unawaited(_incoming.close());
+  }
+
+  void _end() {
+    _outgoing.end();
+    unawaited(_incoming.close());
+  }
 
   @override
   StreamSubscription<Uint8List> listen(
@@ -182,80 +276,159 @@ class _ResumedSocket extends Stream<Uint8List> implements Socket {
     Function? onError,
     void Function()? onDone,
     bool? cancelOnError,
-  }) {
-    final subscription =
-        _inbox.subscription
-          ..onData(onData)
-          ..onError(onError)
-          ..onDone(onDone);
-    final rest = _inbox.takeRest();
-    if (rest.isNotEmpty && onData != null) {
-      scheduleMicrotask(() => onData(rest));
-    }
-    return subscription;
+  }) => _incoming.stream.listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
+
+  @override
+  void destroy() {
+    if (_closed) return;
+    _closed = true;
+    unawaited(_raw.close());
+    _end();
   }
 
   @override
-  Encoding get encoding => _socket.encoding;
+  Encoding get encoding => _sink.encoding;
 
   @override
-  set encoding(Encoding value) => _socket.encoding = value;
+  set encoding(Encoding value) => _sink.encoding = value;
 
   @override
-  void add(List<int> data) => _socket.add(data);
+  void add(List<int> data) => _sink.add(data);
 
   @override
   void addError(Object error, [StackTrace? stackTrace]) =>
-      _socket.addError(error, stackTrace);
+      throw UnsupportedError('A socket carries no errors');
 
   @override
-  Future<void> addStream(Stream<List<int>> stream) => _socket.addStream(stream);
+  Future<void> addStream(Stream<List<int>> stream) => _sink.addStream(stream);
 
   @override
-  Future<void> close() => _socket.close();
+  Future<void> close() => _sink.close();
 
   @override
-  Future<void> get done => _socket.done;
+  Future<void> get done => _sink.done;
 
   @override
-  Future<void> flush() => _socket.flush();
+  Future<void> flush() => _sink.flush();
 
   @override
-  void write(Object? object) => _socket.write(object);
+  void write(Object? object) => _sink.write(object);
 
   @override
   void writeAll(Iterable<Object?> objects, [String separator = '']) =>
-      _socket.writeAll(objects, separator);
+      _sink.writeAll(objects, separator);
 
   @override
-  void writeCharCode(int charCode) => _socket.writeCharCode(charCode);
+  void writeCharCode(int charCode) => _sink.writeCharCode(charCode);
 
   @override
-  void writeln([Object? object = '']) => _socket.writeln(object);
+  void writeln([Object? object = '']) => _sink.writeln(object);
 
   @override
-  InternetAddress get address => _socket.address;
+  InternetAddress get address => _raw.address;
 
   @override
-  InternetAddress get remoteAddress => _socket.remoteAddress;
+  InternetAddress get remoteAddress => _raw.remoteAddress;
 
   @override
-  int get port => _socket.port;
+  int get port => _raw.port;
 
   @override
-  int get remotePort => _socket.remotePort;
-
-  @override
-  void destroy() => _socket.destroy();
+  int get remotePort => _raw.remotePort;
 
   @override
   bool setOption(SocketOption option, bool enabled) =>
-      _socket.setOption(option, enabled);
+      _raw.setOption(option, enabled);
 
   @override
-  Uint8List getRawOption(RawSocketOption option) =>
-      _socket.getRawOption(option);
+  Uint8List getRawOption(RawSocketOption option) => _raw.getRawOption(option);
 
   @override
-  void setRawOption(RawSocketOption option) => _socket.setRawOption(option);
+  void setRawOption(RawSocketOption option) => _raw.setRawOption(option);
+}
+
+/// Writes what the socket's sink is given, a chunk at a time: the next one is
+/// asked for once the one before is out.
+///
+/// Windows takes a chunk and sends it after [RawSocket.write] has returned. It
+/// is out at the write event that follows, which the raw socket sends with no
+/// write pending.
+class _RawSocketConsumer implements StreamConsumer<List<int>> {
+  _RawSocketConsumer(this._socket);
+
+  final _DialledSocket _socket;
+  StreamSubscription<List<int>>? _source;
+  Completer<void>? _written;
+  List<int>? _chunk;
+  int _offset = 0;
+
+  @override
+  Future<void> addStream(Stream<List<int>> stream) {
+    if (_socket._closed) return Future.value();
+    final written = _written = Completer<void>();
+    _source = stream.listen(
+      (chunk) {
+        _chunk = chunk;
+        _offset = 0;
+        _source?.pause();
+        proceed();
+      },
+      onError: _fail,
+      onDone: _finish,
+      cancelOnError: true,
+    );
+    return written.future;
+  }
+
+  /// Writes on, with no write pending.
+  void proceed() {
+    final chunk = _chunk;
+    if (chunk == null || _socket._closed) return;
+    if (_offset == chunk.length) {
+      _chunk = null;
+      _source?.resume();
+      return;
+    }
+    try {
+      _offset += _socket._raw.write(chunk, _offset);
+    } on Object catch (error, stackTrace) {
+      _fail(error, stackTrace);
+      return;
+    }
+    _socket._raw.writeEventsEnabled = true;
+  }
+
+  void _fail(Object error, StackTrace stackTrace) {
+    end(error, stackTrace);
+    _socket.destroy();
+  }
+
+  /// The socket is over, so nothing more is written.
+  void end([Object? error, StackTrace? stackTrace]) {
+    unawaited(_source?.cancel());
+    _source = null;
+    _chunk = null;
+    _finish(error, stackTrace);
+  }
+
+  void _finish([Object? error, StackTrace? stackTrace]) {
+    final written = _written;
+    _written = null;
+    if (written == null) return;
+    if (error == null) {
+      written.complete();
+    } else {
+      written.completeError(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    if (!_socket._closed) _socket._raw.shutdown(SocketDirection.send);
+  }
 }
