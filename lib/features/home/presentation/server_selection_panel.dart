@@ -364,7 +364,10 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
           SliverToBoxAdapter(
             child: autoRow(
               _AutoRow(
-                pingMilliseconds: bestPingOf(servers),
+                pingMilliseconds: bestPingOf(
+                  ref.watch(autoChoicePoolProvider(null)).value?.savedServers ??
+                      const [],
+                ),
                 leadWidth: ChoiceRow.trailingSlot,
                 selected: home.selectedAllProviders,
                 onTap:
@@ -680,7 +683,13 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
               if (showAuto) ...[
                 SliverToBoxAdapter(
                   child: _AutoRow(
-                    pingMilliseconds: bestPingOf(group.servers),
+                    pingMilliseconds: bestPingOf(
+                      ref
+                              .watch(autoChoicePoolProvider(group.key))
+                              .value
+                              ?.savedServers ??
+                          const [],
+                    ),
                     trailingWidth:
                         context.shellMode.isDesktopScope
                             ? ServerRowActions.width(

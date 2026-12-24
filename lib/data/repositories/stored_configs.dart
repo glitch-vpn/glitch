@@ -7,6 +7,7 @@ import 'dart:isolate';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../server_choice.dart' show pingFailed;
 import '../sources/link_parser.dart';
 import 'config_repository.dart';
 
@@ -130,8 +131,9 @@ Future<Map<String, LinkParseResult>> _parseStoredLinks(List<String> links) =>
 /// The rows a pool or route calculation needs, compared by the fields it reads.
 ///
 /// A pool larger than [poolCap] also compares last ping, because the cap ranks
-/// by it. A pool of [poolCap] or fewer does not, so a ping save leaves a screen
-/// that watches this value as it is.
+/// by it. A smaller one compares only whether that ping failed, which is all
+/// the engine of an Auto reads, so other ping saves leave a screen that watches
+/// this value as it is.
 final class StoredPoolSources {
   const StoredPoolSources(
     this.groups, {
@@ -193,9 +195,10 @@ final class StoredPoolSources {
             (routeNames &&
                 (server.name != nextServer.name ||
                     server.pendingRemoval != nextServer.pendingRemoval)) ||
-            (ranksByPing &&
-                (!favourites || server.favourite) &&
-                server.lastPingMs != nextServer.lastPingMs)) {
+            ((!favourites || server.favourite) &&
+                (pingFailed(server) != pingFailed(nextServer) ||
+                    (ranksByPing &&
+                        server.lastPingMs != nextServer.lastPingMs)))) {
           return false;
         }
       }

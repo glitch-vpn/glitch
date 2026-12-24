@@ -114,6 +114,11 @@ SubscriptionUsage usageOf(SubscriptionWithProvider? subscription) {
   );
 }
 
+/// Whether the last ping of [server] is known to have failed. One that was
+/// never measured has not.
+bool pingFailed(SavedServer server) =>
+    server.alive == false || (server.lastPingMs ?? 0) < 0;
+
 bool _measured(int? milliseconds) => milliseconds != null && milliseconds >= 0;
 
 int _pingRank(int? milliseconds) =>

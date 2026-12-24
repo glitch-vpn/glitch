@@ -196,6 +196,11 @@ extension StoreFailureText on StoreFailure {
 extension ConnectFailureText on ConnectFailure {
   String localized(Translations t) => switch (this) {
     NothingSelected() => t.connectFailure.nothingSelected,
+    NoEngineCarriesGroup(pinnedEngine: final engine?) => t
+        .settings
+        .routing
+        .entryLeftOut
+        .engine(engine: engine.name),
     NoEngineCarriesGroup(:final protocols, :final available) => t.connectFailure
         .noEngineCarriesGroup(
           protocols: protocols.map((protocol) => protocol.label).join(', '),

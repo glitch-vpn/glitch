@@ -297,7 +297,16 @@ class _SelectionColumn extends ConsumerWidget {
       balancerGroup: balancerGroup,
       server: selected,
       balancer: home.balanced,
-      pool: allServers(groups),
+      autoPingMilliseconds:
+          home.balanced
+              ? bestPingOf(
+                ref
+                        .watch(autoChoicePoolProvider(home.selectedGroupAuto))
+                        .value
+                        ?.savedServers ??
+                    const [],
+              )
+              : null,
     );
   }
 }
@@ -314,7 +323,7 @@ class _SelectServer extends StatelessWidget {
     required this.balancerGroup,
     required this.server,
     required this.balancer,
-    required this.pool,
+    required this.autoPingMilliseconds,
   });
 
   final DateTime now;
@@ -329,8 +338,7 @@ class _SelectServer extends StatelessWidget {
   final SavedServer? server;
   final bool balancer;
 
-  /// Every server, which Auto across providers picks among.
-  final List<SavedServer> pool;
+  final int? autoPingMilliseconds;
 
   @override
   Widget build(BuildContext context) {
@@ -378,9 +386,7 @@ class _SelectServer extends StatelessWidget {
                 server: shown,
                 balancer: balancer,
                 providerName: providerName,
-                autoPingMilliseconds: bestPingOf(
-                  balancerGroup?.servers ?? pool,
-                ),
+                autoPingMilliseconds: autoPingMilliseconds,
                 emptyTitle: translations.connectionInfo.notSelected,
                 onPressed: () => showServerSelection(context, now: now),
               ),

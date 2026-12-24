@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
@@ -41,8 +42,7 @@ List<ProviderWithServers> _groups(List<SavedServer> servers) => [
   ProviderWithServers(provider: manualProvider, servers: servers),
 ];
 
-/// [milliseconds] null is a server that was not measured. A negative value is a
-/// failed ping: both rank after every measured one.
+/// A failed ping has an alive flag and no delay in the repository.
 SavedServer _pinged(
   int id,
   int? milliseconds, {
@@ -55,9 +55,13 @@ SavedServer _pinged(
     providerId: providerId,
     protocol: protocol,
   );
-  if (milliseconds == null) return server;
-  return server.copyWith(lastPingMs: Value(milliseconds));
+  return milliseconds == null ? server : _withPing(server, milliseconds);
 }
+
+SavedServer _withPing(SavedServer server, int milliseconds) => server.copyWith(
+  alive: Value(milliseconds >= 0),
+  lastPingMs: Value(milliseconds >= 0 ? milliseconds : null),
+);
 
 ConnectPool _session(
   ServerSelection selection,
@@ -102,6 +106,46 @@ ConnectPool _connectHands(
     verdicts: verdicts,
     fingerprint: pool.fingerprint ?? globalFingerprint,
   )!;
+}
+
+/// The engines that carry every server of [pool], the only ones a session on it
+/// can run on.
+Set<VpnEngine> _enginesFor(ConnectPool pool, LinkVerdicts verdicts) => {
+  for (final engine in VpnEngine.values)
+    if (engineCarriesAll(
+      engine,
+      [for (final pooled in pool.servers) pooled.parsed],
+      verdicts,
+      fingerprint: pool.fingerprint,
+    ))
+      engine,
+};
+
+/// Servers only xray carries, ids from 1, then [mihomoOnly] ones only mihomo
+/// does.
+({List<SavedServer> servers, LinkVerdicts verdicts}) _splitProvider({
+  required int xrayOnly,
+  required int mihomoOnly,
+}) {
+  final servers = [
+    for (var id = 1; id <= xrayOnly + mihomoOnly; id++)
+      _pinged(
+        id,
+        null,
+        protocol:
+            id <= xrayOnly ? ServerProtocol.vless : ServerProtocol.hysteria2,
+      ),
+  ];
+  return (
+    servers: servers,
+    verdicts: stubLinkVerdicts(
+      [for (final server in servers) server.rawLink],
+      overrides: {
+        for (final server in servers.take(xrayOnly))
+          server.rawLink: linkVerdictResult(mihomo: false),
+      },
+    ),
+  );
 }
 
 SavedServer _onSharedEndpoint(int id, String name) => savedServer(
@@ -1468,7 +1512,7 @@ void main() {
       );
     });
 
-    test('a pinned server or provider is not narrowed to the engine', () {
+    test('a provider Auto leaves out servers its pinned engine refuses', () {
       final pool =
           sessionPoolFor(
             SelectedBalancer.ofProvider(2),
@@ -1478,10 +1522,44 @@ void main() {
             verdicts: verdicts,
           )!;
 
-      expect(pool.serverIds, [2, 3]);
+      expect(pool.serverIds, [2]);
       expect(
         serverScopeOf(SelectedBalancer.ofProvider(2), pool),
         isA<ProviderServers>(),
+      );
+    });
+
+    test('a pinned server goes through even when its engine refuses it', () {
+      final pool = _session(
+        SelectedServer(hysteria.id),
+        groups,
+        available: {VpnEngine.xray},
+        mode: EngineMode.xray,
+        verdicts: verdicts,
+      );
+
+      expect(pool.serverIds, [hysteria.id]);
+    });
+
+    test('a provider Auto has no pool once every candidate refuses it', () {
+      final providers = [
+        ProviderWithServers(provider: subscription, servers: [hysteria]),
+      ];
+      final selection = SelectedBalancer.ofProvider(subscription.id);
+
+      expect(
+        _session(selection, providers, available: {VpnEngine.xray}).serverIds,
+        [hysteria.id],
+      );
+      expect(
+        sessionPoolFor(
+          selection,
+          providers,
+          available: {VpnEngine.xray},
+          mode: EngineMode.auto,
+          verdicts: verdicts,
+        ),
+        isNull,
       );
     });
 
@@ -1645,20 +1723,21 @@ void main() {
         hysteria.rawLink: linkVerdictResult(xray: false, mihomo: true),
         refused.rawLink: linkVerdictResult(xray: false, mihomo: false),
       });
+      final pool = _session(
+        SelectedBalancer.ofProvider(manualProvider.id),
+        _groups([
+          for (final (index, server) in [carried, hysteria, refused].indexed)
+            savedServer(
+              index + 1,
+              server.name,
+            ).copyWith(rawLink: server.rawLink),
+        ]),
+        available: both,
+        verdicts: mixedVerdicts,
+      );
 
-      expect(
-        poolEngine(
-          [carried, hysteria, refused],
-          both,
-          EngineMode.auto,
-          verdicts: mixedVerdicts,
-        ),
-        VpnEngine.mihomo,
-      );
-      expect(
-        poolEngine([refused], both, EngineMode.auto, verdicts: mixedVerdicts),
-        isNull,
-      );
+      expect(_enginesFor(pool, mixedVerdicts), {VpnEngine.mihomo});
+      expect(pool.serverIds, [1, 2]);
     });
 
     test('keeps a pinned engine to what it carries', () {
@@ -1800,6 +1879,148 @@ void main() {
   });
 
   group('Auto’s pool', () {
+    test('a server whose ping failed does not count for its engine', () {
+      final failed = _pinged(1, -1);
+      final unmeasured = _pinged(2, null, protocol: ServerProtocol.hysteria2);
+      final pool = _session(
+        SelectedBalancer.ofProvider(manualProvider.id),
+        _groups([failed, unmeasured]),
+        available: {VpnEngine.xray, VpnEngine.mihomo},
+        verdicts: stubLinkVerdicts(
+          [failed.rawLink, unmeasured.rawLink],
+          overrides: {failed.rawLink: linkVerdictResult(mihomo: false)},
+        ),
+      );
+
+      expect(pool.serverIds, [2]);
+    });
+
+    test('both Autos prefer 50 responding servers over 50 failed ones', () {
+      final servers = [
+        for (var id = 1; id <= 55; id++) _pinged(id, 100 + id),
+        for (var id = 56; id <= 111; id++)
+          _pinged(id, -1, protocol: ServerProtocol.hysteria2),
+      ];
+      final verdicts = stubLinkVerdicts(
+        servers.map((server) => server.rawLink),
+        overrides: {
+          for (final server in servers.take(55))
+            server.rawLink: linkVerdictResult(mihomo: false),
+        },
+      );
+
+      for (final selection in [
+        SelectedBalancer.ofProvider(manualProvider.id),
+        const SelectedAllProviders(),
+      ]) {
+        final pool = _session(
+          selection,
+          _groups(servers),
+          available: {VpnEngine.xray, VpnEngine.mihomo},
+          verdicts: verdicts,
+        );
+        expect(pool.serverIds, [for (var id = 1; id <= 50; id++) id]);
+        expect(_enginesFor(pool, verdicts), {VpnEngine.xray});
+      }
+    });
+
+    test(
+      'the fastest eligible server counts even when both pools fill the cap',
+      () {
+        final servers = [
+          _pinged(1, 1),
+          for (var id = 2; id <= 61; id++) _pinged(id, id),
+          _pinged(62, null, protocol: ServerProtocol.hysteria2),
+        ];
+        final verdicts = stubLinkVerdicts(
+          servers.map((server) => server.rawLink),
+          overrides: {servers.first.rawLink: linkVerdictResult(mihomo: false)},
+        );
+        final pool = _session(
+          SelectedBalancer.ofProvider(manualProvider.id),
+          _groups(servers),
+          available: {VpnEngine.xray, VpnEngine.mihomo},
+          verdicts: verdicts,
+        );
+
+        expect(pool.serverIds, [for (var id = 1; id <= 50; id++) id]);
+        expect(_enginesFor(pool, verdicts), {VpnEngine.xray});
+      },
+    );
+
+    test('one measured server does not outweigh an unmeasured list', () {
+      final split = _splitProvider(xrayOnly: 10, mihomoOnly: 1);
+      final pool = _session(
+        SelectedBalancer.ofProvider(manualProvider.id),
+        _groups([...split.servers.take(10), _withPing(split.servers.last, 20)]),
+        available: {VpnEngine.xray, VpnEngine.mihomo},
+        verdicts: split.verdicts,
+      );
+
+      expect(pool.serverIds, [for (var id = 1; id <= 10; id++) id]);
+    });
+
+    test('mihomo takes Auto only with more than twice as many servers', () {
+      for (final (mihomoOnly, engine) in [
+        (16, VpnEngine.xray),
+        (17, VpnEngine.mihomo),
+      ]) {
+        final split = _splitProvider(xrayOnly: 8, mihomoOnly: mihomoOnly);
+        final pool = _session(
+          SelectedBalancer.ofProvider(manualProvider.id),
+          _groups(split.servers),
+          available: {VpnEngine.xray, VpnEngine.mihomo},
+          verdicts: split.verdicts,
+        );
+        expect(_enginesFor(pool, split.verdicts), {engine});
+      }
+    });
+
+    test('the engines are counted over the whole list, before the 50', () {
+      // The best 50 hold 40 for xray and 10 for mihomo.
+      final split = _splitProvider(xrayOnly: 40, mihomoOnly: 81);
+      final pool = _session(
+        SelectedBalancer.ofProvider(manualProvider.id),
+        _groups([
+          for (final server in split.servers) _withPing(server, server.id),
+        ]),
+        available: {VpnEngine.xray, VpnEngine.mihomo},
+        verdicts: split.verdicts,
+      );
+
+      expect(pool.serverIds, [for (var id = 41; id <= 90; id++) id]);
+    });
+
+    test('random timeouts leave the engine alone', () {
+      for (final (xrayOnly, mihomoOnly) in [(10, 10), (30, 31)]) {
+        final split = _splitProvider(
+          xrayOnly: xrayOnly,
+          mihomoOnly: mihomoOnly,
+        );
+        final random = Random(1076);
+        var changes = 0;
+        VpnEngine? before;
+        for (var refresh = 0; refresh < 1000; refresh++) {
+          final pool = _session(
+            SelectedBalancer.ofProvider(manualProvider.id),
+            _groups([
+              for (final server in split.servers)
+                _withPing(
+                  server,
+                  random.nextDouble() < 0.05 ? -1 : 50 + random.nextInt(20),
+                ),
+            ]),
+            available: {VpnEngine.xray, VpnEngine.mihomo},
+            verdicts: split.verdicts,
+          );
+          final engine = _enginesFor(pool, split.verdicts).single;
+          if (before != null && engine != before) changes++;
+          before = engine;
+        }
+        expect(changes, 0, reason: '$xrayOnly against $mihomoOnly');
+      }
+    });
+
     test('is the 50 best servers, in the store’s order', () {
       final servers = [
         for (var id = 1; id <= 51; id++) _pinged(id, id == 51 ? 1 : 100 + id),
@@ -1961,6 +2182,23 @@ void main() {
       ]);
     });
 
+    test('a faster refused server takes no place in a provider Auto', () {
+      final servers = [
+        _pinged(1, 1, protocol: ServerProtocol.hysteria2),
+        for (var id = 2; id <= 51; id++) _pinged(id, id),
+      ];
+      final pool = _session(
+        SelectedBalancer.ofProvider(manualProvider.id),
+        _groups(servers),
+        available: {VpnEngine.xray},
+        verdicts: stubLinkVerdicts([
+          for (final server in servers) server.rawLink,
+        ]),
+      );
+
+      expect(pool.serverIds, [for (var id = 2; id <= 51; id++) id]);
+    });
+
     test('is the length the core reports for the pool it was handed', () {
       final servers = [
         for (var id = 1; id <= 51; id++) _pinged(id, id == 51 ? 1 : 100 + id),
@@ -2023,24 +2261,17 @@ void main() {
       const available = {VpnEngine.xray, VpnEngine.mihomo};
 
       final capped = autoPoolEngine(
-        servers,
+        _session(
+          SelectedBalancer.ofProvider(manualProvider.id),
+          _groups(servers),
+          available: available,
+          verdicts: verdicts,
+        ),
         EngineMode.auto,
         verdicts: verdicts,
         available: available,
       );
-      final whole = poolEngine(
-        [
-          for (final saved in servers)
-            if (parseLink(saved.rawLink) case LinkParsed(:final server))
-              asPoolLink(server),
-        ],
-        available,
-        EngineMode.auto,
-        verdicts: verdicts,
-      );
-
       expect(capped, VpnEngine.xray);
-      expect(whole, VpnEngine.mihomo);
     });
 
     test('a link that does not parse takes no place in the engine\'s pool', () {
@@ -2062,7 +2293,12 @@ void main() {
         verdicts: verdicts,
       );
       final engine = autoPoolEngine(
-        servers,
+        _session(
+          SelectedBalancer.ofProvider(manualProvider.id),
+          _groups(servers),
+          available: available,
+          verdicts: verdicts,
+        ),
         EngineMode.auto,
         verdicts: verdicts,
         available: available,

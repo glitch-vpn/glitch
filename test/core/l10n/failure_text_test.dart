@@ -229,6 +229,20 @@ void main() {
     }
   });
 
+  test('a refused pin names the selected engine in every locale', () async {
+    for (final locale in AppLocale.values) {
+      final translations = await locale.build();
+      final message = const NoEngineCarriesGroup(
+        protocols: {ServerProtocol.hysteria2},
+        available: {VpnEngine.xray, VpnEngine.mihomo},
+        pinnedEngine: VpnEngine.xray,
+      ).localized(translations);
+
+      expect(message, contains(VpnEngine.xray.name));
+      expect(message, isNot(contains(VpnEngine.mihomo.name)));
+    }
+  });
+
   test('a refused delete names what it refused, in every locale', () async {
     for (final locale in AppLocale.values) {
       final translations = await locale.build();

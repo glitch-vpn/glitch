@@ -60,10 +60,10 @@ fingerprints per provider, and pool calculations also track server ids. Favourit
 and named routes track the names they can target. `StoredLinkCache` keeps exact link text and drops links
 that leave the store. It warms uncached links on a worker when a large group arrives, and keeps what the
 worker parsed for a store that changed meanwhile. Link checks reuse those parses and yield between
-portions of large lists; subscription Auto waits for the warm-up and ranks the whole at once. Auto decides which ids
-its engine leaves out, then sorts those rows by their current pings. A pool the cap cuts also tracks
-each server's last ping, the field the cap ranks by.
-A pool the cap leaves whole does not, so a ping save recomputes nothing for it. A subscription
+portions of large lists; subscription Auto waits for the warm-up and ranks the whole at once. A pool the
+cap cuts also tracks each server's last ping, the field the cap ranks by. One the cap leaves whole tracks
+only whether that ping failed, which is all an Auto's engine reads, so other ping saves recompute nothing
+for the rule screens. The Auto rows, which show the pings, track them all. A subscription
 refresh batches server writes and skips rows whose stored values match.
 
 Stored names and hosts, those a link's transport settings name included, update the VPN record

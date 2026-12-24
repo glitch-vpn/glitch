@@ -53,6 +53,7 @@ import 'repositories/stored_configs.dart';
 import 'repositories/table_column_widths.dart';
 import 'repositories/subscription_repository.dart';
 import 'repositories/update_route_resetter.dart';
+import 'vpn/engine_support.dart';
 import 'vpn/hotspot_service.dart';
 import 'vpn/installed_apps_source.dart';
 import 'vpn/link_verdicts.dart';
@@ -521,6 +522,52 @@ StoredPoolSources? storedPoolSources(
             ),
   ),
 );
+
+@riverpod
+FutureOr<ConnectPool?> autoChoicePool(Ref ref, GroupKey? group) {
+  final sources = ref.watch(
+    configGroupsProvider.select((snapshot) {
+      final groups = snapshot.value;
+      if (groups == null) return null;
+      return StoredPoolSources(
+        switch (group) {
+          ProviderGroupKey(:final providerId) => [
+            for (final source in groups)
+              if (source.provider.id == providerId) source,
+          ],
+          _ => groups,
+        },
+        favourites: group == GroupKey.favourites,
+        routeNames: false,
+        // The Auto rows show these pings, so every one of them counts.
+        poolCap: 0,
+      );
+    }),
+  );
+  if (sources == null) return null;
+  final selection =
+      group == null ? const SelectedAllProviders() : SelectedBalancer(group);
+  final preferences = ref.watch(preferencesProvider).value;
+  final available = ref.watch(availableEnginesProvider).value ?? const {};
+  final verdicts = ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty;
+  final cache = ref.watch(storedLinkCacheProvider);
+
+  ConnectPool? pool() => sessionPoolFor(
+    selection,
+    sources.groups,
+    available: available,
+    mode: preferences?.engineMode ?? EngineMode.auto,
+    verdicts: verdicts,
+    globalFingerprint: preferences?.tlsFingerprint,
+    parse: cache.parse,
+  );
+
+  final count = sources.groups.fold<int>(
+    0,
+    (count, source) => count + source.servers.length,
+  );
+  return count > storedConfigPortion ? cache.ready.then((_) => pool()) : pool();
+}
 
 /// Provider rows offered outside Home, where there is no open list or Undo.
 @riverpod
