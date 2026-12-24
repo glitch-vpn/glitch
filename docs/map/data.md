@@ -98,8 +98,7 @@ A provider is a source of servers, and every server came from one:
    is SIP002's (user info base64 or percent-encoded, an optional `/` and query after the port) or the
    whole-base64 one, read as the core's `sharelink.ParseShadowsocks` reads it: a `/` that panels write in
    the user info is part of it, but an `@` before that `/` leaves two hosts to read and the link is
-   refused. The core judges a link that asks for a `plugin`. A Clash `ss` proxy that asks for
-   a plugin is counted among unsupported servers by the document reader (`UnsupportedServer`).
+   refused. The core judges a link that asks for a `plugin`. A Clash `ss` proxy keeps its plugin and options in a mihomo document.
    A stored server whose link is refused, and an Auto left with none that reads, read as not supported at
    Connect (`NoEngineCarriesGroup`). A name never costs a server: a `%` in it that starts no escape is a `%`.
 
@@ -122,8 +121,7 @@ A provider is a source of servers, and every server came from one:
    the one link or config letter by letter, less the sentence's own punctuation and the brackets or marks that open
    before it, Telegram's own pages aside; an address ends at a full-width mark (`。`, `，`, `）`) too, which stands
    unescaped only in the name after `#`. Several links of which one is a subscription are
-   `ImportedSeveral`, for the user to keep one. A Clash `socks5` or `http` proxy
-   is read as the same link, and a Clash WireGuard proxy keeps its `reserved` bytes.
+   `ImportedSeveral`, for the user to keep one. A Clash `socks5` or `http` proxy uses the same link when it carries every option.
    `ParsedServer.security` names the TLS layer chosen by a VLESS, VMess or Trojan link. Only VLESS
    and Trojan can name `reality`; Trojan defaults to `tls`. `ParsedServer.isUnencrypted` marks a
    plain SOCKS or HTTP proxy and VLESS links with neither a recognized TLS layer nor a non-empty
@@ -237,12 +235,13 @@ server's name becomes its country and is stripped from the name, or it draws twi
 (`|`, `-`, `–`, `—`, `·`, `:`, `/`, with its spaces) that followed a leading flag goes with it. A refresh
 keeps a subscription's row when the link is the same, or when a dropped row and a new link read the
 same without their names (`linkWithoutName`: the fragment, VMess `ps` or the mieru profile name; a
-reordered query is another server) and that text is one dropped row and one new link, none other on
+reordered query is another server) or are `awg://` links with the same endpoint and keys of the first peer
+(`wireguardLinkIdentity`), and that is one dropped row and one new link, none other on
 either side. The kept row keeps its id, so the selection and rules that name it survive a provider's
 rename. It takes the fresh link, name, protocol, transport, host and port from the parse: where the
 link reads as another address than the row holds, the row's last ping goes. A flag in the fresh name
-sets the country; without a flag the row keeps its country while the host is the same. A changed credential, host, port or any
-other part is another server, and an ambiguous pair is two deletions and two inserts: never guess which
+sets the country; without a flag the row keeps its country while the host is the same. A changed credential, host, port or, outside
+WireGuard, any other part is another server, and an ambiguous pair is two deletions and two inserts: never guess which
 id became which link. A refresh never rewrites or pairs a row of the user's own.
 A server whose link carries no flag takes the country of the session's exit, which the core's echo names with
 the address (`ExternalAddresses.country`: the IPv4's, else the IPv6's, lower-cased). `exitCountryLearning`
@@ -788,10 +787,26 @@ paste and a deep link's payload are each parsed on a worker isolate (`payload_li
 the same 8 MB cap. Subscription and received-document bytes are decoded there too. A payload over
 the cap reads as unreadable, and a test that calls `addConfigs` inside
 `testWidgets` runs it in `tester.runAsync`, since the test clock never completes a worker.
-`loadYaml` recurses once per level and overflows the stack at a depth that differs by host, so a loaded
-document nested past `clashMaxNesting` is refused on every host, and an overflow below it is refused as
-a malformed document is. Block mappings cost the square of their
-depth to read, so a line indented past `clashMaxIndentation` refuses the document before it is read.
+Clash reads YAML events so quoted text, exact decimal digits, duplicate keys and merge order survive
+until each proxy can be judged by name. Indentation above `clashMaxIndentation` is refused before
+parsing. Nesting above `clashMaxNesting` and a stack overflow both stop the parse. Merges and stored
+links each have a payload budget. Aliases count in full against each entry's limit.
+
+A Clash proxy keeps its share link when the type's table covers every option, including nested fields. An option
+that changes nothing makes no document: a default written out, a null or an empty value, a name mihomo does not read
+for the type (`_silentKeysOfType`), what only the device decides (`interface-name`, `routing-mark`, `up`, `down`),
+or what only saves time (early data, 0-RTT). A document costs the server the Xray engine, so
+`test/fixtures/clash_panels.jsonl` holds the entries the panels write, and each stays its link. An HTTP
+proxy becomes a document only for a chain, headers or its own certificate checks, since the core runs it from a link alone.
+Options are matched in any case and with `_` for `-`, as mihomo does. Other options travel in a `mihomo://` document as defined in libglitchcore's
+`docs/stored-outbound-links.md`. The first outbound is the server, followed by its unique
+`dialer-proxy` targets in order. A missing, ambiguous, cyclic or unsupported target refuses the
+whole chain. The array holds at most 16 entries and counts toward the 32-container depth limit.
+The encoded link including its name fits in 64 KiB. The core judges whether it can run the link.
+WireGuard and AmneziaWG keep every peer in one `awg://` link. A dialer, an AmneziaWG option the INI has no key for or
+a second peer without routes refuses the entry. The rest that the INI cannot carry is the session's or has no effect
+on a UDP tunnel, and is left out. A false AmneziaWG 3 switch is left out too: the core picks the 3.x device by the key's presence.
+`direct`, `dns` and `reject` do not count as servers.
 
 A rule matcher is held to what the core refuses and no more (`isWellFormedMatcher`,
 `lib/data/sources/rule_values.dart`; the list is in `docs/map/vpn.md`, *What the core refuses in a
@@ -1235,7 +1250,7 @@ Areas: `docs/map/areas/data.yaml`.
 - `lib/data/sources/` — `link_parser.dart` (`parseLink`), `link_label.dart` (`relabelLink`: the link a share sends, with the
   name the user gave; a VMess JSON payload is rewritten as text in `vmess_link.dart`, so every other byte survives), `config_blob.dart` (`parseConfigBlob`,
   which sends a pasted blob to the Clash or the link reader), `subscription_body.dart`
-  (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`),
+  (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`), `clash_yaml.dart`, `mihomo_document.dart`,
   `subscription_metadata.dart`, `wireguard_config.dart`,
   `routing_profile.dart`, `routing_delivery.dart`, `routing_link_import.dart`, `rule_values.dart`, `rule_text.dart`,
   `import_link.dart` (`readImportedLink`, `pastedLinkFrom`), `incoming_link.dart`, `payload_limit.dart`, `deep_link_schemes.dart`,
