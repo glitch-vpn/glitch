@@ -910,8 +910,9 @@ ResponseBody _classify(
   // A line of any other scheme, or of none, is a page, not a link.
   final namesUnsupportedLink = parsed.failures.any(
     (failure) =>
+        failure is UnsupportedServer ||
         failure is UnsupportedScheme &&
-        unsupportedProxySchemes.contains(failure.scheme),
+            unsupportedProxySchemes.contains(failure.scheme),
   );
   if (!signed && !namesUnsupportedLink) return ResponseBody.unsignedUnreadable;
 

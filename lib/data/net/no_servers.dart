@@ -215,6 +215,7 @@ List<String?> unreadServerKinds(SubscriptionBody body) => [
         '' || 'http' || 'https' => const <String?>[],
         final kind => [kind],
       },
+      UnsupportedServer(:final entry) ||
       MalformedLink(:final entry) ||
       MissingEndpoint(:final entry) => [_schemeOf(entry)],
     },

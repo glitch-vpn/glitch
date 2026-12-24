@@ -473,7 +473,7 @@ proxies:
         parsedServer(
           'ss://YWVzLTI1Ni1nY206aHVudGVyMkBbMjAwMTpkYjg6OjFdOjgzODg=',
         ).host,
-        '[2001:db8::1]',
+        '2001:db8::1',
       );
     });
 

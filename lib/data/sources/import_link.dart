@@ -8,6 +8,7 @@ import 'config_blob.dart';
 import 'deep_link_schemes.dart';
 import 'flexible_base64.dart';
 import 'link_parser.dart' show isRawWireguardConfig;
+import 'parse_failure.dart';
 import 'payload_limit.dart';
 import 'routing_delivery.dart';
 import 'share_link_server.dart' show namesHttpProxyServer;
@@ -157,10 +158,14 @@ ImportedLink _fromPayload(String payload) {
 }
 
 /// Asked of the parser rather than guessed from the text: a payload only counts
-/// as configs when at least one entry in it actually reads as a server, so a
-/// `file:` or a stray word is refused instead of being handed on as a config
-/// that cannot parse.
-bool _carriesConfig(String value) => parseConfigBlob(value).servers.isNotEmpty;
+/// as configs when at least one entry in it is a server, read or refused as
+/// unsupported, so a `file:` or a stray word is refused instead of being handed
+/// on as a config that cannot parse.
+bool _carriesConfig(String value) {
+  final read = parseConfigBlob(value);
+  return read.servers.isNotEmpty ||
+      read.failures.any((failure) => failure is UnsupportedServer);
+}
 
 /// `crypt2/…` and a bare `crypt2` alike, so a truncated link is still named for
 /// what it is rather than falling through to "could not be read".
