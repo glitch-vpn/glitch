@@ -223,6 +223,8 @@ void main() {
         'tuic://u:p@h.example.com:443',
         'anytls://pw@h.example.com:443',
         'awg://abc',
+        'vpn://abc#private',
+        'amneziawg://abc#private',
         'wireguard://abc',
       ]) {
         expect(_message('bad link $link end'), 'bad link <link> end');

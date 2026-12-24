@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'amnezia_vpn_key.dart';
 import 'flexible_base64.dart';
 import 'link_syntax.dart';
 import 'parse_failure.dart';
@@ -59,7 +60,15 @@ const unsupportedProxySchemes = {
 const maximumLinkLength = 64 * 1024;
 
 /// Whether [input] is a WireGuard or AmneziaWG config file rather than a link.
-bool isRawWireguardConfig(String input) => input.contains('[Interface]');
+bool isRawWireguardConfig(String input) => _wireguardInterface.hasMatch(input);
+
+final _wireguardInterface = RegExp(
+  r'^[ \t]*\[+Interface\]+[ \t\r]*$',
+  multiLine: true,
+  caseSensitive: false,
+);
+
+final _amneziaVpnScheme = RegExp(r'^\s*vpn://', caseSensitive: false);
 
 /// The `awg://` link that carries [config], which the core reads in place of
 /// the raw file and which, unlike it, has somewhere to carry a [name].
@@ -68,7 +77,34 @@ String awgLinkFor(String config, {String? name}) {
   return 'awg://$payload${name == null ? '' : '#${Uri.encodeComponent(name)}'}';
 }
 
+/// An AmneziaVPN export can contain several tunnels and refused containers.
+Iterable<LinkParseResult> parseLinkEntries(
+  String input, {
+  String? wireguardConfigName,
+  AmneziaExportBudget? exportBudget,
+}) sync* {
+  if (_amneziaVpnScheme.hasMatch(input)) {
+    yield* _parseAmneziaVpnLink(input, exportBudget: exportBudget);
+  } else {
+    yield _parseSingleLink(input, wireguardConfigName: wireguardConfigName);
+  }
+}
+
 LinkParseResult parseLink(String input, {String? wireguardConfigName}) {
+  if (!_amneziaVpnScheme.hasMatch(input)) {
+    return _parseSingleLink(input, wireguardConfigName: wireguardConfigName);
+  }
+  final entries = _parseAmneziaVpnLink(input).iterator;
+  entries.moveNext();
+  final first = entries.current;
+  if (first is LinkParsed) return first;
+  while (entries.moveNext()) {
+    if (entries.current case final LinkParsed parsed) return parsed;
+  }
+  return first;
+}
+
+LinkParseResult _parseSingleLink(String input, {String? wireguardConfigName}) {
   if (input.length > maximumLinkLength) {
     return LinkFailed(MalformedLink(redactEntry(input), 'too long'));
   }
@@ -92,7 +128,6 @@ LinkParseResult parseLink(String input, {String? wireguardConfigName}) {
     return LinkFailed(UnsupportedScheme(redactEntry(trimmed), ''));
   }
 
-  // The schemes of this switch are also listed in `relabelLink`.
   final scheme = trimmed.substring(0, schemeEnd).toLowerCase();
   return switch (scheme) {
     'vless' => _parseAuthorityLink(
@@ -126,6 +161,7 @@ LinkParseResult parseLink(String input, {String? wireguardConfigName}) {
     ),
     'ss' => _parseShadowsocks(trimmed),
     'awg' => _parseAwgLink(trimmed),
+    'amneziawg' => _parseAwgLink(trimmed, canonical: true),
     'wireguard' || 'wg' => readWireguardLink(trimmed),
     'socks' ||
     'socks5' ||
@@ -361,26 +397,60 @@ final _slashedUserInfo = RegExp(
       : (text.substring(0, colon), text.substring(colon + 1));
 }
 
-LinkParseResult _parseAwgLink(String link) {
-  var payload = link.substring('awg://'.length);
+({String payload, String? name}) _encodedLinkParts(String link) {
+  final start = link.indexOf('://') + 3;
+  final hash = link.indexOf('#', start);
+  return (
+    payload: link.substring(start, hash < 0 ? null : hash),
+    name: hash < 0 ? null : decodeLinkFragment(link.substring(hash + 1)),
+  );
+}
 
-  var fragment = '';
-  final hash = payload.indexOf('#');
-  if (hash >= 0) {
-    fragment = payload.substring(hash + 1);
-    payload = payload.substring(0, hash);
-  }
-
+LinkParseResult _parseAwgLink(String link, {bool canonical = false}) {
+  final (:payload, :name) = _encodedLinkParts(link);
   final ini = decodeBase64Flexible(payload);
   if (ini == null || _encodedByteOrderMark.hasMatch(payload)) {
     return LinkFailed(MalformedLink(redactEntry(link), 'undecodable payload'));
   }
 
-  return _parseWireguardIni(
-    ini,
-    rawLink: link,
-    name: decodeLinkFragment(fragment),
-  );
+  return canonical
+      ? _parseImportedWireguard(ini, name, redactEntry(link))
+      : _parseWireguardIni(ini, rawLink: link, name: name);
+}
+
+Iterable<LinkParseResult> _parseAmneziaVpnLink(
+  String input, {
+  AmneziaExportBudget? exportBudget,
+}) sync* {
+  final entry = redactEntry(input);
+  if (input.length > maximumLinkLength) {
+    yield LinkFailed(MalformedLink(entry, 'too long'));
+    return;
+  }
+  final (:payload, :name) = _encodedLinkParts(input.trim());
+  final (:tunnels, :failures) = readAmneziaVpnKey(payload, entry, exportBudget);
+  for (final tunnel in tunnels) {
+    yield _parseImportedWireguard(tunnel.config, name ?? tunnel.name, entry);
+  }
+  for (final failure in failures) {
+    yield LinkFailed(failure);
+  }
+}
+
+LinkParseResult _parseImportedWireguard(
+  String config,
+  String? name,
+  String entry,
+) {
+  if (!isRawWireguardConfig(config)) {
+    return LinkFailed(MalformedLink(entry, 'undecodable payload'));
+  }
+  final ini = wireguardIniFromShare(config);
+  final stored = awgLinkFor(ini, name: name);
+  if (stored.length > maximumLinkLength) {
+    return LinkFailed(MalformedLink(entry, 'too long'));
+  }
+  return _parseWireguardIni(ini, rawLink: stored, name: name, entry: entry);
 }
 
 /// The base64 of a leading byte order mark. Dart drops the mark as it decodes,
@@ -392,11 +462,12 @@ LinkParseResult _parseWireguardIni(
   String? rawLink,
   String? name,
   String? wireguardConfigName,
+  String? entry,
 }) {
   final stored = rawLink ?? ini;
   final config = readWireguardIni(ini);
   if (config == null) {
-    return LinkFailed(MissingEndpoint(redactEntry(stored)));
+    return LinkFailed(MissingEndpoint(entry ?? redactEntry(stored)));
   }
 
   final (name: displayName, :countryCode) = splitCountryFlag(name ?? '');

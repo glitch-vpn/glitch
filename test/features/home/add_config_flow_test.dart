@@ -3,14 +3,17 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/sources/config_blob.dart';
 import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
-import 'package:glitch/data/net/no_servers.dart';
+import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/qr_scan_flow.dart';
@@ -231,6 +234,52 @@ void main() {
       expect(submission, isA<ConfigsStored>());
       expect(storedBlobs, [link.server.rawLink]);
     });
+
+    test(
+      'a scan or deep link submits an Amnezia export with refused containers',
+      () async {
+        const config =
+            '[Interface]\nJc = 4\n[Peer]\n'
+            'Endpoint = awg.example.invalid:51820';
+        final key =
+            'vpn://${base64Text(jsonEncode({
+              'containers': [
+                {
+                  'container': 'amnezia-awg',
+                  'awg': {
+                    'last_config': jsonEncode({'config': config}),
+                  },
+                },
+                {'container': 'amnezia-openvpn'},
+              ],
+            }))}';
+        for (final incoming in [
+          scannedImportFrom(key),
+          incomingLinkFrom('glitch://import/${base64Text(key)}'),
+        ]) {
+          expect(incoming, isA<IncomingServer>());
+          await flowFor(incoming).submit();
+          expect(storedBlobs, [key]);
+          expect(
+            parseConfigBlob(storedBlobs.single).failures.single,
+            isA<UnsupportedServer>(),
+          );
+        }
+      },
+    );
+
+    test(
+      'a single readable server keeps the other lines of an incoming list',
+      () async {
+        const blob = 'vless://uuid@ams.example.invalid:443\nssr://unreadable';
+        final incoming = incomingLinkFrom(
+          'glitch://import/${base64Text(blob)}',
+        );
+        expect(incoming, isA<IncomingServer>());
+        await flowFor(incoming).submit();
+        expect(storedBlobs, [blob]);
+      },
+    );
 
     testWidgets(
       'a picked fingerprint, or the settings own, goes into the stored '

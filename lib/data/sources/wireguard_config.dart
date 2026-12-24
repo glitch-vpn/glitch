@@ -21,7 +21,7 @@ class WireguardConfig {
   final bool isAmnezia;
 }
 
-const _amneziaOnlyKeys = [
+const _amneziaOnlyKeys = {
   'jc',
   'jmin',
   'jmax',
@@ -38,8 +38,49 @@ const _amneziaOnlyKeys = [
   'i3',
   'i4',
   'i5',
+  'j1',
+  'j2',
+  'j3',
   'itime',
-];
+  'headerprotectionkey',
+  'contentpaddingaddition',
+  'rekeyaftertime',
+  'rekeytimeout',
+  'rejectaftertime',
+  'keepalivetimeout',
+  'maxhandshakeattempts',
+  'randomtrailers',
+  'disablecookies',
+};
+
+/// INCY accepts AmneziaWG tuning in [Device]. The core reads these keys from
+/// [Interface], where the device's tuning takes precedence on duplicate keys.
+String wireguardIniFromShare(String config) {
+  if (!_deviceSection.hasMatch(config)) return config;
+  final tuning = <String, String>{};
+  var inDevice = false;
+  for (final raw in config.split('\n')) {
+    final line = trimLikeGo(raw);
+    if (line.startsWith('[') && line.endsWith(']')) {
+      inDevice = _deviceSection.hasMatch(line);
+      continue;
+    }
+    if (!inDevice) continue;
+    final equals = line.indexOf('=');
+    if (equals < 0) continue;
+    final key = _lowerLikeGo(trimLikeGo(line.substring(0, equals)));
+    if (_amneziaOnlyKeys.contains(key)) tuning[key] = line;
+  }
+  return tuning.isEmpty
+      ? config
+      : '$config\n[Interface]\n${tuning.values.join('\n')}\n';
+}
+
+final _deviceSection = RegExp(
+  r'^[ \t]*\[Device\][ \t\r]*$',
+  multiLine: true,
+  caseSensitive: false,
+);
 
 /// Reads only the endpoint and the AmneziaWG marker rather than the whole INI:
 /// the raw text goes to the core untouched, which does the complete parse. The

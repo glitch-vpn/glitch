@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/failure_text.dart';
 import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
@@ -142,10 +143,7 @@ Future<LinkHandOff> _receivedConfig(
       },
       discard: () {},
     ),
-    IncomingRefused(encryptedFor: final app?) => Refuse(
-      (t) => t.addConfig.appLinks(app: app),
-    ),
-    IncomingRefused() ||
+    final IncomingRefused refused => Refuse(refused.localized),
     IncomingDeviceLink() => Refuse((t) => t.configImport.malformedLink),
   };
 }
