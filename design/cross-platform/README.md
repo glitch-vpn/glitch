@@ -269,7 +269,7 @@ it runs the info files K22 needs.
 | `cards/K6-supported-formats.jsx` | K6, Supported formats: the toggle's line and what stands at its end, the formats by group, the docs link |
 | `cards/K7-add-stepper.jsx` | K7, the stepper's seven steps: the config editor per step, Paste and QR, the fetch and its failure, the added subscription, the exit dialog |
 | `system/add-shared.jsx` | What flow A's frames share on both platforms: the titles, a subscription's address row, a section of the details, a link's confirmation, a subscription's move, the routing import, a subscription's details |
-| `screens/A-desktop-add.jsx`, `screens/A-phone-add.jsx` | AS0–AS7, AS13, AS16, AP0–AP3, AP5, AP6, AP11 and AM0–AM7, AM15, AM18: the empty home and the steps |
+| `screens/A-desktop-add.jsx`, `screens/A-phone-add.jsx` | AS0–AS7, AP0–AP3, AP5, AP6 and AM0–AM7: the empty home and the steps |
 | `screens/A-no-servers.jsx` | AM37–AM44, AS28–AS30, AP17, TV189, TV190: a subscription that brings no servers, and a text step 1 cannot take |
 | `screens/A-desktop-links-details.jsx`, `screens/A-phone-links-details.jsx` | AS8–AS20, AP7–AP15 and AM10–AM23: a link from outside, a routing link, a subscription's details, its move |
 | `screens/A-phone-scanner.jsx` | AM8, AM9, AM19, AM32, the «Scan QR code» sheet |

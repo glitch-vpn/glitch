@@ -29,7 +29,7 @@ const HOME_NO_SERVERS = {
   TV193: 'Too many devices — the provider\'s words and its support address in text. D-pad: as TV191',
   OM26: 'First run, the subscription is in with no servers — why in its row, and Update; Next goes on, and Home says the same',
   OS4: 'First run on the desktop, the same',
-  TV194: 'First run, in TV180\'s place: the row says why in place of «0 servers». D-pad: as TV180',
+  TV194: 'First run: the row says why, with Delete and Update. D-pad: focus on Update (OK — fetches again; servers in, on to TV84); ← Delete; ↓ Other ways; ↑ Skip, to Home (TV191); another sent from the phone — TV176; Back leaves Glitch, and the next launch opens here',
 };
 const homeFrame = (id) => ({ id, label: HOME_NO_SERVERS[id], status: id === 'SM85' ? 'proposal' : 'approved 2026-12-24 #1060' });
 const row = (name, w, h, r, ids) => ({ name, size: `${w} × ${h}`, note: 'K3 «A subscription with no servers», approved 2026-12-24, #1060: flow S step 34.', w: `${w}px`, h: `${h}px`, r, frames: ids.map(homeFrame) });

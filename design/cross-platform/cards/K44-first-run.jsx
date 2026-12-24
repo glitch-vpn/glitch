@@ -215,12 +215,12 @@ function TabletFirstRun({ step = 'add', added = null, look, mode }) {
 // the way up stands, the title, and Skip at the band's end. At the left the typing device's step and «Other ways»,
 // which opens Add configuration's ways (TV18); at the right the code, already listening. The focus opens on Other
 // ways: someone with the phone in hand scans and needs no key at all.
-// `subscriptions` are the ones in with no servers, a block over the step (TV180): kept after a failed first fetch, or
-// come empty. Each reads «0 servers» and carries Update, the first of which holds the focus. The first server ends the
+// `subscriptions` are the ones in with no servers, a block over the step (TV194): kept after a failed first fetch, or
+// come empty. Each says why it has none and carries Update, the first of which holds the focus. The first server ends the
 // first run, so none with servers is ever drawn here.
 const TV_FIRST_RUN_LINES = ['In Glitch on the other device, choose Send to TV and enter the address and code', 'Same network on both devices'];
 
-// waiting: why it has none, as proposed (NO_SERVERS): the title in the count's place and what helps under it.
+// waiting: why it has none (NO_SERVERS).
 function TvFirstRunSubscriptions({ subscriptions, focus, waiting }) {
   return (
     <SettingsGroup>
@@ -230,8 +230,8 @@ function TvFirstRunSubscriptions({ subscriptions, focus, waiting }) {
           density="desktop"
           icon="vpn_lock"
           label={name}
-          value={waiting ? waiting.title : '0 servers'}
-          description={waiting?.body}
+          value={waiting.title}
+          description={waiting.body}
           control={<BtnSecondary label="Update" icon="reset" state={focus === 'update' ? 'focus' : 'calm'} />}
         />
       ))}

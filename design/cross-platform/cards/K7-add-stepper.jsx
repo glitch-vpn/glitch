@@ -54,28 +54,7 @@ function SubscriptionSummary() {
   );
 }
 
-// Step 3.1: the first fetch still failed once the loader's retries ran out. In place of the loader: the
-// title line, what failed in a few words in body-s danger (never the address), one body muted-fg note,
-// and two F1 secondaries of equal width, gap 12 — Delete removes the subscription, Keep closes with it
-// added and retried every hour.
-function FetchFailure({ reason = 'Server unavailable (503)', focusKeep = false }) {
-  const half = { flex: '1 0 0', minWidth: 0 };
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', width: '100%' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)', padding: 'var(--spacing-xs) 0' }}>
-        <span style={{ ...T.title, color: 'var(--fg)' }}>Couldn't fetch the subscription</span>
-        <span style={{ ...T.bodyS, color: 'var(--danger-fg)' }}>{reason}</span>
-        <span style={{ ...T.body, color: 'var(--muted-fg)' }}>Retried every hour if kept</span>
-      </div>
-      <div style={{ display: 'flex', gap: 'var(--spacing-sm)', width: '100%' }}>
-        <BtnSecondary label="Delete" icon="delete_forever" style={half} />
-        <BtnSecondary label="Keep" icon="check" state={focusKeep ? 'focus' : 'calm'} style={half} />
-      </div>
-    </div>
-  );
-}
-
-// Step 3.1 as proposed: `reason` (NO_SERVERS) says what happened in plain words, then what helps, then the technical reason in
+// Step 3.1: `reason` (NO_SERVERS) says what happened in plain words, then what helps, then the technical reason in
 // muted-fg. Later closes with the subscription kept on Home; the action takes the rest of the row and holds the TV's focus.
 // stacked: the two do not fit one line, so the action stands over Later.
 function NoServersFailure({ reason, message, support, focusAction = false, words = {}, stacked = false }) {
@@ -99,7 +78,7 @@ function NoServersFailure({ reason, message, support, focusAction = false, words
 }
 
 // step: '1' empty · '2.1' raw config, valid · '2.2' subscription link, valid · '2.3' http link,
-//       a warning · '3' fetching · '3.1' the fetch failed · '4' added.
+//       a warning · '3' fetching · '3.1' no servers came · '4' added.
 // qr: the square QR button beside Paste — the phone's sheet only; it opens the «Scan QR code» sheet (F20) a step deeper.
 // formats: 'collapsed' | 'open' — the supported-formats block on steps 1 and 2.x.
 // width / height: 358 wide and at least 308 tall in the mobile sheet; the drawer passes '100%'.
@@ -116,11 +95,11 @@ function NoServersFailure({ reason, message, support, focusAction = false, words
 // sendToTv: K38's way to a TV, the F1 link · icon «Send to TV» at the right end of the formats line — step 1 only,
 //     while the field is empty: once a value is in the field the person is adding it here.
 // typing: the caret is in the field.
-// reason: step 3.1 as proposed (NoServersFailure), with `message` and `support` of the provider and `words` in another language: the
+// reason: step 3.1 (NoServersFailure), with `message` and `support` of the provider and `words` in another language: the
 //     field, Paste and QR stay live over it, and the «valid» line goes. A masked address (a link from outside) keeps its field disabled.
 function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true, sendToTv = true, typing = false, reason, message, support, words, stacked }) {
   const failed = step === '3.1';
-  const fetching = step === '3' || (failed && !reason);
+  const fetching = step === '3';
   const live = reason && value === undefined ? { state: 'filled' } : null;
   // The drawer is as tall as its window: the words stand under the field they speak of, not at the far end.
   const besideField = reason && typeof height !== 'number';
@@ -167,8 +146,6 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
         <div style={{ flex: '1 0 auto', width: '100%', display: 'flex', flexDirection: 'column', justifyContent: besideField ? 'flex-start' : 'flex-end', paddingTop: besideField ? 'var(--spacing-xs)' : 0, alignItems: 'center' }}>
           {reason ? (
             <NoServersFailure reason={reason} message={message} support={support} focusAction={focusAction} words={words} stacked={stacked} />
-          ) : failed ? (
-            <FetchFailure focusKeep={focusAction} />
           ) : fetching ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', width: '100%' }}>
               <span style={{ ...T.title, color: 'var(--fg)', padding: 'var(--spacing-xs) 0' }}>Fetching server configs...</span>
@@ -228,12 +205,10 @@ function EditConfigStepper({ result = 'opened', width = 358, height = 308, maxHe
 }
 
 // The confirm that closing a sheet or a drawer after useful but unfinished work opens. checked: step
-// 2.2, the subscription read and not added. failed: step 3.1, the first fetch failed and neither Keep
-// nor Delete pressed — closing deletes it.
+// 2.2, the subscription read and not added.
 // edited: Edit config closed with a changed text not saved (approved 2026-12-09 B-0691) — the server keeps the config it had.
 const EXIT_COPY = {
   checked: { title: 'Stop adding?', body: 'Nothing will be saved.', verb: 'Stop' },
-  failed: { title: 'Delete the subscription?', body: "It couldn't be fetched.", verb: 'Delete' },
   edited: { title: 'Discard changes?', body: 'The server keeps its config.', verb: 'Discard' },
 };
 
@@ -247,7 +222,6 @@ const STEP_CAPTIONS = {
   2.2: '2.2 · subscription — valid',
   2.3: '2.3 · http subscription — a warning',
   3: '3 · fetching servers',
-  3.1: '3.1 · the fetch failed — Keep or Delete',
   4: '4 · subscription added',
 };
 
@@ -283,7 +257,7 @@ const EDIT_CAPTIONS = {
 XP.specs.K7 = () => (
   <Spec width={2712}>
     <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
-      {['1', '2.1', '2.2', '2.3', '3', '3.1', '4'].map((s) => (
+      {['1', '2.1', '2.2', '2.3', '3', '4'].map((s) => (
         <Specimen key={s} caption={STEP_CAPTIONS[s]}>
           <div style={K7_SURFACE}>
             <AddConfigStepper step={s} />
