@@ -23,9 +23,11 @@ import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/sources/rule_content.dart';
+import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/vpn_service.dart' show TunnelSetupFailed;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/settings/application/held_routing_change.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/geo_dat_fixtures.dart';
@@ -277,6 +279,34 @@ void main() {
       });
     }
   }
+
+  test('a DNS server of one\'s own is the session\'s with My rules off, and a '
+      'change of it is told', () async {
+    final settings = container.read(settingsRepositoryProvider);
+    valueOf(await settings.setStandardDns(StandardDns.custom));
+    valueOf(await rules.setGroupDnsServers(groupId, '["1.0.0.1"]'));
+    valueOf(await rules.setGroupEnabled(groupId, false));
+    await choose(SelectedServer(servers.first.id));
+
+    valueOf(await home().connectWithoutDisclosure());
+    await pumpEventQueue();
+
+    final plan = planRouting(
+      groups: vpn.groups,
+      scope: vpn.scope!,
+      depth: RoutingDepth.standard,
+      preferences: vpn.preferences!,
+      engine: VpnEngine.xray,
+    );
+    expect(plan.dns.servers, ['1.0.0.1']);
+    expect([for (final group in plan.groups) group.group.providerId], [first]);
+    expect(notices.said, isEmpty);
+
+    valueOf(await rules.setGroupDnsServers(groupId, '["1.0.0.2"]'));
+    await container.read(heldRoutingChangeProvider.notifier).changed();
+    await pumpEventQueue();
+    expect(notices.said, [applies]);
+  });
 
   test('a rule written while the core is still starting is told once the core '
       'has the session up', () async {

@@ -45,12 +45,16 @@ extension GeoFileWaitsInForce on GeoFileWaits {
 class SessionGeo {
   const SessionGeo({
     required this.inputs,
+    required this.groups,
     required this.included,
     this.assets,
     this.failure,
   });
 
   final GeoInputs inputs;
+
+  /// All the stored rule groups.
+  final List<RuleGroupWithRules> groups;
 
   /// The rule groups the session reads.
   final List<RuleGroupWithRules> included;
@@ -62,8 +66,10 @@ class SessionGeo {
   /// the app's own among them. Null when it did, or was not asked.
   final GeoPipelineFailure? failure;
 
+  /// [groups] as the connect takes them. One that is not in force goes along,
+  /// since the DNS is planned from all of them ([planDns]).
   List<RuleGroupWithRules> resolve() => resolveGeoRules(
-    included,
+    groups,
     inputs: inputs,
     geoipFiles: assets?.geoipFiles ?? const [],
     geositeFiles: assets?.geositeFiles ?? const [],
@@ -121,7 +127,7 @@ Future<SessionGeo> prepareSessionGeo({
   final included = groupsInForce(groups: groups, scope: scope);
   final inputs = resolveGeoInputs(included, allGroups: groups);
   if (inputs.geoip.isEmpty && inputs.geosite.isEmpty) {
-    return SessionGeo(inputs: inputs, included: included);
+    return SessionGeo(inputs: inputs, groups: groups, included: included);
   }
   final built = await pipeline().buildAssets(
     geoipFiles: inputs.geoip,
@@ -130,12 +136,14 @@ Future<SessionGeo> prepareSessionGeo({
   return switch (built) {
     Ok(:final value) => SessionGeo(
       inputs: inputs,
+      groups: groups,
       included: included,
       assets: value,
       failure: value.unprepared,
     ),
     Err(:final failure) => SessionGeo(
       inputs: inputs,
+      groups: groups,
       included: included,
       failure: failure,
     ),

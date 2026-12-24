@@ -1023,7 +1023,7 @@ class VpnService {
   /// is left out and the link's own stands.
   ///
   /// [preferences] selects the connection mode and supplies the engine and
-  /// routing settings. The [groups] in force on [scope] are planned for the
+  /// routing settings. [groups] are every stored one, planned on [scope] for the
   /// chosen engine. Split tunneling applies to Android VPN sessions.
   ///
   /// For a VPN connection, [allowElevation] false skips the administrator prompt. With no

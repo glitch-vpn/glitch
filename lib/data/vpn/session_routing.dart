@@ -62,8 +62,7 @@ final class SessionRouting {
 /// out, so it changes nothing until the file is there.
 ///
 /// The DNS is taken for every engine, as the one a session runs on is not known
-/// after a relaunch. It is planned from the groups in force alone, as the connect
-/// plans it, and the two change together (#1029).
+/// after a relaunch.
 String routingDigest({
   required List<RuleGroupWithRules> groups,
   required ServerScope scope,
@@ -84,7 +83,7 @@ String routingDigest({
     for (final engine in VpnEngine.values)
       _dns(
         planDns(
-          groups: inForce,
+          groups: groups,
           scope: scope,
           depth: routingDepthOf(preferences),
           preferences: preferences,
