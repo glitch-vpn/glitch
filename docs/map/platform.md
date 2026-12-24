@@ -604,7 +604,7 @@ Areas: `docs/map/areas/platform.yaml`.
 - `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/kotlin/**/MainActivity.kt`,
   `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
 - `packages/database_key/` — the Android keystore side of the database's key (`docs/map/data.md`, *The encrypted database*).
-- `packages/hand_disconnect/` — process memory of a disconnect the user asked for.
+- `packages/hand_disconnect/` — process memory of a disconnect the user asked for, and the notification of a failed connect.
 - `packages/process_end/` — the boot count, the process id and a takeover flag stored while a tunnel is up.
 - `packages/television/` — whether the device is a television.
 - `android/app/src/main/kotlin/**/Quick*.kt`, `lib/app/quick_actions.dart` and `android/app/src/test/` — the tile and the

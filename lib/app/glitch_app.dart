@@ -19,6 +19,7 @@ import '../data/live_session.dart';
 import '../data/exit_country_learning.dart';
 import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
+import 'connect_failure_notice.dart';
 import 'background_refresh_host.dart';
 import 'first_run/first_run_gate.dart';
 import 'home_shell.dart';
@@ -83,6 +84,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     ref.watch(exitCountryLearningProvider);
     ref.watch(hotspotLifecycleProvider);
     ref.watch(quickActionsProvider);
+    ref.watch(connectFailureNoticeProvider);
 
     // Applied off the preferences stream rather than watched into the tree: the
     // theme is a pure value MaterialApp takes, but the locale reaches the tree

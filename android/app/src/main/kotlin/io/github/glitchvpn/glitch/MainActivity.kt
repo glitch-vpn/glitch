@@ -572,7 +572,7 @@ class MainActivity : FlutterActivity() {
         setIntent(intent)
         linkOf(intent)?.let { channel?.invokeMethod("link", it) }
         notices.opened(intent)
-        QuickActions.launched()
+        QuickActions.launched(intent)
     }
 
     private fun linkOf(intent: Intent?): String? =
