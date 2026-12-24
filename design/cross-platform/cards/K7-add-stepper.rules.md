@@ -77,7 +77,7 @@
 
 ## Step 3.1
 
-- Approved 2026-12-24, #1060: AM37–AM41, AM44, AS28–AS34, AP17, on the TV TV189, TV190. Any answer without a server leads here, an answer
+- Approved 2026-12-24, #1060: AM37–AM41, AM44, AS28–AS36, AP17, on the TV TV189, TV190. Any answer without a server leads here, an answer
   that came and holds none too: step 4 is reached only with servers.
 - What happened (title, fg), and where the app can name it, one fact beside it (body-s, muted-fg). The reasons, their words and steps are K3's
   («A subscription with no servers»), as is the provider's own text under them.
@@ -99,9 +99,10 @@
   A redirect to a host that was not named asks again, naming it (AS32), with its port where the host alone would not tell what changed. A download the
   service did not let through (AS33) or that was cut (AS34) says so over Try again, which asks to allow anew; any other end has its own reason above.
   Allow starts a stopped service by itself. One that does not start says «The VPN service isn't running», and one that does not answer or is older than
-  the app «The VPN service needs a restart», over Try again, which goes on with what was allowed. After the first press the subscription is stored, so
+  the app «The VPN service needs a restart», under either «Restart the computer», over Try again, which goes on with what was allowed (AS36). After the first press the subscription is stored, so
   Later is back. With the VPN up or the switch off meanwhile the words go and the button is Try again, an ordinary download. Where it cannot be let
-  through (an address in the local network, a core without passes) the title stands over Try again alone. Rejected: Turn off and load, which opened the
+  through (an address in the local network, a core without passes) «Connect or turn off Kill switch» stands under the title, and the button Kill switch closes
+  the drawer and opens the switch's row in Settings › Connection, with no question: the next Add opens with the link in its field (AS35). Rejected: Turn off and load, which opened the
   whole computer for one download.
 - On a small phone at a large text size the sheet opens on what happened, the field a scroll up, and the technical reason is left out (AM44).
 - Paste with nothing on the clipboard says «No link or config found» only where the field holds no link that may still work.

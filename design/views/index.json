@@ -1656,6 +1656,20 @@
         "light": "test/golden/goldens/add_stepper_as34_light.png"
       }
     },
+    "AS35": {
+      "status": "built test/golden/goldens/add_stepper_as35_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/add_stepper_as35_dark.png",
+        "light": "test/golden/goldens/add_stepper_as35_light.png"
+      }
+    },
+    "AS36": {
+      "status": "built test/golden/goldens/add_stepper_as36_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/add_stepper_as36_dark.png",
+        "light": "test/golden/goldens/add_stepper_as36_light.png"
+      }
+    },
     "AS4": {
       "status": "built test/golden/goldens/add_stepper_as4_dark.png",
       "images": {
@@ -4113,11 +4127,18 @@
         "light": "test/golden/goldens/no_servers_home_sp37_light.png"
       }
     },
-    "SP40": {
-      "status": "built test/golden/goldens/home_cause_sp40_dark.png",
+    "SP38": {
+      "status": "built test/golden/goldens/no_servers_home_sp38_dark.png",
       "images": {
-        "dark": "test/golden/goldens/home_cause_sp40_dark.png",
-        "light": "test/golden/goldens/home_cause_sp40_light.png"
+        "dark": "test/golden/goldens/no_servers_home_sp38_dark.png",
+        "light": "test/golden/goldens/no_servers_home_sp38_light.png"
+      }
+    },
+    "SP39": {
+      "status": "built test/golden/goldens/no_servers_home_sp39_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/no_servers_home_sp39_dark.png",
+        "light": "test/golden/goldens/no_servers_home_sp39_light.png"
       }
     },
     "SP41": {
@@ -4713,13 +4734,6 @@
       "images": {
         "dark": "test/golden/goldens/no_servers_home_tb52_dark.png",
         "light": "test/golden/goldens/no_servers_home_tb52_light.png"
-      }
-    },
-    "TB56": {
-      "status": "built test/golden/goldens/home_cause_tb56_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/home_cause_tb56_dark.png",
-        "light": "test/golden/goldens/home_cause_tb56_light.png"
       }
     },
     "TB6": {

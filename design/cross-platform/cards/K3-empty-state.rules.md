@@ -24,7 +24,7 @@
 - Stands wherever «No servers» would, once a subscription is in: what a person has added is never answered with «Add your VPN subscription». What
   happened (headline, fg), where the app can name it one more fact under it (body, strong-muted), and one btn-primary, the step that works from there.
 - The words are facts, not advice; what to do is the button. A frame drawn with other words follows these.
-- The reasons and their steps, in this order of precedence. The kill switch holds the request — «Download blocked by Kill switch», no button. No
+- The reasons and their steps, in this order of precedence. The kill switch holds the download — the next section. No
   network — «No internet», Update. The address does not answer: no name, a refused or timed-out connection, a failed handshake — «Address unreachable»,
   under it «spellbox.io, timed out», Update. 5xx, 408 or 429 — «Server unavailable (503)», Update. The device limit — «Device limit reached», Account.
   402, or an expiry in the past — «Subscription expired», Renew. The traffic is spent — «Traffic used up», under it «Resets 12.08» where the provider
@@ -35,10 +35,23 @@
 - Account, Renew and Support open the addresses the provider gave (profile-web-page-url, support-url). With neither known the step is Update. After any
   of them the app tries again by itself when the person comes back to it.
 - Update stands beside every other action as a btn-secondary: on the phone under it, on the desktop and the tablet to its left. Not under the
-  kill switch: it would be refused.
+  kill switch, whose one button is the only step.
 - What the provider said, its announcement or the text of its refusal by K46's rules, stands under the facts in a card (surface, on a sheet or a drawer
   surface2, radius 12, padding 12), «From the provider» in label-s muted-fg over the words in body fg. Up to 300 characters, whole; links live as in K30. The TV, which has no
   browser, adds the support address under them in code-s.
+
+## The kill switch holds the download (Windows, approved 2026-12-24, #1059)
+
+- The words, the state and the button are the add stepper's (K7, step 3.1): «Download blocked by Kill switch», under it «spellbox.io, once without the VPN»,
+  Allow (SS58, LS23; the table SP38; the first run's row too). One press lets one download of that one subscription out, and the kill switch stays on. A
+  redirect asks again, naming its host; «Kill switch blocked the download», «Download interrupted» and the two messages of the service stand over Try
+  again. There is no Later: nothing is being added. What the provider answered has its own reason above, with Update.
+- Where it cannot be let through — an address in the local network, a core without passes — «Connect or turn off Kill switch», and the button Kill switch
+  opens its row in Settings › Connection.
+- Any other Update that meets the block says the same in an F8 toast with the same button: the group's Refresh in the table (SP39), the choice, Details, a new
+  address the provider asked for. Update all offers it where one subscription is in; over several it leads to the kill switch, since one press lets out
+  one download. The app's own tries never ask and never go past the block.
+- Rejected: Turn off and load, which opened the whole computer for one download; a question over the page, which a press on Update did not ask for.
 
 ## The subscription itself (approved 2026-12-24, #1060)
 
@@ -51,7 +64,7 @@
 - While a session runs, on every Home, with nothing added too: Connect or Play stands in the session's own look and stops it. The desktop's List heads the
   page with Play and the state, and on the TV the D-pad reaches Connect; once the session is over the focus goes to the page's own button.
 - The table (SP37): its group — the last try in the count's place, Refresh and ⋮, no Ping and no Automatic — and the state in the body under it. Folded, the
-  group is its head alone. While the kill switch holds there is no Refresh either.
+  group is its head alone. While the kill switch holds there is no Refresh either: Allow stands under the head.
 - The TV: Delete stands beside Update, since a head has no ⋮ there and a long OK on the tile is nothing a new person knows. Focus opens on Update.
   Nothing there scrolls: the provider's words lose their line breaks and end in an ellipsis where they do not fit, and the support address and the
   buttons stay on the screen.
