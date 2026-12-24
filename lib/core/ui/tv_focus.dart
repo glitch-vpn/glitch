@@ -64,6 +64,47 @@ List<FocusNode> focusStopsInDrawOrder(FocusNode region) {
   return attached;
 }
 
+/// Two controls that stand side by side in a column the D-pad walks up and
+/// down: ← and → go between them, and ↑ and ↓ pass the two as one stop, landing
+/// on the second, which is the main answer of a pair.
+class TvSideways extends StatelessWidget {
+  const TvSideways({required this.child, super.key});
+
+  final Widget child;
+
+  static TvSideways? _around(FocusNode node) =>
+      node.context?.findAncestorWidgetOfExactType<TvSideways>();
+
+  /// Whether [a] and [b] are one pair's, and it stands on one line.
+  static bool holdsBoth(FocusNode a, FocusNode b) {
+    final pair = _around(a);
+    return pair != null &&
+        identical(pair, _around(b)) &&
+        _leadingEdge(a).dy == _leadingEdge(b).dy;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: (node, event) {
+      final step = switch (tvDirectionOf(event)) {
+        TvDirection.left => -1,
+        TvDirection.right => 1,
+        TvDirection.up || TvDirection.down || null => 0,
+      };
+      if (step == 0) return KeyEventResult.ignored;
+      // Within the pair: past its ends lie places sideways never reaches, the
+      // band's among them.
+      final stops = focusStopsInDrawOrder(node);
+      final next = stops.indexOf(FocusManager.instance.primaryFocus!) + step;
+      if (next >= 0 && next < stops.length) stops[next].requestFocus();
+      return KeyEventResult.handled;
+    },
+    child: child,
+  );
+}
+
 /// The nearest ancestor that owns a D-pad walk: it takes no focus itself and
 /// is skipped, and the stops under it are what ↑ and ↓ move between.
 FocusNode? focusWalkRegion(FocusNode node) {
