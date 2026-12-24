@@ -228,6 +228,7 @@ IncomingLink _incomingFromImported(ImportedLink imported) => switch (imported) {
   ImportedConfigs(:final blob) => _server(blob),
   ImportedRoutingProfile(:final json) => IncomingRoutingProfile(json),
   ImportedEncrypted() => const IncomingRefused(IncomingRefusal.encrypted),
+  ImportedSeveral() ||
   ImportedUnreadable() => const IncomingRefused(IncomingRefusal.unreadable),
 };
 

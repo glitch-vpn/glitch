@@ -315,7 +315,7 @@ class AddConfigField extends StatelessWidget {
     final step = flow.step;
 
     final (tone, message) = switch ((step, flow.fieldError)) {
-      (_, AddConfigFieldError.unreadable) => (
+      (_, AddConfigFieldError.unreadable || AddConfigFieldError.several) => (
         GlitchFieldTone.error,
         translations.unsupportedFormat,
       ),

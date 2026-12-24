@@ -19,7 +19,6 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/data/sources/incoming_link.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
-import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/config_file_picker.dart';
 import 'package:glitch/features/home/application/config_receiver.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -169,8 +168,7 @@ class FakeConfigFilePicker implements ConfigFilePicker {
 
 /// Reads text as the flow's own reader does, without the worker isolate that a
 /// test's clock never completes.
-Future<ImportedLink> readLinkAtOnce(String text) async =>
-    classifyPastedLink(text);
+Future<ImportedLink> readLinkAtOnce(String text) async => pastedLinkFrom(text);
 
 Future<IncomingLink> readReceivedAtOnce(String text) async =>
     receivedConfigFrom(text);

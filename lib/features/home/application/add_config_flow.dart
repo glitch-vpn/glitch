@@ -16,7 +16,6 @@ import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/net/no_servers.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/repository_failure.dart';
-import '../../../data/sources/config_blob.dart';
 import '../../../data/sources/import_link.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/payload_limit.dart';
@@ -53,7 +52,17 @@ enum AddConfigStep {
 enum LoadedText { reads, unreadable, nothing }
 
 /// Why the pasted text cannot be added, for the line under the field.
-enum AddConfigFieldError { unreadable, encrypted }
+enum AddConfigFieldError {
+  /// There is no link and no config in the text.
+  unreadable,
+
+  /// The link opens only in the app it was made for.
+  encrypted,
+
+  /// The text holds several links ([AddConfigFlow.severalLinks]) and the user
+  /// keeps one.
+  several,
+}
 
 /// What [AddConfigFlow.submit] did, for the caller that owns the container.
 sealed class AddConfigSubmission {
@@ -91,6 +100,8 @@ final class ConfigsStored extends AddConfigSubmission {
 /// How long typing must pause before text that does not read is called wrong.
 const unreadableErrorDelay = Duration(milliseconds: 600);
 
+final _whitespace = RegExp(r'\s');
+
 typedef PastedLinkReader = Future<ImportedLink> Function(String text);
 typedef StoreConfigs =
     Future<AddConfigOutcome> Function(
@@ -98,19 +109,9 @@ typedef StoreConfigs =
       String? wireguardConfigName,
     });
 
-/// Reads what was pasted, and counts text that is neither an address nor a
-/// config that parses as unreadable: [readImportedLink] hands such text on as
-/// configs verbatim, which would ring the field green over nothing.
+/// [pastedLinkFrom] on a worker, under the cap [readImportedLink] applies.
 Future<ImportedLink> readPastedLink(String text) async =>
-    await parseOnWorker(text, classifyPastedLink) ?? const ImportedUnreadable();
-
-ImportedLink classifyPastedLink(String text) {
-  return switch (importedLinkFrom(text)) {
-    ImportedConfigs(:final blob) when parseConfigBlob(blob).servers.isEmpty =>
-      const ImportedUnreadable(),
-    final link => link,
-  };
-}
+    await parseOnWorker(text, pastedLinkFrom) ?? const ImportedUnreadable();
 
 /// The state of K7's add stepper: what is pasted, what it reads as, and the
 /// way through to the summary. The container shows it through
@@ -200,6 +201,7 @@ class AddConfigFlow extends ChangeNotifier {
 
   ImportedLink? _link;
   AddConfigFieldError? _fieldError;
+  List<String> _severalLinks = const [];
   AddedSubscription? _added;
   FirstFetchFailed? _failed;
   int? _pendingProviderId;
@@ -325,6 +327,7 @@ class AddConfigFlow extends ChangeNotifier {
             : AddConfigStep.warnedLink,
       ImportedConfigs() => AddConfigStep.rawConfig,
       null ||
+      ImportedSeveral() ||
       ImportedEncrypted() ||
       ImportedUnreadable() ||
       ImportedRoutingProfile() => AddConfigStep.empty,
@@ -341,6 +344,11 @@ class AddConfigFlow extends ChangeNotifier {
   };
 
   AddConfigFieldError? get fieldError => _fieldError;
+
+  /// The links of a text that holds several, as they were written; empty unless
+  /// [fieldError] is [AddConfigFieldError.several].
+  List<String> get severalLinks =>
+      _fieldError == AddConfigFieldError.several ? _severalLinks : const [];
   AddedSubscription? get added => _added;
 
   /// Why the subscription brought no servers, on step 3.1.
@@ -583,6 +591,7 @@ class AddConfigFlow extends ChangeNotifier {
 
     final isError =
         link is ImportedEncrypted ||
+        link is ImportedSeveral ||
         link is ImportedUnreadable ||
         link is ImportedRoutingProfile;
     if (typed && isError) {
@@ -598,6 +607,12 @@ class AddConfigFlow extends ChangeNotifier {
     }
 
     _apply(link);
+    // Out of a pasted message the field keeps the address alone.
+    if (link case ImportedSubscription(
+      :final url,
+    ) when !typed && isFetchableUrl(url) && text.contains(_whitespace)) {
+      _setFieldText(url);
+    }
     notifyListeners();
     return _fieldError == null ? LoadedText.reads : LoadedText.unreadable;
   }
@@ -610,6 +625,10 @@ class AddConfigFlow extends ChangeNotifier {
       case ImportedEncrypted():
         _link = null;
         _fieldError = AddConfigFieldError.encrypted;
+      case ImportedSeveral(:final links):
+        _link = null;
+        _severalLinks = links;
+        _fieldError = AddConfigFieldError.several;
       case ImportedUnreadable() || ImportedRoutingProfile():
         _link = null;
         _fieldError = AddConfigFieldError.unreadable;
@@ -707,6 +726,7 @@ class AddConfigFlow extends ChangeNotifier {
         }
 
       case ImportedEncrypted() ||
+          ImportedSeveral() ||
           ImportedUnreadable() ||
           ImportedRoutingProfile():
         _apply(link);
