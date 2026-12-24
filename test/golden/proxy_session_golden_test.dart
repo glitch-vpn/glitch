@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/core/ui/cause_notice.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/l10n/failure_text.dart';
@@ -26,6 +27,7 @@ import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:glitch/features/connection_info/application/connection_info.dart';
 import 'package:glitch/features/connection_info/presentation/connection_info_page.dart';
+import 'package:glitch/features/home/application/connect_steps.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/advanced_details.dart';
 import 'package:glitch/features/home/presentation/connection_mode_line.dart';
@@ -127,6 +129,9 @@ void main() {
               : null,
         ),
         homeCollectingProvider.overrideWithValue(false),
+        connectStepsProvider.overrideWithValue({
+          ConnectStep.changePort: (_, _) {},
+        }),
         if (killSwitch) windowsKillSwitchHoldsProvider.overrideWithValue(true),
       ],
     );
@@ -167,6 +172,7 @@ void main() {
     ).read(standingConnectFailureProvider.notifier).tell(failure);
     await tester.pump();
     expect(find.text(failure.localized(words)), findsOneWidget);
+    expect(find.byType(CauseButton), findsOneWidget);
   }
 
   Future<void> openAccess(WidgetTester tester, {bool copied = false}) async {

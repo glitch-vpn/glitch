@@ -39,6 +39,8 @@ class WindowsTray {
   std::wstring kill_switch_holds_;
   std::wstring server_line_;
   std::wstring cause_;
+  std::wstring step_label_;
+  flutter::EncodableValue step_;
   std::wstring status_;
   std::wstring action_label_;
   std::wstring show_label_;

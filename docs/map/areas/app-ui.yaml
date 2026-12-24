@@ -7,6 +7,8 @@ areas:
     paths:
       - lib/main.dart
       - lib/app/app_exit.dart
+      - lib/app/connect_steps.dart
+      - test/app/connect_steps_test.dart
       - lib/app/app_exit.g.dart
       - test/app/app_exit_test.dart
       - lib/app/glitch_app.dart

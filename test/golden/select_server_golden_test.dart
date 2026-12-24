@@ -108,7 +108,7 @@ Widget _home(
 
         if (!desktopScope) {
           return PhoneHomeLayout(
-            hero: hero,
+            hero: (_) => hero,
             selectButton: button,
             statusBar: subscription ? bar : null,
           );

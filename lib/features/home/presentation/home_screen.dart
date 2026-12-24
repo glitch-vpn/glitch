@@ -2,12 +2,19 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/connect_look_provider.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../app/shell/play_bar.dart';
+import '../../../core/ui/cause_notice.dart';
+import '../../../core/ui/connect_look.dart';
+import '../../../core/ui/connect_looks/mascot_look.dart';
+import '../../../core/ui/measure_line_width.dart';
+import '../../../data/connect_cause.dart';
 import '../../../core/format/units.dart';
 import '../../../core/ui/proxy_access_panel.dart';
 import '../../../core/l10n/provider_name.dart';
@@ -64,10 +71,12 @@ class HomeScreen extends ConsumerWidget {
     final groups = ref.watch(serverGroupsProvider());
     final tokens = context.tokens;
 
-    final connect = _ConnectSection(
+    Widget connectIn(double? room) => _ConnectSection(
       onAddConfig: () => showAddConfig(context, ref),
       animate: animate,
+      room: room,
     );
+    final connect = connectIn(null);
     final hasServers = anyServers(groups.value ?? const []);
     // A stream that fails before its first value leaves the provider loading
     // with the error attached, which `when` reads as loading and never draws.
@@ -123,7 +132,8 @@ class HomeScreen extends ConsumerWidget {
     if (hasServers) {
       final statusBar = _phoneStatusBar(context, ref);
       return PhoneHomeLayout(
-        hero: connect,
+        hero: connectIn,
+        heroRestsAtEnd: ref.watch(connectCauseProvider) != null,
         selectButton: const _SelectionColumn(),
         statusBar: statusBar,
         note:
@@ -150,7 +160,17 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _ConnectSection extends ConsumerWidget {
-  const _ConnectSection({required this.onAddConfig, required this.animate});
+  const _ConnectSection({
+    required this.onAddConfig,
+    required this.animate,
+    this.room,
+  });
+
+  /// The least a mascot gives way to a cause (SM102).
+  static const _narrowSlot = 152.0;
+
+  /// The height the section has, where it is known.
+  final double? room;
 
   final VoidCallback onAddConfig;
   final bool animate;
@@ -183,6 +203,18 @@ class _ConnectSection extends ConsumerWidget {
       balancerSelected: home.balanced,
     );
 
+    final cause =
+        hasServers ? watchHomeCause(context, ref, serversOnPage: false) : null;
+    final slotWidth = switch ((cause, room)) {
+      (final cause?, final room?) => _slotOver(
+        context,
+        ref.watch(connectLookProvider),
+        cause,
+        room,
+      ),
+      _ => MascotLook.defaultWidth,
+    };
+
     final column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -190,6 +222,7 @@ class _ConnectSection extends ConsumerWidget {
         HomeConnect(
           phase: ref.watch(connectControlPhaseProvider),
           animate: animate,
+          slotWidth: slotWidth,
           dimmed: !hasServers || collecting,
           onPressed:
               collecting
@@ -203,10 +236,7 @@ class _ConnectSection extends ConsumerWidget {
           collecting: collecting,
           still: collecting && ref.watch(reduceMotionProvider),
           status: statusLine.status,
-          cause:
-              hasServers
-                  ? watchHomeCause(context, ref, serversOnPage: false)
-                  : null,
+          cause: cause,
           modeWord: statusLine.modeWord,
           address: statusLine.address,
           onAddress: () => showProxyAccess(context),
@@ -222,6 +252,43 @@ class _ConnectSection extends ConsumerWidget {
       ],
     );
     return GlitchTapReach(child: column);
+  }
+
+  /// The widest slot that leaves [cause] whole in [room], the mascot's own at
+  /// most.
+  double _slotOver(
+    BuildContext context,
+    ConnectLook look,
+    CauseWords cause,
+    double room,
+  ) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final typography = tokens.typography;
+    final width = MediaQuery.sizeOf(context).width - 2 * metrics.spacingLg;
+    final title = TextPainter(
+      text: TextSpan(text: cause.title, style: typography.headline),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: width);
+    final words =
+        metrics.spacingLg +
+        lineHeightOf(context, typography.bodyS) +
+        metrics.spacingXs +
+        title.height +
+        (cause.action == null ? 0 : metrics.spacingSm + metrics.iconButtonHit);
+    title.dispose();
+    double heightAt(double slot) {
+      final layout = look.layout(slotWidth: slot, scale: metrics.scale);
+      return layout.art.height + 2 * layout.verticalPadding;
+    }
+
+    const step = 8.0;
+    var slot = MascotLook.defaultWidth;
+    while (slot > _narrowSlot && heightAt(slot) + words > room) {
+      slot = math.max(_narrowSlot, slot - step);
+    }
+    return slot;
   }
 }
 

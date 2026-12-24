@@ -21,6 +21,7 @@ class PhoneHomeLayout extends StatelessWidget {
   const PhoneHomeLayout({
     required this.hero,
     required this.selectButton,
+    this.heroRestsAtEnd = false,
     this.statusBar,
     this.note,
     super.key,
@@ -45,7 +46,12 @@ class PhoneHomeLayout extends StatelessWidget {
   static bool fillsColumn(double width, double scale) =>
       width >= GlitchSheet.maxWidth * scale;
 
-  final Widget hero;
+  /// Built for the height it has, null where the whole page scrolls.
+  final Widget Function(double? room) hero;
+
+  /// Where the hero is taller than its room, what stands under the mascot is in
+  /// view and the mascot is what scrolls away (SM102).
+  final bool heroRestsAtEnd;
   final Widget selectButton;
   final Widget? statusBar;
 
@@ -100,7 +106,11 @@ class PhoneHomeLayout extends StatelessWidget {
                     ? Column(
                       children: [
                         Expanded(
-                          child: _HeroOverNote(hero: hero, note: noteBand),
+                          child: _HeroOverNote(
+                            hero: hero,
+                            restsAtEnd: heroRestsAtEnd,
+                            note: noteBand,
+                          ),
                         ),
                         column,
                       ],
@@ -110,7 +120,7 @@ class PhoneHomeLayout extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         spacing: metrics.spacingMd,
                         children: [
-                          hero,
+                          hero(null),
                           Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [if (noteBand != null) noteBand, column],
@@ -129,9 +139,14 @@ class PhoneHomeLayout extends StatelessWidget {
 /// the [note] under it. A note leaves the mascot where it stands without one: the
 /// room it takes below is left above as well.
 class _HeroOverNote extends StatelessWidget {
-  const _HeroOverNote({required this.hero, required this.note});
+  const _HeroOverNote({
+    required this.hero,
+    required this.restsAtEnd,
+    required this.note,
+  });
 
-  final Widget hero;
+  final Widget Function(double? room) hero;
+  final bool restsAtEnd;
   final _NoteBand? note;
 
   @override
@@ -143,11 +158,15 @@ class _HeroOverNote extends StatelessWidget {
       child: Column(
         children: [
           Expanded(
-            child: CentredScroll(
-              child: Padding(
-                padding: EdgeInsets.only(top: noteHeight),
-                child: hero,
-              ),
+            child: LayoutBuilder(
+              builder:
+                  (context, constraints) => CentredScroll(
+                    restsAtEnd: restsAtEnd,
+                    child: Padding(
+                      padding: EdgeInsets.only(top: noteHeight),
+                      child: hero(constraints.maxHeight - noteHeight),
+                    ),
+                  ),
             ),
           ),
           if (note case final note?) note,
