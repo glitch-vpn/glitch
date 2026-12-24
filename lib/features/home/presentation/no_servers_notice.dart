@@ -24,6 +24,7 @@ import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/no_servers_step.dart';
 import 'paste_subscription_link.dart';
+import 'provider_words_card.dart';
 import 'server_actions.dart';
 
 /// How a subscription with no servers stands now.
@@ -33,6 +34,7 @@ class EmptySubscriptionStatus {
     required this.subscription,
     required this.fetching,
     required this.killSwitchHolds,
+    required this.now,
   });
 
   final SubscriptionWithProvider subscription;
@@ -40,6 +42,9 @@ class EmptySubscriptionStatus {
 
   /// Nothing is fetched, which goes before any reason of the subscription's.
   final bool killSwitchHolds;
+
+  /// When it was read, so that no time already past is told as the next.
+  final DateTime now;
 
   NoServers? get noServers => killSwitchHolds ? null : subscription.noServers;
 
@@ -49,8 +54,23 @@ class EmptySubscriptionStatus {
 
   bool get saysOffline => noServers?.reason == NoServersReason.offline;
 
+  /// What stops it, the kill switch before any reason of its own.
+  NoServersWords why(Translations t) => switch (noServers) {
+    final noServers? => noServersWords(
+      t,
+      noServers,
+      subscription: subscription,
+      now: now,
+    ),
+    null => (title: t.subscription.noServers.killSwitch, detail: null),
+  };
+
+  /// What it says of itself: that it loads, or [why] it does not.
+  NoServersWords words(Translations t) =>
+      loading ? (title: t.addConfig.fetching, detail: null) : why(t);
+
   /// When it was last tried and is tried next, or that it is being tried.
-  String? triedText(Translations t, DateTime now) {
+  String? triedText(Translations t) {
     if (loading) return t.subscription.updating;
     final last = subscription.lastTryAt?.toLocal();
     if (last == null) return null;
@@ -78,24 +98,9 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
       ),
     ),
     killSwitchHolds: ref.watch(windowsKillSwitchHoldsProvider),
+    now: ref.watch(clockProvider)(),
   );
 }
-
-/// What [status] says of itself: that it loads, or what stops it.
-NoServersWords noServersNoticeWords(
-  Translations t,
-  WidgetRef ref,
-  EmptySubscriptionStatus status,
-) => switch (status.noServers) {
-  _ when status.loading => (title: t.addConfig.fetching, detail: null),
-  null => (title: t.subscription.noServers.killSwitch, detail: null),
-  final noServers => noServersWords(
-    t,
-    noServers,
-    subscription: status.subscription,
-    now: ref.watch(currentMomentProvider),
-  ),
-};
 
 /// Why a subscription has no servers, and the step from there (K3): the fact,
 /// what the provider said, the step that works and Update beside it. While a
@@ -178,15 +183,8 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
     final mode = context.shellMode;
     final noServers = status.noServers;
     final loading = status.loading || _pasting;
-    final words = switch (noServers) {
-      final noServers? => noServersWords(
-        t,
-        noServers,
-        subscription: status.subscription,
-        now: ref.watch(currentMomentProvider),
-      ),
-      null => (title: t.subscription.noServers.killSwitch, detail: null),
-    };
+    // Read while it loads too: their room is kept.
+    final words = status.why(t);
     final providerText = noServers?.providerText;
     final step =
         noServers == null
@@ -279,10 +277,21 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
               ),
               if (providerText != null)
                 heldWhileLoading(
-                  _ProviderWords(
-                    providerText,
-                    onPanel: widget.onPanel,
-                    onOpenPage: _openPage,
+                  ProviderWordsCard(
+                    words: NoticeText(
+                      providerText,
+                      color: tokens.colors.fg,
+                      onOpenLink:
+                          (address) => showLinkWarning(
+                            context,
+                            address,
+                            open: _openPage,
+                          ),
+                    ),
+                    fill:
+                        widget.onPanel
+                            ? tokens.colors.surface2
+                            : tokens.colors.surface,
                   ),
                 ),
             ],
@@ -302,42 +311,6 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
                   children: [if (beside != null) beside, action],
                 ),
         ],
-      ),
-    );
-  }
-}
-
-/// What the provider said with its answer, in a card, its links live.
-class _ProviderWords extends StatelessWidget {
-  const _ProviderWords(
-    this.text, {
-    required this.onPanel,
-    required this.onOpenPage,
-  });
-
-  final String text;
-  final bool onPanel;
-  final Future<void> Function(String address) onOpenPage;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final metrics = tokens.metrics;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: onPanel ? colors.surface2 : colors.surface,
-        borderRadius: BorderRadius.circular(metrics.roundCard),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(metrics.spacingSm),
-        child: NoticeText(
-          text,
-          color: colors.fg,
-          onOpenLink:
-              (address) => showLinkWarning(context, address, open: onOpenPage),
-        ),
       ),
     );
   }

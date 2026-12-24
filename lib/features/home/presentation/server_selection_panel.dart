@@ -21,7 +21,6 @@ import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../data/repositories/server_group.dart';
-import '../../../core/time/clock.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -612,6 +611,8 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     }
 
     if (isEmptySubscription(group)) {
+      // The field goes with the servers it searches, and comes back empty.
+      _query = '';
       return SliverToBoxAdapter(
         child: _EmptySubscriptionBody(providerId: group.provider!.id),
       );
@@ -768,10 +769,7 @@ class _EmptySubscriptionBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final tried = watchEmptySubscription(
-      ref,
-      providerId,
-    )?.triedText(context.t, ref.watch(currentMomentProvider));
+    final tried = watchEmptySubscription(ref, providerId)?.triedText(context.t);
 
     return Padding(
       padding: EdgeInsets.only(bottom: tokens.metrics.spacingXl),

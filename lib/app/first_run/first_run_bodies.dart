@@ -219,7 +219,7 @@ Widget _emptySubscriptionRow(
 ) {
   final t = context.t;
   final status = watchEmptySubscription(ref, provider.id);
-  final words = status == null ? null : noServersNoticeWords(t, ref, status);
+  final words = status?.words(t);
 
   return GlitchSettingsRow(
     icon: context.tokens.icons.vpnLock,

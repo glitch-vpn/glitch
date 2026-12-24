@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/time/clock.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/data_providers.dart';
@@ -48,7 +47,7 @@ class EmptySubscriptionRow extends ConsumerWidget {
         GlitchSettingsRow(
           icon: context.tokens.icons.vpnLock,
           label: name,
-          value: status?.triedText(context.t, ref.watch(currentMomentProvider)),
+          value: status?.triedText(context.t),
           trail: oneOfSeveral ? GlitchRowTrail.link : null,
           onTap:
               oneOfSeveral
