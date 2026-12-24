@@ -5,104 +5,138 @@ BeforeAll {
   New-Item $records -ItemType Directory -Force | Out-Null
   Start-Process dart "run tool/fake_provider/main.dart --live" -WindowStyle Hidden -RedirectStandardOutput "$records\server.log"
   Wait-Until { curl.exe --silent http://127.0.0.1:18580/ } 60 | Should -BeTrue
+  # Only this server says it, and only in this run.
+  $script:page = (Select-String "$records\server.log" -Pattern '^Harbor 01 answers: (.+)$').Matches[0].Groups[1].Value
+
+  # GitHub's Windows has no way out over IPv6. This one leads nowhere, and what the PC sends into it is seen.
+  $ethernet = (Get-NetRoute 0.0.0.0/0 | Select-Object -First 1).InterfaceIndex
+  New-NetIPAddress 2001:db8::2 -InterfaceIndex $ethernet -PrefixLength 64 -DefaultGateway 2001:db8::1 | Out-Null
+  New-NetNeighbor 2001:db8::1 -InterfaceIndex $ethernet -LinkLayerAddress 12-34-56-78-9a-bc | Out-Null
 }
 
-Describe 'The VPN with Kill switch on' {
+Describe 'The VPN on <_> with Kill switch on' -ForEach xray, mihomo {
   BeforeAll {
-    Start-Capture open
-    Start-Sleep 5
-    $script:seenWithoutKillSwitch = Stop-Capture open
-    $script:leakSeen = $LASTEXITCODE
+    $script:capture = "kill-switch-$_"
     Install-Glitch seed-setup
-    Start-Seed $glitch vpn | Should -BeTrue
+    $script:captureStarted = Get-Date
+    Start-Capture $capture
+    Start-Seed $glitch vpn $_
+    $script:switchedOn = [datetime](Select-String $seeded -Pattern '^Kill switch on at (.+)$').Matches[0].Groups[1].Value
     Wait-Until { (Open-Page) -eq $page } 15 | Should -BeTrue
-    Start-Capture kill-switch
-  }
-
-  It 'is watched by a capture that does see a leak' {
-    $leakSeen | Should -Be 1 -Because $seenWithoutKillSwitch
   }
 
   It 'comes back by itself after an update' {
+    $longPage = Open-LongPage
     Install-Glitch Glitch-setup
+    $longPage.HasExited | Should -BeTrue
     Wait-Until { (Open-Page) -eq $page } 20 | Should -BeTrue
     $code = 'data\app.so'
     (Get-FileHash "$env:ProgramFiles\Glitch\$code").Hash | Should -Not -Be (Get-FileHash "$built\seed\$code").Hash
   }
 
   It 'comes back by itself within 15 seconds when its service dies' {
-    Stop-Process -Name glitch_vpn_core_service -Force -PassThru | Wait-Process
+    $longPage = Open-LongPage
+    Stop-Process -Name glitch_vpn_core_service -Force
+    Wait-Until { $longPage.HasExited -and (Open-Page) -eq $page } 15 | Should -BeTrue
+  }
+
+  It 'comes back once a person who is no administrator starts its stopped service' {
+    $longPage = Open-LongPage
+    Stop-Service GlitchVpnCore
+    Wait-Until { $longPage.HasExited } 5 | Should -BeTrue
+    runas.exe /trustlevel:0x20000 'sc.exe start GlitchVpnCore'
     Wait-Until { (Open-Page) -eq $page } 15 | Should -BeTrue
   }
 
-  It 'stays on when the window is closed' {
+  It 'is still on 5 seconds after its window is closed' {
+    $longPage = Open-LongPage
     (Get-Process glitch).CloseMainWindow() | Should -BeTrue
     Wait-Until { (Get-Process glitch).MainWindowHandle -eq 0 } 5 | Should -BeTrue
-    Start-Sleep 3
+    $longPage.WaitForExit(5000) | Should -BeFalse
     Get-Process glitch | Should -HaveCount 1
-    Open-Page | Should -Be $page
+    Stop-Process -InputObject $longPage
   }
 
-  It 'never breaks when the app is killed and opened again at once' {
+  # The service ends a session 10 seconds after its app.
+  It 'never breaks when the app is killed and opened again at once: the page still goes on 15 seconds later' {
+    $longPage = Open-LongPage
     Stop-Glitch
     Start-Glitch
-    1..20 | ForEach-Object { Start-Sleep -Milliseconds 500; Open-Page } | Should -Be (@($page) * 20)
+    $longPage.WaitForExit(15000) | Should -BeFalse
+    Get-Process glitch | Should -HaveCount 1
+    Stop-Process -InputObject $longPage
   }
 
-  It 'lets a person who is no administrator start its service' {
-    sc.exe sdshow GlitchVpnCore | Out-String | Should -Match '\(A;;\w*RP\w*;;;IU\)'
-  }
-
-  It 'ends with the app, and the internet stays closed' {
+  It 'ends within 15 seconds of the app, and the internet stays closed' {
+    $longPage = Open-LongPage
     Stop-Glitch
-    Start-Sleep 15
+    Wait-Until { $longPage.HasExited -and (Get-NetAdapter GlitchVPN).Status -eq 'Disconnected' } 15 | Should -BeTrue
     Open-Page | Should -BeNullOrEmpty
-    Test-Internet | Should -BeFalse
+    Read-Internet | Should -Be 'closed'
   }
 
-  It 'keeps the internet closed when Windows takes its adapter away, and connects again once it is back' {
+  It 'ends when Windows takes away <what>, the internet stays closed, and a start connects once it is back' -ForEach @(
+    @{ what = 'one of its routes'; take = { Remove-NetRoute 64.0.0.0/2 -InterfaceAlias GlitchVPN -Confirm:$false } }
+    @{ what = 'its adapter'; take = { Disable-NetAdapter GlitchVPN -Confirm:$false } }
+  ) {
     Start-Glitch
     Wait-Until { (Open-Page) -eq $page } 20 | Should -BeTrue
-    Disable-NetAdapter GlitchVPN -Confirm:$false
-    Wait-Until { -not (Open-Page) } 5 | Should -BeTrue
-    Test-Internet | Should -BeFalse
-    Enable-NetAdapter GlitchVPN -Confirm:$false
+    $longPage = Open-LongPage
+    & $take
+    Wait-Until { $longPage.HasExited } 10 | Should -BeTrue
+    Open-Page | Should -BeNullOrEmpty
+    Read-Internet | Should -Be 'closed'
+    Enable-NetAdapter GlitchVPN
+    # An adapter that no session holds reads so.
+    Wait-Until { (Get-NetAdapter GlitchVPN).Status -eq 'Disconnected' } 10 | Should -BeTrue
+    Read-Internet | Should -Be 'closed'
     Stop-Glitch
     Start-Glitch
     Wait-Until { (Open-Page) -eq $page } 20 | Should -BeTrue
-  }
-
-  It 'let nothing past the VPN through all of that' {
-    $leaks = Stop-Capture kill-switch
-    $LASTEXITCODE | Should -Be 0 -Because $leaks
+    Stop-Glitch
   }
 
   It 'is gone after an uninstall while connected, and the internet is open' {
+    Start-Glitch
+    Wait-Until { (Open-Page) -eq $page } 20 | Should -BeTrue
     Measure-Filters | Should -BeGreaterThan 0
+    $script:uninstalling = Get-Date
     Uninstall-Glitch
+    $script:uninstalled = Get-Date
     Get-Service GlitchVpnCore -ErrorAction Ignore | Should -BeNullOrEmpty
+    Test-Path $glitch | Should -BeFalse
     Measure-Filters | Should -Be 0
-    Test-Internet | Should -BeTrue
+    Wait-Until { (Read-Internet) -eq 'open' } 10 | Should -BeTrue
   }
 
-  AfterAll { Save-Screen kill-switch; if (Test-Path $uninstaller) { Uninstall-Glitch } }
+  It 'let nothing past it from the moment Kill switch went on, and what watched it sees a leak before and after' {
+    $ways = '1.1.1.1 tcp 80', '1.1.1.1 udp 443', '1.1.1.1 tcp 443', '1.1.1.1 udp 53', '1.1.1.1 tcp 53',
+      '2606:4700:4700::1111 udp 443', '2606:4700:4700::1111 tcp 443', '2606:4700:4700::1111 udp 53'
+    Stop-Capture $capture
+    $before = Read-Leaks $capture $captureStarted $switchedOn
+    $after = Read-Leaks $capture $uninstalled (Get-Date)
+    $ways | Where-Object { $before -notlike "*LEAK $_ *" -or $after -notlike "*LEAK $_ *" } | Should -BeNullOrEmpty -Because "$before$after"
+    $leaks = Read-Leaks $capture $switchedOn $uninstalling
+    $LASTEXITCODE | Should -Be 0 -Because $leaks
+  }
 }
 
 Describe 'System proxy' {
   BeforeAll {
-    Set-SystemProxy 1 'proxy.office.example:3128' '*.office.example'
+    Set-SystemProxy 'proxy.office.example:3128' '*.office.example'
     $script:own = Read-SystemProxy
     Install-Glitch Glitch-setup
-    Start-Seed "$built\seed\glitch.exe" systemProxy | Should -BeTrue
+    Start-Seed "$built\seed\glitch.exe" systemProxy auto
     Stop-Glitch
-    Wait-Until { -not (Get-Process glitch -ErrorAction Ignore) } 10 | Should -BeTrue
-    Read-SystemProxy | Should -Be $own
+    Wait-Until { (Read-SystemProxy) -eq $own } 5 | Should -BeTrue
   }
 
   # The app connects at once, as after a press on Connect.
   BeforeEach {
     Start-Glitch --glitch-admin-elevated
     Wait-Until { (Read-SystemProxy) -like '1 127.0.0.1:*' } 20 | Should -BeTrue
+    $script:proxy = (Get-ItemProperty $internetSettings).ProxyServer
+    Wait-Until { (Open-Page $proxy) -eq $page } 10 | Should -BeTrue
   }
 
   It "gives the person's own setting back when the app is killed" {
@@ -111,21 +145,33 @@ Describe 'System proxy' {
   }
 
   It "gives it back at the next start when the app's helper was killed too" {
-    Stop-Glitch -HelperFirst
-    Read-SystemProxy | Should -Not -Be $own
+    Stop-Glitch -Helper
+    Stop-Glitch
+    Read-SystemProxy | Should -BeLike "1 $proxy *"
     Start-Glitch
     Wait-Until { (Read-SystemProxy) -eq $own } 10 | Should -BeTrue
     Stop-Glitch
   }
 
-  It 'gives it back when Glitch is uninstalled while connected' {
-    Uninstall-Glitch
+  It 'gives it back when the window is closed and is not kept in the tray' {
+    (Get-Process -Id (Get-CimInstance Win32_Process -Filter "Name = 'glitch.exe'" | Where-Object CommandLine -NotMatch '-system-proxy').ProcessId).CloseMainWindow() | Should -BeTrue
+    Wait-Until { -not (Get-Process glitch -ErrorAction Ignore) } 10 | Should -BeTrue
     Read-SystemProxy | Should -Be $own
   }
 
-  AfterAll {
-    Save-Screen system-proxy
-    if (Test-Path $uninstaller) { Uninstall-Glitch }
-    Set-SystemProxy 0 '' ''
+  It 'is on again by itself after an update, and still gives it back' {
+    $longPage = Open-LongPage $proxy
+    Install-Glitch Glitch-setup
+    $longPage.HasExited | Should -BeTrue
+    Wait-Until { (Read-SystemProxy) -like '1 127.0.0.1:*' -and (Open-Page (Get-ItemProperty $internetSettings).ProxyServer) -eq $page } 20 | Should -BeTrue
+    Stop-Glitch
+    Wait-Until { (Read-SystemProxy) -eq $own } 5 | Should -BeTrue
+  }
+
+  It 'gives it back when Glitch is uninstalled while connected, its helper killed' {
+    Stop-Glitch -Helper
+    Read-SystemProxy | Should -BeLike "1 $proxy *"
+    Uninstall-Glitch
+    Read-SystemProxy | Should -Be $own
   }
 }

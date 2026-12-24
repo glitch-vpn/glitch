@@ -7,9 +7,11 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch/app/app_container.dart';
 import 'package:glitch/app/system_start.dart';
+import 'package:glitch/app/windows_tray_settings.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/traffic_block.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
@@ -22,14 +24,21 @@ import '../../tool/fake_provider/vless_server.dart';
 /// the subscription of the provider beside it is added, then either the VPN is
 /// on with Connect on launch and Kill switch, or System proxy is chosen.
 ///
-/// Arguments: a [ConnectionMode]'s name, and the file that says how it went.
+/// Arguments: a [ConnectionMode]'s name, an [EngineMode]'s, and the file that
+/// says how it went.
 Future<void> main(List<String> arguments) async {
-  final [mode, record] = arguments;
+  final [mode, engine, record] = arguments;
   await app.main(const []);
   await withSystemStartContainer((container) async {
     var outcome = 'ready';
+    String? killSwitchOnAt;
     try {
-      await _seed(container, ConnectionMode.values.byName(mode));
+      await _seed(
+        container,
+        ConnectionMode.values.byName(mode),
+        EngineMode.values.byName(engine),
+        onKillSwitchOn: () => killSwitchOnAt = '${DateTime.now()}',
+      );
     } on Object catch (error) {
       outcome = 'failed: $error';
     }
@@ -38,13 +47,19 @@ Future<void> main(List<String> arguments) async {
       [
         for (final line in logs)
           '${line.at} ${line.level.name} ${line.component} ${line.message}',
+        if (killSwitchOnAt != null) 'Kill switch on at $killSwitchOnAt',
         outcome,
       ].join('\n'),
     );
   });
 }
 
-Future<void> _seed(ProviderContainer container, ConnectionMode mode) async {
+Future<void> _seed(
+  ProviderContainer container,
+  ConnectionMode mode,
+  EngineMode engine, {
+  required void Function() onKillSwitchOn,
+}) async {
   final settings = container.read(settingsRepositoryProvider);
   final vpn = container.read(vpnServiceProvider);
   final home = container.read(homeControllerProvider.notifier);
@@ -54,15 +69,22 @@ Future<void> _seed(ProviderContainer container, ConnectionMode mode) async {
   _done(await settings.markFirstRunDone());
   _done(await settings.setProbeAddress('http://$pingBehindServer'));
   _done(await settings.setConnectionMode(mode));
+  _done(await settings.setEngineMode(engine));
   _done(await settings.setConnectOnLaunch(mode == ConnectionMode.vpn));
   final added = _done(
     await home.addSubscription('http://127.0.0.1:18580/sub/live'),
   );
   if (added is! FirstFetchLanded) throw StateError('$added');
-  if (mode != ConnectionMode.vpn) return;
+  if (mode != ConnectionMode.vpn) {
+    // Its window's close is the app's end here.
+    final tray = container.read(windowsTrayPreferencesProvider.notifier);
+    _done(await tray.set(WindowsTraySwitch.minimizeOnClose, false));
+    return;
+  }
 
   final killSwitch = container.read(windowsKillSwitchProvider.notifier);
   _applied(await killSwitch.turnOn());
+  onKillSwitchOn();
   while (!container.read(windowsKillSwitchProvider).awaitingKeepDecision) {
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
