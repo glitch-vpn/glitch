@@ -41,7 +41,17 @@ class EmptySubscriptionLayout extends StatelessWidget {
             height: constraints.maxHeight,
             gap: context.tokens.metrics.spacingLg,
             rowUnderWords: rowUnderWords,
-            children: [FittedBox(child: connect), words, row],
+            children: [
+              FittedBox(
+                child: ConstrainedBox(
+                  // The connection's state under Connect takes the page's width.
+                  constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                  child: connect,
+                ),
+              ),
+              words,
+              row,
+            ],
           ),
         ),
   );

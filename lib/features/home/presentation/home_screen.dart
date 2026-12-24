@@ -238,7 +238,7 @@ class _ConnectSection extends ConsumerWidget {
           slotWidth: slotWidth,
           dimmed: !hasServers || collecting,
           onPressed:
-              collecting
+              collecting || !watchConnectPressable(ref)
                   ? null
                   : () => pressConnect(context, ref, onAddConfig: onAddConfig),
         ),

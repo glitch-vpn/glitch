@@ -2,26 +2,36 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
+import 'package:glitch/core/ui/glitch_search_field.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/no_servers.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/sources/import_link.dart';
+import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/pasted_link_reader.dart';
+import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch/features/home/presentation/no_servers_notice.dart';
+import 'package:glitch/features/home/presentation/open_provider_tile.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/features/home/presentation/subscription_details_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -29,6 +39,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import '../../support/empty_subscription_home.dart';
 import '../../support/fake_device_network.dart';
 import '../../support/first_run_host.dart';
+import '../../support/fixtures.dart';
 import '../../support/no_servers_store.dart';
 import '../../support/pump_screen.dart';
 import '../../support/recording_url_launcher.dart';
@@ -326,6 +337,236 @@ void main() {
     expect(find.byType(ProviderChoiceBody), findsOneWidget);
   });
 
+  group('stays in reach', () {
+    ProviderContainer containerOf(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(HomeShell)));
+
+    ProviderWithServers starred() => ProviderWithServers(
+      provider: subscriptionProvider(2, emptyHost),
+      servers: [savedServer(200, 'Server 0', providerId: 2, favourite: true)],
+    );
+
+    for (final others in [0, 1]) {
+      testWidgets('when its last server goes from under the window\'s open '
+          'Favourites, beside $others more', (tester) async {
+        final store = NoServersStore(emptySubscription(null));
+        final groups = await pumpEmptySubscriptionHome(
+          tester,
+          store: store,
+          groups: [
+            starred(),
+            for (var other = 0; other < others; other++) spellbox(id: 1),
+          ],
+          mode: ShellMode.desktopSimple,
+          style: HomeStyle.list,
+        );
+        containerOf(
+          tester,
+        ).read(openProviderTileProvider.notifier).open(GroupKey.favourites);
+        await pumpFrames(tester);
+
+        store.row = emptySubscription(unreachable);
+        groups.add([
+          spellbox(),
+          for (var other = 0; other < others; other++) spellbox(id: 1),
+        ]);
+        await pumpFrames(tester);
+
+        expect(
+          find.text(_t.subscription.noServers.unreachable),
+          findsOneWidget,
+        );
+        expect(update().hitTestable(), findsOneWidget);
+        await tester.tap(find.byType(GlitchOptionsMenu).last);
+        await pumpFrames(tester);
+        expect(find.text(_t.serverSelection.details), findsOneWidget);
+        expect(find.text(_t.home.delete), findsOneWidget);
+      });
+    }
+
+    testWidgets('when another one is added after it, and Home turns to the new '
+        'one', (tester) async {
+      final store = NoServersStore(emptySubscription(refused));
+      final groups = await pumpEmptySubscriptionHome(
+        tester,
+        store: store,
+        style: HomeStyle.list,
+      );
+      final container = containerOf(tester);
+      container
+          .read(openProviderTileProvider.notifier)
+          .open(const ProviderGroupKey(2));
+      await pumpFrames(tester);
+
+      store.row = emptySubscription(offline, providerId: 3);
+      groups.add([spellbox(), spellbox(id: 3)]);
+      await pumpFrames(tester);
+      expect(find.text(_t.common.noInternet), findsOneWidget);
+
+      container
+          .read(openProviderTileProvider.notifier)
+          .open(const ProviderGroupKey(2));
+      await pumpFrames(tester);
+      expect(find.text(_t.common.noInternet), findsNothing);
+    });
+
+    for (final fromChoice in [true, false]) {
+      testWidgets('and comes back whole after a search, '
+          '${fromChoice ? 'in the choice' : 'on the List'}', (tester) async {
+        final store = NoServersStore(emptySubscription(null));
+        final groups = await pumpEmptySubscriptionHome(
+          tester,
+          store: store,
+          groups: [spellbox(servers: 3), if (fromChoice) workingProvider()],
+          style: fromChoice ? HomeStyle.button : HomeStyle.list,
+          extraOverrides: [
+            homeControllerProvider.overrideWith(() => _Controller(asked)),
+          ],
+        );
+        if (fromChoice) {
+          showServerSelection(tester.element(find.byType(Overlay).last));
+          await pumpFrames(tester);
+          await tester.tap(find.text(emptyHost).last);
+        } else {
+          containerOf(tester)
+              .read(openProviderTileProvider.notifier)
+              .open(const ProviderGroupKey(2));
+        }
+        await pumpFrames(tester);
+        await tester.enterText(find.byType(GlitchSearchField).last, 'zzz');
+        await pumpFrames(tester);
+        expect(find.text(_t.serverSelection.noResults), findsOneWidget);
+
+        store.row = emptySubscription(offline);
+        groups.add([spellbox(), if (fromChoice) workingProvider()]);
+        await pumpFrames(tester);
+        store.row = emptySubscription(null);
+        groups.add([spellbox(servers: 3), if (fromChoice) workingProvider()]);
+        await pumpFrames(tester);
+
+        expect(find.text(_t.serverSelection.noResults), findsNothing);
+        expect(find.text('Server 1'), findsOneWidget);
+      });
+    }
+
+    testWidgets('folded in the table, with its reason folded away', (
+      tester,
+    ) async {
+      await pumpEmptySubscriptionHome(
+        tester,
+        store: NoServersStore(emptySubscription(unreachable)),
+        groups: [
+          ProviderWithServers(
+            provider: subscriptionProvider(2, emptyHost, folded: true),
+            servers: const [],
+          ),
+        ],
+        mode: ShellMode.desktopAdvanced,
+      );
+      expect(find.byType(NoServersNotice), findsNothing);
+      expect(find.text(_t.subscription.noServers.unreachable), findsNothing);
+      expect(find.byType(GlitchOptionsMenu).hitTestable(), findsOneWidget);
+      expect(find.text(emptyHost), findsWidgets);
+    });
+
+    testWidgets('in the table, with no refresh the kill switch would refuse', (
+      tester,
+    ) async {
+      Finder refresh() => find.byTooltip(_t.accessibility.update);
+      final store = NoServersStore(emptySubscription(unreachable));
+      await pumpEmptySubscriptionHome(
+        tester,
+        store: store,
+        mode: ShellMode.desktopAdvanced,
+        killSwitchHolds: true,
+      );
+      expect(refresh(), findsNothing);
+    });
+  });
+
+  for (final home in ['the table', 'the window']) {
+    testWidgets('$home leaves Connect nothing to press after a failed '
+        'connect', (tester) async {
+      await pumpEmptySubscriptionHome(
+        tester,
+        store: NoServersStore(emptySubscription(offline)),
+        mode: _homes[home]!.mode,
+        extraOverrides: [
+          connectionPhaseProvider.overrideWithValue(ConnectionPhase.error),
+        ],
+      );
+      expect(
+        tester.widget<ConnectButton>(find.byType(ConnectButton)).onPressed,
+        isNull,
+      );
+    });
+  }
+
+  group('servers that arrive', () {
+    Future<AddConfigFlow> fetchAnother(
+      WidgetTester tester,
+      Completer<Result<FirstFetch, RepositoryFailure>> fetch,
+    ) async {
+      final flow = AddConfigFlow(
+        addSubscription: (_, {onCreated, cancelled}) => fetch.future,
+        replaceSubscriptionLink:
+            (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+        deleteSubscription: (_) async => const Ok(null),
+        addConfigs: (_, {wireguardConfigName}) => fail('nothing is stored'),
+        readLink: (text) async => pastedLinkFrom(text),
+      );
+      addTearDown(flow.dispose);
+      ProviderScope.containerOf(tester.element(find.byType(HomeShell)))
+          .read(openAddConfigProvider)
+          .flow = flow;
+      await flow.load('https://example.com/sub/other');
+      unawaited(flow.submit());
+      await pumpFrames(tester);
+      expect(flow.step, AddConfigStep.fetching);
+      return flow;
+    }
+
+    for (final summary in [2, 5]) {
+      testWidgets(
+        summary == 2
+            ? 'are told once where the stepper itself fetched them'
+            : 'are told while the stepper fetches another subscription',
+        (tester) async {
+          final store = NoServersStore(emptySubscription(offline));
+          final groups = await pumpEmptySubscriptionHome(
+            tester,
+            store: store,
+            extraOverrides: [
+              homeControllerProvider.overrideWith(() => _Controller(asked)),
+            ],
+          );
+          final fetch = Completer<Result<FirstFetch, RepositoryFailure>>();
+          await fetchAnother(tester, fetch);
+          store.row = emptySubscription(null);
+          groups.add([spellbox(servers: 3)]);
+          await pumpFrames(tester);
+
+          fetch.complete(
+            Ok(
+              FirstFetchLanded(
+                AddedSubscription(
+                  providerId: summary,
+                  name: 'Added',
+                  serverCount: 3,
+                ),
+              ),
+            ),
+          );
+          await pumpFrames(tester);
+          expect(
+            find.byType(GlitchToast),
+            summary == 2 ? findsNothing : findsOneWidget,
+          );
+        },
+      );
+    }
+  });
+
   testWidgets('the first run says why, updates, and goes on with Next', (
     tester,
   ) async {
@@ -410,6 +651,25 @@ void main() {
       await pasteLink(tester, 'https://spellbox.io/sub/new');
       expect(asked, ['replace 2 https://spellbox.io/sub/new']);
     });
+
+    for (final (address, asks) in [
+      ('http://spellbox.io/sub/new', _t.addConfig.insecureLink),
+      ('https://192.168.1.10/sub/new', _t.addConfig.localLink),
+    ]) {
+      testWidgets('asks about $address first, as the add steps do', (
+        tester,
+      ) async {
+        await pasteLink(tester, address);
+        expect(asked, isEmpty);
+        expect(find.textContaining(asks), findsOneWidget);
+
+        // The stepper opens taking no input.
+        await tester.pump(const Duration(seconds: 2));
+        await tester.tap(find.text(_t.addConfig.submit).last);
+        await pumpFrames(tester);
+        expect(asked, ['replace 2 $address']);
+      });
+    }
 
     testWidgets('hands any other text to the add stepper', (tester) async {
       await pasteLink(tester, 'hello');
