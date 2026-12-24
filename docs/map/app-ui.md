@@ -1695,6 +1695,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   - A live session can be ended from every Home with no server left, with nothing added too: Connect and Play ask
     `watchSessionLive` beside the servers. `EmptySubscriptionLayout.connectStays` keeps the button in a short window,
     the bar keeps Play under 340, and the desktop's List, which has no bar, gets the status with Play over its page.
+  - «Fetching server configs…» is a fetch in `fetchingSubscriptionsProvider` and nothing else. With no reason known, before the first
+    try since the app started or after the person deleted the last server, the page says «No servers» with Update.
   - Paste link replaces the refused link (`pasteSubscriptionLink`). An address the add steps warn of opens the stepper on
     that warning, and Add there replaces it all the same (`AddConfigFlow.replacedProviderId`). Anything but a new
     subscription link opens the add stepper instead: another saved subscription is never written over.

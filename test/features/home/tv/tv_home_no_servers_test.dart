@@ -262,6 +262,23 @@ void main() {
     expect(find.text(_t.common.noInternet), findsOneWidget);
   });
 
+  testWidgets('with no reason known says that there are none, and updates on '
+      'OK', (tester) async {
+    await _pump(tester, noServers: null);
+
+    expect(
+      find.descendant(
+        of: find.byType(TvNoServersBody),
+        matching: find.text(_t.home.empty.title),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(_t.addConfig.fetching), findsNothing);
+    expect(find.text(_t.subscription.triedAt(time: '13:04')), findsOneWidget);
+    await pressKeys(tester, [_select]);
+    expect(_Controller.refreshed, [7]);
+  });
+
   testWidgets('a try keeps the focus on Update, and Delete leaves meanwhile', (
     tester,
   ) async {

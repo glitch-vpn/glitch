@@ -199,6 +199,28 @@ void main() {
         );
       });
 
+      testWidgets('with no reason known says that there are none, and updates '
+          'on a press', (tester) async {
+        final store = await pump(tester, null);
+        final notice = find.byType(NoServersNotice);
+        expect(
+          find.descendant(of: notice, matching: find.text(_t.home.empty.title)),
+          findsOneWidget,
+        );
+        expect(find.text(_t.addConfig.fetching), findsNothing);
+        expect(
+          find.text(_t.subscription.triedAt(time: '13:04')),
+          findsOneWidget,
+        );
+        await tester.tap(update());
+        await pumpFrames(tester);
+        expect(asked, ['update 2']);
+
+        store.fetching = {2};
+        await pumpFrames(tester);
+        expect(find.text(_t.addConfig.fetching), findsOneWidget);
+      });
+
       for (final (left, groups) in [
         ('a subscription with none', [spellbox()]),
         ('nothing', <ProviderWithServers>[]),
