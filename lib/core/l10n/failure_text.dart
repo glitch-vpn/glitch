@@ -210,6 +210,7 @@ extension ConnectFailureText on ConnectFailure {
     ConsentClosedAtOnce() => t.connectFailure.alwaysOnElsewhere,
     ProxyPortInUse(:final port) => t.connectFailure.portInUse(port: port),
     KillSwitchBlocksProxy() => t.proxy.warning.killSwitch,
+    AlwaysOnRequiresTunnel() => t.connectFailure.alwaysOnBlocksProxy,
     SystemProxyRefused() => t.connectFailure.systemProxyRefused,
     NoEngineCarriesGroup(pinnedEngine: final engine?) => t
         .settings
@@ -235,7 +236,6 @@ extension ConnectFailureText on ConnectFailure {
     TunnelSetupFailed() ||
     EngineStartFailed() ||
     CoreRefusedStart() ||
-    AlwaysOnRequiresTunnel() ||
     StartCancelled() ||
     SwitchSessionEnded() ||
     ReplaceRefused() ||

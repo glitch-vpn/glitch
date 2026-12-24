@@ -160,6 +160,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get serverNotSupported => 'Sunucu desteklenmiyor';
 	@override String get serviceNotRunning => 'VPN hizmeti çalışmıyor';
 	@override String get alwaysOnElsewhere => 'Sürekli VPN: başka uygulama';
+	@override String get alwaysOnBlocksProxy => 'Sürekli VPN proxy\'yi engelliyor';
 	@override String get appAlreadyRunning => '${_root.appName} zaten çalışıyor';
 	@override String get invalidRule => 'Kuralda hata';
 }
@@ -2668,6 +2669,7 @@ extension on TranslationsTr {
 			'connectFailure.serverNotSupported' => 'Sunucu desteklenmiyor',
 			'connectFailure.serviceNotRunning' => 'VPN hizmeti çalışmıyor',
 			'connectFailure.alwaysOnElsewhere' => 'Sürekli VPN: başka uygulama',
+			'connectFailure.alwaysOnBlocksProxy' => 'Sürekli VPN proxy\'yi engelliyor',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} zaten çalışıyor',
 			'connectFailure.invalidRule' => 'Kuralda hata',
 			'connectionInfo.title' => 'Bağlantı bilgisi',

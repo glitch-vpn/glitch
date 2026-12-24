@@ -46,6 +46,7 @@
     "serverNotSupported": "Sunucu desteklenmiyor",
     "serviceNotRunning": "VPN hizmeti çalışmıyor",
     "alwaysOnElsewhere": "Sürekli VPN: başka uygulama",
+    "alwaysOnBlocksProxy": "Sürekli VPN proxy'yi engelliyor",
     "appAlreadyRunning": "@:appName zaten çalışıyor",
     "invalidRule": "Kuralda hata"
   },
