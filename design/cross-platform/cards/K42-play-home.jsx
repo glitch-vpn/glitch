@@ -95,7 +95,7 @@ function PlayStatusHead({ layout = 'phone', state = 'disconnected', flag = 'nl',
         ) : (
           <Flag code={flag} width={24} />
         )}
-        <span style={{ ...T.headline, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{balancing ? 'Balancing across 30 servers' : name}</span>
+        <span style={{ ...T.headline, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{balancing === true ? 'Balancing across 30 servers' : balancing || name}</span>
       </div>}
     </div>
   );

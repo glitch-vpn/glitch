@@ -67,7 +67,7 @@ Status: approved 2026-12-01 B-0605
 - A server's row on the phone is the K36 row without the pulse: 56, the flag, the name over the protocol, and the ★ — a ghost of 32 inside a zone of 48; one server's ping lives in the F18 menu of a long press, as in the K11 sheet (LM8; the person, q43: «the ★ only»). The name keeps 214 at 390, 184 at 360 and 124 at 300 (a long name takes an ellipsis).
 - Deep in the list, the head, the search and Auto leave upward, and under the status only the country strip stands, with a fade of 16 under it (LM7): the choice is named in the state block, and the strip says where in the list the person is. Rejected: pinning the head, and the provider's name with it (another 40 above the list, and the provider is already named on the selected row and in the sheet).
 - The open provider's geo files still coming, or not here: K4's note after the traffic, the dates giving way (LM32, LM33, LS15,
-  LS16); narrower, the bar goes, then the traffic (LM34, LM35; K4 «Geo files of the provider», #1012).
+  LS16); narrower, the bar goes, then the traffic (LM34, LM35); in Auto's head and Favourites', led by the provider's name (LM40–LM43, LS20, LS21; K4 «Geo files of the provider», #1012).
 
 ## Desktop Standard, and the tablet
 
