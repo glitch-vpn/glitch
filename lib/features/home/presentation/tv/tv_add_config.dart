@@ -8,12 +8,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/l10n/no_servers_text.dart';
 import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/time/clock.dart';
 import '../../../../core/ui/badges/protocol_line.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
@@ -43,6 +41,7 @@ import '../add_config_panel.dart';
 import '../add_config_stepper.dart';
 import '../add_config_typing.dart';
 import '../link_confirm.dart';
+import '../no_servers_notice.dart';
 import '../server_actions.dart' show deleteProvider;
 import 'tv_subscription_details.dart';
 
@@ -904,8 +903,9 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
   /// is up: their rows stay, and the first run is not ended under them.
   final _updating = <int>{};
 
-  /// What an Update brought: TV84 stands in place of the step until Done.
-  AddedSubscription? _arrived;
+  /// What the Updates brought and nobody has read yet, the earliest first: TV84
+  /// stands over the first in place of the step until Done.
+  final _arrived = <AddedSubscription>[];
 
   /// The subscription whose deletion is asked about over the step, which stays
   /// drawn under the question.
@@ -963,7 +963,7 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
     if (!mounted) return;
     setState(() {
       _updating.remove(providerId);
-      _arrived = added ?? _arrived;
+      if (added != null) _arrived.add(added);
     });
   }
 
@@ -1020,14 +1020,15 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
         ),
       );
     }
-    if (_arrived case final added?) {
-      void done() => setState(() => _arrived = null);
+    if (_arrived.firstOrNull case final added?) {
+      void done() => setState(() => _arrived.remove(added));
       return PopScope<Object?>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) done();
         },
         child: _TvSubscriptionAdded(
+          key: ValueKey(added.providerId),
           backLabel: t.navigation.home,
           added: added,
           onDone: done,
@@ -1125,24 +1126,16 @@ class _TvEmptySubscriptionRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final icons = context.tokens.icons;
-    final subscription = ref.watch(subscriptionsProvider).value?[provider.id];
-    final loading =
-        updating ||
-        ref.watch(fetchingSubscriptionsProvider).contains(provider.id);
-    final noServers = loading ? null : subscription?.noServers;
+    final status = watchEmptySubscription(ref, provider.id);
+    final fetching = updating || (status?.fetching ?? false);
 
     return GlitchSettingsRow(
       icon: icons.vpnLock,
       label: providerDisplayName(t, provider),
       value:
-          noServers == null
+          status == null || fetching || status.loading
               ? t.subscription.updating
-              : noServersWords(
-                t,
-                noServers,
-                subscription: subscription,
-                now: ref.watch(currentMomentProvider),
-              ).title,
+              : status.why(t).title,
       control: _remote.sideways(
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -1153,8 +1146,8 @@ class _TvEmptySubscriptionRow extends ConsumerWidget {
               label: t.serverSelection.update,
               icon: icons.refresh,
               autofocus: takesFocus,
-              loading: loading,
-              onSelect: loading ? null : onUpdate,
+              loading: fetching,
+              onSelect: fetching ? null : onUpdate,
             ),
           ],
         ),
