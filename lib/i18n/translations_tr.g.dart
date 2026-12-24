@@ -353,6 +353,7 @@ class _Translations$configImport$tr extends Translations$configImport$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get fullAccessAmneziaKey => 'Tam erişimli AmneziaVPN anahtarı';
 	@override String unsupportedScheme({required Object scheme}) => '“${scheme}” şeması desteklenmiyor';
 	@override String get notAConfigLink => 'Bu bir yapılandırma bağlantısı değil';
 	@override String get malformedLink => 'Bağlantı okunamadı';
@@ -2846,6 +2847,7 @@ extension on TranslationsTr {
 			'editConfig.discard.title' => 'Değişiklikler silinsin mi?',
 			'editConfig.discard.body' => 'Sunucu mevcut yapılandırmasını korur.',
 			'editConfig.discard.verb' => 'Sil',
+			'configImport.fullAccessAmneziaKey' => 'Tam erişimli AmneziaVPN anahtarı',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => '“${scheme}” şeması desteklenmiyor',
 			'configImport.notAConfigLink' => 'Bu bir yapılandırma bağlantısı değil',
 			'configImport.malformedLink' => 'Bağlantı okunamadı',
@@ -3174,9 +3176,9 @@ extension on TranslationsTr {
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableIpv6.description' => 'IPv6 sızıntılarını önler',
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
-			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
 			'settings.tlsFingerprint.title' => 'TLS parmak izi',
 			'settings.tlsFingerprint.description' => 'Sunucunun parmak izini değiştirir',
 			'settings.tlsFingerprint.fromServer' => 'Sunucudan',
