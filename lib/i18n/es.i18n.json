@@ -46,6 +46,7 @@
     "serverNotSupported": "Servidor no compatible",
     "serviceNotRunning": "Servicio VPN no iniciado",
     "alwaysOnElsewhere": "VPN permanente: otra app",
+    "alwaysOnBlocksProxy": "La VPN permanente bloquea el proxy",
     "appAlreadyRunning": "@:appName ya está en ejecución",
     "invalidRule": "Regla no válida"
   },

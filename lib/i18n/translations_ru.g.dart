@@ -160,6 +160,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get serverNotSupported => 'Сервер не поддерживается';
 	@override String get serviceNotRunning => 'Служба VPN не запущена';
 	@override String get alwaysOnElsewhere => 'Постоянная VPN: другое приложение';
+	@override String get alwaysOnBlocksProxy => 'Постоянная VPN блокирует прокси';
 	@override String get appAlreadyRunning => '${_root.appName} уже запущен';
 	@override String get invalidRule => 'Ошибка в правиле';
 }
@@ -2749,6 +2750,7 @@ extension on TranslationsRu {
 			'connectFailure.serverNotSupported' => 'Сервер не поддерживается',
 			'connectFailure.serviceNotRunning' => 'Служба VPN не запущена',
 			'connectFailure.alwaysOnElsewhere' => 'Постоянная VPN: другое приложение',
+			'connectFailure.alwaysOnBlocksProxy' => 'Постоянная VPN блокирует прокси',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} уже запущен',
 			'connectFailure.invalidRule' => 'Ошибка в правиле',
 			'connectionInfo.title' => 'Сведения о подключении',
@@ -3220,9 +3222,9 @@ extension on TranslationsRu {
 			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
-			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
 			'settings.tlsFingerprint.fromServer' => 'От сервера',
 			'settings.pingAddress.title' => 'Адрес для пинга',
 			'settings.pingAddress.description' => 'Также проверяет соединение',

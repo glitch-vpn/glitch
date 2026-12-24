@@ -160,6 +160,7 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String get serverNotSupported => 'Server nicht unterstützt';
 	@override String get serviceNotRunning => 'VPN-Dienst läuft nicht';
 	@override String get alwaysOnElsewhere => 'Dauerhaftes VPN: andere App';
+	@override String get alwaysOnBlocksProxy => 'Das dauerhafte VPN blockiert den Proxy';
 	@override String get appAlreadyRunning => '${_root.appName} läuft bereits';
 	@override String get invalidRule => 'Ungültige Regel';
 }
@@ -2686,6 +2687,7 @@ extension on TranslationsDe {
 			'connectFailure.serverNotSupported' => 'Server nicht unterstützt',
 			'connectFailure.serviceNotRunning' => 'VPN-Dienst läuft nicht',
 			'connectFailure.alwaysOnElsewhere' => 'Dauerhaftes VPN: andere App',
+			'connectFailure.alwaysOnBlocksProxy' => 'Das dauerhafte VPN blockiert den Proxy',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} läuft bereits',
 			'connectFailure.invalidRule' => 'Ungültige Regel',
 			'connectionInfo.title' => 'Verbindungsinfo',
@@ -3157,9 +3159,9 @@ extension on TranslationsDe {
 			'settings.disableUdp.title' => 'UDP deaktivieren',
 			'settings.disableUdp.warning' => 'QUIC, DoH und WebRTC funktionieren nicht mehr',
 			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
-			'settings.tlsFingerprint.description' => 'Ersetzt den Fingerabdruck des Servers',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tlsFingerprint.description' => 'Ersetzt den Fingerabdruck des Servers',
 			'settings.tlsFingerprint.fromServer' => 'Vom Server',
 			'settings.pingAddress.title' => 'Ping-Adresse',
 			'settings.pingAddress.description' => 'Auch für die Verbindungsprüfung',

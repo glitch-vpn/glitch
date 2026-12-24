@@ -46,6 +46,7 @@
     "serverNotSupported": "不支持此服务器",
     "serviceNotRunning": "VPN 服务未运行",
     "alwaysOnElsewhere": "始终开启的 VPN：其他应用",
+    "alwaysOnBlocksProxy": "始终开启的 VPN 会阻止代理",
     "appAlreadyRunning": "@:appName 已在运行",
     "invalidRule": "规则无效"
   },

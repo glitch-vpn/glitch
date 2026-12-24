@@ -243,6 +243,9 @@ class Translations$connectFailure$en {
 	/// en: 'Always-on VPN: another app'
 	String get alwaysOnElsewhere => 'Always-on VPN: another app';
 
+	/// en: 'Always-on VPN blocks the proxy'
+	String get alwaysOnBlocksProxy => 'Always-on VPN blocks the proxy';
+
 	/// en: 'Glitch is already running'
 	String get appAlreadyRunning => '${_root.appName} is already running';
 
@@ -4530,6 +4533,7 @@ extension on Translations {
 			'connectFailure.serverNotSupported' => 'Server not supported',
 			'connectFailure.serviceNotRunning' => 'VPN service not running',
 			'connectFailure.alwaysOnElsewhere' => 'Always-on VPN: another app',
+			'connectFailure.alwaysOnBlocksProxy' => 'Always-on VPN blocks the proxy',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} is already running',
 			'connectFailure.invalidRule' => 'Invalid rule',
 			'connectionInfo.title' => 'Connection info',
@@ -5001,9 +5005,9 @@ extension on Translations {
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',
-			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',
 			_ => null,
 		} ?? switch (path) {
+			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',
 			'settings.tlsFingerprint.fromServer' => 'From the server',
 			'settings.pingAddress.title' => 'Ping address',
 			'settings.pingAddress.description' => 'Also used to check the connection',

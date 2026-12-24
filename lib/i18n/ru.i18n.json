@@ -46,6 +46,7 @@
     "serverNotSupported": "Сервер не поддерживается",
     "serviceNotRunning": "Служба VPN не запущена",
     "alwaysOnElsewhere": "Постоянная VPN: другое приложение",
+    "alwaysOnBlocksProxy": "Постоянная VPN блокирует прокси",
     "appAlreadyRunning": "@:appName уже запущен",
     "invalidRule": "Ошибка в правиле"
   },
