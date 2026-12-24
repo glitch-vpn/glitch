@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../core/ui/play_button.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/connect_cause.dart';
 import '../../../data/live_session.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
@@ -30,7 +31,10 @@ class HomePlayButton extends ConsumerWidget {
     return PlayButton(
       phase: ref.watch(connectControlPhaseProvider),
       reconnecting: ref.watch(linkLostProvider),
-      still: ref.watch(reduceMotionProvider),
+      // With no network nothing is being tried.
+      still:
+          ref.watch(reduceMotionProvider) ||
+          ref.watch(connectCauseProvider) is NoNetwork,
       onPressed: idle ? null : () => unawaited(_press(context, ref)),
     );
   }

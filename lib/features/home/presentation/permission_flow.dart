@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/connect_cause.dart';
 import '../../../core/format/units.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
@@ -175,7 +176,9 @@ Future<Result<void, ConnectFailure>?> connectThroughDisclosure(
     (home, {required consentGranted}) => home.connect(),
   );
   if (result case Err(failure: ConsentClosedAtOnce()) when context.mounted) {
-    showAlwaysOnElsewhere(context);
+    if (ref.read(standingConnectFailureProvider) == null) {
+      showAlwaysOnElsewhere(context);
+    }
     return null;
   }
   return result;

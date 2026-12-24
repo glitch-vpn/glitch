@@ -13,6 +13,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/net/device_network.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
@@ -69,7 +70,9 @@ List<Override> homeOverrides({
 
   /// What rules wait for a geo file: none, where left out.
   Override? geoFileWaits,
+  DeviceNetwork network = const UnknownDeviceNetwork(),
 }) => [
+  deviceNetworkProvider.overrideWithValue(network),
   appDatabaseProvider.overrideWithValue(db ?? inMemoryStore()),
   vpnServiceProvider.overrideWithValue(vpn),
   // The live mascot is held at one seed's frame, so a picture of Home is the

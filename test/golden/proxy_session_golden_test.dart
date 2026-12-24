@@ -5,11 +5,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
-import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/core/l10n/failure_text.dart';
+import 'package:glitch/data/connect_cause.dart';
+import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
@@ -158,13 +161,12 @@ void main() {
     }
   }
 
-  Future<void> showRefusal(WidgetTester tester, String message) async {
-    GlitchToastMessenger.maybeOf(tester.element(find.byType(HomeShell)))!.show(
-      type: GlitchToastType.error,
-      message: message,
-      duration: const Duration(minutes: 10),
-    );
+  Future<void> showCause(WidgetTester tester, ConnectFailure failure) async {
+    ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    ).read(standingConnectFailureProvider.notifier).tell(failure);
     await tester.pump();
+    expect(find.text(failure.localized(words)), findsOneWidget);
   }
 
   Future<void> openAccess(WidgetTester tester, {bool copied = false}) async {
@@ -270,11 +272,7 @@ void main() {
         variant: variant.value,
         phase: ConnectionPhase.error,
       );
-      await showRefusal(tester, words.connectFailure.portInUse(port: 10808));
-      expect(
-        find.text(words.connectFailure.portInUse(port: 10808)),
-        findsOneWidget,
-      );
+      await showCause(tester, const ProxyPortInUse(10808));
       await capture(tester, 'proxy_session_ss40_${variant.key}');
     }, variant: _windows);
 
@@ -284,10 +282,10 @@ void main() {
         tester,
         mode: ShellMode.desktopSimple,
         variant: variant.value,
+        phase: ConnectionPhase.error,
         killSwitch: true,
       );
-      await showRefusal(tester, words.connectFailure.killSwitchBlocksProxy);
-      expect(find.text(words.proxy.notRunning), findsOneWidget);
+      await showCause(tester, const KillSwitchBlocksProxy());
       expect(find.text(words.home.killSwitchHolds), findsOneWidget);
       await capture(tester, 'proxy_session_ss41_${variant.key}');
     }, variant: _windows);
@@ -298,10 +296,10 @@ void main() {
         tester,
         mode: ShellMode.desktopSimple,
         variant: variant.value,
+        phase: ConnectionPhase.error,
         connectionMode: ConnectionMode.systemProxy,
       );
-      await showRefusal(tester, words.connectFailure.systemProxyRefused);
-      expect(find.text(words.proxy.systemNotRunning), findsOneWidget);
+      await showCause(tester, const SystemProxyRefused());
       await capture(tester, 'proxy_session_ss42_${variant.key}');
     }, variant: _windows);
 
@@ -349,7 +347,7 @@ void main() {
         variant: variant.value,
         phase: ConnectionPhase.error,
       );
-      await showRefusal(tester, words.connectFailure.portInUse(port: 10808));
+      await showCause(tester, const ProxyPortInUse(10808));
       await capture(tester, 'proxy_session_sm56_${variant.key}');
     });
 

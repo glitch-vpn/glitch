@@ -80,12 +80,14 @@ ProxyStatusLine proxyStatusLine({
   required int? port,
   bool collecting = false,
   bool reconnecting = false,
+  bool waitingForNetwork = false,
 }) {
   final status = connectionStatusWord(
     translations,
     phase,
     collecting: collecting,
     reconnecting: reconnecting,
+    waitingForNetwork: waitingForNetwork,
   );
   if (mode == ConnectionMode.vpn) return ProxyStatusLine(status: status);
 

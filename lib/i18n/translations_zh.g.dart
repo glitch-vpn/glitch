@@ -148,32 +148,19 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => '没有可连接的服务器';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => '没有单个引擎能同时支持 ${protocols}。此版本仅包含 ${engines}';
 	@override String get permissionDenied => 'VPN 权限被拒绝';
-	@override String get tunnelSetupFailed => '无法创建隧道接口';
-	@override String get routeTargetsNotSupported => '不支持指向单个服务器的规则';
-	@override String engineStartFailed({required Object engine}) => '${engine} 引擎未能启动';
-	@override String get coreUnavailable => '无法加载 VPN 内核';
-	@override String get configsUnreadable => '无法读取已保存的服务器，未启动连接';
 	@override String get selectionNotSaved => '无法保存所选项，下次启动时将丢失';
-	@override String get invalidOptions => '引擎拒绝了连接选项';
-	@override String get invalidConfig => '服务器配置对该引擎无效';
 	@override String get coreConflict => '另一个 VPN 正在运行';
-	@override String get adapterHeld => '已安装的 ${_root.appName} 服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接';
-	@override String get administratorRightsNeeded => '连接需要管理员权限，请重新连接并允许';
-	@override String get tunnelNotPrepared => '隧道尚未准备好';
 	@override String get tunnelLost => 'VPN 已被系统断开';
 	@override String get other => 'VPN 启动失败';
 	@override String couldNotSwitch({required Object server}) => '无法切换。仍连接 ${server}。';
 	@override String get switchUnconfirmed => '无法确认是否已切换服务器';
 	@override String portInUse({required Object port}) => '端口 ${port} 已被占用';
-	@override String get killSwitchBlocksProxy => '开启断网保护时代理无法使用。请关闭它以使用代理模式';
-	@override String get systemProxyRefused => 'Windows 拒绝了系统代理。请改选“代理”';
+	@override String get systemProxyRefused => 'Windows 拒绝了系统代理';
 	@override String get serverNotSupported => '不支持此服务器';
 	@override String get serviceNotRunning => 'VPN 服务未运行';
 	@override String get alwaysOnElsewhere => '始终开启的 VPN：其他应用';
 	@override String get appAlreadyRunning => '${_root.appName} 已在运行';
-	@override String get notEnoughStorage => '存储空间不足';
 	@override String get invalidRule => '规则无效';
 }
 
@@ -1130,7 +1117,7 @@ class _Translations$home$action$zh extends Translations$home$action$en {
 	@override String get changeServer => '更换服务器';
 	@override String get changePort => '更换端口';
 	@override String get vpnMode => 'VPN 模式';
-	@override String get restart => '重新启动';
+	@override String get proxyMode => '代理模式';
 	@override String get connect => '连接';
 }
 
@@ -2668,32 +2655,19 @@ extension on TranslationsZh {
 			'connect.disconnect' => '断开',
 			'connect.error' => '重试',
 			'connectFailure.nothingSelected' => '没有可连接的服务器',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => '没有单个引擎能同时支持 ${protocols}。此版本仅包含 ${engines}',
 			'connectFailure.permissionDenied' => 'VPN 权限被拒绝',
-			'connectFailure.tunnelSetupFailed' => '无法创建隧道接口',
-			'connectFailure.routeTargetsNotSupported' => '不支持指向单个服务器的规则',
-			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} 引擎未能启动',
-			'connectFailure.coreUnavailable' => '无法加载 VPN 内核',
-			'connectFailure.configsUnreadable' => '无法读取已保存的服务器，未启动连接',
 			'connectFailure.selectionNotSaved' => '无法保存所选项，下次启动时将丢失',
-			'connectFailure.invalidOptions' => '引擎拒绝了连接选项',
-			'connectFailure.invalidConfig' => '服务器配置对该引擎无效',
 			'connectFailure.coreConflict' => '另一个 VPN 正在运行',
-			'connectFailure.adapterHeld' => '已安装的 ${_root.appName} 服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接',
-			'connectFailure.administratorRightsNeeded' => '连接需要管理员权限，请重新连接并允许',
-			'connectFailure.tunnelNotPrepared' => '隧道尚未准备好',
 			'connectFailure.tunnelLost' => 'VPN 已被系统断开',
 			'connectFailure.other' => 'VPN 启动失败',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => '无法切换。仍连接 ${server}。',
 			'connectFailure.switchUnconfirmed' => '无法确认是否已切换服务器',
 			'connectFailure.portInUse' => ({required Object port}) => '端口 ${port} 已被占用',
-			'connectFailure.killSwitchBlocksProxy' => '开启断网保护时代理无法使用。请关闭它以使用代理模式',
-			'connectFailure.systemProxyRefused' => 'Windows 拒绝了系统代理。请改选“代理”',
+			'connectFailure.systemProxyRefused' => 'Windows 拒绝了系统代理',
 			'connectFailure.serverNotSupported' => '不支持此服务器',
 			'connectFailure.serviceNotRunning' => 'VPN 服务未运行',
 			'connectFailure.alwaysOnElsewhere' => '始终开启的 VPN：其他应用',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} 已在运行',
-			'connectFailure.notEnoughStorage' => '存储空间不足',
 			'connectFailure.invalidRule' => '规则无效',
 			'connectionInfo.title' => '连接信息',
 			'connectionInfo.provider' => '提供商',
@@ -2785,7 +2759,7 @@ extension on TranslationsZh {
 			'home.action.changeServer' => '更换服务器',
 			'home.action.changePort' => '更换端口',
 			'home.action.vpnMode' => 'VPN 模式',
-			'home.action.restart' => '重新启动',
+			'home.action.proxyMode' => '代理模式',
 			'home.action.connect' => '连接',
 			'addConfig.title' => '添加配置',
 			'addConfig.titleShort' => '添加配置',
@@ -3152,8 +3126,6 @@ extension on TranslationsZh {
 			'settings.routing.wizard.movesHere.block' => '将从“拦截”移入',
 			'settings.routing.form.type' => '类型',
 			'settings.routing.form.value' => '值',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.action' => '操作',
 			'settings.routing.form.editTitle' => '编辑规则',
 			'settings.routing.selected' => ({required Object count}) => '已选 ${count} 项',
@@ -3167,6 +3139,8 @@ extension on TranslationsZh {
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 无法使用',
 			'settings.tlsFingerprint.title' => 'TLS 指纹',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.description' => '替换服务器的指纹',
 			'settings.tlsFingerprint.fromServer' => '来自服务器',
 			'settings.pingAddress.title' => '延迟测试地址',

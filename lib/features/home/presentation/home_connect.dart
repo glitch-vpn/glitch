@@ -10,6 +10,7 @@ import '../../../app/connect_look_provider.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connect_looks/mascot_look.dart';
+import '../../../data/connect_cause.dart';
 import '../../../data/live_session.dart';
 import '../application/link_lost.dart';
 
@@ -49,7 +50,10 @@ class HomeConnect extends ConsumerWidget {
     look: ref.watch(connectLookProvider),
     dimmed: dimmed,
     animate: animate,
-    still: ref.watch(reduceMotionProvider),
+    // With no network nothing is being tried.
+    still:
+        ref.watch(reduceMotionProvider) ||
+        ref.watch(connectCauseProvider) is NoNetwork,
     seed: ref.watch(connectSeedProvider),
     slotWidth: slotWidth,
     remoteFocus: remoteFocus,

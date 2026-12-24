@@ -8,8 +8,9 @@ import 'dart:ui' show AppExitResponse;
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../core/l10n/failure_text.dart';
+import '../data/connect_cause.dart';
 import '../core/l10n/proxy_session.dart';
-import '../core/result.dart';
 import '../core/utils/untrusted_input.dart';
 import '../data/data_providers.dart';
 import '../data/db/tables.dart';
@@ -68,6 +69,9 @@ typedef TrayMenu =
       String showWindow,
       String quit,
       String? serverLine,
+
+      /// Why there is no VPN, under the status.
+      String? cause,
     });
 
 /// What the Shell's `szTip` holds before its closing NUL, in UTF-16 units.
@@ -79,8 +83,7 @@ const maximumTrayTooltip = 127;
 TrayMenu trayMenu(
   TrayConnection connection,
   Translations translations, {
-  bool failed = false,
-  bool tunnelLost = false,
+  ConnectCause? cause,
   bool holdsTraffic = false,
   ConnectionMode mode = ConnectionMode.vpn,
   int? proxyPort,
@@ -92,10 +95,7 @@ TrayMenu trayMenu(
       (poolSize != null
           ? translations.connectionInfo.live.balancing(n: poolSize)
           : translations.serverSelection.auto.title);
-  final phase =
-      failed && connection.phase == ConnectionPhase.disconnected
-          ? ConnectionPhase.error
-          : connection.phase;
+  final phase = connection.phase;
   final isProxy = mode != ConnectionMode.vpn;
   final running =
       isProxy
@@ -107,6 +107,12 @@ TrayMenu trayMenu(
           )
           : words.status.connected(server: server);
   final (icon, status, disconnects, enabled) = switch (phase) {
+    ConnectionPhase.connected when cause is NoNetwork => (
+      WindowsTrayIcon.connecting,
+      translations.home.status.waitingForNetwork,
+      true,
+      true,
+    ),
     ConnectionPhase.connected ||
     ConnectionPhase.connecting when connection.reconnecting => (
       WindowsTrayIcon.connecting,
@@ -140,7 +146,7 @@ TrayMenu trayMenu(
     ),
     ConnectionPhase.error => (
       WindowsTrayIcon.error,
-      tunnelLost ? translations.connectFailure.tunnelLost : words.status.failed,
+      words.status.failed,
       false,
       connection.hasServers,
     ),
@@ -154,14 +160,17 @@ TrayMenu trayMenu(
   final killSwitchLine =
       holdsTraffic ? translations.home.killSwitchHolds : null;
   final serverLine = isProxy && status == running ? server : null;
+  final causeLine = cause?.localized(translations);
   final tooltip = words.tooltip(status: status);
   return (
     icon: icon,
     status: status,
     killSwitchHolds: killSwitchLine,
     serverLine: serverLine,
+    cause: causeLine,
     tooltip: [
       tooltip,
+      if (causeLine != null) causeLine,
       if (serverLine != null)
         clippedToLength(
           serverLine,
@@ -289,7 +298,6 @@ class _WindowsTray {
   StreamSubscription<AppLocale>? _language;
   TrayMenu? _lastMenu;
   bool _hasIcon = false;
-  bool _failed = false;
 
   late final _notice = FirstTrayCloseNotice(
     wasNotified:
@@ -309,6 +317,7 @@ class _WindowsTray {
   );
 
   var _windowsWasPointed = false;
+  var _proxyWasLost = false;
 
   /// With [connects] a press on the notice connects instead of opening the
   /// window.
@@ -376,6 +385,12 @@ class _WindowsTray {
     );
   }
 
+  /// Once the phase has told whether a System proxy session went with it, which
+  /// has a notice of its own.
+  void _noticeUnseenFailure(FailedConnect cause) => scheduleMicrotask(() {
+    if (_ref.mounted && !_proxyWasLost) _noticeUnseenEnd(cause.localized(t));
+  });
+
   /// A System proxy session that ends unasked sends every program direct at
   /// once.
   void _noticeProxyLost(ConnectionPhase phase) {
@@ -389,6 +404,7 @@ class _WindowsTray {
             _ref.read(vpnServiceProvider).systemProxyEndAsked;
         final lost = _windowsWasPointed && !wasAsked;
         _windowsWasPointed = false;
+        _proxyWasLost = lost;
         if (lost) _noticeUnseenEnd(t.proxy.systemNotRunning);
       case ConnectionPhase.connecting ||
           ConnectionPhase.disconnecting ||
@@ -460,13 +476,7 @@ class _WindowsTray {
     await _reportErrors(() async {
       await windowsTrayChannel.invokeMethod<void>('listenForWindowClose');
       _language = LocaleSettings.getLocaleStream().listen((_) => _refresh());
-      _ref.listen(trayConnectionProvider, (previous, next) {
-        if (previous?.phase != next.phase &&
-            next.phase != ConnectionPhase.disconnected) {
-          _failed = false;
-        }
-        _refresh();
-      });
+      _ref.listen(trayConnectionProvider, (_, _) => _refresh());
       _ref.listen(
         connectionPhaseProvider,
         (_, phase) => _noticeProxyLost(phase),
@@ -475,8 +485,8 @@ class _WindowsTray {
         if (proxy?.mode == ConnectionMode.proxy) _windowsWasPointed = false;
         _refresh();
       });
-      _ref.listen(tunnelLostProvider, (_, lost) {
-        if (lost) _noticeUnseenEnd(t.connectFailure.tunnelLost);
+      _ref.listen(connectCauseProvider, (_, cause) {
+        if (cause is FailedConnect) _noticeUnseenFailure(cause);
         _refresh();
       });
       _ref.listen(windowsKillSwitchHoldsProvider, (_, _) => _refresh());
@@ -510,8 +520,7 @@ class _WindowsTray {
     final menu = trayMenu(
       _ref.read(trayConnectionProvider),
       t,
-      failed: _failed,
-      tunnelLost: _ref.read(tunnelLostProvider),
+      cause: _ref.read(connectCauseProvider),
       holdsTraffic: _ref.read(windowsKillSwitchHoldsProvider),
       mode: _ref.read(statusModeProvider),
       proxyPort: _ref.read(runningProxyProvider)?.port,
@@ -530,6 +539,7 @@ class _WindowsTray {
           'showWindow': menu.showWindow,
           'quit': menu.quit,
           'serverLine': menu.serverLine,
+          'cause': menu.cause,
         }) ??
         false;
   }
@@ -548,11 +558,7 @@ class _WindowsTray {
             connection.phase != ConnectionPhase.error)) {
       return;
     }
-    final result = await _ref.read(homeControllerProvider.notifier).connect();
-    if (result case Err()) {
-      _failed = true;
-      _refresh();
-    }
+    await _ref.read(homeControllerProvider.notifier).connect();
   }
 
   Future<void> _disconnect() async {
