@@ -265,9 +265,17 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   opens the database twice, since a write that waits for its other connection blocks the thread that would let go,
   the service's with it.
   Always-on and a sticky restart connect. Boot and a replaced package connect when Connect on launch is on.
-  A restart follows a process that died with a session up, a tunnel or a proxy, about a second later. The plugin asks for none after a session
-  was ended by hand, wherever in the stop the process died, nor a second one unless the first stayed connected for
-  60 s. It never takes the VPN from another app: with any VPN network up `connect()` throws `ANOTHER_VPN_ACTIVE`.
+  Android normally restarts the service about a second after its process dies with a tunnel or proxy up. On Android
+  13 and earlier a background process started first for the tile can cost the service its restart (`Stopping service
+  due to app idle`). Android 8 to 10 have no fallback. From Android 11 the plugin asks again only in the next process,
+  within a minute, with exit history confirming the session owner's death in this boot. Opening the app then can
+  recover the session even with Connect on launch off. Disconnect, force stop, update and reboot end that request.
+  A restart Android itself delivers later than that minute opens nothing either; below Android 11 only a reboot tells it is late.
+  No process means no recovery or redraw. With Autostart off, MIUI can block the process entirely. Android 12 and
+  later can refuse a background start, particularly for a proxy without VPN consent. A refusal before the handler
+  runs leaves no automatic-start record. Open the app to check the connection and reconnect if needed.
+  A restarted session must stay connected for 60 s before another restart is allowed.
+  It never takes the VPN from another app: with any VPN network up `connect()` throws `ANOTHER_VPN_ACTIVE`.
   None of them connects with no saved server, over a tunnel
   already up, or — for boot, update and Connect on launch — after the user disconnected in this process
   (`disconnectedByHand`, process memory in `packages/hand_disconnect`; a new activity in the same process
