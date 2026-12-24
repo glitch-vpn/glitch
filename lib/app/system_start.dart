@@ -226,7 +226,9 @@ AutomaticStartTrigger triggerFor(VpnSystemStart start) => switch (start) {
 };
 
 /// [connectionMode] is the mode the start was decided on. One decided for a
-/// proxy asked nothing about the VPN consent, so it never starts a VPN.
+/// proxy asked nothing about the VPN consent, so it never starts a VPN. The tile
+/// or the shortcut with the app open is a press like Connect; with it closed the
+/// container goes with the start, and nothing would be left to fetch files.
 Future<Result<void, ConnectFailure>> automaticConnect(
   ProviderContainer container,
   AutomaticConnect? connect, {
@@ -245,6 +247,9 @@ Future<Result<void, ConnectFailure>> automaticConnect(
             connectionMode == ConnectionMode.vpn
                 ? null
                 : const StartCancelled(),
+        pressed:
+            systemStart == VpnSystemStart.quickAction &&
+            isUiContainer(container),
       );
 }
 

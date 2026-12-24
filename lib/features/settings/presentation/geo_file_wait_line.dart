@@ -145,7 +145,7 @@ class GeoFileRefresh extends ConsumerWidget {
       unawaited(
         ref
             .read(geoGroupFetcherProvider)
-            .refreshRead(waits.addressesOf({...ruleIds})),
+            .refreshAwaited(waits.addressesOf({...ruleIds})),
       );
     },
   );

@@ -96,7 +96,8 @@ there yet. It comes in a second, in half a minute, or not at all.
   at once.
 - Another change beside it is not left unsaid. A rule without its file stops neither a Connect nor a Reconnect, whatever it does with its
   sites (the person, 2026-12-24): the session runs without it, and «Applies on next connection» comes as usual.
-- Until the file is there a blocked site is not blocked, and the row says so; under Only selected K4's warning tells of sites that go direct.
+- Connect asks for the file again once the VPN is up, also where it failed a moment before: with the Kill switch on it can come only
+  then. Until it is there a blocked site is not blocked, and the row says so; under Only selected K4's warning tells of sites that go direct.
 - Not there and nothing bringing it — after a restart, or with background downloads held: «Not downloaded yet» in muted, K17's word,
   with the same Refresh. «Geo file missing» stays for a file that is there and has no such country, or no
   such list for Ads and trackers, whose switch stays on.

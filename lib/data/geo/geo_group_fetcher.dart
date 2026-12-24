@@ -124,13 +124,23 @@ class GeoGroupFetcher {
     ),
   );
 
-  /// Fetches the files of [urls] again at once, whatever their last download
-  /// gave: the person asked. An address no rule reads is left alone.
-  Future<void> refreshRead(Set<String> urls) async {
+  /// Fetches the files of [urls] that rules wait for at once, whatever their
+  /// last download gave: the person asked. Each is judged when its turn comes: one
+  /// that another download has brought by then is left alone, and so is every one
+  /// once [stillWanted] says no.
+  Future<void> refreshAwaited(
+    Set<String> urls, {
+    bool Function()? stillWanted,
+  }) async {
     try {
       await _whileExpected(
         urls.toList(),
-        (url) => _downloadIfRead(url, background: false),
+        (url) => _downloadIfRead(
+          url,
+          background: false,
+          onlyAwaited: true,
+          stillWanted: stillWanted,
+        ),
       );
     } on Object {
       // What the row says of the file is the answer.
@@ -262,17 +272,21 @@ class GeoGroupFetcher {
     required bool background,
     bool Function(RuleGroup group)? naming,
     bool Function(String url) Function(RuleGroupWithRules entry)? allowed,
+    bool onlyAwaited = false,
+    bool Function()? stillWanted,
   }) => _downloadWhenFree(url, () async {
     if (background && !await _backgroundTryAllowed(url)) return null;
+    final groups = await _rules.loadGroups();
     final current =
-        _watchedAddressesOf(
-          await _rules.loadGroups(),
-          naming: naming,
-          allowed: allowed,
-        )[url];
+        _watchedAddressesOf(groups, naming: naming, allowed: allowed)[url];
     if (current == null || !current.download || !_windowsAllowsTraffic) {
       return null;
     }
+    if (onlyAwaited &&
+        GeoFileWaits.read(groups, _pipeline.downloads).file(url) == null) {
+      return null;
+    }
+    if (stillWanted != null && !stillWanted()) return null;
     return (kind: current.kind, owner: current.owner);
   });
 
@@ -538,8 +552,8 @@ class GeoGroupFetcher {
 
   /// Never fetched, not checked within [geoRecheckInterval], or held without a
   /// category of [tags] it lists. The last is a download that failed after a
-  /// rule was added: a connect is refused until it lands, so it does not wait
-  /// out the interval of the file already held.
+  /// rule was added: sessions run without that rule until it lands, so it does
+  /// not wait out the interval of the file already held.
   Future<bool> _due(String url, GeoTagKind kind, Set<String> tags) async {
     final source = await _pipeline.heldSource(url);
     final fetchedAt = source?.fetchedAt;
