@@ -13,6 +13,7 @@ import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/empty_subscription_home.dart';
+import '../support/first_run_host.dart';
 import '../support/golden_frames.dart';
 import '../support/no_servers_store.dart';
 import '../support/play_home_harness.dart' show playTabletPortrait;
@@ -241,7 +242,29 @@ void main() {
       variant: variant,
     );
   });
+
+  // Design golden: OM26 goldens/no_servers_home_om26
+  _firstRun('om26', 'the first run', ShellMode.mobile, offline);
+
+  // Design golden: OS4 goldens/no_servers_home_os4
+  _firstRun(
+    'os4',
+    'the first run on the desktop',
+    ShellMode.desktopSimple,
+    unreachable,
+  );
 }
+
+void _firstRun(String name, String label, ShellMode mode, NoServers reason) =>
+    _frame(name, label, (tester, variant) async {
+      await pumpFirstRun(
+        tester,
+        mode: mode,
+        variant: variant,
+        groups: [spellbox()],
+        subscriptions: {2: emptySubscription(reason)},
+      );
+    });
 
 void _largeText(WidgetTester tester) {
   tester.platformDispatcher.textScaleFactorTestValue = 2;
