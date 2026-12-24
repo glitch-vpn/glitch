@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/sources/rule_values.dart';
@@ -13,10 +14,12 @@ import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RuleSupportState;
 import 'package:glitch/features/settings/application/rule_support.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
+import 'package:glitch/features/settings/presentation/add_rule_wizard.dart';
 import 'package:glitch/features/settings/presentation/standard_routing_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
 
 void main() {
@@ -81,6 +84,40 @@ void main() {
     await pumpFrames(tester);
 
     expect(opened, 1);
+  });
+
+  testWidgets('a country in the other list says that it moves', (tester) async {
+    final host = await pumpPanelHost(tester, mode: ShellMode.mobile);
+    unawaited(
+      showAddRuleWizard(
+        host.context,
+        host.ref,
+        projection: StandardProjection.read(
+          mode: CatchAll.proxyAll,
+          appKind: RuleKind.app,
+          groups: [
+            ruleGroupWithRules(
+              rules: [
+                routingRule(1, RuleKind.geoip, 'cn', RuleOutcome.reject),
+                routingRule(2, RuleKind.geosite, 'cn', RuleOutcome.reject),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.entryKind.country).last);
+    await pumpFrames(tester);
+
+    expect(find.text(labels.wizard.movesHere.block), findsOneWidget);
+
+    await tester.tap(find.text('China'));
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.list.block).last);
+    await pumpFrames(tester);
+
+    expect(find.text(labels.wizard.movesHere.block), findsNothing);
   });
 
   testWidgets('an opened provider group lists ten rules and counts the rest', (

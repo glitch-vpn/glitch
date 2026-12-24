@@ -24,6 +24,7 @@ class StandardChoiceRow extends StatelessWidget {
     this.lead,
     this.hint,
     this.description,
+    this.warning,
     this.address = false,
     this.enabled = true,
     this.checkbox = false,
@@ -56,6 +57,10 @@ class StandardChoiceRow extends StatelessWidget {
   /// cut; it makes the row the tall one, 56 on the phone and 48 on the desktop.
   final String? description;
 
+  /// A one-line body-s `warning-fg` line under the label, which makes the row
+  /// the tall one.
+  final String? warning;
+
   /// The [description] is an address: `code-s`, wrapping at its tokens' reach
   /// and never cut.
   final bool address;
@@ -72,6 +77,7 @@ class StandardChoiceRow extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
+    final hasSecondLine = description != null || warning != null;
     final titleSize = tokens.typography.rowTitle.fontSize!;
     final leadSize =
         24 *
@@ -99,13 +105,12 @@ class StandardChoiceRow extends StatelessWidget {
             ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight:
-                description == null ? metrics.listRow : metrics.listRowTall,
+            minHeight: hasSecondLine ? metrics.listRowTall : metrics.listRow,
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: metrics.spacingSm,
-              vertical: description == null ? 0 : metrics.spacingXs,
+              vertical: hasSecondLine ? metrics.spacingXs : 0,
             ),
             child: Row(
               spacing: metrics.spacingSm,
@@ -147,6 +152,15 @@ class StandardChoiceRow extends StatelessWidget {
                                     ? tokens.typography.codeS
                                     : tokens.typography.bodyS)
                                 .copyWith(color: colors.mutedFg),
+                          ),
+                        if (warning case final warning?)
+                          Text(
+                            warning,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tokens.typography.bodyS.copyWith(
+                              color: colors.warningFg,
+                            ),
                           ),
                       ],
                     ),

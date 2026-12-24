@@ -17,6 +17,15 @@ import '../../../i18n/translations.g.dart';
 /// What an [AppChoiceRow] writes under the app's name.
 enum AppRowDetail { value, path, none }
 
+/// What a row says of a value that [list] holds and an addition moves, null
+/// when none does.
+String? movesHereText(Translations t, RuleOutcome? list) => switch (list) {
+  RuleOutcome.direct => t.settings.routing.wizard.movesHere.bypass,
+  RuleOutcome.proxy => t.settings.routing.wizard.movesHere.through,
+  RuleOutcome.reject => t.settings.routing.wizard.movesHere.block,
+  RuleOutcome.route || null => null,
+};
+
 /// K18's app row: a list row (56 on the phone, 48 on the desktop) with a 32
 /// disc for the app's icon, the name over its package or executable, and the
 /// checkbox in a 32 slot, left out when [checked] is null (a picker that takes
@@ -59,15 +68,9 @@ class AppChoiceRow extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final t = context.t.settings.routing;
 
     final path = detail == AppRowDetail.path ? app.subtitle : null;
-    final conflict = switch (movesFrom) {
-      RuleOutcome.direct => t.wizard.movesHere.bypass,
-      RuleOutcome.proxy => t.wizard.movesHere.through,
-      RuleOutcome.reject => t.wizard.movesHere.block,
-      RuleOutcome.route || null => null,
-    };
+    final conflict = movesHereText(context.t, movesFrom);
 
     // The row's parts are unread one by one, not the row as a whole: the path's
     // tooltip needs a node to hang its bubble on.

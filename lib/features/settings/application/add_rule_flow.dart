@@ -97,11 +97,8 @@ class AddRuleFlow extends ChangeNotifier {
   bool get canAdd => values.isNotEmpty;
 
   /// The list a value is already in, when it is not the one this would add to.
-  RuleOutcome? movesFrom(String value) {
-    final held = projection.holding(kind, value);
-    if (held == null || held.outcome == outcome) return null;
-    return held.outcome;
-  }
+  RuleOutcome? movesFrom(String value) =>
+      projection.movesFrom(kind, value, outcome);
 
   void pickKind(StandardEntryKind kind) {
     _kind = kind;

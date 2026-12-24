@@ -1066,6 +1066,11 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   against that source's tag inventory when the rule arrives and again whenever the inventory is
   recorded, keeps the verdict on the rule (`Rules.geoTagPresent`, null while the file is unfetched,
   which reads as unverified), draws a missing tag invalid, and the engine ignores the tag.
+- **What the app itself writes for a country is in `country_rules.dart` alone**: `geoip:<code>` beside `geosite:category-ru`,
+  `category-ir`, `category-tm` or `cn`, and for each other country the wizard offers its top-level domains (`domain:tr`;
+  `domain:by` and `domain:xn--90ais`, in punycode, since that is how a site's name reaches the engines). Any other two-letter
+  code has no names there: `geosite:sb` and `geosite:st` of v2fly's file are not countries. `built_in_geo_file_test.dart` holds
+  every category the app writes against the carried files.
 - **Tags are never expanded into explicit rules app-side.** The plugin passes the tiers as one JSON
   option and the engine's own matcher resolves each tag; expanded, the whole v2fly geoip is 22.39 MB
   on every connect, with that matcher thrown away.

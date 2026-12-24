@@ -19,7 +19,7 @@ final _sampleGroups = [
     rules: [
       routingRule(1, RuleKind.domain, 'sberbank.ru', RuleOutcome.direct),
       routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.direct),
-      routingRule(3, RuleKind.geosite, 'ru', RuleOutcome.direct),
+      routingRule(3, RuleKind.geosite, 'category-ru', RuleOutcome.direct),
       routingRule(4, RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
       routingRule(5, RuleKind.domain, 'doubleclick.net', RuleOutcome.reject),
       routingRule(6, RuleKind.regexp, r'^x\d+\.example$', RuleOutcome.proxy),

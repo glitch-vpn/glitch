@@ -238,12 +238,7 @@ class _TextStepState extends State<_TextStep> {
     final site = flow.kind == StandardEntryKind.site;
 
     final String? warning = switch (flow.readValue) {
-      final value? => switch (flow.movesFrom(value)) {
-        RuleOutcome.direct => t.wizard.movesHere.bypass,
-        RuleOutcome.proxy => t.wizard.movesHere.through,
-        RuleOutcome.reject => t.wizard.movesHere.block,
-        RuleOutcome.route || null => null,
-      },
+      final value? => movesHereText(context.t, flow.movesFrom(value)),
       null => null,
     };
     final invalid = flow.textIsInvalid;
@@ -306,6 +301,7 @@ List<Widget> _countrySlivers(
           label: countryName(code, t.$meta.locale.flutterLocale),
           selected: flow.country == code,
           lead: CountryMark(code: code),
+          warning: movesHereText(t, flow.movesFrom(code)),
           onTap: () => flow.pickCountry(code),
         );
       },

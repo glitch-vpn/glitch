@@ -9,7 +9,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/built_in_geo_renewal.dart';
@@ -32,9 +32,13 @@ import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/session_geo.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart';
+import 'package:glitch/features/settings/application/add_rule_flow.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:path/path.dart' as p;
 
+import '../../support/fixtures.dart' show preferences;
 import '../../support/geo_dat_fixtures.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
@@ -435,6 +439,26 @@ void main() {
     }
   });
 
+  test('the carried files have every category the app itself writes', () async {
+    final written = [
+      (RuleKind.geosite, _ads),
+      for (final code in countryChoices('de'))
+        ...rulesOfEntry(StandardEntryKind.country, code, RuleKind.app),
+    ];
+    for (final (file, kind) in [
+      (builtInGeoip, RuleKind.geoip),
+      (builtInGeosite, RuleKind.geosite),
+    ]) {
+      expect(
+        file.codes,
+        containsAll([
+          for (final (writtenKind, value) in written)
+            if (writtenKind == kind) value,
+        ]),
+      );
+    }
+  });
+
   group('a first connect with nothing fetched and no network', () {
     test('runs Ads and trackers', () async {
       await block(_ads);
@@ -448,34 +472,47 @@ void main() {
       expect(await row(), isNull);
     });
 
-    test('runs a country by its addresses, where the list of sites has no '
-        'such category', () async {
-      for (final (kind, value) in rulesOfEntry(
-        StandardEntryKind.country,
-        'RU',
-        RuleKind.app,
-      )) {
-        await addRule(kind, value, outcome: RuleOutcome.direct);
-      }
+    for (final engine in VpnEngine.values) {
+      test('hands $engine every rule of every country', () async {
+        final written = <String>{};
+        for (final code in countryChoices('de')) {
+          for (final (kind, value) in rulesOfEntry(
+            StandardEntryKind.country,
+            code,
+            RuleKind.app,
+          )) {
+            await addRule(kind, value, outcome: RuleOutcome.direct);
+            written.add('${kind.name}:$value');
+          }
+        }
 
-      final session = await connect();
+        final session = await connect();
+        const scope = ProviderServers(1);
+        final assembled = const RoutingRulesService().assemble(
+          engine: engine,
+          platform: RoutingPlatform.android,
+          plan: planRouting(
+            groups: session.resolve(),
+            scope: scope,
+            depth: RoutingDepth.standard,
+            preferences: preferences(),
+            engine: engine,
+          ),
+          scope: scope,
+          preferences: preferences(),
+          geoRuleIdsWithoutFile: session.ruleIdsWithoutFile,
+        );
 
-      expect(session.failure, isNull);
-      expect(
-        [
-          for (final entry in session.resolve())
-            for (final rule in entry.rules) rule.kind,
-        ],
-        [RuleKind.geoip],
-      );
-      expect(
-        {
-          for (final entry in await rules.loadGroups())
-            for (final rule in entry.rules) rule.kind: rule.geoTagPresent,
-        },
-        {RuleKind.geoip: true, RuleKind.geosite: false},
-      );
-    });
+        expect(session.failure, isNull);
+        expect(assembled.ruleSupport.map((rule) => rule.support).toSet(), {
+          RuleSupportState.supported,
+        });
+        expect({
+          for (final matcher in assembled.routing!.tiers.single.direct)
+            matcher.replaceFirst(RegExp('(?<=:)g[0-9a-f]+_'), ''),
+        }, written);
+      });
+    }
 
     test('runs the rules of a provider that names no file', () async {
       final id = await addProvider(
