@@ -636,7 +636,11 @@ break device counting when a provider moves domains.
   `BackgroundDownloadGate` before a fetch nobody asked for: the scheduler's tick (`onlyDue`), the geo
   files of a provider's scheduled refresh (`refresh(background: true)`) and the settle `watchRules` runs
   when it starts, which is the first emission of the groups stream. A manual refresh, a rule or an
-  address the user changed never asks, and a subscription's own refresh is never held back. The files
+  address the user changed never asks, and a subscription's own refresh is never held back. A
+  subscription the person adds or refreshes brings the files its group reads at once, those of an
+  address it does not name (the user's own or the built-in one) too, where they are not held. A file
+  already downloading is not asked for beside it; what that download's categories leave lacking is fetched
+  after it. The files
   stay due, so the tick after the network changes takes them. The gate reads the platform's answer
   through `NetworkMeter` (Android's connectivity service over the channel `io.github.glitchvpn/network`;
   every other platform is unmetered), and an answer that cannot be had reads as unmetered.
