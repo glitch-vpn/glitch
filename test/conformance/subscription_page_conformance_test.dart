@@ -966,7 +966,7 @@ rules:
     );
 
     test('one bad entry never discards the batch: every valid server still '
-        'loads, and the refresh hands on the rest with each reason', () async {
+        'loads, and the refresh hands on the rest', () async {
       final id = await harness.create();
       final outcome = await serve(id, body);
 

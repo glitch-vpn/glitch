@@ -395,10 +395,10 @@ void main() {
 
     test('announces the servers it adds, once they are stored', () async {
       final stored = <int>[];
-      final moves = repository.selectionInputChanges.listen(
+      final subscription = repository.selectionInputChanges.listen(
         (_) async => stored.add((await rows()).length),
       );
-      addTearDown(moves.cancel);
+      addTearDown(subscription.cancel);
 
       await repository.refreshServers(providerId, [
         a,
