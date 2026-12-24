@@ -17,8 +17,13 @@ class ImportExpansionBudget {
   var _remaining = maximumPayloadBytes;
 
   void take(int length) {
-    if (length > _remaining) throw const FormatException();
+    if (!tryTake(length)) throw const FormatException();
+  }
+
+  bool tryTake(int length) {
+    if (length > _remaining) return false;
     _remaining -= length;
+    return true;
   }
 }
 

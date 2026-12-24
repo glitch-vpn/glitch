@@ -584,19 +584,46 @@ proxies:
 
   test('merges cannot expand past the subscription budget', () {
     final keys = [for (var i = 0; i < 1000; i++) 'k$i: 1'].join(', ');
-    expect(
-      readClashYaml('''
+    final read =
+        readClashYaml('''
 a: &a {$keys}
 b: [${List.filled(9000, '{<<: *a}').join(', ')}]
-'''),
-      isNull,
-    );
+''')!
+            as ClashMap;
+    final merged = (read['b']! as List).cast<ClashMap>();
+    expect(merged.where((map) => map.length == 1000).length, lessThan(8400));
+    expect(merged.last, hasLength(1));
   });
 
-  test('nesting past the limit ends the reading on every host', () {
-    String nested(int depth) => 'a: ${'[' * depth}${']' * depth}';
-    expect(readClashYaml(nested(1000)), isNotNull);
-    expect(readClashYaml(nested(clashMaxNesting)), isNull);
+  test('one merge past every size takes no other entry', () {
+    final keys = [for (var i = 0; i < 1000; i++) 'k$i: 1'].join(', ');
+    final result = parseConfigBlob('''
+a: &a {$keys}
+b: &b {type: trojan, server: a.test, port: 1, password: p}
+proxies:
+  - {name: A, <<: [${List.filled(9000, '*a').join(', ')}]}
+  - {name: B, <<: *b}
+''');
+    expect(result.failures.single.entry, 'A');
+    expect(result.servers.single.name, 'B');
+  });
+
+  test('an entry nested past every depth costs itself alone', () {
+    for (final depth in [40, 100, 4100, 50000]) {
+      final deep = '${'[' * depth}${']' * depth}';
+      final result = parseConfigBlob('''
+proxies:
+  - {name: A, type: trojan, server: a.test, port: 1, password: p, x: $deep}
+  - {name: B, type: trojan, server: a.test, port: 1, password: p}
+''');
+      expect(result.failures.single.entry, 'A');
+      expect(result.servers.single.name, 'B');
+    }
+  });
+
+  test('a list of proxies of another kind is no empty list', () {
+    expect(parseConfigBlob('proxies: {a: 1}').failures, isNotEmpty);
+    expect(parseConfigBlob('proxies: []').failures, isEmpty);
   });
 
   test('stored links together stay within the subscription budget', () {

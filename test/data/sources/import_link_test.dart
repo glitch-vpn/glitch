@@ -429,4 +429,17 @@ void main() {
       );
     });
   });
+
+  test('an address inside a pasted Xray configuration is not the paste', () {
+    const text = '''
+{
+  "remarks": "Berlin",
+  "outbounds": [
+    {"protocol": "trojan", "settings": {"servers": [{"address": "a.test",
+      "port": 443, "password": "p",
+      "email": "https://panel.test/"}]}, "streamSettings": {"security": "tls"}}
+  ]
+}''';
+    expect(pastedLinkFrom(text), isA<ImportedConfigs>());
+  });
 }

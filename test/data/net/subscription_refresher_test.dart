@@ -414,6 +414,26 @@ Endpoint = awg.example.invalid:51820
       }
     });
 
+    test('a signed list whose only server is broken keeps the last one', () async {
+      const direct =
+          '{"tag":"direct","protocol":"freedom"},'
+          '{"tag":"block","protocol":"blackhole"}';
+      for (final body in [
+        '{"remarks":"n","outbounds":[{"tag":"proxy","settings":{}},$direct]}',
+        '[{"remarks":"n","outbounds":{}},{"remarks":"m","outbounds":[$direct]}]',
+        'proxies: [{name: n, type: hysteria2, server: a.test, ports: [443, 444], password: {}}]',
+        'proxies: {name: n}',
+      ]) {
+        final id = await create();
+        await configs.addConfigs(oneServerLink, providerId: id);
+        await refresherWith([
+          fetchResponse(200, headers: {'profile-title': 'Panel'}, body: body),
+        ]).refresh(id);
+
+        expect((await serversOf(id)).single.rawLink, oneServerLink);
+      }
+    });
+
     test('a 200 naming only a web page keeps the list', () async {
       final id = await create();
       await configs.addConfigs(oneServerLink, providerId: id);
