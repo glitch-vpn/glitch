@@ -801,6 +801,32 @@ void main() {
       });
     });
 
+    for (final words in [List.filled(150, 'W').join('\n'), '限' * 300]) {
+      testWidgets('keeps the support address and the buttons on the screen '
+          'under ${words.length} characters', (tester) async {
+        await underAndroid(() async {
+          await fail(
+            tester,
+            NoServers(NoServersReason.deviceLimit, providerText: words),
+            supportUrl: 'https://t.me/spellbox_support',
+          );
+
+          expect(tester.takeException(), isNull);
+          final screen = tester.getSize(find.byType(TvScreen).last);
+          for (final part in [
+            find.text(_t.subscription.noServers.deviceLimit),
+            find.text('t.me/spellbox_support'),
+            find.text(_t.appUpdate.later),
+            find.text(_t.appUpdate.tryAgain),
+          ]) {
+            final drawn = tester.getRect(part);
+            expect(drawn.top, greaterThan(0), reason: '$part');
+            expect(drawn.bottom, lessThan(screen.height), reason: '$part');
+          }
+        });
+      });
+    }
+
     testWidgets('is masked from the moment the link is asked for', (
       tester,
     ) async {

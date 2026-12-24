@@ -39,7 +39,8 @@ class ProviderWordsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: metrics.spacing2xs,
         children: [
-          if (words case final words?) words,
+          // Where the height is bounded the words give way to the address.
+          if (words case final words?) Flexible(child: words),
           if (supportAddress case final address?)
             Text(
               readableAddress(address),

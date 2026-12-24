@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/format/notice_markup.dart';
 import '../../../core/format/units.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -901,7 +902,9 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
                   providerText == null
                       ? null
                       : NoticeText(
-                        providerText,
+                        widget.remote == null
+                            ? providerText
+                            : noticeWithoutBreaks(providerText),
                         color: colors.fg,
                         onOpenLink:
                             (address) => showLinkWarning(

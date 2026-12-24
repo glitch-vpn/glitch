@@ -48,6 +48,11 @@ List<NoticeSpan> parseNoticeMarkup(String raw) =>
 String plainNoticeText(String raw) =>
     parseNoticeMarkup(raw).map((span) => span.text).join();
 
+/// [raw] with its line breaks as spaces, for a screen that does not scroll and
+/// whose height they would spend.
+String noticeWithoutBreaks(String raw) =>
+    raw.trim().replaceAll(RegExp(r'\s+'), ' ');
+
 /// A stretch of a notice's plain text a platform draws in bold, italic or both,
 /// counted in UTF-16 code units from the start of the text.
 class NoticeStyleRange {
