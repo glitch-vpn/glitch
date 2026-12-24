@@ -24,11 +24,6 @@ Set<int> _waitingRulesOf(GeoFileWaits waits, int providerId) => {
 Set<String> geoAddressesAwaitedBy(GeoFileWaits? waits, int providerId) =>
     waits?.addressesOf(_waitingRulesOf(waits, providerId)) ?? const {};
 
-/// The notes of K4 standing on a screen. Connect raises no toast of its own for
-/// a provider's files while one of them says it.
-@Riverpod(keepAlive: true)
-Set<Object> standingGeoFilesNotes(Ref ref) => {};
-
 /// What the rules of [providerId] wait for, null when their files are there or
 /// a connect on the choice would not take them.
 @riverpod

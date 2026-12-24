@@ -533,6 +533,8 @@ class _Translations$geo$ru extends Translations$geo$en {
 	// Translations
 	@override String get sourceMissing => 'Этой базы geo больше нет';
 	@override String get prepFailed => 'Не удалось подготовить базы geo. Проверьте настройки';
+	@override String get sitesBypassVpn => 'Часть сайтов пока идёт мимо VPN';
+	@override String get sitesBypassProxy => 'Часть сайтов пока идёт мимо прокси';
 	@override late final _Translations$geo$refresh$ru refresh = _Translations$geo$refresh$ru._(_root);
 }
 
@@ -2983,6 +2985,8 @@ extension on TranslationsRu {
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',
 			'geo.prepFailed' => 'Не удалось подготовить базы geo. Проверьте настройки',
+			'geo.sitesBypassVpn' => 'Часть сайтов пока идёт мимо VPN',
+			'geo.sitesBypassProxy' => 'Часть сайтов пока идёт мимо прокси',
 			'geo.refresh.tooLarge' => 'База geo слишком большая для загрузки',
 			'geo.refresh.unreachable' => 'Не удалось загрузить базу geo',
 			'geo.refresh.notFetched' => 'База geo ещё не загружена',
@@ -3223,10 +3227,10 @@ extension on TranslationsRu {
 			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
 			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
 			'settings.autostart.batteryUsage.title' => 'Использование батареи',
-			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
-			'settings.autostart.batteryUsage.optimized' => 'С оптимизацией',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
+			'settings.autostart.batteryUsage.optimized' => 'С оптимизацией',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
 			'settings.autostart.unreadable' => 'Не удаётся проверить',

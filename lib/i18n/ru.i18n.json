@@ -396,6 +396,8 @@
   "geo": {
     "sourceMissing": "Этой базы geo больше нет",
     "prepFailed": "Не удалось подготовить базы geo. Проверьте настройки",
+    "sitesBypassVpn": "Часть сайтов пока идёт мимо VPN",
+    "sitesBypassProxy": "Часть сайтов пока идёт мимо прокси",
     "refresh": {
       "tooLarge": "База geo слишком большая для загрузки",
       "unreachable": "Не удалось загрузить базу geo",

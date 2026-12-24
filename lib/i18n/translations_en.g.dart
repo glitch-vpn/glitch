@@ -912,6 +912,12 @@ class Translations$geo$en {
 	/// en: 'Couldn't prepare the geo databases. Check your settings'
 	String get prepFailed => 'Couldn\'t prepare the geo databases. Check your settings';
 
+	/// en: 'Some sites bypass the VPN for now'
+	String get sitesBypassVpn => 'Some sites bypass the VPN for now';
+
+	/// en: 'Some sites bypass the proxy for now'
+	String get sitesBypassProxy => 'Some sites bypass the proxy for now';
+
 	late final Translations$geo$refresh$en refresh = Translations$geo$refresh$en.internal(_root);
 }
 
@@ -4736,6 +4742,8 @@ extension on Translations {
 			'url.schemeUnsupported' => 'Only http and https addresses are supported',
 			'geo.sourceMissing' => 'This geo database is no longer set up',
 			'geo.prepFailed' => 'Couldn\'t prepare the geo databases. Check your settings',
+			'geo.sitesBypassVpn' => 'Some sites bypass the VPN for now',
+			'geo.sitesBypassProxy' => 'Some sites bypass the proxy for now',
 			'geo.refresh.tooLarge' => 'The geo database is too large to download',
 			'geo.refresh.unreachable' => 'The geo database could not be downloaded',
 			'geo.refresh.notFetched' => 'The geo database has not been downloaded yet',
@@ -4976,10 +4984,10 @@ extension on Translations {
 			'settings.autostart.vpnAccess.allowed' => 'Allowed',
 			'settings.autostart.vpnAccess.notAllowed' => 'Not allowed',
 			'settings.autostart.batteryUsage.title' => 'Battery usage',
-			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
-			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
+			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
 			'settings.autostart.unreadable' => 'Can\'t be checked',

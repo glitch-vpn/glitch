@@ -17,7 +17,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/ping_runs.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
-import '../../../data/geo/geo_pipeline.dart';
+import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/active_connection.dart';
@@ -67,16 +67,17 @@ bool homeCollecting(Ref ref) {
       (!groups.hasValue && !groups.hasError);
 }
 
-/// A geo-preparation failure rides its own signal, not the connect result: the
-/// connect reporter speaks on failure alone, and a session without its geo files
-/// still connects. The warning reads the same whatever the cause, so the shell
-/// toasts on each increment and the count carries no more than the fact.
+/// A warning about a session's geo rules rides its own signal, not the connect
+/// result: the connect reporter speaks on failure alone, and a session without
+/// its geo files still connects. The count tells one raise from the next with
+/// the same words.
 @Riverpod(keepAlive: true)
-class GeoPrepWarning extends _$GeoPrepWarning {
+class SessionGeoWarning extends _$SessionGeoWarning {
   @override
-  int build() => 0;
+  ({GeoWarning warning, int count})? build() => null;
 
-  void raise() => state = state + 1;
+  void raise(GeoWarning warning) =>
+      state = (warning: warning, count: (state?.count ?? 0) + 1);
 }
 
 /// How the add stepper waits between a transient first fetch and its retry.
@@ -1665,6 +1666,7 @@ class HomeController extends _$HomeController {
     final inCore = Completer<void>();
     var startAccepted = false;
     var recordRefused = false;
+    GeoWarning? geoWarning;
     try {
       final answer = await ref
           .read(vpnServiceProvider)
@@ -1682,6 +1684,7 @@ class HomeController extends _$HomeController {
             providers: groups,
             allowElevation: allowElevation,
             replace: replaces,
+            onAssembled: (catchAll) => geoWarning = geo.warningUnder(catchAll),
             confirmStart: () async {
               await _startInCore;
               if (!stillCurrent()) return false;
@@ -1746,6 +1749,9 @@ class HomeController extends _$HomeController {
           _startedProxy =
               preferences.sessionProxy == null ? null : preferences.proxy;
           active.settled(keepPreparing: !stillCurrent());
+          if (geoWarning case final warning? when stillCurrent()) {
+            ref.read(sessionGeoWarningProvider.notifier).raise(warning);
+          }
           if (replaces || proxy != null) await active.recorded;
           if (geo.assets case final assets? when stillCurrent()) {
             _pruneGeo(assets, stillCurrent);
@@ -1796,11 +1802,8 @@ class HomeController extends _$HomeController {
 
   /// Builds the geo files the session's rules reference ([prepareSessionGeo])
   /// and resolves the rules against them. A rule whose file is missing is left
-  /// out of the session and the shell is warned, unless a provider's rules that
-  /// wait for a file are all there is and a note on the screen says so
-  /// ([standingGeoFilesNotesProvider]). One the session
-  /// must not run without refuses the connect, and that refusal is all the
-  /// person is told.
+  /// out of the session, and [SessionGeo.warningUnder] says what the person is
+  /// told of it. One the session must not run without refuses the connect.
   Future<
     Result<
       ({SessionGeo geo, List<RuleGroupWithRules> resolved}),
@@ -1822,31 +1825,8 @@ class HomeController extends _$HomeController {
       return Err(RuleUnbuildable(unbuildable.first.value));
     }
 
-    final causes = [if (failure != null) failure, ...?geo.assets?.unreadable];
-    final withoutFile = geo.ruleIdsWithoutFile;
-    final saidOnScreen =
-        ref.read(standingGeoFilesNotesProvider).isNotEmpty &&
-        causes.every(_awaitsDownload) &&
-        geo.included.every(
-          (entry) =>
-              entry.group.providerId != null ||
-              !entry.rules.any((rule) => withoutFile.contains(rule.id)),
-        );
-    if (causes.isNotEmpty && !saidOnScreen) {
-      ref.read(geoPrepWarningProvider.notifier).raise();
-    }
     return Ok((geo: geo, resolved: resolved));
   }
-
-  /// Whether a download is all that [cause] lacks. The others are of a file that
-  /// is here and cannot be read, or of a build that failed.
-  static bool _awaitsDownload(GeoPipelineFailure cause) => switch (cause) {
-    GeoSourceNotFetched() || GeoBlobMissing() || GeoTagWaiting() => true,
-    GeoSourceUnavailable() ||
-    GeoDatUnparseable() ||
-    GeoSliceUnsound() ||
-    GeoAssetsUnwritable() => false,
-  };
 
   /// Deletes the geo versions beside the one the session runs on. Only for a
   /// start the core has taken: until then the running session, or the one the
