@@ -7,6 +7,7 @@
 
 #include "flutter_window.h"
 #include "hotspot_switch.h"
+#include "link_forwarding.h"
 #include "system_proxy_windows.h"
 #include "utils.h"
 #include "win32_window.h"
@@ -14,7 +15,6 @@
 namespace {
 
 constexpr DWORD kElevationHandoffMilliseconds = 5000;
-constexpr DWORD kLinkDeliveryMilliseconds = 2000;
 // How long the system proxy may hold a start before its window, and an end after it.
 constexpr DWORD kSystemProxyMilliseconds = 3000;
 
@@ -23,38 +23,6 @@ bool IsFirstOfThisCopy() {
   if (::FindWindowW(GlitchWindowClassName().c_str(), nullptr)) return false;
   const std::wstring name = kGlitchInstanceMutex + GlitchWindowClassName();
   return ::CreateMutexW(nullptr, FALSE, name.c_str()) && ::GetLastError() != ERROR_ALREADY_EXISTS;
-}
-
-// The first argument that is not a switch: the link the OS passed when it
-// opened the registered scheme. What it is worth is Dart's to decide.
-std::string FirstLinkArgument(const std::vector<std::string>& args) {
-  for (const std::string& arg : args) {
-    if (!arg.empty() && arg[0] != '-') return arg;
-  }
-  return std::string();
-}
-
-void ForwardToFirstInstance(bool sign_in, const std::string& link) {
-  if (sign_in && link.empty()) return;
-  HWND existing_window =
-      ::FindWindowW(GlitchWindowClassName().c_str(), nullptr);
-  const bool same_copy = existing_window != nullptr;
-  if (!existing_window) existing_window = FindRunningGlitchWindow();
-  if (!existing_window) return;
-  DWORD process_id = 0;
-  ::GetWindowThreadProcessId(existing_window, &process_id);
-  if (process_id) ::AllowSetForegroundWindow(process_id);
-  ::PostMessageW(existing_window, kGlitchVpnRestoreMessage, 0, 0);
-  if (same_copy && !link.empty() && link.size() <= kGlitchVpnLinkMaxBytes) {
-    COPYDATASTRUCT data = {};
-    data.dwData = kGlitchVpnLinkCopyData;
-    data.cbData = static_cast<DWORD>(link.size());
-    data.lpData = const_cast<char*>(link.data());
-    ::SendMessageTimeoutW(existing_window, WM_COPYDATA, 0,
-                          reinterpret_cast<LPARAM>(&data),
-                          SMTO_ABORTIFHUNG | SMTO_ERRORONEXIT,
-                          kLinkDeliveryMilliseconds, nullptr);
-  }
 }
 
 int RunWindow(std::vector<std::string> arguments, const std::string& link) {
@@ -105,39 +73,41 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   const bool sign_in = std::find(arguments.begin(), arguments.end(), "--tray") !=
                        arguments.end();
   const bool elevation_handoff =
-      std::find(arguments.begin(), arguments.end(), "--glitch-admin-elevated") !=
+      std::find(arguments.begin(), arguments.end(), kElevatedArgument) !=
       arguments.end();
   // Open on Home asks for this copy while another holds the instance (lib/app/connect_steps.dart).
   const bool beside =
       std::find(arguments.begin(), arguments.end(), "--beside-another-copy") !=
       arguments.end();
-  const std::string link = FirstLinkArgument(arguments);
+  const std::string link = LaunchLink(arguments);
 
-  ::SetLastError(ERROR_SUCCESS);
-  HANDLE instance_mutex = ::CreateMutexExW(
-      nullptr, kGlitchInstanceMutex, CREATE_MUTEX_INITIAL_OWNER,
-      SYNCHRONIZE | MUTEX_MODIFY_STATE);
-  const DWORD mutex_error = ::GetLastError();
-  bool owns_instance = instance_mutex && mutex_error != ERROR_ALREADY_EXISTS;
-  if (instance_mutex && !owns_instance && elevation_handoff) {
+  InstanceMutex instance_mutex = OpenInstanceMutex(kGlitchInstanceMutex);
+  if (instance_mutex.held_elsewhere && elevation_handoff) {
     // The core's UAC launcher starts this process before it quits its own.
-    const DWORD wait =
-        ::WaitForSingleObject(instance_mutex, kElevationHandoffMilliseconds);
-    owns_instance = wait == WAIT_OBJECT_0 || wait == WAIT_ABANDONED;
+    WaitForInstance(&instance_mutex, kGlitchInstanceMutex,
+                    kElevationHandoffMilliseconds);
+  }
+  const bool runs_beside = !instance_mutex.owned && instance_mutex.handle &&
+                           beside && IsFirstOfThisCopy();
+  const bool only_signs_in = sign_in && !elevation_handoff && link.empty();
+  if (!instance_mutex.owned && !runs_beside && instance_mutex.held_elsewhere &&
+      !only_signs_in) {
+    ForwardToFirstInstance(&instance_mutex, kGlitchInstanceMutex,
+                           GlitchWindowClassName(), FindRunningGlitchWindow,
+                           link);
   }
   int exit_code = EXIT_FAILURE;
-  if (owns_instance || (instance_mutex && beside && IsFirstOfThisCopy())) {
+  if (instance_mutex.owned || runs_beside) {
     // A copy that died may have left Windows pointed at a port nobody serves.
     HoldUntil(StartSystemProxyRestore(),
               ::GetTickCount64() + kSystemProxyMilliseconds);
     exit_code = RunWindow(std::move(arguments), link);
-    if (owns_instance) ::ReleaseMutex(instance_mutex);
-  } else if (instance_mutex || mutex_error == ERROR_ACCESS_DENIED) {
-    ForwardToFirstInstance(sign_in && !elevation_handoff, link);
+    if (instance_mutex.owned) ::ReleaseMutex(instance_mutex.handle);
+  } else if (instance_mutex.held_elsewhere) {
     exit_code = EXIT_SUCCESS;
   }
-  if (instance_mutex) {
-    ::CloseHandle(instance_mutex);
+  if (instance_mutex.handle) {
+    ::CloseHandle(instance_mutex.handle);
   }
   ::CoUninitialize();
   return exit_code;

@@ -182,11 +182,11 @@ bool FlutterWindow::OnCreate() {
           result->NotImplemented();
           return;
         }
-        if (initial_link_.empty()) {
+        const std::string link = waiting_link_.Take();
+        if (link.empty()) {
           result->Success();
         } else {
-          result->Success(flutter::EncodableValue(initial_link_));
-          initial_link_.clear();
+          result->Success(flutter::EncodableValue(link));
         }
       });
   animations_disabled_ = ClientAreaAnimationsDisabled();
@@ -373,18 +373,17 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
 
   switch (message) {
     case WM_COPYDATA: {
-      const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
-      // Any local process can send this, so the payload is bounded before it
-      // is copied; Dart judges what it says.
-      if (data && data->dwData == kGlitchVpnLinkCopyData && data->lpData &&
-          data->cbData > 0 && data->cbData <= kGlitchVpnLinkMaxBytes &&
-          link_channel_) {
-        link_channel_->InvokeMethod(
-            "link", std::make_unique<flutter::EncodableValue>(std::string(
-                        static_cast<const char*>(data->lpData), data->cbData)));
-        return TRUE;
-      }
-      break;
+      // Dart judges what the link says.
+      auto link =
+          ForwardedLink(reinterpret_cast<const COPYDATASTRUCT*>(lparam));
+      if (!link) break;
+      link = waiting_link_.Receive(std::move(*link));
+      if (!link) return TRUE;
+      // The window is closing.
+      if (!link_channel_) return FALSE;
+      link_channel_->InvokeMethod(
+          "link", std::make_unique<flutter::EncodableValue>(std::move(*link)));
+      return TRUE;
     }
     case kGlitchVpnServiceStartedMessage: {
       std::map<uint64_t, bool> done;

@@ -6,6 +6,7 @@
 
 #include <string_view>
 
+#include "link_forwarding.h"
 #include "resource.h"
 #include "utils.h"
 

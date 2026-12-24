@@ -387,8 +387,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   where the area lies; that the window moves, only a live run shows.
 - A `glitch://` link reaches the app as its first non-switch argument. The first instance answers
   it to Dart (`takeInitialLink`, same channel as Android); a second instance sends it to the running
-  window as `WM_COPYDATA` before it exits, and the window lets that message through UIPI so an
-  elevated window hears an unelevated shell. The installers register the scheme under `HKA` / `HKMU`
+  window as `WM_COPYDATA` before it exits (`link_forwarding.cpp`). It tries for 5 s, until the window has
+  answered: a first instance that is still starting has no window yet, or one busy with the engine, and a link that comes before Dart asks is held for it. When the first instance quits instead,
+  the second gets the mutex and starts itself, with the link. A process started with
+  `--glitch-admin-elevated` repeats the arguments of the one it replaces, so its link is left out.
+  The window lets that message through UIPI so an elevated window hears an unelevated shell.
+  The installers register the scheme under `HKA` / `HKMU`
   because the app installs for everyone. A window's class starts with `GlitchVpnDesktopWindow`
   and includes the executable's file identity. A second instance can find it without opening the
   first process, which may be elevated. A debug build and an installed copy have different file
@@ -620,7 +624,7 @@ Areas: `docs/map/areas/platform.yaml`.
 - `android/app/src/main/kotlin/**/Notices.kt`, `BackgroundRefreshWorker.kt`, `lib/data/notices/` and
   `lib/app/background_refresh*.dart` — the shade and the background job.
 - `lib/app/launcher_disguise.dart` and `android/app/src/main/kotlin/**/LauncherDisguise.kt` ? launcher identities.
-- `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `system_proxy.cpp`,
+- `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `link_forwarding.cpp`, `system_proxy.cpp`,
   `system_proxy_windows.cpp`, `Runner.rc`; `windows/CMakeLists.txt`; `windows/tests/`.
 - `lib/app/desktop_window.dart` — the window's frames, minimums and controls.
 - `ios/` — the future target, kept building.
@@ -638,6 +642,6 @@ The manifest and the runner's windows are walked live (`docs/qa/agent-flows.md`)
 shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt` and a link's one handover
 `LinkHandoverTest.kt` beside it, run with
 `android/gradlew :app:testGithubDebugUnitTest` (stop the daemon after), and `test/app/quick_actions_test.dart`.
-The system proxy's decisions are `windows/tests/system_proxy_test.cpp`, a CMake project of its own that the app's build
-does not include: `powershell -NoProfile -File windows/tests/run.ps1`. It changes no setting of the machine. CI runs it
+The system proxy's decisions are `windows/tests/system_proxy_test.cpp` and the way of a link from a second instance to the
+first `link_forwarding_test.cpp` beside it, in a CMake project of its own that the app's build does not include: `powershell -NoProfile -File windows/tests/run.ps1`. It changes no setting of the machine. CI runs it
 on its Windows job (`docs/map/release.md`, *What CI runs*).
