@@ -46,6 +46,7 @@ import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/provider_geo_files.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnEngine, VpnSessionKind;
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
@@ -2793,7 +2794,10 @@ void main() {
         Result<void, ConnectFailure> result,
       })
     >
-    connectWith(Result<GeoAssets, GeoPipelineFailure> built) async {
+    connectWith(
+      Result<GeoAssets, GeoPipelineFailure> built, {
+      bool noteStands = false,
+    }) async {
       final geoVpn = FakeVpnService();
       final geoContainer = makeContainer(
         db,
@@ -2803,6 +2807,9 @@ void main() {
         ],
       );
       final geoController = geoContainer.read(homeControllerProvider.notifier);
+      if (noteStands) {
+        geoContainer.read(standingGeoFilesNotesProvider).add(Object());
+      }
       await geoController.selectServer(serverId);
       final result = await geoController.connect();
       return (vpn: geoVpn, container: geoContainer, result: result);
@@ -3046,8 +3053,9 @@ void main() {
           ('its file has not come', failed),
           ('other files were built', besideAnother),
         ]) {
-          test('the shell is not warned where $cause: Home says it', () async {
-            final connected = await connectWith(built);
+          test('the shell is not warned where $cause and a note says '
+              'it', () async {
+            final connected = await connectWith(built, noteStands: true);
 
             expect(connected.result, isA<Ok<void, ConnectFailure>>());
             expect(connected.vpn.geoRuleIdsWithoutFile, await allRuleIds());
@@ -3055,11 +3063,20 @@ void main() {
           });
         }
 
+        test('the shell is warned where no note stands', () async {
+          final connected = await connectWith(failed);
+
+          expect(
+            connected.container.read(geoPrepWarningProvider),
+            greaterThan(0),
+          );
+        });
+
         test('the shell is warned where the user\'s own is left out '
             'too', () async {
           await _seedUserGeoRules(db, outcomes: [RuleOutcome.direct]);
 
-          final connected = await connectWith(failed);
+          final connected = await connectWith(failed, noteStands: true);
 
           expect(
             connected.container.read(geoPrepWarningProvider),
@@ -3072,7 +3089,7 @@ void main() {
           GeoAssetsUnwritable(),
         ]) {
           test('the shell is warned of ${failure.runtimeType}', () async {
-            final connected = await connectWith(Err(failure));
+            final connected = await connectWith(Err(failure), noteStands: true);
 
             expect(connected.result, isA<Ok<void, ConnectFailure>>());
             expect(
