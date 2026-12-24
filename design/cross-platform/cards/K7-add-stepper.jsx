@@ -56,6 +56,7 @@ function SubscriptionSummary() {
 
 // Step 3.1: `reason` (NO_SERVERS) says what happened in plain words, then what helps, then the technical reason in
 // muted-fg. Later closes with the subscription kept on Home; the action takes the rest of the row and holds the TV's focus.
+// A `reason` whose link is not stored (`stored: false`) has no Later: closing would drop the link, and asks first.
 // stacked: the two do not fit one line, so the action stands over Later.
 function NoServersFailure({ reason, message, support, focusAction = false, words = {}, stacked = false }) {
   const again = reason.action === 'update';
@@ -69,7 +70,7 @@ function NoServersFailure({ reason, message, support, focusAction = false, words
       </div>
       {message && <ProviderSaid text={message} support={support} raised />}
       <div style={{ display: 'flex', flexDirection: stacked ? 'column-reverse' : undefined, gap: 'var(--spacing-sm)', width: '100%' }}>
-        <BtnSecondary label={words.later || 'Later'} block={stacked} />
+        {reason.stored !== false && <BtnSecondary label={words.later || 'Later'} block={stacked} />}
         {label && <BtnSecondary label={label} icon={NO_SERVERS_ICON[reason.action]} block state={focusAction ? 'focus' : 'calm'} style={stacked ? undefined : { flex: '1 1 0', width: 'auto', minWidth: 0 }} />}
       </div>
     </div>
@@ -99,7 +100,7 @@ function NoServersFailure({ reason, message, support, focusAction = false, words
 function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true, sendToTv = true, typing = false, reason, message, support, words, stacked }) {
   const failed = step === '3.1';
   const fetching = step === '3';
-  const live = reason && value === undefined ? { state: 'filled' } : null;
+  const live = reason && !value?.includes('***') ? { state: 'filled' } : null;
   // The drawer is as tall as its window: the words stand under the field they speak of, not at the far end.
   const besideField = reason && typeof height !== 'number';
   const pastes = reason?.action === 'paste';

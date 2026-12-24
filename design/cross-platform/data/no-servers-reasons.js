@@ -21,12 +21,23 @@ const NO_SERVERS = {
   killSwitch: { title: 'Download blocked by Kill switch' },
 };
 
+// The stepper's words where the kill switch holds the download and the core can let one past it: the question names where it goes, and
+// a download let through that ended without an answer says how. `stored: false`: nothing is stored yet, so there is no Later.
+const KILL_SWITCH_DOWNLOAD = {
+  ask: { title: 'Download blocked by Kill switch', detail: `${WAITING_HOST}, once without the VPN`, action: 'allow', stored: false },
+  askHttp: { title: 'Download blocked by Kill switch', detail: `${WAITING_HOST}, once without the VPN or encryption`, action: 'allow', stored: false },
+  redirect: { title: 'Redirect to cdn.example.com', detail: 'once without the VPN', action: 'allow' },
+  notLetThrough: { title: 'Kill switch blocked the download', action: 'update' },
+  interrupted: { title: 'Download interrupted', action: 'update' },
+};
+
 const NO_SERVERS_ACTION = {
   update: 'Update',
   account: 'Account',
   renew: 'Renew',
   support: 'Support',
   paste: 'Paste new link',
+  allow: 'Allow',
 };
 
 const NO_SERVERS_ICON = { update: 'reset', account: 'account_circle', renew: 'account_circle', support: 'help_center', paste: 'content_paste' };
@@ -58,6 +69,7 @@ Object.assign(window, {
   WAITING_HOST,
   SPELLBOX,
   NO_SERVERS,
+  KILL_SWITCH_DOWNLOAD,
   NO_SERVERS_ACTION,
   NO_SERVERS_ICON,
   LOADING_SERVERS,
