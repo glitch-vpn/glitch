@@ -56,24 +56,6 @@ NoServersWords noServersWords(
 }
 
 /// The host, and what the connection to it came to where the app can name it.
-/// When a subscription with no servers was last tried and when the app tries
-/// next; null before the first try.
-String? subscriptionTriedText(
-  Translations t,
-  SubscriptionWithProvider subscription,
-) {
-  final triedAt = subscription.lastTryAt;
-  if (triedAt == null) return null;
-  final time = formatTime(triedAt.toLocal());
-  final nextTryAt = subscription.noServers?.nextTryAt;
-  return nextTryAt == null
-      ? t.subscription.triedAt(time: time)
-      : t.subscription.triedAtNext(
-        time: time,
-        next: formatTime(nextTryAt.toLocal()),
-      );
-}
-
 String? _unreachableHost(Translations t, String? host, FetchFailure? failure) =>
     switch ((host, failure?.kind)) {
       (null, FetchFailureKind.timeout || FetchFailureKind.tls) => failure!

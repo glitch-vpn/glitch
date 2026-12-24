@@ -8,12 +8,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/presentation/pool_pane_head.dart';
 import 'package:glitch/features/home/presentation/shelf_tiles.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch/features/home/presentation/tv/tv_no_servers_body.dart';
@@ -96,6 +98,7 @@ Future<_Home> _pump(
   NoServers? noServers = _unreachable,
   String? supportUrl,
   List<ProviderWithServers>? groups,
+  DateTime? now,
 }) async {
   _Controller.refreshed.clear();
   _Controller.deleted.clear();
@@ -109,7 +112,12 @@ Future<_Home> _pump(
     groupsStream: stream.stream,
     noServersStore: store,
     selection: null,
-    extraOverrides: [homeControllerProvider.overrideWith(_Controller.new)],
+    extraOverrides: [
+      homeControllerProvider.overrideWith(_Controller.new),
+      clockProvider.overrideWithValue(
+        () => now ?? DateTime(2026, 7, 20, 13, 5),
+      ),
+    ],
   );
   await settleTv(tester);
   return _Home(store, stream);
@@ -128,6 +136,20 @@ void main() {
 
     await pressKeys(tester, [_select]);
     expect(_Controller.refreshed, [7]);
+  });
+
+  testWidgets('leaves out an hour of the next try that has passed', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      noServers: NoServers(
+        NoServersReason.unreachable,
+        nextTryAt: DateTime(2026, 7, 20, 13, 9),
+      ),
+      now: DateTime(2026, 7, 20, 13, 10),
+    );
+    expect(find.text(_t.subscription.triedAt(time: '13:04')), findsOneWidget);
   });
 
   testWidgets('names the hour of the next try', (tester) async {
@@ -239,6 +261,86 @@ void main() {
     expect(focusedSpot(), _delete);
   });
 
+  testWidgets('Cancel over a Delete that a try took away lands on Update, and '
+      'the focus stays there once Delete is back', (tester) async {
+    final home = await _pump(tester);
+    await pressKeys(tester, [_left, _select]);
+    await settleTv(tester);
+    home.store.fetching = {7};
+    await settleTv(tester);
+    await pressKeys(tester, [_select]);
+    await settleTv(tester);
+    expect(focusedSpot(), _update);
+
+    home.store.fetching = {};
+    home.groups.add([_group(7)]);
+    await settleTv(tester);
+    expect(focusedSpot(), _update);
+  });
+
+  testWidgets('turns to a subscription added after the open one', (
+    tester,
+  ) async {
+    final home = await _pump(tester);
+    home.store.row = subscriptionWithProvider(
+      providerId: 9,
+      providerName: 'Provider 9',
+      noServers: const NoServers(NoServersReason.offline),
+    );
+    home.groups.add([_group(7), _group(9)]);
+    await settleTv(tester);
+
+    expect(
+      find.descendant(
+        of: find.byType(TvNoServersBody),
+        matching: find.text(_t.common.noInternet),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(PoolPaneHead),
+        matching: find.text('Provider 9'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  for (final (name, words) in [
+    ('many lines', List.generate(40, (line) => 'Line $line').join('\n')),
+    ('a language with wide letters', '限' * 300),
+    ('300 long lines', List.filled(150, 'W').join('\n')),
+  ]) {
+    testWidgets('$name of the provider leave its support address and the '
+        'buttons on the screen', (tester) async {
+      await _pump(
+        tester,
+        noServers: NoServers(
+          NoServersReason.deviceLimit,
+          providerText: words,
+          nextTryAt: DateTime(2026, 7, 20, 13, 9),
+        ),
+        supportUrl: 'https://t.me/spellbox_support',
+      );
+      final screen =
+          Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio;
+      final pane = tester.getRect(find.byType(TvNoServersBody));
+      for (final part in [
+        find.text(_t.subscription.noServers.deviceLimit),
+        find.text('t.me/spellbox_support'),
+        find.text(_t.home.delete),
+        find.text(_t.serverSelection.update),
+      ]) {
+        final drawn = tester.getRect(part);
+        expect(pane.contains(drawn.topLeft), isTrue, reason: '$part');
+        expect(pane.contains(drawn.bottomRight), isTrue, reason: '$part');
+        expect(screen.contains(drawn.bottomRight), isTrue, reason: '$part');
+        expect(part.hitTestable(), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('after Delete the focus is on Add configuration', (tester) async {
     final home = await _pump(tester);
     await pressKeys(tester, [_left, _select]);
@@ -256,12 +358,23 @@ void main() {
     tester,
   ) async {
     final home = await _pump(tester, groups: [_group(7), _group(5)]);
-    expect(find.text(_t.subscription.noServers.unreachable), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TvNoServersBody),
+        matching: find.text(_t.subscription.noServers.unreachable),
+      ),
+      findsOneWidget,
+    );
     expect(focusedSpot(), _update);
 
     await pressKeys(tester, [_left, _select]);
     await settleTv(tester);
     await pressKeys(tester, [_right, _select]);
+    home.store.row = subscriptionWithProvider(
+      providerId: 5,
+      providerName: 'Provider 5',
+      noServers: _unreachable,
+    );
     home.groups.add([_group(5)]);
     await settleTv(tester);
 
