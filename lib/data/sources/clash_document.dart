@@ -4,140 +4,406 @@
 
 import 'dart:convert';
 
-import 'package:yaml/yaml.dart';
-
 import '../../core/utils/untrusted_input.dart';
+import 'clash_yaml.dart';
 import 'link_parser.dart';
 import 'link_syntax.dart';
+import 'mihomo_document.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
+import 'payload_limit.dart';
 import 'share_link_server.dart' show parseReservedBytes;
 
-/// Reads the `proxies` of a Clash or mihomo document, or answers null where the
-/// text is not one.
-BlobParseResult? parseClashProxies(String text) {
-  final proxies = _clashProxies(text);
-  if (proxies == null) return null;
+export 'clash_yaml.dart' show clashMaxNesting;
 
-  final servers = <ParsedServer>[];
-  final failures = <ParseFailure>[];
-
-  for (final proxy in proxies) {
-    switch (_clashProxy(proxy)) {
-      case LinkParsed(:final server):
-        servers.add(server);
-      case LinkFailed(:final failure):
-        failures.add(failure);
-    }
-  }
-
-  return BlobParseResult(servers: servers, failures: failures);
-}
-
-/// The deepest indentation, in columns, a Clash document may reach. Real
-/// panels stay under thirty; the cost of reading block mappings grows with the
-/// square of their depth, so a body indented past this is refused unread.
 const clashMaxIndentation = 1000;
-
-/// The deepest nesting of sequences and mappings a Clash document may reach.
-/// Real panels stay under twenty; `loadYaml` recurses once per level and
-/// overflows the stack at a depth that differs by host, so the same depth is
-/// refused on every host here, whether or not the host's stack held it.
-const clashMaxNesting = 4096;
 
 final _overIndentedLine = RegExp(
   '^ {${clashMaxIndentation + 1}}',
   multiLine: true,
 );
 
-/// A Clash document is recognised by a top-level `proxies` key. `rules` and
-/// `proxy-groups` are not translated — routing arrives as a routing profile.
-List<Object?>? _clashProxies(String body) {
-  if (!_proxiesKey.hasMatch(body)) return null;
-  if (_overIndentedLine.hasMatch(body)) return null;
-
-  final Object? document;
-  try {
-    document = loadYaml(body);
-  } on YamlException {
-    return null;
-  } on StackOverflowError {
-    // `loadYaml` recurses once per level, so a document nested thousands of
-    // levels deep overflows the stack rather than failing to parse.
+BlobParseResult? parseClashProxies(String text) {
+  if (!_proxiesKey.hasMatch(text) || _overIndentedLine.hasMatch(text)) {
     return null;
   }
+  final root = readClashYaml(text);
+  if (root is! ClashMap || !root.containsKey('proxies')) return null;
+  final proxies = _list(root['proxies']) ?? const [];
+  final servers = <ParsedServer>[];
+  final failures = <ParseFailure>[];
+  // A null target is a group or an ambiguous name.
+  final targets = <String, ClashMap?>{};
+  for (final list in [proxies, _list(root['proxy-groups']) ?? const []]) {
+    for (final proxy in list.whereType<ClashMap>()) {
+      try {
+        final name = mihomoName(_field(proxy, 'name'));
+        if (name.isNotEmpty) {
+          targets[name] =
+              list == proxies && !targets.containsKey(name) ? proxy : null;
+        }
+      } on FormatException {
+        continue;
+      }
+    }
+  }
 
-  if (document is! YamlMap || !document.containsKey('proxies')) return null;
-  if (_nestsPast(document, clashMaxNesting)) return null;
-
-  final proxies = document['proxies'];
-  return proxies is YamlList ? proxies.toList() : const [];
-}
-
-/// Whether [root] holds a sequence or mapping more than [limit] levels deep,
-/// measured without recursion so the check cannot overflow as the parse did.
-bool _nestsPast(Object? root, int limit) {
-  final visited = Set<Object>.identity();
-  final pending = <(Object?, int)>[(root, 1)];
-
-  while (pending.isNotEmpty) {
-    final (node, depth) = pending.removeLast();
-    final Iterable<Object?> children;
-    if (node is YamlMap) {
-      children = [...node.keys, ...node.values];
-    } else if (node is YamlList) {
-      children = node;
-    } else {
+  final hops = _Hops(targets);
+  final budget = ImportExpansionBudget();
+  for (final proxy in proxies) {
+    if (proxy is! ClashMap) {
+      failures.add(const MalformedLink(_unnamed, 'not a proxy mapping'));
       continue;
     }
-    if (depth > limit) return true;
-    if (!visited.add(node as Object)) continue;
-    for (final child in children) {
-      pending.add((child, depth + 1));
+    if (const {'direct', 'reject', 'dns'}.contains(_type(proxy))) continue;
+    var name = _unnamed;
+    try {
+      final label = cleanMihomoName(mihomoName(_field(proxy, 'name')));
+      name = displayedText(label).nullIfEmpty ?? _unnamed;
+      checkMihomoEntry(proxy);
+      final result = _clashProxy(proxy, label, hops);
+      switch (result) {
+        case LinkParsed(:final server):
+          budget.take(utf8.encode(server.rawLink).length);
+          servers.add(server);
+        case LinkFailed(:final failure):
+          failures.add(failure);
+      }
+    } on FormatException catch (error) {
+      failures.add(
+        error.message == 'too long'
+            ? MalformedLink(name, 'too long')
+            : UnsupportedServer(name),
+      );
     }
   }
-  return false;
+  return BlobParseResult(servers: servers, failures: failures);
 }
 
-/// A proxy the app cannot carry is reported under its own name rather than
-/// dropped, which is the same contract a bad line in a plain body gets. The
-/// name is what the server list would have shown and carries no credentials.
-LinkParseResult _clashProxy(Object? proxy) {
-  if (proxy is! Map<Object?, Object?>) {
-    return const LinkFailed(MalformedLink(_unnamed, 'not a proxy mapping'));
+Object? _field(ClashMap proxy, String key) {
+  if (proxy.containsKey(key)) return proxy[key];
+  for (final entry in proxy.entries) {
+    if (mihomoKey(entry.key) == key) return entry.value;
   }
+  return null;
+}
 
-  if (_isPastLinkLength(proxy)) {
-    final name = proxy['name'];
+const _protocols = {
+  'vless': ServerProtocol.vless,
+  'vmess': ServerProtocol.vmess,
+  'trojan': ServerProtocol.trojan,
+  'tuic': ServerProtocol.tuic,
+  'anytls': ServerProtocol.anytls,
+  'ss': ServerProtocol.shadowsocks,
+  'ssr': ServerProtocol.shadowsocksR,
+  'hysteria2': ServerProtocol.hysteria2,
+  'hysteria': ServerProtocol.hysteria,
+  'mieru': ServerProtocol.mieru,
+  'socks5': ServerProtocol.socks,
+  'http': ServerProtocol.http,
+};
+
+LinkParseResult _clashProxy(ClashMap source, String label, _Hops hops) {
+  final name = label.trim().nullIfEmpty;
+  final type = _type(source);
+  final proxy = _foldedKeys(source);
+  if (type == 'wireguard') return _wireguard(proxy, name);
+  if (_uncheckedHttp(type, proxy)) {
     return LinkFailed(
-      MalformedLink(
-        _text(
-              name is String
-                  ? clippedToLength(name, maximum: maximumDisplayedText)
-                  : name,
-            ) ??
-            _unnamed,
-        'too long',
-      ),
+      MalformedLink(displayedText(name ?? _unnamed), 'skips verification'),
     );
   }
-
-  final name = _text(proxy['name']);
-  final type = _text(proxy['type'])?.toLowerCase() ?? '';
-
-  return switch (type) {
-    'vless' => _vless(proxy, name),
-    'trojan' => _trojan(proxy, name),
-    'vmess' => _vmess(proxy, name),
-    'tuic' => _tuic(proxy, name),
-    'anytls' => _anytls(proxy, name),
-    'ss' => _shadowsocks(proxy, name),
-    'hysteria2' || 'hy2' => _hysteria2(proxy, name),
-    'wireguard' => _wireguard(proxy, name),
-    'socks5' || 'http' => _proxyServer(proxy, name, type),
-    _ => LinkFailed(UnsupportedScheme(name ?? _unnamed, schemeOrEmpty(type))),
-  };
+  final protocol = _protocols[type];
+  if (protocol == null) {
+    return LinkFailed(
+      UnsupportedScheme(displayedText(name ?? _unnamed), schemeOrEmpty(type)),
+    );
+  }
+  if (_fitsLink(type, proxy)) {
+    return switch (type) {
+      'vless' => _vless(proxy, name),
+      'trojan' => _trojan(proxy, name),
+      'vmess' => _vmess(proxy, name),
+      'tuic' => _tuic(proxy, name),
+      'anytls' => _anytls(proxy, name),
+      'ss' => _shadowsocks(proxy, name),
+      'hysteria2' => _hysteria2(proxy, name),
+      _ => _proxyServer(proxy, name, type),
+    };
+  }
+  final link = mihomoLinkOf(hops.chainFrom(source), label);
+  final host = _text(proxy['server'])!;
+  final port = _documentPort(proxy)!;
+  final display = splitCountryFlag(label);
+  return LinkParsed(
+    ParsedServer(
+      rawLink: link,
+      protocol: protocol,
+      host: host,
+      port: port,
+      name: display.name.nullIfEmpty ?? hostAndPort(host, port),
+      countryCode: display.countryCode,
+      transport: _text(proxy['network']),
+    ),
+  );
 }
+
+typedef _Hop = ({String outbound, String? next});
+
+/// Every entry as one outbound of a chain, written once however many servers
+/// dial through it.
+class _Hops {
+  _Hops(this.targets);
+  final Map<String, ClashMap?> targets;
+  final _written = Map<ClashMap, _Hop?>.identity();
+
+  List<String> chainFrom(ClashMap proxy) {
+    final chain = <String>[];
+    ClashMap? entry = proxy;
+    while (entry != null) {
+      final hop = _written.putIfAbsent(entry, () => _write(entry!));
+      if (hop == null || chain.length >= maximumMihomoHops) {
+        throw const FormatException();
+      }
+      chain.add(hop.outbound);
+      if (hop.next == null) return chain;
+      entry = targets[hop.next];
+    }
+    throw const FormatException();
+  }
+
+  _Hop? _write(ClashMap entry) {
+    try {
+      checkMihomoEntry(entry);
+      final type = _type(entry);
+      final proxy = _foldedKeys(entry);
+      if (!_protocols.containsKey(type) ||
+          _uncheckedHttp(type, proxy) ||
+          _text(proxy['server']) == null ||
+          _documentPort(proxy) == null) {
+        return null;
+      }
+      final outbound = {
+        for (final field in entry.entries)
+          if (!const {'type', 'dialer-proxy'}.contains(mihomoKey(field.key)))
+            field.key: field.value,
+        'type': type,
+      };
+      return (
+        outbound: mihomoOutbound(outbound),
+        next:
+            proxy.containsKey('dialer-proxy')
+                ? mihomoName(proxy['dialer-proxy'])
+                : null,
+      );
+    } on FormatException {
+      return null;
+    }
+  }
+}
+
+/// The type as mihomo spells it.
+String _type(ClashMap proxy) {
+  final type = _text(_field(proxy, 'type'))?.toLowerCase() ?? '';
+  return type == 'hy2' ? 'hysteria2' : type;
+}
+
+/// mihomo matches option names in any case and with `_` for `-`. The names in
+/// `headers` are the provider's own.
+ClashMap _foldedKeys(ClashMap options) => {
+  for (final MapEntry(:key, :value) in options.entries)
+    mihomoKey(key):
+        value is ClashMap && mihomoKey(key) != 'headers'
+            ? _foldedKeys(value)
+            : value,
+};
+
+bool _uncheckedHttp(String type, ClashMap proxy) =>
+    type == 'http' && _flag(proxy['tls']) && _flag(proxy['skip-cert-verify']);
+
+int? _documentPort(ClashMap proxy) {
+  final port = proxy['port'];
+  if (port == null) {
+    final ports = _text(proxy['ports'] ?? proxy['port-range']);
+    return ports == null ? null : firstPortInList(ports.split('/').first);
+  }
+  final number = port is String ? clashNumber(port) : port;
+  return _port(number is ClashDecimal ? number.number.toInt() : number);
+}
+
+const _tlsKeys = {'sni', 'alpn', 'skip-cert-verify', 'client-fingerprint'};
+const _streamKeys = {
+  ..._tlsKeys,
+  'servername',
+  'network',
+  'ws-opts',
+  'h2-opts',
+  'grpc-opts',
+};
+const _linkKeys = {
+  'vless': {
+    ..._streamKeys,
+    'uuid',
+    'tls',
+    'flow',
+    'reality-opts',
+    'encryption',
+  },
+  'vmess': {..._streamKeys, 'uuid', 'tls', 'alterid', 'cipher', 'http-opts'},
+  'trojan': {..._streamKeys, 'password'},
+  'ss': {'cipher', 'password'},
+  'anytls': {..._tlsKeys, 'password'},
+  'tuic': {
+    'uuid',
+    'token',
+    'password',
+    'sni',
+    'alpn',
+    'congestion-controller',
+    'udp-relay-mode',
+    'fingerprint',
+    'disable-sni',
+    'skip-cert-verify',
+  },
+  'hysteria2': {
+    'password',
+    'auth',
+    'sni',
+    'alpn',
+    'skip-cert-verify',
+    'obfs',
+    'obfs-password',
+  },
+  'socks5': {'username', 'password', 'tls'},
+  'http': {
+    'username',
+    'password',
+    'tls',
+    'sni',
+    'servername',
+    'fingerprint',
+    'skip-cert-verify',
+  },
+};
+
+/// Options that make no document whatever they say: only this device decides
+/// them, mihomo has none of the name for the type, or they only save time, which
+/// is not worth the Xray engine a document costs the server.
+const _silentKeys = {
+  'type',
+  'name',
+  'udp',
+  'interface-name',
+  'routing-mark',
+  'serverdescription',
+};
+const _silentKeysOfType = {
+  'vless': {'alterid', 'cipher', 'xudp', 'sni', 'tcp-opts', 'raw-opts'},
+  'vmess': {'sni', 'tcp-opts', 'raw-opts'},
+  'trojan': {'tls', 'tcp-opts', 'raw-opts'},
+  'ss': {
+    'network',
+    'tls',
+    'servername',
+    'client-fingerprint',
+    // Hiddify writes it for every server, and a document would lose Xray.
+    'udp-over-tcp',
+    'udp-over-tcp-version',
+  },
+  'tuic': {'reduce-rtt'},
+  'hysteria2': {'client-fingerprint', 'up', 'down'},
+  // The core runs an HTTP proxy from a link only.
+  'http': {'tfo', 'mptcp', 'ip-version', 'client-fingerprint', 'smux'},
+};
+const _tlsOnlyKeys = {..._tlsKeys, 'servername', 'fingerprint'};
+
+/// Whether the link of [type] says everything [proxy] sets.
+bool _fitsLink(String type, ClashMap proxy) {
+  final keys = _linkKeys[type];
+  if (keys == null || proxy.containsKey('dialer-proxy')) return false;
+  if (type == 'trojan' &&
+      (_text(proxy['sni']) ?? _text(proxy['servername'])) !=
+          (_text(proxy['servername']) ?? _text(proxy['sni']))) {
+    return false;
+  }
+  final isProxyServer = type == 'socks5' || type == 'http';
+  return proxy.entries.every((entry) {
+    final MapEntry(:key, :value) = entry;
+    if (key == 'reality-opts' && value != null) {
+      return type == 'vless' &&
+          proxy['tls'] != false &&
+          proxy['tls'] != 'false' &&
+          _options(value, {
+            'public-key': _plain,
+            'short-id': _plain,
+            // The core sends the ML-KEM share unless told not to.
+            'support-x25519mlkem768': (share) => share == true,
+          }, isUnset: (value) => value == null || value == '') &&
+          _text((value as ClashMap)['public-key']) != null;
+    }
+    if (_isUnset(value) ||
+        _silentKeys.contains(key) ||
+        (_silentKeysOfType[type]?.contains(key) ?? false) ||
+        isProxyServer && !_flag(proxy['tls']) && _tlsOnlyKeys.contains(key)) {
+      return true;
+    }
+    return switch (key) {
+      'ip-version' => value == 'dual',
+      'packet-encoding' => value == 'xudp',
+      'smux' || 'ss-opts' => value is ClashMap && !_flag(value['enabled']),
+      'ech-opts' => value is ClashMap && !_flag(value['enable']),
+      'server' || 'port' => _plain(value),
+      _ when !keys.contains(key) => false,
+      'tls' => _boolean(value) && (type != 'socks5' || !_flag(value)),
+      'disable-sni' || 'skip-cert-verify' => _boolean(value),
+      'encryption' => value == 'none',
+      'alpn' => _joinedText(value),
+      'ws-opts' => _options(value, {
+        'path': _plain,
+        'headers': (headers) => _options(headers, {'Host': _plain}),
+        'max-early-data': _anything,
+        'early-data-header-name': _anything,
+        if (type == 'vmess') 'v2ray-http-upgrade': _boolean,
+        if (type == 'vmess') 'v2ray-http-upgrade-fast-open': _anything,
+      }),
+      'h2-opts' => _options(value, {'path': _plain, 'host': _joinedText}),
+      'grpc-opts' => _options(value, {'grpc-service-name': _plain}),
+      'http-opts' => _options(value, {
+        'path': _joinedText,
+        'headers': (headers) => _options(headers, {'Host': _joinedText}),
+        // Panels put it here, where mihomo does not look for it.
+        'host': _anything,
+      }),
+      _ => _plain(value),
+    };
+  });
+}
+
+/// A value mihomo reads as if the option were absent.
+bool _isUnset(Object? value) => switch (value) {
+  null || '' || false || 0 => true,
+  Map(isEmpty: true) || List(isEmpty: true) => true,
+  _ => false,
+};
+
+bool _anything(Object? value) => true;
+
+bool _plain(Object? value) =>
+    value is int || value is String && value == value.trim();
+bool _boolean(Object? value) =>
+    value is bool || value is int || value == 'true' || value == 'false';
+bool _joinedText(Object? value) =>
+    value is List ? value.every(_plain) : _plain(value);
+bool _options(
+  Object? value,
+  Map<String, bool Function(Object?)> keys, {
+  bool Function(Object?) isUnset = _isUnset,
+}) =>
+    value is ClashMap &&
+    value.entries.every(
+      (entry) =>
+          isUnset(entry.value) || (keys[entry.key]?.call(entry.value) ?? false),
+    );
 
 LinkParseResult _vless(Map<Object?, Object?> proxy, String? name) {
   final endpoint = _endpoint(proxy);
@@ -194,10 +460,6 @@ LinkParseResult _vmess(Map<Object?, Object?> proxy, String? name) {
     return LinkFailed(MalformedLink(name ?? _unnamed, 'no uuid'));
   }
 
-  if (_mapping(proxy['reality-opts']) != null) {
-    return LinkFailed(MalformedLink(name ?? _unnamed, 'reality'));
-  }
-
   final network = _text(proxy['network'])?.toLowerCase() ?? 'tcp';
   final ws = _mapping(proxy['ws-opts']);
   final h2 = _mapping(proxy['h2-opts']);
@@ -210,7 +472,7 @@ LinkParseResult _vmess(Map<Object?, Object?> proxy, String? name) {
     'add': host,
     'port': port,
     'id': uuid,
-    'aid': _text(proxy['alterId']) ?? '0',
+    'aid': _text(proxy['alterid']) ?? '0',
     'scy': _text(proxy['cipher']) ?? 'auto',
     'net': network,
     'tls': _flag(proxy['tls']) ? 'tls' : '',
@@ -299,9 +561,6 @@ LinkParseResult _tuic(Map<Object?, Object?> proxy, String? name) {
 /// The base64 userinfo form rather than the plain one: it is what every panel
 /// emits and what the core's own reader is written against.
 LinkParseResult _shadowsocks(Map<Object?, Object?> proxy, String? name) {
-  if (_text(proxy['plugin']) != null) {
-    return LinkFailed(UnsupportedServer(name ?? _unnamed));
-  }
   final endpoint = _endpoint(proxy);
   if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
 
@@ -350,9 +609,6 @@ LinkParseResult _proxyServer(
   if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
 
   final isTls = _flag(proxy['tls']);
-  if (isTls && type == 'socks5') {
-    return LinkFailed(MalformedLink(name ?? _unnamed, 'tls'));
-  }
 
   final username = _text(proxy['username']);
   final password = _text(proxy['password']);
@@ -368,49 +624,67 @@ LinkParseResult _proxyServer(
       'sni': _text(proxy['sni']) ?? _text(proxy['servername']),
       'pcs': _text(proxy['fingerprint']),
     });
-    if (_flag(proxy['skip-cert-verify'])) query['insecure'] = '1';
   }
 
   final scheme = type == 'socks5' ? 'socks5' : (isTls ? 'https' : 'http');
   return parseLink('$scheme://$userInfo$endpoint${_query(query)}${_tag(name)}');
 }
 
-/// Wrapped as `awg://` rather than left as a bare INI so the proxy keeps its
-/// name: a raw `.conf` has nowhere to carry one, and the core reads both.
-LinkParseResult _wireguard(Map<Object?, Object?> proxy, String? name) {
-  final peers = _list(proxy['peers']);
-  final peer =
-      peers == null || peers.isEmpty ? proxy : _mapping(peers.first) ?? proxy;
-
-  final endpoint = _endpoint(peer) ?? _endpoint(proxy);
-  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
-
+/// Only a dialer refuses the server. What the INI has no line for is the
+/// session's own to decide, such as how the endpoint is looked up, or has no
+/// effect on a UDP tunnel.
+LinkParseResult _wireguard(ClashMap proxy, String? name) {
+  if (proxy.containsKey('dialer-proxy')) throw const FormatException();
   final ini = StringBuffer('[Interface]\n');
   final addresses =
       [_text(proxy['ip']), _text(proxy['ipv6'])].whereType<String>();
 
-  _write(ini, 'PrivateKey', _text(proxy['private-key']));
+  _write(ini, 'PrivateKey', proxy['private-key']);
   _write(ini, 'Address', addresses.isEmpty ? null : addresses.join(', '));
-  _write(ini, 'DNS', _joined(proxy['dns']));
-  _write(ini, 'MTU', _text(proxy['mtu']));
+  _write(ini, 'DNS', proxy['dns']);
+  _write(ini, 'MTU', proxy['mtu']);
 
-  final obfuscation = _mapping(proxy['amnezia-wg-option']);
-  if (obfuscation != null) {
-    for (final key in _amneziaKeys.entries) {
-      _write(ini, key.value, _text(obfuscation[key.key]));
+  final options = proxy['amnezia-wg-option'];
+  if (options != null) {
+    if (options is! ClashMap ||
+        !options.keys.every(
+          (key) => key == 'version' || _amneziaKeys.containsKey(key),
+        )) {
+      throw const FormatException();
+    }
+    for (final MapEntry(:key, value: iniKey) in _amneziaKeys.entries) {
+      final value = options[key];
+      // The core picks the AmneziaWG 3 device by the presence of its keys.
+      if (value == false || key == 'itime' && value == 0) continue;
+      _write(ini, iniKey, value);
     }
   }
 
-  ini.write('\n[Peer]\n');
-  _write(ini, 'PublicKey', _text(peer['public-key']));
-  _write(ini, 'PresharedKey', _text(peer['pre-shared-key']));
-  _write(ini, 'AllowedIPs', _joined(peer['allowed-ips']) ?? '0.0.0.0/0, ::/0');
-  _write(ini, 'Endpoint', endpoint);
-  final reserved = _joined(peer['reserved']) ?? _joined(proxy['reserved']);
-  if (reserved != null && parseReservedBytes(reserved) == null) {
-    return LinkFailed(MalformedLink(name ?? _unnamed, 'reserved'));
+  final peers = proxy['peers'] ?? const [];
+  if (peers is! List) throw const FormatException();
+  for (final entry in peers.isEmpty ? [proxy] : peers) {
+    if (entry is! ClashMap) throw const FormatException();
+    final peer = _foldedKeys(entry);
+    final endpoint =
+        _endpoint(peer) ?? (peers.length == 1 ? _endpoint(proxy) : null);
+    if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
+    if (_text(peer['public-key']) == null) throw const FormatException();
+    final routes = _joined(peer['allowed-ips']);
+    if (peers.length > 1 && routes == null) throw const FormatException();
+    ini.write('\n[Peer]\n');
+    _write(ini, 'PublicKey', peer['public-key']);
+    _write(ini, 'PresharedKey', peer['pre-shared-key']);
+    _write(ini, 'AllowedIPs', routes ?? '0.0.0.0/0, ::/0');
+    _write(ini, 'Endpoint', endpoint);
+    final reserved = _joined(peer['reserved']) ?? _joined(proxy['reserved']);
+    if (reserved != null && parseReservedBytes(reserved) == null) {
+      return LinkFailed(MalformedLink(name ?? _unnamed, 'reserved'));
+    }
+    _write(ini, 'Reserved', reserved);
+    final keepalive =
+        peer['persistent-keepalive'] ?? proxy['persistent-keepalive'];
+    if (keepalive != 0) _write(ini, 'PersistentKeepalive', keepalive);
   }
-  _write(ini, 'Reserved', reserved);
 
   return parseLink(awgLinkFor(ini.toString(), name: name));
 }
@@ -449,8 +723,12 @@ String? _endpoint(Map<Object?, Object?> source) {
   return hostAndPort(host, port);
 }
 
-void _write(StringBuffer ini, String key, String? value) {
-  if (value != null) ini.write('$key = $value\n');
+void _write(StringBuffer ini, String key, Object? value) {
+  final text = _joined(value);
+  if (text == null) return;
+  // A line break would start a line of the provider's own.
+  if (text.contains(RegExp(r'[\r\n]'))) throw const FormatException();
+  ini.write('$key = $text\n');
 }
 
 String _query(Map<String, String> parameters) {
@@ -473,34 +751,6 @@ String _tag(String? name) =>
 String _base64Url(String value) =>
     base64Url.encode(utf8.encode(value)).replaceAll('=', '');
 
-/// Whether [proxy], written out, is longer than a link may be. Every alias
-/// counts in full, since the link repeats the text it stands for, and a
-/// collection counts its entries before they are walked, so the walk ends at
-/// the limit.
-bool _isPastLinkLength(Map<Object?, Object?> proxy) {
-  final pending = <Object?>[proxy];
-  var length = 0;
-
-  while (pending.isNotEmpty) {
-    final node = pending.removeLast();
-    length += switch (node) {
-      String() => node.length,
-      List() => node.length,
-      Map() => node.length,
-      _ => 0,
-    };
-    if (length > maximumLinkLength) return true;
-    if (node is Map) {
-      pending.addAll(node.values);
-    } else if (node is List) {
-      pending.addAll(node);
-    }
-  }
-  return false;
-}
-
-/// Null for a sequence or a mapping: its aliases share one node, and writing it
-/// out repeats that node for every alias.
 String? _text(Object? value) => switch (value) {
   String() || num() || bool() => value.toString().trim().nullIfEmpty,
   _ => null,
@@ -511,8 +761,11 @@ int? _port(Object? value) {
   return port != null && isValidPort(port) ? port : null;
 }
 
-bool _flag(Object? value) =>
-    value is bool ? value : _text(value)?.toLowerCase() == 'true';
+bool _flag(Object? value) => switch (value) {
+  bool() => value,
+  num() => value != 0,
+  _ => _text(value)?.toLowerCase() == 'true',
+};
 
 Map<Object?, Object?>? _mapping(Object? value) =>
     value is Map<Object?, Object?> ? value : null;
@@ -540,9 +793,30 @@ const _amneziaKeys = {
   'h2': 'H2',
   'h3': 'H3',
   'h4': 'H4',
+  'i1': 'I1',
+  'i2': 'I2',
+  'i3': 'I3',
+  'i4': 'I4',
+  'i5': 'I5',
+  'j1': 'J1',
+  'j2': 'J2',
+  'j3': 'J3',
+  'itime': 'Itime',
+  'header-protection-key': 'HeaderProtectionKey',
+  'content-padding-addition': 'ContentPaddingAddition',
+  'rekey-after-time': 'RekeyAfterTime',
+  'rekey-timeout': 'RekeyTimeout',
+  'reject-after-time': 'RejectAfterTime',
+  'keepalive-timeout': 'KeepaliveTimeout',
+  'max-handshake-attempts': 'MaxHandshakeAttempts',
+  'random-trailers': 'RandomTrailers',
+  'disable-cookies': 'DisableCookies',
 };
 
-final _proxiesKey = RegExp(r'^proxies\s*:', multiLine: true);
+final _proxiesKey = RegExp(
+  r'''^(?:proxies|"proxies"|'proxies')\s*:''',
+  multiLine: true,
+);
 
 extension on Map<String, String> {
   void addAllPresent(Map<String, String?> entries) {

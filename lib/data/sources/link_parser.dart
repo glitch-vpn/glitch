@@ -480,6 +480,14 @@ final _slashedUserInfo = RegExp(
   );
 }
 
+/// [wireguardIdentity] of an `awg://` link, null for any other. It holds as the
+/// provider adds or changes the server's other settings.
+String? wireguardLinkIdentity(String link) {
+  if (!link.startsWith('awg://')) return null;
+  final ini = decodeBase64Flexible(_encodedLinkParts(link).payload);
+  return ini == null ? null : wireguardIdentity(ini);
+}
+
 LinkParseResult _parseAwgLink(String link, {bool canonical = false}) {
   final (:payload, :name) = _encodedLinkParts(link);
   final ini = decodeBase64Flexible(payload);
