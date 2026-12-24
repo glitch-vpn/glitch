@@ -1314,7 +1314,7 @@ At steps 1 to 4 Home and the tray say Proxy with the address within a second of 
    (`runas /user:`), and connect.
 3. Connect as the console user, set the policy of step 1, disconnect, remove the policy, and start the app again.
 
-**Passed when** both connects end with «Windows refused the system proxy. Choose Proxy instead», said once, Home never
+**Passed when** both connects end with «Windows refused the system proxy» and Proxy mode under it, said once, Home never
 says the proxy runs, nothing listens on the port after (`Get-NetTCPConnection -LocalPort <port> -State Listen`), and the
 person's setting does not change; a connect after step 1's policy is removed succeeds; at step 3 Record is
 True after the disconnect, and the setting comes back at the start.

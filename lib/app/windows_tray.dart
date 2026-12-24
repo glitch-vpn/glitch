@@ -17,6 +17,7 @@ import '../data/db/tables.dart';
 import '../data/live_session.dart';
 import '../data/vpn/service_resume.dart';
 import '../data/vpn/windows_kill_switch.dart';
+import '../features/home/application/connect_steps.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/link_lost.dart';
 import '../features/home/application/live_node.dart';
@@ -72,6 +73,9 @@ typedef TrayMenu =
 
       /// Why there is no VPN, under the status.
       String? cause,
+
+      /// The cause's button.
+      ConnectStep? step,
     });
 
 /// What the Shell's `szTip` holds before its closing NUL, in UTF-16 units.
@@ -84,6 +88,7 @@ TrayMenu trayMenu(
   TrayConnection connection,
   Translations translations, {
   ConnectCause? cause,
+  ConnectSteps steps = const {},
   bool holdsTraffic = false,
   ConnectionMode mode = ConnectionMode.vpn,
   int? proxyPort,
@@ -168,6 +173,12 @@ TrayMenu trayMenu(
     killSwitchHolds: killSwitchLine,
     serverLine: serverLine,
     cause: causeLine,
+    step: switch (cause) {
+      FailedConnect(:final step?)
+          when !step.leavesHome || steps.containsKey(step) =>
+        step,
+      _ => null,
+    },
     tooltip: [
       tooltip,
       if (causeLine != null) causeLine,
@@ -457,6 +468,11 @@ class _WindowsTray {
           await _reportErrors(_disconnect);
         case 'noticeConnect':
           await _reportErrors(_connectFromNotice);
+        case 'step':
+          // The menu was drawn for the failure of when it was opened.
+          if (call.arguments == _lastMenu?.step?.name) {
+            _ref.read(connectStepRequestsProvider.notifier).ask();
+          }
       }
     });
     _exitListener = AppLifecycleListener(
@@ -517,10 +533,12 @@ class _WindowsTray {
   void _refresh() => unawaited(_reportErrors(_publish));
 
   Future<void> _publish() async {
+    final cause = _ref.read(connectCauseProvider);
     final menu = trayMenu(
       _ref.read(trayConnectionProvider),
       t,
-      cause: _ref.read(connectCauseProvider),
+      cause: cause,
+      steps: _ref.read(connectStepsProvider),
       holdsTraffic: _ref.read(windowsKillSwitchHoldsProvider),
       mode: _ref.read(statusModeProvider),
       proxyPort: _ref.read(runningProxyProvider)?.port,
@@ -540,6 +558,8 @@ class _WindowsTray {
           'quit': menu.quit,
           'serverLine': menu.serverLine,
           'cause': menu.cause,
+          'step': menu.step?.name,
+          'stepLabel': menu.step?.localized(t),
         }) ??
         false;
   }

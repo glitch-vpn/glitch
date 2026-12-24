@@ -27,6 +27,7 @@ constexpr UINT kTrayIcon = 1;
 constexpr UINT kConnectionCommand = 1;
 constexpr UINT kShowCommand = 2;
 constexpr UINT kQuitCommand = 3;
+constexpr UINT kStepCommand = 4;
 constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kPersonalizeKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
@@ -317,6 +318,9 @@ void WindowsTray::HandleCall(
     kill_switch_holds_ = MenuLabel(WideText(*args, "killSwitchHolds"));
     server_line_ = MenuLabel(WideText(*args, "serverLine"));
     cause_ = MenuLabel(WideText(*args, "cause"));
+    step_label_ = MenuLabel(WideText(*args, "stepLabel"));
+    const auto step = args->find(EncodableValue("step"));
+    step_ = step == args->end() ? EncodableValue() : step->second;
     action_label_ = MenuLabel(WideText(*args, "action"));
     show_label_ = MenuLabel(WideText(*args, "showWindow"));
     quit_label_ = MenuLabel(WideText(*args, "quit"));
@@ -442,7 +446,9 @@ void WindowsTray::PrepareForEndSession(ULONGLONG deadline) {
 void WindowsTray::OpenMenu(POINT position) {
   const HMENU menu = CreatePopupMenu();
   if (!menu) return;
+  // The failure can change while the menu is open, so a press answers for what the menu said.
   const bool disconnects = action_disconnects_;
+  const EncodableValue step = step_;
   AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, status_.c_str());
   if (!cause_.empty()) {
     AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, cause_.c_str());
@@ -454,6 +460,9 @@ void WindowsTray::OpenMenu(POINT position) {
     AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, kill_switch_holds_.c_str());
   }
   AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+  if (!step_label_.empty()) {
+    AppendMenuW(menu, MF_STRING, kStepCommand, step_label_.c_str());
+  }
   AppendMenuW(menu, MF_STRING | (action_enabled_ ? MF_ENABLED : MF_GRAYED),
               kConnectionCommand, action_label_.c_str());
   AppendMenuW(menu, MF_STRING, kShowCommand, show_label_.c_str());
@@ -474,6 +483,9 @@ void WindowsTray::OpenMenu(POINT position) {
   PostMessageW(window, WM_NULL, 0, 0);
   if (command == kShowCommand) {
     SendMessageW(window, kGlitchVpnRestoreMessage, 0, 0);
+  } else if (command == kStepCommand) {
+    SendMessageW(window, kGlitchVpnRestoreMessage, 0, 0);
+    channel_.InvokeMethod("step", std::make_unique<EncodableValue>(step));
   } else if (command == kConnectionCommand) {
     channel_.InvokeMethod(disconnects ? "disconnect" : "connect", nullptr);
   } else if (command == kQuitCommand) {

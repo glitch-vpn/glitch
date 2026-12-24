@@ -13,11 +13,13 @@ import '../data/repositories/proxy_settings.dart' show ProxySettings;
 import '../data/repositories/settings_repository.dart';
 import '../data/vpn/service_resume.dart';
 import '../data/vpn/vpn_service.dart' show ConnectFailure, StartCancelled;
+import '../features/home/application/connect_steps.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/permission_flow.dart';
 import '../features/settings/application/routing_reconnect.dart';
 import 'route_observer.dart';
 import 'slang_notice_push_texts.dart';
+import 'connect_steps.dart';
 import 'television.dart';
 
 /// The composition root: the one place the overrides every entry point needs
@@ -36,6 +38,7 @@ Future<ProviderContainer> appContainer({
       routingReconnectProvider.overrideWith(reconnectHome),
       proxyPanelReconnectProvider.overrideWith(reconnectHomeProxy),
       unattendedConnectProvider.overrideWith(connectHomeUnattended),
+      connectStepsProvider.overrideWith(connectStepsHere),
     ],
   );
   // Before the settings are read, and before the first frame, so a television
