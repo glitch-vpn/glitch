@@ -37,6 +37,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../support/fake_device_network.dart';
 import '../support/fake_system_proxy.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
@@ -573,6 +574,8 @@ void main() {
       VpnService? service,
       ActiveConnection? active,
       ConnectSteps steps = const {},
+      List<ServerGroup>? groups,
+      FakeDeviceNetwork? network,
     }) async {
       messenger.setMockMethodCallHandler(windowsTrayChannel, (call) async {
         trayCalls.add(call.method);
@@ -592,6 +595,9 @@ void main() {
       final container = ProviderContainer.test(
         overrides: [
           homeControllerProvider.overrideWith(() => home),
+          if (groups != null)
+            serverGroupsProvider().overrideWith((_) => AsyncData(groups)),
+          if (network != null) deviceNetworkProvider.overrideWithValue(network),
           connectStepsProvider.overrideWithValue(steps),
           vpnServiceProvider.overrideWithValue(service ?? vpn),
           vpnInitializationProvider.overrideWith((_) async => const Ok(null)),
@@ -634,6 +640,50 @@ void main() {
 
     Future<void> trayAction(String name) =>
         send(windowsTrayChannel, MethodCall(name));
+
+    test(
+      'a refused sole subscription server keeps Update after a network loss',
+      () async {
+        final provider = subscriptionProvider(2, 'Example VPN');
+        final network = FakeDeviceNetwork();
+        var onScreen = true;
+        final container = await start(
+          appOnScreen: () => onScreen,
+          network: network,
+          groups: [
+            ServerGroup(
+              key: ProviderGroupKey(provider.id),
+              kind: ServerGroupKind.subscription,
+              provider: provider,
+              members: [
+                OwnMember(
+                  server: savedServer(
+                    11,
+                    'Amsterdam 1',
+                    providerId: provider.id,
+                  ),
+                  owner: provider,
+                ),
+              ],
+            ),
+          ],
+        );
+        container.read(_phaseProvider.notifier).report(ConnectionPhase.error);
+        container
+            .read(standingConnectFailureProvider.notifier)
+            .tell(const NoEngineCarriesGroup());
+        await pumpEventQueue();
+        expect(trayUpdates.last['stepLabel'], words.serverSelection.update);
+        onScreen = false;
+        network.leave();
+        await pumpEventQueue();
+        expect(trayUpdates.last['cause'], words.common.noInternet);
+        network.arrive();
+        await pumpEventQueue();
+        expect(trayUpdates.last['stepLabel'], words.serverSelection.update);
+        expect(trayNotices, isEmpty);
+      },
+    );
 
     test(
       'the native menu and tooltip show a reported block while held',
