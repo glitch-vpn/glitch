@@ -23,7 +23,7 @@ part 'service_resume.g.dart';
 Future<Result<void, ConnectFailure>> Function() unattendedConnect(Ref ref) =>
     () async => const Ok(null);
 
-/// The failure of a resume that no status carries, for the shell to toast.
+/// The failure of a resume that the service's status does not carry.
 @Riverpod(keepAlive: true)
 class ServiceResumeFailure extends _$ServiceResumeFailure {
   @override
