@@ -533,6 +533,7 @@ class _WindowsTray {
         _refresh();
       });
       _ref.listen(connectCauseProvider, (_, _) => _refresh());
+      _ref.listen(serverRecoveryUpdateProvider, (_, _) => _refresh());
       _ref.listen(standingConnectFailureProvider, (previous, failure) {
         if (previous == null && failure != null) {
           _noticeUnseenFailure(FailedConnect(failure));
@@ -568,6 +569,7 @@ class _WindowsTray {
   Future<void> _publish() async {
     final cause = _ref.read(connectCauseProvider);
     final holdsTraffic = _ref.read(windowsKillSwitchHoldsProvider);
+    final recoveryUpdate = _ref.read(serverRecoveryUpdateProvider);
     final menu = trayMenu(
       _ref.read(trayConnectionProvider),
       t,
@@ -578,6 +580,10 @@ class _WindowsTray {
               ? serverRecovery(
                 _ref.read(serverGroupsProvider()).value ?? const [],
                 holdsTraffic: holdsTraffic,
+                refreshedServerId:
+                    recoveryUpdate?.loading == false
+                        ? recoveryUpdate?.serverId
+                        : null,
               ).step
               : null,
       holdsTraffic: holdsTraffic,
