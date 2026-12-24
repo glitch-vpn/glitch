@@ -153,6 +153,9 @@ class HeldGeoDownloads implements GeoPipeline {
   final bool Function()? windowsAutomaticTrafficAllowed;
   final RuleRepository rules;
 
+  /// The codes no file of theirs lists.
+  final Set<String> unlisted = {};
+
   /// Every download asked for, in order.
   final List<String> asked = [];
   final Map<String, Completer<bool>> _ends = {};
@@ -214,12 +217,11 @@ class HeldGeoDownloads implements GeoPipeline {
       downloads.finish(url, failure: const GeoRefreshUnreachable());
       return const Ok(GeoTransportFailed(1, TransportFailure.unreachable));
     }
-    await holdGeoFile(
-      db,
-      url,
-      kind,
-      geoTagsWantedByUrl(await rules.loadGroups())[url] ?? const {},
-    );
+    await holdGeoFile(db, url, kind, {
+      for (final tag
+          in geoTagsWantedByUrl(await rules.loadGroups())[url] ?? const {})
+        unlisted.contains(tag) ? 'not-$tag' : tag,
+    });
     downloads.finish(url);
     return const Ok(GeoFetched(1, sha256: 'held', bytes: 1));
   }
@@ -228,34 +230,60 @@ class HeldGeoDownloads implements GeoPipeline {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-/// Downloads whose files a session can be built from once they have landed.
-class SessionGeoDownloads extends HeldGeoDownloads {
-  SessionGeoDownloads(
+/// [HeldGeoDownloads] whose files a session can be built from once they have
+/// landed.
+class SessionGeoFiles extends HeldGeoDownloads {
+  SessionGeoFiles(
     super.db, {
     super.backgroundAllowed,
     super.windowsAutomaticTrafficAllowed,
   });
+
+  /// Holds every build open until it completes.
+  Completer<void>? buildGate;
+
+  /// The files whose bytes are gone, though the store calls them held.
+  final Set<String> withoutBytes = {};
+
+  /// What every build fails with, though the files are there.
+  GeoPipelineFailure? buildFailure;
+
+  /// What every build throws.
+  Object? buildError;
 
   @override
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
   }) async {
-    final file = geositeFiles.single;
-    final source = await GeoRepository(db).sourceByUrl(file.url);
-    if (source?.sha256 == null) return const Err(GeoSourceNotFetched(1));
+    await buildGate?.future;
+    if (buildError case final error?) throw error;
+    if (buildFailure case final failure?) return Err(failure);
+    final slices = [for (final file in geositeFiles) await _sliceOf(file)];
+    if (slices.every((slice) => slice.namespace == null)) {
+      return const Err(GeoSourceNotFetched(1));
+    }
     return Ok(
       GeoAssets(
         directory: '/geo/v1',
         hasGeoip: false,
         hasGeosite: true,
-        geositeFiles: [
-          GeoFileSlice(
-            namespace: 'gaa_',
-            tags: {for (final tag in file.tags) 'gaa_$tag'},
-          ),
-        ],
+        geositeFiles: slices,
       ),
+    );
+  }
+
+  Future<GeoFileSlice> _sliceOf(GeoFileTags file) async {
+    final source = await GeoRepository(db).sourceByUrl(file.url);
+    if (source?.sha256 == null || withoutBytes.contains(file.url)) {
+      return const GeoFileSlice.skipped();
+    }
+    return GeoFileSlice(
+      namespace: 'gaa_',
+      tags: {
+        for (final tag in file.tags)
+          if (!unlisted.contains(tag)) 'gaa_$tag',
+      },
     );
   }
 

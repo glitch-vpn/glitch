@@ -23,6 +23,7 @@ import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/db/tables.dart' show CatchAll;
 import 'package:glitch/data/vpn/link_verdicts.dart';
+import 'package:glitch/data/vpn/route_targets.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
@@ -122,9 +123,50 @@ class FakeVpnService extends VpnService {
   ConnectFailure? swapFailure;
   Completer<void>? refusalGate;
 
+  /// Whether the core names its sessions, each a turn after `connected`. One
+  /// that does not can change none in place.
+  bool marksSessions = false;
+  var _marks = 0;
+
+  @override
+  VpnSessionMark? sessionMark;
+
+  final _marked = StreamController<VpnSessionMark>.broadcast(sync: true);
+
+  @override
+  Stream<VpnSessionMark> get onSessionMarkChanged => _marked.stream;
+
+  /// Whether anything waits to hear a mark.
+  bool get markAwaited => _marked.hasListener;
+
+  /// Names the running session another way, or [mark].
+  void markSession([VpnSessionMark? mark]) {
+    final told = sessionMark = mark ?? VpnSessionMark('core:${++_marks}');
+    _marked.add(told);
+  }
+
+  /// The mark every change in place was asked for, in order.
+  final inPlace = <VpnSessionMark>[];
+
+  /// Holds every change in place open, once the core has it.
+  Completer<void>? inPlaceGate;
+
+  /// What the core answers to a change in place.
+  ConnectFailure? inPlaceFailure;
+
+  /// The engine a start settles on; the first of [engines] where not set.
+  VpnEngine? assembledEngine;
+  ResolvedRoutes assembledRoutes = ResolvedRoutes.none;
+
+  /// How many starts came this far, whether or not the core was then asked.
+  var connectsPrepared = 0;
+
   /// What the service itself answers before it asks `confirmStart`, as the
   /// Windows traffic block does to a proxy.
   ConnectFailure? refusalBeforeHandover;
+
+  /// Holds that answer until it completes.
+  Completer<void>? refusalBeforeHandoverGate;
 
   /// Delivers the end of a native stop separately from its acknowledgement.
   bool stopReportsLater = false;
@@ -288,13 +330,40 @@ class FakeVpnService extends VpnService {
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
     bool replace = false,
-    void Function(CatchAll catchAll)? onAssembled,
+    VpnSessionMark? inPlaceOf,
+    void Function(CatchAll catchAll, VpnEngine engine, ResolvedRoutes routes)?
+    onAssembled,
     Future<bool> Function()? confirmStart,
   }) async {
-    if (refusalBeforeHandover case final refused?) return Err(refused);
-    if (preferences != null) onAssembled?.call(preferences.catchAll);
+    connectsPrepared++;
+    if (refusalBeforeHandover case final refused?) {
+      await refusalBeforeHandoverGate?.future;
+      return Err(refused);
+    }
+    if (preferences != null) {
+      onAssembled?.call(
+        preferences.catchAll,
+        assembledEngine ?? engines.first,
+        assembledRoutes,
+      );
+    }
     if (confirmStart != null && !await confirmStart()) return const Ok(null);
     elevationAllowed.add(allowElevation);
+    if (inPlaceOf != null) {
+      inPlace.add(inPlaceOf);
+      if (inPlaceOf != sessionMark) return Err(_notInPlace);
+      _startAbandoned = false;
+      await inPlaceGate?.future;
+      if (_startAbandoned) return const Err(StartCancelled());
+      if (inPlaceFailure case final failed?) {
+        if (failed case SwitchSessionEnded()) await _step(VpnStatus.error);
+        return Err(failed);
+      }
+      connected = servers;
+      this.groups = groups;
+      markSession();
+      return const Ok(null);
+    }
     _startAbandoned = false;
     if (dropsWhileConnecting) {
       emit(VpnStatus.disconnected);
@@ -336,6 +405,9 @@ class FakeVpnService extends VpnService {
     return refused == null ? const Ok(null) : Err(refused);
   }
 
+  ConnectFailure get _notInPlace =>
+      _sessionIsUp ? const ReplaceRefused() : const StartCancelled();
+
   bool get _sessionIsUp =>
       reportedStatus.status == VpnStatus.connected ||
       reportedStatus.status == VpnStatus.connecting;
@@ -369,8 +441,8 @@ class FakeVpnService extends VpnService {
       await replace.future;
       return;
     }
-    if (connectGate case final gate? when !gate.isCompleted) {
-      _startAbandoned = true;
+    for (final gate in [connectGate, inPlaceGate]) {
+      if (gate != null && !gate.isCompleted) _startAbandoned = true;
     }
     if (reportsSteps) {
       await _step(VpnStatus.disconnecting);
@@ -448,6 +520,12 @@ class FakeVpnService extends VpnService {
       switching: switching,
     );
     _status.add(reportedStatus);
+    sessionMark = null;
+    if (marksSessions && status == VpnStatus.connected && switching == null) {
+      scheduleMicrotask(() {
+        if (reportedStatus.status == VpnStatus.connected) markSession();
+      });
+    }
   }
 
   /// The core pushes the pool it was handed, and pushes it again whenever a

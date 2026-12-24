@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnSessionMark;
 
 import '../../core/result.dart';
 import '../../core/theme/theme_variant.dart';
@@ -23,13 +24,15 @@ import 'server_selection.dart';
 import 'table_column_widths.dart';
 import 'store_failure.dart';
 
-/// [routing] is null in a record that says nothing of it.
+/// [routing] is null in a record that says nothing of it, and [mark], the core's
+/// name for this very session, where none was heard or nothing needs it.
 typedef ConnectedSession =
     ({
       List<int> serverIds,
       ServerSelection? selection,
       SessionProxy? proxy,
       SessionRouting? routing,
+      VpnSessionMark? mark,
     });
 
 class AppPreferences {
@@ -227,12 +230,14 @@ class SettingsRepository {
   Future<SessionProxy?> readConnectedProxy() async =>
       (await readConnectedSession())?.proxy;
 
-  /// Writes the running session's servers, choice, proxy and routing together.
+  /// Writes the running session's servers, choice, proxy, routing and mark
+  /// together.
   Future<Result<void, RepositoryFailure>> setConnectedServerIds(
     List<int>? serverIds, {
     ServerSelection? selection,
     SessionProxy? proxy,
     SessionRouting? routing,
+    VpnSessionMark? mark,
   }) => _write(
     AppSettingsCompanion(
       connectedServerIds: Value(
@@ -252,6 +257,7 @@ class SettingsRepository {
                 null => null,
               },
               if (routing != null) 'routing': routing.toJson(),
+              if (mark != null) 'mark': mark.value,
             }),
       ),
       connectedProxy: Value(serverIds == null ? null : proxy?.encode()),
@@ -754,6 +760,10 @@ class SettingsRepository {
         proxy: SessionProxy.decode(proxy),
         routing:
             decoded is Map ? SessionRouting.fromJson(decoded['routing']) : null,
+        mark: switch (decoded) {
+          {'mark': final String mark} => VpnSessionMark(mark),
+          _ => null,
+        },
       );
     } on FormatException {
       return null;

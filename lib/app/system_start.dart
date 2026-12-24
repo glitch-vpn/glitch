@@ -217,6 +217,7 @@ Future<void> _onVpnSystemStart(
       connectionMode: preferences.connectionMode,
       systemStart: start,
     );
+    await active.markRecorded();
   });
 }
 

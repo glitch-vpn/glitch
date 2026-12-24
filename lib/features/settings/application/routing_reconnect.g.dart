@@ -141,3 +141,64 @@ final class ProxyPanelReconnectProvider
 
 String _$proxyPanelReconnectHash() =>
     r'a66dbb5c6ba3a043c28d0ae534e3649128076ed8';
+
+/// Reconnects the session with this routing on its own servers, so that it takes
+/// up the geo files it lacked. The person hears nothing of how it goes. Wired as
+/// [routingReconnect] is.
+
+@ProviderFor(geoFilesReconnect)
+final geoFilesReconnectProvider = GeoFilesReconnectProvider._();
+
+/// Reconnects the session with this routing on its own servers, so that it takes
+/// up the geo files it lacked. The person hears nothing of how it goes. Wired as
+/// [routingReconnect] is.
+
+final class GeoFilesReconnectProvider
+    extends
+        $FunctionalProvider<
+          Future<GeoFilesReconnect> Function(SessionRouting session),
+          Future<GeoFilesReconnect> Function(SessionRouting session),
+          Future<GeoFilesReconnect> Function(SessionRouting session)
+        >
+    with $Provider<Future<GeoFilesReconnect> Function(SessionRouting session)> {
+  /// Reconnects the session with this routing on its own servers, so that it takes
+  /// up the geo files it lacked. The person hears nothing of how it goes. Wired as
+  /// [routingReconnect] is.
+  GeoFilesReconnectProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoFilesReconnectProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoFilesReconnectHash();
+
+  @$internal
+  @override
+  $ProviderElement<Future<GeoFilesReconnect> Function(SessionRouting session)>
+  $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+
+  @override
+  Future<GeoFilesReconnect> Function(SessionRouting session) create(Ref ref) {
+    return geoFilesReconnect(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(
+    Future<GeoFilesReconnect> Function(SessionRouting session) value,
+  ) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<
+        Future<GeoFilesReconnect> Function(SessionRouting session)
+      >(value),
+    );
+  }
+}
+
+String _$geoFilesReconnectHash() => r'2dc1d56e3a42c407fbd70ba8bf366bb29bf65ad5';

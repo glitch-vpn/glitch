@@ -140,8 +140,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
 - The server selection names its pick by `index`, the position in the link list `connect()` was
   passed, and carries no database id. Two links on one host, port and protocol differ only there, so
   the connect records the ids of the rows it handed over, in that order (`connectPoolFor`,
-  `ConnectPool.serverIds`, stored in `app_settings.connected_server_ids` beside the selection and the
-  `SessionRouting`), and
+  `ConnectPool.serverIds`, stored in `app_settings.connected_server_ids` beside the selection, the
+  `SessionRouting` and the core's mark), and
   the live server is the row whose id sits at the core's index. The record survives the process only
   while its session does: a relaunch keeps it when the core, once `initialize()` has replayed, reports
   a session (`connected`, `connecting` or a server selection). Android asks the plugin what kind of
@@ -392,12 +392,38 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
 A session that takes a running one's place is one `VpnService.connect(replace: true)`, never a `disconnect()`
 and a connect. The plugin changes the engine session under the standing tunnel when it can. If the interface must
 change, it holds traffic from the old session's stop to the new one's start and reports `connecting` (its wiki,
-*Replacing a session*). Three things in the app reconnect, all
+*Replacing a session*). Three things a person does reconnect, all
 in `HomeController` through `_replaceSession`: a pick of another server or Auto over a session that is up or being
 started, and `reconnect()`, which the «applies on the next connection» toasts offer (routing, DNS, split tunnelling,
 an edited config) and a change of mode calls. Settings reach it through `routingReconnectProvider`. Anything new that
 reconnects goes the same way. Each reads the chosen connection mode as it starts, so a session replaced after the mode
 changed comes up in the new one.
+
+**The app reconnects by itself in one case**: the geo files a session went without have come (`reconnectForGeoFiles`, reached
+through `geoFilesReconnectProvider`). A session that starts while a rule in force waits for its file keeps
+`SessionRouting.awaited` on record, and `HeldRoutingChange` asks for the reconnect once nothing waits any more.
+- It never costs the session. The core is asked to change the one session `VpnService.sessionMark` named when the attempt
+  began (`inPlaceOf`), under its standing tunnel or not at all; a refusal or a throw before the core leaves everything as it
+  was, and `_endFailedStart` is not on its way. It asks for no administrator rights and raises no toast.
+- It changes nothing but the rules. The new session must be the old one with more of the same rules
+  (`AwaitedGeoFiles.isWidenedBy`): the same routing as written, the same links, strategies, probe address and route targets, the
+  same engine, and every geo and `route` rule that ran. Anything else is a change for the person's Reconnect. The link is looked at
+  and the store read again once the record below is stored, last before the core, and read over when a write lands during that,
+  so a loss or a write made meanwhile ends the attempt and puts the record back.
+- It is asked of the core once. The record is stored without `awaited` (`SessionRouting.spent`) before the core hears of it, so
+  no answer, a relaunch among them, brings a second attempt. An unanswered one keeps the old record, whose servers are the
+  same, and a late «switched» puts the new one in its place. An attempt given up before that because the link went, a start
+  or a stop took over or the store changed is made again when that is over, but one session never has more than
+  `HeldRoutingChange.attemptsPerSession` of them. Every other refusal is the last: a passing reason is one that something from
+  outside ends, never one the next attempt would meet again.
+- A pick, a Reconnect, a change of mode or a Disconnect takes it over like any start. A status that ends the session during it
+  is the session's own end (`dropped`), since this replace takes no tunnel down.
+- It is for the session on record, whoever started it: the app, the tile or a system start, also after the app was opened
+  again. The core's mark tells (`ActiveConnection.recordedSessionMark`), never the servers it reports, since two links can share
+  an endpoint. The mark goes into the record (`connected_server_ids`, `mark`) once the core has told it, while the session waits
+  for files, and again after each change this app made; a start with no interface waits for it before it ends
+  (`markRecorded`). A record without the running session's mark, a proxy and a core that names no session within
+  `sessionMarkWait` get the notice instead.
 
 `HomeShell` listens to the chosen mode and decides as it changes (`modeStartsSession`): with nothing running or being
 started, or with the session already in that mode and no start pending, the mode is only saved; otherwise it
@@ -791,7 +817,8 @@ stored now (`docs/map/app-ui.md`, *Applies on next connection*). Whatever a conn
 settings goes into the digest in the same change, or a change of it goes unsaid. Both sides call the one function with all
 the stored groups; they differ only in how they know that a geo rule runs: the connect by what its build resolved, the
 notice by the category's verdict on the rule. What it leaves out on purpose: the servers of the pool, an edited server
-behind an unchanged target, and the ping address.
+behind an unchanged target, and the ping address. `connectionDigest` holds those for a session that waits for geo files
+(*A reconnect is one replace*).
 
 ### Tiers and matchers
 
