@@ -173,6 +173,7 @@ class Glitch {
   /// A press names one control: `tap` refuses two that carry the same words.
   Future<void> pressOn(Finder target) async {
     await see(target);
+    debugPrintSynchronously('Pressing ${target.describeMatch(Plurality.one)}');
     await _tester.tap(target.hitTestable());
     await _tester.pump();
   }
@@ -183,10 +184,16 @@ class Glitch {
     final waited = Stopwatch()..start();
     while (target.hitTestable().evaluate().isEmpty) {
       if (waited.elapsed > _patience) {
-        final words = _tester.widgetList<Text>(find.byType(Text).hitTestable());
+        String words(Finder texts) => _tester
+            .widgetList<Text>(texts)
+            .map((text) => text.data)
+            .nonNulls
+            .join(' | ');
+        final all = find.byType(Text, skipOffstage: false);
         fail(
           '${target.describeMatch(Plurality.one)} did not come in $_patience. '
-          'On the screen: ${words.map((word) => word.data).nonNulls.join(' | ')}',
+          'On the screen: ${words(find.byType(Text).hitTestable())}. '
+          'In the whole app, also out of sight: ${words(all)}',
         );
       }
       final drawn = target.evaluate();
