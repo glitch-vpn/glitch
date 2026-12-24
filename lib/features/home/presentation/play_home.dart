@@ -29,9 +29,12 @@ import '../application/every_server_search.dart';
 import '../application/empty_subscription.dart';
 import '../application/live_node.dart';
 import 'add_config_panel.dart';
+import 'connect_press.dart';
 import 'country_server_list.dart';
 import 'country_strip.dart';
 import 'held_server_order.dart';
+import 'home_cause.dart';
+import 'home_play_button.dart';
 import 'home_status_line.dart';
 import 'play_status_head.dart';
 import 'play_home_desktop.dart';
@@ -89,8 +92,13 @@ class _PlayHomeState extends ConsumerState<PlayHome>
     final groups = watchGroups();
     final everyServerQuery = ref.watch(everyServerSearchProvider);
 
+    // The desktop has no bar for Play to stand in.
+    final headed =
+        widget.layout == PlayHomeLayout.desktop && watchSessionLive(ref);
+
     if (groups case AsyncValue(:final error?)) {
-      return Center(child: StoreFailureCard(error: error));
+      final failure = Center(child: StoreFailureCard(error: error));
+      return headed ? _UnderSessionHead(child: failure) : failure;
     }
     final loaded = groups.value;
     // The saved servers set the page; until they are read nothing is drawn,
@@ -104,14 +112,21 @@ class _PlayHomeState extends ConsumerState<PlayHome>
         emptySubscriptions > 0 &&
         // The desktop's providers are chosen in its tree.
         (layout != PlayHomeLayout.desktop || emptySubscriptions == 1)) {
-      return _EmptySubscriptionPage(
-        model: buildModel(context, loaded),
+      final model = buildModel(context, loaded);
+      final page = _EmptySubscriptionPage(
+        model: model,
         handlers: handlers,
         layout: layout,
         pickOpen: _pickOpen,
         onPick:
             layout == PlayHomeLayout.desktop ? null : () => unawaited(_pick()),
       );
+      return headed
+          ? _UnderSessionHead(
+            offlineSaidOnPage: watchOfflineSaidOnPage(ref, model),
+            child: page,
+          )
+          : page;
     }
     if (!anyServers(loaded) && emptySubscriptions == 0) {
       final empty = EmptyState(
@@ -124,6 +139,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
       // Scrolls where a short screen or a large text size leaves no room for
       // the button.
       final centred = CentredScroll(child: empty);
+      if (headed) return _UnderSessionHead(child: centred);
       if (layout == PlayHomeLayout.desktop && watchHomeKillSwitchHolds(ref)) {
         return _HeadedEmptyState(child: centred);
       }
@@ -186,7 +202,8 @@ class _PlayHomeState extends ConsumerState<PlayHome>
 
 /// Home with Play while a subscription is in and no provider has a server
 /// (LM44, LS22): the head names the subscription, and why it is empty stands in
-/// the servers' place. There is nothing to play, so no status heads the page.
+/// the servers' place. There is nothing to play, so no status heads the page
+/// unless [_UnderSessionHead] gives it one.
 class _EmptySubscriptionPage extends StatelessWidget {
   const _EmptySubscriptionPage({
     required this.model,
@@ -239,6 +256,38 @@ class _EmptySubscriptionPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The desktop's Home with no servers to list while a session runs: the status
+/// heads [child] with Play, which stops it.
+class _UnderSessionHead extends StatelessWidget {
+  const _UnderSessionHead({
+    required this.child,
+    this.offlineSaidOnPage = false,
+  });
+
+  final Widget child;
+
+  /// See [watchHomeCause].
+  final bool offlineSaidOnPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = context.tokens.metrics.spacingMd;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(inset, inset, inset, 0),
+          child: PlayStatusHead.desktop(
+            play: const HomePlayButton(),
+            offlineSaidOnPage: offlineSaidOnPage,
+          ),
+        ),
+        Expanded(child: child),
+      ],
     );
   }
 }

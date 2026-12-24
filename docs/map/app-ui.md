@@ -468,7 +468,8 @@ components and the containers, and this file does not repeat them.
 - **A subscription with no servers on the television's Home** (TV191 to TV193): its pane is `TvNoServersBody`
   (`features/home/presentation/tv/tv_no_servers_body.dart`) under a head with the last and the next try: the reason, what the provider
   said with its support address as text, Delete and Update. With no server stored anywhere Home is that page (`_onlyEmptySubscriptions`),
-  opened on the subscription added last, the focus on Update and ← leading to the navigation, since the mascot rests; «Add configuration»
+  opened on the subscription added last, the focus on Update and ← leading to the navigation, since the mascot rests, or to the mascot
+  while a session runs (`_connectTakesFocus`), which leaves for Update once it is over; «Add configuration»
   stands only where no subscription is stored either. The pane does not scroll, so the provider's words are cut to the
   lines the support address and the buttons leave them. A try takes Delete away and leaves the focus on Update; when the servers come it goes
   to Connect (`_afterLeaving`). Beside a provider with servers Home is the usual one, and the empty one's tile says the reason.
@@ -1691,6 +1692,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
     went, and to one just added from another empty one (`emptySubscriptionInPlaceOf`; the television too). A search
     inside a provider ends when its servers go, since its field goes with them. Connect is not pressable there unless
     a session is live (`watchConnectPressable`).
+  - A live session can be ended from every Home with no server left, with nothing added too: Connect and Play ask
+    `watchSessionLive` beside the servers. `EmptySubscriptionLayout.connectStays` keeps the button in a short window,
+    the bar keeps Play under 340, and the desktop's List, which has no bar, gets the status with Play over its page.
   - Paste link replaces the refused link (`pasteSubscriptionLink`). An address the add steps warn of opens the stepper on
     that warning, and Add there replaces it all the same (`AddConfigFlow.replacedProviderId`). Anything but a new
     subscription link opens the add stepper instead: another saved subscription is never written over.
@@ -1699,7 +1703,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   - «No internet» is said once: where the page says it of the open subscription, which Update answers, the connection's
     own is left out (`watchHomeCause`, `offlineSaidOnPage`).
   - The words stand whole first (`EmptySubscriptionLayout`): the picture gives way, then the row goes under the button
-    on a scroll. Under 340 the List's head leaves the last try out and Play leaves the bar.
+    on a scroll. Under 340 the List's head leaves the last try out and, with no session, Play leaves the bar.
   - In the table with servers elsewhere the reason is one line under the group, with Paste link where it is the step; the
     provider's pages are in the group's ⋮. A folded group shows no reason.
 - An add that brings no servers ends on step 3.1 (K7, `AddConfigStep.noServers`; AM37 to AM41, AS28 to AS30, AP17):

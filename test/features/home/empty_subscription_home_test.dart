@@ -17,6 +17,7 @@ import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/glitch_search_field.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/play_button.dart';
+import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/no_servers.dart';
@@ -75,6 +76,9 @@ class _Controller extends HomeController {
     asked.add('update $providerId');
     return const Ok(RefreshRefusals(fetchFailed: true));
   }
+
+  @override
+  Future<void> disconnect() async => asked.add('disconnect');
 
   @override
   Future<Result<FirstFetch, RepositoryFailure>> replaceSubscriptionLink(
@@ -194,7 +198,100 @@ void main() {
           findsOneWidget,
         );
       });
+
+      for (final (left, groups) in [
+        ('a subscription with none', [spellbox()]),
+        ('nothing', <ProviderWithServers>[]),
+      ]) {
+        for (final phase in [
+          ConnectionPhase.connecting,
+          ConnectionPhase.connected,
+        ]) {
+          testWidgets('stops a session that is ${phase.name} over $left', (
+            tester,
+          ) async {
+            await pumpEmptySubscriptionHome(
+              tester,
+              store: NoServersStore(emptySubscription(unreachable)),
+              groups: groups,
+              mode: home.mode,
+              style: home.style,
+              extraOverrides: [
+                homeControllerProvider.overrideWith(() => _Controller(asked)),
+                connectionPhaseProvider.overrideWithValue(phase),
+              ],
+            );
+            final stop = find.byType(
+              home.style == HomeStyle.list ? PlayButton : ConnectButton,
+            );
+            expect(stop.hitTestable(), findsOneWidget);
+            if (home.style != HomeStyle.list) {
+              expect(tester.widget<ConnectButton>(stop).dimmed, isFalse);
+            }
+            await tester.tap(stop);
+            await pumpFrames(tester);
+            expect(asked, ['disconnect']);
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
     });
+  }
+
+  testWidgets('a session that waits for a network and a subscription without '
+      'one say no internet once on the window\'s List', (tester) async {
+    await pumpEmptySubscriptionHome(
+      tester,
+      store: NoServersStore(emptySubscription(offline)),
+      mode: ShellMode.desktopSimple,
+      style: HomeStyle.list,
+      extraOverrides: [
+        connectionPhaseProvider.overrideWithValue(ConnectionPhase.connected),
+        connectCauseProvider.overrideWithValue(const NoNetwork()),
+      ],
+    );
+    expect(find.byType(PlayButton), findsOneWidget);
+    expect(find.text(_t.common.noInternet), findsOneWidget);
+  });
+
+  for (final style in [HomeStyle.button, HomeStyle.list]) {
+    for (final (mode, size) in [
+      (ShellMode.mobile, const Size(320, 480)),
+      (ShellMode.desktopSimple, null),
+    ]) {
+      testWidgets(
+        'a session can be stopped where the words leave the button no '
+        'room, $mode, ${style.name}',
+        (tester) async {
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await pumpEmptySubscriptionHome(
+            tester,
+            store: NoServersStore(emptySubscription(deviceLimit)),
+            mode: mode,
+            style: style,
+            size: size,
+            extraOverrides: [
+              homeControllerProvider.overrideWith(() => _Controller(asked)),
+              connectionPhaseProvider.overrideWithValue(
+                ConnectionPhase.connected,
+              ),
+            ],
+          );
+          final stop = find.byType(
+            style == HomeStyle.list ? PlayButton : ConnectButton,
+          );
+          await tester.tap(stop);
+          await pumpFrames(tester);
+          expect(asked, ['disconnect']);
+
+          await tester.ensureVisible(update());
+          await pumpFrames(tester);
+          await tester.tap(find.text(_t.serverSelection.account));
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
   }
 
   testWidgets('no connect can be pressed over an empty subscription', (
