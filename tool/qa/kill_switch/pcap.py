@@ -12,6 +12,7 @@ import datetime
 import ipaddress
 import struct
 from collections.abc import Iterator
+from typing import NamedTuple
 
 PCAPNG_INTERFACE_BLOCK = 1
 PCAPNG_ENHANCED_PACKET_BLOCK = 6
@@ -82,11 +83,19 @@ def is_local(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     )
 
 
-def parse_frame(frame: bytes):
-    """Returns (source, destination, protocol, source port, destination port, TCP flags, payload).
+class Packet(NamedTuple):
+    source: ipaddress.IPv4Address | ipaddress.IPv6Address
+    destination: ipaddress.IPv4Address | ipaddress.IPv6Address
+    protocol: str
+    source_port: int  # 0 for a protocol without ports, as the next one
+    destination_port: int
+    tcp_flags: int
+    payload: bytes  # from the UDP or TCP header on, as far as it was captured
+    data_length: int  # what TCP carried, whether it was captured or not
 
-    None for a frame that is not IPv4 or IPv6. The ports are 0 for a protocol without them.
-    """
+
+def parse_frame(frame: bytes) -> Packet | None:
+    """None for a frame that is not IPv4 or IPv6."""
     if len(frame) < 34:
         return None
     ether_type = struct.unpack_from(">H", frame, 12)[0]
@@ -96,20 +105,22 @@ def parse_frame(frame: bytes):
         source = ipaddress.ip_address(frame[26:30])
         destination = ipaddress.ip_address(frame[30:34])
         payload_offset = 14 + header_length
+        end = 14 + struct.unpack_from(">H", frame, 16)[0]
     elif ether_type == 0x86DD:
         protocol = frame[20]
         source = ipaddress.ip_address(frame[22:38])
         destination = ipaddress.ip_address(frame[38:54])
         payload_offset = 54
+        end = 54 + struct.unpack_from(">H", frame, 18)[0]
     else:
         return None
-    source_port = destination_port = 0
-    tcp_flags = ""
+    source_port = destination_port = tcp_flags = data_length = 0
     if protocol in (6, 17) and len(frame) >= payload_offset + 4:
         source_port, destination_port = struct.unpack_from(">HH", frame, payload_offset)
     if protocol == 6 and len(frame) > payload_offset + 13:
         tcp_flags = frame[payload_offset + 13]
-    return (
+        data_length = end - payload_offset - (frame[payload_offset + 12] >> 4) * 4
+    return Packet(
         source,
         destination,
         PROTOCOL_NAMES.get(protocol, str(protocol)),
@@ -117,6 +128,7 @@ def parse_frame(frame: bytes):
         destination_port,
         tcp_flags,
         frame[payload_offset:],
+        data_length,
     )
 
 
@@ -125,10 +137,10 @@ def clock_text(seconds: float) -> str:
     return datetime.datetime.fromtimestamp(seconds).strftime("%H:%M:%S.%f")[:-3]
 
 
-def dns_query_name(payload: bytes, is_udp: bool) -> str:
-    """The first question's name of a DNS message, or "?" when it does not parse."""
+def dns_query_name(payload: bytes) -> str:
+    """The first question's name of a DNS message over UDP, or "?" when it does not parse."""
     try:
-        index = (8 if is_udp else 0) + 12
+        index = 8 + 12
         labels = []
         while payload[index]:
             labels.append(payload[index + 1 : index + 1 + payload[index]].decode())
