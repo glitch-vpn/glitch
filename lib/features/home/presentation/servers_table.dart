@@ -64,6 +64,7 @@ import 'send_to_tv_from_options.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
 import 'share_server.dart';
 import 'subscription_details_body.dart';
+import 'subscription_status_host.dart' show watchReconnectNote;
 import 'table_columns.dart';
 
 /// The advanced home's left column: the search across every server, K5's head
@@ -600,6 +601,11 @@ class _GroupTable extends ConsumerWidget {
         geoFiles: switch (provider == null
             ? null
             : ref.watch(providerGeoFilesProvider(provider.id))) {
+          null when provider != null => watchReconnectNote(
+            ref,
+            context,
+            providerId: provider.id,
+          ),
           null => null,
           final wait => GeoFilesNote(
             wait: wait,

@@ -28,7 +28,8 @@ import '../application/home_notifier.dart';
 import '../application/provider_geo_files.dart';
 import 'pool_pane_head.dart' show WholeFact;
 import 'shelf_tiles.dart' show autoTileId;
-import 'subscription_status_host.dart' show geoFilesInUseNote;
+import 'subscription_status_host.dart'
+    show geoFilesInUseNote, watchReconnectNote;
 
 /// Whether the open tile's Update runs, which the television's pane and the
 /// tablet's both show on their button. The Auto tile stands for every provider.
@@ -93,10 +94,12 @@ GeoFilesNote? watchHeadGeoFiles(
 }) {
   if (subscription != null) {
     final wait = ref.watch(providerGeoFilesProvider(subscription.providerId));
-    return wait == null ? null : GeoFilesNote(wait: wait);
+    return wait == null
+        ? watchReconnectNote(ref, context, providerId: subscription.providerId)
+        : GeoFilesNote(wait: wait);
   }
   final inUse = ref.watch(geoFilesInUseProvider);
-  if (inUse == null) return null;
+  if (inUse == null) return watchReconnectNote(ref, context);
   return geoFilesInUseNote(
     ref,
     context,

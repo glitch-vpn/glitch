@@ -1320,7 +1320,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   for a routing change and an edited config: a new one takes the place of the one standing.
   For routing `HeldRoutingChange` compares what the session took with what a connect would take now, each as one
   `routingDigest` (`docs/map/vpn.md`), and `HeldRoutingListener` in `HomeShell` shows the answer over whatever screen is
-  open. It looks after a routing write, when a geo download ends and when the core has a session up. Equal, the notice goes, so
+  open. Home also keeps Reconnect in the geo note's place for that session after the notice leaves,
+  while the routing differs and no file is awaited. It looks after a routing write, when a geo download ends
+  and when the core has a session up. Equal, the notice goes, so
   taking a change back or an Undo needs no word of its own. While a file read by the rules in force is coming it waits;
   one that did not come holds nothing back. A write is answered each time it leaves a difference,
   one made while the core reconnects once it has; what comes by itself does not repeat a notice.

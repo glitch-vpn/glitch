@@ -12,6 +12,7 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/geo_files_note.dart';
 import '../../../core/ui/subscription_status_bar.dart';
 import '../../../data/data_providers.dart';
@@ -22,6 +23,8 @@ import '../../../data/vpn/vpn_service.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
+import '../../settings/application/held_routing_change.dart';
+import '../../settings/application/routing_reconnect.dart';
 import '../application/every_server_search.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
@@ -52,6 +55,26 @@ SubscriptionStatus? watchSubscriptionStatus(
   );
 }
 
+/// The same action as the notice, while the running session still lacks
+/// the routing a connect would take.
+GeoFilesNote? watchReconnectNote(
+  WidgetRef ref,
+  BuildContext context, {
+  int? providerId,
+}) {
+  final scope = ref.watch(heldRoutingChangeProvider);
+  if (scope == null ||
+      providerId != null && scope.soleProviderId != providerId) {
+    return null;
+  }
+  return GeoFilesNote.reconnect(
+    onReconnect: () async {
+      final report = connectFailureReporter(context);
+      report(await ref.read(routingReconnectProvider)());
+    },
+  );
+}
+
 /// K4's note of the geo files a connect on the choice would lack, with Refresh;
 /// null when they are there. [namesUnderPool] leads it with the name of the
 /// provider they are for where the choice is a pool, for a place that names none.
@@ -61,7 +84,7 @@ GeoFilesNote? watchGeoFilesInUse(
   bool namesUnderPool = false,
 }) {
   final inUse = ref.watch(geoFilesInUseProvider);
-  if (inUse == null) return null;
+  if (inUse == null) return watchReconnectNote(ref, context);
   return geoFilesInUseNote(
     ref,
     context,
@@ -114,9 +137,14 @@ bool _openHeadCarriesNote(WidgetRef ref) {
   final groups = ref.watch(serverGroupsProvider()).value ?? const [];
   final open = opened ?? groups.where(home.choiceIsIn).firstOrNull?.key;
   final openProviderId = open is ProviderGroupKey ? open.providerId : null;
-  return inUse != null &&
-      (openProviderId == inUse.provider?.id ||
-          ref.watch(subscriptionsProvider).value?[openProviderId] == null);
+  if (inUse == null) {
+    final pending = ref.watch(heldRoutingChangeProvider);
+    return pending != null &&
+        (openProviderId == pending.soleProviderId ||
+            ref.watch(subscriptionsProvider).value?[openProviderId] == null);
+  }
+  return (openProviderId == inUse.provider?.id ||
+      ref.watch(subscriptionsProvider).value?[openProviderId] == null);
 }
 
 /// K4's status of the subscription in use, in the form [mode] draws, with the

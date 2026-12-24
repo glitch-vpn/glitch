@@ -15,22 +15,28 @@ import 'glitch_tap_target.dart';
 import 'glyph_slot.dart';
 import 'measure_line_width.dart';
 
-/// K4's note that the geo files a connect would lack are coming, or are not
-/// here: «Geo files» and their state in one line, the state under the name
-/// where the line is narrower than [widthOf]. Its words are never cut.
+/// K4's note of files a connect would lack or routing waiting for a reconnect.
+/// The words wrap when the line is narrower than [widthOf].
 class GeoFilesNote extends StatelessWidget {
   const GeoFilesNote({
-    required this.wait,
+    required GeoFileWait this.wait,
     this.providerName,
     this.onRefresh,
     super.key,
-  });
+  }) : _onReconnect = null;
 
   /// The most a leading [providerName] takes at the ordinary text size, the
   /// width K4 gives a provider's name beside its figures.
   static const nameWidth = 80.0;
 
-  final GeoFileWait wait;
+  const GeoFilesNote.reconnect({required VoidCallback onReconnect, super.key})
+    : _onReconnect = onReconnect,
+      wait = null,
+      providerName = null,
+      onRefresh = null;
+
+  final VoidCallback? _onReconnect;
+  final GeoFileWait? wait;
 
   /// Leads the note where nothing beside it names the provider.
   final String? providerName;
@@ -41,12 +47,12 @@ class GeoFilesNote extends StatelessWidget {
 
   bool get _refreshes =>
       onRefresh != null &&
-      switch (wait) {
+      switch (wait!) {
         GeoFileComing() => false,
         GeoFileNotDownloaded() || GeoFileFailed() => true,
       };
 
-  String _state(BuildContext context) => switch (wait) {
+  String _state(BuildContext context) => switch (wait!) {
     GeoFileComing() => context.t.settings.routing.geo.downloading,
     GeoFileNotDownloaded() ||
     GeoFileFailed() => context.t.subscription.geoFilesNotDownloaded,
@@ -62,6 +68,11 @@ class GeoFilesNote extends StatelessWidget {
     final style = context.tokens.typography.bodyS;
     double measured(String text) => measureLineWidth(context, text, style);
 
+    if (_onReconnect != null) {
+      return measured(context.t.settings.routing.appliesOnNextConnection) +
+          metrics.spacingXs +
+          measured(context.t.settings.routing.reconnect);
+    }
     return [
       if (providerName case final name?)
         measured(name).clamp(0.0, _nameWidth(context)),
@@ -77,6 +88,24 @@ class GeoFilesNote extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final bodyS = tokens.typography.bodyS;
+    if (_onReconnect case final reconnect?) {
+      final labels = context.t.settings.routing;
+      return Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: metrics.spacingXs,
+        children: [
+          Text(
+            labels.appliesOnNextConnection,
+            style: bodyS.copyWith(color: colors.warningFg),
+          ),
+          GlitchButton.link(
+            label: labels.reconnect,
+            onPressed: reconnect,
+            shrinkWrap: true,
+          ),
+        ],
+      );
+    }
     final title = context.t.settings.routing.geo.title;
     final state = _state(context);
     final refreshLabel = context.t.common.refresh;
@@ -120,7 +149,7 @@ class GeoFilesNote extends StatelessWidget {
                     state,
                     key: ValueKey(wait.runtimeType),
                     style: bodyS.copyWith(
-                      color: switch (wait) {
+                      color: switch (wait!) {
                         GeoFileFailed() => colors.dangerFg,
                         GeoFileComing() ||
                         GeoFileNotDownloaded() => colors.mutedFg,

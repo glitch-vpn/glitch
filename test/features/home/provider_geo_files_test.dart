@@ -32,9 +32,12 @@ import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
+import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/open_provider_tile.dart';
+import 'package:glitch/features/settings/application/held_routing_change.dart';
+import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fake_system_consents.dart';
@@ -98,6 +101,8 @@ void main() {
     AppLocale locale = AppLocale.en,
     List<ProviderWithServers>? groups,
     bool killSwitch = false,
+    VoidCallback? reconnect,
+    HomeStyle? style,
   }) async {
     CountingRefresh.reset();
     await pumpHomeOver(
@@ -117,6 +122,16 @@ void main() {
       },
       geoFileWaits: providerGeoFilesOverride(files, own: own),
       extraOverrides: [
+        if (style != null) homeStyleProvider.overrideWithValue(style),
+        if (reconnect != null) ...[
+          heldRoutingChangeProvider.overrideWithBuild(
+            (_, _) => const ProviderServers(2),
+          ),
+          routingReconnectProvider.overrideWithValue(() async {
+            reconnect();
+            return const Ok(null);
+          }),
+        ],
         homeControllerProvider.overrideWith(
           () => CountingRefresh(selection: selection),
         ),
@@ -128,6 +143,49 @@ void main() {
       ],
     );
     return CountingRefresh.refreshed;
+  }
+
+  for (final (mode, style) in const [
+    (ShellMode.mobile, HomeStyle.button),
+    (ShellMode.mobile, HomeStyle.list),
+    (ShellMode.desktopSimple, HomeStyle.button),
+    (ShellMode.desktopSimple, HomeStyle.list),
+    (ShellMode.desktopAdvanced, HomeStyle.button),
+    (ShellMode.tablet, HomeStyle.button),
+    (ShellMode.television, HomeStyle.button),
+  ]) {
+    testWidgets(
+      'Reconnect stays on ${mode.name} ${style.name} after the notice',
+      (tester) async {
+        var presses = 0;
+        await pumpButtonHome(
+          tester,
+          mode: mode,
+          files: {2: AwaitedGeoFile.there},
+          size: mode.frame,
+          style: style,
+          groups: [homeGroups().first],
+          subscription: meteredSubscription(
+            2,
+            'Example VPN',
+            7,
+            refillAt: refillDate,
+            lastSuccessAt: DateTime(2026),
+          ),
+          connected: true,
+          reconnect: () => presses++,
+        );
+        await tester.pump(const Duration(seconds: 6));
+        expect(
+          find.text(labels.settings.routing.appliesOnNextConnection),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Updated at'), findsNothing);
+        await tester.tap(find.text(labels.settings.routing.reconnect));
+        await tester.pump();
+        expect(presses, 1);
+      },
+    );
   }
 
   for (final connected in [false, true]) {

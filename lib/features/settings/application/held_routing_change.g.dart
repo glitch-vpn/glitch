@@ -23,7 +23,7 @@ final heldRoutingChangeProvider = HeldRoutingChangeProvider._();
 /// session is confirmed. While a file for this session is coming it waits, so
 /// a Reconnect can always do what the notice offers.
 final class HeldRoutingChangeProvider
-    extends $NotifierProvider<HeldRoutingChange, void> {
+    extends $NotifierProvider<HeldRoutingChange, ServerScope?> {
   /// Compares what the running session took of the routing with what a connect
   /// would take now, and has [HeldRoutingNotice] say when they differ. It looks
   /// after a routing write ([changed]), when a geo download ends and when a
@@ -48,15 +48,15 @@ final class HeldRoutingChangeProvider
   HeldRoutingChange create() => HeldRoutingChange();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
+  Override overrideWithValue(ServerScope? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
+      providerOverride: $SyncValueProvider<ServerScope?>(value),
     );
   }
 }
 
-String _$heldRoutingChangeHash() => r'fc10abd9e492440c81376ccff4c6aa9271dcfba0';
+String _$heldRoutingChangeHash() => r'18f65185eb2b7855a74e995831d94931954f7e30';
 
 /// Compares what the running session took of the routing with what a connect
 /// would take now, and has [HeldRoutingNotice] say when they differ. It looks
@@ -64,17 +64,17 @@ String _$heldRoutingChangeHash() => r'fc10abd9e492440c81376ccff4c6aa9271dcfba0';
 /// session is confirmed. While a file for this session is coming it waits, so
 /// a Reconnect can always do what the notice offers.
 
-abstract class _$HeldRoutingChange extends $Notifier<void> {
-  void build();
+abstract class _$HeldRoutingChange extends $Notifier<ServerScope?> {
+  ServerScope? build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
+    final ref = this.ref as $Ref<ServerScope?, ServerScope?>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
+              AnyNotifier<ServerScope?, ServerScope?>,
+              ServerScope?,
               Object?,
               Object?
             >;

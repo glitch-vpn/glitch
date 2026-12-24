@@ -53,7 +53,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
   var _checks = 0;
 
   @override
-  void build() {
+  ServerScope? build() {
     final active = ref.watch(activeConnectionProvider);
     final vpn = ref.watch(vpnServiceProvider);
     final downloads = ref.watch(geoPipelineProvider).downloads;
@@ -77,6 +77,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
         unawaited(subscription.cancel());
       }
     });
+    return null;
   }
 
   /// Shows what is held on [notice] from now on, until it is [detach]ed.
@@ -169,12 +170,16 @@ class HeldRoutingChange extends _$HeldRoutingChange {
     _changed = true;
     _unanswered = false;
     _told = (digest: digest);
+    state =
+        ref.read(activeConnectionProvider).routing?.scope ??
+        const UnknownServers();
     notice.show(late: late);
   }
 
   void _withdraw() {
     if (_told == null) return;
     _told = null;
+    state = null;
     _notice?.dismiss();
   }
 }
