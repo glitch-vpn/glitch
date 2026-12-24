@@ -69,6 +69,28 @@ void main() {
             ? ImportedSubscription(text)
             : const ImportedUnreadable();
 
+    test('names the links of a text that holds several', () async {
+      final flow = flowReading(pastedLinkFrom);
+
+      await flow.load('https://a.example.com/s https://b.example.com/s');
+      expect(flow.fieldError, AddConfigFieldError.several);
+      expect(flow.severalLinks, hasLength(2));
+      expect(flow.canSubmit, isFalse);
+
+      await flow.load('https://a.example.com/s');
+      expect(flow.fieldError, isNull);
+      expect(flow.severalLinks, isEmpty);
+    });
+
+    test('a pasted message leaves its one address in the field', () async {
+      final flow = flowReading(pastedLinkFrom);
+
+      await flow.load('Your subscription: https://a.example.com/s');
+
+      expect(flow.input.text, 'https://a.example.com/s');
+      expect(flow.step, AddConfigStep.subscription);
+    });
+
     testWidgets('waits for typing to pause', (tester) async {
       final flow = flowReading(readAsPrefix);
 

@@ -99,7 +99,11 @@ A provider is a source of servers, and every server came from one:
    (a subscription header or a metadata line): `parseSubscriptionBody` keeps those in `signedOnly` and the
    refresher drops them (`withoutSignedOnlyServers`) from an unsigned body, where they are an unreadable
    line like a captive portal's page. A pasted `http(s)://` line is a server only with a login or a
-   `#name`; otherwise it is a subscription address (`importedLinkFrom`). A Clash `socks5` or `http` proxy
+   `#name`; otherwise it is a subscription address (`importedLinkFrom`). Out of a pasted message `pastedLinkFrom` takes
+   the one link or config letter by letter, less the sentence's own punctuation and the brackets or marks that open
+   before it, Telegram's own pages aside; an address ends at a full-width mark (`。`, `，`, `）`) too, which stands
+   unescaped only in the name after `#`. Several links of which one is a subscription are
+   `ImportedSeveral`, for the user to keep one. A Clash `socks5` or `http` proxy
    is read as the same link, and a Clash WireGuard proxy keeps its `reserved` bytes.
    `ParsedServer.security` names the TLS layer chosen by a VLESS, VMess or Trojan link. Only VLESS
    and Trojan can name `reality`; Trojan defaults to `tls`. `ParsedServer.isUnencrypted` marks a
@@ -1183,7 +1187,7 @@ Areas: `docs/map/areas/data.yaml`.
   (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`),
   `subscription_metadata.dart`, `wireguard_config.dart`,
   `routing_profile.dart`, `routing_delivery.dart`, `routing_link_import.dart`, `rule_values.dart`, `rule_text.dart`,
-  `import_link.dart` (`readImportedLink`), `incoming_link.dart`, `payload_limit.dart`, `deep_link_schemes.dart`,
+  `import_link.dart` (`readImportedLink`, `pastedLinkFrom`), `incoming_link.dart`, `payload_limit.dart`, `deep_link_schemes.dart`,
   `flexible_base64.dart`, `share_link.dart` (the core's `Split`), `share_link_server.dart` (the
   WireGuard, socks and http readers),
   `parse_failure.dart`.

@@ -3,9 +3,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/utils/untrusted_input.dart';
+import 'clash_document.dart';
 import 'config_blob.dart';
 import 'deep_link_schemes.dart';
 import 'flexible_base64.dart';
+import 'link_parser.dart' show isRawWireguardConfig;
 import 'payload_limit.dart';
 import 'routing_delivery.dart';
 import 'share_link_server.dart' show namesHttpProxyServer;
@@ -45,6 +47,15 @@ final class ImportedRoutingProfile extends ImportedLink {
   const ImportedRoutingProfile(this.json);
 
   final String json;
+}
+
+/// Several links in one text, of which the user keeps one. [links] are as they
+/// were written, each once; a subscription's is an address that authorises its
+/// fetch.
+final class ImportedSeveral extends ImportedLink {
+  const ImportedSeveral(this.links);
+
+  final List<String> links;
 }
 
 /// A link this app answers for, carrying something it cannot use. Kept apart
@@ -146,4 +157,111 @@ bool _carriesConfig(String value) => parseConfigBlob(value).servers.isNotEmpty;
 
 /// `crypt2/…` and a bare `crypt2` alike, so a truncated link is still named for
 /// what it is rather than falling through to "could not be read".
-final _cryptAction = RegExp(r'^crypt\d+(?:/|$)');
+final _cryptAction = RegExp(r'^crypt\d*(?:/|$)');
+
+/// Reads text the user put in the add field. What [importedLinkFrom] can use
+/// stands as it is; out of a message with other words around it, such as a
+/// bot's, the one link or config it carries is taken. Several servers are one
+/// list to add; several links of which one is a subscription are
+/// [ImportedSeveral]; a text that carries nothing is [ImportedUnreadable].
+ImportedLink pastedLinkFrom(String text) {
+  final whole = importedLinkFrom(text);
+  final runsIntoText =
+      whole is ImportedSubscription && _runsIntoText(whole.url);
+  if (whole is! ImportedConfigs && !runsIntoText) return whole;
+  if (parseClashProxies(text) != null || isRawWireguardConfig(text)) {
+    return _carriesConfig(text) ? whole : const ImportedUnreadable();
+  }
+
+  final found = <String, ImportedLink>{};
+  for (final line in text.split('\n').map((line) => line.trim())) {
+    for (final candidate in _linksIn(line)) {
+      final link = importedLinkFrom(candidate);
+      if (link is ImportedUnreadable) continue;
+      if (link is ImportedConfigs && !_carriesConfig(candidate)) continue;
+      if (link is ImportedSubscription && _isTelegramPage(link.url)) continue;
+      found[candidate] = link;
+    }
+  }
+
+  if (found.isEmpty) {
+    return _carriesConfig(text) ? whole : const ImportedUnreadable();
+  }
+  if (found.length == 1) return found.values.single;
+  return found.values.every((link) => link is ImportedConfigs)
+      ? ImportedConfigs(found.keys.join('\n'))
+      : ImportedSeveral(found.keys.toList());
+}
+
+/// A line that is a link itself is taken whole, since a server's name may hold
+/// spaces. Out of any other line come its links, without the punctuation that
+/// closes the sentence or the brackets around them.
+Iterable<String> _linksIn(String line) {
+  final isLink =
+      _isSubscriptionAddress(line)
+          ? !_runsIntoText(line)
+          : _carriesConfig(line);
+  if (isLink) return [line];
+  return _linkInText
+      .allMatches(line)
+      .map(
+        (match) => _withoutClosing(match[0]!, line.substring(0, match.start)),
+      );
+}
+
+/// Whether the words after an address were written against it, as in
+/// «https://…，请导入»: a full-width mark is escaped in an address, and stands
+/// as it is only in the name after `#`.
+bool _runsIntoText(String address) =>
+    address.split('#').first.contains(RegExp('[$_fullWidthMarks]'));
+
+/// [link] without what closes the sentence it stood in: a full stop and its
+/// like, a bracket opened [before] it, and the marks (`*`, `_`) that open right
+/// before it. A link's own last characters are often the same ones, so any
+/// other stays.
+String _withoutClosing(String link, String before) {
+  var opened = before;
+  var end = link.length;
+  while (end > 0) {
+    final last = link[end - 1];
+    if (_sentenceEnds.contains(last)) {
+      end--;
+      continue;
+    }
+    if (_markupPairs.contains(last)) {
+      if (!opened.endsWith(last)) break;
+      opened = opened.substring(0, opened.length - 1);
+      end--;
+      continue;
+    }
+    final opening = _brackets[last];
+    if (opening == null) break;
+    final own = link.substring(0, end);
+    final ownOpened = opening.allMatches(own).length;
+    final ownClosed = last.allMatches(own).length;
+    final leftOpen =
+        opening.allMatches(before).length - last.allMatches(before).length;
+    if (ownClosed <= ownOpened || leftOpen < ownClosed - ownOpened) break;
+    end--;
+  }
+  return link.substring(0, end);
+}
+
+/// Telegram's own pages hold no server list, and a bot's message links to them
+/// beside the subscription.
+bool _isTelegramPage(String url) => const {
+  't.me',
+  'telegram.me',
+  'telegram.org',
+}.contains(Uri.tryParse(url)?.host);
+
+final _linkInText = RegExp(
+  '[a-z][a-z0-9+.\\-]*://'
+  '(?:(?!\\]\\()[^\\s<>"«»“”#$_fullWidthMarks])+'
+  '(?:#(?:(?!\\]\\()[^\\s<>"«»“”])*)?',
+  caseSensitive: false,
+);
+const _fullWidthMarks = '。，、；：！？…（）［］【】「」『』《》〈〉‘’';
+const _sentenceEnds = '.,;:!?。，、；：！？…';
+const _markupPairs = "*_`'";
+const _brackets = {')': '(', ']': '[', '}': '{'};

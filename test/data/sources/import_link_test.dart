@@ -268,4 +268,144 @@ void main() {
       );
     });
   });
+
+  group('pastedLinkFrom', () {
+    const address = 'https://panel.example.com/sub/token';
+    const server = 'vless://uuid@a.example.com:443#My server';
+
+    Matcher subscription(String url) =>
+        isA<ImportedSubscription>().having((link) => link.url, 'url', url);
+
+    test('takes the one address out of a message', () {
+      for (final message in [
+        'Your subscription: $address',
+        'Hello!\n\nYour link: $address.\nEnjoy',
+        'Open <$address> in the app',
+        '[Your link]($address)',
+        '$address\nThe bot: https://t.me/example_bot',
+        '$address\n$address',
+      ]) {
+        expect(pastedLinkFrom(message), subscription(address), reason: message);
+      }
+    });
+
+    test('takes the address letter by letter, whatever it ends in', () {
+      for (final ending in ['_', '__', '-', '*', ')', "'", '(a)', '[1]']) {
+        final url = '$address$ending';
+        for (final message in [
+          'Your subscription: $url',
+          'Your subscription: $url.',
+          'Your subscription: $url, copy it',
+          '*$url*',
+          '__${url}__',
+          '`$url`',
+        ]) {
+          expect(pastedLinkFrom(message), subscription(url), reason: message);
+        }
+      }
+      for (final message in [
+        '($address)',
+        '(your link is $address).',
+        '**$address**!',
+        '[$address]($address)',
+      ]) {
+        expect(pastedLinkFrom(message), subscription(address), reason: message);
+      }
+    });
+
+    test('takes the address without the full-width marks around it', () {
+      for (final message in [
+        '订阅链接：$address。',
+        '订阅链接：$address，请导入',
+        '（$address）',
+        '「$address」',
+        '您的订阅：$address…',
+        '$address。',
+        '$address，请导入',
+        '链接$address；备用：https://t.me/example_bot',
+      ]) {
+        expect(pastedLinkFrom(message), subscription(address), reason: message);
+      }
+      const named = 'vless://uuid@a.example.com:443#香港（测试）';
+      for (final message in [named, '密钥：$named。']) {
+        expect(
+          pastedLinkFrom(message),
+          isA<ImportedConfigs>().having((link) => link.blob, 'blob', named),
+          reason: message,
+        );
+      }
+    });
+
+    test('takes the one config out of a message, with its whole name where '
+        'the line is its own', () {
+      expect(
+        pastedLinkFrom('Your key:\n$server\nHelp: https://t.me/example_bot'),
+        isA<ImportedConfigs>().having((link) => link.blob, 'blob', server),
+      );
+      expect(
+        pastedLinkFrom('Key vless://uuid@a.example.com:443#A, copy it'),
+        isA<ImportedConfigs>().having(
+          (link) => link.blob,
+          'blob',
+          'vless://uuid@a.example.com:443#A',
+        ),
+      );
+    });
+
+    test('several servers are one list, and several links of which one is a '
+        'subscription are a choice', () {
+      const other = 'vless://uuid@b.example.com:443#B';
+      expect(
+        pastedLinkFrom('Keys:\n$server\n$other'),
+        isA<ImportedConfigs>().having(
+          (link) => link.blob,
+          'blob',
+          '$server\n$other',
+        ),
+      );
+      expect(
+        pastedLinkFrom('$address\nhttps://other.example.com/s/1'),
+        isA<ImportedSeveral>().having((link) => link.links, 'links', [
+          address,
+          'https://other.example.com/s/1',
+        ]),
+      );
+      expect(
+        pastedLinkFrom('$address\n$other'),
+        isA<ImportedSeveral>().having((link) => link.links, 'links', [
+          address,
+          other,
+        ]),
+      );
+    });
+
+    test('a link for Happ is known as such, alone or in a message', () {
+      for (final text in [
+        'happ://crypt/anything',
+        'happ://crypt4/abc',
+        'Your link: happ://crypt5/abc==',
+      ]) {
+        expect(pastedLinkFrom(text), isA<ImportedEncrypted>(), reason: text);
+      }
+    });
+
+    test('a text with no link and no config is unreadable', () {
+      for (final text in ['hello', 'see t.me/example_bot', 'a://', '://']) {
+        expect(pastedLinkFrom(text), isA<ImportedUnreadable>(), reason: text);
+      }
+    });
+
+    test('a whole document stays as it is, its addresses included', () {
+      const clash =
+          'proxies:\n'
+          '  - {name: A, type: ss, server: a.example.com, port: 443, '
+          'cipher: aes-128-gcm, password: p}\n'
+          'proxy-groups:\n'
+          '  - {name: G, type: url-test, url: "https://example.com/204"}\n';
+      expect(
+        pastedLinkFrom(clash),
+        isA<ImportedConfigs>().having((link) => link.blob, 'blob', clash),
+      );
+    });
+  });
 }
