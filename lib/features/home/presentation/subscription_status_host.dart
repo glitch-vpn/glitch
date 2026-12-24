@@ -45,15 +45,22 @@ SubscriptionStatus? watchSubscriptionStatus(
 }
 
 /// K4's note of the geo files of the provider in use, with Refresh; null when
-/// they are there.
-GeoFilesNote? watchGeoFilesInUse(WidgetRef ref, BuildContext context) {
+/// they are there. [namesUnderPool] leads it with the provider's name where the
+/// choice is a pool, for a place that names none.
+GeoFilesNote? watchGeoFilesInUse(
+  WidgetRef ref,
+  BuildContext context, {
+  bool namesUnderPool = false,
+}) {
   final inUse = ref.watch(geoFilesInUseProvider);
   if (inUse == null) return null;
-  final (:provider, :amongSeveral, :wait) = inUse;
+  final (:provider, :pooled, :wait) = inUse;
   return GeoFilesNote(
     wait: wait,
     providerName:
-        amongSeveral ? providerDisplayName(context.t, provider) : null,
+        namesUnderPool && pooled
+            ? providerDisplayName(context.t, provider)
+            : null,
     onRefresh: () => refreshProvider(context, ref, provider.id),
   );
 }
