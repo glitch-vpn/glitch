@@ -37,8 +37,10 @@
   Rejected on the TV: an Update beside Ping all only while the files are missing — a stop of the D-pad that comes and goes, and it
   would leave from under the focus.
 - While another provider is open the head is that one's and says nothing of these files. On the desktop List the bar at the bottom
-  says it then, and only then: one line at a time. The phone's List, the
+  says it then, and while a search has its results in the head's place, and only then: one line at a time. The phone's List, the
   tablet and the TV have no second line, and nothing says it there until the provider's head is open again.
+- The line under a provider's name speaks of that provider's files only. While a session is on one provider and the next connect is for
+  another, the bar names the first and leaves the note out.
 - The desktop's bar under Auto: it stands before the connect too when every server of the pool is of one provider, since the provider is
   known, with its traffic and date and, on Button, the note (SS56). It stands whether files are missing or not, so nothing
   appears and leaves with the note, and nothing appears at the connect. With several providers it stands from the

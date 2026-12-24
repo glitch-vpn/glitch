@@ -24,6 +24,7 @@ import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/text_row_extent.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/every_server_search.dart';
 import '../application/live_node.dart';
 import 'add_config_panel.dart';
 import 'country_server_list.dart';
@@ -61,9 +62,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
   /// The providers' sheet is up, which the head's arrow shows.
   bool _pickOpen = false;
 
-  /// The desktop's search across every server: its text, and the field it
-  /// clears and takes the caret in.
-  String _allQuery = '';
+  /// The field of the desktop's search across every server.
   final _allSearch = GlitchSearchController();
 
   /// Names the page's top block, which stands in the scroll before the first
@@ -73,10 +72,10 @@ class _PlayHomeState extends ConsumerState<PlayHome>
   @override
   double get listLeadingExtent => _heightOf(_topKey);
 
-  void _searchAll(String query) => setState(() {
-    _allQuery = query;
-    releaseHeldOrder();
-  });
+  void _searchAll(String query) {
+    ref.read(everyServerSearchProvider.notifier).search(query);
+    setState(releaseHeldOrder);
+  }
 
   Future<void> _pick() async {
     setState(() => _pickOpen = true);
@@ -87,6 +86,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
   @override
   Widget build(BuildContext context) {
     final groups = watchGroups();
+    final everyServerQuery = ref.watch(everyServerSearchProvider);
 
     if (groups case AsyncValue(:final error?)) {
       return Center(child: StoreFailureCard(error: error));
@@ -157,7 +157,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
         groups: loaded,
         model: model,
         handlers: handlers,
-        query: _allQuery,
+        query: everyServerQuery,
         searchController: _allSearch,
         onSearch: _searchAll,
         rankedByPing: rankedByPing,
