@@ -33,6 +33,11 @@ void main() {
     LinkFailed() => null,
   };
 
+  String? nameOf(String link) => switch (parseLink(link)) {
+    LinkParsed(:final server) => server.name,
+    LinkFailed() => null,
+  };
+
   const server = '192.0.2.1 8388';
   final read8388 = <String, String>{
     'plain': 'ss://aes-256-gcm:hunter2@192.0.2.1:8388',
@@ -135,6 +140,44 @@ void main() {
       final result = parseLink(link);
       expect(result, isA<LinkFailed>(), reason: link);
       expect((result as LinkFailed).failure, isA<UnsupportedServer>());
+    }
+  });
+
+  test('a lone percent in a name costs no server, whatever the protocol', () {
+    const uuid = 'b831381d-6324-4d53-ad4f-8cda48b30811';
+    final key = '${'A' * 43}%3D';
+    for (final link in [
+      'vless://$uuid@192.0.2.1:443?security=tls',
+      'trojan://pw@192.0.2.1',
+      'vmess://$uuid@192.0.2.1:443',
+      'ss://aes-256-gcm:pw@192.0.2.1:8388',
+      'socks5://alice:pw@192.0.2.1:1080',
+      'http://alice:pw@192.0.2.1:8080',
+      'hysteria2://pw@192.0.2.1',
+      'tuic://$uuid:pw@192.0.2.1',
+      'anytls://pw@192.0.2.1',
+      'wireguard://$key@192.0.2.1:51820?address=10.0.0.2&publickey=$key',
+    ]) {
+      expect(nameOf('$link#50%'), '50%', reason: link);
+    }
+  });
+
+  test('reads a name as the core reports it', () {
+    for (final base in [
+      'ss://aes-256-gcm:pw@192.0.2.1:8388',
+      'trojan://pw@192.0.2.1:443',
+      'socks5://alice:pw@192.0.2.1:1080',
+    ]) {
+      for (final MapEntry(key: fragment, value: name)
+          in {
+            'A%20B+C': 'A B+C',
+            'Paris+%2B+Lyon': 'Paris + Lyon',
+            'Paris%25': 'Paris%',
+            'Paris%25%20%': 'Paris% %',
+            '%D0%9F%D0%B0%20\u0440': '\u041f\u0430 \u0440',
+          }.entries) {
+        expect(nameOf('$base#$fragment'), name, reason: '$base#$fragment');
+      }
     }
   });
 

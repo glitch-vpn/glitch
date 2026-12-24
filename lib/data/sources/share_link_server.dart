@@ -35,8 +35,7 @@ LinkParseResult _refused(String link, ShareLinkRefusal refusal) =>
     });
 
 /// The name a link's fragment gives, read as every other link's is, so that the
-/// name [relabelLink] writes comes back unchanged. The core reads every `+` of
-/// a name as a space, so one it shows may differ from the one stored.
+/// name [relabelLink] writes comes back unchanged.
 String _nameOf(ShareLinkParts parts) =>
     decodeLinkFragment(parts.rawFragment) ?? '';
 
