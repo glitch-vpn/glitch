@@ -147,7 +147,7 @@
 
 ## Step 3.1, as proposed
 
-- Takes the place of step 3.1 above once approved: AM37–AM41 for AM15, AS28–AS30 for AS13, AP17 for AP11, TV189 for the same step on the TV (TV179),
+- Approved 2026-12-24, #1060. Takes the place of step 3.1 above once built: AM37–AM41 for AM15, AS28–AS30 for AS13, AP17 for AP11, TV189 for the same step on the TV (TV179),
   and the dialogs AS16 and AM18 go. Also for an answer with no servers in it: step 4 is reached only with servers.
 - What happened (title, fg), what helps (body, strong-muted), a warning on the action (body-s, warning-fg), and last the technical reason, body-s
   muted-fg, in the words step 3.1 has now: it is for support, not for the person. The reasons, their words and steps are K3's

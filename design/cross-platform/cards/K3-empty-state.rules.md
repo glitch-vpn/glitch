@@ -19,7 +19,7 @@
   the content centres in the visible part under the scrim, and no closer than 16 to the body's edge. What does not fit sits under
   the panel; nothing in the body reflows.
 
-## A subscription with no servers (proposal)
+## A subscription with no servers (approved 2026-12-24, #1060)
 
 - Stands wherever «No servers» would, once a subscription is in: what a person has added is never answered with «Add your VPN subscription». Three
   lines and a button: what happened (headline, fg), what helps (body, strong-muted), a warning on the action if it has one (body-s, warning-fg),
@@ -39,7 +39,7 @@
 - The technical reason («Timed out», «Not found (404)») is not on Home: it is in K7's step, and in Details.
 - «Try another Wi-Fi network or mobile data» is the phone's and the tablet's; a computer and a TV read «Try another network, such as your phone's hotspot».
 
-## The subscription itself (proposal)
+## The subscription itself (approved 2026-12-24, #1060)
 
 - Its name is its address's host until the first answer names it, as in the first run (TV180).
 - Button (SM79, SS57): an F19 row 361 wide in the select-server button's place — vpn_lock, the name, «Last try at 13:04, next at 13:09» and ⋮ with Details
@@ -53,7 +53,7 @@
   shelf), the reason in its meta's place, and opened it shows this state in its list's place (SM86). With several and no server anywhere, Home shows the one
   added last, and its row ends in › to the choice in place of ⋮.
 
-## The app tries by itself (proposal)
+## The app tries by itself (approved 2026-12-24, #1060)
 
 - When the network comes back, when the app returns to the screen (at most once a minute), and on the schedule: 1, 5, 15, 30 and 60 minutes, then every hour.
   Also after a change made for it: Turn off and load, a new link.
@@ -62,12 +62,12 @@
 - The servers are in: Home with servers, and one success toast «15 servers loaded» if the app is on the screen (SM81). Nothing connects by itself.
 - Adding a link that is already in is no second subscription: the one that is in is fetched.
 
-## Where the room is short (proposal)
+## Where the room is short (approved 2026-12-24, #1060)
 
 - The words and the button stand whole first. The mascot gives way: 217, then 152 (SM82), then not drawn (SM84), since it cannot be pressed here. Then the
   subscription's row goes under the button on a scroll; under 340 the List's head leaves the last try out, and the floating Play leaves (LM46).
 
-## Decided, and rejected (proposal)
+## Decided, and rejected (approved 2026-12-24, #1060)
 
 - Chosen: Home's own shape with the reason as its one focus (SM79). Rejected: one card with everything (SM85) — the reason becomes small print at the
   bottom of an empty screen, Delete stands as large as Update, and List, the tablet and the TV, which have the name in their head, would say it twice.

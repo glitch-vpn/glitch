@@ -102,7 +102,7 @@ XP.specs.K3 = () => (
         },
       ]}
     />
-    <span style={SPEC_HEAD}>A subscription is in and has no servers — why, and the one step from there (proposal)</span>
+    <span style={SPEC_HEAD}>A subscription is in and has no servers — why, and the one step from there (approved 2026-12-24, #1060)</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       {Object.entries(WAITING_CAPTIONS).map(([id, caption]) => (
         <Specimen key={id} caption={caption}><Stage padding={24}><WaitingState layout="mobile" reason={NO_SERVERS[id]} /></Stage></Specimen>

@@ -31,8 +31,8 @@ const HOME_NO_SERVERS = {
   OS4: 'First run on the desktop, the same',
   TV194: 'First run, in TV180\'s place: the row says why in place of «0 servers». D-pad: as TV180',
 };
-const homeFrame = (id) => ({ id, label: HOME_NO_SERVERS[id], status: 'proposal' });
-const row = (name, w, h, r, ids) => ({ name, size: `${w} × ${h}`, note: 'K3 «A subscription with no servers», a proposal: flow S step 34.', w: `${w}px`, h: `${h}px`, r, frames: ids.map(homeFrame) });
+const homeFrame = (id) => ({ id, label: HOME_NO_SERVERS[id], status: id === 'SM85' ? 'proposal' : 'approved 2026-12-24 #1060' });
+const row = (name, w, h, r, ids) => ({ name, size: `${w} × ${h}`, note: 'K3 «A subscription with no servers», approved 2026-12-24, #1060: flow S step 34.', w: `${w}px`, h: `${h}px`, r, frames: ids.map(homeFrame) });
 
 XP.flows.S.rows.push(
   row('Mobile — a subscription with no servers', 390, 844, '0px', ['SM79', 'SM80', 'SM81', 'SM82', 'SM83', 'SM86', 'SM85']),
