@@ -7,6 +7,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/l10n/failure_text.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/core/utils/picked_text_file.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/sources/config_blob.dart';
@@ -73,6 +75,35 @@ final _exportBytes = base64Url.decode(
 );
 
 void main() {
+  test(
+    'a pasted full-access key gives only the fact in every language',
+    () async {
+      final key = _compressedKey(
+        jsonEncode({
+          'hostName': 'admin.test',
+          'userName': 'root',
+          'password': 'made-up',
+          'port': 22,
+          'containers': [_container('amnezia-awg', 'awg', _config)],
+        }),
+      );
+      expect(pastedLinkFrom(key), isA<ImportedConfigs>());
+      final blob = parseConfigBlob(key);
+      expect(blob.servers, isEmpty);
+      for (final (locale, message) in [
+        (AppLocale.en, 'AmneziaVPN key with full access'),
+        (AppLocale.ru, 'Ключ AmneziaVPN с полным доступом'),
+        (AppLocale.de, 'AmneziaVPN-Schlüssel mit Vollzugriff'),
+        (AppLocale.es, 'Clave de AmneziaVPN con acceso completo'),
+        (AppLocale.zh, '具有完全访问权限的 AmneziaVPN 密钥'),
+        (AppLocale.tr, 'Tam erişimli AmneziaVPN anahtarı'),
+      ]) {
+        expect(configRejectionLines(blob.failures, await locale.build()), [
+          message,
+        ]);
+      }
+    },
+  );
   test('each writer imports and shares with the awg name and country', () {
     for (final key in [_exportKey, _panelKey, _incyKey]) {
       final blob = parseConfigBlob(key);

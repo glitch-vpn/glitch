@@ -613,6 +613,9 @@ class Translations$configImport$en {
 
 	// Translations
 
+	/// en: 'AmneziaVPN key with full access'
+	String get fullAccessAmneziaKey => 'AmneziaVPN key with full access';
+
 	/// en: 'Unsupported scheme "$scheme"'
 	String unsupportedScheme({required Object scheme}) => 'Unsupported scheme "${scheme}"';
 
@@ -4687,6 +4690,7 @@ extension on Translations {
 			'editConfig.discard.title' => 'Discard changes?',
 			'editConfig.discard.body' => 'The server keeps its config.',
 			'editConfig.discard.verb' => 'Discard',
+			'configImport.fullAccessAmneziaKey' => 'AmneziaVPN key with full access',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Unsupported scheme "${scheme}"',
 			'configImport.notAConfigLink' => 'Not a config link',
 			'configImport.malformedLink' => 'This link could not be read',
@@ -5007,9 +5011,9 @@ extension on Translations {
 			'settings.disableIpv6.title' => 'Disable IPv6',
 			'settings.disableIpv6.description' => 'Prevents IPv6 leaks',
 			'settings.disableUdp.title' => 'Disable UDP',
-			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',
 			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',
 			'settings.tlsFingerprint.fromServer' => 'From the server',

@@ -361,6 +361,7 @@ class _Translations$configImport$ru extends Translations$configImport$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get fullAccessAmneziaKey => 'Ключ AmneziaVPN с полным доступом';
 	@override String unsupportedScheme({required Object scheme}) => 'Схема «${scheme}» не поддерживается';
 	@override String get notAConfigLink => 'Это не ссылка на конфигурацию';
 	@override String get malformedLink => 'Не удалось разобрать ссылку';
@@ -2902,6 +2903,7 @@ extension on TranslationsRu {
 			'editConfig.discard.title' => 'Отбросить изменения?',
 			'editConfig.discard.body' => 'Сервер сохранит прежний конфиг.',
 			'editConfig.discard.verb' => 'Отбросить',
+			'configImport.fullAccessAmneziaKey' => 'Ключ AmneziaVPN с полным доступом',
 			'configImport.unsupportedScheme' => ({required Object scheme}) => 'Схема «${scheme}» не поддерживается',
 			'configImport.notAConfigLink' => 'Это не ссылка на конфигурацию',
 			'configImport.malformedLink' => 'Не удалось разобрать ссылку',
@@ -3222,9 +3224,9 @@ extension on TranslationsRu {
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableIpv6.description' => 'Предотвращает утечки IPv6',
 			'settings.disableUdp.title' => 'Отключить UDP',
-			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
 			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
 			'settings.tlsFingerprint.fromServer' => 'От сервера',

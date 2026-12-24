@@ -267,6 +267,7 @@
     }
   },
   "configImport": {
+    "fullAccessAmneziaKey": "Ключ AmneziaVPN с полным доступом",
     "unsupportedScheme": "Схема «$scheme» не поддерживается",
     "notAConfigLink": "Это не ссылка на конфигурацию",
     "malformedLink": "Не удалось разобрать ссылку",

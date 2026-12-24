@@ -200,12 +200,13 @@ void main() {
     };
     for (final entry in keys.entries) {
       final key = 'vpn://${base64Text(jsonEncode(entry.value))}';
-      final unsupported = [
-        _translations.addConfig.rejected(
-          count: entry.key == 'full access' ? 2 : 1,
-        ),
-        _translations.subscription.noServers.unsupportedFormat,
-      ].join('\n');
+      final unsupported =
+          entry.key == 'full access'
+              ? _translations.configImport.fullAccessAmneziaKey
+              : [
+                _translations.addConfig.rejected(count: 1),
+                _translations.subscription.noServers.unsupportedFormat,
+              ].join('\n');
 
       testWidgets('${entry.key} shows the unsupported message when scanned', (
         tester,

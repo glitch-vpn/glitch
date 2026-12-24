@@ -23,6 +23,10 @@ final class UnsupportedServer extends ParseFailure {
   const UnsupportedServer(super.entry);
 }
 
+final class FullAccessAmneziaKey extends UnsupportedServer {
+  const FullAccessAmneziaKey(super.entry);
+}
+
 final class MalformedLink extends ParseFailure {
   const MalformedLink(super.entry, this.reason);
 

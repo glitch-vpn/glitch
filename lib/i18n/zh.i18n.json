@@ -255,6 +255,7 @@
     }
   },
   "configImport": {
+    "fullAccessAmneziaKey": "具有完全访问权限的 AmneziaVPN 密钥",
     "unsupportedScheme": "不支持的协议“$scheme”",
     "notAConfigLink": "这不是配置链接",
     "malformedLink": "无法解析该链接",
