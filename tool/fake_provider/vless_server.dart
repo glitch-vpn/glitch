@@ -1,0 +1,125 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:collection/collection.dart';
+
+/// Every name under it answers at a [FakeVlessServer] and nowhere else, so a
+/// page that opens has come through the tunnel.
+const sitesBehindServer = 'glitch.test';
+
+/// A VLESS server on loopback for a session with no provider behind it. It is
+/// the whole internet of that session: the sites under [sitesBehindServer]
+/// answer over plain HTTP, and every other connection is closed.
+class FakeVlessServer {
+  FakeVlessServer._(this._server, this.name, this._userId) {
+    _server.listen((client) => unawaited(_serve(client)));
+  }
+
+  static Future<FakeVlessServer> start({required String name}) async {
+    final source = Random.secure();
+    return FakeVlessServer._(
+      await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
+      name,
+      Uint8List.fromList([for (var i = 0; i < 16; i++) source.nextInt(256)]),
+    );
+  }
+
+  final ServerSocket _server;
+  final String name;
+  final Uint8List _userId;
+
+  /// What the tunnel asked for, as `host:port`, in order.
+  final List<String> asked = [];
+
+  String get page => 'through $name';
+
+  String get link {
+    final id =
+        _userId.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+    final parts = [
+      id.substring(0, 8),
+      id.substring(8, 12),
+      id.substring(12, 16),
+      id.substring(16, 20),
+      id.substring(20),
+    ];
+    return 'vless://${parts.join('-')}@${_server.address.address}:${_server.port}'
+        '?type=tcp&security=none&encryption=none#${Uri.encodeComponent(name)}';
+  }
+
+  Future<void> close() => _server.close();
+
+  Future<void> _serve(Socket client) async {
+    final incoming = _ByteReader(client);
+    try {
+      final (host, port) = await _readRequest(incoming);
+      asked.add('$host:$port');
+      if (!host.endsWith(sitesBehindServer)) return;
+      // The answer's header: version 0, nothing added.
+      client.add(const [0, 0]);
+      await incoming.readThrough(ascii.encode('\r\n\r\n'));
+      client.write(
+        'HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n'
+        'Content-Length: ${page.length}\r\nConnection: close\r\n\r\n$page',
+      );
+      await client.flush();
+      await client.close();
+    } on Exception {
+      // Either end closing its connection ends this one.
+    } finally {
+      client.destroy();
+    }
+  }
+
+  Future<(String host, int port)> _readRequest(_ByteReader incoming) async {
+    await incoming.read(1);
+    final sentId = await incoming.read(_userId.length);
+    if (!_sameBytes(sentId, _userId)) {
+      throw const FormatException('unknown user');
+    }
+    await incoming.read((await incoming.read(1)).single);
+    // The command: 3 is a multiplexed connection, which names no host.
+    if ((await incoming.read(1)).single == 3) return ('multiplexed', 0);
+    final [high, low] = await incoming.read(2);
+    final host = switch ((await incoming.read(1)).single) {
+      1 => InternetAddress.fromRawAddress(await incoming.read(4)).address,
+      2 => utf8.decode(await incoming.read((await incoming.read(1)).single)),
+      _ => InternetAddress.fromRawAddress(await incoming.read(16)).address,
+    };
+    return (host, high << 8 | low);
+  }
+}
+
+final _sameBytes = const ListEquality<int>().equals;
+
+class _ByteReader {
+  _ByteReader(Stream<Uint8List> stream) : _chunks = StreamIterator(stream);
+
+  final StreamIterator<Uint8List> _chunks;
+  var _held = Uint8List(0);
+
+  Future<Uint8List> read(int count) async {
+    while (_held.length < count) {
+      if (!await _chunks.moveNext()) throw const FormatException('cut short');
+      _held = Uint8List.fromList([..._held, ..._chunks.current]);
+    }
+    final taken = Uint8List.sublistView(_held, 0, count);
+    _held = Uint8List.sublistView(_held, count);
+    return taken;
+  }
+
+  Future<void> readThrough(List<int> ending) async {
+    final last = <int>[];
+    while (last.length < ending.length || !_sameBytes(last, ending)) {
+      if (last.length == ending.length) last.removeAt(0);
+      last.add((await read(1)).single);
+    }
+  }
+}
