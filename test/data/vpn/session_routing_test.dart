@@ -11,8 +11,11 @@ import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/engine_support.dart' show EngineMode;
+import 'package:glitch/data/vpn/route_targets.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/session_routing.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show VpnRouteServer, VpnRouteTargets;
 
 import '../../support/fixtures.dart';
 
@@ -353,5 +356,117 @@ void main() {
     }
     expect(SessionRouting.fromJson(null), isNull);
     expect(SessionRouting.fromJson({'digest': 'a'}), isNull);
+  });
+
+  group('a session that waits for its files', () {
+    const awaited = AwaitedGeoFiles(
+      asked: 'asked',
+      connection: 'connection',
+      engine: 'xray',
+      carried: {'one', 'two'},
+    );
+
+    test('is read back as it was stored, and once tried waits no more', () {
+      const session = SessionRouting(
+        scope: _here,
+        digest: 'a',
+        awaited: awaited,
+      );
+      SessionRouting reread(SessionRouting session) =>
+          SessionRouting.fromJson(jsonDecode(jsonEncode(session.toJson())))!;
+
+      expect(reread(session).awaited!.toJson(), awaited.toJson());
+      expect(reread(session.spent).awaited, isNull);
+      expect(session.spent.digest, 'a');
+    });
+
+    AwaitedGeoFiles candidate({
+      String asked = 'asked',
+      String connection = 'connection',
+      String engine = 'xray',
+      Set<String> carried = const {'one', 'two', 'three'},
+    }) => AwaitedGeoFiles(
+      asked: asked,
+      connection: connection,
+      engine: engine,
+      carried: carried,
+    );
+
+    test('is widened by the same one with more rules alone', () {
+      expect(awaited.isWidenedBy(candidate()), isTrue);
+      for (final other in [
+        candidate(asked: 'else'),
+        candidate(connection: 'else'),
+        candidate(engine: 'mihomo'),
+        candidate(carried: const {'one', 'two'}),
+        candidate(carried: const {'one', 'three', 'four'}),
+      ]) {
+        expect(
+          awaited.isWidenedBy(other),
+          isFalse,
+          reason: '${other.toJson()}',
+        );
+      }
+    });
+  });
+
+  group('the rules a session carries', () {
+    Set<String> carried({
+      int id = 1,
+      int serverId = 1,
+      String link = 'vless://a',
+      RouteFault? fault,
+      RuleOutcome outcome = RuleOutcome.route,
+      String? geositeUrl,
+    }) => carriedRules(
+      groups: [
+        _withRule(
+          RuleKind.geosite,
+          'ru',
+          outcome,
+          id: id,
+          geositeUrl: geositeUrl,
+        ),
+      ],
+      scope: _here,
+      ruleIds: {id},
+      routes: ResolvedRoutes(
+        targets: VpnRouteTargets(
+          servers: [VpnRouteServer(id: 's$serverId', link: link)],
+        ),
+        targetOfRule: {if (fault == null) id: 's$serverId'},
+        faultOfRule: {if (fault != null) id: fault},
+      ),
+    );
+
+    test('are the same under other ids', () {
+      expect(carried(id: 5, serverId: 9), carried());
+    });
+
+    test('differ by outcome, file and what the target became', () {
+      expect({
+        ...carried(),
+        ...carried(link: 'vless://b'),
+        ...carried(fault: RouteFault.notCarried),
+        ...carried(fault: RouteFault.missing),
+        ...carried(outcome: RuleOutcome.direct),
+        ...carried(geositeUrl: 'https://else.example/geosite.dat'),
+      }, hasLength(6));
+    });
+
+    test('are the geo rules and the routes that ran', () {
+      expect(
+        carriedRules(
+          groups: [
+            _withRule(RuleKind.domain, 'a.example', RuleOutcome.direct),
+            _withRule(RuleKind.geosite, 'cn', RuleOutcome.direct, id: 2),
+          ],
+          scope: _here,
+          ruleIds: {1},
+          routes: ResolvedRoutes.none,
+        ),
+        isEmpty,
+      );
+    });
   });
 }

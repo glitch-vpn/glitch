@@ -161,7 +161,7 @@ final class SessionGeoWarningProvider
   }
 }
 
-String _$sessionGeoWarningHash() => r'd94a4ab9eb8adf7bcdf9cca89fc669f74727e988';
+String _$sessionGeoWarningHash() => r'3626a5d7ad95d90d09363fb44511449093ceb6f4';
 
 /// A warning about a session's geo rules rides its own signal, not the connect
 /// result: the connect reporter speaks on failure alone, and a session without
@@ -294,7 +294,7 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'c9754deed5854e9c75cad0afffabbcc5e2c98232';
+String _$homeControllerHash() => r'3acb944251b974e74849651f7b71573194587406';
 
 /// The connect button lives in the shell, so every destination acts through
 /// this notifier; an autoDispose lifetime would hand it a disposed ref halfway

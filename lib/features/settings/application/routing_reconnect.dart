@@ -10,6 +10,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart' show VpnStatus;
 import '../../../core/result.dart';
 import '../../../data/repositories/proxy_settings.dart' show ProxySettings;
 import '../../../data/repositories/server_selection.dart';
+import '../../../data/vpn/session_routing.dart' show SessionRouting;
 import '../../../data/vpn/vpn_service.dart' show ConnectFailure, VpnService;
 
 part 'routing_reconnect.g.dart';
@@ -42,6 +43,29 @@ typedef ServerPick =
 /// Wired as [routingReconnect] is.
 @Riverpod(keepAlive: true)
 ServerPick serverPick(Ref ref) => (_, _, _, {onPicked}) async {};
+
+/// What came of asking the app to reconnect by itself for geo files.
+enum GeoFilesReconnect {
+  /// Not begun: a start, a stop or a change is under way, or the link is down.
+  waits,
+
+  /// Not begun: only a press may reconnect this session.
+  needsPress,
+
+  /// Begun, and given up for a reason that passes before the core was asked.
+  putOff,
+
+  /// Begun and over, whichever session runs now.
+  ended,
+}
+
+/// Reconnects the session with this routing on its own servers, so that it takes
+/// up the geo files it lacked. The person hears nothing of how it goes. Wired as
+/// [routingReconnect] is.
+@Riverpod(keepAlive: true)
+Future<GeoFilesReconnect> Function(SessionRouting session) geoFilesReconnect(
+  Ref ref,
+) => (_) async => GeoFilesReconnect.needsPress;
 
 /// Whether a session is up or coming up, which is when a routing change waits
 /// for the next connection.

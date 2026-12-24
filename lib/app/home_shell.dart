@@ -77,6 +77,8 @@ import 'shell/tablet_shell.dart';
 import 'shell/tv_shell.dart';
 import 'tv_settings_notifications.dart';
 
+const _sessionGeoTopic = 'session geo';
+
 class HomeShell extends ConsumerWidget {
   const HomeShell({this.animate = true, super.key});
 
@@ -181,11 +183,15 @@ class HomeShell extends ConsumerWidget {
     });
 
     // What a session lacks of its geo rules is toasted from the shell, which
-    // outlives the home body the connect was pressed on.
+    // outlives the home body the connect was pressed on, and goes once a session
+    // lacks nothing.
     ref.listen(sessionGeoWarningProvider, (_, raised) {
+      final toasts = GlitchToastMessenger.maybeOf(context)
+        ?..dismissTopic(_sessionGeoTopic);
       if (raised == null) return;
-      GlitchToastMessenger.maybeOf(context)?.show(
+      toasts?.show(
         type: GlitchToastType.warning,
+        topic: _sessionGeoTopic,
         message: switch (raised.warning) {
           GeoWarning.sitesGoDirect =>
             ref.read(activeConnectionProvider).proxy == null

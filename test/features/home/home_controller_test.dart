@@ -55,7 +55,7 @@ import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/no_servers_step.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
-    show VpnEngine, VpnSessionKind;
+    show VpnEngine, VpnSessionKind, VpnSessionMark;
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -200,6 +200,7 @@ class _RefusesConnectedClear extends SettingsRepository {
     ServerSelection? selection,
     SessionProxy? proxy,
     SessionRouting? routing,
+    VpnSessionMark? mark,
   }) async {
     if (serverIds == null) {
       clearStarted?.complete();
@@ -212,6 +213,7 @@ class _RefusesConnectedClear extends SettingsRepository {
       selection: selection,
       proxy: proxy,
       routing: routing,
+      mark: mark,
     );
   }
 }
@@ -241,6 +243,7 @@ class _GatedSessionWrite extends GatedPreferenceRead {
     ServerSelection? selection,
     SessionProxy? proxy,
     SessionRouting? routing,
+    VpnSessionMark? mark,
   }) async {
     final gate = nextSessionWrite;
     nextSessionWrite = null;
@@ -250,6 +253,7 @@ class _GatedSessionWrite extends GatedPreferenceRead {
       selection: selection,
       proxy: proxy,
       routing: routing,
+      mark: mark,
     );
   }
 }
