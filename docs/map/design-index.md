@@ -224,9 +224,9 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SS33** `design/cross-platform/screens/S-desktop-edit-config.jsx:27` — S Server selection · Desktop · simple · Edit config from an own server's options: K7's editor in the drawer with ←, the Endpoint typed over, Save on; approved 2026-12-09 B-0691
 - **SS34** `design/cross-platform/screens/S-desktop-edit-config.jsx:28` — S Server selection · Desktop · simple · Edit config: a bare address saved — unsupported format under the field; approved 2026-12-09 B-0691
 - **SS35** `design/cross-platform/screens/S-desktop-edit-config.jsx:29` — S Server selection · Desktop · simple · Edit config saved on the connected server: the drawer closed, toast «Applies on next connection» with Reconnect; approved 2026-12-09 B-0691
-- **SS36** `design/cross-platform/screens/S-desktop-servers.jsx:161` — S Server selection · Desktop · simple · Home, not connected, the kill switch holds: «Internet blocked by kill switch» in the empty name line; built test/golden/goldens/home_kill_switch_held_simple_dark.png
-- **SS37** `design/cross-platform/screens/S-desktop-servers.jsx:162` — S Server selection · Desktop · simple · Home, error, the kill switch holds: the line under the server; built test/golden/goldens/home_kill_switch_error_simple_dark.png
-- **SS38** `design/cross-platform/screens/S-desktop-servers.jsx:163` — S Server selection · Desktop · simple · A refresh asked for while not connected: toast «Kill switch is on. Connect first.»; built test/golden/goldens/home_kill_switch_refresh_simple_dark.png
+- **SS36** `design/cross-platform/screens/S-desktop-servers.jsx:159` — S Server selection · Desktop · simple · Home, not connected, the kill switch holds: «Internet blocked by kill switch» in the empty name line; built test/golden/goldens/home_kill_switch_held_simple_dark.png
+- **SS37** `design/cross-platform/screens/S-desktop-servers.jsx:160` — S Server selection · Desktop · simple · Home, error, the kill switch holds: the line under the server; built test/golden/goldens/home_kill_switch_error_simple_dark.png
+- **SS38** `design/cross-platform/screens/S-desktop-servers.jsx:161` — S Server selection · Desktop · simple · Update all with one subscription: «Download blocked by Kill switch» with Allow (K3); built test/golden/goldens/home_kill_switch_refresh_simple_dark.png
 - **SS39** `design/cross-platform/screens/S-proxy.jsx:6` — S Server selection · Desktop · simple · Home, Proxy mode, not connected: «Proxy not running»; built test/golden/goldens/proxy_session_ss39_dark.png
 - **SS40** `design/cross-platform/screens/S-proxy.jsx:14` — S Server selection · Desktop · simple · Home, Proxy mode, Connect refused: the port in use — the error and its toast; built test/golden/goldens/proxy_session_ss40_dark.png
 - **SS41** `design/cross-platform/screens/S-proxy.jsx:16` — S Server selection · Desktop · simple · Home, Proxy mode, Connect refused: the kill switch blocks the proxy — not running, the kill switch’s line and the toast; built test/golden/goldens/proxy_session_ss41_dark.png
@@ -268,7 +268,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **SP13** `design/cross-platform/screens/S-desktop-servers.jsx:96` — S Server selection · Desktop · advanced · An own server's options: Send to TV after Share; built test/golden/goldens/advanced_home_options_own_dark.png
 - **SP26** `design/cross-platform/screens/S-desktop-edit-config.jsx:34` — S Server selection · Desktop · advanced · Edit config from an own server's ⋮ in the table: K7's editor in a drawer of its own, Save on; approved 2026-12-09 B-0691
 - **SP27** `design/cross-platform/screens/S-desktop-edit-config.jsx:35` — S Server selection · Desktop · advanced · Edit config saved on the connected server: toast «Applies on next connection» with Reconnect; approved 2026-12-09 B-0691
-- **SP28** `design/cross-platform/screens/S-desktop-servers.jsx:168` — S Server selection · Desktop · advanced · Home, not connected, the kill switch holds: the line 16 after the state in the details; built test/golden/goldens/home_kill_switch_held_advanced_dark.png
+- **SP28** `design/cross-platform/screens/S-desktop-servers.jsx:166` — S Server selection · Desktop · advanced · Home, not connected, the kill switch holds: the line 16 after the state in the details; built test/golden/goldens/home_kill_switch_held_advanced_dark.png
 - **SP29** `design/cross-platform/screens/S-proxy.jsx:7` — S Server selection · Desktop · advanced · Home, Proxy mode, not connected: «Proxy not running» in the details, the mode chip with no address; built test/golden/goldens/proxy_session_sp29_dark.png
 - **SP31** `design/cross-platform/screens/S-proxy.jsx:10` — S Server selection · Desktop · advanced · Home, System proxy mode, connected: the session's facts whole, the address beside the mode chip; built test/golden/goldens/proxy_session_sp31_dark.png
 - **SP33** `design/cross-platform/screens/S-proxy.jsx:11` — S Server selection · Desktop · advanced · Home, System proxy mode, not connected, the kill switch holds: its line wraps under the state, and the values are whole; built test/golden/goldens/proxy_session_sp33_dark.png
@@ -2250,7 +2250,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `OwnServersDrawer` :48 — SS16: My own servers in the simple drawer, a server's ⋮ open: Send to TV after Share (B-0559). — used by SS16
 - `ShareDrawer` :54 — used by SS5, SP3
 - `cometStill` :104 — used by SS19, SS20, SS21, SS22, SS30, SS47, SP14, SP15, SP16, SP17, SP25, SM27 and 5 more (0 cards, 17 frames)
-- `WithHeldToast` :151 — The kill switch holds traffic (K15, B-0186): Windows' block stands with no tunnel up, so Home says why nothing reaches the internet — K9's line not connected… — used by SS38
+- `WithHeldToast` :149 — K3: Update all with one subscription offers Allow in an F8 toast. — used by SS38
 
 ### `design/cross-platform/screens/S-geo-files.jsx`
 

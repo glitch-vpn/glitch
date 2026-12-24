@@ -49,8 +49,8 @@
 - Where it cannot be let through — an address in the local network, a core without passes — «Connect or turn off Kill switch», and the button Kill switch
   opens its row in Settings › Connection.
 - Any other Update that meets the block says the same in an F8 toast with the same button: the group's Refresh in the table (SP39), the choice, Details, a new
-  address the provider asked for. Update all offers it where one subscription is in; over several it leads to the kill switch, since one press lets out
-  one download. The app's own tries never ask and never go past the block.
+  address the provider asked for. Update all offers it where one subscription is in (SS38); over several it leads to the kill switch, since one press lets
+  out one download. The app's own tries never ask and never go past the block.
 - Rejected: Turn off and load, which opened the whole computer for one download; a question over the page, which a press on Update did not ask for.
 
 ## The subscription itself (approved 2026-12-24, #1060)
