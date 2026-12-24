@@ -7,8 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/live_node.dart';
 import 'ping_all_button.dart';
 import 'server_actions.dart';
 
@@ -25,6 +28,12 @@ class EveryProviderActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final translations = context.t.serverSelection;
+    final groups = ref.watch(serverGroupsProvider()).value ?? const [];
+    final hasServers = anyServers(groups);
+    final canUpdate =
+        hasServers ||
+        groups.any((group) => group.kind.hasSubscription) &&
+            !ref.watch(windowsKillSwitchHoldsProvider);
     final refreshing = ref.watch(
       homeControllerProvider.select((home) => home.refreshing.isNotEmpty),
     );
@@ -34,21 +43,23 @@ class EveryProviderActions extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: spacing,
       children: [
-        Tooltip(
-          message: translations.updateAll,
-          excludeFromSemantics: true,
-          child: GlitchButton.icon(
-            icon: tokens.icons.refresh,
-            semanticLabel: translations.updateAll,
-            loading: refreshing,
-            onPressed: () => refreshEverySubscription(context, controller),
+        if (canUpdate)
+          Tooltip(
+            message: translations.updateAll,
+            excludeFromSemantics: true,
+            child: GlitchButton.icon(
+              icon: tokens.icons.refresh,
+              semanticLabel: translations.updateAll,
+              loading: refreshing,
+              onPressed: () => refreshEverySubscription(context, controller),
+            ),
           ),
-        ),
-        PingAllButton(
-          everyProvider: true,
-          restingName: translations.pingAll,
-          onPressed: () => measureEveryProviderPings(context, controller),
-        ),
+        if (hasServers)
+          PingAllButton(
+            everyProvider: true,
+            restingName: translations.pingAll,
+            onPressed: () => measureEveryProviderPings(context, controller),
+          ),
       ],
     );
   }
