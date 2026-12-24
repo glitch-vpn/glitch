@@ -26,6 +26,8 @@ void main() {
       for (final spelling in ['insecure', 'allowInsecure', 'allow_insecure']) {
         for (final value in ['1', 'true', 'TRUE', '%201%20']) {
           for (final (protocol, link) in [
+            (ServerProtocol.hysteria, 'hysteria://h:443?$spelling=$value'),
+            (ServerProtocol.hysteria2, 'hy2://p@h:443?$spelling=$value'),
             (ServerProtocol.tuic, 'tuic://id:p@h:443?$spelling=$value'),
             (ServerProtocol.anytls, 'anytls://p@h:443?$spelling=$value'),
             (
@@ -44,20 +46,23 @@ void main() {
       }
     });
 
-    test('is off for hysteria2 only by the one spelling it reads', () {
-      expect(
-        skips(ServerProtocol.hysteria2, 'hy2://p@h:443?insecure=TRUE'),
-        isTrue,
-      );
+    test('Hysteria stays verified without a bypass or with a pin or name', () {
       for (final query in [
-        'allowInsecure=1',
-        'allow_insecure=1',
-        'insecure=%201',
         'insecure=0',
         'Insecure=1',
+        'insecure=1&pinSHA256=ab',
+        'insecure=1&pcs=ab',
+        'insecure=1&hpkp=ab',
+        'insecure=1&vcn=example.com',
       ]) {
-        final link = 'hysteria2://p@h:443?$query';
-        expect(skips(ServerProtocol.hysteria2, link), isFalse, reason: link);
+        expect(
+          skips(ServerProtocol.hysteria, 'hysteria://h:443?$query'),
+          isFalse,
+        );
+        expect(
+          skips(ServerProtocol.hysteria2, 'hy2://p@h:443?$query'),
+          isFalse,
+        );
       }
     });
 

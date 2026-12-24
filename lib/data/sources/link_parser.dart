@@ -8,8 +8,10 @@ import 'dart:io';
 import 'amnezia_vpn_key.dart';
 import 'flexible_base64.dart';
 import 'link_syntax.dart';
+import 'mieru_link.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
+import 'payload_limit.dart';
 import 'share_link.dart' show splitHostPort;
 import 'share_link_server.dart';
 import 'vmess_link.dart';
@@ -45,7 +47,6 @@ class BlobParseResult {
 /// a line of any other unread scheme is a page and not a link.
 const unsupportedProxySchemes = {
   'ssr',
-  'hysteria',
   'hy',
   'socks4',
   'socks4a',
@@ -53,11 +54,14 @@ const unsupportedProxySchemes = {
   'naive',
   'brook',
   'juicity',
-  'mieru',
+  'masque',
 };
 
 /// The longest link read.
 const maximumLinkLength = 64 * 1024;
+
+/// The port the core uses when either Hysteria link format omits it.
+const hysteriaDefaultPort = 443;
 
 /// Whether [input] is a WireGuard or AmneziaWG config file rather than a link.
 bool isRawWireguardConfig(String input) => _wireguardInterface.hasMatch(input);
@@ -77,14 +81,29 @@ String awgLinkFor(String config, {String? name}) {
   return 'awg://$payload${name == null ? '' : '#${Uri.encodeComponent(name)}'}';
 }
 
-/// An AmneziaVPN export can contain several tunnels and refused containers.
+final _mieruScheme = RegExp(r'^\s*mieru://', caseSensitive: false);
+
+/// One AmneziaVPN export or mieru profile can supply several servers.
 Iterable<LinkParseResult> parseLinkEntries(
   String input, {
   String? wireguardConfigName,
-  AmneziaExportBudget? exportBudget,
+  ImportExpansionBudget? exportBudget,
 }) sync* {
   if (_amneziaVpnScheme.hasMatch(input)) {
     yield* _parseAmneziaVpnLink(input, exportBudget: exportBudget);
+  } else if (input.length <= maximumLinkLength &&
+      _mieruScheme.hasMatch(input)) {
+    final link = input.trim();
+    try {
+      for (final entry in mieruServerLinks(
+        link,
+        exportBudget ?? ImportExpansionBudget(),
+      )) {
+        yield _parseMieru(entry, simple: false);
+      }
+    } on FormatException {
+      yield LinkFailed(MalformedLink(redactEntry(link), 'unreadable link'));
+    }
   } else {
     yield _parseSingleLink(input, wireguardConfigName: wireguardConfigName);
   }
@@ -144,8 +163,16 @@ LinkParseResult _parseSingleLink(String input, {String? wireguardConfigName}) {
     'hysteria2' || 'hy2' => _parseAuthorityLink(
       trimmed,
       ServerProtocol.hysteria2,
-      defaultPort: 443,
+      defaultPort: hysteriaDefaultPort,
+      endpointLink: _hysteriaEndpointLink(trimmed),
     ),
+    'hysteria' => _parseAuthorityLink(
+      trimmed,
+      ServerProtocol.hysteria,
+      defaultPort: hysteriaDefaultPort,
+      endpointLink: _hysteriaEndpointLink(trimmed),
+    ),
+    'mieru' || 'mierus' => _parseMieru(trimmed, simple: scheme == 'mierus'),
     'vmess' => _parseVmess(trimmed),
     'tuic' => _parseAuthorityLink(
       trimmed,
@@ -175,7 +202,7 @@ LinkParseResult _parseSingleLink(String input, {String? wireguardConfigName}) {
 }
 
 /// [defaultPort] is what a link that names no port means, as the Trojan,
-/// Hysteria2, TUIC and AnyTLS link formats give one; without it, a link with no
+/// Hysteria, TUIC and AnyTLS readers give one; without it, a link with no
 /// port is refused. [requireCredential] refuses a link with no secret in its
 /// userinfo, as the core does for VLESS, Trojan, TUIC and AnyTLS.
 LinkParseResult _parseAuthorityLink(
@@ -183,15 +210,17 @@ LinkParseResult _parseAuthorityLink(
   ServerProtocol protocol, {
   int? defaultPort,
   bool requireCredential = false,
+  String? endpointLink,
 }) {
-  final uri = Uri.tryParse(link);
-  if (uri == null || !hasWellFormedAuthority(link)) {
+  final address = endpointLink ?? link;
+  final uri = Uri.tryParse(address);
+  if (uri == null || !hasWellFormedAuthority(address)) {
     return LinkFailed(MalformedLink(redactEntry(link), 'not a valid URI'));
   }
   // `Uri` drops an explicit port 0 as if none was given, which the core
   // refuses rather than reading as the default.
   final port =
-      _zeroPort.hasMatch(link) ? 0 : (uri.hasPort ? uri.port : defaultPort);
+      _zeroPort.hasMatch(address) ? 0 : (uri.hasPort ? uri.port : defaultPort);
   if (uri.host.isEmpty || port == null || !isValidPort(port)) {
     return LinkFailed(MissingEndpoint(redactEntry(link)));
   }
@@ -204,6 +233,11 @@ LinkParseResult _parseAuthorityLink(
       trimLikeGo(
         firstQueryValues(rawLinkQuery(link))['type'] ?? '',
       ).toLowerCase().nullIfEmpty,
+    ServerProtocol.hysteria =>
+      trimLikeGo(
+            firstQueryValues(rawLinkQuery(link))['protocol'] ?? '',
+          ).toLowerCase().nullIfEmpty ??
+          'udp',
     _ => null,
   };
   final transport =
@@ -218,6 +252,50 @@ LinkParseResult _parseAuthorityLink(
     ParsedServer(
       rawLink: link,
       protocol: protocol,
+      name: name.nullIfEmpty ?? hostAndPort(host, port),
+      host: host,
+      port: port,
+      transport: transport,
+      countryCode: countryCode,
+    ),
+  );
+}
+
+/// URI parsers need one port. The original authority and query go to the core.
+String _hysteriaEndpointLink(String link) {
+  final start = link.indexOf('://') + 3;
+  final separator = link.indexOf(_authorityEnd, start);
+  final end = separator < 0 ? link.length : separator;
+  final authority = link.substring(start, end);
+  final hostStart = authority.lastIndexOf('@') + 1;
+  final endpoint = splitHostPort(authority.substring(hostStart));
+  if (endpoint != null) {
+    final (_, portSpec) = endpoint;
+    final hopping = portSpec.indexOf(_portListSeparator);
+    if (hopping >= 0) {
+      return link.replaceRange(end - portSpec.length + hopping, end, '');
+    }
+  }
+
+  return link;
+}
+
+final _authorityEnd = RegExp(r'[/?#]');
+final _portListSeparator = RegExp('[,-]');
+
+LinkParseResult _parseMieru(String link, {required bool simple}) {
+  final address = readMieruEndpoint(link, simple: simple);
+  if (address == null) {
+    return LinkFailed(MalformedLink(redactEntry(link), 'unreadable link'));
+  }
+  final (:host, :port, :transport, :profile) = address;
+  final (:name, :countryCode) = splitCountryFlag(
+    _encodedLinkParts(link).name ?? profile,
+  );
+  return LinkParsed(
+    ParsedServer(
+      rawLink: link,
+      protocol: ServerProtocol.mieru,
       name: name.nullIfEmpty ?? hostAndPort(host, port),
       host: host,
       port: port,
@@ -335,10 +413,6 @@ LinkParseResult _parseShadowsocks(String link) {
   if (method.isEmpty || (password.isEmpty && method != 'none')) {
     return malformed('no credential');
   }
-  if (queryValues(rawLinkQuery(link), 'plugin').any((v) => v.isNotEmpty)) {
-    return LinkFailed(UnsupportedServer(redactEntry(link)));
-  }
-
   final (:name, :countryCode) = splitCountryFlag(
     decodeLinkFragment(fragment) ?? '',
   );
@@ -420,7 +494,7 @@ LinkParseResult _parseAwgLink(String link, {bool canonical = false}) {
 
 Iterable<LinkParseResult> _parseAmneziaVpnLink(
   String input, {
-  AmneziaExportBudget? exportBudget,
+  ImportExpansionBudget? exportBudget,
 }) sync* {
   final entry = redactEntry(input);
   if (input.length > maximumLinkLength) {

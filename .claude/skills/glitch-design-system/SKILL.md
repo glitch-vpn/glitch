@@ -167,9 +167,11 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
 - **Ping** (F5, K8) — `code-s`, the number in its level colour, `ms` in `muted-fg`: up to 150
   `accent-green`, up to 500 `accent-yellow`, above and `n/a` `danger`.
 - **Protocol** (K8) — `code-s`, protocol in its colour, one space, transport in `muted-fg`, the colour
-  by transport family: TLS-based (vless, vmess, trojan, anytls and an https proxy) `accent-blue`,
-  QUIC-based (hysteria2, tuic) `accent-green`, WireGuard-based (wg, awg) `accent-yellow`, ss and the
-  proxies without TLS (socks, http) `strong-muted`. A proxy over https:// reads «https», not «http»: it is
+  by transport family: TLS-based (vless, vmess, trojan, anytls and an https proxy) `accent-blue-fg`,
+  QUIC-based (hysteria, hysteria2, tuic) `accent-green-fg`, WireGuard-based (wg, awg) `warning-fg`,
+  ss, ssr, mieru and the proxies without TLS (socks, http) `strong-muted`. Hysteria shows the declared
+  protocol or `udp`, mieru the first binding's `tcp` or `udp`. Hysteria2 has no transport word.
+  A proxy over https:// reads «https», not «http»: it is
   a proxy over TLS, takes the TLS colour and has no mark; a proxy over http:// reads «http».
 - **Unencrypted server** (K8) — a socks:// or http:// proxy sends its login and every destination in the
   clear. Such a server is marked wherever its protocol is shown: the K11 list row, the K12 table row, the connection details (K5, K22), the server row in F19

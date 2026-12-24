@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:io' show InternetAddress;
 
 import '../sources/link_syntax.dart';
+import '../sources/mieru_link.dart';
 import '../sources/share_link.dart' show splitHostPort;
 import '../sources/vmess_link.dart';
 import 'host_spelling.dart';
@@ -24,6 +25,9 @@ import 'host_spelling.dart';
   String rawLink, {
   required String address,
 }) {
+  if (rawLink.toLowerCase().startsWith('mieru://')) {
+    return (hosts: mieruHosts(rawLink), paths: <String>{});
+  }
   final params =
       readVmessLink(rawLink)?.params ?? firstQueryValues(rawLinkQuery(rawLink));
   final names = _TransportNames();

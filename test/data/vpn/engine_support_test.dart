@@ -4,6 +4,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -159,6 +160,62 @@ void main() {
   });
 
   group('engine selection over core verdicts', () {
+    // The plugin loads libglitchcore.dll by name from PATH.
+    final hasCore =
+        Platform.isWindows &&
+        (Platform.environment['PATH'] ?? '')
+            .split(';')
+            .any(
+              (directory) => File('$directory/libglitchcore.dll').existsSync(),
+            );
+    const cases = <(String, VpnEngine?)>[
+      ('hy2://pw@192.0.2.1:443,20000-30000', VpnEngine.mihomo),
+      ('hy2://pw@192.0.2.1?mport=20000-30000', VpnEngine.mihomo),
+      ('hysteria://192.0.2.1:443?auth=pw&protocol=udp', VpnEngine.mihomo),
+      ('hysteria://192.0.2.1:443?auth=pw&protocol=faketcp', null),
+      (
+        'ss://aes-256-gcm:pw@192.0.2.1:8388?plugin=obfs-local%3Bobfs%3Dhttp',
+        VpnEngine.mihomo,
+      ),
+      ('ss://aes-256-gcm:pw@192.0.2.1:8388?plugin=unknown-plugin', null),
+      (
+        'ss://aes-256-gcm:pw@192.0.2.1:8388?plugin=v2ray-plugin%3Bmode%3Dwebsocket',
+        VpnEngine.mihomo,
+      ),
+      (
+        'mierus://alice:pw@192.0.2.1?profile=example&port=443&protocol=TCP',
+        VpnEngine.mihomo,
+      ),
+      (
+        'mieru://CikKB2V4YW1wbGUSCwoFYWxpY2USAnB3GhEKCTE5Mi4wLjIuMRoECDUQAhIHZXhhbXBsZSAF',
+        VpnEngine.mihomo,
+      ),
+    ];
+    for (final (link, expected) in cases) {
+      test(
+        'the native core and Auto select ${expected?.name ?? 'neither engine'} for $link',
+        () async {
+          final server = parsedServer(link);
+          final result =
+              (await GlitchVpnCore.checkLinks([server.rawLink])).single;
+          expect(
+            (xray: result.xray.carried, mihomo: result.mihomo.carried),
+            (xray: false, mihomo: expected == VpnEngine.mihomo),
+          );
+          expect(
+            engineForServers(
+              [server],
+              _all,
+              EngineMode.auto,
+              verdicts: verdictsForLinks({link: result}),
+            ),
+            expected,
+          );
+        },
+        skip: hasCore ? false : 'Requires the Windows core on PATH',
+      );
+    }
+
     late final ParsedServer both;
     late final ParsedServer xrayOnly;
     late final ParsedServer mihomoOnly;

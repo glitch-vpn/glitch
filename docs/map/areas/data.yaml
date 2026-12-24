@@ -53,6 +53,7 @@ areas:
     what: Single links, subscription bodies, Clash documents, WireGuard and AmneziaWG configs, the DNS editor's text
     paths:
       - lib/data/sources/link_parser.dart
+      - lib/data/sources/mieru_link.dart
       - lib/data/sources/amnezia_vpn_key.dart
       - lib/data/sources/link_label.dart
       - lib/data/sources/config_blob.dart
