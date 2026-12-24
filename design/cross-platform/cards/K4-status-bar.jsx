@@ -25,21 +25,22 @@ function TrafficBar({ fill, color, width, grow }) {
 // apart by colour — «Downloading…» while they come (coming), «Not downloaded yet» in danger-fg once the last try gave nothing
 // (failed) or in muted-fg while nothing brings them (missing), as in GEO_FILE_STATE. `refresh` puts Refresh after a state that is not coming, where the
 // place has no Refresh of the provider's own. `name` leads with the provider where nothing beside the note names it. `wraps`: a
-// line shorter than the note, at a large text size, where the state goes under the name with its Refresh.
+// line shorter than the note, at a large text size, where the state goes under the name with its Refresh. The provider's name is
+// at most 80, growing with the text, and yields with an ellipsis. `words`: the note in another language than the pages' (GEO_NOTE_STATE's keys, `files`).
 const GEO_NOTE_STATE = {
   coming: { text: 'Downloading…', color: 'var(--muted-fg)' },
   missing: { text: 'Not downloaded yet', color: 'var(--muted-fg)' },
   failed: { text: 'Not downloaded yet', color: 'var(--danger-fg)' },
 };
 
-function GeoFilesNote({ state = 'coming', refresh = false, name, wraps = false, style }) {
+function GeoFilesNote({ state = 'coming', refresh = false, name, wraps = false, words, style }) {
   const note = GEO_NOTE_STATE[state];
   return (
     <span role="status" style={{ ...T.bodyS, display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flexShrink: 0, ...(wraps ? { minWidth: 0, flexShrink: 1, flexWrap: 'wrap', rowGap: 4 } : null), ...style }}>
-      {name && <span style={{ color: 'var(--fg)' }}>{name}</span>}
-      <span style={{ color: 'var(--strong-muted)' }}>Geo files</span>
+      {name && <span style={{ color: 'var(--fg)', maxWidth: '6.67em', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>}
+      <span style={{ color: 'var(--strong-muted)' }}>{words?.files || 'Geo files'}</span>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: note.color }}>
-        {note.text}
+        {words?.[state] || note.text}
         {refresh && state !== 'coming' && <IconBtn icon="reset" dense style={{ margin: '-4px 0' }} />}
       </span>
     </span>

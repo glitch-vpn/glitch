@@ -22,38 +22,54 @@
 
 ## Geo files of the provider
 
-- Approved 2026-12-23, #1012. A provider's rules may need geo files that come only after its subscription: a second to a minute, or not at all.
+- Approved 2026-12-23, #1012; the heads of Auto and Favourites and the bar under Auto, 2026-12-24. A provider's rules may need geo files that come only after its subscription: a second to a minute, or not at all.
   Until they are here the provider's line says so where its date stands: «Geo files» in strong-muted and, 8 after it,
   «Downloading…» in muted-fg (SM64, SM65, SS49). The date gives way, the traffic stays, the line keeps its height, and
   Connect stays as it is: a press connects without those rules.
 - The other Homes say it the same way, at the provider's own line: after the traffic in the open provider's head on Home with
   Play (LM32, LS15), the tablet (TB47) and the TV (TV184), and in the group's header of the table, in the count's place (SP35).
-  Each has the provider's Refresh beside it. While another provider is open the head is that one's: on the desktop List the bar at
-  the bottom says it then, and elsewhere the line waits in its own provider's head, the one Home opens on.
+  Each has the provider's Refresh beside it.
+- An open head with no provider of its own — Auto, Favourites, My own servers — says it for the provider in use, and leads with
+  that provider's name: after the number of servers, 24 on, the name in fg, then the note (LM40, LS20, TB50, TV187). Home opens on
+  such a head when the choice was made there, and Auto with one provider is the choice of whoever has added one subscription.
+  Refresh: under Auto it is Update all, in its place; Favourites and My own servers have no Update, so it follows the words, as on
+  Button (LM41, LS21, TB51). The TV has none there (TV188): the note names the provider, and its tile on the shelf has Update.
+  Rejected on the TV: an Update beside Ping all only while the files are missing — a stop of the D-pad that comes and goes, and it
+  would leave from under the focus.
+- While another provider is open the head is that one's and says nothing of these files. On the desktop List the bar at the bottom
+  says it then, and only then: one line at a time. The phone's List, the tablet and the TV have no second line, so there Connect
+  raises the toast.
+- The desktop's bar under Auto: it stands before the connect too when every server of the pool is of one provider, since the provider is
+  known, with its traffic and date and, on Button, the note (SS56). It stands whether files are missing or not, so nothing
+  appears and leaves with the note, and nothing appears at the connect. With several providers it stands from the
+  moment the core names the node. Rejected: the note alone under the server's button — a second place for the line, which
+  it would leave at the connect; a bar only while the note lasts.
 - It did not come — «Not downloaded yet» in danger-fg, and Refresh, which on Button stands after the words (SM66, SS50, LM33,
   LS16, SP36, TB48, TV185). Refresh is the provider's own: it updates the subscription and fetches the files again, and the words
   are «Downloading…» at once. The reason stands with the rules in Settings (K16). On the phone the note is one target of 48 with
   the Refresh in it.
-- They came — the date comes back. A session begun without the rules gets the toast «Applies on next connection» with
+- They came — the date comes back, or the number of servers stands alone. A session begun without the rules gets the toast «Applies on next connection» with
   Reconnect (SM73, SS55, TB49, TV186), K16's and once for all that waited; with no session nothing more is said.
 - A remote: the line takes no focus, and the D-pad stays where it is as the line comes, changes and goes. Refresh is the Update
   beside Auto: ↓ from the shelf to Auto, → to Update (TV185); OK leaves the focus on it. Only the toast takes the
   focus, by K35's rules for one that comes late: once the remote has been still for a second, not over a dialog, a menu or the
   typing overlay, and OK or Back returns the focus to where it was taken from.
 - Connect raises no toast about them, neither while they come nor after they did not: the line has said it before the press and
-  goes on saying it. «Couldn't prepare the geo databases. Check your settings» stays for what Home does not say: a rule of the
-  user's own left out, whose row in Settings says why (K16), and files that are here and cannot be read. Rejected: the toast
+  goes on saying it. «Couldn't prepare the geo databases. Check your settings» stays for what Home does not say: these files while
+  the line is not on Home, as above, or a failed update's words stand in its place; a rule of the user's own left out, whose row in Settings says why (K16), and files that are here and cannot be read. Rejected: the toast
   beside the line — one thing said twice, and in Settings there is nothing to change; no toast at all — a rule of the
   user's own would be left out in silence.
 - Shown only when a rule waits for a file that is not on the device. A newer copy of a file that is here comes silently, so a
   usual refresh shows nothing, and the line changes once in a provider's life.
-- Whose files: the provider in use, since a provider's rules hold on its own servers only. Under Auto across providers
-  the note leads with the provider's name; with several waiting it names one that did not come first, then the ones coming,
-  one at a time.
-- A line that is not there — a provider with neither traffic nor a date, or Auto across providers before it connects: on the
-  phone the note stands over the server's button, 8 above it, in room that is empty (SM67), and nothing moves. Where the status
-  over it leaves less than 32, on a short screen or at a large text size, the note is a line of the column, and what is above
-  scrolls.
+- Only rules that a connect would take now. A provider's rules hold on its own servers only (K16), so the line speaks for the
+  provider of the chosen server or of the chosen Auto; under Auto across providers, or Favourites' Auto, for the one provider whose
+  servers are the whole pool. Where the pool has servers of several no provider's rules apply, and nothing is said, on any
+  line. A provider not in use says nothing either, in its own head or in the table.
+- The table needs no other place: every provider has its header there, whatever is chosen.
+- A phone's Button with no line under the server — a provider with neither traffic nor a date (SM67), or Auto before the core names
+  a node, where the note leads with the provider's name, since the button says «All providers» (SM76): the note stands over the
+  server's button, 8 above it, in room that is empty, and nothing moves. Where the status over it leaves less than 32, on a short
+  screen or at a large text size, the note is a line of the column, and what is above scrolls (SM78).
 - Held back — the kill switch holds, or downloads wait for the VPN: «Not downloaded yet» in muted-fg with Refresh.
 - The words change with a fade of 200 ms; with Reduce motion at once. A screen reader hears each state once.
 - Not enough width: the note is longer than the date, and its words are never cut. On Button the bar gets shorter; where it
@@ -61,7 +77,9 @@
   note either — a phone of 320, a large text size — the note takes a line of its own under the traffic, 4 below, at the left
   edge, and the bar is back; a note longer than that line puts the state under the name, Refresh with it (SM75). In the head of
   List the bar goes first (LM34), then the traffic whole, since the head has one line of facts, then the state goes under the
-  name (LM35).
+  name (LM35). Where the note leads with a provider's name, the name takes 80 at most and ends with an ellipsis; the number of
+  servers goes first (LM41), then the state goes under the name (LM42, SM78, LM43). The longest is German, on one line at 360 over
+  the server's button (SM77).
 - Rejected: the note under Connect's status — it reads as the state of the connection, takes the session's traffic away on the
   phone, and the kill switch's line wants the same place. A toast that stays for the wait — it covers the header for up to a
   minute, needs a fourth kind of toast, and after a failure leaves nothing on Home. A bar with megabytes, as in Settings —
