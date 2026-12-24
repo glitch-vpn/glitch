@@ -22,15 +22,18 @@ import 'connect_press.dart';
 import 'server_selection_panel.dart';
 
 /// Why there is no VPN, for whichever Home draws it (K9), or null. Where
-/// [serversOnPage] the way to another server is the page itself.
+/// [serversOnPage] the way to another server is the page itself. Where the page
+/// already says that there is no internet, of a subscription it can update,
+/// [offlineSaidOnPage] keeps the connection from saying it a second time.
 CauseWords? watchHomeCause(
   BuildContext context,
   WidgetRef ref, {
   required bool serversOnPage,
+  bool offlineSaidOnPage = false,
 }) {
   if (ref.watch(homeCollectingProvider)) return null;
   final cause = ref.watch(connectCauseProvider);
-  if (cause == null) return null;
+  if (cause == null || cause is NoNetwork && offlineSaidOnPage) return null;
   final press = switch (cause) {
     FailedConnect() => connectStepPress(
       cause,

@@ -100,7 +100,11 @@ class PlayHomeDesktop extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: metrics.spacingLg,
             children: [
-              const PlayStatusHead.desktop(play: HomePlayButton()),
+              PlayStatusHead.desktop(
+                play: const HomePlayButton(),
+                offlineSaidOnPage:
+                    !_searching && watchOfflineSaidOnPage(ref, model),
+              ),
               Expanded(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/shell/play_bar.dart';
 import '../../../core/layout/tablet_layout.dart';
@@ -20,7 +21,7 @@ import 'provider_servers.dart';
 /// the width, and under it the countries as a column beside the servers. The
 /// head, the search and Auto stand; the column and the list scroll each on its
 /// own, under the bar with Play, which is centred.
-class PlayHomePortrait extends StatelessWidget {
+class PlayHomePortrait extends ConsumerWidget {
   const PlayHomePortrait({
     required this.model,
     required this.handlers,
@@ -45,7 +46,7 @@ class PlayHomePortrait extends StatelessWidget {
   final VoidCallback onPick;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final tablet = TabletLayout.of(context);
@@ -60,6 +61,7 @@ class PlayHomePortrait extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PlayStatusHead(
+          offlineSaidOnPage: watchOfflineSaidOnPage(ref, model),
           padding: EdgeInsets.fromLTRB(
             tablet.side,
             metrics.spacingMd,

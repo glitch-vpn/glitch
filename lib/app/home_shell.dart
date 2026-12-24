@@ -29,18 +29,21 @@ import '../features/connection_info/presentation/tv/tv_info_main.dart';
 import '../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
 import '../features/home/application/connect_steps.dart';
-import '../features/home/presentation/home_cause.dart';
+import '../features/home/application/empty_subscription.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
 import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/add_config_panel.dart';
+import '../features/home/presentation/arrived_servers_listener.dart';
 import '../features/home/presentation/connect_press.dart';
+import '../features/home/presentation/home_cause.dart';
 import '../features/home/presentation/home_play_button.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/permission_flow.dart';
 import '../features/home/presentation/stopped_tunnel_notice.dart';
 import '../features/home/presentation/taken_tunnel_notice.dart';
 import '../features/home/presentation/play_home.dart';
+import '../features/home/presentation/provider_servers.dart' show isNarrowPhone;
 import '../features/home/presentation/subscription_status_host.dart';
 import '../features/home/presentation/tablet/tablet_home.dart';
 import '../features/home/presentation/tv/tv_add_config.dart';
@@ -85,7 +88,9 @@ class HomeShell extends ConsumerWidget {
     child: NoticeToastListener(
       child: HeldRoutingListener(
         child: TakenTunnelNotice(
-          child: StoppedTunnelNotice(child: _shell(context, ref)),
+          child: StoppedTunnelNotice(
+            child: ArrivedServersListener(child: _shell(context, ref)),
+          ),
         ),
       ),
     ),
@@ -200,7 +205,17 @@ class HomeShell extends ConsumerWidget {
         ref.watch(homeStyleProvider) == HomeStyle.list
             ? PlayHomeLayout.of(context)
             : null;
-    final playsInBar = playLayout?.playsInBottomBar ?? false;
+    // On a narrow phone Play would float over the words of an empty
+    // subscription with nothing to connect (LM46).
+    final playsInBar =
+        (playLayout?.playsInBottomBar ?? false) &&
+        !(isNarrowPhone(context) &&
+            ref.watch(
+              serverGroupsProvider().select(
+                (groups) =>
+                    emptySubscriptionOfHome(groups.value ?? const []) != null,
+              ),
+            ));
 
     // Simple draws the bar on its two destinations, once a subscription exists;
     // advanced replaces it with tables, and the phone puts it under the server.

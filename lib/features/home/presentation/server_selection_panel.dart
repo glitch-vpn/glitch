@@ -21,6 +21,7 @@ import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../data/repositories/server_group.dart';
+import '../../../core/time/clock.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -28,6 +29,7 @@ import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
 import 'connect_press.dart';
 import '../application/live_node.dart';
@@ -41,6 +43,7 @@ import 'edit_config_panel.dart';
 import 'every_provider_actions.dart';
 import 'group_focus.dart';
 import 'held_server_order.dart';
+import 'no_servers_notice.dart';
 import 'server_actions.dart';
 import 'send_to_tv_from_options.dart';
 import 'send_to_tv_step.dart' show serverSendChoice, subscriptionSendChoice;
@@ -608,6 +611,11 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
       return const SliverToBoxAdapter(child: Center(child: GlitchLoader()));
     }
 
+    if (isEmptySubscription(group)) {
+      return SliverToBoxAdapter(
+        child: _EmptySubscriptionBody(providerId: group.provider!.id),
+      );
+    }
     final title = serverGroupTitle(translations, group);
     final provider = group.provider;
     final subscription =
@@ -747,6 +755,42 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
 
   VoidCallback? _opener(String? url) =>
       url == null ? null : () => openExternalUrl(url);
+}
+
+/// A subscription with no servers, opened in the choice (SM86): when it was
+/// last tried, and why in its list's place. The servers take that place by
+/// themselves once they are in.
+class _EmptySubscriptionBody extends ConsumerWidget {
+  const _EmptySubscriptionBody({required this.providerId});
+
+  final int providerId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final tried = watchEmptySubscription(
+      ref,
+      providerId,
+    )?.triedText(context.t, ref.watch(currentMomentProvider));
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: tokens.metrics.spacingXl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: tokens.metrics.spacingXl,
+        children: [
+          if (tried != null)
+            Text(
+              tried,
+              style: tokens.typography.bodyS.copyWith(
+                color: tokens.colors.mutedFg,
+              ),
+            ),
+          Center(child: NoServersNotice(providerId: providerId, onPanel: true)),
+        ],
+      ),
+    );
+  }
 }
 
 /// A server of Home's choice with what a phone row carries: the star, and the

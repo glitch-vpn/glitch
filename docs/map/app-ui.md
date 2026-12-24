@@ -1659,6 +1659,24 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`AdvancedHome.connectSlotWidth`, F4's D, handed to `ConnectButton.slotWidth`): the visor, label and
   padding scale from the width. A subscription's servers are dated by the provider's last successful fetch, the user's own by
   when they were added.
+- **A subscription with no servers stands on Home** (K3, SM79 to SM86, LM44 to LM46, LS22, LS23, SS57 to SS59, SP37,
+  TB52), and «No servers, add your subscription» only where there is none. While no provider has a server Home speaks for
+  the one added last (`emptySubscriptionOfHome`, `application/empty_subscription.dart`); with a server anywhere Home is
+  as usual, and the empty one says why where its list would stand. `NoServersNotice` (`no_servers_notice.dart`) is the
+  one drawing of why and of the step, in every Home, the choice's sheet and the table; `watchEmptySubscription` is its
+  state, the last and the next try among it, and reads the scheduler's fetches, so the app's own try looks like Update.
+  - A try that fails toasts nothing: the page says why. Servers that came are toasted once by `ArrivedServersListener`,
+    from the shell, unless the add stepper open over that subscription says it.
+  - Paste link replaces the refused link (`pasteSubscriptionLink`). Anything but a new subscription link opens the add
+    stepper instead: another saved subscription is never written over.
+  - The kill switch goes before any reason and has no button, since every fetch would be refused and nothing turns it
+    off for one download.
+  - «No internet» is said once: where the page says it of the open subscription, which Update answers, the connection's
+    own is left out (`watchHomeCause`, `offlineSaidOnPage`).
+  - The words stand whole first (`EmptySubscriptionLayout`): the picture gives way, then the row goes under the button
+    on a scroll. Under 340 the List's head leaves the last try out and Play leaves the bar.
+  - In the table with servers elsewhere the reason is one line under the group, with Paste link where it is the step; the
+    provider's pages are in the group's ⋮.
 - An add that brings no servers ends on step 3.1 (K7, `AddConfigStep.noServers`; AM37 to AM41, AS28 to AS30, AP17):
   the fact and one step from there. «Subscription added» stands only over servers. The words are `noServersWords`
   (`core/l10n/no_servers_text.dart`), the step `noServersStepFor` (`application/no_servers_step.dart`): a provider's

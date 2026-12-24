@@ -46,6 +46,10 @@ class PhoneHomeLayout extends StatelessWidget {
   static bool fillsColumn(double width, double scale) =>
       width >= GlitchSheet.maxWidth * scale;
 
+  /// What the column keeps on each side in a shell [width] wide.
+  static double insetOf(double width, double scale) =>
+      fillsColumn(width, scale) ? 0 : columnInset * scale;
+
   /// Built for the height it has, null where the whole page scrolls.
   final Widget Function(double? room) hero;
 
@@ -67,10 +71,7 @@ class PhoneHomeLayout extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final inset =
-            fillsColumn(constraints.maxWidth, metrics.scale)
-                ? 0.0
-                : columnInset * metrics.scale;
+        final inset = insetOf(constraints.maxWidth, metrics.scale);
 
         final bottom =
             BottomBarPlayScope.clearanceOf(context) + bottomGap * metrics.scale;
