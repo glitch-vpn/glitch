@@ -78,12 +78,7 @@ class _FirstRunStepperState extends ConsumerState<FirstRunStepper> {
       return TvFirstRunAdd(lead: const _TvLead(), onFinish: _finish);
     }
 
-    final added =
-        ref
-            .watch(configGroupsProvider)
-            .value
-            ?.any((group) => group.servers.isNotEmpty) ??
-        false;
+    final added = ref.watch(listedProvidersProvider)?.isNotEmpty ?? false;
     final steps = firstRunStepsFor(
       mode,
       imported: ref.watch(firstRunImportLaunchProvider),

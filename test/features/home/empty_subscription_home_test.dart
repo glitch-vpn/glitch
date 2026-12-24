@@ -28,6 +28,7 @@ import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/empty_subscription_home.dart';
 import '../../support/fake_device_network.dart';
+import '../../support/first_run_host.dart';
 import '../../support/no_servers_store.dart';
 import '../../support/pump_screen.dart';
 import '../../support/recording_url_launcher.dart';
@@ -323,6 +324,25 @@ void main() {
     await tester.tap(find.text(emptyHost));
     await pumpFrames(tester);
     expect(find.byType(ProviderChoiceBody), findsOneWidget);
+  });
+
+  testWidgets('the first run says why, updates, and goes on with Next', (
+    tester,
+  ) async {
+    await pumpFirstRun(
+      tester,
+      groups: [spellbox()],
+      subscriptions: {2: emptySubscription(offline)},
+      overrides: [
+        homeControllerProvider.overrideWith(() => _Controller(asked)),
+      ],
+    );
+    expect(find.text(_t.common.noInternet), findsOneWidget);
+    expect(find.text(_t.serverSelection.serverCount(n: 0)), findsNothing);
+    expect(find.text(_t.common.skip), findsNothing);
+    await tester.tap(update());
+    await pumpFrames(tester);
+    expect(asked, ['update 2']);
   });
 
   group('the step', () {

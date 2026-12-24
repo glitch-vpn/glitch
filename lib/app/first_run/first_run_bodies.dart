@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,17 +11,21 @@ import '../../core/l10n/provider_name.dart';
 import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/failure_reporter.dart';
+import '../../core/ui/glitch_button.dart';
 import '../../core/ui/glitch_settings_group.dart';
 import '../../core/ui/glyph_slot.dart';
 import '../../core/ui/permission_screen.dart';
 import '../../core/ui/thumbnails/home_style_thumbnail.dart';
 import '../../core/ui/thumbnails/thumbnail_tile.dart';
 import '../../data/data_providers.dart';
+import '../../data/db/app_database.dart';
 import '../../data/db/tables.dart';
 import '../../data/live_session.dart';
 import '../../features/home/application/qr_scanner.dart';
 import '../../features/home/presentation/add_config_panel.dart';
 import '../../features/home/presentation/home_connect.dart';
+import '../../features/home/presentation/no_servers_notice.dart';
+import '../../features/home/presentation/server_actions.dart';
 import '../../features/settings/presentation/home_style_rows.dart';
 import '../../core/ui/standard_choice_row.dart';
 import '../../i18n/translations.g.dart';
@@ -163,16 +169,22 @@ class _AddServersBody extends ConsumerWidget {
           GlitchSettingsGroup(
             children: [
               for (final group in groups)
-                GlitchSettingsRow(
-                  icon: tokens.icons.vpnLock,
-                  label: providerDisplayName(t, group.provider),
-                  value: t.serverSelection.serverCount(n: group.servers.length),
-                  control: GlyphSlot(
-                    icon: tokens.icons.check,
-                    size: GlitchSettingsRow.iconSize,
-                    color: tokens.colors.accentGreenFg,
+                if (group.servers.isEmpty &&
+                    group.provider.kind == ProviderKind.subscription)
+                  _emptySubscriptionRow(context, ref, group.provider)
+                else
+                  GlitchSettingsRow(
+                    icon: tokens.icons.vpnLock,
+                    label: providerDisplayName(t, group.provider),
+                    value: t.serverSelection.serverCount(
+                      n: group.servers.length,
+                    ),
+                    control: GlyphSlot(
+                      icon: tokens.icons.check,
+                      size: GlitchSettingsRow.iconSize,
+                      color: tokens.colors.accentGreenFg,
+                    ),
                   ),
-                ),
             ],
           ),
         GlitchSettingsGroup(
@@ -196,6 +208,42 @@ class _AddServersBody extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// An added subscription that brought no servers (OM26, OS4): why, and Update.
+/// Next goes on all the same, and Home says it again with every step it takes.
+Widget _emptySubscriptionRow(
+  BuildContext context,
+  WidgetRef ref,
+  ConfigProvider provider,
+) {
+  final t = context.t;
+  final status = watchEmptySubscription(ref, provider.id);
+  final words = status == null ? null : noServersNoticeWords(t, ref, status);
+
+  return GlitchSettingsRow(
+    icon: context.tokens.icons.vpnLock,
+    label: providerDisplayName(t, provider),
+    value: words?.title,
+    description: words?.detail,
+    control:
+        status == null || status.killSwitchHolds
+            ? null
+            : GlitchButton.secondary(
+              label: t.serverSelection.update,
+              icon: context.tokens.icons.refresh,
+              loading: status.loading,
+              onPressed:
+                  () => unawaited(
+                    refreshProvider(
+                      context,
+                      ref,
+                      provider.id,
+                      toastsFetchFailure: false,
+                    ),
+                  ),
+            ),
+  );
 }
 
 /// Home style: K43's thumbnails drawn larger in tiles that share the column,
