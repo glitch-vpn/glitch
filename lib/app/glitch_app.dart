@@ -50,6 +50,21 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
   Object? _applied = _nothing;
   static const Object _nothing = Object();
 
+  // The locale is applied off the preferences stream rather than watched into
+  // the tree: the theme is a pure value MaterialApp takes, but the locale
+  // reaches the tree only by driving slang, which rebuilds the
+  // TranslationProvider itself. The tray reads the settings before there is a
+  // tree, so the first answer may be there already.
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(preferencesProvider, (_, next) {
+      if (next.value case final preferences?) {
+        _applyLocale(preferences.localeCode);
+      }
+    }, fireImmediately: true);
+  }
+
   void _applyLocale(String? code) {
     if (!identical(_applied, _nothing) && _applied == code) return;
     _applied = code;
@@ -86,12 +101,6 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     ref.watch(quickActionsProvider);
     ref.watch(connectFailureNoticeProvider);
 
-    // Applied off the preferences stream rather than watched into the tree: the
-    // theme is a pure value MaterialApp takes, but the locale reaches the tree
-    // only by driving slang, which rebuilds the TranslationProvider itself.
-    ref.listen(preferencesProvider, (_, next) {
-      _applyLocale(next.value?.localeCode);
-    });
     ref.listen(connectionPhaseProvider, (_, _) => _sendNotificationTexts());
     ref.listen(connectedTunnelProvider, (_, _) => _sendNotificationTexts());
     ref.listen(runningProxyProvider, (_, _) => _sendNotificationTexts());
