@@ -11,9 +11,13 @@ import 'update_route.dart';
 
 /// The proxy answered, but not with a connection to the target.
 class Socks5Refused implements Exception {
-  const Socks5Refused(this.reason);
+  const Socks5Refused(this.reason) : code = null;
+
+  /// The reply to the CONNECT was [code] and not a connection.
+  const Socks5Refused.reply(int this.code) : reason = 'code $code';
 
   final String reason;
+  final int? code;
 
   @override
   String toString() => 'Socks5Refused($reason)';
@@ -26,6 +30,8 @@ class Socks5Refused implements Exception {
 ///
 /// The target's name goes to the proxy as a name unless it is an address, so
 /// the lookup is the proxy's. No path of this function dials the target itself.
+/// [onConnected] is called when the proxy has answered with a connection, before
+/// the first byte for the target.
 ///
 /// Cancelling the task closes the connection at once, in the middle of the
 /// proxy's handshake or of TLS as well. That needs the raw socket: a `Socket`
@@ -34,6 +40,7 @@ Future<ConnectionTask<Socket>> connectThroughSocks5(
   Uri target,
   ProxyAddress proxy, {
   required Duration timeout,
+  void Function()? onConnected,
 }) async {
   final dialing = RawSocket.startConnect(proxy.host, proxy.port);
   final cancelled = Completer<Socket>();
@@ -48,6 +55,7 @@ Future<ConnectionTask<Socket>> connectThroughSocks5(
       final wire = _HandshakeWire(raw);
       await _negotiate(wire, proxy, target).timeout(timeout);
       if (cancelled.isCompleted) throw const SocketException.closed();
+      onConnected?.call();
       if (target.scheme != 'https') {
         return _DialledSocket(raw, wire.subscription);
       }
@@ -124,7 +132,7 @@ Future<void> _negotiate(
 
   final head = await wire.take(4);
   if (head[0] != _version) throw const Socks5Refused('reply');
-  if (head[1] != 0) throw Socks5Refused('code ${head[1]}');
+  if (head[1] != 0) throw Socks5Refused.reply(head[1]);
   final addressLength = switch (head[3]) {
     1 => 4,
     4 => 16,

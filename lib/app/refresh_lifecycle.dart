@@ -5,9 +5,12 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../data/data_providers.dart';
+import '../data/live_session.dart';
 import '../data/updates/app_update.dart';
 import '../data/vpn/windows_kill_switch.dart';
 
@@ -47,6 +50,14 @@ void refreshLifecycle(Ref ref) {
     }
     reconcile(trafficAllowed);
   }, fireImmediately: true);
+  // The link can go and come back within one session, which leaves the gate
+  // above as it was.
+  ref.listen(reportedStatsProvider.select((stats) => stats?.linkUp ?? false), (
+    _,
+    linkUp,
+  ) {
+    if (linkUp && running) unawaited(scheduler.linkReturned());
+  });
   final listener = AppLifecycleListener(
     // Focus returns without a pause or a hide, and the sweep is already
     // running. A subscription with no servers is tried again, and the daily

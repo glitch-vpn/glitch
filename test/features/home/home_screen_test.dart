@@ -28,6 +28,7 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -1242,8 +1243,9 @@ void main() {
 class _RefusingRefreshController extends HomeController {
   @override
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
-    int providerId,
-  ) async => Ok(
+    int providerId, {
+    FetchLeave? letThrough,
+  }) async => Ok(
     RefreshRefusals(
       refused: [
         const UnsupportedScheme('ssr://…', 'ssr'),

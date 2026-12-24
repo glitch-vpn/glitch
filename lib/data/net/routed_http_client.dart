@@ -26,11 +26,16 @@ class RoutedHttpClient {
   RoutedHttpClient({
     required String userAgent,
     required Duration connectionTimeout,
+    void Function()? onSocks5Connected,
   }) : _userAgent = userAgent,
-       _connectionTimeout = connectionTimeout;
+       _connectionTimeout = connectionTimeout,
+       _onSocks5Connected = onSocks5Connected;
 
   final String _userAgent;
   final Duration _connectionTimeout;
+
+  /// Called when a SOCKS5 proxy or a relay has answered with a connection.
+  final void Function()? _onSocks5Connected;
 
   HttpClient? _client;
   UpdateRoute? _built;
@@ -85,8 +90,12 @@ class RoutedHttpClient {
   void _dialThroughSocks5(HttpClient client, ProxyAddress proxy) {
     client.findProxy = (_) => 'DIRECT';
     client.connectionFactory =
-        (url, proxyHost, proxyPort) =>
-            connectThroughSocks5(url, proxy, timeout: _connectionTimeout);
+        (url, proxyHost, proxyPort) => connectThroughSocks5(
+          url,
+          proxy,
+          timeout: _connectionTimeout,
+          onConnected: _onSocks5Connected,
+        );
   }
 
   bool _sameRoute(UpdateRoute a, UpdateRoute b) => switch ((a, b)) {

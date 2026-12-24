@@ -101,6 +101,7 @@ areas:
       - lib/features/home/application/**
       - test/features/home/home_controller_test.dart
       - test/features/home/session_geo_files_test.dart
+      - test/features/home/let_through_test.dart
       - test/features/home/session_routing_connect_test.dart
       - test/features/home/connect_after_cancel_test.dart
       - test/features/home/start_from_another_isolate_test.dart
@@ -121,7 +122,7 @@ areas:
       - lib/data/vpn/vpn_consent_question.g.dart
       - test/features/settings/vpn_consent_rows_test.dart
     tests:
-      - flutter test test/core/ui/permission_screen_test.dart test/features/home/permission_flow_test.dart test/features/home/permission_entry_test.dart test/features/home/quick_connect_request_test.dart test/golden/permission_screens_golden_test.dart test/features/home/connect_after_cancel_test.dart test/features/home/start_from_another_isolate_test.dart test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart test/features/home/favourites_follow_test.dart test/features/home/link_lost_test.dart test/features/settings/vpn_consent_rows_test.dart
+      - flutter test test/core/ui/permission_screen_test.dart test/features/home/permission_flow_test.dart test/features/home/permission_entry_test.dart test/features/home/quick_connect_request_test.dart test/golden/permission_screens_golden_test.dart test/features/home/connect_after_cancel_test.dart test/features/home/start_from_another_isolate_test.dart test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart test/features/home/favourites_follow_test.dart test/features/home/link_lost_test.dart test/features/home/let_through_test.dart test/features/settings/vpn_consent_rows_test.dart
     checks: [AF-01/connect, AF-01/disconnect, AF-01/reattach, AF-02/connect, AF-03, AF-07/server, AF-07/auto, AF-07/ping, AF-09/in-use]
     checklists: [UC-07]
     risk: high

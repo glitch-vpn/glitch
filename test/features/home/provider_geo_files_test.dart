@@ -23,6 +23,7 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_routes.dart';
@@ -76,6 +77,7 @@ class _SilentTransport implements SubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   }) => Completer<FetchResponse>().future;
 }
 

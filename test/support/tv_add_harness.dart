@@ -14,6 +14,7 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch_container_motion.dart';
 import 'package:glitch/core/utils/picked_text_file.dart';
 import 'package:glitch/data/db/app_database.dart' show SavedServer;
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/sources/import_link.dart';
@@ -114,6 +115,7 @@ class RecordingAddController extends HomeController {
     String url, {
     void Function(int providerId)? onCreated,
     bool Function()? cancelled,
+    FetchLeave? letThrough,
   }) {
     subscribed.add(url);
     onCreated?.call(7);
