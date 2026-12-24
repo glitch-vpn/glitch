@@ -2021,7 +2021,7 @@ void main() {
       }
     });
 
-    test('is the 50 best servers, in the store’s order', () {
+    test('is the 50 best servers, the best ping first', () {
       final servers = [
         for (var id = 1; id <= 51; id++) _pinged(id, id == 51 ? 1 : 100 + id),
       ];
@@ -2035,25 +2035,39 @@ void main() {
         mihomoBalancerStrategy: 'url-test',
       );
 
-      expect(handed.serverIds, [for (var id = 1; id <= 49; id++) id, 51]);
+      expect(handed.serverIds, [51, for (var id = 1; id <= 49; id++) id]);
       expect(handed.xrayBalancerStrategy, 'leastping');
       expect(handed.mihomoBalancerStrategy, 'url-test');
       expect(_session(selection, groups).serverIds, handed.serverIds);
     });
 
-    test('is unchanged at 50 or fewer', () {
-      final servers = [for (var id = 1; id <= 50; id++) _pinged(id, 51 - id)];
+    test(
+      'opens with the best ping and ends with the failed at 50 or fewer',
+      () {
+        final servers = [
+          _pinged(1, -1),
+          _pinged(2, null),
+          _pinged(3, 40),
+          _pinged(4, null),
+          _pinged(5, 20),
+        ];
+        final selection = SelectedBalancer.ofProvider(manualProvider.id);
+
+        expect(_session(selection, _groups(servers)).serverIds, [
+          5,
+          3,
+          2,
+          4,
+          1,
+        ]);
+      },
+    );
+
+    test('keeps the store’s order in a list never measured', () {
+      final servers = [for (var id = 1; id <= 5; id++) _pinged(id, null)];
       final selection = SelectedBalancer.ofProvider(manualProvider.id);
-      final groups = _groups(servers);
-      final built =
-          connectPoolFor(selection, groups, xrayBalancerStrategy: 'leastping')!;
 
-      final handed = autoPoolOf(built);
-
-      expect(identical(handed, built), isTrue);
-      expect(_session(selection, groups).serverIds, [
-        for (var id = 1; id <= 50; id++) id,
-      ]);
+      expect(_session(selection, _groups(servers)).serverIds, [1, 2, 3, 4, 5]);
     });
 
     test('takes unpinged servers after pinged ones', () {
@@ -2067,10 +2081,10 @@ void main() {
       final selection = SelectedBalancer.ofProvider(manualProvider.id);
 
       expect(_session(selection, _groups(servers)).serverIds, [
-        for (var id = 1; id <= 47; id++) id,
-        50,
         51,
         52,
+        50,
+        for (var id = 1; id <= 47; id++) id,
       ]);
     });
 
@@ -2178,7 +2192,7 @@ void main() {
 
       expect(autoPoolSize, 50);
       expect(_session(selection, _groups(servers)).serverIds, [
-        for (var id = count - autoPoolSize + 1; id <= count; id++) id,
+        for (var id = count; id > count - autoPoolSize; id--) id,
       ]);
     });
 

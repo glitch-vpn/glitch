@@ -563,7 +563,9 @@ unanswered links stay eligible on a pinned engine. An empty pool reports the pro
 engines, or names the pinned engine when another engine could carry a link. A pinned server goes to
 the core for its own verdict.
 
-The connect hands over the kept servers in store order and records their ids in that order.
+The connect hands over the kept servers in that same order, the best last ping first, and records their ids in it:
+until an engine has measured its pool it sends everything through the first server, on mihomo for ten seconds after
+each connect and each change of the network. A list never measured keeps the store's order.
 When the cap drops servers, it recomputes the provider list and fingerprint from the providers that
 remain. The connect, routing previews and Auto summaries share this calculation. A refreshed subscription informs the next connect, and the running
 session still uses the ids recorded at its own start.

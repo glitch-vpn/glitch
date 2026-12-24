@@ -109,7 +109,7 @@ final class ConnectPool {
     required this.fingerprint,
   });
 
-  /// The providers [servers] came from, in the order their links sit.
+  /// The providers [servers] came from, in the store's order.
   final List<ConfigProvider> providers;
   final List<PooledServer> servers;
 
@@ -190,30 +190,32 @@ ConnectPool? connectPoolFor(
 /// At most how many servers a balancing pool hands the core.
 const autoPoolSize = 50;
 
-/// At most [autoPoolSize] servers of a balancing pool: the best last ping in
-/// [serversByPing]'s order (measured, then unmeasured, then failed, the store's
-/// order among ties), handed over in the store's order so a position the core
-/// reports stays an index into that order. Providers and the fingerprint are
-/// those of the servers kept.
+/// At most [autoPoolSize] servers of a balancing pool, in [serversByPing]'s
+/// order: the best last ping first, then unmeasured, then failed, the store's
+/// order among ties. An engine sends the first traffic through the first of
+/// them, before it has measured any. Where the cap drops servers, providers and
+/// the fingerprint are those of the servers kept.
 ConnectPool autoPoolOf(ConnectPool pool) {
-  if (pool.servers.length <= autoPoolSize) return pool;
-
-  final bestIds = {
+  final capped = pool.servers.length > autoPoolSize;
+  final pooledOf = {for (final pooled in pool.servers) pooled.saved.id: pooled};
+  final best = [
     for (final saved in serversByPing([
       ...pool.savedServers,
     ]).take(autoPoolSize))
-      saved.id,
-  };
-  final best = _keepWhere(pool, (server) => bestIds.contains(server.saved.id));
-  final fingerprints = {
-    for (final provider in best.providers) provider.fingerprint,
-  };
+      pooledOf[saved.id]!,
+  ];
+  final providerIds = {for (final server in best) server.saved.providerId};
+  final providers = [
+    for (final provider in pool.providers)
+      if (providerIds.contains(provider.id)) provider,
+  ];
+  final fingerprints = {for (final provider in providers) provider.fingerprint};
   return ConnectPool(
-    providers: best.providers,
-    servers: best.servers,
+    providers: providers,
+    servers: best,
     xrayBalancerStrategy: pool.xrayBalancerStrategy,
     mihomoBalancerStrategy: pool.mihomoBalancerStrategy,
-    fingerprint: fingerprints.singleOrNull,
+    fingerprint: capped ? fingerprints.singleOrNull : pool.fingerprint,
   );
 }
 

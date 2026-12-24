@@ -43,9 +43,7 @@ List<SavedServer> serversByPing(List<SavedServer> servers) {
       servers.indexed.toList()..sort((a, b) {
         final (indexA, serverA) = a;
         final (indexB, serverB) = b;
-        final byPing = _pingRank(
-          serverA.lastPingMs,
-        ).compareTo(_pingRank(serverB.lastPingMs));
+        final byPing = _pingRank(serverA).compareTo(_pingRank(serverB));
         return byPing != 0 ? byPing : indexA.compareTo(indexB);
       });
   return [for (final (_, server) in ranked) server];
@@ -122,8 +120,5 @@ bool pingFailed(SavedServer server) =>
 
 bool _measured(int? milliseconds) => milliseconds != null && milliseconds >= 0;
 
-int _pingRank(int? milliseconds) => switch (milliseconds) {
-  null => 1 << 61,
-  final measured when _measured(measured) => measured,
-  _ => 1 << 62,
-};
+int _pingRank(SavedServer server) =>
+    pingFailed(server) ? 1 << 62 : server.lastPingMs ?? 1 << 61;
