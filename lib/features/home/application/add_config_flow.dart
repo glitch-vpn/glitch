@@ -150,6 +150,7 @@ class AddConfigFlow extends ChangeNotifier {
     IncomingConfig? incoming,
     this.onRoutingProfile,
     this.masksAddress = false,
+    this.replacedProviderId,
     QrScanner? scanner,
     QrScanHost? scanHost,
     ConfigSenderOpener? openSender,
@@ -164,6 +165,7 @@ class AddConfigFlow extends ChangeNotifier {
        _readLink = readLink {
     input.addListener(_onInput);
     if (incomingServersText != null) input.text = incomingServersText;
+    if (replacedProviderId != null) _replacingText = incomingServersText;
     if (_incoming case IncomingServer(:final details)) {
       _chosenFingerprint = details.fingerprint;
     }
@@ -184,6 +186,11 @@ class AddConfigFlow extends ChangeNotifier {
   /// Whether a link the person typed is masked in the field once it is asked
   /// for: a television shows it to the whole room.
   final bool masksAddress;
+
+  /// The stored subscription whose refused link the text the stepper opened with
+  /// replaces. Any other text is an add of its own.
+  final int? replacedProviderId;
+  String? _replacingText;
 
   IncomingConfig? _incoming;
   bool _isDeviceTransfer = false;
@@ -599,8 +606,9 @@ class AddConfigFlow extends ChangeNotifier {
   /// Paste under the field, and step 3.1's Paste link. The link step 3.1 is
   /// about, pasted again, is asked for again: the field would not change, and
   /// nothing would answer the press. Where there is nothing to paste the field
-  /// says so, and one that shows the masked address of a refused link, which
-  /// cannot be corrected, empties for typing.
+  /// says so, unless it holds a link that may still work. One that shows the
+  /// masked address of a refused link, which cannot be corrected, empties for
+  /// typing.
   Future<AddConfigSubmission> pasteLink() async {
     final text = await _clipboardText();
     if (_disposed || inputLocked || _incoming != null || _added != null) {
@@ -608,11 +616,12 @@ class AddConfigFlow extends ChangeNotifier {
     }
     if (text.trim().isNotEmpty) return _takeLink(text);
 
-    if (_addressMasked && noServers?.reason == NoServersReason.refused) {
-      _emptyField();
+    final refused = noServers?.reason == NoServersReason.refused;
+    if (_addressMasked && refused) _emptyField();
+    if (refused || (_link == null && _fieldError == null)) {
+      _fieldError = AddConfigFieldError.unreadable;
+      notifyListeners();
     }
-    _fieldError = AddConfigFieldError.unreadable;
-    notifyListeners();
     return const NothingSubmitted();
   }
 
@@ -927,6 +936,11 @@ class AddConfigFlow extends ChangeNotifier {
       _ => null,
     };
     if (mended == null) _leaveWaiting();
+    final replacedId = switch (mended) {
+      null when url.trim() == _replacingText?.trim() => replacedProviderId,
+      final waiting? when url != waiting.url => waiting.providerId,
+      _ => null,
+    };
     _askedUrl = url;
     _fieldError = null;
     _killSwitchHolds = false;
@@ -943,9 +957,9 @@ class AddConfigFlow extends ChangeNotifier {
     }
 
     final result =
-        mended != null && url != mended.url
+        replacedId != null
             ? await _replaceSubscriptionLink(
-              mended.providerId,
+              replacedId,
               url,
               onCreated: onCreated,
               cancelled: isDropped,
