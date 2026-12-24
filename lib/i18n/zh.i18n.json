@@ -200,7 +200,6 @@
     "duplicates": "已在分组中 $count 个",
     "rejected": "$count 个无法解析",
     "unstored": "$count 个无法保存",
-    "cryptUnsupported": "不支持 crypt 链接",
     "unsupportedFormat": "不支持的格式",
     "rejectedEntry": "$entry：$reason",
     "addedTitle": "订阅已添加",
@@ -236,20 +235,13 @@
       "expires": "到期"
     },
     "failure": {
-      "title": "无法获取订阅",
       "serverUnavailable": "服务器不可用（$status）",
       "tooManyRequests": "请求过多（$status）",
       "timeout": "超时",
       "tls": "TLS 握手失败",
       "notFound": "未找到（$status）",
       "rejected": "提供商已拒绝（$status）",
-      "other": "无法获取",
-      "retriedHourly": "保留后每小时重试",
-      "keep": "保留"
-    },
-    "exitFailed": {
-      "title": "删除订阅？",
-      "body": "无法获取。"
+      "other": "无法获取"
     },
     "exit": {
       "title": "停止添加？",

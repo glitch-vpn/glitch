@@ -655,10 +655,11 @@ break device counting when a provider moves domains.
   refresh.
 - One address is one subscription: `createSubscription` answers with the row that asks it already (host case, the
   default port and the name after `#` aside), and `addSubscription` fetches that one anew. A new link for a
-  subscription that brought no servers replaces its address (`replaceSubscriptionLink`): the name goes back to the
-  host, and the plan, the expiry, the provider's addresses, the routing rules it delivered, the move it offered and its
-  standing notices go with the old link, since the new one may be another provider's. The user's interval,
-  announcement switch and rule group switch stay. A provider's own move keeps all of it.
+  subscription that still has no servers replaces its address (`replaceSubscriptionLink`; one whose old address brought
+  some meanwhile keeps both, and the link is added on its own): the name goes back to the host, and the plan, the
+  expiry, the provider's addresses, the routing rules it delivered, the move it offered and its standing notices go with
+  the old link, since the new one may be another provider's. The user's interval, announcement switch and rule group
+  switch stay. A provider's own move keeps all of it.
 - The [fake-provider walk's debug override](../qa/fake-provider.md#walking-automatic-refresh) replaces
   the refresh and retry intervals and the foreground tick.
   It does not restart an ended subscription, bypass `Retry-After`, or reschedule the Android job.

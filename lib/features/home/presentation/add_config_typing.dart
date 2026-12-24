@@ -35,7 +35,10 @@ Future<LoadedText> typeIntoAddConfig(
     commit: (text) async {
       RemoteTypingOutcome refused() =>
           RemoteTypingRefused(switch (flow.fieldError) {
-            AddConfigFieldError.encrypted => t.addConfig.cryptUnsupported,
+            AddConfigFieldError.encrypted => t.addConfig.appLinks(
+              app: flow.encryptedFor!,
+            ),
+            AddConfigFieldError.several => t.addConfig.oneLinkOnly,
             _ => t.configImport.malformedLink,
           });
       if (text.trim().isEmpty) return const RemoteTypingLeftAlone();

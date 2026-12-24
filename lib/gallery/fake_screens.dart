@@ -106,6 +106,9 @@ class GalleryAddStepper extends StatefulWidget {
 
 class _GalleryAddStepperState extends State<GalleryAddStepper> {
   late final AddConfigFlow _flow = AddConfigFlow(
+    replaceSubscriptionLink:
+        (_, _, {onCreated, cancelled}) async =>
+            const Ok(FirstFetchFailed(0, NoServers(NoServersReason.empty))),
     addSubscription:
         (_, {onCreated, cancelled}) async =>
             const Ok(FirstFetchFailed(0, NoServers(NoServersReason.empty))),
@@ -134,11 +137,12 @@ class _GalleryAddStepperState extends State<GalleryAddStepper> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: context.tokens.metrics.spacingSm,
           children: [
-            AddConfigStepperBody(flow: _flow),
+            AddConfigStepperBody(flow: _flow, onPasteLink: () {}),
             AddConfigStepperActions(
               flow: _flow,
               onSubmit: () {},
-              onDeleteUnfetched: () {},
+              onTryAgain: () {},
+              onPasteLink: () {},
               onClose: () {},
             ),
           ],

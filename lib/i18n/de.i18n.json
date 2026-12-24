@@ -202,7 +202,6 @@
     "duplicates": "$count bereits in der Gruppe",
     "rejected": "Nicht lesbar: $count",
     "unstored": "Nicht gespeichert: $count",
-    "cryptUnsupported": "crypt-Links werden nicht unterstützt",
     "unsupportedFormat": "Format wird nicht unterstützt",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Abo hinzugefügt",
@@ -238,20 +237,13 @@
       "expires": "Läuft ab"
     },
     "failure": {
-      "title": "Abo konnte nicht geladen werden",
       "serverUnavailable": "Server nicht erreichbar ($status)",
       "tooManyRequests": "Zu viele Anfragen ($status)",
       "timeout": "Zeitüberschreitung",
       "tls": "TLS-Handshake fehlgeschlagen",
       "notFound": "Nicht gefunden ($status)",
       "rejected": "Vom Anbieter abgelehnt ($status)",
-      "other": "Konnte nicht geladen werden",
-      "retriedHourly": "Wird beim Behalten stündlich erneut versucht",
-      "keep": "Behalten"
-    },
-    "exitFailed": {
-      "title": "Abo löschen?",
-      "body": "Es konnte nicht geladen werden."
+      "other": "Konnte nicht geladen werden"
     },
     "exit": {
       "title": "Hinzufügen abbrechen?",

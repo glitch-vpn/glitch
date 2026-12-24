@@ -202,7 +202,6 @@
     "duplicates": "$count ya en el grupo",
     "rejected": "No se pudieron leer: $count",
     "unstored": "No se pudieron guardar: $count",
-    "cryptUnsupported": "Los enlaces crypt no son compatibles",
     "unsupportedFormat": "Formato no compatible",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Suscripción añadida",
@@ -238,20 +237,13 @@
       "expires": "Vence"
     },
     "failure": {
-      "title": "No se pudo obtener la suscripción",
       "serverUnavailable": "Servidor no disponible ($status)",
       "tooManyRequests": "Demasiadas solicitudes ($status)",
       "timeout": "Tiempo de espera agotado",
       "tls": "Error en el handshake TLS",
       "notFound": "No encontrado ($status)",
       "rejected": "Rechazado por el proveedor ($status)",
-      "other": "No se pudo obtener",
-      "retriedHourly": "Si se conserva, se reintenta cada hora",
-      "keep": "Conservar"
-    },
-    "exitFailed": {
-      "title": "¿Eliminar la suscripción?",
-      "body": "No se pudo obtener."
+      "other": "No se pudo obtener"
     },
     "exit": {
       "title": "¿Dejar de añadir?",

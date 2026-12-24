@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter_test/flutter_test.dart' show fail;
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/features/home/application/add_config_flow.dart';
@@ -26,6 +27,8 @@ AddConfigFlow stubFlow({
   QrScanHost? scanHost,
   ConfigSenderOpener? openSender,
 }) => AddConfigFlow(
+  replaceSubscriptionLink:
+      (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
   addSubscription:
       (_, {onCreated, cancelled}) async =>
           throw StateError('a stub flow adds nothing'),

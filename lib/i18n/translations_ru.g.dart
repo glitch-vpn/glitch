@@ -319,7 +319,6 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String duplicates({required Object count}) => 'Уже в группе: ${count}';
 	@override String rejected({required Object count}) => 'Не удалось разобрать: ${count}';
 	@override String unstored({required Object count}) => 'Не удалось сохранить: ${count}';
-	@override String get cryptUnsupported => 'crypt-ссылки не поддерживаются';
 	@override String get unsupportedFormat => 'формат не поддерживается';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Подписка добавлена';
@@ -340,7 +339,6 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$formats$ru formats = _Translations$addConfig$formats$ru._(_root);
 	@override late final _Translations$addConfig$facts$ru facts = _Translations$addConfig$facts$ru._(_root);
 	@override late final _Translations$addConfig$failure$ru failure = _Translations$addConfig$failure$ru._(_root);
-	@override late final _Translations$addConfig$exitFailed$ru exitFailed = _Translations$addConfig$exitFailed$ru._(_root);
 	@override late final _Translations$addConfig$exit$ru exit = _Translations$addConfig$exit$ru._(_root);
 	@override String appLinks({required Object app}) => 'Ссылки ${app} не поддерживаются';
 	@override String get oneLinkOnly => 'Допустима одна ссылка';
@@ -1237,7 +1235,6 @@ class _Translations$addConfig$failure$ru extends Translations$addConfig$failure$
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Не удалось загрузить подписку';
 	@override String serverUnavailable({required Object status}) => 'Сервер недоступен (${status})';
 	@override String tooManyRequests({required Object status}) => 'Слишком много запросов (${status})';
 	@override String get timeout => 'Превышено время ожидания';
@@ -1245,19 +1242,6 @@ class _Translations$addConfig$failure$ru extends Translations$addConfig$failure$
 	@override String notFound({required Object status}) => 'Не найдено (${status})';
 	@override String rejected({required Object status}) => 'Отклонено провайдером (${status})';
 	@override String get other => 'Не удалось загрузить';
-	@override String get retriedHourly => 'Если оставить, повтор каждый час';
-	@override String get keep => 'Оставить';
-}
-
-// Path: addConfig.exitFailed
-class _Translations$addConfig$exitFailed$ru extends Translations$addConfig$exitFailed$en {
-	_Translations$addConfig$exitFailed$ru._(TranslationsRu root) : this._root = root, super.internal(root);
-
-	final TranslationsRu _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Удалить подписку?';
-	@override String get body => 'Загрузить не удалось.';
 }
 
 // Path: addConfig.exit
@@ -2892,7 +2876,6 @@ extension on TranslationsRu {
 			'addConfig.duplicates' => ({required Object count}) => 'Уже в группе: ${count}',
 			'addConfig.rejected' => ({required Object count}) => 'Не удалось разобрать: ${count}',
 			'addConfig.unstored' => ({required Object count}) => 'Не удалось сохранить: ${count}',
-			'addConfig.cryptUnsupported' => 'crypt-ссылки не поддерживаются',
 			'addConfig.unsupportedFormat' => 'формат не поддерживается',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Подписка добавлена',
@@ -2921,7 +2904,6 @@ extension on TranslationsRu {
 			'addConfig.facts.trafficLimit' => 'Лимит трафика',
 			'addConfig.facts.trafficReset' => 'Лимит обновится',
 			'addConfig.facts.expires' => 'Истекает',
-			'addConfig.failure.title' => 'Не удалось загрузить подписку',
 			'addConfig.failure.serverUnavailable' => ({required Object status}) => 'Сервер недоступен (${status})',
 			'addConfig.failure.tooManyRequests' => ({required Object status}) => 'Слишком много запросов (${status})',
 			'addConfig.failure.timeout' => 'Превышено время ожидания',
@@ -2929,10 +2911,6 @@ extension on TranslationsRu {
 			'addConfig.failure.notFound' => ({required Object status}) => 'Не найдено (${status})',
 			'addConfig.failure.rejected' => ({required Object status}) => 'Отклонено провайдером (${status})',
 			'addConfig.failure.other' => 'Не удалось загрузить',
-			'addConfig.failure.retriedHourly' => 'Если оставить, повтор каждый час',
-			'addConfig.failure.keep' => 'Оставить',
-			'addConfig.exitFailed.title' => 'Удалить подписку?',
-			'addConfig.exitFailed.body' => 'Загрузить не удалось.',
 			'addConfig.exit.title' => 'Прервать добавление?',
 			'addConfig.exit.body' => 'Данные не сохранятся.',
 			'addConfig.exit.verb' => 'Прервать',
@@ -3250,14 +3228,14 @@ extension on TranslationsRu {
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Добавить ${count}',
 			'settings.routing.wizard.browse' => 'Обзор…',
 			'settings.routing.wizard.ruleType' => 'Тип правила',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.wizard.movesHere.bypass' => 'Перенесётся из «В обход VPN»',
 			'settings.routing.wizard.movesHere.through' => 'Перенесётся из «Через VPN»',
 			'settings.routing.wizard.movesHere.block' => 'Перенесётся из «Блокировка»',
 			'settings.routing.form.type' => 'Тип',
 			'settings.routing.form.value' => 'Значение',
 			'settings.routing.form.action' => 'Действие',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.form.editTitle' => 'Изменить правило',
 			'settings.routing.selected' => ({required Object count}) => 'Выбрано: ${count}',
 			'settings.routing.filter.all' => 'Все',

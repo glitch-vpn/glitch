@@ -131,6 +131,7 @@ areas:
     paths:
       - lib/features/home/presentation/**
       - test/features/home/add_config_*_test.dart
+      - test/features/home/no_servers_step_test.dart
       - test/features/home/config_file_picker_test.dart
       - lib/core/utils/platform_channels.dart
       - lib/core/utils/isolated_name.dart
@@ -150,6 +151,7 @@ areas:
       - test/support/fake_sending_link.dart
       - test/support/send_to_tv_options.dart
       - test/support/scan_flow.dart
+      - test/support/no_servers_store.dart
       - test/features/home/home_screen_test.dart
       - test/features/home/stopped_tunnel_notice_test.dart
       - test/features/home/taken_tunnel_notice_test.dart

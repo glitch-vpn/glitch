@@ -33,7 +33,12 @@ import 'tv_focus.dart';
 /// the television while a link holds the focus, which is a stop of the Tab key
 /// or the D-pad of its own, ringed round its lines.
 class NoticeText extends StatefulWidget {
-  const NoticeText(this.text, {required this.onOpenLink, super.key});
+  const NoticeText(
+    this.text, {
+    required this.onOpenLink,
+    this.color,
+    super.key,
+  });
 
   static const restDelay = Duration(milliseconds: 500);
 
@@ -47,6 +52,9 @@ class NoticeText extends StatefulWidget {
 
   final String text;
   final void Function(String address) onOpenLink;
+
+  /// The plain text's colour; null is `strong-muted`, a notice card's.
+  final Color? color;
 
   @override
   State<NoticeText> createState() => _NoticeTextState();
@@ -354,7 +362,9 @@ class _NoticeTextState extends State<NoticeText> {
     final metrics = tokens.metrics;
     final colors = tokens.colors;
     final mode = context.shellMode;
-    final base = tokens.typography.body.copyWith(color: colors.strongMuted);
+    final base = tokens.typography.body.copyWith(
+      color: widget.color ?? colors.strongMuted,
+    );
 
     var offset = 0;
     final children = <InlineSpan>[];

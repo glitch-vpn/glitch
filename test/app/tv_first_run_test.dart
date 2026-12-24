@@ -269,7 +269,9 @@ void main() {
       expect(find.text(_t.onboarding.addServers.title), findsOneWidget);
       await _ok(tester);
       await _failFetch(tester, tv);
-      expect(focusedSpot(), _t.addConfig.failure.keep);
+      expect(focusedSpot(), _t.appUpdate.tryAgain);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
+      expect(focusedSpot(), _t.appUpdate.later);
       await _ok(tester);
 
       expect(find.text(_name), findsOneWidget);
@@ -284,26 +286,6 @@ void main() {
       expect(focusedSpot(), _t.serverSelection.update);
       await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
       expect(focusedSpot(), _t.common.skip);
-    }),
-  );
-
-  testWidgets(
-    'a failed load that is deleted leaves the step as it was',
-    (tester) => underAndroid(() async {
-      final tv = await _pumpTv(tester);
-
-      await sendFromPhone(tester, tv.receiver, tvAddedLink);
-      await _ok(tester);
-      await _failFetch(tester, tv);
-      await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
-      expect(focusedSpot(), _t.home.delete);
-      tv.groups.add(const []);
-      await _ok(tester);
-
-      expect(RecordingAddController.deleted, [7]);
-      expect(find.text(_name), findsNothing);
-      expect(focusedSpot(), _t.onboarding.otherWays);
-      expect(tv.settings.done, isFalse);
     }),
   );
 
@@ -426,7 +408,7 @@ void main() {
   );
 
   testWidgets(
-    'Back on a failed load asks, then deletes it',
+    'Back on a failed load keeps it and asks nothing',
     (tester) => underAndroid(() async {
       final tv = await _pumpTv(tester);
 
@@ -434,13 +416,10 @@ void main() {
       await _ok(tester);
       await _failFetch(tester, tv);
       await pressBack(tester);
-      expect(find.text(_t.addConfig.exitFailed.title), findsOneWidget);
-      tv.groups.add(const []);
-      await tester.tap(find.text(_t.home.delete).last);
-      await settleTv(tester);
 
-      expect(RecordingAddController.deleted, [7]);
-      expect(focusedSpot(), _t.onboarding.otherWays);
+      expect(find.text(_t.addConfig.exit.title), findsNothing);
+      expect(RecordingAddController.deleted, isEmpty);
+      expect(focusedSpot(), _t.serverSelection.update);
     }),
   );
 
@@ -507,7 +486,9 @@ void main() {
       await _openImportLink(tester, links);
       await _ok(tester);
       await _failFetch(tester, tv);
-      expect(focusedSpot(), _t.addConfig.failure.keep);
+      expect(focusedSpot(), _t.appUpdate.tryAgain);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
+      expect(focusedSpot(), _t.appUpdate.later);
       await _ok(tester);
 
       expect(focusedSpot(), _t.serverSelection.update);
@@ -548,7 +529,7 @@ void main() {
   );
 
   testWidgets(
-    '← on Delete stays on Delete',
+    '← on Later stays on Later',
     (tester) => underAndroid(() async {
       final tv = await _pumpTv(tester);
 
@@ -557,10 +538,12 @@ void main() {
       await _failFetch(tester, tv);
       await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
       await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
-      expect(focusedSpot(), _t.home.delete);
+      expect(focusedSpot(), _t.appUpdate.later);
       await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
       await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
-      expect(focusedSpot(), _t.addConfig.failure.keep);
+      expect(focusedSpot(), _t.appUpdate.tryAgain);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
+      expect(focusedSpot(), _t.appUpdate.later);
     }),
   );
 

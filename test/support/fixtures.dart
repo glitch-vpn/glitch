@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/net/check_addresses.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -175,6 +176,7 @@ SubscriptionWithProvider subscriptionWithProvider({
   DateTime? expiresAt,
   DateTime? refillAt,
   bool announceEnabled = true,
+  NoServers? noServers,
 }) => SubscriptionWithProvider(
   providerId: providerId,
   providerName: providerName,
@@ -185,6 +187,7 @@ SubscriptionWithProvider subscriptionWithProvider({
   subscriptionHost: subscriptionHost,
   subscriptionPort: subscriptionPort,
   announceEnabled: announceEnabled,
+  noServers: noServers,
   lastSuccessAt: lastSuccessAt,
   updateIntervalHours: updateIntervalHours,
   refreshInterval: refreshInterval,

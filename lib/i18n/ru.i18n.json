@@ -208,7 +208,6 @@
     "duplicates": "Уже в группе: $count",
     "rejected": "Не удалось разобрать: $count",
     "unstored": "Не удалось сохранить: $count",
-    "cryptUnsupported": "crypt-ссылки не поддерживаются",
     "unsupportedFormat": "формат не поддерживается",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Подписка добавлена",
@@ -244,20 +243,13 @@
       "expires": "Истекает"
     },
     "failure": {
-      "title": "Не удалось загрузить подписку",
       "serverUnavailable": "Сервер недоступен ($status)",
       "tooManyRequests": "Слишком много запросов ($status)",
       "timeout": "Превышено время ожидания",
       "tls": "Сбой TLS-рукопожатия",
       "notFound": "Не найдено ($status)",
       "rejected": "Отклонено провайдером ($status)",
-      "other": "Не удалось загрузить",
-      "retriedHourly": "Если оставить, повтор каждый час",
-      "keep": "Оставить"
-    },
-    "exitFailed": {
-      "title": "Удалить подписку?",
-      "body": "Загрузить не удалось."
+      "other": "Не удалось загрузить"
     },
     "exit": {
       "title": "Прервать добавление?",

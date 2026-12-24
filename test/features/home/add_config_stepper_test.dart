@@ -6,6 +6,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:flutter/services.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_icons.g.dart';
 import 'package:glitch/core/result.dart';
@@ -14,6 +16,7 @@ import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/core/utils/timestamp_format.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -25,11 +28,15 @@ import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/qr_scan_flow.dart';
 import 'package:glitch/features/home/application/qr_scanner.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
+import 'package:glitch/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/copy_button.dart';
 import '../../support/fake_qr_scanner.dart';
+import '../../support/fixtures.dart';
+import '../../support/no_servers_store.dart';
 import '../../support/panel_host.dart';
+import '../../support/recording_url_launcher.dart';
 import '../../support/pump_screen.dart';
 import '../../support/subscription_details_fixture.dart';
 
@@ -43,7 +50,7 @@ const _localHttpLink = 'http://192.168.1.1/sub/8f3ac91e2b7d';
 const _serverLink = 'vless://uuid@a.example.com:443#A';
 
 final _summary = AddedSubscription(
-  providerId: 1,
+  providerId: 7,
   name: 'Spellbox VPN',
   serverCount: 15,
   trafficTotal: 100 * 1024 * 1024 * 1024,
@@ -67,28 +74,41 @@ class _Run {
   _Run({
     Future<_Fetched> Function(String url)? fetch,
     this.mode = ShellMode.mobile,
-    this.deletion = const Ok(null),
+    this.savedBefore = false,
+    NoServersStore? store,
     this.outcome = const AddConfigOutcome(
       added: 1,
       duplicates: 0,
       rejected: [],
       unstored: [],
     ),
-  }) : fetch = fetch ?? ((url) async => Ok(FirstFetchLanded(_summary)));
+  }) : fetch = fetch ?? ((url) async => Ok(FirstFetchLanded(_summary))),
+       store = store ?? NoServersStore();
 
   final Future<_Fetched> Function(String url) fetch;
   final ShellMode mode;
-  final Result<void, RepositoryFailure> deletion;
+
+  /// Whether every address asked for is a subscription's that was there already.
+  final bool savedBefore;
   final AddConfigOutcome outcome;
   final deletedProviders = <int>[];
   bool Function()? cancelledProbe;
+  final NoServersStore store;
   final fetchedUrls = <String>[];
+  final replacedLinks = <(int, String)>[];
   final storedBlobs = <String>[];
+
+  /// What Paste finds.
+  String clipboard = '';
   late final AddConfigFlow flow = AddConfigFlow(
+    replaceSubscriptionLink: (providerId, url, {onCreated, cancelled}) {
+      replacedLinks.add((providerId, url));
+      return fetch(url);
+    },
     addSubscription: (url, {onCreated, cancelled}) {
       fetchedUrls.add(url);
       cancelledProbe = cancelled;
-      onCreated?.call(7);
+      if (!savedBefore) onCreated?.call(7);
       return fetch(url);
     },
     addConfigs: (blob, {wireguardConfigName}) async {
@@ -97,7 +117,7 @@ class _Run {
     },
     deleteSubscription: (providerId) async {
       deletedProviders.add(providerId);
-      return deletion;
+      return const Ok(null);
     },
     readLink: _readLink,
     scanner: mode.hasCamera ? FakeQrScanner([const ScannerReady()]) : null,
@@ -116,7 +136,7 @@ class _Run {
       size: size,
       locale: locale,
       scale: interfaceScale,
-      overrides: [detailsOverride(spellboxDetails())],
+      overrides: [detailsOverride(spellboxDetails()), ...store.overrides],
     );
     final host = tester.element(find.byKey(const Key('panel-host-body')));
     unawaited(showAddConfigPanel(host, flow: flow));
@@ -273,6 +293,21 @@ void main() {
     expect(find.byType(GlitchSheet), findsNothing);
   });
 
+  testWidgets('a subscription saved before is shown, and not called added', (
+    tester,
+  ) async {
+    final run = _Run(savedBefore: true);
+    await run.open(tester);
+
+    await _enter(tester, _subscriptionLink);
+    await _tapAdd(tester);
+
+    expect(run.flow.step, AddConfigStep.added);
+    expect(find.text(_labels.addedTitle), findsNothing);
+    expect(find.text(_translations.subscriptionDetails.title), findsOneWidget);
+    expect(find.text('Spellbox VPN'), findsOneWidget);
+  });
+
   testWidgets('a summary leaves out a fact the provider did not report', (
     tester,
   ) async {
@@ -404,10 +439,7 @@ void main() {
 
     expect(run.flow.step, AddConfigStep.empty);
     expect(_field(tester).tone, GlitchFieldTone.error);
-    expect(
-      find.text(_translations.addConfig.unsupportedFormat),
-      findsOneWidget,
-    );
+    expect(find.text(_translations.addConfig.noLinkOrConfig), findsOneWidget);
     expect(_addEnabled(tester), isFalse);
 
     await _enter(tester, '');
@@ -420,7 +452,7 @@ void main() {
 
     await _enter(tester, 'crypt2://abc');
 
-    expect(find.text(_labels.cryptUnsupported), findsOneWidget);
+    expect(find.text(_labels.appLinks(app: 'INCY')), findsOneWidget);
     expect(_addEnabled(tester), isFalse);
   });
 
@@ -437,7 +469,7 @@ void main() {
     );
 
     testWidgets('stands disabled with Paste while the first fetch runs and '
-        'after it failed', (tester) async {
+        'comes back once it failed', (tester) async {
       final fetching = Completer<_Fetched>();
       final run = _Run(fetch: (_) => fetching.future);
       await run.open(tester);
@@ -463,8 +495,8 @@ void main() {
         ),
       );
       await _pumpStep(tester);
-      expect(run.flow.step, AddConfigStep.fetchFailed);
-      expect(qrButton(tester).onPressed, isNull);
+      expect(run.flow.step, AddConfigStep.noServers);
+      expect(qrButton(tester).onPressed, isNotNull);
     });
   });
 
@@ -519,127 +551,412 @@ void main() {
     }
   });
 
-  group('a first fetch that did not land', () {
-    const failure = FirstFetchFailed(
-      7,
-      NoServers(
-        NoServersReason.providerDown,
-        failure: FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
-      ),
+  group('a subscription that brought no servers', () {
+    _Fetched none(NoServers noServers) => Ok(FirstFetchFailed(7, noServers));
+    const down = NoServers(
+      NoServersReason.providerDown,
+      failure: FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
     );
+    const limit = NoServers(
+      NoServersReason.deviceLimit,
+      providerText: 'Device limit reached: 3 of 3.',
+    );
+    const refused = NoServers(
+      NoServersReason.refused,
+      failure: FetchFailure(FetchFailureKind.rejected, status: 403),
+    );
+    final words = _translations.subscription;
+    final tryAgain = find.text(_translations.appUpdate.tryAgain);
+    final later = find.text(_translations.appUpdate.later);
+
+    void expectClosed() {
+      expect(find.byType(GlitchSheet), findsNothing);
+      expect(find.byType(GlitchDrawer), findsNothing);
+      expect(find.text(_labels.exit.title), findsNothing);
+    }
+
+    void comeBack(WidgetTester tester) {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+    }
 
     for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
       group('in ${mode.name}', () {
-        Future<_Run> failed(
-          WidgetTester tester, {
-          Result<void, RepositoryFailure> deletion = const Ok(null),
+        Future<_Run> open(
+          WidgetTester tester,
+          NoServers noServers, {
+          String? webPageUrl,
+          String? supportUrl,
+          Future<_Fetched> Function(String url)? fetch,
         }) async {
           final run = _Run(
-            fetch: (_) async => const Ok(failure),
+            fetch: fetch ?? (_) async => none(noServers),
             mode: mode,
-            deletion: deletion,
+            store: NoServersStore(
+              subscriptionWithProvider(
+                providerId: 7,
+                subscriptionHost: 'spellbox.io',
+                noServers: noServers,
+                webPageUrl: webPageUrl,
+                supportUrl: supportUrl,
+              ),
+            ),
           );
           await run.open(tester);
           await _enter(tester, _subscriptionLink);
           await _tapAdd(tester);
+          await _pumpStep(tester);
           return run;
         }
 
-        testWidgets('stays on step 3.1 with the reason and both actions', (
-          tester,
-        ) async {
-          final run = await failed(tester);
+        testWidgets('says why, over a link that can be mended', (tester) async {
+          final run = await open(tester, down);
 
-          expect(run.flow.step, AddConfigStep.fetchFailed);
-          expect(find.text(_labels.failure.title), findsOneWidget);
+          expect(run.flow.step, AddConfigStep.noServers);
           expect(
             find.text(_labels.failure.serverUnavailable(status: 503)),
             findsOneWidget,
           );
-          expect(find.text(_labels.failure.retriedHourly), findsOneWidget);
-          expect(find.text(_translations.home.delete), findsOneWidget);
-          expect(find.text(_labels.failure.keep), findsOneWidget);
-          expect(_field(tester).enabled, isFalse);
+          expect(find.text(_labels.valid), findsNothing);
+          expect(find.text(_labels.addedTitle), findsNothing);
+          expect(_field(tester).enabled, isTrue);
+          expect(run.flow.input.text, _subscriptionLink);
         });
 
-        testWidgets('Keep closes with the subscription kept', (tester) async {
-          final run = await failed(tester);
-
-          await tester.tap(find.text(_labels.failure.keep));
-          await tester.pumpAndSettle();
-
-          expect(find.byType(GlitchSheet), findsNothing);
-          expect(find.byType(GlitchDrawer), findsNothing);
-          expect(run.deletedProviders, isEmpty);
-        });
-
-        testWidgets('Delete removes the subscription and closes', (
-          tester,
-        ) async {
-          final run = await failed(tester);
-
-          await tester.tap(find.text(_translations.home.delete));
-          await tester.pumpAndSettle();
-
-          expect(run.deletedProviders, [7]);
-          expect(find.byType(GlitchSheet), findsNothing);
-          expect(find.byType(GlitchDrawer), findsNothing);
-        });
-
-        testWidgets('a refused Delete stays on the step with its reason', (
-          tester,
-        ) async {
-          final run = await failed(
+        testWidgets('Try again asks for the same subscription', (tester) async {
+          final answers = [
+            none(down),
+            Ok<FirstFetch, RepositoryFailure>(FirstFetchLanded(_summary)),
+          ];
+          final run = await open(
             tester,
-            deletion: const Err(ProviderMissing(7)),
+            down,
+            fetch: (_) async => answers.removeAt(0),
           );
 
-          await tester.tap(find.text(_translations.home.delete));
+          await tester.tap(tryAgain);
           await _pumpStep(tester);
 
-          expect(run.flow.step, AddConfigStep.fetchFailed);
-          expect(
-            tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-            GlitchToastType.error,
-          );
+          expect(run.fetchedUrls, [_subscriptionLink, _subscriptionLink]);
+          expect(run.replacedLinks, isEmpty);
+          expect(run.flow.step, AddConfigStep.added);
         });
 
-        testWidgets('closing any other way asks, and Cancel returns', (
+        testWidgets('Later, and any other close, keep it and ask nothing', (
           tester,
         ) async {
-          final run = await failed(tester);
-
-          await tester.binding.handlePopRoute();
+          final run = await open(tester, down);
+          await tester.tap(later);
           await tester.pumpAndSettle();
-
-          expect(find.text(_labels.exitFailed.title), findsOneWidget);
-          expect(find.text(_labels.exitFailed.body), findsOneWidget);
-
-          await tester.tap(find.text(_translations.common.cancel));
-          await tester.pumpAndSettle();
-
-          expect(find.text(_labels.exitFailed.title), findsNothing);
-          expect(find.text(_labels.failure.title), findsOneWidget);
+          expectClosed();
           expect(run.deletedProviders, isEmpty);
         });
 
-        testWidgets('closing any other way, Delete removes it and closes', (
+        testWidgets('Back keeps it and asks nothing', (tester) async {
+          final run = await open(tester, down);
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+          expectClosed();
+          expect(run.deletedProviders, isEmpty);
+        });
+
+        testWidgets('Back during Try again keeps it and asks nothing', (
           tester,
         ) async {
-          final run = await failed(tester);
+          var first = true;
+          final run = await open(
+            tester,
+            down,
+            fetch: (_) {
+              if (!first) return Completer<_Fetched>().future;
+              first = false;
+              return Future.value(none(down));
+            },
+          );
+          await tester.tap(tryAgain);
+          await _pumpStep(tester);
+          expect(run.flow.step, AddConfigStep.fetching);
+          expect(find.text(_labels.valid), findsNothing);
 
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
-          // The dialog's Delete is drawn over the step's own.
-          await tester.tap(find.text(_translations.home.delete).last);
-          await tester.pumpAndSettle();
+          expectClosed();
+          expect(run.deletedProviders, isEmpty);
+        });
 
-          expect(run.deletedProviders, [7]);
-          expect(find.byType(GlitchSheet), findsNothing);
-          expect(find.byType(GlitchDrawer), findsNothing);
+        testWidgets('a changed link replaces the address of the same one', (
+          tester,
+        ) async {
+          final run = await open(tester, down);
+
+          await _enter(tester, '${_subscriptionLink}00');
+          expect(run.flow.step, AddConfigStep.subscription);
+          await _tapAdd(tester);
+
+          expect(run.replacedLinks, [(7, '${_subscriptionLink}00')]);
+          expect(run.fetchedUrls, [_subscriptionLink]);
+        });
+
+        testWidgets('at the device limit Account opens the page, and the app '
+            'tries again once the person is back', (tester) async {
+          final browser = RecordingUrlLauncher()..install();
+          final run = await open(
+            tester,
+            limit,
+            webPageUrl: 'https://spellbox.io/account',
+          );
+          expect(find.text(words.noServers.deviceLimit), findsOneWidget);
+          expect(
+            find.textContaining('3 of 3', findRichText: true),
+            findsOneWidget,
+          );
+
+          await tester.tap(find.text(_translations.serverSelection.account));
+          await _pumpStep(tester);
+          expect(browser.launched, ['https://spellbox.io/account']);
+          expect(run.fetchedUrls, hasLength(1));
+
+          comeBack(tester);
+          await _pumpStep(tester);
+          expect(run.fetchedUrls, hasLength(2));
+
+          comeBack(tester);
+          await _pumpStep(tester);
+          expect(run.fetchedUrls, hasLength(2), reason: 'once a visit');
+        });
+
+        testWidgets('a page no browser opens gives way to Try again, and no '
+            'later return starts a try', (tester) async {
+          final browser =
+              RecordingUrlLauncher()
+                ..opens = false
+                ..install();
+          final run = await open(
+            tester,
+            limit,
+            webPageUrl: 'https://spellbox.io/account',
+          );
+
+          await tester.tap(find.text(_translations.serverSelection.account));
+          await _pumpStep(tester);
+          expect(browser.launched, hasLength(1));
+          expect(tryAgain, findsOneWidget);
+
+          comeBack(tester);
+          await _pumpStep(tester);
+          expect(run.fetchedUrls, hasLength(1));
+        });
+
+        testWidgets(
+          'Paste link over an empty clipboard says there is no link',
+          (tester) async {
+            final run = await open(tester, refused);
+            tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+              SystemChannels.platform,
+              (call) async => null,
+            );
+            addTearDown(
+              () => tester.binding.defaultBinaryMessenger
+                  .setMockMethodCallHandler(SystemChannels.platform, null),
+            );
+
+            await tester.tap(find.text(words.pasteLink));
+            await _pumpStep(tester);
+
+            expect(find.text(_labels.noLinkOrConfig), findsOneWidget);
+            expect(run.flow.input.text, _subscriptionLink);
+            expect(_field(tester).enabled, isTrue);
+          },
+        );
+
+        testWidgets('with no page of the provider the step is Try again', (
+          tester,
+        ) async {
+          await open(tester, limit, supportUrl: 'tg://resolve?domain=x');
+          expect(tryAgain, findsOneWidget);
+        });
+
+        testWidgets('a refused link is pasted over', (tester) async {
+          final run = await open(tester, refused);
+          expect(find.text(_translations.accessibility.paste), findsNothing);
+          final paste = find.text(words.pasteLink);
+
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            (call) async =>
+                call.method == 'Clipboard.getData'
+                    ? {'text': run.clipboard}
+                    : null,
+          );
+          addTearDown(
+            () => tester.binding.defaultBinaryMessenger
+                .setMockMethodCallHandler(SystemChannels.platform, null),
+          );
+
+          run.clipboard = _subscriptionLink;
+          await tester.tap(paste);
+          await _pumpStep(tester);
+          expect(
+            run.fetchedUrls,
+            hasLength(2),
+            reason: 'the same is asked for',
+          );
+
+          run.clipboard = '${_subscriptionLink}00';
+          await tester.tap(paste);
+          await _pumpStep(tester);
+          expect(run.flow.step, AddConfigStep.subscription);
+          expect(run.flow.input.text, '${_subscriptionLink}00');
+        });
+
+        testWidgets('Paste, and QR where there is a camera, come back once a '
+            'refused link is changed or emptied', (tester) async {
+          final run = await open(tester, refused);
+          final paste = find.text(_translations.accessibility.paste);
+          final scan = find.descendant(
+            of: find.byType(AddConfigStepperBody),
+            matching: find.byIcon(GlitchIcons.qrScan),
+          );
+          final scans = mode.hasCamera ? findsOneWidget : findsNothing;
+          expect(paste, findsNothing);
+
+          await _enter(tester, '${_subscriptionLink}00');
+          expect(paste, findsOneWidget);
+          expect(scan, scans);
+
+          await _enter(tester, '');
+          expect(paste, findsOneWidget);
+          expect(scan, scans);
+
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            (call) async => null,
+          );
+          addTearDown(
+            () => tester.binding.defaultBinaryMessenger
+                .setMockMethodCallHandler(SystemChannels.platform, null),
+          );
+          await tester.tap(paste);
+          await _pumpStep(tester);
+          expect(find.text(_labels.noLinkOrConfig), findsOneWidget);
+          expect(run.fetchedUrls, hasLength(1));
+        });
+
+        testWidgets('follows the tries the app makes by itself', (
+          tester,
+        ) async {
+          final run = await open(tester, down);
+
+          run.store.fetching = {7};
+          await _pumpStep(tester);
+          expect(find.text(_labels.fetching), findsOneWidget);
+          expect(run.flow.step, AddConfigStep.noServers);
+
+          run.store.row = subscriptionWithProvider(
+            providerId: 7,
+            noServers: const NoServers(NoServersReason.offline),
+          );
+          run.store.fetching = {};
+          await _pumpStep(tester);
+          await _pumpStep(tester);
+          expect(find.text(_translations.common.noInternet), findsOneWidget);
+          expect(tryAgain, findsOneWidget);
         });
       });
     }
+
+    testWidgets('the kill switch keeps the drawer and the link', (
+      tester,
+    ) async {
+      final answers = <_Fetched>[
+        const Err(KillSwitchHolding()),
+        Ok(FirstFetchLanded(_summary)),
+      ];
+      final run = _Run(
+        fetch: (_) async => answers.removeAt(0),
+        mode: ShellMode.desktopSimple,
+      );
+      await run.open(tester);
+      await _enter(tester, _subscriptionLink);
+      await _tapAdd(tester);
+
+      expect(find.byType(GlitchDrawer), findsOneWidget);
+      expect(find.byType(GlitchToast), findsNothing);
+      expect(find.text(words.noServers.killSwitch), findsOneWidget);
+      expect(run.flow.input.text, _subscriptionLink);
+      // Nothing is stored, so closing would drop the link.
+      expect(later, findsNothing);
+      expect(run.flow.asksBeforeClosing, isTrue);
+
+      await tester.tap(tryAgain);
+      await _pumpStep(tester);
+      expect(run.flow.step, AddConfigStep.added);
+    });
+
+    testWidgets('the date the traffic comes back stays on a short sheet, where '
+        'the technical reason goes', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final resetsAt = DateTime.now().add(const Duration(days: 40));
+      const ended = NoServers(NoServersReason.ended);
+      final run = _Run(
+        fetch: (_) async => none(ended),
+        store: NoServersStore(
+          subscriptionWithProvider(
+            providerId: 7,
+            subscriptionHost: 'spellbox.io',
+            trafficTotal: 100,
+            trafficDown: 100,
+            refillAt: resetsAt,
+            noServers: ended,
+          ),
+        ),
+      );
+      await run.open(tester, size: const Size(360, 640));
+      await _enter(tester, _subscriptionLink);
+      await tester.ensureVisible(find.text(_labels.submit));
+      await _tapAdd(tester);
+      final resets = words.noServers.resets(
+        date: formatDayAndMonth(resetsAt.toLocal()),
+      );
+      expect(find.text(resets), findsOneWidget);
+
+      const unreachable = NoServers(NoServersReason.unreachable);
+      run.store.row = subscriptionWithProvider(
+        providerId: 7,
+        subscriptionHost: 'spellbox.io',
+        noServers: unreachable,
+      );
+      await _pumpStep(tester);
+      await _pumpStep(tester);
+      expect(find.text(words.noServers.unreachable), findsOneWidget);
+      expect(find.text('spellbox.io'), findsNothing);
+    });
+
+    testWidgets('the words of the drawer stand under the field', (
+      tester,
+    ) async {
+      final run = _Run(
+        fetch: (_) async => none(down),
+        mode: ShellMode.desktopSimple,
+      );
+      await run.open(tester);
+      await _enter(tester, _subscriptionLink);
+      await _tapAdd(tester);
+
+      final paste = tester.getRect(
+        find.widgetWithText(GlitchButton, _translations.accessibility.paste),
+      );
+      final title = tester.getRect(
+        find.text(_labels.failure.serverUnavailable(status: 503)),
+      );
+      final metrics = tester.element(find.byType(GlitchDrawer)).tokens.metrics;
+      expect(title.top - paste.bottom, metrics.spacingLg);
+    });
   });
 
   testWidgets('a group that could not be created closes with the reason', (

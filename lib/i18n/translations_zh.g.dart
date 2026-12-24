@@ -315,7 +315,6 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String duplicates({required Object count}) => '已在分组中 ${count} 个';
 	@override String rejected({required Object count}) => '${count} 个无法解析';
 	@override String unstored({required Object count}) => '${count} 个无法保存';
-	@override String get cryptUnsupported => '不支持 crypt 链接';
 	@override String get unsupportedFormat => '不支持的格式';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}：${reason}';
 	@override String get addedTitle => '订阅已添加';
@@ -336,7 +335,6 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$formats$zh formats = _Translations$addConfig$formats$zh._(_root);
 	@override late final _Translations$addConfig$facts$zh facts = _Translations$addConfig$facts$zh._(_root);
 	@override late final _Translations$addConfig$failure$zh failure = _Translations$addConfig$failure$zh._(_root);
-	@override late final _Translations$addConfig$exitFailed$zh exitFailed = _Translations$addConfig$exitFailed$zh._(_root);
 	@override late final _Translations$addConfig$exit$zh exit = _Translations$addConfig$exit$zh._(_root);
 	@override String appLinks({required Object app}) => '不支持 ${app} 链接';
 	@override String get oneLinkOnly => '只能输入一个链接';
@@ -1181,7 +1179,6 @@ class _Translations$addConfig$failure$zh extends Translations$addConfig$failure$
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '无法获取订阅';
 	@override String serverUnavailable({required Object status}) => '服务器不可用（${status}）';
 	@override String tooManyRequests({required Object status}) => '请求过多（${status}）';
 	@override String get timeout => '超时';
@@ -1189,19 +1186,6 @@ class _Translations$addConfig$failure$zh extends Translations$addConfig$failure$
 	@override String notFound({required Object status}) => '未找到（${status}）';
 	@override String rejected({required Object status}) => '提供商已拒绝（${status}）';
 	@override String get other => '无法获取';
-	@override String get retriedHourly => '保留后每小时重试';
-	@override String get keep => '保留';
-}
-
-// Path: addConfig.exitFailed
-class _Translations$addConfig$exitFailed$zh extends Translations$addConfig$exitFailed$en {
-	_Translations$addConfig$exitFailed$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => '删除订阅？';
-	@override String get body => '无法获取。';
 }
 
 // Path: addConfig.exit
@@ -2809,7 +2793,6 @@ extension on TranslationsZh {
 			'addConfig.duplicates' => ({required Object count}) => '已在分组中 ${count} 个',
 			'addConfig.rejected' => ({required Object count}) => '${count} 个无法解析',
 			'addConfig.unstored' => ({required Object count}) => '${count} 个无法保存',
-			'addConfig.cryptUnsupported' => '不支持 crypt 链接',
 			'addConfig.unsupportedFormat' => '不支持的格式',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}：${reason}',
 			'addConfig.addedTitle' => '订阅已添加',
@@ -2838,7 +2821,6 @@ extension on TranslationsZh {
 			'addConfig.facts.trafficLimit' => '流量限额',
 			'addConfig.facts.trafficReset' => '限额重置',
 			'addConfig.facts.expires' => '到期',
-			'addConfig.failure.title' => '无法获取订阅',
 			'addConfig.failure.serverUnavailable' => ({required Object status}) => '服务器不可用（${status}）',
 			'addConfig.failure.tooManyRequests' => ({required Object status}) => '请求过多（${status}）',
 			'addConfig.failure.timeout' => '超时',
@@ -2846,10 +2828,6 @@ extension on TranslationsZh {
 			'addConfig.failure.notFound' => ({required Object status}) => '未找到（${status}）',
 			'addConfig.failure.rejected' => ({required Object status}) => '提供商已拒绝（${status}）',
 			'addConfig.failure.other' => '无法获取',
-			'addConfig.failure.retriedHourly' => '保留后每小时重试',
-			'addConfig.failure.keep' => '保留',
-			'addConfig.exitFailed.title' => '删除订阅？',
-			'addConfig.exitFailed.body' => '无法获取。',
 			'addConfig.exit.title' => '停止添加？',
 			'addConfig.exit.body' => '不会保存任何内容。',
 			'addConfig.exit.verb' => '停止',
@@ -3167,14 +3145,14 @@ extension on TranslationsZh {
 			'settings.routing.wizard.addCount' => ({required Object count}) => '添加 ${count} 项',
 			'settings.routing.wizard.browse' => '浏览…',
 			'settings.routing.wizard.ruleType' => '规则类型',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.wizard.movesHere.bypass' => '将从“绕过 VPN”移入',
 			'settings.routing.wizard.movesHere.through' => '将从“通过 VPN”移入',
 			'settings.routing.wizard.movesHere.block' => '将从“拦截”移入',
 			'settings.routing.form.type' => '类型',
 			'settings.routing.form.value' => '值',
 			'settings.routing.form.action' => '操作',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.form.editTitle' => '编辑规则',
 			'settings.routing.selected' => ({required Object count}) => '已选 ${count} 项',
 			'settings.routing.filter.all' => '全部',

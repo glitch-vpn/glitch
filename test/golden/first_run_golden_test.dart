@@ -282,7 +282,7 @@ void main() {
     selection: const SelectedAllProviders(),
   );
 
-  // TV179: the first fetch failed, Keep holding the ring.
+  // TV179: the first fetch failed, Try again holding the ring.
   // Design golden: TV179 goldens/first_run_tv179
   _tvFrames('tv179', 'television, the first fetch failed', (
     tester,

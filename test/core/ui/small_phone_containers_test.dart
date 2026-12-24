@@ -54,6 +54,7 @@ import '../../support/diagnostics_run.dart';
 import '../../support/fake_link_opener.dart';
 import '../../support/fake_qr_scanner.dart';
 import '../../support/fixtures.dart';
+import '../../support/no_servers_store.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
 import '../../support/small_phone.dart';
@@ -80,10 +81,13 @@ Future<void> _openAddConfig(
     locale: locale,
     overrides: [
       configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
+      ...NoServersStore().overrides,
     ],
   );
   final fetching = Completer<Result<FirstFetch, RepositoryFailure>>();
   final flow = AddConfigFlow(
+    replaceSubscriptionLink:
+        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
     addSubscription: (_, {onCreated, cancelled}) => fetching.future,
     deleteSubscription: (_) async => const Ok(null),
     addConfigs:
@@ -299,12 +303,17 @@ void main() {
       await expectInReach(tester, find.text(labels.title));
     });
 
-    testWidgets('a failed fetch keeps Delete and Keep in reach, $name', (
-      tester,
-    ) async {
-      await _openAddConfig(tester, locale, fetchFails: true);
-      await expectInReach(tester, _buttonsIn(GlitchSheet));
-    });
+    testWidgets(
+      'no servers opens on why and keeps its buttons in reach, $name',
+      (tester) async {
+        await _openAddConfig(tester, locale, fetchFails: true);
+        final why = find.text(
+          locale.translations.addConfig.failure.serverUnavailable(status: 503),
+        );
+        expect(why.hitTestable(), findsOneWidget);
+        await expectInReach(tester, _buttonsIn(GlitchSheet));
+      },
+    );
 
     testWidgets('a routing profile keeps its name and Add in reach and its '
         'lines apart, $name', (tester) async {

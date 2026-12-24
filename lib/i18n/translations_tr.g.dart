@@ -315,7 +315,6 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String duplicates({required Object count}) => '${count} zaten grupta';
 	@override String rejected({required Object count}) => '${count} okunamadı';
 	@override String unstored({required Object count}) => '${count} kaydedilemedi';
-	@override String get cryptUnsupported => 'crypt bağlantıları desteklenmiyor';
 	@override String get unsupportedFormat => 'desteklenmeyen biçim';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Abonelik eklendi';
@@ -336,7 +335,6 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$formats$tr formats = _Translations$addConfig$formats$tr._(_root);
 	@override late final _Translations$addConfig$facts$tr facts = _Translations$addConfig$facts$tr._(_root);
 	@override late final _Translations$addConfig$failure$tr failure = _Translations$addConfig$failure$tr._(_root);
-	@override late final _Translations$addConfig$exitFailed$tr exitFailed = _Translations$addConfig$exitFailed$tr._(_root);
 	@override late final _Translations$addConfig$exit$tr exit = _Translations$addConfig$exit$tr._(_root);
 	@override String appLinks({required Object app}) => '${app} bağlantıları desteklenmiyor';
 	@override String get oneLinkOnly => 'Yalnızca bir bağlantı girilebilir';
@@ -1181,7 +1179,6 @@ class _Translations$addConfig$failure$tr extends Translations$addConfig$failure$
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Abonelik alınamadı';
 	@override String serverUnavailable({required Object status}) => 'Sunucu kullanılamıyor (${status})';
 	@override String tooManyRequests({required Object status}) => 'Çok fazla istek (${status})';
 	@override String get timeout => 'Zaman aşımı';
@@ -1189,19 +1186,6 @@ class _Translations$addConfig$failure$tr extends Translations$addConfig$failure$
 	@override String notFound({required Object status}) => 'Bulunamadı (${status})';
 	@override String rejected({required Object status}) => 'Sağlayıcı reddetti (${status})';
 	@override String get other => 'Alınamadı';
-	@override String get retriedHourly => 'Saklanırsa her saat yeniden denenir';
-	@override String get keep => 'Sakla';
-}
-
-// Path: addConfig.exitFailed
-class _Translations$addConfig$exitFailed$tr extends Translations$addConfig$exitFailed$en {
-	_Translations$addConfig$exitFailed$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Abonelik silinsin mi?';
-	@override String get body => 'Alınamadı.';
 }
 
 // Path: addConfig.exit
@@ -2810,7 +2794,6 @@ extension on TranslationsTr {
 			'addConfig.duplicates' => ({required Object count}) => '${count} zaten grupta',
 			'addConfig.rejected' => ({required Object count}) => '${count} okunamadı',
 			'addConfig.unstored' => ({required Object count}) => '${count} kaydedilemedi',
-			'addConfig.cryptUnsupported' => 'crypt bağlantıları desteklenmiyor',
 			'addConfig.unsupportedFormat' => 'desteklenmeyen biçim',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Abonelik eklendi',
@@ -2839,7 +2822,6 @@ extension on TranslationsTr {
 			'addConfig.facts.trafficLimit' => 'Trafik sınırı',
 			'addConfig.facts.trafficReset' => 'Sınır sıfırlanır',
 			'addConfig.facts.expires' => 'Bitiş',
-			'addConfig.failure.title' => 'Abonelik alınamadı',
 			'addConfig.failure.serverUnavailable' => ({required Object status}) => 'Sunucu kullanılamıyor (${status})',
 			'addConfig.failure.tooManyRequests' => ({required Object status}) => 'Çok fazla istek (${status})',
 			'addConfig.failure.timeout' => 'Zaman aşımı',
@@ -2847,10 +2829,6 @@ extension on TranslationsTr {
 			'addConfig.failure.notFound' => ({required Object status}) => 'Bulunamadı (${status})',
 			'addConfig.failure.rejected' => ({required Object status}) => 'Sağlayıcı reddetti (${status})',
 			'addConfig.failure.other' => 'Alınamadı',
-			'addConfig.failure.retriedHourly' => 'Saklanırsa her saat yeniden denenir',
-			'addConfig.failure.keep' => 'Sakla',
-			'addConfig.exitFailed.title' => 'Abonelik silinsin mi?',
-			'addConfig.exitFailed.body' => 'Alınamadı.',
 			'addConfig.exit.title' => 'Ekleme durdurulsun mu?',
 			'addConfig.exit.body' => 'Hiçbir şey kaydedilmeyecek.',
 			'addConfig.exit.verb' => 'Durdur',
@@ -3168,14 +3146,14 @@ extension on TranslationsTr {
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} ekle',
 			'settings.routing.wizard.browse' => 'Gözat…',
 			'settings.routing.wizard.ruleType' => 'Kural türü',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.wizard.movesHere.bypass' => '“VPN dışında” listesinden taşınır',
 			'settings.routing.wizard.movesHere.through' => '“VPN üzerinden” listesinden taşınır',
 			'settings.routing.wizard.movesHere.block' => '“Engelle” listesinden taşınır',
 			'settings.routing.form.type' => 'Tür',
 			'settings.routing.form.value' => 'Değer',
 			'settings.routing.form.action' => 'Eylem',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.form.editTitle' => 'Kuralı düzenle',
 			'settings.routing.selected' => ({required Object count}) => '${count} seçili',
 			'settings.routing.filter.all' => 'Tümü',

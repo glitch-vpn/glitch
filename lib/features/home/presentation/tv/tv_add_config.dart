@@ -513,7 +513,8 @@ class _TvAddConfigReadStepState extends ConsumerState<_TvAddConfigReadStep> {
                           AddConfigStepperActions(
                             flow: flow,
                             onSubmit: actions.submit,
-                            onDeleteUnfetched: actions.deleteUnfetched,
+                            onTryAgain: actions.tryAgain,
+                            onPasteLink: actions.pasteLink,
                             onClose: actions.close,
                             remote: _remote,
                           ),

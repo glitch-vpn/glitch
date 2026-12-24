@@ -22,6 +22,7 @@ import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/no_servers_store.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
 import '../../support/subscription_details_fixture.dart';
@@ -46,8 +47,12 @@ Future<void> _openAddedStep(WidgetTester tester) async {
     overrides: [detailsOverride(spellboxDetails())],
   );
   final flow = AddConfigFlow(
-    addSubscription:
-        (_, {onCreated, cancelled}) async => Ok(FirstFetchLanded(_summary)),
+    replaceSubscriptionLink:
+        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+    addSubscription: (_, {onCreated, cancelled}) async {
+      onCreated?.call(_summary.providerId);
+      return Ok(FirstFetchLanded(_summary));
+    },
     addConfigs:
         (_, {wireguardConfigName}) async => const AddConfigOutcome(
           added: 0,
@@ -91,8 +96,16 @@ bool get _editorFocused =>
 
 /// Opens the phone's sheet with a fetch that answers [result] after a while.
 Future<void> _openSheet(WidgetTester tester, FirstFetch result) async {
-  await pumpPanelHost(tester, overrides: [detailsOverride(spellboxDetails())]);
+  await pumpPanelHost(
+    tester,
+    overrides: [
+      detailsOverride(spellboxDetails()),
+      ...NoServersStore().overrides,
+    ],
+  );
   final flow = AddConfigFlow(
+    replaceSubscriptionLink:
+        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
     addSubscription: (_, {onCreated, cancelled}) async {
       await Future<void>.delayed(const Duration(milliseconds: 800));
       return Ok(result);
@@ -196,7 +209,10 @@ void main() {
       await tester.pumpAndSettle();
 
       await _expectNoKeyboardAfterAdd(tester);
-      expect(find.text(AppLocale.en.translations.home.delete), findsOneWidget);
+      expect(
+        find.text(AppLocale.en.translations.appUpdate.tryAgain),
+        findsOneWidget,
+      );
     });
   });
 

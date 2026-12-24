@@ -142,7 +142,8 @@ final class FirstFetchLanded extends FirstFetch {
   final AddedSubscription added;
 }
 
-/// The group exists and holds no servers; [noServers] says why.
+/// The address brought no servers; [noServers] says why. The group exists, and
+/// may hold servers an earlier fetch brought.
 final class FirstFetchFailed extends FirstFetch {
   const FirstFetchFailed(this.providerId, this.noServers);
 
@@ -725,8 +726,7 @@ class HomeController extends _$HomeController {
   /// stepper can show the servers that arrived. A fetch that brought no servers
   /// leaves the group, empty, and answers [FirstFetchFailed]; the scheduler
   /// tries it again until the user deletes it. An address that is stored already
-  /// is that subscription, fetched anew: with servers in it the answer is
-  /// [FirstFetchLanded], whatever this fetch came to.
+  /// is that subscription, fetched anew.
   ///
   /// [onCreated] hears the id of a group this call created, and of no other: it
   /// is what an abandoned add deletes. [cancelled] ends the retries when the
@@ -754,9 +754,12 @@ class HomeController extends _$HomeController {
   /// Puts [url] in place of the address of [providerId], a subscription that
   /// brought no servers, and fetches it as a new one is. Where [url] is another
   /// subscription's address already, that one is fetched and this one goes.
+  /// Where the old address has brought servers meanwhile, it keeps them and
+  /// [url] is added as [addSubscription] adds it, [onCreated] included.
   Future<Result<FirstFetch, RepositoryFailure>> replaceSubscriptionLink(
     int providerId,
     String url, {
+    void Function(int providerId)? onCreated,
     bool Function()? cancelled,
   }) async {
     if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
@@ -770,17 +773,34 @@ class HomeController extends _$HomeController {
     if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
 
     final another = stored != null && stored.providerId != providerId;
+    var stillWaits = true;
+    Future<Result<void, RepositoryFailure>> replace() async {
+      try {
+        stillWaits = (await subscriptions.withoutServers()).any(
+          (subscription) => subscription.providerId == providerId,
+        );
+      } on StoreFailure catch (failure) {
+        return Err(StoreUnavailable(failure));
+      }
+      if (!stillWaits) return const Ok(null);
+      return another
+          ? deleteProvider(providerId)
+          : subscriptions.replaceAddress(providerId, url);
+    }
+
+    // The fetch that is open at the old address may be the one that brings
+    // servers, so they are looked for once it has answered.
     final replaced =
         another
-            ? await deleteProvider(providerId)
+            ? await replace()
             : await ref
                 .read(refreshSchedulerProvider)
-                .changeAddress(
-                  providerId,
-                  () => subscriptions.replaceAddress(providerId, url),
-                );
+                .changeAddress(providerId, replace);
     if (replaced case Err(:final failure)) return Err(failure);
     if (!ref.mounted) return const Err(SubscriptionUrlInvalid());
+    if (!stillWaits) {
+      return addSubscription(url, onCreated: onCreated, cancelled: cancelled);
+    }
     // A move that waits for an answer was the old link's.
     if (stored?.providerId != providerId) {
       ref.read(moveOffersProvider).resolve(providerId);
@@ -813,8 +833,12 @@ class HomeController extends _$HomeController {
     }
 
     // The caller can leave while the fetch is open, so a gap here can land
-    // after the container went away.
-    final added = ref.mounted ? await _addedSubscription(providerId) : null;
+    // after the container went away. The servers a group keeps through a fetch
+    // that failed say nothing of the address just asked.
+    final added =
+        ref.mounted && noServers == null
+            ? await _addedSubscription(providerId)
+            : null;
     if (added != null && added.serverCount > 0) return Ok(_landed(added));
     return Ok(
       FirstFetchFailed(
@@ -835,8 +859,10 @@ class HomeController extends _$HomeController {
 
   /// What «Subscription added» says of [providerId] once an update of a
   /// subscription kept with no servers has brought some, which are measured as
-  /// after a first fetch; null while it has none.
+  /// after a first fetch; null while it has none, or its last fetch failed.
   Future<AddedSubscription?> arrivedSubscription(int providerId) async {
+    final subscriptions = ref.read(subscriptionRepositoryProvider);
+    if (subscriptions.noServersOf(providerId) != null) return null;
     final added = await _addedSubscription(providerId);
     if (added == null || added.serverCount == 0) return null;
     return _landed(added).added;
