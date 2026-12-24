@@ -10,13 +10,14 @@ import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 
-/// Every name under it answers at a [FakeVlessServer] and nowhere else, so a
-/// page that opens has come through the tunnel.
-const sitesBehindServer = 'glitch.test';
+/// The names a [FakeVlessServer] answers, on port 80. Neither is anywhere else,
+/// so a page that opens has come through the tunnel.
+const siteBehindServer = 'a-site.glitch.test';
+const pingBehindServer = 'ping.glitch.test';
 
 /// A VLESS server on loopback for a session with no provider behind it. It is
-/// the whole internet of that session: the sites under [sitesBehindServer]
-/// answer over plain HTTP, and every other connection is closed.
+/// the whole internet of that session: [siteBehindServer] gives [page],
+/// [pingBehindServer] an empty answer, and every other connection is closed.
 class FakeVlessServer {
   FakeVlessServer._(this._server, this.name, this._userId) {
     _server.listen((client) => unawaited(_serve(client)));
@@ -38,9 +39,11 @@ class FakeVlessServer {
   /// What the tunnel asked for, as `host:port`, in order.
   final List<String> asked = [];
 
-  String get page => 'through $name';
+  /// Names this server, not another of the same [name], and what it was asked
+  /// for.
+  String get page => '$name, $_id, gave $siteBehindServer:80';
 
-  String get link {
+  String get _id {
     final id =
         _userId.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
     final parts = [
@@ -50,9 +53,12 @@ class FakeVlessServer {
       id.substring(16, 20),
       id.substring(20),
     ];
-    return 'vless://${parts.join('-')}@${_server.address.address}:${_server.port}'
-        '?type=tcp&security=none&encryption=none#${Uri.encodeComponent(name)}';
+    return parts.join('-');
   }
+
+  String get link =>
+      'vless://$_id@${_server.address.address}:${_server.port}'
+      '?type=tcp&security=none&encryption=none#${Uri.encodeComponent(name)}';
 
   Future<void> close() => _server.close();
 
@@ -61,14 +67,16 @@ class FakeVlessServer {
     try {
       final (host, port) = await _readRequest(incoming);
       asked.add('$host:$port');
-      if (!host.endsWith(sitesBehindServer)) return;
+      final answer = switch ((host, port)) {
+        (siteBehindServer, 80) => _httpAnswer('200 OK', page),
+        (pingBehindServer, 80) => _httpAnswer('204 No Content', ''),
+        _ => null,
+      };
+      if (answer == null) return;
       // The answer's header: version 0, nothing added.
       client.add(const [0, 0]);
       await incoming.readThrough(ascii.encode('\r\n\r\n'));
-      client.write(
-        'HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n'
-        'Content-Length: ${page.length}\r\nConnection: close\r\n\r\n$page',
-      );
+      client.add(answer);
       await client.flush();
       await client.close();
     } on Exception {
@@ -76,6 +84,17 @@ class FakeVlessServer {
     } finally {
       client.destroy();
     }
+  }
+
+  List<int> _httpAnswer(String status, String body) {
+    final bytes = utf8.encode(body);
+    return [
+      ...ascii.encode(
+        'HTTP/1.1 $status\r\nContent-Type: text/plain; charset=utf-8\r\n'
+        'Content-Length: ${bytes.length}\r\nConnection: close\r\n\r\n',
+      ),
+      ...bytes,
+    ];
   }
 
   Future<(String host, int port)> _readRequest(_ByteReader incoming) async {

@@ -4,16 +4,21 @@
 
 package io.github.glitchvpn.glitch;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * Prints the page at an address, started by app_process as the shell user: not every device has
- * curl. In Java, since the test APK leaves Kotlin's library to the app's.
+ * Prints {@link #OPENED} and the page at an address, or {@link #CLOSED} and why. Anything else is a
+ * reader that failed. Started by app_process as the shell user: not every device has curl. In Java,
+ * since the test APK leaves Kotlin's library to the app's.
  */
 public final class OpenPage {
+    static final String OPENED = "opened\n";
+    static final String CLOSED = "closed\n";
+
     private static final int PATIENCE_MS = 5000;
 
     public static void main(String[] arguments) throws IOException {
@@ -21,14 +26,19 @@ public final class OpenPage {
                 (HttpURLConnection) new URL(arguments[0]).openConnection();
         connection.setConnectTimeout(PATIENCE_MS);
         connection.setReadTimeout(PATIENCE_MS);
-        try (InputStream page = connection.getInputStream()) {
+        ByteArrayOutputStream page = new ByteArrayOutputStream();
+        try (InputStream body = connection.getInputStream()) {
             byte[] chunk = new byte[8192];
-            for (int read = page.read(chunk); read >= 0; read = page.read(chunk)) {
-                System.out.write(chunk, 0, read);
+            for (int read = body.read(chunk); read >= 0; read = body.read(chunk)) {
+                page.write(chunk, 0, read);
             }
         } catch (IOException closed) {
-            System.exit(1);
+            System.out.print(CLOSED + closed);
+            System.out.flush();
+            return;
         }
+        System.out.print(OPENED);
+        page.writeTo(System.out);
         System.out.flush();
     }
 

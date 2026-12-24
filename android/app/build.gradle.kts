@@ -14,6 +14,15 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// Patrol says so of its own builds. A run removes the app it tested with all its data, so that app
+// is never one a person uses. Also `package_name` in pubspec.yaml.
+val runsScenarios = project.hasProperty("patrol-enabled")
+
+// Without that word there is no test app, so nothing can run the scenarios on the debug build.
+androidComponents {
+    beforeVariants { it.androidTest.enable = runsScenarios }
+}
+
 android {
     namespace = "io.github.glitchvpn.glitch"
     compileSdk = flutter.compileSdkVersion
@@ -53,6 +62,7 @@ android {
     }
 
     testOptions {
+        // No clearPackageData: MIUI refuses it.
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
@@ -82,7 +92,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = if (runsScenarios) ".scenarios" else ".debug"
         }
         release {
             signingConfig = signingConfigs.getByName("release")

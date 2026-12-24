@@ -59,6 +59,8 @@ areas:
     what: The scenarios of a whole session on a real device, their layer of verbs, what runs them on Android and their workflow
     paths:
       - integration_test/**
+      - test/support/failure_picture.dart
+      - test/support/no_internet.dart
       - android/app/src/androidTest/**
       - .github/workflows/scenarios.yml
     tests:

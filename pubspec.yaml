@@ -84,8 +84,9 @@ patrol:
   flavor: github
   test_directory: integration_test
   screenshot_on_failure: true
+  # The scenarios' own app, also in android/app/build.gradle.kts.
   android:
-    package_name: io.github.glitchvpn.glitch.debug
+    package_name: io.github.glitchvpn.glitch.scenarios
 flutter:
   uses-material-design: true
   default-flavor: github

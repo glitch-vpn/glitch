@@ -9,8 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:patrol/patrol.dart';
 
-import 'device.dart';
-import 'failure_picture.dart';
+import '../../test/support/failure_picture.dart';
 import 'glitch.dart';
 
 export 'glitch.dart' show Glitch, site;
@@ -21,14 +20,14 @@ const _longest = Timeout(Duration(minutes: 3));
 /// [body] says what is done and what must hold. Patrol runs it on Android,
 /// where it presses the system's own dialogs, and knows no Windows.
 void scenario(String description, Future<void> Function(Glitch glitch) body) {
-  Future<void> run(WidgetTester tester, Device device) async {
-    final glitch = Glitch(tester, device);
+  Future<void> run(WidgetTester tester, [AndroidAutomator? android]) async {
+    final glitch = Glitch(tester, android: android);
     try {
       await body(glitch);
     } on Object {
       try {
-        glitch.printRecords();
         await keepPicture(tester);
+        glitch.printRecords();
       } on Object catch (error) {
         debugPrintSynchronously('Not all of the failure was kept: $error');
       }
@@ -40,16 +39,12 @@ void scenario(String description, Future<void> Function(Glitch glitch) body) {
     patrolTest(
       description,
       timeout: _longest,
-      (patrol) => run(patrol.tester, AndroidDevice(patrol.platform.android)),
+      (patrol) => run(patrol.tester, patrol.platform.android),
     );
   } else {
     // The app draws by itself, not only when the test pumps.
     IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
         LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
-    testWidgets(
-      description,
-      timeout: _longest,
-      (tester) => run(tester, WindowsDevice()),
-    );
+    testWidgets(description, timeout: _longest, run);
   }
 }
