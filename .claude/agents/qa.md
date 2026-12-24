@@ -59,6 +59,9 @@ tests.
 - **Flow corrections**: steps that were wrong, and what worked.
 - **Found**: defects, one per line, with domain, steps, evidence, and whether this task introduced them
   (compare with the base commit if it matters).
+- **Stuck**: every place where somebody who does not know the app would not know what to press, or where what
+  they press does not work: what they see, what they do next, what comes of it. A way out that only you know is
+  such a place, not a pass (AGENTS.md, *From the user's side*).
 - **For the person**: the ids of the matching user checklists.
 
 A brief that names its scope is the whole walk: walk what it lists and nothing else, even where the flows below
