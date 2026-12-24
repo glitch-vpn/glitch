@@ -60,13 +60,14 @@ class _PanelCommit {
 
 /// K15's Proxy panel: one body in the drawer and the phone's sheet.
 /// Fields are stored when they lose focus, and at the close. A running session
-/// then takes up what was stored, once.
-Future<void> showProxyPanel(BuildContext context, WidgetRef ref) {
+/// then takes up what was stored, once. [atPort] opens it with the port ready
+/// to be typed over.
+Future<void> showProxyPanel(BuildContext context, {bool atPort = false}) {
   // The rail stays live beside the desktop's drawer, so the page that opened
   // the panel can be gone before the panel is.
   final container = ProviderScope.containerOf(context, listen: false);
   final report = connectFailureReporter(context);
-  final opened = ref.read(preferencesProvider).value?.proxy;
+  final opened = container.read(preferencesProvider).value?.proxy;
   final commit = _PanelCommit();
 
   return showGlitchPanel<void>(
@@ -84,8 +85,8 @@ Future<void> showProxyPanel(BuildContext context, WidgetRef ref) {
       return GlitchPanelContent(
         title: labels.mode.proxy,
         icon: panel.tokens.icons.device,
-        focusesField: false,
-        body: _ProxyPanel(commit: commit),
+        focusesField: atPort,
+        body: _ProxyPanel(commit: commit, atPort: atPort),
       );
     },
   );
@@ -143,9 +144,10 @@ class _KeptText extends TextInputFormatter {
 enum _LeftOut { characters, length }
 
 class _ProxyPanel extends ConsumerStatefulWidget {
-  const _ProxyPanel({required this.commit});
+  const _ProxyPanel({required this.commit, required this.atPort});
 
   final _PanelCommit commit;
+  final bool atPort;
 
   static const portFieldWidth = 96.0;
 
@@ -202,6 +204,15 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
         );
     widget.commit.run = _commitAll;
     unawaited(_probe(proxy.port));
+    if (widget.atPort) {
+      _port.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _port.text.length,
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _portFocus.requestFocus();
+      });
+    }
   }
 
   @override

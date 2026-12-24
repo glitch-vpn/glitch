@@ -28,6 +28,7 @@ import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/system_proxy.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/features/home/application/connect_steps.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/link_lost.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -569,6 +570,7 @@ void main() {
       bool Function()? appOnScreen,
       VpnService? service,
       ActiveConnection? active,
+      ConnectSteps steps = const {},
     }) async {
       messenger.setMockMethodCallHandler(windowsTrayChannel, (call) async {
         trayCalls.add(call.method);
@@ -588,6 +590,7 @@ void main() {
       final container = ProviderContainer.test(
         overrides: [
           homeControllerProvider.overrideWith(() => home),
+          connectStepsProvider.overrideWithValue(steps),
           vpnServiceProvider.overrideWithValue(service ?? vpn),
           vpnInitializationProvider.overrideWith((_) async => const Ok(null)),
           trayConnectionProvider.overrideWith(
@@ -1003,6 +1006,37 @@ void main() {
         expect(trayNotices, hasLength(onScreen ? 0 : 1));
       });
     }
+
+    test(
+      'the cause\'s step stands in the menu where it can be taken',
+      () async {
+        final container = await start(
+          steps: {ConnectStep.changePort: (_, _) {}},
+        );
+        final phase = container.read(_phaseProvider.notifier);
+        final standing = container.read(
+          standingConnectFailureProvider.notifier,
+        );
+        phase.report(ConnectionPhase.error);
+
+        standing.tell(const ProxyPortInUse(10808));
+        await pumpEventQueue();
+        expect(trayUpdates.last['step'], ConnectStep.changePort.name);
+        expect(trayUpdates.last['stepLabel'], words.home.action.changePort);
+        Future<void> press(ConnectStep step) =>
+            send(windowsTrayChannel, MethodCall('step', step.name));
+        // A menu that stood open keeps the button of an earlier failure.
+        await press(ConnectStep.openRule);
+        expect(container.read(connectStepRequestsProvider), 0);
+        await press(ConnectStep.changePort);
+        expect(container.read(connectStepRequestsProvider), 1);
+
+        standing.tell(const TunnelSetupFailed());
+        await pumpEventQueue();
+        expect(trayUpdates.last['cause'], words.connectFailure.other);
+        expect(trayUpdates.last['step'], isNull);
+      },
+    );
 
     test('connect does nothing without servers', () async {
       await start(hasServers: false);

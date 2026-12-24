@@ -56,6 +56,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   stops showing its dialog, which the camera plugin cannot tell from a first refusal:
   `MainActivity`'s channel `io.github.glitchvpn/camera` answers `canAskAgain` and opens the app's settings
   page (the QR bullet of `docs/map/app-ui.md`).
+- **Two copies of the Windows app** run side by side only where Open under «App already running» asks for it: the installed copy, found beside the
+  `GlitchVpnCore` service (`installedCopyPath`), is started with `--beside-another-copy`, which passes over the instance mutex another copy holds. Where
+  that copy runs already, its window comes to the front. Whether it connects as it opens is its own Connect on launch.
 - **Whether the network carries a limit** is `DeviceNetwork.kt`'s channel `io.github.glitchvpn/network`:
   `isOffline` answers whether the device has no network but a VPN's: one without internet is a network, and one Android
   would not describe counts as one; `io.github.glitchvpn/network_changes` tells, while the app listens, when the last one goes and when the first

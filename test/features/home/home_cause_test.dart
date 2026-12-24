@@ -7,13 +7,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/home_style.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/cause_notice.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/data_providers.dart';
-import 'package:glitch/data/db/tables.dart' show HomeStyle;
+import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart' show ConnectionMode, HomeStyle;
+import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
+import 'package:glitch/features/home/application/connect_steps.dart';
 import 'package:glitch/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -69,6 +77,21 @@ const _homes = <String, _Home>{
   ),
 };
 
+/// Refuses each mode it is asked to store, so no connect follows.
+class _RecordedModes extends SettingsRepository {
+  _RecordedModes(super.db);
+
+  final chosen = <ConnectionMode>[];
+
+  @override
+  Future<Result<void, RepositoryFailure>> setConnectionMode(
+    ConnectionMode mode,
+  ) async {
+    chosen.add(mode);
+    return const Err(StoreUnavailable(StoreUnwritable()));
+  }
+}
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -79,9 +102,21 @@ void main() {
     systemSettings = FakeSystemKillSwitch(null);
   });
 
-  Future<FakeVpnService> pump(WidgetTester tester, _Home home) {
+  Future<FakeVpnService> pump(
+    WidgetTester tester,
+    _Home home, {
+    ConnectSteps steps = const {},
+    Size? size,
+    bool killSwitchHolds = false,
+    SettingsRepository? settings,
+  }) {
     final overrides = [
+      if (settings != null)
+        settingsRepositoryProvider.overrideWithValue(settings),
+      if (killSwitchHolds)
+        windowsKillSwitchHoldsProvider.overrideWithValue(true),
       systemKillSwitchProvider.overrideWithValue(systemSettings),
+      connectStepsProvider.overrideWithValue(steps),
       if (home.style == HomeStyle.list)
         homeStyleProvider.overrideWithValue(HomeStyle.list),
     ];
@@ -94,6 +129,7 @@ void main() {
         _ => const HomeShell(animate: false),
       },
       network: network,
+      size: size,
       extraOverrides: overrides,
     );
   }
@@ -189,11 +225,61 @@ void main() {
         expect(systemSettings.settingsOpened, 1);
       });
 
+      testWidgets('takes the step the cause names, where there is one', (
+        tester,
+      ) async {
+        final taken = <Object?>[];
+        await pump(
+          tester,
+          home,
+          steps: {
+            for (final step in ConnectStep.values)
+              step: (_, failure) => taken.add((step, failure)),
+          },
+        );
+        for (final (failure, label, step) in [
+          (
+            const ProxyPortInUse(10808),
+            _labels.home.action.changePort,
+            ConnectStep.changePort,
+          ),
+          (
+            const RuleUnbuildable(7),
+            _labels.linkWarning.open,
+            ConnectStep.openRule,
+          ),
+        ]) {
+          await fail(tester, failure);
+          if (home.mode.isTelevision) {
+            expect(find.byType(CauseButton), findsNothing);
+            continue;
+          }
+          await tester.tap(find.text(label));
+          await tester.pump();
+          expect(taken.removeLast(), (step, failure));
+        }
+      });
+
+      testWidgets('draws no button for a step nobody here can take', (
+        tester,
+      ) async {
+        await pump(tester, home);
+        await fail(tester, const ProxyPortInUse(10808));
+        expect(
+          find.text(_labels.connectFailure.portInUse(port: 10808)),
+          findsOneWidget,
+        );
+        expect(find.byType(CauseButton), findsNothing);
+      });
+
       testWidgets('waits for the network under a session', (tester) async {
-        final vpn = await pump(tester, home);
+        // The block is Windows', which has neither a tablet nor a television.
+        final holds = home.mode != ShellMode.tablet && !home.mode.isTelevision;
+        final vpn = await pump(tester, home, killSwitchHolds: holds);
         vpn.emit(VpnStatus.connected);
         await pumpFrames(tester);
         network.leave();
+        vpn.emitStats(VpnStats.now(0, 0, 0, linkUp: false));
         await pumpFrames(tester);
 
         expectSaidOnce(
@@ -205,6 +291,10 @@ void main() {
         expect(
           find.text(_labels.connectionInfo.state.reconnecting),
           findsNothing,
+        );
+        expect(
+          find.text(_labels.home.killSwitchHolds),
+          holds ? findsOneWidget : findsNothing,
         );
 
         network.arrive();
@@ -222,7 +312,62 @@ void main() {
           _labels.home.status.notConnected,
           _labels.common.noInternet,
         );
+        network.arrive();
+        await pumpFrames(tester);
+        expect(find.text(_labels.common.noInternet), findsNothing);
       });
     });
   }
+
+  testWidgets('the D-pad stays on Connect as a cause comes and goes', (
+    tester,
+  ) async {
+    await pump(tester, _homes['the television']!);
+    final connect = FocusManager.instance.primaryFocus;
+    await fail(tester, const TunnelSetupFailed());
+    expect(FocusManager.instance.primaryFocus, connect);
+    containerOf(tester).read(standingConnectFailureProvider.notifier).clear();
+    await settleTv(tester);
+    expect(FocusManager.instance.primaryFocus, connect);
+  });
+
+  for (final (failure, label, mode) in [
+    (
+      const KillSwitchBlocksProxy(),
+      _labels.home.action.vpnMode,
+      ConnectionMode.vpn,
+    ),
+    (
+      const SystemProxyRefused(),
+      _labels.home.action.proxyMode,
+      ConnectionMode.proxy,
+    ),
+  ]) {
+    testWidgets('«$label» chooses the mode', (tester) async {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      final settings = _RecordedModes(db);
+      await pump(tester, _homes['the window']!, settings: settings);
+      await fail(tester, failure);
+      await tester.tap(find.text(label));
+      await tester.pump();
+      expect(settings.chosen, [mode]);
+    });
+  }
+
+  testWidgets('a small phone shows the cause and its button whole', (
+    tester,
+  ) async {
+    for (final size in const [Size(360, 640), Size(320, 640)]) {
+      await pump(tester, _homes['the phone']!, size: size);
+      await fail(tester, _refusedServer);
+      final button = tester.getRect(find.byType(CauseButton));
+      expect(button.bottom, lessThan(size.height));
+      expect(
+        find.text(_labels.home.action.changeServer).hitTestable(),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
 }

@@ -106,7 +106,7 @@ class _ConnectionModeBlockState extends ConsumerState<ConnectionModeBlock> {
               loginOn: preferences.proxy.auth,
             ),
             trail: GlitchRowTrail.link,
-            onTap: () => showProxyPanel(context, ref),
+            onTap: () => showProxyPanel(context),
           ),
         if (desktop && hotspotOffered) const HotspotSwitchRow(),
       ],
