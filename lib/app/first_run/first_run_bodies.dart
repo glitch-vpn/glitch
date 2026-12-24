@@ -224,7 +224,7 @@ Widget _emptySubscriptionRow(
   return GlitchSettingsRow(
     icon: context.tokens.icons.vpnLock,
     label: providerDisplayName(t, provider),
-    value: words?.title,
+    value: status?.inCountPlace(t),
     description: words?.detail,
     control:
         status == null || status.killSwitchHolds

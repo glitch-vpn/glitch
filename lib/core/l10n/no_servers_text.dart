@@ -55,6 +55,20 @@ NoServersWords noServersWords(
   };
 }
 
+/// [NoServersWords.title] where a provider's servers are counted: an answer that
+/// lists none, or no reason at all, is the count like any other.
+String noServersInCountPlace(
+  Translations t,
+  NoServers? noServers, {
+  required SubscriptionWithProvider? subscription,
+  required DateTime now,
+}) => switch (noServers) {
+  null || NoServers(reason: NoServersReason.empty) => t.serverSelection
+      .serverCount(n: 0),
+  final noServers =>
+    noServersWords(t, noServers, subscription: subscription, now: now).title,
+};
+
 /// The host, and what the connection to it came to where the app can name it.
 String? _unreachableHost(Translations t, String? host, FetchFailure? failure) =>
     switch ((host, failure?.kind)) {

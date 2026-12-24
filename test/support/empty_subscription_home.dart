@@ -36,6 +36,9 @@ const emptyHost = 'spellbox.io';
 
 const offline = NoServers(NoServersReason.offline);
 
+/// An answer that came and lists none.
+const noServersInAnswer = NoServers(NoServersReason.empty);
+
 final unreachable = NoServers(
   NoServersReason.unreachable,
   failure: const FetchFailure(FetchFailureKind.timeout),

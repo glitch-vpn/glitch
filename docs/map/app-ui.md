@@ -1697,7 +1697,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
     own is left out (`watchHomeCause`, `offlineSaidOnPage`).
   - The words stand whole first (`EmptySubscriptionLayout`): the picture gives way, then the row goes under the button
     on a scroll. Under 340 the List's head leaves the last try out and, with no session, Play leaves the bar.
-  - In the table with servers elsewhere the reason is one line under the group, with Paste link where it is the step; the
+  - Where a provider's servers are counted (a tile, a row of the choice, the table, the first run) none is the count,
+    «0 servers» (`noServersInCountPlace`); «No servers» is the headline's.
+  - In the table with servers elsewhere the reason is one line under the group, unless its head has said that count already, with Paste link where it is the step; the
     provider's pages are in the group's ⋮. A folded group shows no reason.
 - An add that brings no servers ends on step 3.1 (K7, `AddConfigStep.noServers`; AM37 to AM41, AS28 to AS30, AP17):
   the fact and one step from there. «Subscription added» stands only over servers. The words are `noServersWords`
