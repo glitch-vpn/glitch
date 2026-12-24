@@ -19,6 +19,7 @@
   Account and Support do not come across: they open a browser, and TV has none. Delete last, in danger-fg.
   «Add to favourites» and «Check ping» are not repeated in words, as the phone's menu does: those buttons
   already stand on the same row.
+- Delete of what is in use, its question first (TV203; the phone SM96, the desktop SS65): K9 «Deleting what is in use».
 - Delete. Delete opens F13 in the app's words: «Delete server?» and the name in scope (TV52); «Delete
   provider?», «Its servers and routing group are deleted too.» and the name (TV56). Focus on Cancel, as in
   TV7; Cancel and Back close the dialog and the ring returns to the row or the tile. Delete removes at once,

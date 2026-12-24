@@ -1,7 +1,7 @@
 // Area: shell | K9 · The status under the mascot, desktop simple and mobile: the states with the lost link's Reconnecting, the
 // server's name, the session on the phone, and in a proxy mode the mode's word and the proxy's address; Connect on every look
 // taking the pointer, a press and the focus while it connects, and what a screen reader hears (B-0610). Its rules:
-// K9-mascot-status.rules.md.
+// K9-mascot-status.rules.md. The cause under the state is K9-status-cause.jsx.
 
 const STATUS_WORD = { collecting: 'Collecting information', disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected', reconnecting: 'Reconnecting', switching: 'Switching', error: 'Error' };
 
@@ -38,6 +38,8 @@ function StatusDots() {
 // nothing passes until the link is back.
 // `switching` (#840) is a session whose server is being changed while it stays up: the word, with everything
 // connected shows left as it is — the timer in green and the traffic, which both go on — and the new server named.
+// `cause`: why there is no VPN (K9-status-cause.jsx): its title takes the server's name's line, its line or step what follows, and a
+// kill switch that holds goes to the status line, 16 after the state. `word`: the state in another language.
 // `killSwitch`: the kill switch holds traffic (K15, B-0186). Not connected or after an error its line takes the
 // first empty line under the status — not connected the name line, after an error the phone's traffic line, and on the
 // desktop a 16 line of its own 8 under the server.
@@ -66,7 +68,8 @@ function StatusWords({ state, mode = 'vpn', word = STATUS_WORD[state], linkState
   );
 }
 
-function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', linkState, killSwitch = false }) {
+function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', linkState, killSwitch = false, cause, word }) {
+  const why = causeOf(cause);
   const connected = state === 'connected' || state === 'switching';
   const mobile = layout === 'mobile';
   const reconnecting = state === 'reconnecting';
@@ -74,18 +77,20 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
   const holds = killSwitch && (state === 'disconnected' || state === 'error');
   const nameLine = holds && !named ? { display: 'flex', alignItems: 'center', justifyContent: 'center' } : undefined;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', flexShrink: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', flexShrink: 0, ...(why && mobile ? { boxSizing: 'border-box', maxWidth: '100%', minHeight: 76, padding: '0 var(--spacing-md)' } : null) }}>
       <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <StatusWords state={state} mode={mode} linkState={linkState} />
-        {mobile && (connected || reconnecting) && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
+        <StatusWords state={state} mode={mode} linkState={linkState} word={word || causeWord(state, cause)} />
+        {mobile && (connected || (reconnecting && !why)) && <span style={{ ...T.codeS, color: connected ? 'var(--accent-green-fg)' : 'var(--muted-fg)' }}>{duration}</span>}
+        {why && holds && <span style={{ marginLeft: 8, display: 'flex' }}><KillSwitchNote /></span>}
       </span>
-      <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)', ...nameLine }}>{named ? location : holds ? <KillSwitchNote /> : null}</span>
-      {!mobile && holds && named && (
+      {why && <CentredCause cause={why} />}
+      {!why && <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)', ...nameLine }}>{named ? location : holds ? <KillSwitchNote /> : null}</span>}
+      {!why && !mobile && holds && named && (
         <div style={{ height: 16, display: 'flex', alignItems: 'center' }}>
           <KillSwitchNote />
         </div>
       )}
-      {mobile && (
+      {!why && mobile && (
         <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 24, ...T.codeS, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>
           {connected && (
             <>
@@ -240,6 +245,7 @@ XP.specs.K9 = () => (
       ]}
     />
     <ConnectStopsSpecimens />
+    <CauseSpecimens />
     <SpecRules columns={3} rules={rulesFrom('cards/K9-mascot-status.rules.md')} />
   </Spec>
 );

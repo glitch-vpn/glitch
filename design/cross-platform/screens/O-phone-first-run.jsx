@@ -58,7 +58,7 @@ XP.screens.OM13 = () => (
 
 // When Android refuses the VPN or takes it away (approved 2026-12-09 B-0151): the consent closed by Android before it was drawn,
 // another app holding Always-on VPN (OM14); another VPN app connected and took the tunnel, Home at Disconnected (OM15).
-// A Cancel the user pressed in OM9 draws no frame: Home stands as it was.
+// A Cancel the user pressed in OM9 is SM94.
 const toastOverPhoneHome = (toast) => (
   <div style={FILL}>
     <MobileServerHome state="disconnected" />
@@ -68,7 +68,7 @@ const toastOverPhoneHome = (toast) => (
   </div>
 );
 
-XP.screens.OM14 = () => toastOverPhoneHome(ALWAYS_ON_ELSEWHERE_TOAST);
+XP.screens.OM14 = () => <MobileServerHome state="error" choice={SELECTION.disconnected} cause="alwaysOn" />;
 XP.screens.OM15 = () => toastOverPhoneHome(VPN_TAKEN_TOAST);
 
 // Battery usage (approved 2026-12-09 B-0151): the next open after the system stopped the tunnel in the background (OM16); the
@@ -97,7 +97,7 @@ XP.screens.OM20 = () => <MiuiAutostartList />;
 // Kill switch's row with the VPN consent missing (#892), pressed in NM62: the disclosure with the row's reason
 // (OM21), Android's dialog over Settings (OM22), the system's VPN page with Glitch in its list (OM23). Not now, Back and
 // Cancel draw no frame: Settings stands as NM62. Android closing the consent before it is drawn, since another app holds
-// Always-on VPN, is OM14's toast over Settings (OM24).
+// Always-on VPN, is a toast over Settings (OM24).
 XP.screens.OM21 = () => <PhoneVpnDisclosure words={killSwitchDisclosureWords} />;
 XP.screens.OM22 = () => <MobileSettings section="Connection" killSwitch={null} dialog={<AndroidVpnConsent />} />;
 XP.screens.OM23 = () => <AndroidVpnSettings />;

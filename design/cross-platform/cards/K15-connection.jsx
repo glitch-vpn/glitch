@@ -181,12 +181,11 @@ XP.specs.K15 = () => (
           <ConnectionModeGroup mode="system" platform="windows" density="desktop" killSwitch />
         </Stage>
       </Specimen>
-      <Specimen caption="Proxy panel · phone, Port — a number out of range / Connect refused: the port taken, the kill switch, Windows (approved 2026-12-17, #34)">
+      <Specimen caption="Proxy panel · phone, Port — a number out of range (approved 2026-12-17, #34)">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <Stage width={PHONE_COLUMN + 32} padding={16}>
             <ProxySettings auth={false} port="80" portError={PROXY.portRange} />
           </Stage>
-          {Object.keys(PROXY_REFUSALS).map((id) => <Toast key={id} {...PROXY_REFUSALS[id]} />)}
         </div>
       </Specimen>
       <Specimen caption="Turning Auth off — a neutral F13 dialog, Cancel and Turn off">
