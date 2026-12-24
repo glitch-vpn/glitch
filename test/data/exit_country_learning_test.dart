@@ -115,8 +115,7 @@ void main() {
       (await (db.select(db.servers)..where((s) => s.id.equals(id))).getSingle())
           .countryCode;
 
-  Future<void> settle() =>
-      Future<void>.delayed(const Duration(milliseconds: 300));
+  Future<void> settle() => pumpEventQueue(times: 50);
 
   ProviderContainer start(List<int> handed) {
     final container = makeContainer(
