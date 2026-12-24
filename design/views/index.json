@@ -4085,6 +4085,13 @@
         "light": "test/golden/goldens/no_servers_home_sp37_light.png"
       }
     },
+    "SP40": {
+      "status": "built test/golden/goldens/home_cause_sp40_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/home_cause_sp40_dark.png",
+        "light": "test/golden/goldens/home_cause_sp40_light.png"
+      }
+    },
     "SP41": {
       "status": "built test/golden/goldens/home_cause_sp41_dark.png",
       "images": {
@@ -4678,6 +4685,13 @@
       "images": {
         "dark": "test/golden/goldens/no_servers_home_tb52_dark.png",
         "light": "test/golden/goldens/no_servers_home_tb52_light.png"
+      }
+    },
+    "TB56": {
+      "status": "built test/golden/goldens/home_cause_tb56_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/home_cause_tb56_dark.png",
+        "light": "test/golden/goldens/home_cause_tb56_light.png"
       }
     },
     "TB6": {

@@ -171,6 +171,8 @@ void main() {
   // Design golden: LS26 goldens/home_cause_ls26
   // Design golden: TV200 goldens/home_cause_tv200
   // Design golden: TV202 goldens/home_cause_tv202
+  // Design golden: SP40 goldens/home_cause_sp40
+  // Design golden: TB56 goldens/home_cause_tb56
   for (final MapEntry(key: name, value: frame) in _homes.entries) {
     goldenFrames(
       file: 'home_cause',
