@@ -461,6 +461,28 @@ class AddConfigFlow extends ChangeNotifier {
 
   bool get isDisposed => _disposed;
 
+  /// Whether step 3.1 stands over [providerId], and so shows what the app's own
+  /// tries of it bring.
+  bool showsTriesOf(int providerId) =>
+      step == AddConfigStep.noServers &&
+      linkIsStored &&
+      storedProviderId == providerId;
+
+  /// Completes once no fetch is under way, or the stepper is gone.
+  Future<void> get fetchEnded async {
+    if (!_fetching || _disposed) return;
+    final ended = _fetchEnded ??= Completer<void>();
+    await ended.future;
+  }
+
+  Completer<void>? _fetchEnded;
+
+  void _endFetch() {
+    _fetching = false;
+    _fetchEnded?.complete();
+    _fetchEnded = null;
+  }
+
   /// The stepper has just been opened or changed by a link from outside, and
   /// takes no input until it has settled.
   bool get inputHeld => _inputHold.held || (_sendToTv?.inputHeld ?? false);
@@ -675,7 +697,7 @@ class AddConfigFlow extends ChangeNotifier {
     if (!_fetching) return;
     _submissions++;
     _submitting = false;
-    _fetching = false;
+    _endFetch();
     _outcomeStands = true;
   }
 
@@ -970,7 +992,7 @@ class AddConfigFlow extends ChangeNotifier {
               cancelled: () => _abandoned || (mended != null && isDropped()),
             );
     if (isDropped()) return const SubscriptionNotFetched();
-    _fetching = false;
+    _endFetch();
     switch (result) {
       case Err(failure: KillSwitchHolding()):
         _killSwitchHolds = true;
@@ -1056,6 +1078,8 @@ class AddConfigFlow extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _fetchEnded?.complete();
+    _fetchEnded = null;
     _errorTimer?.cancel();
     _inputHold.dispose();
     _scanSlot.dispose();
