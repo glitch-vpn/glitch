@@ -471,6 +471,7 @@
       "providerRules": "Reglas de proveedores",
       "rulesLabel": "Reglas",
       "noRules": "Sin reglas",
+      "noRulesAllDirect": "Sin reglas, todo el tráfico va directo",
       "addRule": "Añadir regla",
       "invalid": {
         "geosite": "Categoría no encontrada en el archivo geosite",

@@ -1402,6 +1402,7 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override String get providerRules => 'Sağlayıcı kuralları';
 	@override String get rulesLabel => 'Kurallar';
 	@override String get noRules => 'Kural yok';
+	@override String get noRulesAllDirect => 'Kural yok, tüm trafik doğrudan';
 	@override String get addRule => 'Kural ekle';
 	@override late final _Translations$settings$routing$invalid$tr invalid = _Translations$settings$routing$invalid$tr._(_root);
 	@override late final _Translations$settings$routing$ruleKind$tr ruleKind = _Translations$settings$routing$ruleKind$tr._(_root);
@@ -2942,6 +2943,7 @@ extension on TranslationsTr {
 			'settings.routing.providerRules' => 'Sağlayıcı kuralları',
 			'settings.routing.rulesLabel' => 'Kurallar',
 			'settings.routing.noRules' => 'Kural yok',
+			'settings.routing.noRulesAllDirect' => 'Kural yok, tüm trafik doğrudan',
 			'settings.routing.addRule' => 'Kural ekle',
 			'settings.routing.invalid.geosite' => 'Kategori geosite dosyasında bulunamadı',
 			'settings.routing.invalid.geoip' => 'Ülke geoip dosyasında bulunamadı',
@@ -3117,9 +3119,9 @@ extension on TranslationsTr {
 			'settings.autostart.title' => 'Otomatik başlat',
 			'settings.autostart.description' => 'Cihazla birlikte başlar',
 			'settings.autostart.vpnAccess.title' => 'VPN erişimi',
-			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
 			_ => null,
 		} ?? switch (path) {
+			'settings.autostart.vpnAccess.allowed' => 'İzin verildi',
 			'settings.autostart.vpnAccess.notAllowed' => 'İzin verilmedi',
 			'settings.autostart.batteryUsage.title' => 'Pil kullanımı',
 			'settings.autostart.batteryUsage.unrestricted' => 'Kısıtlanmamış',

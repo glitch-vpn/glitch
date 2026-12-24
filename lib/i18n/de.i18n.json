@@ -471,6 +471,7 @@
       "providerRules": "Anbieterregeln",
       "rulesLabel": "Regeln",
       "noRules": "Keine Regeln",
+      "noRulesAllDirect": "Keine Regeln, alles direkt",
       "addRule": "Regel hinzufügen",
       "invalid": {
         "geosite": "Kategorie nicht in der geosite-Datei gefunden",

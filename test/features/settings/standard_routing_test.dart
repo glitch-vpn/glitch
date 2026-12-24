@@ -69,6 +69,60 @@ void main() {
     expect(through.hiddenRuleCount, 2);
   });
 
+  test('Selected only with nothing sent through the VPN is all direct', () {
+    bool allDirect({
+      CatchAll mode = CatchAll.directAll,
+      List<RuleGroupWithRules> groups = const [],
+    }) =>
+        StandardProjection.read(
+          groups: [ruleGroupWithRules(), ...groups],
+          mode: mode,
+          appKind: RuleKind.app,
+        ).allTrafficDirect;
+
+    RuleGroupWithRules provider(RuleOutcome outcome, {bool enabled = true}) =>
+        ruleGroupWithRules(
+          id: 2,
+          provider: true,
+          enabled: enabled,
+          position: 1,
+          rules: [
+            routingRule(
+              1,
+              RuleKind.domain,
+              'site.example',
+              outcome,
+              groupId: 2,
+            ),
+          ],
+        );
+
+    expect(allDirect(), isTrue);
+    expect(allDirect(groups: [provider(RuleOutcome.direct)]), isTrue);
+    expect(allDirect(groups: [provider(RuleOutcome.reject)]), isTrue);
+    expect(
+      allDirect(groups: [provider(RuleOutcome.proxy, enabled: false)]),
+      isTrue,
+    );
+    expect(allDirect(groups: [provider(RuleOutcome.proxy)]), isFalse);
+    expect(allDirect(groups: [provider(RuleOutcome.route)]), isFalse);
+    expect(allDirect(mode: CatchAll.proxyAll), isFalse);
+  });
+
+  test(
+    'a rule Advanced alone shows that goes through the VPN counts',
+    () async {
+      await rules.addRule(
+        groupId: mine,
+        kind: RuleKind.keyword,
+        value: 'video',
+        outcome: RuleOutcome.proxy,
+      );
+
+      expect((await read(mode: CatchAll.directAll)).allTrafficDirect, isFalse);
+    },
+  );
+
   test('Standard leaves a rule it cannot show as it was', () async {
     await rules.addRule(
       groupId: mine,

@@ -489,6 +489,7 @@
       "providerRules": "Правила провайдеров",
       "rulesLabel": "Правила",
       "noRules": "Нет правил",
+      "noRulesAllDirect": "Нет правил, весь трафик напрямую",
       "addRule": "Добавить правило",
       "invalid": {
         "geosite": "Категория не найдена в файле geosite",
