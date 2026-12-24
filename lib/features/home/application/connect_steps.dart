@@ -12,22 +12,62 @@ import 'live_node.dart';
 
 part 'connect_steps.g.dart';
 
-({ConnectStep step, int? providerId}) serverRecovery(
+({ConnectStep step, ({int serverId, int providerId})? subscription})
+serverRecovery(
   List<ServerGroup> groups, {
   required bool holdsTraffic,
+  int? refreshedServerId,
 }) {
   final servers = allServers(groups);
   if (servers.length > 1) {
-    return (step: ConnectStep.changeServer, providerId: null);
+    return (step: ConnectStep.changeServer, subscription: null);
   }
-  final providerId = servers.singleOrNull?.providerId;
-  if (providerId != null &&
-      !holdsTraffic &&
-      groupIn(groups, ProviderGroupKey(providerId))?.kind.hasSubscription ==
-          true) {
-    return (step: ConnectStep.updateSubscription, providerId: providerId);
+  if (servers.singleOrNull case final server?
+      when server.id != refreshedServerId &&
+          !holdsTraffic &&
+          groupIn(
+                groups,
+                ProviderGroupKey(server.providerId),
+              )?.kind.hasSubscription ==
+              true) {
+    return (
+      step: ConnectStep.updateSubscription,
+      subscription: (serverId: server.id, providerId: server.providerId),
+    );
   }
-  return (step: ConnectStep.addConfiguration, providerId: null);
+  return (step: ConnectStep.addConfiguration, subscription: null);
+}
+
+/// The subscription update offered for the current failed connection.
+@Riverpod(keepAlive: true)
+class ServerRecoveryUpdate extends _$ServerRecoveryUpdate {
+  Object? _attempt;
+
+  @override
+  ({int serverId, bool loading})? build() {
+    ref.listen(standingConnectFailureProvider, (_, _) {
+      _attempt = null;
+      state = null;
+    });
+    return null;
+  }
+
+  Future<void> refresh(
+    int serverId,
+    Future<void> Function(VoidCallback onUpdated) update,
+  ) async {
+    if (state?.loading ?? false) return;
+    final attempt = _attempt = Object();
+    state = (serverId: serverId, loading: true);
+    var updated = false;
+    try {
+      await update(() => updated = true);
+    } finally {
+      if (ref.mounted && identical(_attempt, attempt)) {
+        state = updated ? (serverId: serverId, loading: false) : null;
+      }
+    }
+  }
 }
 
 /// The steps from a failed connect that lead out of Home, where this device can
