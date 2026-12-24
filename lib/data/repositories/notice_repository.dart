@@ -444,10 +444,15 @@ class NoticeRepository {
 /// An error page is markup: its text without the tags, and without the
 /// scripts and styles whose content is not text at all, cut to what a refusal
 /// notice keeps.
-String refusalNoticeText(String html) => clampedForDisplay(
-  html.replaceAll(_scriptOrStyle, ' ').replaceAll(_tag, ' '),
-  maximum: Notices.refusedTextLimit,
-);
+String refusalNoticeText(String html) =>
+    refusalPlainText(html, maximum: Notices.refusedTextLimit);
+
+/// [html] without its markup, cut to [maximum] characters.
+String refusalPlainText(String html, {required int maximum}) =>
+    clampedForDisplay(
+      html.replaceAll(_scriptOrStyle, ' ').replaceAll(_tag, ' '),
+      maximum: maximum,
+    );
 
 final _scriptOrStyle = RegExp(
   r'<(script|style)\b[^>]*>.*?</\1\s*>',

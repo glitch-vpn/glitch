@@ -92,15 +92,25 @@ void main() {
       );
     });
 
-    test('a timeout, TLS, 404 and any other 4xx are not retried', () {
+    test('a connection that broke waits the default wait, and a timeout only '
+        'once', () {
+      for (final failure in TransportFailure.values) {
+        expect(
+          _delay(fetchFailureOf(TransportFailed(failure))),
+          firstFetchDefaultWait,
+          reason: failure.name,
+        );
+      }
       expect(
-        _delay(fetchFailureOf(const TransportFailed(TransportFailure.timeout))),
+        firstFetchRetryDelay(
+          fetchFailureOf(const TransportFailed(TransportFailure.timeout)),
+          retries: 1,
+        ),
         isNull,
       );
-      expect(
-        _delay(fetchFailureOf(const TransportFailed(TransportFailure.tls))),
-        isNull,
-      );
+    });
+
+    test('a 404 and any other 4xx are not retried', () {
       expect(_delay(_status(404)), isNull);
       expect(_delay(_status(403)), isNull);
       expect(_delay(_status(400)), isNull);

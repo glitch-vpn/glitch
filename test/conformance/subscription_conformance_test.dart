@@ -479,6 +479,8 @@ void main() {
     test('the fallback is fetched fresh, with no If-None-Match', () async {
       final fallback = await harness.extraServer();
       final id = await harness.create();
+      harness.server.script(ScriptedResponse.text(200, _one));
+      await harness.refresher().refresh(id);
       await harness.setColumns(
         id,
         SubscriptionsCompanion(
@@ -491,7 +493,7 @@ void main() {
       fallback.script(ScriptedResponse.text(200, _two));
       await harness.refresher().refresh(id);
 
-      expect(harness.server.requests.single.header('if-none-match'), '"v1"');
+      expect(harness.server.requests.last.header('if-none-match'), '"v1"');
       expect(fallback.requests.single.header('if-none-match'), isNull);
       expect(fallback.requests.single.header('if-modified-since'), isNull);
     });
@@ -540,6 +542,7 @@ void main() {
 
         bool due(Duration after) => refreshDue(
           rejected,
+          hasServers: rejected.lastSuccessAt != null,
           start.add(after),
           fallbackInterval: defaultRefreshInterval,
         );
@@ -557,6 +560,7 @@ void main() {
         expect(
           refreshDue(
             ended,
+            hasServers: ended.lastSuccessAt != null,
             start.add(const Duration(days: 40)),
             fallbackInterval: defaultRefreshInterval,
           ),
@@ -586,6 +590,7 @@ void main() {
           expect(
             refreshDue(
               row,
+              hasServers: row.lastSuccessAt != null,
               start.add(elapsed),
               fallbackInterval: defaultRefreshInterval,
             ),
@@ -595,6 +600,7 @@ void main() {
         expect(
           refreshDue(
             row,
+            hasServers: row.lastSuccessAt != null,
             start.add(const Duration(minutes: 59)),
             fallbackInterval: defaultRefreshInterval,
           ),
@@ -857,6 +863,8 @@ void main() {
 
     test('sends the conditional validators from the stored row', () async {
       final id = await harness.create();
+      harness.server.script(ScriptedResponse.text(200, _one));
+      await harness.refresher().refresh(id);
       await harness.setColumns(
         id,
         const SubscriptionsCompanion(
@@ -868,7 +876,7 @@ void main() {
       harness.server.script(ScriptedResponse.empty(304));
       await harness.refresher().refresh(id);
 
-      final request = harness.server.requests.single;
+      final request = harness.server.requests.last;
       expect(request.header('if-none-match'), 'W/"abc"');
       expect(
         request.header('if-modified-since'),

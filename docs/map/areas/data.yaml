@@ -188,7 +188,11 @@ areas:
   - id: data/refresh
     what: The refresh of every subscription, its scheduler, and the sweep of removals left pending
     paths:
+      - lib/data/net/no_servers.dart
+      - lib/data/net/retry_holds.dart
       - lib/data/net/device_network.dart
+      - test/data/net/no_servers_test.dart
+      - test/data/net/retry_holds_test.dart
       - test/data/net/device_network_test.dart
       - lib/data/net/subscription_refresher.dart
       - lib/data/net/subscription_move.dart
@@ -204,7 +208,7 @@ areas:
       - test/data/pending_removal_sweeper_test.dart
       - test/data/repositories/config_refresh_test.dart
     tests:
-      - flutter test test/data/net/device_network_test.dart test/data/net/subscription_refresher_test.dart test/data/net/subscription_move_test.dart test/data/net/refresh_scheduler_test.dart test/data/net/first_fetch_test.dart test/data/pending_removal_sweeper_test.dart test/data/repositories/config_refresh_test.dart
+      - flutter test test/data/net/no_servers_test.dart test/data/net/retry_holds_test.dart test/data/net/device_network_test.dart test/data/net/subscription_refresher_test.dart test/data/net/subscription_move_test.dart test/data/net/refresh_scheduler_test.dart test/data/net/first_fetch_test.dart test/data/pending_removal_sweeper_test.dart test/data/repositories/config_refresh_test.dart
     checks: [AF-06/details, AF-06/remove]
     checklists: [UC-06]
     risk: high

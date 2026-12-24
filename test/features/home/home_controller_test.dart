@@ -13,6 +13,7 @@ import 'package:glitch/app/windows_tray.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/ping_runs.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/check_addresses.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -5968,6 +5969,29 @@ void main() {
       },
     );
 
+    test('an answer with no servers is no added subscription', () async {
+      final other = overTransport(
+        FakeSubscriptionTransport([
+          fetchResponse(200, headers: const {'profile-title': 'Panel'}),
+        ]),
+      );
+
+      final result = valueOf(
+        await other
+            .read(homeControllerProvider.notifier)
+            .addSubscription('https://panel.example.com/sub'),
+      );
+
+      expect(
+        result,
+        isA<FirstFetchFailed>().having(
+          (failed) => failed.noServers.reason,
+          'reason',
+          NoServersReason.empty,
+        ),
+      );
+    });
+
     test('starts no ping when the first fetch fails', () async {
       final measuring = FakeVpnService();
       final other = overTransport(
@@ -6035,8 +6059,11 @@ void main() {
               )
               as FirstFetchFailed;
 
-      expect(result.failure.kind, FetchFailureKind.serverUnavailable);
-      expect(result.failure.status, 503);
+      expect(
+        result.noServers.failure!.kind,
+        FetchFailureKind.serverUnavailable,
+      );
+      expect(result.noServers.failure!.status, 503);
       expect(transport.calls, hasLength(1 + firstFetchRetries));
       final subscriptions =
           await other.read(subscriptionRepositoryProvider).watchAll().first;
@@ -6058,7 +6085,7 @@ void main() {
               )
               as FirstFetchFailed;
 
-      expect(result.failure.kind, FetchFailureKind.tooManyRequests);
+      expect(result.noServers.failure!.kind, FetchFailureKind.tooManyRequests);
       expect(transport.calls, hasLength(1));
       expect(firstFetchWaits, isEmpty);
     });
@@ -6075,7 +6102,7 @@ void main() {
               )
               as FirstFetchFailed;
 
-      expect(result.failure.kind, FetchFailureKind.notFound);
+      expect(result.noServers.failure!.kind, FetchFailureKind.notFound);
       expect(transport.calls, hasLength(1));
     });
   });

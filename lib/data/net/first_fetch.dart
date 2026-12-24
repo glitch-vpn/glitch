@@ -4,6 +4,7 @@
 
 import '../../core/result.dart';
 import '../repositories/repository_failure.dart';
+import 'no_servers.dart';
 import 'response_policy.dart';
 import 'subscription_refresher.dart';
 
@@ -12,7 +13,9 @@ typedef RefreshAttempt =
 
 /// A new subscription's first fetch: [attempt] again while the failure is one
 /// [firstFetchRetryDelay] calls worth waiting out, at most [firstFetchRetries]
-/// times, so a few seconds of a provider's trouble stay under the loader.
+/// times, so a few seconds of a provider's trouble, or of a weak network's,
+/// stay under the loader. With no network at all nothing is repeated: the
+/// next try comes with the network.
 /// [cancelled] ends the wait early when the caller left.
 Future<Result<RefreshOutcome, RepositoryFailure>> fetchFirstTime(
   RefreshAttempt attempt, {
@@ -24,9 +27,16 @@ Future<Result<RefreshOutcome, RepositoryFailure>> fetchFirstTime(
     if (result case Err()) return result;
     final outcome = (result as Ok<RefreshOutcome, RepositoryFailure>).value;
     final failure = outcome.failure;
-    if (failure == null) return result;
+    if (failure == null ||
+        outcome.noServers?.reason == NoServersReason.offline) {
+      return result;
+    }
 
-    final delay = firstFetchRetryDelay(failure, retryAfter: outcome.retryAfter);
+    final delay = firstFetchRetryDelay(
+      failure,
+      retryAfter: outcome.retryAfter,
+      retries: retry,
+    );
     if (delay == null) return result;
 
     await wait(delay);

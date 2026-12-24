@@ -14,6 +14,7 @@ import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/tv_screen.dart';
 import 'package:glitch/core/utils/picked_text_file.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/subscription_details.dart';
@@ -737,7 +738,13 @@ void main() {
           const Ok(
             FirstFetchFailed(
               7,
-              FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+              NoServers(
+                NoServersReason.providerDown,
+                failure: FetchFailure(
+                  FetchFailureKind.serverUnavailable,
+                  status: 503,
+                ),
+              ),
             ),
           ),
         );
@@ -800,9 +807,7 @@ void main() {
                   },
                 )
                 .toString();
-        final long = incomingImportFrom(
-          'glitch://import/${base64Text(blob)}',
-        );
+        final long = incomingImportFrom('glitch://import/${base64Text(blob)}');
         await pumpTvAdd(tester, incoming: long);
         await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
         expect(_focused(), _t.linkConfirm.section.server);

@@ -100,6 +100,7 @@ Future<void> runBackgroundRefresh(ProviderContainer container) async {
   await RefreshScheduler(
     subscriptions: subscriptions,
     refresher: refresher,
+    holds: container.read(retryHoldsProvider),
     nowUtc: () => DateTime.now().toUtc(),
   ).refreshDueNow();
   await runDailyUpdateCheck(container);

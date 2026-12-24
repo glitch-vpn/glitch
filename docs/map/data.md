@@ -635,15 +635,15 @@ break device counting when a provider moves domains.
 
 ### A subscription's first fetch, and how often one refreshes
 
-- The add stepper's first fetch (`fetchFirstTime`) dials again after a `5xx` or a `429`, at most twice,
+- The add stepper's first fetch (`fetchFirstTime`) dials again after a `5xx`, a `429`, a connection that broke
+  or an address that did not answer, at most twice (a timeout once, since each spends its own long budget),
   waiting the response's `Retry-After` when it is at most five seconds and two seconds when it names
-  none; a longer `Retry-After` is not waited out. A timeout, TLS, `404` and any other `4xx` are not
-  retried under the loader. What the last try came to is `FetchFailure` on `RefreshOutcome`.
+  none; a longer `Retry-After` is not waited out. A `404`, any other `4xx` and a device with no network are
+  said at once. What the last try came to is `FetchFailure` on `RefreshOutcome`.
 - A subscription's refresh interval is the user's (`subscriptions.refresh_interval_hours`,
   `RefreshInterval`; null is Auto), else the provider's `profile-update-interval`, else twelve hours.
-  Until its first success (`last_success_at` null) a subscription is due every hour whatever the
-  interval and whatever its last failure was, a `410` included (`refreshDue`); the user's choice, and
-  the stop of `ended`, apply from the first success on.
+  They apply to a subscription that holds servers; one that holds none has its own schedule, below. The stop of
+  `ended` applies from the first success on.
   `SubscriptionRepository.setRefreshInterval` is the one writer; a response never writes the column.
 - `401`, `403` and `404` leave the subscription `rejected`: its refresh slows to once a day
   (`rejectedRetryInterval`, or the subscription's own interval when that is longer) and never stops,
@@ -655,7 +655,61 @@ break device counting when a provider moves domains.
 - What a response with no server means — empty or unreadable, with a subscription header or without —
   is `responses.md`'s (`ResponseBody`, `_classify`). One mechanic is the app's: an answer no provider
   signed is a transient failure, so it tries the fallback, and a fallback that refuses never leaves
-  the subscription worse than the answer the primary gave.
+  the subscription worse than the answer the primary gave. A fallback that cannot be reached leaves the
+  primary's answer standing, and one that fails too does not lift the primary's `Retry-After`. A `410` beside a
+  fallback that cannot be reached is told but ends nothing: both are asked again at the ordinary time.
+
+### A subscription with no servers: why, and when it is tried again
+
+- Every try that brings no servers leaves one record of why, `NoServers` (`no_servers.dart`), whether or not
+  servers from before still stand; one that brings servers, or a `304` to one that
+  holds some, removes it. The refresher makes it, the
+  write of the try's outcome carries it, `SubscriptionWithProvider.noServers` shows it, beside `lastTryAt`, the
+  provider's support and account addresses and the traffic and expiry of the row. A screen reads it and works
+  nothing out of a status.
+- A reason is what the answer, or its absence, stated. `offline` is the system's word (`DeviceNetwork`: Android's
+  active network, Windows' connectivity hint), and where the system cannot say, the address is
+  `unreachable`. The order of precedence is `noServersIn`'s, which follows K3's: a `5xx`, a `408` or a
+  `429` goes before the header of a device limit.
+- The device limit is a header. Remnawave (an empty `200`) and 3x-ui (a `404`) send `x-hwid-max-devices-reached:
+  true` with that refusal alone. `x-hwid-limit: true` counts only without `x-hwid-not-supported`, since
+  Remnawave sends the two together when the request named no device, and 3x-ui sends it with a full list whose
+  last slot is taken, so it is read only where no servers came. PasarGuard sends no header: a `403` whose JSON
+  `detail` says it, which is `refused` with the provider's words. (Read in the panels' sources, 2026-12-24.)
+- Remnawave by default, and 3x-ui by a setting, put their words where servers belong, each link named by a line of
+  text («Subscription expired»). Two links count and no other: `vless://` with a user of all zeros at `0.0.0.0:1`, and
+  `socks://` (Clash `socks5`) at `192.0.2.1:1`. A list of nothing else, once the unsigned `http(s)://` lines are out
+  of it, holds no server (`SubscriptionBody.placeholders`). It empties the saved list only when the answer is signed
+  or the subscription's address is `https`; otherwise anybody on the way could have written it, and the list stands.
+  The names are the provider's words, after its `announce` and before the text of its refusal, which a `402` has too. A page of markup is the web server's
+  and is never shown as the provider's.
+- A subscription that had servers keeps what the contract says: a provider's own empty list clears them, but for one
+  the session runs on; an unreadable list, a refusal and a failed fetch leave them standing. Any line that is no
+  readable server makes a list unreadable, a broken link of a known kind (`vless://example.com`) as much as a kind the
+  app does not know: only a body with nothing in it, or with nothing but links to nowhere, is an empty one.
+- The record lives with the process and not in the store: the reason of a try made before a restart says nothing
+  of the network the app wakes up on, and `RefreshScheduler.start` tries again at once. Until that try answers,
+  `noServers` is null and `fetchingSubscriptionsProvider` holds the id. Under a `Retry-After` that still stands
+  nothing is asked, and the reason is made from the status it came with.
+- A subscription with no servers is asked with no validators, and the validators of an answer with none are not
+  stored: a `304` would say that a list stands where there is none. One that comes all the same reads as `empty`.
+- While the scheduler runs, such a subscription is tried when a network arrives, when the app returns to the
+  screen (at most once a minute, but at once where the last try had no network and there is one now), and by the
+  schedule 1, 5, 15, 30 and 60 minutes after the last try, then
+  hourly (`noServersRetryLadder`, a timer to the nearest `nextTryAt`, since the tick is coarser). A press, an arrival
+  and a return start the waits over. `Retry-After` holds all of them back but the press (`RetryHolds`, by provider id
+  in `retry_after.json` of the support folder, so a restart and a run without the interface keep to it); the next
+  answer replaces it, a try that reached nobody does not. With no network no
+  hour is named, and after a `410` that ended a subscription that had worked only a press, an arrival or a return
+  tries it. A run without the interface, which knows no reason, tries it hourly.
+- A network arrives when the device had none; a change from one to another is no arrival, and on Windows a level
+  short of the internet counts as none. Arrivals bring one round of tries, of all such subscriptions together, in
+  ten seconds (`arrivalRetryInterval`); one that comes sooner is answered when they have passed. A try that was open
+  when the network arrived is waited for, and made again only if it reached nobody.
+- `RefreshScheduler._tryIfDue` alone decides whether a try of the app's own is made, and judges the row as it stands
+  when its turn comes. The timer is set again after every fetch and every sweep, and both before and after the tries
+  of a wake, since one of them can hang past another's hour.
+- Whoever asks for a provider whose fetch is open gets the answer of that fetch.
 
 ### Failures
 
@@ -1127,7 +1181,8 @@ Areas: `docs/map/areas/data.yaml`.
   `parse_failure.dart`.
 - `lib/data/net/device_link/` — the device link (see *The device link*).
 - `lib/data/net/` — `subscription_client.dart`, `response_policy.dart`, `address_policy.dart`
-  (`redirectTarget`, the local-address rule), `update_route.dart`, `update_routes.dart`, `download_routes.dart`, `server_relay_routes.dart`, `routed_http_client.dart`, `socks5_connector.dart`, `background_download_gate.dart`, `subscription_refresher.dart`, `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
+  (`redirectTarget`, the local-address rule), `update_route.dart`, `update_routes.dart`, `download_routes.dart`, `server_relay_routes.dart`, `routed_http_client.dart`, `socks5_connector.dart`, `background_download_gate.dart`, `device_network.dart`, `subscription_refresher.dart`, `no_servers.dart`, `retry_holds.dart`, `first_fetch.dart`,
+  `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
   geo fetches of a group.
 - `lib/data/repositories/` — `config_repository.dart`, `subscription_repository.dart`,
   `rule_repository.dart`, `geo_repository.dart`, `settings_repository.dart`, `hotspot_repository.dart`, `active_connection.dart`,

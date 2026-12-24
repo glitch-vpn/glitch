@@ -28,30 +28,38 @@ import '../sources/rule_content.dart';
 import '../sources/subscription_body.dart';
 import '../sources/subscription_metadata.dart';
 import 'address_policy.dart';
+import 'no_servers.dart';
 import 'response_policy.dart';
+import 'retry_holds.dart';
 import 'subscription_client.dart';
 import 'subscription_move.dart';
 import 'update_routes.dart' show ProviderOwner;
 
 /// The success payload of a refresh. [move] is set when the response asked to
-/// relocate; [retryAfter] carries a transient response's `Retry-After` so the
-/// scheduler can hold this provider back until it elapses. [failure] is set
+/// relocate; [retryAfter] carries a transient response's `Retry-After`, and
+/// [held] is what still holds the provider's next try back after this one. [failure] is set
 /// when the fetch did not land: what the response, or its absence, came to.
-/// [refused] is each entry of the response that did not parse, with its reason,
+/// [noServers] is set when the answer, or its absence, brought no servers,
+/// whether or not the ones from before still stand: why, as kept with the
+/// subscription. [refused] is each entry of the response that did not parse, with its reason,
 /// and [routingRefused] is why the response's routing profile, or an app in
 /// its list, was not applied.
 class RefreshOutcome {
   const RefreshOutcome({
     this.move,
     this.retryAfter,
+    this.held,
     this.failure,
+    this.noServers,
     this.refused = const [],
     this.routingRefused,
   });
 
   final PendingMove? move;
   final Duration? retryAfter;
+  final RetryHold? held;
   final FetchFailure? failure;
+  final NoServers? noServers;
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? routingRefused;
 }
@@ -75,7 +83,9 @@ class SubscriptionRefresher {
     GeoGroupFetcher? geoFetcher,
     MoveOffers? moveOffers,
     bool recordsNoAnswer = true,
-  }) : _recordsNoAnswer = recordsNoAnswer,
+    Future<bool> Function() isOffline = _neverOffline,
+  }) : _isOffline = isOffline,
+       _recordsNoAnswer = recordsNoAnswer,
        _geoFetcher = geoFetcher,
        _moveOffers = moveOffers,
        _transport = transport,
@@ -103,6 +113,9 @@ class SubscriptionRefresher {
   /// Where a response's `new-url` or `new-domain` is offered to the user.
   final MoveOffers? _moveOffers;
 
+  /// Whether the system says that the device has no network at all.
+  final Future<bool> Function() _isOffline;
+
   /// [Ok] carries a [RefreshOutcome] — a [PendingMove] when the response asked
   /// to relocate, and a `Retry-After` when a transient response named one. A
   /// store that refuses a write comes back as an [Err] the caller can log or
@@ -110,15 +123,24 @@ class SubscriptionRefresher {
   ///
   /// [background] marks a refresh the schedule started rather than the user: the
   /// geo files it brings along wait for the network the user allows for those.
+  /// [scheduledTries] is how many tries in a row the schedule will have made
+  /// with this one, which sets when a subscription with no servers is next tried.
+  /// [held] is the `Retry-After` still standing from an earlier answer: an answer
+  /// replaces it, and a try that got none leaves it.
   Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
     int providerId, {
     bool background = false,
+    int scheduledTries = 0,
+    RetryHold? held,
   }) async {
     try {
       final row = await _subscriptions.read(providerId);
       if (row == null) return Err(ProviderMissing(providerId));
 
       final url = await _subscriptions.subscriptionUrl(providerId);
+      final empty = (await _subscriptions.withoutServers()).any(
+        (subscription) => subscription.providerId == providerId,
+      );
       final hwid = await _hwid();
       await _active.restored;
 
@@ -127,11 +149,13 @@ class SubscriptionRefresher {
       var response = await _transport.get(
         origin,
         owner: owner,
-        etag: row.etag,
-        lastModified: row.lastModified,
+        // A `304` says that the list stands, which is no answer to a
+        // subscription that holds none.
+        etag: empty ? null : row.etag,
+        lastModified: empty ? null : row.lastModified,
         hwid: hwid,
       );
-      var read = await _interpret(response);
+      var read = await _interpret(response, origin);
 
       final fallbackUrl = row.fallbackUrl;
       if (fallbackUrl != null &&
@@ -144,17 +168,18 @@ class SubscriptionRefresher {
           owner: owner,
           hwid: hwid,
         );
-        final fallbackRead = await _interpret(fallbackResponse);
-        // A fallback's `401`, `403` or `404` must not leave the subscription
-        // worse than an answer the primary did give: a stub page followed by a
-        // `404` stays transient. A `410` is the provider saying it is over.
-        final primaryAnswered =
-            read.outcome is Transient && response.status is StatusCode;
-        final fallbackOutcome = fallbackRead.outcome;
-        if (primaryAnswered &&
-            fallbackOutcome is Rejected &&
-            !fallbackOutcome.stopsImmediately) {
+        final fallbackRead = await _interpret(fallbackResponse, origin);
+        if (_primaryStands(
+          response,
+          read.outcome,
+          fallbackResponse,
+          fallbackRead.outcome,
+        )) {
           origin = Uri.parse(url);
+          // Nothing is over while the provider's second address is unheard.
+          if (read.outcome case Rejected(stopsImmediately: true)) {
+            read = read.passing;
+          }
         } else {
           response = fallbackResponse;
           read = fallbackRead;
@@ -170,7 +195,26 @@ class SubscriptionRefresher {
         everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
         anyHopHttps: response.anyHopHttps,
       );
-      final applied = await _apply(providerId, row, response, read, source);
+      final now = _nowUtc();
+      final heldNext = _holdAfter(response, read.outcome, held, now);
+      final applied = await _apply(
+        providerId,
+        row,
+        response,
+        read,
+        source,
+        now,
+        heldNext,
+        await _noServersFor(
+          row,
+          response,
+          read,
+          now,
+          empty: empty,
+          scheduledTries: scheduledTries,
+          heldUntil: heldNext?.until,
+        ),
+      );
       // Whatever the response, the group's files are revalidated on this
       // refresh's cadence, off the refresh; a group switched off fetches nothing.
       _geoFetcher?.scheduleProvider(
@@ -182,6 +226,88 @@ class SubscriptionRefresher {
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
+  }
+
+  /// Whether the answer of a primary that failed counts rather than the one of
+  /// a [fallback] that failed as well. An answer goes before none, and one that
+  /// asked to wait before another failure. A fallback's `401`, `403` or `404`
+  /// must not leave the subscription worse than the primary did: a stub page
+  /// followed by a `404` stays transient. A `410` is the provider saying it is
+  /// over.
+  static bool _primaryStands(
+    FetchResponse primary,
+    FetchOutcome primaryOutcome,
+    FetchResponse fallback,
+    FetchOutcome fallbackOutcome,
+  ) =>
+      primary.status is StatusCode &&
+      switch (fallbackOutcome) {
+        Transient() =>
+          fallback.status is TransportFailed ||
+              (primaryOutcome is Transient &&
+                  primaryOutcome.retryAfter != null),
+        Rejected(:final stopsImmediately) =>
+          !stopsImmediately && primaryOutcome is Transient,
+        ApplyBody() || ClearServers() || NotModified() => false,
+      };
+
+  static RetryHold? _holdAfter(
+    FetchResponse response,
+    FetchOutcome outcome,
+    RetryHold? held,
+    DateTime now,
+  ) => switch ((response.status, outcome)) {
+    (TransportFailed(), _) => held,
+    (StatusCode(:final value), Transient(:final retryAfter?)) => (
+      until: now.add(retryAfter),
+      status: value,
+    ),
+    _ => null,
+  };
+
+  /// Why the answer brought no servers, or null when it brought some or said
+  /// that the ones held still stand.
+  Future<NoServers?> _noServersFor(
+    Subscription row,
+    FetchResponse response,
+    _Read read,
+    DateTime now, {
+    required bool empty,
+    required int scheduledTries,
+    required DateTime? heldUntil,
+  }) async {
+    final outcome = read.outcome;
+    if ((outcome is NotModified && !empty) ||
+        (outcome is ApplyBody && read.parsed!.servers.isNotEmpty)) {
+      return null;
+    }
+    final offline = response.status is TransportFailed && await _isOffline();
+    final why = noServersIn(
+      status: response.status,
+      offline: offline,
+      headers: response.headers,
+      metadata: read.metadata,
+      now: now,
+      body: read.parsed,
+      storedExpiry: row.expiresAt,
+      refusalText: read.refusalText,
+    );
+    final keepsServers = !empty && outcome is! ClearServers;
+    final stoppedForGood =
+        row.lastSuccessAt != null &&
+        outcome is Rejected &&
+        outcome.stopsImmediately;
+    return why.scheduled(
+      tries: scheduledTries,
+      nextTryAt:
+          offline || keepsServers || stoppedForGood
+              ? null
+              : nextNoServersTry(
+                now,
+                scheduledTries: scheduledTries,
+                heldUntil: heldUntil,
+              ),
+    );
   }
 
   /// A response that carries no move withdraws one still waiting; a `304` reads
@@ -203,16 +329,18 @@ class SubscriptionRefresher {
     FetchResponse response,
     _Read read,
     NamingSource source,
+    DateTime now,
+    RetryHold? held,
+    NoServers? noServers,
   ) async {
-    final now = _nowUtc();
     final outcome = read.outcome;
     final parsed = read.parsed;
     final metadata = read.metadata;
 
     switch (outcome) {
       case ApplyBody(:final paymentRequired):
-        // The only body that parses to no servers and still applies is one whose
-        // links are all unsupported; the contract keeps the previous list there.
+        // The only body that parses to no servers and still applies is one the
+        // app cannot read; the contract keeps the previous list there.
         if (parsed!.servers.isNotEmpty) {
           final written = await _configs.refreshServers(
             providerId,
@@ -230,9 +358,11 @@ class SubscriptionRefresher {
             metadata,
             source,
             paymentRequired: paymentRequired,
+            noServers: noServers,
           ),
           (routingRefused) => RefreshOutcome(
             move: _offerMove(providerId, row, metadata, source),
+            noServers: noServers,
             refused: parsed.failures,
             routingRefused: routingRefused,
           ),
@@ -254,9 +384,11 @@ class SubscriptionRefresher {
             metadata,
             source,
             paymentRequired: paymentRequired,
+            noServers: noServers,
           ),
           (routingRefused) => RefreshOutcome(
             move: _offerMove(providerId, row, metadata, source),
+            noServers: noServers,
             refused: parsed?.failures ?? const [],
             routingRefused: routingRefused,
           ),
@@ -273,8 +405,15 @@ class SubscriptionRefresher {
                 : await _applyProfileAt(providerId, kept, source);
 
         return _then(
-          await _subscriptions.touchFetched(providerId, now),
-          (_) => RefreshOutcome(routingRefused: attached?.refusal),
+          await _subscriptions.touchFetched(
+            providerId,
+            now,
+            noServers: noServers,
+          ),
+          (_) => RefreshOutcome(
+            noServers: noServers,
+            routingRefused: attached?.refusal,
+          ),
         );
 
       case Transient(:final retryAfter):
@@ -282,7 +421,9 @@ class SubscriptionRefresher {
           return Ok(
             RefreshOutcome(
               retryAfter: retryAfter,
+              held: held,
               failure: fetchFailureOf(response.status),
+              noServers: noServers,
             ),
           );
         }
@@ -292,11 +433,16 @@ class SubscriptionRefresher {
             at: now,
             state: SubscriptionState.transient,
             statusCode: _statusOf(response),
-            responseText: await _responseText(response),
+            responseText: read.refusalPage,
+            supportUrl: metadata.supportUrl,
+            webPageUrl: metadata.webPageUrl,
+            noServers: noServers,
           ),
           (_) => RefreshOutcome(
             retryAfter: retryAfter,
+            held: held,
             failure: fetchFailureOf(response.status),
+            noServers: noServers,
             refused: read.parsed?.failures ?? const [],
           ),
         );
@@ -311,9 +457,15 @@ class SubscriptionRefresher {
                     ? SubscriptionState.ended
                     : SubscriptionState.rejected,
             statusCode: _statusOf(response),
-            responseText: await _responseText(response),
+            responseText: read.refusalPage,
+            supportUrl: metadata.supportUrl,
+            webPageUrl: metadata.webPageUrl,
+            noServers: noServers,
           ),
-          (_) => RefreshOutcome(failure: fetchFailureOf(response.status)),
+          (_) => RefreshOutcome(
+            failure: fetchFailureOf(response.status),
+            noServers: noServers,
+          ),
         );
     }
   }
@@ -331,6 +483,7 @@ class SubscriptionRefresher {
     SubscriptionMetadata metadata,
     NamingSource source, {
     required bool paymentRequired,
+    required NoServers? noServers,
   }) async {
     final applied = await _applyRoutingCarrier(providerId, metadata, source);
     final appList = await _applyAppList(providerId, metadata);
@@ -338,11 +491,15 @@ class SubscriptionRefresher {
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
 
+    // Validators of an answer with no servers would bring a `304`, which says
+    // nothing of why there were none.
+    final empty = noServers != null;
     final written = await _subscriptions.applySuccess(
       providerId,
       at: now,
-      etag: setAside ? row.etag : response.etag,
-      lastModified: setAside ? row.lastModified : response.lastModified,
+      etag: setAside ? row.etag : (empty ? null : response.etag),
+      lastModified:
+          setAside ? row.lastModified : (empty ? null : response.lastModified),
       title: metadata.title,
       supportUrl: metadata.supportUrl,
       webPageUrl: metadata.webPageUrl,
@@ -361,6 +518,7 @@ class SubscriptionRefresher {
       hideTraffic: hidden,
       announce: metadata.announce,
       paymentRequired: paymentRequired,
+      noServers: noServers,
     );
     return switch (written) {
       Ok() => Ok(applied.refusal ?? appList.refusal),
@@ -615,16 +773,16 @@ class SubscriptionRefresher {
   /// walk it line by line, and the scheduler sweeps at launch and on every
   /// resume — so parsing here would stall the interface with no user action
   /// behind it.
-  Future<_Read> _interpret(FetchResponse response) async {
+  Future<_Read> _interpret(FetchResponse response, Uri origin) async {
     final header = parseMetadataHeaders(response.headers);
     final status = response.status;
     if (status is StatusCode && (status.value == 200 || status.value == 402)) {
-      final parsed = await parseBytesOnWorker(
+      final answer = await parseBytesOnWorker(
         response.body,
-        _bodyReaderFor(response.headers),
+        _bodyReaderFor(response.headers, paymentRequired: status.value == 402),
         allowMalformed: true,
       );
-      if (parsed == null) {
+      if (answer == null) {
         // Whatever the worker could not finish — a body the parsers choke on, an
         // isolate that would not spawn — reads as a response that did not
         // arrive. Letting it throw would leave this refresh's only handler, for
@@ -636,22 +794,30 @@ class SubscriptionRefresher {
             retryAfter: response.retryAfter,
           ),
           parsed: null,
+          refusalText: null,
+          refusalPage: null,
           metadata: mergeMetadata(header, SubscriptionMetadata.empty),
         );
       }
+      final parsed = answer.body;
       return (
         outcome: outcomeFor(
           status: status,
           body: _classify(
             parsed,
             signed: _signed(response.headers, parsed.metadata),
+            // No hop of an `https` address goes over anything else.
+            secure: origin.isScheme('https'),
           ),
           retryAfter: response.retryAfter,
         ),
         parsed: parsed,
+        refusalText: answer.words,
+        refusalPage: null,
         metadata: mergeMetadata(header, parsed.metadata),
       );
     }
+    final refusal = await _refusal(response);
     return (
       outcome: outcomeFor(
         status: status,
@@ -662,34 +828,48 @@ class SubscriptionRefresher {
         retryAfter: response.retryAfter,
       ),
       parsed: null,
+      refusalText: refusal?.words,
+      refusalPage: refusal?.page,
       metadata: mergeMetadata(header, SubscriptionMetadata.empty),
     );
   }
 
-  Future<String?> _responseText(FetchResponse response) {
+  /// The provider's own words in a refusal, and its whole text for the notice of
+  /// a definitive one.
+  Future<({String? words, String page})?> _refusal(
+    FetchResponse response,
+  ) async {
     final status = _statusOf(response);
-    if (status == null ||
-        !SubscriptionRepository.isDefinitiveRefusal(status) ||
-        response.body.isEmpty) {
-      return Future<String?>.value(null);
-    }
+    if (status == null || status < 400 || response.body.isEmpty) return null;
     return parseBytesOnWorker(
       response.body,
-      refusalNoticeText,
+      (text) => (words: refusalWords(text), page: refusalNoticeText(text)),
       allowMalformed: true,
     );
   }
 }
 
+Future<bool> _neverOffline() async => false;
+
 /// Reads a body that came with [headers]. Top-level, so the function sent to the
-/// worker holds the headers alone and not the refresher.
-SubscriptionBody Function(String) _bodyReaderFor(Map<String, String> headers) =>
-    (text) {
-      final body = parseSubscriptionBody(text);
-      return _signed(headers, body.metadata)
-          ? body
-          : withoutSignedOnlyServers(body);
-    };
+/// worker holds the headers alone and not the refresher. `words` is what a
+/// [paymentRequired] answer says in place of a list.
+({SubscriptionBody body, String? words}) Function(String) _bodyReaderFor(
+  Map<String, String> headers, {
+  required bool paymentRequired,
+}) => (text) {
+  final read = parseSubscriptionBody(text);
+  final body =
+      _signed(headers, read.metadata) ? read : withoutSignedOnlyServers(read);
+  // A list's own lines are links that carry keys, and never words.
+  final isText =
+      paymentRequired &&
+      body.servers.isEmpty &&
+      body.placeholders.isEmpty &&
+      body.metadata == SubscriptionMetadata.empty &&
+      unreadServerKinds(body).isEmpty;
+  return (body: body, words: isText ? refusalWords(text) : null);
+};
 
 /// Whether a provider vouches for the answer: a subscription header, or a
 /// metadata line in the body. `Content-Disposition` is generic HTTP, so it may
@@ -707,10 +887,21 @@ bool _signed(Map<String, String> headers, SubscriptionMetadata fromBody) {
 /// A body with no server and nothing from a provider — empty, or lines nothing
 /// here can read, like a captive portal's page — is no provider's answer
 /// ([ResponseBody.unsignedEmpty], [ResponseBody.unsignedUnreadable]). With
-/// anything [signed], lines with no scheme or only an unsupported one leave the
-/// list standing, and malformed links clear it.
-ResponseBody _classify(SubscriptionBody parsed, {required bool signed}) {
+/// anything [signed], lines that are no readable server leave the list standing,
+/// whatever is wrong with them: only a body without any is a list with none.
+/// Links to nowhere are the panel's word that there are no servers when the
+/// answer is [signed] or came over a [secure] connection; anybody on the way
+/// could have written others.
+ResponseBody _classify(
+  SubscriptionBody parsed, {
+  required bool signed,
+  required bool secure,
+}) {
   if (parsed.servers.isNotEmpty) return ResponseBody.servers;
+  if (parsed.placeholders.isNotEmpty) {
+    if (!signed && !secure) return ResponseBody.unsignedUnreadable;
+    if (parsed.failures.isEmpty) return ResponseBody.metadataOnly;
+  }
   if (parsed.failures.isEmpty) {
     return signed ? ResponseBody.metadataOnly : ResponseBody.unsignedEmpty;
   }
@@ -724,9 +915,7 @@ ResponseBody _classify(SubscriptionBody parsed, {required bool signed}) {
   );
   if (!signed && !namesUnsupportedLink) return ResponseBody.unsignedUnreadable;
 
-  return parsed.failures.every((failure) => failure is UnsupportedScheme)
-      ? ResponseBody.unsupportedOnly
-      : ResponseBody.empty;
+  return ResponseBody.unreadable;
 }
 
 PendingMove? _moveFrom(SubscriptionMetadata metadata) =>
@@ -746,8 +935,23 @@ typedef _Read =
     ({
       FetchOutcome outcome,
       SubscriptionBody? parsed,
+
+      /// The provider's own words, and the whole text a refusal's notice keeps.
+      String? refusalText,
+      String? refusalPage,
       SubscriptionMetadata metadata,
     });
+
+extension on _Read {
+  /// The same answer, taken for one that a later try may not repeat.
+  _Read get passing => (
+    outcome: const Transient(),
+    parsed: parsed,
+    refusalText: refusalText,
+    refusalPage: refusalPage,
+    metadata: metadata,
+  );
+}
 
 class _AppliedCarrier {
   const _AppliedCarrier({

@@ -11,6 +11,7 @@ import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -294,7 +295,13 @@ void main() {
       const Ok(
         FirstFetchFailed(
           7,
-          FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+          NoServers(
+            NoServersReason.providerDown,
+            failure: FetchFailure(
+              FetchFailureKind.serverUnavailable,
+              status: 503,
+            ),
+          ),
         ),
       ),
     );

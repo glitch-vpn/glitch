@@ -20,6 +20,7 @@ import '../../../data/db/tables.dart';
 import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
 import '../../../data/net/first_fetch.dart';
+import '../../../data/net/no_servers.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
@@ -106,8 +107,8 @@ class AddConfigOutcome {
       added == 0 && duplicates == 0 && rejected.isEmpty && unstored.isEmpty;
 }
 
-/// What a new subscription holds once its first fetch has landed, read off the
-/// stored row: the group's name, how many servers arrived, and the facts the
+/// What a subscription holds once the fetch that added it brought servers, read
+/// off the stored row: the group's name, how many servers arrived, and the facts the
 /// provider reported. A fact the provider did not report is null.
 class AddedSubscription {
   const AddedSubscription({
@@ -141,12 +142,12 @@ final class FirstFetchLanded extends FirstFetch {
   final AddedSubscription added;
 }
 
-/// The group exists, empty; [failure] is what the last try came to.
+/// The group exists and holds no servers; [noServers] says why.
 final class FirstFetchFailed extends FirstFetch {
-  const FirstFetchFailed(this.providerId, this.failure);
+  const FirstFetchFailed(this.providerId, this.noServers);
 
   final int providerId;
-  final FetchFailure failure;
+  final NoServers noServers;
 }
 
 /// What a manual subscription refresh refused: each server entry that did not
@@ -721,9 +722,9 @@ class HomeController extends _$HomeController {
 
   /// Creates the provider group under the address' host and waits for its first
   /// fetch, retried for a few seconds while the failure is transient, so the
-  /// stepper can show the servers that arrived. A fetch that did not land
+  /// stepper can show the servers that arrived. A fetch that brought no servers
   /// leaves the group, empty, and answers [FirstFetchFailed]; the scheduler
-  /// retries it every hour until the user deletes it.
+  /// tries it again until the user deletes it.
   ///
   /// [onCreated] hears the group's id as soon as it exists, and [cancelled]
   /// ends the retries when the caller no longer wants the fetch.
@@ -741,50 +742,52 @@ class HomeController extends _$HomeController {
         return Err(failure);
       case Ok(:final value):
         onCreated?.call(value.providerId);
-        return Ok(
-          await _fetchNewSubscription(
-            value.providerId,
-            cancelled: cancelled ?? () => false,
-          ),
+        return _fetchAdded(
+          value.providerId,
+          cancelled: cancelled ?? () => false,
         );
     }
   }
 
-  Future<FirstFetch> _fetchNewSubscription(
+  Future<Result<FirstFetch, RepositoryFailure>> _fetchAdded(
     int providerId, {
     required bool Function() cancelled,
   }) async {
-    final refresher = ref.read(subscriptionRefresherProvider);
+    final scheduler = ref.read(refreshSchedulerProvider);
     final refreshed = await fetchFirstTime(
-      () => refresher.refresh(providerId),
+      () => scheduler.refreshNow(providerId),
       wait: ref.read(firstFetchWaitProvider),
       cancelled: () => !ref.mounted || cancelled(),
     );
-
-    final failure = switch (refreshed) {
-      Ok(:final value) => value.failure,
-      Err() => const FetchFailure(FetchFailureKind.other),
-    };
-    // The caller can leave while the fetch is open, so a gap here can land
-    // after the container went away.
-    if (failure != null || !ref.mounted) {
-      return FirstFetchFailed(
-        providerId,
-        failure ?? const FetchFailure(FetchFailureKind.other),
-      );
+    final NoServers? noServers;
+    switch (refreshed) {
+      case Ok(:final value):
+        noServers = value.noServers;
+      // The user stopped the add and its group is gone.
+      case Err(failure: ProviderMissing()):
+        noServers = null;
+      case Err(:final failure):
+        return Err(failure);
     }
 
-    final added = await _addedSubscription(providerId);
-    return added == null
-        ? FirstFetchFailed(
-          providerId,
-          const FetchFailure(FetchFailureKind.other),
-        )
-        : _landed(added);
+    // The caller can leave while the fetch is open, so a gap here can land
+    // after the container went away.
+    final added = ref.mounted ? await _addedSubscription(providerId) : null;
+    if (added != null && added.serverCount > 0) return Ok(_landed(added));
+    return Ok(
+      FirstFetchFailed(
+        providerId,
+        noServers ??
+            const NoServers(
+              NoServersReason.unreachable,
+              failure: FetchFailure(FetchFailureKind.other),
+            ),
+      ),
+    );
   }
 
   FirstFetchLanded _landed(AddedSubscription added) {
-    if (added.serverCount > 0) unawaited(_measureAfterAdd(added.providerId));
+    unawaited(_measureAfterAdd(added.providerId));
     return FirstFetchLanded(added);
   }
 
@@ -812,7 +815,8 @@ class HomeController extends _$HomeController {
     return AddedSubscription(
       providerId: providerId,
       name: subscription.providerName,
-      serverCount: group.servers.length,
+      serverCount:
+          group.servers.where((server) => !server.pendingRemoval).length,
       trafficTotal: subscription.hideTraffic ? null : subscription.trafficTotal,
       refillAt: subscription.refillAt,
       expiresAt: subscription.expiresAt,

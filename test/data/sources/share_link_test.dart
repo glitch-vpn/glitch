@@ -406,6 +406,7 @@ proxies:
         failures: read.failures,
         metadata: read.metadata,
         signedOnly: signedOnly,
+        placeholders: const [],
       ));
 
       expect(body.servers, isEmpty);

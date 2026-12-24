@@ -11,6 +11,7 @@ import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/l10n/provider_name.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -180,7 +181,15 @@ Future<void> _openImportLink(
 Future<void> _failFetch(WidgetTester tester, _Tv tv) async {
   tv.groups.add([_subscription(empty: true)]);
   RecordingAddController.firstFetch.complete(
-    const Ok(FirstFetchFailed(7, FetchFailure(FetchFailureKind.timeout))),
+    const Ok(
+      FirstFetchFailed(
+        7,
+        NoServers(
+          NoServersReason.unreachable,
+          failure: FetchFailure(FetchFailureKind.timeout),
+        ),
+      ),
+    ),
   );
   await settleTv(tester);
 }

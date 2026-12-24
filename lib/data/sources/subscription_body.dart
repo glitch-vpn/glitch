@@ -17,6 +17,7 @@ typedef SubscriptionBody =
       List<ParseFailure> failures,
       SubscriptionMetadata metadata,
       List<ParsedServer> signedOnly,
+      List<String> placeholders,
     });
 
 /// [body] as a provider that did not vouch for it reads: the `http(s)://`
@@ -25,7 +26,7 @@ typedef SubscriptionBody =
 SubscriptionBody withoutSignedOnlyServers(SubscriptionBody body) {
   if (body.signedOnly.isEmpty) return body;
   final signedOnly = Set<ParsedServer>.identity()..addAll(body.signedOnly);
-  return (
+  return _withoutPlaceholders((
     servers: [
       for (final server in body.servers)
         if (!signedOnly.contains(server)) server,
@@ -36,13 +37,47 @@ SubscriptionBody withoutSignedOnlyServers(SubscriptionBody body) {
     ],
     metadata: body.metadata,
     signedOnly: const [],
-  );
+    placeholders: body.placeholders,
+  ));
 }
 
 /// Reads a subscription response body in whichever of the four documented
 /// shapes it arrived in. Metadata comes back even when nothing parsed, so a
 /// body that carries only `#` lines still names and dates the subscription.
-SubscriptionBody parseSubscriptionBody(String raw) {
+SubscriptionBody parseSubscriptionBody(String raw) =>
+    _withoutPlaceholders(_readBody(raw));
+
+/// A panel that gives no servers may put its words in their place: a list of
+/// links to nowhere, each named by a line of the text. A list of nothing else
+/// holds no server, and the names go to `placeholders`. Beside a real server
+/// such a line stays, as the provider's own row of facts.
+SubscriptionBody _withoutPlaceholders(SubscriptionBody body) {
+  if (body.servers.isEmpty || !body.servers.every(_isPlaceholder)) return body;
+  return (
+    servers: const [],
+    failures: body.failures,
+    metadata: body.metadata,
+    signedOnly: const [],
+    placeholders: [for (final server in body.servers) server.name],
+  );
+}
+
+/// The two links to nowhere the panels write, and no other: Remnawave's
+/// `vless://` at `0.0.0.0:1` with a user of all zeros, and 3x-ui's `socks://` at
+/// `192.0.2.1:1`.
+bool _isPlaceholder(ParsedServer server) =>
+    server.port == 1 &&
+    switch (server.protocol) {
+      ServerProtocol.vless =>
+        server.host == '0.0.0.0' &&
+            server.rawLink.startsWith(
+              'vless://00000000-0000-0000-0000-000000000000@',
+            ),
+      ServerProtocol.socks => server.host == '192.0.2.1',
+      _ => false,
+    };
+
+SubscriptionBody _readBody(String raw) {
   final body = _decodedWholeBody(raw) ?? raw;
 
   if (body.contains('[Interface]')) {
@@ -52,6 +87,17 @@ SubscriptionBody parseSubscriptionBody(String raw) {
       failures: blob.failures,
       metadata: SubscriptionMetadata.empty,
       signedOnly: const [],
+      placeholders: const [],
+    );
+  }
+
+  if (_isEngineConfig(body)) {
+    return (
+      servers: const [],
+      failures: const [UnsupportedScheme('<JSON config>', 'json')],
+      metadata: SubscriptionMetadata.empty,
+      signedOnly: const [],
+      placeholders: const [],
     );
   }
 
@@ -65,10 +111,19 @@ SubscriptionBody parseSubscriptionBody(String raw) {
         for (final server in clash.servers)
           if (server.protocol == ServerProtocol.http) server,
       ],
+      placeholders: const [],
     );
   }
 
   return _readLines(body);
+}
+
+/// A whole xray or sing-box configuration, which holds servers this app does
+/// not read out of it.
+bool _isEngineConfig(String body) {
+  final text = body.trimLeft();
+  return (text.startsWith('{') || text.startsWith('[')) &&
+      text.contains('"outbounds"');
 }
 
 /// A base64 body is the whole body, so it is decoded before anything else
@@ -118,6 +173,7 @@ SubscriptionBody _readLines(String body) {
     failures: failures,
     metadata: parseMetadataLines(hashLines),
     signedOnly: signedOnly,
+    placeholders: const [],
   );
 }
 
