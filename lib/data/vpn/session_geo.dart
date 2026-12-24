@@ -3,10 +3,20 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/result.dart';
+import '../db/tables.dart' show CatchAll, RuleOutcome;
 import '../geo/geo_pipeline.dart';
 import '../repositories/rule_repository.dart' show RuleGroupWithRules;
 import 'routing_plan.dart';
 import 'routing_rules_service.dart';
+
+/// What a person is told of a session that runs without some of its geo rules.
+enum GeoWarning {
+  /// Sites a provider's rule sends through the VPN or the proxy go direct.
+  sitesGoDirect,
+
+  /// The files could not be made ready, or a rule of the user's own is left out.
+  preparationFailed,
+}
 
 /// What a session's geo build leaves for the connect: the folder, and the tags
 /// its files hold, which the session's geo rules are resolved against.
@@ -53,6 +63,43 @@ class SessionGeo {
     geoipFiles: assets?.geoipFiles ?? const [],
     geositeFiles: assets?.geositeFiles ?? const [],
   );
+
+  /// What to tell of a session that sends the traffic no rule takes by
+  /// [catchAll]. A provider's rules that only wait for a download are told of
+  /// where their sites go direct meanwhile; elsewhere Home and the rules'
+  /// own rows say it.
+  GeoWarning? warningUnder(CatchAll catchAll) {
+    final withoutFile = ruleIdsWithoutFile;
+    final leftOut = [
+      for (final entry in included)
+        for (final rule in entry.rules)
+          if (withoutFile.contains(rule.id))
+            (isOwn: entry.group.providerId == null, outcome: rule.outcome),
+    ];
+
+    final sitesGoDirect =
+        catchAll == CatchAll.directAll &&
+        leftOut.any(
+          (rule) =>
+              !rule.isOwn &&
+              (rule.outcome == RuleOutcome.proxy ||
+                  rule.outcome == RuleOutcome.route),
+        );
+    if (sitesGoDirect) return GeoWarning.sitesGoDirect;
+
+    final buildFailed = switch (failure) {
+      null || GeoSourceNotFetched() => false,
+      GeoSourceUnavailable() ||
+      GeoBlobMissing() ||
+      GeoDatUnparseable() ||
+      GeoTagWaiting() ||
+      GeoSliceUnsound() ||
+      GeoAssetsUnwritable() => true,
+    };
+    return buildFailed || leftOut.any((rule) => rule.isOwn)
+        ? GeoWarning.preparationFailed
+        : null;
+  }
 }
 
 /// Builds the files this [scope] reads, using the same addresses as the loader.

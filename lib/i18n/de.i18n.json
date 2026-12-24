@@ -378,6 +378,8 @@
   "geo": {
     "sourceMissing": "Diese Geo-Datenbank existiert nicht mehr",
     "prepFailed": "Die Geo-Datenbanken konnten nicht vorbereitet werden. Einstellungen prüfen",
+    "sitesBypassVpn": "Einige Websites gehen vorerst am VPN vorbei",
+    "sitesBypassProxy": "Einige Websites gehen vorerst am Proxy vorbei",
     "refresh": {
       "tooLarge": "Die Geo-Datenbank ist zu groß zum Herunterladen",
       "unreachable": "Die Geo-Datenbank konnte nicht heruntergeladen werden",

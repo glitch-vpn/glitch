@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,27 +14,32 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/geo_files_note.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/core/ui/subscription_status_bar.dart';
 import 'package:glitch/data/data_providers.dart';
-import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/sources/rule_content.dart';
+import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/home/application/provider_geo_files.dart';
 import 'package:glitch/features/home/presentation/open_provider_tile.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/fake_system_consents.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/geo_downloads.dart';
 import '../../support/play_home_harness.dart';
-import '../../support/home_harness.dart' show inMemoryStore;
+import '../../support/home_harness.dart';
 import '../../support/provider_container.dart';
 import '../../support/pump_screen.dart';
 import '../../support/results.dart';
@@ -249,38 +255,132 @@ void main() {
     });
   });
 
-  group('what spares Connect its toast', () {
-    Set<Object> standing(WidgetTester tester) => ProviderScope.containerOf(
-      tester.element(find.byType(HomeShell)),
-    ).read(standingGeoFilesNotesProvider);
+  // The files of these rules have never been fetched, and the app's own pipeline
+  // says so.
+  group('Connect pressed', () {
+    const providerRule = RuleSpec(
+      kind: RuleKind.geosite,
+      value: 'category-ru',
+      outcome: RuleOutcome.proxy,
+    );
 
-    testWidgets('a note on the screen, for as long as it stands', (
-      tester,
-    ) async {
-      await pumpButtonHome(tester);
-      final notes = standing(tester);
-
-      expect(notes, hasLength(1));
-
-      await tester.pumpWidget(const SizedBox());
-
-      expect(notes, isEmpty);
-    });
-
-    testWidgets('not the words of a failed update in its place', (
-      tester,
-    ) async {
-      await pumpButtonHome(
+    Future<void> connect(
+      WidgetTester tester, {
+      required CatchAll catchAll,
+      ConnectionMode mode = ConnectionMode.vpn,
+      bool ownRuleWaits = false,
+    }) async {
+      final vpn = FakeVpnService();
+      final db = inMemoryStore();
+      var groups = const <ProviderWithServers>[];
+      await tester.runAsync(() async {
+        final seed = ProviderContainer(
+          overrides: homeOverrides(vpn: FakeVpnService(), db: db),
+        );
+        final configs = seed.read(configRepositoryProvider);
+        await configs.addConfigs('vless://uuid@a.example.com:443#A');
+        groups = await configs.loadProviders();
+        await seed.read(activeConnectionProvider).restored;
+        seed.dispose();
+        final server = groups.expand((group) => group.servers).single;
+        await SettingsRepository(db).setSelection(SelectedServer(server.id));
+        await (db.update(db.appSettings)).write(
+          AppSettingsCompanion(
+            catchAll: Value(catchAll),
+            connectionMode: Value(mode),
+          ),
+        );
+        valueOf(
+          await RuleRepository(db).replaceProviderGroup(
+            server.providerId,
+            const RuleGroupContent(
+              geositeUrl: 'https://panel.example.com/geosite.dat',
+              rules: [providerRule],
+            ),
+          ),
+        );
+        if (ownRuleWaits) {
+          final own =
+              await (db.select(db.ruleGroups)
+                ..where((group) => group.providerId.isNull())).getSingle();
+          await db
+              .into(db.rules)
+              .insert(
+                RulesCompanion.insert(
+                  groupId: own.id,
+                  kind: RuleKind.geosite,
+                  value: 'category-de',
+                  outcome: RuleOutcome.direct,
+                ),
+              );
+          await (db.update(db.ruleGroups)..where(
+            (group) => group.id.equals(own.id),
+          )).write(const RuleGroupsCompanion(enabled: Value(true)));
+        }
+      });
+      await pumpHome(
         tester,
-        subscription: meteredSubscription(
-          2,
-          'Example VPN',
-          7,
-          state: SubscriptionState.ended,
-        ),
+        root: const HomeShell(animate: false),
+        overrides: [
+          ...homeOverrides(vpn: vpn, db: db, groups: groups),
+          systemConsentsProvider.overrideWithValue(
+            FakeSystemConsents(permissionIsAsked: false),
+          ),
+          systemPermissionReadsProvider.overrideWithValue(
+            SystemPermissionReads(vpnConsent: () async => true),
+          ),
+        ],
       );
 
-      expect(standing(tester), isEmpty);
+      await tester.tap(find.byType(ConnectButton));
+      await pumpFrames(tester);
+
+      expect(vpn.connected, hasLength(1));
+      expect(vpn.geoRuleIdsWithoutFile, hasLength(ownRuleWaits ? 2 : 1));
+    }
+
+    testWidgets('says nothing of a provider\'s file on its way', (
+      tester,
+    ) async {
+      await connect(tester, catchAll: CatchAll.proxyAll);
+
+      expect(find.byType(GlitchToast), findsNothing);
+    });
+
+    for (final ownRuleWaits in [false, true]) {
+      testWidgets('warns once under Only selected that sites go past the VPN, '
+          'a rule of the user\'s own ${ownRuleWaits ? 'waiting too' : 'not '
+                  'waiting'}', (tester) async {
+        await connect(
+          tester,
+          catchAll: CatchAll.directAll,
+          ownRuleWaits: ownRuleWaits,
+        );
+
+        final toast = tester.widget<GlitchToast>(find.byType(GlitchToast));
+        expect(toast.type, GlitchToastType.warning);
+        expect(find.text(labels.geo.sitesBypassVpn), findsOne);
+      });
+    }
+
+    testWidgets('names the proxy in a proxy session', (tester) async {
+      await connect(
+        tester,
+        catchAll: CatchAll.directAll,
+        mode: ConnectionMode.proxy,
+      );
+
+      expect(find.byType(GlitchToast), findsOne);
+      expect(find.text(labels.geo.sitesBypassProxy), findsOne);
+    });
+
+    testWidgets('warns that a rule of the user\'s own is left out', (
+      tester,
+    ) async {
+      await connect(tester, catchAll: CatchAll.proxyAll, ownRuleWaits: true);
+
+      expect(find.byType(GlitchToast), findsOne);
+      expect(find.text(labels.geo.prepFailed), findsOne);
     });
   });
 

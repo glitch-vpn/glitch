@@ -1306,8 +1306,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 
 - `home_notifier.dart` loads the preferences and rule groups, builds the geo folder through
   `GeoPipeline.buildAssets` and calls `VpnService.connect` (`docs/map/README.md`, *Routing reaches the
-  engine*). A geo build that fails still connects, with an empty folder, and warns: the warning is a
-  structured `GeoPipelineFailure` on a signal of its own that the screen listens to, because
+  engine*). A geo build that fails still connects, with an empty folder. The warning, where there is one, is a
+  `GeoWarning` on a signal of its own that the shell listens to (`sessionGeoWarningProvider`), because
   `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`. A build that a user's `block`,
   `proxy` or `route` rule needs refuses the connect instead (`GeoNotReady`), and only the refusal is told.
 - **«Applies on next connection»** (K16) is raised by `showReconnectNotice` (`core/ui/reconnect_notice.dart`) alone,
@@ -1554,10 +1554,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   offers Refresh, but never on the television. A table header says its own provider's (`providerGeoFilesProvider`);
   K4's line and the note over the phone's button (`PhoneHomeLayout.note`) read `geoFilesInUseProvider`. It stands in
   the dates' place and its words are never cut: what is beside it gives way, the bar first, and in a head the server
-  count first. On the desktop's List the head says it, and the bar only while another subscription's head is open. A
-  note on a screen enters itself (`StandingGeoFilesNotes`, `standingGeoFilesNotesProvider`), and a connect raises its
-  geo toast for a provider's waiting rules only when none stands, which is where the phone's List, the tablet or the
-  television has another provider open, or a failed update's words stand in the note's place. A provider's refresh
+  count first. On the desktop's List the head says it, and the bar only while another subscription's head is open. What a connect says of these files hangs on the session and
+  never on what stands on a screen (`docs/map/vpn.md`, *What a person is told of missing geo rules*). A provider's refresh
   asked for (`HomeController.refreshSubscription`) fetches the files its rules wait for at once, so Update and Refresh
   are one thing.
 - **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, the one of the

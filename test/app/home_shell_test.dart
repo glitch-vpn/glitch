@@ -30,6 +30,7 @@ import 'package:glitch/data/updates/self_update_platform.dart';
 import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/session_records.dart';
+import 'package:glitch/data/vpn/session_geo.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -151,9 +152,11 @@ void main() {
     expect(find.byType(GlitchToast), findsNothing);
 
     ProviderScope.containerOf(
-      tester.element(find.byType(HomeShell)),
-      listen: false,
-    ).read(geoPrepWarningProvider.notifier).raise();
+          tester.element(find.byType(HomeShell)),
+          listen: false,
+        )
+        .read(sessionGeoWarningProvider.notifier)
+        .raise(GeoWarning.preparationFailed);
     await pumpFrames(tester);
 
     expect(find.text(_labels.geo.prepFailed), findsOneWidget);

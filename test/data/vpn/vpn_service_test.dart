@@ -2125,6 +2125,7 @@ void main() {
       required CatchAll catchAll,
       required List<RuleGroupWithRules> ownRules,
       List<RuleGroupWithRules> providerRules = const [],
+      void Function(CatchAll catchAll)? onAssembled,
     }) => _Build(
       const {VpnEngine.mihomo},
       core: core,
@@ -2138,6 +2139,7 @@ void main() {
       ),
       groups: [...ownRules, ...providerRules],
       scope: const ProviderServers(42),
+      onAssembled: onAssembled,
     );
 
     List<Object?> sentToCore() =>
@@ -2195,6 +2197,25 @@ void main() {
         ['com.present'],
       ]);
     });
+
+    for (final (installed, catchAll) in [
+      ({'com.present'}, CatchAll.proxyAll),
+      (<String>{}, CatchAll.directAll),
+    ]) {
+      test('with $installed installed the caller hears that a direct-all '
+          'session is ${catchAll.name}', () async {
+        final heard = <CatchAll>[];
+
+        await connectWith(
+          installed,
+          catchAll: CatchAll.directAll,
+          ownRules: [userProxy],
+          onAssembled: heard.add,
+        );
+
+        expect(heard, [catchAll]);
+      });
+    }
 
     test(
       'refuses a direct-all connect whose own rule cannot be checked',

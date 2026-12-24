@@ -372,6 +372,8 @@
   "geo": {
     "sourceMissing": "该 geo 数据库已不存在",
     "prepFailed": "无法准备 geo 数据库，请检查设置",
+    "sitesBypassVpn": "部分网站暂时绕过 VPN",
+    "sitesBypassProxy": "部分网站暂时绕过代理",
     "refresh": {
       "tooLarge": "geo 数据库太大，无法下载",
       "unreachable": "无法下载 geo 数据库",

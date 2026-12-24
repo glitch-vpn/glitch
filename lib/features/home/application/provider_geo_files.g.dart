@@ -8,56 +8,6 @@ part of 'provider_geo_files.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The notes of K4 standing on a screen. Connect raises no toast of its own for
-/// a provider's files while one of them says it.
-
-@ProviderFor(standingGeoFilesNotes)
-final standingGeoFilesNotesProvider = StandingGeoFilesNotesProvider._();
-
-/// The notes of K4 standing on a screen. Connect raises no toast of its own for
-/// a provider's files while one of them says it.
-
-final class StandingGeoFilesNotesProvider
-    extends $FunctionalProvider<Set<Object>, Set<Object>, Set<Object>>
-    with $Provider<Set<Object>> {
-  /// The notes of K4 standing on a screen. Connect raises no toast of its own for
-  /// a provider's files while one of them says it.
-  StandingGeoFilesNotesProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'standingGeoFilesNotesProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$standingGeoFilesNotesHash();
-
-  @$internal
-  @override
-  $ProviderElement<Set<Object>> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  Set<Object> create(Ref ref) {
-    return standingGeoFilesNotes(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(Set<Object> value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<Set<Object>>(value),
-    );
-  }
-}
-
-String _$standingGeoFilesNotesHash() =>
-    r'305f4e48fb41076991861d31680513828d4c9549';
-
 /// What the rules of [providerId] wait for, null when their files are there or
 /// a connect on the choice would not take them.
 
