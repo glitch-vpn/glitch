@@ -151,6 +151,16 @@ areas:
     checklists: []
     risk: high
 
+  - id: vpn/over-the-core
+    what: The app's own code over the pinned core in proxy mode, against a real Xray as the server, with no device
+    paths:
+      - test/engines/**
+      - test/support/engines_host.dart
+    tests:
+      - flutter test test/engines
+    checks: []
+    checklists: []
+
   - id: vpn/installed-apps
     what: The installed apps and executables the app and process pickers list
     paths:

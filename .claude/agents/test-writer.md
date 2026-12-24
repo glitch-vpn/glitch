@@ -26,6 +26,7 @@ test/
     repositories/ # repositories against a real in-memory database
     sources/      # link, subscription and routing-profile parsers
     vpn/          # routing assembly, split-tunnel derivation, engines
+  engines/        # the app's code over the pinned core, a real Xray as the server; run by CI's Engines job
   features/
     <feature>/    # notifier and screen tests
   golden/         # golden suites; images in golden/goldens/
