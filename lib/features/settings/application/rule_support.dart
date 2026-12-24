@@ -115,6 +115,16 @@ RuleSupportReport ruleSupport(Ref ref) {
         live
             ? sessionEngineChoice
             : engineFor(preferences.engineMode) ?? VpnEngine.xray;
+    final routes =
+        live
+            ? inForceRoutes
+            : resolveRoutes(
+              groups: [group.source],
+              providers: providers,
+              engine: engine,
+              verdicts: verdicts,
+              parse: parse,
+            );
     final assembled = const RoutingRulesService().assemble(
       engine: engine,
       platform: defaultRoutingPlatform(),
@@ -126,16 +136,8 @@ RuleSupportReport ruleSupport(Ref ref) {
       ),
       scope: const EveryProviderServers({}),
       preferences: preferences,
-      routes:
-          live
-              ? inForceRoutes
-              : resolveRoutes(
-                groups: [group.source],
-                providers: providers,
-                engine: engine,
-                verdicts: verdicts,
-                parse: parse,
-              ),
+      routes: routes,
+      geoRuleIdsWithoutFile: geoRouteRuleIdsWithoutFile(group.source, routes),
     );
     for (final entry in assembled.ruleSupport) {
       support[entry.ruleId] = entry.support;

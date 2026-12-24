@@ -9,7 +9,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_file_tags.dart';
-import '../geo/geo_file_waits.dart' show connectNeedsGeoFile;
+import '../geo/geo_file_waits.dart' show connectNeedsGeoFile, waitsForGeoFile;
 import '../geo/geo_rule_validation.dart';
 import '../geo/geo_wanted_tags.dart';
 import '../repositories/rule_repository.dart';
@@ -232,12 +232,12 @@ List<RuleGroupWithRules> resolveGeoRules(
 }
 
 /// The rules of [before] that must refuse the connect, since the session would
-/// run without them: a `route` rule that [after], the same groups run through
-/// [resolveGeoRules], no longer holds, and a `route` rule or any rule of a
-/// provider's group that makes no matcher. Left out, their sites would fall to
-/// the catch-all, which is direct under direct-all. A geo rule of another
-/// outcome that lost its code is not one: [geoRuleIdsWithoutFile] and
-/// `validateGeoRules` answer for it.
+/// run without them: a `route` rule of the user's own that [after], the same
+/// groups run through [resolveGeoRules], no longer holds, and a `route` rule or
+/// any rule of a provider's group that makes no matcher. Left out, their sites
+/// would fall to the catch-all, which is direct under direct-all. A geo rule
+/// that lost its file or its code is otherwise not one, a provider's `route`
+/// rule included: [geoRuleIdsWithoutFile] and `validateGeoRules` answer for it.
 List<RoutingRule> unbuildableRules(
   List<RuleGroupWithRules> before,
   List<RuleGroupWithRules> after,
@@ -248,10 +248,11 @@ List<RoutingRule> unbuildableRules(
   };
   bool isUnbuildable(RuleGroupWithRules group, RoutingRule rule) {
     final isRoute = rule.outcome == RuleOutcome.route;
-    if (!isRoute && group.group.providerId == null) return false;
+    final isOwn = group.group.providerId == null;
+    if (!isRoute && isOwn) return false;
     if (rule.kind == RuleKind.app || rule.value.trim().isEmpty) return false;
     return switch (resolved[rule.id]) {
-      null => isRoute,
+      null => isRoute && isOwn,
       final kept => _matcherOf(kept) == null,
     };
   }
@@ -315,6 +316,21 @@ Set<int> geoRuleIdsWithoutFile(
   }
   return ids;
 }
+
+/// The ids of a provider's `route` rules in [group] whose geo file is missing.
+/// Such a rule is left out of the session whatever became of its target, so it
+/// blocks nothing.
+Set<int> geoRouteRuleIdsWithoutFile(
+  RuleGroupWithRules group,
+  ResolvedRoutes routes,
+) => {
+  if (group.group.providerId != null)
+    for (final rule in group.rules)
+      if (rule.outcome == RuleOutcome.route &&
+          waitsForGeoFile(rule) &&
+          routes.faultOf(rule.id) == RouteFault.missing)
+        rule.id,
+};
 
 /// The files a geo [kind] resolves against, null for a kind that is not geo.
 ({Map<int, int> fileOfGroup, List<GeoFileSlice> built})? _geoHalfOf(
