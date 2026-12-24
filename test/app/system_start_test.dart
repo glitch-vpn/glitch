@@ -8,8 +8,10 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_container.dart';
+import 'package:glitch/app/connect_failure_notice.dart';
 import 'package:glitch/app/notification_disconnect.dart';
 import 'package:glitch/app/system_start.dart';
 import 'package:glitch/core/result.dart';
@@ -199,6 +201,47 @@ void main() {
       expect(vpn.connected, isNull);
       expect(await recorded(), [
         'did not connect by itself (tile or shortcut): no VPN consent',
+      ]);
+    });
+
+    test('a tile start reports a core that could not initialize', () async {
+      await seedServer();
+      vpn.unavailable = true;
+      adoptUiContainer(null);
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      headlessContainerForTesting =
+          () async => makeContainer(
+            db,
+            overrides: [
+              vpnServiceProvider.overrideWithValue(vpn),
+              appOnScreenProvider.overrideWithValue(() => false),
+              deviceNetworkProvider.overrideWith(
+                (_) => throw StateError('No network channel in this engine'),
+              ),
+            ],
+          );
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final notices = <MethodCall>[];
+      messenger.setMockMethodCallHandler(connectFailureChannel, (call) async {
+        notices.add(call);
+        return null;
+      });
+      addTearDown(() {
+        headlessContainerForTesting = null;
+        debugDefaultTargetPlatformOverride = null;
+        messenger.setMockMethodCallHandler(connectFailureChannel, null);
+      });
+
+      await onVpnSystemStart(VpnSystemStart.quickAction);
+
+      expect(notices.map((call) => call.method), ['show']);
+      expect(notices.single.arguments, {
+        'title': t.connectFailure.other,
+        'text': t.tray.status.failed,
+      });
+      expect(await recorded(), [
+        'did not connect by itself (tile or shortcut): the connect failed: CoreUnavailable',
       ]);
     });
 

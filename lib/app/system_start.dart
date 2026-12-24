@@ -169,10 +169,8 @@ Future<void> _onVpnSystemStart(
     // The host's disconnected-by-hand answer arrives here, including when
     // the core did not start.
     await active.restored;
-    if (initialized case Ok()) {
-      await applyStoredLocale(preferences.localeCode);
-    }
-    container.listen(connectFailureNoticeProvider, (_, _) {});
+    await applyStoredLocale(preferences.localeCode);
+    container.read(connectFailureNoticeProvider);
     final hasServer = await anySavedServer(container);
     final vpnConsentMissing =
         initialized is Ok &&
@@ -201,6 +199,9 @@ Future<void> _onVpnSystemStart(
       return;
     }
     if (initialized case Err(:final failure)) {
+      if (start == VpnSystemStart.quickAction) {
+        await showConnectFailureNotice(container, failure);
+      }
       await recordAutomaticStart(
         container,
         trigger: trigger,
