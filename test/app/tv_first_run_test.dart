@@ -21,6 +21,7 @@ import 'package:glitch/features/home/application/config_receiver.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/pasted_link_reader.dart';
 import 'package:glitch/features/home/presentation/pool_pane_head.dart';
+import 'package:glitch/features/home/presentation/tv/tv_subscription_details.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch/features/home/presentation/tv/tv_no_servers_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -450,6 +451,59 @@ void main() {
       expect(_Controller.updated, [7, 8]);
       _Controller.gate!.complete();
       await settleTv(tester);
+    }),
+  );
+
+  testWidgets(
+    'the summary being read stays until Done, and the second Update\'s follows',
+    (tester) => underAndroid(() async {
+      ProviderWithServers other({int servers = 0}) => ProviderWithServers(
+        provider: subscriptionProvider(8, 'Other'),
+        servers: [
+          for (var index = 0; index < servers; index++)
+            savedServer(80 + index, 'Other $index', providerId: 8),
+        ],
+      );
+      final tv = await _pumpTv(
+        tester,
+        groups: [_subscription(empty: true), other()],
+      );
+      final first = _Controller.gate = Completer();
+      await _ok(tester);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+      final second = _Controller.gate = Completer();
+      await _ok(tester);
+      expect(_Controller.updated, [7, 8]);
+
+      _Controller.arrived = const AddedSubscription(
+        providerId: 7,
+        name: _name,
+        serverCount: 1,
+      );
+      tv.groups.add([_subscription(), other()]);
+      first.complete();
+      await settleTv(tester);
+      TvAddedSubscriptionDetails shown() =>
+          tester.widget(find.byType(TvAddedSubscriptionDetails));
+      expect(shown().added.providerId, 7);
+
+      _Controller.arrived = const AddedSubscription(
+        providerId: 8,
+        name: 'Other',
+        serverCount: 2,
+      );
+      tv.groups.add([_subscription(), other(servers: 2)]);
+      second.complete();
+      await settleTv(tester);
+      expect(shown().added.providerId, 7);
+
+      expect(focusedSpot(), _t.addConfig.done);
+      await _ok(tester);
+      expect(shown().added.providerId, 8);
+      expect(tv.settings.done, isFalse);
+      expect(focusedSpot(), _t.addConfig.done);
+      await _ok(tester);
+      expect(tv.settings.done, isTrue);
     }),
   );
 
