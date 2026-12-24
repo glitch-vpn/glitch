@@ -40,6 +40,7 @@ import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/service_resume.dart';
 import '../../../data/vpn/session_geo.dart';
+import '../../../data/vpn/session_records.dart';
 import '../../../data/vpn/session_routing.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
@@ -283,6 +284,7 @@ class HomeController extends _$HomeController {
 
   /// The session whose missing geo files a press has asked for.
   SessionRouting? _geoFilesAskedFor;
+  GeoAssets? _startingGeo;
 
   /// The disconnect a cancel asked for, until it has returned. A Connect
   /// pressed while it runs waits for it, then starts.
@@ -395,6 +397,17 @@ class HomeController extends _$HomeController {
   /// its servers has to lift without the user asking for anything. One that
   /// comes up can be another isolate's, which is then taken on.
   void _followSession(VpnStatusUpdate update) {
+    if (update.status == VpnStatus.error) {
+      final reason = update.reason;
+      if (reason != null &&
+          engineRefusalKindOf(reason) == EngineRefusalKind.geoFile) {
+        unawaited(_startingGeo?.onRefused?.call(reason));
+      }
+    }
+    if (update.status == VpnStatus.connected ||
+        update.status == VpnStatus.error) {
+      _startingGeo = null;
+    }
     switch (update.status) {
       case VpnStatus.disconnected || VpnStatus.error:
         final active = ref.read(activeConnectionProvider);
@@ -1887,6 +1900,7 @@ class HomeController extends _$HomeController {
                 case Err():
                   recordRefused = true;
                 case Ok(value: ConnectionStartRecord.recorded):
+                  _startingGeo = geo.assets;
                   startAccepted = true;
                 case Ok(value: ConnectionStartRecord.cancelled):
                   break;

@@ -25,6 +25,9 @@ class GeoBlobStore {
 
   final Future<Directory> Function() _baseDirectory;
 
+  /// A refused cut stays out even if a press fetches the same bytes again.
+  final Set<String> refusedDigests = {};
+
   Future<void> _lastTurn = Future.value();
 
   /// Names of the scratch files a download or a cut is filling right now, which

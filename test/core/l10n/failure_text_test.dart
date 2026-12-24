@@ -124,6 +124,7 @@ void main() {
       EngineRefusalKind.anotherVpnActive: t.vpnConsent.taken,
       EngineRefusalKind.other: labels.other,
       EngineRefusalKind.startFailed: labels.other,
+      EngineRefusalKind.geoFile: t.geo.refresh.unparseable,
     };
     expect(expected.keys, unorderedEquals(EngineRefusalKind.values));
     expect(

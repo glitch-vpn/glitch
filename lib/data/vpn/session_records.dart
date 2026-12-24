@@ -285,6 +285,7 @@ enum EngineRefusalKind {
   invalidOptions,
   invalidConfig,
   startFailed,
+  geoFile,
   coreConflict,
   adapterHeld,
   tunnelNotPrepared,
@@ -299,6 +300,10 @@ enum EngineRefusalKind {
   other,
 }
 
+final _geoFileError = RegExp(
+  r'\bgeo(?:ip|site)(?:\.dat\b|[,\]:]| data error|$)|loading geoip\b',
+);
+
 final _enginePrefix = RegExp(r'^\[[^\]]*\]\s*');
 
 /// Reads the reason the plugin puts on `VpnStatus.error`: the core's
@@ -307,8 +312,8 @@ final _enginePrefix = RegExp(r'^\[[^\]]*\]\s*');
 /// (`EngineStart=<code>`, `prepareTunnel failed`,
 /// `prepareTunnel error: <code>`, `core conflict`,
 /// `admin rights are required`) and
-/// any other refusal text as [EngineRefusalKind.other]. Only the leading words
-/// decide, since the text after them can quote anything.
+/// any other refusal text as [EngineRefusalKind.other]. Only a start failure
+/// can identify a geo file in its cause.
 ///
 /// The core can lose the tunnel of a start that has not connected yet. Only a
 /// session known to have been up ([sessionWasUp]) reads as a lost tunnel.
@@ -322,6 +327,9 @@ EngineRefusalKind engineRefusalKindOf(
   }
   if (text.startsWith('preparetunnel')) {
     return EngineRefusalKind.tunnelNotPrepared;
+  }
+  if (text.startsWith('failed to start:') && _geoFileError.hasMatch(text)) {
+    return EngineRefusalKind.geoFile;
   }
   if (text.startsWith('enginestart=') || text.startsWith('failed to start')) {
     return EngineRefusalKind.startFailed;

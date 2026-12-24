@@ -171,6 +171,9 @@ class GeoFetcher {
         wanted: wanted,
         kind: kind,
       );
+      if (_blobs.refusedDigests.contains(reduction.sha256)) {
+        throw const GeoDatFailure('engine refused this file', 0);
+      }
     } on GeoDatFailure {
       await _blobs.discard(held);
       final recorded = await _repository.markAttempted(sourceId, at: _now());

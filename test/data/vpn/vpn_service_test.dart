@@ -488,6 +488,35 @@ void main() {
     }
 
     test(
+      'a malformed event does not take the following refusal with it',
+      () async {
+        final statuses = StreamController<VpnStatusUpdate>();
+        when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
+        final failures = VpnService(core: core).onEngineRefused.toList();
+        statuses.addError(const FormatException('malformed payload'));
+        for (final reason in [
+          '[Mihomo] Failed to start: rules[0] [GeoIP] error when loading GeoIP: invalid IP',
+          '[Xray] Failed to start: error unmarshal Site in geosite.dat:G_TEST',
+        ]) {
+          statuses.add(VpnStatusUpdate.now(VpnStatus.error, reason: reason));
+        }
+        await statuses.close();
+        final reported = await failures;
+        expect(
+          reported,
+          everyElement(
+            isA<EngineRefused>().having(
+              (failure) => failure.kind,
+              'cause',
+              EngineRefusalKind.geoFile,
+            ),
+          ),
+        );
+        expect(reported, hasLength(2));
+      },
+    );
+
+    test(
       'both engines report a taken proxy port on the status stream',
       () async {
         final statuses = StreamController<VpnStatusUpdate>();

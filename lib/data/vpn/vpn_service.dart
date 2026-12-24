@@ -484,11 +484,14 @@ class VpnService {
     null => null,
     final setting => SystemProxySession(
       setting: setting,
-      coreStatuses: _core.onStatusChanged,
+      coreStatuses: _core.onStatusChanged.readableEvents,
       coreStatus: () => _core.status,
       stopCore: () async {
         await _core.disconnect();
-        await _waitForStop(() => _core.status, _core.onStatusChanged);
+        await _waitForStop(
+          () => _core.status,
+          _core.onStatusChanged.readableEvents,
+        );
       },
     ),
   };
@@ -541,12 +544,15 @@ class VpnService {
   /// The core's status, except that a System proxy session is connected only
   /// once Windows points at it ([SystemProxySession]).
   Stream<VpnStatusUpdate> get onStatusChanged =>
-      _systemProxySession?.onStatusChanged ?? _core.onStatusChanged;
+      _systemProxySession?.onStatusChanged ??
+      _core.onStatusChanged.readableEvents;
 
   /// Event 601, including the replay when a status port is registered. A
   /// disconnect does not end it: the block outlives the session.
-  Stream<TrafficBlockReport> get onTrafficBlockChanged =>
-      _core.onTrafficBlockChanged.map(TrafficBlockReport.fromPlugin);
+  Stream<TrafficBlockReport> get onTrafficBlockChanged => _core
+      .onTrafficBlockChanged
+      .readableEvents
+      .map(TrafficBlockReport.fromPlugin);
 
   /// The last 601, null until the service has reported one.
   TrafficBlockReport? get trafficBlock {
@@ -573,7 +579,7 @@ class VpnService {
     }
   }
 
-  Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
+  Stream<VpnStats> get onStatsChanged => _core.onStatsChanged.readableEvents;
 
   /// Every [isEngineRefusal] the plugin reports.
   Stream<ReportedConnectFailure> get onEngineRefused {
@@ -812,7 +818,7 @@ class VpnService {
           : _redactor;
 
   /// The core's lines, scrubbed by the core.
-  Stream<VpnLog> get onLog => _core.onLogsChanged;
+  Stream<VpnLog> get onLog => _core.onLogsChanged.readableEvents;
 
   /// The last lines the plugin kept ([logCapacity]). Held in memory only: the
   /// plugin's file logging is never turned on.
@@ -884,7 +890,7 @@ class VpnService {
   /// One event per routed connection while [setInspector] is on. The events
   /// carry the source address, so only [RecordRedactor] hands them off the
   /// device.
-  Stream<VpnConnEvent> get onConnection => _core.onConnEvent;
+  Stream<VpnConnEvent> get onConnection => _core.onConnEvent.readableEvents;
 
   List<VpnConnEvent> get recentConnections => _core.recentConns;
 
@@ -936,15 +942,17 @@ class VpnService {
   VpnServerSelection? get serverSelection => _core.serverSelection;
 
   Stream<VpnServerSelection> get onServerSelectionChanged =>
-      _core.onServerSelectionChanged;
+      _core.onServerSelectionChanged.readableEvents;
 
-  Stream<VpnSessionChange> get onSessionChange => _core.onSessionChange;
+  Stream<VpnSessionChange> get onSessionChange =>
+      _core.onSessionChange.readableEvents;
 
   /// Null until the first in-tunnel fetch of a session completes. The channel
   /// is silent when a session ends, so a reader has to follow the status too.
   VpnExternalIp? get externalIp => _core.externalIp;
 
-  Stream<VpnExternalIp> get onExternalIpChanged => _core.onExternalIpChanged;
+  Stream<VpnExternalIp> get onExternalIpChanged =>
+      _core.onExternalIpChanged.readableEvents;
 
   /// Registers the FFI callbacks and replays the live session's status and pool
   /// onto the channels, so it runs on every UI restore and not only at launch.
@@ -1506,7 +1514,11 @@ class VpnService {
     required String probeUrl,
     VpnEngine? engine,
   }) => _pingRunRefused(
-    GlitchVpnCore.measurePings(links, engine: engine, probeUrl: probeUrl),
+    GlitchVpnCore.measurePings(
+      links,
+      engine: engine,
+      probeUrl: probeUrl,
+    ).readableEvents,
   );
 
   /// Opens a relay whose connections leave through [link], on the pinned
@@ -1531,6 +1543,15 @@ class VpnService {
       };
     }
   }
+}
+
+// A decoder can fail one event. A stream reader such as firstWhere must
+// stay subscribed for the next report.
+extension _CoreEvents<T> on Stream<T> {
+  Stream<T> get readableEvents => handleError(
+    (Object _) {},
+    test: (error) => error is FormatException || error is TypeError,
+  );
 }
 
 /// The core refused the whole ping run, so no server has a fresh latency.
