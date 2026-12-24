@@ -257,6 +257,11 @@ jobs:
           find integration_test -name '*_test.dart' | sort | tee scenarios.txt
           dart pub global run patrol_cli:main build android --target "$(paste -sd, scenarios.txt)"
 
+      # On what the build above has compiled.
+      - name: Test the Kotlin
+        working-directory: android
+        run: ./gradlew :app:testGithubDebugUnitTest
+
       - name: Wait for the emulator
         run: |
           timeout 120 adb wait-for-device

@@ -39,13 +39,19 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   MAIN/LAUNCHER would do; it stays because the listing already carries it and was accepted with it,
   and the list it reads never leaves the device. Accepted; do not reopen it.
 - The manifest registers `glitch://` as BROWSABLE, so any app can launch the scheme. `MainActivity`
-  hands the launch intent and each new one to Dart over the channel `io.github.glitchvpn/links`; the
+  hands the link of the launch intent and of each new one to Dart over the channel `io.github.glitchvpn/links`; the
   listener (`lib/app/os_link_listener.dart`) is the one way a link from outside gets in: it keeps
   `glitch://` only, reads the link (`readIncomingLink`, `docs/map/data.md`, *A link from outside*)
   and opens the add stepper on its confirmation, or the routing import for a routing profile, or
   toasts a link that carries nothing importable. It never adds anything by itself. The channel is
   our own rather than `app_links`: no dependency, no licence to check, and the Windows runner needs
   the same channel anyway.
+- **A link is handed over once** (`LinkHandover.kt`). Android starts an activity it makes anew — after it ended the
+  process, or closed the activity — with the intent of its first start, and an app opened from the recent apps
+  with the task's. So the launch intent's link counts only without a saved state and without
+  `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`. Until Dart asks with `takeInitialLink` a link waits in the activity, and
+  in its saved state: the engine drops what is sent to it before Dart runs, and the link pressed after Android ended
+  the app arrives just then, as a new intent.
 - **The camera is the one permission the QR scanner adds.** The camera plugin's own manifest also
   declares `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE` and a required camera feature, and the merger adds
   `READ_EXTERNAL_STORAGE` for a library that asks to write and names no target SDK. The app manifest
@@ -629,7 +635,8 @@ Areas: `docs/map/areas/platform.yaml`.
 ### Tests
 
 The manifest and the runner's windows are walked live (`docs/qa/agent-flows.md`). The tile's and the
-shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt`, run with
+shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt` and a link's one handover
+`LinkHandoverTest.kt` beside it, run with
 `android/gradlew :app:testGithubDebugUnitTest` (stop the daemon after), and `test/app/quick_actions_test.dart`.
 The system proxy's decisions are `windows/tests/system_proxy_test.cpp`, a CMake project of its own that the app's build
 does not include: `powershell -NoProfile -File windows/tests/run.ps1`. It changes no setting of the machine. CI runs it
