@@ -42,21 +42,6 @@ import '../../support/tv_harness.dart';
 
 const _streamGuardId = 5;
 
-/// [groups] with links that parse, so a pool over them holds their servers:
-/// the harness names a link's host after the server, spaces and all.
-List<ProviderWithServers> _parseable(List<ProviderWithServers> groups) => [
-  for (final group in groups)
-    ProviderWithServers(
-      provider: group.provider,
-      servers: [
-        for (final server in group.servers)
-          server.copyWith(
-            rawLink: xrayCarriedLink('vless', 'node-${server.id}'),
-          ),
-      ],
-    ),
-];
-
 /// [homeGroups] with a server of StreamGuard starred beside Example VPN's own.
 List<ProviderWithServers> _starredAcrossProviders() => [
   for (final group in homeGroups(many: true))
@@ -125,7 +110,7 @@ void main() {
     final refreshed = <int>[];
     await pumpHomeOver(
       tester,
-      groups: _parseable(groups ?? homeGroups(many: true)),
+      groups: parseableGroups(groups ?? homeGroups(many: true)),
       root: const HomeShell(animate: false),
       mode: mode,
       size: size,
@@ -172,85 +157,116 @@ void main() {
 
       expect(note, findsNothing);
     });
+  });
 
-    testWidgets('a server picked from Favourites names its own '
-        'provider\'s', (tester) async {
-      await pumpButtonHome(
-        tester,
-        selection: const SelectedServer(12, pickedFrom: GroupKey.favourites),
-      );
-
-      expect(tester.widget<GeoFilesNote>(note).providerName, isNull);
-    });
-
-    for (final (pool, selection) in const [
-      ('Auto', SelectedAllProviders()),
-      ('the Auto of Favourites', SelectedBalancer(GroupKey.favourites)),
-    ]) {
-      testWidgets('under $pool over one provider, that one by name', (
-        tester,
-      ) async {
-        await pumpButtonHome(
-          tester,
-          selection: selection,
-          groups: [homeGroups().first],
-        );
-
-        expect(tester.widget<GeoFilesNote>(note).providerName, 'Example VPN');
-      });
-    }
-
-    testWidgets('none under Auto over several providers, whose rules a connect '
-        'leaves out', (tester) async {
-      await pumpButtonHome(
-        tester,
-        selection: const SelectedAllProviders(),
-        files: {
-          2: ProviderGeoFile.coming,
-          _streamGuardId: ProviderGeoFile.failed,
-        },
-      );
-
-      expect(note, findsNothing);
-    });
-
-    testWidgets('none under the Auto of Favourites over several providers', (
-      tester,
-    ) async {
-      await pumpButtonHome(
-        tester,
-        selection: const SelectedBalancer(GroupKey.favourites),
-        groups: _starredAcrossProviders(),
-      );
-
-      expect(note, findsNothing);
-    });
-
+  // Each choice on each Home: whether the note stands, and whether it leads
+  // with the provider's name because nothing beside it gives it.
+  group('each choice on each Home', () {
+    const headed = {'the phone\'s List', 'the desktop\'s List', 'the tablet'};
     for (final (shell, mode, style) in const [
+      ('the phone\'s Button', ShellMode.mobile, HomeStyle.button),
       ('the phone\'s List', ShellMode.mobile, HomeStyle.list),
-      ('the desktop', ShellMode.desktopSimple, HomeStyle.button),
+      ('the desktop\'s Button', ShellMode.desktopSimple, HomeStyle.button),
       ('the desktop\'s List', ShellMode.desktopSimple, HomeStyle.list),
       ('the table', ShellMode.desktopAdvanced, HomeStyle.button),
       ('the tablet', ShellMode.tablet, HomeStyle.button),
       ('the television', ShellMode.television, HomeStyle.button),
     ]) {
-      testWidgets('$shell says nothing under Auto over several providers', (
-        tester,
-      ) async {
-        await pumpHomeOver(
+      final hasHead = headed.contains(shell) || shell == 'the television';
+      final overButton = shell == 'the phone\'s Button';
+
+      for (final (choice, selection, severalProviders, named) in [
+        ('a server', const SelectedServer(11), false, false),
+        (
+          'a server picked from Favourites',
+          const SelectedServer(12, pickedFrom: GroupKey.favourites),
+          false,
+          hasHead,
+        ),
+        (
+          'Auto over one provider',
+          const SelectedAllProviders(),
+          false,
+          hasHead || overButton,
+        ),
+        (
+          'the Auto of Favourites over one provider',
+          const SelectedBalancer(GroupKey.favourites),
+          false,
+          hasHead || overButton,
+        ),
+        (
+          'Auto over several providers',
+          const SelectedAllProviders(),
+          true,
+          null,
+        ),
+        (
+          'the Auto of Favourites over several providers',
+          const SelectedBalancer(GroupKey.favourites),
+          true,
+          null,
+        ),
+      ]) {
+        testWidgets('$shell, $choice', (tester) async {
+          await pumpHomeOver(
+            tester,
+            groups: parseableGroups(
+              severalProviders
+                  ? _starredAcrossProviders()
+                  : [homeGroups().first],
+            ),
+            subscriptions: {
+              2: meteredSubscription(2, 'Example VPN', 7, refillAt: refillDate),
+            },
+            root: const HomeShell(animate: false),
+            mode: mode,
+            size: mode.frame,
+            selection: selection,
+            geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
+            extraOverrides: [homeStyleProvider.overrideWithValue(style)],
+          );
+
+          if (named == null) {
+            expect(note, findsNothing);
+          } else {
+            expect(
+              tester.widget<GeoFilesNote>(note).providerName,
+              named ? 'Example VPN' : isNull,
+            );
+          }
+        });
+      }
+    }
+
+    for (final (place, mode) in const [
+      ('the phone\'s', ShellMode.mobile),
+      ('the desktop\'s', ShellMode.desktopSimple),
+    ]) {
+      testWidgets('$place head of Favourites offers the Refresh it has no '
+          'Update for', (tester) async {
+        await pumpPlayHome(
           tester,
-          groups: _parseable(homeGroups(many: true)),
-          root: const HomeShell(animate: false),
           mode: mode,
-          size: mode.frame,
-          selection: const SelectedAllProviders(),
+          groups: parseableGroups(homeGroups()),
+          selection: const SelectedServer(12, pickedFrom: GroupKey.favourites),
           geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
-          extraOverrides: [homeStyleProvider.overrideWithValue(style)],
         );
 
-        expect(note, findsNothing);
+        expect(tester.widget<GeoFilesNote>(note).onRefresh, isNotNull);
       });
     }
+
+    testWidgets('Auto\'s head has Update all instead', (tester) async {
+      await pumpPlayHome(
+        tester,
+        groups: parseableGroups([homeGroups().first]),
+        selection: const SelectedAllProviders(),
+        geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
+      );
+
+      expect(tester.widget<GeoFilesNote>(note).onRefresh, isNull);
+    });
   });
 
   group('what spares Connect its toast', () {

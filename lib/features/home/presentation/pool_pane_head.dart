@@ -134,9 +134,10 @@ class PoolPaneHead extends StatelessWidget {
   }
 }
 
-/// The [traffic] and the [note] on the head's one line of facts: the traffic is
-/// drawn shorter, then not at all, and only a note longer than the line itself
-/// takes a second one.
+/// The [traffic], or whatever whole fact stands there, and the [note] on the
+/// head's one line of facts: the traffic is drawn shorter, then not at all, and
+/// only a note longer than the line itself takes a second one. The note's
+/// control may stand past the line, over and under, and is not cut.
 class _FactsWithNote extends StatelessWidget {
   const _FactsWithNote({
     required this.traffic,
@@ -170,7 +171,11 @@ class _FactsWithNote extends StatelessWidget {
       }
       return SizedBox(
         height: lineHeight,
-        child: Row(spacing: gap, children: [shown, note]),
+        child: OverflowBox(
+          alignment: AlignmentDirectional.centerStart,
+          maxHeight: double.infinity,
+          child: Row(spacing: gap, children: [shown, note]),
+        ),
       );
     },
   );
