@@ -16,22 +16,26 @@ class GeoFileTags {
 /// [namespace] its tags carry in the written file, null for a file that was
 /// skipped, and the lower-cased [tags] of the written file that are its own.
 /// [waiting] are the lower-cased codes asked for that the source lists but the
-/// held file lacks until a download brings them.
+/// held file lacks until a download brings them. [refusedBy] is the engine that
+/// did not start over the file in an earlier session.
 class GeoFileSlice {
   const GeoFileSlice({
     required String this.namespace,
     required this.tags,
     this.waiting = const {},
+    this.refusedBy,
   });
 
   const GeoFileSlice.skipped()
     : namespace = null,
       tags = const {},
-      waiting = const {};
+      waiting = const {},
+      refusedBy = null;
 
   final String? namespace;
   final Set<String> tags;
   final Set<String> waiting;
+  final VpnEngine? refusedBy;
 }
 
 const _namespaceHexLength = 32;

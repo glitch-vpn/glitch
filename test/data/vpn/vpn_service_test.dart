@@ -1480,15 +1480,18 @@ void main() {
           replace: true,
         );
 
-    for (final (name, files, told) in [
-      ('of its own is not told, since it is made again', {_geoFile}, 0),
-      ('it did not read is told as any other', <String>{}, 1),
+    for (final (name, files, wasUp, told) in [
+      ('of its own is not told, since it goes on', {_geoFile}, false, 0),
+      ('it did not read is told as any other', <String>{}, false, 1),
+      ('once its session was up is told', {_geoFile}, true, 1),
     ]) {
       test(name, () async {
         await start(files);
         final refusals = <ReportedConnectFailure>[];
         service.onEngineRefused.listen(refusals.add);
 
+        statuses.add(VpnStatusUpdate.now(VpnStatus.connecting));
+        if (wasUp) statuses.add(VpnStatusUpdate.now(VpnStatus.connected));
         statuses.add(
           VpnStatusUpdate.now(VpnStatus.error, reason: _geoFileRefusal),
         );

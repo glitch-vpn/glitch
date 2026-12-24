@@ -8,6 +8,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/session_geo.dart';
@@ -27,7 +28,6 @@ class _Pipeline implements GeoPipeline {
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
     Set<String> refused = const {},
-    Future<VpnEngine?> Function()? engine,
   }) async {
     builds++;
     return _result;
@@ -36,6 +36,40 @@ class _Pipeline implements GeoPipeline {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+/// Holds one file of each kind.
+class _RefusedPipeline implements GeoPipeline {
+  _RefusedPipeline({required this.geoip, required this.geosite});
+
+  final GeoFileSlice geoip;
+  final GeoFileSlice geosite;
+
+  @override
+  Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
+    List<GeoFileTags> geoipFiles = const [],
+    List<GeoFileTags> geositeFiles = const [],
+    Set<String> refused = const {},
+  }) async {
+    List<GeoFileSlice> half(GeoFileSlice file) => [
+      refused.contains(file.namespace) ? const GeoFileSlice.skipped() : file,
+    ];
+    return Ok(
+      GeoAssets(
+        directory: '/geo/v1',
+        hasGeoip: true,
+        hasGeosite: true,
+        geoipFiles: half(geoip),
+        geositeFiles: half(geosite),
+      ),
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Future<VpnEngine?> _noEngineAsked(List<RuleGroupWithRules> rules) async =>
+    fail('asked for the engine');
 
 const _built = Ok<GeoAssets, GeoPipelineFailure>(
   GeoAssets(directory: '/geo/v1', hasGeoip: true, hasGeosite: false),
@@ -54,6 +88,7 @@ void main() {
     final pipeline = _Pipeline(_built);
 
     final geo = await prepareSessionGeo(
+      engineFor: _noEngineAsked,
       pipeline: () => pipeline,
       scope: const ProviderServers(1),
       groups: [geoRuleGroup],
@@ -79,6 +114,7 @@ void main() {
       ),
     ];
     final geo = await prepareSessionGeo(
+      engineFor: _noEngineAsked,
       pipeline: () => _Pipeline(_built),
       groups: groups,
       scope: const ProviderServers(2),
@@ -91,6 +127,7 @@ void main() {
     final pipeline = _Pipeline(_built);
 
     final geo = await prepareSessionGeo(
+      engineFor: _noEngineAsked,
       pipeline: () => pipeline,
       scope: const ProviderServers(1),
       groups: [plainGroup],
@@ -104,6 +141,7 @@ void main() {
     final pipeline = _Pipeline(const Err(GeoAssetsUnwritable()));
 
     final geo = await prepareSessionGeo(
+      engineFor: _noEngineAsked,
       pipeline: () => pipeline,
       scope: const ProviderServers(1),
       groups: [geoRuleGroup],
@@ -111,6 +149,79 @@ void main() {
 
     expect(geo.assets, isNull);
     expect(geo.failure, isA<GeoAssetsUnwritable>());
+  });
+
+  group('of the files an engine refused before', () {
+    const addresses = 'https://example.test/geoip.dat';
+    const sites = 'https://example.test/geosite.dat';
+    // Only mihomo carries the server that the rule of the sites names.
+    final groups = [
+      ruleGroupWithRules(
+        geoipUrl: addresses,
+        geositeUrl: sites,
+        rules: [
+          routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.reject),
+          routingRule(2, RuleKind.geosite, 'work', RuleOutcome.route),
+        ],
+      ),
+    ];
+    Future<VpnEngine?> engineFor(List<RuleGroupWithRules> groups) async =>
+        groups.expand((group) => group.rules).any((rule) => rule.id == 2)
+            ? VpnEngine.mihomo
+            : VpnEngine.xray;
+
+    for (final (name, addressesBy, sitesBy, taken) in [
+      ('keeps one its own engine takes', VpnEngine.xray, null, {1, 2}),
+      (
+        'keeps one whose rule brings the engine that takes it',
+        null,
+        VpnEngine.xray,
+        {1, 2},
+      ),
+      ('leaves out one its own engine refused', VpnEngine.mihomo, null, {2}),
+      (
+        'keeps one the engine takes once the rule for the other is out',
+        VpnEngine.mihomo,
+        VpnEngine.mihomo,
+        {1},
+      ),
+      (
+        'leaves out both where each engine refused one',
+        VpnEngine.xray,
+        VpnEngine.mihomo,
+        <int>{},
+      ),
+    ]) {
+      test(name, () async {
+        final geo = await prepareSessionGeo(
+          pipeline:
+              () => _RefusedPipeline(
+                geoip: GeoFileSlice(
+                  namespace: 'ga_',
+                  tags: const {'ga_ru'},
+                  refusedBy: addressesBy,
+                ),
+                geosite: GeoFileSlice(
+                  namespace: 'gb_',
+                  tags: const {'gb_work'},
+                  refusedBy: sitesBy,
+                ),
+              ),
+          scope: const ProviderServers(1),
+          groups: groups,
+          engineFor: engineFor,
+        );
+
+        expect({
+          for (final group in geo.resolve())
+            for (final rule in group.rules) rule.id,
+        }, taken);
+        expect(geo.assets!.namespaces, {
+          if (taken.contains(1)) 'ga_',
+          if (taken.contains(2)) 'gb_',
+        });
+      });
+    }
   });
 
   group('under direct-all', () {
@@ -125,6 +236,7 @@ void main() {
       bool own = false,
     }) async {
       final geo = await prepareSessionGeo(
+        engineFor: _noEngineAsked,
         pipeline: () => _Pipeline(built),
         scope: const ProviderServers(2),
         groups: [

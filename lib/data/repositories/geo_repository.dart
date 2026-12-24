@@ -113,14 +113,27 @@ class GeoRepository {
     }),
   );
 
-  /// Records that a session on another engine takes the held file of [source].
-  Future<Result<void, RepositoryFailure>> withdrawRefusal(GeoSource source) =>
-      guardedWrite(
-        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+  /// Records that a session of [takenBy] is up on the held files in
+  /// [namespaces], which the other engine may have refused.
+  Future<Result<void, RepositoryFailure>> withdrawRefusals(
+    Set<String> namespaces, {
+    required VpnEngine takenBy,
+  }) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final refused =
+          await (_db.select(_db.geoSources)..where(
+            (source) =>
+                source.refusedBy.isNotNull() &
+                source.refusedBy.equalsValue(takenBy).not(),
+          )).get();
+      for (final source in refused) {
+        if (namespaces.contains(geoNamespaceOf(source.sha256!))) {
           await _setRefusedBy(source, null);
-          return const Ok(null);
-        }),
-      );
+        }
+      }
+      return const Ok(null);
+    }),
+  );
 
   Future<void> _setRefusedBy(GeoSource source, VpnEngine? engine) async {
     await _update(source.id, GeoSourcesCompanion(refusedBy: Value(engine)));

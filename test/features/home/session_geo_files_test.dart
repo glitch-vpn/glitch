@@ -4,10 +4,13 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show PluginUtilities;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/app_container.dart';
 import 'package:glitch/app/system_start.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
@@ -18,15 +21,18 @@ import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_fetcher.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
+import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/vpn/session_geo.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/settings/application/held_routing_change.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show GlitchVpnCore, VpnEngine;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
@@ -48,7 +54,8 @@ class _ServingFetcher implements GeoFetcher {
   final GeoBlobStore _blobs;
   final AppDatabase _db;
   final Uint8List served;
-  int fetches = 0;
+  final fetched = <String>[];
+  int get fetches => fetched.length;
 
   /// The address still serves the held file.
   bool unchanged = false;
@@ -61,7 +68,7 @@ class _ServingFetcher implements GeoFetcher {
     required Set<String> wanted,
     void Function(int received, int total)? onProgress,
   }) async {
-    fetches++;
+    fetched.add(source.url);
     if (unchanged) return GeoNotModified(source.id);
     final digest = await holdGeoBlob(_blobs, served);
     await holdGeoFile(_db, source.url, kind, wanted, sha256: digest);
@@ -363,11 +370,50 @@ void main() {
         await holdGeoBlob(blobs, served);
       });
 
-      Future<String> breaks(String url) async {
-        final source = await GeoRepository(db).sourceByUrl(url);
-        final namespace = geoNamespaceOf(source!.sha256!);
-        vpn.brokenGeoFiles.add(namespace);
+      Future<GeoSource> sourceAt(String url) async =>
+          (await GeoRepository(db).sourceByUrl(url))!;
+
+      Future<String> breaks(String url, {VpnEngine by = VpnEngine.xray}) async {
+        final namespace = geoNamespaceOf((await sourceAt(url)).sha256!);
+        vpn.brokenGeoFiles[namespace] = by;
         return namespace;
+      }
+
+      Future<void> blockSites() async {
+        final rules = container.read(ruleRepositoryProvider);
+        valueOf(
+          await rules.addRule(
+            groupId: await rules.defaultGroupId(),
+            kind: RuleKind.geosite,
+            value: _ads,
+            outcome: RuleOutcome.reject,
+          ),
+        );
+      }
+
+      Future<void> holdSites() async {
+        final digest = await holdGeoBlob(
+          blobs,
+          datOf([record(_ads, entries: 1)]),
+        );
+        await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, [
+          _ads,
+        ], sha256: digest);
+      }
+
+      Future<int> addAnother() async {
+        await home.addConfigs('vless://uuid@b.example.com:443#B');
+        return (await db.select(db.servers).get()).last.id;
+      }
+
+      Future<String?> outcomeOf(AutomaticConnect? connect) async {
+        await connectAndRecordAutomaticStart(
+          container,
+          trigger: AutomaticStartTrigger.alwaysOn,
+          connect: connect,
+          connectionMode: ConnectionMode.vpn,
+        );
+        return (await db.select(db.automaticStarts).getSingle()).reason;
       }
 
       Future<bool?> mark(RuleKind kind) async =>
@@ -375,8 +421,10 @@ void main() {
               .firstWhere((rule) => rule.kind == kind)
               .geoTagPresent;
 
-      Future<void> connected() =>
-          until(() => vpn.status.status == VpnStatus.connected);
+      Future<void> connected() async {
+        await home.startSettled;
+        expect(vpn.status.status, VpnStatus.connected);
+      }
 
       test('cost one press: the session comes up without its rule', () async {
         final broken = await breaks(typedGeoipUrl);
@@ -425,7 +473,6 @@ void main() {
         await expectOk(home.connect());
         await connected();
         await home.disconnect();
-        vpn.brokenGeoFiles.clear();
         vpn.engines
           ..clear()
           ..add(VpnEngine.mihomo);
@@ -433,26 +480,87 @@ void main() {
         await expectOk(home.connect());
 
         expect(sentRules(), [endsWith('_de')]);
+        while ((await sourceAt(typedGeoipUrl)).refusedBy != null) {
+          await pumpEventQueue();
+        }
         expect(await mark(RuleKind.geoip), isTrue);
       });
 
-      test('are each left out where two are broken', () async {
+      test(
+        'stay refused where the start on the other engine was cancelled',
+        () async {
+          await breaks(typedGeoipUrl);
+          await expectOk(home.connect());
+          await connected();
+          await home.disconnect();
+          vpn.engines
+            ..clear()
+            ..add(VpnEngine.mihomo);
+          vpn.startStands = false;
+
+          await expectOk(home.connect());
+
+          expect(vpn.geoFilesRead, hasLength(2));
+          expect((await sourceAt(typedGeoipUrl)).refusedBy, VpnEngine.xray);
+          expect(await mark(RuleKind.geoip), isNull);
+        },
+      );
+
+      test('stay refused where the change of server they broke is not made '
+          'after all', () async {
+        final other = await addAnother();
+        await expectOk(home.connect());
+        await breaks(typedGeoipUrl);
+        final stands = vpn.startStandsGate = Completer();
+        final moved = home.selectServer(other);
+        await until(() => vpn.startStandsReads == 2);
+        // The first answer lets the change reach the engine, the next does not.
+        vpn.startStandsGate = Completer();
+        stands.complete();
+        await until(() => vpn.startStandsReads == 3);
+        vpn.startStands = false;
+        vpn.startStandsGate!.complete();
+        await expectOk(moved);
+        await home.startSettled;
+
+        expect(vpn.geoFilesRead, hasLength(2));
+        expect((await sourceAt(typedGeoipUrl)).refusedBy, VpnEngine.xray);
+      });
+
+      test('serve the engine that takes them where a rule for the other one '
+          'waits for its own file', () async {
+        await breaks(typedGeoipUrl, by: VpnEngine.mihomo);
+        await GeoRepository(db).recordRefusal((
+          namespace: vpn.brokenGeoFiles.keys.single,
+          engine: VpnEngine.mihomo,
+        ));
+        vpn.engines.add(VpnEngine.mihomo);
+        await home.addConfigs(
+          File('test/fixtures/amnezia.conf').readAsStringSync(),
+        );
         final rules = container.read(ruleRepositoryProvider);
         valueOf(
           await rules.addRule(
             groupId: await rules.defaultGroupId(),
             kind: RuleKind.geosite,
             value: _ads,
-            outcome: RuleOutcome.reject,
+            outcome: RuleOutcome.route,
+            target: RouteTarget.server(
+              serverId: (await db.select(db.servers).get()).last.id,
+              name: 'awg',
+            ),
           ),
         );
-        final digest = await holdGeoBlob(
-          blobs,
-          datOf([record(_ads, entries: 1)]),
-        );
-        await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, [
-          _ads,
-        ], sha256: digest);
+
+        await expectOk(home.connect());
+
+        expect(vpn.geoFilesRead, hasLength(1));
+        expect(sentRules(), [endsWith('_de')]);
+      });
+
+      test('are each left out where two are broken', () async {
+        await blockSites();
+        await holdSites();
         final both = {
           await breaks(typedGeoipUrl),
           await breaks(typedGeositeUrl),
@@ -466,12 +574,11 @@ void main() {
       });
 
       test('do not keep a change of server from being made', () async {
-        await home.addConfigs('vless://uuid@b.example.com:443#B');
+        final other = await addAnother();
         await expectOk(home.connect());
         await breaks(typedGeoipUrl);
-        final other = (await db.select(db.servers).get()).last;
 
-        await expectOk(home.selectServer(other.id));
+        await expectOk(home.selectServer(other));
 
         expect(vpn.connected!.single.host, 'b.example.com');
         expect(vpn.status.status, VpnStatus.connected);
@@ -488,21 +595,138 @@ void main() {
         expect(vpn.geoFilesRead, hasLength(1));
       });
 
+      test(
+        'start nothing beside a server picked before the refusal came',
+        () async {
+          await breaks(typedGeoipUrl);
+          final other = await addAnother();
+          final refusal = vpn.geoRefusalGate = Completer();
+          await expectOk(home.connect());
+
+          final moved = home.selectServer(other);
+          refusal.complete();
+          await expectOk(moved);
+          await connected();
+
+          expect(vpn.connected!.single.host, 'b.example.com');
+          // The first server's start, the other's, and that one without the file.
+          expect(vpn.geoFilesRead, hasLength(3));
+          expect(vpn.disconnects, 0);
+        },
+      );
+
+      test('are followed by one download of what the press asks for', () async {
+        await breaks(typedGeoipUrl);
+        await blockSites();
+
+        await expectOk(home.connect());
+        await until(() => fetcher.fetches == 2);
+        await pumpEventQueue();
+
+        expect(fetcher.fetched.toSet(), {typedGeoipUrl, typedGeositeUrl});
+        expect(fetcher.fetches, 2);
+      });
+
       test('cost a start nobody pressed for nothing either', () async {
         await breaks(typedGeoipUrl);
 
-        await connectAndRecordAutomaticStart(
-          container,
-          trigger: AutomaticStartTrigger.alwaysOn,
-          connect: null,
-          connectionMode: ConnectionMode.vpn,
-        );
+        expect(await outcomeOf(null), isNull);
 
         expect(vpn.status.status, VpnStatus.connected);
         expect(vpn.geoFilesRead, hasLength(2));
-        final start = await db.select(db.automaticStarts).getSingle();
-        expect(start.reason, isNull);
       });
+
+      // Home listens from outside the handler of a start that finds the app open.
+      group('of a start of the system with the app open', () {
+        late bool stands;
+        late List<Object?> attemptsAsked;
+
+        setUp(() {
+          TestWidgetsFlutterBinding.ensureInitialized();
+          stands = true;
+          attemptsAsked = [];
+          const plugin = MethodChannel('glitch_vpn_core');
+          final messenger =
+              TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+          messenger.setMockMethodCallHandler(plugin, (call) async {
+            switch (call.method) {
+              case 'systemStart':
+                final handler =
+                    PluginUtilities.getCallbackHandle(onVpnSystemStart)!;
+                return {
+                  'handle': handler.toRawHandle(),
+                  'reason': 'quickAction',
+                };
+              case 'checkSystemStart':
+                attemptsAsked.add(call.arguments);
+                if (!stands) {
+                  throw PlatformException(code: 'SYSTEM_START_CANCELLED');
+                }
+            }
+            return null;
+          });
+          GlitchVpnCore.debugSystemStartInitialize = () async {};
+          GlitchVpnCore.debugSystemStartEngineRunning = () => true;
+          vpn.platformKnowsStart = true;
+          adoptUiContainer(container);
+          addTearDown(() {
+            messenger.setMockMethodCallHandler(plugin, null);
+            GlitchVpnCore.debugSystemStartInitialize = null;
+            GlitchVpnCore.debugSystemStartEngineRunning = null;
+            adoptUiContainer(null);
+          });
+        });
+
+        test('are left out within that start', () async {
+          await breaks(typedGeoipUrl);
+
+          await GlitchVpnCore.debugRunSystemStart(7);
+
+          expect(vpn.status.status, VpnStatus.connected);
+          expect(attemptsAsked, [7, 7]);
+        });
+
+        test('start nothing once the system has cancelled it', () async {
+          await breaks(typedGeoipUrl);
+          final refusal = vpn.geoRefusalGate = Completer();
+          final handled = GlitchVpnCore.debugRunSystemStart(7);
+          await until(() => vpn.geoFilesRead.isNotEmpty);
+
+          stands = false;
+          refusal.complete();
+          await handled;
+          await pumpEventQueue();
+
+          expect(vpn.connected, isNull);
+          expect(
+            (await db.select(db.automaticStarts).getSingle()).reason,
+            'cancelled',
+          );
+        });
+      });
+
+      test(
+        'end with a disconnect while the start goes on without them',
+        () async {
+          await breaks(typedGeoipUrl);
+          final refusal = vpn.geoRefusalGate = Completer();
+          final outcome = outcomeOf(null);
+          await until(() => vpn.geoFilesRead.isNotEmpty);
+          final stands = vpn.startStandsGate = Completer();
+          refusal.complete();
+          await until(() => vpn.startStandsReads == 2);
+          expect(container.read(sessionStartProvider), PendingStart.fresh);
+
+          vpn.startStillPreparing = true;
+          await home.disconnect();
+          stands.complete();
+
+          expect(await outcome, 'cancelled');
+          await pumpEventQueue();
+          expect(vpn.connected, isNull);
+          expect(vpn.geoFilesRead, hasLength(1));
+        },
+      );
     });
 
     test('one that does not parse is fetched again, and the Reconnect takes '

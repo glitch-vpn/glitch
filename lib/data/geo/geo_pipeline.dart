@@ -75,12 +75,18 @@ final class GeoAssets {
   /// Whether an earlier session's folder serves this one.
   final bool reused;
 
+  Iterable<GeoFileSlice> get _files => geoipFiles.followedBy(geositeFiles);
+
   /// The namespace of every file here.
   Set<String> get namespaces =>
-      [
-        ...geoipFiles,
-        ...geositeFiles,
-      ].map((file) => file.namespace).nonNulls.toSet();
+      _files.map((file) => file.namespace).nonNulls.toSet();
+
+  /// The files here that an engine did not start over in an earlier session.
+  Set<GeoFileRefusal> get refusals => {
+    for (final file in _files)
+      if (file case GeoFileSlice(:final namespace?, refusedBy: final engine?))
+        (namespace: namespace, engine: engine),
+  };
 }
 
 /// Why a sliced pair could not be produced, one case per real cause. A source is
@@ -184,9 +190,8 @@ enum GeoHold {
 /// directory and clears that cache only when the path changes.
 ///
 /// The engine a start from the tile runs in ([GeoFileOwner.systemStart]) only
-/// reads what is fetched and its rows, and writes its version folders and which
-/// engine refused a file: the interface, which can be up beside it, is the one
-/// that writes the rest.
+/// reads what is fetched and its rows, and writes its version folders alone: the
+/// interface, which can be up beside it, is the one that writes the rest.
 class GeoPipeline {
   GeoPipeline({
     required GeoFetcher fetcher,
@@ -491,18 +496,14 @@ class GeoPipeline {
   /// beside the pair and cut, with no network and without waiting for a renewal.
   /// One that is damaged gives way to the other.
   ///
-  /// A file in [refused], the namespaces the start has already failed over, is
-  /// left out as one never fetched, and so is one the session's own engine
-  /// refused in an earlier start. [engine] is asked only where some engine has.
-  /// Null, or no answer, leaves the file out.
+  /// A file whose namespace is in [refused] is left out as one never fetched.
   Future<Result<GeoAssets, GeoPipelineFailure>> buildAssets({
     List<GeoFileTags> geoipFiles = const [],
     List<GeoFileTags> geositeFiles = const [],
     Set<String> refused = const {},
-    Future<VpnEngine?> Function()? engine,
   }) async {
     final duration = Stopwatch()..start();
-    final leftOut = _LeftOut(refused, engine);
+    final leftOut = _LeftOut(refused);
     try {
       // Each pass that ends without an answer has left one more file or half out.
       while (true) {
@@ -775,7 +776,7 @@ class GeoPipeline {
       :final source,
       :final held,
       waiting: _,
-    ) when source.sha256 != null && !await _isRefused(source, leftOut)) {
+    ) when source.sha256 != null && !leftOut.refuses(source)) {
       final packed = renewedGeoFile(
         await _supportDirectory(),
         file,
@@ -797,6 +798,7 @@ class GeoPipeline {
             sha256: source.sha256!,
             tags: asked,
             held: held,
+            refusedBy: source.refusedBy,
             packed: (
               bytes: source.bytes!,
               load:
@@ -826,7 +828,7 @@ class GeoPipeline {
         return Err(missing ?? GeoSourceNotFetched(version?.source.id));
       }
       final (:source, :held, :waiting) = version;
-      if (await _isRefused(source, leftOut)) {
+      if (leftOut.refuses(source)) {
         return Err(GeoSourceNotFetched(source.id));
       }
       final blob = await _bytesOf(source);
@@ -846,20 +848,10 @@ class GeoPipeline {
           tags: asked,
           held: held,
           waiting: waiting,
+          refusedBy: source.refusedBy,
         ),
       );
     }
-  }
-
-  /// Whether the session goes without the held file of [source]. One that only
-  /// another engine refused serves, and its rules read as working again.
-  Future<bool> _isRefused(GeoSource source, _LeftOut leftOut) async {
-    if (leftOut.refused.contains(geoNamespaceOf(source.sha256!))) return true;
-    if (source.refusedBy == null) return false;
-    final engine = await leftOut.engine?.call();
-    if (engine == null || engine == source.refusedBy) return true;
-    await _repository.withdrawRefusal(source);
-    return false;
   }
 
   /// Writes [half] to [destination] and gives its tags, or null once what stood
@@ -1049,6 +1041,7 @@ class GeoPipeline {
               if (tag.startsWith(file.namespace)) tag,
           },
           waiting: file.waiting,
+          refusedBy: file.refusedBy,
         ),
   ];
 
@@ -1070,11 +1063,13 @@ class GeoPipeline {
 
 /// What the passes of one build go without, and why.
 class _LeftOut {
-  _LeftOut(this.refused, this.engine);
+  _LeftOut(this.refused);
 
-  /// The namespaces of the files the engine has refused this start over.
+  /// The namespaces of the files the session is to go without.
   final Set<String> refused;
-  final Future<VpnEngine?> Function()? engine;
+
+  bool refuses(GeoSource source) =>
+      refused.contains(geoNamespaceOf(source.sha256!));
 
   /// By [_ResolvedFile.path].
   final Map<String, GeoPipelineFailure> files = {};
@@ -1126,6 +1121,7 @@ class _ResolvedFile {
     required this.tags,
     required this.held,
     this.waiting = const {},
+    this.refusedBy,
     this.packed,
   });
 
@@ -1146,6 +1142,7 @@ class _ResolvedFile {
 
   /// The ones of them that the source lists and the file lacks.
   final Set<String> waiting;
+  final VpnEngine? refusedBy;
 
   /// Null for a cut, which is read as it lies.
   final _PackedFile? packed;

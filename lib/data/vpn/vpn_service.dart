@@ -566,24 +566,25 @@ class VpnService {
 
   Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
 
-  Set<String> _geoFilesOfStart = const {};
-  VpnEngine? _engineOfStart;
+  ({Set<String> namespaces, VpnEngine engine})? _geoFilesOfStart;
 
-  /// Remembers for [geoFileRefusedIn] what a start on [engine] reads.
+  /// The geo files the last start read, and its engine. Null before the first.
+  ({Set<String> namespaces, VpnEngine engine})? get geoFilesOfStart =>
+      _geoFilesOfStart;
+
+  /// Remembers for [geoFilesOfStart] what a start on [engine] reads.
   @protected
   void startsWithGeoFiles(Set<String> namespaces, VpnEngine engine) {
-    _geoFilesOfStart = namespaces;
-    _engineOfStart = engine;
+    _geoFilesOfStart = (namespaces: namespaces, engine: engine);
   }
 
   /// The geo file of the last start that [reason], the engine's for not coming
-  /// up, blames. That start is made again without it, so nobody is told of the
-  /// refusal.
+  /// up, blames. That start goes on without it, so nobody is told of the refusal.
   GeoFileRefusal? geoFileRefusedIn(String? reason) {
-    final engine = _engineOfStart;
+    final start = _geoFilesOfStart;
     final namespace = reason == null ? null : refusedGeoNamespace(reason);
-    return engine != null && _geoFilesOfStart.contains(namespace)
-        ? (namespace: namespace!, engine: engine)
+    return start != null && start.namespaces.contains(namespace)
+        ? (namespace: namespace!, engine: start.engine)
         : null;
   }
 
@@ -597,7 +598,8 @@ class VpnService {
       if (update.status == VpnStatus.connected) sessionWasUp = true;
       if (update.status == VpnStatus.connecting) sessionWasUp = false;
       return [
-        if (isEngineRefusal(update) && geoFileRefusedIn(update.reason) == null)
+        if (isEngineRefusal(update) &&
+            (sessionWasUp || geoFileRefusedIn(update.reason) == null))
           _reportedFailure(update.reason!.trim(), sessionWasUp: sessionWasUp),
       ];
     });
@@ -913,6 +915,17 @@ class VpnService {
   }
 
   VpnStatusUpdate get status => _systemProxySession?.status ?? _core.status;
+
+  /// The status once no start and no stop is under way.
+  Future<VpnStatusUpdate> settledStatus() async {
+    final now = status;
+    return now.settled
+        ? now
+        : onStatusChanged.firstWhere(
+          (update) => update.settled,
+          orElse: () => status,
+        );
+  }
 
   /// Whether the running System proxy session lost Windows' setting to another
   /// program or the person ([SystemProxySession.settingTaken]).
@@ -1594,6 +1607,14 @@ Stream<PingResult> _pingRunRefused(Stream<PingResult> source) =>
         },
       ),
     );
+
+extension SettledStatus on VpnStatusUpdate {
+  /// Whether this ends a start or a stop.
+  bool get settled => switch (status) {
+    VpnStatus.connected || VpnStatus.disconnected || VpnStatus.error => true,
+    VpnStatus.connecting || VpnStatus.disconnecting => false,
+  };
+}
 
 /// What [VpnService.settleEngine] answers.
 typedef SettledEngine =

@@ -281,21 +281,19 @@ Future<void> connectAndRecordAutomaticStart(
   VpnSystemStart? systemStart,
 }) async {
   final vpn = container.read(vpnServiceProvider);
-  var outcome = Completer<VpnStatusUpdate>();
+  final outcome = Completer<VpnStatusUpdate>();
   var started = false;
   // Connect can report its outcome before it returns acceptance.
   final reports = vpn.onStatusChanged.listen((update) {
     if (update.status == VpnStatus.connecting) started = true;
-    if (started && _settled(update.status) && !outcome.isCompleted) {
+    // A start the engine refuses over a geo file goes on without it.
+    if (started &&
+        update.settled &&
+        vpn.geoFileRefusedIn(update.reason) == null &&
+        !outcome.isCompleted) {
       outcome.complete(update);
     }
   });
-  Future<VpnStatusUpdate> settled() async {
-    final latest = vpn.status;
-    return outcome.isCompleted || !_settled(latest.status)
-        ? await outcome.future
-        : latest;
-  }
 
   try {
     var result = await automaticConnect(
@@ -304,15 +302,9 @@ Future<void> connectAndRecordAutomaticStart(
       connectionMode: connectionMode,
       systemStart: systemStart,
     );
-    // A start the engine refuses over a geo file is made again without it.
-    while (result is Ok &&
-        vpn.geoFileRefusedIn((await settled()).reason) != null) {
-      final again =
-          container.read(homeControllerProvider.notifier).startUnderway;
-      if (again == null) break;
-      started = false;
-      outcome = Completer();
-      result = await again;
+    if (result is Ok && connect == null) {
+      result =
+          await container.read(homeControllerProvider.notifier).startSettled;
     }
     final String? reason;
     switch (result) {
@@ -320,10 +312,17 @@ Future<void> connectAndRecordAutomaticStart(
         debugPrint('Automatic start declined: ${failure.runtimeType}');
         reason = connectFailedReason(failure);
       case Ok():
-        final end = await settled();
+        final latest = vpn.status;
+        final end =
+            outcome.isCompleted || !latest.settled
+                ? await outcome.future
+                : latest;
         reason = switch (end.status) {
           VpnStatus.connected => null,
-          VpnStatus.error => _failureAfterAcceptance(end),
+          // A start that has not gone on after that was ended.
+          VpnStatus.error when vpn.geoFileRefusedIn(end.reason) == null =>
+            _failureAfterAcceptance(end),
+          VpnStatus.error ||
           VpnStatus.disconnected ||
           VpnStatus.connecting ||
           VpnStatus
@@ -335,11 +334,6 @@ Future<void> connectAndRecordAutomaticStart(
     await reports.cancel();
   }
 }
-
-bool _settled(VpnStatus status) => switch (status) {
-  VpnStatus.connected || VpnStatus.disconnected || VpnStatus.error => true,
-  VpnStatus.connecting || VpnStatus.disconnecting => false,
-};
 
 String _failureAfterAcceptance(VpnStatusUpdate update) {
   if (isServiceStopped(update)) return _connectFailed('service stopped');

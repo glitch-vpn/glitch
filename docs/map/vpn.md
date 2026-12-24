@@ -1044,14 +1044,21 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   entry it cannot use, names the file by its namespace (`refusedGeoNamespace`) and takes entries the other refuses: Xray starts over
   a bad expression, a domain that ends in a dot and an address of three bytes, mihomo over none of them. So the reader before them
   refuses only what neither decodes (the frame of a message, a text that is not UTF-8), which keeps the held file through such an
-  update, and the engine judges the rest. `HomeController` answers a refusal of a file its start read by the same start without
-  it, whoever asked for the first one, and says nothing of it (`VpnService.geoFileRefusedIn`); with two broken files there are two
-  such starts. `geo_sources.refused_by` keeps the engine that refused the held file, whatever cut of it, until the address serves
-  another one: sessions on that engine go without it, and its rules wait as for a file that is missing. A session on the other
-  engine takes the file and clears the mark. Of the app's own files the carried release serves in the place of a refused renewal.
-  An error of opening or finding the file blames nobody.
-  With the app closed on Android the second start needs the plugin: `sessionOver` destroys the isolate of a system start as soon as
-  its engine has failed, and ends the attempt it may connect in.
+  update, and the engine judges the rest. `HomeController._followStart` answers a refusal of a file its start read by going on
+  without it, whoever asked for the start, and says nothing of it (`VpnService.geoFileRefusedIn`); with two broken files it goes on
+  twice.
+  - It is the same start, in the generation it began in (`SessionStart.goOn`): whatever has begun or ended since, a Disconnect,
+    another server or mode, ends it too. It runs in that start's own zone, never in Home's listener, since on Android the zone names
+    the system start it may connect in. `startSettled` is its one end: the record of an automatic start and the downloads a press
+    asks for wait for that.
+  - With the app closed on Android the isolate and the attempt of a system start live until its handler returns, a minute at most
+    after a session that did not come up (the plugin's `CLAUDE.md`, *Core contract essentials*).
+  - `geo_sources.refused_by` keeps the engine that refused the held file, whatever cut of it, until the address serves another one
+    or a session is up on it: its rules wait as for a file that is missing. `prepareSessionGeo` leaves such a file out where that
+    engine runs the session, and asks which one does about the rules that are left, since a rule without its file no longer brings
+    the engine its server needs. A start that was cancelled or failed changes nothing.
+  - Of the app's own files the carried release serves in the place of a refused renewal. An error of opening or finding the file
+    blames nobody.
 - **A press asks for the files its session lacks** (`HomeController._bringingGeoFiles`: Connect, a pick, a Reconnect, new proxy
   settings), once the core has the session up: also a file whose download failed within the hour, and also where
   background downloads wait for Wi-Fi. A session gets one attempt; what fails again is the scheduler's. Before each file it is

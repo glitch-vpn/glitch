@@ -122,9 +122,12 @@ class FakeVpnService extends VpnService {
   ConnectFailure? swapFailure;
   Completer<void>? refusalGate;
 
-  /// The geo files, by their namespaces, that the engine does not start over. It
-  /// names the first a start reads, as mihomo does.
-  final brokenGeoFiles = <String>{};
+  /// The geo files, by their namespaces, and the engine that does not start over
+  /// each. It names the first a start reads.
+  final brokenGeoFiles = <String, VpnEngine>{};
+
+  /// Holds back its word of that for a start it has taken.
+  Completer<void>? geoRefusalGate;
 
   /// What each start that reached the core read, in order.
   final geoFilesRead = <Set<String>>[];
@@ -154,9 +157,17 @@ class FakeVpnService extends VpnService {
   /// How many times [systemStartStands] was asked.
   int startStandsReads = 0;
 
+  /// Android answers that question, through the plugin.
+  bool platformKnowsStart = false;
+
+  /// A disconnect finds a system start still preparing: the platform cancels
+  /// it, and the status stays as it was.
+  bool startStillPreparing = false;
+
   @override
   Future<bool> systemStartStands() async {
     startStandsReads++;
+    if (platformKnowsStart) return super.systemStartStands();
     await startStandsGate?.future;
     return startStands;
   }
@@ -303,15 +314,35 @@ class FakeVpnService extends VpnService {
     if (preferences != null) onAssembled?.call(preferences.catchAll);
     if (confirmStart != null && !await confirmStart()) return const Ok(null);
     elevationAllowed.add(allowElevation);
-    startsWithGeoFiles(geoNamespaces, engines.first);
+    var engine = engines.first;
+    if (geoNamespaces.isNotEmpty) {
+      final settled = await settleEngine(
+        servers: servers,
+        groups: groups,
+        scope: scope,
+        preferences: preferences,
+        providers: providers,
+        fingerprint: fingerprint,
+      );
+      if (settled case Ok(:final value)) engine = value.engine;
+    }
+    startsWithGeoFiles(geoNamespaces, engine);
     geoFilesRead.add(geoNamespaces);
-    final broken = geoNamespaces.where(brokenGeoFiles.contains).firstOrNull;
-    final brokenReason =
-        broken == null
-            ? null
-            : '[mihomo] Failed to start: [mihomo] config build: rules[1] '
-                '[GEOIP,${broken}de,REJECT,no-resolve] error: [GeoIP] error when '
-                'loading GeoIP: invalid IP: h';
+    final broken =
+        geoNamespaces
+            .where((namespace) => brokenGeoFiles[namespace] == engine)
+            .firstOrNull;
+    final brokenReason = switch (engine) {
+      _ when broken == null => null,
+      VpnEngine.mihomo =>
+        '[mihomo] Failed to start: [mihomo] config build: rules[1] '
+            '[GEOIP,${broken}de,REJECT,no-resolve] error: [GeoIP] error when '
+            'loading GeoIP: invalid IP: h',
+      VpnEngine.xray =>
+        '[Xray] Failed to start: [Xray] Core init failed: common/geodata: '
+            'error unmarshal IP in geoip.dat:${broken.toUpperCase()}DE > '
+            'proto: cannot parse',
+    };
     _startAbandoned = false;
     if (dropsWhileConnecting) {
       emit(VpnStatus.disconnected);
@@ -338,7 +369,10 @@ class FakeVpnService extends VpnService {
     if (_startAbandoned) return const Ok(null);
     if (brokenReason != null) {
       emit(VpnStatus.connecting);
-      Timer.run(() => emit(VpnStatus.error, reason: brokenReason));
+      Timer.run(() async {
+        await geoRefusalGate?.future;
+        emit(VpnStatus.error, reason: brokenReason);
+      });
       return const Ok(null);
     }
     connected = servers;
@@ -389,6 +423,7 @@ class FakeVpnService extends VpnService {
     await stopGate?.future;
     disconnects++;
     if (disconnectFailure case final failure?) throw failure;
+    if (startStillPreparing) return;
     if (_replace case final replace?) {
       _startAbandoned = true;
       await replace.future;

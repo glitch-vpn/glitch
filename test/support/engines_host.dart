@@ -198,6 +198,8 @@ class Glitch {
     pool = [for (final server in servers) server.name];
   }
 
+  Future<void> disconnect() => _home.disconnect();
+
   /// The page another program on this machine gets, null where the engine took
   /// the connection and closed it (52). Any other failure is no rule's answer.
   Future<String?> open(String site) async {

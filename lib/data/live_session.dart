@@ -397,6 +397,9 @@ class SessionStart extends _$SessionStart {
     return _generation;
   }
 
+  /// The start that has ended last goes on, in the generation it began in.
+  void goOn() => state = PendingStart.fresh;
+
   void end(int generation) {
     if (!cancelledSince(generation)) state = PendingStart.none;
   }

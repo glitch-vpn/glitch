@@ -6,6 +6,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../core/result.dart';
 import '../db/tables.dart' show CatchAll, RuleOutcome;
+import '../geo/geo_file_tags.dart' show GeoFileRefusal, GeoFileSlice;
 import '../geo/geo_file_waits.dart';
 import '../geo/geo_pipeline.dart';
 import '../repositories/rule_repository.dart' show RuleGroupWithRules;
@@ -64,12 +65,23 @@ class SessionGeo {
   /// the app's own among them. Null when it did, or was not asked.
   final GeoPipelineFailure? failure;
 
-  List<RuleGroupWithRules> resolve() => resolveGeoRules(
-    included,
-    inputs: inputs,
-    geoipFiles: assets?.geoipFiles ?? const [],
-    geositeFiles: assets?.geositeFiles ?? const [],
-  );
+  /// The rules the session takes, those that read a file in [without] left out
+  /// as if it were missing.
+  List<RuleGroupWithRules> resolve({Set<GeoFileRefusal> without = const {}}) {
+    final namespaces = {for (final refusal in without) refusal.namespace};
+    List<GeoFileSlice> remaining(List<GeoFileSlice>? files) => [
+      for (final file in files ?? const <GeoFileSlice>[])
+        namespaces.contains(file.namespace)
+            ? const GeoFileSlice.skipped()
+            : file,
+    ];
+    return resolveGeoRules(
+      included,
+      inputs: inputs,
+      geoipFiles: remaining(assets?.geoipFiles),
+      geositeFiles: remaining(assets?.geositeFiles),
+    );
+  }
 
   Set<int> get ruleIdsWithoutFile => geoRuleIdsWithoutFile(
     included,
@@ -114,37 +126,71 @@ class SessionGeo {
   }
 }
 
-/// Builds the files this [scope] reads, using the same addresses as the loader.
-/// [refused] and [engine] are for [GeoPipeline.buildAssets].
+/// Builds the files this [scope] reads, using the same addresses as the loader,
+/// without those in [refused], the namespaces this start has already failed over.
+///
+/// A file that an engine refused in an earlier session is left out where that
+/// engine runs this one. The rules left decide the engine, so [engineFor] is
+/// asked about the very rules the session takes.
 Future<SessionGeo> prepareSessionGeo({
   required GeoPipeline Function() pipeline,
   required List<RuleGroupWithRules> groups,
   required ServerScope scope,
   Set<String> refused = const {},
-  Future<VpnEngine?> Function()? engine,
+  required Future<VpnEngine?> Function(List<RuleGroupWithRules> rules)
+  engineFor,
 }) async {
   final included = groupsInForce(groups: groups, scope: scope);
   final inputs = resolveGeoInputs(included, allGroups: groups);
   if (inputs.geoip.isEmpty && inputs.geosite.isEmpty) {
     return SessionGeo(inputs: inputs, included: included);
   }
-  final built = await pipeline().buildAssets(
-    geoipFiles: inputs.geoip,
-    geositeFiles: inputs.geosite,
-    refused: refused,
-    engine: engine,
-  );
-  return switch (built) {
-    Ok(:final value) => SessionGeo(
-      inputs: inputs,
-      included: included,
-      assets: value,
-      failure: value.unprepared,
-    ),
-    Err(:final failure) => SessionGeo(
-      inputs: inputs,
-      included: included,
-      failure: failure,
-    ),
-  };
+  Future<SessionGeo> build(Set<String> refused) async {
+    final built = await pipeline().buildAssets(
+      geoipFiles: inputs.geoip,
+      geositeFiles: inputs.geosite,
+      refused: refused,
+    );
+    return switch (built) {
+      Ok(:final value) => SessionGeo(
+        inputs: inputs,
+        included: included,
+        assets: value,
+        failure: value.unprepared,
+      ),
+      Err(:final failure) => SessionGeo(
+        inputs: inputs,
+        included: included,
+        failure: failure,
+      ),
+    };
+  }
+
+  final geo = await build(refused);
+  final without = await _refusedInSession(geo, engineFor);
+  if (without.isEmpty) return geo;
+  return build({...refused, for (final refusal in without) refusal.namespace});
+}
+
+/// The files of [geo] to go without. A file back in can bring a rule only the
+/// other engine carries, so each is tried with the engine it leads to.
+Future<Set<GeoFileRefusal>> _refusedInSession(
+  SessionGeo geo,
+  Future<VpnEngine?> Function(List<RuleGroupWithRules> rules) engineFor,
+) async {
+  final refusals = geo.assets?.refusals ?? const {};
+  var without = refusals;
+  var changed = refusals.isNotEmpty;
+  while (changed) {
+    changed = false;
+    for (final refusal in without) {
+      final fewer = without.difference({refusal});
+      final engine = await engineFor(geo.resolve(without: fewer));
+      if (refusals.difference(fewer).every((taken) => taken.engine != engine)) {
+        without = fewer;
+        changed = true;
+      }
+    }
+  }
+  return without;
 }

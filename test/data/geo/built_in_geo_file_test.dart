@@ -282,6 +282,7 @@ void main() {
     pipeline: () => through ?? pipeline,
     groups: await rules.loadGroups(),
     scope: ProviderServers(providerId),
+    engineFor: (_) async => VpnEngine.xray,
   );
 
   /// The values of the geo rules [session] runs, as they were written.
@@ -780,7 +781,7 @@ void main() {
       valueOf(
         await GeoRepository(db).recordRefusal((
           namespace: geoNamespaceOf(network.digestOf(builtInGeosite)),
-          engine: VpnEngine.mihomo,
+          engine: VpnEngine.xray,
         )),
       );
 
