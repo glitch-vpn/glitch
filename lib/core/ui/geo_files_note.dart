@@ -15,7 +15,7 @@ import 'glitch_tap_target.dart';
 import 'glyph_slot.dart';
 import 'measure_line_width.dart';
 
-/// K4's note that the geo files a provider's rules read are coming, or are not
+/// K4's note that the geo files a connect would lack are coming, or are not
 /// here: «Geo files» and their state in one line, the state under the name
 /// where the line is narrower than [widthOf]. Its words are never cut.
 class GeoFilesNote extends StatelessWidget {
@@ -35,7 +35,7 @@ class GeoFilesNote extends StatelessWidget {
   /// Leads the note where nothing beside it names the provider.
   final String? providerName;
 
-  /// Fetches the files again, offered once none is coming. Null where the
+  /// Fetches the files again, offered once none is coming. Null where a
   /// provider's own Refresh stands beside the note.
   final VoidCallback? onRefresh;
 

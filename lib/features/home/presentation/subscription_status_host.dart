@@ -19,6 +19,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/vpn/vpn_service.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
 import '../application/every_server_search.dart';
@@ -51,9 +52,9 @@ SubscriptionStatus? watchSubscriptionStatus(
   );
 }
 
-/// K4's note of the geo files of the provider in use, with Refresh; null when
-/// they are there. [namesUnderPool] leads it with the provider's name where the
-/// choice is a pool, for a place that names none.
+/// K4's note of the geo files a connect on the choice would lack, with Refresh;
+/// null when they are there. [namesUnderPool] leads it with the name of the
+/// provider they are for where the choice is a pool, for a place that names none.
 GeoFilesNote? watchGeoFilesInUse(
   WidgetRef ref,
   BuildContext context, {
@@ -70,8 +71,11 @@ GeoFilesNote? watchGeoFilesInUse(
   );
 }
 
-/// K4's note of [inUse], led by the provider's name where [namesProvider] and
-/// offering Refresh of its subscription where [offersRefresh].
+/// K4's note of [inUse]. [namesProvider] leads it with the provider's name where
+/// every file is that provider's, and [offersRefresh] offers Refresh: of the
+/// provider's subscription where a file is its own, else of the files alone.
+/// While the kill switch holds with no VPN there is none: it could only ask to
+/// connect first, and Connect fetches them.
 GeoFilesNote geoFilesInUseNote(
   WidgetRef ref,
   BuildContext context,
@@ -79,13 +83,20 @@ GeoFilesNote geoFilesInUseNote(
   required bool namesProvider,
   required bool offersRefresh,
 }) {
-  final (:provider, pooled: _, :wait) = inUse;
+  final (:provider, pooled: _, :ofProvider, :ofOwn, :wait) = inUse;
   return GeoFilesNote(
     wait: wait,
     providerName:
-        namesProvider ? providerDisplayName(context.t, provider) : null,
-    onRefresh:
-        offersRefresh ? () => refreshProvider(context, ref, provider.id) : null,
+        namesProvider && !ofOwn && provider != null
+            ? providerDisplayName(context.t, provider)
+            : null,
+    onRefresh: switch (provider) {
+      _ when !offersRefresh || ref.watch(windowsKillSwitchHoldsProvider) =>
+        null,
+      final provider? when ofProvider =>
+        () => refreshProvider(context, ref, provider.id),
+      _ => () => refreshOwnGeoFiles(context, ref),
+    },
   );
 }
 
@@ -104,7 +115,7 @@ bool _openHeadCarriesNote(WidgetRef ref) {
   final open = opened ?? groups.where(home.choiceIsIn).firstOrNull?.key;
   final openProviderId = open is ProviderGroupKey ? open.providerId : null;
   return inUse != null &&
-      (openProviderId == inUse.provider.id ||
+      (openProviderId == inUse.provider?.id ||
           ref.watch(subscriptionsProvider).value?[openProviderId] == null);
 }
 
@@ -146,13 +157,15 @@ class _SubscriptionStatusHostState
     final status = watchSubscriptionStatus(ref, context, widget.mode);
     if (status == null) return const SizedBox.shrink();
 
-    // Under a pool the bar speaks for the live node's provider, and the note for
-    // the one the next connect takes its rules from.
-    final namesProviderInUse =
-        _watchSubscription(ref, widget.mode)?.providerId ==
-        ref.watch(geoFilesInUseProvider)?.provider.id;
+    // Under a pool the bar speaks for the live node's provider, and the note may
+    // speak of files of the one the next connect takes its rules from.
+    final inUse = ref.watch(geoFilesInUseProvider);
+    final speaksOfAnotherProvider =
+        inUse != null &&
+        inUse.ofProvider &&
+        inUse.provider?.id != _watchSubscription(ref, widget.mode)?.providerId;
     final geoFiles =
-        !namesProviderInUse ||
+        speaksOfAnotherProvider ||
                 widget.underProviderHead && _openHeadCarriesNote(ref)
             ? null
             : watchGeoFilesInUse(ref, context);

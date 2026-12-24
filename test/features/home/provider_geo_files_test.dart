@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/home_style.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/geo_files_note.dart';
@@ -20,6 +21,8 @@ import 'package:glitch/core/ui/subscription_status_bar.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_defaults.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_routes.dart';
@@ -30,12 +33,14 @@ import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/open_provider_tile.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fake_system_consents.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/fake_windows_kill_switch.dart';
 import '../../support/fixtures.dart';
 import '../../support/geo_downloads.dart';
 import '../../support/play_home_harness.dart';
@@ -84,7 +89,8 @@ void main() {
 
   Future<List<int>> pumpButtonHome(
     WidgetTester tester, {
-    Map<int, ProviderGeoFile> files = const {2: ProviderGeoFile.failed},
+    Map<int, AwaitedGeoFile> files = const {2: AwaitedGeoFile.failed},
+    AwaitedGeoFile? own,
     ServerSelection selection = const SelectedServer(11),
     SubscriptionWithProvider? subscription,
     ShellMode mode = ShellMode.mobile,
@@ -92,6 +98,7 @@ void main() {
     bool connected = false,
     AppLocale locale = AppLocale.en,
     List<ProviderWithServers>? groups,
+    bool killSwitch = false,
   }) async {
     CountingRefresh.reset();
     await pumpHomeOver(
@@ -109,14 +116,51 @@ void main() {
             subscription ??
             meteredSubscription(2, 'Example VPN', 7, refillAt: refillDate),
       },
-      geoFileWaits: providerGeoFilesOverride(files),
+      geoFileWaits: providerGeoFilesOverride(files, own: own),
       extraOverrides: [
         homeControllerProvider.overrideWith(
           () => CountingRefresh(selection: selection),
         ),
+        windowsKillSwitchProvider.overrideWith(
+          () => FakeWindowsKillSwitch(
+            WindowsKillSwitchState(on: killSwitch, reported: true),
+          ),
+        ),
       ],
     );
     return CountingRefresh.refreshed;
+  }
+
+  for (final connected in [false, true]) {
+    for (final (whose, files, own) in const [
+      ('a provider\'s file', {2: AwaitedGeoFile.failed}, null),
+      (
+        'a file of the user\'s own',
+        <int, AwaitedGeoFile>{},
+        AwaitedGeoFile.failed,
+      ),
+    ]) {
+      testWidgets(
+        'with the Kill switch on and ${connected ? 'the' : 'no'} VPN, $whose '
+        '${connected ? 'has' : 'has no'} Refresh',
+        (tester) async {
+          await pumpButtonHome(
+            tester,
+            files: files,
+            own: own,
+            mode: ShellMode.desktopSimple,
+            connected: connected,
+            killSwitch: true,
+          );
+
+          expect(
+            tester.widget<GeoFilesNote>(note).onRefresh,
+            connected ? isNotNull : isNull,
+          );
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.windows),
+      );
+    }
   }
 
   final withoutLine = subscriptionWithProvider(providerId: 2);
@@ -126,8 +170,8 @@ void main() {
       await pumpButtonHome(
         tester,
         files: {
-          2: ProviderGeoFile.coming,
-          _streamGuardId: ProviderGeoFile.failed,
+          2: AwaitedGeoFile.coming,
+          _streamGuardId: AwaitedGeoFile.failed,
         },
       );
 
@@ -138,7 +182,34 @@ void main() {
     testWidgets('none while only another provider waits', (tester) async {
       await pumpButtonHome(
         tester,
-        files: {_streamGuardId: ProviderGeoFile.failed},
+        files: {_streamGuardId: AwaitedGeoFile.failed},
+      );
+
+      expect(note, findsNothing);
+    });
+
+    testWidgets('one line for a provider\'s and the user\'s own, coming while '
+        'either is', (tester) async {
+      await pumpButtonHome(tester, own: AwaitedGeoFile.coming);
+
+      expect(note, findsOne);
+      expect(find.text(labels.settings.routing.geo.downloading), findsOne);
+    });
+
+    testWidgets('none of a group of the user\'s own that is not for the '
+        'servers in use', (tester) async {
+      await pumpHomeOver(
+        tester,
+        groups: parseableGroups(homeGroups()),
+        root: const HomeShell(animate: false),
+        selection: const SelectedServer(11),
+        geoFileWaits: geoFileWaitsOverride([
+          ruleGroupWithRules(
+            isDefault: false,
+            serverGroupIds: {3},
+            rules: [routingRule(1, RuleKind.geosite, 'ru', RuleOutcome.reject)],
+          ),
+        ], GeoDownloads()),
       );
 
       expect(note, findsNothing);
@@ -146,7 +217,8 @@ void main() {
   });
 
   // Each choice on each Home: whether the note stands, and whether it leads
-  // with the provider's name because nothing beside it gives it.
+  // with the provider's name because nothing beside it gives it. Files of the
+  // user's own rules never lead with a name, and are wanted by every choice.
   group('each choice on each Home', () {
     const headed = {'the phone\'s List', 'the desktop\'s List', 'the tablet'};
     for (final (shell, mode, style) in const [
@@ -194,35 +266,81 @@ void main() {
           null,
         ),
       ]) {
-        testWidgets('$shell, $choice', (tester) async {
-          await pumpHomeOver(
-            tester,
-            groups: parseableGroups(
-              severalProviders
-                  ? _starredAcrossProviders()
-                  : [homeGroups().first],
-            ),
-            subscriptions: {
-              2: meteredSubscription(2, 'Example VPN', 7, refillAt: refillDate),
-            },
-            root: const HomeShell(animate: false),
-            mode: mode,
-            size: mode.frame,
-            selection: selection,
-            geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
-            extraOverrides: [homeStyleProvider.overrideWithValue(style)],
-          );
-
-          if (named == null) {
-            expect(note, findsNothing);
-          } else {
-            expect(
-              tester.widget<GeoFilesNote>(note).providerName,
-              named ? 'Example VPN' : isNull,
+        // Places with no line of the choice under Auto over several providers.
+        final hasPlace = !severalProviders || hasHead || overButton;
+        for (final (whose, files, own) in const [
+          ('the provider\'s file', {2: AwaitedGeoFile.failed}, null),
+          (
+            'the user\'s own file',
+            <int, AwaitedGeoFile>{},
+            AwaitedGeoFile.failed,
+          ),
+          ('both', {2: AwaitedGeoFile.failed}, AwaitedGeoFile.failed),
+        ]) {
+          testWidgets('$shell, $choice, $whose', (tester) async {
+            await pumpHomeOver(
+              tester,
+              groups: parseableGroups(
+                severalProviders
+                    ? _starredAcrossProviders()
+                    : [homeGroups().first],
+              ),
+              subscriptions: {
+                2: meteredSubscription(
+                  2,
+                  'Example VPN',
+                  7,
+                  refillAt: refillDate,
+                ),
+              },
+              root: const HomeShell(animate: false),
+              mode: mode,
+              size: mode.frame,
+              selection: selection,
+              geoFileWaits: providerGeoFilesOverride(files, own: own),
+              extraOverrides: [homeStyleProvider.overrideWithValue(style)],
             );
-          }
-        });
+
+            if (own == null ? named == null : !hasPlace) {
+              expect(note, findsNothing);
+            } else {
+              expect(
+                tester.widget<GeoFilesNote>(note).providerName,
+                own == null && named! ? 'Example VPN' : isNull,
+              );
+            }
+          });
+        }
       }
+
+      final hasPlace = shell != 'the desktop\'s Button';
+      testWidgets('$shell, a server of My own servers', (tester) async {
+        CountingRefresh.reset();
+        await pumpHomeOver(
+          tester,
+          groups: parseableGroups(homeGroups()),
+          root: const HomeShell(animate: false),
+          mode: mode,
+          size: mode.frame,
+          selection: null,
+          geoFileWaits: providerGeoFilesOverride(
+            const {},
+            own: AwaitedGeoFile.failed,
+          ),
+          extraOverrides: [
+            homeStyleProvider.overrideWithValue(style),
+            homeControllerProvider.overrideWith(
+              () => CountingRefresh(selection: const SelectedServer(31)),
+            ),
+          ],
+        );
+
+        expect(note, hasPlace ? findsOne : findsNothing);
+        if (!hasPlace || mode == ShellMode.television) return;
+        tester.widget<GeoFilesNote>(note).onRefresh!();
+        expect(CountingRefresh.refreshedOwnGeoFiles, 1);
+        expect(CountingRefresh.refreshed, isEmpty);
+      });
     }
 
     for (final (place, mode) in const [
@@ -236,19 +354,35 @@ void main() {
           mode: mode,
           groups: parseableGroups(homeGroups()),
           selection: const SelectedServer(12, pickedFrom: GroupKey.favourites),
-          geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
+          geoFileWaits: providerGeoFileOverride(2, AwaitedGeoFile.failed),
         );
 
         expect(tester.widget<GeoFilesNote>(note).onRefresh, isNotNull);
       });
     }
 
+    testWidgets('Auto\'s head offers it where no subscription gives it an '
+        'Update all', (tester) async {
+      await pumpPlayHome(
+        tester,
+        groups: parseableGroups([homeGroups()[2]]),
+        subscriptions: const {},
+        selection: const SelectedAllProviders(),
+        geoFileWaits: providerGeoFilesOverride(
+          const {},
+          own: AwaitedGeoFile.failed,
+        ),
+      );
+
+      expect(tester.widget<GeoFilesNote>(note).onRefresh, isNotNull);
+    });
+
     testWidgets('Auto\'s head has Update all instead', (tester) async {
       await pumpPlayHome(
         tester,
         groups: parseableGroups([homeGroups().first]),
         selection: const SelectedAllProviders(),
-        geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
+        geoFileWaits: providerGeoFileOverride(2, AwaitedGeoFile.failed),
       );
 
       expect(tester.widget<GeoFilesNote>(note).onRefresh, isNull);
@@ -268,7 +402,8 @@ void main() {
       WidgetTester tester, {
       required CatchAll catchAll,
       ConnectionMode mode = ConnectionMode.vpn,
-      bool ownRuleWaits = false,
+      bool providerRuleWaits = true,
+      RuleOutcome? ownRule,
     }) async {
       final vpn = FakeVpnService();
       final db = inMemoryStore();
@@ -290,16 +425,18 @@ void main() {
             connectionMode: Value(mode),
           ),
         );
-        valueOf(
-          await RuleRepository(db).replaceProviderGroup(
-            server.providerId,
-            const RuleGroupContent(
-              geositeUrl: 'https://panel.example.com/geosite.dat',
-              rules: [providerRule],
+        if (providerRuleWaits) {
+          valueOf(
+            await RuleRepository(db).replaceProviderGroup(
+              server.providerId,
+              const RuleGroupContent(
+                geositeUrl: 'https://panel.example.com/geosite.dat',
+                rules: [providerRule],
+              ),
             ),
-          ),
-        );
-        if (ownRuleWaits) {
+          );
+        }
+        if (ownRule != null) {
           final own =
               await (db.select(db.ruleGroups)
                 ..where((group) => group.providerId.isNull())).getSingle();
@@ -310,7 +447,7 @@ void main() {
                   groupId: own.id,
                   kind: RuleKind.geosite,
                   value: 'category-de',
-                  outcome: RuleOutcome.direct,
+                  outcome: ownRule,
                 ),
               );
           await (db.update(db.ruleGroups)..where(
@@ -336,7 +473,10 @@ void main() {
       await pumpFrames(tester);
 
       expect(vpn.connected, hasLength(1));
-      expect(vpn.geoRuleIdsWithoutFile, hasLength(ownRuleWaits ? 2 : 1));
+      expect(
+        vpn.geoRuleIdsWithoutFile,
+        hasLength((providerRuleWaits ? 1 : 0) + (ownRule == null ? 0 : 1)),
+      );
     }
 
     testWidgets('says nothing of a provider\'s file on its way', (
@@ -347,14 +487,29 @@ void main() {
       expect(find.byType(GlitchToast), findsNothing);
     });
 
-    for (final ownRuleWaits in [false, true]) {
+    testWidgets('says nothing of a file for a rule of the user\'s own on its '
+        'way', (tester) async {
+      await connect(
+        tester,
+        catchAll: CatchAll.proxyAll,
+        ownRule: RuleOutcome.direct,
+      );
+
+      expect(find.byType(GlitchToast), findsNothing);
+    });
+
+    for (final (whose, providerRuleWaits, ownRule) in const [
+      ('a provider\'s rule', true, null),
+      ('both', true, RuleOutcome.proxy),
+      ('a rule of the user\'s own', false, RuleOutcome.proxy),
+    ]) {
       testWidgets('warns once under Only selected that sites go past the VPN, '
-          'a rule of the user\'s own ${ownRuleWaits ? 'waiting too' : 'not '
-                  'waiting'}', (tester) async {
+          'for $whose', (tester) async {
         await connect(
           tester,
           catchAll: CatchAll.directAll,
-          ownRuleWaits: ownRuleWaits,
+          providerRuleWaits: providerRuleWaits,
+          ownRule: ownRule,
         );
 
         final toast = tester.widget<GlitchToast>(find.byType(GlitchToast));
@@ -363,23 +518,25 @@ void main() {
       });
     }
 
-    testWidgets('names the proxy in a proxy session', (tester) async {
-      await connect(
+    for (final (whose, providerRuleWaits, ownRule) in const [
+      ('a provider\'s rule', true, null),
+      ('a rule of the user\'s own', false, RuleOutcome.proxy),
+    ]) {
+      testWidgets('names the proxy in a proxy session, for $whose', (
         tester,
-        catchAll: CatchAll.directAll,
-        mode: ConnectionMode.proxy,
-      );
+      ) async {
+        await connect(
+          tester,
+          catchAll: CatchAll.directAll,
+          mode: ConnectionMode.proxy,
+          providerRuleWaits: providerRuleWaits,
+          ownRule: ownRule,
+        );
 
-      expect(find.byType(GlitchToast), findsOne);
-      expect(find.text(labels.geo.sitesBypassProxy), findsOne);
-    });
-
-    testWidgets('says nothing of a file for a rule of the user\'s own on its '
-        'way', (tester) async {
-      await connect(tester, catchAll: CatchAll.proxyAll, ownRuleWaits: true);
-
-      expect(find.byType(GlitchToast), findsNothing);
-    });
+        expect(find.byType(GlitchToast), findsOne);
+        expect(find.text(labels.geo.sitesBypassProxy), findsOne);
+      });
+    }
   });
 
   group('where it stands', () {
@@ -394,7 +551,7 @@ void main() {
         await pumpButtonHome(
           tester,
           subscription: withoutLine,
-          files: {2: ProviderGeoFile.there},
+          files: {2: AwaitedGeoFile.there},
         );
         final still = places();
 
@@ -464,7 +621,7 @@ void main() {
       await pumpPlayHome(
         tester,
         mode: ShellMode.desktopSimple,
-        geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
+        geoFileWaits: providerGeoFileOverride(2, AwaitedGeoFile.failed),
       );
       final inBar = find.descendant(
         of: find.byType(SubscriptionStatusBar),
@@ -487,7 +644,7 @@ void main() {
       await pumpPlayHome(
         tester,
         mode: ShellMode.desktopSimple,
-        geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
+        geoFileWaits: providerGeoFileOverride(2, AwaitedGeoFile.failed),
       );
       final inBar = find.descendant(
         of: find.byType(SubscriptionStatusBar),
@@ -512,7 +669,7 @@ void main() {
     ) async {
       await pumpPlayHome(
         tester,
-        geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
+        geoFileWaits: providerGeoFileOverride(2, AwaitedGeoFile.failed),
       );
 
       ProviderScope.containerOf(
@@ -545,7 +702,7 @@ void main() {
                 ],
               ),
         ],
-        files: {_streamGuardId: ProviderGeoFile.failed},
+        files: {_streamGuardId: AwaitedGeoFile.failed},
       );
 
       expect(
@@ -560,49 +717,87 @@ void main() {
   });
 
   group('Refresh', () {
-    test('fetches the files the provider\'s rules wait for at once, before the '
-        'provider answers', () async {
-      const url = 'https://panel.example.com/geosite.dat';
-      final db = inMemoryStore();
-      final files = HeldGeoDownloads(db);
-      final container = makeContainer(
-        db,
-        overrides: [
-          ...files.dataOverrides,
-          vpnServiceProvider.overrideWithValue(FakeVpnService()),
-          subscriptionTransportProvider.overrideWithValue(_SilentTransport()),
-        ],
-      );
-      await seedSubscription(
-        db,
-        id: 2,
-        name: 'Example VPN',
-        url: 'https://panel.example.com/sub',
-      );
-      valueOf(
-        await files.rules.replaceProviderGroup(
-          2,
-          const RuleGroupContent(
-            geositeUrl: url,
-            rules: [
-              RuleSpec(
-                kind: RuleKind.geosite,
-                value: 'category-ru',
-                outcome: RuleOutcome.direct,
-              ),
-            ],
+    group('fetches the files that rules wait for at once', () {
+      const provided = 'https://panel.example.com/geosite.dat';
+      const own = defaultGeositeUrl;
+      late HeldGeoDownloads files;
+      late HomeController home;
+
+      setUp(() async {
+        final db = inMemoryStore();
+        files = HeldGeoDownloads(db);
+        final container = makeContainer(
+          db,
+          overrides: [
+            ...files.dataOverrides,
+            vpnServiceProvider.overrideWithValue(FakeVpnService()),
+            subscriptionTransportProvider.overrideWithValue(_SilentTransport()),
+          ],
+        );
+        for (final id in [2, 3]) {
+          await seedSubscription(
+            db,
+            id: id,
+            name: 'Provider $id',
+            url: 'https://panel-$id.example.com/sub',
+          );
+        }
+        valueOf(
+          await files.rules.replaceProviderGroup(
+            2,
+            const RuleGroupContent(
+              geositeUrl: provided,
+              rules: [
+                RuleSpec(
+                  kind: RuleKind.geosite,
+                  value: 'category-ru',
+                  outcome: RuleOutcome.direct,
+                ),
+              ],
+            ),
           ),
-        ),
-      );
-      container.listen(geoFileWaitsProvider, (_, _) {});
-      await pumpEventQueue();
+        );
+        valueOf(
+          await files.rules.addRule(
+            groupId: await files.rules.defaultGroupId(),
+            kind: RuleKind.geosite,
+            value: 'category-ads-all',
+            outcome: RuleOutcome.reject,
+          ),
+        );
+        container.listen(geoFileWaitsProvider, (_, _) {});
+        home = container.read(homeControllerProvider.notifier);
+        await pumpEventQueue();
+      });
 
-      unawaited(
-        container.read(homeControllerProvider.notifier).refreshSubscription(2),
-      );
-      await pumpEventQueue();
+      /// Every file asked for, each failing as its turn comes.
+      Future<List<String>> askedInTurn() async {
+        await pumpEventQueue();
+        for (var turn = 0; turn < files.asked.length; turn++) {
+          files.fail(files.asked[turn]);
+          await pumpEventQueue();
+        }
+        return files.asked;
+      }
 
-      expect(files.asked, [url]);
+      test('the provider\'s and the user\'s own, before the provider '
+          'answers', () async {
+        unawaited(home.refreshSubscription(2));
+
+        expect(await askedInTurn(), unorderedEquals([provided, own]));
+      });
+
+      test('each once for Update all', () async {
+        unawaited(home.refreshEverySubscription());
+
+        expect(await askedInTurn(), unorderedEquals([provided, own]));
+      });
+
+      test('the user\'s own alone', () async {
+        expect(home.refreshOwnGeoFiles(), isA<Ok<void, Object>>());
+
+        expect(await askedInTurn(), [own]);
+      });
     });
 
     for (final (place, subscription) in [
@@ -659,7 +854,7 @@ void main() {
     });
 
     testWidgets('there is none while the files come', (tester) async {
-      await pumpButtonHome(tester, files: {2: ProviderGeoFile.coming});
+      await pumpButtonHome(tester, files: {2: AwaitedGeoFile.coming});
 
       expect(find.bySemanticsLabel(labels.common.refresh), findsNothing);
     });
@@ -667,7 +862,7 @@ void main() {
 
   testWidgets('a screen reader hears the note as one sentence', (tester) async {
     final semantics = tester.ensureSemantics();
-    await pumpButtonHome(tester, files: {2: ProviderGeoFile.coming});
+    await pumpButtonHome(tester, files: {2: AwaitedGeoFile.coming});
 
     expect(
       tester.getSemantics(note),

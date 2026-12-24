@@ -31,6 +31,10 @@ sealed class ServerScope {
   /// Whether a group reaching the servers of [providerIds] applies to every
   /// server of this scope.
   bool isCoveredBy(Set<int> providerIds);
+
+  /// The provider every server is of; null when there are several, or it is not
+  /// known.
+  int? get soleProviderId;
 }
 
 /// The session's servers all come from one provider.
@@ -41,6 +45,9 @@ final class ProviderServers extends ServerScope {
 
   @override
   bool isCoveredBy(Set<int> providerIds) => providerIds.contains(providerId);
+
+  @override
+  int get soleProviderId => providerId;
 }
 
 /// Auto across providers: the servers of every provider in the pool, the user's
@@ -56,6 +63,10 @@ final class EveryProviderServers extends ServerScope {
   @override
   bool isCoveredBy(Set<int> reached) =>
       providerIds.isNotEmpty && reached.containsAll(providerIds);
+
+  @override
+  int? get soleProviderId =>
+      providerIds.length == 1 ? providerIds.single : null;
 }
 
 /// No record names the servers of the session, so every group with a reach could
@@ -65,6 +76,9 @@ final class UnknownServers extends ServerScope {
 
   @override
   bool isCoveredBy(Set<int> providerIds) => providerIds.isNotEmpty;
+
+  @override
+  int? get soleProviderId => null;
 }
 
 /// The groups a session on [scope] reads, in the order they are read.

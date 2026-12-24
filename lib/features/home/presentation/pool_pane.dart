@@ -81,13 +81,13 @@ List<Widget> poolFacts(
   };
 }
 
-/// K4's note for the head of the open tile. A subscription's head speaks for
-/// its own provider; any other speaks for the provider in use, by name, and
-/// where [offersRefresh] and the head has no Update of its own, offers Refresh.
+/// K4's note for the head of the open tile. A subscription's head has it while
+/// the choice is that provider's, with Update as its Refresh; any other says it
+/// for the choice, whose provider it names, and offers Refresh where
+/// [offersRefresh].
 GeoFilesNote? watchHeadGeoFiles(
   WidgetRef ref,
   BuildContext context, {
-  required Object id,
   required SubscriptionWithProvider? subscription,
   required bool offersRefresh,
 }) {
@@ -102,13 +102,13 @@ GeoFilesNote? watchHeadGeoFiles(
     context,
     inUse,
     namesProvider: true,
-    offersRefresh: offersRefresh && id != autoTileId,
+    offersRefresh: offersRefresh,
   );
 }
 
 /// The facts of a subscription, one line of slots with no separators: K4's bar
 /// with its figures, the expiry and the last update. What does not fit goes
-/// from the end. While the provider's rules wait for their [geoFiles], K4's note
+/// from the end. While rules wait for their [geoFiles], K4's note
 /// takes the dates' place; Update beside it is its Refresh.
 List<Widget> _subscriptionFacts(
   BuildContext context,

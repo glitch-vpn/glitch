@@ -8,73 +8,82 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/geo/geo_file_waits.dart';
+import '../../../data/vpn/session_geo.dart';
 import 'home_notifier.dart';
-import 'live_node.dart';
 import 'subscription_status.dart';
 
 part 'provider_geo_files.g.dart';
 
-/// The rules [providerId] delivered that wait for a geo file.
-Set<int> _waitingRulesOf(GeoFileWaits waits, int providerId) => {
-  for (final waiting in waits.rules)
-    if (waiting.group.providerId == providerId) waiting.rule.id,
-};
-
-/// The addresses the rules of [providerId] wait for.
-Set<String> geoAddressesAwaitedBy(GeoFileWaits? waits, int providerId) =>
-    waits?.addressesOf(_waitingRulesOf(waits, providerId)) ?? const {};
-
-/// What the rules of [providerId] wait for, null when their files are there or
-/// a connect on the choice would not take them.
+/// What the line of [providerId] says of geo files: what a connect on the
+/// choice would lack where all its servers are this provider's, null elsewhere.
 @riverpod
 GeoFileWait? providerGeoFiles(Ref ref, int providerId) => ref.watch(
   geoFilesInUseProvider.select(
-    (inUse) => inUse?.provider.id == providerId ? inUse?.wait : null,
+    (inUse) => inUse?.provider?.id == providerId ? inUse?.wait : null,
   ),
 );
 
-/// The provider whose rules a connect on the choice would take and whose geo
-/// files are not there. [pooled] says that the choice is a pool across
-/// providers, so nothing that says it names the provider itself.
+/// The geo files that a connect on the choice would lack. [provider] is the one
+/// all its servers are of, null for a pool of several. [ofProvider] says that
+/// some of the files are that provider's, [ofOwn] that some are for the user's
+/// own rules. [pooled] says that the choice is a pool across providers, so
+/// nothing that says it names the provider itself.
 typedef GeoFilesInUse =
-    ({ConfigProvider provider, bool pooled, GeoFileWait wait});
+    ({
+      ConfigProvider? provider,
+      bool pooled,
+      bool ofProvider,
+      bool ofOwn,
+      GeoFileWait wait,
+    });
 
-/// Whose geo files K4's note speaks of; null when the provider in use waits for
-/// none, and under a pool of several providers, where no provider's rules apply.
+/// What K4's note speaks of; null when no rule that a connect on the choice
+/// would take waits for a file.
 @riverpod
 GeoFilesInUse? geoFilesInUse(Ref ref) {
   final waiting = ref.watch(
     geoFileWaitsProvider.select(
-      (state) =>
-          state.value?.rules.any((wait) => wait.group.providerId != null) ??
-          false,
+      (state) => state.value?.rules.isNotEmpty ?? false,
     ),
   );
-  final selection = ref.watch(
-    homeControllerProvider.select((home) => home.selection),
-  );
-  if (!waiting || selection == null) return null;
+  if (!waiting) return null;
+  final scope = ref.watch(choiceScopeProvider);
+  if (scope == null) return null;
 
-  final pooled = selection.poolsAcrossProviders;
-  final soleProviderId = pooled ? ref.watch(soleProviderOfPoolProvider) : null;
-  final groups = ref.watch(serverGroupsProvider()).value ?? const [];
-  final provider =
-      pooled
-          ? groups
-              .map((group) => group.provider)
-              .where((provider) => provider?.id == soleProviderId)
-              .firstOrNull
-          : selectionIn(groups, HomeState(selection: selection)).provider;
-  if (provider == null) return null;
-  // Home says that files come and not how much of them, so a download under way
-  // reads the same from its first byte to its last.
-  final wait = ref.watch(
+  final inUse = ref.watch(
     geoFileWaitsProvider.select((state) {
       final waits = state.value;
-      final wait = waits?.ofRules(_waitingRulesOf(waits, provider.id));
-      return wait is GeoFileComing ? const GeoFileComing(received: 0) : wait;
+      if (waits == null) return null;
+      final rules = waits.inForce(scope);
+      final wait = waits.ofRules({
+        for (final waiting in rules) waiting.rule.id,
+      });
+      if (wait == null) return null;
+      return (
+        ofProvider: rules.any((waiting) => waiting.group.providerId != null),
+        ofOwn: rules.any((waiting) => waiting.group.providerId == null),
+        // Home says that files come and not how much of them, so a download
+        // under way reads the same from its first byte to its last.
+        wait: wait is GeoFileComing ? const GeoFileComing(received: 0) : wait,
+      );
     }),
   );
-  if (wait == null) return null;
-  return (provider: provider, pooled: pooled, wait: wait);
+  if (inUse == null) return null;
+  final groups = ref.watch(serverGroupsProvider()).value ?? const [];
+  return (
+    provider:
+        groups
+            .map((group) => group.provider)
+            .where((provider) => provider?.id == scope.soleProviderId)
+            .nonNulls
+            .firstOrNull,
+    pooled: ref.watch(
+      homeControllerProvider.select(
+        (home) => home.selection?.poolsAcrossProviders ?? false,
+      ),
+    ),
+    ofProvider: inUse.ofProvider,
+    ofOwn: inUse.ofOwn,
+    wait: inUse.wait,
+  );
 }

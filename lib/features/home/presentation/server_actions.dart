@@ -139,6 +139,12 @@ Future<bool> deleteServer(
   }
 }
 
+/// Fetches the geo files the user's own rules wait for, or says why not.
+void refreshOwnGeoFiles(BuildContext context, WidgetRef ref) =>
+    repositoryFailureReporter(context)(
+      ref.read(homeControllerProvider.notifier).refreshOwnGeoFiles(),
+    );
+
 /// Updates one subscription and answers whether its address could not be
 /// reached. [toastsFetchFailure] false leaves that toast to the caller, which
 /// says it in its own place.

@@ -38,41 +38,49 @@ Override geoFileWaitsOverride(
   (ref) => Stream.value(GeoFileWaits.read(groups, downloads)),
 );
 
-/// Where the geo file a provider's rule waits for stands on Home.
-enum ProviderGeoFile { coming, failed, notDownloaded, there }
+/// Where the geo file a rule waits for stands on Home.
+enum AwaitedGeoFile { coming, failed, notDownloaded, there }
 
 /// The rule of [providerId], in its group, that waits for a [file].
-Override providerGeoFileOverride(int providerId, ProviderGeoFile file) =>
+Override providerGeoFileOverride(int providerId, AwaitedGeoFile file) =>
     providerGeoFilesOverride({providerId: file});
 
-/// [providerGeoFileOverride] for several providers, each with a file of its own.
-Override providerGeoFilesOverride(Map<int, ProviderGeoFile> files) {
+/// [providerGeoFileOverride] for several providers, each with a file of its own,
+/// and for a rule of the user's own that waits for [own].
+Override providerGeoFilesOverride(
+  Map<int, AwaitedGeoFile> files, {
+  AwaitedGeoFile? own,
+}) {
   final downloads = GeoDownloads();
   final groups = <RuleGroupWithRules>[];
-  for (final MapEntry(key: providerId, value: file) in files.entries) {
-    final url = 'https://provider-$providerId.example.com/geosite.dat';
+  for (final (providerId, file) in [
+    for (final entry in files.entries) (entry.key, entry.value),
+    if (own != null) (null, own),
+  ]) {
+    final id = providerId ?? 0;
+    final url = 'https://files-$id.example.com/geosite.dat';
     switch (file) {
-      case ProviderGeoFile.coming:
+      case AwaitedGeoFile.coming:
         downloads.expect([url]);
-      case ProviderGeoFile.failed:
+      case AwaitedGeoFile.failed:
         downloads.finish(url, failure: const GeoRefreshUnreachable());
-      case ProviderGeoFile.notDownloaded || ProviderGeoFile.there:
+      case AwaitedGeoFile.notDownloaded || AwaitedGeoFile.there:
         break;
     }
     groups.add(
       ruleGroupWithRules(
-        id: 100 + providerId,
-        provider: true,
+        id: 100 + id,
+        provider: providerId != null,
         providerId: providerId,
         geositeUrl: url,
         rules: [
           routingRule(
-            1000 + providerId,
+            1000 + id,
             RuleKind.geosite,
             'category-ru',
             RuleOutcome.direct,
-            groupId: 100 + providerId,
-            geoFileHeld: file == ProviderGeoFile.there,
+            groupId: 100 + id,
+            geoFileHeld: file == AwaitedGeoFile.there,
           ),
         ],
       ),

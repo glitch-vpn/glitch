@@ -17,6 +17,7 @@ import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/vpn/link_verdicts.dart';
+import '../../../data/vpn/routing_plan.dart';
 import '../../../data/live_session.dart';
 import 'home_notifier.dart';
 import 'live_node.dart';
@@ -46,15 +47,21 @@ SubscriptionStatus statusOf(
   );
 }
 
-/// The id of the provider whose servers alone make the pool of the choice; null where the
-/// choice is no pool across providers, or its pool holds several providers'
-/// servers. The pool is the one a connect would hand over.
+/// The servers a connect on the choice would hand over, as the rule groups are
+/// read against them. Null with nothing chosen, and for a pool that is not known
+/// yet or that no engine carries.
 @riverpod
-int? soleProviderOfPool(Ref ref) {
+ServerScope? choiceScope(Ref ref) {
   final selection = ref.watch(
     homeControllerProvider.select((home) => home.selection),
   );
-  if (selection == null || !selection.poolsAcrossProviders) return null;
+  if (selection == null) return null;
+  if (!selection.poolsAcrossProviders) {
+    final groups = ref.watch(serverGroupsProvider()).value ?? const [];
+    final provider =
+        selectionIn(groups, HomeState(selection: selection)).provider;
+    return provider == null ? null : ProviderServers(provider.id);
+  }
   final providers =
       ref
           .watch(
@@ -75,12 +82,7 @@ int? soleProviderOfPool(Ref ref) {
     globalFingerprint: preferences.tlsFingerprint,
     parse: ref.watch(storedLinkCacheProvider).parse,
   );
-  if (pool == null) return null;
-  final scope = serverScopeOf(selection, pool);
-  return pool.providers
-      .map((provider) => provider.id)
-      .where((id) => scope.isCoveredBy({id}))
-      .firstOrNull;
+  return pool == null ? null : serverScopeOf(selection, pool);
 }
 
 /// The subscription K4's bar speaks for: the one of the selection's provider,
@@ -106,7 +108,9 @@ SubscriptionWithProvider? statusBarSubscription(
                 selectedServer: null,
                 balancerSelected: true,
               )?.provider?.id ??
-              (beforeNodeIsNamed ? ref.watch(soleProviderOfPoolProvider) : null)
+              (beforeNodeIsNamed
+                  ? ref.watch(choiceScopeProvider)?.soleProviderId
+                  : null)
           : selectionIn(groups, home).provider?.id;
 
   return subscriptions[providerId];

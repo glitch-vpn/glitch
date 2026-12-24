@@ -1345,7 +1345,6 @@ class _Pane extends ConsumerWidget {
       geoFiles: watchHeadGeoFiles(
         ref,
         context,
-        id: id,
         subscription: subscription,
         offersRefresh: false,
       ),

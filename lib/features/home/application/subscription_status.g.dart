@@ -8,58 +8,57 @@ part of 'subscription_status.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The id of the provider whose servers alone make the pool of the choice; null where the
-/// choice is no pool across providers, or its pool holds several providers'
-/// servers. The pool is the one a connect would hand over.
+/// The servers a connect on the choice would hand over, as the rule groups are
+/// read against them. Null with nothing chosen, and for a pool that is not known
+/// yet or that no engine carries.
 
-@ProviderFor(soleProviderOfPool)
-final soleProviderOfPoolProvider = SoleProviderOfPoolProvider._();
+@ProviderFor(choiceScope)
+final choiceScopeProvider = ChoiceScopeProvider._();
 
-/// The id of the provider whose servers alone make the pool of the choice; null where the
-/// choice is no pool across providers, or its pool holds several providers'
-/// servers. The pool is the one a connect would hand over.
+/// The servers a connect on the choice would hand over, as the rule groups are
+/// read against them. Null with nothing chosen, and for a pool that is not known
+/// yet or that no engine carries.
 
-final class SoleProviderOfPoolProvider
-    extends $FunctionalProvider<int?, int?, int?>
-    with $Provider<int?> {
-  /// The id of the provider whose servers alone make the pool of the choice; null where the
-  /// choice is no pool across providers, or its pool holds several providers'
-  /// servers. The pool is the one a connect would hand over.
-  SoleProviderOfPoolProvider._()
+final class ChoiceScopeProvider
+    extends $FunctionalProvider<ServerScope?, ServerScope?, ServerScope?>
+    with $Provider<ServerScope?> {
+  /// The servers a connect on the choice would hand over, as the rule groups are
+  /// read against them. Null with nothing chosen, and for a pool that is not known
+  /// yet or that no engine carries.
+  ChoiceScopeProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'soleProviderOfPoolProvider',
+        name: r'choiceScopeProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$soleProviderOfPoolHash();
+  String debugGetCreateSourceHash() => _$choiceScopeHash();
 
   @$internal
   @override
-  $ProviderElement<int?> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<ServerScope?> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  int? create(Ref ref) {
-    return soleProviderOfPool(ref);
+  ServerScope? create(Ref ref) {
+    return choiceScope(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(int? value) {
+  Override overrideWithValue(ServerScope? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<int?>(value),
+      providerOverride: $SyncValueProvider<ServerScope?>(value),
     );
   }
 }
 
-String _$soleProviderOfPoolHash() =>
-    r'455bb22e012876d59c848e653a15d4cc69db959b';
+String _$choiceScopeHash() => r'edf5e7d68eaa898d90095d80673b7b754e396d92';
 
 /// The subscription K4's bar speaks for: the one of the selection's provider,
 /// which under Auto across every provider is the provider of the node a live
@@ -145,7 +144,7 @@ final class StatusBarSubscriptionProvider
 }
 
 String _$statusBarSubscriptionHash() =>
-    r'7acc4c6042a05a89e0a0058de0d7920b304f90d7';
+    r'59e4a7d11c4038110beaffd77760f909703011f7';
 
 /// The subscription K4's bar speaks for: the one of the selection's provider,
 /// which under Auto across every provider is the provider of the node a live

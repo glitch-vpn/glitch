@@ -45,7 +45,6 @@ import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
 import '../../../data/server_display_name.dart';
-import 'provider_geo_files.dart';
 
 part 'home_notifier.g.dart';
 
@@ -820,14 +819,17 @@ class HomeController extends _$HomeController {
     );
   }
 
-  /// Fetches the geo files the provider's rules wait for at once: its answer
-  /// can be long in coming, and the files are at addresses of their own.
-  void _fetchAwaitedGeoFiles(int providerId) {
-    final awaited = geoAddressesAwaitedBy(
-      ref.read(geoFileWaitsProvider).value,
-      providerId,
-    );
-    _refreshGeoFiles(awaited);
+  /// Fetches at once the geo files that the user's own rules and those of
+  /// [providerIds] wait for: a provider's answer can be long in coming, and the
+  /// files are at addresses of their own.
+  void _fetchAwaitedGeoFiles(Set<int> providerIds) {
+    final waits = ref.read(geoFileWaitsProvider).value;
+    _refreshGeoFiles({
+      for (final waiting in waits?.rules ?? const <GeoWaitingRule>[])
+        if (waiting.group.providerId case final providerId
+            when providerId == null || providerIds.contains(providerId))
+          waiting.url,
+    });
   }
 
   void _refreshGeoFiles(Set<String> addresses, {bool Function()? stillWanted}) {
@@ -837,6 +839,13 @@ class HomeController extends _$HomeController {
           .read(geoGroupFetcherProvider)
           .refreshAwaited(addresses, stillWanted: stillWanted),
     );
+  }
+
+  /// Fetches the geo files the user's own rules wait for.
+  Result<void, RepositoryFailure> refreshOwnGeoFiles() {
+    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
+    _fetchAwaitedGeoFiles(const {});
+    return const Ok(null);
   }
 
   /// Hands on the answer of [start], a start a person pressed for, and once its
@@ -896,6 +905,15 @@ class HomeController extends _$HomeController {
   /// user shows or copies it, and nowhere else.
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId,
+  ) {
+    if (!_windowsKillSwitchHolds && !state.refreshing.contains(providerId)) {
+      _fetchAwaitedGeoFiles({providerId});
+    }
+    return _refreshSubscription(providerId);
+  }
+
+  Future<Result<RefreshRefusals, RepositoryFailure>> _refreshSubscription(
+    int providerId,
   ) async {
     if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
     // A second tap while the first fetch is open would dial the provider again
@@ -904,7 +922,6 @@ class HomeController extends _$HomeController {
       return const Ok(RefreshRefusals.empty);
     }
 
-    _fetchAwaitedGeoFiles(providerId);
     state = state.copyWith(refreshing: {...state.refreshing, providerId});
     try {
       final refreshed = await ref
@@ -943,10 +960,13 @@ class HomeController extends _$HomeController {
       return Err(StoreUnavailable(failure));
     }
 
-    final results = await Future.wait([
+    final providerIds = {
       for (final group in groups)
-        if (group.provider.kind == ProviderKind.subscription)
-          refreshSubscription(group.provider.id),
+        if (group.provider.kind == ProviderKind.subscription) group.provider.id,
+    };
+    _fetchAwaitedGeoFiles(providerIds);
+    final results = await Future.wait([
+      for (final providerId in providerIds) _refreshSubscription(providerId),
     ]);
     for (final result in results) {
       if (result case Err(failure: KillSwitchHolding())) {

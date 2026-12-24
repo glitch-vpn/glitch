@@ -145,6 +145,7 @@ class CountingRefresh extends HomeController {
 
   static final refreshed = <int>[];
   static var refreshedEvery = 0;
+  static var refreshedOwnGeoFiles = 0;
   static var pingedEvery = 0;
   static var failedToUpdate = 0;
   static var fetchFails = false;
@@ -152,6 +153,7 @@ class CountingRefresh extends HomeController {
   static void reset() {
     refreshed.clear();
     refreshedEvery = 0;
+    refreshedOwnGeoFiles = 0;
     pingedEvery = 0;
     failedToUpdate = 0;
     fetchFails = false;
@@ -177,6 +179,12 @@ class CountingRefresh extends HomeController {
   ) async {
     refreshed.add(providerId);
     return Ok(RefreshRefusals(fetchFailed: fetchFails));
+  }
+
+  @override
+  Result<void, RepositoryFailure> refreshOwnGeoFiles() {
+    refreshedOwnGeoFiles++;
+    return const Ok(null);
   }
 
   @override
