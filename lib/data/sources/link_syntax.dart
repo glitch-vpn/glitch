@@ -76,11 +76,7 @@ Iterable<String> queryValues(String rawQuery, String name) => [
 /// The pairs `sharelink.ParseQuery` reads, with `&` as the only separator and
 /// malformed `%` kept.
 Iterable<(String, String)> _queryPairs(String rawQuery) sync* {
-  String decode(String part) =>
-      unescapeShareText(
-        part.replaceAll(_literalPercent, '%25'),
-        plusIsSpace: true,
-      )!;
+  String decode(String part) => unescapeKeepingPercent(part, plusIsSpace: true);
 
   for (final pair in rawQuery.split('&')) {
     if (pair.isEmpty) continue;
@@ -93,6 +89,13 @@ Iterable<(String, String)> _queryPairs(String rawQuery) sync* {
 }
 
 final _literalPercent = RegExp(r'%(?![0-9A-Fa-f]{2})');
+
+/// [unescapeShareText] with a `%` that starts no escape read as a `%`.
+String unescapeKeepingPercent(String text, {required bool plusIsSpace}) =>
+    unescapeShareText(
+      text.replaceAll(_literalPercent, '%25'),
+      plusIsSpace: plusIsSpace,
+    )!;
 
 /// Go's `url.PathUnescape`, or `url.QueryUnescape` with [plusIsSpace]; null on
 /// a bad escape. Invalid UTF-8 bytes read as U+FFFD.

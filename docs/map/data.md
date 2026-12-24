@@ -94,7 +94,7 @@ A provider is a source of servers, and every server came from one:
    refused. One that asks for a `plugin`, and a Clash `ss` proxy that does, is counted
    among the servers the app does not support (`UnsupportedServer`): no engine's builder carries a plugin.
    A stored server whose link is refused, and an Auto left with none that reads, read as not supported at
-   Connect (`NoEngineCarriesGroup`).
+   Connect (`NoEngineCarriesGroup`). A name never costs a server: a `%` in it that starts no escape is a `%`.
 
    The core cuts the WireGuard, socks and http links by hand (`sharelink.Split`), and the app reads them
    the same way (`share_link.dart`, `share_link_server.dart`), not through `Uri`: the userinfo runs to
