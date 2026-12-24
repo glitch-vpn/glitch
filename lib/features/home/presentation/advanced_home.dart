@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'home_cause.dart';
 import '../../../core/format/units.dart';
-import '../../../core/l10n/connection_status_text.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_focus_group.dart';
@@ -196,6 +195,7 @@ class ConnectedDetails extends ConsumerWidget {
       serversOnPage: true,
       offlineSaidOnPage:
           empty != null &&
+          !empty.provider!.folded &&
           (watchEmptySubscription(ref, empty.provider!.id)?.saysOffline ??
               false),
     );
@@ -240,8 +240,8 @@ class ConnectedDetails extends ConsumerWidget {
       title:
           shown == ConnectionPhase.switching
               ? translations.home.status.switchingTo(server: place ?? '-')
-              : reconnecting
-              ? connectionStatusWord(translations, phase, reconnecting: true)
+              : statusLine.status != null && reconnecting
+              ? statusLine.status!
               : place ?? '-',
       session: SessionDetails(
         duration: stats == null ? null : formatDuration(stats.durationMs),
