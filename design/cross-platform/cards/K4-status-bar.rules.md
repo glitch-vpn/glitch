@@ -55,8 +55,10 @@
   LS16, SP36, TB48, TV185). Refresh fetches what the line speaks of: where a file is the provider's it updates the subscription too, and the words
   are «Downloading…» at once. The reason stands with the rules in Settings (K16). On the phone the note is one target of 48 with
   the Refresh in it.
-- They came — the date comes back, or the number of servers stands alone. A session begun without the rules gets the toast «Applies on next connection» with
-  Reconnect (SM73, SS55, TB49, TV186), K16's and once for all that waited; with no session nothing more is said.
+- They came — the date comes back, or the number of servers stands alone. A session begun without the rules takes them up by
+  itself, once for all that waited (the person, 2026-12-24): Home stays on Connected, or says Switching where it takes longer than
+  0.4 s, and nothing is said. Where the app cannot, since something else changed too or the switch was refused, the toast «Applies
+  on next connection» stands with Reconnect (SM73, SS55, TB49, TV186), K16's; with no session nothing more is said.
 - A remote: the line takes no focus, and the D-pad stays where it is as the line comes, changes and goes. Refresh is the Update
   beside Auto: ↓ from the shelf to Auto, → to Update (TV185); OK leaves the focus on it. Only the toast takes the
   focus, by K35's rules for one that comes late: once the remote has been still for a second, not over a dialog, a menu or the
