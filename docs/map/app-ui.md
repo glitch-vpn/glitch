@@ -68,7 +68,7 @@ components and the containers, and this file does not repeat them.
   table (hiding a column) goes into these three files, not into a table. The Routing Inspector is the second
   table (`InspectorTable`, `InspectorColumns.of`, ids `host`, `source`, `inbound`, `outbound`, `rule`, one stored
   set for both windows): in the simple window it is `compact` (no Source or Inbound, Host 168 by default) and the
-  strip is two lines under `ConnectionStrip.oneLineWidth`.
+  strip is two lines under `ConnectionStrip.oneLineWidth`, three under `twoLinesWidth`.
 - Providers are generated — `@riverpod`, never written by hand. Dependencies arrive through
   `ref.watch`: no global singletons, no `get_it`.
 - One immutable state class per notifier, with a named case for everything the screen draws. "Not
@@ -241,6 +241,12 @@ components and the containers, and this file does not repeat them.
 | Television | 960×540 | the compact F5 pill in the lead column | Home itself: the shelf of providers and the open tile's servers |
 | Tablet | 1280×800 | the F5 pill in the band over the main column | Home itself, as on the television; a drawer for every container |
 
+- **A desktop window can be lower than its frame**: a short screen cuts it (`docs/map/platform.md`). A page scrolls what
+  does not fit, and Connect and the header stay in view. At an interface scale of 1.25 or 1.5 the frame's width holds less
+  too: Advanced routing stacks the groups over the content as on the phone (`AdvancedRouting.contentMinimum`), and the
+  status bar's traffic bar gives way to its words. `test/app/short_window_test.dart` holds the pages at those sizes and
+  `simple_window_width_test.dart` the drawers. The Advanced window at 1.5 is not held: its Home
+  has no room for the details column.
 - **The desktop's header is the window's own** (`GlitchTopBar`, K1): all of it but its four buttons drags the
   window, the wordmark too. The wordmark stands over the middle of the page (`hasRail` is false on the first
   run, which has none), and its right edge stops 24 short of add. Add and the bell are

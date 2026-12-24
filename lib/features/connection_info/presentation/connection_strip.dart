@@ -28,7 +28,9 @@ import 'connection_values.dart';
 /// protocol, the traffic and, at the right edge, the status. Slots stand 24
 /// apart with no separator glyph; the server's name takes all the width the
 /// other slots leave. Under [oneLineWidth] it is two lines, the addresses whole
-/// on the second.
+/// on the second, and under [twoLinesWidth], where a larger interface scale
+/// leaves the first no room, three: the server with the status, the figures and
+/// the addresses.
 class ConnectionStrip extends ConsumerWidget {
   const ConnectionStrip({this.selection = ConnectionSelection.none, super.key});
 
@@ -40,6 +42,12 @@ class ConnectionStrip extends ConsumerWidget {
 
   /// The strip's height in two lines: [lineHeight] twice and 12 above and below.
   static const twoLinesHeight = 72.0;
+
+  static const threeLinesHeight = twoLinesHeight + lineHeight;
+
+  /// The width, in design pixels, from which the server and the figures stand on
+  /// one line.
+  static const twoLinesWidth = 520.0;
 
   /// The width, in design pixels, from which every slot stands on one line.
   static const oneLineWidth = 1000.0;
@@ -166,8 +174,18 @@ class ConnectionStrip extends ConsumerWidget {
               // A proxy's address makes the status wide, and the standard
               // window then holds the line only with its slots closer.
               final gap = isProxy ? metrics.spacingSm : metrics.spacingLg;
+              final figures = [
+                sessionTime,
+                if (protocol != null) Flexible(child: protocol),
+                downloaded,
+                uploaded,
+              ];
+              final figuresApart =
+                  constraints.maxWidth < twoLinesWidth * metrics.scale;
               return SizedBox(
-                height: twoLinesHeight * metrics.scale,
+                height:
+                    (figuresApart ? threeLinesHeight : twoLinesHeight) *
+                    metrics.scale,
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: metrics.spacingMd,
@@ -179,20 +197,19 @@ class ConnectionStrip extends ConsumerWidget {
                         gap: gap,
                         children: [
                           Expanded(
-                            child: _ServerAndFigures(
-                              node: node,
-                              gap: gap,
-                              children: [
-                                sessionTime,
-                                if (protocol != null) Flexible(child: protocol),
-                                downloaded,
-                                uploaded,
-                              ],
-                            ),
+                            child:
+                                figuresApart
+                                    ? _ServerSlot(node: node)
+                                    : _ServerAndFigures(
+                                      node: node,
+                                      gap: gap,
+                                      children: figures,
+                                    ),
                           ),
                           status,
                         ],
                       ),
+                      if (figuresApart) _StripLine(gap: gap, children: figures),
                       _StripLine(
                         gap: metrics.spacingLg,
                         children: [

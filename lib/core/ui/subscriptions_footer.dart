@@ -209,7 +209,7 @@ class _Row extends StatelessWidget {
           final keptByInfo =
               noteWidth +
               figuresWidth +
-              SubscriptionInfo.minimumRowBarWidth * metrics.scale +
+              SubscriptionInfo.minimumBarWidth * metrics.scale +
               2 * metrics.spacingSm +
               metrics.spacingXs;
           final nameSlot = (constraints.maxWidth - keptByInfo).clamp(
