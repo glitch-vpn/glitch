@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/open_kill_switch_setting.dart';
 import '../../../app/home_style.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../app/windows_tray_settings.dart';

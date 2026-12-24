@@ -1215,6 +1215,8 @@ class _Translations$subscription$noServers$zh extends Translations$subscription$
 	@override String resets({required Object date}) => '${date} 重置';
 	@override String get unsupportedFormat => '不支持的服务器格式';
 	@override String get killSwitch => '断网保护阻止了下载';
+	@override String get connectOrTurnOff => '请连接 VPN 或关闭断网保护';
+	@override String get restartComputer => '请重启电脑';
 	@override late final _Translations$subscription$noServers$letThrough$zh letThrough = _Translations$subscription$noServers$letThrough$zh._(_root);
 }
 
@@ -2878,6 +2880,8 @@ extension on TranslationsZh {
 			'subscription.noServers.resets' => ({required Object date}) => '${date} 重置',
 			'subscription.noServers.unsupportedFormat' => '不支持的服务器格式',
 			'subscription.noServers.killSwitch' => '断网保护阻止了下载',
+			'subscription.noServers.connectOrTurnOff' => '请连接 VPN 或关闭断网保护',
+			'subscription.noServers.restartComputer' => '请重启电脑',
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}，仅此一次不使用 VPN',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}，仅此一次不使用 VPN 且不加密',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => '重定向到 ${host}',
@@ -3155,10 +3159,10 @@ extension on TranslationsZh {
 			'settings.routing.form.action' => '操作',
 			'settings.routing.form.editTitle' => '编辑规则',
 			'settings.routing.selected' => ({required Object count}) => '已选 ${count} 项',
-			'settings.routing.filter.all' => '全部',
-			'settings.routing.filter.errors' => '错误',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.filter.all' => '全部',
+			'settings.routing.filter.errors' => '错误',
 			'settings.routing.filter.unsupported' => '不支持',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://',

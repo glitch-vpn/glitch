@@ -7,7 +7,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
 import '../../../data/live_session.dart';
-import '../../../data/net/fetch_leave.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import 'link_lost.dart';
 
@@ -37,22 +36,4 @@ bool letThroughOffered(Ref ref, {required bool afterFailedFetch}) {
           ? !connected || linkLost
           : afterFailedFetch && linkLost;
   return blocked && (ref.watch(fetchPassSupportedProvider).value ?? false);
-}
-
-/// The origin to name when asking to let an update of [providerId] through, or
-/// null where it cannot be asked.
-@riverpod
-Future<FetchOrigin?> updateLetThroughOffer(
-  Ref ref,
-  int providerId, {
-  required bool afterFailedFetch,
-}) async {
-  if (!ref.watch(
-    letThroughOfferedProvider(afterFailedFetch: afterFailedFetch),
-  )) {
-    return null;
-  }
-  final subscriptions = ref.watch(subscriptionRepositoryProvider);
-  final row = await subscriptions.read(providerId);
-  return row == null ? null : letThroughOriginOf(row.url);
 }

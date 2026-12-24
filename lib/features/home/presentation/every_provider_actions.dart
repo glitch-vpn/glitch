@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
@@ -31,9 +30,7 @@ class EveryProviderActions extends ConsumerWidget {
     final groups = ref.watch(serverGroupsProvider()).value ?? const [];
     final hasServers = anyServers(groups);
     final canUpdate =
-        hasServers ||
-        groups.any((group) => group.kind.hasSubscription) &&
-            !ref.watch(windowsKillSwitchHoldsProvider);
+        hasServers || groups.any((group) => group.kind.hasSubscription);
     final refreshing = ref.watch(
       homeControllerProvider.select((home) => home.refreshing.isNotEmpty),
     );

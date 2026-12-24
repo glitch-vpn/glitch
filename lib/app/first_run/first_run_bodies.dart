@@ -220,29 +220,32 @@ Widget _emptySubscriptionRow(
   final t = context.t;
   final status = watchEmptySubscription(ref, provider.id);
   final words = status?.words(t);
+  final killSwitch =
+      status == null ? null : updateButtonPastKillSwitch(context, ref, status);
 
   return GlitchSettingsRow(
     icon: context.tokens.icons.vpnLock,
     label: providerDisplayName(t, provider),
     value: status?.inCountPlace(t),
     description: words?.detail,
-    control:
-        status == null || status.killSwitchHolds
-            ? null
-            : GlitchButton.secondary(
-              label: t.serverSelection.update,
-              icon: context.tokens.icons.refresh,
-              loading: status.loading,
-              onPressed:
-                  () => unawaited(
-                    refreshProvider(
-                      context,
-                      ref,
-                      provider.id,
-                      toastsFetchFailure: false,
-                    ),
-                  ),
+    control: switch (status) {
+      null => null,
+      _ when killSwitch != null => GlitchButton.secondary(
+        label: killSwitch.label,
+        icon: killSwitch.icon,
+        loading: status.fetching,
+        onPressed: killSwitch.onPressed,
+      ),
+      _ => GlitchButton.secondary(
+        label: t.serverSelection.update,
+        icon: context.tokens.icons.refresh,
+        loading: status.fetching,
+        onPressed:
+            () => unawaited(
+              refreshProvider(context, ref, provider.id, saidInPlace: true),
             ),
+      ),
+    },
   );
 }
 

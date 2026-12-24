@@ -642,7 +642,8 @@ break device counting when a provider moves domains.
 - While the switch holds with no VPN up, an add and an update answer `KillSwitchHolding` before anything is stored or
   asked. With the person's leave for that one download (`FetchLeave`, `fetch_leave.dart`) the same calls go through:
   `addSubscription`, `replaceSubscriptionLink` and `refreshSubscription` take `letThrough`. The block itself stays as
-  it is. Nothing scheduled carries a leave, nor does Update all.
+  it is. Nothing scheduled carries a leave, nor does Update all. A person's update goes through `SubscriptionUpdates`
+  (`subscription_updates.dart`), which keeps how one with a leave ended.
 - A leave names origins: scheme, host and port. `HttpSubscriptionTransport` sends nothing to an origin it does not
   name, a redirect's included: that ends the fetch as `NeedsOrigin`, which is the one place where an origin leaves the
   transport, since the person is asked about it.

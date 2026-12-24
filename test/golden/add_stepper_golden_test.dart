@@ -351,13 +351,14 @@ Future<void> _driveKillSwitch(
   required ThemeVariant variant,
   required String link,
   required LetThroughEnd? end,
+  bool supported = true,
 }) async {
   await _pumpEmptyHome(
     tester,
     mode: mode,
     variant: variant,
     store: NoServersStore(),
-    hold: KillSwitchHold(),
+    hold: KillSwitchHold(supported: supported),
   );
   final flow = AddConfigFlow(
     replaceSubscriptionLink:
@@ -681,12 +682,15 @@ void main() {
     }
 
     // The kill switch and one download past it: the offer, an http link, a
-    // redirect, and the two ways a download let through can end.
+    // redirect, the two ways a download let through can end, one that cannot be
+    // let through, and a service that does not start.
     // Design golden: AS29 goldens/add_stepper_as29
     // Design golden: AS31 goldens/add_stepper_as31
     // Design golden: AS32 goldens/add_stepper_as32
     // Design golden: AS33 goldens/add_stepper_as33
     // Design golden: AS34 goldens/add_stepper_as34
+    // Design golden: AS35 goldens/add_stepper_as35
+    // Design golden: AS36 goldens/add_stepper_as36
     for (final (id, link, end) in [
       ('as29', _subscriptionLink, null),
       ('as31', _httpLink, null),
@@ -697,6 +701,8 @@ void main() {
       ),
       ('as33', _subscriptionLink, const NotLetThrough()),
       ('as34', _subscriptionLink, const BrokenOff()),
+      ('as35', _subscriptionLink, null),
+      ('as36', _subscriptionLink, const NoServiceAnswer(running: false)),
     ]) {
       testWidgets(
         '${id.toUpperCase()} the kill switch, ${variant.key}',
@@ -707,6 +713,7 @@ void main() {
             variant: variant.value,
             link: link,
             end: end,
+            supported: id != 'as35',
           );
           await _expect(tester, '${id}_${variant.key}');
         },

@@ -316,22 +316,5 @@ void main() {
       expect(await underProxy(true), isFalse);
       expect(await underProxy(false), isTrue);
     });
-
-    test('of an update names the origin and nothing more', () async {
-      final container = over(const []);
-      final id = await stored(container);
-      final provider = updateLetThroughOfferProvider(
-        id,
-        afterFailedFetch: false,
-      );
-      container.listen(provider, (_, _) {});
-      await container.read(fetchPassSupportedProvider.future);
-      await pumpEventQueue();
-
-      expect(
-        container.read(provider).value,
-        FetchOrigin.of(Uri.parse('https://panel.example.com')),
-      );
-    });
   });
 }

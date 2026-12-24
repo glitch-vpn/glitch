@@ -322,6 +322,8 @@
       "resets": "Сброс $date",
       "unsupportedFormat": "Формат серверов не поддерживается",
       "killSwitch": "Загрузка заблокирована Kill switch",
+      "connectOrTurnOff": "Подключитесь или выключите Kill switch",
+      "restartComputer": "Перезагрузите компьютер",
       "letThrough": {
         "onceTo": "$host, один раз без VPN",
         "onceToUnencrypted": "$host, один раз без VPN и шифрования",

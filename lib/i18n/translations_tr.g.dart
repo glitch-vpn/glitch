@@ -1215,6 +1215,8 @@ class _Translations$subscription$noServers$tr extends Translations$subscription$
 	@override String resets({required Object date}) => 'Sıfırlanma ${date}';
 	@override String get unsupportedFormat => 'Sunucu biçimi desteklenmiyor';
 	@override String get killSwitch => 'Kill switch indirmeyi engelliyor';
+	@override String get connectOrTurnOff => 'Bağlanın veya Kill switch\'i kapatın';
+	@override String get restartComputer => 'Bilgisayarı yeniden başlatın';
 	@override late final _Translations$subscription$noServers$letThrough$tr letThrough = _Translations$subscription$noServers$letThrough$tr._(_root);
 }
 
@@ -2879,6 +2881,8 @@ extension on TranslationsTr {
 			'subscription.noServers.resets' => ({required Object date}) => 'Sıfırlanma ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Sunucu biçimi desteklenmiyor',
 			'subscription.noServers.killSwitch' => 'Kill switch indirmeyi engelliyor',
+			'subscription.noServers.connectOrTurnOff' => 'Bağlanın veya Kill switch\'i kapatın',
+			'subscription.noServers.restartComputer' => 'Bilgisayarı yeniden başlatın',
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, bir kez VPN olmadan',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, bir kez VPN ve şifreleme olmadan',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Yönlendirilen adres: ${host}',
@@ -3156,10 +3160,10 @@ extension on TranslationsTr {
 			'settings.routing.form.action' => 'Eylem',
 			'settings.routing.form.editTitle' => 'Kuralı düzenle',
 			'settings.routing.selected' => ({required Object count}) => '${count} seçili',
-			'settings.routing.filter.all' => 'Tümü',
-			'settings.routing.filter.errors' => 'Hatalar',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.filter.all' => 'Tümü',
+			'settings.routing.filter.errors' => 'Hatalar',
 			'settings.routing.filter.unsupported' => 'Desteklenmeyen',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (port isteğe bağlı), https://, quic://, tls://, tcp://',

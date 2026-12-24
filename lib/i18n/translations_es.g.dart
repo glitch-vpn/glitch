@@ -1228,6 +1228,8 @@ class _Translations$subscription$noServers$es extends Translations$subscription$
 	@override String resets({required Object date}) => 'Se restablece ${date}';
 	@override String get unsupportedFormat => 'Formato no admitido';
 	@override String get killSwitch => 'Descarga bloqueada por Kill switch';
+	@override String get connectOrTurnOff => 'Conéctate o desactiva Kill switch';
+	@override String get restartComputer => 'Reinicia el ordenador';
 	@override late final _Translations$subscription$noServers$letThrough$es letThrough = _Translations$subscription$noServers$letThrough$es._(_root);
 }
 
@@ -2898,6 +2900,8 @@ extension on TranslationsEs {
 			'subscription.noServers.resets' => ({required Object date}) => 'Se restablece ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Formato no admitido',
 			'subscription.noServers.killSwitch' => 'Descarga bloqueada por Kill switch',
+			'subscription.noServers.connectOrTurnOff' => 'Conéctate o desactiva Kill switch',
+			'subscription.noServers.restartComputer' => 'Reinicia el ordenador',
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, una vez sin VPN',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, una vez sin VPN ni cifrado',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Redirección a ${host}',
@@ -3175,10 +3179,10 @@ extension on TranslationsEs {
 			'settings.routing.form.action' => 'Acción',
 			'settings.routing.form.editTitle' => 'Editar regla',
 			'settings.routing.selected' => ({required Object count}) => 'Seleccionados: ${count}',
-			'settings.routing.filter.all' => 'Todas',
-			'settings.routing.filter.errors' => 'Errores',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.filter.all' => 'Todas',
+			'settings.routing.filter.errors' => 'Errores',
 			'settings.routing.filter.unsupported' => 'No compatibles',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://',

@@ -306,6 +306,8 @@
       "resets": "$date 重置",
       "unsupportedFormat": "不支持的服务器格式",
       "killSwitch": "断网保护阻止了下载",
+      "connectOrTurnOff": "请连接 VPN 或关闭断网保护",
+      "restartComputer": "请重启电脑",
       "letThrough": {
         "onceTo": "$host，仅此一次不使用 VPN",
         "onceToUnencrypted": "$host，仅此一次不使用 VPN 且不加密",

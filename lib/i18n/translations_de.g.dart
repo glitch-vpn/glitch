@@ -1228,6 +1228,8 @@ class _Translations$subscription$noServers$de extends Translations$subscription$
 	@override String resets({required Object date}) => 'Reset am ${date}';
 	@override String get unsupportedFormat => 'Falsches Serverformat';
 	@override String get killSwitch => 'Kill Switch blockiert Download';
+	@override String get connectOrTurnOff => 'Verbinden oder Kill Switch ausschalten';
+	@override String get restartComputer => 'Computer neu starten';
 	@override late final _Translations$subscription$noServers$letThrough$de letThrough = _Translations$subscription$noServers$letThrough$de._(_root);
 }
 
@@ -2898,6 +2900,8 @@ extension on TranslationsDe {
 			'subscription.noServers.resets' => ({required Object date}) => 'Reset am ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Falsches Serverformat',
 			'subscription.noServers.killSwitch' => 'Kill Switch blockiert Download',
+			'subscription.noServers.connectOrTurnOff' => 'Verbinden oder Kill Switch ausschalten',
+			'subscription.noServers.restartComputer' => 'Computer neu starten',
 			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, einmal ohne VPN',
 			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, einmal ohne VPN und Verschlüsselung',
 			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Weiterleitung zu ${host}',
@@ -3175,10 +3179,10 @@ extension on TranslationsDe {
 			'settings.routing.form.action' => 'Aktion',
 			'settings.routing.form.editTitle' => 'Regel bearbeiten',
 			'settings.routing.selected' => ({required Object count}) => '${count} ausgewählt',
-			'settings.routing.filter.all' => 'Alle',
-			'settings.routing.filter.errors' => 'Fehler',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.filter.all' => 'Alle',
+			'settings.routing.filter.errors' => 'Fehler',
 			'settings.routing.filter.unsupported' => 'Nicht unterstützt',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
 			'settings.dns.serverFormats' => 'Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://',

@@ -310,6 +310,8 @@
       "resets": "Reset am $date",
       "unsupportedFormat": "Falsches Serverformat",
       "killSwitch": "Kill Switch blockiert Download",
+      "connectOrTurnOff": "Verbinden oder Kill Switch ausschalten",
+      "restartComputer": "Computer neu starten",
       "letThrough": {
         "onceTo": "$host, einmal ohne VPN",
         "onceToUnencrypted": "$host, einmal ohne VPN und Verschlüsselung",

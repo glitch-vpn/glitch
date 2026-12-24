@@ -8,19 +8,25 @@ part of 'shell_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Kept alive, since Settings can be asked for while the first run stands in the
+/// shell's place.
 
 @ProviderFor(ShellController)
 final shellControllerProvider = ShellControllerProvider._();
 
+/// Kept alive, since Settings can be asked for while the first run stands in the
+/// shell's place.
 final class ShellControllerProvider
     extends $NotifierProvider<ShellController, ShellState> {
+  /// Kept alive, since Settings can be asked for while the first run stands in the
+  /// shell's place.
   ShellControllerProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'shellControllerProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -41,7 +47,10 @@ final class ShellControllerProvider
   }
 }
 
-String _$shellControllerHash() => r'c9a37ef94f197bfb8c9fc8f5be6e039c18af38cc';
+String _$shellControllerHash() => r'4df7a7317da6fd3dcfcfcf2635823a2b6075120d';
+
+/// Kept alive, since Settings can be asked for while the first run stands in the
+/// shell's place.
 
 abstract class _$ShellController extends $Notifier<ShellState> {
   ShellState build();
