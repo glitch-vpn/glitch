@@ -160,6 +160,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get serverNotSupported => 'Servidor no compatible';
 	@override String get serviceNotRunning => 'Servicio VPN no iniciado';
 	@override String get alwaysOnElsewhere => 'VPN permanente: otra app';
+	@override String get alwaysOnBlocksProxy => 'La VPN permanente bloquea el proxy';
 	@override String get appAlreadyRunning => '${_root.appName} ya está en ejecución';
 	@override String get invalidRule => 'Regla no válida';
 }
@@ -2687,6 +2688,7 @@ extension on TranslationsEs {
 			'connectFailure.serverNotSupported' => 'Servidor no compatible',
 			'connectFailure.serviceNotRunning' => 'Servicio VPN no iniciado',
 			'connectFailure.alwaysOnElsewhere' => 'VPN permanente: otra app',
+			'connectFailure.alwaysOnBlocksProxy' => 'La VPN permanente bloquea el proxy',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} ya está en ejecución',
 			'connectFailure.invalidRule' => 'Regla no válida',
 			'connectionInfo.title' => 'Información de conexión',

@@ -110,6 +110,14 @@ EngineRefused _refusal(EngineRefusalKind kind) =>
     EngineRefused(kind: kind, detail: _redactor.text('reason'));
 
 void main() {
+  test('names Android\'s always-on VPN where it refuses a proxy', () async {
+    final t = await AppLocale.en.build();
+    expect(
+      const AlwaysOnRequiresTunnel().localized(t),
+      t.connectFailure.alwaysOnBlocksProxy,
+    );
+  });
+
   test('a refused start reads by its kind', () async {
     final t = await AppLocale.en.build();
     final labels = t.connectFailure;
