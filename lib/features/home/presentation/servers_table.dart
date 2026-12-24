@@ -56,6 +56,8 @@ import '../application/live_node.dart';
 import '../application/no_servers_step.dart';
 import '../application/provider_geo_files.dart';
 import '../../../data/server_choice.dart';
+import '../../../data/net/no_servers.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import 'add_config_panel.dart';
 import '../../../core/ui/choice_rows.dart';
 import 'every_provider_actions.dart';
@@ -229,6 +231,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
 
     /// The subscription whose reason stands whole under the lines.
     required ServerGroup? noticed,
+    required bool killSwitchHolds,
   }) {
     final showAuto = !searching && servers.length > 1;
     final stamp = <Object?>[
@@ -244,6 +247,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
       heldServerOrder,
       _favouriteRows,
       noticed?.key,
+      killSwitchHolds,
       ...groups,
     ];
     final kept = _keptLines;
@@ -282,7 +286,13 @@ class _ServersTableState extends ConsumerState<ServersTable>
           folded ? const <GroupMember>[] : _rankedOf(group.key, members);
       final provider = group.provider;
       final empty = isEmptySubscription(group);
-      final headerLast = ranked.isEmpty && (folded || !empty);
+      final saysWhy =
+          empty &&
+          !folded &&
+          group.key != noticed?.key &&
+          (killSwitchHolds || !_headSaysWhy(subscriptions[provider!.id]));
+      final headerLast =
+          ranked.isEmpty && !saysWhy && (folded || group.key != noticed?.key);
       final headerExtent =
           metrics.listRow + (headerLast ? metrics.spacingXs : 0);
       lines.add(
@@ -317,7 +327,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
           );
         }),
       );
-      if (empty && !folded && group.key != noticed?.key) {
+      if (saysWhy) {
         lines.add(
           _BodyLine(
             ValueKey(('why', group.key)),
@@ -379,6 +389,18 @@ class _ServersTableState extends ConsumerState<ServersTable>
     return lines;
   }
 
+  /// Whether the head of [subscription]'s group, which counts its servers until
+  /// it has been tried, already says all there is about having none.
+  static bool _headSaysWhy(SubscriptionWithProvider? subscription) =>
+      subscription != null &&
+      subscription.lastTryAt == null &&
+      switch (subscription.noServers) {
+        null => true,
+        final noServers =>
+          noServers.reason == NoServersReason.empty &&
+              noServers.providerText == null,
+      };
+
   bool _sameStamp(List<Object?> previous, List<Object?> stamp) {
     for (var index = 0; index < stamp.length; index++) {
       final kept = previous[index];
@@ -439,6 +461,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                           if (isEmptySubscription(group)) group,
                       ],
               noticed: noticed,
+              killSwitchHolds: ref.watch(windowsKillSwitchHoldsProvider),
             );
 
     // The search and the body take explicit places: by position alone, rows
@@ -759,7 +782,7 @@ class _WhyEmptyLine extends ConsumerWidget {
         spacing: metrics.spacingSm,
         children: [
           Text(
-            words.title,
+            status.inCountPlace(context.t),
             maxLines: 1,
             style: tokens.typography.bodyS.copyWith(color: tokens.colors.fg),
           ),

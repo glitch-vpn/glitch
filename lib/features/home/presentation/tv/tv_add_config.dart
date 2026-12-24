@@ -1142,7 +1142,7 @@ class _TvEmptySubscriptionRow extends ConsumerWidget {
       value:
           status == null || fetching
               ? t.subscription.updating
-              : status.why(t).title,
+              : status.inCountPlace(t),
       control: _remote.sideways(
         Row(
           mainAxisSize: MainAxisSize.min,
