@@ -54,8 +54,8 @@ proxy or a server. Nothing else is let through, and the next download needs your
 On Android, Glitch's own requests for subscriptions, routing profiles, geo files and app updates go outside the VPN,
 even while it is connected, so the recipient sees your network's IP address. On Windows they are routed like those of
 other apps. In Advanced settings, **Download updates** can send subscriptions, routing profiles and geo files through
-your proxy or a server instead. With Advanced settings off, a request that cannot connect directly, or a geo file that
-does not arrive, may be retried through a server: a provider's address only through that provider's own servers. The
+your proxy or a server instead. While it is set to **Direct**, as it is by default, a request that does not bring a
+whole answer may be retried through a server: a provider's address only through that provider's own servers. The
 built-in address of the geo files may go through any of your servers, those you added yourself first, at most three in
 one download.
 

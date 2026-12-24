@@ -1171,7 +1171,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   checked that this very session still runs and that a rule still waits for the file (`GeoGroupFetcher.refreshAwaited`). The tile and
   the shortcut are a press while the app is open. A start nobody pressed (`connectStoredSelection`), theirs with the app closed among
   them, asks for nothing beyond what the scheduler does. On Android the app's own downloads
-  leave outside the tunnel all the same (`docs/map/data.md`), so there the attempt repeats the direct route and Standard's fallback
+  leave outside the tunnel all the same (`docs/map/data.md`), so there the attempt repeats the direct route and its fallback
   through a server.
 - **What a person is told of missing geo rules** hangs on the session, never on what stands on a screen
   (`SessionGeo.warningUnder`), and is at most one toast, raised once the core has taken the start and never for a

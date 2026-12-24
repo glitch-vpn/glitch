@@ -627,13 +627,13 @@ break device counting when a provider moves domains.
   not hold one of the core's few slots, and closing the routes closes the rest. The ranking of a pool is kept as long as a relay, so one refresh
   measures it once. An explicit choice never falls back to direct: a proxy that cannot be dialled fails
   the download, and a chosen proxy whose stored address reads as none, or a server no relay opens
-  through, is `UnusableUpdateRoute`, which dials nothing. **Standard** (`routingDepthOf`:
-  `app_settings.desktop_advanced` false, on both platforms) adds a fallback to `directly`: after a
+  through, is `UnusableUpdateRoute`, which dials nothing. **`directly` falls back**, in Standard and in Advanced
+  alike, since it is also what a person who chose nothing has: after a
   download the direct route failed, the owner's servers by ping, at most three, stopping at the first
   that does not fail, and an owner with none leaves the failure as it was. The owner is the provider for
   its subscription, its `fallback-url`, its `autorouting` profile and the geo files its group names, and
   the user for the groups made from a routing link and the geo addresses the user typed (a subscription
-  is always a provider's, and the user's servers are the ones of «My configs»). So under Standard's
+  is always a provider's, and the user's servers are the ones of «My configs»). So under this
   fallback a provider's address never reaches another provider's server or the user's. The two built-in
   geo addresses and their `.sha256sum` (`isBuiltInGeoAddress`), when they are the user's to download, may go
   through any saved server, since they are the same for everybody and carry no token: the user's own
@@ -647,7 +647,7 @@ break device counting when a provider moves domains.
   accepted property of choosing a server, and nothing here guards it. An address on the user's own
   network (`isLocalHost`: the private and loopback addresses, a name of one label such as `nas`, and
   the suffixes only a LAN carries, `.local`, `.lan`, `.home.arpa`, `.internal` and the like) is never
-  offered a server, whatever the choice: the server would dial it on its own network. Under Standard no fallback is tried for it, under an explicit server it
+  offered a server, whatever the choice: the server would dial it on its own network. Under `directly` no fallback is tried for it, under an explicit server it
   fails, and the transports refuse it again at every hop of a relayed download. «Through my proxy»
   does carry such an address, since a proxy at home is meant to. What came through a relay or a proxy
   is never reported as having stayed on the user's network (`everyHopOnUsersNetwork`, from

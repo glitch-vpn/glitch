@@ -190,7 +190,7 @@ areas:
     risk: high
 
   - id: data/download-route
-    what: Where a download goes — the route the user chose, the relay through a server kept for the next download, Standard's fallback through the owner's servers, and the move of a choice whose server is gone
+    what: Where a download goes — the route the user chose, the relay through a server kept for the next download, the fallback through the owner's servers, and the move of a choice whose server is gone
     paths:
       - lib/data/net/update_routes.dart
       - lib/data/net/download_routes.dart
