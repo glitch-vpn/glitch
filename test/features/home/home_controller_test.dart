@@ -2336,10 +2336,7 @@ void main() {
           isA<ServiceNotRunning>(),
         ),
       );
-      expect(
-        container.read(connectionPhaseProvider),
-        ConnectionPhase.disconnected,
-      );
+      expect(container.read(connectionPhaseProvider), ConnectionPhase.error);
       expect(container.read(activeConnectionProvider).handedOver, isNull);
     });
 
@@ -4998,8 +4995,8 @@ void main() {
 
     test('a proxy being prepared is not read as the VPN before it', () async {
       await connectedThroughFirstOfTwo();
-      await controller().disconnect();
       vpn.reportsSteps = true;
+      await controller().disconnect();
       await settings().setConnectionMode(ConnectionMode.proxy);
       container.listen(connectionPhaseProvider, (_, _) {});
       final stored = await settings().read();
@@ -5293,7 +5290,7 @@ void main() {
       final servers = await db.select(db.servers).get();
       vpn
         ..reportsSteps = true
-        ..failure = const EngineStartFailed(VpnEngine.xray);
+        ..failure = const EngineStartFailed();
       final stop = vpn.replacedStopGate = Completer<void>();
       final inCore = controller().selectServer(servers[1].id);
       await pumpEventQueue();
@@ -5356,7 +5353,7 @@ void main() {
       await settings().setConnectionMode(ConnectionMode.proxy);
       vpn
         ..reportsSteps = true
-        ..failure = const EngineStartFailed(VpnEngine.xray);
+        ..failure = const EngineStartFailed();
 
       final result = await controller().reconnect();
 

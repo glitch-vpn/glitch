@@ -62,17 +62,9 @@ final class NothingSelected extends ConnectFailure {
   const NothingSelected();
 }
 
-/// No single engine carries every protocol in the group. [available] is what
-/// this build does link, which is what tells the user whether another build
-/// would help.
+/// No single engine of this build carries every protocol in the group.
 final class NoEngineCarriesGroup extends ConnectFailure {
-  const NoEngineCarriesGroup({
-    required this.protocols,
-    required this.available,
-  });
-
-  final Set<ServerProtocol> protocols;
-  final Set<VpnEngine> available;
+  const NoEngineCarriesGroup();
 }
 
 /// The system consent dialog was declined. Connecting again shows it once more.
@@ -117,13 +109,9 @@ sealed class ReportedConnectFailure extends ConnectFailure {
 }
 
 final class EngineRefused extends ReportedConnectFailure {
-  const EngineRefused({required this.kind, required this.detail, this.engine});
+  const EngineRefused({required this.kind, required this.detail});
 
   final EngineRefusalKind kind;
-
-  /// The engine the last connect of this process handed the start to; null
-  /// when the session predates this process.
-  final VpnEngine? engine;
 
   /// The core's reason, redacted: the text can quote a link or an address.
   final RedactedText detail;
@@ -167,10 +155,9 @@ final class RouteTargetsNotInBuild extends ConnectFailure {
 /// target, or any of a provider's, makes no matcher. Starting without it would
 /// send what it matches to the catch-all.
 final class RuleUnbuildable extends ConnectFailure {
-  const RuleUnbuildable(this.value);
+  const RuleUnbuildable(this.ruleId);
 
-  /// What the rule matches.
-  final String value;
+  final int ruleId;
 
   @override
   bool get keepsRunningSession => true;
@@ -180,9 +167,7 @@ final class RuleUnbuildable extends ConnectFailure {
 }
 
 final class EngineStartFailed extends ConnectFailure {
-  const EngineStartFailed(this.engine);
-
-  final VpnEngine engine;
+  const EngineStartFailed();
 
   @override
   bool get toldByStatus => true;
@@ -514,7 +499,6 @@ class VpnService {
   Set<VpnEngine>? _available;
   late final Future<Result<void, ConnectFailure>> _initialization =
       _initialize();
-  VpnEngine? _sessionEngineChoice;
   bool _unavailable = false;
   bool _initialized = false;
   bool _stoppingOnPurpose = false;
@@ -602,7 +586,6 @@ class VpnService {
     return EngineRefused(
       kind: engineRefusalKindOf(reason, sessionWasUp: sessionWasUp),
       detail: recordRedactor.text(reason),
-      engine: _sessionEngineChoice,
     );
   }
 
@@ -1133,7 +1116,6 @@ class VpnService {
     if (killSwitchBlocksProxy()) return const Err(KillSwitchBlocksProxy());
     final available = await availableEngines();
     if (abandoned() case final failure?) return failure;
-    final protocols = servers.map((s) => s.protocol).toSet();
     final mode = preferences?.engineMode ?? EngineMode.auto;
     final wantedFingerprint = fingerprint ?? preferences?.tlsFingerprint;
     // The engine also has to carry the servers a rule names one by one; when no
@@ -1177,12 +1159,9 @@ class VpnService {
       fingerprint: wantedFingerprint,
     );
     if (engine == null) {
-      return Err(
-        NoEngineCarriesGroup(protocols: protocols, available: available),
-      );
+      return const Err(NoEngineCarriesGroup());
     }
 
-    _sessionEngineChoice = engine;
     _knowSession(
       pool: servers,
       named: [
@@ -1333,7 +1312,7 @@ class VpnService {
               status.status == VpnStatus.connecting)) {
         return const Err(ReplaceRefused());
       }
-      return Err(_connectFailureOf(error, engine));
+      return Err(_connectFailureOf(error));
     } catch (error) {
       return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));
     } finally {
@@ -1565,17 +1544,15 @@ Stream<PingResult> _pingRunRefused(Stream<PingResult> source) =>
 /// prompt, and the reason alone is the service gone during any other start.
 /// `BUSY` is a session that keeps its status, so it alone is told by the
 /// connect. Any other code is a refusal the status tells ([CoreRefusedStart]).
-ConnectFailure _connectFailureOf(
-  PlatformException error,
-  VpnEngine engine,
-) => switch (error.code) {
+ConnectFailure _connectFailureOf(PlatformException error) => switch (error
+    .code) {
   'SERVICE_NOT_RUNNING' => const ServiceNotRunning(),
   _ when error.message == _serviceStoppedReason => const ServiceNotRunning(),
   'DENIED' => const VpnPermissionDenied(),
   'CONSENT_CLOSED_AT_ONCE' => const ConsentClosedAtOnce(),
   'ELEVATION_REQUIRED' => const AdministratorRightsNeeded(),
   'ROUTE_TARGETS_NOT_IN_BUILD' => const RouteTargetsNotInBuild(),
-  'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => EngineStartFailed(engine),
+  'XRAY_START_FAILED' || 'MIHOMO_START_FAILED' => const EngineStartFailed(),
   'BUSY' => const TunnelSetupFailed(),
   'SYSTEM_START_CANCELLED' => const StartCancelled(),
   'ANOTHER_VPN_ACTIVE' => const AnotherVpnActive(),

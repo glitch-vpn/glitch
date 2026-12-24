@@ -148,32 +148,19 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => 'Не к чему подключаться';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}';
 	@override String get permissionDenied => 'Нет разрешения на VPN';
-	@override String get tunnelSetupFailed => 'Не удалось создать туннельный интерфейс';
-	@override String get routeTargetsNotSupported => 'Правила на отдельный сервер не поддерживаются';
-	@override String engineStartFailed({required Object engine}) => 'Движок ${engine} не запустился';
-	@override String get coreUnavailable => 'Не удалось загрузить ядро VPN';
-	@override String get configsUnreadable => 'Не удалось прочитать сохранённые серверы, подключение не начато';
 	@override String get selectionNotSaved => 'Не удалось сохранить выбор, и он пропадёт при следующем запуске';
-	@override String get invalidOptions => 'Движок отклонил параметры подключения';
-	@override String get invalidConfig => 'Конфигурация сервера недопустима для движка';
 	@override String get coreConflict => 'Активен другой VPN';
-	@override String get adapterHeld => 'Служба установленного ${_root.appName} занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться';
-	@override String get administratorRightsNeeded => 'Для подключения нужны права администратора. Подключитесь снова и разрешите';
-	@override String get tunnelNotPrepared => 'Туннель не подготовлен';
 	@override String get tunnelLost => 'VPN отключён системой';
 	@override String get other => 'VPN не запустился';
 	@override String couldNotSwitch({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.';
 	@override String get switchUnconfirmed => 'Не удалось подтвердить смену сервера';
 	@override String portInUse({required Object port}) => 'Порт ${port} занят';
-	@override String get killSwitchBlocksProxy => 'Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси';
-	@override String get systemProxyRefused => 'Windows не разрешила системный прокси. Выберите «Прокси»';
+	@override String get systemProxyRefused => 'Windows отклонила системный прокси';
 	@override String get serverNotSupported => 'Сервер не поддерживается';
 	@override String get serviceNotRunning => 'Служба VPN не запущена';
 	@override String get alwaysOnElsewhere => 'Постоянная VPN: другое приложение';
 	@override String get appAlreadyRunning => '${_root.appName} уже запущен';
-	@override String get notEnoughStorage => 'Недостаточно места';
 	@override String get invalidRule => 'Ошибка в правиле';
 }
 
@@ -1185,7 +1172,7 @@ class _Translations$home$action$ru extends Translations$home$action$en {
 	@override String get changeServer => 'Другой сервер';
 	@override String get changePort => 'Сменить порт';
 	@override String get vpnMode => 'Режим VPN';
-	@override String get restart => 'Перезапустить';
+	@override String get proxyMode => 'Режим прокси';
 	@override String get connect => 'Подключить';
 }
 
@@ -2750,32 +2737,19 @@ extension on TranslationsRu {
 			'connect.disconnect' => 'ОТКЛЮЧИТЬ',
 			'connect.error' => 'ПОВТОРИТЬ',
 			'connectFailure.nothingSelected' => 'Не к чему подключаться',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}',
 			'connectFailure.permissionDenied' => 'Нет разрешения на VPN',
-			'connectFailure.tunnelSetupFailed' => 'Не удалось создать туннельный интерфейс',
-			'connectFailure.routeTargetsNotSupported' => 'Правила на отдельный сервер не поддерживаются',
-			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Движок ${engine} не запустился',
-			'connectFailure.coreUnavailable' => 'Не удалось загрузить ядро VPN',
-			'connectFailure.configsUnreadable' => 'Не удалось прочитать сохранённые серверы, подключение не начато',
 			'connectFailure.selectionNotSaved' => 'Не удалось сохранить выбор, и он пропадёт при следующем запуске',
-			'connectFailure.invalidOptions' => 'Движок отклонил параметры подключения',
-			'connectFailure.invalidConfig' => 'Конфигурация сервера недопустима для движка',
 			'connectFailure.coreConflict' => 'Активен другой VPN',
-			'connectFailure.adapterHeld' => 'Служба установленного ${_root.appName} занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться',
-			'connectFailure.administratorRightsNeeded' => 'Для подключения нужны права администратора. Подключитесь снова и разрешите',
-			'connectFailure.tunnelNotPrepared' => 'Туннель не подготовлен',
 			'connectFailure.tunnelLost' => 'VPN отключён системой',
 			'connectFailure.other' => 'VPN не запустился',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Не удалось подтвердить смену сервера',
 			'connectFailure.portInUse' => ({required Object port}) => 'Порт ${port} занят',
-			'connectFailure.killSwitchBlocksProxy' => 'Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси',
-			'connectFailure.systemProxyRefused' => 'Windows не разрешила системный прокси. Выберите «Прокси»',
+			'connectFailure.systemProxyRefused' => 'Windows отклонила системный прокси',
 			'connectFailure.serverNotSupported' => 'Сервер не поддерживается',
 			'connectFailure.serviceNotRunning' => 'Служба VPN не запущена',
 			'connectFailure.alwaysOnElsewhere' => 'Постоянная VPN: другое приложение',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} уже запущен',
-			'connectFailure.notEnoughStorage' => 'Недостаточно места',
 			'connectFailure.invalidRule' => 'Ошибка в правиле',
 			'connectionInfo.title' => 'Сведения о подключении',
 			'connectionInfo.provider' => 'Провайдер',
@@ -2867,7 +2841,7 @@ extension on TranslationsRu {
 			'home.action.changeServer' => 'Другой сервер',
 			'home.action.changePort' => 'Сменить порт',
 			'home.action.vpnMode' => 'Режим VPN',
-			'home.action.restart' => 'Перезапустить',
+			'home.action.proxyMode' => 'Режим прокси',
 			'home.action.connect' => 'Подключить',
 			'addConfig.title' => 'Добавление конфигурации',
 			'addConfig.titleShort' => 'Добавление',
@@ -3234,8 +3208,6 @@ extension on TranslationsRu {
 			'settings.routing.form.type' => 'Тип',
 			'settings.routing.form.value' => 'Значение',
 			'settings.routing.form.action' => 'Действие',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.editTitle' => 'Изменить правило',
 			'settings.routing.selected' => ({required Object count}) => 'Выбрано: ${count}',
 			'settings.routing.filter.all' => 'Все',
@@ -3249,6 +3221,8 @@ extension on TranslationsRu {
 			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
 			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.fromServer' => 'От сервера',
 			'settings.pingAddress.title' => 'Адрес для пинга',
 			'settings.pingAddress.description' => 'Также проверяет соединение',

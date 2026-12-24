@@ -44,6 +44,7 @@ import '../../../data/vpn/session_routing.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
+import '../../../data/connect_cause.dart';
 import '../../../data/live_session.dart';
 import '../../../data/server_display_name.dart';
 
@@ -361,6 +362,13 @@ class HomeController extends _$HomeController {
         .listen((_) => unawaited(_followStoredSelection()));
     ref.onDispose(moves.cancel);
     ref.onDispose(_endOpenPings);
+    // A failed connect was the connect of its choice.
+    listenSelf((previous, next) {
+      final chosen = previous?.selection;
+      if (chosen == null) return;
+      if (next.selection?.sameSessionAs(chosen) ?? false) return;
+      _standingFailure.clear();
+    });
     _restored = false;
     _startUnderway = null;
     _readSelection();
@@ -529,6 +537,9 @@ class HomeController extends _$HomeController {
   /// store-failure path has logged it, and the selection and the move go on.
   Future<void> _stampProvider(ServerSelection selection) =>
       ref.read(configRepositoryProvider).markSelectionUsed(selection);
+
+  StandingConnectFailure get _standingFailure =>
+      ref.read(standingConnectFailureProvider.notifier);
 
   /// Read off the service rather than off [connectionPhaseProvider]: that one
   /// can still be waiting on the replay of a running tunnel.
@@ -1576,6 +1587,11 @@ class HomeController extends _$HomeController {
           !starts.cancelledSince(cancelsAtStart)) {
         ref.read(switchChromeProvider.notifier).dismiss();
       }
+      if (result case Err(
+        :final failure,
+      ) when ref.mounted && !starts.cancelledSince(cancelsAtStart)) {
+        _standingFailure.tell(failure);
+      }
       return result;
     } finally {
       if (ref.mounted && !starts.cancelledSince(cancelsAtStart)) {
@@ -1758,14 +1774,7 @@ class HomeController extends _$HomeController {
       fingerprint: fingerprint,
     );
     if (pool == null) {
-      return Err(
-        NoEngineCarriesGroup(
-          protocols: {
-            for (final pooled in built.servers) pooled.parsed.protocol,
-          },
-          available: available,
-        ),
-      );
+      return const Err(NoEngineCarriesGroup());
     }
     // A record made after the disconnect would refuse deletes with no session
     // and forget that the user disconnected.
@@ -1983,7 +1992,7 @@ class HomeController extends _$HomeController {
     final resolved = geo.resolve();
     final unbuildable = unbuildableRules(resolved);
     if (unbuildable.isNotEmpty) {
-      return Err(RuleUnbuildable(unbuildable.first.value));
+      return Err(RuleUnbuildable(unbuildable.first.id));
     }
 
     return Ok((geo: geo, resolved: resolved));
@@ -2009,6 +2018,7 @@ class HomeController extends _$HomeController {
   }
 
   Future<void> disconnect() {
+    _standingFailure.clear();
     ref.read(activeConnectionProvider).disconnectAsked();
     return _endSessionAs((active) => active.stoppedByUser());
   }

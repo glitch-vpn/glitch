@@ -871,7 +871,7 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'95b88b14cb0986e72528cf25980dee2780619f6a';
+String _$connectionPhaseHash() => r'8b18f0243b5cab815d5e8e327fa4d5344a67b33b';
 
 /// Whether the reported tunnel is up. A new status object with the same state
 /// does not rebuild what watches this.
@@ -921,63 +921,6 @@ final class ReportedConnectedProvider
 }
 
 String _$reportedConnectedHash() => r'91f7bdfab3ed1a5a86b153c73bef459b7928b398';
-
-/// Whether the error that stands now is a session that lost its tunnel.
-
-@ProviderFor(TunnelLost)
-final tunnelLostProvider = TunnelLostProvider._();
-
-/// Whether the error that stands now is a session that lost its tunnel.
-final class TunnelLostProvider extends $NotifierProvider<TunnelLost, bool> {
-  /// Whether the error that stands now is a session that lost its tunnel.
-  TunnelLostProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'tunnelLostProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$tunnelLostHash();
-
-  @$internal
-  @override
-  TunnelLost create() => TunnelLost();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
-    );
-  }
-}
-
-String _$tunnelLostHash() => r'cd880c52b6dd367aae3eac4c032d2e08e39dcc27';
-
-/// Whether the error that stands now is a session that lost its tunnel.
-
-abstract class _$TunnelLost extends $Notifier<bool> {
-  bool build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<bool, bool>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<bool, bool>,
-              bool,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
 
 /// Whether Home says «Switching» and the visor holds the loader. A change
 /// under a standing tunnel waits [switchQuiet] first, and once shown the word

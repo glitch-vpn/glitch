@@ -3,7 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/connect_cause.dart';
 import '../../data/geo/geo_refresh_failure.dart';
 import '../../data/repositories/repository_failure.dart';
 import '../../data/vpn/vpn_service.dart';
@@ -23,21 +25,35 @@ FailureReport<RepositoryFailure> repositoryFailureReporter(
   (failure) => failure.toastType,
 );
 
-/// Says nothing of a failure the status stream tells ([ConnectFailure.toldByStatus]):
-/// the shell toasts it from there, for a connect from the tray or at launch as
-/// well, so the person reads one message.
+/// Toasts what a connect or a change of server came to. Says nothing of a
+/// failure that [standingConnectFailureProvider] keeps, by the same name or a
+/// closer one: Home tells it for as long as it stands. Nor of one the status
+/// stream brings there by itself ([ConnectFailure.toldByStatus]).
 FailureReport<ConnectFailure> connectFailureReporter(BuildContext context) {
-  final report = _reporter<ConnectFailure>(
-    context,
-    (failure, translations) => failure.localized(translations),
-    (_) => GlitchToastType.error,
-    topic: (failure) => failure.endsOnceConnected ? _noSession : null,
-  );
+  final container = ProviderScope.containerOf(context, listen: false);
+  final report = _connectFailureToasts(context);
   return (result) {
-    if (result case Err(:final failure) when failure.toldByStatus) return;
+    if (result case Err(:final failure)
+        when failure.toldByStatus ||
+            (failure.cause != null &&
+                container.read(standingConnectFailureProvider) != null)) {
+      return;
+    }
     report(result);
   };
 }
+
+/// Toasts a failed connect for a person who is not on Home, which says it.
+void toastStandingFailure(BuildContext context, ConnectFailure failure) =>
+    _connectFailureToasts(context)(Err(failure));
+
+FailureReport<ConnectFailure> _connectFailureToasts(BuildContext context) =>
+    _reporter<ConnectFailure>(
+      context,
+      (failure, translations) => failure.localized(translations),
+      (_) => GlitchToastType.error,
+      topic: (failure) => failure.endsOnceConnected ? _noSession : null,
+    );
 
 /// The toasts that say why there is no session.
 const _noSession = 'no session';

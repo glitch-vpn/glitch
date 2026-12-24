@@ -11,13 +11,17 @@ import 'package:glitch/app/app_update_listener.dart';
 import 'package:glitch/app/app_update_window.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/shell/glitch_top_bar.dart';
+import 'package:glitch/app/shell/shell_controller.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/ui/cause_notice.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/failure_reporter.dart';
 import 'package:glitch/core/ui/glitch_surface.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
@@ -31,12 +35,12 @@ import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/session_geo.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../support/fake_system_kill_switch.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
@@ -48,24 +52,37 @@ Future<FakeVpnService> _pumpShell(
   WidgetTester tester, {
   FakeVpnService? vpn,
   ShellMode mode = ShellMode.mobile,
+  FakeSystemKillSwitch? killSwitch,
 }) async {
   final service = vpn ?? FakeVpnService();
 
   await pumpHome(
     tester,
     mode: mode,
-    overrides: homeOverrides(
-      db: inMemoryStore(),
-      vpn: service,
-      groups: [
-        ProviderWithServers(
-          provider: manualProvider,
-          servers: [savedServer(1, 'A')],
-        ),
-      ],
-    ),
+    overrides:
+        homeOverrides(
+          db: inMemoryStore(),
+          vpn: service,
+          groups: [
+            ProviderWithServers(
+              provider: manualProvider,
+              servers: [savedServer(1, 'A')],
+            ),
+          ],
+        ) +
+        [
+          if (killSwitch != null)
+            systemKillSwitchProvider.overrideWithValue(killSwitch),
+        ],
   );
   return service;
+}
+
+/// Home says [words] under the state, and nothing beside it does.
+void _expectCause(String words) {
+  expect(find.widgetWithText(CauseNotice, words), findsOneWidget);
+  expect(find.text(words), findsOneWidget);
+  expect(find.byType(GlitchToast), findsNothing);
 }
 
 final _redactor = RecordRedactor(
@@ -128,11 +145,7 @@ void main() {
   testWidgets('a core that will not load says so', (tester) async {
     await _pumpShell(tester, vpn: FakeVpnService()..unavailable = true);
 
-    expect(find.text(_labels.connectFailure.coreUnavailable), findsOneWidget);
-    expect(
-      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.error,
-    );
+    _expectCause(_labels.connectFailure.other);
   });
 
   testWidgets('a core that loads says nothing', (tester) async {
@@ -177,11 +190,7 @@ void main() {
       );
       await pumpFrames(tester);
 
-      expect(find.text(_labels.connectFailure.invalidConfig), findsOneWidget);
-      expect(
-        tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-        GlitchToastType.error,
-      );
+      _expectCause(_labels.connectFailure.serverNotSupported);
     });
 
     testWidgets('says a session lost its tunnel', (tester) async {
@@ -192,27 +201,37 @@ void main() {
       vpn.loseTunnel();
       await pumpFrames(tester);
 
-      expect(find.text(_labels.connectFailure.tunnelLost), findsOneWidget);
+      _expectCause(_labels.connectFailure.tunnelLost);
     });
 
-    testWidgets('goes, with those behind it, once a session is connected', (
-      tester,
-    ) async {
+    testWidgets('is said until a session is connected', (tester) async {
       final vpn = await _pumpShell(tester);
-      vpn.loseTunnel();
-      vpn.loseTunnel();
-      await pumpFrames(tester);
-      expect(find.byType(GlitchToast), findsOneWidget);
-      expect(find.byType(GlitchToastBehind), findsOneWidget);
-
-      vpn.emit(VpnStatus.connecting);
-      await pumpFrames(tester);
-      expect(find.byType(GlitchToast), findsOneWidget);
-
       vpn.emit(VpnStatus.connected);
       await pumpFrames(tester);
-      expect(find.byType(GlitchToast), findsNothing);
-      expect(find.byType(GlitchToastBehind), findsNothing);
+      vpn.loseTunnel();
+      await pumpFrames(tester);
+      _expectCause(_labels.connectFailure.tunnelLost);
+
+      vpn.emit(VpnStatus.connecting);
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+      expect(find.byType(CauseNotice), findsNothing);
+    });
+
+    testWidgets('is toasted to a person who is not on Home', (tester) async {
+      final vpn = await _pumpShell(tester);
+      ProviderScope.containerOf(tester.element(find.byType(HomeShell)))
+          .read(shellControllerProvider.notifier)
+          .select(ShellDestination.settings);
+      await pumpFrames(tester);
+
+      vpn.emitEngineRefused(const SystemProxyRefused());
+      await pumpFrames(tester);
+
+      expect(
+        tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
+        _labels.connectFailure.systemProxyRefused,
+      );
     });
 
     for (final failure in const [
@@ -236,7 +255,7 @@ void main() {
       });
     }
 
-    const refusedForRule = RuleUnbuildable('a,b');
+    const refusedForRule = RuleUnbuildable(1);
 
     testWidgets('a Connect refused for a rule is untold once a session '
         'is connected', (tester) async {
@@ -282,10 +301,7 @@ void main() {
       vpn.emitEngineRefused(const SystemProxyRefused());
       await pumpFrames(tester);
 
-      expect(
-        find.text(_labels.connectFailure.systemProxyRefused),
-        findsOneWidget,
-      );
+      _expectCause(_labels.connectFailure.systemProxyRefused);
     });
 
     testWidgets('logs the kind and never the detail', (tester) async {
@@ -320,10 +336,21 @@ void main() {
         .tell(const ServiceNotRunning());
     await pumpFrames(tester);
 
-    expect(
-      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
-      _labels.settings.killSwitch.unavailable,
-    );
+    _expectCause(_labels.connectFailure.serviceNotRunning);
+  });
+
+  testWidgets('a proxy the kill switch blocks is told once', (tester) async {
+    await _pumpShell(tester, killSwitch: FakeSystemKillSwitch(true));
+    final home = tester.element(find.byType(HomeScreen));
+    final report = connectFailureReporter(home);
+
+    ProviderScope.containerOf(home)
+        .read(standingConnectFailureProvider.notifier)
+        .tell(const AlwaysOnRequiresTunnel());
+    report(const Err(AlwaysOnRequiresTunnel()));
+    await pumpFrames(tester);
+
+    _expectCause(_labels.proxy.warning.killSwitch);
   });
 
   testWidgets('a declined administrator prompt is told once', (tester) async {
@@ -342,11 +369,7 @@ void main() {
     report(const Err(AdministratorRightsNeeded()));
     await pumpFrames(tester);
 
-    expect(
-      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
-      _labels.connectFailure.administratorRightsNeeded,
-    );
-    expect(find.byType(GlitchToastBehind), findsNothing);
+    _expectCause(_labels.hotspot.reason.needsAdmin);
   });
 
   testWidgets('an engine that does not start is told once', (tester) async {
@@ -359,18 +382,13 @@ void main() {
       EngineRefused(
         kind: EngineRefusalKind.startFailed,
         detail: _redactor.text('EngineStart=-3'),
-        engine: VpnEngine.xray,
       ),
     );
     await pumpFrames(tester);
-    report(const Err(EngineStartFailed(VpnEngine.xray)));
+    report(const Err(EngineStartFailed()));
     await pumpFrames(tester);
 
-    expect(
-      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
-      _labels.connectFailure.engineStartFailed(engine: VpnEngine.xray.name),
-    );
-    expect(find.byType(GlitchToastBehind), findsNothing);
+    _expectCause(_labels.connectFailure.other);
   });
 
   testWidgets('a code the app does not map is told once, by the status', (
@@ -391,11 +409,7 @@ void main() {
     report(const Err(CoreRefusedStart()));
     await pumpFrames(tester);
 
-    expect(
-      tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
-      _labels.connectFailure.tunnelNotPrepared,
-    );
-    expect(find.byType(GlitchToastBehind), findsNothing);
+    _expectCause(_labels.connectFailure.other);
   });
 
   testWidgets('a busy connect sets no status and is still told', (
@@ -411,7 +425,7 @@ void main() {
 
     expect(
       tester.widget<GlitchToast>(find.byType(GlitchToast)).message,
-      _labels.connectFailure.tunnelSetupFailed,
+      _labels.connectFailure.other,
     );
   });
 

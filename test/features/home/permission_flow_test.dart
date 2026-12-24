@@ -11,6 +11,8 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/permission_screen.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/vpn/vpn_consent_question.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -24,6 +26,7 @@ import 'package:glitch/data/vpn/system_consents.dart';
 import 'package:glitch/features/home/presentation/permission_flow.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/fake_vpn_service.dart';
 import '../../support/fake_system_consents.dart';
 import '../../support/fake_system_kill_switch.dart';
 import '../../support/home_harness.dart';
@@ -105,6 +108,7 @@ class _Host {
       mode: mode,
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        vpnServiceProvider.overrideWithValue(FakeVpnService()),
         systemConsentsProvider.overrideWithValue(consents),
         systemKillSwitchProvider.overrideWithValue(killSwitch),
         vpnConsentProvider.overrideWith((ref) async {
@@ -124,6 +128,9 @@ class _Host {
     await tester.tap(find.text('connect'));
     await pumpFrames(tester);
   }
+
+  ConnectFailure? get standing =>
+      container.read(standingConnectFailureProvider);
 
   Future<bool> consentGranted() async => consents.vpnPermissionGranted;
 
@@ -223,7 +230,7 @@ void main() {
       },
     );
 
-    testWidgets('a refusal shows nothing', (tester) async {
+    testWidgets('a refusal is Home\'s to tell', (tester) async {
       final consents = FakeSystemConsents(
         vpnConsentAnswer: VpnConsentAnswer.refused,
       );
@@ -232,14 +239,15 @@ void main() {
       await host.connect();
       await _tapLabel(tester, _labels.common.kContinue);
 
-      expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsNothing);
+      expect(host.standing, isA<VpnPermissionDenied>());
+      expect(find.byType(GlitchToast), findsNothing);
       expect(host.killSwitch.settingsOpened, 0);
       expect(_RecordingHome.connects, 0);
       expect(await host.consentGranted(), isFalse);
     });
 
     testWidgets(
-      'a consent closed at once shows VPN settings and does not connect',
+      'a consent closed at once is Home\'s to tell, and does not connect',
       (tester) async {
         final consents = FakeSystemConsents(
           vpnConsentAnswer: VpnConsentAnswer.closedAtOnce,
@@ -249,14 +257,11 @@ void main() {
         await host.connect();
         await _tapLabel(tester, _labels.common.kContinue);
 
-        expect(find.text(_labels.vpnConsent.alwaysOnElsewhere), findsOneWidget);
+        expect(host.standing, isA<ConsentClosedAtOnce>());
+        expect(find.byType(GlitchToast), findsNothing);
         expect(_RecordingHome.connects, 0);
         expect(await host.consentGranted(), isFalse);
         expect(host.returnedNull, isTrue);
-
-        await tester.tap(find.text(_labels.vpnConsent.vpnSettings));
-        await pumpFrames(tester);
-        expect(host.killSwitch.settingsOpened, 1);
       },
     );
 

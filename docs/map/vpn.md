@@ -39,6 +39,26 @@ session carries connections to its loopback port. Whether a config works is the 
 person, 2026-11-30). With no network under the device, an engine that comes up at once, as AmneziaWG
 does, reads connected with 0 B moved (B-0598), and that is expected.
 
+### Why there is no VPN
+
+One place knows it, `lib/data/connect_cause.dart`, and Home, the tray and the shell read it from there. `ConnectFailure.cause`
+sorts every failure into a `FailedConnectCause` by an exhaustive switch, with the one step that helps where another
+Connect does not; null is no cause: a change the running session outlives, a choice, a start taken back.
+`standingConnectFailureProvider` keeps the last failed connect until the next start, a disconnect, another choice, or another mode
+or port. The home controller tells it what a start came to, and it hears the status stream's refusals, the core's load and
+`ServiceResume` itself; while it holds one, `connectionPhase` reads error even where the core was never asked.
+Nothing toasts what it holds, except the shell for a person who is not on Home.
+
+`deviceOfflineProvider` is the system's word that there is no network beneath the VPN (`DeviceNetwork`). It is said before a connect,
+and over a session only once the core reports the link down, since a server on the local network needs no way out. It gives way only to
+what the device itself forbids.
+
+The app only names it. Connect with no network starts a session as ever: both engines come up without one, and find the server, by its
+address or its name, once there is a network, as after a loss. What needs the name to start does not: a server in the clear
+that xray judges by its address, and a hop of a chain over UDP on mihomo. That is a failed start, which nothing makes again.
+
+Of a server that does not answer nothing is known, and «Reconnecting» stays.
+
 ### Proxy sessions
 
 Home reads the connection preferences for each start and hands them to `VpnService.connect`.
@@ -165,8 +185,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   two reads in a row that miss one (the adapter disabled, `route -f`, a route deleted) end the session with the status
   `error` and the reason `[<engine>] Tunnel lost: …`. Nothing connects again by itself, and the kill switch stays as it
   was. It is `EngineRefusalKind.tunnelLost` only for a session known to have been up: for a start that has not connected,
-  and for an interface that attached over anything but a connected session, the same reason reads `other`. Home toasts it, the tray's menu and tooltip say it while the error stands
-  (`tunnelLostProvider`), and with the window out of sight the tray raises a notice. Connect from there is an ordinary
+  and for an interface that attached over anything but a connected session, the same reason reads `other`. Home and the tray's menu and tooltip say it while the error stands
+  (*Why there is no VPN*), and with the window out of sight the tray raises a notice. Connect from there is an ordinary
   start.
 - A session whose Windows service is gone ends in the status `error` with the reason `service stopped`, and
   `ServiceResume` (`lib/data/vpn/service_resume.dart`) asks Home for a VPN-only start when the service is
@@ -291,10 +311,10 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   found another VPN, `AnotherVpnActive`) and the engine start codes, and the rest read as `CoreRefusedStart`; `BUSY` alone, which sets no status, is a `TunnelSetupFailed`.
   Any code with the message `service stopped` is `ServiceNotRunning` too: the service went away during the start.
   `DENIED` is the user cancelling the consent. `CONSENT_CLOSED_AT_ONCE` is Android closing it before
-  drawing it, which is another app set as always-on. `showAlwaysOnElsewhere` shows that toast, and a
-  cancel shows nothing (`docs/map/app-ui.md`, *The permission screens*). `ELEVATION_REQUIRED` is
+  drawing it, which is another app set as always-on. Both are Home's to say after a connect
+  (`docs/map/app-ui.md`, *The permission screens*). `ELEVATION_REQUIRED` is
   the administrator prompt declined. A status reason that starts with `admin rights are required`
-  is the same refusal. The shell toasts every refusal that sets a status from it, so
+  is the same refusal. The standing failure takes every refusal that sets a status from it, so
   `connectFailureReporter` leaves out a thrown failure whose `toldByStatus` is true
   (`AdministratorRightsNeeded`, `EngineStartFailed`, `AnotherVpnActive`, `CoreRefusedStart`) and the person reads one message,
   for a connect from the tray or at launch as well.
@@ -312,9 +332,9 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   logging (`configureLogging(toFile:)`) is never turned on, so a log never reaches a file.
 - A status `error` with a reason, `service stopped` aside, is an engine refusal or a session the core ended: `VpnService.onEngineRefused` reads its kind from
   the reason (`engineRefusalKindOf`) and carries the reason redacted with the hosts and proxy names of
-  the last connect, and the engine that connect chose (null for a session older than the process). A
+  the last connect. A
   start the core accepts and then refuses throws nothing: the reason arrives on the status stream
-  alone, and the shell toasts it by its kind (`failure_text.dart`), logging the kind only. A toast that says why there is
+  alone, and Home says it by its kind (*Why there is no VPN*); the shell logs the kind only. A toast that says why there is
   no session goes once one is connected (`ConnectFailure.endsOnceConnected`, `dismissEndedConnectFailures`).
 - `VpnConnEvent` carries the source address and is not scrubbed by the core. Screens draw `VpnLog` and
   `VpnConnEvent` as they are; Share and Copy JSON take only `SharedLogLine` and `SharedConnection`,

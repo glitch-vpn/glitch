@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../../data/connect_cause.dart';
 import '../../data/geo/geo_pipeline.dart';
 import '../../data/geo/geo_refresh_failure.dart';
 import '../../data/net/response_policy.dart';
@@ -196,58 +197,67 @@ extension StoreFailureText on StoreFailure {
 extension ConnectFailureText on ConnectFailure {
   String localized(Translations t) => switch (this) {
     NothingSelected() => t.connectFailure.nothingSelected,
-    NoEngineCarriesGroup(:final protocols, :final available) => t.connectFailure
-        .noEngineCarriesGroup(
-          protocols: protocols.map((protocol) => protocol.label).join(', '),
-          engines: available.map((engine) => engine.name).join(', '),
-        ),
     VpnPermissionDenied() ||
     VpnConsentMissing() => t.connectFailure.permissionDenied,
+    AdministratorRightsNeeded() => t.hotspot.reason.needsAdmin,
+    ServiceNotRunning() => t.connectFailure.serviceNotRunning,
+    AnotherVpnActive() => t.connectFailure.coreConflict,
+    ConsentClosedAtOnce() => t.connectFailure.alwaysOnElsewhere,
     ProxyPortInUse(:final port) => t.connectFailure.portInUse(port: port),
+    KillSwitchBlocksProxy() => t.proxy.warning.killSwitch,
     SystemProxyRefused() => t.connectFailure.systemProxyRefused,
-    KillSwitchBlocksProxy() => t.connectFailure.killSwitchBlocksProxy,
-    AdministratorRightsNeeded() => t.connectFailure.administratorRightsNeeded,
-    ServiceNotRunning() => t.settings.killSwitch.unavailable,
-    ConsentClosedAtOnce() => t.vpnConsent.alwaysOnElsewhere,
-    TunnelSetupFailed() => t.connectFailure.tunnelSetupFailed,
-    AnotherVpnActive() => t.vpnConsent.taken,
+    NoEngineCarriesGroup() => t.connectFailure.serverNotSupported,
+    RuleUnbuildable() ||
+    RouteTargetsNotInBuild() => t.connectFailure.invalidRule,
+    EngineRefused(:final kind) => switch (kind) {
+      EngineRefusalKind.invalidOptions ||
+      EngineRefusalKind.invalidConfig => t.connectFailure.serverNotSupported,
+      EngineRefusalKind.coreConflict ||
+      EngineRefusalKind.anotherVpnActive => t.connectFailure.coreConflict,
+      EngineRefusalKind.adapterHeld => t.connectFailure.appAlreadyRunning,
+      EngineRefusalKind.administratorRightsNeeded =>
+        t.hotspot.reason.needsAdmin,
+      EngineRefusalKind.tunnelLost => t.connectFailure.tunnelLost,
+      EngineRefusalKind.startFailed ||
+      EngineRefusalKind.tunnelNotPrepared ||
+      EngineRefusalKind.other => t.connectFailure.other,
+    },
+    TunnelSetupFailed() ||
+    EngineStartFailed() ||
     CoreRefusedStart() ||
+    AlwaysOnRequiresTunnel() ||
     StartCancelled() ||
     SwitchSessionEnded() ||
     ReplaceRefused() ||
-    AlwaysOnRequiresTunnel() => t.connectFailure.other,
-    SwitchUnconfirmed() ||
-    SwitchSuperseded() => t.connectFailure.switchUnconfirmed,
-    SwitchRecordNotSaved() => t.storeFailure.notSaved,
+    LinkCheckFailed() ||
+    CoreUnavailable() ||
+    ConfigsUnreadable() => t.connectFailure.other,
     SwitchFailed(server: final server?) => t.connectFailure.couldNotSwitch(
       server: server,
     ),
-    SwitchFailed() => t.connectFailure.other,
-    // No string of its own yet; the nearest names the entry that is refused.
-    RuleUnbuildable(:final value) => t.routingRules.entryInvalid(value: value),
-    RouteTargetsNotInBuild() => t.connectFailure.routeTargetsNotSupported,
-    EngineStartFailed(:final engine) => t.connectFailure.engineStartFailed(
-      engine: engine.name,
-    ),
-    LinkCheckFailed() => t.connectFailure.other,
-    EngineRefused(:final kind, :final engine) => switch (kind) {
-      EngineRefusalKind.invalidOptions => t.connectFailure.invalidOptions,
-      EngineRefusalKind.invalidConfig => t.connectFailure.invalidConfig,
-      EngineRefusalKind.startFailed when engine != null => t.connectFailure
-          .engineStartFailed(engine: engine.name),
-      EngineRefusalKind.startFailed ||
-      EngineRefusalKind.other => t.connectFailure.other,
-      EngineRefusalKind.coreConflict => t.connectFailure.coreConflict,
-      EngineRefusalKind.adapterHeld => t.connectFailure.adapterHeld,
-      EngineRefusalKind.administratorRightsNeeded =>
-        t.connectFailure.administratorRightsNeeded,
-      EngineRefusalKind.tunnelNotPrepared => t.connectFailure.tunnelNotPrepared,
-      EngineRefusalKind.anotherVpnActive => t.vpnConsent.taken,
-      EngineRefusalKind.tunnelLost => t.connectFailure.tunnelLost,
-    },
-    CoreUnavailable() => t.connectFailure.coreUnavailable,
-    ConfigsUnreadable() => t.connectFailure.configsUnreadable,
+    SwitchFailed() ||
+    SwitchUnconfirmed() ||
+    SwitchSuperseded() => t.connectFailure.switchUnconfirmed,
+    SwitchRecordNotSaved() => t.storeFailure.notSaved,
     SelectionNotSaved() => t.connectFailure.selectionNotSaved,
+  };
+}
+
+extension ConnectCauseText on ConnectCause {
+  String localized(Translations t) => switch (this) {
+    NoNetwork() => t.common.noInternet,
+    FailedConnect(:final failure) => failure.localized(t),
+  };
+}
+
+extension ConnectStepText on ConnectStep {
+  String localized(Translations t) => switch (this) {
+    ConnectStep.changeServer => t.home.action.changeServer,
+    ConnectStep.vpnSettings => t.vpnConsent.vpnSettings,
+    ConnectStep.openInstalledCopy || ConnectStep.openRule => t.linkWarning.open,
+    ConnectStep.changePort => t.home.action.changePort,
+    ConnectStep.vpnMode => t.home.action.vpnMode,
+    ConnectStep.proxyMode => t.home.action.proxyMode,
   };
 }
 

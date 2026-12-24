@@ -148,32 +148,19 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => 'Bağlanılacak bir şey yok';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Hiçbir motor ${protocols} protokollerini birlikte desteklemiyor. Bu derlemede yalnızca ${engines} var';
 	@override String get permissionDenied => 'VPN izni reddedildi';
-	@override String get tunnelSetupFailed => 'Tünel arayüzü oluşturulamadı';
-	@override String get routeTargetsNotSupported => 'Tek bir sunucuya yönelik kurallar desteklenmiyor';
-	@override String engineStartFailed({required Object engine}) => '${engine} motoru başlamadı';
-	@override String get coreUnavailable => 'VPN çekirdeği yüklenemedi';
-	@override String get configsUnreadable => 'Kayıtlı sunucular okunamadı, bağlantı başlatılmadı';
 	@override String get selectionNotSaved => 'Seçim kaydedilemedi ve bir sonraki açılışta kaybolacak';
-	@override String get invalidOptions => 'Motor bağlantı seçeneklerini reddetti';
-	@override String get invalidConfig => 'Sunucu yapılandırması motor için geçersiz';
 	@override String get coreConflict => 'Başka bir VPN etkin';
-	@override String get adapterHeld => 'Yüklü ${_root.appName}\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun';
-	@override String get administratorRightsNeeded => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin';
-	@override String get tunnelNotPrepared => 'Tünel hazırlanmadı';
 	@override String get tunnelLost => 'VPN\'i sistem kapattı';
 	@override String get other => 'VPN başlatılamadı';
 	@override String couldNotSwitch({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.';
 	@override String get switchUnconfirmed => 'Sunucu değişikliği doğrulanamadı';
 	@override String portInUse({required Object port}) => '${port} portu kullanımda';
-	@override String get killSwitchBlocksProxy => 'Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın';
-	@override String get systemProxyRefused => 'Windows sistem proxy\'sine izin vermedi. Bunun yerine Proxy\'yi seçin';
+	@override String get systemProxyRefused => 'Windows sistem proxy\'sine izin vermedi';
 	@override String get serverNotSupported => 'Sunucu desteklenmiyor';
 	@override String get serviceNotRunning => 'VPN hizmeti çalışmıyor';
 	@override String get alwaysOnElsewhere => 'Sürekli VPN: başka uygulama';
 	@override String get appAlreadyRunning => '${_root.appName} zaten çalışıyor';
-	@override String get notEnoughStorage => 'Yetersiz depolama alanı';
 	@override String get invalidRule => 'Kuralda hata';
 }
 
@@ -1129,7 +1116,7 @@ class _Translations$home$action$tr extends Translations$home$action$en {
 	@override String get changeServer => 'Sunucuyu değiştir';
 	@override String get changePort => 'Portu değiştir';
 	@override String get vpnMode => 'VPN modu';
-	@override String get restart => 'Yeniden başlat';
+	@override String get proxyMode => 'Proxy modu';
 	@override String get connect => 'Bağlan';
 }
 
@@ -2668,32 +2655,19 @@ extension on TranslationsTr {
 			'connect.disconnect' => 'KES',
 			'connect.error' => 'TEKRAR DENE',
 			'connectFailure.nothingSelected' => 'Bağlanılacak bir şey yok',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Hiçbir motor ${protocols} protokollerini birlikte desteklemiyor. Bu derlemede yalnızca ${engines} var',
 			'connectFailure.permissionDenied' => 'VPN izni reddedildi',
-			'connectFailure.tunnelSetupFailed' => 'Tünel arayüzü oluşturulamadı',
-			'connectFailure.routeTargetsNotSupported' => 'Tek bir sunucuya yönelik kurallar desteklenmiyor',
-			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} motoru başlamadı',
-			'connectFailure.coreUnavailable' => 'VPN çekirdeği yüklenemedi',
-			'connectFailure.configsUnreadable' => 'Kayıtlı sunucular okunamadı, bağlantı başlatılmadı',
 			'connectFailure.selectionNotSaved' => 'Seçim kaydedilemedi ve bir sonraki açılışta kaybolacak',
-			'connectFailure.invalidOptions' => 'Motor bağlantı seçeneklerini reddetti',
-			'connectFailure.invalidConfig' => 'Sunucu yapılandırması motor için geçersiz',
 			'connectFailure.coreConflict' => 'Başka bir VPN etkin',
-			'connectFailure.adapterHeld' => 'Yüklü ${_root.appName}\'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore\'u durdurun',
-			'connectFailure.administratorRightsNeeded' => 'Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin',
-			'connectFailure.tunnelNotPrepared' => 'Tünel hazırlanmadı',
 			'connectFailure.tunnelLost' => 'VPN\'i sistem kapattı',
 			'connectFailure.other' => 'VPN başlatılamadı',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.',
 			'connectFailure.switchUnconfirmed' => 'Sunucu değişikliği doğrulanamadı',
 			'connectFailure.portInUse' => ({required Object port}) => '${port} portu kullanımda',
-			'connectFailure.killSwitchBlocksProxy' => 'Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın',
-			'connectFailure.systemProxyRefused' => 'Windows sistem proxy\'sine izin vermedi. Bunun yerine Proxy\'yi seçin',
+			'connectFailure.systemProxyRefused' => 'Windows sistem proxy\'sine izin vermedi',
 			'connectFailure.serverNotSupported' => 'Sunucu desteklenmiyor',
 			'connectFailure.serviceNotRunning' => 'VPN hizmeti çalışmıyor',
 			'connectFailure.alwaysOnElsewhere' => 'Sürekli VPN: başka uygulama',
 			'connectFailure.appAlreadyRunning' => '${_root.appName} zaten çalışıyor',
-			'connectFailure.notEnoughStorage' => 'Yetersiz depolama alanı',
 			'connectFailure.invalidRule' => 'Kuralda hata',
 			'connectionInfo.title' => 'Bağlantı bilgisi',
 			'connectionInfo.provider' => 'Sağlayıcı',
@@ -2785,7 +2759,7 @@ extension on TranslationsTr {
 			'home.action.changeServer' => 'Sunucuyu değiştir',
 			'home.action.changePort' => 'Portu değiştir',
 			'home.action.vpnMode' => 'VPN modu',
-			'home.action.restart' => 'Yeniden başlat',
+			'home.action.proxyMode' => 'Proxy modu',
 			'home.action.connect' => 'Bağlan',
 			'addConfig.title' => 'Yapılandırma ekle',
 			'addConfig.titleShort' => 'Yapılandırma ekle',
@@ -3152,8 +3126,6 @@ extension on TranslationsTr {
 			'settings.routing.form.type' => 'Tür',
 			'settings.routing.form.value' => 'Değer',
 			'settings.routing.form.action' => 'Eylem',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.editTitle' => 'Kuralı düzenle',
 			'settings.routing.selected' => ({required Object count}) => '${count} seçili',
 			'settings.routing.filter.all' => 'Tümü',
@@ -3167,6 +3139,8 @@ extension on TranslationsTr {
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
 			'settings.tlsFingerprint.title' => 'TLS parmak izi',
 			'settings.tlsFingerprint.description' => 'Sunucunun parmak izini değiştirir',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.fromServer' => 'Sunucudan',
 			'settings.pingAddress.title' => 'Ping adresi',
 			'settings.pingAddress.description' => 'Bağlantıyı kontrol etmek için de kullanılır',

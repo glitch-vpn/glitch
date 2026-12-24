@@ -35,7 +35,6 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
-import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/sources/routing_profile.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
@@ -46,7 +45,6 @@ import 'package:glitch/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
 import 'package:glitch/features/home/presentation/play_status_head.dart';
 import 'package:glitch/i18n/translations.g.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -272,25 +270,10 @@ void main() {
   });
 
   testWidgets('a connection that cannot start says why', (tester) async {
-    await _pumpFailure(
-      tester,
-      const Err(
-        NoEngineCarriesGroup(
-          protocols: {ServerProtocol.vless, ServerProtocol.amneziaWg},
-          available: {VpnEngine.xray},
-        ),
-      ),
-    );
+    await _pumpFailure(tester, const Err(NoEngineCarriesGroup()));
 
     expect(
-      find.text(
-        _labels.connectFailure.noEngineCarriesGroup(
-          protocols:
-              '${ServerProtocol.vless.label}, '
-              '${ServerProtocol.amneziaWg.label}',
-          engines: VpnEngine.xray.name,
-        ),
-      ),
+      find.text(_labels.connectFailure.serverNotSupported),
       findsOneWidget,
     );
     expect(
@@ -654,10 +637,7 @@ void main() {
     await pumpFrames(tester);
 
     expect(find.text(_labels.connectFailure.permissionDenied), findsOneWidget);
-    expect(
-      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.error,
-    );
+    expect(find.byType(GlitchToast), findsNothing);
   });
 
   testWidgets('a list that cannot be read says which store failed', (

@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import '../../i18n/translations.g.dart';
 import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
+import 'cause_notice.dart';
 import 'glitch_button.dart';
 import 'glitch_tap_reach.dart';
 import 'glyph_slot.dart';
@@ -53,12 +54,19 @@ class ConnectionStatus extends StatelessWidget {
     this.modeWord,
     this.address,
     this.onAddress,
+    this.cause,
     super.key,
   });
 
   static const statusHeight = 16.0;
   static const locationHeight = 28.0;
   static const trafficHeight = 16.0;
+
+  /// The phone's block without a cause: the status, the location and the
+  /// traffic, so the mascot stands where it stood.
+  static const _phoneCauseHeight =
+      statusHeight + locationHeight + trafficHeight + 16;
+
   static const trafficIconSize = 12.0;
 
   static BoxConstraints statusConstraints(
@@ -106,12 +114,46 @@ class ConnectionStatus extends StatelessWidget {
   /// Opens the address and credentials. Used with [address].
   final VoidCallback? onAddress;
 
+  /// Why there is no VPN, in the place of the location and the traffic.
+  final CauseWords? cause;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final session = mode.isDesktopScope ? null : this.session;
+    if (cause case final cause?) {
+      final status = _statusLine(context, null);
+      return Material(
+        type: MaterialType.transparency,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight:
+                mode.isDesktopScope ? 0 : _phoneCauseHeight * metrics.scale,
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: mode.isDesktopScope ? 0 : metrics.spacingMd,
+            ),
+            child: CauseNotice(
+              cause,
+              mode: mode,
+              state:
+                  killSwitchHolds
+                      ? Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: metrics.spacingMd,
+                        runSpacing: metrics.spacing2xs,
+                        children: [status, const KillSwitchStatusLine()],
+                      )
+                      : status,
+            ),
+          ),
+        ),
+      );
+    }
 
     return Material(
       type: MaterialType.transparency,
