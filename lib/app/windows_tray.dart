@@ -371,7 +371,7 @@ class _WindowsTray {
     if (!_ref.mounted || _ref.read(appOnScreenProvider)()) return;
     if (!_ref.read(windowsKillSwitchHoldsProvider)) return;
     await _showNotice(
-      title: t.home.killSwitchHolds,
+      title: t.tray.signInKillSwitch,
       body: t.tray.connect,
       connects: true,
     );

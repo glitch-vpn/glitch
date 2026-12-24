@@ -705,7 +705,7 @@ void main() {
         expect(trayNotices, [
           for (var i = 0; i < notices; i++)
             {
-              'title': words.home.killSwitchHolds,
+              'title': words.tray.signInKillSwitch,
               'body': 'Connect',
               'connects': true,
             },
