@@ -812,7 +812,9 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   again the list is as the user left it.
 - Schema 47 adds `app_settings.start_with_system` and `connect_on_launch` (both default off), the
   Start automatically and Connect on launch switches. `AppPreferences` and
-  `SettingsRepository.setStartWithSystem` and `setConnectOnLaunch` hold them. Schema 48 drops
+  `SettingsRepository.setStartWithSystem` and `setConnectOnLaunch` hold them. Turning the first
+  on turns the second on, and turning the second off turns the first off, so no system start waits for a connect
+  that will not come (Windows' Launch at sign-in is its own setting and stays apart). Schema 48 drops
   `tunnel_left_up`: a boot or a replaced package connects when Connect on launch is on
   (`docs/map/vpn.md`, *Reattach, and what the core owns*).
 - Schema 49 adds `automatic_starts`, the last 20 times the client connected by itself or an

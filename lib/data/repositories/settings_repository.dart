@@ -358,11 +358,25 @@ class SettingsRepository {
     });
   }
 
+  /// A start with the device that does not connect does nothing anybody can
+  /// see, so Start automatically turns Connect on launch on with it.
   Future<Result<void, RepositoryFailure>> setStartWithSystem(bool enabled) =>
-      _write(AppSettingsCompanion(startWithSystem: Value(enabled)));
+      _write(
+        AppSettingsCompanion(
+          startWithSystem: Value(enabled),
+          connectOnLaunch: enabled ? const Value(true) : const Value.absent(),
+        ),
+      );
 
+  /// Turning Connect on launch off turns Start automatically off too. Windows
+  /// has its own launch at sign-in, which this leaves alone.
   Future<Result<void, RepositoryFailure>> setConnectOnLaunch(bool enabled) =>
-      _write(AppSettingsCompanion(connectOnLaunch: Value(enabled)));
+      _write(
+        AppSettingsCompanion(
+          connectOnLaunch: Value(enabled),
+          startWithSystem: enabled ? const Value.absent() : const Value(false),
+        ),
+      );
 
   Future<Result<void, RepositoryFailure>> setSelection(
     ServerSelection? selection,

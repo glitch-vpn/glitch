@@ -329,8 +329,6 @@ void main() {
 
     test('a boot does not connect when Connect on launch is off', () async {
       await seedServer();
-      final settings = container.read(settingsRepositoryProvider);
-      await settings.setStartWithSystem(true);
       final serverId = (await db.select(db.servers).get()).single.id;
       final active = container.read(activeConnectionProvider);
       await active.restored;
