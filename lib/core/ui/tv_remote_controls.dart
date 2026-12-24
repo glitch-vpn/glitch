@@ -41,25 +41,7 @@ class TvRemoteControls implements RemoteControls {
   );
 
   @override
-  Widget sideways(Widget pair) => Focus(
-    canRequestFocus: false,
-    skipTraversal: true,
-    onKeyEvent: (node, event) {
-      final step = switch (tvDirectionOf(event)) {
-        TvDirection.left => -1,
-        TvDirection.right => 1,
-        TvDirection.up || TvDirection.down || null => 0,
-      };
-      if (step == 0) return KeyEventResult.ignored;
-      // Within the pair: past its ends lie places sideways never reaches, the
-      // band's among them.
-      final stops = focusStopsInDrawOrder(node);
-      final next = stops.indexOf(FocusManager.instance.primaryFocus!) + step;
-      if (next >= 0 && next < stops.length) stops[next].requestFocus();
-      return KeyEventResult.handled;
-    },
-    child: pair,
-  );
+  Widget sideways(Widget pair) => TvSideways(child: pair);
 
   @override
   Future<bool> type(
