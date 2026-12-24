@@ -9,22 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/app_folders.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-class _SystemFolders extends Fake
-    with MockPlatformInterfaceMixin
-    implements PathProviderPlatform {
-  _SystemFolders(this.root);
-
-  final Directory root;
-
-  @override
-  Future<String?> getApplicationSupportPath() async =>
-      p.join(root.path, 'support');
-
-  @override
-  Future<String?> getApplicationCachePath() async => p.join(root.path, 'cache');
-}
+import '../support/system_folders.dart';
 
 void main() {
   late Directory root;
@@ -52,7 +38,7 @@ void main() {
 
   test('installed copies use the platform support and cache folders', () async {
     final originalPlatform = PathProviderPlatform.instance;
-    PathProviderPlatform.instance = _SystemFolders(root);
+    PathProviderPlatform.instance = SystemFolders(root);
     addTearDown(() => PathProviderPlatform.instance = originalPlatform);
     final container = ProviderContainer.test(
       overrides: [portableDataDirectoryProvider.overrideWithValue(null)],

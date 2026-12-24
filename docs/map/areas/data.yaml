@@ -20,6 +20,7 @@ areas:
       - lib/data/app_folders.dart
       - lib/data/app_folders.g.dart
       - test/data/app_folders_test.dart
+      - test/support/system_folders.dart
     tests:
       - flutter test test/data/app_folders_test.dart
     checks: [AF-01/launch]

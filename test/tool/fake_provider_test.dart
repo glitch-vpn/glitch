@@ -301,6 +301,25 @@ void main() {
       },
     );
 
+    test(
+      'live hands out the links it was started with, in their order',
+      () async {
+        final links = [
+          'vless://b@127.0.0.1:2?type=tcp#Harbor%2001',
+          'vless://a@127.0.0.1:1?type=tcp#Kestrel%2002',
+        ];
+        final live = await FakeProviderServer.start(port: 0, liveLinks: links);
+        addTearDown(live.close);
+
+        final answer = await transport.get(
+          live.baseUri.resolve('/sub/live'),
+          owner: _owner,
+        );
+
+        expect(answer.text.trim().split('\n'), links);
+      },
+    );
+
     test('query parameters compute expiry offsets and refill dates', () async {
       final byDays = parseMetadataHeaders(
         (await fetch('/sub/plain?expire_days=3&refill_days=7')).headers,
