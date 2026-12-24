@@ -49,7 +49,7 @@ void main() {
 
     test('put a server whose ping failed after one never measured', () {
       final ranked = serversByPing([
-        savedServer(1, 'A').copyWith(lastPingMs: const Value(-1)),
+        savedServer(1, 'A').copyWith(alive: const Value(false)),
         savedServer(2, 'B'),
         savedServer(3, 'C').copyWith(lastPingMs: const Value(87)),
       ]);

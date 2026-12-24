@@ -36,8 +36,12 @@ List<String> sitesAsked(ScriptedServer exit) => [
 class XrayServer {
   XrayServer._(this.name, this._exit);
 
-  static Future<XrayServer> start(String name) async {
-    final server = XrayServer._(name, await startExit('from $name'));
+  static Future<XrayServer> start(
+    String name, {
+    Duration delay = Duration.zero,
+  }) async {
+    final exit = await startExit('from $name');
+    final server = XrayServer._(name, exit..delay = delay);
     await server._run();
     return server;
   }
@@ -87,6 +91,21 @@ class XrayServer {
     });
     await until(() => started);
   }
+}
+
+/// A server that takes a connection and never answers, as one blocked on the
+/// way does. Answers its link.
+Future<String> startSilentServer(String name) async {
+  final socket = await ServerSocket.bind('127.0.0.2', 0);
+  addTearDown(socket.close);
+  final taken = <Socket>[];
+  addTearDown(() {
+    for (final connection in taken) {
+      connection.destroy();
+    }
+  });
+  socket.listen(taken.add);
+  return 'vless://$madeUpUser@127.0.0.2:${socket.port}#${Uri.encodeComponent(name)}';
 }
 
 /// A resolver that finds every name on this machine, so past the VPN a site that

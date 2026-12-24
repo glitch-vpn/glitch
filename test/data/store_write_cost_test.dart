@@ -540,8 +540,8 @@ void main() {
       final connect = poolOf(await configs.loadProviders());
 
       expect(connect.serverIds, [
-        ...slowServers.take(45).map((server) => server.id),
         ...fastServers.map((server) => server.id),
+        ...slowServers.take(45).map((server) => server.id),
       ]);
       expect(screens.serverIds, connect.serverIds);
     },

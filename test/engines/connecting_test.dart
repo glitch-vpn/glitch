@@ -20,6 +20,21 @@ void main() {
     expect(await harbor.asked(), isEmpty);
   });
 
+  onEachEngine('opens a site through Auto at once when the first server of a '
+      'measured list is dead', (glitch) async {
+    final silent = await startSilentServer('Osprey 00');
+    // Far enough for the first traffic to come before the engine's own check.
+    const delay = Duration(milliseconds: 300);
+    final harbor = await XrayServer.start('Harbor 01', delay: delay);
+    await glitch.addSubscription([silent, harbor.link]);
+    await glitch.pingsCome();
+    await glitch.chooseAuto();
+    await glitch.connect();
+    // Asked before the site, which the engine's own check could open too.
+    expect(glitch.pool, ['Harbor 01', 'Osprey 00']);
+    expect(await glitch.open('news.example'), harbor.page);
+  });
+
   const tuic = 'tuic://$madeUpUser:made-up@127.0.0.1:443#Heron%2003';
   onEachEngine(
     engines: [VpnEngine.xray],

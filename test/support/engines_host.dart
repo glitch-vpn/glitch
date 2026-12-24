@@ -114,7 +114,7 @@ class Glitch {
   late final ScriptedServer _lists;
   var _came = 0;
 
-  /// The servers the engine was handed.
+  /// The servers the engine was handed, in their order.
   late List<String> pool;
 
   List<String> get askedDirectly => sitesAsked(_internet);
@@ -136,6 +136,16 @@ class Glitch {
 
   Future<void> chooseAuto() async =>
       valueOf(await _home.selectGroupAuto(ProviderGroupKey(_provider)));
+
+  /// Ends once the ping of every server, which adding them starts, is stored.
+  Future<void> pingsCome() async {
+    var unmeasured = true;
+    while (unmeasured) {
+      await pumpEventQueue();
+      final saved = await _db.select(_db.servers).get();
+      unmeasured = saved.any((row) => row.lastPingAt == null);
+    }
+  }
 
   Future<void> sendOnlyListedThroughVpn() async =>
       valueOf(await _settings.setCatchAll(CatchAll.directAll));

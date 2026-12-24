@@ -96,6 +96,9 @@ class ScriptedServer {
   /// request visible as a failure rather than silently satisfied.
   ScriptedResponse whenExhausted = ScriptedResponse.empty(500);
 
+  /// How long each answer takes, as one from far away does.
+  Duration delay = Duration.zero;
+
   int get port => _server.port;
 
   Uri url([String path = '/sub']) => Uri(
@@ -124,6 +127,7 @@ class ScriptedServer {
     );
 
     await request.drain<void>();
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
 
     final response =
         _scripted.isEmpty ? whenExhausted : _scripted.removeFirst();
