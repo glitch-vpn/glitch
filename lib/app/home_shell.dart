@@ -196,7 +196,10 @@ class HomeShell extends ConsumerWidget {
     // advanced replaces it with tables, and the phone puts it under the server.
     final statusBar =
         context.shellMode == ShellMode.desktopSimple &&
-                ref.watch(statusBarSubscriptionProvider) != null
+                ref.watch(
+                      statusBarSubscriptionProvider(beforeNodeIsNamed: true),
+                    ) !=
+                    null
             ? SubscriptionStatusHost(
               mode: context.shellMode,
               underProviderHead:

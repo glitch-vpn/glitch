@@ -7,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/fixtures.dart';
 import '../support/geo_downloads.dart';
@@ -124,6 +126,111 @@ void main() {
         mode: mode,
         size: size,
         connected: connected,
+        geoFileWaits: providerGeoFileOverride(2, file),
+      );
+    });
+  }
+
+  // Auto with one provider.
+  for (final (name, mode, size, file, locale) in const [
+    ('sm76', ShellMode.mobile, null, _coming, AppLocale.en),
+    ('sm77', ShellMode.mobile, playPhone360, _failed, AppLocale.de),
+    ('sm78', ShellMode.mobile, _smallPhone, _failed, AppLocale.en),
+    ('ss56', ShellMode.desktopSimple, null, _coming, AppLocale.en),
+  ]) {
+    frame(name, 'under Auto the files are ${file.name}', (
+      tester,
+      variant,
+    ) async {
+      if (name == 'sm78') _largeText(tester);
+      await pumpHomeOver(
+        tester,
+        variant: variant,
+        locale: locale,
+        groups: parseableGroups([homeGroups().first]),
+        root: const HomeShell(animate: false),
+        mode: mode,
+        size: size,
+        selection: const SelectedAllProviders(),
+        geoFileWaits: providerGeoFileOverride(2, file),
+      );
+      await precacheVisibleImages(tester, settle: false);
+      await pumpFrames(tester);
+    });
+  }
+
+  for (final (name, mode, size, file, pooled, locale) in const [
+    ('lm40', ShellMode.mobile, null, _coming, true, AppLocale.en),
+    ('lm41', ShellMode.mobile, null, _failed, false, AppLocale.en),
+    ('lm42', ShellMode.mobile, playPhone360, _failed, false, AppLocale.de),
+    ('lm43', ShellMode.mobile, _smallPhone, _failed, true, AppLocale.en),
+    ('ls20', ShellMode.desktopSimple, null, _coming, true, AppLocale.en),
+    ('ls21', ShellMode.desktopSimple, null, _failed, false, AppLocale.en),
+  ]) {
+    frame(name, 'the head says the files are ${file.name}', (
+      tester,
+      variant,
+    ) async {
+      if (name == 'lm43') _largeText(tester);
+      await pumpPlayHome(
+        tester,
+        variant: variant,
+        locale: locale,
+        groups: parseableGroups(pooled ? [homeGroups().first] : homeGroups()),
+        mode: mode,
+        size: size,
+        selection:
+            pooled
+                ? const SelectedAllProviders()
+                : const SelectedServer(15, pickedFrom: GroupKey.favourites),
+        connected: !pooled,
+        liveServerId: pooled ? null : 15,
+        geoFileWaits: providerGeoFileOverride(2, file),
+      );
+    });
+  }
+
+  for (final (name, file, pooled) in const [
+    ('tb50', _coming, true),
+    ('tb51', _failed, false),
+  ]) {
+    frame(name, 'the head says the files are ${file.name}', (
+      tester,
+      variant,
+    ) async {
+      await pumpTabletHome(
+        tester,
+        variant: variant,
+        groups: parseableGroups(pooled ? [homeGroups().first] : homeGroups()),
+        selection:
+            pooled
+                ? const SelectedAllProviders()
+                : const SelectedServer(15, pickedFrom: GroupKey.favourites),
+        connected: !pooled,
+        liveServerId: pooled ? null : 15,
+        geoFileWaits: providerGeoFileOverride(2, file),
+      );
+    });
+  }
+
+  for (final (name, file, pooled) in const [
+    ('tv187', _coming, true),
+    ('tv188', _failed, false),
+  ]) {
+    frame(name, 'the head says the files are ${file.name}', settleDPad: true, (
+      tester,
+      variant,
+    ) async {
+      await pumpHomeOver(
+        tester,
+        variant: variant,
+        groups: parseableGroups(pooled ? [homeGroups().first] : homeGroups()),
+        selection:
+            pooled
+                ? const SelectedAllProviders()
+                : const SelectedServer(15, pickedFrom: GroupKey.favourites),
+        connected: !pooled,
+        liveServerId: pooled ? null : 15,
         geoFileWaits: providerGeoFileOverride(2, file),
       );
     });
