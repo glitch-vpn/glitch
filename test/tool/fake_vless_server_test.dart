@@ -11,12 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/fake_provider/vless_server.dart';
 
-/// Asks [host] for its page the way a VLESS client does and answers
-/// with all that came back.
-Future<String> _open(
+/// Asks [host] for its page the way a VLESS client does.
+Future<Socket> _ask(
   FakeVlessServer server,
   String host, {
   int port = 80,
+  String path = '/',
 }) async {
   final link = Uri.parse(server.link);
   final userId = link.userInfo.replaceAll('-', '');
@@ -33,9 +33,19 @@ Future<String> _open(
     host.length,
     ...ascii.encode(host),
     ...ascii.encode(
-      'GET / HTTP/1.1\r\nHost: $host\r\nConnection: close\r\n\r\n',
+      'GET $path HTTP/1.1\r\nHost: $host\r\nConnection: close\r\n\r\n',
     ),
   ]);
+  return client;
+}
+
+/// All that came back for [host]'s page.
+Future<String> _open(
+  FakeVlessServer server,
+  String host, {
+  int port = 80,
+}) async {
+  final client = await _ask(server, host, port: port);
   final answer = await client.fold(
     BytesBuilder(),
     (all, chunk) => all..add(chunk),
@@ -82,6 +92,20 @@ void main() {
 
       expect(body, server.page);
       expect(head, contains('Content-Length: ${utf8.encode(body).length}\r\n'));
+    });
+
+    test('keeps a page asked for at /stay going', () async {
+      final server = await FakeVlessServer.start(name: 'Harbor 01');
+      addTearDown(server.close);
+      final client = await _ask(server, siteBehindServer, path: '/stay');
+      addTearDown(client.destroy);
+
+      var received = '';
+      await for (final part in client) {
+        received += ascii.decode(part);
+        if (received.endsWith('...')) break;
+      }
+      expect(received, contains(server.page));
     });
 
     test('answers the ping address with no page', () async {

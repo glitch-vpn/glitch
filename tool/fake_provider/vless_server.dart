@@ -18,7 +18,8 @@ const pingBehindServer = 'ping.glitch.test';
 /// A VLESS server on loopback for a session with no provider behind it. It is
 /// the whole internet of that session: [siteBehindServer] gives [page],
 /// [pingBehindServer] an empty answer, and every other connection is closed.
-/// While it does not answer, it takes connections and stays silent.
+/// While it does not answer, it takes connections and stays silent. [page] asked
+/// for at `/stay` goes on, a dot at a time, for as long as its session lives.
 class FakeVlessServer {
   FakeVlessServer._(this._server, this.name, this._userId, this._onAsked) {
     _server.listen((client) => unawaited(_serve(client)));
@@ -93,7 +94,8 @@ class FakeVlessServer {
       if (answer == null) return;
       // The answer's header: version 0, nothing added.
       client.add(const [0, 0]);
-      await incoming.readThrough(ascii.encode('\r\n\r\n'));
+      final request = await incoming.readThrough(ascii.encode('\r\n\r\n'));
+      if (request.startsWith('GET /stay ')) return await _stay(client);
       client.add(answer);
       await client.flush();
       await client.close();
@@ -101,6 +103,16 @@ class FakeVlessServer {
       // Either end closing its connection ends this one.
     } finally {
       client.destroy();
+    }
+  }
+
+  Future<void> _stay(Socket client) async {
+    client.write('HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n$page');
+    // Ends when a write finds the connection gone.
+    while (true) {
+      client.write('.');
+      await client.flush();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
     }
   }
 
@@ -156,11 +168,12 @@ class _ByteReader {
     while (await _chunks.moveNext()) {}
   }
 
-  Future<void> readThrough(List<int> ending) async {
-    final last = <int>[];
-    while (last.length < ending.length || !_sameBytes(last, ending)) {
-      if (last.length == ending.length) last.removeAt(0);
-      last.add((await read(1)).single);
+  Future<String> readThrough(List<int> ending) async {
+    final taken = <int>[];
+    while (taken.length < ending.length ||
+        !_sameBytes(taken.sublist(taken.length - ending.length), ending)) {
+      taken.add((await read(1)).single);
     }
+    return latin1.decode(taken);
   }
 }
