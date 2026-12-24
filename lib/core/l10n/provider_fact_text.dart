@@ -33,13 +33,15 @@ import 'no_servers_text.dart';
     return (text: labels.serverCount(n: 0), tone: DeadlineTone.calm);
   }
   if (subscription?.noServers case final noServers? when empty) {
-    final words = noServersWords(
-      translations,
-      noServers,
-      subscription: subscription,
-      now: now,
+    return (
+      text: noServersInCountPlace(
+        translations,
+        noServers,
+        subscription: subscription,
+        now: now,
+      ),
+      tone: DeadlineTone.calm,
     );
-    return (text: words.title, tone: DeadlineTone.calm);
   }
 
   return switch (providerFact(

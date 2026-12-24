@@ -73,6 +73,17 @@ class EmptySubscriptionStatus {
   NoServersWords words(Translations t) =>
       loading ? (title: t.addConfig.fetching, detail: null) : why(t);
 
+  /// [words]' title in a row that would hold the count of its servers.
+  String inCountPlace(Translations t) =>
+      loading || killSwitchHolds
+          ? words(t).title
+          : noServersInCountPlace(
+            t,
+            noServers,
+            subscription: subscription,
+            now: now,
+          );
+
   /// When it was last tried and is tried next, or that it is being tried.
   String? triedText(Translations t) {
     if (loading) return t.subscription.updating;
