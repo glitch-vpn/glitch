@@ -27,6 +27,7 @@ import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/repositories/server_selection.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
@@ -82,12 +83,20 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
     ]),
     builder: (panelContext) {
       final group = chosen.value;
-      Future<void> refresh() => refreshEverySubscription(
-        panelContext,
-        ProviderScope.containerOf(
+      Future<void> refresh() {
+        final container = ProviderScope.containerOf(panelContext);
+        if (container.read(windowsKillSwitchHoldsProvider) &&
+            !anyServers(
+              container.read(serverGroupsProvider()).value ?? const [],
+            )) {
+          return Future.value();
+        }
+        return refreshEverySubscription(
           panelContext,
-        ).read(homeControllerProvider.notifier),
-      );
+          container.read(homeControllerProvider.notifier),
+        );
+      }
+
       if (detailed.value case final opened?) {
         return GlitchPanelContent(
           title: panelContext.t.subscriptionDetails.title,
@@ -280,7 +289,8 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
       for (final group in loaded)
         if (group.provider != null) group,
     ];
-    final words = queryWords(_query);
+    final hasServers = anyServers(loaded);
+    final words = hasServers ? queryWords(_query) : const <String>[];
     final found = <({ServerGroup group, SavedServer server})>[
       if (words.isNotEmpty)
         for (final group in providerGroups)
@@ -299,21 +309,22 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
 
     return SliverMainAxisGroup(
       slivers: [
-        SliverToBoxAdapter(
-          child: GlitchSearchField(
-            controller: groupSearch,
-            placeholder: translations.serverSelection.search.all,
-            onChanged:
-                (query) => setState(() {
-                  _query = query;
-                  releaseHeldOrder();
-                }),
+        if (hasServers)
+          SliverToBoxAdapter(
+            child: GlitchSearchField(
+              controller: groupSearch,
+              placeholder: translations.serverSelection.search.all,
+              onChanged:
+                  (query) => setState(() {
+                    _query = query;
+                    releaseHeldOrder();
+                  }),
+            ),
           ),
-        ),
         SliverPadding(
           padding: EdgeInsets.only(top: tokens.metrics.spacingSm),
           sliver:
-              _searchMatchedNothing(_query, found)
+              words.isNotEmpty && found.isEmpty
                   ? const SliverToBoxAdapter(child: NoSearchMatches())
                   : providers ??
                       GlitchLazySliver(
