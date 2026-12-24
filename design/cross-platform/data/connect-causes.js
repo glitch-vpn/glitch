@@ -19,7 +19,7 @@ const CONNECT_CAUSES = {
   offline: { on: 'network', title: 'No internet', waits: 'Waiting for network', ru: ['Нет интернета', null, 'Ожидание сети'], from: 'the system reports no network' },
   server: { on: 'rest', title: 'Server not supported', step: 'Change server', listed: true, ru: ['Сервер не поддерживается', 'Другой сервер'], from: 'invalidConfig, invalidOptions, NoEngineCarriesGroup' },
   rule: { on: 'rest', title: 'Invalid rule', step: 'Open', ru: ['Ошибка в правиле', 'Открыть'], from: 'RuleUnbuildable, RouteTargetsNotInBuild' },
-  app: { on: 'rest', title: 'VPN failed to start', ru: ['VPN не запустился'], from: 'TunnelSetupFailed, tunnelNotPrepared, EngineStartFailed, startFailed, CoreRefusedStart, CoreUnavailable, LinkCheckFailed, ConfigsUnreadable, other; AlwaysOnRequiresTunnel without lockdown, whose step is VPN mode' },
+  app: { on: 'rest', title: 'VPN failed to start', ru: ['VPN не запустился'], from: 'TunnelSetupFailed, tunnelNotPrepared, EngineStartFailed, startFailed, CoreRefusedStart, CoreUnavailable, LinkCheckFailed, ConfigsUnreadable, other' },
 };
 
 const CAUSE_ORDER = {
