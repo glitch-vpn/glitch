@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,8 +21,10 @@ import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/live_session.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 
@@ -30,13 +33,29 @@ import '../application/home_notifier.dart';
 /// before its first await, so a menu that closes its own row does not leave it
 /// reading a dead context.
 
+/// The session confirming a delete ends, as the question words it.
+enum SessionEnd { vpn, vpnUnderKillSwitch, proxy }
+
+SessionEnd _sessionEnd(WidgetRef ref) {
+  if (ref.read(statusModeProvider) != ConnectionMode.vpn) {
+    return SessionEnd.proxy;
+  }
+  final blocksAfter =
+      defaultTargetPlatform == TargetPlatform.windows &&
+      ref.read(windowsKillSwitchProvider).on;
+  return blocksAfter ? SessionEnd.vpnUnderKillSwitch : SessionEnd.vpn;
+}
+
 /// The F13 dialog that guards a delete: nothing is deleted from a menu itself.
+/// With [ends] the body says what confirming does to the connection.
 Future<bool> confirmDelete(
   BuildContext context,
   String name, {
   required bool provider,
+  SessionEnd? ends,
 }) {
   final translations = context.t;
+  final words = translations.home.confirmDelete;
 
   return showGlitchDialog(
     context,
@@ -44,7 +63,17 @@ Future<bool> confirmDelete(
         provider
             ? translations.home.confirmDelete.providerTitle
             : translations.home.confirmDelete.serverTitle,
-    body: provider ? translations.home.confirmDelete.providerBody : null,
+    body: switch ((provider, ends)) {
+      (true, null) => words.providerBody,
+      (true, SessionEnd.vpn) => words.providerInUseBody,
+      (true, SessionEnd.vpnUnderKillSwitch) =>
+        words.providerInUseKillSwitchBody,
+      (true, SessionEnd.proxy) => words.providerInUseProxyBody,
+      (false, null) => null,
+      (false, SessionEnd.vpn) => words.serverInUseBody,
+      (false, SessionEnd.vpnUnderKillSwitch) => words.serverInUseKillSwitchBody,
+      (false, SessionEnd.proxy) => words.serverInUseProxyBody,
+    },
     cancel: translations.common.cancel,
     verb: translations.home.delete,
     icon: context.tokens.icons.delete,
@@ -75,7 +104,18 @@ Future<void> renameServer(
   report(await repository.renameServer(serverId, name));
 }
 
-/// Asks, then deletes; answers whether the provider went.
+/// Ends the session ahead of deleting what it stands on. A stop that fails
+/// leaves the session on record, and the delete is then refused and told.
+Future<void> _endSessionForDelete(HomeController controller) async {
+  try {
+    await controller.disconnect();
+  } on Object catch (error) {
+    debugPrint('Disconnect before delete failed: ${error.runtimeType}');
+  }
+}
+
+/// Asks, then deletes, ending the session first where it runs through the
+/// provider; answers whether the provider went.
 Future<bool> deleteProvider(
   BuildContext context,
   WidgetRef ref,
@@ -84,7 +124,20 @@ Future<bool> deleteProvider(
 ) async {
   final report = repositoryFailureReporter(context);
   final controller = ref.read(homeControllerProvider.notifier);
-  if (!await confirmDelete(context, name, provider: true)) return false;
+  final container = ProviderScope.containerOf(context, listen: false);
+  bool inUse() =>
+      container
+          .read(serverGroupsProvider())
+          .value
+          ?.where((group) => group.provider?.id == provider.id)
+          .expand((group) => group.servers)
+          .any(container.read(activeConnectionProvider).carries) ??
+      false;
+  final ends = inUse() ? _sessionEnd(ref) : null;
+  if (!await confirmDelete(context, name, provider: true, ends: ends)) {
+    return false;
+  }
+  if (inUse()) await _endSessionForDelete(controller);
   final result = await controller.deleteProvider(provider.id);
   report(result);
   return switch (result) {
@@ -93,7 +146,8 @@ Future<bool> deleteProvider(
   };
 }
 
-/// Asks, then deletes; answers whether the server went. With [undoable] a
+/// Asks, then deletes, ending the session first where it runs through the
+/// server; answers whether the server went. With [undoable] a
 /// deleted server can be brought back from the toast for a few seconds; the
 /// television, which has no toast to reach, passes false.
 Future<bool> deleteServer(
@@ -108,7 +162,12 @@ Future<bool> deleteServer(
   final report = repositoryFailureReporter(context);
   final undo = ref.read(serverUndoProvider.notifier);
   final name = serverDisplayName(server);
-  if (!await confirmDelete(context, name, provider: false)) return false;
+  final active = ref.read(activeConnectionProvider);
+  final ends = active.carries(server) ? _sessionEnd(ref) : null;
+  if (!await confirmDelete(context, name, provider: false, ends: ends)) {
+    return false;
+  }
+  if (active.carries(server)) await _endSessionForDelete(controller);
 
   final release = undoable && toasts != null ? undo.hold() : null;
   final result = await controller.deleteServer(server.id);

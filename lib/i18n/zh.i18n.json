@@ -155,6 +155,12 @@
     "confirmDelete": {
       "providerTitle": "删除提供商？",
       "providerBody": "其服务器和路由分组也会一并删除。",
+      "providerInUseBody": "VPN 将断开连接。该提供商的服务器和规则将被删除",
+      "serverInUseBody": "VPN 将断开连接",
+      "providerInUseKillSwitchBody": "VPN 将断开连接，断网保护将阻止联网。该提供商的服务器和规则将被删除",
+      "serverInUseKillSwitchBody": "VPN 将断开连接，断网保护将阻止联网",
+      "providerInUseProxyBody": "代理将断开连接。该提供商的服务器和规则将被删除",
+      "serverInUseProxyBody": "代理将断开连接",
       "serverTitle": "删除服务器？"
     },
     "rename": "重命名",

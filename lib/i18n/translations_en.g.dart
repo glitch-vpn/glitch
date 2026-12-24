@@ -1945,6 +1945,24 @@ class Translations$home$confirmDelete$en {
 	/// en: 'Its servers and routing group are deleted too.'
 	String get providerBody => 'Its servers and routing group are deleted too.';
 
+	/// en: 'The VPN will disconnect. The provider's servers and rules will be deleted'
+	String get providerInUseBody => 'The VPN will disconnect. The provider\'s servers and rules will be deleted';
+
+	/// en: 'The VPN will disconnect'
+	String get serverInUseBody => 'The VPN will disconnect';
+
+	/// en: 'The VPN will disconnect, Kill switch will block the internet. The provider's servers and rules will be deleted'
+	String get providerInUseKillSwitchBody => 'The VPN will disconnect, Kill switch will block the internet. The provider\'s servers and rules will be deleted';
+
+	/// en: 'The VPN will disconnect, Kill switch will block the internet'
+	String get serverInUseKillSwitchBody => 'The VPN will disconnect, Kill switch will block the internet';
+
+	/// en: 'The proxy will disconnect. The provider's servers and rules will be deleted'
+	String get providerInUseProxyBody => 'The proxy will disconnect. The provider\'s servers and rules will be deleted';
+
+	/// en: 'The proxy will disconnect'
+	String get serverInUseProxyBody => 'The proxy will disconnect';
+
 	/// en: 'Delete server?'
 	String get serverTitle => 'Delete server?';
 }
@@ -4545,6 +4563,12 @@ extension on Translations {
 			'home.delete' => 'Delete',
 			'home.confirmDelete.providerTitle' => 'Delete provider?',
 			'home.confirmDelete.providerBody' => 'Its servers and routing group are deleted too.',
+			'home.confirmDelete.providerInUseBody' => 'The VPN will disconnect. The provider\'s servers and rules will be deleted',
+			'home.confirmDelete.serverInUseBody' => 'The VPN will disconnect',
+			'home.confirmDelete.providerInUseKillSwitchBody' => 'The VPN will disconnect, Kill switch will block the internet. The provider\'s servers and rules will be deleted',
+			'home.confirmDelete.serverInUseKillSwitchBody' => 'The VPN will disconnect, Kill switch will block the internet',
+			'home.confirmDelete.providerInUseProxyBody' => 'The proxy will disconnect. The provider\'s servers and rules will be deleted',
+			'home.confirmDelete.serverInUseProxyBody' => 'The proxy will disconnect',
 			'home.confirmDelete.serverTitle' => 'Delete server?',
 			'home.rename' => 'Rename',
 			'home.deleteServer.message' => 'Server deleted',
@@ -4933,14 +4957,14 @@ extension on Translations {
 			'settings.autostart.description' => 'Starts with the device',
 			'settings.autostart.vpnAccess.title' => 'VPN access',
 			'settings.autostart.vpnAccess.allowed' => 'Allowed',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.vpnAccess.notAllowed' => 'Not allowed',
 			'settings.autostart.batteryUsage.title' => 'Battery usage',
 			'settings.autostart.batteryUsage.unrestricted' => 'Unrestricted',
 			'settings.autostart.batteryUsage.optimized' => 'Optimized',
 			'settings.autostart.batteryUsage.restricted' => 'Restricted',
 			'settings.autostart.xiaomiAutostart' => 'Autostart',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Can\'t be checked',
 			'settings.autostart.on' => 'On',
 			'settings.autostart.off' => 'Off',

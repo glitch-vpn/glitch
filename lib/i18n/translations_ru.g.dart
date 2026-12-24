@@ -1125,6 +1125,12 @@ class _Translations$home$confirmDelete$ru extends Translations$home$confirmDelet
 	// Translations
 	@override String get providerTitle => 'Удалить провайдера?';
 	@override String get providerBody => 'Его серверы и группа маршрутизации тоже удаляются.';
+	@override String get providerInUseBody => 'VPN отключится. Серверы и правила провайдера будут удалены';
+	@override String get serverInUseBody => 'VPN отключится';
+	@override String get providerInUseKillSwitchBody => 'VPN отключится, Kill switch заблокирует интернет. Серверы и правила провайдера будут удалены';
+	@override String get serverInUseKillSwitchBody => 'VPN отключится, Kill switch заблокирует интернет';
+	@override String get providerInUseProxyBody => 'Прокси отключится. Серверы и правила провайдера будут удалены';
+	@override String get serverInUseProxyBody => 'Прокси отключится';
 	@override String get serverTitle => 'Удалить сервер?';
 }
 
@@ -2800,6 +2806,12 @@ extension on TranslationsRu {
 			'home.delete' => 'Удалить',
 			'home.confirmDelete.providerTitle' => 'Удалить провайдера?',
 			'home.confirmDelete.providerBody' => 'Его серверы и группа маршрутизации тоже удаляются.',
+			'home.confirmDelete.providerInUseBody' => 'VPN отключится. Серверы и правила провайдера будут удалены',
+			'home.confirmDelete.serverInUseBody' => 'VPN отключится',
+			'home.confirmDelete.providerInUseKillSwitchBody' => 'VPN отключится, Kill switch заблокирует интернет. Серверы и правила провайдера будут удалены',
+			'home.confirmDelete.serverInUseKillSwitchBody' => 'VPN отключится, Kill switch заблокирует интернет',
+			'home.confirmDelete.providerInUseProxyBody' => 'Прокси отключится. Серверы и правила провайдера будут удалены',
+			'home.confirmDelete.serverInUseProxyBody' => 'Прокси отключится',
 			'home.confirmDelete.serverTitle' => 'Удалить сервер?',
 			'home.rename' => 'Переименовать',
 			'home.deleteServer.message' => 'Сервер удалён',
@@ -3188,14 +3200,14 @@ extension on TranslationsRu {
 			'settings.autostart.description' => 'Запускается вместе с устройством',
 			'settings.autostart.vpnAccess.title' => 'Доступ к VPN',
 			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
+			_ => null,
+		} ?? switch (path) {
 			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
 			'settings.autostart.batteryUsage.title' => 'Использование батареи',
 			'settings.autostart.batteryUsage.unrestricted' => 'Без ограничений',
 			'settings.autostart.batteryUsage.optimized' => 'С оптимизацией',
 			'settings.autostart.batteryUsage.restricted' => 'Ограничено',
 			'settings.autostart.xiaomiAutostart' => 'Автозапуск',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.unreadable' => 'Не удаётся проверить',
 			'settings.autostart.on' => 'Вкл',
 			'settings.autostart.off' => 'Выкл',

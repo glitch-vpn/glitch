@@ -1043,12 +1043,11 @@ Needs `AF-09/recording` first.
 **Passed when** the Inspector offers Start recording and counts its routes, none later than five minutes after the start;
 Stop ends a recording at once; and Clear empties the list.
 
-### AF-09/in-use — A provider in use is not deleted
+### AF-09/in-use — Deleting the provider in use disconnects
 
 1. On Home open the server row; More options beside the connected provider; Delete, and Delete in the dialog.
 
-**Passed when** a toast says «You're connected through a server in "…". Disconnect to delete the group», the provider is
-still listed and Home still reads Connected.
+**Passed when** the dialog says the VPN will disconnect, one press leaves Home disconnected and the provider is gone.
 
 ## AF-10 Diagnostics and the link to another device
 

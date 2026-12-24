@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
@@ -38,6 +39,7 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/sources/routing_profile.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/subscription_details.dart';
 import 'package:glitch/features/home/presentation/add_config_stepper.dart';
@@ -50,6 +52,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/copy_button.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/fake_windows_kill_switch.dart';
 import '../../support/field_ring.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
@@ -142,15 +145,19 @@ Future<void> _pumpLiveHome(
   required ConfigProvider provider,
   required List<SavedServer> servers,
   FakeVpnService? vpn,
+  List<Override> overrides = const [],
 }) => pumpHome(
   tester,
   root: const HomeScreen(),
-  overrides: homeOverrides(
-    db: db,
-    active: active,
-    vpn: vpn ?? FakeVpnService(),
-    groups: [ProviderWithServers(provider: provider, servers: servers)],
-  ),
+  overrides: [
+    ...homeOverrides(
+      db: db,
+      active: active,
+      vpn: vpn ?? FakeVpnService(),
+      groups: [ProviderWithServers(provider: provider, servers: servers)],
+    ),
+    ...overrides,
+  ],
   size: _tallMobile,
 );
 
@@ -387,7 +394,7 @@ void main() {
     },
   );
 
-  testWidgets('deleting the connected server is refused and the row stays', (
+  testWidgets('deleting the connected server disconnects and deletes it', (
     tester,
   ) async {
     final store = _liveStore();
@@ -399,30 +406,82 @@ void main() {
         )).added.single;
     await store.active.started([server.id]);
 
+    final vpn = FakeVpnService();
     await _pumpLiveHome(
       tester,
       db: store.db,
       active: store.active,
       provider: manualProvider,
       servers: [server],
+      vpn: vpn,
     );
     await _openOwnServers(tester);
 
     await _chooseDelete(tester, find.text('A'), longPress: true);
 
-    expect(
-      find.text(_labels.providerGroup.serverConnected(name: 'A')),
-      findsOneWidget,
-    );
-    expect(
-      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.error,
-    );
-    expect(find.text('A'), findsOneWidget);
-    expect(await store.db.select(store.db.servers).get(), hasLength(1));
+    expect(vpn.disconnects, 1);
+    expect(await store.db.select(store.db.servers).get(), isEmpty);
   });
 
-  testWidgets('deleting the group holding it is refused and the group stays', (
+  for (final (title, mode, killSwitch) in [
+    (
+      'under the Windows kill switch says the internet will be blocked',
+      ConnectionMode.vpn,
+      true,
+    ),
+    (
+      'in a proxy session says the proxy disconnects',
+      ConnectionMode.proxy,
+      false,
+    ),
+  ]) {
+    testWidgets(
+      'the question about the server in use $title',
+      (tester) async {
+        final store = _liveStore();
+        final server =
+            (await _addConfigs(
+              tester,
+              store.repository,
+              'vless://uuid@a.example.com:443#A',
+            )).added.single;
+        await store.active.started([server.id]);
+
+        await _pumpLiveHome(
+          tester,
+          db: store.db,
+          active: store.active,
+          provider: manualProvider,
+          servers: [server],
+          overrides: [
+            statusModeProvider.overrideWithValue(mode),
+            windowsKillSwitchProvider.overrideWith(
+              () =>
+                  FakeWindowsKillSwitch(WindowsKillSwitchState(on: killSwitch)),
+            ),
+          ],
+        );
+        await _openOwnServers(tester);
+        await tester.longPress(find.text('A'));
+        await pumpFrames(tester);
+        await tester.tap(find.text(_labels.home.delete));
+        await pumpFrames(tester);
+
+        final words = _labels.home.confirmDelete;
+        expect(
+          find.text(
+            killSwitch
+                ? words.serverInUseKillSwitchBody
+                : words.serverInUseProxyBody,
+          ),
+          findsOneWidget,
+        );
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
+  }
+
+  testWidgets('deleting the group holding it disconnects and deletes it', (
     tester,
   ) async {
     final store = _liveStore();
@@ -443,27 +502,21 @@ void main() {
         )).added.single;
     await store.active.started([server.id]);
 
+    final vpn = FakeVpnService();
     await _pumpLiveHome(
       tester,
       db: store.db,
       active: store.active,
       provider: group,
       servers: [server],
+      vpn: vpn,
     );
     await _openProviders(tester);
 
     await _chooseDelete(tester, find.byType(GlitchOptionsMenu).first);
 
-    expect(
-      find.text(_labels.providerGroup.groupConnected(name: 'Remote')),
-      findsOneWidget,
-    );
-    expect(
-      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
-      GlitchToastType.error,
-    );
-    expect(find.text('Remote'), findsOneWidget);
-    expect(await store.db.select(store.db.providers).get(), hasLength(2));
+    expect(vpn.disconnects, 1);
+    expect(await store.db.select(store.db.providers).get(), hasLength(1));
   });
 
   group('the group menu', () {
