@@ -429,26 +429,15 @@ LinkParseResult _parseWireguardIni(
 /// encoding, where it means a space. Substituting before decoding is what keeps
 /// `%2B` a plus, and a fragment that already spells a space out is left alone,
 /// since a producer encoding spaces the standard way had no reason to
-/// form-encode this one character.
+/// form-encode this one character. A `%` that starts no escape is a `%`. The
+/// core reports a server under the same name (`sharelink.Remark`).
 String? decodeLinkFragment(String fragment) {
-  if (fragment.trim().isEmpty) return null;
-
-  final source =
-      _standardSpace.hasMatch(fragment)
-          ? fragment
-          : fragment.replaceAll('+', ' ');
-
-  try {
-    final decoded = Uri.decodeComponent(source).trim();
-    return decoded.isEmpty ? null : decoded;
-  } on FormatException {
-    // A malformed escape reaches `utf8.decode` inside `decodeComponent`, which
-    // throws where a bad name should only cost its own decoding: one unreadable
-    // entry must never take the batch it arrived with.
-    return source.trim();
-  } on ArgumentError {
-    return source.trim();
-  }
+  final name =
+      unescapeKeepingPercent(
+        fragment,
+        plusIsSpace: !_standardSpace.hasMatch(fragment),
+      ).trim();
+  return name.nullIfEmpty;
 }
 
 /// Separators a provider puts between a flag and the name, with their spaces.
