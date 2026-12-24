@@ -83,4 +83,32 @@ void main() {
       );
     }
   });
+
+  test(
+    'a television shows the support address where the provider can help',
+    () {
+      final subscription = subscriptionWithProvider(
+        supportUrl: 'https://t.me/spellbox_support',
+      );
+      final shown = [
+        for (final reason in NoServersReason.values)
+          if (supportAddressFor(reason, subscription) != null) reason,
+      ];
+
+      expect(shown, [
+        NoServersReason.deviceLimit,
+        NoServersReason.ended,
+        NoServersReason.refused,
+        NoServersReason.unreadable,
+        NoServersReason.empty,
+      ]);
+      expect(
+        supportAddressFor(
+          NoServersReason.empty,
+          subscriptionWithProvider(supportUrl: 'tg://resolve?domain=example'),
+        ),
+        isNull,
+      );
+    },
+  );
 }

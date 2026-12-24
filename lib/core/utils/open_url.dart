@@ -5,6 +5,8 @@
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'untrusted_input.dart';
+
 /// Hands [url] to the system browser, and only then. A subscription's support
 /// and site links are provider-supplied, so scheme and host are checked before
 /// the launcher sees it: a `javascript:`, `file:` or `intent:` address never
@@ -24,6 +26,11 @@ Future<bool> openExternalUrl(String url) async {
 /// Whether [openExternalUrl] opens [url]; an action over an address it drops
 /// would do nothing.
 bool opensInBrowser(String? url) => url != null && _browsable(url) != null;
+
+/// [url] as a person reads it to type it elsewhere, without its `https://`.
+String readableAddress(String url) => displayedText(
+  url.replaceFirst(RegExp('^https?://', caseSensitive: false), ''),
+);
 
 Uri? _browsable(String url) {
   final uri = Uri.tryParse(url.trim());

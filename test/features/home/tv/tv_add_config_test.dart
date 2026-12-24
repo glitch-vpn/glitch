@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -21,7 +22,9 @@ import 'package:glitch/features/home/application/subscription_details.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../../support/base64_text.dart';
+import '../../../support/fixtures.dart';
 import '../../../support/inspector_host.dart' show reduceMotion;
+import '../../../support/no_servers_store.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/subscription_details_fixture.dart';
 import '../../../support/tv_add_harness.dart';
@@ -751,6 +754,152 @@ void main() {
         await pumpFrames(tester);
 
         expect(_focused(), _t.appUpdate.tryAgain);
+      });
+    });
+  });
+
+  group('a subscription that brought no servers', () {
+    Future<NoServersStore> fail(
+      WidgetTester tester,
+      NoServers noServers, {
+      String? supportUrl,
+    }) async {
+      final store = NoServersStore(
+        subscriptionWithProvider(
+          providerId: 7,
+          supportUrl: supportUrl,
+          noServers: noServers,
+        ),
+      );
+      await pumpTvAdd(tester, store: store);
+      await openTypeLink(tester);
+      await _typeLink(tester, tvAddedLink);
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+      RecordingAddController.firstFetch.complete(
+        Ok(FirstFetchFailed(7, noServers)),
+      );
+      await settleTv(tester);
+      return store;
+    }
+
+    const devices = NoServers(
+      NoServersReason.deviceLimit,
+      providerText: 'Limit 3 of 3, see [devices](https://panel.example.com/d)',
+    );
+
+    testWidgets('shows the typed link masked', (tester) async {
+      await underAndroid(() async {
+        await fail(tester, const NoServers(NoServersReason.unreachable));
+
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .controller
+              .text,
+          'https://sub.example.net/********',
+        );
+      });
+    });
+
+    testWidgets('is masked from the moment the link is asked for', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester);
+        await openTypeLink(tester);
+        await _typeLink(tester, tvAddedLink);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(RecordingAddController.subscribed, [tvAddedLink]);
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .controller
+              .text,
+          'https://sub.example.net/********',
+        );
+        await tester.pumpWidget(const SizedBox());
+      });
+    });
+
+    testWidgets('↑ from Try again is the way back, and ↓ returns to it', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await fail(tester, const NoServers(NoServersReason.unreachable));
+        expect(_focused(), _t.appUpdate.tryAgain);
+
+        await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+        expect(_focused(), 'tv screen back');
+        await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+        expect(_focused(), _t.appUpdate.tryAgain);
+      });
+    });
+
+    testWidgets('Try again asks for the whole link again', (tester) async {
+      await underAndroid(() async {
+        final store = await fail(
+          tester,
+          const NoServers(NoServersReason.unreachable),
+        );
+        RecordingAddController.firstFetch = Completer();
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        expect(RecordingAddController.subscribed, [tvAddedLink, tvAddedLink]);
+
+        const offline = NoServers(NoServersReason.offline);
+        store.row = subscriptionWithProvider(providerId: 7, noServers: offline);
+        RecordingAddController.firstFetch.complete(
+          const Ok(FirstFetchFailed(7, offline)),
+        );
+        await settleTv(tester);
+        expect(find.text(_t.common.noInternet), findsOneWidget);
+        expect(_focused(), _t.appUpdate.tryAgain);
+      });
+    });
+
+    testWidgets('at a device limit shows the support address as text', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await fail(
+          tester,
+          devices,
+          supportUrl: 'https://t.me/spellbox_support',
+        );
+
+        expect(find.text('t.me/spellbox_support'), findsOneWidget);
+        expect(find.text(_t.serverSelection.support), findsNothing);
+        expect(_focused(), _t.appUpdate.tryAgain);
+      });
+    });
+
+    testWidgets(
+      'leaves the support address out where the network is at fault',
+      (tester) async {
+        await underAndroid(() async {
+          await fail(
+            tester,
+            const NoServers(NoServersReason.offline),
+            supportUrl: 'https://t.me/spellbox_support',
+          );
+
+          expect(find.text('t.me/spellbox_support'), findsNothing);
+        });
+      },
+    );
+
+    testWidgets("a link in the provider's words opens as a code, and Back "
+        'names this page', (tester) async {
+      await underAndroid(() async {
+        await fail(tester, devices);
+        await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+        expect(_focused(), 'notice link');
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        await settleTv(tester);
+
+        expect(find.text(_t.linkWarning.title), findsOneWidget);
+        expect(find.text(_t.addConfig.titleShort), findsOneWidget);
+        expect(find.text(_t.notificationCentre.title), findsNothing);
       });
     });
   });

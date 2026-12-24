@@ -8,14 +8,15 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/no_servers_text.dart';
 import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/time/clock.dart';
 import '../../../../core/ui/badges/protocol_line.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
-import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toast.dart';
@@ -27,6 +28,7 @@ import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/picked_text_file.dart';
 import '../../../../data/data_providers.dart';
+import '../../../../data/db/app_database.dart';
 import '../../../../data/db/tables.dart';
 import '../../../../data/net/device_link/link_listener.dart';
 import '../../../../data/sources/incoming_link.dart';
@@ -41,6 +43,7 @@ import '../add_config_panel.dart';
 import '../add_config_stepper.dart';
 import '../add_config_typing.dart';
 import '../link_confirm.dart';
+import '../server_actions.dart' show deleteProvider;
 import 'tv_subscription_details.dart';
 
 const _remote = TvRemoteControls();
@@ -158,7 +161,7 @@ Future<void> _runTvAddFlow(
   IncomingConfig? incoming,
 }) async {
   final open = ref.read(openAddConfigProvider);
-  final flow = newAddConfigFlow(ref, incoming: incoming);
+  final flow = newAddConfigFlow(ref, incoming: incoming, masksAddress: true);
   open.flow = flow;
 
   final navigator = Navigator.of(context);
@@ -413,6 +416,15 @@ class _TvAddConfigReadStepState extends ConsumerState<_TvAddConfigReadStep> {
     }
   }
 
+  AddConfigStepperActions _stepActions() => AddConfigStepperActions(
+    flow: flow,
+    onSubmit: actions.submit,
+    onTryAgain: actions.tryAgain,
+    onPasteLink: actions.pasteLink,
+    onClose: actions.close,
+    remote: _remote,
+  );
+
   KeyEventResult _readServers(KeyEvent event) {
     final serverList = _serverList.currentState;
     if (serverList == null || tvDirectionOf(event) != TvDirection.down) {
@@ -438,92 +450,92 @@ class _TvAddConfigReadStepState extends ConsumerState<_TvAddConfigReadStep> {
       child: ListenableBuilder(
         listenable: flow,
         builder:
-            (context, _) => _TvInputHold(
+            (context, _) => AddConfigTriesFollower(
               flow: flow,
-              child: switch (flow.step) {
-                AddConfigStep.added => _TvSubscriptionAdded(
-                  key: const ValueKey('added'),
-                  backLabel: wayBack,
-                  added: flow.added!,
-                  onDone: actions.close,
-                ),
-                AddConfigStep.linkConfirm => TvScreen(
-                  key: const ValueKey('confirm'),
-                  backLabel: wayBack,
-                  backFocusNode: _home,
-                  title: t.addConfig.title,
-                  actions: [
-                    _bandAction(
-                      context,
-                      label: t.addConfig.submit,
-                      icon: context.tokens.icons.add,
-                      onSelect: flow.canSubmit ? actions.submit : null,
-                      loading: flow.storing,
-                      focusNode: _add,
-                      onKeyEvent: _readServers,
-                    ),
-                  ],
-                  child: TvFocusRoom(
-                    child: Padding(
-                      padding: EdgeInsets.all(reach),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Flexible(
-                            child: LinkConfirmBody(
-                              flow: flow,
-                              showAddressControls: false,
-                              showFingerprint: false,
-                              serverBlock:
-                                  (title, rows) => TvServerReadingBlock(
-                                    title: title,
-                                    rows: rows,
-                                  ),
-                              serverList:
-                                  (title, servers) => _TvServerList(
-                                    key: _serverList,
-                                    title: title,
-                                    servers: servers,
-                                    home: _home,
-                                    add: _add,
-                                  ),
+              child: _TvInputHold(
+                flow: flow,
+                child: switch (flow.step) {
+                  AddConfigStep.added => _TvSubscriptionAdded(
+                    key: const ValueKey('added'),
+                    backLabel: wayBack,
+                    added: flow.added!,
+                    onDone: actions.close,
+                  ),
+                  AddConfigStep.linkConfirm => TvScreen(
+                    key: const ValueKey('confirm'),
+                    backLabel: wayBack,
+                    backFocusNode: _home,
+                    title: t.addConfig.title,
+                    actions: [
+                      _bandAction(
+                        context,
+                        label: t.addConfig.submit,
+                        icon: context.tokens.icons.add,
+                        onSelect: flow.canSubmit ? actions.submit : null,
+                        loading: flow.storing,
+                        focusNode: _add,
+                        onKeyEvent: _readServers,
+                      ),
+                    ],
+                    child: TvFocusRoom(
+                      child: Padding(
+                        padding: EdgeInsets.all(reach),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Flexible(
+                              child: LinkConfirmBody(
+                                flow: flow,
+                                showAddressControls: false,
+                                showFingerprint: false,
+                                serverBlock:
+                                    (title, rows) => TvServerReadingBlock(
+                                      title: title,
+                                      rows: rows,
+                                    ),
+                                serverList:
+                                    (title, servers) => _TvServerList(
+                                      key: _serverList,
+                                      title: title,
+                                      servers: servers,
+                                      home: _home,
+                                      add: _add,
+                                    ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                _ => TvScreen(
-                  backLabel: wayBack,
-                  title: t.addConfig.title,
-                  child: TvFocusRoom(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.all(reach),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: metrics.spacingSm,
-                        children: [
-                          AddConfigStepperBody(
-                            flow: flow,
-                            showPaste: false,
-                            fillSheet: true,
-                            remote: _remote,
-                          ),
-                          AddConfigStepperActions(
-                            flow: flow,
-                            onSubmit: actions.submit,
-                            onTryAgain: actions.tryAgain,
-                            onPasteLink: actions.pasteLink,
-                            onClose: actions.close,
-                            remote: _remote,
-                          ),
-                        ],
+                  final step => TvScreen(
+                    backLabel: wayBack,
+                    title: t.addConfig.title,
+                    child: TvFocusRoom(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.all(reach),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: metrics.spacingSm,
+                          children: [
+                            AddConfigStepperBody(
+                              flow: flow,
+                              showPaste: false,
+                              fillSheet: step != AddConfigStep.noServers,
+                              actionsUnderField:
+                                  step == AddConfigStep.noServers
+                                      ? _stepActions()
+                                      : null,
+                              remote: _remote,
+                            ),
+                            if (step != AddConfigStep.noServers) _stepActions(),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              },
+                },
+              ),
             ),
       ),
     );
@@ -865,8 +877,8 @@ class _TvInputHold extends StatelessWidget {
 ///
 /// The first server ends it: [onFinish] is called once this screen is the one
 /// shown, so TV84 stays up until Done, and a launch with a server in skips the
-/// step. A subscription that is in with no servers, kept after a failed first
-/// fetch or come empty, stands over the step with Update (TV180).
+/// step. A subscription that is in with no servers stands over the step with the
+/// reason, Delete and Update (TV194).
 ///
 /// Under another screen the step holds nothing the D-pad could reach and its
 /// listener is closed, so two never wait at once. It is built afresh on its
@@ -888,15 +900,16 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
   /// «Other ways» opens, makes the registered one.
   AddConfigFlow? _flow;
 
-  /// The subscription whose Update is running. Its servers land before TV84 is
-  /// up: its row stays, and the first run is not ended under it.
-  int? _updating;
+  /// The subscriptions whose Update is running. Their servers land before TV84
+  /// is up: their rows stay, and the first run is not ended under them.
+  final _updating = <int>{};
 
   /// What an Update brought: TV84 stands in place of the step until Done.
   AddedSubscription? _arrived;
 
-  /// The provider whose last Update did not fetch.
-  int? _updateFailed;
+  /// The subscription whose deletion is asked about over the step, which stays
+  /// drawn under the question.
+  int? _deleting;
 
   bool _ending = false;
   bool _endRefused = false;
@@ -907,7 +920,8 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
     super.dispose();
   }
 
-  AddConfigFlow get _receivingFlow => _flow ??= newAddConfigFlow(ref);
+  AddConfigFlow get _receivingFlow =>
+      _flow ??= newAddConfigFlow(ref, masksAddress: true);
 
   AddConfigActions _actionsFor(BuildContext context) {
     final navigator = Navigator.of(context);
@@ -934,11 +948,7 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
 
   /// Fetches a subscription kept with no servers again; servers in, TV84.
   Future<void> _update(int providerId) async {
-    if (_updating != null) return;
-    setState(() {
-      _updating = providerId;
-      _updateFailed = null;
-    });
+    setState(() => _updating.add(providerId));
     final controller = ref.read(homeControllerProvider.notifier);
     final report = repositoryFailureReporter(context);
     final result = await controller.refreshSubscription(providerId);
@@ -952,10 +962,23 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
         fetched ? await controller.arrivedSubscription(providerId) : null;
     if (!mounted) return;
     setState(() {
-      _updating = null;
-      _arrived = added;
-      _updateFailed = result is Ok && !fetched ? providerId : null;
+      _updating.remove(providerId);
+      _arrived = added ?? _arrived;
     });
+  }
+
+  Future<void> _delete(ConfigProvider provider) async {
+    setState(() => _deleting = provider.id);
+    try {
+      await deleteProvider(
+        context,
+        ref,
+        provider,
+        providerDisplayName(context.t, provider),
+      );
+    } finally {
+      if (mounted) setState(() => _deleting = null);
+    }
   }
 
   void _end() {
@@ -975,7 +998,8 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
     final tokens = context.tokens;
     final reach = TvLayout.focusRoom * tokens.metrics.scale;
     final groups = ref.watch(configGroupsProvider);
-    final shown = ModalRoute.isCurrentOf(context) ?? true;
+    final shown =
+        _deleting != null || (ModalRoute.isCurrentOf(context) ?? true);
     final providers = groups.value ?? const [];
     final hasServers = providers.any((group) => group.servers.isNotEmpty);
 
@@ -1010,7 +1034,7 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
         ),
       );
     }
-    if (hasServers && _updating == null && !_endRefused) {
+    if (hasServers && _updating.isEmpty && _deleting == null && !_endRefused) {
       _end();
       return blank;
     }
@@ -1018,7 +1042,9 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
     final emptySubscriptions = [
       for (final group in providers)
         if (group.provider.kind != ProviderKind.manual &&
-            (group.servers.isEmpty || group.provider.id == _updating))
+            (group.servers.isEmpty ||
+                _updating.contains(group.provider.id) ||
+                group.provider.id == _deleting))
           group.provider,
     ];
 
@@ -1030,30 +1056,19 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
       head:
           emptySubscriptions.isEmpty
               ? null
-              : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: tokens.metrics.spacingSm,
+              : GlitchSettingsGroup(
                 children: [
-                  GlitchSettingsGroup(
-                    children: [
-                      for (final (index, provider)
-                          in emptySubscriptions.indexed)
-                        GlitchSettingsRow(
-                          icon: tokens.icons.vpnLock,
-                          label: providerDisplayName(t, provider),
-                          value: t.serverSelection.serverCount(n: 0),
-                          control: _TvStop(
-                            label: t.serverSelection.update,
-                            icon: tokens.icons.refresh,
-                            autofocus: index == 0,
-                            loading: _updating == provider.id,
-                            onSelect: () => unawaited(_update(provider.id)),
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (_updateFailed != null)
-                    GlitchContentWarning(text: t.subscription.updateFailed),
+                  for (final (index, provider) in emptySubscriptions.indexed)
+                    _TvEmptySubscriptionRow(
+                      // An answer to one row's Delete leaves no focus on the
+                      // Delete of the row that takes its place.
+                      key: ValueKey(provider.id),
+                      provider: provider,
+                      updating: _updating.contains(provider.id),
+                      takesFocus: index == 0,
+                      onUpdate: () => unawaited(_update(provider.id)),
+                      onDelete: () => unawaited(_delete(provider)),
+                    ),
                 ],
               ),
       lines: [t.deviceLink.chooseSendToTv, t.deviceLink.sameNetwork],
@@ -1088,6 +1103,66 @@ class _TvFirstRunAddState extends ConsumerState<TvFirstRunAdd> {
   }
 }
 
+/// A subscription with no servers in the first run (TV194): why, and what the
+/// person can do about it. A try of the app's own looks as Update does.
+class _TvEmptySubscriptionRow extends ConsumerWidget {
+  const _TvEmptySubscriptionRow({
+    required this.provider,
+    required this.updating,
+    required this.takesFocus,
+    required this.onUpdate,
+    required this.onDelete,
+    super.key,
+  });
+
+  final ConfigProvider provider;
+  final bool updating;
+  final bool takesFocus;
+  final VoidCallback onUpdate;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t;
+    final icons = context.tokens.icons;
+    final subscription = ref.watch(subscriptionsProvider).value?[provider.id];
+    final loading =
+        updating ||
+        ref.watch(fetchingSubscriptionsProvider).contains(provider.id);
+    final noServers = loading ? null : subscription?.noServers;
+
+    return GlitchSettingsRow(
+      icon: icons.vpnLock,
+      label: providerDisplayName(t, provider),
+      value:
+          noServers == null
+              ? t.subscription.updating
+              : noServersWords(
+                t,
+                noServers,
+                subscription: subscription,
+                now: ref.watch(currentMomentProvider),
+              ).title,
+      control: _remote.sideways(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: context.tokens.metrics.spacingSm,
+          children: [
+            _TvStop(label: t.home.delete, onSelect: onDelete),
+            _TvStop(
+              label: t.serverSelection.update,
+              icon: icons.refresh,
+              autofocus: takesFocus,
+              loading: loading,
+              onSelect: loading ? null : onUpdate,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A secondary button the D-pad stops on, in the first run's band, its rows and
 /// under its lines.
 class _TvStop extends StatelessWidget {
@@ -1100,7 +1175,9 @@ class _TvStop extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onSelect;
+
+  /// Null while [loading]: a stop OK does nothing on.
+  final VoidCallback? onSelect;
   final IconData? icon;
   final bool autofocus;
   final bool loading;
@@ -1110,6 +1187,7 @@ class _TvStop extends StatelessWidget {
     label: label,
     radius: context.tokens.metrics.roundControl,
     autofocus: autofocus,
+    enabled: true,
     onSelect: onSelect,
     builder:
         (focused) => GlitchButton.secondary(

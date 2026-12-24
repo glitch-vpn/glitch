@@ -22,11 +22,13 @@ import 'tv_screen.dart';
 /// A phone, tablet or desktop asks in F13's dialog and, on Open, hands the
 /// address to the system browser through [open]. A television has no browser
 /// to count on, so it shows the address as a QR code for a phone and opens
-/// nothing: Close, or Back, returns to the notice.
+/// nothing: Close, or Back, returns to the page the link stands on, which
+/// [televisionBackLabel] names; null is the notification centre.
 Future<void> showLinkWarning(
   BuildContext context,
   String address, {
   Future<void> Function(String address) open = openExternalUrl,
+  String? televisionBackLabel,
 }) async {
   final link = LinkAddress.of(address);
   final mode = context.shellMode;
@@ -36,7 +38,7 @@ Future<void> showLinkWarning(
       context,
       (_) => TvLinkWarning(
         link: link,
-        notificationsLabel: context.t.notificationCentre.title,
+        backLabel: televisionBackLabel ?? context.t.notificationCentre.title,
       ),
     );
     return;
@@ -62,16 +64,12 @@ Future<void> showLinkWarning(
 /// and in the main column the warning's line, the address and Close. The focus
 /// opens on Close; an address that scrolls is a stop above it.
 class TvLinkWarning extends StatelessWidget {
-  const TvLinkWarning({
-    required this.link,
-    required this.notificationsLabel,
-    super.key,
-  });
+  const TvLinkWarning({required this.link, required this.backLabel, super.key});
 
   final LinkAddress link;
 
   /// The page Back returns to.
-  final String notificationsLabel;
+  final String backLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +79,7 @@ class TvLinkWarning extends StatelessWidget {
     final scale = metrics.scale;
 
     return TvScreen(
-      backLabel: notificationsLabel,
+      backLabel: backLabel,
       title: translations.linkWarning.title,
       main: false,
       child: Row(

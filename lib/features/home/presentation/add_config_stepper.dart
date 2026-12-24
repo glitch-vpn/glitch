@@ -326,7 +326,7 @@ class AddConfigStepperBody extends StatelessWidget {
                           ? metrics.spacingSm
                           : metrics.spacingLg,
                 ),
-                child: _NoServersWords(flow: flow),
+                child: _NoServersWords(flow: flow, remote: remote),
               ),
             if (actionsUnderField case final actions?)
               Padding(
@@ -794,12 +794,14 @@ Future<void> _openPage(AddConfigFlow flow, String address) async {
 }
 
 /// Step 3.1's words: the fact, another beside it where there is one, and what
-/// the provider said. They come into view as they appear, so on a short sheet it
-/// opens on them, with the field a scroll up (AM44).
+/// the provider said, on a television with its support address in text. They
+/// come into view as they appear, so a short sheet opens on them, with the field
+/// a scroll up (AM44).
 class _NoServersWords extends ConsumerStatefulWidget {
-  const _NoServersWords({required this.flow});
+  const _NoServersWords({required this.flow, required this.remote});
 
   final AddConfigFlow flow;
+  final RemoteControls? remote;
 
   @override
   ConsumerState<_NoServersWords> createState() => _NoServersWordsState();
@@ -824,18 +826,22 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
     final t = context.t;
 
     final noServers = flow.noServers;
+    final subscription =
+        ref.watch(subscriptionsProvider).value?[flow.storedProviderId];
     final words =
         noServers == null
             ? (title: t.subscription.noServers.killSwitch, detail: null)
             : noServersWords(
               t,
               noServers,
-              subscription:
-                  ref.watch(subscriptionsProvider).value?[flow
-                      .storedProviderId],
+              subscription: subscription,
               now: ref.watch(currentMomentProvider),
             );
     final providerText = noServers?.providerText;
+    final supportAddress =
+        widget.remote == null || noServers == null
+            ? null
+            : supportAddressFor(noServers.reason, subscription);
 
     // Where the stepper does not fit at this text size, the fact and the
     // buttons take the room the technical reason would (AM44).
@@ -887,7 +893,7 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
             ],
           ),
         ),
-        if (providerText != null)
+        if (providerText != null || supportAddress != null)
           heldWhileTrying(
             DecoratedBox(
               decoration: BoxDecoration(
@@ -896,15 +902,30 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
               ),
               child: Padding(
                 padding: EdgeInsets.all(metrics.spacingSm),
-                child: NoticeText(
-                  providerText,
-                  color: colors.fg,
-                  onOpenLink:
-                      (address) => showLinkWarning(
-                        context,
-                        address,
-                        open: (address) => _openPage(flow, address),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: metrics.spacing2xs,
+                  children: [
+                    if (providerText != null)
+                      NoticeText(
+                        providerText,
+                        color: colors.fg,
+                        onOpenLink:
+                            (address) => showLinkWarning(
+                              context,
+                              address,
+                              open: (address) => _openPage(flow, address),
+                              televisionBackLabel: t.addConfig.titleShort,
+                            ),
                       ),
+                    if (supportAddress != null)
+                      Text(
+                        readableAddress(supportAddress),
+                        style: tokens.typography.codeS.copyWith(
+                          color: colors.strongMuted,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
