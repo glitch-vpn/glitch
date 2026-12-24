@@ -106,7 +106,7 @@ const MOBILE_COLUMN = { width: 370, maxWidth: 'calc(100% - 20px)' };
 // and not pressable, K9 «Collecting information». status: K9's own values (duration, down, up) where the frame's moment
 // needs them, such as the first second of a session. connectPressed: a finger on Connect. allowance: K4's bar, as on the desktop.
 // geoFiles: as on the desktop, `geoFit` how K4's line holds the note on a narrower screen; where no K4 bar is drawn, `geoNote`
-// is the note 8 over the button, in the room that is empty there, so nothing moves.
+// is the note 8 over the button, in the room that is empty there, so nothing moves; `geoFit` 'lines' puts it in the column.
 function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription, status, connectPressed = false, allowance, killSwitch = false, geoFiles, geoFit, geoNote }) {
   const selection = subscription ? choice : { ...choice, ...OWN_SERVER };
   const collecting = state === 'collecting';
@@ -121,7 +121,7 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
           <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} killSwitch={killSwitch} {...status} />
         </div>
         <div style={{ ...MOBILE_COLUMN, position: 'relative', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
-          {geoNote && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'calc(100% + 8px)', display: 'flex', justifyContent: 'center' }}>{geoNote}</div>}
+          {geoNote && <div style={geoFit === 'lines' ? { alignSelf: 'stretch', padding: '8px 8px 0', display: 'flex' } : { position: 'absolute', left: 0, right: 0, bottom: 'calc(100% + 8px)', display: 'flex', justifyContent: 'center' }}>{geoNote}</div>}
           <SelectServerBtn variant="mobile" {...selection} style={{ width: SELECT_BUTTON_WIDTH, maxWidth: '100%' }} />
           {statusBar && <StatusBar variant="mobile-refill" allowance={allowance} geoFiles={geoFiles} geoFit={geoFit} />}
         </div>

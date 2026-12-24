@@ -26,7 +26,7 @@ function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', busy = 
           </span>
         )}
       </div>
-      <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 24, overflow: 'hidden', whiteSpace: 'nowrap' }}>{facts}</div>
+      <div style={{ minHeight: 16, display: 'flex', alignItems: 'center', gap: 24, padding: '4px 0', margin: '-4px 0', overflow: 'hidden', whiteSpace: 'nowrap' }}>{facts}</div>
     </div>
   );
 }
@@ -50,6 +50,18 @@ function SubscriptionFacts({ used = 12.5, limit = 20, expires = '01.08.2026', up
           <span style={FACT}>{updating ? 'Updating…' : updated}</span>
         </>
       )}
+    </>
+  );
+}
+
+// The facts of a head with no provider of its own — Auto, Favourites, My own servers: how many servers the pool holds, and, while
+// the provider in use waits for its geo files (`geoFiles`), K4's note led by its name. `refresh` puts Refresh in the note where the
+// head has no Update. `alone`: the two do not fit, the count is gone, and the state goes under the name if it must.
+function PoolFacts({ count, geoFiles, provider = 'Example VPN', refresh = false, alone = false, words }) {
+  return (
+    <>
+      {!alone && <span style={FACT}>{count}</span>}
+      {geoFiles && <GeoFilesNote state={geoFiles} name={provider} refresh={refresh} wraps={alone} words={words} />}
     </>
   );
 }
@@ -190,6 +202,7 @@ function TvOptionsMenu({ items, focus = null, up = false, right = 8, left = null
 Object.assign(window, {
   TvPaneHead,
   SubscriptionFacts,
+  PoolFacts,
   TV_OWN_SERVER_OPTIONS,
   TV_PROVIDER_OPTIONS,
   TvSubscriptionDetails,
