@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/refresh_lifecycle.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
@@ -29,6 +30,24 @@ class _RecordingUpdate extends AppUpdate {
   Future<void> checkDaily() async {
     checks++;
   }
+}
+
+/// A refresh leaves the provider's geo files to a run that nobody waits for,
+/// and it would read the store after the test has closed it.
+class _NoGeoFiles extends Fake implements GeoGroupFetcher {
+  @override
+  StreamSubscription<void> watchRules() =>
+      const Stream<void>.empty().listen(null);
+
+  @override
+  void scheduleUserGroups() {}
+
+  @override
+  void scheduleProvider(
+    int providerId, {
+    required bool Function(String url) allowed,
+    bool background = false,
+  }) {}
 }
 
 void main() {
@@ -67,6 +86,7 @@ void main() {
           final container = makeContainer(
             db,
             overrides: [
+              geoGroupFetcherProvider.overrideWithValue(_NoGeoFiles()),
               subscriptionTransportProvider.overrideWithValue(transport),
               vpnServiceProvider.overrideWithValue(vpn),
               windowsServicePresenceProvider.overrideWithValue(
@@ -149,6 +169,7 @@ void main() {
           final container = makeContainer(
             db,
             overrides: [
+              geoGroupFetcherProvider.overrideWithValue(_NoGeoFiles()),
               subscriptionTransportProvider.overrideWithValue(transport),
               vpnServiceProvider.overrideWithValue(vpn),
               windowsServicePresenceProvider.overrideWithValue(
@@ -255,6 +276,7 @@ void main() {
       final container = makeContainer(
         db,
         overrides: [
+          geoGroupFetcherProvider.overrideWithValue(_NoGeoFiles()),
           subscriptionTransportProvider.overrideWithValue(transport),
           vpnServiceProvider.overrideWithValue(FakeVpnService()),
           appUpdateProvider.overrideWith(_RecordingUpdate.new),
