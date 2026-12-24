@@ -214,7 +214,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `notification.*`, `tray.*`), kept in preferences for a start with no interface. The tile receives Switching from
   Home's shared status and offers Connect while the app finishes cancelling. Both states live only with the Flutter
   engine. Detaching it clears the channel and redraws from the tunnel's own phase.
-  A tap with no server does nothing (the tile is unavailable). The direction is decided in `onClick`, on what the person
+  With no saved server, an idle tile is unavailable and a live tunnel can still be stopped from the tile or shortcut.
+  The direction is decided in `onClick`, on what the person
   saw, and a locked phone runs it in `unlockAndRun` through `requested`, so a disconnect with nothing to end does nothing
   and a connect over a live session does nothing. Before the interface has published anything a live phase still draws
   (lit or connecting, no name) and a press ends it; a stored publication with a word missing is read with that word
