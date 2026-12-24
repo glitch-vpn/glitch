@@ -266,8 +266,8 @@ void main() {
 
     setUp(() async {
       final group = (await harness.rules.loadGroups()).single.group;
-      expect(group.geoipUrl, defaultGeoipUrl);
-      expect(group.geositeUrl, defaultGeositeUrl);
+      expect(group.geoipUrl, isNull);
+      expect(group.geositeUrl, isNull);
     });
 
     test('are not contacted by a start, a tick or a provider with no geo '
@@ -291,7 +291,6 @@ void main() {
       fresh.scheduleProvider(providerId, allowed: (_) => true);
       await runUnasked();
 
-      expect(pipeline.settled, isNotEmpty);
       expect(pipeline.refreshed, isEmpty);
     });
 

@@ -87,15 +87,15 @@ void main() {
   }
 
   group('the seeded group', () {
-    test('is the one without a provider, carrying the geo defaults', () async {
+    test('is the one without a provider, naming no geo address', () async {
       final group =
           await (db.select(db.ruleGroups)
             ..where((g) => g.id.equals(userGroup))).getSingle();
 
       expect(group.providerId, isNull);
       expect(group.enabled, isTrue);
-      expect(group.geoipUrl, defaultGeoipUrl);
-      expect(group.geositeUrl, defaultGeositeUrl);
+      expect(group.geoipUrl, isNull);
+      expect(group.geositeUrl, isNull);
     });
 
     test('is watched as loaded and empty, not as nothing', () async {
@@ -483,7 +483,7 @@ void main() {
       final group =
           await (db.select(db.ruleGroups)
             ..where((g) => g.id.equals(userGroup))).getSingle();
-      expect(group.geoipUrl, defaultGeoipUrl);
+      expect(group.geoipUrl, isNull);
     });
 
     test('refuse an address with no host', () async {

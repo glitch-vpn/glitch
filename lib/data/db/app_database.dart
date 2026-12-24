@@ -14,7 +14,6 @@ import 'package:sqlite3/sqlite3.dart' show Database, SqliteException;
 
 import '../../core/theme/theme_variant.dart';
 import '../app_folders.dart';
-import '../geo/geo_defaults.dart';
 import '../geo/geo_rule_validation.dart';
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
@@ -78,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
 
-  static const latestSchemaVersion = 51;
+  static const latestSchemaVersion = 52;
 
   /// SQLite's count of commits made by other connections: it moves for none of
   /// this connection's own.
@@ -143,7 +142,7 @@ class AppDatabase extends _$AppDatabase {
         await into(
           appSettings,
         ).insert(const AppSettingsCompanion(id: Value(settingsRowId)));
-        await _seedUserRuleGroup();
+        await customStatement('INSERT INTO rule_groups DEFAULT VALUES');
         await customStatement('UPDATE rule_groups SET is_default = 1');
       });
     },
@@ -723,11 +722,15 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnOnce(m, appSettings, appSettings.connectedProxy);
         });
       }
-      if (from < 31) {
-        // The marks a database older than v12 never had, and those of the
-        // rules a parked profile wrote at v31, are recorded rather than left to
-        // the next edit. This reads the tables as the latest schema has them,
-        // so it runs after the last step.
+      if (from < 52) {
+        await _step('upgrade-to-52', _blankSeededGeoAddresses);
+      }
+      if (from < 52) {
+        // What the rules of the default group, and of every group that reads its
+        // files, find in the file they read now: another one from v52 on. A
+        // database older than v12 never had these marks, and v31 wrote rules
+        // without them. This reads the tables as the latest schema has them, so
+        // it runs after the last step.
         await _step('record-geo-tag-checks', () => recordGeoTagChecks(this));
       }
     },
@@ -1039,14 +1042,38 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// The default group of a v5 database, with the addresses it began with then.
   /// Raw SQL rather than a companion, for the same reason the upgrade steps
   /// name a schema: a companion always spells the latest version's columns,
   /// which the v5 database being migrated does not have yet.
   Future<void> _seedUserRuleGroup() => customStatement(
     'INSERT INTO rule_groups (geoip_url, geosite_url) VALUES (?, ?)',
-    [defaultGeoipUrl, defaultGeositeUrl],
+    [_seededGeoipUrl, _seededGeositeUrl],
   );
+
+  /// The default group's seeded text becomes blank, which always means the app's
+  /// own files, or it would read as addresses the user typed. Each address is
+  /// judged alone: the user can have replaced one of the two.
+  Future<void> _blankSeededGeoAddresses() async {
+    for (final (column, seeded) in [
+      ('geoip_url', _seededGeoipUrl),
+      ('geosite_url', _seededGeositeUrl),
+    ]) {
+      await customStatement(
+        'UPDATE rule_groups SET $column = NULL '
+        'WHERE is_default = 1 AND trim($column) = ?',
+        [seeded],
+      );
+    }
+  }
 }
+
+/// The addresses of the app's own geo files that the default group held as text
+/// up to v51. They are history and stay as they are.
+const _seededGeoipUrl =
+    'https://github.com/v2fly/geoip/releases/download/202607050337/geoip.dat';
+const _seededGeositeUrl =
+    'https://github.com/v2fly/domain-list-community/releases/download/20260711103457/dlc.dat';
 
 const _configRowsNotification = 'glitch:config-rows';
 const _unknownConfigRows = TableUpdate(
