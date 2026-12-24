@@ -12,7 +12,6 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/database_key.dart';
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/repositories/hotspot_repository.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
@@ -93,6 +92,61 @@ void main() {
       await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
     });
   }
+
+  group('v52 blanks the seeded addresses of the app\'s own geo files', () {
+    const seededGeoip =
+        'https://github.com/v2fly/geoip/releases/download/202607050337/'
+        'geoip.dat';
+    const seededGeosite =
+        'https://github.com/v2fly/domain-list-community/releases/download/'
+        '20260711103457/dlc.dat';
+    const typed = 'https://files.example.com/geo.dat';
+
+    Future<List<RuleGroup>> upgraded(
+      List<(bool isDefault, String? geoip, String? geosite)> stored,
+    ) async {
+      final schema = await verifier.schemaAt(51);
+      final old = DatabaseAtV51(schema.newConnection());
+      for (final (isDefault, geoip, geosite) in stored) {
+        await old.customStatement(
+          'INSERT INTO rule_groups (is_default, geoip_url, geosite_url) '
+          'VALUES (?, ?, ?)',
+          [isDefault ? 1 : 0, geoip, geosite],
+        );
+      }
+      await old.close();
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+      return (db.select(db.ruleGroups)
+        ..orderBy([(g) => OrderingTerm.asc(g.id)])).get();
+    }
+
+    test('both of them', () async {
+      final group =
+          (await upgraded([(true, seededGeoip, seededGeosite)])).single;
+
+      expect(group.geoipUrl, isNull);
+      expect(group.geositeUrl, isNull);
+    });
+
+    test('and keeps the one the user typed beside it', () async {
+      final group = (await upgraded([(true, typed, seededGeosite)])).single;
+
+      expect(group.geoipUrl, typed);
+      expect(group.geositeUrl, isNull);
+    });
+
+    test('and keeps what a link or a provider named', () async {
+      final groups = await upgraded([
+        (true, null, null),
+        (false, seededGeoip, seededGeosite),
+      ]);
+
+      expect(groups.last.geoipUrl, seededGeoip);
+      expect(groups.last.geositeUrl, seededGeosite);
+    });
+  });
 
   test('a v1 group keeps its rows', () async {
     final schema = await verifier.schemaAt(1);
@@ -295,19 +349,16 @@ void main() {
       expect(settings.disableUdp, isFalse);
     });
 
-    test(
-      'the user rule group arrives once with the default geo urls',
-      () async {
-        final groups = await db.select(db.ruleGroups).get();
+    test('the user rule group arrives once and names no geo address', () async {
+      final groups = await db.select(db.ruleGroups).get();
 
-        expect(groups, hasLength(1));
-        expect(groups.single.providerId, isNull);
-        expect(groups.single.name, isNull);
-        expect(groups.single.enabled, isTrue);
-        expect(groups.single.geoipUrl, defaultGeoipUrl);
-        expect(groups.single.geositeUrl, defaultGeositeUrl);
-      },
-    );
+      expect(groups, hasLength(1));
+      expect(groups.single.providerId, isNull);
+      expect(groups.single.name, isNull);
+      expect(groups.single.enabled, isTrue);
+      expect(groups.single.geoipUrl, isNull);
+      expect(groups.single.geositeUrl, isNull);
+    });
   });
 
   group('v5 settings survive the schema that adds global DNS', () {
@@ -1996,8 +2047,8 @@ void main() {
     expect(groups, hasLength(1));
     expect(groups.single.providerId, isNull);
     expect(groups.single.isDefault, isTrue);
-    expect(groups.single.geoipUrl, defaultGeoipUrl);
-    expect(groups.single.geositeUrl, defaultGeositeUrl);
+    expect(groups.single.geoipUrl, isNull);
+    expect(groups.single.geositeUrl, isNull);
   });
 
   group('v26 stores the TLS fingerprint choice', () {

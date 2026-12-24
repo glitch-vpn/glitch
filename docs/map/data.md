@@ -920,6 +920,10 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   for as long as a record that carries it can be shown; `vpnStoredRecordsProvider` tells it. The `always-on` start stays
   Android's always-on VPN; `tile or shortcut` (`AutomaticStartTrigger.quickAction`) is its own trigger for the tile and
   the shortcut.
+- Schema 52 makes the default group's geo addresses blank where they hold the text the app seeded up to v51, each on its
+  own. Blank means the files the app carries, whichever release that is; the seeded text would pass for an address the user typed. A user who typed that very address cannot be told apart and gets the app's own file, which is renewed. An
+  address of a provider's or a link's group stays, and the rules that read the default group's files are judged again. The
+  first run writes both blank.
 - Key material of an installed copy never lands in a plain column or file: an encrypted column, or `database_key/sealed` for the
   database's own key.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
