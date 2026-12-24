@@ -84,8 +84,10 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   /// matches.
   bool _isError(RoutingRuleView view, Map<int, RuleSupportState> support) =>
       view.isInvalid ||
-      support[view.rule.id] == RuleSupportState.targetMissing ||
-      (view.target?.isMissing ?? false);
+      _isTargetMissing(
+        view,
+        support[view.rule.id] ?? RuleSupportState.supported,
+      );
 
   bool _isUnsupported(
     RoutingRuleView view,
@@ -1588,8 +1590,11 @@ class _RulesTextState extends ConsumerState<_RulesText>
   }
 }
 
+/// Whether the rule blocks what it matches for want of its target. One left out
+/// for want of its file blocks nothing.
 bool _isTargetMissing(RoutingRuleView view, RuleSupportState support) =>
     view.rule.outcome == RuleOutcome.route &&
+    support != RuleSupportState.geoFileMissing &&
     (support == RuleSupportState.targetMissing ||
         (view.target?.isMissing ?? false));
 

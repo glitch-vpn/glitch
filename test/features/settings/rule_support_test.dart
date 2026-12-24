@@ -297,6 +297,39 @@ void main() {
     );
   });
 
+  test('a provider\'s routed rule with neither its file nor its server is '
+      'missing its file, not blocked', () async {
+    const gone = RouteTarget.server(serverId: null, name: 'Oslo');
+    RoutingRuleView routed(int id, int groupId, {bool held = false}) =>
+        ruleView(
+          id,
+          RuleKind.geosite,
+          'netflix',
+          RuleOutcome.route,
+          groupId: groupId,
+          geoFileHeld: held,
+          target: gone,
+        );
+    final states = await marks(
+      RoutingState(
+        groups: [
+          group(1, 0, [routed(1, 1)]),
+          routingGroup(
+            id: 2,
+            position: 1,
+            providerId: 1,
+            rules: [routed(2, 2), routed(3, 2, held: true)],
+          ),
+        ],
+      ),
+      selection: const SelectedServer(1),
+    );
+
+    expect(states[1], RuleSupportState.targetMissing);
+    expect(states[2], RuleSupportState.geoFileMissing);
+    expect(states[3], RuleSupportState.targetMissing);
+  });
+
   Future<RuleSupportReport> chainReport({
     required RouteTarget target,
     required List<SavedServer> servers,

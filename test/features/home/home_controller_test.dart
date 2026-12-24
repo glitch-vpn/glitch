@@ -20,6 +20,7 @@ import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_file_tags.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
+import 'package:glitch/data/net/background_download_gate.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/net/response_policy.dart'
     show FetchFailureKind, firstFetchDefaultWait, firstFetchRetries;
@@ -56,6 +57,7 @@ import '../../support/fake_windows_kill_switch.dart';
 import '../../support/fixtures.dart';
 import '../../support/gated_settings.dart';
 import '../../support/provider_container.dart';
+import '../../support/routing_fixtures.dart';
 import '../../support/results.dart';
 
 /// The read path raises its typed failure rather than returning one, which is
@@ -300,6 +302,28 @@ class _FakeGeoPipeline implements GeoPipeline {
 
   @override
   final GeoDownloads downloads = GeoDownloads();
+}
+
+/// A [_FakeGeoPipeline] that notes each address a download was asked of.
+class _DownloadingGeoPipeline extends _FakeGeoPipeline {
+  _DownloadingGeoPipeline() : super(const Err(GeoSourceNotFetched(1)));
+
+  final downloaded = <String>[];
+
+  @override
+  Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
+    String url,
+    GeoTagKind kind, {
+    required UpdateOwner owner,
+  }) async {
+    downloaded.add(url);
+    return const Err(GeoSourceNotFetched(1));
+  }
+}
+
+class _MeteredNetwork implements NetworkMeter {
+  @override
+  Future<bool> isMetered() async => true;
 }
 
 /// Gives the user group one geoip rule per outcome, each with a tag of its own
@@ -2805,6 +2829,25 @@ void main() {
       geoipFiles: [GeoFileSlice(namespace: 'gabcdef012345_', tags: <String>{})],
     );
 
+    Future<int> providerGroup({String? geoipUrl, String? geositeUrl}) async {
+      final providerId = (await db.select(db.servers).get()).first.providerId;
+      final group = await db
+          .into(db.ruleGroups)
+          .insertReturning(
+            RuleGroupsCompanion.insert(
+              providerId: Value(providerId),
+              geoipUrl: Value(geoipUrl),
+              geositeUrl: Value(geositeUrl),
+            ),
+          );
+      return group.id;
+    }
+
+    Future<void> setCatchAll(CatchAll catchAll) => (db.update(db.appSettings)
+      ..where(
+        (row) => row.id.equals(settingsRowId),
+      )).write(AppSettingsCompanion(catchAll: Value(catchAll)));
+
     test('a preparation a disconnect ended deletes no other version', () async {
       final gate = Completer<void>();
       final pipeline = _FakeGeoPipeline(const Ok(holding), gate: gate);
@@ -2870,32 +2913,20 @@ void main() {
       };
 
       Future<void> seedProviderRule(RuleOutcome outcome) async {
-        final providerId =
-            (await db.select(db.servers).get()).single.providerId;
-        final group = await db
-            .into(db.ruleGroups)
-            .insertReturning(
-              RuleGroupsCompanion.insert(
-                providerId: Value(providerId),
-                geoipUrl: const Value('https://provider.test/geoip.dat'),
-              ),
-            );
+        final groupId = await providerGroup(
+          geoipUrl: 'https://provider.test/geoip.dat',
+        );
         await db
             .into(db.rules)
             .insert(
               RulesCompanion.insert(
-                groupId: group.id,
+                groupId: groupId,
                 kind: RuleKind.geoip,
                 value: 'provider-tag',
                 outcome: outcome,
               ),
             );
       }
-
-      Future<void> setCatchAll(CatchAll catchAll) => (db.update(db.appSettings)
-        ..where(
-          (row) => row.id.equals(settingsRowId),
-        )).write(AppSettingsCompanion(catchAll: Value(catchAll)));
 
       test('a user block rule refuses the connect', () async {
         final connected = await connectWith(failed);
@@ -3009,6 +3040,319 @@ void main() {
           },
         );
       }
+    });
+
+    group('a provider\'s rule to a named server', () {
+      const namespace = 'gabcdef012345_';
+      const listed = '${namespace}netflix';
+      GeoAssets built(GeoFileSlice slice) => GeoAssets(
+        directory: '/geo/v1',
+        hasGeoip: false,
+        hasGeosite: slice.namespace != null,
+        geositeFiles: [slice],
+      );
+      final notFetched = built(const GeoFileSlice.skipped());
+      final stillComing = built(
+        const GeoFileSlice(
+          namespace: namespace,
+          tags: <String>{},
+          waiting: {'netflix'},
+        ),
+      );
+      final noCategory = built(
+        const GeoFileSlice(namespace: namespace, tags: <String>{}),
+      );
+      final holdingNetflix = built(
+        const GeoFileSlice(namespace: namespace, tags: {listed}),
+      );
+
+      setUp(() => db.delete(db.rules).go());
+
+      Future<int> providerSiteGroup() =>
+          providerGroup(geositeUrl: 'https://provider.test/geosite.dat');
+
+      /// A `geosite:` rule of the group [groupId] that routes to [kind]'s
+      /// target; a server with no id is one the provider no longer has.
+      Future<int> routeRule(
+        int groupId, {
+        String value = 'netflix',
+        RuleTargetKind kind = RuleTargetKind.server,
+        int? targetServer,
+        List<int> hops = const [],
+      }) async {
+        final rule = await db
+            .into(db.rules)
+            .insertReturning(
+              RulesCompanion.insert(
+                groupId: groupId,
+                kind: RuleKind.geosite,
+                value: value,
+                outcome: RuleOutcome.route,
+              ),
+            );
+        final providerId = (await db.select(db.servers).get()).first.providerId;
+        await db
+            .into(db.ruleTargets)
+            .insert(
+              RuleTargetsCompanion.insert(
+                ruleId: Value(rule.id),
+                kind: kind,
+                serverId: Value(targetServer),
+                providerId: Value(
+                  kind == RuleTargetKind.group ? providerId : null,
+                ),
+                name: const Value('Named'),
+              ),
+            );
+        for (final (position, hop) in hops.indexed) {
+          await db
+              .into(db.ruleTargetHops)
+              .insert(
+                RuleTargetHopsCompanion.insert(
+                  ruleId: rule.id,
+                  position: position,
+                  serverId: Value(hop),
+                  label: const Value('Hop'),
+                ),
+              );
+        }
+        return rule.id;
+      }
+
+      List<String> sentValues(FakeVpnService vpn) => [
+        for (final group in vpn.groups)
+          for (final rule in group.rules) rule.value,
+      ];
+
+      for (final catchAll in CatchAll.values) {
+        for (final (state, assets) in [
+          ('not fetched', notFetched),
+          ('still coming', stillComing),
+        ]) {
+          test('connects without it while its file is $state, in '
+              '${catchAll.name}', () async {
+            final ruleId = await routeRule(
+              await providerSiteGroup(),
+              targetServer: serverId,
+            );
+            await setCatchAll(catchAll);
+
+            final connected = await connectWith(Ok(assets));
+
+            expect(connected.result, isA<Ok<void, ConnectFailure>>());
+            expect(sentValues(connected.vpn), isEmpty);
+            expect(connected.vpn.geoRuleIdsWithoutFile, {ruleId});
+          });
+        }
+      }
+
+      test('connects without it when its file has no such category', () async {
+        await routeRule(await providerSiteGroup(), targetServer: serverId);
+
+        final connected = await connectWith(Ok(noCategory));
+
+        expect(connected.result, isA<Ok<void, ConnectFailure>>());
+        expect(sentValues(connected.vpn), isEmpty);
+        expect(connected.vpn.geoRuleIdsWithoutFile, isEmpty);
+      });
+
+      test('connects without both when one waits and the file lacks the '
+          'other\'s category', () async {
+        final groupId = await providerSiteGroup();
+        final waiting = await routeRule(groupId, targetServer: serverId);
+        await routeRule(groupId, value: 'nowhere', targetServer: serverId);
+
+        final connected = await connectWith(Ok(stillComing));
+
+        expect(connected.result, isA<Ok<void, ConnectFailure>>());
+        expect(sentValues(connected.vpn), isEmpty);
+        expect(connected.vpn.geoRuleIdsWithoutFile, {waiting});
+      });
+
+      test('connects without it when the whole build fails', () async {
+        final ruleId = await routeRule(
+          await providerSiteGroup(),
+          targetServer: serverId,
+        );
+
+        final connected = await connectWith(const Err(GeoSourceNotFetched(1)));
+
+        expect(connected.result, isA<Ok<void, ConnectFailure>>());
+        expect(sentValues(connected.vpn), isEmpty);
+        expect(connected.vpn.geoRuleIdsWithoutFile, {ruleId});
+        expect(
+          connected.container.read(geoPrepWarningProvider),
+          greaterThan(0),
+        );
+      });
+
+      for (final (target, kind) in [
+        ('a group', RuleTargetKind.group),
+        ('a chain', RuleTargetKind.chain),
+        ('a server that is gone', RuleTargetKind.server),
+      ]) {
+        test(
+          'sends no target for $target while its file is not there',
+          () async {
+            await routeRule(
+              await providerSiteGroup(),
+              kind: kind,
+              hops:
+                  kind == RuleTargetKind.chain
+                      ? [serverId, serverId]
+                      : const [],
+            );
+
+            final connected = await connectWith(Ok(notFetched));
+
+            expect(connected.result, isA<Ok<void, ConnectFailure>>());
+            expect(sentValues(connected.vpn), isEmpty);
+          },
+        );
+      }
+
+      test('a start with no press behind it connects without it', () async {
+        await routeRule(await providerSiteGroup(), targetServer: serverId);
+        final geoVpn = FakeVpnService();
+        final system = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(geoVpn),
+            geoPipelineProvider.overrideWithValue(
+              _FakeGeoPipeline(Ok(notFetched)),
+            ),
+          ],
+        );
+        await settings().setSelection(SelectedServer(serverId));
+
+        expect(
+          await system
+              .read(homeControllerProvider.notifier)
+              .connectStoredSelection(),
+          isA<Ok<void, ConnectFailure>>(),
+        );
+        await pumpEventQueue();
+
+        expect(await settings().readConnectedServerIds(), [serverId]);
+      });
+
+      for (final catchAll in CatchAll.values) {
+        test('the user\'s own rule without its file refuses as GeoNotReady '
+            'in ${catchAll.name}', () async {
+          final userGroup =
+              await (db.select(db.ruleGroups)
+                ..where((g) => g.providerId.isNull())).getSingle();
+          await routeRule(userGroup.id, targetServer: serverId);
+          await (db.update(db.ruleGroups)
+            ..where((g) => g.id.equals(userGroup.id))).write(
+            const RuleGroupsCompanion(
+              geositeUrl: Value('https://user.test/geosite.dat'),
+            ),
+          );
+          await setCatchAll(catchAll);
+
+          final connected = await connectWith(
+            const Err(GeoSourceNotFetched(1)),
+          );
+
+          expect(failureOf(connected.result), isA<GeoNotReady>());
+          expect(connected.vpn.connected, isNull);
+        });
+      }
+
+      test('a reconnect and a pick of another server replace the session '
+          'while its file is not there', () async {
+        await controller().addConfigs('vless://uuid@b.example.com:443#B');
+        final other = (await db.select(db.servers).get()).last;
+        await routeRule(await providerSiteGroup(), targetServer: serverId);
+        vpn.reportsSteps = true;
+        final running = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(vpn),
+            geoPipelineProvider.overrideWithValue(
+              _FakeGeoPipeline(Ok(notFetched)),
+            ),
+          ],
+        );
+        final home = running.read(homeControllerProvider.notifier);
+        await home.selectServer(serverId);
+        expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
+        await pumpEventQueue();
+
+        expect(await home.reconnect(), isA<Ok<void, ConnectFailure>>());
+        await pumpEventQueue();
+        expect(await home.selectServer(other.id), isA<Ok<void, Object>>());
+        await pumpEventQueue();
+
+        expect(vpn.replacements, hasLength(2));
+        expect(vpn.disconnects, 0);
+        expect(sentValues(vpn), isEmpty);
+      });
+
+      test('new settings of a proxy replace its session while its file is not '
+          'there', () async {
+        await routeRule(await providerSiteGroup(), targetServer: serverId);
+        await settings().setConnectionMode(ConnectionMode.proxy);
+        vpn.reportsSteps = true;
+        final running = makeContainer(
+          db,
+          overrides: [
+            vpnServiceProvider.overrideWithValue(vpn),
+            geoPipelineProvider.overrideWithValue(
+              _FakeGeoPipeline(Ok(notFetched)),
+            ),
+          ],
+        );
+        final home = running.read(homeControllerProvider.notifier);
+        await home.selectServer(serverId);
+        expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
+        await pumpEventQueue();
+        final started = (await settings().read()).proxy;
+        await settings().setProxyPort(15808);
+
+        expect(
+          await home.applyProxySettings(started),
+          isA<Ok<void, ConnectFailure>>(),
+        );
+        await pumpEventQueue();
+
+        expect(vpn.replacements, hasLength(1));
+        expect(vpn.disconnects, 0);
+      });
+
+      test(
+        'a reconnect with the file carries the rule to its target',
+        () async {
+          final ruleId = await routeRule(
+            await providerSiteGroup(),
+            targetServer: serverId,
+          );
+          vpn.reportsSteps = true;
+          final pipeline = _FakeGeoPipeline(Ok(notFetched));
+          final running = makeContainer(
+            db,
+            overrides: [
+              vpnServiceProvider.overrideWithValue(vpn),
+              geoPipelineProvider.overrideWithValue(pipeline),
+            ],
+          );
+          final home = running.read(homeControllerProvider.notifier);
+          await home.selectServer(serverId);
+          expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
+          await pumpEventQueue();
+
+          pipeline.result = Ok(holdingNetflix);
+          expect(await home.reconnect(), isA<Ok<void, ConnectFailure>>());
+          await pumpEventQueue();
+
+          final group = vpn.groups.singleWhere(
+            (group) => group.rules.isNotEmpty,
+          );
+          expect(sentValues(vpn), [listed]);
+          expect(group.targets[ruleId]?.serverId, serverId);
+        },
+      );
     });
 
     group('over a running session', () {
@@ -5570,6 +5914,42 @@ void main() {
         expect(firstFetchWaits, isEmpty);
       },
     );
+
+    test('fetches the geo files its profile names at once, with downloads kept '
+        'to Wi-Fi and the network metered', () async {
+      valueOf(await settings().setBackgroundWifiOnly(true));
+      final pipeline = _DownloadingGeoPipeline();
+      final other = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(FakeVpnService()),
+          networkMeterProvider.overrideWithValue(_MeteredNetwork()),
+          geoPipelineProvider.overrideWithValue(pipeline),
+          subscriptionTransportProvider.overrideWithValue(
+            FakeSubscriptionTransport([
+              fetchResponse(
+                200,
+                body: 'vless://uuid@a.example.com:443#A',
+                headers: {
+                  'routing': routingProfile(
+                    '{"name": "rules", "geosite": '
+                    '"https://panel.example.com/geosite.dat", '
+                    '"direct": ["geosite:netflix"]}',
+                  ),
+                },
+              ),
+            ]),
+          ),
+        ],
+      );
+
+      await other
+          .read(homeControllerProvider.notifier)
+          .addSubscription('https://panel.example.com/sub');
+      await other.read(geoGroupFetcherProvider).idle;
+
+      expect(pipeline.downloaded, ['https://panel.example.com/geosite.dat']);
+    });
 
     test(
       'measures the servers its first fetch brought, without a tap',

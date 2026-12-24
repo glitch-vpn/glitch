@@ -920,8 +920,12 @@ section's first paragraph lists but hands on a regexp only an engine can judge a
 domain: a rule left out in silence lets its traffic past, while the core refuses the start over a regexp it cannot
 compile. A geo code is judged there with its file's namespace in front of it (`maximumNamespacedGeoCodeLength`). A `route`
 rule, and any rule of a provider's group, that still makes no matcher refuses the connect with `RuleUnbuildable`
-(`unbuildableRules`), as a `route` rule whose geo code no file holds does; a user's rule of another outcome is left out. The rule list marks every stored rule `isWellFormedMatcher` refuses as invalid, and «What applies» lists none
-that cannot act.
+(`unbuildableRules`), as a user's `route` rule whose geo code no file holds does; a user's rule of another outcome is
+left out. A provider's `route` rule without its file or its category is left out like its other geo rules, so under
+direct-all its sites go past the VPN until a session takes it up, and its row says the file is missing even where its
+target is gone too. «Own» and «provider's» here are the group's: a rule the user adds inside a provider's group is
+treated as the provider's, as their `block` and `proxy` rules there are. The rule list marks every stored rule
+`isWellFormedMatcher` refuses as invalid, and «What applies» lists none that cannot act.
 
 ### The geo databases are ours, not the core's
 
@@ -955,11 +959,12 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   the session is assembled (`HomeNotifier`), beside the keyword left out by `isWellFormedMatcher`.
   Only the rule goes, never the geo set. A file that will not parse still fails the build
   (`GeoDatUnparseable`), and the routing screen keeps marking the missing tag. When the build fails
-  and the session carries a `block` or `proxy` rule of the user's own that names a tag of a file that
+  and the session carries a `block`, `proxy` or `route` rule of the user's own that names a tag of a file that
   failed (`GeoFileTags.userMustHoldTags`), the connect is refused (`GeoNotReady`, which says why
-  and keeps a running session): a `block` rule must not run silently gone, and a `proxy` rule gone would let its
-  traffic reach a later `direct` tier or the direct catch-all and leave the tunnel. Any other geo rule in that state, a
-  user's `direct` rule or a provider's, is left out of the session, and `geoRuleIdsWithoutFile` names
+  and keeps a running session): a `block` rule must not run silently gone, and a `proxy` or `route` rule gone would let
+  its traffic reach a later `direct` tier or the direct catch-all and leave the tunnel. Any other geo rule in that
+  state, a user's `direct` rule or a provider's of any outcome, is left out of the session, and
+  `geoRuleIdsWithoutFile` names
   it for `ruleSupport` (`geoFileMissing`); the shell is warned of the session that runs without it, never of a connect
   that was refused.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so

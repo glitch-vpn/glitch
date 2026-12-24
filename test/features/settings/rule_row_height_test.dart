@@ -356,6 +356,47 @@ void main() {
     }
   }
 
+  testWidgets('a routed rule left out for its file says so, not that its '
+      'traffic is blocked', (tester) async {
+    await pumpScreen(
+      tester,
+      Material(
+        type: MaterialType.transparency,
+        child: RuleRow(
+          view: ruleView(
+            1,
+            RuleKind.geosite,
+            'netflix',
+            RuleOutcome.route,
+            geoFileHeld: false,
+            target: const RouteTarget.server(serverId: null, name: 'Oslo'),
+          ),
+          support: RuleSupportState.geoFileMissing,
+          engine: null,
+          appLabel: null,
+          checked: false,
+          showCheckbox: false,
+          onToggle: () {},
+          onLongPress: () {},
+          onTap: () {},
+          onDelete: () {},
+          onEdit: () {},
+        ),
+      ),
+      mode: ShellMode.mobile,
+      overrides: [
+        configGroupsProvider.overrideWith((ref) => Stream.value(providers)),
+      ],
+      // Riverpod needs tickers to deliver stream overrides.
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester, frames: 8);
+
+    expect(find.text('Geo file missing'), findsOneWidget);
+    expect(find.text('Server not found, traffic blocked'), findsNothing);
+  });
+
   for (final mode in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
     testWidgets(
       'an app rule on $mode stays as tall as its label when the label arrives late',
