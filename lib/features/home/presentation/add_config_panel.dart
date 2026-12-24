@@ -66,7 +66,9 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 /// carried, the stepper opens on Send to TV with its address and code filled
 /// and its scanner closed; an open stepper that is idle takes it the same way.
 /// With [connectedSendToTv], a Send to TV step whose link the scanner opened,
-/// the stepper opens on it, at the choice of what to send.
+/// the stepper opens on it, at the choice of what to send. With
+/// [replacedProviderId] the link in [incomingServers] takes the place of that
+/// subscription's own.
 Future<void> showAddConfig(
   BuildContext context,
   WidgetRef ref, {
@@ -75,6 +77,7 @@ Future<void> showAddConfig(
   IncomingImport? incoming,
   LinkInvitation? sendToTvInvitation,
   SendToTvFlow? connectedSendToTv,
+  int? replacedProviderId,
 }) async {
   final open = ref.read(openAddConfigProvider);
   final existing = open.flow;
@@ -100,6 +103,7 @@ Future<void> showAddConfig(
   final flow = newAddConfigFlow(
     ref,
     incomingServers: incomingServers,
+    replacedProviderId: replacedProviderId,
     incoming: incoming,
     scanner: context.shellMode.hasCamera ? ref.read(qrScannerProvider) : null,
     scanHost: ref.read(qrScanHostProvider),
@@ -127,6 +131,7 @@ AddConfigFlow newAddConfigFlow(
   QrScanHost? scanHost,
   ConfigSenderOpener? openSender,
   bool masksAddress = false,
+  int? replacedProviderId,
 }) {
   final controller = ref.read(homeControllerProvider.notifier);
   final routingHandler = ref.read(routingLinkHandlerProvider).open;
@@ -143,6 +148,7 @@ AddConfigFlow newAddConfigFlow(
             ? null
             : (json) => unawaited(routingHandler(json)),
     masksAddress: masksAddress,
+    replacedProviderId: replacedProviderId,
     scanner: scanner,
     scanHost: scanHost,
     openSender: openSender,

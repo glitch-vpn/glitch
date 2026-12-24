@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
+import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/store_failure.dart';
@@ -20,9 +21,10 @@ import '../application/pasted_link_reader.dart';
 import 'add_config_panel.dart';
 
 /// Puts the subscription link on the clipboard in place of the one the provider
-/// of [providerId] refused, and fetches it. Anything else opens the add stepper
-/// with the text in its field, which says what it is; so does the link of
-/// another saved subscription, which is never written over.
+/// of [providerId] refused, and fetches it. An address the add steps warn of
+/// opens them on that question, and Add puts it in the same place. Anything else
+/// opens the add stepper with the text in its field, which says what it is; so
+/// does the link of another saved subscription, which is never written over.
 Future<void> pasteSubscriptionLink(
   BuildContext context,
   WidgetRef ref,
@@ -35,11 +37,17 @@ Future<void> pasteSubscriptionLink(
 
   final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
   final text = clipboard?.text?.trim() ?? '';
+  String? questioned;
   if (text.isNotEmpty) {
     if (await readLink(text) case ImportedSubscription(:final url)) {
       try {
         final stored = await subscriptions.storedAt(url);
-        if (stored == null || stored.providerId == providerId) {
+        final address = Uri.tryParse(url);
+        if (stored == null &&
+            address != null &&
+            SubscriptionAddressWarning.of(address) != null) {
+          questioned = url;
+        } else if (stored == null || stored.providerId == providerId) {
           report(await controller.replaceSubscriptionLink(providerId, url));
           return;
         }
@@ -55,7 +63,10 @@ Future<void> pasteSubscriptionLink(
       context,
       ref,
       incomingServers:
-          text.isEmpty ? null : IncomingConfigs(text, servers: const []),
+          text.isEmpty
+              ? null
+              : IncomingConfigs(questioned ?? text, servers: const []),
+      replacedProviderId: questioned == null ? null : providerId,
     ),
   );
 }
