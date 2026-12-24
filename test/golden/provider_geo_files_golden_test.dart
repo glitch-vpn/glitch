@@ -20,8 +20,8 @@ import '../support/pump_screen.dart';
 import '../support/tablet_harness.dart';
 import '../support/tv_harness.dart';
 
-const _coming = ProviderGeoFile.coming;
-const _failed = ProviderGeoFile.failed;
+const _coming = AwaitedGeoFile.coming;
+const _failed = AwaitedGeoFile.failed;
 
 /// K35's smallest phone at the large text size, LM35's frame.
 const _smallPhone = Size(320, 640);

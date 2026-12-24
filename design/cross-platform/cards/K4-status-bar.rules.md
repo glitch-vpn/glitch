@@ -23,6 +23,8 @@
 ## Geo files of the provider
 
 - Approved 2026-12-23, #1012; the heads of Auto and Favourites and the bar under Auto, 2026-12-24. A provider's rules may need geo files that come only after its subscription: a second to a minute, or not at all.
+  The person's own rules may wait for one too, and the line speaks for them as well (the person, 2026-12-24): it says what a connect on
+  the present choice would lack, one line however many groups wait.
   Until they are here the provider's line says so where its date stands: «Geo files» in strong-muted and, 8 after it,
   «Downloading…» in muted-fg (SM64, SM65, SS49). The date gives way, the traffic stays, the line keeps its height, and
   Connect stays as it is: a press connects without those rules.
@@ -30,16 +32,19 @@
   Play (LM32, LS15), the tablet (TB47) and the TV (TV184), and in the group's header of the table, in the count's place (SP35).
   Each has the provider's Refresh beside it.
 - An open head with no provider of its own — Auto, Favourites, My own servers — says it for the provider in use, and leads with
-  that provider's name: after the number of servers, 24 on, the name in fg, then the note (LM40, LS20, TB50, TV187). Home opens on
+  that provider's name: after the number of servers, 24 on, the name in fg, then the note (LM40, LS20, TB50, TV187). No name leads
+  it where a file is for the person's own rules, alone or beside the provider's. Home opens on
   such a head when the choice was made there, and Auto with one provider is the choice of whoever has added one subscription.
-  Refresh: under Auto it is Update all, in its place; Favourites and My own servers have no Update, so it follows the words, as on
-  Button (LM41, LS21, TB51). The TV has none there (TV188): the note names the provider, and its tile on the shelf has Update.
+  Refresh: under Auto it is Update all, in its place; Favourites and My own servers have no Update, nor has Auto with no
+  subscription, so it follows the words, as on Button (LM41, LS21, TB51). The TV has none there (TV188): the note names the
+  provider, and its tile on the shelf has Update; for the person's own rules a press on Connect asks for the files.
   Rejected on the TV: an Update beside Ping all only while the files are missing — a stop of the D-pad that comes and goes, and it
   would leave from under the focus.
 - While another provider is open the head is that one's and says nothing of these files. On the desktop List the bar at the bottom
   says it then, and while a search has its results in the head's place, and only then: one line at a time. The phone's List, the
   tablet and the TV have no second line, and nothing says it there until the provider's head is open again.
-- The line under a provider's name speaks of that provider's files only. While a session is on one provider and the next connect is for
+- The line under a provider's name speaks of that provider's files and of those for the person's own rules, never of another
+  provider's. While a session is on one provider and the next connect is for
   another, the bar names the first and leaves the note out.
 - The desktop's bar under Auto: it stands before the connect too when every server of the pool is of one provider, since the provider is
   known, with its traffic and date and, on Button, the note (SS56). It stands whether files are missing or not, so nothing
@@ -47,7 +52,7 @@
   moment the core names the node. Rejected: the note alone under the server's button — a second place for the line, which
   it would leave at the connect; a bar only while the note lasts.
 - It did not come — «Not downloaded yet» in danger-fg, and Refresh, which on Button stands after the words (SM66, SS50, LM33,
-  LS16, SP36, TB48, TV185). Refresh is the provider's own: it updates the subscription and fetches the files again, and the words
+  LS16, SP36, TB48, TV185). Refresh fetches what the line speaks of: where a file is the provider's it updates the subscription too, and the words
   are «Downloading…» at once. The reason stands with the rules in Settings (K16). On the phone the note is one target of 48 with
   the Refresh in it.
 - They came — the date comes back, or the number of servers stands alone. A session begun without the rules gets the toast «Applies on next connection» with
@@ -60,21 +65,27 @@
   wait for a download raise none: the line and the rules' rows in Settings (K16) say it. Under Only selected, when a rule that
   sends its sites through the VPN or to a named server is left out for want of its file, the warning «Some sites bypass the VPN
   for now», in a proxy session «Some sites bypass the proxy for now»: the line speaks of files and not of that. It is not raised where the chosen apps go through the VPN whole (Android), for a
-  block or direct rule, or for a category the file does not have. «Couldn't prepare the geo databases. Check your settings» is
-  for the rest: files that are here and cannot be read, no room for them, a rule of the user's own left out. Rejected: a toast wherever no
+  block or direct rule, or for a category the file does not have. The person's own rules are told of as a provider's are.
+  «Couldn't prepare the geo databases. Check your settings» is
+  for what no download mends, no room for the files among it, and goes before the other. A file that is here and
+  cannot be read is fetched again like a missing one. Rejected: a toast wherever no
   line stands — what is told would change with the page that is open.
 - Shown only when a rule waits for a file that is not on the device. A newer copy of a file that is here comes silently, so a
   usual refresh shows nothing, and the line changes once in a provider's life.
-- Only rules that a connect would take now. A provider's rules hold on its own servers only (K16), so the line speaks for the
+- Only rules that a connect would take now. The person's own hold on every server, or on the groups they were set to.
+  A provider's rules hold on its own servers only (K16), so the line speaks for the
   provider of the chosen server or of the chosen Auto; under Auto across providers, or Favourites' Auto, for the one provider whose
-  servers are the whole pool. Where the pool has servers of several no provider's rules apply, and nothing is said, on any
-  line. A provider not in use says nothing either, in its own head or in the table.
+  servers are the whole pool. Where the pool has servers of several no provider's rules apply, and only the person's own are
+  spoken for: in the head of Auto, over the server's button on the phone, and in the bar once the core names the node. Not drawn yet,
+  so silent: the desktop's Button before that, and with a server of My own servers, which has no bar; the table under such an Auto.
+  A provider not in use says nothing either, in its own head or in the table.
 - The table needs no other place: every provider has its header there, whatever is chosen.
 - A phone's Button with no line under the server — a provider with neither traffic nor a date (SM67), or Auto before the core names
   a node, where the note leads with the provider's name, since the button says «All providers» (SM76): the note stands over the
   server's button, 8 above it, in room that is empty, and nothing moves. Where the status over it leaves less than 32, on a short
   screen or at a large text size, the note is a line of the column, and what is above scrolls (SM78).
-- Held back — the kill switch holds, or downloads wait for the VPN: «Not downloaded yet» in muted-fg with Refresh.
+- Held back — downloads wait for the VPN: «Not downloaded yet» in muted-fg with Refresh. While the kill switch holds with
+  no VPN there is no Refresh, whatever the words: it could only ask to connect first, and Connect fetches the files.
 - The words change with a fade of 200 ms; with Reduce motion at once. A screen reader hears each state once.
 - Not enough width: the note is longer than the date, and its words are never cut. On Button the bar gets shorter; where it
   would fall under 48 it goes, and the figures stay at the left edge (SM74, 360 wide). Where the figures do not fit beside the

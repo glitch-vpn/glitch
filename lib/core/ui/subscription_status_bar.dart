@@ -72,7 +72,7 @@ class SubscriptionStatusBar extends StatelessWidget {
   final ShellMode mode;
   final SubscriptionStatus status;
 
-  /// Stands in the deadline's place while the provider's rules wait for a file.
+  /// Stands in the deadline's place while rules wait for a file.
   final GeoFilesNote? geoFiles;
 
   /// The session's length, written; null while there is no session.

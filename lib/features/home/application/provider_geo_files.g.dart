@@ -8,20 +8,20 @@ part of 'provider_geo_files.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// What the rules of [providerId] wait for, null when their files are there or
-/// a connect on the choice would not take them.
+/// What the line of [providerId] says of geo files: what a connect on the
+/// choice would lack where all its servers are this provider's, null elsewhere.
 
 @ProviderFor(providerGeoFiles)
 final providerGeoFilesProvider = ProviderGeoFilesFamily._();
 
-/// What the rules of [providerId] wait for, null when their files are there or
-/// a connect on the choice would not take them.
+/// What the line of [providerId] says of geo files: what a connect on the
+/// choice would lack where all its servers are this provider's, null elsewhere.
 
 final class ProviderGeoFilesProvider
     extends $FunctionalProvider<GeoFileWait?, GeoFileWait?, GeoFileWait?>
     with $Provider<GeoFileWait?> {
-  /// What the rules of [providerId] wait for, null when their files are there or
-  /// a connect on the choice would not take them.
+  /// What the line of [providerId] says of geo files: what a connect on the
+  /// choice would lack where all its servers are this provider's, null elsewhere.
   ProviderGeoFilesProvider._({
     required ProviderGeoFilesFamily super.from,
     required int super.argument,
@@ -73,10 +73,10 @@ final class ProviderGeoFilesProvider
   }
 }
 
-String _$providerGeoFilesHash() => r'de06994d019641ad9b18411f715ebaff61060d7b';
+String _$providerGeoFilesHash() => r'10b014cd61fc7ff15e57f953e3a5c13f33311fb4';
 
-/// What the rules of [providerId] wait for, null when their files are there or
-/// a connect on the choice would not take them.
+/// What the line of [providerId] says of geo files: what a connect on the
+/// choice would lack where all its servers are this provider's, null elsewhere.
 
 final class ProviderGeoFilesFamily extends $Family
     with $FunctionalFamilyOverride<GeoFileWait?, int> {
@@ -89,8 +89,8 @@ final class ProviderGeoFilesFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// What the rules of [providerId] wait for, null when their files are there or
-  /// a connect on the choice would not take them.
+  /// What the line of [providerId] says of geo files: what a connect on the
+  /// choice would lack where all its servers are this provider's, null elsewhere.
 
   ProviderGeoFilesProvider call(int providerId) =>
       ProviderGeoFilesProvider._(argument: providerId, from: this);
@@ -99,20 +99,20 @@ final class ProviderGeoFilesFamily extends $Family
   String toString() => r'providerGeoFilesProvider';
 }
 
-/// Whose geo files K4's note speaks of; null when the provider in use waits for
-/// none, and under a pool of several providers, where no provider's rules apply.
+/// What K4's note speaks of; null when no rule that a connect on the choice
+/// would take waits for a file.
 
 @ProviderFor(geoFilesInUse)
 final geoFilesInUseProvider = GeoFilesInUseProvider._();
 
-/// Whose geo files K4's note speaks of; null when the provider in use waits for
-/// none, and under a pool of several providers, where no provider's rules apply.
+/// What K4's note speaks of; null when no rule that a connect on the choice
+/// would take waits for a file.
 
 final class GeoFilesInUseProvider
     extends $FunctionalProvider<GeoFilesInUse?, GeoFilesInUse?, GeoFilesInUse?>
     with $Provider<GeoFilesInUse?> {
-  /// Whose geo files K4's note speaks of; null when the provider in use waits for
-  /// none, and under a pool of several providers, where no provider's rules apply.
+  /// What K4's note speaks of; null when no rule that a connect on the choice
+  /// would take waits for a file.
   GeoFilesInUseProvider._()
     : super(
         from: null,
@@ -146,4 +146,4 @@ final class GeoFilesInUseProvider
   }
 }
 
-String _$geoFilesInUseHash() => r'0bb0a07fd8db241b4853055ef4853eee1da4d536';
+String _$geoFilesInUseHash() => r'd786d01b1877c80cef720bd54ebacc1ad1a829e6';

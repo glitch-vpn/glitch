@@ -654,9 +654,9 @@ class ProviderPaneHead extends ConsumerWidget {
       geoFiles: watchHeadGeoFiles(
         ref,
         context,
-        id: id,
         subscription: subscription,
-        offersRefresh: true,
+        // Auto's Update all is its Refresh, where there is one.
+        offersRefresh: id != autoTileId || model.subscriptions.isEmpty,
       ),
     );
     final menu = model.open?.menuItems;

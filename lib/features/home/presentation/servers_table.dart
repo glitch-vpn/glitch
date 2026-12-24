@@ -40,7 +40,6 @@ import '../../../core/ui/server_row_actions.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/repositories/table_column_widths.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
@@ -598,10 +597,19 @@ class _GroupTable extends ConsumerWidget {
       child: _GroupHeader(
         name: name,
         count: translations.serverSelection.serverCount(n: members.length),
-        geoFileWait:
-            provider == null
-                ? null
-                : ref.watch(providerGeoFilesProvider(provider.id)),
+        geoFiles: switch (provider == null
+            ? null
+            : ref.watch(providerGeoFilesProvider(provider.id))) {
+          null => null,
+          final wait => GeoFilesNote(
+            wait: wait,
+            // A group with no Update has the note's own.
+            onRefresh:
+                group.kind.hasSubscription
+                    ? null
+                    : () => refreshOwnGeoFiles(context, ref),
+          ),
+        },
         folded: folded,
         inert: inert,
         rename: switch (onRenameProvider) {
@@ -741,7 +749,7 @@ class _ServerRow extends ConsumerWidget {
 }
 
 /// K12's group header: the fold chevron, the name and its count, or K4's note
-/// while the provider's rules wait for their [geoFileWait], a rule across what is
+/// while rules wait for their [geoFiles], a rule across what is
 /// left, then what the group has of the pulse, the refresh, the
 /// «Automatic» chip and the menu. A group without a provider's row, Favourites,
 /// leaves out what belongs to a provider and names its pulse «Ping all»; with
@@ -755,7 +763,7 @@ class _GroupHeader extends StatelessWidget {
     required this.pingLabel,
     required this.onToggle,
     required this.onMeasurePings,
-    this.geoFileWait,
+    this.geoFiles,
     this.inert = false,
     this.rename,
     this.chipSelected = false,
@@ -768,7 +776,7 @@ class _GroupHeader extends StatelessWidget {
   static const chevronBox = 32.0;
   final String name;
   final String count;
-  final GeoFileWait? geoFileWait;
+  final GeoFilesNote? geoFiles;
   final bool folded;
   final bool inert;
 
@@ -821,8 +829,8 @@ class _GroupHeader extends StatelessWidget {
             style: tokens.typography.label.copyWith(color: colors.strongMuted),
           ),
         ),
-        if (geoFileWait case final wait?)
-          GeoFilesNote(wait: wait)
+        if (geoFiles case final note?)
+          note
         else
           Text(
             count,

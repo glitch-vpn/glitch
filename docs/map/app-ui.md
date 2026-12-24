@@ -1541,26 +1541,31 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   provider goes. A balancer has no flag: `vpn_lock` stands in the flag's slot, sized as K10's Auto row.
   The desktop ends in F1 «Change» and the card is still; the phone's whole card is the target and ends
   in the `expand` chevron.
-- **A provider's geo files on Home** (K4, *Geo files of the provider*) are one widget, `GeoFilesNote`
-  (`core/ui/geo_files_note.dart`), in every place, and it reads no state of its own. All of it speaks only of the
-  provider whose rules a connect on the choice would take (`geoFilesInUseProvider` in
-  `features/home/application/provider_geo_files.dart`): a server's or a provider's Auto's, and under a pool across
-  providers the one provider only where the pool holds its servers alone (`soleProviderOfPoolProvider`). An open
-  head (`watchHeadGeoFiles`) says it for its own subscription, and a head without one (Auto, Favourites, My own
-  servers) leads with the name of the provider in use; Favourites and My own servers have no Update, so there the note
-  offers Refresh, but never on the television. A table header says its own provider's (`providerGeoFilesProvider`);
+- **Geo files on Home** (K4, *Geo files of the provider*) are one widget, `GeoFilesNote`
+  (`core/ui/geo_files_note.dart`), in every place, and it reads no state of its own. All of it speaks of the files that
+  a connect on the choice would lack, for the user's own rules and a provider's in one line (`geoFilesInUseProvider` in
+  `features/home/application/provider_geo_files.dart`, over the groups in force for `choiceScopeProvider`): a
+  provider's rules count for its server or its Auto, and under a pool across
+  providers only where the pool holds its servers alone. An open
+  head (`watchHeadGeoFiles`) says it for its own subscription while the choice is that one's, and a head without one (Auto,
+  Favourites, My own servers) for the choice. Such a head leads with the provider's name where every file is that provider's, and
+  with none otherwise. Favourites and My own servers have no Update, nor has Auto with no subscription, so there the note
+  offers Refresh, but never on the television, nor anywhere while `windowsKillSwitchHoldsProvider` is true, when it could only
+  answer «connect first». A table header says it for the choice's provider (`providerGeoFilesProvider`);
   K4's line and the note over the phone's button (`PhoneHomeLayout.note`) read `geoFilesInUseProvider`. It stands in
   the dates' place and its words are never cut: what is beside it gives way, the bar first, and in a head the server
   count first. On the desktop's List the head says it, and the bar only while another subscription's head is open or a
   search across every server (`everyServerSearchProvider`) has taken the head's place. K4's line leaves the note out
-  while it names another provider than the one in use. What a connect says of these files hangs on the session and
+  while it names another provider than the one some of the files are of. The desktop's Button has no bar for a server of My own
+  servers or, before the core names a node, for Auto over several providers, and the table no header for the latter: nothing
+  says it there. What a connect says of these files hangs on the session and
   never on what stands on a screen (`docs/map/vpn.md`, *What a person is told of missing geo rules*). A provider's refresh
-  asked for (`HomeController.refreshSubscription`) fetches the files its rules wait for at once, so Update and Refresh
-  are one thing.
+  asked for (`HomeController.refreshSubscription`), and Update all, fetch the files that its rules and the user's own wait for at
+  once, so Update and Refresh are one thing. Where no file is a provider's, Refresh fetches the files alone (`refreshOwnGeoFiles`).
 - **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, the one of the
   selection's provider (`statusBarSubscription`): a server's, or the provider whose Auto is selected; under
   Auto across every provider, the provider of the live node while a session runs, and before the core
-  names one, on the desktop only, the provider whose servers are the whole pool (`soleProviderOfPool`). A provider with no subscription, such as the user's own servers, draws no bar. The simple shell draws it as the 48 bar across the window (`GlitchShell.statusBar`,
+  names one, on the desktop only, the provider whose servers are the whole pool (`choiceScopeProvider`). A provider with no subscription, such as the user's own servers, draws no bar. The simple shell draws it as the 48 bar across the window (`GlitchShell.statusBar`,
   which the drawer's bottom inset leaves clear) on home and settings, with the live session first and
   Details floating above it; the phone draws one line under the button, and only when the status has something to say
   (`SubscriptionStatus.hasPhoneLine`: metered traffic, a deadline or a state line). The phone home is
