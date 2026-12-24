@@ -24,7 +24,8 @@
     "notNow": "以后再说",
     "scanWithPhone": "用手机相机扫描",
     "close": "关闭",
-    "show": "显示"
+    "show": "显示",
+    "noInternet": "无互联网连接"
   },
   "connect": {
     "connect": "连接",
@@ -34,7 +35,7 @@
   "connectFailure": {
     "nothingSelected": "没有可连接的服务器",
     "noEngineCarriesGroup": "没有单个引擎能同时支持 $protocols。此版本仅包含 $engines",
-    "permissionDenied": "VPN 权限被拒绝，请允许后再连接",
+    "permissionDenied": "VPN 权限被拒绝",
     "tunnelSetupFailed": "无法创建隧道接口",
     "routeTargetsNotSupported": "不支持指向单个服务器的规则",
     "engineStartFailed": "$engine 引擎未能启动",
@@ -43,17 +44,23 @@
     "selectionNotSaved": "无法保存所选项，下次启动时将丢失",
     "invalidOptions": "引擎拒绝了连接选项",
     "invalidConfig": "服务器配置对该引擎无效",
-    "coreConflict": "另一个 VPN 内核已在运行",
+    "coreConflict": "另一个 VPN 正在运行",
     "adapterHeld": "已安装的 @:appName 服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接",
     "administratorRightsNeeded": "连接需要管理员权限，请重新连接并允许",
     "tunnelNotPrepared": "隧道尚未准备好",
-    "tunnelLost": "VPN 隧道已被移除，请重新连接",
-    "other": "无法开始连接",
+    "tunnelLost": "VPN 已被系统断开",
+    "other": "VPN 启动失败",
     "couldNotSwitch": "无法切换。仍连接 $server。",
     "switchUnconfirmed": "无法确认是否已切换服务器",
-    "portInUse": "端口 $port 已被其他应用占用",
+    "portInUse": "端口 $port 已被占用",
     "killSwitchBlocksProxy": "开启断网保护时代理无法使用。请关闭它以使用代理模式",
-    "systemProxyRefused": "Windows 拒绝了系统代理。请改选“代理”"
+    "systemProxyRefused": "Windows 拒绝了系统代理。请改选“代理”",
+    "serverNotSupported": "不支持此服务器",
+    "serviceNotRunning": "VPN 服务未运行",
+    "alwaysOnElsewhere": "始终开启的 VPN：其他应用",
+    "appAlreadyRunning": "@:appName 已在运行",
+    "notEnoughStorage": "存储空间不足",
+    "invalidRule": "规则无效"
   },
   "connectionInfo": {
     "title": "连接信息",
@@ -173,9 +180,17 @@
       "noServer": "无服务器",
       "collecting": "正在收集信息",
       "switching": "正在切换",
-      "switchingTo": "正在切换到 $server"
+      "switchingTo": "正在切换到 $server",
+      "waitingForNetwork": "正在等待网络"
     },
-    "killSwitchHolds": "断网保护已阻止联网"
+    "killSwitchHolds": "断网保护已阻止联网",
+    "action": {
+      "changeServer": "更换服务器",
+      "changePort": "更换端口",
+      "vpnMode": "VPN 模式",
+      "restart": "重新启动",
+      "connect": "连接"
+    }
   },
   "addConfig": {
     "title": "添加配置",
@@ -240,7 +255,10 @@
       "title": "停止添加？",
       "body": "不会保存任何内容。",
       "verb": "停止"
-    }
+    },
+    "appLinks": "不支持 $app 链接",
+    "oneLinkOnly": "只能输入一个链接",
+    "noLinkOrConfig": "未找到链接或配置"
   },
   "editConfig": {
     "title": "编辑配置",
@@ -298,7 +316,20 @@
     "refill": "$date 重置",
     "resetsOn": "重置于：$date",
     "updatedAt": "更新于 $date",
-    "geoFilesNotDownloaded": "尚未下载"
+    "geoFilesNotDownloaded": "尚未下载",
+    "noServers": {
+      "unreachable": "地址无法访问",
+      "hostTimedOut": "$host，超时",
+      "deviceLimit": "设备数量已达上限",
+      "expired": "订阅已到期",
+      "trafficUsed": "流量已用完",
+      "resets": "$date 重置",
+      "unsupportedFormat": "不支持的服务器格式",
+      "killSwitch": "断网保护阻止了下载"
+    },
+    "triedAtNext": "上次尝试 $time，下次 $next",
+    "triedAt": "上次尝试 $time",
+    "pasteLink": "粘贴链接"
   },
   "serverSelection": {
     "favourites": "收藏",
@@ -341,6 +372,7 @@
       "checkPing": "测试延迟"
     },
     "account": "账户",
+    "renew": "续订",
     "support": "支持",
     "details": "详情",
     "share": "分享",
@@ -378,8 +410,8 @@
   "geo": {
     "sourceMissing": "该 geo 数据库已不存在",
     "prepFailed": "无法准备 geo 数据库，请检查设置",
-    "sitesBypassVpn": "部分网站暂时绕过 VPN",
-    "sitesBypassProxy": "部分网站暂时绕过代理",
+    "sitesBypassVpn": "部分流量绕过 VPN",
+    "sitesBypassProxy": "部分流量绕过代理",
     "refresh": {
       "tooLarge": "geo 数据库太大，无法下载",
       "unreachable": "无法下载 geo 数据库",
@@ -939,7 +971,8 @@
     },
     "proxy": "代理 $address",
     "systemProxy": "系统代理 $address",
-    "signInNeedsAdministrator": "VPN 未连接。需要管理员权限"
+    "signInNeedsAdministrator": "VPN 未连接。需要管理员权限",
+    "signInKillSwitch": "断网保护已阻止联网"
   },
   "notification": {
     "title": "@:appName",

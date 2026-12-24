@@ -125,6 +125,7 @@ class _Translations$common$zh extends Translations$common$en {
 	@override String get scanWithPhone => '用手机相机扫描';
 	@override String get close => '关闭';
 	@override String get show => '显示';
+	@override String get noInternet => '无互联网连接';
 }
 
 // Path: connect
@@ -148,7 +149,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	// Translations
 	@override String get nothingSelected => '没有可连接的服务器';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => '没有单个引擎能同时支持 ${protocols}。此版本仅包含 ${engines}';
-	@override String get permissionDenied => 'VPN 权限被拒绝，请允许后再连接';
+	@override String get permissionDenied => 'VPN 权限被拒绝';
 	@override String get tunnelSetupFailed => '无法创建隧道接口';
 	@override String get routeTargetsNotSupported => '不支持指向单个服务器的规则';
 	@override String engineStartFailed({required Object engine}) => '${engine} 引擎未能启动';
@@ -157,17 +158,23 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get selectionNotSaved => '无法保存所选项，下次启动时将丢失';
 	@override String get invalidOptions => '引擎拒绝了连接选项';
 	@override String get invalidConfig => '服务器配置对该引擎无效';
-	@override String get coreConflict => '另一个 VPN 内核已在运行';
+	@override String get coreConflict => '另一个 VPN 正在运行';
 	@override String get adapterHeld => '已安装的 ${_root.appName} 服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接';
 	@override String get administratorRightsNeeded => '连接需要管理员权限，请重新连接并允许';
 	@override String get tunnelNotPrepared => '隧道尚未准备好';
-	@override String get tunnelLost => 'VPN 隧道已被移除，请重新连接';
-	@override String get other => '无法开始连接';
+	@override String get tunnelLost => 'VPN 已被系统断开';
+	@override String get other => 'VPN 启动失败';
 	@override String couldNotSwitch({required Object server}) => '无法切换。仍连接 ${server}。';
 	@override String get switchUnconfirmed => '无法确认是否已切换服务器';
-	@override String portInUse({required Object port}) => '端口 ${port} 已被其他应用占用';
+	@override String portInUse({required Object port}) => '端口 ${port} 已被占用';
 	@override String get killSwitchBlocksProxy => '开启断网保护时代理无法使用。请关闭它以使用代理模式';
 	@override String get systemProxyRefused => 'Windows 拒绝了系统代理。请改选“代理”';
+	@override String get serverNotSupported => '不支持此服务器';
+	@override String get serviceNotRunning => 'VPN 服务未运行';
+	@override String get alwaysOnElsewhere => '始终开启的 VPN：其他应用';
+	@override String get appAlreadyRunning => '${_root.appName} 已在运行';
+	@override String get notEnoughStorage => '存储空间不足';
+	@override String get invalidRule => '规则无效';
 }
 
 // Path: connectionInfo
@@ -291,6 +298,7 @@ class _Translations$home$zh extends Translations$home$en {
 	@override late final _Translations$home$deleteServer$zh deleteServer = _Translations$home$deleteServer$zh._(_root);
 	@override late final _Translations$home$status$zh status = _Translations$home$status$zh._(_root);
 	@override String get killSwitchHolds => '断网保护已阻止联网';
+	@override late final _Translations$home$action$zh action = _Translations$home$action$zh._(_root);
 }
 
 // Path: addConfig
@@ -330,6 +338,9 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$zh failure = _Translations$addConfig$failure$zh._(_root);
 	@override late final _Translations$addConfig$exitFailed$zh exitFailed = _Translations$addConfig$exitFailed$zh._(_root);
 	@override late final _Translations$addConfig$exit$zh exit = _Translations$addConfig$exit$zh._(_root);
+	@override String appLinks({required Object app}) => '不支持 ${app} 链接';
+	@override String get oneLinkOnly => '只能输入一个链接';
+	@override String get noLinkOrConfig => '未找到链接或配置';
 }
 
 // Path: editConfig
@@ -419,6 +430,10 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String resetsOn({required Object date}) => '重置于：${date}';
 	@override String updatedAt({required Object date}) => '更新于 ${date}';
 	@override String get geoFilesNotDownloaded => '尚未下载';
+	@override late final _Translations$subscription$noServers$zh noServers = _Translations$subscription$noServers$zh._(_root);
+	@override String triedAtNext({required Object time, required Object next}) => '上次尝试 ${time}，下次 ${next}';
+	@override String triedAt({required Object time}) => '上次尝试 ${time}';
+	@override String get pasteLink => '粘贴链接';
 }
 
 // Path: serverSelection
@@ -449,6 +464,7 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 	);
 	@override late final _Translations$serverSelection$summary$zh summary = _Translations$serverSelection$summary$zh._(_root);
 	@override String get account => '账户';
+	@override String get renew => '续订';
 	@override String get support => '支持';
 	@override String get details => '详情';
 	@override String get share => '分享';
@@ -513,8 +529,8 @@ class _Translations$geo$zh extends Translations$geo$en {
 	// Translations
 	@override String get sourceMissing => '该 geo 数据库已不存在';
 	@override String get prepFailed => '无法准备 geo 数据库，请检查设置';
-	@override String get sitesBypassVpn => '部分网站暂时绕过 VPN';
-	@override String get sitesBypassProxy => '部分网站暂时绕过代理';
+	@override String get sitesBypassVpn => '部分流量绕过 VPN';
+	@override String get sitesBypassProxy => '部分流量绕过代理';
 	@override late final _Translations$geo$refresh$zh refresh = _Translations$geo$refresh$zh._(_root);
 }
 
@@ -702,6 +718,7 @@ class _Translations$tray$zh extends Translations$tray$en {
 	@override String proxy({required Object address}) => '代理 ${address}';
 	@override String systemProxy({required Object address}) => '系统代理 ${address}';
 	@override String get signInNeedsAdministrator => 'VPN 未连接。需要管理员权限';
+	@override String get signInKillSwitch => '断网保护已阻止联网';
 }
 
 // Path: notification
@@ -1101,6 +1118,21 @@ class _Translations$home$status$zh extends Translations$home$status$en {
 	@override String get collecting => '正在收集信息';
 	@override String get switching => '正在切换';
 	@override String switchingTo({required Object server}) => '正在切换到 ${server}';
+	@override String get waitingForNetwork => '正在等待网络';
+}
+
+// Path: home.action
+class _Translations$home$action$zh extends Translations$home$action$en {
+	_Translations$home$action$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get changeServer => '更换服务器';
+	@override String get changePort => '更换端口';
+	@override String get vpnMode => 'VPN 模式';
+	@override String get restart => '重新启动';
+	@override String get connect => '连接';
 }
 
 // Path: addConfig.camera
@@ -1194,6 +1226,23 @@ class _Translations$editConfig$discard$zh extends Translations$editConfig$discar
 	@override String get title => '放弃更改？';
 	@override String get body => '服务器将保留原有配置。';
 	@override String get verb => '放弃';
+}
+
+// Path: subscription.noServers
+class _Translations$subscription$noServers$zh extends Translations$subscription$noServers$en {
+	_Translations$subscription$noServers$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get unreachable => '地址无法访问';
+	@override String hostTimedOut({required Object host}) => '${host}，超时';
+	@override String get deviceLimit => '设备数量已达上限';
+	@override String get expired => '订阅已到期';
+	@override String get trafficUsed => '流量已用完';
+	@override String resets({required Object date}) => '${date} 重置';
+	@override String get unsupportedFormat => '不支持的服务器格式';
+	@override String get killSwitch => '断网保护阻止了下载';
 }
 
 // Path: serverSelection.serverMenu
@@ -2629,12 +2678,13 @@ extension on TranslationsZh {
 			'common.scanWithPhone' => '用手机相机扫描',
 			'common.close' => '关闭',
 			'common.show' => '显示',
+			'common.noInternet' => '无互联网连接',
 			'connect.connect' => '连接',
 			'connect.disconnect' => '断开',
 			'connect.error' => '重试',
 			'connectFailure.nothingSelected' => '没有可连接的服务器',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => '没有单个引擎能同时支持 ${protocols}。此版本仅包含 ${engines}',
-			'connectFailure.permissionDenied' => 'VPN 权限被拒绝，请允许后再连接',
+			'connectFailure.permissionDenied' => 'VPN 权限被拒绝',
 			'connectFailure.tunnelSetupFailed' => '无法创建隧道接口',
 			'connectFailure.routeTargetsNotSupported' => '不支持指向单个服务器的规则',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} 引擎未能启动',
@@ -2643,17 +2693,23 @@ extension on TranslationsZh {
 			'connectFailure.selectionNotSaved' => '无法保存所选项，下次启动时将丢失',
 			'connectFailure.invalidOptions' => '引擎拒绝了连接选项',
 			'connectFailure.invalidConfig' => '服务器配置对该引擎无效',
-			'connectFailure.coreConflict' => '另一个 VPN 内核已在运行',
+			'connectFailure.coreConflict' => '另一个 VPN 正在运行',
 			'connectFailure.adapterHeld' => '已安装的 ${_root.appName} 服务正占用 VPN 适配器。请先停止 GlitchVpnCore 再连接',
 			'connectFailure.administratorRightsNeeded' => '连接需要管理员权限，请重新连接并允许',
 			'connectFailure.tunnelNotPrepared' => '隧道尚未准备好',
-			'connectFailure.tunnelLost' => 'VPN 隧道已被移除，请重新连接',
-			'connectFailure.other' => '无法开始连接',
+			'connectFailure.tunnelLost' => 'VPN 已被系统断开',
+			'connectFailure.other' => 'VPN 启动失败',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => '无法切换。仍连接 ${server}。',
 			'connectFailure.switchUnconfirmed' => '无法确认是否已切换服务器',
-			'connectFailure.portInUse' => ({required Object port}) => '端口 ${port} 已被其他应用占用',
+			'connectFailure.portInUse' => ({required Object port}) => '端口 ${port} 已被占用',
 			'connectFailure.killSwitchBlocksProxy' => '开启断网保护时代理无法使用。请关闭它以使用代理模式',
 			'connectFailure.systemProxyRefused' => 'Windows 拒绝了系统代理。请改选“代理”',
+			'connectFailure.serverNotSupported' => '不支持此服务器',
+			'connectFailure.serviceNotRunning' => 'VPN 服务未运行',
+			'connectFailure.alwaysOnElsewhere' => '始终开启的 VPN：其他应用',
+			'connectFailure.appAlreadyRunning' => '${_root.appName} 已在运行',
+			'connectFailure.notEnoughStorage' => '存储空间不足',
+			'connectFailure.invalidRule' => '规则无效',
 			'connectionInfo.title' => '连接信息',
 			'connectionInfo.provider' => '提供商',
 			'connectionInfo.serverName' => '服务器名称',
@@ -2739,7 +2795,13 @@ extension on TranslationsZh {
 			'home.status.collecting' => '正在收集信息',
 			'home.status.switching' => '正在切换',
 			'home.status.switchingTo' => ({required Object server}) => '正在切换到 ${server}',
+			'home.status.waitingForNetwork' => '正在等待网络',
 			'home.killSwitchHolds' => '断网保护已阻止联网',
+			'home.action.changeServer' => '更换服务器',
+			'home.action.changePort' => '更换端口',
+			'home.action.vpnMode' => 'VPN 模式',
+			'home.action.restart' => '重新启动',
+			'home.action.connect' => '连接',
 			'addConfig.title' => '添加配置',
 			'addConfig.titleShort' => '添加配置',
 			'addConfig.submit' => '添加',
@@ -2791,6 +2853,9 @@ extension on TranslationsZh {
 			'addConfig.exit.title' => '停止添加？',
 			'addConfig.exit.body' => '不会保存任何内容。',
 			'addConfig.exit.verb' => '停止',
+			'addConfig.appLinks' => ({required Object app}) => '不支持 ${app} 链接',
+			'addConfig.oneLinkOnly' => '只能输入一个链接',
+			'addConfig.noLinkOrConfig' => '未找到链接或配置',
 			'editConfig.title' => '编辑配置',
 			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '找到 ${n} 个服务器，请只保留一个', ), 
 			'editConfig.duplicate' => '已在“${_root.serverSelection.myOwnServers}”中',
@@ -2833,6 +2898,17 @@ extension on TranslationsZh {
 			'subscription.resetsOn' => ({required Object date}) => '重置于：${date}',
 			'subscription.updatedAt' => ({required Object date}) => '更新于 ${date}',
 			'subscription.geoFilesNotDownloaded' => '尚未下载',
+			'subscription.noServers.unreachable' => '地址无法访问',
+			'subscription.noServers.hostTimedOut' => ({required Object host}) => '${host}，超时',
+			'subscription.noServers.deviceLimit' => '设备数量已达上限',
+			'subscription.noServers.expired' => '订阅已到期',
+			'subscription.noServers.trafficUsed' => '流量已用完',
+			'subscription.noServers.resets' => ({required Object date}) => '${date} 重置',
+			'subscription.noServers.unsupportedFormat' => '不支持的服务器格式',
+			'subscription.noServers.killSwitch' => '断网保护阻止了下载',
+			'subscription.triedAtNext' => ({required Object time, required Object next}) => '上次尝试 ${time}，下次 ${next}',
+			'subscription.triedAt' => ({required Object time}) => '上次尝试 ${time}',
+			'subscription.pasteLink' => '粘贴链接',
 			'serverSelection.favourites' => '收藏',
 			'serverSelection.noResults' => '未找到服务器',
 			'serverSelection.serverMenu.addFavourite' => '添加到收藏',
@@ -2859,6 +2935,7 @@ extension on TranslationsZh {
 			'serverSelection.summary.limitReached' => '限额（已用尽）',
 			'serverSelection.summary.checkPing' => '测试延迟',
 			'serverSelection.account' => '账户',
+			'serverSelection.renew' => '续订',
 			'serverSelection.support' => '支持',
 			'serverSelection.details' => '详情',
 			'serverSelection.share' => '分享',
@@ -2882,8 +2959,8 @@ extension on TranslationsZh {
 			'url.schemeUnsupported' => '仅支持 http 和 https 地址',
 			'geo.sourceMissing' => '该 geo 数据库已不存在',
 			'geo.prepFailed' => '无法准备 geo 数据库，请检查设置',
-			'geo.sitesBypassVpn' => '部分网站暂时绕过 VPN',
-			'geo.sitesBypassProxy' => '部分网站暂时绕过代理',
+			'geo.sitesBypassVpn' => '部分流量绕过 VPN',
+			'geo.sitesBypassProxy' => '部分流量绕过代理',
 			'geo.refresh.tooLarge' => 'geo 数据库太大，无法下载',
 			'geo.refresh.unreachable' => '无法下载 geo 数据库',
 			'geo.refresh.unparseable' => '下载的文件不是有效的 geo 数据库',
@@ -3090,6 +3167,8 @@ extension on TranslationsZh {
 			'settings.routing.wizard.addCount' => ({required Object count}) => '添加 ${count} 项',
 			'settings.routing.wizard.browse' => '浏览…',
 			'settings.routing.wizard.ruleType' => '规则类型',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.movesHere.bypass' => '将从“绕过 VPN”移入',
 			'settings.routing.wizard.movesHere.through' => '将从“通过 VPN”移入',
 			'settings.routing.wizard.movesHere.block' => '将从“拦截”移入',
@@ -3118,8 +3197,6 @@ extension on TranslationsZh {
 			'settings.autostart.title' => '自动启动',
 			'settings.autostart.description' => '随设备启动',
 			'settings.autostart.vpnAccess.title' => 'VPN 权限',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.vpnAccess.allowed' => '已允许',
 			'settings.autostart.vpnAccess.notAllowed' => '未允许',
 			'settings.autostart.batteryUsage.title' => '电池用量',
@@ -3274,6 +3351,7 @@ extension on TranslationsZh {
 			'tray.proxy' => ({required Object address}) => '代理 ${address}',
 			'tray.systemProxy' => ({required Object address}) => '系统代理 ${address}',
 			'tray.signInNeedsAdministrator' => 'VPN 未连接。需要管理员权限',
+			'tray.signInKillSwitch' => '断网保护已阻止联网',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',

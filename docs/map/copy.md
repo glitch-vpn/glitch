@@ -38,6 +38,17 @@ in English instead of failing, so `test/i18n/translation_parity_test.dart` is wh
   strategies. A `message` getter returning English from a repository or a parser is the thing this
   rule exists to prevent.
 
+### How a failure reads
+
+A failure is a noun phrase with the fact, and its step is the button: «Address unreachable» with «Try again». A second
+line stands only where it carries another fact (a host, a date, a code). No advice, no «ask» or «try», no line that says
+the title again, and where the app already has a word for the thing, that word (the person, 2026-12-24).
+
+- `connectFailure.other` («VPN failed to start») is a start that failed. A failed change of server keeps
+  `connectFailure.couldNotSwitch`.
+- `subscription.triedAtNext` names the last and the next try, `subscription.triedAt` the last alone, where no hour
+  brings the next.
+
 ### Terms
 
 The field's own words, the same everywhere: Routing mode, Bypass VPN, Domain / IP / Country,

@@ -24,7 +24,8 @@
     "notNow": "Şimdi değil",
     "scanWithPhone": "Telefonunuzun kamerasıyla tarayın",
     "close": "Kapat",
-    "show": "Göster"
+    "show": "Göster",
+    "noInternet": "İnternet yok"
   },
   "connect": {
     "connect": "BAĞLAN",
@@ -34,7 +35,7 @@
   "connectFailure": {
     "nothingSelected": "Bağlanılacak bir şey yok",
     "noEngineCarriesGroup": "Hiçbir motor $protocols protokollerini birlikte desteklemiyor. Bu derlemede yalnızca $engines var",
-    "permissionDenied": "VPN izni reddedildi. Bağlanmak için izin verin",
+    "permissionDenied": "VPN izni reddedildi",
     "tunnelSetupFailed": "Tünel arayüzü oluşturulamadı",
     "routeTargetsNotSupported": "Tek bir sunucuya yönelik kurallar desteklenmiyor",
     "engineStartFailed": "$engine motoru başlamadı",
@@ -43,17 +44,23 @@
     "selectionNotSaved": "Seçim kaydedilemedi ve bir sonraki açılışta kaybolacak",
     "invalidOptions": "Motor bağlantı seçeneklerini reddetti",
     "invalidConfig": "Sunucu yapılandırması motor için geçersiz",
-    "coreConflict": "Başka bir VPN çekirdeği zaten çalışıyor",
+    "coreConflict": "Başka bir VPN etkin",
     "adapterHeld": "Yüklü @:appName'in hizmeti VPN bağdaştırıcısını kullanıyor. Bağlanmak için GlitchVpnCore'u durdurun",
     "administratorRightsNeeded": "Bağlanmak için yönetici izni gerekir. Yeniden bağlanıp izin verin",
     "tunnelNotPrepared": "Tünel hazırlanmadı",
-    "tunnelLost": "VPN tüneli kaldırıldı. Yeniden bağlanın",
-    "other": "Bağlantı başlatılamadı",
+    "tunnelLost": "VPN'i sistem kapattı",
+    "other": "VPN başlatılamadı",
     "couldNotSwitch": "Geçilemedi. Hâlâ $server sunucusunda.",
     "switchUnconfirmed": "Sunucu değişikliği doğrulanamadı",
-    "portInUse": "$port portu başka bir uygulamada kullanımda",
+    "portInUse": "$port portu kullanımda",
     "killSwitchBlocksProxy": "Proxy, Kill switch açıkken çalışmaz. Proxy modunu kullanmak için kapatın",
-    "systemProxyRefused": "Windows sistem proxy'sine izin vermedi. Bunun yerine Proxy'yi seçin"
+    "systemProxyRefused": "Windows sistem proxy'sine izin vermedi. Bunun yerine Proxy'yi seçin",
+    "serverNotSupported": "Sunucu desteklenmiyor",
+    "serviceNotRunning": "VPN hizmeti çalışmıyor",
+    "alwaysOnElsewhere": "Sürekli VPN: başka uygulama",
+    "appAlreadyRunning": "@:appName zaten çalışıyor",
+    "notEnoughStorage": "Yetersiz depolama alanı",
+    "invalidRule": "Kuralda hata"
   },
   "connectionInfo": {
     "title": "Bağlantı bilgisi",
@@ -173,9 +180,17 @@
       "noServer": "Sunucu yok",
       "collecting": "Bilgi toplanıyor",
       "switching": "Geçiliyor",
-      "switchingTo": "$server sunucusuna geçiliyor"
+      "switchingTo": "$server sunucusuna geçiliyor",
+      "waitingForNetwork": "Ağ bekleniyor"
     },
-    "killSwitchHolds": "Kill switch interneti engelliyor"
+    "killSwitchHolds": "Kill switch interneti engelliyor",
+    "action": {
+      "changeServer": "Sunucuyu değiştir",
+      "changePort": "Portu değiştir",
+      "vpnMode": "VPN modu",
+      "restart": "Yeniden başlat",
+      "connect": "Bağlan"
+    }
   },
   "addConfig": {
     "title": "Yapılandırma ekle",
@@ -240,7 +255,10 @@
       "title": "Ekleme durdurulsun mu?",
       "body": "Hiçbir şey kaydedilmeyecek.",
       "verb": "Durdur"
-    }
+    },
+    "appLinks": "$app bağlantıları desteklenmiyor",
+    "oneLinkOnly": "Yalnızca bir bağlantı girilebilir",
+    "noLinkOrConfig": "Bağlantı veya yapılandırma bulunamadı"
   },
   "editConfig": {
     "title": "Yapılandırmayı düzenle",
@@ -298,7 +316,20 @@
     "refill": "sıfırlanma: $date",
     "resetsOn": "sıfırlanma: $date",
     "updatedAt": "$date tarihinde güncellendi",
-    "geoFilesNotDownloaded": "Henüz indirilmedi"
+    "geoFilesNotDownloaded": "Henüz indirilmedi",
+    "noServers": {
+      "unreachable": "Adrese ulaşılamıyor",
+      "hostTimedOut": "$host, zaman aşımı",
+      "deviceLimit": "Cihaz sınırı doldu",
+      "expired": "Abonelik süresi doldu",
+      "trafficUsed": "Trafik bitti",
+      "resets": "Sıfırlanma $date",
+      "unsupportedFormat": "Sunucu biçimi desteklenmiyor",
+      "killSwitch": "Kill switch indirmeyi engelliyor"
+    },
+    "triedAtNext": "Son deneme $time, sonraki $next",
+    "triedAt": "Son deneme $time",
+    "pasteLink": "Bağlantı yapıştır"
   },
   "serverSelection": {
     "favourites": "Favoriler",
@@ -341,6 +372,7 @@
       "checkPing": "Ping'i ölç"
     },
     "account": "Hesap",
+    "renew": "Uzat",
     "support": "Destek",
     "details": "Ayrıntılar",
     "share": "Paylaş",
@@ -378,8 +410,8 @@
   "geo": {
     "sourceMissing": "Bu geo veritabanı artık yok",
     "prepFailed": "Geo veritabanları hazırlanamadı. Ayarlarınızı kontrol edin",
-    "sitesBypassVpn": "Bazı siteler şimdilik VPN dışında",
-    "sitesBypassProxy": "Bazı siteler şimdilik proxy dışında",
+    "sitesBypassVpn": "Trafiğin bir kısmı VPN dışında",
+    "sitesBypassProxy": "Trafiğin bir kısmı proxy dışında",
     "refresh": {
       "tooLarge": "Geo veritabanı indirilemeyecek kadar büyük",
       "unreachable": "Geo veritabanı indirilemedi",
@@ -940,7 +972,8 @@
     },
     "proxy": "Proxy $address",
     "systemProxy": "Sistem proxy'si $address",
-    "signInNeedsAdministrator": "VPN bağlı değil. Yönetici izni gerekiyor"
+    "signInNeedsAdministrator": "VPN bağlı değil. Yönetici izni gerekiyor",
+    "signInKillSwitch": "Kill switch interneti engelliyor"
   },
   "notification": {
     "title": "@:appName",

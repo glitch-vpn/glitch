@@ -125,6 +125,7 @@ class _Translations$common$ru extends Translations$common$en {
 	@override String get scanWithPhone => 'Наведите камеру телефона';
 	@override String get close => 'Закрыть';
 	@override String get show => 'Показать';
+	@override String get noInternet => 'Нет интернета';
 }
 
 // Path: connect
@@ -148,7 +149,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	// Translations
 	@override String get nothingSelected => 'Не к чему подключаться';
 	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}';
-	@override String get permissionDenied => 'Разрешение на VPN отклонено. Разрешите его, чтобы подключиться';
+	@override String get permissionDenied => 'Нет разрешения на VPN';
 	@override String get tunnelSetupFailed => 'Не удалось создать туннельный интерфейс';
 	@override String get routeTargetsNotSupported => 'Правила на отдельный сервер не поддерживаются';
 	@override String engineStartFailed({required Object engine}) => 'Движок ${engine} не запустился';
@@ -157,17 +158,23 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get selectionNotSaved => 'Не удалось сохранить выбор, и он пропадёт при следующем запуске';
 	@override String get invalidOptions => 'Движок отклонил параметры подключения';
 	@override String get invalidConfig => 'Конфигурация сервера недопустима для движка';
-	@override String get coreConflict => 'Другое ядро VPN уже запущено';
+	@override String get coreConflict => 'Активен другой VPN';
 	@override String get adapterHeld => 'Служба установленного ${_root.appName} занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться';
 	@override String get administratorRightsNeeded => 'Для подключения нужны права администратора. Подключитесь снова и разрешите';
 	@override String get tunnelNotPrepared => 'Туннель не подготовлен';
-	@override String get tunnelLost => 'VPN-туннель отключили. Подключитесь снова';
-	@override String get other => 'Не удалось начать подключение';
+	@override String get tunnelLost => 'VPN отключён системой';
+	@override String get other => 'VPN не запустился';
 	@override String couldNotSwitch({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.';
 	@override String get switchUnconfirmed => 'Не удалось подтвердить смену сервера';
-	@override String portInUse({required Object port}) => 'Порт ${port} занят другим приложением';
+	@override String portInUse({required Object port}) => 'Порт ${port} занят';
 	@override String get killSwitchBlocksProxy => 'Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси';
 	@override String get systemProxyRefused => 'Windows не разрешила системный прокси. Выберите «Прокси»';
+	@override String get serverNotSupported => 'Сервер не поддерживается';
+	@override String get serviceNotRunning => 'Служба VPN не запущена';
+	@override String get alwaysOnElsewhere => 'Постоянная VPN: другое приложение';
+	@override String get appAlreadyRunning => '${_root.appName} уже запущен';
+	@override String get notEnoughStorage => 'Недостаточно места';
+	@override String get invalidRule => 'Ошибка в правиле';
 }
 
 // Path: connectionInfo
@@ -295,6 +302,7 @@ class _Translations$home$ru extends Translations$home$en {
 	@override late final _Translations$home$deleteServer$ru deleteServer = _Translations$home$deleteServer$ru._(_root);
 	@override late final _Translations$home$status$ru status = _Translations$home$status$ru._(_root);
 	@override String get killSwitchHolds => 'Kill switch блокирует интернет';
+	@override late final _Translations$home$action$ru action = _Translations$home$action$ru._(_root);
 }
 
 // Path: addConfig
@@ -334,6 +342,9 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override late final _Translations$addConfig$failure$ru failure = _Translations$addConfig$failure$ru._(_root);
 	@override late final _Translations$addConfig$exitFailed$ru exitFailed = _Translations$addConfig$exitFailed$ru._(_root);
 	@override late final _Translations$addConfig$exit$ru exit = _Translations$addConfig$exit$ru._(_root);
+	@override String appLinks({required Object app}) => 'Ссылки ${app} не поддерживаются';
+	@override String get oneLinkOnly => 'Допустима одна ссылка';
+	@override String get noLinkOrConfig => 'Ссылка или конфиг не найдены';
 }
 
 // Path: editConfig
@@ -431,6 +442,10 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	@override String resetsOn({required Object date}) => 'лимит обновится: ${date}';
 	@override String updatedAt({required Object date}) => 'Обновлено ${date}';
 	@override String get geoFilesNotDownloaded => 'Ещё не загружены';
+	@override late final _Translations$subscription$noServers$ru noServers = _Translations$subscription$noServers$ru._(_root);
+	@override String triedAtNext({required Object time, required Object next}) => 'Попытка ${time}, следующая ${next}';
+	@override String triedAt({required Object time}) => 'Попытка ${time}';
+	@override String get pasteLink => 'Вставить ссылку';
 }
 
 // Path: serverSelection
@@ -469,6 +484,7 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 	);
 	@override late final _Translations$serverSelection$summary$ru summary = _Translations$serverSelection$summary$ru._(_root);
 	@override String get account => 'Аккаунт';
+	@override String get renew => 'Продлить';
 	@override String get support => 'Поддержка';
 	@override String get details => 'Подробнее';
 	@override String get share => 'Поделиться';
@@ -533,8 +549,8 @@ class _Translations$geo$ru extends Translations$geo$en {
 	// Translations
 	@override String get sourceMissing => 'Этой базы geo больше нет';
 	@override String get prepFailed => 'Не удалось подготовить базы geo. Проверьте настройки';
-	@override String get sitesBypassVpn => 'Часть сайтов пока идёт мимо VPN';
-	@override String get sitesBypassProxy => 'Часть сайтов пока идёт мимо прокси';
+	@override String get sitesBypassVpn => 'Часть трафика идёт без VPN';
+	@override String get sitesBypassProxy => 'Часть трафика идёт без прокси';
 	@override late final _Translations$geo$refresh$ru refresh = _Translations$geo$refresh$ru._(_root);
 }
 
@@ -742,6 +758,7 @@ class _Translations$tray$ru extends Translations$tray$en {
 	@override String proxy({required Object address}) => 'Прокси ${address}';
 	@override String systemProxy({required Object address}) => 'Системный прокси ${address}';
 	@override String get signInNeedsAdministrator => 'VPN не подключён. Нужны права администратора';
+	@override String get signInKillSwitch => 'Kill switch блокирует интернет';
 }
 
 // Path: notification
@@ -1157,6 +1174,21 @@ class _Translations$home$status$ru extends Translations$home$status$en {
 	@override String get collecting => 'Сбор информации';
 	@override String get switching => 'Переключение';
 	@override String switchingTo({required Object server}) => 'Переключение на ${server}';
+	@override String get waitingForNetwork => 'Ожидание сети';
+}
+
+// Path: home.action
+class _Translations$home$action$ru extends Translations$home$action$en {
+	_Translations$home$action$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get changeServer => 'Другой сервер';
+	@override String get changePort => 'Сменить порт';
+	@override String get vpnMode => 'Режим VPN';
+	@override String get restart => 'Перезапустить';
+	@override String get connect => 'Подключить';
 }
 
 // Path: addConfig.camera
@@ -1250,6 +1282,23 @@ class _Translations$editConfig$discard$ru extends Translations$editConfig$discar
 	@override String get title => 'Отбросить изменения?';
 	@override String get body => 'Сервер сохранит прежний конфиг.';
 	@override String get verb => 'Отбросить';
+}
+
+// Path: subscription.noServers
+class _Translations$subscription$noServers$ru extends Translations$subscription$noServers$en {
+	_Translations$subscription$noServers$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get unreachable => 'Адрес недоступен';
+	@override String hostTimedOut({required Object host}) => '${host}, время ожидания истекло';
+	@override String get deviceLimit => 'Лимит устройств исчерпан';
+	@override String get expired => 'Подписка истекла';
+	@override String get trafficUsed => 'Трафик исчерпан';
+	@override String resets({required Object date}) => 'Сброс ${date}';
+	@override String get unsupportedFormat => 'Формат серверов не поддерживается';
+	@override String get killSwitch => 'Загрузка заблокирована Kill switch';
 }
 
 // Path: serverSelection.serverMenu
@@ -2712,12 +2761,13 @@ extension on TranslationsRu {
 			'common.scanWithPhone' => 'Наведите камеру телефона',
 			'common.close' => 'Закрыть',
 			'common.show' => 'Показать',
+			'common.noInternet' => 'Нет интернета',
 			'connect.connect' => 'ПОДКЛЮЧИТЬ',
 			'connect.disconnect' => 'ОТКЛЮЧИТЬ',
 			'connect.error' => 'ПОВТОРИТЬ',
 			'connectFailure.nothingSelected' => 'Не к чему подключаться',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}',
-			'connectFailure.permissionDenied' => 'Разрешение на VPN отклонено. Разрешите его, чтобы подключиться',
+			'connectFailure.permissionDenied' => 'Нет разрешения на VPN',
 			'connectFailure.tunnelSetupFailed' => 'Не удалось создать туннельный интерфейс',
 			'connectFailure.routeTargetsNotSupported' => 'Правила на отдельный сервер не поддерживаются',
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Движок ${engine} не запустился',
@@ -2726,17 +2776,23 @@ extension on TranslationsRu {
 			'connectFailure.selectionNotSaved' => 'Не удалось сохранить выбор, и он пропадёт при следующем запуске',
 			'connectFailure.invalidOptions' => 'Движок отклонил параметры подключения',
 			'connectFailure.invalidConfig' => 'Конфигурация сервера недопустима для движка',
-			'connectFailure.coreConflict' => 'Другое ядро VPN уже запущено',
+			'connectFailure.coreConflict' => 'Активен другой VPN',
 			'connectFailure.adapterHeld' => 'Служба установленного ${_root.appName} занимает адаптер VPN. Остановите GlitchVpnCore, чтобы подключиться',
 			'connectFailure.administratorRightsNeeded' => 'Для подключения нужны права администратора. Подключитесь снова и разрешите',
 			'connectFailure.tunnelNotPrepared' => 'Туннель не подготовлен',
-			'connectFailure.tunnelLost' => 'VPN-туннель отключили. Подключитесь снова',
-			'connectFailure.other' => 'Не удалось начать подключение',
+			'connectFailure.tunnelLost' => 'VPN отключён системой',
+			'connectFailure.other' => 'VPN не запустился',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.',
 			'connectFailure.switchUnconfirmed' => 'Не удалось подтвердить смену сервера',
-			'connectFailure.portInUse' => ({required Object port}) => 'Порт ${port} занят другим приложением',
+			'connectFailure.portInUse' => ({required Object port}) => 'Порт ${port} занят',
 			'connectFailure.killSwitchBlocksProxy' => 'Прокси не работает вместе с Kill switch. Отключите его, чтобы использовать режим прокси',
 			'connectFailure.systemProxyRefused' => 'Windows не разрешила системный прокси. Выберите «Прокси»',
+			'connectFailure.serverNotSupported' => 'Сервер не поддерживается',
+			'connectFailure.serviceNotRunning' => 'Служба VPN не запущена',
+			'connectFailure.alwaysOnElsewhere' => 'Постоянная VPN: другое приложение',
+			'connectFailure.appAlreadyRunning' => '${_root.appName} уже запущен',
+			'connectFailure.notEnoughStorage' => 'Недостаточно места',
+			'connectFailure.invalidRule' => 'Ошибка в правиле',
 			'connectionInfo.title' => 'Сведения о подключении',
 			'connectionInfo.provider' => 'Провайдер',
 			'connectionInfo.serverName' => 'Имя сервера',
@@ -2822,7 +2878,13 @@ extension on TranslationsRu {
 			'home.status.collecting' => 'Сбор информации',
 			'home.status.switching' => 'Переключение',
 			'home.status.switchingTo' => ({required Object server}) => 'Переключение на ${server}',
+			'home.status.waitingForNetwork' => 'Ожидание сети',
 			'home.killSwitchHolds' => 'Kill switch блокирует интернет',
+			'home.action.changeServer' => 'Другой сервер',
+			'home.action.changePort' => 'Сменить порт',
+			'home.action.vpnMode' => 'Режим VPN',
+			'home.action.restart' => 'Перезапустить',
+			'home.action.connect' => 'Подключить',
 			'addConfig.title' => 'Добавление конфигурации',
 			'addConfig.titleShort' => 'Добавление',
 			'addConfig.submit' => 'Добавить',
@@ -2874,6 +2936,9 @@ extension on TranslationsRu {
 			'addConfig.exit.title' => 'Прервать добавление?',
 			'addConfig.exit.body' => 'Данные не сохранятся.',
 			'addConfig.exit.verb' => 'Прервать',
+			'addConfig.appLinks' => ({required Object app}) => 'Ссылки ${app} не поддерживаются',
+			'addConfig.oneLinkOnly' => 'Допустима одна ссылка',
+			'addConfig.noLinkOrConfig' => 'Ссылка или конфиг не найдены',
 			'editConfig.title' => 'Изменить конфиг',
 			'editConfig.severalServers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Найдено серверов: ${n}, оставьте один', one: 'Найдено серверов: ${n}, оставьте один', few: 'Найдено серверов: ${n}, оставьте один', many: 'Найдено серверов: ${n}, оставьте один', other: 'Найдено серверов: ${n}, оставьте один', ), 
 			'editConfig.duplicate' => 'Уже в «${_root.serverSelection.myOwnServers}»',
@@ -2916,6 +2981,17 @@ extension on TranslationsRu {
 			'subscription.resetsOn' => ({required Object date}) => 'лимит обновится: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Обновлено ${date}',
 			'subscription.geoFilesNotDownloaded' => 'Ещё не загружены',
+			'subscription.noServers.unreachable' => 'Адрес недоступен',
+			'subscription.noServers.hostTimedOut' => ({required Object host}) => '${host}, время ожидания истекло',
+			'subscription.noServers.deviceLimit' => 'Лимит устройств исчерпан',
+			'subscription.noServers.expired' => 'Подписка истекла',
+			'subscription.noServers.trafficUsed' => 'Трафик исчерпан',
+			'subscription.noServers.resets' => ({required Object date}) => 'Сброс ${date}',
+			'subscription.noServers.unsupportedFormat' => 'Формат серверов не поддерживается',
+			'subscription.noServers.killSwitch' => 'Загрузка заблокирована Kill switch',
+			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Попытка ${time}, следующая ${next}',
+			'subscription.triedAt' => ({required Object time}) => 'Попытка ${time}',
+			'subscription.pasteLink' => 'Вставить ссылку',
 			'serverSelection.favourites' => 'Избранное',
 			'serverSelection.noResults' => 'Серверы не найдены',
 			'serverSelection.serverMenu.addFavourite' => 'Добавить в избранное',
@@ -2942,6 +3018,7 @@ extension on TranslationsRu {
 			'serverSelection.summary.limitReached' => 'Лимит (исчерпан)',
 			'serverSelection.summary.checkPing' => 'Замерить пинг',
 			'serverSelection.account' => 'Аккаунт',
+			'serverSelection.renew' => 'Продлить',
 			'serverSelection.support' => 'Поддержка',
 			'serverSelection.details' => 'Подробнее',
 			'serverSelection.share' => 'Поделиться',
@@ -2965,8 +3042,8 @@ extension on TranslationsRu {
 			'url.schemeUnsupported' => 'Поддерживаются только адреса http и https',
 			'geo.sourceMissing' => 'Этой базы geo больше нет',
 			'geo.prepFailed' => 'Не удалось подготовить базы geo. Проверьте настройки',
-			'geo.sitesBypassVpn' => 'Часть сайтов пока идёт мимо VPN',
-			'geo.sitesBypassProxy' => 'Часть сайтов пока идёт мимо прокси',
+			'geo.sitesBypassVpn' => 'Часть трафика идёт без VPN',
+			'geo.sitesBypassProxy' => 'Часть трафика идёт без прокси',
 			'geo.refresh.tooLarge' => 'База geo слишком большая для загрузки',
 			'geo.refresh.unreachable' => 'Не удалось загрузить базу geo',
 			'geo.refresh.unparseable' => 'Загруженный файл не является корректной базой geo',
@@ -3173,6 +3250,8 @@ extension on TranslationsRu {
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Добавить ${count}',
 			'settings.routing.wizard.browse' => 'Обзор…',
 			'settings.routing.wizard.ruleType' => 'Тип правила',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.movesHere.bypass' => 'Перенесётся из «В обход VPN»',
 			'settings.routing.wizard.movesHere.through' => 'Перенесётся из «Через VPN»',
 			'settings.routing.wizard.movesHere.block' => 'Перенесётся из «Блокировка»',
@@ -3201,8 +3280,6 @@ extension on TranslationsRu {
 			'settings.autostart.title' => 'Запускать автоматически',
 			'settings.autostart.description' => 'Запускается вместе с устройством',
 			'settings.autostart.vpnAccess.title' => 'Доступ к VPN',
-			_ => null,
-		} ?? switch (path) {
 			'settings.autostart.vpnAccess.allowed' => 'Разрешён',
 			'settings.autostart.vpnAccess.notAllowed' => 'Не разрешён',
 			'settings.autostart.batteryUsage.title' => 'Использование батареи',
@@ -3357,6 +3434,7 @@ extension on TranslationsRu {
 			'tray.proxy' => ({required Object address}) => 'Прокси ${address}',
 			'tray.systemProxy' => ({required Object address}) => 'Системный прокси ${address}',
 			'tray.signInNeedsAdministrator' => 'VPN не подключён. Нужны права администратора',
+			'tray.signInKillSwitch' => 'Kill switch блокирует интернет',
 			'notification.title' => _root.appName,
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',
