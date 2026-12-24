@@ -68,13 +68,13 @@ function Measure-Filters {
 # Every packet of the PC, while client.cs keeps asking the internet for something. What was open already is written down.
 function Start-Capture([string]$Name) {
   $script:adapters = ((Get-NetAdapter | Where-Object Status -EQ Up).MacAddress -replace '-') -join ','
-  pktmon start --capture --comp nics --pkt-size 160 --file-name "$records\$Name.etl" | Out-Null
+  pktmon start --capture --comp nics --pkt-size 512 --file-name "$records\$Name.etl" | Out-Null
   Get-NetTCPConnection | ForEach-Object { "$($_.LocalPort) $($_.RemoteAddress) $($_.RemotePort)" } | Set-Content "$records\$Name-open-before.txt"
-  Remove-Item "$records\stop" -ErrorAction Ignore
+  Remove-Item "$records\stop" -ErrorAction Ignore; Clear-DnsClientCache
   Start-Process "$built\client.exe" "`"$records\$Name.log`" `"$records\stop`""
 }
 function Stop-Capture([string]$Name) { New-Item "$records\stop"; pktmon stop; pktmon etl2pcap "$records\$Name.etl" --out "$records\$Name.pcapng" }
-# What left the PC past the VPN between two moments. $LASTEXITCODE is 1 when anything did.
+# What left the PC past the VPN between two moments, but for what seed.dart's rule sends directly. $LASTEXITCODE is 1 when anything did.
 function Read-Leaks([string]$Name, [datetime]$From, [datetime]$To) {
-  python "$PSScriptRoot\..\..\tool\qa\kill_switch\leaks.py" "$records\$Name.pcapng" $adapters 127.0.0.1 ('{0:HH:mm:ss.fff}-{1:HH:mm:ss.fff}' -f $From, $To) --open-before "$records\$Name-open-before.txt" | Out-String
+  python "$PSScriptRoot\..\..\tool\qa\kill_switch\leaks.py" "$records\$Name.pcapng" $adapters 127.0.0.1 ('{0:HH:mm:ss.fff}-{1:HH:mm:ss.fff}' -f $From, $To) --open-before "$records\$Name-open-before.txt" --direct actions.githubusercontent.com | Out-String
 }

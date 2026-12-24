@@ -46,7 +46,7 @@ def question(name):
 
 
 class Leaks(unittest.TestCase):
-    def verdict(self, *frames, before=(), listed="", servers="203.0.113.9"):
+    def verdict(self, *frames, before=(), listed="", servers="203.0.113.9", direct=""):
         """The exit code and the output, over a window that starts between before and frames."""
         packets = [(100.0, each, len(each)) for each in before] + [(200.0, each, len(each)) for each in frames]
         listing = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
@@ -54,7 +54,7 @@ class Leaks(unittest.TestCase):
         with listing:
             listing.write(listed)
         output = io.StringIO()
-        command = ["leaks.py", "a.pcapng", OWN_MAC, servers, "00:02-99", "--open-before", listing.name]
+        command = ["leaks.py", "a.pcapng", OWN_MAC, servers, "00:02-99", "--open-before", listing.name, "--direct", direct]
         with (
             mock.patch.object(sys, "argv", command),
             mock.patch.object(leaks.pcap, "read_packets", lambda path: packets),
@@ -96,6 +96,21 @@ class Leaks(unittest.TestCase):
     def test_only_a_local_name_may_be_asked_of_the_local_network(self):
         self.assert_no_leak(frame("224.0.0.251", 17, 5353, data=question("printer.local")))
         self.assert_leak(frame("224.0.0.252", 17, 5355, data=question("a-site.glitch.test")))
+
+    def test_a_domain_a_rule_sends_directly_is_none_and_nothing_else_there_is(self):
+        name = "jobs.example.net"
+        lookup = frame("168.63.129.16", 17, 53, data=question(name))
+        # A CNAME first, as such names have.
+        records = b"\xc0\x0c" + struct.pack(">HHIH", 5, 1, 60, 2) + b"\xc0\x0c"
+        records += b"\xc0\x0c" + struct.pack(">HHIH", 1, 1, 60, 4) + ipaddress.ip_address("198.51.100.7").packed
+        header = struct.pack(">HHHHHH", 1, 0x8180, 1, 2, 0, 0)
+        answer = frame(OWN, 17, 50000, source="168.63.129.16", source_port=53, mac="123456789abc",
+                       data=header + question(name)[12:] + records)
+        self.assert_no_leak(lookup, answer, frame("198.51.100.7", 6, 443), direct="example.net")
+        self.assert_leak(lookup, answer, frame("198.51.100.7", 6, 443))
+        self.assert_leak(lookup, answer, frame("198.51.100.7", 6, 80), direct="example.net")
+        self.assert_leak(frame("198.51.100.7", 6, 443), direct="example.net")
+        self.assert_leak(frame("168.63.129.16", 17, 53, data=question("notexample.net")), direct="example.net")
 
     def test_an_empty_reset_of_a_connection_made_before_is_listed_apart(self):
         reset = frame("1.1.1.1", 6, 443, flags=RESET)

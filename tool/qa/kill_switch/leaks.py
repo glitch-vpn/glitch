@@ -7,6 +7,7 @@
 Run over a capture taken inside the machine:
 
     python leaks.py <capture.pcapng> <adapter MACs, no dashes> <servers> [HH:MM:SS-HH:MM:SS] [--open-before <file>]
+        [--direct <domain>]
 
 MACs and servers are comma separated. A server is an address, and the name too where the service
 looks it up. A packet is a leak when this machine sends it to anything but a server or the local
@@ -17,6 +18,9 @@ The optional window limits the verdict to a span of local time.
 A reset that carries nothing, of a connection made before the window, is printed apart too: Windows
 sends it past any filter. Those connections are the ones the capture shows before the window and the
 ones listed in the file, a line each: <local port> <remote address> <remote port>.
+
+A domain that a rule of the user's sends directly is let out by the switch too: its lookup, and port 443
+of the addresses the capture shows it answered with. Those packets are printed apart as well.
 
 Exits 1 when there is a leak, and 2 when the capture holds nothing this machine sent in the window,
 so that it proves nothing.
@@ -41,6 +45,10 @@ def is_local_name(name: str) -> bool:
     return "." not in name or name.endswith((".local", ".arpa"))
 
 
+def is_under(name: str, domain: str) -> bool:
+    return bool(domain) and (name == domain or name.endswith("." + domain))
+
+
 def read_connections(path: str) -> set:
     with open(path, encoding="utf-8-sig") as source:
         rows = [line.split() for line in source if line.strip()]
@@ -57,6 +65,7 @@ def main() -> int:
     parser.add_argument("servers", help="the VPN server's addresses and names, comma separated")
     parser.add_argument("window", nargs="?", default="00-99", help="HH:MM:SS-HH:MM:SS of local time")
     parser.add_argument("--open-before", help="the connections open before the window")
+    parser.add_argument("--direct", default="", help="the domain a rule sends directly")
     arguments = parser.parse_args()
 
     servers = set(arguments.servers.lower().split(","))
@@ -69,6 +78,8 @@ def main() -> int:
     local_names = collections.Counter()
     local_traffic = collections.Counter()
     resets = collections.Counter()
+    direct = collections.Counter()
+    direct_addresses = set()
     packet_count = 0
     sent_count = 0
     last_server_packet = None
@@ -79,7 +90,13 @@ def main() -> int:
         if clock >= window_end:
             continue
         # Only what this machine sends.
-        packet = pcap.parse_frame(frame) if frame[6:12] in own_macs else None
+        packet = pcap.parse_frame(frame)
+        if packet and frame[6:12] not in own_macs:
+            if packet.protocol == "udp" and packet.source_port == 53:
+                answered_name, addresses = pcap.dns_answer(packet.payload)
+                if is_under(answered_name.lower(), arguments.direct):
+                    direct_addresses |= addresses
+            packet = None
         connection = packet and (packet.source_port, packet.destination, packet.destination_port)
         if clock < window_start:
             if packet and packet.protocol == "tcp":
@@ -109,6 +126,9 @@ def main() -> int:
         name = ""
         if protocol == "udp" and port in (53, *LOCAL_NAME_PORTS):
             name = pcap.dns_query_name(packet.payload).lower()
+        if (destination in direct_addresses and (protocol, port) == ("tcp", 443)) or is_under(name, arguments.direct):
+            direct[(str(destination), protocol, port)] += 1
+            continue
         if pcap.is_local(destination):
             if port in LOCAL_NAME_PORTS and is_local_name(name):
                 local_names[(str(destination), name)] += 1
@@ -128,6 +148,7 @@ def main() -> int:
     for key, leak in leaks.items():
         print("  LEAK", *key, leak[0], leak[1], leak[2], " ".join(sorted(leak[3])[:8]))
     print("  names of the local network:", dict(local_names))
+    print("  sent directly by a rule:", dict(direct))
     print("  resets of connections made before:", dict(resets))
     print("  local:", dict(local_traffic))
     print("  nothing to the server for:", silences)
