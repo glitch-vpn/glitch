@@ -10,6 +10,7 @@
 import 'dart:convert';
 import 'dart:io' show InternetAddress, InternetAddressType;
 
+import 'document_server.dart';
 import 'link_parser.dart'
     show
         LinkFailed,
@@ -384,6 +385,12 @@ Map<String, String>? proxyLinkParameters(
   ServerProtocol protocol,
   String rawLink,
 ) {
+  if (documentProtection(protocol, rawLink) case final protection?) {
+    return (
+      security: protection.security,
+      isUnencrypted: protection.isUnencrypted,
+    );
+  }
   final parameters = proxyLinkParameters(protocol, rawLink);
   final security = switch (_linkOption(parameters?['security'])) {
     'reality'
@@ -417,6 +424,9 @@ String _linkOption(String? value) => trimLikeGo(value ?? '').toLowerCase();
 /// certificate or names the one to verify is still checked, and REALITY
 /// authenticates the server by its key.
 bool skipsCertificateCheck(ServerProtocol protocol, String rawLink) {
+  if (documentProtection(protocol, rawLink) case final protection?) {
+    return protection.skipsCheck;
+  }
   switch (protocol) {
     case ServerProtocol.hysteria || ServerProtocol.hysteria2:
       final query = firstQueryValues(rawLinkQuery(rawLink));

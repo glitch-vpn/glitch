@@ -53,6 +53,11 @@ components and the containers, and this file does not repeat them.
 - K11 and K33 put the ping at the end of the name line so K8 can use the full text block on the second
   line. In a combined line the name or provider yields to K8.
 
+A document in Share uses the Glitch import link for the QR code. Copy and system Share give
+one Clash proxy or one Xray outbound with the current name. A chain travels as a single Glitch
+import link so a recipient cannot accidentally use its first server without its dependencies.
+When the code is too large, the text is still available up to the receiving app's limit.
+
 ### Where code lives
 
 - A feature folder holds `application/` (Riverpod notifiers and their state) and `presentation/`

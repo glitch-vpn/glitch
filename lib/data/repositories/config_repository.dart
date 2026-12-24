@@ -11,6 +11,7 @@ import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/sql_chunks.dart';
 import '../db/tables.dart';
+import '../sources/clash_document.dart' show clashRefreshLink;
 import '../sources/config_blob.dart';
 import '../sources/link_label.dart';
 import '../sources/link_parser.dart';
@@ -647,10 +648,11 @@ class ConfigRepository {
   /// The rows of a provider's group a refresh renamed, as old link to new link.
   /// A row whose link the response dropped pairs with a new link only when
   /// both read the same without their names (`linkWithoutName`) or, of those
-  /// left, are one WireGuard server ([wireguardLinkIdentity]), and exactly one
-  /// dropped row and one new link are: with two on either side, which row became
-  /// which link is a guess, and a wrong guess would point the user's selection
-  /// and rules at another server.
+  /// left, are one WireGuard server ([wireguardLinkIdentity]) or one server
+  /// with other options ([clashRefreshLink]), and exactly one dropped row and
+  /// one new link are: with two on either side, which row became which link is
+  /// a guess, and a wrong guess would point the user's selection and rules at
+  /// another server.
   Map<String, String> _renamedLinks(
     List<SavedServer> existing,
     Map<String, ParsedServer> incoming,
@@ -659,7 +661,11 @@ class ConfigRepository {
     final dropped = existingLinks.difference(incoming.keys.toSet());
     final added = incoming.keys.toSet().difference(existingLinks);
     final renamed = <String, String>{};
-    for (final identity in [linkWithoutName, wireguardLinkIdentity]) {
+    for (final identity in [
+      linkWithoutName,
+      wireguardLinkIdentity,
+      (String link) => linkWithoutName(clashRefreshLink(link)),
+    ]) {
       final addedByIdentity = added.groupListsBy(identity);
       for (final MapEntry(:key, value: links)
           in dropped.groupListsBy(identity).entries) {

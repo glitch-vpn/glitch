@@ -130,7 +130,8 @@ A provider is a source of servers, and every server came from one:
 
    AmneziaVPN's `vpn://` holds a Qt-compressed JSON export. Each WireGuard or AmneziaWG
    container with a client `last_config.config` becomes an `awg://` link, with the default
-   container first. Other containers, admin exports without client configs and service
+   container first. A full-access key with a host, username and password is refused as such,
+   even with a client config. Other containers and service
    activation keys use the existing unsupported-format counts and messages. Service keys
    are classified locally. 3x-ui's `vpn://` and INCY's `amneziawg://` wrap a plain
    config. A fragment supplies the name when present, followed by the AmneziaVPN description
@@ -808,6 +809,14 @@ a second peer without routes refuses the entry. The rest that the INI cannot car
 on a UDP tunnel, and is left out. A false AmneziaWG 3 switch is left out too: the core picks the 3.x device by the key's presence.
 `direct`, `dns` and `reject` do not count as servers.
 
+The stored reader checks both `mihomo://` and `xray://` against the core's vectors. The first
+outbound supplies the row and its protection marks. Log masks cover every hop, including
+transport hosts and paths. A document that no engine carries leaves the rest of its provider's
+servers usable; one picked by itself goes to the core, as a link does.
+
+Schema 53 clears subscription validators once so a full answer can restore options the
+stored share links omitted.
+
 A rule matcher is held to what the core refuses and no more (`isWellFormedMatcher`,
 `lib/data/sources/rule_values.dart`; the list is in `docs/map/vpn.md`, *What the core refuses in a
 matcher*): a user's rule is refused as it is entered and a provider's profile carrying one has that entry
@@ -900,7 +909,7 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   (`TableColumnWidths` of `StoredTable.servers`). Null and a column with no entry are
   the default; an entry that is no column or no positive number is dropped on read. The server column has none.
 - Schema 36 adds `servers.favourite`, the user's mark on a server (`ConfigRepository.toggleServerFavourite`, one `UPDATE` that flips the stored value; the UI reads it through the Favourites group of `serverGroupsProvider`). It lives on the row,
-  so it follows the identity a refresh keeps (`rawLink`, or a rename of it): a refresh that keeps the server keeps the
+  so it follows the identity a refresh keeps (including a link paired with its document): a refresh that keeps the server keeps the
   mark, and one that deletes the row takes it along. Favourites form the group server selection lists after Auto,
   in the store's order (pinned groups, then `sort_index`, then id; servers by `sort_index`), not the phone's last-used
   order.
@@ -1251,6 +1260,7 @@ Areas: `docs/map/areas/data.yaml`.
   name the user gave; a VMess JSON payload is rewritten as text in `vmess_link.dart`, so every other byte survives), `config_blob.dart` (`parseConfigBlob`,
   which sends a pasted blob to the Clash or the link reader), `subscription_body.dart`
   (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`), `clash_yaml.dart`, `mihomo_document.dart`,
+  `stored_document.dart`, `document_server.dart`,
   `subscription_metadata.dart`, `wireguard_config.dart`,
   `routing_profile.dart`, `routing_delivery.dart`, `routing_link_import.dart`, `rule_values.dart`, `rule_text.dart`,
   `import_link.dart` (`readImportedLink`, `pastedLinkFrom`), `incoming_link.dart`, `payload_limit.dart`, `deep_link_schemes.dart`,

@@ -7,13 +7,14 @@ import 'dart:convert';
 import 'clash_yaml.dart';
 import 'link_parser.dart';
 
-const maximumMihomoHops = 16;
+const maximumDocumentHops = 16;
 
 final _folded = RegExp('[A-Z_\u017f\u212a]');
-String mihomoKey(String key) => key.replaceAllMapped(
+String mihomoKey(String key) => documentKey(key, mihomo: true);
+String documentKey(String key, {required bool mihomo}) => key.replaceAllMapped(
   _folded,
   (match) => switch (match[0]) {
-    '_' => '-',
+    '_' => mihomo ? '-' : '_',
     '\u017f' => 's',
     '\u212a' => 'k',
     _ => match[0]!.toLowerCase(),
@@ -34,7 +35,14 @@ String mihomoName(Object? value) => switch (value) {
 
 /// Validate before removing names or resolving references. A shared YAML
 /// node costs its full size at each occurrence.
-void checkMihomoEntry(ClashMap entry) {
+void checkMihomoEntry(ClashMap entry) =>
+    _checkEntry(entry, mihomo: true, allowReference: true);
+
+void _checkEntry(
+  ClashMap entry, {
+  required bool mihomo,
+  bool allowReference = false,
+}) {
   var remaining = maximumLinkLength;
   void visit(Object? value, int depth) {
     if (--remaining < 0) throw const FormatException('too long');
@@ -44,12 +52,12 @@ void checkMihomoEntry(ClashMap entry) {
     if (value is ClashMap) {
       final keys = <String>{};
       for (final item in value.entries) {
-        final key = mihomoKey(item.key);
+        final key = documentKey(item.key, mihomo: mihomo);
         if (!keys.add(key) ||
             _control.hasMatch(key) ||
             _unpaired.hasMatch(key) ||
             key == 'dialerproxy' ||
-            (depth > 2 && key == 'dialer-proxy')) {
+            ((!allowReference || depth > 2) && key == 'dialer-proxy')) {
           throw const FormatException();
         }
         remaining -= key.length;
@@ -76,9 +84,58 @@ void checkMihomoEntry(ClashMap entry) {
   visit(entry, 2);
 }
 
+/// libglitchcore/docs/stored-outbound-links.md. Never include an outbound
+/// or the resulting link in diagnostics.
+String mihomoLink(List<ClashMap> chain, String name) =>
+    outboundLink(chain, name, mihomo: true);
+
+String outboundLink(List<ClashMap> chain, String name, {required bool mihomo}) {
+  for (final hop in chain) {
+    _checkEntry(hop, mihomo: mihomo);
+  }
+  return documentLink(
+    [for (final hop in chain) outboundJson(hop, mihomo: mihomo)],
+    name,
+    mihomo: mihomo,
+  );
+}
+
 /// One outbound of a chain in the form's canonical JSON, without its name.
-/// [entry] has passed [checkMihomoEntry] and names no other outbound.
-String mihomoOutbound(ClashMap entry) {
+/// [entry] has passed the check of its dialect and names no other outbound.
+String outboundJson(ClashMap entry, {required bool mihomo}) => documentJson(
+  {...entry}..removeWhere(
+    (key, _) => documentKey(key, mihomo: mihomo) == (mihomo ? 'name' : 'tag'),
+  ),
+  mihomo: mihomo,
+);
+
+/// The link of a chain whose outbounds [outboundJson] wrote.
+String documentLink(
+  List<String> outbounds,
+  String name, {
+  required bool mihomo,
+}) {
+  if (outbounds.isEmpty ||
+      outbounds.length > maximumDocumentHops ||
+      _unpaired.hasMatch(name)) {
+    throw const FormatException();
+  }
+  // Base64 only grows the text, so a chain past the limit is not encoded.
+  if (outbounds.fold(0, (length, outbound) => length + outbound.length) >
+      maximumLinkLength) {
+    throw const FormatException('too long');
+  }
+  final payload = base64Url
+      .encode(utf8.encode('[${outbounds.join(',')}]'))
+      .replaceAll('=', '');
+  final fragment = Uri.encodeComponent(cleanMihomoName(name));
+  final link =
+      '${mihomo ? 'mihomo' : 'xray'}://$payload${fragment.isEmpty ? '' : '#$fragment'}';
+  if (link.length > maximumLinkLength) throw const FormatException('too long');
+  return link;
+}
+
+String documentJson(Object? document, {required bool mihomo}) {
   final buffer = StringBuffer();
   void write(Object? value) {
     if (buffer.length > maximumLinkLength) {
@@ -113,47 +170,19 @@ String mihomoOutbound(ClashMap entry) {
         );
         buffer.write('"');
       case ClashDecimal():
-        buffer.write(value.json);
+        final decimal = value.json;
+        buffer.write(
+          !mihomo && decimal.endsWith('.0')
+              ? decimal.substring(0, decimal.length - 2)
+              : decimal,
+        );
       default:
         buffer.write(value);
     }
   }
 
-  write({...entry}..removeWhere((key, _) => mihomoKey(key) == 'name'));
+  write(document);
   return buffer.toString();
-}
-
-/// libglitchcore/docs/stored-outbound-links.md. Never include an outbound
-/// or the resulting link in diagnostics.
-String mihomoLink(List<ClashMap> chain, String name) {
-  for (final hop in chain) {
-    checkMihomoEntry(hop);
-    if (hop.keys.any((key) => mihomoKey(key) == 'dialer-proxy')) {
-      throw const FormatException();
-    }
-  }
-  return mihomoLinkOf([for (final hop in chain) mihomoOutbound(hop)], name);
-}
-
-/// The link of a chain whose outbounds [mihomoOutbound] wrote.
-String mihomoLinkOf(List<String> outbounds, String name) {
-  if (outbounds.isEmpty ||
-      outbounds.length > maximumMihomoHops ||
-      _unpaired.hasMatch(name)) {
-    throw const FormatException();
-  }
-  // Base64 only grows the text, so a chain past the limit is not encoded.
-  if (outbounds.fold(0, (length, outbound) => length + outbound.length) >
-      maximumLinkLength) {
-    throw const FormatException('too long');
-  }
-  final payload = base64Url
-      .encode(utf8.encode('[${outbounds.join(',')}]'))
-      .replaceAll('=', '');
-  final fragment = Uri.encodeComponent(cleanMihomoName(name));
-  final link = 'mihomo://$payload${fragment.isEmpty ? '' : '#$fragment'}';
-  if (link.length > maximumLinkLength) throw const FormatException('too long');
-  return link;
 }
 
 final _escape = RegExp(r'["\\\x00-\x1f\x7f-\x9f\u2028\u2029]');

@@ -58,6 +58,14 @@ VpnConnEvent _connection({
 );
 
 void main() {
+  test('stored documents disappear with the entire escaped name', () {
+    for (final scheme in ['MIHOMO', 'xray']) {
+      expect(
+        _message("before $scheme://W3t9XQ#O'Neil%20Berlin after"),
+        'before <link> after',
+      );
+    }
+  });
   test('a stored mieru profile masks every endpoint in shared logs', () {
     final names =
         ServerHostsAndPaths()..add(
