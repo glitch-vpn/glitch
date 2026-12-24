@@ -19,7 +19,7 @@ Status: approved 2026-12-24 #1068 #1067, but the ongoing notification without a 
 - Not enough height: the mascot gives way, from 217 down to 152 (SM100). Where that is not
   enough, the body rests scrolled to the state, with the mascot above it (SM102). The cause and its step are never the part below the fold.
 - «Error» stays the state's word, in danger-fg; the cause is fg, whatever the state. A screen reader hears the state and the cause as one, once.
-- The same piece with no state over it is the whole of what Home says where the reason is another's (K3, «A subscription with no servers»).
+- With no state over it the cause's headline and its button are what Home says where the reason is another's (K3, «A subscription with no servers»).
 
 ## When it comes and goes
 

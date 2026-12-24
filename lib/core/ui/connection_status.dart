@@ -138,7 +138,6 @@ class ConnectionStatus extends StatelessWidget {
             ),
             child: CauseNotice(
               cause,
-              mode: mode,
               state:
                   killSwitchHolds
                       ? Wrap(

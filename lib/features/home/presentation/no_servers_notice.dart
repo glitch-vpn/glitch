@@ -129,6 +129,7 @@ class NoServersNotice extends ConsumerStatefulWidget {
     super.key,
   });
 
+  static const phoneWidth = 300.0;
   static const wideWidth = 340.0;
 
   final int providerId;
@@ -251,7 +252,7 @@ class _NoServersNoticeState extends ConsumerState<NoServersNotice> {
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth:
-            (block ? CauseNotice.textWidth : NoServersNotice.wideWidth) *
+            (block ? NoServersNotice.phoneWidth : NoServersNotice.wideWidth) *
             metrics.scale,
       ),
       child: Column(
