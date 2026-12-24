@@ -34,6 +34,7 @@ import '../application/no_servers_step.dart';
 import '../application/send_to_tv_flow.dart';
 import 'add_config_typing.dart';
 import 'link_confirm.dart';
+import 'provider_words_card.dart';
 import 'qr_scan_view.dart';
 import 'send_to_tv_step.dart';
 import 'subscription_details_body.dart';
@@ -895,19 +896,11 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
         ),
         if (providerText != null || supportAddress != null)
           heldWhileTrying(
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.surface2,
-                borderRadius: BorderRadius.circular(metrics.roundCard),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(metrics.spacingSm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: metrics.spacing2xs,
-                  children: [
-                    if (providerText != null)
-                      NoticeText(
+            ProviderWordsCard(
+              words:
+                  providerText == null
+                      ? null
+                      : NoticeText(
                         providerText,
                         color: colors.fg,
                         onOpenLink:
@@ -918,16 +911,8 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
                               televisionBackLabel: t.addConfig.titleShort,
                             ),
                       ),
-                    if (supportAddress != null)
-                      Text(
-                        readableAddress(supportAddress),
-                        style: tokens.typography.codeS.copyWith(
-                          color: colors.strongMuted,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+              fill: colors.surface2,
+              supportAddress: supportAddress,
             ),
           ),
       ],

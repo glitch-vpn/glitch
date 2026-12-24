@@ -22,6 +22,7 @@ import 'package:glitch/core/ui/tv_running_text.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/device_network.dart';
+import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
@@ -42,6 +43,7 @@ import 'fake_vpn_service.dart';
 import 'fixtures.dart';
 import 'focused_menu_item.dart';
 import 'home_harness.dart';
+import 'no_servers_store.dart';
 import 'pump_screen.dart';
 import 'seed_servers.dart';
 import 'package:glitch/features/home/presentation/country_server_list.dart';
@@ -171,6 +173,7 @@ Map<int, SubscriptionWithProvider> homeSubscriptions({bool many = false}) => {
   3: subscriptionWithProvider(
     providerId: 3,
     providerName: 'SecureNet VPN',
+    noServers: const NoServers(NoServersReason.empty),
     expiresAt: DateTime(2026, 9, 14),
     lastSuccessAt: DateTime(2026, 7, 20, 9, 12),
   ),
@@ -196,6 +199,7 @@ Future<FakeVpnService> pumpHomeOver(
   List<ProviderWithServers>? groups,
   Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider>? subscriptions,
+  NoServersStore? noServersStore,
   ServerSelection? selection = const SelectedBalancer(ProviderGroupKey(2)),
   ThemeVariant variant = ThemeVariant.dark,
   AppLocale locale = AppLocale.en,
@@ -248,6 +252,7 @@ Future<FakeVpnService> pumpHomeOver(
         network: network,
         groupsStream: groupsStream,
         subscriptions: subscriptions ?? homeSubscriptions(),
+        noServersStore: noServersStore,
         noticesStream: noticesStream,
         preferences: preferences,
         geoFileWaits: geoFileWaits,
