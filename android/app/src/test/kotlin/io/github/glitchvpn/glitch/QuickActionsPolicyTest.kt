@@ -72,6 +72,16 @@ class QuickActionsPolicyTest {
     }
 
     @Test
+    fun aLiveTunnelCanBeStoppedWhenNoServerIsSaved() {
+        for (phase in liveConnection) {
+            assertEquals(Press.Disconnect, press(none, phase))
+            assertEquals(Press.Disconnect, requested(false, none, phase))
+            assertEquals("Disconnect", QuickActionsPolicy.shortcutLabel(none, phase))
+            assertFalse(QuickActionsPolicy.tile(none, phase, disguised = false).tint == TileTint.Unavailable)
+        }
+    }
+
+    @Test
     fun theTileIsLitOnlyWhenConnectedAndNamesTheServer() {
         assertEquals(
             TileFace(TileTint.Active, "Frankfurt", TileIcon.Filled),
