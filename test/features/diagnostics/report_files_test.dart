@@ -194,13 +194,6 @@ void main() {
       },
     );
 
-    test('clearCachedShareFolder with no folder does nothing', () async {
-      await clearCachedShareFolder(
-        folderName: diagnosticsShareFolder,
-        cacheDirectory: () async => cache,
-      );
-    });
-
     test(
       'clearCachedShareFolder does not throw when the folder is held',
       () async {

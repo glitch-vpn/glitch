@@ -693,7 +693,7 @@ void main() {
       addTearDown(db.close);
     });
 
-    test('kept columns keep their values', () async {
+    test('keeps every value and defaults what is new', () async {
       final settings = await db.select(db.appSettings).getSingle();
 
       expect(settings.themeMode, AppThemeMode.light);
@@ -702,11 +702,6 @@ void main() {
       expect(settings.shareHwid, isFalse);
       expect(settings.disableIpv6, isTrue);
       expect(settings.disableUdp, isTrue);
-    });
-
-    test('the new DNS columns arrive with their defaults', () async {
-      final settings = await db.select(db.appSettings).getSingle();
-
       expect(settings.fakeIp, isTrue);
     });
   });
@@ -743,7 +738,7 @@ void main() {
       addTearDown(db.close);
     });
 
-    test('kept columns keep their values', () async {
+    test('keeps every value and defaults what is new', () async {
       final row = await db.select(db.subscriptions).getSingle();
 
       expect(row.providerId, 1);
@@ -755,11 +750,6 @@ void main() {
       expect(row.trafficTotal, 100);
       expect(row.expiresAt!.isAtSameMomentAs(expires), isTrue);
       expect(row.hideTraffic, isTrue);
-    });
-
-    test('the new refill column arrives empty', () async {
-      final row = await db.select(db.subscriptions).getSingle();
-
       expect(row.refillAt, isNull);
     });
   });
@@ -781,7 +771,7 @@ void main() {
       addTearDown(db.close);
     });
 
-    test('kept columns keep their values', () async {
+    test('keeps every value and defaults what is new', () async {
       final settings = await db.select(db.appSettings).getSingle();
 
       expect(settings.interfaceScale, 1.25);
@@ -789,11 +779,6 @@ void main() {
       expect(settings.disableIpv6, isTrue);
       expect(settings.fakeIp, isFalse);
       expect(settings.standardDns, StandardDns.provider);
-    });
-
-    test('the desktop shell starts on the simple one', () async {
-      final settings = await db.select(db.appSettings).getSingle();
-
       expect(settings.desktopAdvanced, isFalse);
     });
   });
@@ -815,7 +800,7 @@ void main() {
       addTearDown(db.close);
     });
 
-    test('kept columns keep their values', () async {
+    test('keeps every value and defaults what is new', () async {
       final row =
           await (db.select(db.providers)
             ..where((provider) => provider.id.equals(7))).getSingle();
@@ -824,13 +809,6 @@ void main() {
       expect(row.pinned, isTrue);
       expect(row.sortIndex, 3);
       expect(row.deletable, isFalse);
-    });
-
-    test('the new last-used column arrives empty', () async {
-      final row =
-          await (db.select(db.providers)
-            ..where((provider) => provider.id.equals(7))).getSingle();
-
       expect(row.lastUsedAt, isNull);
     });
   });
@@ -862,7 +840,7 @@ void main() {
         addTearDown(db.close);
       });
 
-      test('kept columns keep their values', () async {
+      test('keeps every value and defaults what is new', () async {
         final provider = await db.select(db.providers).getSingle();
         final subscription = await db.select(db.subscriptions).getSingle();
         final settings = await db.select(db.appSettings).getSingle();
@@ -871,13 +849,6 @@ void main() {
         expect(subscription.url, 'https://panel.example.com/sub');
         expect(subscription.fallbackUrl, 'https://backup.example.com/sub');
         expect(settings.selectedBalancerProviderId, 4);
-      });
-
-      test('the new columns arrive empty', () async {
-        final provider = await db.select(db.providers).getSingle();
-        final subscription = await db.select(db.subscriptions).getSingle();
-        final settings = await db.select(db.appSettings).getSingle();
-
         expect(provider.fingerprint, isNull);
         expect(subscription.autoroutingUrl, isNull);
         expect(settings.connectedServerIds, isNull);

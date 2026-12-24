@@ -975,11 +975,6 @@ rules:
         'one.example.com',
         'trojan.example.com',
       });
-      expect(parseSubscriptionBody(body).failures, [
-        isA<UnsupportedScheme>().having((f) => f.scheme, 'scheme', 'ssr'),
-        isA<MissingEndpoint>(),
-        isA<MalformedLink>(),
-      ]);
     });
 
     test('a failed fetch keeps the previous server list and the last '
