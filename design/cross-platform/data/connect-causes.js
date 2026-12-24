@@ -14,6 +14,7 @@ const CONNECT_CAUSES = {
   installedCopy: { on: 'device', title: 'Glitch is already running', step: 'Open', ru: ['Glitch уже запущен', 'Открыть'], from: 'adapterHeld' },
   port: { on: 'device', title: 'Port 10808 in use', step: 'Change port', ru: ['Порт 10808 занят', 'Сменить порт'], from: 'ProxyPortInUse' },
   proxyBlocked: { on: 'device', title: 'Kill switch blocks the proxy', step: 'VPN mode', ru: ['Kill switch блокирует прокси', 'Режим VPN'], from: 'KillSwitchBlocksProxy; AlwaysOnRequiresTunnel, with lockdown on' },
+  alwaysOnProxy: { on: 'device', title: 'Always-on VPN blocks the proxy', step: 'VPN mode', ru: ['Постоянная VPN блокирует прокси', 'Режим VPN'], from: 'AlwaysOnRequiresTunnel, without lockdown' },
   proxyRefused: { on: 'device', title: 'Windows refused the system proxy', step: 'Proxy mode', ru: ['Windows отклонила системный прокси', 'Режим прокси'], from: 'SystemProxyRefused' },
   offline: { on: 'network', title: 'No internet', waits: 'Waiting for network', ru: ['Нет интернета', null, 'Ожидание сети'], from: 'the system reports no network' },
   server: { on: 'rest', title: 'Server not supported', step: 'Change server', listed: true, ru: ['Сервер не поддерживается', 'Другой сервер'], from: 'invalidConfig, invalidOptions, NoEngineCarriesGroup' },
