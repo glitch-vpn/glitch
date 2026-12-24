@@ -8,23 +8,70 @@ part of 'provider_geo_files.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// What the rules of [providerId] wait for, null when their files are there.
-/// Home says that files come and not how much of them, so a download under way
-/// reads the same from its first byte to its last.
+/// The notes of K4 standing on a screen. Connect raises no toast of its own for
+/// a provider's files while one of them says it.
+
+@ProviderFor(standingGeoFilesNotes)
+final standingGeoFilesNotesProvider = StandingGeoFilesNotesProvider._();
+
+/// The notes of K4 standing on a screen. Connect raises no toast of its own for
+/// a provider's files while one of them says it.
+
+final class StandingGeoFilesNotesProvider
+    extends $FunctionalProvider<Set<Object>, Set<Object>, Set<Object>>
+    with $Provider<Set<Object>> {
+  /// The notes of K4 standing on a screen. Connect raises no toast of its own for
+  /// a provider's files while one of them says it.
+  StandingGeoFilesNotesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'standingGeoFilesNotesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$standingGeoFilesNotesHash();
+
+  @$internal
+  @override
+  $ProviderElement<Set<Object>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Set<Object> create(Ref ref) {
+    return standingGeoFilesNotes(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<Object> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<Object>>(value),
+    );
+  }
+}
+
+String _$standingGeoFilesNotesHash() =>
+    r'305f4e48fb41076991861d31680513828d4c9549';
+
+/// What the rules of [providerId] wait for, null when their files are there or
+/// a connect on the choice would not take them.
 
 @ProviderFor(providerGeoFiles)
 final providerGeoFilesProvider = ProviderGeoFilesFamily._();
 
-/// What the rules of [providerId] wait for, null when their files are there.
-/// Home says that files come and not how much of them, so a download under way
-/// reads the same from its first byte to its last.
+/// What the rules of [providerId] wait for, null when their files are there or
+/// a connect on the choice would not take them.
 
 final class ProviderGeoFilesProvider
     extends $FunctionalProvider<GeoFileWait?, GeoFileWait?, GeoFileWait?>
     with $Provider<GeoFileWait?> {
-  /// What the rules of [providerId] wait for, null when their files are there.
-  /// Home says that files come and not how much of them, so a download under way
-  /// reads the same from its first byte to its last.
+  /// What the rules of [providerId] wait for, null when their files are there or
+  /// a connect on the choice would not take them.
   ProviderGeoFilesProvider._({
     required ProviderGeoFilesFamily super.from,
     required int super.argument,
@@ -76,11 +123,10 @@ final class ProviderGeoFilesProvider
   }
 }
 
-String _$providerGeoFilesHash() => r'0264aeeeb24b77fcbc32ef9722753448f0933328';
+String _$providerGeoFilesHash() => r'de06994d019641ad9b18411f715ebaff61060d7b';
 
-/// What the rules of [providerId] wait for, null when their files are there.
-/// Home says that files come and not how much of them, so a download under way
-/// reads the same from its first byte to its last.
+/// What the rules of [providerId] wait for, null when their files are there or
+/// a connect on the choice would not take them.
 
 final class ProviderGeoFilesFamily extends $Family
     with $FunctionalFamilyOverride<GeoFileWait?, int> {
@@ -93,9 +139,8 @@ final class ProviderGeoFilesFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// What the rules of [providerId] wait for, null when their files are there.
-  /// Home says that files come and not how much of them, so a download under way
-  /// reads the same from its first byte to its last.
+  /// What the rules of [providerId] wait for, null when their files are there or
+  /// a connect on the choice would not take them.
 
   ProviderGeoFilesProvider call(int providerId) =>
       ProviderGeoFilesProvider._(argument: providerId, from: this);
@@ -104,23 +149,20 @@ final class ProviderGeoFilesFamily extends $Family
   String toString() => r'providerGeoFilesProvider';
 }
 
-/// Whose geo files K4's line speaks of; null when the providers in use wait for
-/// none. Of several it is one whose files did not come, then one whose files are
-/// coming.
+/// Whose geo files K4's note speaks of; null when the provider in use waits for
+/// none, and under a pool of several providers, where no provider's rules apply.
 
 @ProviderFor(geoFilesInUse)
 final geoFilesInUseProvider = GeoFilesInUseProvider._();
 
-/// Whose geo files K4's line speaks of; null when the providers in use wait for
-/// none. Of several it is one whose files did not come, then one whose files are
-/// coming.
+/// Whose geo files K4's note speaks of; null when the provider in use waits for
+/// none, and under a pool of several providers, where no provider's rules apply.
 
 final class GeoFilesInUseProvider
     extends $FunctionalProvider<GeoFilesInUse?, GeoFilesInUse?, GeoFilesInUse?>
     with $Provider<GeoFilesInUse?> {
-  /// Whose geo files K4's line speaks of; null when the providers in use wait for
-  /// none. Of several it is one whose files did not come, then one whose files are
-  /// coming.
+  /// Whose geo files K4's note speaks of; null when the provider in use waits for
+  /// none, and under a pool of several providers, where no provider's rules apply.
   GeoFilesInUseProvider._()
     : super(
         from: null,
@@ -154,4 +196,4 @@ final class GeoFilesInUseProvider
   }
 }
 
-String _$geoFilesInUseHash() => r'ce938be2617cca2cd274e08d3bed2dbe0d8e8f48';
+String _$geoFilesInUseHash() => r'fbc05b4e02605c85bd5e2ba78baa264bb2d0461d';
