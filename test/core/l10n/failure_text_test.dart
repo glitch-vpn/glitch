@@ -4,11 +4,11 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/l10n/failure_text.dart';
+import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
-import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/sources/routing_profile.dart';
 import 'package:glitch/data/sources/rule_text.dart';
@@ -17,22 +17,23 @@ import 'package:glitch/data/vpn/record_redaction.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/i18n/translations.g.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 const _failures = <ConnectFailure>[
   NothingSelected(),
-  NoEngineCarriesGroup(
-    protocols: {ServerProtocol.vless, ServerProtocol.amneziaWg},
-    available: {VpnEngine.xray},
-  ),
+  NoEngineCarriesGroup(),
   VpnPermissionDenied(),
   AdministratorRightsNeeded(),
   ConsentClosedAtOnce(),
   TunnelSetupFailed(),
+  RuleUnbuildable(1),
+  ServiceNotRunning(),
+  ProxyPortInUse(10808),
+  KillSwitchBlocksProxy(),
+  SwitchFailed(),
   RouteTargetsNotInBuild(),
   CoreRefusedStart(),
   AnotherVpnActive(),
-  EngineStartFailed(VpnEngine.mihomo),
+  EngineStartFailed(),
   SystemProxyRefused(),
 ];
 
@@ -105,45 +106,33 @@ final _redactor = RecordRedactor(
   poolProxyNames: {},
 );
 
-EngineRefused _refusal(EngineRefusalKind kind, {VpnEngine? engine}) =>
-    EngineRefused(kind: kind, detail: _redactor.text('reason'), engine: engine);
+EngineRefused _refusal(EngineRefusalKind kind) =>
+    EngineRefused(kind: kind, detail: _redactor.text('reason'));
 
 void main() {
   test('a refused start reads by its kind', () async {
     final t = await AppLocale.en.build();
     final labels = t.connectFailure;
     final expected = {
-      EngineRefusalKind.invalidOptions: labels.invalidOptions,
-      EngineRefusalKind.invalidConfig: labels.invalidConfig,
+      EngineRefusalKind.invalidOptions: labels.serverNotSupported,
+      EngineRefusalKind.invalidConfig: labels.serverNotSupported,
       EngineRefusalKind.coreConflict: labels.coreConflict,
-      EngineRefusalKind.adapterHeld: labels.adapterHeld,
-      EngineRefusalKind.administratorRightsNeeded:
-          labels.administratorRightsNeeded,
-      EngineRefusalKind.tunnelNotPrepared: labels.tunnelNotPrepared,
+      EngineRefusalKind.adapterHeld: labels.appAlreadyRunning,
+      EngineRefusalKind.administratorRightsNeeded: t.hotspot.reason.needsAdmin,
+      EngineRefusalKind.tunnelNotPrepared: labels.other,
       EngineRefusalKind.tunnelLost: labels.tunnelLost,
-      EngineRefusalKind.anotherVpnActive: t.vpnConsent.taken,
+      EngineRefusalKind.anotherVpnActive: labels.coreConflict,
       EngineRefusalKind.other: labels.other,
       EngineRefusalKind.startFailed: labels.other,
     };
     expect(expected.keys, unorderedEquals(EngineRefusalKind.values));
     expect(
       const AdministratorRightsNeeded().localized(t),
-      labels.administratorRightsNeeded,
+      t.hotspot.reason.needsAdmin,
     );
     for (final MapEntry(:key, :value) in expected.entries) {
       expect(_refusal(key).localized(t), value, reason: key.name);
     }
-  });
-
-  test('a start the engine did not make names the engine', () async {
-    final t = await AppLocale.en.build();
-    expect(
-      _refusal(
-        EngineRefusalKind.startFailed,
-        engine: VpnEngine.mihomo,
-      ).localized(t),
-      t.connectFailure.engineStartFailed(engine: 'mihomo'),
-    );
   });
 
   test('every connect failure has a message in every locale', () async {
@@ -160,27 +149,6 @@ void main() {
     }
   });
 
-  test('no two connect failures read the same', () async {
-    for (final locale in AppLocale.values) {
-      final translations = await locale.build();
-      final messages = _failures.map((f) => f.localized(translations)).toSet();
-      expect(
-        messages,
-        hasLength(_failures.length),
-        reason: '${locale.languageCode} reuses a message across variants',
-      );
-    }
-  });
-
-  test('a rule to a single server says it is not supported', () async {
-    final t = await AppLocale.en.build();
-
-    expect(
-      const RouteTargetsNotInBuild().localized(t),
-      "Rules to a single server aren't supported",
-    );
-  });
-
   test('an unknown action is not worded as an unknown rule type', () async {
     final t = await AppLocale.en.build();
 
@@ -194,40 +162,18 @@ void main() {
     );
   });
 
-  test('the engine failure names the protocols it could not carry', () async {
-    for (final locale in AppLocale.values) {
-      final translations = await locale.build();
-      final message = const NoEngineCarriesGroup(
-        protocols: {ServerProtocol.vless, ServerProtocol.amneziaWg},
-        available: {VpnEngine.xray},
-      ).localized(translations);
-
-      expect(
-        message,
-        contains(ServerProtocol.vless.label),
-        reason: '${locale.languageCode} drops the protocols',
-      );
-      expect(message, contains(ServerProtocol.amneziaWg.label));
-      expect(message, isNot(contains('ServerProtocol')));
-      expect(message, isNot(contains('amneziaWg')));
+  test('one cause reads the same whichever failure brought it', () async {
+    final t = await AppLocale.en.build();
+    final words = <FailedConnectCause, Set<String>>{};
+    for (final failure in _failures) {
+      if (failure.cause case final cause?) {
+        words.putIfAbsent(cause, () => {}).add(failure.localized(t));
+      }
     }
-  });
-
-  test('the engine failure names the engines this build does have', () async {
-    for (final locale in AppLocale.values) {
-      final translations = await locale.build();
-      final message = const NoEngineCarriesGroup(
-        protocols: {ServerProtocol.hysteria2},
-        available: {VpnEngine.xray},
-      ).localized(translations);
-
-      expect(
-        message,
-        contains(VpnEngine.xray.name),
-        reason: '${locale.languageCode} hides which engines are present',
-      );
-      expect(message, isNot(contains(VpnEngine.mihomo.name)));
+    for (final MapEntry(key: cause, value: said) in words.entries) {
+      expect(said, hasLength(1), reason: cause.name);
     }
+    expect({for (final said in words.values) ...said}, hasLength(words.length));
   });
 
   test('a refused delete names what it refused, in every locale', () async {

@@ -7,8 +7,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/connect_cause.dart';
 import '../core/layout/shell_mode.dart';
-import '../core/result.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/failure_reporter.dart';
 import '../core/ui/glitch_toast.dart';
@@ -17,7 +17,6 @@ import '../data/data_providers.dart';
 import '../data/db/tables.dart';
 import '../data/live_session.dart';
 import '../data/vpn/autostart_permissions.dart';
-import '../data/vpn/service_resume.dart';
 import '../data/vpn/session_geo.dart' show GeoWarning;
 import '../data/vpn/system_proxy_session.dart';
 import '../data/vpn/vpn_service.dart'
@@ -103,9 +102,14 @@ class HomeShell extends ConsumerWidget {
       controller.select(ShellDestination.settings);
     }
 
-    ref.listen(vpnInitializationProvider, (_, next) {
-      final result = next.value;
-      if (result != null) connectFailureReporter(context)(result);
+    // Home says why a connect failed. Anywhere else a toast does.
+    ref.listen(standingConnectFailureProvider, (_, standing) {
+      if (standing == null ||
+          ref.read(shellControllerProvider).destination ==
+              ShellDestination.home) {
+        return;
+      }
+      toastStandingFailure(context, standing);
     });
 
     // A tile or shortcut press that needs Android's consent opened the app to
@@ -155,11 +159,6 @@ class HomeShell extends ConsumerWidget {
         SystemProxyRefused() => systemProxyRefusedReason,
       };
       debugPrint('Engine error: $kind');
-      connectFailureReporter(context)(Err(refusal));
-    });
-
-    ref.listen(serviceResumeFailureProvider, (_, failure) {
-      if (failure != null) connectFailureReporter(context)(Err(failure));
     });
 
     // What a session lacks of its geo rules is toasted from the shell, which

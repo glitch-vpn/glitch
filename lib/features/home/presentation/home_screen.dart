@@ -34,6 +34,7 @@ import '../application/subscription_status.dart';
 import 'add_config_panel.dart';
 import 'advanced_home.dart';
 import 'connect_press.dart';
+import 'home_cause.dart';
 import 'home_connect.dart';
 import 'home_status_line.dart';
 import 'phone_home_layout.dart';
@@ -202,6 +203,10 @@ class _ConnectSection extends ConsumerWidget {
           collecting: collecting,
           still: collecting && ref.watch(reduceMotionProvider),
           status: statusLine.status,
+          cause:
+              hasServers
+                  ? watchHomeCause(context, ref, serversOnPage: false)
+                  : null,
           modeWord: statusLine.modeWord,
           address: statusLine.address,
           onAddress: () => showProxyAccess(context),

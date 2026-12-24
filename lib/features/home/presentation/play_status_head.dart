@@ -5,6 +5,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/cause_notice.dart';
+import '../../../core/ui/glitch_button.dart';
+import 'home_cause.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../core/format/units.dart';
 import '../../../core/ui/proxy_access_panel.dart';
@@ -116,6 +119,8 @@ class PlayStatusHead extends ConsumerWidget {
     // Not said while a session runs, whose time and traffic have the room.
     final killSwitchHolds =
         watchHomeKillSwitchHolds(ref) && !phase.carriesSession;
+    final cause =
+        _hasServer ? watchHomeCause(context, ref, serversOnPage: true) : null;
     final hasTrafficRoom = ref.watch(statusModeProvider) == ConnectionMode.vpn;
     final words = ProxyStatusWords(
       status: statusLine.status,
@@ -133,6 +138,25 @@ class PlayStatusHead extends ConsumerWidget {
           horizontal: metrics.spacingMd,
           vertical: metrics.spacingSm,
         );
+
+    if (cause != null) {
+      return Material(
+        type: MaterialType.transparency,
+        child: Padding(
+          padding: blockPadding,
+          child: _withPlay(
+            metrics.spacingMd,
+            _CauseLines(
+              cause,
+              status: words,
+              server: name,
+              killSwitchHolds: watchHomeKillSwitchHolds(ref),
+              compact: !_desktop,
+            ),
+          ),
+        ),
+      );
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -296,5 +320,104 @@ class PlayStatusHead extends ConsumerWidget {
     if (button == null) return lines;
 
     return Row(spacing: gap, children: [button, Expanded(child: lines)]);
+  }
+}
+
+/// The block's lines while a cause is known: it stands in the server's name's
+/// line and the name after the state. The button is at the block's end, so the
+/// list does not move, and under the cause where the text is enlarged.
+class _CauseLines extends StatelessWidget {
+  const _CauseLines(
+    this.cause, {
+    required this.status,
+    required this.server,
+    required this.killSwitchHolds,
+    required this.compact,
+  });
+
+  final CauseWords cause;
+  final Widget status;
+  final String server;
+  final bool killSwitchHolds;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final button = switch (cause.action) {
+      final action? => CauseButton(
+        action,
+        size: compact ? GlitchButtonSize.compact : GlitchButtonSize.regular,
+      ),
+      null => null,
+    };
+    final under = isTextEnlarged(context, tokens.typography.bodyS);
+    final lines = CauseAnnouncement(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: metrics.spacing2xs,
+        children: [
+          ConstrainedBox(
+            constraints: ConnectionStatus.statusConstraints(
+              context,
+              withDuration: false,
+            ),
+            child:
+                killSwitchHolds
+                    ? Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: metrics.spacingMd,
+                      runSpacing: metrics.spacing2xs,
+                      children: [status, const KillSwitchStatusLine()],
+                    )
+                    : Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      spacing: metrics.spacingXs,
+                      children: [
+                        Flexible(child: status),
+                        if (!under)
+                          Expanded(
+                            child: Text(
+                              server,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tokens.typography.bodyS.copyWith(
+                                color: tokens.colors.strongMuted,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+          ),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: ConnectionStatus.locationHeight * metrics.scale,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: CauseTitle(cause.title),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (button == null) return lines;
+    if (under) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: metrics.spacingXs,
+        children: [lines, button],
+      );
+    }
+
+    return Row(
+      spacing: metrics.spacingSm,
+      children: [Expanded(child: lines), button],
+    );
   }
 }

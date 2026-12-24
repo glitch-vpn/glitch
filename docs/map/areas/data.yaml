@@ -275,10 +275,14 @@ areas:
       - lib/data/server_choice.dart
       - lib/data/live_session.dart
       - lib/data/live_session.g.dart
+      - lib/data/connect_cause.dart
+      - lib/data/connect_cause.g.dart
       - lib/data/exit_country_learning.dart
       - lib/data/exit_country_learning.g.dart
       - lib/data/data_providers.g.dart
       - test/data/connection_phase_test.dart
+      - test/data/connect_cause_test.dart
+      - test/support/fake_device_network.dart
       - test/data/switch_chrome_test.dart
       - test/data/exit_country_learning_test.dart
       - test/data/first_run_done_provider_test.dart

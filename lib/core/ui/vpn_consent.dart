@@ -5,6 +5,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/connect_cause.dart';
+import '../../data/vpn/vpn_service.dart';
 import '../../data/data_providers.dart';
 import '../../data/vpn/autostart_permissions.dart';
 import '../../data/vpn/system_consents.dart';
@@ -78,8 +80,9 @@ class VpnDisclosureScreen extends StatelessWidget {
 /// Asks for Android's VPN consent through the disclosure, and answers whether
 /// it was granted; false at once while the question already stands. Android's
 /// OK takes the tunnel from another app that has it, so its dialog is not
-/// raised once [stillWanted] is false. One it closes at once shows the
-/// always-on toast.
+/// raised once [stillWanted] is false. A connect it refused, or that Android
+/// closed at once, is Home's to tell; elsewhere the latter shows the always-on
+/// toast.
 Future<bool> askVpnConsent(
   BuildContext context,
   ProviderContainer container, {
@@ -93,6 +96,7 @@ Future<bool> askVpnConsent(
   if (asker != VpnConsentAsker.connect && await _isGranted(container)) {
     return true;
   }
+  final standing = container.read(standingConnectFailureProvider.notifier);
   switch (await container.read(systemConsentsProvider).requestVpnConsent()) {
     case VpnConsentAnswer.granted:
       // The provider keeps the answer it read before the dialog. It is read
@@ -101,9 +105,15 @@ Future<bool> askVpnConsent(
       await _isGranted(container);
       return true;
     case VpnConsentAnswer.refused:
+      if (asker == VpnConsentAsker.connect) {
+        standing.tell(const VpnPermissionDenied());
+      }
       return false;
     case VpnConsentAnswer.closedAtOnce:
-      if (context.mounted) showAlwaysOnElsewhere(context);
+      final toldByHome =
+          asker == VpnConsentAsker.connect &&
+          standing.tell(const ConsentClosedAtOnce());
+      if (!toldByHome && context.mounted) showAlwaysOnElsewhere(context);
       return false;
   }
 });

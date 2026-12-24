@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'home_cause.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/connection_status_text.dart';
 import '../../../core/l10n/subscription_text.dart';
@@ -181,9 +182,12 @@ class ConnectedDetails extends ConsumerWidget {
     final reconnecting = ref.watch(linkLostProvider);
     final shown = ref.watch(statusPhaseProvider);
     final statusLine = watchHomeStatusLine(ref, translations);
-    if (!phase.carriesSession) {
+    final cause = watchHomeCause(context, ref, serversOnPage: true);
+    if (!phase.carriesSession || cause != null) {
       return AdvancedDetails(
         phase: shown,
+        reconnecting: reconnecting,
+        cause: cause,
         killSwitchHolds: watchHomeKillSwitchHolds(ref),
         title: statusLine.status ?? statusLine.modeWord!,
       );

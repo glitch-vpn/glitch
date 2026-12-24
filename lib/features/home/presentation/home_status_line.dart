@@ -5,6 +5,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/proxy_session.dart';
+import '../../../data/connect_cause.dart';
 import '../../../data/live_session.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
@@ -20,6 +21,7 @@ ProxyStatusLine watchHomeStatusLine(WidgetRef ref, Translations translations) =>
       port: ref.watch(runningProxyProvider)?.port,
       collecting: ref.watch(homeCollectingProvider),
       reconnecting: ref.watch(linkLostProvider),
+      waitingForNetwork: ref.watch(connectCauseProvider) is NoNetwork,
     );
 
 /// Whether Home says that the kill switch holds traffic (K15), in whichever

@@ -5,6 +5,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/cause_notice.dart';
+import 'home_cause.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/tv_layout.dart';
@@ -77,6 +80,8 @@ class HomeHero extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final collecting = ref.watch(homeCollectingProvider);
     final metrics = context.tokens.metrics;
+    final cause =
+        dimmed ? null : watchHomeCause(context, ref, serversOnPage: true);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -104,7 +109,7 @@ class HomeHero extends ConsumerWidget {
           SizedBox(
             width: width ?? TvLayout.leadWidth * metrics.scale,
             child: GlitchTapReach(
-              child: _Status(connectFocused: connectFocused),
+              child: _Status(connectFocused: connectFocused, cause: cause),
             ),
           ),
       ],
@@ -118,7 +123,9 @@ class HomeHero extends ConsumerWidget {
 }
 
 class _Status extends ConsumerWidget {
-  const _Status({required this.connectFocused});
+  const _Status({required this.connectFocused, required this.cause});
+
+  final CauseWords? cause;
 
   /// The name under the mascot runs while the D-pad is on the mascot, as a
   /// row's name runs while the D-pad is on the row.
@@ -146,6 +153,22 @@ class _Status extends ConsumerWidget {
     );
 
     final statusLine = watchHomeStatusLine(ref, translations);
+    if (cause case final cause?) {
+      return CauseNotice(
+        cause,
+        mode: context.shellMode,
+        gap: metrics.spacing2xs,
+        state: ProxyStatusWords(
+          status: statusLine.status,
+          statusColor:
+              phase == ConnectionPhase.error ? colors.dangerFg : colors.mutedFg,
+          modeWord: statusLine.modeWord,
+          address: statusLine.address,
+          onAddress: () => showProxyAccess(context),
+          alignment: WrapAlignment.center,
+        ),
+      );
+    }
     final stats =
         phase.carriesSession ? ref.watch(reportedStatsProvider) : null;
     final units = translations.notification.units;

@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/ui/cause_notice.dart';
 import '../../../core/format/breakable_address.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -50,6 +51,7 @@ class AdvancedDetails extends StatelessWidget {
     this.reconnecting = false,
     this.session,
     this.killSwitchHolds = false,
+    this.cause,
     super.key,
   });
 
@@ -72,6 +74,9 @@ class AdvancedDetails extends StatelessWidget {
   final bool reconnecting;
   final SessionDetails? session;
   final bool killSwitchHolds;
+
+  /// Why there is no VPN, in the place of the values, which say nothing then.
+  final CauseWords? cause;
 
   @override
   Widget build(BuildContext context) {
@@ -141,20 +146,40 @@ class AdvancedDetails extends StatelessWidget {
       ],
     );
 
+    final statusLine =
+        killSwitchHolds
+            ? Wrap(
+              spacing: metrics.spacingMd,
+              runSpacing: metrics.spacing2xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [status, const KillSwitchStatusLine()],
+            )
+            : status;
+    if (cause case final cause?) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: metrics.spacingSm,
+        children: [
+          CauseAnnouncement(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: metrics.spacingLg,
+              children: [statusLine, CauseTitle(cause.title)],
+            ),
+          ),
+          if (cause.action case final action?) CauseButton(action),
+        ],
+      );
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: metrics.spacingLg,
       children: [
-        if (killSwitchHolds)
-          Wrap(
-            spacing: metrics.spacingMd,
-            runSpacing: metrics.spacing2xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [status, const KillSwitchStatusLine()],
-          )
-        else
-          status,
+        statusLine,
         LayoutBuilder(
           builder: (context, constraints) {
             final pairWidth =

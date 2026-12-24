@@ -1335,6 +1335,11 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   A screen that writes anything a connect reads takes a `RoutingWriteReporter` before its first write is awaited, hands it
   every result and says no more than that: the write can land after the screen has closed, and those that landed are told
   beside one that failed. Split tunneling on the television hands its writes over together, on leaving.
+- **Why there is no VPN** (K9, «The cause under the state») is `CauseWords`: a title, a quieter detail where there is one, and at most one
+  button. `watchHomeCause` makes it of `connectCauseProvider` (`docs/map/vpn.md`, *Why there is no VPN*), and leaves the button out where the
+  page or the platform cannot take the step. `CauseNotice` (`core/ui/cause_notice.dart`) draws it centred, under a state or, with no
+  state, as the whole of what Home says; List and the table place `CauseTitle` and `CauseButton` themselves. `CauseAnnouncement` has a
+  screen reader hear the state and the title as one node. The TV has no button there: its servers are on the page, and it has the VPN alone.
 - **K9** (`core/ui/connection_status.dart`) is the line under the mascot: the status word
   (`connectionInfo.state.*`, and `home.status.notConnected` for disconnected; `danger` on an error), and
   under it the live node's name. The app holds no place text, only a server's name and country code, so the
@@ -1716,10 +1721,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   decides (`permission_schedule.dart`): the first Connected, one more in a later process with Don't ask again as its way
   out, then never; none on the television, before Android 13, once the notifications are allowed, or after Don't ask
   again. Every answer counts the ask; Continue raises Android's prompt through `SystemConsents`.
-- A consent Android closes before drawing it — another app is always-on — is a warning toast with VPN
-  settings (OM14), shown by `showAlwaysOnElsewhere` when `requestVpnConsent` answers `closedAtOnce`
-  or `connect()` fails with `CONSENT_CLOSED_AT_ONCE`. Neither is a grant. A refusal
-  shows nothing. The television has no VPN settings page, so it shows nothing either. Another VPN
+- A consent Android closes before drawing it (another app is always-on) and one the person refuses are, after a connect, Home's to say
+  (*Why there is no VPN*). A row of Settings shows the first as a warning toast with VPN settings (OM14, `showAlwaysOnElsewhere`) and says
+  nothing of a refusal; the television, which has no VPN settings page, shows neither there. Another VPN
   taking the tunnel (OM15, TV166) is one warning toast with no action; while the app is in the
   background it waits for the next open, and a tunnel that starts before that open drops it. The
   note is stored before the disconnect. A revoke and the notification's Disconnect are the user's

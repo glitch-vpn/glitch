@@ -21,6 +21,7 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/tv_running_text.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/net/device_network.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
@@ -215,6 +216,7 @@ Future<FakeVpnService> pumpHomeOver(
   double scale = 1,
   AppPreferences? preferences,
   Override? geoFileWaits,
+  DeviceNetwork network = const UnknownDeviceNetwork(),
 }) async {
   final service = vpn ?? FakeVpnService();
   final shown = groups ?? homeGroups();
@@ -243,6 +245,7 @@ Future<FakeVpnService> pumpHomeOver(
         db: db ?? inMemoryStore(),
         vpn: service,
         groups: shown,
+        network: network,
         groupsStream: groupsStream,
         subscriptions: subscriptions ?? homeSubscriptions(),
         noticesStream: noticesStream,
