@@ -261,4 +261,4 @@ final class QuickConnectRequestsProvider
 }
 
 String _$quickConnectRequestsHash() =>
-    r'aa6d52a1256be0ade76e7dc427d0fc3d18b2a08a';
+    r'32bd208b8fdd2e8ef3629369073ee3c0f6557254';
