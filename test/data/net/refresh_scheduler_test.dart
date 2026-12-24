@@ -13,6 +13,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/device_network.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/refresh_scheduler.dart';
 import 'package:glitch/data/net/response_policy.dart';
@@ -1036,6 +1037,94 @@ void main() {
     });
   });
 
+  group('a link that is back', () {
+    late AppDatabase db;
+    late SubscriptionRepository subscriptions;
+
+    setUp(() {
+      db = AppDatabase.inMemory();
+      subscriptions = SubscriptionRepository(db);
+    });
+    tearDown(() => db.close());
+
+    RefreshScheduler schedulerOver(
+      FakeSubscriptionTransport transport, {
+      bool allowed = true,
+    }) {
+      final active = ActiveConnection(FakeVpnService(), SettingsRepository(db));
+      return RefreshScheduler(
+        subscriptions: subscriptions,
+        refresher: SubscriptionRefresher(
+          transport: transport,
+          subscriptions: subscriptions,
+          configs: ConfigRepository(db, active),
+          settings: SettingsRepository(db),
+          active: active,
+          rules: RuleRepository(db),
+          nowUtc: () => now,
+        ),
+        nowUtc: () => now,
+        windowsAutomaticTrafficAllowed: () => allowed,
+      );
+    }
+
+    Future<int> created(String host) async =>
+        valueOf(
+          await subscriptions.createSubscription('https://$host/sub'),
+        ).providerId;
+
+    FetchLeave leaveFor(String host) =>
+        FetchLeave({letThroughOriginOf('https://$host/sub')!});
+
+    test('brings what a let-through download left, and nothing else', () async {
+      final transport = FakeSubscriptionTransport([
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      final scheduler = schedulerOver(transport);
+      final owed = await created('owed.example.com');
+      await scheduler.refreshNow(await created('whole.example.com'));
+      await scheduler.refreshNow(
+        owed,
+        letThrough: leaveFor('owed.example.com'),
+      );
+      transport.calls.clear();
+
+      await scheduler.linkReturned();
+      expect(transport.calls.single.url.host, 'owed.example.com');
+      expect(transport.calls.single.letThrough, isNull);
+
+      await scheduler.linkReturned();
+      expect(transport.calls, hasLength(1));
+    });
+
+    test('waits for the let-through download still open', () async {
+      final transport = HeldSubscriptionTransport([
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      final scheduler = schedulerOver(transport);
+      final id = await created('owed.example.com');
+      final given = leaveFor('owed.example.com');
+      final letThrough = scheduler.refreshNow(id, letThrough: given);
+      await transport.entered.future;
+
+      final returned = scheduler.linkReturned();
+      transport.release();
+      await letThrough;
+      await returned;
+
+      expect(transport.calls.map((call) => call.letThrough), [given, null]);
+    });
+
+    test('asks for nothing where automatic traffic may not pass', () async {
+      final transport = FakeSubscriptionTransport([fetchResponse(200)]);
+      await created('owed.example.com');
+
+      await schedulerOver(transport, allowed: false).linkReturned();
+
+      expect(transport.calls, isEmpty);
+    });
+  });
+
   group('the scheduler on its timer', () {
     final start = DateTime.utc(2026, 8, 8, 12);
 
@@ -1242,6 +1331,7 @@ class _HeldHostTransport extends FakeSubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   }) async {
     final answer = super.get(
       url,
@@ -1249,6 +1339,7 @@ class _HeldHostTransport extends FakeSubscriptionTransport {
       etag: etag,
       lastModified: lastModified,
       hwid: hwid,
+      letThrough: letThrough,
     );
     if (url.host == heldHost) {
       if (!entered.isCompleted) entered.complete();
@@ -1318,6 +1409,7 @@ class _RefusingRefresher implements SubscriptionRefresher {
     bool background = false,
     int scheduledTries = 0,
     RetryHold? held,
+    FetchLeave? letThrough,
   }) async {
     tried.add(providerId);
     if (hanging.contains(providerId)) await Completer<void>().future;
@@ -1391,6 +1483,7 @@ class _CountingRefresher implements SubscriptionRefresher {
     bool background = false,
     int scheduledTries = 0,
     RetryHold? held,
+    FetchLeave? letThrough,
   }) async {
     refreshes++;
     return const Ok(RefreshOutcome());
