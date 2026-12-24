@@ -956,21 +956,28 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   the requested tags it holds and `GeoAssets.geoipTags` / `geositeTags` say what the written file
   holds; `resolveGeoRules` leaves out every `geoip:` / `geosite:` rule outside its half's set when
   the session is assembled (`HomeNotifier`), beside the keyword left out by `isWellFormedMatcher`.
-  Only the rule goes, never the geo set. A file that will not parse still fails the build
-  (`GeoDatUnparseable`), and the routing screen keeps marking the missing tag.
+  Only the rule goes, never the geo set, and the routing screen keeps marking the missing tag.
 - **No geo file refuses a connect** (the person, 2026-12-24), nor a pick, a Reconnect or new proxy settings: with the Kill switch
   on the file can come only once the VPN is up, so a refusal would wait for the file and the file for the connect. A rule of any
   outcome, the user's own or a provider's, whose file or category is not there is left out of the session, and
-  `geoRuleIdsWithoutFile` names it for `ruleSupport` (`geoFileMissing`). A build that fails for another reason (a held file
-  that will not parse, a slice that is unsound, a store or a disk that refuses) leaves every geo rule out in the same way,
-  and is told.
+  `geoRuleIdsWithoutFile` names it for `ruleSupport` (`geoFileMissing`). A build that fails for another reason (a slice that is
+  unsound, a store or a disk that refuses) leaves every geo rule out in the same way, and is told:
+  `GeoPipeline.buildAssets` never throws, since a throw there would end the session a change of server replaces.
+- **A press asks for the files its session lacks** (`HomeController._bringingGeoFiles`: Connect, a pick, a Reconnect, new proxy
+  settings), once the core has the session up: also a file whose download failed within the hour, and also where
+  background downloads wait for Wi-Fi. A session gets one attempt; what fails again is the scheduler's. Before each file it is
+  checked that this very session still runs and that a rule still waits for the file (`GeoGroupFetcher.refreshAwaited`). The tile and
+  the shortcut are a press while the app is open. A start nobody pressed (`connectStoredSelection`), theirs with the app closed among
+  them, asks for nothing beyond what the scheduler does. On Android the app's own downloads
+  leave outside the tunnel all the same (`docs/map/data.md`), so there the attempt repeats the direct route and Standard's fallback
+  through a server.
 - **What a person is told of missing geo rules** hangs on the session, never on what stands on a screen
   (`SessionGeo.warningUnder`), and is at most one toast, raised once the core has taken the start and never for a
-  connect that was refused. Where the session sends the traffic no rule takes direct, as assembled
+  connect that was refused. `geo.prepFailed` comes first, for a build that failed for more than files that are not there: no
+  download mends it. Otherwise, where the session sends the traffic no rule takes direct, as assembled
   (`AssembledRouting.catchAll`, so not where an Android whitelist holds the chosen apps), and a `proxy` or
   `route` rule is left out without its file: `geo.sitesBypassVpn`, or
-  `geo.sitesBypassProxy` for a proxy session. Otherwise `geo.prepFailed` for a build that failed
-  for more than files that are not there. Rules that only wait for a download, a `block` rule of the user's own among them,
+  `geo.sitesBypassProxy` for a proxy session. Rules that only wait for a download, a `block` rule of the user's own among them,
   raise nothing: Home's line and the rules' own rows say it.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so
   each file's records are renamed into a namespace of their own, `g<32 hex>_<TAG>`: the first 32 hex
@@ -1055,9 +1062,9 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   recorded on the rule like an unfetched file (unverified), not as a missing tag.
   A group naming no address reads the default group's while that one is on, else the built-in one, and that address is settled too.
   A source whose bytes are gone from the cache is forgotten where it is met (`GeoPipeline.heldSource`: a settle, a tick, a
-  connect), so its rules wait for the file and it is fetched again.
-  A code still waiting at connect counts as a file without the tag: a user's `block`, `proxy` or `route` rule on it
-  refuses the connect (`GeoTagWaiting`), a `direct` or provider rule is left out and named in
+  connect), so its rules wait for the file and it is fetched again. One that does not parse is forgotten the same way
+  where a settle or a connect reads it, its bytes deleted too: the next download of the same content would take them for its own.
+  A code still waiting at connect counts as a file without the tag: the rule on it, whoever wrote it, is left out and named in
   `ruleSupport` (`GeoFileSlice.waiting`).
 - **A failure names its source, never its address**: `GeoPipelineFailure` carries the source id, since
   a provider's geo address may carry a token.

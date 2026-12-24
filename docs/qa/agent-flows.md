@@ -18,7 +18,7 @@ corrected here in the same change as the report.
 |---|---|---|---|---|
 | AF-01 | The Windows app, from this commit | launch, first-run, shells, window, connect, switch, proxy, dns, disconnect, reattach, inspector, tray | app-ui, platform, vpn, data | 20 min |
 | AF-02 | The Android app on the phone or the emulator | install, consent, connect, proxy, dead-server, split-tunnel, disconnect, reattach, quick-tile, restart, self-update-reconnect | app-ui, platform, vpn | 20 min |
-| AF-03 | The geo databases on a live connect | slice, accepted, new-folder, blocks, missing, upgrade | vpn, app-ui | 20 min |
+| AF-03 | The geo databases on a live connect | slice, accepted, new-folder, blocks, missing, first-connect, upgrade | vpn, app-ui | 20 min |
 | AF-04 | Every string is in all six locales | parity | copy | 2 min |
 | AF-05 | The Windows kill switch holds, on a VM | on, crash, service-stop, service-start, network, app-killed, resume, off, tunnel-lost | platform, vpn | 45 min |
 | AF-06 | Adding and removing configurations | link, several, config-text, subscription, refused, outside, details, remove | app-ui, data | 15 min |
@@ -455,6 +455,14 @@ UI), and under always-on VPN the system start does not tear the tunnel down or l
 1. Add a rule naming a tag the file lacks; the routing screen marks it missing. Connect.
 
 **Passed when** the connect succeeds, that rule does nothing, and AF-03/blocks still holds.
+
+### AF-03/first-connect — A file not there yet does not hold the connect
+
+1. On Windows with a clean profile, turn the Kill switch and Ads and trackers on, disconnected; Connect.
+2. Once «Applies on next connection» rises, press Reconnect.
+
+**Passed when** the first connect succeeds with no toast, Home says «Downloading…» until the file is there, the notice rises
+once, and after the Reconnect a domain of the list is refused.
 
 ### AF-03/upgrade — An install over an older build rebuilds the slice
 

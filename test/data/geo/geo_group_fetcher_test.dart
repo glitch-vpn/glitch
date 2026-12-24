@@ -919,7 +919,7 @@ void main() {
         ScriptedResponse(status: 200, body: geoip, headers: const {}),
       );
 
-      await fetcher.refreshRead({url});
+      await fetcher.refreshAwaited({url});
 
       expect(server.requests.length, greaterThan(asked));
       expect(stack.pipeline.downloads.of(url).failure, isNull);
@@ -928,7 +928,7 @@ void main() {
     test('fetches nothing that no rule reads', () async {
       final server = await userGeoServer();
 
-      await fetcher.refreshRead({server.url('/geoip.dat').toString()});
+      await fetcher.refreshAwaited({server.url('/geoip.dat').toString()});
 
       expect(server.requests, isEmpty);
     });

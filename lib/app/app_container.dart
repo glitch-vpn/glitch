@@ -82,6 +82,10 @@ void adoptUiContainer(ProviderContainer? container) {
   _uiContainer = container;
 }
 
+/// Whether [container] is the running UI's, so the app is open.
+bool isUiContainer(ProviderContainer container) =>
+    identical(container, _uiContainer);
+
 /// Stands in for the container a headless isolate builds. A test sets it so a
 /// disconnect driven with no interface reads a store the test owns, and the
 /// encrypted database stays closed.

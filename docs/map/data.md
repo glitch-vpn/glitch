@@ -174,7 +174,8 @@ A group's geo files are fetched in the background (`GeoGroupFetcher`, through `r
 `docs/map/vpn.md`, *The geo databases are ours*), never in the way of a refresh or a connect: when a profile
 arrives, on every later refresh of that provider (an unchanged file costs a validator, and one behind a
 redirect too, since the validators go on every hop), when a change of the user's leaves a rule waiting for its
-file (a rule added, a group switched on, an address edited), and on the
+file (a rule added, a group switched on, an address edited), once a session a person
+pressed for is up (`docs/map/vpn.md`, *A press asks for the files its session lacks*), and on the
 scheduler's tick for the user's groups once a file was last checked more than twelve hours ago, a check that
 found it unchanged (a `304` or a matching digest) included, or at once while the held file lacks a category a rule
 reads. A fetch the user did not ask for (the tick, the settle at the start, a provider's refresh) takes only an
@@ -636,7 +637,7 @@ break device counting when a provider moves domains.
   `BackgroundDownloadGate` before a fetch nobody asked for: the scheduler's tick (`onlyDue`), the geo
   files of a provider's scheduled refresh (`refresh(background: true)`) and the settle `watchRules` runs
   when it starts, which is the first emission of the groups stream. A manual refresh, a rule or an
-  address the user changed never asks, and a subscription's own refresh is never held back. A
+  address the user changed and a pressed connect never ask, and a subscription's own refresh is never held back. A
   subscription the person adds or refreshes brings the files its group reads at once, those of an
   address it does not name (the user's own or the built-in one) too, where they are not held. A file
   already downloading is not asked for beside it; what that download's categories leave lacking is fetched

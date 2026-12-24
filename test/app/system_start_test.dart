@@ -15,7 +15,9 @@ import 'package:glitch/app/system_start.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
-import 'package:glitch/data/db/tables.dart' show ConnectionMode;
+import 'package:glitch/data/db/tables.dart'
+    show ConnectionMode, RuleKind, RuleOutcome;
+import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/automatic_start_repository.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
@@ -29,7 +31,9 @@ import 'package:hand_disconnect/hand_disconnect.dart';
 
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
+import '../support/geo_downloads.dart';
 import '../support/provider_container.dart';
+import '../support/results.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -246,6 +250,46 @@ void main() {
         expect(await recorded(), ['connected by itself: tile or shortcut']);
       },
     );
+
+    // The app is open here: its container is adopted. What stands behind a press
+    // is that the files the rules lack are asked for once the session is up.
+    for (final (start, isPress) in [
+      (VpnSystemStart.quickAction, true),
+      (VpnSystemStart.alwaysOn, false),
+      (VpnSystemStart.restart, false),
+    ]) {
+      test('${start.name} with the app open asks for '
+          '${isPress ? 'the' : 'no'} missing geo file', () async {
+        final files = SessionGeoDownloads(db);
+        final open = makeContainer(
+          db,
+          overrides: [
+            ...files.dataOverrides,
+            vpnServiceProvider.overrideWithValue(vpn),
+            systemPermissionReadsProvider.overrideWithValue(
+              SystemPermissionReads(vpnConsent: () async => true),
+            ),
+          ],
+        );
+        adoptUiContainer(open);
+        await seedServer();
+        valueOf(
+          await files.rules.addRule(
+            groupId: await files.rules.defaultGroupId(),
+            kind: RuleKind.geosite,
+            value: 'category-ads-all',
+            outcome: RuleOutcome.reject,
+          ),
+        );
+        vpn.reportsSteps = true;
+
+        await onVpnSystemStart(start);
+        await pumpEventQueue();
+
+        expect(vpn.connected, isNotNull);
+        expect(files.asked, isPress ? [defaultGeositeUrl] : isEmpty);
+      });
+    }
 
     test(
       'connects always-on when a server is saved and the tunnel is down',

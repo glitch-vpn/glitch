@@ -100,6 +100,7 @@ areas:
     paths:
       - lib/features/home/application/**
       - test/features/home/home_controller_test.dart
+      - test/features/home/session_geo_files_test.dart
       - test/features/home/session_routing_connect_test.dart
       - test/features/home/connect_after_cancel_test.dart
       - test/features/home/start_from_another_isolate_test.dart
@@ -378,7 +379,7 @@ areas:
       - test/features/settings/geo_settings_controller_test.dart
       - test/features/settings/geo_url_field_test.dart
     tests:
-      - flutter test test/features/settings/geo_settings_controller_test.dart test/features/settings/geo_url_field_test.dart test/features/settings/application/held_routing_change_test.dart test/features/home/session_routing_connect_test.dart test/features/settings/geo_file_wait_rows_test.dart test/features/settings/routing_write_reporter_test.dart test/features/settings/tv/tv_ads_geo_file_test.dart
+      - flutter test test/features/settings/geo_settings_controller_test.dart test/features/settings/geo_url_field_test.dart test/features/settings/application/held_routing_change_test.dart test/features/home/session_geo_files_test.dart test/features/home/session_routing_connect_test.dart test/features/settings/geo_file_wait_rows_test.dart test/features/settings/routing_write_reporter_test.dart test/features/settings/tv/tv_ads_geo_file_test.dart
       - flutter test test/golden/geo_file_wait_golden_test.dart
     checks: [AF-03]
     checklists: []

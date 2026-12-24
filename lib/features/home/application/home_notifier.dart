@@ -17,6 +17,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/ping_runs.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/response_policy.dart';
@@ -279,6 +280,9 @@ class HomeController extends _$HomeController {
   /// when it started a VPN, which none of them reach.
   ProxySettings? _startedProxy;
 
+  /// The session whose missing geo files a press has asked for.
+  SessionRouting? _geoFilesAskedFor;
+
   /// The disconnect a cancel asked for, until it has returned. A Connect
   /// pressed while it runs waits for it, then starts.
   Future<void>? _stopping;
@@ -440,11 +444,13 @@ class HomeController extends _$HomeController {
     if (!startsSession(selection)) return _storeChoice(selection);
 
     Result<void, ConnectFailure> stored = const Ok(null);
-    final moved = await _replaceSession(
-      before: () async {
-        if (pick == _picks) stored = await _storeChoice(selection);
-      },
-      consentGranted: consentGranted,
+    final moved = await _bringingGeoFiles(
+      _replaceSession(
+        before: () async {
+          if (pick == _picks) stored = await _storeChoice(selection);
+        },
+        consentGranted: consentGranted,
+      ),
     );
     return switch (moved) {
       Err() => moved,
@@ -625,7 +631,7 @@ class HomeController extends _$HomeController {
     bool consentGranted = false,
   }) {
     unawaited(_resume.end());
-    return _replaceSession(consentGranted: consentGranted);
+    return _bringingGeoFiles(_replaceSession(consentGranted: consentGranted));
   }
 
   /// Reconnects the running session when the proxy it was started with is not
@@ -664,9 +670,8 @@ class HomeController extends _$HomeController {
       return const Ok(null);
     }
     unawaited(_resume.end());
-    return _replaceSession(
-      consentGranted: false,
-      proxyMode: stored.connectionMode,
+    return _bringingGeoFiles(
+      _replaceSession(consentGranted: false, proxyMode: stored.connectionMode),
     );
   }
 
@@ -822,8 +827,67 @@ class HomeController extends _$HomeController {
       ref.read(geoFileWaitsProvider).value,
       providerId,
     );
-    if (awaited.isEmpty) return;
-    unawaited(ref.read(geoGroupFetcherProvider).refreshRead(awaited));
+    _refreshGeoFiles(awaited);
+  }
+
+  void _refreshGeoFiles(Set<String> addresses, {bool Function()? stillWanted}) {
+    if (addresses.isEmpty) return;
+    unawaited(
+      ref
+          .read(geoGroupFetcherProvider)
+          .refreshAwaited(addresses, stillWanted: stillWanted),
+    );
+  }
+
+  /// Hands on the answer of [start], a start a person pressed for, and once its
+  /// session is up fetches the geo files its rules lack: whatever their last
+  /// download came to, since the network is another now, and where the user
+  /// keeps background downloads to Wi-Fi too. A session gets one attempt,
+  /// however many presses asked for it, and what is left of it goes with the
+  /// session: past its end a file could leave outside the tunnel.
+  Future<Result<void, ConnectFailure>> _bringingGeoFiles(
+    Future<Result<void, ConnectFailure>> start,
+  ) async {
+    final result = await start;
+    if (result is Ok && ref.mounted) unawaited(_fetchGeoFilesOfSession());
+    return result;
+  }
+
+  Future<void> _fetchGeoFilesOfSession() async {
+    final active = ref.read(activeConnectionProvider);
+    final session = active.routing;
+    if (session == null || identical(session, _geoFilesAskedFor)) return;
+    _geoFilesAskedFor = session;
+
+    final vpn = ref.read(vpnServiceProvider);
+    if (vpn.status.status != VpnStatus.connected) {
+      await vpn.onStatusChanged.firstWhere(
+        (update) => switch (update.status) {
+          VpnStatus.connected ||
+          VpnStatus.disconnected ||
+          VpnStatus.error => true,
+          VpnStatus.connecting || VpnStatus.disconnecting => false,
+        },
+        orElse: () => vpn.status,
+      );
+      if (!ref.mounted) return;
+    }
+    final List<RuleGroupWithRules> groups;
+    try {
+      groups = await ref.read(ruleRepositoryProvider).loadGroups();
+    } on StoreFailure {
+      return;
+    }
+    bool stillRuns() =>
+        ref.mounted && active.confirmed && identical(active.routing, session);
+    if (!stillRuns()) return;
+    final waits = GeoFileWaits.read(
+      groups,
+      ref.read(geoPipelineProvider).downloads,
+    );
+    _refreshGeoFiles({
+      for (final waiting in waits.inForce(session.scope)) waiting.url,
+    }, stillWanted: stillRuns);
   }
 
   /// Goes through the scheduler so the response's `Retry-After` is recorded.
@@ -1297,7 +1361,7 @@ class HomeController extends _$HomeController {
   /// [disconnect], which the press made on Connecting asks for.
   Future<Result<void, ConnectFailure>> connect() {
     final attempted = _resume.end();
-    return _connectSelection(previousAttempt: attempted);
+    return _bringingGeoFiles(_connectSelection(previousAttempt: attempted));
   }
 
   /// [connect] for a press that found a proxy mode chosen, so no disclosure
@@ -1305,23 +1369,30 @@ class HomeController extends _$HomeController {
   /// consent to be there already.
   Future<Result<void, ConnectFailure>> connectWithoutDisclosure() {
     final attempted = _resume.end();
-    return _connectSelection(previousAttempt: attempted, disclosed: false);
+    return _bringingGeoFiles(
+      _connectSelection(previousAttempt: attempted, disclosed: false),
+    );
   }
 
-  /// For a start with no press behind it, the system's or the one after the
+  /// For a start decided away from Home, the system's or the one after the
   /// service came back: the selection is read from the store here, since
-  /// nothing may have restored it into state yet. [proxyRefusal] is what a
+  /// nothing may have restored it into state yet. [pressed] says a person
+  /// asked for it, on the tile or the shortcut. [proxyRefusal] is what a
   /// start that only a VPN can answer returns where a proxy mode is chosen,
   /// and [vpnRefusal] what one decided for a proxy returns where the VPN is.
   Future<Result<void, ConnectFailure>> connectStoredSelection({
     bool allowElevation = true,
     ConnectFailure? proxyRefusal,
     ConnectFailure? vpnRefusal,
-  }) => _connectSelection(
-    allowElevation: allowElevation,
-    proxyRefusal: proxyRefusal,
-    vpnRefusal: vpnRefusal,
-  );
+    bool pressed = false,
+  }) {
+    final start = _connectSelection(
+      allowElevation: allowElevation,
+      proxyRefusal: proxyRefusal,
+      vpnRefusal: vpnRefusal,
+    );
+    return pressed ? _bringingGeoFiles(start) : start;
+  }
 
   Future<Result<void, ConnectFailure>> _connectSelection({
     Future<bool>? previousAttempt,

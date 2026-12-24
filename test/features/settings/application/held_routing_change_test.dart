@@ -253,7 +253,7 @@ void main() {
           await fail(defaultGeositeUrl);
           expect(notices.said, isEmpty);
 
-          final refreshed = files.fetcher.refreshRead({defaultGeositeUrl});
+          final refreshed = files.fetcher.refreshAwaited({defaultGeositeUrl});
           await pumpEventQueue();
           await land(defaultGeositeUrl);
           await refreshed;

@@ -20,6 +20,7 @@ import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/geo/geo_refresh_failure.dart';
 import 'package:glitch/data/geo/geo_wanted_tags.dart';
+import 'package:glitch/data/net/background_download_gate.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/geo_repository.dart';
@@ -122,9 +123,15 @@ Future<void> holdGeoFile(
 /// The downloads of [db]'s rules, each held on its way until the test lands or
 /// fails it.
 class HeldGeoDownloads implements GeoPipeline {
-  HeldGeoDownloads(this.db) : rules = RuleRepository(db);
+  HeldGeoDownloads(
+    this.db, {
+    this.backgroundAllowed,
+    this.windowsAutomaticTrafficAllowed,
+  }) : rules = RuleRepository(db);
 
   final AppDatabase db;
+  final BackgroundDownloadGate? backgroundAllowed;
+  final bool Function()? windowsAutomaticTrafficAllowed;
   final RuleRepository rules;
 
   /// Every download asked for, in order.
@@ -136,6 +143,8 @@ class HeldGeoDownloads implements GeoPipeline {
     rules: rules,
     geo: GeoRepository(db),
     nowUtc: () => DateTime.utc(2026, 12, 23),
+    backgroundAllowed: backgroundAllowed,
+    windowsAutomaticTrafficAllowed: windowsAutomaticTrafficAllowed,
   );
 
   List<Override> get overrides => [
