@@ -11,6 +11,7 @@ import '../core/layout/shell_mode.dart';
 import '../core/result.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/failure_reporter.dart';
+import '../core/ui/geo_files_note.dart';
 import '../core/ui/glitch_toast.dart';
 import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
@@ -30,6 +31,7 @@ import '../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
+import '../features/home/application/provider_geo_files.dart';
 import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/presentation/connect_press.dart';
@@ -83,7 +85,12 @@ class HomeShell extends ConsumerWidget {
     child: NoticeToastListener(
       child: HeldRoutingListener(
         child: TakenTunnelNotice(
-          child: StoppedTunnelNotice(child: _shell(context, ref)),
+          child: StoppedTunnelNotice(
+            child: StandingGeoFilesNotes(
+              notes: ref.watch(standingGeoFilesNotesProvider),
+              child: _shell(context, ref),
+            ),
+          ),
         ),
       ),
     ),

@@ -1797,7 +1797,8 @@ class HomeController extends _$HomeController {
   /// Builds the geo files the session's rules reference ([prepareSessionGeo])
   /// and resolves the rules against them. A rule whose file is missing is left
   /// out of the session and the shell is warned, unless a provider's rules that
-  /// wait for a file are all there is: Home says that itself. One the session
+  /// wait for a file are all there is and a note on the screen says so
+  /// ([standingGeoFilesNotesProvider]). One the session
   /// must not run without refuses the connect, and that refusal is all the
   /// person is told.
   Future<
@@ -1823,14 +1824,15 @@ class HomeController extends _$HomeController {
 
     final causes = [if (failure != null) failure, ...?geo.assets?.unreadable];
     final withoutFile = geo.ruleIdsWithoutFile;
-    final onlyProvidersWait =
+    final saidOnScreen =
+        ref.read(standingGeoFilesNotesProvider).isNotEmpty &&
         causes.every(_awaitsDownload) &&
         geo.included.every(
           (entry) =>
               entry.group.providerId != null ||
               !entry.rules.any((rule) => withoutFile.contains(rule.id)),
         );
-    if (causes.isNotEmpty && !onlyProvidersWait) {
+    if (causes.isNotEmpty && !saidOnScreen) {
       ref.read(geoPrepWarningProvider.notifier).raise();
     }
     return Ok((geo: geo, resolved: resolved));

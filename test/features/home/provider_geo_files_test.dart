@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/home_style.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/connect_button.dart';
@@ -15,6 +16,7 @@ import 'package:glitch/core/ui/geo_files_note.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/core/ui/subscription_status_bar.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_routes.dart';
@@ -23,6 +25,7 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/provider_geo_files.dart';
 import 'package:glitch/features/home/presentation/open_provider_tile.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -37,6 +40,36 @@ import '../../support/results.dart';
 import '../../support/tv_harness.dart';
 
 const _streamGuardId = 5;
+
+/// [groups] with links that parse, so a pool over them holds their servers:
+/// the harness names a link's host after the server, spaces and all.
+List<ProviderWithServers> _parseable(List<ProviderWithServers> groups) => [
+  for (final group in groups)
+    ProviderWithServers(
+      provider: group.provider,
+      servers: [
+        for (final server in group.servers)
+          server.copyWith(
+            rawLink: xrayCarriedLink('vless', 'node-${server.id}'),
+          ),
+      ],
+    ),
+];
+
+/// [homeGroups] with a server of StreamGuard starred beside Example VPN's own.
+List<ProviderWithServers> _starredAcrossProviders() => [
+  for (final group in homeGroups(many: true))
+    if (group.provider.id == _streamGuardId)
+      ProviderWithServers(
+        provider: group.provider,
+        servers: [
+          group.servers.first.copyWith(favourite: true),
+          ...group.servers.skip(1),
+        ],
+      )
+    else
+      group,
+];
 
 /// A provider that never answers.
 class _SilentTransport implements SubscriptionTransport {
@@ -67,11 +100,12 @@ void main() {
     Size? size,
     bool connected = false,
     AppLocale locale = AppLocale.en,
+    List<ProviderWithServers>? groups,
   }) async {
     CountingRefresh.reset();
     await pumpHomeOver(
       tester,
-      groups: homeGroups(many: true),
+      groups: _parseable(groups ?? homeGroups(many: true)),
       root: const HomeShell(animate: false),
       mode: mode,
       size: size,
@@ -119,8 +153,35 @@ void main() {
       expect(note, findsNothing);
     });
 
-    testWidgets('under Auto across providers, the one whose files did not '
-        'come, by name', (tester) async {
+    testWidgets('a server picked from Favourites names its own '
+        'provider\'s', (tester) async {
+      await pumpButtonHome(
+        tester,
+        selection: const SelectedServer(12, pickedFrom: GroupKey.favourites),
+      );
+
+      expect(tester.widget<GeoFilesNote>(note).providerName, isNull);
+    });
+
+    for (final (pool, selection) in const [
+      ('Auto', SelectedAllProviders()),
+      ('the Auto of Favourites', SelectedBalancer(GroupKey.favourites)),
+    ]) {
+      testWidgets('under $pool over one provider, that one by name', (
+        tester,
+      ) async {
+        await pumpButtonHome(
+          tester,
+          selection: selection,
+          groups: [homeGroups().first],
+        );
+
+        expect(tester.widget<GeoFilesNote>(note).providerName, 'Example VPN');
+      });
+    }
+
+    testWidgets('none under Auto over several providers, whose rules a connect '
+        'leaves out', (tester) async {
       await pumpButtonHome(
         tester,
         selection: const SelectedAllProviders(),
@@ -130,22 +191,80 @@ void main() {
         },
       );
 
-      expect(tester.widget<GeoFilesNote>(note).providerName, 'StreamGuard VPN');
-      expect(find.text(labels.subscription.geoFilesNotDownloaded), findsOne);
+      expect(note, findsNothing);
     });
 
-    testWidgets('under the Auto of Favourites, a provider with a server '
-        'there', (tester) async {
+    testWidgets('none under the Auto of Favourites over several providers', (
+      tester,
+    ) async {
       await pumpButtonHome(
         tester,
         selection: const SelectedBalancer(GroupKey.favourites),
-        files: {
-          2: ProviderGeoFile.coming,
-          _streamGuardId: ProviderGeoFile.failed,
-        },
+        groups: _starredAcrossProviders(),
       );
 
-      expect(tester.widget<GeoFilesNote>(note).providerName, 'Example VPN');
+      expect(note, findsNothing);
+    });
+
+    for (final (shell, mode, style) in const [
+      ('the phone\'s List', ShellMode.mobile, HomeStyle.list),
+      ('the desktop', ShellMode.desktopSimple, HomeStyle.button),
+      ('the desktop\'s List', ShellMode.desktopSimple, HomeStyle.list),
+      ('the table', ShellMode.desktopAdvanced, HomeStyle.button),
+      ('the tablet', ShellMode.tablet, HomeStyle.button),
+      ('the television', ShellMode.television, HomeStyle.button),
+    ]) {
+      testWidgets('$shell says nothing under Auto over several providers', (
+        tester,
+      ) async {
+        await pumpHomeOver(
+          tester,
+          groups: _parseable(homeGroups(many: true)),
+          root: const HomeShell(animate: false),
+          mode: mode,
+          size: mode.frame,
+          selection: const SelectedAllProviders(),
+          geoFileWaits: providerGeoFileOverride(2, ProviderGeoFile.failed),
+          extraOverrides: [homeStyleProvider.overrideWithValue(style)],
+        );
+
+        expect(note, findsNothing);
+      });
+    }
+  });
+
+  group('what spares Connect its toast', () {
+    Set<Object> standing(WidgetTester tester) => ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    ).read(standingGeoFilesNotesProvider);
+
+    testWidgets('a note on the screen, for as long as it stands', (
+      tester,
+    ) async {
+      await pumpButtonHome(tester);
+      final notes = standing(tester);
+
+      expect(notes, hasLength(1));
+
+      await tester.pumpWidget(const SizedBox());
+
+      expect(notes, isEmpty);
+    });
+
+    testWidgets('not the words of a failed update in its place', (
+      tester,
+    ) async {
+      await pumpButtonHome(
+        tester,
+        subscription: meteredSubscription(
+          2,
+          'Example VPN',
+          7,
+          state: SubscriptionState.ended,
+        ),
+      );
+
+      expect(standing(tester), isEmpty);
     });
   });
 
