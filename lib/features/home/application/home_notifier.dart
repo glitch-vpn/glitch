@@ -5,7 +5,7 @@
 import 'dart:async';
 
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
-    show PingResult, VpnEngine;
+    show PingResult, VpnEngine, VpnSessionMark;
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -47,6 +47,8 @@ import '../../../i18n/translations.g.dart';
 import '../../../data/connect_cause.dart';
 import '../../../data/live_session.dart';
 import '../../../data/server_display_name.dart';
+import '../../settings/application/routing_reconnect.dart'
+    show GeoFilesReconnect;
 
 part 'home_notifier.g.dart';
 
@@ -80,6 +82,9 @@ class SessionGeoWarning extends _$SessionGeoWarning {
 
   void raise(GeoWarning warning) =>
       state = (warning: warning, count: (state?.count ?? 0) + 1);
+
+  /// The session that runs now lacks nothing.
+  void withdraw() => state = null;
 }
 
 /// How the add stepper waits between a transient first fetch and its retry.
@@ -331,6 +336,10 @@ class HomeController extends _$HomeController {
     final vpn = ref.watch(vpnServiceProvider);
     final statuses = vpn.onStatusChanged.listen(_followSession);
     ref.onDispose(statuses.cancel);
+    final marks = vpn.onSessionMarkChanged.listen(
+      (_) => ref.read(activeConnectionProvider).markTold(),
+    );
+    ref.onDispose(marks.cancel);
     final changes = vpn.onSessionChange.listen((change) {
       if (_stopping != null || vpn.status.status != VpnStatus.connected) {
         return;
@@ -345,9 +354,15 @@ class HomeController extends _$HomeController {
           if (!reason.leavesPreviousSessionRunning) return;
           switched = false;
       }
-      final reconciliation = ref
-          .read(activeConnectionProvider)
-          .reconcileSwitch(change.id, switched: switched);
+      final active = ref.read(activeConnectionProvider);
+      final reconciliation = active.reconcileSwitch(
+        change.id,
+        switched: switched,
+      );
+      if (reconciliation is SwitchConfirmed &&
+          active.routing?.awaited == null) {
+        ref.read(sessionGeoWarningProvider.notifier).withdraw();
+      }
       if (reconciliation case SwitchRestored(
         :final requested,
         previous: final previous?,
@@ -652,6 +667,87 @@ class HomeController extends _$HomeController {
   }) {
     unawaited(_resume.end());
     return _bringingGeoFiles(_replaceSession(consentGranted: consentGranted));
+  }
+
+  /// Reconnects [session], the running one, on its own servers with nobody having
+  /// pressed for it, so that it takes up the geo files it lacked. It changes
+  /// that very session under its standing tunnel or changes nothing, and nothing
+  /// is told of a refusal: the session that was running goes on.
+  Future<GeoFilesReconnect> reconnectForGeoFiles(SessionRouting session) async {
+    final AppPreferences preferences;
+    try {
+      await selectionRestored;
+      preferences = await ref.read(settingsRepositoryProvider).read();
+    } on StoreFailure {
+      return GeoFilesReconnect.needsPress;
+    }
+    if (!ref.mounted || _starts.pending) return GeoFilesReconnect.waits;
+    final awaited = session.awaited;
+    if (awaited == null || preferences.sessionProxy != null) {
+      return GeoFilesReconnect.needsPress;
+    }
+    if (_obstacleToGeoFiles(session) case final obstacle?) return obstacle;
+    final mark = await ref.read(activeConnectionProvider).recordedSessionMark();
+    if (!ref.mounted || _starts.pending) return GeoFilesReconnect.waits;
+    if (_obstacleToGeoFiles(session) case final obstacle?) return obstacle;
+    if (mark == null) return GeoFilesReconnect.needsPress;
+
+    final attempt = _GeoFilesAttempt(session, awaited, mark);
+    final active = ref.read(activeConnectionProvider);
+    final starts = _starts;
+    _choiceBeforeReplace = state.selection;
+    final start =
+        _startUnderway = _asOneStart(replaces: true, (cancelsAtStart) async {
+          try {
+            return await _connect(
+              state.selection!,
+              active,
+              cancelsAtStart: cancelsAtStart,
+              allowElevation: false,
+              replaces: true,
+              disclosed: false,
+              proxyRefusal: null,
+              vpnRefusal: null,
+              proxyMode: null,
+              forGeoFiles: attempt,
+            );
+          } finally {
+            if (starts.cancelledSince(cancelsAtStart)) {
+              attempt.putOff = true;
+            } else {
+              active.preparationEnded();
+            }
+          }
+        });
+    try {
+      await start;
+    } on Object {
+      // The session that was running goes on, as after any refusal.
+    }
+    return attempt.putOff ? GeoFilesReconnect.putOff : GeoFilesReconnect.ended;
+  }
+
+  /// What keeps the app from reconnecting [session] by itself now. Null where
+  /// nothing does.
+  GeoFilesReconnect? _obstacleToGeoFiles(SessionRouting session) {
+    final active = ref.read(activeConnectionProvider);
+    final vpn = ref.read(vpnServiceProvider);
+    if (!identical(active.routing, session) ||
+        !active.confirmed ||
+        _stopping != null ||
+        _resume.ongoing ||
+        vpn.status.switching != null ||
+        ref.read(reportedStatsProvider)?.linkUp == false) {
+      return GeoFilesReconnect.waits;
+    }
+    final running = active.selection;
+    final onChoice =
+        running != null && (state.selection?.sameSessionAs(running) ?? false);
+    return active.proxy == null &&
+            active.heldSession.mode == ConnectionMode.vpn &&
+            onChoice
+        ? null
+        : GeoFilesReconnect.needsPress;
   }
 
   /// Reconnects the running session when the proxy it was started with is not
@@ -1706,6 +1802,7 @@ class HomeController extends _$HomeController {
     required ConnectFailure? proxyRefusal,
     required ConnectFailure? vpnRefusal,
     required ConnectionMode? proxyMode,
+    _GeoFilesAttempt? forGeoFiles,
   }) async {
     bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
 
@@ -1744,12 +1841,13 @@ class HomeController extends _$HomeController {
       return const Err(VpnConsentMissing());
     }
 
+    final parse = ref.read(storedLinkCacheProvider).parse;
     final built = connectPoolFor(
       selection,
       groups,
       xrayBalancerStrategy: preferences.xrayBalancerStrategy,
       mihomoBalancerStrategy: preferences.mihomoBalancerStrategy,
-      parse: ref.read(storedLinkCacheProvider).parse,
+      parse: parse,
     );
     if (built == null) return const Err(NothingSelected());
     var available = const <VpnEngine>{};
@@ -1813,6 +1911,10 @@ class HomeController extends _$HomeController {
     }
     if (!stillCurrent()) return const Ok(null);
     if (!saved.containsAll(pool.serverIds)) {
+      if (forGeoFiles != null) {
+        forGeoFiles.putOff = true;
+        return const Err(StartCancelled());
+      }
       return _connect(
         selection,
         active,
@@ -1844,19 +1946,23 @@ class HomeController extends _$HomeController {
       ref.read(installedAppsSourceProvider),
     );
     if (!stillCurrent()) return const Ok(null);
-    final carriedRules = {
+    final ruleIds = {
       for (final group in resolved)
         for (final rule in group.rules) rule.id,
     };
-    final routing = SessionRouting(
+    String digest(bool Function(RoutingRule rule) runs) => routingDigest(
+      groups: countedGroups,
       scope: scope,
-      digest: routingDigest(
-        groups: countedGroups,
-        scope: scope,
-        preferences: preferences,
-        runs: (rule) => carriedRules.contains(rule.id),
-      ),
+      preferences: preferences,
+      runs: runs,
     );
+    var routing = SessionRouting(
+      scope: scope,
+      digest: digest((rule) => ruleIds.contains(rule.id)),
+    );
+    // What the app would reconnect with by itself, held against what the running
+    // session has, or kept for when the files of this one have come.
+    AwaitedGeoFiles? taken;
     final proxy = preferences.sessionProxy;
     final inCore = Completer<void>();
     var startAccepted = false;
@@ -1879,7 +1985,37 @@ class HomeController extends _$HomeController {
             providers: groups,
             allowElevation: allowElevation,
             replace: replaces,
-            onAssembled: (catchAll) => geoWarning = geo.warningUnder(catchAll),
+            inPlaceOf: forGeoFiles?.mark,
+            onAssembled: (catchAll, engine, routes) {
+              geoWarning = geo.warningUnder(catchAll);
+              if (forGeoFiles == null && !geo.waitsForFile) return;
+              taken = AwaitedGeoFiles(
+                asked: digest((_) => true),
+                connection: connectionDigest(
+                  pool: pool,
+                  fingerprint: pool.fingerprint,
+                  preferences: preferences,
+                  groups: ruleGroups,
+                  scope: scope,
+                  providers: groups,
+                  parse: parse,
+                ),
+                engine: engine.name,
+                carried: carriedRules(
+                  groups: ruleGroups,
+                  scope: scope,
+                  ruleIds: ruleIds,
+                  routes: routes,
+                ),
+              );
+              if (geo.waitsForFile) {
+                routing = SessionRouting(
+                  scope: scope,
+                  digest: routing.digest,
+                  awaited: taken,
+                );
+              }
+            },
             confirmStart: () async {
               await _startInCore;
               if (!stillCurrent()) return false;
@@ -1894,6 +2030,14 @@ class HomeController extends _$HomeController {
                 active.preparationEnded();
                 return false;
               }
+              if (forGeoFiles case final attempt?) {
+                attempt.putOff = _lostItsSession(attempt);
+                if (attempt.putOff ||
+                    geo.waitsForFile ||
+                    !attempt.awaited.isWidenedBy(taken!)) {
+                  return false;
+                }
+              }
               _startInCore = inCore.future;
               final replacing = replaces && _sessionIsUp;
               final recorded = await active.started(
@@ -1902,12 +2046,33 @@ class HomeController extends _$HomeController {
                 proxy: proxy,
                 routing: routing,
                 replacing: replacing,
+                forGeoFiles: forGeoFiles != null,
                 switchLinks: {
                   if (replacing)
                     for (final server in pool.servers)
                       server.saved.id: server.saved.rawLink,
                 },
                 stillCurrent: stillCurrent,
+                lastLook: switch (forGeoFiles) {
+                  null => null,
+                  final attempt => () async {
+                    final bool asStored;
+                    try {
+                      asStored = await _isStillStored(
+                        taken!,
+                        selection: selection,
+                        scope: scope,
+                        available: available,
+                        verdicts: verdicts,
+                      );
+                    } on StoreFailure {
+                      return false;
+                    }
+                    if (!stillCurrent()) return false;
+                    attempt.putOff = !asStored || _lostItsSession(attempt);
+                    return !attempt.putOff;
+                  },
+                },
               );
               if (!stillCurrent()) {
                 if (recorded case Ok(value: ConnectionStartRecord.recorded)) {
@@ -1929,6 +2094,15 @@ class HomeController extends _$HomeController {
       if (recordRefused) return const Err(SwitchRecordNotSaved());
       // Before the next start, which takes the record over, goes to the core.
       switch (answer) {
+        case Err(failure: SwitchUnconfirmed(:final requestId))
+            when forGeoFiles != null:
+          active.geoFilesUnconfirmed(requestId);
+        case Err(failure: SwitchSuperseded()) when forGeoFiles != null:
+          active.geoFilesUnconfirmed(null);
+        // With no session up the status has told of its end already. What is on
+        // record then, or where this attempt never got there, can be another's.
+        case Err() when forGeoFiles != null:
+          if (startAccepted && _sessionIsUp) active.replaceRefused();
         case Err(failure: AlwaysOnRequiresTunnel())
             when startAccepted && _sessionIsUp:
         case Err(failure: KillSwitchBlocksProxy()) when startAccepted:
@@ -1944,8 +2118,13 @@ class HomeController extends _$HomeController {
           _startedProxy =
               preferences.sessionProxy == null ? null : preferences.proxy;
           active.settled(keepPreparing: !stillCurrent());
-          if (geoWarning case final warning? when stillCurrent()) {
-            ref.read(sessionGeoWarningProvider.notifier).raise(warning);
+          if (stillCurrent()) {
+            final sessionWarning = ref.read(sessionGeoWarningProvider.notifier);
+            if (geoWarning case final warning?) {
+              sessionWarning.raise(warning);
+            } else {
+              sessionWarning.withdraw();
+            }
           }
           if (replaces || proxy != null) await active.recorded;
           if (geo.assets case final assets? when stillCurrent()) {
@@ -1962,6 +2141,80 @@ class HomeController extends _$HomeController {
     } finally {
       inCore.complete();
     }
+  }
+
+  /// Whether the session [attempt] was begun for no longer runs as it did then.
+  bool _lostItsSession(_GeoFilesAttempt attempt) =>
+      _obstacleToGeoFiles(attempt.session) != null ||
+      ref.read(vpnServiceProvider).sessionMark != attempt.mark;
+
+  /// Whether the store still asks for what [taken] was built from. A write
+  /// during the preparation leaves both it and the running session behind.
+  Future<bool> _isStillStored(
+    AwaitedGeoFiles taken, {
+    required ServerSelection selection,
+    required ServerScope scope,
+    required Set<VpnEngine> available,
+    required LinkVerdicts verdicts,
+  }) async {
+    final settings = ref.read(settingsRepositoryProvider);
+    final ruleRepository = ref.read(ruleRepositoryProvider);
+    final configs = ref.read(configRepositoryProvider);
+    AppPreferences preferences;
+    List<RuleGroupWithRules> rules;
+    List<ProviderWithServers> providers;
+    // A write that lands between these reads is missed by those before it.
+    var overtaken = false;
+    final writes = ref
+        .read(appDatabaseProvider)
+        .tableUpdates()
+        .listen((_) => overtaken = true);
+    try {
+      do {
+        overtaken = false;
+        preferences = await settings.read();
+        rules = await ruleRepository.loadGroups();
+        providers = await configs.loadProviders();
+      } while (overtaken);
+    } finally {
+      unawaited(writes.cancel());
+    }
+    if (!ref.mounted) return false;
+    final parse = ref.read(storedLinkCacheProvider).parse;
+    final built = connectPoolFor(
+      selection,
+      providers,
+      xrayBalancerStrategy: preferences.xrayBalancerStrategy,
+      mihomoBalancerStrategy: preferences.mihomoBalancerStrategy,
+      parse: parse,
+    );
+    if (built == null) return false;
+    final pool = poolHandedOver(
+      built,
+      selection,
+      available: available,
+      mode: preferences.engineMode,
+      verdicts: verdicts,
+      fingerprint: built.fingerprint ?? preferences.tlsFingerprint,
+    );
+    if (pool == null || preferences.sessionProxy != null) return false;
+    return taken.asked ==
+            routingDigest(
+              groups: rules,
+              scope: scope,
+              preferences: preferences,
+              runs: (_) => true,
+            ) &&
+        taken.connection ==
+            connectionDigest(
+              pool: pool,
+              fingerprint: pool.fingerprint,
+              preferences: preferences,
+              groups: rules,
+              scope: scope,
+              providers: providers,
+              parse: parse,
+            );
   }
 
   /// The settings a start runs on. A proxy that asks for a login gets one here
@@ -2504,4 +2757,17 @@ class _GroupPingSession {
   void complete() {
     if (!done.isCompleted) done.complete();
   }
+}
+
+/// A reconnect the app makes by itself for the geo files [session] lacked. The
+/// core changes the session it calls [mark] and no other.
+class _GeoFilesAttempt {
+  _GeoFilesAttempt(this.session, this.awaited, this.mark);
+
+  final SessionRouting session;
+  final AwaitedGeoFiles awaited;
+  final VpnSessionMark mark;
+
+  /// Given up for a reason that passes, before the core was asked.
+  bool putOff = false;
 }

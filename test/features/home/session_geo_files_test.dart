@@ -67,7 +67,7 @@ class _ServingFetcher implements GeoFetcher {
 void main() {
   late AppDatabase db;
   late FakeVpnService vpn;
-  late SessionGeoDownloads files;
+  late SessionGeoFiles files;
   late ProviderContainer container;
   late HomeController home;
   late SaidNotices notices;
@@ -86,7 +86,7 @@ void main() {
     );
     db = inMemoryStore();
     vpn = FakeVpnService()..reportsSteps = true;
-    files = SessionGeoDownloads(
+    files = SessionGeoFiles(
       db,
       backgroundAllowed: () async => !metered,
       windowsAutomaticTrafficAllowed:

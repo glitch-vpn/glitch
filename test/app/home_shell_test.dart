@@ -190,10 +190,11 @@ void main() {
       await _pumpShell(tester);
       expect(find.byType(GlitchToast), findsNothing);
 
-      ProviderScope.containerOf(
+      final signal = ProviderScope.containerOf(
         tester.element(find.byType(HomeShell)),
         listen: false,
-      ).read(sessionGeoWarningProvider.notifier).raise(warning);
+      ).read(sessionGeoWarningProvider.notifier);
+      signal.raise(warning);
       await pumpFrames(tester);
 
       expect(find.text(text), findsOneWidget);
@@ -201,6 +202,11 @@ void main() {
         tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
         GlitchToastType.warning,
       );
+
+      signal.withdraw();
+      await pumpFrames(tester);
+
+      expect(find.byType(GlitchToast), findsNothing);
     });
   }
 
