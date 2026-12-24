@@ -316,6 +316,9 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   start the core accepts and then refuses throws nothing: the reason arrives on the status stream
   alone, and the shell toasts it by its kind (`failure_text.dart`), logging the kind only. A toast that says why there is
   no session goes once one is connected (`ConnectFailure.endsOnceConnected`, `dismissEndedConnectFailures`).
+- Every event reaches the status port as valid UTF-8 with no embedded NUL. A failed post retires
+  the port, so an engine error with raw bytes must be made safe before it reaches Dart. A malformed
+  event on a plugin stream is skipped without cancelling the subscription to later reports.
 - `VpnConnEvent` carries the source address and is not scrubbed by the core. Screens draw `VpnLog` and
   `VpnConnEvent` as they are; Share and Copy JSON take only `SharedLogLine` and `SharedConnection`,
   which `RecordRedactor` (`record_redaction.dart`) makes, bar the `ReceivedLogLine` of a report a TV sent, which is that TV's own redaction read back, its constructor spelling out each unsafe character of the received text so no instance holds a raw one: the source is dropped, a stored server's
@@ -755,7 +758,8 @@ record with the scope the groups were read for (`SessionRouting`), and the notic
 stored now (`docs/map/app-ui.md`, *Applies on next connection*). Whatever a connect starts to read of the groups or the
 settings goes into the digest in the same change, or a change of it goes unsaid. Both sides call the one function with all
 the stored groups; they differ only in how they know that a geo rule runs: the connect by what its build resolved, the
-notice by the category's verdict on the rule. What it leaves out on purpose: the servers of the pool, an edited server
+notice by the category's verdict on the rule. Home keeps the notice's Reconnect action available
+while the session still differs, even after the toast leaves. What it leaves out on purpose: the servers of the pool, an edited server
 behind an unchanged target, and the ping address.
 
 ### Tiers and matchers
@@ -1008,6 +1012,9 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   `geoRuleIdsWithoutFile` names it for `ruleSupport` (`geoFileMissing`). A build that fails for another reason (a slice that is
   unsound, a store or a disk that refuses) leaves every geo rule out in the same way, and is told:
   `GeoPipeline.buildAssets` never throws, since a throw there would end the session a change of server replaces.
+  If an engine still refuses a start on a geo file, the refusal names the cause. The next connect skips
+  the refused content. A namespace identifies the source when the engine quotes it, otherwise the
+  refusal identifies the affected half. A different digest at the same address can serve immediately.
 - **A press asks for the files its session lacks** (`HomeController._bringingGeoFiles`: Connect, a pick, a Reconnect, new proxy
   settings), once the core has the session up: also a file whose download failed within the hour, and also where
   background downloads wait for Wi-Fi. A session gets one attempt; what fails again is the scheduler's. Before each file it is
@@ -1081,7 +1088,10 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   record the upstream had, `held` marking those the file carries, so a rule is checked against the
   whole list. Revalidation is `.sha256`, then `ETag` or `Last-Modified`, deduplicated by address and
   content, and skipped when a code a rule reads is listed upstream but not held (the download is the
-  only way to get it) or the held blob is gone. A download that will not parse leaves the held file
+  only way to get it) or the held blob is gone. The cut and the merge check the entries of each
+  category they copy. A whole renewal checks every usable category. Domain types, patterns, UTF-8
+  values and attribute keys must decode, and a CIDR needs a four- or sixteen-byte address with a
+  prefix that fits. A broken held file is left out on its own. A download that will not parse leaves the held file
   and the row as they were (`GeoUnparseable`), and records the attempt (`fetchedAt`, which the
   settings card also shows as the last check) so the address is due again after the usual interval. The cut is put in place as a blob first, then the record and the tags are
   written in one transaction, both in one turn that no sweep comes between, then the download is dropped; a failure leaves the file held before. Jobs on one address, a manual refresh

@@ -7,14 +7,14 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import '../db/tables.dart' show GeoTagKind;
+import '../db/tables.dart' show GeoTagKind, RuleKind;
 import '../repositories/geo_repository.dart' show GeoTagSpec;
+import '../sources/rule_values.dart' show isWellFormedMatcher;
 import 'chunked_sha256.dart';
 import 'geo_file_tags.dart' show isGeoCodeTag, maximumNamespacedGeoCodeLength;
 
-/// A `.dat` that is not a well-formed GeoIPList / GeoSiteList: a truncated
-/// varint, a length reaching past the end, an unknown wire type or a tag that is
-/// not UTF-8. [offset] is where reading gave up.
+/// A malformed geo list or an entry the engines cannot use. [offset] is
+/// where reading gave up.
 final class GeoDatFailure implements Exception {
   const GeoDatFailure(this.reason, this.offset);
 
@@ -84,7 +84,7 @@ GeoReduction _reduce(
   final output = File(destinationPath).openSync(mode: FileMode.write);
   try {
     final kept = _KeptWriter(output, hashed: true);
-    final tallies = _copyWanted(sourcePath, wanted, kept);
+    final tallies = _copyWanted(sourcePath, wanted, kept, kind);
     return GeoReduction(
       tags: [for (final tally in tallies) tally.toSpec(kind, held: tally.held)],
       sha256: kept.finish(),
@@ -103,7 +103,7 @@ Future<List<GeoTagSpec>> listGeoFile(File source, GeoTagKind kind) {
   final path = source.path;
   return Isolate.run(
     () => [
-      for (final tally in _copyWanted(path, const {}, null))
+      for (final tally in _copyWanted(path, const {}, null, kind))
         tally.toSpec(kind, held: tally.entries > 0 && isGeoCodeTag(tally.tag)),
     ],
   );
@@ -115,6 +115,7 @@ Iterable<_Tally> _copyWanted(
   String path,
   Set<String> wanted,
   _KeptWriter? kept,
+  GeoTagKind kind,
 ) {
   final input = File(path).openSync();
   try {
@@ -123,9 +124,16 @@ Iterable<_Tally> _copyWanted(
     while (window.position < window.length) {
       final start = window.position;
       final end = _openRecord(window);
+      final body = window.position;
       final (:tag, :entries, codes: _) = _scanBody(window, end);
       final code = tag.toLowerCase();
       final keep = isGeoCodeTag(tag) && wanted.contains(code);
+      // The code can follow the entries. Only the categories that will
+      // reach an engine need decoding. A whole renewal keeps every category.
+      if (entries != 0 && (keep || kept == null && isGeoCodeTag(tag))) {
+        window.position = body;
+        _scanBody(window, end, check: kind);
+      }
       final tally =
           tallies[code] ??=
               tallies.length < maximumGeoTags
@@ -186,7 +194,12 @@ class GeoMergeWriter {
   /// this file has in the merged one.
   ///
   /// Throws [GeoDatFailure] for a source that is not a well-formed list.
-  Set<String> add(File source, Set<String> wanted, {required String prefix}) {
+  Set<String> add(
+    File source,
+    Set<String> wanted, {
+    required String prefix,
+    required GeoTagKind kind,
+  }) {
     final input = source.openSync();
     try {
       final window = _Window(input);
@@ -199,6 +212,8 @@ class GeoMergeWriter {
         final name = '$prefix$tag'.toLowerCase();
         names.add(name);
         if (_written.contains(name)) continue;
+        window.position = start;
+        _scanBody(window, end, check: kind);
         _copyRenamed(window, start, end, codes, name.toUpperCase());
         window.position = end;
       }
@@ -342,12 +357,13 @@ int _openRecord(_Window window) {
 
 /// Reads a record body up to [end]: its `country_code` (field #1), where the
 /// frame of each such field lies, the last being the one that counts, and how
-/// many field-#2 entries it holds, skipping each entry unread. A body with no
+/// many field-#2 entries it holds, decoding them for [check]. A body with no
 /// `country_code` is malformed.
 ({String tag, int entries, List<({int from, int to})> codes}) _scanBody(
   _Window window,
-  int end,
-) {
+  int end, {
+  GeoTagKind? check,
+}) {
   final bodyStart = window.position;
   String? tag;
   var entries = 0;
@@ -355,7 +371,7 @@ int _openRecord(_Window window) {
 
   while (window.position < end) {
     final fieldStart = window.position;
-    final key = window.readVarint();
+    final key = window.readKey();
     final field = key >> 3;
     final wire = key & 7;
     switch (wire) {
@@ -377,11 +393,15 @@ int _openRecord(_Window window) {
           if (codes.length == _maximumRecordCodes) {
             throw GeoDatFailure('too many country codes', window.position);
           }
-          tag = _decodeTag(window.read(length), window.position);
+          tag = _decodeText(window.read(length), window.position);
           codes.add((from: fieldStart, to: window.position));
         } else {
           if (field == 2) entries++;
-          window.skip(length, end);
+          if (field == 2 && check != null) {
+            _checkEntry(window, window.endOf(length, end), check);
+          } else {
+            window.skip(length, end);
+          }
         }
       default:
         throw GeoDatFailure('unknown wire type $wire', window.position);
@@ -397,11 +417,103 @@ int _openRecord(_Window window) {
   return (tag: tag, entries: entries, codes: codes);
 }
 
-String _decodeTag(Uint8List bytes, int at) {
+/// Both engines read Domain (including its attributes) or CIDR. Singular
+/// fields may come in any order and the last occurrence supplies the value.
+void _checkEntry(_Window window, int end, GeoTagKind kind) {
+  var type = 0;
+  var value = '';
+  var addressBytes = 0;
+  var prefix = 0;
+  while (window.position < end) {
+    final key = window.readKey();
+    switch ((kind, key)) {
+      case (GeoTagKind.ip, 10):
+        addressBytes = window.readVarint();
+        window.skip(addressBytes, end);
+      case (GeoTagKind.ip, 16):
+        prefix = window.readVarint();
+      case (GeoTagKind.site, 8):
+        type = window.readVarint();
+      case (GeoTagKind.site, 18):
+        value = _readText(window, end);
+      case (GeoTagKind.site, 26):
+        final attributeEnd = window.endOf(window.readVarint(), end);
+        while (window.position < attributeEnd) {
+          final field = window.readKey();
+          if (field == 10) {
+            _readText(window, attributeEnd);
+          } else {
+            _skipField(window, field, attributeEnd);
+          }
+        }
+      default:
+        _skipField(window, key, end);
+    }
+  }
+  if (window.position != end) throw GeoDatFailure('entry overrun', end);
+  if (kind == GeoTagKind.ip) {
+    if ((addressBytes != 4 && addressBytes != 16) ||
+        prefix < 0 ||
+        prefix > addressBytes * 8) {
+      throw GeoDatFailure('invalid CIDR', end);
+    }
+    return;
+  }
+  final valid = switch (type) {
+    0 => value.isNotEmpty,
+    1 => isWellFormedMatcher(RuleKind.regexp, value),
+    2 => _domainPattern('+.$value'),
+    3 => _domainPattern(value),
+    _ => false,
+  };
+  if (!valid) throw GeoDatFailure('invalid domain matcher', end);
+}
+
+// mihomo inserts root domains as +.name and full domains as written.
+bool _domainPattern(String pattern) {
+  if (pattern.isEmpty || pattern.trim() != pattern || pattern.endsWith('.')) {
+    return false;
+  }
+  for (final (index, label) in pattern.split('.').indexed) {
+    if (index > 0 && label.isEmpty ||
+        label.contains('*') && label != '*' ||
+        label.contains('+') && (index != 0 || label != '+' || pattern == '+')) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void _skipField(_Window window, int key, int end) {
+  switch (key & 7) {
+    case 0:
+      window.readVarint();
+    case 1:
+      window.skip(8, end);
+    case 2:
+      window.skip(window.readVarint(), end);
+    case 5:
+      window.skip(4, end);
+    default:
+      throw GeoDatFailure('invalid wire type', window.position);
+  }
+  if (window.position > end) throw GeoDatFailure('field overrun', end);
+}
+
+String _readText(_Window window, int end) {
+  final length = window.readVarint();
+  window.endOf(length, end);
+  if (length > _windowBytes) {
+    throw GeoDatFailure('text too long', window.position);
+  }
+  return _decodeText(window.read(length), window.position);
+}
+
+String _decodeText(Uint8List bytes, int at) {
   try {
     return utf8.decode(bytes);
   } on FormatException {
-    throw GeoDatFailure('country_code is not valid UTF-8', at);
+    throw GeoDatFailure('invalid UTF-8', at);
   }
 }
 
@@ -437,10 +549,19 @@ class _Window {
       if (position >= length) throw GeoDatFailure('truncated varint', from);
       if (shift >= 64) throw GeoDatFailure('varint too long', from);
       final byte = readByte();
+      if (shift == 63 && byte > 1) throw GeoDatFailure('varint overflow', from);
       value |= (byte & 0x7f) << shift;
       if (byte & 0x80 == 0) return value;
       shift += 7;
     }
+  }
+
+  int readKey() {
+    final key = readVarint();
+    if (key < 8 || key > 0xffffffff) {
+      throw GeoDatFailure('invalid field number', position);
+    }
+    return key;
   }
 
   Uint8List read(int count) {
@@ -452,11 +573,13 @@ class _Window {
   }
 
   /// Moves past [count] bytes, which must end within [limit].
-  void skip(int count, int limit) {
+  void skip(int count, int limit) => position = endOf(count, limit);
+
+  int endOf(int count, int limit) {
     if (count < 0 || count > limit - position) {
       throw GeoDatFailure('field runs past end', position);
     }
-    position += count;
+    return position + count;
   }
 
   /// Hands the bytes of `[from, to)` to [sink] a buffer at a time and leaves

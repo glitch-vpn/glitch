@@ -519,7 +519,35 @@ void main() {
     expect(transport.sentEtag, isNull);
   });
 
+  test('a refused file stays out until its content changes', () async {
+    final source = await ensure();
+    final refused = record('ru', entries: 1);
+    blobs.refusedDigests.add(sha256.convert(refused).toString());
+    transport.body = refused;
+    expect(await fetch(source, wanted: {'ru'}), isA<GeoUnparseable>());
+    expect((await row()).sha256, isNull);
+    expect(blobNames(), isEmpty);
+
+    transport.body = record('ru', entries: 2);
+    expect(await fetch(source, wanted: {'ru'}), isA<GeoFetched>());
+    expect((await row()).sha256, isNotNull);
+  });
+
   group('a download that fails leaves the held file', () {
+    test(
+      'a malformed replacement leaves the usable category in place',
+      () async {
+        final held = await heldRu();
+        transport.body = recordWithEntry('ru', [18, 2, 97]);
+        expect(await fetch(held, wanted: {'ru'}), isA<GeoUnparseable>());
+        expect((await row()).sha256, held.sha256);
+        expect(
+          await (await blobs.fileFor(held.sha256!)).readAsBytes(),
+          record('ru', entries: 2),
+        );
+      },
+    );
+
     test('a transport failure keeps the row and the blob', () async {
       final held = await heldRu();
       transport.result = const GeoHttpFailed(TransportFailure.timeout);

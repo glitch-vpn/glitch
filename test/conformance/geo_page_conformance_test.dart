@@ -74,9 +74,9 @@ String _profile({
 /// A build with the lists v2fly names: `ru`, and the ad list as
 /// `category-ads-all`. Its geoip carries a real `cn`, its geosite none.
 final _v2flyGeoip = datOf([
-  record('cn', entries: 3),
-  record('ru', entries: 4),
-  record('us', entries: 5),
+  record('cn', addresses: true, entries: 3),
+  record('ru', addresses: true, entries: 4),
+  record('us', addresses: true, entries: 5),
 ]);
 final _v2flyGeosite = datOf([
   record('category-ru', entries: 3),
@@ -86,7 +86,7 @@ final _v2flyGeosite = datOf([
 
 /// A build that names the same lists differently: the country list is
 /// `whitelist`, the ad list `category-ads`.
-final _renamedGeoip = datOf([record('whitelist', entries: 3)]);
+final _renamedGeoip = datOf([record('whitelist', addresses: true, entries: 3)]);
 final _renamedGeosite = datOf([
   record('category-ru', entries: 3),
   record('category-ads', entries: 4),

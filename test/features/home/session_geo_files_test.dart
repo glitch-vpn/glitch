@@ -148,9 +148,11 @@ void main() {
     files.land(typedGeositeUrl);
     await pumpEventQueue();
     expect(notices.said, [appliesLate]);
+    expect(container.read(heldRoutingChangeProvider), isNotNull);
 
     await expectOk(home.reconnect());
     expect(sentRules(), ['gaa_$_ads']);
+    expect(container.read(heldRoutingChangeProvider), isNull);
     expect(files.asked, [typedGeositeUrl]);
   });
 
@@ -288,7 +290,7 @@ void main() {
 
   // The pipeline here is the app's own, over held files on the disk.
   group('held files that cannot be read', () {
-    final served = datOf([record('de', entries: 1)]);
+    final served = record('de', entries: 1, addresses: true);
     late Directory cache;
     late GeoBlobStore blobs;
     late _ServingFetcher fetcher;
@@ -355,6 +357,28 @@ void main() {
       }
       expect(reached(), isTrue);
     }
+
+    test('a refused start leaves its geo file out of the next connect', () async {
+      await holdGeoBlob(blobs, served);
+      vpn.reportsSteps = false;
+      await expectOk(home.connect());
+      expect(sentRules(), [endsWith('_de')]);
+      vpn.emit(
+        VpnStatus.error,
+        reason:
+            '[Mihomo] Failed to start: [GeoIP] error when loading GeoIP: invalid IP',
+      );
+      await pumpEventQueue();
+
+      vpn.reportsSteps = true;
+      await expectOk(home.connect());
+      expect(sentRules(), isEmpty);
+      expect(vpn.status.status, VpnStatus.connected);
+      final downloads = container.read(geoPipelineProvider).downloads;
+      await until(
+        () => fetcher.fetches == 1 && !downloads.of(typedGeoipUrl).coming,
+      );
+    });
 
     test('one that does not parse is fetched again, and the Reconnect takes '
         'its rule up', () async {

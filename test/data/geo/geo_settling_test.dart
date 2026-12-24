@@ -36,9 +36,9 @@ import '../../support/subscription_harness.dart';
 void main() {
   final harness = SubscriptionHarness();
   final upstream = datOf([
-    record('ru', entries: 4),
-    record('us', entries: 2),
-    record('de', entries: 1),
+    record('ru', addresses: true, entries: 4),
+    record('us', addresses: true, entries: 2),
+    record('de', addresses: true, entries: 1),
   ]);
 
   late GeoStack stack;
@@ -191,7 +191,10 @@ void main() {
       expect(server.requests, hasLength(1));
       final after = await source();
       expect(await heldTags(), {'ru'});
-      expect(await heldBytes(), datOf([record('ru', entries: 4)]));
+      expect(
+        await heldBytes(),
+        datOf([record('ru', addresses: true, entries: 4)]),
+      );
       expect(after.sha256, isNot(before.sha256));
       expect(after.bytes, lessThan(before.bytes!));
       expect(after.upstreamSha256, before.upstreamSha256);
@@ -274,7 +277,10 @@ void main() {
       final hold = await settle();
 
       expect(hold, GeoHold.shrunk);
-      expect(await heldBytes(), datOf([record('ru', entries: 4)]));
+      expect(
+        await heldBytes(),
+        datOf([record('ru', addresses: true, entries: 4)]),
+      );
       expect(
         (await source()).upstreamSha256,
         sha256.convert(upstream).toString(),
@@ -425,7 +431,10 @@ void main() {
       stack.groupFetcher.scheduleUserGroups();
       await settle();
       expect(server.requests, hasLength(1));
-      expect(await heldBytes(), datOf([record('ru', entries: 4)]));
+      expect(
+        await heldBytes(),
+        datOf([record('ru', addresses: true, entries: 4)]),
+      );
     });
 
     test(
@@ -458,7 +467,10 @@ void main() {
       await settle();
 
       expect(await heldTags(), {'ru'});
-      expect(await heldBytes(), datOf([record('ru', entries: 4)]));
+      expect(
+        await heldBytes(),
+        datOf([record('ru', addresses: true, entries: 4)]),
+      );
     });
 
     test(
