@@ -136,22 +136,39 @@ class _DesktopBar extends StatelessWidget {
                                   : colors.accentGreenFg,
                         ),
                       ),
-                    // The name gives way to the facts, which keep their
-                    // whole width.
-                    Flexible(
-                      child: Text(
-                        status.providerName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tokens.typography.body.copyWith(
-                          color: colors.strongMuted,
-                        ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder:
+                            (context, constraints) => Row(
+                              spacing: metrics.spacingLg,
+                              children: [
+                                // The name gives way to the facts first.
+                                Flexible(
+                                  child: Text(
+                                    status.providerName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: tokens.typography.body.copyWith(
+                                      color: colors.strongMuted,
+                                    ),
+                                  ),
+                                ),
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: math.max(
+                                      0,
+                                      constraints.maxWidth - metrics.spacingLg,
+                                    ),
+                                  ),
+                                  child: SubscriptionInfo(
+                                    status: status,
+                                    form: SubscriptionInfoForm.bar,
+                                    calmFiguresColor: colors.mutedFg,
+                                  ),
+                                ),
+                              ],
+                            ),
                       ),
-                    ),
-                    SubscriptionInfo(
-                      status: status,
-                      form: SubscriptionInfoForm.bar,
-                      calmFiguresColor: colors.mutedFg,
                     ),
                   ],
                 ),
@@ -215,7 +232,9 @@ class _PhoneLine extends StatelessWidget {
 
 /// The slot a [SubscriptionInfo] is drawn in.
 enum SubscriptionInfoForm {
-  /// The desktop bar: a 100 wide bar and the deadline, packed to the left.
+  /// The desktop bar: a 100 wide bar and the deadline, packed to the left. The
+  /// bar gives way to the words, and is left out under
+  /// [SubscriptionInfo.minimumBarWidth].
   bar,
 
   /// The phone's line: the bar takes what the deadline leaves.
@@ -242,8 +261,8 @@ class SubscriptionInfo extends StatelessWidget {
   /// The narrowest deadline column of [SubscriptionInfoForm.row].
   static const minimumRowNoteWidth = 96.0;
 
-  /// The least a [SubscriptionInfoForm.row]'s bar keeps.
-  static const minimumRowBarWidth = 24.0;
+  /// The least a bar keeps beside its words.
+  static const minimumBarWidth = 24.0;
 
   final SubscriptionStatus status;
   final SubscriptionInfoForm form;
@@ -300,17 +319,16 @@ class SubscriptionInfo extends StatelessWidget {
     final bar = TrafficBar(fraction: usage.fraction, color: barColor);
 
     final figures = figuresLabel(status, units);
+    final figuresText =
+        figures == null
+            ? null
+            : Text(
+              figures,
+              maxLines: 1,
+              style: bodyS.copyWith(color: figuresColor),
+            );
     final traffic = [
-      if (usage.metered) ...[
-        switch (form) {
-          SubscriptionInfoForm.bar => SizedBox(
-            width: SubscriptionStatusBar.trafficBarWidth * metrics.scale,
-            child: bar,
-          ),
-          _ => Expanded(child: bar),
-        },
-        Text(figures!, maxLines: 1, style: bodyS.copyWith(color: figuresColor)),
-      ],
+      if (figuresText != null) ...[Expanded(child: bar), figuresText],
     ];
 
     final deadline = status.deadline;
@@ -328,13 +346,34 @@ class SubscriptionInfo extends StatelessWidget {
             );
 
     return switch (form) {
-      SubscriptionInfoForm.bar => Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: metrics.spacingXs,
-        children: [
-          ...traffic,
-          if (deadlineText != null) Flexible(child: deadlineText),
-        ],
+      SubscriptionInfoForm.bar => LayoutBuilder(
+        builder: (context, constraints) {
+          final label = deadlineLabel(context, status, form);
+          var wordsWidth = 0.0;
+          for (final word in [
+            if (figures != null) figures,
+            if (label != null) label,
+          ]) {
+            wordsWidth +=
+                metrics.spacingXs + measureLineWidth(context, word, bodyS);
+          }
+          final barWidth = math.min(
+            SubscriptionStatusBar.trafficBarWidth * metrics.scale,
+            constraints.maxWidth - wordsWidth,
+          );
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: metrics.spacingXs,
+            children: [
+              if (figuresText != null) ...[
+                if (barWidth >= minimumBarWidth * metrics.scale)
+                  SizedBox(width: barWidth, child: bar),
+                figuresText,
+              ],
+              if (deadlineText != null) Flexible(child: deadlineText),
+            ],
+          );
+        },
       ),
       SubscriptionInfoForm.line => LayoutBuilder(
         builder: (context, constraints) {

@@ -24,13 +24,18 @@ import 'what_applies_panel.dart';
 
 /// K16's Advanced routing: one ordered list of groups with Catch All and FakeIp
 /// over it, and the selected group's content. The desktop draws the list in a
-/// 256 column beside the content, each scrolling by itself; the phone stacks
-/// them in the one page.
+/// 256 column beside the content, each scrolling by itself; the phone, and a
+/// window whose interface scale leaves the content under [contentMinimum],
+/// stack them in the one page.
 class AdvancedRouting extends ConsumerWidget {
   const AdvancedRouting({super.key});
 
   /// The groups column between the page's insets.
   static const groupsColumn = 256.0;
+
+  /// The least width of the content beside the groups, in design pixels, its
+  /// insets included.
+  static const contentMinimum = 320.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,13 +92,13 @@ class _Loaded extends ConsumerWidget {
             ? const SliverToBoxAdapter(child: SizedBox.shrink())
             : RoutingGroupContent(group: selected);
 
-    if (!desktopScope) {
+    Widget stacked(EdgeInsets insets) {
       return GlitchFocusGroup(
         child: GlitchRevealKeyboardFocus(
           child: CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: RoutingPageInset.of(context),
+                padding: insets,
                 sliver: SliverMainAxisGroup(
                   slivers: [
                     SliverToBoxAdapter(
@@ -125,8 +130,10 @@ class _Loaded extends ConsumerWidget {
       );
     }
 
+    if (!desktopScope) return stacked(RoutingPageInset.of(context));
+
     final column = groupsColumnWidth(tokens.metrics);
-    return Row(
+    final columns = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
@@ -173,6 +180,15 @@ class _Loaded extends ConsumerWidget {
           ),
         ),
       ],
+    );
+
+    return LayoutBuilder(
+      builder:
+          (context, constraints) =>
+              constraints.maxWidth - column <
+                      AdvancedRouting.contentMinimum * tokens.metrics.scale
+                  ? stacked(_columnPadding(tokens.metrics))
+                  : columns,
     );
   }
 

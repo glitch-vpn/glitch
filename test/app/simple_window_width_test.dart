@@ -52,7 +52,8 @@ import '../support/subscription_details_fixture.dart';
 
 /// Every screen of the simple window holds at its frame's width, in every
 /// locale: nothing overflows and no label is cut. A width a screen needs more
-/// than the frame gives fails here. Run with `--dart-define=SIMPLE_WIDTH=<logical
+/// than the frame gives fails here. The drawers hold too in the window a short
+/// screen leaves, at each interface scale. Run with `--dart-define=SIMPLE_WIDTH=<logical
 /// pixels>` to find the narrowest width instead: the home, in Russian and
 /// Spanish, binds it.
 const _candidate = int.fromEnvironment('SIMPLE_WIDTH');
@@ -62,6 +63,16 @@ final _window = Size(
   ShellMode.desktopSimple.frame.height,
 );
 
+typedef _Window = ({Size size, double scale});
+
+/// What Full HD at 150 % leaves of the frame, and less.
+const _short = <_Window>[
+  (size: Size(744, 620), scale: 1),
+  (size: Size(744, 672), scale: 0.75),
+  (size: Size(744, 672), scale: 1.25),
+  (size: Size(744, 672), scale: 1.5),
+];
+
 final _now = DateTime(2026, 8, 10, 12);
 
 const _link = 'https://spellbox.io/sub/8f3ac91e2b7dasdpja';
@@ -69,11 +80,13 @@ const _providerId = 2;
 
 typedef _Scene = Future<void> Function(WidgetTester tester, _Run run);
 
-/// What a scene is run with: the locale, and where problems are recorded.
+/// What a scene is run with: the locale, the window, and where problems are
+/// recorded.
 class _Run {
-  _Run(this.locale);
+  _Run(this.locale, this.window);
 
   final AppLocale locale;
+  final _Window window;
 
   /// Read once the screen is pumped: a locale but the base one loads then.
   Translations get labels => locale.buildSync();
@@ -104,7 +117,8 @@ Future<void> _pumpHome(
     tester,
     root: const HomeShell(),
     mode: ShellMode.desktopSimple,
-    size: _window,
+    size: run.window.size,
+    scale: run.window.scale,
     overrides: [
       ...homeOverrides(
         vpn: service,
@@ -156,7 +170,8 @@ Future<void> _settings(WidgetTester tester, _Run run) async {
     tester,
     const SettingsScreen(),
     mode: ShellMode.desktopSimple,
-    size: _window,
+    size: run.window.size,
+    scale: run.window.scale,
     locale: run.locale,
     overrides: [
       ...settingsOverrides(db, advanced: false),
@@ -192,7 +207,8 @@ Future<void> _inDrawer(
   await pumpPanelHost(
     tester,
     mode: ShellMode.desktopSimple,
-    size: _window,
+    size: run.window.size,
+    scale: run.window.scale,
     locale: run.locale,
     overrides: overrides,
   );
@@ -202,7 +218,10 @@ Future<void> _inDrawer(
 
 Future<void> _serverList(WidgetTester tester, _Run run) async {
   await _pumpHome(tester, run);
-  await tester.tap(find.text(run.labels.serverSelection.change));
+  final change = find.text(run.labels.serverSelection.change);
+  await tester.ensureVisible(change);
+  await _settle(tester);
+  await tester.tap(change);
   await _settle(tester);
   run.checkpoint('providers');
   await tester.tap(find.text('SecureNet VPN').last);
@@ -262,7 +281,8 @@ Future<void> _addConfig(WidgetTester tester, _Run run) async {
   final host = await pumpPanelHost(
     tester,
     mode: ShellMode.desktopSimple,
-    size: _window,
+    size: run.window.size,
+    scale: run.window.scale,
     locale: run.locale,
     overrides: [detailsOverride(spellboxDetails())],
   );
@@ -306,7 +326,8 @@ Future<void> _notificationCentre(WidgetTester tester, _Run run) async {
   final host = await pumpPanelHost(
     tester,
     mode: ShellMode.desktopSimple,
-    size: _window,
+    size: run.window.size,
+    scale: run.window.scale,
     locale: run.locale,
     overrides: [
       ...homeOverrides(
@@ -327,7 +348,8 @@ Future<void> _diagnostics(WidgetTester tester, _Run run) async {
   final host = await pumpPanelHost(
     tester,
     mode: ShellMode.desktopSimple,
-    size: _window,
+    size: run.window.size,
+    scale: run.window.scale,
     locale: run.locale,
     overrides: [
       ...diagnosticsOverrides(
@@ -372,16 +394,19 @@ Future<void> _diagnostics(WidgetTester tester, _Run run) async {
 void main() {
   setUpAll(loadAppFonts);
 
-  final scenes = <String, _Scene>{
-    'home': _openHome,
-    'connected home': _connectedHome,
-    'home under the servers drawer': _homeUnderDrawer,
-    'settings': _settings,
+  final drawers = <String, _Scene>{
     'server list': _serverList,
     'subscription details': _details,
     'add config steps': _addConfig,
     'notification centre': _notificationCentre,
     'diagnostics steps': _diagnostics,
+  };
+  final scenes = <String, _Scene>{
+    'home': _openHome,
+    'connected home': _connectedHome,
+    'home under the servers drawer': _homeUnderDrawer,
+    'settings': _settings,
+    ...drawers,
   };
 
   for (final locale in AppLocale.values) {
@@ -389,7 +414,7 @@ void main() {
       testWidgets('${scene.key} holds at ${_window.width} in ${locale.name}', (
         tester,
       ) async {
-        final run = _Run(locale);
+        final run = _Run(locale, (size: _window, scale: 1));
         await run.collector.collecting(() async {
           await scene.value(tester, run);
           run.checkpoint(scene.key);
@@ -398,6 +423,27 @@ void main() {
         expect(run.collector.overflows, isEmpty);
         expect(run.cut, isEmpty, reason: 'a label is never cut');
       });
+    }
+  }
+
+  for (final window in _short) {
+    for (final locale in [AppLocale.en, AppLocale.ru]) {
+      for (final scene in drawers.entries) {
+        testWidgets('${scene.key} holds at ${window.size.width} by '
+            '${window.size.height}, scale ${window.scale}, in ${locale.name}', (
+          tester,
+        ) async {
+          // An action out of the window's reach fails the tap on it.
+          WidgetController.hitTestWarningShouldBeFatal = true;
+          addTearDown(
+            () => WidgetController.hitTestWarningShouldBeFatal = false,
+          );
+          final run = _Run(locale, window);
+          await run.collector.collecting(() => scene.value(tester, run));
+
+          expect(run.collector.overflows, isEmpty);
+        });
+      }
     }
   }
 }

@@ -197,6 +197,7 @@ Future<FakeVpnService> pumpHomeOver(
   Widget? root,
   ShellMode mode = ShellMode.television,
   Size? size,
+  double scale = 1,
   AppPreferences? preferences,
 }) async {
   final service = vpn ?? FakeVpnService();
@@ -216,6 +217,7 @@ Future<FakeVpnService> pumpHomeOver(
     root: root ?? tvShell(),
     mode: mode,
     size: size,
+    scale: scale,
     variant: variant,
     locale: locale,
     reduceMotion: reduceMotion,

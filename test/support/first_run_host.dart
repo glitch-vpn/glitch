@@ -94,6 +94,7 @@ Future<FirstRunSettings> pumpFirstRun(
   ThemeVariant variant = ThemeVariant.dark,
   AppLocale locale = AppLocale.en,
   Size? size,
+  double scale = 1,
 
   /// False where the test gives the view its own system bars.
   bool statusBar = true,
@@ -139,6 +140,7 @@ Future<FirstRunSettings> pumpFirstRun(
     tester,
     root: statusBar ? underStatusBar(gate) : gate,
     size: size,
+    scale: scale,
     locale: locale,
     mode: mode,
     variant: variant,
