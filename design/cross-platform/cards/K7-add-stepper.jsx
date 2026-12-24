@@ -64,14 +64,13 @@ function NoServersFailure({ reason, message, support, focusAction = false, words
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)', width: '100%' }}>
       <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
         <span style={{ ...T.title, color: 'var(--fg)', overflowWrap: 'anywhere' }}>{reason.title}</span>
-        {!message && <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{reason.body}</span>}
-        {reason.note && <span style={{ ...T.bodyS, color: 'var(--warning-fg)' }}>{reason.note}</span>}
+        {!message && reason.body && <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{reason.body}</span>}
         {reason.detail && <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{reason.detail}</span>}
       </div>
       {message && <ProviderSaid text={message} support={support} raised />}
       <div style={{ display: 'flex', flexDirection: stacked ? 'column-reverse' : undefined, gap: 'var(--spacing-sm)', width: '100%' }}>
         <BtnSecondary label={words.later || 'Later'} block={stacked} />
-        <BtnSecondary label={label} icon={NO_SERVERS_ICON[reason.action]} block state={focusAction ? 'focus' : 'calm'} style={stacked ? undefined : { flex: '1 1 0', width: 'auto', minWidth: 0 }} />
+        {label && <BtnSecondary label={label} icon={NO_SERVERS_ICON[reason.action]} block state={focusAction ? 'focus' : 'calm'} style={stacked ? undefined : { flex: '1 1 0', width: 'auto', minWidth: 0 }} />}
       </div>
     </div>
   );
