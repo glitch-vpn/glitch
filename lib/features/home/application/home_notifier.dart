@@ -487,11 +487,24 @@ class HomeController extends _$HomeController {
         groups,
         parse: ref.read(storedLinkCacheProvider).parse,
       );
-      return pool == null ? const NothingSelected() : null;
+      return pool == null ? _emptyPoolFailure(selection, groups) : null;
     } on StoreFailure {
       return const ConfigsUnreadable();
     }
   }
+
+  /// Why nothing is left of [selection]: there is no server, or no link of it
+  /// reads.
+  ConnectFailure _emptyPoolFailure(
+    ServerSelection selection,
+    List<ProviderWithServers> groups,
+  ) =>
+      storedServersOf(
+            selection,
+            groups,
+          ).any((group) => group.servers.isNotEmpty)
+          ? const NoEngineCarriesGroup()
+          : const NothingSelected();
 
   /// Whether choosing [mode] starts a session in it now, rather than only being
   /// stored for the next connect.
@@ -1743,7 +1756,7 @@ class HomeController extends _$HomeController {
       mihomoBalancerStrategy: preferences.mihomoBalancerStrategy,
       parse: ref.read(storedLinkCacheProvider).parse,
     );
-    if (built == null) return const Err(NothingSelected());
+    if (built == null) return Err(_emptyPoolFailure(selection, groups));
     var available = const <VpnEngine>{};
     var verdicts = LinkVerdicts.empty;
     var fingerprint = built.fingerprint;

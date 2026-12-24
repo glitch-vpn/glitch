@@ -58,25 +58,38 @@ String rawLinkQuery(String link) {
 }
 
 /// Go's `url.Values.Get` over `sharelink.ParseQuery`: the first value of an
-/// exact-case key, with `&` as the only separator and malformed `%` kept.
+/// exact-case key.
 Map<String, String> firstQueryValues(String rawQuery) {
+  final values = <String, String>{};
+  for (final (key, value) in _queryPairs(rawQuery)) {
+    values.putIfAbsent(key, () => value);
+  }
+  return values;
+}
+
+/// Every value of [name] in [rawQuery].
+Iterable<String> queryValues(String rawQuery, String name) => [
+  for (final (key, value) in _queryPairs(rawQuery))
+    if (key == name) value,
+];
+
+/// The pairs `sharelink.ParseQuery` reads, with `&` as the only separator and
+/// malformed `%` kept.
+Iterable<(String, String)> _queryPairs(String rawQuery) sync* {
   String decode(String part) =>
       unescapeShareText(
         part.replaceAll(_literalPercent, '%25'),
         plusIsSpace: true,
       )!;
 
-  final values = <String, String>{};
   for (final pair in rawQuery.split('&')) {
     if (pair.isEmpty) continue;
     final equals = pair.indexOf('=');
-    final key = decode(equals < 0 ? pair : pair.substring(0, equals));
-    values.putIfAbsent(
-      key,
-      () => equals < 0 ? '' : decode(pair.substring(equals + 1)),
+    yield (
+      decode(equals < 0 ? pair : pair.substring(0, equals)),
+      equals < 0 ? '' : decode(pair.substring(equals + 1)),
     );
   }
-  return values;
 }
 
 final _literalPercent = RegExp(r'%(?![0-9A-Fa-f]{2})');
