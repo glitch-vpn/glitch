@@ -254,6 +254,211 @@ void main() {
     });
   });
 
+  group('v52 gives a country the names its sites go by', () {
+    const seededGeosite =
+        'https://github.com/v2fly/domain-list-community/releases/download/'
+        '20260711103457/dlc.dat';
+    const typed = 'https://files.example.com/geosite.dat';
+
+    /// The rules of the default group and then of another after the upgrade, from
+    /// [held] in both of them as a v51 build left it.
+    Future<List<List<String>>> upgraded(
+      List<(String kind, String value, String outcome)> held, {
+      String? geosite = seededGeosite,
+      bool? present = false,
+      List<String> listed = const [],
+    }) async {
+      final schema = await verifier.schemaAt(51);
+      final old = DatabaseAtV51(schema.newConnection());
+      for (final (id, isDefault) in [(1, 1), (2, 0)]) {
+        await old.customStatement(
+          'INSERT INTO rule_groups (id, is_default, geosite_url) '
+          'VALUES (?, ?, ?)',
+          [id, isDefault, geosite],
+        );
+        for (final (index, (kind, value, outcome)) in held.indexed) {
+          await old.customStatement(
+            'INSERT INTO "rules" (group_id, kind, value, outcome, sort_index, '
+            'geo_tag_present) VALUES (?, ?, ?, ?, ?, ?)',
+            [
+              id,
+              kind,
+              value,
+              outcome,
+              index,
+              if (kind == 'geosite' && present != null)
+                present ? 1 : 0
+              else
+                null,
+            ],
+          );
+        }
+      }
+      if (listed.isNotEmpty) {
+        await old.customStatement(
+          'INSERT INTO geo_sources (id, url, sha256) VALUES (1, ?, ?)',
+          [geosite, 'a' * 64],
+        );
+      }
+      for (final tag in listed) {
+        await old.customStatement(
+          'INSERT INTO geo_tags (source_id, kind, tag, entries, bytes) '
+          "VALUES (1, 'site', ?, 1, 6)",
+          [tag],
+        );
+      }
+      await old.close();
+
+      Future<List<List<String>>> open() async {
+        final db = AppDatabase(schema.newConnection());
+        await verifier.migrateAndValidate(db, AppDatabase.latestSchemaVersion);
+        final rules =
+            await (db.select(db.rules)..orderBy([
+              (r) => OrderingTerm.asc(r.sortIndex),
+              (r) => OrderingTerm.asc(r.id),
+            ])).get();
+        List<String> of(int group) => [
+          for (final rule in rules)
+            if (rule.groupId == group)
+              '${rule.kind.name}:${rule.value} ${rule.outcome.name} '
+                  '${rule.geoTagPresent}',
+        ];
+        final read = [of(1), of(2)];
+        await db.customStatement('PRAGMA user_version = 51');
+        await db.close();
+        return read;
+      }
+
+      final first = await open();
+      expect(await open(), first, reason: 'the way back from an older build');
+      return first;
+    }
+
+    List<(String, String, String)> pair(String code, [String out = 'direct']) =>
+        [('geoip', code, out), ('geosite', code, out)];
+
+    test('in the default group alone, each in the list it was in', () async {
+      final [mine, other] = await upgraded([
+        ...pair('ru'),
+        ...pair('tr', 'reject'),
+        ...pair('by', 'proxy'),
+        ...pair('cn'),
+      ]);
+
+      expect(mine, [
+        'geoip:ru direct true',
+        'geoip:tr reject true',
+        'geoip:by proxy true',
+        'geoip:cn direct true',
+        'geosite:cn direct true',
+        'geosite:category-ru direct true',
+        'domain:tr reject null',
+        'domain:by proxy null',
+        'domain:xn--90ais proxy null',
+      ]);
+      expect(other, contains(startsWith('geosite:ru direct')));
+    });
+
+    test('and drops the empty one where the user already typed the '
+        'name', () async {
+      final [mine, _] = await upgraded([
+        ...pair('ru'),
+        ('geosite', 'category-ru', 'direct'),
+        ...pair('tr'),
+        ('domain', '.tr', 'reject'),
+      ]);
+
+      expect(mine, [
+        'geoip:ru direct true',
+        'geosite:category-ru direct true',
+        'geoip:tr direct true',
+        'domain:.tr reject null',
+      ]);
+    });
+
+    test('in both lists, where it was in both', () async {
+      final [mine, _] = await upgraded([
+        ...pair('tr'),
+        ...pair('tr', 'reject'),
+      ]);
+
+      expect(mine, [
+        'geoip:tr direct true',
+        'geoip:tr reject true',
+        'domain:tr direct null',
+        'domain:tr reject null',
+      ]);
+    });
+
+    test('and leaves a two-letter category that the app\'s own file '
+        'has', () async {
+      const codes = ['sb', 'hm', 'st'];
+      for (final present in [true, null]) {
+        final [mine, _] = await upgraded([
+          for (final code in codes) ...pair(code),
+        ], present: present);
+
+        expect(mine, [
+          for (final code in codes) ...[
+            'geoip:$code direct true',
+            'geosite:$code direct true',
+          ],
+        ]);
+      }
+    });
+
+    test('and leaves a country Standard never offered', () async {
+      final [mine, _] = await upgraded(pair('fr'));
+
+      expect(mine, ['geoip:fr direct true', 'geosite:fr direct false']);
+    });
+
+    test('and leaves a code that is not beside its addresses', () async {
+      final [mine, _] = await upgraded([
+        ('geosite', 'ru', 'direct'),
+        ('geoip', 'tr', 'direct'),
+        ('geosite', 'tr', 'reject'),
+      ]);
+
+      expect(mine, [
+        'geosite:ru direct false',
+        'geoip:tr direct true',
+        'geosite:tr reject false',
+      ]);
+    });
+
+    test('and leaves the category a file of the user\'s own has', () async {
+      final [mine, _] = await upgraded(
+        pair('ru'),
+        geosite: typed,
+        present: true,
+        listed: ['RU'],
+      );
+
+      expect(mine, ['geoip:ru direct true', 'geosite:ru direct true']);
+    });
+
+    test('and one such a file was not asked about yet', () async {
+      final [mine, _] = await upgraded(
+        pair('ru'),
+        geosite: typed,
+        present: null,
+      );
+
+      expect(mine, ['geoip:ru direct true', 'geosite:ru direct null']);
+    });
+
+    test('but not one such a file is known to lack', () async {
+      final [mine, _] = await upgraded(
+        pair('ru'),
+        geosite: typed,
+        listed: ['CATEGORY-RU'],
+      );
+
+      expect(mine, ['geoip:ru direct true', 'geosite:category-ru direct true']);
+    });
+  });
+
   test('a v1 group keeps its rows', () async {
     final schema = await verifier.schemaAt(1);
     final old = DatabaseAtV1(schema.newConnection());

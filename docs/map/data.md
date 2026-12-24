@@ -925,6 +925,10 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
   address of a provider's or a link's group stays, and the rules that read the default group's files are judged again. The
   first run writes both blank. It also adds `geo_sources.next_try_at` and
   deletes the rows at the two addresses of the app's own files, which can name a cut where the whole release belongs.
+  A country the wizard offers, stored in the default group as `geoip:ru` beside `geosite:ru` in one list, gets the names of
+  `countrySiteRules` in that list instead of the second, where the file it reads lacks the category: the rule's mark says so, or,
+  with no mark, the app's own file is known to. One that has it, or a file of the user's own not read yet, stays. A pair in two
+  lists gets the names in both, so Block wins by name as it does by address. A name the user had typed stays in their list alone.
 - Key material of an installed copy never lands in a plain column or file: an encrypted column, or `database_key/sealed` for the
   database's own key.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
