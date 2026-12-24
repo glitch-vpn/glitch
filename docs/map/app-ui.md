@@ -469,7 +469,8 @@ components and the containers, and this file does not repeat them.
   (`features/home/presentation/tv/tv_no_servers_body.dart`) under a head with the last and the next try: the reason, what the provider
   said with its support address as text, Delete and Update. With no server stored anywhere Home is that page (`_onlyEmptySubscriptions`),
   opened on the subscription added last, the focus on Update and ← leading to the navigation, since the mascot rests; «Add configuration»
-  stands only where no subscription is stored either. A try takes Delete away and leaves the focus on Update; when the servers come it goes
+  stands only where no subscription is stored either. The pane does not scroll, so the provider's words are cut to the
+  lines the support address and the buttons leave them. A try takes Delete away and leaves the focus on Update; when the servers come it goes
   to Connect (`_afterLeaving`). Beside a provider with servers Home is the usual one, and the empty one's tile says the reason.
 - **Adding a config on the television** (K34, TV18 to TV22): the shelf's add tile and the empty Home's
   button call `pushTvAddConfig` (`features/home/presentation/tv/tv_add_config.dart`), not `showAddConfig`. It
@@ -1684,9 +1685,15 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   one drawing of why and of the step, in every Home, the choice's sheet and the table; `watchEmptySubscription` is its
   state, the last and the next try among it, and reads the scheduler's fetches, so the app's own try looks like Update.
   - A try that fails toasts nothing: the page says why. Servers that came are toasted once by `ArrivedServersListener`,
-    from the shell, unless the add stepper open over that subscription says it.
-  - Paste link replaces the refused link (`pasteSubscriptionLink`). Anything but a new subscription link opens the add
-    stepper instead: another saved subscription is never written over.
+    from the shell, for each subscription, unless the add stepper open over that one says it: a stepper that fetches
+    is asked once its fetch has ended (`AddConfigFlow.fetchEnded`).
+  - A Home that lists providers turns to a subscription with no servers from whatever was open when the last server
+    went, and to one just added from another empty one (`emptySubscriptionInPlaceOf`; the television too). A search
+    inside a provider ends when its servers go, since its field goes with them. Connect is not pressable there unless
+    a session is live (`watchConnectPressable`).
+  - Paste link replaces the refused link (`pasteSubscriptionLink`). An address the add steps warn of opens the stepper on
+    that warning, and Add there replaces it all the same (`AddConfigFlow.replacedProviderId`). Anything but a new
+    subscription link opens the add stepper instead: another saved subscription is never written over.
   - The kill switch goes before any reason and has no button, since every fetch would be refused and nothing turns it
     off for one download.
   - «No internet» is said once: where the page says it of the open subscription, which Update answers, the connection's
@@ -1694,7 +1701,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   - The words stand whole first (`EmptySubscriptionLayout`): the picture gives way, then the row goes under the button
     on a scroll. Under 340 the List's head leaves the last try out and Play leaves the bar.
   - In the table with servers elsewhere the reason is one line under the group, with Paste link where it is the step; the
-    provider's pages are in the group's ⋮.
+    provider's pages are in the group's ⋮. A folded group shows no reason.
 - An add that brings no servers ends on step 3.1 (K7, `AddConfigStep.noServers`; AM37 to AM41, AS28 to AS30, AP17):
   the fact and one step from there. «Subscription added» stands only over servers. The words are `noServersWords`
   (`core/l10n/no_servers_text.dart`), the step `noServersStepFor` (`application/no_servers_step.dart`): a provider's
