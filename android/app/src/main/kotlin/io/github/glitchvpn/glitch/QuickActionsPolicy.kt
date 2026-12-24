@@ -104,6 +104,46 @@ class PressRunner(
     }
 }
 
+/**
+ * What the tile offered as the person reached for it: the drawing they saw, not one that replaced it under the
+ * finger. Nobody reads a new offer and presses it within a second, so for that long a press is on the drawing
+ * before it, however often the tile is drawn again meanwhile. What a press itself brings about is no surprise to
+ * the person who made it and is pressed as drawn.
+ */
+class TileOffer {
+    private class Replaced(val face: TileFace?, val untold: Boolean, val at: Long)
+
+    // Null until this process draws: what the shade shows then is an earlier process's.
+    private var last: TileFace? = null
+    private var replaced: Replaced? = null
+    private var pressedAt: Long? = null
+
+    /** The tile that stands as [shown] is drawn as [face]. */
+    fun drawn(shown: TileShown?, face: TileFace, words: QuickWords?, now: Long) {
+        val before = QuickActionsPolicy.drawingAtStart(last, shown, face, words)
+        val untold = last == null && shown != null && QuickActionsPolicy.untold(shown)
+        last = face
+        val sameOffer = before != null && QuickActionsPolicy.offeredBy(before) == QuickActionsPolicy.offeredBy(face)
+        if (sameOffer && !untold) return
+        if (recent(replaced?.at, now) || recent(pressedAt, now)) return
+        replaced = Replaced(before, untold, now)
+    }
+
+    fun press(publication: QuickPublication?, phase: SessionPhase, now: Long): Press {
+        val old = replaced?.takeIf { recent(it.at, now) }
+        replaced = null
+        val press = when {
+            old == null -> QuickActionsPolicy.pressOn(last, publication, phase)
+            old.untold -> QuickActionsPolicy.pressUntold(publication, phase)
+            else -> QuickActionsPolicy.pressOn(old.face, publication, phase)
+        }
+        if (press != Press.Nothing) pressedAt = now
+        return press
+    }
+
+    private fun recent(at: Long?, now: Long) = at != null && now - at < 1_000
+}
+
 /** What the tile and the shortcut decide, with no Android in it. The phase is the plugin's own. */
 object QuickActionsPolicy {
     /** Connecting, connected or with the link lost: a press ends it. */
@@ -165,13 +205,18 @@ object QuickActionsPolicy {
     fun stale(shown: TileShown, face: TileFace): Boolean =
         shown.tint != face.tint || (shown.subtitle != null && shown.subtitle != face.subtitle)
 
-    /**
-     * Whether a press at [now] was made on the drawing that was corrected at [correctedAt]. Android binds an
-     * active tile for the press itself: it says `onStartListening`, where a stale tile is drawn right, and
-     * the press follows at once. Nobody reads a new drawing and presses it within a second.
-     */
-    fun pressedOldDrawing(correctedAt: Long?, now: Long): Boolean =
-        correctedAt != null && now - correctedAt < 1_000
+    /** Recover the direction of a press that woke a new process before it could redraw the tile. */
+    fun drawingAtStart(previous: TileFace?, shown: TileShown?, face: TileFace, words: QuickWords?): TileFace? =
+        when {
+            previous != null -> previous
+            shown == null || !stale(shown, face) -> face
+            shown.tint == TileTint.Active -> TileFace(shown.tint, shown.subtitle, TileIcon.Filled)
+            shown.tint != TileTint.Inactive || shown.subtitle.isNullOrEmpty() -> null
+            shown.subtitle == words?.connecting -> TileFace(shown.tint, shown.subtitle, TileIcon.Dots)
+            shown.subtitle == words?.notConnected || shown.subtitle == words?.disconnecting ->
+                TileFace(shown.tint, shown.subtitle, TileIcon.Outline)
+            else -> null
+        }
 
     /** The shortcut's word, or null where there is no shortcut: before a server is chosen. */
     fun shortcutLabel(publication: QuickPublication?, phase: SessionPhase): String? {
@@ -221,7 +266,7 @@ object QuickActionsPolicy {
     }
 
     /** What a tap on a tile that shows [drawn] asks for. */
-    private fun offeredBy(drawn: TileFace): Press = when {
+    fun offeredBy(drawn: TileFace): Press = when {
         drawn.tint == TileTint.Unavailable -> Press.Nothing
         drawn.tint == TileTint.Active || drawn.icon == TileIcon.Dots -> Press.Disconnect
         else -> Press.Connect
@@ -248,13 +293,14 @@ object QuickActionsPolicy {
 
     /**
      * What a press decided to do, run when the tunnel may have moved on (a locked phone runs it after the
-     * unlock): a connect over a tunnel that is already up, or a disconnect with none, does nothing.
+     * unlock). A Disconnect can still cancel a restart before its service comes up.
      */
     fun requested(
         wantConnect: Boolean,
         publication: QuickPublication?,
         phase: SessionPhase,
     ): Press {
+        if (!wantConnect && phase == SessionPhase.Idle && !stopUnderWay(publication, phase)) return Press.Disconnect
         val wanted = if (wantConnect) Press.Connect else Press.Disconnect
         return press(publication, phase).takeIf { it == wanted } ?: Press.Nothing
     }

@@ -209,15 +209,8 @@ object QuickActions {
         }
     }
 
-    /** The notification's Disconnect, which also cancels a start the plugin is still preparing. */
     private fun stopSession(context: Context) {
-        try {
-            context.startService(
-                Intent(context, GlitchVpnService::class.java).setAction(GlitchVpnService.ACTION_DISCONNECT)
-            )
-        } catch (error: IllegalStateException) {
-            Log.w(TAG, "disconnect refused: ${error.message}")
-        }
+        GlitchVpnService.disconnectFromQuickAction(context)
     }
 
     /** Opens the app on Home. */

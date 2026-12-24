@@ -26,11 +26,6 @@ import android.service.quicksettings.TileService
 class QuickTileService : TileService() {
     private var lastDrawn: TileFace? = null
 
-    // What the shade showed as Android began to listen, null where an earlier process drew something else.
-    private var shownAtStart: TileFace? = null
-    private var untoldAtStart = false
-    private var correctedAt: Long? = null
-
     override fun onTileAdded() {
         render()
     }
@@ -38,11 +33,6 @@ class QuickTileService : TileService() {
     override fun onStartListening() {
         lastDrawn = null
         listening = this
-        val face = face()
-        val shown = shown()
-        shownAtStart = lastInShade ?: face.takeUnless { shown != null && QuickActionsPolicy.stale(shown, face) }
-        untoldAtStart = lastInShade == null && shown != null && QuickActionsPolicy.untold(shown)
-        correctedAt = if (shownAtStart == face && !untoldAtStart) null else SystemClock.elapsedRealtime()
         render()
     }
 
@@ -61,15 +51,7 @@ class QuickTileService : TileService() {
     }
 
     override fun onClick() {
-        val corrected = QuickActionsPolicy.pressedOldDrawing(correctedAt, SystemClock.elapsedRealtime())
-        correctedAt = null
-        val publication = QuickActions.publication(this)
-        val phase = QuickActions.phase
-        val decided = when {
-            corrected && untoldAtStart -> QuickActionsPolicy.pressUntold(publication, phase)
-            corrected -> QuickActionsPolicy.pressOn(shownAtStart, publication, phase)
-            else -> QuickActionsPolicy.pressOn(lastDrawn, publication, phase)
-        }
+        val decided = offer.press(QuickActions.publication(this), QuickActions.phase, SystemClock.elapsedRealtime())
         if (decided == Press.Nothing) {
             lastDrawn = null
             render()
@@ -125,6 +107,7 @@ class QuickTileService : TileService() {
         val face = face()
         if (face == lastDrawn) return
         lastDrawn = face
+        offer.drawn(shown(), face, QuickActions.publication(this)?.words, SystemClock.elapsedRealtime())
         tile.state = when (face.tint) {
             TileTint.Unavailable -> Tile.STATE_UNAVAILABLE
             TileTint.Inactive -> Tile.STATE_INACTIVE
@@ -142,15 +125,13 @@ class QuickTileService : TileService() {
             },
         )
         tile.updateTile()
-        lastInShade = face
     }
 
     companion object {
         @Volatile private var listening: QuickTileService? = null
 
-        // Null until the first drawing: what the shade shows then was drawn before the process ended. It outlives
-        // the service, which Android binds again for each press.
-        private var lastInShade: TileFace? = null
+        // It outlives the service, which Android binds again for each press.
+        private val offer = TileOffer()
         private val handler = Handler(Looper.getMainLooper())
 
         /**
