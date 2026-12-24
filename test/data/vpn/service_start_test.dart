@@ -125,21 +125,24 @@ void main() {
       expect(elevationAllowed, isEmpty);
     });
 
-    test('leaves nothing running when cancelled while it starts', () async {
-      final answer = Completer<bool>();
-      final presence = FakeStartableServicePresence(startAnswer: answer);
-      final service = _Build(presence, core: core);
-      when(() => core.disconnect()).thenAnswer((_) async {});
+    for (final started in [true, false]) {
+      test('leaves nothing running when cancelled while it starts, '
+          'started: $started', () async {
+        final answer = Completer<bool>();
+        final presence = FakeStartableServicePresence(startAnswer: answer);
+        final service = _Build(presence, core: core);
+        when(() => core.disconnect()).thenAnswer((_) async {});
 
-      final connecting = connect(service);
-      await pumpEventQueue();
-      expect(presence.starts, 1);
-      await service.disconnect();
-      answer.complete(true);
+        final connecting = connect(service);
+        await pumpEventQueue();
+        expect(presence.starts, 1);
+        await service.disconnect();
+        answer.complete(started);
 
-      expect(await connecting, isA<Ok<void, ConnectFailure>>());
-      expect(elevationAllowed, isEmpty);
-    });
+        expect(await connecting, isA<Ok<void, ConnectFailure>>());
+        expect(elevationAllowed, isEmpty);
+      });
+    }
 
     test('starts nothing when the connect may not raise a prompt', () async {
       final presence = FakeStartableServicePresence();

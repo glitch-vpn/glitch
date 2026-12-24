@@ -393,6 +393,21 @@ void main() {
       expect(byLink(await rows(), 'vless://b').pendingRemoval, isFalse);
     });
 
+    test('announces the servers it adds, once they are stored', () async {
+      final stored = <int>[];
+      final moves = repository.selectionInputChanges.listen(
+        (_) async => stored.add((await rows()).length),
+      );
+      addTearDown(moves.cancel);
+
+      await repository.refreshServers(providerId, [
+        a,
+      ], isConnected: isNotConnected);
+      await pumpEventQueue();
+
+      expect(stored, [1]);
+    });
+
     test('reports a provider it cannot find', () async {
       expect(
         failureOf(

@@ -451,7 +451,8 @@ void main() {
     });
 
     test(
-      'stores a fetchable fallback and drops one it could not dial',
+      'stores a fetchable fallback and routing address, not one it could not '
+      'dial',
       () async {
         final providerId = await create();
 
@@ -459,18 +460,21 @@ void main() {
           providerId,
           at: DateTime(2026, 8, 5),
           fallbackUrl: ' https://backup.example.com/sub ',
+          autoroutingUrl: ' https://routing.example.com/profile ',
         );
-        expect(
-          (await repository.read(providerId))!.fallbackUrl,
-          'https://backup.example.com/sub',
-        );
+        final kept = (await repository.read(providerId))!;
+        expect(kept.fallbackUrl, 'https://backup.example.com/sub');
+        expect(kept.autoroutingUrl, 'https://routing.example.com/profile');
 
         await repository.applySuccess(
           providerId,
           at: DateTime(2026, 8, 6),
           fallbackUrl: 'ftp://backup.example.com/sub',
+          autoroutingUrl: 'ftp://routing.example.com/profile',
         );
-        expect((await repository.read(providerId))!.fallbackUrl, isNull);
+        final dropped = (await repository.read(providerId))!;
+        expect(dropped.fallbackUrl, isNull);
+        expect(dropped.autoroutingUrl, isNull);
       },
     );
   });

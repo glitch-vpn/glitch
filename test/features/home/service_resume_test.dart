@@ -643,6 +643,8 @@ void main() {
   sessionTest('a session the core picks up again needs no attempt', (session) {
     session.lose();
     session.vpn.emit(VpnStatus.connected);
+    session.pass();
+    expect(session.resume, ServiceResumeState.none);
     session.presence.running = true;
     session.pass(const Duration(minutes: 1));
 
