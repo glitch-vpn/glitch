@@ -56,6 +56,7 @@ class AdvancedHome extends ConsumerWidget {
     final hasServers = anyServers(groups);
     final collecting = ref.watch(homeCollectingProvider);
     final connectPressable = watchConnectPressable(ref);
+    final sessionLive = watchSessionLive(ref);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -120,7 +121,8 @@ class AdvancedHome extends ConsumerWidget {
                           children: [
                             HomeConnect(
                               phase: phase,
-                              dimmed: !hasServers || collecting,
+                              dimmed:
+                                  !(hasServers || sessionLive) || collecting,
                               animate: animate,
                               slotWidth: connectSlotWidth,
                               onPressed:

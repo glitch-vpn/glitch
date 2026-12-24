@@ -409,6 +409,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// page is that subscription's.
   bool _onlyEmptySubscriptions = false;
 
+  /// Whether the mascot takes the focus: there is something to connect, or a
+  /// session to stop.
+  bool _connectTakesFocus = false;
+
   /// Where Home opens: the mascot, or the main button of a page with no servers.
   TvSpot get _entry {
     if (_hasServers || _loadFailed) return const TvSpot(TvZone.connect);
@@ -420,7 +424,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// What stands left of the main column and takes the focus: the mascot, or
   /// the navigation while there is nothing to connect.
   TvSpot get _lead =>
-      _hasServers
+      _connectTakesFocus
           ? const TvSpot(TvZone.connect)
           : TvSpot(TvZone.pill, widget.selected);
 
@@ -480,11 +484,15 @@ class _TvHomeState extends ConsumerState<TvHome> {
           ),
           TvDirection.right =>
             _hasServers || _onlyEmptySubscriptions ? _shelf : null,
-          TvDirection.down => _entry,
+          TvDirection.down =>
+            _connectTakesFocus ? const TvSpot(TvZone.connect) : _entry,
           _ => null,
         };
       case TvZone.connect:
+        final nothingAdded =
+            !_hasServers && !_loadFailed && !_onlyEmptySubscriptions;
         return switch (direction) {
+          TvDirection.right || TvDirection.down when nothingAdded => _entry,
           TvDirection.up => TvSpot(TvZone.pill, widget.selected),
           TvDirection.right =>
             _loadFailed ? const TvSpot(TvZone.retry) : _shelf,
@@ -499,9 +507,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
           _ => null,
         };
       case TvZone.addConfig:
-        return direction == TvDirection.up
-            ? TvSpot(TvZone.pill, widget.selected)
-            : null;
+        return switch (direction) {
+          TvDirection.up => TvSpot(TvZone.pill, widget.selected),
+          TvDirection.left when _connectTakesFocus => const TvSpot(
+            TvZone.connect,
+          ),
+          _ => null,
+        };
       case TvZone.tile || TvZone.addTile:
         final ids = [for (final tile in model.tiles) tile.id];
         final index =
@@ -1216,6 +1228,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (_openId != null) {
       _holdIndex = _model!.tiles.indexWhere((tile) => tile.id == _openTileId);
     }
+    _connectTakesFocus = _hasServers || _loadFailed || watchSessionLive(ref);
+    if (!_connectTakesFocus && _hub.current?.zone == TvZone.connect) {
+      _landing = _entry;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _keepFocus());
     final current = _hub.current;
     final focusedItem =
@@ -1259,6 +1275,12 @@ class _TvHomeState extends ConsumerState<TvHome> {
                         const TvSpot(TvZone.connect),
                       ),
                       dimmed: empty,
+                      offlineSaidOnPage: switch (_model!.emptySubscription) {
+                        final open? =>
+                          watchEmptySubscription(ref, open.id)?.saysOffline ??
+                              false,
+                        null => false,
+                      },
                       animate: widget.animate,
                       onKeyEvent:
                           (event) =>

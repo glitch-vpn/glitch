@@ -13,14 +13,16 @@ import '../../../core/theme/glitch_tokens.dart';
 /// [connect] over the [words], and the subscription's [row] at the foot
 /// (SM79), or under the words where [rowUnderWords] (SS57).
 ///
-/// The words and the row stand whole first. The picture above them cannot be
-/// pressed here and gives way: to [smallConnect] of its size (SM82), then
-/// altogether (SM84), and what still does not fit scrolls.
+/// The words and the row stand whole first. The picture above them gives way: to
+/// [smallConnect] of its size (SM82), then altogether (SM84), since it cannot be
+/// pressed here, and what still does not fit scrolls. While it stops a session,
+/// [connectStays], and the page scrolls under it.
 class EmptySubscriptionLayout extends StatelessWidget {
   const EmptySubscriptionLayout({
     required this.connect,
     required this.words,
     required this.row,
+    this.connectStays = false,
     this.rowUnderWords = false,
     super.key,
   });
@@ -31,6 +33,7 @@ class EmptySubscriptionLayout extends StatelessWidget {
   final Widget connect;
   final Widget words;
   final Widget row;
+  final bool connectStays;
   final bool rowUnderWords;
 
   @override
@@ -40,6 +43,7 @@ class EmptySubscriptionLayout extends StatelessWidget {
           child: _WordsFirst(
             height: constraints.maxHeight,
             gap: context.tokens.metrics.spacingLg,
+            connectStays: connectStays,
             rowUnderWords: rowUnderWords,
             children: [
               FittedBox(
@@ -61,17 +65,23 @@ class _WordsFirst extends MultiChildRenderObjectWidget {
   const _WordsFirst({
     required this.height,
     required this.gap,
+    required this.connectStays,
     required this.rowUnderWords,
     required super.children,
   });
 
   final double height;
   final double gap;
+  final bool connectStays;
   final bool rowUnderWords;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderWordsFirst(height, gap, rowUnderWords: rowUnderWords);
+  RenderObject createRenderObject(BuildContext context) => _RenderWordsFirst(
+    height,
+    gap,
+    connectStays: connectStays,
+    rowUnderWords: rowUnderWords,
+  );
 
   @override
   void updateRenderObject(
@@ -81,6 +91,7 @@ class _WordsFirst extends MultiChildRenderObjectWidget {
       renderObject
         ..height = height
         ..gap = gap
+        ..connectStays = connectStays
         ..rowUnderWords = rowUnderWords;
 }
 
@@ -91,8 +102,13 @@ class _RenderWordsFirst extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _WordsFirstParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _WordsFirstParentData> {
-  _RenderWordsFirst(this._height, this._gap, {required bool rowUnderWords})
-    : _rowUnderWords = rowUnderWords;
+  _RenderWordsFirst(
+    this._height,
+    this._gap, {
+    required bool connectStays,
+    required bool rowUnderWords,
+  }) : _connectStays = connectStays,
+       _rowUnderWords = rowUnderWords;
 
   double _height;
   set height(double value) {
@@ -105,6 +121,13 @@ class _RenderWordsFirst extends RenderBox
   set gap(double value) {
     if (value == _gap) return;
     _gap = value;
+    markNeedsLayout();
+  }
+
+  bool _connectStays;
+  set connectStays(bool value) {
+    if (value == _connectStays) return;
+    _connectStays = value;
     markNeedsLayout();
   }
 
@@ -141,15 +164,15 @@ class _RenderWordsFirst extends RenderBox
     final drawn =
         whole.height <= room
             ? whole
-            : small.height <= room
+            : _connectStays || small.height <= room
             ? small
             : Size.zero;
     if (drawn != whole) {
       connect.layout(BoxConstraints.tight(drawn), parentUsesSize: true);
     }
 
-    final height = math.max(_height, standing);
     final picture = drawn.isEmpty ? 0.0 : drawn.height + _gap;
+    final height = math.max(_height, picture + standing);
     final centred =
         picture +
         words.size.height +
