@@ -14,8 +14,8 @@ import 'link_syntax.dart';
 
 /// Why [splitShareLink] took a link for no server.
 enum ShareLinkRefusal {
-  /// A control character, a bad percent escape, or an authority that reads two
-  /// ways.
+  /// A control character, a bad percent escape before the name, or an
+  /// authority that reads two ways.
   malformed,
 
   /// No host, or a port that is not 1 to 65535.
@@ -23,8 +23,9 @@ enum ShareLinkRefusal {
 }
 
 /// A share link cut as the core cuts it. [userInfo] and [fragment] are
-/// percent-decoded with `+` kept; [host] has no IPv6 brackets and keeps its
-/// escapes; [port] is 0 when the link names none.
+/// percent-decoded with `+` kept, and [fragment] keeps a `%` that starts no
+/// escape; [host] has no IPv6 brackets and keeps its escapes; [port] is 0 when
+/// the link names none.
 class ShareLinkParts {
   const ShareLinkParts({
     required this.scheme,
@@ -97,8 +98,8 @@ ShareLinkSplit splitShareLink(String link) {
     rest = rest.substring(0, question);
   }
 
-  final fragment = unescapeShareText(rawFragment, plusIsSpace: false);
-  if (fragment == null || hasControlCharacter(fragment)) return malformed;
+  final fragment = unescapeKeepingPercent(rawFragment, plusIsSpace: false);
+  if (hasControlCharacter(fragment)) return malformed;
   final query = unescapeShareText(rawQuery, plusIsSpace: true);
   if (query == null || hasControlCharacter(query)) return malformed;
 
