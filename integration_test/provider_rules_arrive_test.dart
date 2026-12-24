@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 @TestOn('android')
-@Skip('Until #1093: a session does not yet take up a geo file by itself')
+@Skip('Until #1093 and Riverpod 3.4: no session takes up a geo file by itself')
 library;
 
 import 'dart:async';

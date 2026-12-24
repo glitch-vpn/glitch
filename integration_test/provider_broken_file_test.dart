@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 @TestOn('android')
-@Skip('Until #1119: an engine that refuses a geo file takes the connect away')
+@Skip('Until #1119 and Riverpod 3.4: a geo file can take the connect away')
 library;
 
 import 'dart:async';
@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart';
 
 import '../test/support/geo_dat_fixtures.dart';
+import '../tool/fake_provider/vless_server.dart';
 import 'support/scenario.dart';
 
 void main() {
@@ -41,10 +42,11 @@ void main() {
   });
 }
 
-/// The category `ads` of one regular expression no engine reads.
+/// The category `ads` of one site that is cut short: its name is said to be
+/// longer than what follows. The list around it is whole.
 final brokenList = recordWithEntry('ADS', [
-  ...[8, 1],
-  ...[18, 1, ...ascii.encode('[')],
+  ...[8, 2],
+  ...[18, 99, ...ascii.encode(siteBehindServer)],
 ]);
 
 /// Ends when the download under way, or the next one, is over.
