@@ -14,6 +14,7 @@ import '../repositories/repository_failure.dart';
 import '../repositories/subscription_repository.dart';
 import '../sources/subscription_metadata.dart';
 import 'device_network.dart';
+import 'fetch_leave.dart';
 import 'no_servers.dart';
 import 'response_policy.dart';
 import 'retry_holds.dart';
@@ -82,7 +83,7 @@ bool refreshDue(
 }
 
 /// What makes the app try a subscription without the person asking.
-enum _Occasion { schedule, networkArrived, appReturned }
+enum _Occasion { schedule, networkArrived, appReturned, linkReturned }
 
 /// Drives [SubscriptionRefresher] on the subscription's own schedule: once when
 /// started and then on a timer, for as long as the app holds it. While it runs, a
@@ -197,13 +198,41 @@ class RefreshScheduler {
   /// network.
   Future<void> appReturned() => _tryWithoutServers(_Occasion.appReturned);
 
+  /// The session's link is up. A subscription let past the kill switch while it
+  /// was lost still owes its rules and is due now, not at the next tick; one
+  /// whose fetch is open is judged once that has ended.
+  Future<void> linkReturned() async {
+    await Future.wait([
+      for (final providerId in await _providerIds())
+        _tryIfDue(providerId, _Occasion.linkReturned),
+    ]);
+  }
+
   /// The manual refresh button. Ignores the schedule, so a fix on the
   /// provider's side is picked up at once, even after a `410` ended the
   /// automatic refresh or under a `Retry-After`. A fetch already open for the
   /// provider answers this one too.
+  ///
+  /// With [letThrough] the fetch is one of its own, past the kill switch: one
+  /// open without that leave, or with another, is waited for first.
   Future<Result<RefreshOutcome, RepositoryFailure>> refreshNow(
-    int providerId,
-  ) => _fetch(providerId);
+    int providerId, {
+    FetchLeave? letThrough,
+  }) async {
+    if (letThrough == null) return _fetch(providerId);
+    while (_open[providerId] != null && !letThrough.isCancelled) {
+      await Future.any([_open[providerId]!, letThrough.cancelled]);
+    }
+    if (letThrough.isCancelled) {
+      return const Ok(
+        RefreshOutcome(
+          failure: FetchFailure(FetchFailureKind.other),
+          letThroughEnd: BrokenOff(),
+        ),
+      );
+    }
+    return _fetch(providerId, letThrough: letThrough);
+  }
 
   /// Runs [write], which puts another address in place of [providerId]'s, once
   /// the fetch open at the old one has written its answer. A fetch asked for
@@ -241,6 +270,7 @@ class RefreshScheduler {
     int providerId, {
     bool background = false,
     int scheduledTries = 0,
+    FetchLeave? letThrough,
   }) {
     final open = _open[providerId];
     if (open != null) return open;
@@ -253,6 +283,7 @@ class RefreshScheduler {
           background: background,
           scheduledTries: scheduledTries,
           held: await _holds.standing(providerId, now: _nowUtc()),
+          letThrough: letThrough,
         );
         if (result case Ok(:final value)) {
           await _holds.replace(providerId, value.held, now: _nowUtc());
@@ -298,6 +329,7 @@ class RefreshScheduler {
   /// sweep can wait long for the provider before it.
   Future<void> _tryIfDue(int providerId, _Occasion occasion) async {
     final open = _open[providerId];
+    if (occasion == _Occasion.linkReturned) await open;
     if (occasion == _Occasion.networkArrived && open != null) {
       await open;
       // It may have begun before the network was there. An answer came over it.
@@ -352,15 +384,17 @@ class RefreshScheduler {
     required bool hasServers,
   }) async {
     final lastTry = row.lastFetchAt;
+    bool dueOnSchedule() => refreshDue(
+      row,
+      now,
+      hasServers: hasServers,
+      noServers: noServers,
+      fallbackInterval: _fallbackInterval,
+      debugInterval: _debugInterval,
+    );
     return switch (occasion) {
-      _Occasion.schedule => refreshDue(
-        row,
-        now,
-        hasServers: hasServers,
-        noServers: noServers,
-        fallbackInterval: _fallbackInterval,
-        debugInterval: _debugInterval,
-      ),
+      _Occasion.schedule => dueOnSchedule(),
+      _Occasion.linkReturned => lastTry == null && dueOnSchedule(),
       _Occasion.networkArrived => !hasServers,
       _Occasion.appReturned =>
         !hasServers &&

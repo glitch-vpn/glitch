@@ -19,29 +19,7 @@ import 'package:glitch/data/net/update_routes.dart';
 import 'package:path/path.dart' as p;
 
 import '../../support/fake_transport.dart';
-
-// A certificate for `localhost` made for these tests, with its key.
-const _certificate = '''
------BEGIN CERTIFICATE-----
-MIIBmjCCAUGgAwIBAgIUQOVJW04NoEXwYVQ1TwNQxSqcM+IwCgYIKoZIzj0EAwIw
-FDESMBAGA1UEAwwJbG9jYWxob3N0MCAXDTI2MTEwNTIyMDAxOFoYDzIxMjYxMDEy
-MjIwMDE4WjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwWTATBgcqhkjOPQIBBggqhkjO
-PQMBBwNCAARkW6uU5utG2ix9NlqqpB/twXN44h92cazYO4PnQKQh3f3K6A3stcUc
-Y8J0lSad8+7lUaw/jjmomL3/OvS7wviBo28wbTAdBgNVHQ4EFgQUvfOs7M1N/fuB
-Wc8QIbXdPwRu0bgwHwYDVR0jBBgwFoAUvfOs7M1N/fuBWc8QIbXdPwRu0bgwDwYD
-VR0TAQH/BAUwAwEB/zAaBgNVHREEEzARgglsb2NhbGhvc3SHBH8AAAEwCgYIKoZI
-zj0EAwIDRwAwRAIgIBQ/xTc5v6Bp69IahNur0bMN5Rz2qVLHvYNeiMavHvkCICYo
-lkjJJg6HdLhoXCi6U8e0PIKJkU4a7P/vbZ+g/tm5
------END CERTIFICATE-----
-''';
-
-const _privateKey = '''
------BEGIN PRIVATE KEY-----
-MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgq92eHuFCqpTzzU8D
-5INSMXVNZN8dum1wu5jnVIz58cKhRANCAARkW6uU5utG2ix9NlqqpB/twXN44h92
-cazYO4PnQKQh3f3K6A3stcUcY8J0lSad8+7lUaw/jjmomL3/OvS7wviB
------END PRIVATE KEY-----
-''';
+import '../../support/localhost_certificate.dart';
 
 typedef _Login = ({String user, String password});
 
@@ -242,14 +220,10 @@ void main() {
     final hits = <String>[];
     final HttpServer server;
     if (secure) {
-      final context =
-          SecurityContext()
-            ..useCertificateChainBytes(utf8.encode(_certificate))
-            ..usePrivateKeyBytes(utf8.encode(_privateKey));
       server = await HttpServer.bindSecure(
         InternetAddress.loopbackIPv4,
         0,
-        context,
+        localhostServerContext(),
       );
     } else {
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -396,7 +370,7 @@ void main() {
 
     test('is secured end to end through a SOCKS5 proxy', () async {
       SecurityContext.defaultContext.setTrustedCertificatesBytes(
-        utf8.encode(_certificate),
+        utf8.encode(localhostCertificate),
       );
       final proxy = await socks5();
       final site = await origin(secure: true);

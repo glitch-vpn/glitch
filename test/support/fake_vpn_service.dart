@@ -740,6 +740,19 @@ class FakeVpnService extends VpnService {
     );
   }
 
+  /// Whether the core knows of passes.
+  bool supportsFetchPass = false;
+
+  @override
+  Future<bool> fetchPassSupported() async => supportsFetchPass;
+
+  @override
+  Future<Result<FetchPass, FetchPassFailure>> openFetchPass(
+    String host,
+    int port, {
+    required bool Function() cancelled,
+  }) async => const Err(FetchPassUnavailable());
+
   /// Event 601. Empty until [reportBlock].
   final blockReports = StreamController<TrafficBlockReport>.broadcast();
 

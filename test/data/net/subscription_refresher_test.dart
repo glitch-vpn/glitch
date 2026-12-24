@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_group_fetcher.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
@@ -2955,4 +2957,216 @@ void main() {
       expect((await subscriptions.read(id))!.etag, isNull);
     });
   });
+
+  group('a refresh that is let through', () {
+    FetchLeave leave() => FetchLeave({FetchOrigin.of(Uri.parse(_url))});
+
+    /// Over [responses], with the files a group names counted.
+    (SubscriptionRefresher, _CountedGeoFetcher) refresherOf(
+      List<FetchResponse> responses,
+    ) {
+      final geoFetcher = _CountedGeoFetcher();
+      transport = FakeSubscriptionTransport(responses);
+      return (
+        SubscriptionRefresher(
+          transport: transport,
+          subscriptions: subscriptions,
+          configs: configs,
+          settings: settings,
+          active: active,
+          rules: rules,
+          nowUtc: () => now,
+          geoFetcher: geoFetcher,
+        ),
+        geoFetcher,
+      );
+    }
+
+    test('stores the servers, and leaves the rules and the files to the next '
+        'one, which is due and full', () async {
+      final id = await create();
+      await subscriptions.applySuccess(
+        id,
+        at: now,
+        etag: '"stored"',
+        lastModified: 'yesterday',
+        fallbackUrl: 'https://second.example.com/sub',
+        autoroutingUrl: 'https://rules.example.com/profile.json',
+      );
+      await seed(id);
+      final (refresher, geoFetcher) = refresherOf([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          etag: '"new"',
+          lastModified: 'today',
+          headers: _autorouting,
+        ),
+      ]);
+      final given = leave();
+
+      await refresher.refresh(id, letThrough: given);
+
+      expect(await serversOf(id), hasLength(1));
+      expect(dialed(), [_url]);
+      expect(transport.calls.single.letThrough, same(given));
+      expect(transport.calls.single.etag, isNull);
+      expect(transport.calls.single.lastModified, isNull);
+      expect(geoFetcher.scheduled, 0);
+      expect((await rulesOf(id)).single.value, 'seed.example.com');
+      final row = (await subscriptions.read(id))!;
+      expect(row.etag, isNull);
+      expect(row.lastModified, isNull);
+      expect(row.lastFetchAt, isNull);
+      expect(row.lastSuccessAt!.isAtSameMomentAs(now), isTrue);
+      expect(row.autoroutingUrl, 'https://rules.example.com/profile.json');
+
+      await refresher.refresh(id);
+
+      expect(transport.calls.map((call) => '${call.url}'), [
+        _url,
+        _url,
+        'https://p.example/r',
+      ]);
+      expect(transport.calls[1].letThrough, isNull);
+      expect(transport.calls[1].etag, isNull);
+      expect(geoFetcher.scheduled, 1);
+      expect((await subscriptions.read(id))!.lastFetchAt, isNotNull);
+    });
+
+    test('that fails tries no fallback and stays due', () async {
+      final id = await create();
+      await subscriptions.applySuccess(
+        id,
+        at: now,
+        fallbackUrl: 'https://second.example.com/sub',
+      );
+      final (refresher, geoFetcher) = refresherOf([fetchResponse(503)]);
+
+      final outcome = valueOf(await refresher.refresh(id, letThrough: leave()));
+
+      expect(outcome.failure?.status, 503);
+      expect(outcome.letThroughEnd, isNull);
+      expect(outcome.noServers?.reason, NoServersReason.providerDown);
+      expect(outcome.noServers?.nextTryAt, isNull);
+      expect(dialed(), [_url]);
+      expect(geoFetcher.scheduled, 0);
+      expect((await subscriptions.read(id))!.lastFetchAt, isNull);
+    });
+
+    test(
+      'leaves its rules owed through the tries that fail after it',
+      () async {
+        final id = await create();
+        await seed(id);
+        final (refresher, _) = refresherOf([
+          fetchResponse(200, body: oneServerLink, headers: _autorouting),
+          FetchResponse.failed(const TransportFailed(TransportFailure.timeout)),
+          fetchResponse(503),
+          fetchResponse(200, body: oneServerLink),
+          fetchResponse(503),
+        ]);
+        Future<DateTime?> fetchedAt() async =>
+            (await subscriptions.read(id))!.lastFetchAt;
+        await refresher.refresh(id, letThrough: leave());
+
+        await refresher.refresh(id);
+        expect(await fetchedAt(), isNull);
+        await refresher.refresh(id);
+        expect(await fetchedAt(), isNull);
+
+        await refresher.refresh(id);
+        expect(await fetchedAt(), isNotNull);
+        await refresher.refresh(id);
+        expect(await fetchedAt(), isNotNull);
+      },
+    );
+
+    test('ends nothing at a 410 while a fallback is unheard', () async {
+      final id = await create();
+      await subscriptions.applySuccess(
+        id,
+        at: now,
+        fallbackUrl: 'https://second.example.com/sub',
+      );
+      final (refresher, _) = refresherOf([fetchResponse(410)]);
+
+      await refresher.refresh(id, letThrough: leave());
+
+      expect(
+        (await subscriptions.read(id))!.state,
+        SubscriptionState.transient,
+      );
+    });
+
+    for (final (name, response) in [
+      ('a temporary failure', fetchResponse(503)),
+      ('a refusal', fetchResponse(404)),
+      (
+        'a cut connection',
+        FetchResponse.failed(
+          const TransportFailed(TransportFailure.unreachable),
+          letThroughEnd: const BrokenOff(),
+        ),
+      ),
+    ]) {
+      test('is followed by a full one after $name', () async {
+        final id = await create();
+        final (refresher, _) = refresherOf([
+          fetchResponse(
+            200,
+            body: oneServerLink,
+            etag: '"stored"',
+            lastModified: 'yesterday',
+          ),
+          response,
+          fetchResponse(200, body: oneServerLink),
+        ]);
+        await refresher.refresh(id);
+        expect((await subscriptions.read(id))!.etag, '"stored"');
+
+        await refresher.refresh(id, letThrough: leave());
+        await refresher.refresh(id);
+
+        final ordinary = transport.calls.last;
+        expect(ordinary.letThrough, isNull);
+        expect(ordinary.etag, isNull);
+        expect(ordinary.lastModified, isNull);
+      });
+    }
+
+    test('that its leave ended writes nothing and says why', () async {
+      final id = await create();
+      await subscriptions.applySuccess(id, at: now);
+      final before = await subscriptions.read(id);
+      final (refresher, _) = refresherOf([
+        FetchResponse.failed(
+          const TransportFailed(TransportFailure.unreachable),
+          letThroughEnd: const NotLetThrough(),
+        ),
+      ]);
+
+      final outcome = valueOf(await refresher.refresh(id, letThrough: leave()));
+
+      expect(outcome.letThroughEnd, isA<NotLetThrough>());
+      expect(outcome.failure, isNotNull);
+      expect(outcome.noServers, isNull);
+      expect(await subscriptions.read(id), before);
+      expect(subscriptions.noServersOf(id), isNull);
+    });
+  });
+}
+
+class _CountedGeoFetcher implements GeoGroupFetcher {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
+  int scheduled = 0;
+
+  @override
+  void scheduleProvider(
+    int providerId, {
+    bool background = false,
+    bool Function(String url)? allowed,
+  }) => scheduled++;
 }
