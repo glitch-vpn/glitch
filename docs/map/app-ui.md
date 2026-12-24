@@ -615,8 +615,9 @@ components and the containers, and this file does not repeat them.
   confirmation (`AddConfigStep.linkConfirm`; AM10, AS8, AM16, AS14, `link_confirm.dart`): a
   subscription as its address masked past the host with show and copy, one server as Server and
   Connection blocks. It stores and fetches nothing before Add; Add on a subscription continues into
-  step 3 with the masked address in the field (AM17, AS15), never the link, and on a server stores
-  it with the fingerprint the select holds, rewriting the link's `fp` only when the user picked one.
+  step 3 with the masked address in the field (AM17, AS15), never the link. Add on a server
+  confirmation submits the original config, so the result can count refused entries around the server.
+  Picking a fingerprint applies that choice to the displayed server link and submits that link.
   A subscription over http or at an address on the user's network is accepted and gets step 2.3's
   warning, the same whether it comes from outside or is pasted: the `accent-yellow` ring over its block
   and, under it, «insecure http link» for any http address or «link to a local address» for a local

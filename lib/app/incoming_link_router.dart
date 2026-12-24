@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/l10n/failure_text.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/ui/glitch_toast.dart';
 import '../data/net/device_link/link_direction.dart';
@@ -82,13 +83,10 @@ Future<void> openIncomingLink(
       } else {
         await _openDeviceLink(context, ref, invitation);
       }
-    case IncomingRefused(:final encryptedFor):
+    case final IncomingRefused refused:
       toasts?.show(
         type: GlitchToastType.warning,
-        message: switch (encryptedFor) {
-          null => translations.configImport.malformedLink,
-          final app => translations.addConfig.appLinks(app: app),
-        },
+        message: refused.localized(translations),
       );
   }
 }

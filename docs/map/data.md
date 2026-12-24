@@ -82,7 +82,8 @@ A provider is a source of servers, and every server came from one:
    (`subscription_client.dart`), and `base64:` is decoded after that.
 2. **A Clash or mihomo YAML** subscription.
 3. **Single links** — `vless://`, `vmess://` (v2rayN's base64 JSON and the URI form), `ss://`,
-   `trojan://`, `hysteria2://`, `tuic://`, `anytls://`, `awg://`, `wireguard://` / `wg://` (v2rayNG, v2rayN and
+   `trojan://`, `hysteria2://`, `tuic://`, `anytls://`, `awg://`, `vpn://` (AmneziaVPN and 3x-ui),
+   `amneziawg://` (INCY), `wireguard://` / `wg://` (v2rayNG, v2rayN and
    Hiddify spellings), `socks://`, `socks5://`, `socks5h://`, `http://` and `https://` proxies — and raw
    AmneziaWG INI (`[Interface]`): the «My own» tab.
 
@@ -122,6 +123,25 @@ A provider is a source of servers, and every server came from one:
    plain SOCKS or HTTP proxy and VLESS links with neither a recognized TLS layer nor a non-empty
    `encryption` option other than `none`. For stored links, the core's link check determines what
    each engine can carry. See [Engine selection](vpn.md#choosing-an-engine).
+
+   AmneziaVPN's `vpn://` holds a Qt-compressed JSON export. Each WireGuard or AmneziaWG
+   container with a client `last_config.config` becomes an `awg://` link, with the default
+   container first. Other containers, admin exports without client configs and service
+   activation keys use the existing unsupported-format counts and messages. Service keys
+   are classified locally. 3x-ui's `vpn://` and INCY's `amneziawg://` wrap a plain
+   config. A fragment supplies the name when present, followed by the AmneziaVPN description
+   or the 3x-ui remark above the first peer, which moves to the stored link's name.
+   Comments that disable a setting stay in the config.
+   INCY's `[Device]` tuning goes into the core's
+   `[Interface]` settings. The original schemes are masked in logs, and the stored link
+   carries the name and country flag for sharing.
+
+   These links use the same parser for files, pastes, scans, deep links, device transfer
+   and subscription lists. The Windows file picker includes `.vpn` text exports.
+   A list needs no provider signature to carry these servers. The original
+   and stored links obey the link length limit. An export is capped at 1 MiB inflated,
+   32 JSON levels and 32 containers, within the shared payload budget for all exports in
+   a body. A malformed export or container is counted and the other entries still read.
 4. **Deep links**: the app's own `glitch://`, which the Android manifest and the Windows installer
    register, plus imports of `happ://` and `incy://`.
 
@@ -418,10 +438,13 @@ app's own `newVersion`.
 listener turns a `glitch://` link into: `IncomingSubscription` (the address, and the same masked
 past its host, never with userinfo), `IncomingServer` (the parsed server and the fields its link sets,
 each cleaned for display; a name empty after that is the address), `IncomingConfigs` (the payload for Add and the
-parsed servers in payload order, used by the TV's confirmation), `IncomingRoutingProfile`, `IncomingDeviceLink` (`glitch://link/…`, the invitation of a device link, read as written: printable ASCII only, no trimming or case folding beyond ASCII), or `IncomingRefused` (unreadable, encrypted). A link over
+parsed servers in payload order, used by the TV's confirmation), `IncomingRoutingProfile`, `IncomingDeviceLink` (`glitch://link/…`, the invitation of a device link, read as written: printable ASCII only, no trimming or case folding beyond ASCII), or `IncomingRefused` (unreadable, encrypted or containing only refused entries). A link over
 `maximumIncomingLinkLength` (64 KiB), one holding a CR or LF, another scheme, a payload with no server that reads, and
 `autorouting/` are refused. `serverShareLink` (or `serverShareLinkOrNull`, null for what it throws on) writes one server's link (several, a subscription address or nothing is an `ArgumentError`) as `glitch://import/<base64url>`, the form it reads back as `IncomingServer`. `linkWithFingerprint` sets or
 drops a link's `fp` as text, so everything else of the link stays as it came.
+
+A refusal that names an unsupported server carries the parse failures. A scan
+and a deep link use the same rejection count and format message as Add.
 
 `readReceivedConfig` uses the same classification for a device transfer, under the config payload limit rather
 than the OS link limit. It retains the imported config text separately from the facts shown in confirmation.

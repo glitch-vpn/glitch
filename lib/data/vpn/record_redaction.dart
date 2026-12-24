@@ -225,7 +225,7 @@ final _appField = RegExp(
 
 /// Link schemes whose whole address is a credential or a name.
 final _shareLinkScheme = RegExp(
-  r'^(?:ss|ssr|vless|vmess|trojan|hysteria2|hy2|tuic|anytls|awg|wireguard|wg)$',
+  r'^(?:ss|ssr|vless|vmess|trojan|hysteria2|hy2|tuic|anytls|awg|wireguard|wg|vpn|amneziawg)$',
   caseSensitive: false,
 );
 
