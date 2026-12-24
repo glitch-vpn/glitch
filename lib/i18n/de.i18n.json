@@ -42,6 +42,7 @@
     "couldNotSwitch": "Wechseln nicht möglich. Weiterhin verbunden mit $server.",
     "switchUnconfirmed": "Serverwechsel konnte nicht bestätigt werden",
     "portInUse": "Port $port belegt",
+    "notEnoughStorage": "Zu wenig Speicher",
     "systemProxyRefused": "Windows hat den Systemproxy abgelehnt",
     "serverNotSupported": "Server nicht unterstützt",
     "serviceNotRunning": "VPN-Dienst läuft nicht",

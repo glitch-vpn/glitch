@@ -42,6 +42,7 @@
     "couldNotSwitch": "Не удалось переключиться. Работает прежний сервер: $server.",
     "switchUnconfirmed": "Не удалось подтвердить смену сервера",
     "portInUse": "Порт $port занят",
+    "notEnoughStorage": "Недостаточно места",
     "systemProxyRefused": "Windows отклонила системный прокси",
     "serverNotSupported": "Сервер не поддерживается",
     "serviceNotRunning": "Служба VPN не запущена",

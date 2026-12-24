@@ -156,6 +156,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String couldNotSwitch({required Object server}) => 'No se pudo cambiar. Sigue en ${server}.';
 	@override String get switchUnconfirmed => 'No se pudo confirmar el cambio de servidor';
 	@override String portInUse({required Object port}) => 'Puerto ${port} en uso';
+	@override String get notEnoughStorage => 'Espacio insuficiente';
 	@override String get systemProxyRefused => 'Windows rechazó el proxy del sistema';
 	@override String get serverNotSupported => 'Servidor no compatible';
 	@override String get serviceNotRunning => 'Servicio VPN no iniciado';
@@ -2684,6 +2685,7 @@ extension on TranslationsEs {
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'No se pudo cambiar. Sigue en ${server}.',
 			'connectFailure.switchUnconfirmed' => 'No se pudo confirmar el cambio de servidor',
 			'connectFailure.portInUse' => ({required Object port}) => 'Puerto ${port} en uso',
+			'connectFailure.notEnoughStorage' => 'Espacio insuficiente',
 			'connectFailure.systemProxyRefused' => 'Windows rechazó el proxy del sistema',
 			'connectFailure.serverNotSupported' => 'Servidor no compatible',
 			'connectFailure.serviceNotRunning' => 'Servicio VPN no iniciado',
@@ -3159,10 +3161,10 @@ extension on TranslationsEs {
 			'settings.disableIpv6.title' => 'Desactivar IPv6',
 			'settings.disableIpv6.description' => 'Evita fugas de IPv6',
 			'settings.disableUdp.title' => 'Desactivar UDP',
-			'settings.disableUdp.warning' => 'QUIC, DoH y WebRTC dejan de funcionar',
-			'settings.tlsFingerprint.title' => 'Huella TLS',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.warning' => 'QUIC, DoH y WebRTC dejan de funcionar',
+			'settings.tlsFingerprint.title' => 'Huella TLS',
 			'settings.tlsFingerprint.description' => 'Sustituye la huella del servidor',
 			'settings.tlsFingerprint.fromServer' => 'Del servidor',
 			'settings.pingAddress.title' => 'Dirección de ping',
