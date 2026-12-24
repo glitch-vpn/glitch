@@ -118,6 +118,7 @@ jobs:
 
       - name: Fetch the pinned core and the server
         if: steps.scope.outputs.code != 'false'
+        timeout-minutes: 2
         shell: bash
         run: |
           plugin=$(python3 -c "import json; print(next(p['rootUri'] for p in json.load(open('.dart_tool/package_config.json'))['packages'] if p['name'] == 'glitch_vpn_core').removeprefix('file://'))")
@@ -127,13 +128,16 @@ jobs:
           fetch xray "https://github.com/XTLS/Xray-core/releases/download/$XRAY_VERSION/Xray-linux-64.zip" "$XRAY_SHA256"
 
       # The core writes its log to the output as well; a failed test prints its own.
+      # The last line counts skipped rows behind a ~, and this job may skip none.
       - name: Test the app over the real engines
         if: steps.scope.outputs.code != 'false'
         timeout-minutes: 3
         shell: bash
         run: |
           LD_LIBRARY_PATH="$RUNNER_TEMP/core/ffi/linux" XRAY="$RUNNER_TEMP/xray/xray" \
-            flutter test --reporter expanded test/engines | grep -v '^Shell: {"component"'
+            flutter test --reporter expanded test/engines \
+            | grep -v '^Shell: {"component"' | tee "$RUNNER_TEMP/engines.log"
+          grep -qE ' \+[1-9][0-9]*: All tests passed!$' "$RUNNER_TEMP/engines.log"
 
   goldens:
     name: Goldens

@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -13,24 +12,23 @@ import 'package:glitch/data/app_folders.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/server_group.dart';
+import 'package:glitch/data/sources/dns_editor_text.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core_ffi.dart';
+import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
-import 'geo_downloads.dart';
-import 'home_harness.dart';
+import 'geo_dat_fixtures.dart' show truncatedGeoFile;
+import 'home_harness.dart' show inMemoryStore;
+import 'no_internet.dart';
 import 'provider_container.dart';
 import 'results.dart';
-
-/// The program that plays the servers. CI's Engines job fetches it and the core.
-final _xray = Platform.environment['XRAY'];
-
-/// A user made up for the test servers.
-const madeUpUser = '6f1c1c52-0d3b-4b7a-9a55-3d1f0c2b7e10';
+import 'scripted_server.dart';
+import 'xray_server.dart';
 
 void onEachEngine(
   String name,
@@ -43,79 +41,52 @@ void onEachEngine(
       '$name, on ${engine.name}',
       () async => body(await Glitch.start(engine)),
       timeout: const Timeout(Duration(seconds: 30)),
-      skip: _xray == null ? 'XRAY names no server program' : null,
+      skip: xrayProgram == null ? 'XRAY names no server program' : null,
     );
   }
 }
 
-/// Answers every site with its own page, so a page tells who was asked for it.
-class SiteHost {
-  SiteHost._(this.name, this._sites) {
-    addTearDown(() => _sites.close(force: true));
-    _sites.listen((request) {
-      asked.add(request.headers.host!);
-      printOnFailure('$name was asked for ${asked.last}');
-      request.response
-        ..write(page)
-        ..close();
-    });
-  }
+/// The files of this run. The core keeps the folder it was given first, so the
+/// tests of a process share it.
+final _files = Directory('build/engines_$pid').absolute;
 
-  static Future<SiteHost> start(String name) async =>
-      SiteHost._(name, await HttpServer.bind(InternetAddress.loopbackIPv4, 0));
-
-  final String name;
-  final HttpServer _sites;
-  final List<String> asked = [];
-
-  int get port => _sites.port;
-  String get page => 'from $name';
-}
+/// Its own for each process, and below the ports a system hands out by itself.
+final _proxyPort = 20000 + pid % 10000;
 
 /// The app without its interface, in proxy mode, with nothing but this machine
 /// behind its servers.
 class Glitch {
-  Glitch._(this._container, this.internet, this._proxyPort);
+  Glitch._(this._engine, this._container, this._internet);
 
   static Future<Glitch> start(VpnEngine engine) async {
-    final folder = await Directory.systemTemp.createTemp('glitch_engines_');
-    // Windows keeps mihomo's cache open past its session.
-    addTearDown(
-      () => folder.delete(recursive: true).then((_) {}, onError: (_) {}),
+    HttpOverrides.global = NoInternet();
+    await _files.create(recursive: true);
+    // Linux has no folder for mihomo's cache in a session with no geo files.
+    GlitchVpnCoreFfi.setEnvVar('xray.location.asset', _files.path);
+    final folders = AppFolders(
+      portableDataDirectory: await _files.createTemp(),
     );
-    // Where mihomo keeps its cache in a session with no geo files. Linux has no
-    // folder of its own for it.
-    GlitchVpnCoreFfi.setEnvVar('xray.location.asset', folder.path);
     final container = makeContainer(
       inMemoryStore(),
       overrides: [
-        appFoldersProvider.overrideWithValue(
-          AppFolders(portableDataDirectory: folder),
-        ),
+        appFoldersProvider.overrideWithValue(folders),
         systemProxyProvider.overrideWithValue(null),
       ],
     );
     container.listen(standardRoutingProvider, (_, _) {});
-    final internet = await SiteHost.start('the open internet');
-    final glitch = Glitch._(container, internet, await _freePort());
-
-    final settings = container.read(settingsRepositoryProvider);
-    valueOf(await settings.setConnectionMode(ConnectionMode.proxy));
-    valueOf(await settings.setProxyPort(glitch._proxyPort));
-    valueOf(await settings.setProxyAuth(false));
-    valueOf(
-      await settings.setEngineMode(EngineMode.values.byName(engine.name)),
-    );
-    final rules = container.read(ruleRepositoryProvider);
-    // The names that lead somewhere past the VPN.
-    const openSites = ['bank.ru', 'bank.example', 'news.example'];
-    valueOf(
-      await rules.setGroupDnsHosts(
-        await rules.defaultGroupId(),
-        jsonEncode({for (final site in openSites) site: '127.0.0.1'}),
-      ),
-    );
-    final vpn = container.read(vpnServiceProvider);
+    final glitch = Glitch._(engine, container, await startExit(directPage));
+    final Glitch(_rules: rules, _settings: settings, _vpn: vpn) = glitch;
+    final group = await rules.defaultGroupId();
+    final resolver = encodeDnsResolvers(await startResolver());
+    final mode = EngineMode.values.byName(engine.name);
+    <Result<void, Object>>[
+      await rules.setGroupDnsDirectServers(group, resolver),
+      await settings.setConnectionMode(ConnectionMode.proxy),
+      await settings.setProxyPort(_proxyPort),
+      await settings.setProxyAuth(false),
+      await settings.setEngineMode(mode),
+      await settings.setProbeAddress('http://ping.glitch.test'),
+    ].forEach(valueOf);
     await vpn.setLogLevel(LogLevelChoice.debug);
     final log = vpn.onLog.listen(
       (line) => printOnFailure('${line.component}: ${line.message}'),
@@ -125,123 +96,113 @@ class Glitch {
     return glitch;
   }
 
+  /// What every site opened past the VPN answers.
+  static const directPage = 'from the open internet';
+
+  final VpnEngine _engine;
   final ProviderContainer _container;
-  final int _proxyPort;
+  final ScriptedServer _internet;
+  late final _vpn = _container.read(vpnServiceProvider);
+  late final _db = _container.read(appDatabaseProvider);
+  late final _rules = _container.read(ruleRepositoryProvider);
+  late final _settings = _container.read(settingsRepositoryProvider);
+  late final _routing = _container.read(standardRoutingEditorProvider);
+  late final _home = _container.read(homeControllerProvider.notifier);
+  late final int _provider;
+  late final ScriptedServer _lists;
+  var _came = 0;
 
-  /// Who answers a site opened past the VPN.
-  final SiteHost internet;
+  /// The servers the engine was handed.
+  late List<String> pool;
 
-  HomeController get _home => _container.read(homeControllerProvider.notifier);
-  StandardRoutingEditor get _routing =>
-      _container.read(standardRoutingEditorProvider);
+  List<String> get askedDirectly => sitesAsked(_internet);
 
-  Future<SiteHost> addServer(String name) async {
-    final sites = await SiteHost.start(name);
-    final port = await _freePort();
-    await _startXray(port: port, sitesPort: sites.port);
-    await addLink(
-      'vless://$madeUpUser@127.0.0.1:$port#${Uri.encodeComponent(name)}',
-    );
-    return sites;
+  /// Adds a provider that names [links], and answers how many servers came.
+  Future<int> addSubscription(List<String> links) async {
+    final provider = await startExit(links.join('\n'));
+    final fetched = valueOf(await _home.addSubscription('${provider.url()}'));
+    final added = (fetched as FirstFetchLanded).added;
+    _provider = added.providerId;
+    return added.serverCount;
   }
 
-  Future<void> addLink(String link) async =>
-      expect((await _home.addConfigs(link)).added, 1);
-
-  Future<void> choose(SiteHost server) async {
-    final db = _container.read(appDatabaseProvider);
-    final saved = await db.select(db.servers).get();
+  Future<void> choose(XrayServer server) async {
+    final saved = await _db.select(_db.servers).get();
     final chosen = saved.singleWhere((row) => row.name == server.name);
     valueOf(await _home.selectServer(chosen.id));
   }
 
-  Future<void> chooseAuto() async {
-    final db = _container.read(appDatabaseProvider);
-    final provider = await db.select(db.providers).getSingle();
-    valueOf(await _home.selectGroupAuto(ProviderGroupKey(provider.id)));
+  Future<void> chooseAuto() async =>
+      valueOf(await _home.selectGroupAuto(ProviderGroupKey(_provider)));
+
+  Future<void> sendOnlyListedThroughVpn() async =>
+      valueOf(await _settings.setCatchAll(CatchAll.directAll));
+
+  /// Puts a site, or a country by its two letters, on the list of [outcome].
+  Future<void> list(String value, RuleOutcome outcome) async {
+    final kind =
+        value.contains('.')
+            ? StandardEntryKind.site
+            : StandardEntryKind.country;
+    valueOf(await _routing.add(kind: kind, value: value, outcome: outcome));
   }
 
-  Future<void> sendOnlyListedThroughVpn() async => valueOf(
-    await _container
-        .read(settingsRepositoryProvider)
-        .setCatchAll(CatchAll.directAll),
-  );
+  Future<void> blockAds() async {
+    final standard = await _container.read(standardRoutingProvider.future);
+    valueOf(await _routing.setAdsBlocked(standard, blocked: true));
+  }
 
-  Future<void> list(
-    String value,
-    RuleOutcome outcome, {
-    StandardEntryKind kind = StandardEntryKind.site,
-  }) async =>
-      valueOf(await _routing.add(kind: kind, value: value, outcome: outcome));
+  /// Has the ads come from an address of the user's own that serves [file].
+  Future<void> readAdsFrom(Uint8List file) async {
+    _lists = await startExit('');
+    _lists.whenExhausted = ScriptedResponse(body: file);
+    final url = '${_lists.url()}';
+    valueOf(await _rules.setUserGeoUrls(geoipUrl: null, geositeUrl: url));
+  }
 
-  Future<void> blockAds() async => valueOf(
-    await _routing.setAdsBlocked(
-      await _container.read(standardRoutingProvider.future),
-      blocked: true,
-    ),
-  );
-
-  /// Has the ads come from an address of the user's own: [held] is the file as
-  /// it lies on the disk, null for one that never came.
-  Future<void> readAdsFromOwnFile(Uint8List? held) async {
-    await typeGeoAddresses(_container.read(ruleRepositoryProvider));
-    if (held == null) return;
-    await holdGeoFile(
-      _container.read(appDatabaseProvider),
-      typedGeositeUrl,
-      GeoTagKind.site,
-      [adsGeositeTag],
-      sha256: await holdGeoBlob(_container.read(geoBlobStoreProvider), held),
+  /// Ends once the app has downloaded the file of the ads once more.
+  Future<void> adsCome() async {
+    final downloads = _container.read(geoPipelineProvider).downloads;
+    final url = '${_lists.url()}';
+    await until(
+      () => _lists.requests.length > _came && !downloads.of(url).coming,
     );
+    _came = _lists.requests.length;
   }
 
-  /// Returns once the session is up, and throws what refused it.
+  /// Leaves the first bytes of every list the app has on the disk.
+  Future<void> cutFilesShort() async {
+    final cache = await _container.read(appFoldersProvider).cacheDirectory();
+    await for (final file in cache.list(recursive: true)) {
+      if (file is File) await file.writeAsBytes(truncatedGeoFile);
+    }
+  }
+
+  /// Presses Connect, or Reconnect over a session. Ends once one is up, and on
+  /// the engine the test is about.
   Future<void> connect() async {
-    final settled = _container
-        .read(vpnServiceProvider)
-        .onStatusChanged
-        .firstWhere(
-          (update) =>
-              update.status == VpnStatus.connected ||
-              update.status == VpnStatus.error,
-        );
-    if (await _home.connect() case Err(:final failure)) throw failure;
-    final VpnStatusUpdate(:status, :reason) = await settled;
-    if (status == VpnStatus.error) throw StateError('$reason');
+    final up = _vpn.onStatusChanged.firstWhere(
+      (update) => update.status == VpnStatus.connected,
+    );
+    final handed = _vpn.onServerSelectionChanged.first;
+    final over = _vpn.status.status == VpnStatus.connected;
+    valueOf(await (over ? _home.reconnect() : _home.connect()));
+    await up;
+    final VpnServerSelection(:engine, :servers) = await handed;
+    expect(engine, _engine.name);
+    pool = [for (final server in servers) server.name];
   }
 
-  /// The page another program on this machine gets, null when none comes.
+  /// The page another program on this machine gets, null where the engine took
+  /// the connection and closed it (52). Any other failure is no rule's answer.
   Future<String?> open(String site) async {
-    final answer = await Process.run('curl', [
-      ...['--silent', '--max-time', '5'],
+    final read = await Process.run('curl', [
+      ...['-q', '-sS', '--max-time', '5', '--noproxy', ''],
       ...['--proxy', 'socks5h://127.0.0.1:$_proxyPort'],
-      'http://$site:${internet.port}',
+      'http://$site:${_internet.port}',
     ]);
-    return answer.exitCode == 0 ? answer.stdout as String : null;
+    if (read.exitCode == 52) return null;
+    expect(read.exitCode, 0, reason: '$site: ${read.stderr}');
+    return '${read.stdout}';
   }
-}
-
-/// A VLESS server whose every connection ends at [sitesPort] on this machine.
-Future<void> _startXray({required int port, required int sitesPort}) async {
-  final xray = await Process.start(_xray!, ['run']);
-  addTearDown(xray.kill);
-  // Without the firewall's rule its own machine is out of a server's reach.
-  xray.stdin.write(
-    '''
-{"inbounds": [{"listen": "127.0.0.1", "port": $port, "protocol": "vless",
-  "settings": {"decryption": "none", "clients": [{"id": "$madeUpUser"}]}}],
- "outbounds": [{"protocol": "freedom",
-  "settings": {"redirect": "127.0.0.1:$sitesPort", "firewall": [{"action": "allow"}]}}]}''',
-  );
-  await xray.stdin.close();
-  final lines = xray.stdout.transform(utf8.decoder).asBroadcastStream();
-  lines.listen(printOnFailure);
-  await lines.firstWhere((line) => line.contains(' started'));
-}
-
-Future<int> _freePort() async {
-  final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-  final port = socket.port;
-  await socket.close();
-  return port;
 }

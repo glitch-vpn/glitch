@@ -156,6 +156,8 @@ areas:
     paths:
       - test/engines/**
       - test/support/engines_host.dart
+      - test/support/xray_server.dart
+      - test/support/no_internet.dart
     tests:
       - flutter test test/engines
     checks: []
