@@ -41,7 +41,7 @@ String _relabel(String link, String name) {
   final scheme = link.substring(0, schemeEnd).toLowerCase();
   if (!_schemes.contains(scheme)) return link;
 
-  if (scheme == 'vmess' && isVmessJsonForm(link)) {
+  if (scheme == 'vmess' && isVmessJsonLink(link)) {
     return relabelVmessJsonLink(link, name) ?? link;
   }
 

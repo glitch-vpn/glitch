@@ -14,6 +14,7 @@ import 'package:glitch/data/sources/link_parser.dart';
 import 'package:glitch/data/sources/mihomo_document.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/data/sources/payload_limit.dart';
+import 'package:glitch/data/sources/subscription_body.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
 import 'package:glitch/data/vpn/record_redaction.dart';
@@ -60,19 +61,27 @@ void main() {
       } else {
         expect(link, probe['link']);
       }
+      expect(result.servers.first.formerLink, probe['was']);
     });
   }
   // Entries as each panel's own generator writes them, in the file `from`
-  // names, with the link each server is saved under.
+  // names, with the link each server is saved under. `was`, here and in the
+  // probes, is the link that the reader at 066fba885 stored where it is another.
   for (final line
       in File('test/fixtures/clash_panels.jsonl').readAsLinesSync()) {
     final server = jsonDecode(line) as Map;
-    test('${server['id']} stays a link', () {
+    test('${server['id']} is told whole', () {
       final result = parseConfigBlob(
         'proxies: ${jsonEncode([server['proxy']])}',
       );
       expect(result.failures, isEmpty);
-      expect(result.servers.single.rawLink, server['link']);
+      final link = result.servers.single.rawLink;
+      if (server['expect'] == 'document') {
+        expect(link, startsWith('mihomo://'));
+      } else {
+        expect(link, server['link']);
+      }
+      expect(result.servers.single.formerLink, server['was']);
     });
   }
   // Copied from libglitchcore/internal/documentlink/testdata/vectors.json.
@@ -220,15 +229,252 @@ proxies:
     final result = parseConfigBlob('''
 base: &base {type: trojan, server: a.test, port: 443, password: secret}
 proxies:
-  - <<: *base
-    reality-opts: {public-key: example}
-  - {<<: *base, Reality_Opts: {}}
+  - {<<: *base, reality-opts: {public-key: example, short-id: ab}}
+  - {<<: *base, network: grpc, reality-opts: {public-key: example}}
+  - {<<: *base, network: ws, reality-opts: {public-key: example}}
 ''');
-    expect(result.servers, hasLength(2));
-    for (final server in result.servers) {
-      expect(server.rawLink, startsWith('mihomo://'));
-      expect(_payload(server.rawLink).toLowerCase(), contains('reality'));
-      expect(server.toString(), isNot(contains('secret')));
+    final links = [for (final server in result.servers) server.rawLink];
+    expect(
+      links.first,
+      'trojan://secret@a.test:443'
+      '?security=reality&pbk=example&sid=ab&type=tcp',
+    );
+    expect(
+      links[1],
+      'trojan://secret@a.test:443?security=reality&pbk=example&type=grpc',
+    );
+    expect(links.last, startsWith('mihomo://'));
+    expect(_payload(links.last), contains('reality'));
+    expect(links, hasLength(3));
+    expect(result.servers.toString(), isNot(contains('secret')));
+  });
+
+  test('what mihomo leaves unread changes nothing', () {
+    const base = 'server: a.test, port: 443, uuid: u, tls: true';
+    for (final (entry, link) in [
+      // A REALITY without a key is none.
+      (
+        'type: vless, $base, reality-opts: {}',
+        'vless://u@a.test:443?encryption=none&security=tls&type=tcp',
+      ),
+      (
+        'type: vless, $base, reality-opts: {public-key: ""}',
+        'vless://u@a.test:443?encryption=none&security=tls&type=tcp',
+      ),
+      // The options of another transport.
+      (
+        'type: vless, $base, servername: s.test, network: h2, '
+            'h2-opts: {path: /h2, host: [h2.test]}, '
+            'ws-opts: {path: /ws, headers: {Host: ws.test}, max-early-data: 9}',
+        'vless://u@a.test:443?encryption=none&security=tls&type=h2'
+            '&sni=s.test&path=%2Fh2&host=h2.test',
+      ),
+      (
+        'type: vless, $base, ws-opts: {path: /ws, headers: {X: y}}',
+        'vless://u@a.test:443?encryption=none&security=tls&type=tcp',
+      ),
+      // mihomo goes by a token wherever there is one.
+      (
+        '{type: tuic, server: a.test, port: 443, uuid: u, password: p, token: t}',
+        'tuic://t@a.test:443',
+      ),
+    ]) {
+      final result = parseConfigBlob(
+        'proxies: [${entry.startsWith('{') ? entry : '{$entry}'}]',
+      );
+      expect(result.servers.single.rawLink, link);
+    }
+  });
+
+  test('a name mihomo fills in is said where a link would mean another', () {
+    const base = 'server: a.test, port: 443';
+    for (final (entry, words) in [
+      (
+        'type: vless, uuid: u, tls: true, network: h2, h2-opts: {host: [h.test]}',
+        {'host': 'h.test', 'sni': 'a.test'},
+      ),
+      (
+        'type: vless, uuid: u, tls: true, servername: s.test, network: xhttp',
+        {'host': 's.test', 'sni': 's.test'},
+      ),
+      (
+        'type: trojan, password: p, sni: s.test, network: ws',
+        {'host': 's.test', 'sni': 's.test'},
+      ),
+      (
+        'type: vless, uuid: u, tls: true, network: ws, '
+            'ws-opts: {headers: {Host: h.test}}',
+        {'host': 'h.test'},
+      ),
+    ]) {
+      final link =
+          parseConfigBlob('proxies: [{$base, $entry}]').servers.single.rawLink;
+      final query = Uri.parse(link).queryParameters;
+      expect({
+        for (final name in ['host', 'sni'])
+          if (query[name] case final value?) name: value,
+      }, words);
+    }
+  });
+
+  group('a word of the share link carries the option', () {
+    const vless = 'type: vless, server: a.test, port: 443, uuid: u';
+    const vlessLink = 'vless://u@a.test:443?encryption=none&security=tls';
+    const trojan = 'type: trojan, server: a.test, port: 443, password: p';
+    const hysteria2 = 'type: hysteria2, server: a.test, port: 443, password: p';
+    for (final (entry, link) in [
+      (
+        '$vless, tls: true, network: ws, ws-opts: {path: /p, max-early-data: 2048, early-data-header-name: Sec-WebSocket-Protocol}',
+        '$vlessLink&type=ws&path=%2Fp%3Fed%3D2048',
+      ),
+      (
+        '$trojan, network: ws, ws-opts: {path: "/p?a=1", max-early-data: 10, early-data-header-name: Sec-WebSocket-Protocol}',
+        'trojan://p@a.test:443?type=ws&path=%2Fp%3Fa%3D1%26ed%3D10',
+      ),
+      (
+        '$vless, tls: true, network: ws, ws-opts: {v2ray-http-upgrade: true, v2ray-http-upgrade-fast-open: true, headers: {Host: h.test}}',
+        '$vlessLink&type=httpupgrade&path=%2F%3Fed%3D2560&host=h.test',
+      ),
+      (
+        '$trojan, network: ws, ws-opts: {path: /p, v2ray-http-upgrade: true}',
+        'trojan://p@a.test:443?type=httpupgrade&path=%2Fp',
+      ),
+      (
+        '$vless, encryption: mlkem768x25519plus.native.0rtt.key',
+        'vless://u@a.test:443?encryption=mlkem768x25519plus.native.0rtt.key&type=tcp',
+      ),
+      (
+        '$vless, tls: true, fingerprint: AB12, name-cert-verify: c.test, ech-opts: {enable: true, config: QUJD}',
+        '$vlessLink&type=tcp&pcs=AB12&vcn=c.test&ech=QUJD',
+      ),
+      (
+        '$trojan, ech-opts: {enable: true}',
+        'trojan://p@a.test:443?type=tcp&ech=1',
+      ),
+      (
+        '$vless, network: http, http-opts: {method: GET, path: [/p], headers: {Host: [a, b]}}',
+        'vless://u@a.test:443?encryption=none&type=tcp&headerType=http&path=%2Fp&host=a%2Cb',
+      ),
+      (
+        '{type: anytls, server: a.test, port: 443, password: p, fingerprint: AB}',
+        'anytls://p@a.test:443?pcs=AB',
+      ),
+      (
+        '{type: tuic, server: a.test, port: 443, uuid: u, password: p, ech-opts: {enable: true, config: QUJD}}',
+        'tuic://u:p@a.test:443?ech=QUJD',
+      ),
+      (
+        '{type: ss, server: a.test, port: 443, cipher: c, password: p, udp-over-tcp: true}',
+        'ss://Yzpw@a.test:443?uot=1',
+      ),
+      (
+        '$hysteria2, up: 30 Mbps, down: 200, fingerprint: AB',
+        'hysteria2://p@a.test:443?pinSHA256=AB&up=30%20Mbps&down=200',
+      ),
+      (
+        '$hysteria2, ports: 20000-30000/40000, hop-interval: 15-30, obfs: gecko, obfs-password: o, obfs-min-packet-size: 100, obfs-max-packet-size: 1200, bbr-profile: standard',
+        'hysteria2://p@a.test:443?obfs=gecko&obfs-password=o&mport=20000-30000%2C40000&hop-interval=15-30&obfs-min-packet-size=100&obfs-max-packet-size=1200&bbr-profile=standard',
+      ),
+      (
+        '$hysteria2, up: 0 Mbps, down: fast, hop-interval: 0',
+        'hysteria2://p@a.test:443',
+      ),
+      (
+        '{type: hysteria2, server: a.test, ports: 20000-30000, password: p}',
+        'hysteria2://p@a.test:20000?mport=20000-30000',
+      ),
+    ]) {
+      test(entry, () {
+        final result = parseConfigBlob(
+          'proxies: [${entry.startsWith('{') ? entry : '{$entry}'}]',
+        );
+        expect(result.failures, isEmpty);
+        expect(result.servers.single.rawLink, link);
+      });
+    }
+
+    for (final (entry, field, value) in [
+      (
+        'type: vmess, server: a.test, port: 1, uuid: u, network: ws, ws-opts: {path: /p, max-early-data: 10, early-data-header-name: Sec-WebSocket-Protocol}',
+        'path',
+        '/p?ed=10',
+      ),
+      (
+        'type: vmess, server: a.test, port: 1, uuid: u, tls: true, fingerprint: AB',
+        'pcs',
+        'AB',
+      ),
+      (
+        'type: vmess, server: a.test, port: 1, uuid: u, tls: true, reality-opts: {public-key: k, short-id: ab}',
+        'pbk',
+        'k',
+      ),
+      // Beside neither a seed nor a header the core would take the sizes for
+      // those of a server without the usual seal.
+      (
+        'type: vmess, server: a.test, port: 1, uuid: u, network: kcp, mkcp-opts: {mtu: 1200, header: noop}',
+        'mtu',
+        null,
+      ),
+      (
+        'type: vmess, server: a.test, port: 1, uuid: u, network: mkcp, mkcp-opts: {mtu: 1200, header: SRTP}',
+        'mtu',
+        '1200',
+      ),
+      (
+        'type: vmess, server: a.test, port: 1, uuid: u, network: mkcp, mkcp-opts: {header: Wechat-Video}',
+        'type',
+        'wechat-video',
+      ),
+    ]) {
+      test('VMess $field is $value', () {
+        final link = parseConfigBlob('proxies: [{$entry}]').servers.single;
+        expect(link.rawLink, startsWith('vmess://'));
+        final fields = jsonDecode(_payload(link.rawLink)) as Map;
+        expect(fields[field], value);
+        expect(
+          fields['tls'],
+          entry.contains('reality')
+              ? 'reality'
+              : entry.contains('tls')
+              ? 'tls'
+              : '',
+        );
+      });
+    }
+  });
+
+  test('what no word of the link says stays a document', () {
+    const base = 'server: a.test, port: 443';
+    for (final entry in [
+      'type: vless, uuid: u, network: ws, ws-opts: {max-early-data: 10}',
+      'type: vless, uuid: u, network: ws, ws-opts: {max-early-data: 10, early-data-header-name: X-Other}',
+      'type: vless, uuid: u, network: ws, ws-opts: {headers: {X: y}}',
+      'type: vless, uuid: u, network: http, http-opts: {method: PUT, path: [/p]}',
+      'type: vless, uuid: u, network: http, http-opts: {path: [/p, /q]}',
+      'type: vless, uuid: u, ech-opts: {enable: true, query-server-name: d.test}',
+      'type: vless, uuid: u, fingerprint: "a,b"',
+      'type: vless, uuid: u, network: xhttp, xhttp-opts: {x-padding-bytes: many}',
+      'type: vless, uuid: u, network: xhttp, xhttp-opts: {other: 1}',
+      'type: vless, uuid: u, network: xhttp, xhttp-opts: {uplink-data-placement: header}',
+      'type: vmess, uuid: u, network: http, http-opts: {path: [/p, /q]}',
+      'type: vless, uuid: u, network: xhttp, xhttp-opts: {headers: {Host: h}}',
+      'type: vless, uuid: u, tls: true, network: xhttp, xhttp-opts: {download-settings: {server: d, skip-cert-verify: true}}',
+      'type: vless, uuid: u, network: xhttp, xhttp-opts: {download-settings: {server: d, jls-opts: {a: 1}}}',
+      'type: ss, cipher: c, password: p, udp-over-tcp: true, udp-over-tcp-version: 2',
+      'type: tuic, uuid: u, password: p, reduce-rtt: true',
+      'type: hysteria2, password: p, ports: any',
+      'type: hysteria2, password: p, ports: [443, 444]',
+      'type: hysteria2, password: p, bbr-profile: other',
+      'type: vmess, uuid: u, network: ws, reality-opts: {public-key: k}',
+    ]) {
+      final result = parseConfigBlob('proxies: [{$base, $entry}]');
+      expect(result.failures, isEmpty, reason: entry);
+      expect(
+        result.servers.single.rawLink,
+        startsWith('mihomo://'),
+        reason: entry,
+      );
     }
   });
 
@@ -348,11 +594,11 @@ proxies:
     };
     const always = [
       '"udp": false',
-      '"tfo": false',
-      '"mptcp": null',
+      '"tfo": true',
+      '"mptcp": true',
       '"interface-name": "eth0"',
       '"routing-mark": 7',
-      '"ip-version": "dual"',
+      '"ip-version": "ipv6-prefer"',
       '"smux": {"enabled": false, "protocol": "h2mux"}',
       '"ech-opts": {"enable": false}',
       '"ws-opts": null',
@@ -372,16 +618,11 @@ proxies:
       'socks5': ['"tls": false', '"skip-cert-verify": true'],
       'http': [
         '"tls": false, "skip-cert-verify": true, "sni": "s.test"',
-        '"tfo": true',
-        '"mptcp": true',
-        '"ip-version": "ipv4"',
         '"client-fingerprint": "chrome"',
         '"smux": {"enabled": true}',
       ],
       'wireguard': [
-        '"tfo": true',
         '"workers": 2',
-        '"ip-version": "ipv4"',
         '"refresh-server-ip-interval": 60',
         '"smux": {"enabled": true}',
         '"client-fingerprint": "chrome"',
@@ -436,15 +677,9 @@ proxies:
         'type: trojan, password: p, sni: a.test, servername: b.test',
       ),
       (
-        'a Trojan HTTPUpgrade',
-        'type: trojan, password: p, network: ws, '
-            'ws-opts: {v2ray-http-upgrade: true}',
-      ),
-      (
         'a second WebSocket header',
         'type: vless, uuid: u, network: ws, ws-opts: {headers: {X: y}}',
       ),
-      ('headers for an HTTP proxy', 'type: http, headers: {X: y}'),
     ]) {
       test('$what makes a document', () {
         final server =
@@ -456,11 +691,113 @@ proxies:
     }
   });
 
+  // The core runs an HTTP proxy on Xray alone.
+  test('headers of an HTTP proxy are said to Xray', () {
+    final result = parseConfigBlob('''
+proxies:
+  - {type: http, name: n, server: a.test, port: 443, username: u, password: p, headers: {X: y}}
+  - {type: http, name: n, server: a.test, port: 443, tls: true, sni: s.test, fingerprint: AB, name-cert-verify: c.test}
+''');
+    expect(
+      [
+        for (final server in result.servers)
+          jsonDecode(_payload(server.rawLink)),
+      ],
+      [
+        [
+          {
+            'protocol': 'http',
+            'settings': {
+              'address': 'a.test',
+              'port': 443,
+              'user': 'u',
+              'pass': 'p',
+              'headers': {'X': 'y'},
+            },
+          },
+        ],
+        [
+          {
+            'protocol': 'http',
+            'settings': {'address': 'a.test', 'port': 443},
+            'streamSettings': {
+              'security': 'tls',
+              'tlsSettings': {
+                'serverName': 's.test',
+                'pinnedPeerCertSha256': 'AB',
+                'verifyPeerCertByName': 'c.test',
+              },
+            },
+          },
+        ],
+      ],
+    );
+    for (final (server, link) in [
+      (result.servers.first, 'http://u:p@a.test:443#n'),
+      (result.servers.last, 'https://a.test:443?sni=s.test&pcs=AB#n'),
+    ]) {
+      expect(server.rawLink, startsWith('xray://'));
+      expect(server.formerLink, link);
+    }
+  });
+
+  test('an entry that says what it is twice never empties the list', () {
+    for (final entry in [
+      '{type: direct, type: vless, server: a.test, port: 1, uuid: u}',
+      '{type: direct, Type: vless, server: a.test, port: 1, uuid: u}',
+      '{type: direct, server: a.test, port: 1, uuid: u}',
+      '{type: direct, type: vless}',
+      '{type: direct, Type: vless}',
+      '{type: [direct]}',
+    ]) {
+      final body = parseSubscriptionBody('proxies: [$entry]');
+      expect(body.servers, isEmpty);
+      expect(body.failures, hasLength(1), reason: entry);
+    }
+    expect(
+      parseSubscriptionBody(
+        'proxies: []\nproxies: [{type: ss, server: a.test}]',
+      ).failures,
+      hasLength(1),
+    );
+    expect(
+      parseSubscriptionBody(
+        'proxies: []\nProxies: [{type: ss, server: a.test}]',
+      ).failures,
+      hasLength(1),
+    );
+    final empty = parseSubscriptionBody('proxies: [{name: D, type: direct}]');
+    expect(empty.failures, isEmpty);
+  });
+
+  test('a text reaches the engine as the provider wrote it', () {
+    String password(String yaml) {
+      final server =
+          parseConfigBlob(
+            'proxies: [{name: "\\ud800 \\ud83d\\ude00", type: ss, server: a.test, '
+            'port: 1, cipher: c, plugin: obfs, password: $yaml}]',
+          ).servers.single;
+      expect(server.name, '\uFFFD \u{1F600}');
+      return (jsonDecode(_payload(server.rawLink)) as List).single['password'];
+    }
+
+    for (final (yaml, text) in [
+      (r"'\ud800'", r'\ud800'),
+      (r"'\ud83d\ude00'", r'\ud83d\ude00'),
+      (r'a\ud800', r'a\ud800'),
+      (r'"\\ud800"', r'\ud800'),
+      (r'"\\\ud83d\ude00"', '\\\u{1F600}'),
+      (r'"\ud800"', '\uFFFD'),
+    ]) {
+      expect(password(yaml), text, reason: yaml);
+    }
+  });
+
   test('a document names its type as the engine reads it', () {
     final result = parseConfigBlob('''
 proxies:
-  - {type: hy2, server: a.test, port: 1, password: p, ports: 1-9}
-  - {Type: VLESS, server: a.test, port: 1, uuid: u, tfo: true}
+  - {type: hy2, server: a.test, port: 1, password: p, smux: {enabled: true}}
+  - {Type: VLESS, server: a.test, port: 1, uuid: u, smux: {enabled: true}}
 ''');
     final types = [
       for (final server in result.servers)

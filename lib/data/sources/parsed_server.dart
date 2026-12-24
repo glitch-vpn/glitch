@@ -38,6 +38,7 @@ class ParsedServer {
     required this.port,
     this.transport,
     this.countryCode,
+    this.formerLink,
   });
 
   final String rawLink;
@@ -49,6 +50,24 @@ class ParsedServer {
 
   /// ISO 3166-1 alpha-2, lowercase.
   final String? countryCode;
+
+  /// The link a store of schema 52 or older holds for the same entry, where it
+  /// is another one. A refresh finds the saved server by it.
+  final String? formerLink;
+
+  ParsedServer savedAs(String? link) =>
+      link == null || link == rawLink
+          ? this
+          : ParsedServer(
+            rawLink: rawLink,
+            protocol: protocol,
+            name: name,
+            host: host,
+            port: port,
+            transport: transport,
+            countryCode: countryCode,
+            formerLink: link,
+          );
 
   String? get security => proxyLinkProtection(protocol, rawLink).security;
 

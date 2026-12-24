@@ -236,14 +236,16 @@ in a server name but takes them literally in a subscription header: read both. A
 server's name becomes its country and is stripped from the name, or it draws twice; a delimiter
 (`|`, `-`, `–`, `—`, `·`, `:`, `/`, with its spaces) that followed a leading flag goes with it. A refresh
 keeps a subscription's row when the link is the same, or when a dropped row and a new link read the
-same without their names (`linkWithoutName`: the fragment, VMess `ps` or the mieru profile name; a
-reordered query is another server) or are `awg://` links with the same endpoint and keys of the first peer
-(`wireguardLinkIdentity`), and that is one dropped row and one new link, none other on
-either side. The kept row keeps its id, so the selection and rules that name it survive a provider's
+same without their names (`linkWithoutName`: the fragment, VMess `ps` with it, or the mieru profile name), and
+that text belongs to one dropped row and one new link, none other on either side (`pairRefreshedServers`). Up to schema 52
+a Clash entry was stored with only some of its options, so its row is found on the first refresh by the link that
+those versions made of the same entry (`ParsedServer.formerLink`, written by `_formerLink` in `clash_document.dart`), under the same rule. Once a group holds a document, that link
+is not asked for. `test/fixtures/refresh_pairs.jsonl` holds the answers of the old code, a renamed VMess server aside. More than 500 servers are
+paired on an isolate of their own. The kept row keeps its id, so the selection and rules that name it survive a provider's
 rename. It takes the fresh link, name, protocol, transport, host and port from the parse: where the
 link reads as another address than the row holds, the row's last ping goes. A flag in the fresh name
-sets the country; without a flag the row keeps its country while the host is the same. A changed credential, host, port or, outside
-WireGuard, any other part is another server, and an ambiguous pair is two deletions and two inserts: never guess which
+sets the country; without a flag the row keeps its country while the host is the same. A changed credential, host,
+port or option is another server, and an ambiguous pair is two deletions and two inserts: never guess which
 id became which link. A refresh never rewrites or pairs a row of the user's own.
 A server whose link carries no flag takes the country of the session's exit, which the core's echo names with
 the address (`ExternalAddresses.country`: the IPv4's, else the IPv6's, lower-cased). `exitCountryLearning`
@@ -448,7 +450,7 @@ each cleaned for display; a name empty after that is the address), `IncomingConf
 parsed servers in payload order, used by the TV's confirmation), `IncomingRoutingProfile`, `IncomingDeviceLink` (`glitch://link/…`, the invitation of a device link, read as written: printable ASCII only, no trimming or case folding beyond ASCII), or `IncomingRefused` (unreadable, encrypted or containing only refused entries). A link over
 `maximumIncomingLinkLength` (64 KiB), one holding a CR or LF, another scheme, a payload with no server that reads, and
 `autorouting/` are refused. `serverShareLink` (or `serverShareLinkOrNull`, null for what it throws on) writes one server's link (several, a subscription address or nothing is an `ArgumentError`) as `glitch://import/<base64url>`, the form it reads back as `IncomingServer`. `linkWithFingerprint` sets or
-drops a link's `fp` as text, so everything else of the link stays as it came.
+drops a link's `fp` as text, so everything else of the link stays as it came. A document keeps its own, and offers no choice (`setsFingerprint`).
 
 A refusal that names an unsupported server carries the parse failures. A scan
 and a deep link use the same rejection count and format message as Add.
@@ -784,22 +786,36 @@ break device counting when a provider moves domains.
 Parsers are pure functions over strings, live in `lib/data/sources/`, and are tested with real
 payloads, redacted of live keys. A parse failure becomes a readable error on that entry and never
 drops a subscription silently. A Clash or mihomo document is read whole before a blob is split into
-lines; a blob that merely contains `proxies:` falls back to the line reader. A subscription body, a
+lines; a blob that merely contains `proxies:` falls back to the line reader. A blob with a line that is a link is a
+list whatever else is in it (`holdsLinkLine`): an `[Interface]` among links is one entry of it, up to the next link. A subscription body, a
 paste and a deep link's payload are each parsed on a worker isolate (`payload_limit.dart`) under
 the same 8 MB cap. Subscription and received-document bytes are decoded there too. A payload over
 the cap reads as unreadable, and a test that calls `addConfigs` inside
 `testWidgets` runs it in `tester.runAsync`, since the test clock never completes a worker.
 Clash reads YAML events so quoted text, exact decimal digits, duplicate keys and merge order survive
 until each proxy can be judged by name. Indentation above `clashMaxIndentation` is refused before
-parsing. Nesting above `clashMaxNesting` and a stack overflow both stop the parse. Merges and stored
+parsing. A container deeper than `clashMaxNesting` is skipped and refuses the entry it stands in. Merges and stored
 links each have a payload budget. Aliases count in full against each entry's limit.
+
+`EntryReader` (`entry_reader.dart`) is the one place that keeps an entry to itself. The Clash, Xray and line readers all
+read through it: whatever an entry holds, an error its reader throws included, it is counted as refused and the others are
+read, so a list of broken entries never empties the saved one. An outbound without a protocol counts as a server that did not
+read, and so does a `direct` or `freedom` that says its type twice or names a server; a key written twice above the entries is a
+refusal when no server was read. `test/data/sources/broken_entries_test.dart` breaks the fixtures at random in every field. Text that is not YAML or JSON
+at all has no entries: it is unreadable as a whole, and the saved list stands.
 
 A Clash proxy keeps its share link when the type's table covers every option, including nested fields. An option
 that changes nothing makes no document: a default written out, a null or an empty value, a name mihomo does not read
-for the type (`_silentKeysOfType`), what only the device decides (`interface-name`, `routing-mark`, `up`, `down`),
-or what only saves time (early data, 0-RTT). A document costs the server the Xray engine, so
-`test/fixtures/clash_panels.jsonl` holds the entries the panels write, and each stays its link. An HTTP
-proxy becomes a document only for a chain, headers or its own certificate checks, since the core runs it from a link alone.
+for the type (`_silentKeysOfType`), or what only tunes this device (`_deviceKeys`: `tfo`, `ip-version`, the
+pace of keepalives, windows). TUIC's 0-RTT and early data that no word says are the server's to take, and make one. An option a
+share link has a word for goes into the link by that word (early data as `?ed=`, `uot`, `up` and `down`, `pcs`, `ech`),
+even where the core does not read the word yet: a document costs the server the Xray engine. XHTTP with options is
+a document. VMess over mKCP is always a link: mihomo's client of it goes on sending after a stop, so the core runs it on Xray alone.
+`test/fixtures/clash_panels.jsonl` holds the entries the panels write and what each becomes. The core runs an HTTP
+proxy on Xray alone, so headers or a certificate name make it an `xray://` document.
+An entry is read as mihomo reads it (`_optionsRead`): the options of a transport it does not name and a REALITY without a
+key are none. Where mihomo fills in a name that the core's reader of links fills in otherwise, the link says it
+(`_impliedNames`).
 Options are matched in any case and with `_` for `-`, as mihomo does. Other options travel in a `mihomo://` document as defined in libglitchcore's
 `docs/stored-outbound-links.md`. The first outbound is the server, followed by its unique
 `dialer-proxy` targets in order. A missing, ambiguous, cyclic or unsupported target refuses the
@@ -812,8 +828,8 @@ on a UDP tunnel, and is left out. A false AmneziaWG 3 switch is left out too: th
 
 Xray JSON gives the outbounds that are servers. Routing, DNS and inbounds are the session's own and are not read. A
 configuration's only server is named by `remarks`, and several are told apart by their tags after it. An outbound that a
-server which reads dials through is part of it and no server of its own. A server is kept whole as an `xray://` document, which Xray alone runs. Only a Hysteria2 server that its
-link says whole becomes one, since mihomo alone hops between ports. A `freedom` hop that only cuts packets becomes a
+server which reads dials through is part of it and no server of its own.
+A server is kept whole as an `xray://` document, which Xray alone runs. Only a Hysteria2 server that its link says whole becomes one, since mihomo alone hops between ports. A `freedom` hop that only cuts packets becomes a
 mask. Any other `freedom` hop, `proxySettings` and a target that is missing, repeated or empty
 refuse the server.
 `test/fixtures/xray_panels.jsonl` holds the configurations the panels write.
@@ -903,6 +919,9 @@ scheme it was written with. A row a refresh added afterwards is outside the reco
 - **A stored enum value the code no longer names is migrated, not read.** `EnumNameConverter` throws on a
   name it does not know, so removing a value of `EngineMode` takes a step that rewrites the stored one:
   schema 23 sets `app_settings.engine_mode = 'auto'` where it was `'awg'`, which `EngineMode` does not name.
+  An older version installed over a newer database meets the same: one server of a protocol it does not name (`hysteria`,
+  `mieru`, `shadowsocksR` before schema 54) fails the read of all, and Home shows no servers until the app is updated again.
+  Nothing is deleted. Windows lets an older installer run over a newer app; Android does not.
 - Schema 31 drops `rule_groups.pending_profile` and `profile_sha256`: a group holding a profile parked by v25 to v30 gets it
   written first, exactly as parked (the text is read in `app_database.dart`, not through `RuleGroupContent`), the rules of a
   per-app list only when the parked text has `appRules`.
@@ -1267,9 +1286,9 @@ Areas: `docs/map/areas/data.yaml`.
   `drift_schemas/` the dumps.
 - `lib/data/sources/` — `link_parser.dart` (`parseLink`), `link_label.dart` (`relabelLink`: the link a share sends, with the
   name the user gave; a VMess JSON payload is rewritten as text in `vmess_link.dart`, so every other byte survives), `config_blob.dart` (`parseConfigBlob`,
-  which sends a pasted blob to the Clash, the Xray or the link reader), `subscription_body.dart`
+  which sends a pasted blob to the Clash, the Xray or the link reader), `entry_reader.dart`, `subscription_body.dart`
   (`parseSubscriptionBody`), `clash_document.dart` (`parseClashProxies`), `clash_yaml.dart`,
-  `xray_document.dart` (`parseXrayConfigurations`), `xray_link.dart`, `mihomo_document.dart`,
+  `xray_document.dart` (`parseXrayConfigurations`), `refresh_identity.dart`, `mihomo_document.dart`,
   `stored_document.dart`, `document_server.dart`,
   `subscription_metadata.dart`, `wireguard_config.dart`,
   `routing_profile.dart`, `routing_delivery.dart`, `routing_link_import.dart`, `rule_values.dart`, `rule_text.dart`,

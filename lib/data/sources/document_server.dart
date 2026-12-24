@@ -215,3 +215,40 @@ bool _present(Object? value) => value is String && value.trim().isNotEmpty;
     skipsCheck: secure && !reality && skip,
   );
 }
+
+/// What the import sheet shows of the first outbound of [document], under the
+/// names a link's parameters have.
+Map<String, String> documentDetails(StoredDocument document) {
+  final first = document.chain.first;
+  String? text(Object? value) => value is String ? value : null;
+  final Map<String, String?> details;
+  if (document.mihomo) {
+    Object? option(String key) => first.field(key, mihomo: true);
+    final transport = option('${option('network')}-opts');
+    details = {
+      'sni': text(option('servername')) ?? text(option('sni')),
+      'path':
+          transport is ClashMap
+              ? text(transport.field('path', mihomo: true))
+              : null,
+      'fp': text(option('client-fingerprint')),
+    };
+  } else {
+    final stream = first.object('streamsettings');
+    final layer = stream.object(
+      '${stream.field('security')}settings'.toLowerCase(),
+    );
+    final network = stream.field('method') ?? stream.field('network');
+    details = {
+      'sni': text(layer.field('servername')),
+      'path': text(
+        stream.object('${network}settings'.toLowerCase()).field('path'),
+      ),
+      'fp': text(layer.field('fingerprint')),
+    };
+  }
+  return {
+    for (final MapEntry(:key, :value) in details.entries)
+      if (value != null) key: value,
+  };
+}
