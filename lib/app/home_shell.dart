@@ -28,6 +28,8 @@ import '../features/connection_info/presentation/tv/tv_info_links.dart';
 import '../features/connection_info/presentation/tv/tv_info_main.dart';
 import '../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
+import '../features/home/application/connect_steps.dart';
+import '../features/home/presentation/home_cause.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
 import '../features/home/application/subscription_status.dart';
@@ -101,6 +103,13 @@ class HomeShell extends ConsumerWidget {
           .request(SettingsSection.notifications);
       controller.select(ShellDestination.settings);
     }
+
+    ref.listen(connectStepRequestsProvider, (_, _) {
+      final cause = ref.read(connectCauseProvider);
+      if (cause is! FailedConnect) return;
+      controller.select(ShellDestination.home);
+      connectStepPress(cause, context, ref, serversOnPage: false)?.call();
+    });
 
     // Home says why a connect failed. Anywhere else a toast does.
     ref.listen(standingConnectFailureProvider, (_, standing) {

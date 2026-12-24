@@ -1335,6 +1335,11 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   page or the platform cannot take the step. `CauseNotice` (`core/ui/cause_notice.dart`) draws it centred, under a state or, with no
   state, as the whole of what Home says; List and the table place `CauseTitle` and `CauseButton` themselves. `CauseAnnouncement` has a
   screen reader hear the state and the title as one node. The TV has no button there: its servers are on the page, and it has the VPN alone.
+  On a phone too short for all of it the mascot narrows from 217 to 152, and then scrolls away above the state.
+- **The steps out of Home** are `ConnectSteps` (`features/home/application/connect_steps.dart`), wired in `lib/app/connect_steps.dart`: the proxy's
+  panel at its port, the rule's form (a provider's rule opens Settings › Routing), and the installed copy beside a portable
+  one. A step that could not be taken is a toast. One it does not hold this device cannot take, and there is no button then. The tray's menu asks for the same step through
+  `connectStepRequestsProvider`, and the shell takes it with Home in view.
 - **K9** (`core/ui/connection_status.dart`) is the line under the mascot: the status word
   (`connectionInfo.state.*`, and `home.status.notConnected` for disconnected; `danger` on an error), and
   under it the live node's name. The app holds no place text, only a server's name and country code, so the

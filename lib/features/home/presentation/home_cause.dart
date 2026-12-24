@@ -16,6 +16,7 @@ import '../../../data/connect_cause.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show ConnectionMode;
 import '../../../i18n/translations.g.dart';
+import '../application/connect_steps.dart';
 import '../application/home_notifier.dart';
 import 'connect_press.dart';
 import 'server_selection_panel.dart';
@@ -30,52 +31,80 @@ CauseWords? watchHomeCause(
   if (ref.watch(homeCollectingProvider)) return null;
   final cause = ref.watch(connectCauseProvider);
   if (cause == null) return null;
-  final step = switch (cause) {
+  final press = switch (cause) {
+    FailedConnect() => connectStepPress(
+      cause,
+      context,
+      ref,
+      serversOnPage: serversOnPage,
+    ),
     NoNetwork() => null,
-    FailedConnect(:final step) => step,
   };
-  final press =
-      step == null
-          ? null
-          : _pressFor(step, context, ref, serversOnPage: serversOnPage);
   return CauseWords(
     title: cause.localized(context.t),
-    action:
-        press == null
-            ? null
-            : CauseAction(label: step!.localized(context.t), onPressed: press),
+    action: switch (cause) {
+      FailedConnect(:final step?) when press != null => CauseAction(
+        label: step.localized(context.t),
+        onPressed: press,
+      ),
+      _ => null,
+    },
   );
 }
 
-/// Null where the platform or the page cannot take the step.
-VoidCallback? _pressFor(
-  ConnectStep step,
+/// Takes the step of [cause]. Null where it has none, or where the platform or
+/// the page cannot.
+VoidCallback? connectStepPress(
+  FailedConnect cause,
   BuildContext context,
   WidgetRef ref, {
   required bool serversOnPage,
-}) => switch (step) {
-  ConnectStep.changeServer =>
-    serversOnPage ? null : () => unawaited(showServerSelection(context)),
-  // A television has no VPN settings page.
-  ConnectStep.vpnSettings =>
-    context.shellMode.isTelevision
-        ? null
-        : () => unawaited(ref.read(systemKillSwitchProvider).openSettings()),
-  ConnectStep.vpnMode => () => unawaited(_connectAsVpn(context, ref)),
-  ConnectStep.openInstalledCopy ||
-  ConnectStep.changePort ||
-  ConnectStep.openRule ||
-  ConnectStep.proxyMode => null,
-};
+}) {
+  final step = cause.step;
+  // A television has its servers on the page, no page of VPN settings and the
+  // VPN alone.
+  if (step == null || context.shellMode.isTelevision) return null;
+  return switch (step) {
+    ConnectStep.changeServer =>
+      serversOnPage ? null : () => unawaited(showServerSelection(context)),
+    ConnectStep.vpnSettings =>
+      () => unawaited(ref.read(systemKillSwitchProvider).openSettings()),
+    ConnectStep.vpnMode =>
+      () => unawaited(_connectIn(ConnectionMode.vpn, context, ref)),
+    ConnectStep.proxyMode =>
+      () => unawaited(_connectIn(ConnectionMode.proxy, context, ref)),
+    ConnectStep.changePort ||
+    ConnectStep.openRule ||
+    ConnectStep.openInstalledCopy => switch (ref.read(
+      connectStepsProvider,
+    )[step]) {
+      final take? => () => take(context, cause.failure),
+      null => null,
+    },
+  };
+}
 
-Future<void> _connectAsVpn(BuildContext context, WidgetRef ref) async {
+Future<void> _connectIn(
+  ConnectionMode chosenMode,
+  BuildContext context,
+  WidgetRef ref,
+) async {
   final report = repositoryFailureReporter(context);
   final stored = await ref
       .read(settingsRepositoryProvider)
-      .setConnectionMode(ConnectionMode.vpn);
+      .setConnectionMode(chosenMode);
   report(stored);
   if (stored is Err) return;
-  // The press reads the mode from here.
-  await ref.read(preferencesProvider.future);
+  // The press reads the mode from the preferences, which hear of it later.
+  final chosen = Completer<void>();
+  final watch = ref.listenManual(
+    preferencesProvider.select((stored) => stored.value?.connectionMode),
+    (_, mode) {
+      if (mode == chosenMode && !chosen.isCompleted) chosen.complete();
+    },
+    fireImmediately: true,
+  );
+  await chosen.future;
+  watch.close();
   if (context.mounted) await connectSelection(context, ref);
 }

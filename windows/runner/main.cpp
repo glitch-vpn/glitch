@@ -18,6 +18,13 @@ constexpr DWORD kLinkDeliveryMilliseconds = 2000;
 // How long the system proxy may hold a start before its window, and an end after it.
 constexpr DWORD kSystemProxyMilliseconds = 3000;
 
+// Whether this process is the first of its executable. The mutex lives as long as the process.
+bool IsFirstOfThisCopy() {
+  if (::FindWindowW(GlitchWindowClassName().c_str(), nullptr)) return false;
+  const std::wstring name = kGlitchInstanceMutex + GlitchWindowClassName();
+  return ::CreateMutexW(nullptr, FALSE, name.c_str()) && ::GetLastError() != ERROR_ALREADY_EXISTS;
+}
+
 // The first argument that is not a switch: the link the OS passed when it
 // opened the registered scheme. What it is worth is Dart's to decide.
 std::string FirstLinkArgument(const std::vector<std::string>& args) {
@@ -100,6 +107,10 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   const bool elevation_handoff =
       std::find(arguments.begin(), arguments.end(), "--glitch-admin-elevated") !=
       arguments.end();
+  // Open on Home asks for this copy while another holds the instance (lib/app/connect_steps.dart).
+  const bool beside =
+      std::find(arguments.begin(), arguments.end(), "--beside-another-copy") !=
+      arguments.end();
   const std::string link = FirstLinkArgument(arguments);
 
   ::SetLastError(ERROR_SUCCESS);
@@ -115,12 +126,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     owns_instance = wait == WAIT_OBJECT_0 || wait == WAIT_ABANDONED;
   }
   int exit_code = EXIT_FAILURE;
-  if (owns_instance) {
+  if (owns_instance || (instance_mutex && beside && IsFirstOfThisCopy())) {
     // A copy that died may have left Windows pointed at a port nobody serves.
     HoldUntil(StartSystemProxyRestore(),
               ::GetTickCount64() + kSystemProxyMilliseconds);
     exit_code = RunWindow(std::move(arguments), link);
-    ::ReleaseMutex(instance_mutex);
+    if (owns_instance) ::ReleaseMutex(instance_mutex);
   } else if (instance_mutex || mutex_error == ERROR_ACCESS_DENIED) {
     ForwardToFirstInstance(sign_in && !elevation_handoff, link);
     exit_code = EXIT_SUCCESS;
