@@ -58,8 +58,9 @@ final class DeadlineInDays extends SubscriptionDeadline {
 const _expiryWarningDays = 7;
 const _expiryDangerDays = 4;
 
-/// K5's desktop bar: `resets on: 12.08.2026 22:30`. The refill while the plan
-/// is metered, the expiry otherwise.
+/// K5's desktop bar: `resets on: 12.08.2026 22:30`. «Expired» once the plan's
+/// end has gone by, otherwise the refill while the plan is metered and the
+/// expiry if not.
 SubscriptionDeadline? barDeadline({
   required DateTime? expiresAt,
   required DateTime? resetsAt,
@@ -69,6 +70,7 @@ SubscriptionDeadline? barDeadline({
   final localNow = now.toLocal();
   final refill = resetsAt?.toLocal();
 
+  if (_hasLapsed(expiresAt, localNow)) return const DeadlineLapsed();
   if (usage.metered && refill != null) {
     return DeadlineOnDate(
       dateLabel: formatTimestamp(refill),
@@ -90,7 +92,8 @@ SubscriptionDeadline? barDeadline({
 /// where the desktop bar has room for more. An expiry under a week is counted
 /// in the refill's place, the refill is dated the rest of the time, and the
 /// expiry is dated when there is no refill to name. An unmetered plan has no
-/// allowance to refill and dates only its end.
+/// allowance to refill and dates only its end. An end gone by says «Expired»
+/// over every other fact.
 SubscriptionDeadline? noteDeadline({
   required DateTime? expiresAt,
   required DateTime? resetsAt,
@@ -101,6 +104,7 @@ SubscriptionDeadline? noteDeadline({
   final refill = resetsAt?.toLocal();
   final pending = _pendingExpiry(expiresAt, localNow);
 
+  if (_hasLapsed(expiresAt, localNow)) return const DeadlineLapsed();
   if (pending case (final at, final days) when days < _expiryWarningDays) {
     return days == 0
         ? DeadlineAtTime(
@@ -132,7 +136,7 @@ SubscriptionDeadline? summaryExpiry({
 }) {
   final expiry = expiresAt?.toLocal();
   if (expiry == null) return null;
-  if (_daysUntil(now.toLocal(), expiry) < 0) return const DeadlineLapsed();
+  if (_hasLapsed(expiry, now.toLocal())) return const DeadlineLapsed();
   return DeadlineOnDate(
     dateLabel: formatDate(expiry),
     kind: DeadlineKind.expiry,
@@ -203,6 +207,11 @@ ProviderFact providerFact({
   }
   return const ProviderServerCount();
 }
+
+/// Whether the day of the plan's end is behind, which is when it reads
+/// «Expired» rather than a date.
+bool _hasLapsed(DateTime? expiresAt, DateTime localNow) =>
+    expiresAt != null && _daysUntil(localNow, expiresAt.toLocal()) < 0;
 
 /// The expiry and its distance in days, or null when there is none or it has
 /// already gone by — a lapsed plan is named as expired rather than dated.
