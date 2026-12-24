@@ -1,4 +1,4 @@
-// Area: onboarding | TV128, TV129, TV166, TV176–TV180 · The first run and the VPN disclosure on Android TV (flow O, B-0611): the one
+// Area: onboarding | TV128, TV129, TV166, TV176–TV178 · The first run and the VPN disclosure on Android TV (flow O, B-0611): the one
 // step, Add servers, as the link screen already listening (K44), and the disclosure before Android's consent at the
 // first Connect (K45). The TV asks for no notification permission: it has no notification shade to show the status in.
 
@@ -72,15 +72,3 @@ XP.screens.TV178 = () => (
     </TvPoolPane>
   </TvHome>
 );
-
-// TV179 the first fetch failed during the first run: K7's step 3.1 in main, Keep in focus, the band going back to Add
-// servers.
-XP.screens.TV179 = () => (
-  <TvScreen back={FIRST_RUN_COPY.add.title} title={ADD_TITLE} main>
-    <AddConfigStepper step="3.1" height="auto" value="https://spellbox.io/********" qr={false} paste={false} width={TV_MAIN} focusAction />
-  </TvScreen>
-);
-
-// TV180 a subscription is in with no servers, kept after TV179 or come empty: the first run goes on, the subscription
-// stands over the step with Update in focus, and the code beside it listens for another.
-XP.screens.TV180 = () => <TvFirstRun focus="update" subscriptions={['spellbox.io']} />;

@@ -141,7 +141,7 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   app closes. The VPN stays on.», actions Cancel and Switch (primary).
 - **Kinds:** destructive (Extension New E2 sign-out); destructive + scope (E3b remove device); neutral
   (Cross-platform NM35, the disguise); exit
-  after useful work (Cross-platform AS7 drawer, AM7 sheet; step 3.1 AS16 drawer, AM18 sheet); banner — the promo exception (G9: ×
+  after useful work (Cross-platform AS7 drawer, AM7 sheet); banner — the promo exception (G9: ×
   tonal icon-btn 32 in the corner, Esc and scrim click close it, image on top, no shadow).
 
 ## Motion

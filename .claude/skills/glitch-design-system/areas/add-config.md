@@ -49,10 +49,9 @@ the F6 sheet without × on the phone.
   a permission refused for good opens the app's system settings. AM19 no camera, or another app holds it: the
   same without the button, «Camera is unavailable»; the way out is swipe, back and the scrim, and from a form ←
   to the fields (AM34).
-- **Step 3.1 (AS13, AP11, AM15) and its exit:** the stepper's failed first fetch (K7). Closing it by
-  ×, Esc, scrim or swipe opens the F13 dialog «Delete the subscription?», «It couldn't be fetched.»,
-  Cancel · Delete (danger): Delete deletes the subscription, Cancel returns to the step (AS16 drawer
-  over the simple window, AM18 sheet; advanced is as simple).
+- **Step 3.1 (AM37–AM41, AM44, AS28–AS30, AP17; TV189, TV190):** no servers came: what happened, the provider's
+  own words, and the one step that works from there beside Later (K7, the reasons in K3). Closing keeps the subscription on
+  Home and asks nothing, unless the kill switch refused the request and the link is not stored.
 - **Link opened from outside:** a `glitch://` link. No «Opened from another app» line. AS8 / AP7 /
   AM10 a subscription, AS14 / AM16 one server; the content is F19 blocks, a full-width secondary «Add»
   pinned to the bottom. A subscription is one block with the value row «Subscription»: its address
