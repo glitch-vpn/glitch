@@ -61,8 +61,10 @@ Status: approved 2026-12-07 B-0675
 - code-s, «vless xhttp»: the protocol in its own colour, one space, the transport in muted-fg, no mark between them. A transport
   is not required: awg is one word.
 - The colour is the transport's family, not the protocol's: on TLS — vless, vmess, trojan, anytls and an https proxy —
-  accent-blue-fg; on QUIC — hysteria2, tuic — accent-green-fg; on WireGuard — wg, awg — warning-fg; ss and a proxy with no TLS
+  accent-blue-fg; on QUIC — hysteria, hysteria2, tuic — accent-green-fg; on WireGuard — wg, awg — warning-fg; ss, ssr, mieru and a proxy with no TLS
   — socks, http — strong-muted. The protocol is what the word tells apart.
+- Hysteria shows the link's protocol in lower case, defaulting to «hysteria udp». Hysteria2 has no transport word.
+  Mieru shows the first binding's protocol, «tcp» or «udp». ShadowsocksR reads «ssr».
 - A proxy over https:// is written «https», not «http»: it is a proxy over TLS, it takes the TLS family's colour, and it has no mark. A proxy over
   http:// is written «http».
 
@@ -119,8 +121,8 @@ Status: approved 2026-12-07 B-0675
   is that layer, so it takes the same colour.
 - tls is written, as reality is (the person, 2026-12-06): a line with no word would read both as TLS and as «no security».
 - The word stands only where the link chooses the security: vless, vmess, trojan (trojan is always tls or reality). Where the
-  protocol itself sets it, there is no word and the line stays as it was: hysteria2 and tuic (TLS 1.3 inside QUIC), anytls and https
-  (TLS by definition), wg and awg (their own Noise), ss (its own cipher).
+  protocol itself sets it, there is no word and the line stays as it was: hysteria, hysteria2 and tuic (TLS 1.3 inside QUIC), anytls and https
+  (TLS by definition), wg and awg (their own Noise), ss, ssr and mieru (their own encryption).
 - With no TLS there is no word, and «none» is not written. VLESS with no TLS (security none, or empty) and no VLESS encryption (encryption none,
   or absent) goes in the clear: an unencrypted mark, as for socks and http — its own slot, 8 after the line (B-0336;
   the person, 2026-12-06). VLESS with encryption, VMess with no TLS (it encrypts itself) and ss — no word and no mark. The protocol's colour
@@ -188,6 +190,6 @@ Status: approved 2026-12-07 B-0675
   call it.
 - «none» as a word: code in place of words; the mark is what says the channel is open.
 - A grey protocol colour with no TLS: a second signal beside the mark, and the protocol's colour would change from row to row.
-- «tls» on hysteria2 and tuic: it repeats what the protocol always has.
+- «tls» on hysteria, hysteria2 and tuic: it repeats what the protocol always has.
 - A Security column in the table: a column for a word the line already carries, taken from Server.
 - A mark on VLESS with encryption: VLESS encryption is real, and the channel is not open.

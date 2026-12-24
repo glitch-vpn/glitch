@@ -30,7 +30,8 @@ void main() {
     'vless': 'vless://$_uuid@h.example.com:443?type=ws&security=tls',
     'trojan': 'trojan://secret@h.example.com:443?sni=h.example.com',
     'hysteria2': 'hysteria2://secret@h.example.com:443?sni=h.example.com',
-    'hy2': 'hy2://secret@h.example.com:443',
+    'hy2': 'hy2://secret@h.example.com:443,8443-8453',
+    'hysteria': 'hysteria://h.example.com:443?auth=secret&protocol=udp',
     'tuic': 'tuic://$_uuid:secret@h.example.com:443?alpn=h3',
     'anytls': 'anytls://secret@h.example.com:443',
     'ss': 'ss://${base64Of('aes-256-gcm:pw')}@h.example.com:8388',
@@ -72,6 +73,43 @@ void main() {
     }
   });
 
+  const simple =
+      'mierus://alice:pw@h.example.com?profile=peer&port=5000-5100&port=80&protocol=TCP&protocol=UDP';
+  const standard =
+      'mieru://CisKA09uZRILCgVhbGljZRICcHcaFxIPb25lLmV4YW1wbGUuY29tGgQINRACEgNPbmUgBQ==';
+
+  test('mierus writes the profile in the query and keeps both bindings', () {
+    final shared = relabelLink('$simple#old', 'New + #');
+    expect(shared, simple.replaceFirst('peer', 'New+%2B+%23'));
+    expect(_nameOf(shared), 'New + #');
+    expect(linkWithoutName(simple), linkWithoutName(shared));
+    expect(
+      linkWithoutName(simple),
+      isNot(linkWithoutName(simple.replaceFirst('pw', 'other'))),
+    );
+  });
+
+  test('mieru writes both profile names inside the standard base64 payload', () {
+    final shared = relabelLink('$standard#old', 'New + #');
+    expect(
+      shared,
+      'mieru://Ci8KB05ldyArICMSCwoFYWxpY2USAnB3GhcSD29uZS5leGFtcGxlLmNvbRoECDUQAhIHTmV3ICsgIyAF',
+    );
+    expect(_nameOf(shared), 'New + #');
+    expect(linkWithoutName(standard), linkWithoutName(shared));
+  });
+
+  test(
+    'mieru keeps its endpoint when a UTF-8 name needs a multi-byte length',
+    () {
+      final name = List.filled(70, 'é').join();
+      final shared = relabelLink(standard, name);
+      expect(_nameOf(shared), name);
+      expect(parsedServer(shared).host, 'one.example.com');
+      expect(linkWithoutName(shared), linkWithoutName(standard));
+    },
+  );
+
   group('with a country code', () {
     ParsedServer parsed(String link) => switch (parseLink(link)) {
       LinkParsed(:final server) => server,
@@ -80,6 +118,8 @@ void main() {
 
     final links = {
       ...uriLinks,
+      'mieru': standard,
+      'mierus': simple,
       'vmess JSON': vmessJsonLink({
         'ps': 'Old',
         'add': 'h.example.com',

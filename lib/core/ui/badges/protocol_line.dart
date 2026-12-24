@@ -23,10 +23,14 @@ Color protocolAccent(
   ServerProtocol.vmess ||
   ServerProtocol.trojan ||
   ServerProtocol.anytls => colors.accentBlueFg,
-  ServerProtocol.hysteria2 || ServerProtocol.tuic => colors.accentGreenFg,
+  ServerProtocol.hysteria ||
+  ServerProtocol.hysteria2 ||
+  ServerProtocol.tuic => colors.accentGreenFg,
   ServerProtocol.wireguard || ServerProtocol.amneziaWg => colors.warningFg,
   ServerProtocol.http when isTlsProxy => colors.accentBlueFg,
   ServerProtocol.shadowsocks ||
+  ServerProtocol.shadowsocksR ||
+  ServerProtocol.mieru ||
   ServerProtocol.socks ||
   ServerProtocol.http => colors.strongMuted,
 };

@@ -587,10 +587,10 @@ Endpoint = awg.example.invalid:51820
       ]).refresh(id);
 
       await refresherWith([
-        fetchResponse(200, body: 'ssr://unsupported'),
+        fetchResponse(200, body: 'masque://unsupported'),
       ]).refresh(id);
 
-      expect(await serversOf(id), hasLength(1));
+      expect((await serversOf(id)).single.rawLink, oneServerLink);
       expect((await subscriptions.read(id))!.state, SubscriptionState.ok);
     });
   });

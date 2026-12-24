@@ -16,7 +16,10 @@ enum ServerProtocol {
   wireguard('wg'),
   amneziaWg('awg'),
   socks('socks'),
-  http('http');
+  http('http'),
+  hysteria('hysteria'),
+  mieru('mieru'),
+  shadowsocksR('ssr');
 
   const ServerProtocol(this.label);
 

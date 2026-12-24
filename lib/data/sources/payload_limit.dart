@@ -12,6 +12,16 @@ import 'dart:typed_data';
 /// a real list.
 const maximumPayloadBytes = 8 * 1024 * 1024;
 
+/// Bounds the total output of compressed keys and multi-server profiles.
+class ImportExpansionBudget {
+  var _remaining = maximumPayloadBytes;
+
+  void take(int length) {
+    if (length > _remaining) throw const FormatException();
+    _remaining -= length;
+  }
+}
+
 /// Counts UTF-16 units first, since each is at least one byte and no more than
 /// three, so encoding the text is needed only in the band between.
 bool exceedsPayloadLimit(String text) {

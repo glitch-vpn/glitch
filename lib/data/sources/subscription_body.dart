@@ -2,13 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'amnezia_vpn_key.dart';
 import 'clash_document.dart';
 import 'config_blob.dart';
 import 'flexible_base64.dart';
 import 'link_parser.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
+import 'payload_limit.dart';
 import 'share_link_server.dart' show unreadHttpEntry;
 import 'subscription_metadata.dart';
 
@@ -150,7 +150,7 @@ SubscriptionBody _readLines(String body) {
   final failures = <ParseFailure>[];
   final hashLines = <String>[];
   final signedOnly = <ParsedServer>[];
-  final exportBudget = AmneziaExportBudget();
+  final exportBudget = ImportExpansionBudget();
 
   for (final raw in body.split('\n')) {
     final line = raw.trim();

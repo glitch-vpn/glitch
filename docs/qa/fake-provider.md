@@ -71,7 +71,7 @@ WorkManager deems the periodic work due.
 
 | Path | Behaviour |
 |---|---|
-| `/sub/plain` | Plain link list covering every format the app parses (`vless`, `vmess`, `trojan`, `ss`, `hysteria2`, `tuic`, `anytls`, `awg`, `wireguard`, `socks5`, `https`) |
+| `/sub/plain` | Plain list of 12 server links (`vless`, `vmess`, `trojan`, `ss`, `hysteria2`, `tuic`, `anytls`, `awg`, `wireguard`, `socks5`, `https`, `mierus`) |
 | `/sub/live` | The servers a scenario of `integration_test/` runs beside the provider (`liveLinks`), with the routing it gives them (`giveRules`), whose file is at `/routing/rules.dat`; none when started from a shell |
 | `/sub/base64` | Same server list, whole body base64-encoded |
 | `/sub/clash` | Clash / mihomo YAML (`proxies:`) |
