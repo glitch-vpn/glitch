@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/play_home.dart';
 import '../../../app/shell/play_bar.dart';
 import '../../../core/layout/shell_mode.dart';
+import '../../../core/layout/tablet_layout.dart';
 import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/centred_scroll.dart';
@@ -25,6 +26,7 @@ import '../../../core/ui/text_row_extent.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/every_server_search.dart';
+import '../application/empty_subscription.dart';
 import '../application/live_node.dart';
 import 'add_config_panel.dart';
 import 'country_server_list.dart';
@@ -34,7 +36,6 @@ import 'home_status_line.dart';
 import 'play_status_head.dart';
 import 'play_home_desktop.dart';
 import 'play_home_portrait.dart';
-import 'pool_pane.dart';
 import 'provider_pick_sheet.dart';
 import 'provider_servers.dart';
 import 'shelf_tiles.dart';
@@ -98,7 +99,21 @@ class _PlayHomeState extends ConsumerState<PlayHome>
     final layout = widget.layout;
     final clearance =
         layout.playsInBottomBar ? BottomBarPlayScope.clearanceOf(context) : 0.0;
-    if (!anyServers(loaded)) {
+    final emptySubscriptions = loaded.where(isEmptySubscription).length;
+    if (!anyServers(loaded) &&
+        emptySubscriptions > 0 &&
+        // The desktop's providers are chosen in its tree.
+        (layout != PlayHomeLayout.desktop || emptySubscriptions == 1)) {
+      return _EmptySubscriptionPage(
+        model: buildModel(context, loaded),
+        handlers: handlers,
+        layout: layout,
+        pickOpen: _pickOpen,
+        onPick:
+            layout == PlayHomeLayout.desktop ? null : () => unawaited(_pick()),
+      );
+    }
+    if (!anyServers(loaded) && emptySubscriptions == 0) {
       final empty = EmptyState(
         title: context.t.home.empty.title,
         description: context.t.home.empty.description,
@@ -122,7 +137,9 @@ class _PlayHomeState extends ConsumerState<PlayHome>
     final tokens = context.tokens;
     return switch (layout) {
       PlayHomeLayout.phone => PinnedEdgesLayout(
-        header: const PlayStatusHead(),
+        header: PlayStatusHead(
+          offlineSaidOnPage: watchOfflineSaidOnPage(ref, model),
+        ),
         // At the ordinary text size the status keeps its place on any screen,
         // a phone on its side too.
         bodyMinHeight:
@@ -163,6 +180,65 @@ class _PlayHomeState extends ConsumerState<PlayHome>
         rankedByPing: rankedByPing,
       ),
     };
+  }
+}
+
+/// Home with Play while a subscription is in and no provider has a server
+/// (LM44, LS22): the head names the subscription, and why it is empty stands in
+/// the servers' place. There is nothing to play, so no status heads the page.
+class _EmptySubscriptionPage extends StatelessWidget {
+  const _EmptySubscriptionPage({
+    required this.model,
+    required this.handlers,
+    required this.layout,
+    required this.pickOpen,
+    required this.onPick,
+  });
+
+  final ProviderServersModel model;
+  final ProviderServersHandlers handlers;
+  final PlayHomeLayout layout;
+  final bool pickOpen;
+  final VoidCallback? onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    final side =
+        layout == PlayHomeLayout.portrait
+            ? TabletLayout.of(context).side
+            : metrics.spacingMd;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom:
+            layout.playsInBottomBar
+                ? BottomBarPlayScope.clearanceOf(context)
+                : 0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(side, metrics.spacingMd, side, 0),
+            child: ProviderPaneHead(
+              model: model,
+              handlers: handlers,
+              onPick: onPick,
+              pickOpen: pickOpen,
+            ),
+          ),
+          Expanded(
+            child: CentredScroll(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: side),
+                child: EmptyListBody(model: model),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -266,7 +342,11 @@ class _PlayPage extends ConsumerWidget {
         children: [
           // A place of its own while the status is pinned, so the search under
           // it keeps its caret as the keyboard rises.
-          statusScrolls ? const PlayStatusHead() : const SizedBox.shrink(),
+          statusScrolls
+              ? PlayStatusHead(
+                offlineSaidOnPage: watchOfflineSaidOnPage(ref, model),
+              )
+              : const SizedBox.shrink(),
           Padding(
             // K42 draws 12 between Auto and the strip, 4 of which the pinned
             // strip's own room above its tabs already holds.
@@ -321,7 +401,7 @@ class _PlayPage extends ConsumerWidget {
               padding: EdgeInsets.only(
                 bottom: BottomBarPlayScope.clearanceOf(context),
               ),
-              child: const EmptyPoolBody(),
+              child: EmptyListBody(model: model),
             ),
           ),
         ],
@@ -412,7 +492,10 @@ class _PlayPage extends ConsumerWidget {
     }
 
     final refreshing = GlitchRefreshIndicator(
-      onRefresh: handlers.refreshEverySubscription,
+      onRefresh:
+          model.openEmptySubscription == null
+              ? handlers.refreshEverySubscription
+              : () => handlers.update(id),
       child: scroll,
     );
     if (!hasStrip) return refreshing;

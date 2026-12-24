@@ -47,6 +47,7 @@ class HomeHero extends ConsumerWidget {
     this.slotWidth = TvLayout.connectSlotWidth,
     this.width,
     this.dimmed = false,
+    this.offlineSaidOnPage = false,
     this.animate = true,
     super.key,
   });
@@ -73,6 +74,9 @@ class HomeHero extends ConsumerWidget {
   /// The no-servers Home: Connect rests at 60 % and takes no focus.
   final bool dimmed;
 
+  /// See [watchHomeCause].
+  final bool offlineSaidOnPage;
+
   /// False holds Connect's motion still.
   final bool animate;
 
@@ -81,7 +85,14 @@ class HomeHero extends ConsumerWidget {
     final collecting = ref.watch(homeCollectingProvider);
     final metrics = context.tokens.metrics;
     final cause =
-        dimmed ? null : watchHomeCause(context, ref, serversOnPage: true);
+        dimmed
+            ? null
+            : watchHomeCause(
+              context,
+              ref,
+              serversOnPage: true,
+              offlineSaidOnPage: offlineSaidOnPage,
+            );
 
     return Column(
       mainAxisSize: MainAxisSize.min,

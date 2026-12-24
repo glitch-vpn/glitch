@@ -32,6 +32,7 @@ import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/server_choice.dart';
 import '../../../data/server_display_name.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 import '../application/live_node.dart';
@@ -39,7 +40,9 @@ import '../application/subscription_status.dart';
 import 'connect_press.dart';
 import 'country_server_list.dart';
 import 'held_server_order.dart';
+import 'no_servers_notice.dart';
 import 'open_provider_tile.dart';
+import 'play_status_head.dart' show PlayStatusHead;
 import 'pool_pane.dart';
 import 'pool_pane_head.dart';
 import 'edit_config_panel.dart';
@@ -230,8 +233,16 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       return;
     }
     if (provider == null) return;
-    final failed = await refreshProvider(context, ref, provider.id);
-    if (mounted) setState(() => failedUpdateId = failed ? listed : null);
+    // Where there are no servers the page itself says why.
+    final saysWhy = isEmptySubscription(built.groups[listed]!);
+    final failed = await refreshProvider(
+      context,
+      ref,
+      provider.id,
+      toastsFetchFailure: !saysWhy,
+    );
+    if (!mounted) return;
+    setState(() => failedUpdateId = failed && !saysWhy ? listed : null);
   }
 
   Future<void> pingAll(Object listed) => switch (listed) {
@@ -457,7 +468,9 @@ Object openTileId(
         ? chosenTileId(ordered, home, tiles)
         : tiles.any((tile) => tile.id == stored)
         ? stored
-        : autoTileId;
+        : tiles.any((tile) => tile.id == autoTileId)
+        ? autoTileId
+        : chosenTileId(ordered, home, tiles);
 
 /// [onPicked] runs as the pick takes the old choice's place, without waiting
 /// for the switch of server, and not at all where the consent is refused.
@@ -547,6 +560,12 @@ class ProviderServersModel {
   ServerGroup? get openGroup =>
       openId is GroupKey ? groups[openId as GroupKey] : null;
 
+  /// The open provider, where it is a subscription that brought no servers.
+  int? get openEmptySubscription => switch (openGroup) {
+    final group? when isEmptySubscription(group) => group.provider!.id,
+    _ => null,
+  };
+
   /// The servers the open tile holds: Auto's are every server.
   List<SavedServer> get openServers => openGroup?.servers ?? allServers;
 }
@@ -572,6 +591,8 @@ List<Widget> providerActions(
   final labelled = actions == PaneActions.labelled;
   final id = model.openId;
   final group = model.openGroup;
+  // Update is the button of what stands in the list's place.
+  if (model.openEmptySubscription != null) return const [];
   final provider = group?.provider;
   final subscription =
       provider == null ? null : model.subscriptions[provider.id];
@@ -646,22 +667,27 @@ class ProviderPaneHead extends ConsumerWidget {
     final provider = group?.provider;
     final subscription =
         provider == null ? null : model.subscriptions[provider.id];
-    final facts = poolFacts(
-      context,
-      id: id,
-      group: group,
-      subscription: subscription,
-      everyServerCount: model.allServers.length,
-      now: now,
-      updating: updating,
-      geoFiles: watchHeadGeoFiles(
-        ref,
-        context,
-        subscription: subscription,
-        // Auto's Update all is its Refresh, where there is one.
-        offersRefresh: id != autoTileId || model.subscriptions.isEmpty,
-      ),
-    );
+    final emptyId = model.openEmptySubscription;
+    final facts =
+        emptyId != null
+            ? _triedFacts(context, ref, emptyId, now)
+            : poolFacts(
+              context,
+              id: id,
+              group: group,
+              subscription: subscription,
+              everyServerCount: model.allServers.length,
+              now: now,
+              updating: updating,
+              geoFiles: watchHeadGeoFiles(
+                ref,
+                context,
+                subscription: subscription,
+                // Auto's Update all is its Refresh, where there is one.
+                offersRefresh:
+                    id != autoTileId || model.subscriptions.isEmpty,
+              ),
+            );
     final menu = model.open?.menuItems;
     final labelled = actions == PaneActions.labelled;
 
@@ -713,6 +739,56 @@ class ProviderPaneHead extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// When a subscription with no servers was last tried and is tried next. A
+/// phone too narrow for the line leaves it out (LM46).
+List<Widget> _triedFacts(
+  BuildContext context,
+  WidgetRef ref,
+  int providerId,
+  DateTime now,
+) {
+  final tokens = context.tokens;
+  final tried = watchEmptySubscription(
+    ref,
+    providerId,
+  )?.triedText(context.t, now);
+  if (tried == null || isNarrowPhone(context)) return const [];
+  return [
+    Text(
+      tried,
+      maxLines: 1,
+      style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
+    ),
+  ];
+}
+
+/// Under the width where a phone's List gives up what is not its servers.
+bool isNarrowPhone(BuildContext context) =>
+    context.shellMode == ShellMode.mobile &&
+    MediaQuery.sizeOf(context).width <
+        PlayStatusHead.trafficFrom * context.tokens.metrics.scale;
+
+/// Whether the page says of the open subscription that there is no internet.
+bool watchOfflineSaidOnPage(WidgetRef ref, ProviderServersModel model) =>
+    switch (model.openEmptySubscription) {
+      final id? => watchEmptySubscription(ref, id)?.saysOffline ?? false,
+      null => false,
+    };
+
+/// What stands in the place of the open provider's list where it has no
+/// server: why, for a subscription, and that there is none for one's own group.
+class EmptyListBody extends StatelessWidget {
+  const EmptyListBody({required this.model, super.key});
+
+  final ProviderServersModel model;
+
+  @override
+  Widget build(BuildContext context) => switch (model.openEmptySubscription) {
+    final id? => Center(child: NoServersNotice(providerId: id)),
+    null => const EmptyPoolBody(),
+  };
 }
 
 /// Whether the open tile offers Auto: Auto's own tile with servers, a provider
