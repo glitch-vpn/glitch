@@ -71,6 +71,19 @@ Future<void> _seed(
   _done(await settings.setConnectionMode(mode));
   _done(await settings.setEngineMode(engine));
   _done(await settings.setConnectOnLaunch(mode == ConnectionMode.vpn));
+  if (mode == ConnectionMode.vpn) {
+    // GitHub asks its runner every minute whether the job still runs, and
+    // cancels one it cannot reach. The person's rule keeps that way open.
+    final rules = container.read(ruleRepositoryProvider);
+    _done(
+      await rules.addRule(
+        groupId: await rules.defaultGroupId(),
+        kind: RuleKind.domain,
+        value: 'actions.githubusercontent.com',
+        outcome: RuleOutcome.direct,
+      ),
+    );
+  }
   final added = _done(
     await home.addSubscription('http://127.0.0.1:18580/sub/live'),
   );

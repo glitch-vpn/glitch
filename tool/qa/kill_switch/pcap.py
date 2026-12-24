@@ -148,3 +148,29 @@ def dns_query_name(payload: bytes) -> str:
         return ".".join(labels)
     except Exception:
         return "?"
+
+
+def dns_answer(payload: bytes) -> tuple[str, set]:
+    """The name a DNS answer over UDP is for, and the addresses it gives."""
+    message = payload[8:]
+    addresses = set()
+
+    def after_name(index: int) -> int:
+        while message[index]:
+            if message[index] >= 0xC0:
+                return index + 2
+            index += message[index] + 1
+        return index + 1
+
+    try:
+        index = after_name(12) + 4
+        for _ in range(struct.unpack_from(">H", message, 6)[0]):
+            index = after_name(index)
+            kind, _, _, length = struct.unpack_from(">HHIH", message, index)
+            index += 10
+            if kind in (1, 28) and len(message) >= index + length:
+                addresses.add(ipaddress.ip_address(message[index : index + length]))
+            index += length
+    except (IndexError, struct.error):
+        pass  # Cut short by the capture: the addresses before the cut stand.
+    return dns_query_name(payload), addresses

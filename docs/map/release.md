@@ -232,7 +232,9 @@ A change to the `.iss` is checked by installing it, and `.github/workflows/insta
 and a packet capture: on each engine an update over a connected copy, the service and the app killed, a route and the
 adapter of the tunnel taken away, an uninstall; then the system proxy given back. The capture runs from before Kill switch
 goes on until after the uninstall, and `tool/qa/kill_switch/leaks.py` says what counts as a leak. `seed.dart` beside the
-checks is the copy a person already uses, and `steps.ps1` holds the verbs, 80 lines at most. The workflow runs on a
+checks is the copy a person already uses, with a rule that sends the runner's own way to GitHub directly: GitHub cancels a
+job whose runner is out of reach for over a minute, so a check keeps the VPN off for less than that. `steps.ps1` holds the
+verbs, 80 lines at most. The workflow runs on a
 pull request that touches the paths it lists, and `release.yml` runs it over the installer of the release, whose draft
 waits for it. It never runs on a PC in use: it cuts the internet and changes the system proxy. Its limits, 20 minutes
 and 8 for the checks, are not raised: a check that does not fit replaces another. The first failure ends the checks. A
