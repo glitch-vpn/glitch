@@ -321,7 +321,17 @@
       "trafficUsed": "Traffic aufgebraucht",
       "resets": "Reset am $date",
       "unsupportedFormat": "Falsches Serverformat",
-      "killSwitch": "Kill Switch blockiert Download"
+      "killSwitch": "Kill Switch blockiert Download",
+      "letThrough": {
+        "onceTo": "$host, einmal ohne VPN",
+        "onceToUnencrypted": "$host, einmal ohne VPN und Verschlüsselung",
+        "redirect": "Weiterleitung zu $host",
+        "once": "einmal ohne VPN",
+        "onceUnencrypted": "einmal ohne VPN und Verschlüsselung",
+        "allow": "Erlauben",
+        "notLetThrough": "Kill Switch hat den Download blockiert",
+        "interrupted": "Download abgebrochen"
+      }
     },
     "triedAtNext": "Versucht $time, erneut $next",
     "triedAt": "Versucht $time",

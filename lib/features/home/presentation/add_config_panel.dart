@@ -179,6 +179,7 @@ Future<void> showAddConfigPanel(
         flow,
         onSubmit: actions.submit,
         onTryAgain: actions.tryAgain,
+        onLetThrough: actions.letThrough,
         onPasteLink: actions.pasteLink,
         fillSheet: !mode.isWide,
       );
@@ -238,6 +239,8 @@ class AddConfigActions {
   Future<void> submit() async => _settle(await flow.submit());
 
   Future<void> tryAgain() async => _settle(await flow.tryAgain());
+
+  Future<void> letThrough() async => _settle(await flow.letThrough());
 
   Future<void> pasteLink() async => _settle(await flow.pasteLink());
 
@@ -345,7 +348,10 @@ class _AddConfigExitGuardState extends ConsumerState<AddConfigExitGuard> {
   }
 
   Future<void> _askBeforeClosing(bool didPop, Object? result) async {
-    if (didPop) return;
+    if (didPop) {
+      widget.flow.containerCloses();
+      return;
+    }
     if (await confirmAddConfigExit(context, widget.flow) && mounted) {
       closeGlitchPanel(context);
     }

@@ -1240,6 +1240,7 @@ class _Translations$subscription$noServers$de extends Translations$subscription$
 	@override String resets({required Object date}) => 'Reset am ${date}';
 	@override String get unsupportedFormat => 'Falsches Serverformat';
 	@override String get killSwitch => 'Kill Switch blockiert Download';
+	@override late final _Translations$subscription$noServers$letThrough$de letThrough = _Translations$subscription$noServers$letThrough$de._(_root);
 }
 
 // Path: serverSelection.serverMenu
@@ -2077,6 +2078,23 @@ class _Translations$appUpdate$tvAllow$de extends Translations$appUpdate$tvAllow$
 	@override String get path => 'Einstellungen › Geräteeinstellungen › Sicherheit & Einschränkungen › Unbekannte Herkunft';
 }
 
+// Path: subscription.noServers.letThrough
+class _Translations$subscription$noServers$letThrough$de extends Translations$subscription$noServers$letThrough$en {
+	_Translations$subscription$noServers$letThrough$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String onceTo({required Object host}) => '${host}, einmal ohne VPN';
+	@override String onceToUnencrypted({required Object host}) => '${host}, einmal ohne VPN und Verschlüsselung';
+	@override String redirect({required Object host}) => 'Weiterleitung zu ${host}';
+	@override String get once => 'einmal ohne VPN';
+	@override String get onceUnencrypted => 'einmal ohne VPN und Verschlüsselung';
+	@override String get allow => 'Erlauben';
+	@override String get notLetThrough => 'Kill Switch hat den Download blockiert';
+	@override String get interrupted => 'Download abgebrochen';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$de extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -2904,6 +2922,14 @@ extension on TranslationsDe {
 			'subscription.noServers.resets' => ({required Object date}) => 'Reset am ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Falsches Serverformat',
 			'subscription.noServers.killSwitch' => 'Kill Switch blockiert Download',
+			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, einmal ohne VPN',
+			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, einmal ohne VPN und Verschlüsselung',
+			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Weiterleitung zu ${host}',
+			'subscription.noServers.letThrough.once' => 'einmal ohne VPN',
+			'subscription.noServers.letThrough.onceUnencrypted' => 'einmal ohne VPN und Verschlüsselung',
+			'subscription.noServers.letThrough.allow' => 'Erlauben',
+			'subscription.noServers.letThrough.notLetThrough' => 'Kill Switch hat den Download blockiert',
+			'subscription.noServers.letThrough.interrupted' => 'Download abgebrochen',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Versucht ${time}, erneut ${next}',
 			'subscription.triedAt' => ({required Object time}) => 'Versucht ${time}',
 			'subscription.pasteLink' => 'Link einfügen',
@@ -3163,6 +3189,8 @@ extension on TranslationsDe {
 			'settings.routing.wizard.ipRange' => 'IP-Adresse oder Bereich',
 			'settings.routing.wizard.appsNotBlocked' => 'Apps können nicht blockiert werden',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} hinzufügen',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.browse' => 'Durchsuchen…',
 			'settings.routing.wizard.ruleType' => 'Regeltyp',
 			'settings.routing.wizard.movesHere.bypass' => 'Wird aus „Am VPN vorbei“ verschoben',
@@ -3171,8 +3199,6 @@ extension on TranslationsDe {
 			'settings.routing.form.type' => 'Typ',
 			'settings.routing.form.value' => 'Wert',
 			'settings.routing.form.action' => 'Aktion',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.editTitle' => 'Regel bearbeiten',
 			'settings.routing.selected' => ({required Object count}) => '${count} ausgewählt',
 			'settings.routing.filter.all' => 'Alle',

@@ -1227,6 +1227,7 @@ class _Translations$subscription$noServers$zh extends Translations$subscription$
 	@override String resets({required Object date}) => '${date} 重置';
 	@override String get unsupportedFormat => '不支持的服务器格式';
 	@override String get killSwitch => '断网保护阻止了下载';
+	@override late final _Translations$subscription$noServers$letThrough$zh letThrough = _Translations$subscription$noServers$letThrough$zh._(_root);
 }
 
 // Path: serverSelection.serverMenu
@@ -2059,6 +2060,23 @@ class _Translations$appUpdate$tvAllow$zh extends Translations$appUpdate$tvAllow$
 	@override String get path => '设置 › 设备偏好设置 › 安全和限制 › 未知来源';
 }
 
+// Path: subscription.noServers.letThrough
+class _Translations$subscription$noServers$letThrough$zh extends Translations$subscription$noServers$letThrough$en {
+	_Translations$subscription$noServers$letThrough$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String onceTo({required Object host}) => '${host}，仅此一次不使用 VPN';
+	@override String onceToUnencrypted({required Object host}) => '${host}，仅此一次不使用 VPN 且不加密';
+	@override String redirect({required Object host}) => '重定向到 ${host}';
+	@override String get once => '仅此一次不使用 VPN';
+	@override String get onceUnencrypted => '仅此一次不使用 VPN 且不加密';
+	@override String get allow => '允许';
+	@override String get notLetThrough => '断网保护未放行下载';
+	@override String get interrupted => '下载已中断';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$zh extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -2884,6 +2902,14 @@ extension on TranslationsZh {
 			'subscription.noServers.resets' => ({required Object date}) => '${date} 重置',
 			'subscription.noServers.unsupportedFormat' => '不支持的服务器格式',
 			'subscription.noServers.killSwitch' => '断网保护阻止了下载',
+			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}，仅此一次不使用 VPN',
+			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}，仅此一次不使用 VPN 且不加密',
+			'subscription.noServers.letThrough.redirect' => ({required Object host}) => '重定向到 ${host}',
+			'subscription.noServers.letThrough.once' => '仅此一次不使用 VPN',
+			'subscription.noServers.letThrough.onceUnencrypted' => '仅此一次不使用 VPN 且不加密',
+			'subscription.noServers.letThrough.allow' => '允许',
+			'subscription.noServers.letThrough.notLetThrough' => '断网保护未放行下载',
+			'subscription.noServers.letThrough.interrupted' => '下载已中断',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => '上次尝试 ${time}，下次 ${next}',
 			'subscription.triedAt' => ({required Object time}) => '上次尝试 ${time}',
 			'subscription.pasteLink' => '粘贴链接',
@@ -3143,6 +3169,8 @@ extension on TranslationsZh {
 			'settings.routing.wizard.ipRange' => 'IP 地址或范围',
 			'settings.routing.wizard.appsNotBlocked' => '无法拦截应用',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '添加 ${count} 项',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.browse' => '浏览…',
 			'settings.routing.wizard.ruleType' => '规则类型',
 			'settings.routing.wizard.movesHere.bypass' => '将从“绕过 VPN”移入',
@@ -3151,8 +3179,6 @@ extension on TranslationsZh {
 			'settings.routing.form.type' => '类型',
 			'settings.routing.form.value' => '值',
 			'settings.routing.form.action' => '操作',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.editTitle' => '编辑规则',
 			'settings.routing.selected' => ({required Object count}) => '已选 ${count} 项',
 			'settings.routing.filter.all' => '全部',

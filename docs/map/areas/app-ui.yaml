@@ -153,6 +153,7 @@ areas:
       - test/support/send_to_tv_options.dart
       - test/support/scan_flow.dart
       - test/support/no_servers_store.dart
+      - test/support/kill_switch_hold.dart
       - test/features/home/home_screen_test.dart
       - test/features/home/stopped_tunnel_notice_test.dart
       - test/features/home/taken_tunnel_notice_test.dart

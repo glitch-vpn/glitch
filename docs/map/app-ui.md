@@ -1665,8 +1665,19 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   tries show there, servers they bring open step 4, and the return from the provider's page starts a try, since the
   scheduler's own try on a return waits out a minute. The drawer draws the words and the buttons under the field, the
   sheet at its foot.
-- The kill switch refuses the fetch before anything is stored (AS29): the drawer and the link stay, with Try again
-  alone, and closing asks «Stop adding?», since the link would go.
+- The kill switch refuses the fetch before anything is stored: the drawer and the link stay, and closing asks «Stop
+  adding?», since the link would go. What the step says then is `watchKillSwitchStep` (`kill_switch_step.dart`), read
+  before the subscription's own reason. Where one download can be let past the switch it names the origin over Allow
+  (AS29, AS31), whose press is `AddConfigFlow.letThrough`: a new `FetchLeave` for that origin, and after a redirect
+  (AS32) for the ones allowed on the way to it as well. The port is named too where the host alone would not tell
+  what is asked: it is not the scheme's own, or the redirect stays on an allowed host. Where the leave ended the
+  download (AS33, AS34) Try again is an ordinary fetch, which the switch refuses again, so the person is asked anew.
+  Where no service was there to let it through (`NoServiceAnswer`), nothing was sent: the step says that the service
+  isn't running or needs a restart, and its Try again is `letThrough` again, for the origins allowed already. Closing
+  the stepper cancels the leave at the press (`AddConfigFlow.containerCloses`), before the drawer has gone. Once
+  nothing holds the download the words go, and Try again fetches as usual, whatever the reason it could not be let
+  through. Where it cannot be, and the switch holds, the title stands over Try again. A connected VPN with a lost link
+  asks too, once an ordinary fetch went unanswered.
 - Closing over the first fetch's loader asks «Stop adding?»: Stop ends the retries (`AddConfigFlow.stopFetching`) and
   deletes the group, Cancel returns to the loader. Over a later try nothing is asked.
   `HomeController.addSubscription` answers `FirstFetchLanded` or `FirstFetchFailed`; what the wait
