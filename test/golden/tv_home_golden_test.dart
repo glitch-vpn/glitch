@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/net/no_servers.dart';
+import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/config_repository.dart'
     show ProviderWithServers;
 import 'package:glitch/data/repositories/server_group.dart';
@@ -16,8 +18,10 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../support/fixtures.dart';
 import '../support/home_harness.dart' show CountingRefresh;
 import '../support/golden_frames.dart';
+import '../support/no_servers_store.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 import '../support/tv_providers_harness.dart';
@@ -66,6 +70,44 @@ List<ProviderWithServers> _groupsWithLinkSecurity() {
 void _expectLongestProtocolFits(WidgetTester tester) {
   final line = find.text('trojan tls httpupgrade', findRichText: true).first;
   expect(tester.renderObject<RenderParagraph>(line).didExceedMaxLines, isFalse);
+}
+
+final _timedOut = NoServers(
+  NoServersReason.unreachable,
+  failure: const FetchFailure(FetchFailureKind.timeout),
+  nextTryAt: DateTime(2026, 7, 20, 13, 9),
+);
+
+/// Home with one subscription, which brought no servers.
+Future<NoServersStore> _pumpNoServers(
+  WidgetTester tester,
+  ThemeVariant variant,
+  NoServers noServers,
+) async {
+  final store = NoServersStore(
+    subscriptionWithProvider(
+      providerId: 7,
+      providerName: 'spellbox.io',
+      subscriptionHost: 'spellbox.io',
+      supportUrl: 'https://t.me/spellbox_support',
+      lastTryAt: DateTime(2026, 7, 20, 13, 4),
+      noServers: noServers,
+    ),
+  );
+  await pumpHomeOver(
+    tester,
+    variant: variant,
+    groups: [
+      ProviderWithServers(
+        provider: subscriptionProvider(7, 'spellbox.io'),
+        servers: const [],
+      ),
+    ],
+    noServersStore: store,
+    selection: null,
+  );
+  await settleTv(tester);
+  return store;
 }
 
 void _frames(
@@ -532,5 +574,34 @@ void main() {
     );
     await pressKeys(tester, [_right, _down, _down, _down]);
     await settleTv(tester);
+  });
+
+  // A subscription with no servers, the D-pad on Update: why, the app's own try
+  // with Delete gone, and a device limit in the provider's words.
+  // Design golden: TV191 goldens/tv_home_tv191
+  _frames('tv191', 'a subscription with no servers', (tester, variant) async {
+    await _pumpNoServers(tester, variant, _timedOut);
+  });
+
+  // Design golden: TV192 goldens/tv_home_tv192
+  _frames('tv192', 'the servers on their way', (tester, variant) async {
+    final store = await _pumpNoServers(tester, variant, _timedOut);
+    store.fetching = {7};
+    await settleTv(tester);
+  });
+
+  // Design golden: TV193 goldens/tv_home_tv193
+  _frames('tv193', 'a device limit', (tester, variant) async {
+    await _pumpNoServers(
+      tester,
+      variant,
+      NoServers(
+        NoServersReason.deviceLimit,
+        providerText:
+            'Device limit reached: 3 of 3. Remove a device in the bot, then '
+            'update the subscription.',
+        nextTryAt: DateTime(2026, 7, 20, 13, 9),
+      ),
+    );
   });
 }

@@ -13,6 +13,7 @@ import '../../../../app/shell/shell_destination.dart';
 import '../../../../app/shell/tv_lead_head.dart';
 import '../../../../app/shell/tv_navigation_pill.dart';
 import '../../../../core/l10n/failure_text.dart';
+import '../../../../core/l10n/no_servers_text.dart';
 import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
@@ -61,6 +62,7 @@ import '../server_actions.dart'
         toggleServerFavourite;
 import 'tv_edit_config.dart';
 import 'tv_focus_hub.dart';
+import 'tv_no_servers_body.dart';
 import 'tv_server_list.dart';
 import 'tv_share_server.dart';
 import 'tv_shelf.dart';
@@ -127,12 +129,27 @@ class _Model {
   bool hasUpdate = false;
   bool hasServers = false;
 
+  /// The open tile's subscription where it has no servers.
+  ConfigProvider? get emptySubscription =>
+      group != null && _isEmptySubscription(group!) ? group!.provider : null;
+
   List<CountryServers> get countries => layout?.countries ?? const [];
 
   List<CountryServers> get namedCountries => [
     for (final country in countries)
       if (country.code.isNotEmpty) country,
   ];
+}
+
+bool _isEmptySubscription(ServerGroup group) =>
+    group.kind == ServerGroupKind.subscription && group.servers.isEmpty;
+
+/// Of the subscriptions with no servers, the one added last.
+GroupKey? _lastAddedEmpty(List<ServerGroup> groups) {
+  final empty =
+      groups.where(_isEmptySubscription).toList()
+        ..sort((a, b) => a.provider!.id.compareTo(b.provider!.id));
+  return empty.lastOrNull?.key;
 }
 
 class _TvHomeState extends ConsumerState<TvHome> {
@@ -239,7 +256,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
                 ),
             onDelete:
                 () => unawaited(
-                  _deleteProvider(group.key, group.provider!, name),
+                  _deleteProvider(
+                    group.provider!,
+                    name,
+                    from: TvSpot(TvZone.tile, group.key),
+                  ),
                 ),
           ),
     );
@@ -339,6 +360,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
         model.hasAuto = group.offersAuto;
         model.hasUpdate =
             group.provider != null &&
+            !_isEmptySubscription(group) &&
             model.subscriptions[group.provider!.id] != null;
         model.hasColumn =
             layout.countries
@@ -389,11 +411,24 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// failure card.
   bool _loadFailed = false;
 
-  /// Where Home opens: the mascot, or the one button of the empty state.
-  TvSpot get _entry =>
-      _hasServers || _loadFailed
+  /// Whether no server is stored and a subscription that has none is, so the
+  /// page is that subscription's.
+  bool _onlyEmptySubscriptions = false;
+
+  /// Where Home opens: the mascot, or the main button of a page with no servers.
+  TvSpot get _entry {
+    if (_hasServers || _loadFailed) return const TvSpot(TvZone.connect);
+    return _onlyEmptySubscriptions
+        ? TvNoServersBody.updateSpot
+        : const TvSpot(TvZone.addConfig);
+  }
+
+  /// What stands left of the main column and takes the focus: the mascot, or
+  /// the navigation while there is nothing to connect.
+  TvSpot get _lead =>
+      _hasServers
           ? const TvSpot(TvZone.connect)
-          : const TvSpot(TvZone.addConfig);
+          : TvSpot(TvZone.pill, widget.selected);
 
   /// The shelf's open tile, or the add tile on a shelf with nothing on it.
   TvSpot get _shelf => TvSpot(TvZone.tile, _openTileId);
@@ -413,6 +448,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
       _settleList();
       _describe(model, _openTileId);
     }
+    if (model.emptySubscription != null) return TvNoServersBody.updateSpot;
     final home = ref.read(homeControllerProvider);
     if (model.hasAuto && _autoInForce(model, home)) return TvAutoRow.spot;
     final listed = model.listId;
@@ -448,7 +484,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
             TvZone.pill,
             destinations[index + 1],
           ),
-          TvDirection.right => _hasServers ? _shelf : null,
+          TvDirection.right =>
+            _hasServers || _onlyEmptySubscriptions ? _shelf : null,
           TvDirection.down => _entry,
           _ => null,
         };
@@ -480,7 +517,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
             TvZone.tile,
             ids[index - 1],
           ),
-          TvDirection.left => const TvSpot(TvZone.connect),
+          TvDirection.left => _lead,
           TvDirection.right when index < ids.length - 1 => TvSpot(
             TvZone.tile,
             ids[index + 1],
@@ -491,6 +528,21 @@ class _TvHomeState extends ConsumerState<TvHome> {
           TvDirection.up => TvSpot(TvZone.pill, widget.selected),
           TvDirection.down => _listEntry(),
           _ => null,
+        };
+      case TvZone.fetchServers:
+        return switch (direction) {
+          TvDirection.left when _hub.isMounted(TvNoServersBody.deleteSpot) =>
+            TvNoServersBody.deleteSpot,
+          TvDirection.left => _lead,
+          TvDirection.up => _shelf,
+          TvDirection.right || TvDirection.down => null,
+        };
+      case TvZone.deleteSubscription:
+        return switch (direction) {
+          TvDirection.left => _lead,
+          TvDirection.right => TvNoServersBody.updateSpot,
+          TvDirection.up => _shelf,
+          TvDirection.down => null,
         };
       case TvZone.update:
         return switch (direction) {
@@ -698,12 +750,26 @@ class _TvHomeState extends ConsumerState<TvHome> {
     }
     if (_listSpot case final held? when !_hub.isMounted(held)) {
       _listSpot = null;
-      _go(_hasServers ? _shelf : _entry);
+      _go(_afterLeaving(held));
       return;
     }
     if (_hub.current != null) return;
     final entry = _entry;
     if (_hub.isMounted(entry)) _hub.go(entry);
+  }
+
+  /// Where the focus goes from [gone], a spot of the open list that is no longer
+  /// drawn: Delete goes while its subscription is fetched, and both its buttons
+  /// once the servers are in, which Connect is then for (TV192).
+  TvSpot _afterLeaving(TvSpot gone) {
+    if (!_hasServers) return _entry;
+    if (gone != TvNoServersBody.updateSpot &&
+        gone != TvNoServersBody.deleteSpot) {
+      return _shelf;
+    }
+    final model = _model!;
+    if (model.emptySubscription != null) return TvNoServersBody.updateSpot;
+    return model.hasServers ? const TvSpot(TvZone.connect) : _shelf;
   }
 
   /// Something over the page holds the focus, a toast with an action, and gives
@@ -775,6 +841,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
           TvZone.update ||
           TvZone.ping ||
           TvZone.auto ||
+          TvZone.fetchServers ||
+          TvZone.deleteSubscription ||
           TvZone.addConfig ||
           TvZone.retry:
         _listedNow();
@@ -882,6 +950,12 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case TvZone.addConfig:
       case TvZone.retry:
         unawaited(_askToExit());
+      case TvZone.fetchServers || TvZone.deleteSubscription:
+        if (_hasServers) {
+          _go(_shelf);
+        } else {
+          unawaited(_askToExit());
+        }
       case TvZone.update ||
           TvZone.ping ||
           TvZone.auto ||
@@ -1025,13 +1099,14 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (mounted) _returnFocus();
   }
 
-  /// Delete asks first. Auto takes the ring when the provider leaves (TV57).
+  /// Delete asks first, and Cancel returns to [from]. Auto takes the ring when
+  /// the provider leaves (TV57).
   Future<void> _deleteProvider(
-    GroupKey key,
     ConfigProvider provider,
-    String name,
-  ) async {
-    _landing = TvSpot(TvZone.tile, key);
+    String name, {
+    required TvSpot from,
+  }) async {
+    _landing = from;
     _deleting = true;
     final bool deleted;
     try {
@@ -1085,6 +1160,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (mounted) setState(() => _failedUpdateId = failed ? id : null);
   }
 
+  Future<void> _fetchServers(int providerId) async {
+    final report = repositoryFailureReporter(context);
+    report(await _controller.refreshSubscription(providerId));
+  }
+
   Future<void> _pingAll() async {
     final model = _model!;
     final report = repositoryFailureReporter(context);
@@ -1123,6 +1203,17 @@ class _TvHomeState extends ConsumerState<TvHome> {
     }
     if (groups.hasValue && ref.watch(firstServerArrivalProvider)) {
       _openArrival(groups.requireValue);
+    }
+    final lastEmpty = empty ? _lastAddedEmpty(groups.requireValue) : null;
+    _onlyEmptySubscriptions = lastEmpty != null;
+    if (lastEmpty != null) {
+      final opened = _openId;
+      final openGroup =
+          opened is GroupKey ? groupIn(groups.requireValue, opened) : null;
+      if (openGroup == null || !_isEmptySubscription(openGroup)) {
+        _openId = _listedId = lastEmpty;
+      }
+      if (_landing == const TvSpot(TvZone.addConfig)) _landing = _entry;
     }
     _model = _build(context, groups.value ?? const []);
     if (_openId != null) {
@@ -1186,7 +1277,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
           SizedBox(width: TvLayout.gutter * scale),
           Expanded(
             child:
-                empty
+                empty && !_onlyEmptySubscriptions
                     ? Center(
                       child: EmptyState(
                         title: context.t.home.empty.title,
@@ -1349,6 +1440,47 @@ class _Pane extends ConsumerWidget {
         offersRefresh: false,
       ),
     );
+
+    if (model.emptySubscription case final empty?) {
+      final tried =
+          watchFetchOf(ref, empty.id) || subscription?.noServers == null
+              ? translations.subscription.updating
+              : subscriptionTriedText(translations, subscription!);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PoolPaneHead(
+            name: name,
+            facts: [
+              if (tried != null)
+                Text(
+                  tried,
+                  style: tokens.typography.bodyS.copyWith(
+                    color: tokens.colors.mutedFg,
+                  ),
+                ),
+            ],
+          ),
+          Expanded(
+            child: TvNoServersBody(
+              providerId: empty.id,
+              subscription: subscription,
+              hub: hub,
+              onKeyEvent: state._onKeyEvent,
+              onUpdate: () => unawaited(state._fetchServers(empty.id)),
+              onDelete:
+                  () => unawaited(
+                    state._deleteProvider(
+                      empty,
+                      name,
+                      from: TvNoServersBody.deleteSpot,
+                    ),
+                  ),
+            ),
+          ),
+        ],
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

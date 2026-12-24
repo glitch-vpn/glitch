@@ -465,6 +465,12 @@ components and the containers, and this file does not repeat them.
   Start recording. It opens at the end, so `TvLazyWalk.enter` lands on the first row in view, not the first
   row; a test that walks from the first row scrolls to the start first (`scrollListToStart`). Info's
   Routing Inspector row (`TvSettingsRow.detail`) carries `RecordingClock` while a recording runs (TV80).
+- **A subscription with no servers on the television's Home** (TV191 to TV193): its pane is `TvNoServersBody`
+  (`features/home/presentation/tv/tv_no_servers_body.dart`) under a head with the last and the next try: the reason, what the provider
+  said with its support address as text, Delete and Update. With no server stored anywhere Home is that page (`_onlyEmptySubscriptions`),
+  opened on the subscription added last, the focus on Update and ← leading to the navigation, since the mascot rests; «Add configuration»
+  stands only where no subscription is stored either. A try takes Delete away and leaves the focus on Update; when the servers come it goes
+  to Connect (`_afterLeaving`). Beside a provider with servers Home is the usual one, and the empty one's tile says the reason.
 - **Adding a config on the television** (K34, TV18 to TV22): the shelf's add tile and the empty Home's
   button call `pushTvAddConfig` (`features/home/presentation/tv/tv_add_config.dart`), not `showAddConfig`. It
   owns one `AddConfigFlow` for the whole walk, built as the phone's is (the routing handler, the reader

@@ -13,6 +13,7 @@ import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch/features/home/presentation/tv/tv_no_servers_body.dart';
 import 'package:glitch/features/home/presentation/tv/tv_server_list.dart';
 import 'package:glitch/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -115,7 +116,13 @@ void main() {
       expect(find.text('Amsterdam 1'), findsNothing);
       expect(find.text('Home router'), findsNothing);
       // SecureNet VPN has no servers: its head stays, its list says so.
-      expect(find.text(_labels.home.empty.title), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TvNoServersBody),
+          matching: find.text(_labels.home.empty.title),
+        ),
+        findsOneWidget,
+      );
     });
   });
 
