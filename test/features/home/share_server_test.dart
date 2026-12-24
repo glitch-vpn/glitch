@@ -86,7 +86,7 @@ void main() {
       ) async {
         final payload =
             scheme == 'mihomo'
-                ? '{"type":"vless","uuid":"fake","server":"one.test","port":443,"tfo":true}'
+                ? '{"type":"vless","uuid":"fake","server":"one.test","port":443,"packet-addr":true}'
                 : '{"protocol":"vless","settings":{"address":"one.test","port":443,"id":"fake"}}';
         final raw =
             '$scheme://${base64Url.encode(utf8.encode('[$payload]')).replaceAll('=', '')}';

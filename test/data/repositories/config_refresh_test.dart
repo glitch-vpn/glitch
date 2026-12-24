@@ -490,6 +490,90 @@ void main() {
       );
     }
 
+    // The link an import that dropped the setting stored, and the answer that
+    // now brings a longer link or a document.
+    for (final (what, earlier, answer) in [
+      (
+        'early data',
+        'vless://u@a.test:443?encryption=none&security=tls&type=ws&path=%2Fp#n',
+        'proxies: [{name: n, type: vless, server: a.test, port: 443, uuid: u, tls: true, network: ws, ws-opts: {path: /p, max-early-data: 10, early-data-header-name: Sec-WebSocket-Protocol}}]',
+      ),
+      (
+        'a Trojan with REALITY',
+        'trojan://p@a.test:443?type=tcp&sni=s.test#n',
+        'proxies: [{name: n, type: trojan, server: a.test, port: 443, password: p, sni: s.test, reality-opts: {public-key: k}}]',
+      ),
+      (
+        'Hysteria2 rates',
+        'hysteria2://p@a.test:443#n',
+        'proxies: [{name: n, type: hysteria2, server: a.test, port: 443, password: p, up: 30, down: 200}]',
+      ),
+      (
+        'UDP over TCP',
+        'ss://Yzpw@a.test:443#n',
+        'proxies: [{name: n, type: ss, server: a.test, port: 443, cipher: c, password: p, udp-over-tcp: true}]',
+      ),
+      (
+        'XHTTP',
+        'vless://u@a.test:443?encryption=none&type=xhttp#n',
+        'proxies: [{name: n, type: vless, server: a.test, port: 443, uuid: u, network: xhttp, xhttp-opts: {path: /p, mode: auto}}]',
+      ),
+      (
+        '0-RTT',
+        'tuic://u:p@a.test:443?sni=s.test#n',
+        'proxies: [{name: n, type: tuic, server: a.test, port: 443, uuid: u, password: p, sni: s.test, reduce-rtt: true}]',
+      ),
+    ]) {
+      test('$what keeps the selection, favourite and routing target', () async {
+        Future<SavedServer> refresh(String text) async {
+          final blob = parseConfigBlob(text);
+          expect(blob.failures, isEmpty);
+          valueOf(
+            await repository.refreshServers(
+              remote,
+              blob.servers,
+              isConnected: isNotConnected,
+            ),
+          );
+          return (await remoteRows()).single;
+        }
+
+        final before = await refresh(earlier);
+        await settings.setSelection(SelectedServer(before.id));
+        valueOf(await repository.toggleServerFavourite(before.id));
+        final group = await db.select(db.ruleGroups).getSingle();
+        final rule = await db
+            .into(db.rules)
+            .insert(
+              RulesCompanion.insert(
+                groupId: group.id,
+                kind: RuleKind.domain,
+                value: 'test.example',
+                outcome: RuleOutcome.route,
+              ),
+            );
+        await db
+            .into(db.ruleTargets)
+            .insert(
+              RuleTargetsCompanion.insert(
+                ruleId: Value(rule),
+                kind: RuleTargetKind.server,
+                serverId: Value(before.id),
+              ),
+            );
+
+        final after = await refresh(answer);
+        expect(after.rawLink, isNot(before.rawLink));
+        expect(after.id, before.id);
+        expect(after.favourite, isTrue);
+        expect(await settings.readSelection(), SelectedServer(before.id));
+        expect(
+          (await db.select(db.ruleTargets).getSingle()).serverId,
+          before.id,
+        );
+      });
+    }
+
     test(
       'a document keeps the selection, favourite and routing target',
       () async {
@@ -521,13 +605,9 @@ void main() {
                 serverId: Value(before.id),
               ),
             );
-        for (final (name, detail) in [
-          ('New', 'true'),
-          ('Again', 'true'),
-          ('Changed', 'false'),
-        ]) {
+        for (final (name, detail) in [('New', 'true'), ('Again', 'true')]) {
           await refreshClash(
-            '{name: $name, $entry, tfo: $detail, smux: {enabled: true}}',
+            '{name: $name, $entry, packet-addr: $detail, smux: {enabled: true}}',
           );
           final after = (await remoteRows()).single;
           expect(after.rawLink, startsWith('mihomo://'));
@@ -555,17 +635,17 @@ void main() {
         final before = (await remoteRows()).single;
         valueOf(await repository.toggleServerFavourite(before.id));
         await refreshClash(
-          '{name: A, $entry, tfo: true}, {name: B, $entry, mptcp: true}',
+          '{name: A, $entry, global-padding: true}, {name: B, $entry, packet-addr: true}',
         );
         expect((await remoteRows()).any((row) => row.favourite), isFalse);
-        await refreshClash('{name: A, $entry, tfo: true}');
+        await refreshClash('{name: A, $entry, packet-addr: true}');
         valueOf(
           await repository.toggleServerFavourite(
             (await remoteRows()).single.id,
           ),
         );
         await refreshClash(
-          '{name: A, $entry, tfo: true}'.replaceFirst('user', 'other'),
+          '{name: A, $entry, packet-addr: true}'.replaceFirst('user', 'other'),
         );
         expect((await remoteRows()).single.favourite, isFalse);
       },
@@ -714,6 +794,59 @@ void main() {
       }
     });
 
+    test('two servers told apart by one field keep all of theirs', () async {
+      Future<void> refresh(String options) => repository.refreshServers(
+        remote,
+        parseConfigBlob('''
+base: &base {type: vless, server: a.test, port: 443, uuid: u, tls: true, network: ws}
+proxies:
+  - {<<: *base, name: One, servername: one.test, ws-opts: {path: /p, $options}}
+  - {<<: *base, name: Two, servername: two.test, ws-opts: {path: /p, $options}}
+''').servers,
+        isConnected: isNotConnected,
+      );
+      await refresh('headers: {}');
+      final before = await remoteRows();
+      await (db.update(db.servers)..where(
+        (row) => row.id.equals(before.last.id),
+      )).write(const ServersCompanion(lastPingMs: Value(42)));
+      await repository.toggleServerFavourite(before.last.id);
+      await settings.setSelection(SelectedServer(before.last.id));
+
+      await refresh(
+        'max-early-data: 2048, early-data-header-name: Sec-WebSocket-Protocol',
+      );
+
+      final after = await remoteRows();
+      expect(after.map((row) => row.id), before.map((row) => row.id));
+      expect(after.last.rawLink, contains('two.test'));
+      expect(after.last.rawLink, contains('ed%3D2048'));
+      expect(after.last.favourite, isTrue);
+      expect(after.last.lastPingMs, 42);
+      expect(await settings.readSelection(), SelectedServer(after.last.id));
+    });
+
+    test('many renamed servers keep their rows', () async {
+      List<ParsedServer> servers(String name) => [
+        for (var index = 0; index < 600; index++)
+          named('vless://u@h$index:443', '$name$index'),
+      ];
+      await repository.refreshServers(
+        remote,
+        servers('Old'),
+        isConnected: isNotConnected,
+      );
+      final before = await remoteRows();
+      await repository.refreshServers(
+        remote,
+        servers('New'),
+        isConnected: isNotConnected,
+      );
+      final after = await remoteRows();
+      expect(after.map((row) => row.id), before.map((row) => row.id));
+      expect(after.first.name, 'New0');
+    });
+
     group('a WireGuard server of a Clash subscription', () {
       const entry =
           'name: Node, type: wireguard, server: a.test, port: 1, '
@@ -739,7 +872,13 @@ void main() {
             '{public-key: c, server: c.test, port: 1, allowed-ips: [10.0.0.0/8]}]',
       ]) {
         test('keeps its row, star, choice and rule with $gained', () async {
-          await refresh([entry]);
+          final answer =
+              parseConfigBlob('proxies: [{$entry, $gained}]').servers.single;
+          await repository.refreshServers(
+            remote,
+            parseConfigBlob(answer.formerLink!).servers,
+            isConnected: isNotConnected,
+          );
           final before = (await remoteRows()).single;
           await repository.toggleServerFavourite(before.id);
           await settings.setSelection(SelectedServer(before.id));

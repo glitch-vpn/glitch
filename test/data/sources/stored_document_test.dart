@@ -222,6 +222,18 @@ void main() {
     }
   });
 
+  test('a document keeps the fingerprint its provider gave it', () {
+    final link = _link(
+      'mihomo',
+      '[${first.replaceFirst('{', '{"client-fingerprint":"chrome",')}]',
+      'n',
+    );
+    final details = (receivedConfigFrom(link) as IncomingServer).details;
+    expect(details.fingerprint, 'chrome');
+    expect(details.setsFingerprint, isFalse);
+    expect(linkWithFingerprint(link, 'firefox'), link);
+  });
+
   test('a chain too long for the system to open is shared as it is stored', () {
     final chain = _link(
       'mihomo',

@@ -220,7 +220,7 @@ void main() {
     () {
       final link =
           parseConfigBlob(
-            'proxies: [{type: vless, uuid: user, server: node.test, port: 443, tfo: true}]',
+            'proxies: [{type: vless, uuid: user, server: node.test, port: 443, packet-addr: true}]',
           ).servers.single.rawLink;
       final other = savedServer(2, 'Other');
       final groups = _groups([

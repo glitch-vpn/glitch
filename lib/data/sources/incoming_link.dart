@@ -7,12 +7,14 @@ import '../net/device_link/config_transfer.dart';
 import '../net/device_link/link_invitation.dart';
 import 'config_blob.dart';
 import 'deep_link_schemes.dart';
+import 'document_server.dart';
 import 'import_link.dart';
 import 'link_syntax.dart';
 import 'parse_failure.dart';
 import 'parsed_server.dart';
 import 'payload_limit.dart';
 import 'share_link_server.dart';
+import 'stored_document.dart';
 import 'vmess_link.dart';
 
 /// The longest link the OS may hand over. A server link is a few hundred
@@ -305,9 +307,12 @@ IncomingLink _server(String blob, {String? wireguardConfigName}) {
   }
 
   final server = result.servers.single;
+  final document = StoredDocument.read(server.rawLink);
   final params =
-      proxyLinkParameters(server.protocol, server.rawLink) ??
-      const <String, String>{};
+      document != null
+          ? documentDetails(document)
+          : proxyLinkParameters(server.protocol, server.rawLink) ??
+              const <String, String>{};
   final fingerprint = params['fp'];
   final (:name, :address) = displayedIncomingServerNameAndAddress(server);
 
@@ -325,7 +330,8 @@ IncomingLink _server(String blob, {String? wireguardConfigName}) {
               ? null
               : displayedText(fingerprint),
       transport: displayedIncomingTransport(server),
-      setsFingerprint: _fingerprintProtocols.contains(server.protocol),
+      setsFingerprint:
+          document == null && _fingerprintProtocols.contains(server.protocol),
     ),
   );
 }
@@ -339,9 +345,10 @@ String? _parameter(Map<String, String> params, String key) {
 /// [rawLink] with its `fp` set to [fingerprint], or dropped when that is null,
 /// so the engine takes the setting's. Only the `fp` changes: the rest of the
 /// link, key and name included, is kept byte for byte, which is why a URI form
-/// is edited as text and not rebuilt.
+/// is edited as text and not rebuilt. A document keeps its own.
 String linkWithFingerprint(String rawLink, String? fingerprint) {
   final link = rawLink.trim();
+  if (isDocumentLink(link)) return link;
   final hash = link.indexOf('#');
   final beforeFragment = hash < 0 ? link : link.substring(0, hash);
   final fragment = hash < 0 ? '' : link.substring(hash);
