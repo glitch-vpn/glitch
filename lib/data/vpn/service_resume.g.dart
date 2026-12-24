@@ -70,15 +70,15 @@ final class UnattendedConnectProvider
 
 String _$unattendedConnectHash() => r'f16cced0d5b6d0e8ed80bf29f3cfbcc49489b4ec';
 
-/// The failure of a resume that no status carries, for the shell to toast.
+/// The failure of a resume that the service's status does not carry.
 
 @ProviderFor(ServiceResumeFailure)
 final serviceResumeFailureProvider = ServiceResumeFailureProvider._();
 
-/// The failure of a resume that no status carries, for the shell to toast.
+/// The failure of a resume that the service's status does not carry.
 final class ServiceResumeFailureProvider
     extends $NotifierProvider<ServiceResumeFailure, ConnectFailure?> {
-  /// The failure of a resume that no status carries, for the shell to toast.
+  /// The failure of a resume that the service's status does not carry.
   ServiceResumeFailureProvider._()
     : super(
         from: null,
@@ -109,7 +109,7 @@ final class ServiceResumeFailureProvider
 String _$serviceResumeFailureHash() =>
     r'379da5ffd84eff3a28b2e99b55e351785dc71164';
 
-/// The failure of a resume that no status carries, for the shell to toast.
+/// The failure of a resume that the service's status does not carry.
 
 abstract class _$ServiceResumeFailure extends $Notifier<ConnectFailure?> {
   ConnectFailure? build();
