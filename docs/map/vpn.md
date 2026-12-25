@@ -790,8 +790,9 @@ record with the scope the groups were read for (`SessionRouting`), and the notic
 stored now (`docs/map/app-ui.md`, *Applies on next connection*). Whatever a connect starts to read of the groups or the
 settings goes into the digest in the same change, or a change of it goes unsaid. Both sides call the one function with all
 the stored groups; they differ only in how they know that a geo rule runs: the connect by what its build resolved, the
-notice by the category's verdict on the rule. What it leaves out on purpose: the servers of the pool, an edited server
-behind an unchanged target, and the ping address.
+notice by the category's verdict on the rule. App rules that change nothing on the device, those of an app it does
+not have and all of them off Android, are taken out by both first (`withoutIdleAppRules`). What it leaves out on
+purpose: the servers of the pool, an edited server behind an unchanged target, and the ping address.
 
 ### Tiers and matchers
 

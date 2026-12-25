@@ -1831,6 +1831,11 @@ class HomeController extends _$HomeController {
     }
 
     if (!stillCurrent()) return const Ok(null);
+    final countedGroups = await withoutIdleAppRules(
+      ruleGroups,
+      ref.read(installedAppsSourceProvider),
+    );
+    if (!stillCurrent()) return const Ok(null);
     final carriedRules = {
       for (final group in resolved)
         for (final rule in group.rules) rule.id,
@@ -1838,7 +1843,7 @@ class HomeController extends _$HomeController {
     final routing = SessionRouting(
       scope: scope,
       digest: routingDigest(
-        groups: ruleGroups,
+        groups: countedGroups,
         scope: scope,
         preferences: preferences,
         runs: (rule) => carriedRules.contains(rule.id),

@@ -91,7 +91,8 @@ void main() {
           FakeVpnService()..emit(VpnStatus.connected),
         ),
         preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
-        offerableKindsProvider.overrideWithValue(const [RuleKind.app]),
+        if (mode == ShellMode.mobile)
+          offerableKindsProvider.overrideWithValue(const [RuleKind.app]),
         windowsAppPicker(),
         runningProcessesSourceProvider.overrideWithValue(
           FakeRunningProcesses(windowsRunningProcesses),

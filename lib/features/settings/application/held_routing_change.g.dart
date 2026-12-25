@@ -56,7 +56,7 @@ final class HeldRoutingChangeProvider
   }
 }
 
-String _$heldRoutingChangeHash() => r'fc10abd9e492440c81376ccff4c6aa9271dcfba0';
+String _$heldRoutingChangeHash() => r'4569daa0e325ba07a34afb34797e5b202d761097';
 
 /// Compares what the running session took of the routing with what a connect
 /// would take now, and has [HeldRoutingNotice] say when they differ. It looks
