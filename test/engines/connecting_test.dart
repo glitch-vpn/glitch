@@ -35,6 +35,50 @@ void main() {
     expect(await glitch.open('news.example'), harbor.page);
   });
 
+  onEachEngine('opens nothing for a program that does not give the login', (
+    glitch,
+  ) async {
+    final harbor = await XrayServer.start('Harbor 01');
+    await glitch.addSubscription([harbor.link]);
+    await glitch.askForLogin('person', 'made-up');
+    await glitch.connect();
+    expect(
+      await glitch.open('news.example', login: 'person:made-up'),
+      harbor.page,
+    );
+    expect(await glitch.refuses('news.example', login: 'person:other'), isTrue);
+    expect(await glitch.refuses('news.example'), isTrue);
+    expect(await harbor.asked(), ['news.example']);
+  });
+
+  onEachEngine('leaves nothing running after a Disconnect in the middle of a '
+      'change of server', (glitch) async {
+    final harbor = await XrayServer.start('Harbor 01');
+    final kestrel = await XrayServer.start('Kestrel 02');
+    await glitch.addSubscription([harbor.link, kestrel.link]);
+    await glitch.choose(harbor);
+    await glitch.connect();
+    expect(await glitch.open('news.example'), harbor.page);
+    final change = glitch.choose(kestrel);
+    await glitch.changing();
+    await glitch.disconnect();
+    await change;
+    expect(await glitch.listens(glitch.port), isFalse);
+  });
+
+  onEachEngine('moves to another port while connected, and leaves the first', (
+    glitch,
+  ) async {
+    final harbor = await XrayServer.start('Harbor 01');
+    await glitch.addSubscription([harbor.link]);
+    await glitch.connect();
+    final first = glitch.port;
+    await glitch.moveToAnotherPort();
+    expect(glitch.port, isNot(first));
+    expect(await glitch.open('news.example'), harbor.page);
+    expect(await glitch.listens(first), isFalse);
+  });
+
   const tuic = 'tuic://$madeUpUser:made-up@127.0.0.1:443#Heron%2003';
   onEachEngine(
     engines: [VpnEngine.xray],
