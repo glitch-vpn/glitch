@@ -620,12 +620,17 @@ void main() {
           await pumpEventQueue();
         }
 
-        setUp(
-          () =>
-              asks.answer =
-                  () =>
-                      home.reconnectForChange(keepsRules: asks.keptRules.last),
-        );
+        late Future<void> lastStart;
+
+        setUp(() {
+          asks.answer = () {
+            final start = home.reconnectForChange(
+              keepsRules: asks.keptRules.last,
+            );
+            lastStart = start;
+            return start;
+          };
+        });
 
         test('takes a mended file up in place', () async {
           await connectWithout();
@@ -932,6 +937,8 @@ void main() {
             ),
           );
           await until(() => sentRules().contains('example.org'));
+          // The rules go to the core before the start that sends them is over.
+          await lastStart;
 
           expect(asks.keptRules, [true, false]);
           expect(sentRules(), hasLength(3));
