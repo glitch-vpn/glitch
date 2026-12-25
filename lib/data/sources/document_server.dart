@@ -43,54 +43,11 @@ ParsedServer xrayServer(List<ClashMap> chain, String label, String link) {
   );
 }
 
-extension DocumentFields on ClashMap {
-  /// Whether a mihomo proxy has a REALITY the engine reads: one without a key
-  /// is none to it.
-  bool get namesReality => switch (field('reality-opts', mihomo: true)) {
-    final ClashMap options =>
-      '${options.field('public-key', mihomo: true) ?? ''}'.isNotEmpty,
-    _ => false,
-  };
-
-  String? keyOf(String name, {bool mihomo = false}) {
-    if (containsKey(name)) return name;
-    for (final key in keys) {
-      if (documentKey(key, mihomo: mihomo) == name) return key;
-    }
-    return null;
-  }
-
-  Object? field(String name, {bool mihomo = false}) =>
-      this[keyOf(name, mihomo: mihomo)];
-
-  ClashMap object(String name) => switch (field(name)) {
-    final ClashMap map => map,
-    [final ClashMap first, ...] => first,
-    _ => const {},
-  };
-}
-
 ClashMap _endpoint(ClashMap settings) {
   for (final key in ['vnext', 'servers']) {
     if (settings.field(key) != null) return settings.object(key);
   }
   return settings;
-}
-
-/// Refuses an Xray outbound without what no engine runs its protocol without.
-void checkXrayCredentials(ClashMap hop) {
-  final endpoint = _endpoint(hop.object('settings'));
-  final user = {...endpoint, ...endpoint.object('users')};
-  final needed = switch (_xrayEndpoint(hop).protocol) {
-    ServerProtocol.vless || ServerProtocol.vmess => const ['id'],
-    ServerProtocol.trojan => const ['password'],
-    ServerProtocol.shadowsocks => const ['method', 'password'],
-    ServerProtocol.wireguard => const ['secretkey'],
-    _ => const <String>[],
-  };
-  if (!needed.every((name) => _present(user.field(name)))) {
-    throw const FormatException();
-  }
 }
 
 ({ServerProtocol protocol, String host, int port, String? transport})
@@ -141,10 +98,6 @@ _xrayEndpoint(ClashMap hop) {
   return (protocol: protocol, host: host, port: port, transport: transport);
 }
 
-bool _set(Object? value) => switch (value) {
-  int() => value != 0,
-  _ => value?.toString().toLowerCase() == 'true',
-};
 bool _present(Object? value) => value is String && value.trim().isNotEmpty;
 
 ({String? security, bool isUnencrypted, bool skipsCheck})? documentProtection(
@@ -163,7 +116,7 @@ bool _present(Object? value) => value is String && value.trim().isNotEmpty;
   final reality = mihomo ? first.namesReality : layer == 'reality';
   final secure =
       mihomo
-          ? _set(option('tls')) ||
+          ? isSwitchedOn(option('tls')) ||
               const {
                 ServerProtocol.trojan,
                 ServerProtocol.hysteria,
@@ -193,11 +146,11 @@ bool _present(Object? value) => value is String && value.trim().isNotEmpty;
       };
   final skip =
       mihomo
-          ? (_set(option('skip-cert-verify')) ||
+          ? (isSwitchedOn(option('skip-cert-verify')) ||
                   protocol == ServerProtocol.tuic &&
-                      _set(option('disable-sni'))) &&
+                      isSwitchedOn(option('disable-sni'))) &&
               !_present(option('fingerprint'))
-          : _set(tls.field('allowinsecure')) &&
+          : isSwitchedOn(tls.field('allowinsecure')) &&
               !['pinnedpeercertsha256', 'verifypeercertbyname'].any(
                 (key) => switch (tls.field(key)) {
                   final List values => values.any(_present),

@@ -192,7 +192,8 @@ void main() {
           {...trojan, 'name': 'Last', 'port': 444},
         ])}',
         random,
-        1,
+        // One that calls itself a built-in goes unsaid beside servers.
+        entry is Map && entry['type'] == 'direct' ? 0 : 1,
       );
     }
   });
@@ -259,6 +260,360 @@ void main() {
         random,
         1,
       );
+    }
+  });
+
+  bool clears(SubscriptionBody body) =>
+      body.servers.isEmpty && body.failures.isEmpty;
+  final servers = [
+    for (final proxy in proxies)
+      if ('${(proxy! as Map)['server']}' != '192.0.2.1') proxy,
+  ];
+
+  // What the panels write in a server's place, and what stands beside it.
+  const zeros = '00000000-0000-0000-0000-000000000000';
+  const clashNotes = [
+    {'name': 'Over', 'type': 'socks5', 'server': '192.0.2.1', 'port': 1},
+    {
+      ...{'name': 'Over', 'type': 'vless', 'server': '0.0.0.0', 'port': 1},
+      'uuid': zeros,
+    },
+  ];
+  const xrayNotes = [
+    {
+      'protocol': 'socks',
+      'settings': {'address': '192.0.2.1', 'port': 1},
+    },
+    {
+      'protocol': 'vless',
+      'settings': {
+        'vnext': [
+          {
+            'address': '0.0.0.0',
+            'port': 1,
+            'users': [
+              {'id': zeros, 'encryption': 'none'},
+            ],
+          },
+        ],
+      },
+    },
+  ];
+  const clashHelpers = [
+    {'name': 'D', 'type': 'direct'},
+    {'name': 'R', 'type': 'reject'},
+  ];
+  const xrayHelpers = [
+    {'tag': 'direct', 'protocol': 'freedom'},
+    {'tag': 'block', 'protocol': 'blackhole'},
+  ];
+
+  test('a broken entry by itself never says that there are no servers', () {
+    final random = Random(1107);
+    for (var round = 0; round < 3000; round++) {
+      final proxy = _broken(servers[random.nextInt(servers.length)], random);
+      final outbounds = _broken(
+        (configurations[random.nextInt(configurations.length)]['outbounds']!
+                as List)
+            .first,
+        random,
+      );
+      final helps = random.nextBool();
+      for (final text in [
+        'proxies: ${_text([proxy, if (helps) ...clashHelpers])}',
+        _text({
+          'remarks': 'n',
+          'outbounds': [outbounds, if (helps) ...xrayHelpers],
+        }),
+      ]) {
+        final reason = text.length > 3000 ? text.substring(0, 3000) : text;
+        final body = parseSubscriptionBody(text);
+        // The broken field may be one the note does not need.
+        if (body.placeholders.isNotEmpty) continue;
+        expect(clears(body), isFalse, reason: reason);
+      }
+    }
+  });
+
+  test('only a list that stands once and holds notes alone clears one', () {
+    const server = {
+      ...{'type': 'ss', 'server': 'a.test', 'port': 1},
+      ...{'cipher': 'c', 'password': 'p'},
+    };
+    void checkLists(
+      String Function(List<(String, Object)> lists) write,
+      List<String> names,
+      Map<Object, bool> lists,
+    ) {
+      for (final MapEntry(key: list, value: saysNone) in lists.entries) {
+        final text = write([(names.first, list)]);
+        expect(clears(parseSubscriptionBody(text)), saysNone, reason: text);
+        for (final other in lists.keys) {
+          for (final name in names) {
+            for (final twice in [
+              write([(names.first, list), (name, other)]),
+              write([(name, list), (names.first, other)]),
+            ]) {
+              expect(
+                clears(parseSubscriptionBody(twice)),
+                isFalse,
+                reason: twice,
+              );
+            }
+          }
+        }
+      }
+    }
+
+    checkLists(
+      (lists) =>
+          [
+            for (final (name, list) in lists) '$name: ${jsonEncode(list)}\n',
+          ].join(),
+      ['proxies', 'Proxies', 'PROXIES'],
+      {
+        <Object>[]: true,
+        for (final note in clashNotes) ...{
+          [note]: true,
+          [note, ...clashHelpers]: true,
+          [note, server]: false,
+        },
+        clashNotes: true,
+        clashHelpers: false,
+        <String, Object>{}: false,
+        '': false,
+        [server]: false,
+        [null]: false,
+      },
+    );
+    checkLists(
+      (lists) =>
+          '{"remarks":"n",${[for (final (name, list) in lists) '"$name":${jsonEncode(list)}'].join(',')}}',
+      ['outbounds', 'Outbounds', 'OUTBOUNDS'],
+      {
+        <Object>[]: false,
+        for (final note in xrayNotes) ...{
+          [note]: true,
+          [note, ...xrayHelpers]: true,
+          [note, outbound]: false,
+        },
+        xrayHelpers: false,
+        [xrayHelpers.last]: false,
+        [outbound]: false,
+        [null]: false,
+      },
+    );
+    for (final text in [
+      '[]',
+      '{}',
+      '# comment',
+      '#profile-title: Panel\n# comment',
+      for (final list in [
+        <Object>[],
+        ...clashNotes.map((note) => [note]),
+      ])
+        'proxies: ${jsonEncode(list)}\n'
+            'proxy-providers: {p: {type: inline, payload: ${jsonEncode([server])}}}',
+      jsonEncode([
+        {
+          'remarks': 'n',
+          'outbounds': [xrayNotes.first],
+        },
+        {'remarks': 'm', 'outbounds': xrayHelpers},
+      ]),
+    ]) {
+      expect(clears(parseSubscriptionBody(text)), isFalse, reason: text);
+    }
+    expect(clears(parseSubscriptionBody('#profile-title: Panel')), isTrue);
+  });
+
+  test('an unread entry says its name and nothing else of it', () {
+    const secret = 'hunter2secret';
+    final random = Random(1107);
+    final forms = [
+      secret,
+      Uri.encodeComponent('trojan://$secret@h'),
+      Uri.encodeComponent(Uri.encodeComponent('trojan://$secret@h')),
+      base64Encode(utf8.encode(secret)),
+    ];
+    bool shows(String text) =>
+        text.contains(secret) || text.contains(forms.last);
+    void checkText(String text, {required bool inName}) {
+      for (final failure in parseSubscriptionBody(text).failures) {
+        final reason = '$text\n$failure';
+        expect(shows('$failure'), isFalse, reason: reason);
+        final scheme = failure is UnsupportedScheme ? failure.scheme : '';
+        expect(shows(scheme), isFalse, reason: reason);
+        if (!inName) expect(shows(failure.entry), isFalse, reason: reason);
+      }
+    }
+
+    for (final form in forms) {
+      for (final link in [
+        '$form://a.test:443',
+        'trojan://$form@',
+        'vmess://$form',
+        'vless://u@a.test#$form',
+        form,
+      ]) {
+        checkText(link, inName: false);
+      }
+      for (final entry in [...proxies, outbound]) {
+        final map = entry! as Map;
+        final fields = map.keys.toList();
+        for (var round = 0; round < 4; round++) {
+          final field = fields[random.nextInt(fields.length)];
+          final planted = {...map, field: form};
+          // Refused whatever the field did to it.
+          if (field != 'port') planted['port'] = {'x': form};
+          final isXray = map == outbound;
+          if (isXray && field != 'settings') planted['settings'] = {'x': form};
+          checkText(
+            isXray
+                ? jsonEncode({
+                  'outbounds': [planted],
+                })
+                : 'proxies: ${jsonEncode([planted])}',
+            inName: field == 'name' || field == 'tag',
+          );
+        }
+      }
+    }
+  });
+
+  test('a hop is never a server of its own', () {
+    final random = Random(1107);
+    for (var round = 0; round < 3000; round++) {
+      final count = 1 + random.nextInt(5);
+      final targets = <String>{};
+      Map<String, Object?> dialing(String target) {
+        targets.add(target);
+        return {
+          'sockopt': {'dialerProxy': target},
+        };
+      }
+
+      String tag() => 't${random.nextInt(count + 1)}';
+      final outbounds = [
+        for (var index = 0; index < count; index++)
+          {
+            'tag': 't$index',
+            'protocol': random.nextInt(9) == 0 ? 'other' : 'vless',
+            'settings': {
+              'address': 'h$index.test',
+              'port': random.nextInt(6) == 0 ? '0' : 443,
+              if (random.nextInt(4) > 0) 'id': 'u',
+            },
+            'streamSettings': switch (random.nextInt(4)) {
+              0 => dialing(tag()),
+              1 => {
+                'network': 'xhttp',
+                'xhttpSettings': {
+                  'extra': {'downloadSettings': dialing(tag())},
+                },
+              },
+              _ => <String, Object?>{},
+            },
+          },
+        ...xrayHelpers,
+      ];
+      final text = jsonEncode([
+        {'remarks': 'n', 'outbounds': outbounds},
+        {
+          'remarks': 'Itself',
+          'outbounds': [
+            {
+              ...outbound,
+              'settings': {
+                ...outbound['settings']! as Map,
+                'address': 'h0.test',
+              },
+            },
+          ],
+        },
+      ]);
+      final body = parseSubscriptionBody(text);
+      expect(body.servers.last.name, 'Itself', reason: text);
+      expect(body.servers.last.host, 'h0.test', reason: text);
+      final own = body.servers.sublist(0, body.servers.length - 1);
+      expect(own.length + body.failures.length, isPositive, reason: text);
+      for (final server in own) {
+        final name = 't${server.host.substring(1, 2)}';
+        expect(targets, isNot(contains(name)), reason: text);
+      }
+    }
+  });
+
+  test('a quoted port is the port it reads as, alone and as a hop', () {
+    List<ParsedServer> read(Object? proxy, Object port) =>
+        parseConfigBlob(
+          'proxies: ${jsonEncode([
+            {...proxy! as Map, 'port': port}..remove('dialer-proxy'),
+            {
+              ...{'name': 'front', 'type': 'ss', 'server': 'f.test'},
+              ...{'port': port, 'cipher': 'c', 'password': 'p'},
+              'dialer-proxy': (proxy as Map)['name'],
+            },
+          ])}',
+        ).servers;
+    for (final proxy in proxies) {
+      expect(read(proxy, '0443'), read(proxy, 443), reason: '$proxy');
+    }
+    for (final configuration in configurations) {
+      final text = jsonEncode(configuration);
+      expect(
+        parseConfigBlob(text.replaceAll('"port":443', '"port":"0443"')).servers,
+        parseConfigBlob(text).servers,
+        reason: text,
+      );
+    }
+  });
+
+  test('an option the reader does not know is never dropped', () {
+    // Names that say something of this device alone, where it reads them.
+    const names = ['x', 'ping-interval', 'max-streams', 'tfo', 'mptcp'];
+    void changes(Map<Object?, Object?> proxy, Map<Object?, Object?> changed) {
+      List<Object?> read(Map<Object?, Object?> entry) {
+        final body = parseConfigBlob('proxies: ${jsonEncode([entry])}');
+        return [for (final server in body.servers) server.rawLink];
+      }
+
+      expect(read(changed), isNot(read(proxy)), reason: '$changed');
+    }
+
+    for (final proxy in proxies.cast<Map<Object?, Object?>>()) {
+      if (proxy['type'] == 'vless' && proxy['network'] == 'ws') {
+        changes(proxy, {
+          ...proxy,
+          'ws-headers': {'X': 'y'},
+        });
+      }
+      for (final options in ['ws-opts', 'http-opts']) {
+        final held = proxy[options];
+        if (held is! Map ||
+            options != '${proxy['network']}-opts' ||
+            proxy.containsKey('dialer-proxy')) {
+          continue;
+        }
+        for (final name in names) {
+          for (final value in ['', 'y']) {
+            changes(proxy, {
+              ...proxy,
+              options: {
+                ...held,
+                'headers': {
+                  ...?(held['headers'] as Map?),
+                  name: options == 'ws-opts' ? value : [value],
+                },
+              },
+            });
+          }
+          changes(proxy, {
+            ...proxy,
+            options: {...held, name: 'y'},
+          });
+        }
+      }
     }
   });
 }

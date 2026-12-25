@@ -733,16 +733,19 @@ break device counting when a provider moves domains.
   last slot is taken, so it is read only where no servers came. PasarGuard sends no header: a `403` whose JSON
   `detail` says it, which is `refused` with the provider's words. (Read in the panels' sources, 2026-12-24.)
 - Remnawave by default, and 3x-ui by a setting, put their words where servers belong, each link named by a line of
-  text («Subscription expired»). Two links count and no other: `vless://` with a user of all zeros at `0.0.0.0:1`, and
-  `socks://` (Clash `socks5`) at `192.0.2.1:1`. A list of nothing else, once the unsigned `http(s)://` lines are out
-  of it, holds no server (`SubscriptionBody.placeholders`). It empties the saved list only when the answer is signed
-  or the subscription's address is `https`; otherwise anybody on the way could have written it, and the list stands.
+  text («Subscription expired»). In every format they are VLESS at `0.0.0.0:1` and SOCKS at `192.0.2.1:1` (`ParsedServer.isNote`).
+  3x-ui's note on a subscription that is over stands at `127.0.0.1:1080`, where a person's own proxy can too: it counts only beside a
+  `subscription-userinfo` that is spent. Its Xray JSON for a blocked device is a `blackhole` alone, which counts only when `announce` says its name.
+  A list of nothing else, once the unsigned `http(s)://` lines are out of it, holds no server (`SubscriptionBody.placeholders`). It empties
+  the saved list only when the answer is signed or the subscription's address is `https`; otherwise anybody on the way could have written it, and the list stands.
   The names are the provider's words, after its `announce` and before the text of its refusal, which a `402` has too. A page of markup is the web server's
   and is never shown as the provider's.
 - A subscription that had servers keeps what the contract says: a provider's own empty list clears them, but for one
   the session runs on; an unreadable list, a refusal and a failed fetch leave them standing. Any line that is no
   readable server makes a list unreadable, a broken link of a known kind (`vless://example.com`) as much as a kind the
-  app does not know: only a body with nothing in it, or with nothing but links to nowhere, is an empty one.
+  app does not know, and so does a `#` line that sets nothing. Only an answer that says it as a whole is empty: nothing in the body or
+  only lines that set something, a Clash list that stands once and is empty with no `proxy-providers` beside it, or a list of notes with the
+  built-ins their template adds. `direct` alone, `[]` and an empty `outbounds` say nothing, and the list stands.
 - The record lives with the process and not in the store: the reason of a try made before a restart says nothing
   of the network the app wakes up on, and `RefreshScheduler.start` tries again at once. Until that try answers,
   `noServers` is null and `fetchingSubscriptionsProvider` holds the id. Under a `Retry-After` that still stands
@@ -800,10 +803,25 @@ links each have a payload budget. Aliases count in full against each entry's lim
 
 `EntryReader` (`entry_reader.dart`) is the one place that keeps an entry to itself. The Clash, Xray and line readers all
 read through it: whatever an entry holds, an error its reader throws included, it is counted as refused and the others are
-read, so a list of broken entries never empties the saved one. An outbound without a protocol counts as a server that did not
-read, and so does a `direct` or `freedom` that says its type twice or names a server; a key written twice above the entries is a
-refusal when no server was read. `test/data/sources/broken_entries_test.dart` breaks the fixtures at random in every field. Text that is not YAML or JSON
+read. An outbound without a protocol counts as a server that did not
+read. A document from which no server came is a refusal unless it says that it has none (`EntryReader.hasNoServer`). `test/data/sources/broken_entries_test.dart` breaks the fixtures at random in every
+field, with healthy neighbours and without. Text that is not YAML or JSON
 at all has no entries: it is unreadable as a whole, and the saved list stands.
+
+A refused entry is told by its name on the person's own screen, as its provider wrote it, or by a link's scheme where the scheme is a known one
+(`schemeOrEmpty`). `ParseFailure.toString` holds neither: a name can hold a key, and nothing about it is guessed. What a log or a report
+is ever to say of an entry is its place in the answer.
+
+**What a reader of a format promises.** For a format read next too, and for whoever reviews one:
+
+- It reads what the panels of the fixtures write, their notes, and what connected before. Every row an older version stored for these is
+  found by the first refresh, with its star, the choice and the rules.
+- A saved list is not lost by accident, to an answer real software writes or one that was not understood; one made to clear it can. Of an
+  unread entry only the name is shown, on the person's own screen, never in a log, a report or a share. Nothing crashes or hangs, an entry
+  costs no other, and a server never dials another host, or with less protection, than its entry says.
+- Not mended: a key or a type said twice, or a field of a wrong kind, costs its entry, or goes unsaid beside servers that read, as does a
+  ring of hops. A number without quotes is read as the engine reads it (`0443` is 291). A server the core refuses is a row that says so: the
+  reader does not forecast it. A list whose servers all read and none works replaces the old one.
 
 A Clash proxy keeps its share link when the type's table covers every option, including nested fields. An option
 that changes nothing makes no document: a default written out, a null or an empty value, a name mihomo does not read
@@ -817,6 +835,7 @@ proxy on Xray alone, so headers or a certificate name make it an `xray://` docum
 An entry is read as mihomo reads it (`_optionsRead`): the options of a transport it does not name and a REALITY without a
 key are none. Where mihomo fills in a name that the core's reader of links fills in otherwise, the link says it
 (`_impliedNames`).
+A quoted port of a server is decimal, hops and Xray JSON included, XHTTP's `download-settings` not (`withPlainPorts`): mihomo would read `"0443"` as octal.
 Options are matched in any case and with `_` for `-`, as mihomo does. Other options travel in a `mihomo://` document as defined in libglitchcore's
 `docs/stored-outbound-links.md`. The first outbound is the server, followed by its unique
 `dialer-proxy` targets in order. A missing, ambiguous, cyclic or unsupported target refuses the
@@ -825,11 +844,13 @@ The encoded link including its name fits in 64 KiB. The core judges whether it c
 WireGuard and AmneziaWG keep every peer in one `awg://` link. A dialer, an AmneziaWG option the INI has no key for or
 a second peer without routes refuses the entry. The rest that the INI cannot carry is the session's or has no effect
 on a UDP tunnel, and is left out. A false AmneziaWG 3 switch is left out too: the core picks the 3.x device by the key's presence.
-`direct`, `dns` and `reject` do not count as servers.
+`direct`, `dns` and `reject` do not count as servers. An entry that others dial through stays a server: the list offers it.
 
 Xray JSON gives the outbounds that are servers. Routing, DNS and inbounds are the session's own and are not read. A
-configuration's only server is named by `remarks`, and several are told apart by their tags after it. An outbound that a
-server which reads dials through is part of it and no server of its own.
+configuration's only server is named by `remarks`, and several are told apart by their tags after it. An outbound that an
+other dials through, by `dialerProxy` (its download's too) or `proxySettings`, is no server of that configuration, whether or not the other one
+reads: a relay offered alone would let the person out where the provider never meant. A host with a configuration of its own is a server by that one.
+A configuration that gives no server is refused by its name.
 A server is kept whole as an `xray://` document, which Xray alone runs. Only a Hysteria2 server that its link says whole becomes one, since mihomo alone hops between ports. A `freedom` hop that only cuts packets becomes a
 mask. Any other `freedom` hop, `proxySettings` and a target that is missing, repeated or empty
 refuse the server.

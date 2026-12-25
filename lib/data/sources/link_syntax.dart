@@ -75,12 +75,6 @@ Map<String, String> firstQueryValues(String rawQuery) {
   return values;
 }
 
-/// Every value of [name] in [rawQuery].
-Iterable<String> queryValues(String rawQuery, String name) => [
-  for (final (key, value) in _queryPairs(rawQuery))
-    if (key == name) value,
-];
-
 /// The pairs `sharelink.ParseQuery` reads, with `&` as the only separator and
 /// malformed `%` kept.
 Iterable<(String, String)> _queryPairs(String rawQuery) sync* {

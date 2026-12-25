@@ -779,7 +779,11 @@ class SubscriptionRefresher {
     if (status is StatusCode && (status.value == 200 || status.value == 402)) {
       final answer = await parseBytesOnWorker(
         response.body,
-        _bodyReaderFor(response.headers, paymentRequired: status.value == 402),
+        _bodyReaderFor(
+          response.headers,
+          now: _nowUtc(),
+          paymentRequired: status.value == 402,
+        ),
         allowMalformed: true,
       );
       if (answer == null) {
@@ -856,9 +860,14 @@ Future<bool> _neverOffline() async => false;
 /// [paymentRequired] answer says in place of a list.
 ({SubscriptionBody body, String? words}) Function(String) _bodyReaderFor(
   Map<String, String> headers, {
+  required DateTime now,
   required bool paymentRequired,
 }) => (text) {
-  final read = parseSubscriptionBody(text);
+  final read = parseSubscriptionBody(
+    text,
+    headers: parseMetadataHeaders(headers),
+    now: now,
+  );
   final body =
       _signed(headers, read.metadata) ? read : withoutSignedOnlyServers(read);
   // A list's own lines are links that carry keys, and never words.

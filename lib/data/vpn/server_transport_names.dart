@@ -5,7 +5,6 @@
 import 'dart:convert';
 import 'dart:io' show InternetAddress;
 
-import '../sources/document_server.dart';
 import '../sources/link_syntax.dart';
 import '../sources/mieru_link.dart';
 import '../sources/mihomo_document.dart';

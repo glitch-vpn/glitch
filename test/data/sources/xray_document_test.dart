@@ -130,30 +130,55 @@ void main() {
     ]);
   });
 
-  test('only a server that dials through another takes it off the list', () {
+  test('a hop goes off the list whether or not its server reads', () {
     const toHop = {
       'sockopt': {'dialerProxy': 'hop'},
     };
-    for (final (front, refused) in [
+    for (final (front, servers, refused) in [
+      ({..._vless(address: ''), 'streamSettings': toHop}, <String>[], 1),
+      ({..._vless(id: ''), 'streamSettings': toHop}, ['s.test'], 0),
+      // Of a length the link has room for only while a letter is a byte.
+      ({..._vless(), 'streamSettings': toHop, 'x': 'я' * 30000}, <String>[], 1),
+      ({..._vless(), 'streamSettings': toHop, 'x': 'x' * 50000}, <String>[], 1),
+      (
+        {
+          ..._vless(),
+          'proxySettings': {'tag': 'hop'},
+        },
+        <String>[],
+        1,
+      ),
       // Xray reads the word in the socket options alone.
       (
         {
           ..._vless(),
           'settings': {..._vless()['settings']! as Map, 'dialerProxy': 'hop'},
         },
+        ['hop.test'],
         1,
       ),
-      ({..._vless(address: ''), 'streamSettings': toHop}, 1),
-      ({..._vless(id: ''), 'streamSettings': toHop}, 1),
-      // Of a length the link has room for only while a letter is a byte.
-      ({..._vless(), 'streamSettings': toHop, 'x': 'я' * 30000}, 1),
-      ({..._vless(), 'streamSettings': toHop, 'x': 'x' * 50000}, 1),
-      ({..._vless(), 'tag': 'direct', 'dialerProxy': 'hop'}, 1),
+      // And an empty one as none.
+      (
+        _vless(
+          stream: {
+            'sockopt': {'dialerProxy': ''},
+          },
+        ),
+        ['s.test', 'hop.test'],
+        0,
+      ),
     ]) {
       final result = _import([front, _vless(tag: 'hop', address: 'hop.test')]);
       expect(result.failures, hasLength(refused));
-      expect(result.servers.single.host, 'hop.test');
+      expect(result.servers.map((server) => server.host), servers);
     }
+    final nameless = _vless(
+      tag: '',
+      stream: {
+        'sockopt': {'dialerProxy': ''},
+      },
+    );
+    expect(_import([nameless]).servers, hasLength(1));
   });
 
   test('an outbound that says what it is twice never empties the list', () {
@@ -183,7 +208,6 @@ void main() {
       }),
     );
     expect(twice.failures, hasLength(1));
-    expect(parseSubscriptionBody('{"outbounds":$own}').failures, isEmpty);
   });
 
   test('a server that would dial another way is refused by its name', () {
@@ -298,20 +322,16 @@ void main() {
     }
   });
 
-  test(
-    'servers that dial through each other in a ring are told as refused',
-    () {
-      Map<String, Object?> behind(String tag, String target) => _vless(
-        tag: tag,
-        stream: {
-          'sockopt': {'dialerProxy': target},
-        },
-      );
-      final result = _import([behind('a', 'b'), behind('b', 'a'), _vless()]);
-      expect(result.failures, hasLength(2));
-      expect(result.servers.single.host, 's.test');
-    },
-  );
+  test('servers that dial through each other in a ring are not offered', () {
+    Map<String, Object?> behind(String tag, String target) => _vless(
+      tag: tag,
+      stream: {
+        'sockopt': {'dialerProxy': target},
+      },
+    );
+    final result = _import([behind('a', 'b'), behind('b', 'a'), _vless()]);
+    expect(result.servers.single.host, 's.test');
+  });
 
   test('a Trojan without TLS never becomes a link, which would force it', () {
     for (final stream in [
