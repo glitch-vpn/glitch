@@ -98,7 +98,11 @@ class _PlayHomeState extends ConsumerState<PlayHome>
 
     if (groups case AsyncValue(:final error?)) {
       final failure = Center(child: StoreFailureCard(error: error));
-      return headed ? _UnderSessionHead(child: failure) : failure;
+      if (headed) return _UnderSessionHead(child: failure);
+      return widget.layout == PlayHomeLayout.desktop &&
+              watchHomeKillSwitchHolds(ref)
+          ? _HeadedEmptyState(child: failure)
+          : failure;
     }
     final loaded = groups.value;
     // The saved servers set the page; until they are read nothing is drawn,
@@ -292,7 +296,8 @@ class _UnderSessionHead extends StatelessWidget {
   }
 }
 
-/// Home with no servers while the kill switch holds traffic (LS19): the status
+/// Home with no servers, or with servers it cannot read, while the kill switch
+/// holds traffic (LS19): the status
 /// and its line head the page, and [child] keeps the page's centre, clear of
 /// them.
 class _HeadedEmptyState extends StatelessWidget {

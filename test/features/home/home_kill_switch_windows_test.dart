@@ -5,12 +5,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/app/home_style.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/glyph_slot.dart';
+import 'package:glitch/data/db/tables.dart' show HomeStyle;
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
+import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/settings/presentation/app_update_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -21,6 +25,7 @@ import '../../support/favourites_harness.dart';
 import '../../support/home_harness.dart';
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
+import '../../support/tv_harness.dart';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -92,6 +97,61 @@ void main() {
       expect(find.text(words.home.empty.title), findsOneWidget);
     }, variant: windows);
   }
+
+  for (final service in [
+    WindowsServicePresence.running,
+    WindowsServicePresence.stopped,
+    WindowsServicePresence.absent,
+  ]) {
+    for (final (style, mode) in [
+      (HomeStyle.button, ShellMode.desktopSimple),
+      (HomeStyle.list, ShellMode.desktopSimple),
+      (HomeStyle.table, ShellMode.desktopAdvanced),
+    ]) {
+      for (final size in [mode.frame, const Size(1600, 1000)]) {
+        testWidgets('disconnected says it with the service ${service.name}: '
+            '${style.name}, ${mode.name}, ${size.width.round()} wide', (
+          tester,
+        ) async {
+          await pumpHomeOver(
+            tester,
+            root: const HomeShell(animate: false),
+            mode: mode,
+            size: size,
+            phase: ConnectionPhase.disconnected,
+            extraOverrides: [
+              homeStyleProvider.overrideWithValue(style),
+              homeCollectingProvider.overrideWithValue(false),
+              windowsKillSwitchProvider.overrideWithValue(
+                WindowsKillSwitchState(service: service, on: true),
+              ),
+            ],
+          );
+          expect(
+            find.text(words.home.killSwitchHolds).hitTestable(),
+            findsOneWidget,
+          );
+        }, variant: windows);
+      }
+    }
+  }
+
+  testWidgets('the List Home whose servers cannot be read', (tester) async {
+    await pumpHomeOver(
+      tester,
+      mode: ShellMode.desktopSimple,
+      root: const HomeShell(animate: false),
+      groupsStream: Stream.error(const StoreKeyUnavailable()),
+      extraOverrides: [
+        homeStyleProvider.overrideWithValue(HomeStyle.list),
+        windowsKillSwitchProvider.overrideWithValue(
+          const WindowsKillSwitchState(on: true, reported: true),
+        ),
+      ],
+    );
+    expect(find.text(words.storeFailure.title), findsOneWidget);
+    expect(find.text(words.home.killSwitchHolds), findsOneWidget);
+  }, variant: windows);
 
   testWidgets('the line stands after the state, or under it where the room is '
       'short, in Russian and German', (tester) async {
