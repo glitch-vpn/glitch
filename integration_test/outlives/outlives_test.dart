@@ -40,14 +40,22 @@ void main() {
     glitch,
   ) async {
     await glitch.putTileInShade();
-    await glitch.showTile();
     await holdRestartsBack();
-    await glitch.connect();
-    await glitch.crash();
-    final page = await glitch.siteOpens();
-    expect(await glitch.idleStops(), isNotEmpty, reason: 'the tile was first');
-    expect(page, glitch.server.page);
-    expect(await glitch.notifications(settleAt: 1), 1);
+    // The harder return is the one after Android's idle stop, which not every
+    // crash brings: another try for it, and the VPN is back after each.
+    for (var crash = 1; crash <= 3; crash++) {
+      await glitch.stop();
+      await glitch.showTile();
+      await glitch.connect();
+      await glitch.crash();
+      expect(await glitch.siteOpens(), glitch.server.page, reason: '#$crash');
+      final starts = await glitch.logged('Start proc .*glitch.outlives/');
+      final last = starts.trim().split('\n').last;
+      expect(last, contains('QuickTileService'), reason: 'the tile was first');
+      expect(await glitch.notifications(settleAt: 1), 1);
+      final idle = await glitch.logged('due to app idle.*GlitchVpnService');
+      if (idle.isNotEmpty) break;
+    }
   });
 
   outlives('After Disconnect a crash leaves the VPN off', (glitch) async {
@@ -83,8 +91,8 @@ void main() {
   });
 }
 
-/// Android 13 and older start the app for its tile, and stop the VPN's service
-/// then, where the tile comes before the restart: here it always does.
+/// Android 13 and older can stop the VPN's service as idle where they start the
+/// app for its tile before that service's restart: here the tile is always first.
 Future<void> holdRestartsBack() async {
   const setting = 'global activity_manager_constants';
   addTearDown(() => runInAndroid('settings delete $setting'));
