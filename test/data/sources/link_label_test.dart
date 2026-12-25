@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/sources/config_blob.dart';
 import 'package:glitch/data/sources/link_label.dart';
 import 'package:glitch/data/sources/link_parser.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
@@ -65,6 +66,18 @@ void main() {
       });
     });
   }
+
+  test('a VMess link of a Clash entry is the same server by any name', () {
+    final [one, other, elsewhere] = [
+      for (final (name, server) in [('A', 'a'), ('A 1', 'a'), ('A', 'b')])
+        parseConfigBlob(
+          'proxies: [{name: $name, type: vmess, server: $server.test, port: 443, uuid: u}]',
+        ).servers.single.rawLink,
+    ];
+    expect(one, isNot(other));
+    expect(linkWithoutName(one), linkWithoutName(other));
+    expect(linkWithoutName(one), isNot(linkWithoutName(elsewhere)));
+  });
 
   test('a plus in a name survives every scheme but VMess URI', () {
     for (final MapEntry(key: label, value: base) in uriLinks.entries) {

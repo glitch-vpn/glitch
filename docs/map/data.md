@@ -240,7 +240,8 @@ same without their names (`linkWithoutName`: the fragment, VMess `ps` with it, o
 that text belongs to one dropped row and one new link, none other on either side (`pairRefreshedServers`). Up to schema 52
 a Clash entry was stored with only some of its options, so its row is found on the first refresh by the link that
 those versions made of the same entry (`ParsedServer.formerLink`, written by `_formerLink` in `clash_document.dart`), under the same rule. Once a group holds a document, that link
-is not asked for. `test/fixtures/refresh_pairs.jsonl` holds the answers of the old code, a renamed VMess server aside. More than 500 servers are
+is not asked for. `test/fixtures/refresh_pairs.jsonl` holds the answers of the old code, a renamed VMess server aside, and
+`clash_upgrade.jsonl` the links it stored, for entries with inactive options too. More than 500 servers are
 paired on an isolate of their own. The kept row keeps its id, so the selection and rules that name it survive a provider's
 rename. It takes the fresh link, name, protocol, transport, host and port from the parse: where the
 link reads as another address than the row holds, the row's last ping goes. A flag in the fresh name
