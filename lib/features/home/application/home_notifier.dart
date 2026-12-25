@@ -634,9 +634,6 @@ class HomeController extends _$HomeController {
     return _startUnderway = _asOneStart(replaces: replacing, (
       cancelsAtStart,
     ) async {
-      bool wasInterrupted() =>
-          !ref.mounted || starts.cancelledSince(cancelsAtStart);
-
       // Over a session that outlived the app, a pick can come before the stored
       // choice, which a refusal puts back.
       if (state.selection == null) {
@@ -645,10 +642,11 @@ class HomeController extends _$HomeController {
         if (!takesOver) _choiceBeforeReplace = state.selection;
       }
       await before?.call();
+      if (!ref.mounted) return const Ok(null);
       final askedFor = state.selection;
       await active.restored;
       if (!await _stopDone(stopping, cancelsAtStart)) return const Ok(null);
-      if (wasInterrupted()) return const Ok(null);
+      if (_wasInterrupted(cancelsAtStart)) return const Ok(null);
       if (stopping != null && _fellBackFrom(askedFor)) return const Ok(null);
       final result = await _startTunnel(
         state.selection,
@@ -659,11 +657,11 @@ class HomeController extends _$HomeController {
         keepsRules: keepsRules,
       );
       if (result case Err(:final failure) when failure.keepsRunningSession) {
-        if (wasInterrupted()) return const Ok(null);
+        if (_wasInterrupted(cancelsAtStart)) return const Ok(null);
         // Refused before it reached the core, it can leave an earlier start
         // there, whose answer decides what runs.
         await _startInCore;
-        if (wasInterrupted()) return const Ok(null);
+        if (_wasInterrupted(cancelsAtStart)) return const Ok(null);
         if (!_sessionIsUp && failure.cause != null) return result;
         if (!_sessionIsUp &&
             (failure is ReplaceRefused ||
@@ -689,12 +687,14 @@ class HomeController extends _$HomeController {
         ref.read(switchChromeProvider.notifier).dismiss();
         starts.end(cancelsAtStart);
         final restored = await restore;
-        if (wasInterrupted()) return const Ok(null);
+        if (_wasInterrupted(cancelsAtStart)) return const Ok(null);
         if (restored case Err()) return restored;
         final untold = forChange && failure is ReplaceRefused;
         if (untold || failure is SwitchFailed && running != null) {
           final name = running == null ? null : await _nameOf(running);
-          if (wasInterrupted() || !_sessionIsUp) return const Ok(null);
+          if (_wasInterrupted(cancelsAtStart) || !_sessionIsUp) {
+            return const Ok(null);
+          }
           return Err(SwitchFailed(name));
         }
       }
@@ -1645,6 +1645,11 @@ class HomeController extends _$HomeController {
 
   SessionStart get _starts => ref.read(sessionStartProvider.notifier);
 
+  /// Whether a disconnect, another start or the end of the app came over the
+  /// start that read [cancelsAtStart].
+  bool _wasInterrupted(int cancelsAtStart) =>
+      !ref.mounted || _starts.cancelledSince(cancelsAtStart);
+
   /// A press while a start is being prepared joins it. Ending one is a
   /// [disconnect], which the press made on Connecting asks for.
   Future<Result<void, ConnectFailure>> connect() {
@@ -1704,20 +1709,25 @@ class HomeController extends _$HomeController {
       cancelsAtStart,
     ) async {
       if (!await _stopDone(stopping, cancelsAtStart)) return const Ok(null);
-      if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
-      if (previousAttempt != null && await previousAttempt && _sessionIsUp) {
-        // The attempt this press took over from was cancelled before it could
-        // settle its record.
-        if (!_starts.cancelledSince(cancelsAtStart)) {
-          ref.read(activeConnectionProvider).settled();
+      if (_wasInterrupted(cancelsAtStart)) return const Ok(null);
+      if (previousAttempt != null) {
+        final cameUp = await previousAttempt;
+        if (!ref.mounted) return const Ok(null);
+        if (cameUp && _sessionIsUp) {
+          // The attempt this press took over from was cancelled before it could
+          // settle its record.
+          if (!_wasInterrupted(cancelsAtStart)) {
+            ref.read(activeConnectionProvider).settled();
+          }
+          return const Ok(null);
         }
-        return const Ok(null);
       }
       if (state.selection == null) {
         await (_selectionRestore ?? _readSelection());
+        if (!ref.mounted) return const Ok(null);
       }
       await _settleDefault();
-      if (_starts.cancelledSince(cancelsAtStart) || _fellBackFrom(askedFor)) {
+      if (_wasInterrupted(cancelsAtStart) || _fellBackFrom(askedFor)) {
         return const Ok(null);
       }
       return _startTunnel(
@@ -1828,7 +1838,7 @@ class HomeController extends _$HomeController {
                 vpnRefusal: vpnRefusal,
                 keepsRules: keepsRules,
               );
-      if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
+      if (_wasInterrupted(cancelsAtStart)) return const Ok(null);
       switch (result) {
         case Err(failure: VpnConsentMissing() || RulesWouldBeLost()):
           active.preparationEnded();
@@ -1863,6 +1873,8 @@ class HomeController extends _$HomeController {
       }
       return result;
     } catch (error) {
+      // The app was closed in the middle, and nobody is left to tell.
+      if (!ref.mounted) return const Ok(null);
       await _endFailedStart(active, cancelsAtStart, replaces: replaces);
       if (!forChange) rethrow;
       return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));
@@ -1889,7 +1901,7 @@ class HomeController extends _$HomeController {
     }
     if (replaces && _sessionIsUp) {
       await ref.read(vpnServiceProvider).disconnect();
-      if (_starts.cancelledSince(cancelsAtStart)) return;
+      if (_wasInterrupted(cancelsAtStart)) return;
     }
     active.ended();
   }
@@ -1909,7 +1921,7 @@ class HomeController extends _$HomeController {
     bool keepsRules = false,
     _GeoFilesAttempt? forGeoFiles,
   }) async {
-    bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
+    bool stillCurrent() => !_wasInterrupted(cancelsAtStart);
 
     final List<ProviderWithServers> groups;
     try {
