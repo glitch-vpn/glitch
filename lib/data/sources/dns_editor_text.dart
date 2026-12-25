@@ -4,6 +4,27 @@
 
 import 'dart:convert';
 
+import '../db/tables.dart';
+
+/// The addresses Standard's presets name, which the migration to the schema
+/// that stores the choice recognises the same way.
+const standardDnsPresets = {
+  StandardDns.cloudflare: '1.1.1.1',
+  StandardDns.quad9: '9.9.9.9',
+  StandardDns.adguard: '94.140.14.14',
+  StandardDns.google: '8.8.8.8',
+};
+
+/// The choice in Standard that names [servers].
+StandardDns standardDnsOf(List<String> servers) {
+  if (servers.isEmpty) return StandardDns.automatic;
+  if (servers.length > 1) return StandardDns.custom;
+  return standardDnsPresets.keys.firstWhere(
+    (preset) => standardDnsPresets[preset] == servers.single,
+    orElse: () => StandardDns.custom,
+  );
+}
+
 /// Decodes a stored DNS resolver list — a JSON array of strings — into the
 /// resolvers the editor shows, comma-separated on one line. A null, blank,
 /// malformed, or non-array value yields none, so the field opens empty rather

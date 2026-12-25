@@ -1015,7 +1015,9 @@ what the engine cannot read (`supportsResolver`, `domainStrategiesFor`). Records
 group only, while it is in force. Standard follows `standard_dns`: Automatic sets none, Provider takes
 the resolvers of the provider whose servers are the whole scope, under Auto across providers too, a preset
 its address (`standardDnsPresets`), Custom the default group's; the direct resolvers and the strategy come from the default group, the provider's first when
-Provider is chosen. mihomo always gets an empty strategy. A group's geo address serves its own rules,
+Provider is chosen. In Advanced the server chosen in Standard stands in the default group and is asked by the order of the
+groups like any other (`docs/map/data.md`).
+mihomo always gets an empty strategy. A group's geo address serves its own rules,
 and a group naming none reads the default group's file, else a provider's, never another linked
 group's.
 
