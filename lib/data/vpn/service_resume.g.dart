@@ -112,7 +112,7 @@ final class ServiceResumeProvider
   }
 }
 
-String _$serviceResumeHash() => r'5df07b72858662b26b5c9631feb428eee8548699';
+String _$serviceResumeHash() => r'ad71bdde9be49b699099e7bff90f3c4ad125c78e';
 
 /// Connects again when the Windows service that carried the session is back,
 /// and at once when only its tunnel was taken away

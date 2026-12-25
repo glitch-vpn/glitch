@@ -538,6 +538,22 @@ void main() {
         told: null,
       ),
       (
+        'the attempt answers with nothing after a minute',
+        (session) {
+          session.vpn.startStands = false;
+          final gate = session.vpn.startStandsGate = Completer<void>();
+          lose(session, const Duration(minutes: 1));
+          expect(session.linkLost, isFalse, reason: 'not Reconnecting');
+          expect(session.phase, ConnectionPhase.connecting);
+          expect(session.told, isEmpty);
+          gate.complete();
+          session.pass();
+          session.vpn.startStands = true;
+        },
+        up: null,
+        told: tunnelLost,
+      ),
+      (
         'under a start that never ends, then Disconnect',
         (session) {
           session.vpn
@@ -547,8 +563,8 @@ void main() {
           session.pass();
           lose(session, const Duration(minutes: 2));
           expect(session.linkLost, isFalse, reason: 'not Reconnecting');
+          expect(session.told, isEmpty);
           disconnect(session);
-          session.told.clear();
         },
         up: null,
         told: null,
@@ -575,12 +591,15 @@ void main() {
         expect(session.resume, ServiceResumeState.none);
         expect(session.linkLost, isFalse);
 
-        if (told == null || order.contains('proxy')) return;
+        if (told == null) return;
+        unawaited(session.settings.setConnectionMode(ConnectionMode.vpn));
+        session.pass();
         session
           ..attemptFailure = null
           ..attemptThrows = false;
         session.vpn
           ..failure = null
+          ..refusalBeforeHandover = null
           ..reportsSteps = true;
         unawaited(session.home.connect());
         session.pass();

@@ -650,7 +650,10 @@ class HomeController extends _$HomeController {
         await _startInCore;
         if (wasInterrupted()) return const Ok(null);
         if (!_sessionIsUp && failure.cause != null) return result;
-        if (!_sessionIsUp && failure is! SwitchRecordNotSaved) {
+        if (!_sessionIsUp &&
+            (failure is ReplaceRefused ||
+                failure is RulesWouldBeLost ||
+                failure is SwitchFailed)) {
           // The session the core left running was lost meanwhile, which is told
           // as that loss. The choice stands for the next start.
           active.dropped();

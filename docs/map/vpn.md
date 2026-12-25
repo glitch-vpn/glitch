@@ -196,8 +196,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   not fought; what an attempt itself fails on is told as that failure, and one that has nothing to start (a stored
   proxy mode, nothing chosen) tells the loss. A start under way when the tunnel goes, or
   a pick made during the attempt, goes first: the attempt follows, on the server picked last, only where that start
-  ended with no session and no reason of its own. An attempt with no answer in 45 s stops reading Reconnecting and is
-  a start like any other. Neither a lost tunnel nor a lost service is connected again after a Disconnect: however late
+  ended with no session and no reason of its own. A start or an attempt with no
+  answer in 45 s reads Connecting, and the loss is told once it ends with nothing. Neither a lost tunnel nor a lost service is connected again after a Disconnect: however late
   the loss is heard, it is not told and Home reads Not connected (`connectionPhase`). Nor is a session that another
   copy of the app started, which is one with no record here (`ActiveConnection.sessionIsOwn`).
   The reason is `EngineRefusalKind.tunnelLost`
