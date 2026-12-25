@@ -22,6 +22,7 @@ import '../../data/vpn/vpn_service.dart';
 import '../../i18n/translations.g.dart';
 import '../ui/glitch_toast.dart';
 import '../utils/untrusted_input.dart';
+import 'update_route_text.dart';
 
 extension SubscriptionAddressWarningText on SubscriptionAddressWarning {
   String localized(Translations t) => switch (this) {
@@ -210,7 +211,10 @@ extension GeoStoringFailureText on GeoStoringFailure {
 extension GeoRefreshFailureText on GeoRefreshFailure {
   String localized(Translations t) => switch (this) {
     GeoRefreshTooLarge() => t.geo.refresh.tooLarge,
-    GeoRefreshUnreachable() => t.geo.refresh.unreachable,
+    GeoRefreshUnreachable(:final chosenRoute) => [
+      t.geo.refresh.unreachable,
+      chosenUpdateRouteLabel(t, chosenRoute),
+    ].nonNulls.join(' · '),
     GeoRefreshPipelineFailed(:final failure) => failure.localized(t),
   };
 }

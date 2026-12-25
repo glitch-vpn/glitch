@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/result.dart';
+import '../db/tables.dart' show UpdateRouteChoice;
 import 'geo_fetch_result.dart';
 import 'geo_pipeline.dart';
 
@@ -21,7 +22,9 @@ final class GeoRefreshTooLarge extends GeoRefreshFailure {
 
 /// The fetch never produced a usable body — a transient transport failure.
 final class GeoRefreshUnreachable extends GeoRefreshFailure {
-  const GeoRefreshUnreachable();
+  const GeoRefreshUnreachable({this.chosenRoute});
+
+  final UpdateRouteChoice? chosenRoute;
 }
 
 /// The bytes arrived but could not be turned into a usable source: the store
@@ -46,7 +49,9 @@ Result<void, GeoRefreshFailure> geoRefreshOutcome(
   Ok(:final value) => switch (value) {
     GeoFetched() || GeoNotModified() => const Ok(null),
     GeoRefusedTooLarge() => const Err(GeoRefreshTooLarge()),
-    GeoTransportFailed() => const Err(GeoRefreshUnreachable()),
+    GeoTransportFailed(:final chosenRoute) => Err(
+      GeoRefreshUnreachable(chosenRoute: chosenRoute),
+    ),
     GeoUnparseable(:final sourceId) => Err(
       GeoRefreshPipelineFailed(GeoDatUnparseable(sourceId)),
     ),

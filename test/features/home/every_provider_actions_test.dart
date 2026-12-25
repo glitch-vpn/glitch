@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/data/db/tables.dart' show UpdateRouteChoice;
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -33,6 +34,7 @@ void main() {
       WidgetTester tester, {
       Set<int> Function(int remoteId)? refreshing,
       bool pingingEvery = false,
+      UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
     }) async {
       final store = await storeWithGroups(
         names: ['Alpha'],
@@ -43,6 +45,7 @@ void main() {
         tester,
         db: store.db,
         groups: store.groups,
+        preferences: preferences(updateRoute: updateRoute),
         extra: [
           homeControllerProvider.overrideWith(
             () => CountingRefresh(
@@ -82,6 +85,49 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('a failure names the route the person chose where nothing '
+        'answered over it, and not where the provider refused', (tester) async {
+      await pumpTable(tester, updateRoute: UpdateRouteChoice.proxy);
+      final failed = _labels.serverSelection.updateAllFailed(n: 1);
+      final updates = _labels.settings.updates;
+      final update = findIconButton(_labels.accessibility.update);
+
+      CountingRefresh.fetchFails = true;
+      await tester.tap(update);
+      await pumpFrames(tester);
+      expect(find.text(failed), findsOneWidget);
+
+      CountingRefresh.refusals = const RefreshRefusals(
+        chosenRoute: UpdateRouteChoice.proxy,
+      );
+      await tester.tap(update);
+      await pumpFrames(tester);
+      expect(
+        find.text('$failed\n${updates.title} · ${updates.proxy}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'Update all names the failed proxy even after a change to Direct',
+      (tester) async {
+        await pumpTable(tester);
+        CountingRefresh.failedToUpdate = 2;
+        CountingRefresh.refusals = const RefreshRefusals(
+          chosenRoute: UpdateRouteChoice.proxy,
+        );
+        await tester.tap(findIconButton(_labels.serverSelection.updateAll));
+        await pumpFrames(tester);
+        final updates = _labels.settings.updates;
+        expect(
+          find.text(
+            '${_labels.serverSelection.updateAllFailed(n: 2)}\n${updates.title} · ${updates.proxy}',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('the group button turns while its refresh runs', (
       tester,

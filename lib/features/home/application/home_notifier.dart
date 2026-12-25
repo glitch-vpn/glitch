@@ -175,6 +175,7 @@ class RefreshRefusals {
     this.refused = const [],
     this.routingRefused,
     this.fetchFailed = false,
+    this.chosenRoute,
   });
 
   static const empty = RefreshRefusals();
@@ -183,12 +184,17 @@ class RefreshRefusals {
   final RoutingLinkRefusal? routingRefused;
   final bool fetchFailed;
 
+  /// The route the person chose, where the fetch failed over it with no answer
+  /// from the address.
+  final UpdateRouteChoice? chosenRoute;
+
   bool get isEmpty => refused.isEmpty && routingRefused == null;
   bool get isNotEmpty => !isEmpty;
 }
 
 /// What an update of every subscription came to: how many could not be fetched,
-/// and what the others' answers refused.
+/// and what the others' answers refused. It holds a route only where every
+/// failure shares it.
 typedef EveryRefresh = ({int failed, RefreshRefusals refusals});
 
 /// What a server picked from the list of [group] records as its origin: the
@@ -1168,6 +1174,10 @@ class HomeController extends _$HomeController {
             refused: value.refused,
             routingRefused: value.routingRefused,
             fetchFailed: value.failure != null,
+            chosenRoute:
+                value.noServers?.reason == NoServersReason.unreachable
+                    ? value.failure?.chosenRoute
+                    : null,
           ),
         ),
         Err(:final failure) => Err(failure),
@@ -1203,9 +1213,15 @@ class HomeController extends _$HomeController {
     final results = await Future.wait([
       for (final providerId in providerIds) _refreshSubscription(providerId),
     ]);
+    final failures = <UpdateRouteChoice?>[];
     for (final result in results) {
-      if (result case Err(failure: KillSwitchHolding())) {
-        return const Err(KillSwitchHolding());
+      switch (result) {
+        case Err(failure: KillSwitchHolding()):
+          return const Err(KillSwitchHolding());
+        case Err():
+          failures.add(null);
+        case Ok(:final value):
+          if (value.fetchFailed) failures.add(value.chosenRoute);
       }
     }
     final answers = [
@@ -1213,13 +1229,12 @@ class HomeController extends _$HomeController {
         if (result case Ok(:final value)) value,
     ];
     return Ok((
-      failed:
-          results.length -
-          answers.where((answer) => !answer.fetchFailed).length,
+      failed: failures.length,
       refusals: RefreshRefusals(
         refused: [for (final answer in answers) ...answer.refused],
         routingRefused:
             answers.map((answer) => answer.routingRefused).nonNulls.firstOrNull,
+        chosenRoute: failures.toSet().singleOrNull,
       ),
     ));
   }

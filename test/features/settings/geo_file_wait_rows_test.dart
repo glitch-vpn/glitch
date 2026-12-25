@@ -60,7 +60,11 @@ void main() {
   });
 
   /// Standard Routing over a running session that took what the store holds.
-  Future<void> pumpBody(WidgetTester tester, {int providerId = 1}) async {
+  Future<void> pumpBody(
+    WidgetTester tester, {
+    int providerId = 1,
+    UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
+  }) async {
     await typeGeoAddresses(files.rules);
     final watching = files.fetcher.watchRules();
     addTearDown(watching.cancel);
@@ -101,7 +105,9 @@ void main() {
         ...files.overrides,
         ...asks.overrides,
         vpnServiceProvider.overrideWithValue(vpn),
-        preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(preferences(updateRoute: updateRoute)),
+        ),
         offerableKindsProvider.overrideWithValue(const [RuleKind.app]),
       ],
       settle: false,
@@ -163,6 +169,20 @@ void main() {
       expect(asks.count, 1);
     },
   );
+
+  testWidgets('a file that did not come over the route the person chose names '
+      'it', (tester) async {
+    await pumpBody(tester, updateRoute: UpdateRouteChoice.proxy);
+    await pressAds(tester);
+
+    files.fail(typedGeositeUrl, chosenRoute: UpdateRouteChoice.server);
+    await pumpFrames(tester);
+
+    expect(
+      find.text('${t.geo.refresh.unreachable} · ${t.settings.updates.server}'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('two rules that wait for one file say the same, and one Refresh '
       'fetches it for both', (tester) async {

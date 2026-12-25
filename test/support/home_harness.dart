@@ -194,7 +194,11 @@ class CountingRefresh extends HomeController {
   }) async {
     refreshed.add(providerId);
     return Ok(
-      RefreshRefusals(refused: refusals.refused, fetchFailed: fetchFails),
+      RefreshRefusals(
+        refused: refusals.refused,
+        fetchFailed: fetchFails,
+        chosenRoute: refusals.chosenRoute,
+      ),
     );
   }
 

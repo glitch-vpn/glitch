@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/home_style.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../core/l10n/balancer_text.dart';
+import '../../../core/l10n/update_route_text.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';

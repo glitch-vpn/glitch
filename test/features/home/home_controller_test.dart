@@ -23,10 +23,16 @@ import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/net/background_download_gate.dart';
+import 'package:glitch/data/net/subscription_client.dart' show FetchResponse;
 import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/net/response_policy.dart'
-    show FetchFailureKind, firstFetchDefaultWait, firstFetchRetries;
+    show
+        FetchFailureKind,
+        TransportFailed,
+        TransportFailure,
+        firstFetchDefaultWait,
+        firstFetchRetries;
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/carried_servers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -6331,6 +6337,37 @@ void main() {
   });
 
   group('refreshing and pinging every provider', () {
+    for (final mixed in [true, false]) {
+      test(
+        'Update all names a proxy only for shared route failures (mixed $mixed)',
+        () async {
+          final proxyFailure = FetchResponse.failed(
+            const TransportFailed(
+              TransportFailure.timeout,
+              chosenRoute: UpdateRouteChoice.proxy,
+            ),
+          );
+          final other = overTransport(
+            FakeSubscriptionTransport([
+              proxyFailure,
+              if (mixed) fetchResponse(403),
+            ]),
+          );
+          final subscriptions = other.read(subscriptionRepositoryProvider);
+          await subscriptions.createSubscription('https://one.example.com/sub');
+          await subscriptions.createSubscription('https://two.example.com/sub');
+          final (:failed, :refusals) = valueOf(
+            await other
+                .read(homeControllerProvider.notifier)
+                .refreshEverySubscription(),
+          );
+          await other.read(geoGroupFetcherProvider).idle;
+          expect(failed, 2);
+          expect(refusals.chosenRoute, mixed ? null : UpdateRouteChoice.proxy);
+        },
+      );
+    }
+
     test('refreshes every subscription together and counts the failures, '
         'leaving the own configs out', () async {
       final transport = FailingSubscriptionTransport([

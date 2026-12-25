@@ -657,7 +657,10 @@ break device counting when a provider moves domains.
   is never reported as having stayed on the user's network (`everyHopOnUsersNetwork`, from
   `routeAnswersFromUsersNetwork`: only a direct download), so the addresses it names are judged as
   strictly as a remote host's. The relay's address and the proxy's keep their login, so neither is in
-  `toString` and neither is logged.
+  `toString` and neither is logged. A route failure carries only the choice in force at the first attempt
+  (`chosenUpdateRouteLabel`). The update toast, the reason a subscription has no servers and the geo file's
+  card and rule rows all read that choice. Update all names it only when every failure shares it.
+  Automatic fallback, an offline device and a download let past the kill switch name no chosen route.
 - **A choice whose server is gone moves on.** A server that is deleted, that a refresh stops listing or
   whose provider is deleted clears its column through the foreign key, which would leave `server` with
   nothing to go through. The writers that do it (`ConfigRepository.refreshServers`, `clearServers`,

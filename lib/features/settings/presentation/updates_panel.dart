@@ -20,7 +20,6 @@ import '../../../data/net/update_route.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
-import '../../../data/repositories/settings_repository.dart';
 import '../../../data/server_choice.dart';
 import '../../../i18n/translations.g.dart';
 import 'server_pick_body.dart';
@@ -32,16 +31,6 @@ const _proxySchemes = 'http://, https://, socks5://';
 
 /// The address's own shape as the placeholder, for the same reason.
 const _proxyPlaceholder = 'socks5://host:port';
-
-/// The row's value: the route in force.
-String updateRouteLabel(Translations translations, AppPreferences preferences) {
-  final labels = translations.settings.updates;
-  return switch (preferences.updateRoute) {
-    UpdateRouteChoice.directly => labels.direct,
-    UpdateRouteChoice.proxy => labels.proxy,
-    UpdateRouteChoice.server => labels.server,
-  };
-}
 
 /// K15's «Download updates»: a sheet on the phone (NM17–NM19) and a drawer on
 /// the desktop (NP15, NP16). A choice applies at once; there is no footer. The
