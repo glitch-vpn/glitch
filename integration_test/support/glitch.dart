@@ -40,13 +40,13 @@ final _ping = Uri.http(pingBehindServer);
 /// What a person does in the app, in the words of the device's language. Each
 /// verb ends when what it says has happened, and fails by name when that does
 /// not come. What one scenario alone needs is a function in its own file, made
-/// of [press], [see], [set], [app] and [android].
+/// of [press], [see], [set], [app], [tester] and [android].
 class Glitch {
-  Glitch(this._tester, {this.android});
+  Glitch(this.tester, {this.android});
 
-  static const _patience = Duration(seconds: 40);
+  static const patience = Duration(seconds: 40);
 
-  final WidgetTester _tester;
+  final WidgetTester tester;
 
   /// Presses what is Android's own; null on Windows.
   final AndroidAutomator? android;
@@ -82,7 +82,7 @@ class Glitch {
     HttpOverrides.global = NoInternet();
     await glitch.main();
     await see(find.text(t.onboarding.addServers.title));
-    app = ProviderScope.containerOf(_tester.element(find.byType(GlitchApp)));
+    app = ProviderScope.containerOf(tester.element(find.byType(GlitchApp)));
     final vpn = app.read(vpnServiceProvider);
     addTearDown(vpn.disconnect);
     await vpn.setLogLevel(LogLevelChoice.debug);
@@ -154,18 +154,6 @@ class Glitch {
     return page;
   }
 
-  /// The page once it opens with nothing pressed, or null when it does not.
-  Future<String?> openInTime(Uri address) async {
-    final waited = Stopwatch()..start();
-    while (true) {
-      final page = await open(address);
-      if (page != null || waited.elapsed > _patience) return page;
-      for (var frame = 0; frame < 20; frame++) {
-        await _tester.pump(const Duration(milliseconds: 50));
-      }
-    }
-  }
-
   /// Presses what carries [label].
   Future<void> press(String label) => pressOn(
     find.byElementPredicate((element) {
@@ -189,8 +177,8 @@ class Glitch {
   Future<void> pressOn(Finder target) async {
     await see(target);
     debugPrintSynchronously('Pressing ${target.describeMatch(Plurality.one)}');
-    await _tester.tap(target.hitTestable());
-    await _tester.pump();
+    await tester.tap(target.hitTestable());
+    await tester.pump();
   }
 
   /// Waits until [target] is on the screen with nothing over it. A failure
@@ -198,22 +186,22 @@ class Glitch {
   Future<void> see(Finder target) async {
     final waited = Stopwatch()..start();
     while (target.hitTestable().evaluate().isEmpty) {
-      if (waited.elapsed > _patience) {
-        String words(Finder texts) => _tester
+      if (waited.elapsed > patience) {
+        String words(Finder texts) => tester
             .widgetList<Text>(texts)
             .map((text) => text.data)
             .nonNulls
             .join(' | ');
         final all = find.byType(Text, skipOffstage: false);
         fail(
-          '${target.describeMatch(Plurality.one)} did not come in $_patience. '
+          '${target.describeMatch(Plurality.one)} did not come in $patience. '
           'On the screen: ${words(find.byType(Text).hitTestable())}. '
           'In the whole app, also out of sight: ${words(all)}',
         );
       }
       final drawn = target.evaluate();
       if (drawn.isNotEmpty) await Scrollable.ensureVisible(drawn.first);
-      await _tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 50));
     }
   }
 
