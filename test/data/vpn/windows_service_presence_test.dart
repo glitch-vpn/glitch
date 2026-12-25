@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 
@@ -71,5 +73,29 @@ void main() {
       });
       expect(await source.blockHolds(), answer);
     }
+  });
+
+  testWidgets('a filtering engine that hangs leaves the block unknown', (
+    tester,
+  ) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      vpnServiceChannel,
+      (_) => Completer<bool>().future,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        vpnServiceChannel,
+        null,
+      ),
+    );
+    bool? holds = true;
+    unawaited(
+      PlatformWindowsServicePresence(
+        isWindows: true,
+      ).blockHolds().then((answer) => holds = answer),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+    expect(holds, isNull);
   });
 }

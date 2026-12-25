@@ -34,6 +34,9 @@ abstract interface class WindowsServicePresenceSource {
 /// where the runner is not there to answer, the service is absent.
 const vpnServiceChannel = MethodChannel('io.github.glitchvpn/vpn_service');
 
+/// Past the runner's own limits: only a filtering engine that hangs is given up.
+const _blockAnswerLimit = Duration(seconds: 3);
+
 WindowsServicePresence windowsServicePresenceFrom(String? value) =>
     switch (value) {
       'running' => WindowsServicePresence.running,
@@ -91,7 +94,9 @@ class PlatformWindowsServicePresence implements WindowsServicePresenceSource {
   Future<bool?> blockHolds() async {
     if (!_isWindows) return false;
     try {
-      return await vpnServiceChannel.invokeMethod<bool>('blockHolds');
+      return await vpnServiceChannel
+          .invokeMethod<bool>('blockHolds')
+          .timeout(_blockAnswerLimit, onTimeout: () => null);
     } on MissingPluginException {
       return false;
     }
