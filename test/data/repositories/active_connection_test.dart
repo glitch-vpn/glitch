@@ -1995,10 +1995,10 @@ void main() {
       expect(pool.serverIds, [for (var id = 1; id <= 10; id++) id]);
     });
 
-    test('mihomo takes Auto only with more than twice as many servers', () {
+    test('Auto takes the engine that carries the most, xray on a tie', () {
       for (final (mihomoOnly, engine) in [
-        (16, VpnEngine.xray),
-        (17, VpnEngine.mihomo),
+        (8, VpnEngine.xray),
+        (9, VpnEngine.mihomo),
       ]) {
         final split = _splitProvider(xrayOnly: 8, mihomoOnly: mihomoOnly);
         final pool = _session(
@@ -2011,9 +2011,31 @@ void main() {
       }
     });
 
+    test(
+      'the engine of a list that mostly answers beats a longer dead one',
+      () {
+        for (final (answering, engine) in [
+          (3, VpnEngine.xray),
+          (4, VpnEngine.mihomo),
+        ]) {
+          final split = _splitProvider(xrayOnly: 8, mihomoOnly: 9);
+          final pool = _session(
+            SelectedBalancer.ofProvider(manualProvider.id),
+            _groups([
+              for (final (index, server) in split.servers.indexed)
+                _withPing(server, index < 8 + answering ? 50 : -1),
+            ]),
+            available: {VpnEngine.xray, VpnEngine.mihomo},
+            verdicts: split.verdicts,
+          );
+          expect(_enginesFor(pool, split.verdicts), {engine});
+        }
+      },
+    );
+
     test('the engines are counted over the whole list, before the 50', () {
       // The best 50 hold 40 for xray and 10 for mihomo.
-      final split = _splitProvider(xrayOnly: 40, mihomoOnly: 81);
+      final split = _splitProvider(xrayOnly: 40, mihomoOnly: 50);
       final pool = _session(
         SelectedBalancer.ofProvider(manualProvider.id),
         _groups([

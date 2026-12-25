@@ -334,10 +334,11 @@ Future<Map<String, Set<String>>> linkCheckBatchesFor(
 /// The servers of a balancing pool one engine carries, at most [autoPoolSize].
 ///
 /// When an engine carries each of the best [autoPoolSize], they are the pool.
-/// Otherwise it is the engine that carries more of the servers whose ping is
-/// not known to have failed, counted before the cap: xray unless mihomo has
-/// more than twice as many. A pinned engine keeps what it carries, and one this
-/// build does not link leaves the choice to the connect, which refuses it.
+/// Otherwise the engine that carries the most is taken, xray on a tie, counted
+/// before the cap; the other one only where it has more than twice as many
+/// servers whose ping is not known to have failed, a margin a few timeouts do
+/// not cross. A pinned engine keeps what it carries, and one this build does not
+/// link leaves the choice to the connect, which refuses it.
 ///
 /// The pool names no engine. A server no engine carries is dropped first, so
 /// one of the best that turned the other engine down is still in the pool, and
@@ -381,15 +382,15 @@ ConnectPool? narrowToEngine(
     return best;
   }
 
-  int notFailedOn(VpnEngine engine) =>
-      pool.servers
-          .where(
-            (server) => !pingFailed(server.saved) && carries(engine, server)!,
-          )
-          .length;
-  final mihomoLeads =
-      notFailedOn(VpnEngine.mihomo) > notFailedOn(VpnEngine.xray) * 2;
-  final engine = mihomoLeads ? VpnEngine.mihomo : VpnEngine.xray;
+  Iterable<PooledServer> on(VpnEngine engine) =>
+      pool.servers.where((server) => carries(engine, server)!);
+  int answering(VpnEngine engine) =>
+      on(engine).where((server) => !pingFailed(server.saved)).length;
+  final (most, other) =
+      on(VpnEngine.mihomo).length > on(VpnEngine.xray).length
+          ? (VpnEngine.mihomo, VpnEngine.xray)
+          : (VpnEngine.xray, VpnEngine.mihomo);
+  final engine = answering(other) > answering(most) * 2 ? other : most;
   return bestWhere((server) => carries(engine, server)!);
 }
 
