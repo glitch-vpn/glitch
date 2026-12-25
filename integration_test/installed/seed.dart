@@ -24,10 +24,10 @@ import '../../tool/fake_provider/vless_server.dart';
 /// the subscription of the provider beside it is added, then either the VPN is
 /// on with Connect on launch and Kill switch, or System proxy is chosen.
 ///
-/// Arguments: a [ConnectionMode]'s name, an [EngineMode]'s, and the file that
-/// says how it went.
+/// Arguments: a [ConnectionMode]'s name, an [EngineMode]'s, the file that says
+/// how it went, and `open` for a VPN without Kill switch.
 Future<void> main(List<String> arguments) async {
-  final [mode, engine, record] = arguments;
+  final [mode, engine, record, ...rest] = arguments;
   await app.main(const []);
   await withSystemStartContainer((container) async {
     var outcome = 'ready';
@@ -37,6 +37,7 @@ Future<void> main(List<String> arguments) async {
         container,
         ConnectionMode.values.byName(mode),
         EngineMode.values.byName(engine),
+        killSwitch: !rest.contains('open'),
         onKillSwitchOn: () => killSwitchOnAt = '${DateTime.now()}',
       );
     } on Object catch (error) {
@@ -58,6 +59,7 @@ Future<void> _seed(
   ProviderContainer container,
   ConnectionMode mode,
   EngineMode engine, {
+  required bool killSwitch,
   required void Function() onKillSwitchOn,
 }) async {
   final settings = container.read(settingsRepositoryProvider);
@@ -95,13 +97,15 @@ Future<void> _seed(
     return;
   }
 
-  final killSwitch = container.read(windowsKillSwitchProvider.notifier);
-  _applied(await killSwitch.turnOn());
-  onKillSwitchOn();
-  while (!container.read(windowsKillSwitchProvider).awaitingKeepDecision) {
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+  if (killSwitch) {
+    final block = container.read(windowsKillSwitchProvider.notifier);
+    _applied(await block.turnOn());
+    onKillSwitchOn();
+    while (!container.read(windowsKillSwitchProvider).awaitingKeepDecision) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    _applied(await block.keep());
   }
-  _applied(await killSwitch.keep());
   _done(await automaticConnect(container, null, connectionMode: mode));
 }
 
