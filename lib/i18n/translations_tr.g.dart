@@ -3189,20 +3189,18 @@ extension on TranslationsTr {
 			'settings.routing.wizard.appsNotBlocked' => 'Uygulamalar engellenemez',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} ekle',
 			'settings.routing.wizard.browse' => 'Gözat…',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.ruleType' => 'Kural türü',
 			'settings.routing.wizard.movesHere.bypass' => '“VPN dışında” listesinden taşınır',
 			'settings.routing.wizard.movesHere.through' => '“VPN üzerinden” listesinden taşınır',
 			'settings.routing.wizard.movesHere.block' => '“Engelle” listesinden taşınır',
 			'settings.routing.form.type' => 'Tür',
 			'settings.routing.form.value' => 'Değer',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.action' => 'Eylem',
 			'settings.routing.form.editTitle' => 'Kuralı düzenle',
 			'settings.routing.selected' => ({required Object count}) => '${count} seçili',
 			'settings.routing.filter.all' => 'Tümü',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.filter.errors' => 'Hatalar',
 			'settings.routing.filter.unsupported' => 'Desteklenmeyen',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',

@@ -3208,20 +3208,18 @@ extension on TranslationsEs {
 			'settings.routing.wizard.appsNotBlocked' => 'Las apps no se pueden bloquear',
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Añadir ${count}',
 			'settings.routing.wizard.browse' => 'Examinar…',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.ruleType' => 'Tipo de regla',
 			'settings.routing.wizard.movesHere.bypass' => 'Se moverá desde «Omite la VPN»',
 			'settings.routing.wizard.movesHere.through' => 'Se moverá desde «Por la VPN»',
 			'settings.routing.wizard.movesHere.block' => 'Se moverá desde «Bloquear»',
 			'settings.routing.form.type' => 'Tipo',
 			'settings.routing.form.value' => 'Valor',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.action' => 'Acción',
 			'settings.routing.form.editTitle' => 'Editar regla',
 			'settings.routing.selected' => ({required Object count}) => 'Seleccionados: ${count}',
 			'settings.routing.filter.all' => 'Todas',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.filter.errors' => 'Errores',
 			'settings.routing.filter.unsupported' => 'No compatibles',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',

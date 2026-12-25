@@ -257,11 +257,25 @@ void main() {
       tester,
       hold: KillSwitchHold(phase: ConnectionPhase.connected, linkLost: true),
       refuses: false,
-      answers: [const Ok(RefreshRefusals(fetchFailed: true))],
+      answers: [const Ok(RefreshRefusals(fetchFailed: true, unanswered: true))],
     );
     await tester.tap(find.byTooltip(_t.accessibility.update).first);
     await pumpFrames(tester);
     expect(said(tester), held);
+  }, variant: windows);
+
+  testWidgets('a provider that refused over a lost link is not asked again '
+      'past the kill switch', (tester) async {
+    await pump(
+      tester,
+      hold: KillSwitchHold(phase: ConnectionPhase.connected, linkLost: true),
+      refuses: false,
+      answers: [const Ok(RefreshRefusals(fetchFailed: true))],
+    );
+    await tester.tap(find.byTooltip(_t.accessibility.update).first);
+    await pumpFrames(tester);
+    expect(said(tester), _t.serverSelection.updateAllFailed(n: 1));
+    expect(inToast(_letThrough.allow), findsNothing);
   }, variant: windows);
 
   Future<void> updateAll(WidgetTester tester, _Controller controller) async {
@@ -286,7 +300,7 @@ void main() {
       tester,
       hold: KillSwitchHold(phase: ConnectionPhase.connected, linkLost: true),
       refuses: false,
-      answers: [const Ok(RefreshRefusals(fetchFailed: true))],
+      answers: [const Ok(RefreshRefusals(fetchFailed: true, unanswered: true))],
     );
     await updateAll(tester, controller);
     expect(controller.asked, [(1, null)]);
@@ -300,7 +314,7 @@ void main() {
       tester,
       hold: KillSwitchHold(phase: ConnectionPhase.connected, linkLost: true),
       refuses: false,
-      answers: [const Ok(RefreshRefusals(fetchFailed: true))],
+      answers: [const Ok(RefreshRefusals(fetchFailed: true, unanswered: true))],
     );
     controller.answering = Completer();
     await tester.tap(find.byTooltip(_t.accessibility.update).first);

@@ -5095,20 +5095,18 @@ extension on Translations {
 			'settings.routing.wizard.appsNotBlocked' => 'Apps can\'t be blocked',
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Add ${count}',
 			'settings.routing.wizard.browse' => 'Browse…',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.ruleType' => 'Rule type',
 			'settings.routing.wizard.movesHere.bypass' => 'Moves from Bypass VPN',
 			'settings.routing.wizard.movesHere.through' => 'Moves from Through VPN',
 			'settings.routing.wizard.movesHere.block' => 'Moves from Block',
 			'settings.routing.form.type' => 'Type',
 			'settings.routing.form.value' => 'Value',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.action' => 'Action',
 			'settings.routing.form.editTitle' => 'Edit rule',
 			'settings.routing.selected' => ({required Object count}) => '${count} selected',
 			'settings.routing.filter.all' => 'All',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.filter.errors' => 'Errors',
 			'settings.routing.filter.unsupported' => 'Unsupported',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',

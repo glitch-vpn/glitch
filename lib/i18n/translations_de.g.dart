@@ -3208,20 +3208,18 @@ extension on TranslationsDe {
 			'settings.routing.wizard.appsNotBlocked' => 'Apps können nicht blockiert werden',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} hinzufügen',
 			'settings.routing.wizard.browse' => 'Durchsuchen…',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.ruleType' => 'Regeltyp',
 			'settings.routing.wizard.movesHere.bypass' => 'Wird aus „Am VPN vorbei“ verschoben',
 			'settings.routing.wizard.movesHere.through' => 'Wird aus „Über das VPN“ verschoben',
 			'settings.routing.wizard.movesHere.block' => 'Wird aus „Blockieren“ verschoben',
 			'settings.routing.form.type' => 'Typ',
 			'settings.routing.form.value' => 'Wert',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.action' => 'Aktion',
 			'settings.routing.form.editTitle' => 'Regel bearbeiten',
 			'settings.routing.selected' => ({required Object count}) => '${count} ausgewählt',
 			'settings.routing.filter.all' => 'Alle',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.filter.errors' => 'Fehler',
 			'settings.routing.filter.unsupported' => 'Nicht unterstützt',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',

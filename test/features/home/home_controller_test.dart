@@ -6336,6 +6336,34 @@ void main() {
     });
   });
 
+  for (final (scene, answer, unanswered) in [
+    ('a refusal', fetchResponse(403), false),
+    ('an error of the provider', fetchResponse(503), false),
+    (
+      'a timeout',
+      FetchResponse.failed(const TransportFailed(TransportFailure.timeout)),
+      true,
+    ),
+  ]) {
+    test('an update that met $scene is unanswered: $unanswered', () async {
+      final other = overTransport(FakeSubscriptionTransport([answer]));
+      final id =
+          valueOf(
+            await other
+                .read(subscriptionRepositoryProvider)
+                .createSubscription('https://one.example.com/sub'),
+          ).providerId;
+      final update = valueOf(
+        await other
+            .read(homeControllerProvider.notifier)
+            .refreshSubscription(id),
+      );
+      await other.read(geoGroupFetcherProvider).idle;
+      expect(update.fetchFailed, isTrue);
+      expect(update.unanswered, unanswered);
+    });
+  }
+
   group('refreshing and pinging every provider', () {
     for (final mixed in [true, false]) {
       test(
