@@ -57,8 +57,8 @@ class VpnDisclosureScreen extends StatelessWidget {
               : t.navigation.settings,
       continueLabel: t.common.kContinue,
       notNowLabel: t.common.notNow,
-      onContinue: () => Navigator.of(context).pop(true),
-      onNotNow: () => Navigator.of(context).pop(false),
+      onContinue: () => answerPermissionScreen(context, true),
+      onNotNow: () => answerPermissionScreen(context, false),
       body: PermissionFacts(
         facts: [
           PermissionFact(

@@ -221,8 +221,8 @@ class NotificationRationaleScreen extends StatelessWidget {
       systemNote: labels.next,
       continueLabel: t.common.kContinue,
       notNowLabel: again ? labels.dontAskAgain : t.common.notNow,
-      onContinue: () => Navigator.of(context).pop(true),
-      onNotNow: () => Navigator.of(context).pop(false),
+      onContinue: () => answerPermissionScreen(context, true),
+      onNotNow: () => answerPermissionScreen(context, false),
       body: const StatusNotificationSample(),
     );
   }
