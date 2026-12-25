@@ -8,6 +8,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../support/another_program.dart';
 import 'installed_glitch.dart';
 
 void main() {
@@ -40,7 +41,7 @@ void main() {
   ) async {
     await glitch.putTileInShade();
     await glitch.showTile();
-    await glitch.holdRestartsBack();
+    await holdRestartsBack();
     await glitch.connect();
     await glitch.crash();
     final page = await glitch.siteOpens();
@@ -80,4 +81,12 @@ void main() {
     await glitch.see(t.connectionInfo.state.connected);
     await glitch.see(glitch.server.name);
   });
+}
+
+/// Android 13 and older start the app for its tile, and stop the VPN's service
+/// then, where the tile comes before the restart: here it always does.
+Future<void> holdRestartsBack() async {
+  const setting = 'global activity_manager_constants';
+  addTearDown(() => runInAndroid('settings delete $setting'));
+  await runInAndroid('settings put $setting service_restart_duration=11000');
 }

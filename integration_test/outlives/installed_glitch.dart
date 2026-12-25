@@ -241,14 +241,6 @@ done''');
     await _waitFor('dumpsys activity services $_app', 'QuickTileService');
   }
 
-  /// Android 13 and older start the app for its tile, and stop the VPN's service
-  /// then, where the tile comes before the restart: here it always does.
-  Future<void> holdRestartsBack() async {
-    const setting = 'global activity_manager_constants';
-    addTearDown(() => runInAndroid('settings delete $setting'));
-    await runInAndroid('settings put $setting service_restart_duration=11000');
-  }
-
   Future<String> idleStops() =>
       _logged('Stopping service due to app idle.*GlitchVpnService');
 
