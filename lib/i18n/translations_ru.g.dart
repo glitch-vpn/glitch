@@ -3271,20 +3271,18 @@ extension on TranslationsRu {
 			'settings.routing.wizard.appsNotBlocked' => 'Приложения нельзя блокировать',
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Добавить ${count}',
 			'settings.routing.wizard.browse' => 'Обзор…',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.ruleType' => 'Тип правила',
 			'settings.routing.wizard.movesHere.bypass' => 'Перенесётся из «В обход VPN»',
 			'settings.routing.wizard.movesHere.through' => 'Перенесётся из «Через VPN»',
 			'settings.routing.wizard.movesHere.block' => 'Перенесётся из «Блокировка»',
 			'settings.routing.form.type' => 'Тип',
 			'settings.routing.form.value' => 'Значение',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.action' => 'Действие',
 			'settings.routing.form.editTitle' => 'Изменить правило',
 			'settings.routing.selected' => ({required Object count}) => 'Выбрано: ${count}',
 			'settings.routing.filter.all' => 'Все',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.filter.errors' => 'Ошибки',
 			'settings.routing.filter.unsupported' => 'Не поддерживаются',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',

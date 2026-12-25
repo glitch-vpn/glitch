@@ -3188,20 +3188,18 @@ extension on TranslationsZh {
 			'settings.routing.wizard.appsNotBlocked' => '无法拦截应用',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '添加 ${count} 项',
 			'settings.routing.wizard.browse' => '浏览…',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.wizard.ruleType' => '规则类型',
 			'settings.routing.wizard.movesHere.bypass' => '将从“绕过 VPN”移入',
 			'settings.routing.wizard.movesHere.through' => '将从“通过 VPN”移入',
 			'settings.routing.wizard.movesHere.block' => '将从“拦截”移入',
 			'settings.routing.form.type' => '类型',
 			'settings.routing.form.value' => '值',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.form.action' => '操作',
 			'settings.routing.form.editTitle' => '编辑规则',
 			'settings.routing.selected' => ({required Object count}) => '已选 ${count} 项',
 			'settings.routing.filter.all' => '全部',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.filter.errors' => '错误',
 			'settings.routing.filter.unsupported' => '不支持',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',

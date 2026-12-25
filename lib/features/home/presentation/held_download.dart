@@ -114,8 +114,8 @@ HeldDownload? heldDownload(
   );
 }
 
-/// [heldDownload] of an update of [providerId] that failed just now, [refused]
-/// by the kill switch or let past it with [last].
+/// [heldDownload] of an update of [providerId] that got no answer just now:
+/// [refused] by the kill switch, let past it with [last], or unanswered.
 Future<HeldDownload?> readHeldUpdate(
   ProviderContainer container,
   Translations t,

@@ -250,13 +250,22 @@ Future<bool> _updateSubscription(
     final result = await container
         .read(homeControllerProvider.notifier)
         .refreshSubscription(providerId, letThrough: leave);
-    final (:refused, :failed) = switch (result) {
-      Err(failure: KillSwitchHolding()) => (refused: true, failed: false),
-      Err() => (refused: false, failed: false),
-      Ok(:final value) => (refused: false, failed: value.fetchFailed),
+    final (:refused, :failed, :unanswered) = switch (result) {
+      Err(failure: KillSwitchHolding()) => (
+        refused: true,
+        failed: false,
+        unanswered: false,
+      ),
+      Err() => (refused: false, failed: false, unanswered: false),
+      Ok(:final value) => (
+        refused: false,
+        failed: value.fetchFailed,
+        unanswered: value.unanswered,
+      ),
     };
+    // A provider that refused has answered: leave to ask it changes nothing.
     final held =
-        refused || failed
+        refused || unanswered || leave?.end != null
             ? await readHeldUpdate(
               container,
               translations,
