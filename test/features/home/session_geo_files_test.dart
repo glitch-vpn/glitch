@@ -49,6 +49,21 @@ import '../../support/until.dart';
 
 const _ads = 'category-ads-all';
 
+/// Holds [bytes] as the file of [url] with [tags], and gives its digest. A sweep
+/// takes what no row names, so both come in one turn, as a download's do.
+Future<String> _holdFile(
+  GeoBlobStore blobs,
+  AppDatabase db,
+  Uint8List bytes, {
+  required String url,
+  required GeoTagKind kind,
+  required Iterable<String> tags,
+}) => blobs.inTurn(() async {
+  final digest = await holdGeoBlob(blobs, bytes);
+  await holdGeoFile(db, url, kind, tags, sha256: digest);
+  return digest;
+});
+
 /// Brings [served] whatever the address, as a file held whole.
 class _ServingFetcher implements GeoFetcher {
   _ServingFetcher(this._blobs, this._db, this.served);
@@ -69,8 +84,14 @@ class _ServingFetcher implements GeoFetcher {
   }) async {
     fetches++;
     addresses.add(source.url);
-    final digest = await holdGeoBlob(_blobs, served);
-    await holdGeoFile(_db, source.url, kind, wanted, sha256: digest);
+    final digest = await _holdFile(
+      _blobs,
+      _db,
+      served,
+      url: source.url,
+      kind: kind,
+      tags: wanted,
+    );
     return GeoFetched(source.id, sha256: digest, bytes: served.length);
   }
 }
@@ -404,8 +425,14 @@ void main() {
       /// gives the name of the list.
       Future<String> hold(int entries, {String url = typedGeoipUrl}) async {
         final bytes = datOf([record('de', entries: entries)]);
-        final digest = await holdGeoBlob(blobs, bytes);
-        await holdGeoFile(db, url, GeoTagKind.ip, ['de'], sha256: digest);
+        final digest = await _holdFile(
+          blobs,
+          db,
+          bytes,
+          url: url,
+          kind: GeoTagKind.ip,
+          tags: ['de'],
+        );
         return 'geoip:${geoNamespaceOf(digest)}de';
       }
 
@@ -596,11 +623,14 @@ void main() {
             record('de', entries: entries),
             record('fr', entries: entries),
           ]);
-          final digest = await holdGeoBlob(blobs, bytes);
-          await holdGeoFile(db, typedGeoipUrl, GeoTagKind.ip, [
-            'de',
-            'fr',
-          ], sha256: digest);
+          final digest = await _holdFile(
+            blobs,
+            db,
+            bytes,
+            url: typedGeoipUrl,
+            kind: GeoTagKind.ip,
+            tags: ['de', 'fr'],
+          );
           final names = {
             for (final list in broken) 'geoip:${geoNamespaceOf(digest)}$list',
           };
@@ -819,6 +849,11 @@ void main() {
             await hold(5, url: first);
             await deliver(first);
             await expectOk(home.connect());
+            // The start sweeps away files no rule reads, and a test holds one
+            // before the rule that reads it. This sweep waits for the start's.
+            await container
+                .read(geoPipelineProvider)
+                .pruneUnreferencedSources();
           });
 
           test('does not cost its rule where the list at its new address is '
