@@ -267,8 +267,8 @@ On Linux: `flutter pub get`, `build_runner` and `slang`, then
 `git diff --exit-code` (a generated file left stale fails it), `flutter analyze`,
 `dart run tool/areas.dart --check`, and `flutter test` over every `test/` directory except
 `test/golden` and `test/engines`. The second Linux job, `Engines`, fetches the pinned core and an Xray by their
-checksums and runs `test/engines`, where a skipped test fails it. On Windows: `flutter test test/golden`,
-since the images are drawn there, the two tests of the database's key (`test/data/db`), whose DPAPI cases Linux skips, and
+checksums, builds the AmneziaWG server of `tool/awg_server` and runs `test/engines`, where a skipped test fails it.
+On Windows: `flutter test test/golden`, since the images are drawn there, the two tests of the database's key (`test/data/db`), whose DPAPI cases Linux skips, and
 `windows/tests/run.ps1`, the runner's own tests in C++, which change no setting of the machine. A new
 top-level directory under `test/` that holds tests goes into one of the lists in the workflow.
 The Kotlin tests (`:app:testGithubDebugUnitTest`) run in the Android job of the scenarios, which has built the app

@@ -2,11 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/l10n/failure_text.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/app_folders.dart';
 import 'package:glitch/data/data_providers.dart';
@@ -20,7 +22,9 @@ import 'package:glitch/data/vpn/session_geo_lists.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/link_lost.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core_ffi.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
@@ -40,6 +44,7 @@ void onEachEngine(
   String name,
   Future<void> Function(Glitch glitch) body, {
   List<VpnEngine> engines = VpnEngine.values,
+  String server = 'XRAY',
 }) {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final engine in engines) {
@@ -47,7 +52,10 @@ void onEachEngine(
       '$name, on ${engine.name}',
       () async => body(await Glitch.start(engine)),
       timeout: const Timeout(Duration(seconds: 30)),
-      skip: xrayProgram == null ? 'XRAY names no server program' : null,
+      skip:
+          Platform.environment[server] == null
+              ? '$server names no server program'
+              : null,
     );
   }
 }
@@ -138,6 +146,23 @@ class Glitch {
     _provider = added.providerId;
     return added.serverCount;
   }
+
+  /// Pastes [config] into Add configuration, with every ping sent to [ping].
+  Future<AddConfigOutcome> paste(String config, {required String ping}) async {
+    valueOf(await _settings.setProbeAddress('http://$ping'));
+    return _home.addConfigs(config);
+  }
+
+  /// The ping each server shows, null where it did not answer.
+  Future<List<int?>> pings() async {
+    await pingsCome();
+    final saved = await _db.select(_db.servers).get();
+    return [for (final row in saved) row.lastPingMs];
+  }
+
+  /// What Home says of a press on Connect that starts nothing.
+  Future<String> refusal() async =>
+      failureOf(await _home.connect()).localized(AppLocale.en.buildSync());
 
   Future<void> choose(XrayServer server) async =>
       valueOf(await _home.selectServer(await _idOf(server)));
@@ -277,8 +302,8 @@ class Glitch {
 
   /// The page another program on this machine gets, null where the engine took
   /// the connection and closed it (52). Any other failure is no rule's answer.
-  Future<String?> open(String site, {String? login}) async {
-    final read = await _read(site, login: login);
+  Future<String?> open(String site, {String? login, int? port}) async {
+    final read = await _read(site, login: login, port: port);
     if (read.exitCode == 52) return null;
     expect(read.exitCode, 0, reason: '$site: ${read.stderr}');
     return '${read.stdout}';
@@ -288,13 +313,22 @@ class Glitch {
   Future<bool> refuses(String site, {String? login}) async =>
       (await _read(site, login: login)).exitCode == 97;
 
-  Future<ProcessResult> _read(String site, {String? login}) =>
+  Future<ProcessResult> _read(String site, {String? login, int? port}) =>
       Process.run('curl', [
         ...['-q', '-sS', '--max-time', '5', '--noproxy', ''],
-        ...['--proxy', 'socks5h://127.0.0.1:$port'],
+        ...['--proxy', 'socks5h://127.0.0.1:${this.port}'],
         if (login != null) ...['--proxy-user', login],
-        'http://$site:${_internet.port}',
+        'http://$site:${port ?? _internet.port}',
       ]);
+
+  /// Ends once Home says «Reconnecting» in place of «Connected».
+  Future<void> linkIsLost() async {
+    final lost = Completer<void>();
+    _container.listen(linkLostProvider, fireImmediately: true, (_, isLost) {
+      if (isLost && !lost.isCompleted) lost.complete();
+    });
+    await lost.future;
+  }
 
   Future<void> disconnect() => _home.disconnect();
 
