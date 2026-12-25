@@ -70,6 +70,7 @@ class _MutablePresence implements WindowsServicePresenceSource {
 
   WindowsServicePresence value;
   bool? holds = false;
+  Future<bool?>? answer;
   var reads = 0;
 
   @override
@@ -82,7 +83,7 @@ class _MutablePresence implements WindowsServicePresenceSource {
   Future<bool> ensureRunning() async => false;
 
   @override
-  Future<bool?> blockHolds() async => holds;
+  Future<bool?> blockHolds() async => answer ?? Future.value(holds);
 }
 
 /// Each read stays open until the test completes it, in the order they started.
@@ -305,7 +306,7 @@ void main() {
         );
         box.read(windowsKillSwitchProvider);
         await pumpEventQueue();
-        expect(stateOf(box).known, isTrue);
+        expect(stateOf(box).known, isFalse);
         expect(stateOf(box).shown, isFalse);
 
         presence.complete(WindowsServicePresence.running);
@@ -533,6 +534,29 @@ void main() {
       });
     }
 
+    test('a start that ends before Windows answers waits for it', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final answer = Completer<bool?>();
+      final box = container(
+        presence: _MutablePresence(WindowsServicePresence.stopped)
+          ..answer = answer.future,
+        initialization: Future.value(const Err(CoreUnavailable())),
+        phase: ConnectionPhase.disconnected,
+      );
+      final states = <WindowsKillSwitchState>[];
+      box.listen(windowsKillSwitchProvider, (_, next) => states.add(next));
+      await pumpEventQueue();
+      expect(states.where((state) => state.known), isEmpty);
+      expect(box.read(windowsAutomaticTrafficAllowedProvider), isFalse);
+
+      answer.complete(true);
+      await pumpEventQueue();
+      expect(states.firstWhere((state) => state.known).on, isTrue);
+      expect(stateOf(box).on, isTrue);
+      expect(box.read(windowsAutomaticTrafficAllowedProvider), isFalse);
+    });
+
     test('a block nothing shows is what the service last reported', () async {
       for (final reported in [true, false]) {
         final presence = _MutablePresence(WindowsServicePresence.stopped)
@@ -549,6 +573,64 @@ void main() {
         expect(stateOf(box).service, WindowsServicePresence.stopped);
         expect(stateOf(box).on, reported);
       }
+    });
+
+    for (final (scene, noticed) in [
+      ('a press found gone', true),
+      ('nobody saw stop', false),
+    ]) {
+      testWidgets('a block taken off with a service $scene is off here soon', (
+        tester,
+      ) async {
+        final presence = _MutablePresence(WindowsServicePresence.running)
+          ..holds = true;
+        final box = container(presence: presence);
+        box.read(windowsKillSwitchProvider);
+        VpnTrafficBlockChannel.instance.emit(_event(on: true));
+        await tester.pump();
+
+        presence.value = WindowsServicePresence.stopped;
+        if (noticed) {
+          code = TrafficBlockResult.noService.code;
+          await box.read(windowsKillSwitchProvider.notifier).turnOff();
+        }
+        expect(stateOf(box).on, isTrue);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump();
+        expect(stateOf(box).on, isTrue);
+
+        presence.holds = false;
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump();
+        expect(stateOf(box).on, isFalse);
+      });
+    }
+
+    testWidgets('a service that runs again without a report is not taken at '
+        'its earlier word', (tester) async {
+      final presence = _MutablePresence(WindowsServicePresence.stopped)
+        ..holds = true;
+      final box = container(presence: presence);
+      box.read(windowsKillSwitchProvider);
+      await tester.pump();
+
+      presence.value = WindowsServicePresence.running;
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(stateOf(box).service, WindowsServicePresence.running);
+      expect(stateOf(box).on, isTrue);
+
+      presence.holds = false;
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(stateOf(box).on, isFalse);
+
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(stateOf(box).on, isTrue);
+      box.dispose();
     });
 
     testWidgets('a block the Start menu takes off is off here soon', (
@@ -960,7 +1042,7 @@ void main() {
     );
 
     testWidgets(
-      'the row stays as it was while the window is behind, and updates when it comes back',
+      'the row of a switch that is off stays as it was while the window is behind, and updates when it comes back',
       (tester) async {
         await onWindows(tester, () async {
           final presence = _MutablePresence(WindowsServicePresence.running);
@@ -970,7 +1052,7 @@ void main() {
             source: presence,
           );
           await pumpFrames(tester);
-          VpnTrafficBlockChannel.instance.emit(_event(on: true));
+          VpnTrafficBlockChannel.instance.emit(_event(on: false));
           await pumpFrames(tester);
 
           final window = ProviderScope.containerOf(

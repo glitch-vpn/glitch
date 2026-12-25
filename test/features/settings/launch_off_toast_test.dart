@@ -40,7 +40,7 @@ Stream<AppPreferences> _preferencesThen(
 
 FakeWindowsKillSwitch _switch({
   required bool on,
-  WindowsServicePresence service = WindowsServicePresence.running,
+  WindowsServicePresence? service = WindowsServicePresence.running,
 }) => FakeWindowsKillSwitch(
   WindowsKillSwitchState(service: service, on: on, reported: true),
 );
@@ -240,10 +240,10 @@ void main() {
   );
 
   testWidgets(
-    'Show leaves General when the kill switch row is absent',
+    'Show leaves General while the kill switch has no row',
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
     (tester) async {
-      killSwitch = _switch(on: true, service: WindowsServicePresence.absent);
+      killSwitch = _switch(on: true, service: null);
       final stored = <String, bool>{
         'minimizeOnClose': true,
         'launchAtSignIn': true,

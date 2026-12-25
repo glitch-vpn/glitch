@@ -1331,11 +1331,12 @@ is the only call, and event 601 is the state of the switch while the service run
 left) and whether the service is there.
 The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
 connection phase and mode. When it is on, a connected proxy is still subject to the block. Update checks, geo-file
-refreshes and diagnostics raise the connect-first warning in that state; a ping goes through. A subscription's download asks to be let
-past the block once, with the person's leave (`docs/map/app-ui.md`, and
-`docs/map/data.md`, *One download past the Windows kill switch*). Automatic traffic waits for event 601, for the service manager to report the
-service absent or stopped, or for startup to finish with the plugin holding no report, which means the switch is
-not holding. A stopped or absent service whose block still holds is a switch that is on. When the switch is on,
+refreshes and diagnostics raise the connect-first warning in that state; a ping goes through. A subscription's download
+asks to be let past the block once, with the person's leave (`docs/map/app-ui.md`, and `docs/map/data.md`, *One download
+past the Windows kill switch*). Automatic traffic waits for event 601, for the service manager to report the service
+absent or stopped and Windows to say whether its block still holds, or for startup to finish, after that read, with the
+plugin holding no report, which means the switch is not holding. A stopped or absent service whose block still holds is
+a switch that is on. When the switch is on,
 automatic traffic waits for the core to report Connected.
 A switch that falls back to stopping and starting waits for the new tunnel. The foreground refresh
 lifecycle restarts due subscription and geo work and the daily update check when traffic can pass again, and a
@@ -1358,8 +1359,10 @@ refused under the block. The sublayer's key, `outsideTunnelSublayer`, is the cor
 A refusal without the sublayer is another firewall's and is not said to be ours. With the sublayer there and no network to refuse, the answer is not known and
 the switch stays as the service last reported it, or off where it reported nothing. The one wrong answer left: our
 filters are installed but disabled by Windows, since the service does not start by itself, while another firewall
-refuses the same. A block that holds, or that nothing shows, is asked about every five seconds, and every return of
-the window reads the service again, so «Turn off Glitch kill switch» in the Start menu clears Home and the row.
+refuses the same. While the switch is on, or nothing shows whether the block holds, the service is read every
+five seconds, with the window hidden too, and on every return of the window. Windows is asked again until the
+service reports: a service that runs again without a 601 is not taken at its earlier word. So «Turn off Glitch
+kill switch» in the Start menu clears Home, the tray and the row.
 
 ### The Windows hotspot
 
