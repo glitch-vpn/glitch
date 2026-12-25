@@ -75,20 +75,19 @@ Describe 'The VPN on <_> with Kill switch on' -ForEach xray, mihomo {
     Read-Internet | Should -Be 'closed'
   }
 
-  It 'ends when Windows takes away <what>, the internet stays closed, and a start connects once it is back' -ForEach @(
-    @{ what = 'one of its routes'; take = { Remove-NetRoute 64.0.0.0/2 -InterfaceAlias GlitchVPN -Confirm:$false } }
-    @{ what = 'its adapter'; take = { Disable-NetAdapter GlitchVPN -Confirm:$false } }
-  ) {
+  # The app makes one attempt by itself, and none for a tunnel lost again within a minute.
+  It 'is back by itself within 20 seconds when Windows takes away its adapter; taken again at once it stays off, the internet closed, until a start' {
     Start-Glitch
     Wait-Until { (Open-Page) -eq $page } 20 | Should -BeTrue
     $longPage = Open-LongPage
-    & $take
+    Disable-NetAdapter GlitchVPN -Confirm:$false
     Wait-Until { $longPage.HasExited } 10 | Should -BeTrue
-    Open-Page | Should -BeNullOrEmpty
-    Read-Internet | Should -Be 'closed'
-    Enable-NetAdapter GlitchVPN
-    # An adapter that no session holds reads so.
-    Wait-Until { (Get-NetAdapter GlitchVPN).Status -eq 'Disconnected' } 10 | Should -BeTrue
+    Wait-Until { (Open-Page) -eq $page } 20 | Should -BeTrue
+    $longPage = Open-LongPage
+    Remove-NetRoute 64.0.0.0/2 -InterfaceAlias GlitchVPN -Confirm:$false
+    Wait-Until { $longPage.HasExited } 10 | Should -BeTrue
+    # As long as the attempt before took at the most.
+    Wait-Until { Open-Page } 15 | Should -BeFalse
     Read-Internet | Should -Be 'closed'
     Stop-Glitch
     Start-Glitch
