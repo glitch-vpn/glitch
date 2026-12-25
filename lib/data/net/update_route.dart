@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/result.dart';
+import '../db/tables.dart' show UpdateRouteChoice;
 
 /// The proxy schemes a download can go through. `socks5` names the target to the
 /// proxy rather than resolving it here, so the lookup is the proxy's.
@@ -160,5 +161,7 @@ final class RelayedUpdates extends UpdateRoute {
 /// server and no relay opens through it. A download then fails: handing it to
 /// the network directly would send the address the user wanted kept off it.
 final class UnusableUpdateRoute extends UpdateRoute {
-  const UnusableUpdateRoute();
+  const UnusableUpdateRoute([this.choice]);
+
+  final UpdateRouteChoice? choice;
 }

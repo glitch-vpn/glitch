@@ -77,6 +77,7 @@ class _SilentTransport implements SubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
+    bool sharesTime = false,
   }) => Completer<FetchResponse>().future;
 }
 

@@ -58,7 +58,7 @@ void main() {
 
   ProviderContainer over(
     List<FetchResponse> responses, {
-    FakeSubscriptionTransport? transport,
+    SubscriptionTransport? transport,
     WindowsKillSwitchState killSwitch = _on,
     bool proxied = false,
   }) => makeContainer(

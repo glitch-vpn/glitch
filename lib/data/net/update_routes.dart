@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/utils/untrusted_input.dart' show isLocalHost;
+import '../db/tables.dart' show UpdateRouteChoice;
 import 'update_route.dart';
 
 /// Whose download it is, which decides whose servers may carry it when it
@@ -87,34 +88,57 @@ class FixedUpdateRoute extends UpdateRoutes {
       Stream.value(route);
 }
 
-/// What one attempt came to. [routeFailed] is true when the next route is to be
-/// tried. Which failures are the route's is the transport's to say; what the
-/// server answered is never one.
-typedef RouteAttempt<T> = ({T outcome, bool routeFailed});
+/// How one attempt ended. [refused] is an HTTP error in place of what was asked
+/// for: the provider's word when the device asked it directly, while a host may
+/// turn a server or a proxy away for its address alone. [failed] did not bring
+/// the whole answer.
+enum AttemptEnd { answered, refused, failed }
+
+typedef RouteAttempt<T> = ({T outcome, AttemptEnd end});
 
 /// Whether a download may go on: the network the user allows for it can be gone,
 /// or the VPN it was to go through.
 typedef DownloadPermission = Future<bool> Function();
 
-/// Runs [attempt] on each of [routes] until one does not fail, and returns what
-/// the last one came to. [permission] is asked before each route is produced,
+/// Runs [attempt] on each of [routes] until one is answered or refused directly.
+/// Without either the result is the last failure, and a refusal only where every
+/// route tried brought one. [permission] is asked before each route is produced,
 /// which can start a server, and again once it stands, since that takes time.
-/// Once it is refused the answer is what came before, [refused] where nothing
-/// did.
+/// Once it is refused the result is of the routes tried, [refused] where none
+/// was.
 Future<T> attemptAcross<T>(
   Stream<UpdateRoute> routes,
-  Future<RouteAttempt<T>> Function(UpdateRoute route) attempt, {
+  Future<RouteAttempt<T>> Function(
+    UpdateRoute route,
+    UpdateRouteChoice? chosenRoute,
+  )
+  attempt, {
   DownloadPermission? permission,
   T Function()? refused,
 }) async {
   Future<bool> allowed() async => await permission?.call() ?? true;
 
+  UpdateRouteChoice? chosenRoute;
   RouteAttempt<T>? last;
   if (await allowed()) {
     await for (final route in routes) {
       if (!await allowed()) break;
-      last = await attempt(route);
-      if (!last.routeFailed || !await allowed()) break;
+      // The first route tells a chosen server from an automatic fallback.
+      if (last == null) {
+        chosenRoute = switch (route) {
+          DirectUpdates() => null,
+          ProxiedUpdates() => UpdateRouteChoice.proxy,
+          RelayedUpdates() => UpdateRouteChoice.server,
+          UnusableUpdateRoute(:final choice) => choice,
+        };
+      }
+      final tried = await attempt(route, chosenRoute);
+      if (tried.end == AttemptEnd.answered ||
+          tried.end == AttemptEnd.refused && route is DirectUpdates) {
+        return tried.outcome;
+      }
+      if (last == null || tried.end == AttemptEnd.failed) last = tried;
+      if (!await allowed()) break;
     }
   }
   return last == null ? refused!() : last.outcome;

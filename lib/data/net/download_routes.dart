@@ -99,7 +99,7 @@ class DownloadRoutes extends UpdateRoutes {
       case UpdateRouteChoice.proxy:
         yield switch (ProxyAddress.parse(preferences.updateProxy ?? '')) {
           Ok(:final value) => ProxiedUpdates(value),
-          Err() => const UnusableUpdateRoute(),
+          Err() => const UnusableUpdateRoute(UpdateRouteChoice.proxy),
         };
       case UpdateRouteChoice.server:
         if (isLocalHost(url.host)) {
@@ -138,7 +138,7 @@ class DownloadRoutes extends UpdateRoutes {
         links = const [];
     }
     if (links.isEmpty) {
-      yield const UnusableUpdateRoute();
+      yield const UnusableUpdateRoute(UpdateRouteChoice.server);
       return;
     }
     yield* _through(links, preferences.engineMode);

@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -18,6 +19,7 @@ import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/subscription_move.dart';
 import 'package:glitch/data/net/subscription_refresher.dart';
+import 'package:glitch/data/net/update_route.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -35,6 +37,7 @@ import 'package:glitch/data/sources/rule_content.dart';
 
 import '../../support/console.dart';
 import '../../support/ended_leave.dart';
+import '../../support/fake_fetch_passes.dart';
 import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/gated_settings.dart';
@@ -160,6 +163,104 @@ void main() {
       await refreshed;
       expect(transport.calls, hasLength(1));
     });
+  });
+
+  SubscriptionRefresher overHttp({
+    UpdateRoutes? routes,
+    Duration totalTimeout = const Duration(minutes: 5),
+  }) {
+    final client = HttpSubscriptionTransport(
+      version: 'test',
+      routes: routes,
+      totalTimeout: totalTimeout,
+    );
+    addTearDown(client.close);
+    return SubscriptionRefresher(
+      transport: client,
+      subscriptions: subscriptions,
+      configs: configs,
+      settings: settings,
+      active: active,
+      rules: rules,
+      nowUtc: () => now,
+    );
+  }
+
+  /// Relays to loopback that turn every name into this machine.
+  Future<RelayedUpdates> relayTo(int port) async {
+    final passes = FakeFetchPasses();
+    addTearDown(passes.close);
+    final pass = await passes.openPass(
+      Uri(scheme: 'http', host: 'provider.test', port: port),
+      const ProviderOwner(1),
+    );
+    return RelayedUpdates(valueOf(ProxyAddress.parse(pass.address)));
+  }
+
+  const secondLink = 'vless://uuid@two.example.com:443?sni=two.example.com#Two';
+  test('a refusal by the only road there is ends the subscription as a '
+      'direct one does', () async {
+    final host = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => host.close(force: true));
+    host.listen((request) {
+      request.response
+        ..statusCode = HttpStatus.gone
+        ..write('The plan is over')
+        ..close();
+    });
+    final id = await create('http://provider.test:${host.port}/sub');
+    await refresherWith([fetchResponse(200, body: oneServerLink)]).refresh(id);
+
+    final outcome = valueOf(
+      await overHttp(
+        routes: FixedUpdateRoute(await relayTo(host.port)),
+      ).refresh(id),
+    );
+
+    expect(outcome.failure?.status, HttpStatus.gone);
+    expect(outcome.failure?.chosenRoute, isNull);
+    expect((await subscriptions.read(id))!.state, SubscriptionState.ended);
+    expect(await serversOf(id), hasLength(1));
+  });
+
+  test('the second address has its half of the time when the first '
+      'drips', () async {
+    final host = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => host.close(force: true));
+    final base = 'http://127.0.0.1:${host.port}';
+    host.listen((request) async {
+      if (request.uri.path == '/other') {
+        request.response.write('$oneServerLink\n$secondLink');
+        return request.response.close();
+      }
+      final socket = await request.response.detachSocket(writeHeaders: false);
+      unawaited(socket.done.then((_) {}, onError: (_) {}));
+      socket.add(
+        ascii.encode('HTTP/1.1 200 OK\r\nContent-Length: 40000\r\n\r\n'),
+      );
+      final drip = Timer.periodic(
+        const Duration(milliseconds: 50),
+        (_) => socket.add([0x61]),
+      );
+      addTearDown(drip.cancel);
+    });
+    final id = await create('$base/sub');
+    await refresherWith([
+      fetchResponse(
+        200,
+        body: oneServerLink,
+        headers: {'fallback-url': '$base/other'},
+      ),
+    ]).refresh(id);
+
+    final spent = Stopwatch()..start();
+    final result = valueOf(
+      await overHttp(totalTimeout: const Duration(seconds: 2)).refresh(id),
+    );
+
+    expect(result.failure, isNull);
+    expect(await serversOf(id), hasLength(2));
+    expect(spent.elapsed, lessThan(const Duration(seconds: 2)));
   });
 
   group('the body-bearing outcomes', () {
