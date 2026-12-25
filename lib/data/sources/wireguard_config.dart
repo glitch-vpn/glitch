@@ -53,34 +53,69 @@ const _amneziaOnlyKeys = {
   'disablecookies',
 };
 
-/// INCY accepts AmneziaWG tuning in [Device]. The core reads these keys from
-/// [Interface], where the device's tuning takes precedence on duplicate keys.
-String wireguardIniFromShare(String config) {
-  if (!_deviceSection.hasMatch(config)) return config;
+/// [config] with the tuning of its `[Device]`, where AmneziaWG's documentation
+/// and INCY write it, moved to the first `[Interface]`, the one section the core
+/// reads it from. A key written in both keeps the value of `[Device]`. One with no
+/// value there sets nothing.
+String wireguardIniWithDevice(String config) {
+  final lines = config.split('\n');
+  if (!lines.any(opensDeviceSection)) return config;
+
   final tuning = <String, String>{};
-  var inDevice = false;
-  for (final raw in config.split('\n')) {
-    final line = trimLikeGo(raw);
-    if (line.startsWith('[') && line.endsWith(']')) {
-      inDevice = _deviceSection.hasMatch(line);
+  final kept = <({String line, String? section})>[];
+  String? section;
+  for (final line in lines) {
+    section = _sectionOf(line) ?? section;
+    if (section != 'device') {
+      kept.add((line: line, section: section));
       continue;
     }
-    if (!inDevice) continue;
-    final equals = line.indexOf('=');
-    if (equals < 0) continue;
-    final key = _lowerLikeGo(trimLikeGo(line.substring(0, equals)));
-    if (_amneziaOnlyKeys.contains(key)) tuning[key] = line;
+    final text = trimLikeGo(line);
+    if (_isComment(text)) kept.add((line: line, section: section));
+    if (_settingOf(text) case (:final key, :final value)?
+        when value.isNotEmpty && _isTuning(key)) {
+      tuning[key] = text;
+    }
   }
-  return tuning.isEmpty
-      ? config
-      : '$config\n[Interface]\n${tuning.values.join('\n')}\n';
+
+  final header = kept.indexWhere(
+    (entry) => _sectionOf(entry.line) == 'interface',
+  );
+  if (header < 0) return config;
+  final lineEnd = kept[header].line.endsWith('\r') ? '\r' : '';
+  return [
+    for (final (index, (:line, :section)) in kept.indexed) ...[
+      if (section != 'interface' || !tuning.containsKey(_settingOf(line)?.key))
+        line,
+      if (index == header)
+        for (final setting in tuning.values) '$setting$lineEnd',
+    ],
+  ].join('\n').trim();
 }
 
-final _deviceSection = RegExp(
-  r'^[ \t]*\[Device\][ \t\r]*$',
-  multiLine: true,
-  caseSensitive: false,
-);
+/// Whether [line] opens a `[Device]` section.
+bool opensDeviceSection(String line) => _sectionOf(line) == 'device';
+
+/// Whether [ini] sets a key of AmneziaWG's numbered families (`S5`, `H5`, `I6`,
+/// `J4`) that no version read here has. One with no value, or a padding of zero,
+/// sets nothing. Any other unknown key is passed over, since files written for
+/// other clients carry keys of their own and connect.
+bool holdsNewerTuning(String ini) => ini
+    .split('\n')
+    .map(_settingOf)
+    .nonNulls
+    .any(
+      (setting) =>
+          _numberedKey.hasMatch(setting.key) &&
+          !_amneziaOnlyKeys.contains(setting.key) &&
+          setting.value.isNotEmpty &&
+          !(setting.key.startsWith('s') && setting.value == '0'),
+    );
+
+bool _isTuning(String key) =>
+    _amneziaOnlyKeys.contains(key) || _numberedKey.hasMatch(key);
+
+final _numberedKey = RegExp(r'^[shij][0-9]+$');
 
 /// Reads only the endpoint and the AmneziaWG marker rather than the whole INI:
 /// the raw text goes to the core untouched, which does the complete parse. The
@@ -111,11 +146,8 @@ _readSections(String ini) {
   Map<String, String>? section;
 
   for (final rawLine in ini.split('\n')) {
-    final line = trimLikeGo(rawLine);
-    if (line.isEmpty || line.startsWith('#') || line.startsWith(';')) continue;
-
-    if (line.startsWith('[') && line.endsWith(']')) {
-      switch (_lowerLikeGo(line.replaceAll(_sectionEdges, ''))) {
+    if (_sectionOf(rawLine) case final name?) {
+      switch (name) {
         case 'interface':
           section = interface;
         case 'peer':
@@ -126,13 +158,32 @@ _readSections(String ini) {
       continue;
     }
 
-    final equals = line.indexOf('=');
-    if (equals < 0) continue;
-    final key = _lowerLikeGo(trimLikeGo(line.substring(0, equals)));
-    section?[key] = trimLikeGo(line.substring(equals + 1));
+    if (_settingOf(rawLine) case (:final key, :final value)?) {
+      section?[key] = value;
+    }
   }
   return (interface: interface, peers: peers);
 }
+
+/// The name of the section [rawLine] opens, null for any other line.
+String? _sectionOf(String rawLine) {
+  final line = trimLikeGo(rawLine);
+  return line.startsWith('[') && line.endsWith(']')
+      ? _lowerLikeGo(line.replaceAll(_sectionEdges, ''))
+      : null;
+}
+
+({String key, String value})? _settingOf(String rawLine) {
+  final line = trimLikeGo(rawLine);
+  final equals = line.indexOf('=');
+  if (equals < 0 || _isComment(line)) return null;
+  return (
+    key: _lowerLikeGo(trimLikeGo(line.substring(0, equals))),
+    value: trimLikeGo(line.substring(equals + 1)),
+  );
+}
+
+bool _isComment(String line) => line.startsWith('#') || line.startsWith(';');
 
 /// The core's `PrimaryPeer`: the peer with the widest IPv4 route wins, then
 /// the one with the widest IPv6 route, a default route of either family coming
