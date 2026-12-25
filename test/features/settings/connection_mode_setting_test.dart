@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch/app/app_container.dart' show reconnectHomeProxy;
+import 'package:glitch/app/app_container.dart' show reconnectHome;
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/shell/shell_controller.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
@@ -68,8 +68,6 @@ const _passwordKey = Key('proxy-password-field');
 class _SettingsWithHeldRead extends SettingsRepository {
   _SettingsWithHeldRead(super.database);
 
-  Completer<void>? nextRead;
-
   /// Holds a read that already has its answer, so what is stored meanwhile is
   /// not in it.
   Completer<void>? nextAnswer;
@@ -82,9 +80,6 @@ class _SettingsWithHeldRead extends SettingsRepository {
 
   @override
   Future<AppPreferences> read() async {
-    final waiting = nextRead;
-    nextRead = null;
-    await waiting?.future;
     final answer = await super.read();
     final held = nextAnswer;
     nextAnswer = null;
@@ -147,7 +142,7 @@ void main() {
     proxyPortProbeProvider.overrideWith(
       (ref) => portProbe ?? (int port) async => portTaken,
     ),
-    proxyPanelReconnectProvider.overrideWith(reconnectHomeProxy),
+    routingReconnectProvider.overrideWith(reconnectHome),
   ];
 
   Future<void> pumpSettings(
@@ -250,6 +245,12 @@ void main() {
 
   Future<void> closePanel(WidgetTester tester) async {
     Navigator.of(tester.element(find.byKey(_portKey))).pop();
+    await letWritesFinish(tester);
+  }
+
+  /// The app takes up what was stored by itself.
+  Future<void> letItTakeHold(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 2));
     await letWritesFinish(tester);
   }
 
@@ -791,6 +792,7 @@ void main() {
       settings: SettingsRepository(db),
     );
     await closePanel(tester);
+    await letItTakeHold(tester);
 
     expect(vpn.replacements, isEmpty);
   });
@@ -805,6 +807,7 @@ void main() {
     );
     await tester.enterText(find.byKey(_portKey), '10810');
     await closePanel(tester);
+    await letItTakeHold(tester);
 
     expect(vpn.replacements, hasLength(1));
     expect(vpn.preferences?.proxy.port, 10810);
@@ -829,6 +832,7 @@ void main() {
     await blur();
     await letWritesFinish(tester);
     await closePanel(tester);
+    await letItTakeHold(tester);
 
     expect(tester.takeException(), isNull);
     expect(vpn.replacements, hasLength(1));
@@ -859,7 +863,7 @@ void main() {
 
     pickRead.complete();
     await pick;
-    await pumpFrames(tester);
+    await letItTakeHold(tester);
     expect(vpn.replacements, hasLength(2));
     expect(vpn.preferences?.proxy.port, 10810);
     expect(await settings.readConnectedServerIds(), [2]);
@@ -881,6 +885,7 @@ void main() {
     expect(vpn.replacements, hasLength(1));
 
     await closePanel(tester);
+    await letItTakeHold(tester);
     expect(vpn.replacements, hasLength(1));
   });
 
@@ -908,6 +913,7 @@ void main() {
       await openPanel(tester);
       if (edited) await tester.enterText(find.byKey(_portKey), '10810');
       await closePanel(tester);
+      await letItTakeHold(tester);
 
       expect((await stored()).proxyPort, edited ? 10810 : 10808);
       expect(vpn.replacements, hasLength(1));
@@ -937,106 +943,60 @@ void main() {
 
     changeRead.complete();
     await pumpFrames(tester);
-    await pumpFrames(tester);
+    await letItTakeHold(tester);
     expect(vpn.replacements, hasLength(2));
     expect(vpn.preferences?.proxy.port, 10810);
   });
 
-  for (final (pickFinishesFirst, name) in [
-    (false, 'a server pick takes precedence over a pending proxy panel close'),
-    (true, 'a proxy panel close leaves a completed server pick alone'),
-  ]) {
-    testMode(name, (tester) async {
-      final closeRead = Completer<void>();
-      final pickRead = Completer<void>();
-      final settings = _SettingsWithHeldRead(db);
-      await storeProxy();
-      final vpn = await openRunningProxyPanel(
-        tester,
-        settings: settings,
-        servers: const [('First', null), ('Second', null)],
-      );
-      await tester.enterText(find.byKey(_portKey), '10810');
-      settings.nextRead = closeRead;
-      await closePanel(tester);
-      expect(settings.nextRead, isNull);
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(HomeShell)),
-      );
-      settings.nextRead = pickRead;
-      const picked = 2;
-      final pick = container
-          .read(homeControllerProvider.notifier)
-          .selectServer(picked);
-      await tester.pump();
-      expect(settings.nextRead, isNull);
-
-      if (!pickFinishesFirst) {
-        closeRead.complete();
-        await pumpFrames(tester);
-      }
-      pickRead.complete();
-      await pick;
-      if (pickFinishesFirst) closeRead.complete();
-      await pumpFrames(tester);
-
-      expect(
-        (await settings.readSelection() as SelectedServer).serverId,
-        picked,
-      );
-      expect(vpn.replacements, hasLength(1));
-      expect(await settings.readConnectedServerIds(), [picked]);
-      expect(vpn.preferences?.proxy.port, 10810);
-    });
-  }
-
-  for (final answered in [false, true]) {
-    testMode(
-      'a proxy panel closed before a choice of VPN leaves its disclosure '
-      'standing, the store answered: $answered',
-      (tester) async {
-        final closeRead = Completer<void>();
-        final settings = _SettingsWithHeldRead(db);
-        await storeProxy();
-        final vpn = await openRunningProxyPanel(tester, settings: settings);
-        await tester.enterText(find.byKey(_portKey), '10810');
-        if (answered) {
-          settings.nextAnswer = closeRead;
-        } else {
-          settings.nextRead = closeRead;
-        }
-        await closePanel(tester);
-        expect((await stored()).proxyPort, 10810);
-        expect(settings.nextRead, isNull);
-        expect(settings.nextAnswer, isNull);
-
-        final vpnSegment = find.text(_proxy.mode.vpn);
-        await Scrollable.ensureVisible(
-          tester.element(vpnSegment),
-          alignment: 0.35,
-        );
-        await pumpFrames(tester);
-        await tester.tap(vpnSegment.hitTestable());
-        await pumpFrames(tester);
-        expect(find.byType(VpnDisclosureScreen), findsOneWidget);
-
-        closeRead.complete();
-        await pumpFrames(tester);
-        expect(vpn.replacements, isEmpty);
-        expect(
-          (await settings.readConnectedProxy())?.mode,
-          ConnectionMode.proxy,
-        );
-
-        await tester.tap(find.text(_labels.common.kContinue));
-        await pumpFrames(tester);
-        await pumpFrames(tester);
-        expect(vpn.replacements, hasLength(1));
-        expect(await settings.readConnectedProxy(), isNull);
-      },
+  testMode('a server picked as the panel closes takes the edit up with '
+      'it', (tester) async {
+    final settings = SettingsRepository(db);
+    await storeProxy();
+    final vpn = await openRunningProxyPanel(
+      tester,
+      settings: settings,
+      servers: const [('First', null), ('Second', null)],
     );
-  }
+    await tester.enterText(find.byKey(_portKey), '10810');
+    await closePanel(tester);
+    await ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    ).read(homeControllerProvider.notifier).selectServer(2);
+    await letItTakeHold(tester);
+
+    expect(vpn.replacements, hasLength(1));
+    expect(await settings.readConnectedServerIds(), [2]);
+    expect(vpn.preferences?.proxy.port, 10810);
+  });
+
+  testMode('a proxy panel closed before a choice of VPN leaves its disclosure '
+      'standing', (tester) async {
+    final settings = SettingsRepository(db);
+    await storeProxy();
+    final vpn = await openRunningProxyPanel(tester, settings: settings);
+    await tester.enterText(find.byKey(_portKey), '10810');
+    await closePanel(tester);
+    expect((await stored()).proxyPort, 10810);
+
+    final vpnSegment = find.text(_proxy.mode.vpn);
+    await Scrollable.ensureVisible(tester.element(vpnSegment), alignment: 0.35);
+    await pumpFrames(tester);
+    await tester.tap(vpnSegment.hitTestable());
+    await pumpFrames(tester);
+    expect(find.byType(VpnDisclosureScreen), findsOneWidget);
+
+    // Past the time an untouched container holds a change back.
+    await tester.pump(const Duration(seconds: 20));
+    await letWritesFinish(tester);
+    expect(vpn.replacements, isEmpty);
+    expect((await settings.readConnectedProxy())?.mode, ConnectionMode.proxy);
+
+    await tester.tap(find.text(_labels.common.kContinue));
+    await pumpFrames(tester);
+    await pumpFrames(tester);
+    expect(vpn.replacements, hasLength(1));
+    expect(await settings.readConnectedProxy(), isNull);
+  });
 
   for (final (field, name) in [
     (_loginKey, 'login'),
@@ -1062,6 +1022,7 @@ void main() {
       await closePanel(tester);
       expect(find.byKey(field, skipOffstage: false), findsNothing);
 
+      await letItTakeHold(tester);
       final replacementBeforeProbeFinished = vpn.preferences?.proxy;
       probe.complete(false);
       await pumpFrames(tester);

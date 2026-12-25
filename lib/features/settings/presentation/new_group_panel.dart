@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
@@ -28,7 +29,6 @@ import '../application/routing_notifier.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../i18n/translations.g.dart';
-import 'routing_changes.dart';
 
 enum _Source { empty, group, file, link }
 
@@ -52,7 +52,7 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
   ];
   draft.copyFrom = copyable.firstOrNull?.value;
   final labels = context.t.settings.routing;
-  final report = RoutingWriteReporter(context, ref);
+  final report = repositoryFailureReporter(context);
   final toasts = GlitchToastMessenger.maybeOf(context);
   final translations = context.t;
   final rules = ref.read(ruleRepositoryProvider);

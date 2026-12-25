@@ -7,12 +7,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch/app/route_observer.dart';
 import 'package:glitch/app/tv_settings_notifications.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/shell_mode_provider.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
-import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
@@ -20,9 +20,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/diagnostics.dart';
-import 'package:glitch/data/vpn/vpn_service.dart' show ConnectFailure;
 import 'package:glitch/features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
-import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/features/settings/presentation/tv/tv_settings_screen.dart';
@@ -35,6 +33,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'diagnostics_run.dart';
 import 'fake_diagnostics_run.dart';
 import 'fake_vpn_service.dart';
+import 'held_routing.dart';
 import 'fixtures.dart';
 import 'home_harness.dart';
 import 'licence_registry.dart';
@@ -83,8 +82,8 @@ const tvVersions = CoreVersions(
 /// the television's Home is there, so Announcements has its rows.
 ///
 /// [chosen] is told each destination the navigation is asked for. With
-/// [sessionUp] the tunnel is connected, so a routing change raises K16's toast,
-/// and [reconnect] is what its action runs.
+/// [sessionUp] the tunnel is connected, and [asks] counts the reconnects the app then asks
+/// for by itself.
 Future<void> pumpTvSettings(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
@@ -95,7 +94,7 @@ Future<void> pumpTvSettings(
   bool sessionUp = false,
   CatchAll mode = CatchAll.proxyAll,
   Stream<StandardProjection> Function()? routingProjection,
-  Future<Result<void, ConnectFailure>> Function()? reconnect,
+  ReconnectsAsked? asks,
   bool diagnosticsOpen = false,
   bool? reduceMotionChoice,
   bool startWithSystem = false,
@@ -128,6 +127,7 @@ Future<void> pumpTvSettings(
       builder: (context, ref, _) {
         final unread = ref.watch(hasUnreadNoticeProvider);
         return HeldRoutingListener(
+          routeObserver: ref.watch(appRouteObserverProvider),
           child: tvShell(
             selected: ShellDestination.settings,
             onSelected: chosen,
@@ -179,9 +179,7 @@ Future<void> pumpTvSettings(
               ),
             ),
       ),
-      routingReconnectProvider.overrideWithValue(
-        reconnect ?? () async => const Ok(null),
-      ),
+      ...?asks?.overrides,
       coreVersionsProvider.overrideWith((ref) async => tvVersions),
       ...licences,
       ...extraOverrides,

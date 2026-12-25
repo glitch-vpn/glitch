@@ -6,34 +6,31 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart' show VpnStatus;
 
 import '../../../core/result.dart';
-import '../../../data/repositories/proxy_settings.dart' show ProxySettings;
 import '../../../data/vpn/session_routing.dart' show SessionRouting;
-import '../../../data/vpn/vpn_service.dart' show ConnectFailure, VpnService;
+import '../../../data/vpn/vpn_service.dart'
+    show ConnectFailure, SwitchFailed, VpnService;
 
 part 'routing_reconnect.g.dart';
 
-/// Starts the connection again on the current selection, so a routing change
-/// takes hold now. Settings never imports the home feature: the shell wires
-/// this to the home's own reconnect (`lib/app/app_container.dart`), and where
-/// nothing is wired it does nothing. The result is what the caller reports.
+/// Starts the connection again on the current selection with nobody having
+/// pressed for it, so a change the running session has not taken takes hold.
+/// Null where it was not begun, since something else is under way whose end
+/// asks again. A failure leaves the VPN as it was where nothing had to be
+/// stopped for the change, and otherwise ends it as a failed connect does.
+/// Settings never imports the home feature: the composition root wires this to
+/// the home's own (`lib/app/app_container.dart`), and where nothing is wired it
+/// does nothing.
 @Riverpod(keepAlive: true)
-Future<Result<void, ConnectFailure>> Function() routingReconnect(Ref ref) =>
-    () async => const Ok(null);
-
-/// What the proxy's panel calls once it has closed, with the settings it was
-/// opened on: a running session takes up the stored ones. Wired as
-/// [routingReconnect] is.
-@Riverpod(keepAlive: true)
-Future<Result<void, ConnectFailure>> Function(ProxySettings opened)
-proxyPanelReconnect(Ref ref) => (_) async => const Ok(null);
+Future<Result<void, ConnectFailure>?> Function() routingReconnect(Ref ref) =>
+    () async => null;
 
 /// What came of asking the app to reconnect by itself for geo files.
 enum GeoFilesReconnect {
   /// Not begun: a start, a stop or a change is under way, or the link is down.
   waits,
 
-  /// Not begun: only a press may reconnect this session.
-  needsPress,
+  /// Not begun: this session cannot be changed in place.
+  notInPlace,
 
   /// Begun, and given up for a reason that passes before the core was asked.
   putOff,
@@ -43,15 +40,14 @@ enum GeoFilesReconnect {
 }
 
 /// Reconnects the session with this routing on its own servers, so that it takes
-/// up the geo files it lacked. The person hears nothing of how it goes. Wired as
-/// [routingReconnect] is.
+/// up the geo files it lacked. A failure is the core's, which went back to that
+/// session. Wired as [routingReconnect] is.
 @Riverpod(keepAlive: true)
-Future<GeoFilesReconnect> Function(SessionRouting session) geoFilesReconnect(
-  Ref ref,
-) => (_) async => GeoFilesReconnect.needsPress;
+Future<Result<GeoFilesReconnect, SwitchFailed>> Function(SessionRouting session)
+geoFilesReconnect(Ref ref) =>
+    (_) async => const Ok(GeoFilesReconnect.notInPlace);
 
-/// Whether a session is up or coming up, which is when a routing change waits
-/// for the next connection.
+/// Whether a session is up or coming up, which is when a change has one to reach.
 bool sessionIsLive(VpnService vpn) {
   final status = vpn.status.status;
   return status == VpnStatus.connected || status == VpnStatus.connecting;

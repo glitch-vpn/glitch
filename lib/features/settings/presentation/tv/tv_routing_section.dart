@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glitch_loader.dart';
@@ -21,7 +22,6 @@ import '../../../../data/repositories/repository_failure.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/standard_routing.dart';
 import '../geo_file_wait_line.dart';
-import '../routing_changes.dart';
 import '../standard_dns_section.dart';
 import '../standard_routing_rows.dart';
 import 'tv_choice_host.dart';
@@ -56,20 +56,18 @@ class _Routing extends ConsumerWidget {
   final StandardProjection projection;
 
   Future<void> _toggleAds(BuildContext context, WidgetRef ref) async {
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     final result = await ref
         .read(standardRoutingEditorProvider)
         .setAdsBlocked(projection, blocked: !projection.adsBlocked);
     report(result);
   }
 
-  void _openSplitTunneling(BuildContext context, WidgetRef ref) =>
-      pushTvSplitTunneling(
-        context,
-        ref,
-        groupId: projection.defaultGroupId,
-        mode: projection.mode,
-      );
+  void _openSplitTunneling(BuildContext context) => pushTvSplitTunneling(
+    context,
+    groupId: projection.defaultGroupId,
+    mode: projection.mode,
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,7 +108,7 @@ class _Routing extends ConsumerWidget {
           label: t.splitTunneling,
           value: t.appCount(n: projection.appCount),
           trail: GlitchRowTrail.link,
-          onSelect: () => _openSplitTunneling(context, ref),
+          onSelect: () => _openSplitTunneling(context),
         ),
         TvSettingsRow(
           icon: tokens.icons.dns,
@@ -129,7 +127,7 @@ class _Routing extends ConsumerWidget {
 }
 
 /// The routing mode in place (TV107): its two modes, the one in force marked. A
-/// pick with the tunnel up returns to the row with K16's toast.
+/// pick returns to the row.
 class TvRoutingModeLevel extends ConsumerWidget {
   const TvRoutingModeLevel({super.key});
 
@@ -151,7 +149,7 @@ class TvRoutingModeLevel extends ConsumerWidget {
             selected: mode == current,
             onSelect: () async {
               if (mode == current) return host.close();
-              final report = RoutingWriteReporter(context, ref);
+              final report = repositoryFailureReporter(context);
               final written = await repository.setCatchAll(mode);
               await host.close(report: () => report(written));
             },
@@ -182,7 +180,7 @@ class TvDnsServerLevel extends ConsumerWidget {
 
     Future<void> choose(StandardDns choice) async {
       if (choice == selected) return host.close();
-      final report = RoutingWriteReporter(context, ref);
+      final report = repositoryFailureReporter(context);
       final written = await settings.setStandardDns(choice);
       await host.close(report: () => report(written));
     }
@@ -194,7 +192,7 @@ class TvDnsServerLevel extends ConsumerWidget {
     // level has closed on its row, so the toast never stands over either.
     Future<void> typeCustom() async {
       if (routing == null) return;
-      final report = RoutingWriteReporter(context, ref);
+      final report = repositoryFailureReporter(context);
       final editor = ref.read(standardRoutingEditorProvider);
       final failure = t.invalid.dnsServer;
       final writes = <Result<Object?, RepositoryFailure>>[];
@@ -222,8 +220,8 @@ class TvDnsServerLevel extends ConsumerWidget {
       );
       if (writes.isEmpty) return;
       chosen
-          ? await host.close(report: () => report.all(writes))
-          : report.all(writes);
+          ? await host.close(report: () => writes.forEach(report))
+          : writes.forEach(report);
     }
 
     // The level opens on the choice in force; on a provider's DNS it does not

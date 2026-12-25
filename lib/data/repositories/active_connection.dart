@@ -724,7 +724,7 @@ class ActiveConnection implements CarriedServers {
         stored?.routing?.awaited?.connection != routing.awaited?.connection) {
       return null;
     }
-    _session = _withMark(session, running);
+    _session = _copy(session, mark: running);
     return running;
   }
 
@@ -747,19 +747,20 @@ class ActiveConnection implements CarriedServers {
     }
     _expectsMark = false;
     if (session!.mark == mark) return false;
-    _session = _withMark(session, mark);
+    _session = _copy(session, mark: mark);
     return true;
   }
 
-  static ConnectedSession _withMark(
-    ConnectedSession session,
-    VpnSessionMark mark,
-  ) => (
+  static ConnectedSession _copy(
+    ConnectedSession session, {
+    SessionRouting? routing,
+    VpnSessionMark? mark,
+  }) => (
     serverIds: session.serverIds,
     selection: session.selection,
     proxy: session.proxy,
-    routing: session.routing,
-    mark: mark,
+    routing: routing ?? session.routing,
+    mark: mark ?? session.mark,
   );
 
   /// Completes once the session started here is stored with its mark, or the
@@ -1042,7 +1043,13 @@ class ActiveConnection implements CarriedServers {
     Future<bool> Function()? lastLook,
   }) async {
     final preparing = _preparing;
-    final kept = forGeoFiles ? _spent(_session) : null;
+    final kept = switch (_session) {
+      final session? when forGeoFiles => _copy(
+        session,
+        routing: session.routing?.spent,
+      ),
+      _ => null,
+    };
     if (replacing) {
       final sessionBeforeClear = _session;
       final Result<void, RepositoryFailure> cleared;
@@ -1105,17 +1112,6 @@ class ActiveConnection implements CarriedServers {
     if (proxy == null) unawaited(forgetTunnelTaken());
     return const Ok(ConnectionStartRecord.recorded);
   }
-
-  static ConnectedSession? _spent(ConnectedSession? session) =>
-      session == null
-          ? null
-          : (
-            serverIds: session.serverIds,
-            selection: session.selection,
-            proxy: session.proxy,
-            routing: session.routing?.spent,
-            mark: session.mark,
-          );
 
   /// The connect returned, so a reported drop is this session's own from here.
   /// An `error` or `disconnected` status means that nothing runs: the tunnel did
@@ -1199,6 +1195,34 @@ class ActiveConnection implements CarriedServers {
       requested: requested,
       expectsMark: false,
     );
+  }
+
+  /// The change with the digest [change] did not come up in place of the session
+  /// on record, which goes on; null once nothing is left of it. The core can
+  /// still go back to a session that is off the record until it answers, and
+  /// that one keeps the refusal too.
+  void changeRefused(String? change) {
+    ConnectedSession refusing(ConnectedSession session) =>
+        _copy(session, routing: session.routing?.refusing(change));
+
+    if (_unconfirmedChange case (
+      :final id,
+      :final previous?,
+      :final requested,
+      :final expectsMark,
+    ) when change != null) {
+      _unconfirmedChange = (
+        id: id,
+        previous: refusing(previous),
+        requested: requested,
+        expectsMark: expectsMark,
+      );
+    }
+    final session = _session;
+    final routing = session?.routing;
+    if (session == null || routing == null || routing.refused == change) return;
+    _record(refusing(session), proxy: _proxy);
+    unawaited(_remember(_session));
   }
 
   /// A start ended before the core was asked, and the running session goes on.

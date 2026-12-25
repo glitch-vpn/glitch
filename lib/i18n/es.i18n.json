@@ -623,8 +623,6 @@
       },
       "chooseApps": "Elegir apps",
       "chooseProcesses": "Elegir procesos",
-      "appliesOnNextConnection": "Se aplica en la próxima conexión",
-      "reconnect": "Reconectar",
       "mode": {
         "title": "Modo de enrutamiento",
         "proxy": "Todo por la VPN",

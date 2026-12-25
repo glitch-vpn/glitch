@@ -411,10 +411,10 @@ class RoutingRulesService {
         preferences.connectionMode == ConnectionMode.vpn;
     final split =
         hasAndroidTunnel
-            ? _splitTunnel(
+            ? splitTunnel(
               appOutcomes(included, scope),
               plan.catchAll,
-              installedApps,
+              isInstalled: (app) => installedApps?.contains(app) ?? false,
             )
             : null;
 
@@ -560,24 +560,22 @@ class RoutingRulesService {
   /// whitelist would let every app in.
   ///
   /// A whitelist holds installed apps only, and one with none left is not
-  /// sent. A null [installedApps], the apps unread, counts as none installed.
-  ({SplitTunnelingType type, List<String> apps}) _splitTunnel(
+  /// sent. Apps that could not be read count as not installed.
+  static ({SplitTunnelingType type, List<String> apps}) splitTunnel(
     ({
       Map<String, RuleOutcome>? withOnList,
       Map<String, RuleOutcome> withoutOnList,
     })
     outcomes,
-    CatchAll catchAll,
-    Set<String>? installedApps,
-  ) {
+    CatchAll catchAll, {
+    required bool Function(String app) isInstalled,
+  }) {
     final (:withOnList, :withoutOnList) = outcomes;
     if (withOnList != null || catchAll == CatchAll.directAll) {
       final decided = withOnList ?? withoutOnList;
       final allowed = [
         for (final MapEntry(key: app, value: outcome) in decided.entries)
-          if (outcome == RuleOutcome.proxy &&
-              (installedApps?.contains(app) ?? false))
-            app,
+          if (outcome == RuleOutcome.proxy && isInstalled(app)) app,
       ];
       if (allowed.isNotEmpty || catchAll == CatchAll.directAll) {
         return (type: SplitTunnelingType.whitelist, apps: allowed);

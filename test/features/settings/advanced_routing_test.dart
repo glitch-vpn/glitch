@@ -11,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
     show AsyncValueExtensions, ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
-import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
@@ -32,16 +31,11 @@ import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/vpn/engine_support.dart' show EngineMode;
-import 'package:glitch/data/vpn/vpn_service.dart'
-    show ConnectFailure, NothingSelected;
 import 'package:glitch/features/settings/application/routing_notifier.dart';
-import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch/features/settings/application/server_group_choices.dart';
 import 'package:glitch/features/settings/presentation/applies_to.dart';
-import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/features/settings/presentation/routing_rules_section.dart';
 import 'package:glitch/i18n/translations.g.dart';
-import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/advanced_routing_host.dart';
 import '../../support/fake_vpn_service.dart';
@@ -71,12 +65,11 @@ void main() {
     ServerSelection? selection,
     List<ProviderWithServers>? providers,
     EngineMode engineMode = EngineMode.auto,
-    Future<Result<void, ConnectFailure>> Function()? reconnect,
   }) async {
     repository = recordingRuleRepository();
     await pumpScreen(
       tester,
-      HeldRoutingListener(child: framed(advancedRoutingPage())),
+      framed(advancedRoutingPage()),
       mode: mode,
       size: mode == ShellMode.mobile ? const Size(390, 2600) : null,
       overrides: [
@@ -88,9 +81,6 @@ void main() {
           engineMode: engineMode,
           vpn: vpn,
           files: files,
-        ),
-        routingReconnectProvider.overrideWithValue(
-          reconnect ?? () async => const Ok(null),
         ),
       ],
       settle: false,
@@ -311,99 +301,14 @@ void main() {
     expect(find.byType(GlitchToggle), findsNWidgets(4));
   });
 
-  testWidgets('adding a rule through the drawer says it waits for the next '
-      'connection while a session is up', (tester) async {
-    final vpn = FakeVpnService()..emit(VpnStatus.connected);
-    await pumpPage(tester, vpn: vpn);
+  testWidgets('a rule is added through the drawer', (tester) async {
+    await pumpPage(tester);
 
     await addDomainRule(tester, 'example.org');
 
     expect(repository.added, [
       (1, RuleKind.domain, 'example.org', RuleOutcome.proxy),
     ]);
-    expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
-    expect(find.text(labels.reconnect), findsOneWidget);
-    expect(find.byType(GlitchToast), findsOneWidget);
-  });
-
-  testWidgets('a reconnect that fails says why in the connect failure words', (
-    tester,
-  ) async {
-    final vpn = FakeVpnService()..emit(VpnStatus.connected);
-    await pumpPage(
-      tester,
-      vpn: vpn,
-      reconnect: () async => const Err(NothingSelected()),
-    );
-
-    await addDomainRule(tester, 'example.org');
-    await tester.tap(find.text(labels.reconnect));
-    await pumpFrames(tester);
-
-    final failure = AppLocale.en.translations.connectFailure.nothingSelected;
-    expect(find.text(failure), findsOneWidget);
-  });
-
-  group('the notice that a change waits for the next connection', () {
-    late FakeVpnService vpn;
-    late int reconnects;
-
-    setUp(() {
-      vpn = FakeVpnService()..emit(VpnStatus.connected);
-      reconnects = 0;
-    });
-
-    testWidgets('stands once for two changes, and Reconnect leaves none', (
-      tester,
-    ) async {
-      await pumpPage(
-        tester,
-        vpn: vpn,
-        reconnect: () async {
-          reconnects++;
-          return const Ok(null);
-        },
-      );
-
-      await addDomainRule(tester, 'example.org');
-      await addDomainRule(tester, 'example.net');
-      expect(find.byType(GlitchToast), findsOneWidget);
-      expect(find.byType(GlitchToastBehind), findsNothing);
-
-      await tester.tap(find.text(labels.reconnect));
-      await pumpFrames(tester);
-
-      expect(reconnects, 1);
-      expect(find.byType(GlitchToast), findsNothing);
-    });
-
-    testWidgets('stays for a change made while a Reconnect runs', (
-      tester,
-    ) async {
-      final answer = Completer<Result<void, ConnectFailure>>();
-      await pumpPage(tester, vpn: vpn, reconnect: () => answer.future);
-
-      await addDomainRule(tester, 'example.org');
-      await tester.tap(find.text(labels.reconnect));
-      await pumpFrames(tester);
-      await addDomainRule(tester, 'example.net');
-      answer.complete(const Ok(null));
-      await pumpFrames(tester);
-
-      expect(find.byType(GlitchToast), findsOneWidget);
-      expect(find.byType(GlitchToastBehind), findsNothing);
-      expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
-    });
-  });
-
-  testWidgets('says nothing about the next connection while none is up', (
-    tester,
-  ) async {
-    await pumpPage(tester);
-
-    await addDomainRule(tester, 'example.org');
-
-    expect(find.text(labels.appliesOnNextConnection), findsNothing);
   });
 
   testWidgets('removing a rule offers Undo, and Undo puts it back', (
@@ -423,19 +328,6 @@ void main() {
       '.ru',
     ]);
   });
-
-  testWidgets(
-    'removing a rule while a session is up says it waits for the next '
-    'connection',
-    (tester) async {
-      await pumpPage(tester, vpn: FakeVpnService()..emit(VpnStatus.connected));
-
-      await tester.tap(find.byIcon(GlitchIcons.close).first);
-      await pumpFrames(tester);
-
-      expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
-    },
-  );
 
   testWidgets('a rule\'s row says whether it is ticked and keeps Edit and '
       'Delete apart', (tester) async {
@@ -572,10 +464,8 @@ void main() {
     ]);
   });
 
-  testWidgets('deleting a group says it waits for the next connection while a '
-      'session is up', (tester) async {
-    final vpn = FakeVpnService()..emit(VpnStatus.connected);
-    await pumpPage(tester, vpn: vpn);
+  testWidgets('a group is deleted once the dialog is answered', (tester) async {
+    await pumpPage(tester);
 
     await tester.tap(find.text('Work').first);
     await pumpFrames(tester);
@@ -587,7 +477,6 @@ void main() {
     await pumpFrames(tester, frames: 12);
 
     expect(repository.deletedGroups, isNotEmpty);
-    expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
   });
 
   testWidgets('a delete the store refuses shows no removal toast', (
@@ -879,31 +768,6 @@ void main() {
     await pumpFrames(tester, frames: 12);
 
     expect(repository.created, [('Office', 1)]);
-  });
-
-  testWidgets('a new group says it waits for the next connection while a '
-      'session is up', (tester) async {
-    await pumpPage(
-      tester,
-      vpn: FakeVpnService()..emit(VpnStatus.connected),
-      files: FakeProfileFiles(
-        picked: const PickedText('{"name":"Office","direct":["example.org"]}'),
-      ),
-    );
-
-    await tester.tap(find.text(labels.group.kNew));
-    await pumpFrames(tester, frames: 12);
-    await tester.tap(find.text(labels.newGroup.fromFile));
-    await pumpFrames(tester, frames: 12);
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
-    await pumpFrames(tester, frames: 12);
-    await tester.tap(find.widgetWithText(GlitchButton, labels.newGroup.create));
-    await pumpFrames(tester, frames: 12);
-
-    expect(repository.created, isNotEmpty);
-    expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
   });
 
   // New group's goldens never pick a file, so a refusal and a closed picker

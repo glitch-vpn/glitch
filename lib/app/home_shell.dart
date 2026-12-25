@@ -69,6 +69,7 @@ import 'play_home.dart';
 import 'qr_scanner_panel.dart';
 import 'quick_actions.dart';
 import 'receive_from_tv/receive_from_tv_panel.dart';
+import 'route_observer.dart';
 import 'shell/glitch_shell.dart';
 import 'shell/hotspot_destination.dart';
 import 'shell/shell_controller.dart';
@@ -89,6 +90,7 @@ class HomeShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => AppUpdateListener(
     child: NoticeToastListener(
       child: HeldRoutingListener(
+        routeObserver: ref.watch(appRouteObserverProvider),
         child: TakenTunnelNotice(
           child: StoppedTunnelNotice(
             child: ArrivedServersListener(child: _shell(context, ref)),

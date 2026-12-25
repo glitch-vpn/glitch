@@ -8,42 +8,97 @@ part of 'held_routing_change.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Compares what the running session took of the routing with what a connect
-/// would take now, and has [HeldRoutingNotice] say when they differ. It looks
-/// after a routing write ([changed]), when a geo download ends and when a
-/// session is confirmed. While a file for this session is coming it waits, so
-/// a Reconnect can always do what the notice offers.
+/// How long the store has to rest after a write before the app reconnects for
+/// it, so that several changes cost one reconnect.
+
+@ProviderFor(changesRest)
+final changesRestProvider = ChangesRestProvider._();
+
+/// How long the store has to rest after a write before the app reconnects for
+/// it, so that several changes cost one reconnect.
+
+final class ChangesRestProvider
+    extends $FunctionalProvider<Duration, Duration, Duration>
+    with $Provider<Duration> {
+  /// How long the store has to rest after a write before the app reconnects for
+  /// it, so that several changes cost one reconnect.
+  ChangesRestProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'changesRestProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$changesRestHash();
+
+  @$internal
+  @override
+  $ProviderElement<Duration> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  Duration create(Ref ref) {
+    return changesRest(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Duration value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Duration>(value),
+    );
+  }
+}
+
+String _$changesRestHash() => r'a66cb6d2fae84fcc8f03c4718042336f96187660';
+
+/// Compares what the running session took of the routing, the settings and its
+/// servers with what a connect would take now, and reconnects by itself where
+/// they differ. It looks once the store has rested after a write, whoever made
+/// it, when a geo download ends and when a session is confirmed. While a file
+/// for this session is coming or the hand is at work ([HeldRoutingHost]) it
+/// waits, [changeHeldAtMost] at the longest.
 ///
 /// Where all that differs is geo files the session waited for
-/// ([SessionRouting.awaited]), the app reconnects by itself
-/// ([geoFilesReconnectProvider]) and the notice stands only for what that could
-/// not do.
+/// ([SessionRouting.awaited]), the session is first changed in place
+/// ([geoFilesReconnectProvider]).
+///
+/// Its state is the one answer to whether what the settings show is in force.
 
 @ProviderFor(HeldRoutingChange)
 final heldRoutingChangeProvider = HeldRoutingChangeProvider._();
 
-/// Compares what the running session took of the routing with what a connect
-/// would take now, and has [HeldRoutingNotice] say when they differ. It looks
-/// after a routing write ([changed]), when a geo download ends and when a
-/// session is confirmed. While a file for this session is coming it waits, so
-/// a Reconnect can always do what the notice offers.
+/// Compares what the running session took of the routing, the settings and its
+/// servers with what a connect would take now, and reconnects by itself where
+/// they differ. It looks once the store has rested after a write, whoever made
+/// it, when a geo download ends and when a session is confirmed. While a file
+/// for this session is coming or the hand is at work ([HeldRoutingHost]) it
+/// waits, [changeHeldAtMost] at the longest.
 ///
 /// Where all that differs is geo files the session waited for
-/// ([SessionRouting.awaited]), the app reconnects by itself
-/// ([geoFilesReconnectProvider]) and the notice stands only for what that could
-/// not do.
+/// ([SessionRouting.awaited]), the session is first changed in place
+/// ([geoFilesReconnectProvider]).
+///
+/// Its state is the one answer to whether what the settings show is in force.
 final class HeldRoutingChangeProvider
-    extends $NotifierProvider<HeldRoutingChange, void> {
-  /// Compares what the running session took of the routing with what a connect
-  /// would take now, and has [HeldRoutingNotice] say when they differ. It looks
-  /// after a routing write ([changed]), when a geo download ends and when a
-  /// session is confirmed. While a file for this session is coming it waits, so
-  /// a Reconnect can always do what the notice offers.
+    extends $NotifierProvider<HeldRoutingChange, ChangeStanding> {
+  /// Compares what the running session took of the routing, the settings and its
+  /// servers with what a connect would take now, and reconnects by itself where
+  /// they differ. It looks once the store has rested after a write, whoever made
+  /// it, when a geo download ends and when a session is confirmed. While a file
+  /// for this session is coming or the hand is at work ([HeldRoutingHost]) it
+  /// waits, [changeHeldAtMost] at the longest.
   ///
   /// Where all that differs is geo files the session waited for
-  /// ([SessionRouting.awaited]), the app reconnects by itself
-  /// ([geoFilesReconnectProvider]) and the notice stands only for what that could
-  /// not do.
+  /// ([SessionRouting.awaited]), the session is first changed in place
+  /// ([geoFilesReconnectProvider]).
+  ///
+  /// Its state is the one answer to whether what the settings show is in force.
   HeldRoutingChangeProvider._()
     : super(
         from: null,
@@ -63,38 +118,40 @@ final class HeldRoutingChangeProvider
   HeldRoutingChange create() => HeldRoutingChange();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
+  Override overrideWithValue(ChangeStanding value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
+      providerOverride: $SyncValueProvider<ChangeStanding>(value),
     );
   }
 }
 
-String _$heldRoutingChangeHash() => r'35a563dfeb2a71b3ca5da5a5473359c4388c4e53';
+String _$heldRoutingChangeHash() => r'a4a8348823ed53ed1abd9c4b8ffcd989b1b0f49a';
 
-/// Compares what the running session took of the routing with what a connect
-/// would take now, and has [HeldRoutingNotice] say when they differ. It looks
-/// after a routing write ([changed]), when a geo download ends and when a
-/// session is confirmed. While a file for this session is coming it waits, so
-/// a Reconnect can always do what the notice offers.
+/// Compares what the running session took of the routing, the settings and its
+/// servers with what a connect would take now, and reconnects by itself where
+/// they differ. It looks once the store has rested after a write, whoever made
+/// it, when a geo download ends and when a session is confirmed. While a file
+/// for this session is coming or the hand is at work ([HeldRoutingHost]) it
+/// waits, [changeHeldAtMost] at the longest.
 ///
 /// Where all that differs is geo files the session waited for
-/// ([SessionRouting.awaited]), the app reconnects by itself
-/// ([geoFilesReconnectProvider]) and the notice stands only for what that could
-/// not do.
+/// ([SessionRouting.awaited]), the session is first changed in place
+/// ([geoFilesReconnectProvider]).
+///
+/// Its state is the one answer to whether what the settings show is in force.
 
-abstract class _$HeldRoutingChange extends $Notifier<void> {
-  void build();
+abstract class _$HeldRoutingChange extends $Notifier<ChangeStanding> {
+  ChangeStanding build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<void, void>;
+    final ref = this.ref as $Ref<ChangeStanding, ChangeStanding>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<void, void>,
-              void,
+              AnyNotifier<ChangeStanding, ChangeStanding>,
+              ChangeStanding,
               Object?,
               Object?
             >;

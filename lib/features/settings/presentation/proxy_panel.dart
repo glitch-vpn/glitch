@@ -28,7 +28,6 @@ import '../../../data/repositories/proxy_settings.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/routing_reconnect.dart';
 
 /// The check the panel uses for a port another program holds. Tests replace
 /// it; the default asks the loopback address.
@@ -50,8 +49,8 @@ Future<bool> loopbackProxyPortIsTaken(int port) async {
   }
 }
 
-/// Runs the panel's writes before the close decides whether to reconnect, so
-/// a field that still has focus is stored first.
+/// Runs the panel's writes at its close, so a field that still has focus is
+/// stored too.
 class _PanelCommit {
   Future<void> Function()? run;
 
@@ -59,27 +58,16 @@ class _PanelCommit {
 }
 
 /// K15's Proxy panel: one body in the drawer and the phone's sheet.
-/// Fields are stored when they lose focus, and at the close. A running session
-/// then takes up what was stored, once. [atPort] opens it with the port ready
-/// to be typed over.
+/// Fields are stored when they lose focus, and at the close. A running proxy
+/// takes up what was stored as it does any other change. [atPort] opens it with
+/// the port ready to be typed over.
 Future<void> showProxyPanel(BuildContext context, {bool atPort = false}) {
-  // The rail stays live beside the desktop's drawer, so the page that opened
-  // the panel can be gone before the panel is.
-  final container = ProviderScope.containerOf(context, listen: false);
-  final report = connectFailureReporter(context);
-  final opened = container.read(preferencesProvider).value?.proxy;
   final commit = _PanelCommit();
 
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
-    onClosed: () {
-      unawaited(() async {
-        await commit();
-        if (opened == null) return;
-        report(await container.read(proxyPanelReconnectProvider)(opened));
-      }());
-    },
+    onClosed: () => unawaited(commit()),
     builder: (panel) {
       final labels = panel.t.proxy;
       return GlitchPanelContent(

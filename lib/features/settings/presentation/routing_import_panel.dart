@@ -28,7 +28,6 @@ import '../../../data/sources/routing_link_import.dart';
 import '../../../data/sources/rule_content.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_import_flow.dart';
-import 'routing_changes.dart';
 import 'rule_labels.dart';
 
 /// Whether a routing import is being read or shown, so a second link finds the
@@ -98,7 +97,7 @@ Future<void> showRoutingImport(
   RoutingLinkImport link,
 ) {
   final rules = ref.read(ruleRepositoryProvider);
-  final report = RoutingWriteReporter(context, ref);
+  final report = repositoryFailureReporter(context);
   final defaultGroupTitle = context.t.settings.routing.userRules;
   final flow = RoutingImportFlow(
     link: link,

@@ -16,7 +16,6 @@ import 'package:glitch/features/settings/application/standard_routing.dart'
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_defaults.dart';
-import 'package:glitch/core/result.dart';
 import 'package:glitch/core/utils/documentation_addresses.dart';
 import 'package:glitch/core/theme/glitch_colors.dart';
 import 'package:glitch/core/ui/tv_more_below.dart';
@@ -39,6 +38,7 @@ import '../../../support/tv_held_arrow.dart';
 import '../../../support/fake_transport.dart';
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/geo_downloads.dart' show holdGeoFile;
+import '../../../support/held_routing.dart';
 import '../../../support/home_harness.dart' show inMemoryStore;
 import '../../../support/provider_container.dart';
 import '../../../support/results.dart';
@@ -943,123 +943,60 @@ void main() {
     });
   });
 
-  group('The Reconnect toast', () {
-    const toastAction = 'toast action';
+  group('a change with the tunnel up takes hold by itself and leaves the D-pad '
+      'on its row:', () {
+    late ReconnectsAsked asks;
 
-    Future<List<String>> pumpWithSession(WidgetTester tester) async {
-      final reconnects = <String>[];
+    Future<void> pumpWithSession(WidgetTester tester) async {
       final db = inMemoryStore();
       await holdGeoFile(db, builtInGeosite.url, GeoTagKind.site, [
         adsGeositeTag,
       ]);
-      await pumpTvSettings(
-        tester,
-        db: db,
-        sessionUp: true,
-        reconnect: () async {
-          reconnects.add('reconnect');
-          return const Ok(null);
-        },
-      );
+      asks = ReconnectsAsked();
+      await pumpTvSettings(tester, db: db, sessionUp: true, asks: asks);
       await _toSection(tester, 'routing');
       await pressKeys(tester, [_right]);
-      return reconnects;
+      asks.count = 0;
     }
 
-    testWidgets('the ads switch raises it with the D-pad on Reconnect', (
-      tester,
-    ) async {
+    testWidgets('the ads switch', (tester) async {
       await pumpWithSession(tester);
       await pressKeys(tester, [_down, _select]);
       await pumpFrames(tester, frames: 3);
 
-      expect(find.text(_t.routing.appliesOnNextConnection), findsOneWidget);
-      expect(find.text(_t.routing.reconnect), findsOneWidget);
-      expect(focusedSpot(), toastAction);
-
-      await pressKeys(tester, [_down, _left, _up]);
-      expect(focusedSpot(), toastAction);
-    });
-
-    testWidgets('OK reconnects and the D-pad is back on the ads row', (
-      tester,
-    ) async {
-      final reconnects = await pumpWithSession(tester);
-      await pressKeys(tester, [_down, _select]);
-      await pumpFrames(tester, frames: 3);
-
-      await pressKeys(tester, [_select]);
-
-      expect(reconnects, ['reconnect']);
-      expect(find.text(_t.routing.reconnect), findsNothing);
+      expect(asks.count, 1);
       expect(focusedSpot(), _t.routing.adsPreset);
     });
 
-    testWidgets('Back closes it with no reconnect, and the mode row has the '
-        'D-pad again', (tester) async {
-      final reconnects = await pumpWithSession(tester);
-      await pressKeys(tester, [_right, _down, _select]);
-      await pumpFrames(tester, frames: 3);
-      expect(focusedSpot(), toastAction);
-
-      await pressBack(tester);
-
-      expect(find.text(_t.routing.reconnect), findsNothing);
-      expect(reconnects, isEmpty);
-      expect(focusedSpot(), _t.routing.mode.title);
-      expect(find.text(_t.routing.mode.title), findsOneWidget);
-    });
-
-    testWidgets('a resolver raises it over the list the level returned to', (
-      tester,
-    ) async {
-      final reconnects = await pumpWithSession(tester);
+    testWidgets('a resolver', (tester) async {
+      await pumpWithSession(tester);
       await pressKeys(tester, [_down, _down, _down, _select, _down, _select]);
       await pumpFrames(tester, frames: 8);
 
-      expect(find.text(_t.routing.reconnect), findsOneWidget);
-      expect(focusedSpot(), toastAction);
-
-      await pressBack(tester);
-
-      expect(reconnects, isEmpty);
+      expect(asks.count, 1);
       expect(focusedSpot(), _t.routing.dnsServer.title);
     });
 
-    testWidgets('a typed address raises it over the list, after the overlay '
-        'and the level have gone', (tester) async {
+    testWidgets('a typed address, once', (tester) async {
       await underAndroid(() async {
-        final reconnects = await pumpWithSession(tester);
+        await pumpWithSession(tester);
         await pressKeys(tester, [_down, _down, _down, _select]);
         await downTo(tester, _t.routing.dnsServer.custom);
         await pressKeys(tester, [_select]);
         await typeOnKeyboard(tester, '1.1.1.1');
-
         await tester.testTextInput.receiveAction(TextInputAction.done);
-        for (var frame = 0; frame < 30; frame++) {
-          await tester.pump(const Duration(milliseconds: 16));
-          expect(
-            find.text(_t.routing.reconnect).evaluate().isNotEmpty &&
-                tester.testTextInput.hasAnyClients,
-            isFalse,
-            reason: 'the toast stood over the typing overlay',
-          );
-        }
+        await pumpFrames(tester, frames: 30);
 
-        expect(find.text(_t.routing.reconnect), findsOneWidget);
+        expect(asks.count, 1);
         expect(find.byType(TvChoiceLevel), findsNothing);
         expect(tester.testTextInput.hasAnyClients, isFalse);
-        expect(focusedSpot(), toastAction);
-
-        await pressBack(tester);
-
-        expect(reconnects, isEmpty);
         expect(focusedSpot(), _t.routing.dnsServer.title);
       });
     });
 
-    testWidgets('the DNS server already in force writes nothing and raises '
-        'nothing', (tester) async {
+    testWidgets('the DNS server already in force costs nothing', (
+      tester,
+    ) async {
       await pumpWithSession(tester);
       await pressKeys(tester, [_down, _down, _down, _select]);
       expect(focusedSpot(), _t.routing.dnsServer.automatic);
@@ -1067,29 +1004,8 @@ void main() {
       await pressKeys(tester, [_select]);
       await pumpFrames(tester, frames: 8);
 
-      expect(find.text(_t.routing.reconnect), findsNothing);
+      expect(asks.count, 0);
       expect(focusedSpot(), _t.routing.dnsServer.title);
-    });
-
-    testWidgets('a second change replaces the toast', (tester) async {
-      await pumpWithSession(tester);
-      await pressKeys(tester, [_right, _down, _select]);
-      await pressBack(tester);
-      await pressKeys(tester, [_down, _select]);
-      await pumpFrames(tester, frames: 3);
-
-      expect(find.text(_t.routing.reconnect), findsOneWidget);
-      expect(focusedSpot(), toastAction);
-    });
-
-    testWidgets('with no session up nothing is raised', (tester) async {
-      await pumpTvSettings(tester);
-      await _toSection(tester, 'routing');
-      await pressKeys(tester, [_right, _down, _select]);
-      await pumpFrames(tester, frames: 3);
-
-      expect(find.text(_t.routing.reconnect), findsNothing);
-      expect(focusedSpot(), _t.routing.adsPreset);
     });
   });
 

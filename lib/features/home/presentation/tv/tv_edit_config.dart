@@ -15,8 +15,6 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_container_route.dart';
-import '../../../../core/ui/glitch_toast.dart';
-import '../../../../core/ui/reconnect_notice.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_link_screen.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
@@ -24,7 +22,6 @@ import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/db/app_database.dart';
-import '../../../../data/live_session.dart';
 import '../../../../data/net/device_link/link_listener.dart';
 import '../../../../data/repositories/config_repository.dart';
 import '../../../../data/server_display_name.dart';
@@ -33,7 +30,6 @@ import '../../../../data/sources/link_syntax.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/config_receiver.dart';
 import '../../application/home_notifier.dart';
-import '../permission_flow.dart';
 import '../edit_config_panel.dart';
 import '../link_confirm.dart';
 import 'tv_add_config.dart';
@@ -121,13 +117,8 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
   Future<void> _save(IncomingServer arrived) async {
     if (_saving) return;
     final report = repositoryFailureReporter(context);
-    final connectReport = connectFailureReporter(context);
-    final messenger = GlitchToastMessenger.maybeOf(context);
     final navigator = Navigator.of(context);
-    final translations = context.t;
     final home = ref.read(homeControllerProvider.notifier);
-    final live = ref.read(liveConnectionProvider);
-    final connectedHere = tunnelCarriesServer(live, widget.server.id);
     final repository = ref.read(configRepositoryProvider);
 
     setState(() => _saving = true);
@@ -145,14 +136,6 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
       case Ok(value: ServerConfigReplaced(:final server)):
         navigator.pop();
         home.measureServerWhenAddressMoved(widget.server, server);
-        if (!connectedHere) return;
-        showReconnectNotice(
-          messenger,
-          translations,
-          onReconnect:
-              () async =>
-                  connectReport(await reconnectThroughDisclosure(navigator)),
-        );
       case Ok(:final value):
         setState(() {
           _saving = false;

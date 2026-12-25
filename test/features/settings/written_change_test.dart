@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/features/settings/application/held_routing_change.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart'
     show offerableKindsProvider;
 import 'package:glitch/features/settings/application/standard_routing.dart';
@@ -38,22 +39,23 @@ const _statementsOfARule = 3;
 Widget _standardRouting() =>
     SliverToBoxAdapter(child: StandardRoutingBody(onOpenMode: () {}));
 
-/// What a press wrote is told by the shell also when the screen it was made on
-/// has closed before the write returned, or a later write of it was refused.
+/// What a press wrote takes hold also when the screen it was made on has closed
+/// before the write returned, or a later write of it was refused.
 void main() {
   setUpAll(loadAppFonts);
 
   final t = AppLocale.en.buildSync();
   final labels = t.settings.routing;
-  final notice = find.text(labels.appliesOnNextConnection);
   final failure = find.text(t.storeFailure.notSaved);
 
   late HeldWrites writes;
+  late ReconnectsAsked asks;
   late HeldGeoDownloads files;
   late ValueNotifier<bool> open;
   late int groupId;
 
   setUp(() async {
+    asks = ReconnectsAsked();
     writes = HeldWrites();
     addTearDown(writes.database.close);
     files = HeldGeoDownloads(writes.database);
@@ -87,11 +89,14 @@ void main() {
       mode: mode,
       overrides: [
         ...files.overrides,
+        ...asks.overrides,
         vpnServiceProvider.overrideWithValue(
           FakeVpnService()..emit(VpnStatus.connected),
         ),
         preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
-        offerableKindsProvider.overrideWithValue(const [RuleKind.app]),
+        offerableKindsProvider.overrideWithValue([
+          if (mode.isDesktopScope) RuleKind.process else RuleKind.app,
+        ]),
         windowsAppPicker(),
         runningProcessesSourceProvider.overrideWithValue(
           FakeRunningProcesses(windowsRunningProcesses),
@@ -112,7 +117,8 @@ void main() {
     );
     await startSession(container);
     await pumpFrames(tester);
-    expect(notice, findsNothing);
+    asks.count = 0;
+    expect(asks.count, 0);
   }
 
   /// [press] is made, the screen closes, and only then does the store answer.
@@ -125,7 +131,7 @@ void main() {
     await pumpFrames(tester);
     open.value = false;
     await pumpFrames(tester);
-    expect(notice, findsNothing);
+    expect(asks.count, 0);
     writes.release();
     await pumpFrames(tester);
   }
@@ -163,7 +169,7 @@ void main() {
   }
 
   group('on a screen that closes before the store answers,', () {
-    testWidgets('a group\'s resolver is told', (tester) async {
+    testWidgets('a group\'s resolver takes hold', (tester) async {
       await pumpUnderShell(
         tester,
         SliverToBoxAdapter(
@@ -184,10 +190,10 @@ void main() {
         FocusManager.instance.primaryFocus!.unfocus();
       });
 
-      expect(notice, findsOneWidget);
+      expect(asks.count, 1);
     });
 
-    testWidgets('a DNS server picked in Standard is told', (tester) async {
+    testWidgets('a DNS server picked in Standard takes hold', (tester) async {
       await pumpUnderShell(tester, _standardRouting());
 
       await closeBeforeWritten(tester, () async {
@@ -195,10 +201,10 @@ void main() {
         await tester.tap(find.text('Quad9'));
       });
 
-      expect(notice, findsOneWidget);
+      expect(asks.count, 1);
     });
 
-    testWidgets('a site removed is told', (tester) async {
+    testWidgets('a site removed takes hold', (tester) async {
       await blockSites();
       await pumpUnderShell(tester, _standardRouting());
 
@@ -207,10 +213,10 @@ void main() {
         await tester.tap(find.byType(RemoveSlot).first);
       });
 
-      expect(notice, findsOneWidget);
+      expect(asks.count, 1);
     });
 
-    testWidgets('rules deleted together are told', (tester) async {
+    testWidgets('rules deleted together take hold', (tester) async {
       await blockSites();
       await pumpUnderShell(tester, await rulesSection());
       await selectBoth(tester);
@@ -221,12 +227,12 @@ void main() {
       );
 
       expect((await files.rules.loadGroups()).single.rules, isEmpty);
-      expect(notice, findsOneWidget);
+      expect(asks.count, 1);
     });
   });
 
   group('beside a later write the store refuses,', () {
-    testWidgets('a rule whose list changed is told', (tester) async {
+    testWidgets('a rule whose list changed takes hold', (tester) async {
       await blockSites();
       await pumpUnderShell(tester, await rulesSection());
       await selectBoth(tester);
@@ -235,11 +241,11 @@ void main() {
       await tester.tap(find.text(labels.outcome.direct));
       await pumpFrames(tester);
 
-      expect(notice, findsOneWidget);
+      expect(asks.count, 1);
     });
 
     testWidgets(
-      'an app the wizard added is told',
+      'an app the wizard added takes hold once it is closed',
       (tester) async {
         final projection = StandardProjection.read(
           mode: CatchAll.proxyAll,
@@ -286,14 +292,24 @@ void main() {
           (await files.rules.loadGroups()).single.rules.single.value,
           'curl.exe',
         );
-        expect(notice, findsOneWidget);
+        expect(asks.count, 0);
+
+        final wizard = tester.element(find.text('Add 2'));
+        Navigator.of(wizard).pop();
+        await pumpFrames(tester, frames: 30);
+        ProviderScope.containerOf(
+          tester.element(find.byType(HeldRoutingListener)),
+          listen: false,
+        ).read(heldRoutingChangeProvider.notifier).handLifted();
+        await pumpFrames(tester);
+        expect(asks.count, 1);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.windows),
     );
   });
 
-  testWidgets('a write the store refuses is reported and nothing is told to '
-      'wait', (tester) async {
+  testWidgets('a write the store refuses is reported and costs no '
+      'reconnect', (tester) async {
     await pumpUnderShell(tester, _standardRouting());
 
     writes.refuseAfter(0);
@@ -302,6 +318,6 @@ void main() {
     await pumpFrames(tester);
 
     expect(failure, findsOneWidget);
-    expect(notice, findsNothing);
+    expect(asks.count, 0);
   });
 }

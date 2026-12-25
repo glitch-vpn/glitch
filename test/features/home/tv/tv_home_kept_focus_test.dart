@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/tv_shell.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
-import 'package:glitch/core/ui/reconnect_notice.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch/features/home/presentation/tv/tv_server_list.dart';
@@ -137,10 +136,11 @@ void main() {
       await pressKeys(tester, [_right]);
       final before = focusedSpot();
 
-      showReconnectNotice(
-        GlitchToastMessenger.maybeOf(tester.element(find.byType(TvShell))),
-        _labels,
-        onReconnect: () {},
+      GlitchToastMessenger.maybeOf(tester.element(find.byType(TvShell)))!.show(
+        type: GlitchToastType.success,
+        message: _labels.settings.routing.removed(n: 1),
+        actionLabel: _labels.common.undo,
+        onAction: () {},
       );
       await settleTv(tester);
       expect(focusedSpot(), 'toast action');

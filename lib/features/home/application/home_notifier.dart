@@ -24,7 +24,6 @@ import '../../../data/net/no_servers.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
-import '../../../data/repositories/proxy_settings.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/repositories/server_group.dart';
@@ -41,6 +40,7 @@ import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/service_resume.dart';
 import '../../../data/vpn/session_geo.dart';
 import '../../../data/vpn/session_routing.dart';
+import '../../../data/vpn/vpn_consent_question.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
@@ -282,10 +282,6 @@ class HomeController extends _$HomeController {
 
   /// The start under way, which a second Connect joins and answers with.
   Future<Result<void, ConnectFailure>>? _startUnderway;
-
-  /// The proxy settings the last start to succeed in this process read. Null
-  /// when it started a VPN, which none of them reach.
-  ProxySettings? _startedProxy;
 
   /// The session whose missing geo files a press has asked for.
   SessionRouting? _geoFilesAskedFor;
@@ -577,12 +573,13 @@ class HomeController extends _$HomeController {
   ///
   /// The selection is read after [before], so the last pick is the one the new
   /// session carries. A session that is being stopped is waited for, and the
-  /// new one starts fresh after it. [proxyMode] restarts one for changed proxy
-  /// settings, unless another mode has been chosen by then.
+  /// new one starts fresh after it. [forChange] is a replace nobody pressed for:
+  /// one refused before the core was asked leaves a running tunnel, not a proxy,
+  /// whose port or login may be the change.
   Future<Result<void, ConnectFailure>> _replaceSession({
     required bool consentGranted,
+    bool forChange = false,
     Future<void> Function()? before,
-    ConnectionMode? proxyMode,
   }) {
     final active = ref.read(activeConnectionProvider);
     final starts = _starts;
@@ -618,7 +615,7 @@ class HomeController extends _$HomeController {
         cancelsAtStart: cancelsAtStart,
         replaces: true,
         disclosed: consentGranted,
-        proxyMode: proxyMode,
+        forChange: forChange,
       );
       if (result case Err(:final failure) when failure.keepsRunningSession) {
         if (wasInterrupted()) return const Ok(null);
@@ -650,8 +647,9 @@ class HomeController extends _$HomeController {
         final restored = await restore;
         if (wasInterrupted()) return const Ok(null);
         if (restored case Err()) return restored;
-        if (result case Err(failure: SwitchFailed()) when running != null) {
-          final name = await _nameOf(running);
+        final untold = forChange && failure is ReplaceRefused;
+        if (untold || failure is SwitchFailed && running != null) {
+          final name = running == null ? null : await _nameOf(running);
           if (wasInterrupted() || !_sessionIsUp) return const Ok(null);
           return Err(SwitchFailed(name));
         }
@@ -660,8 +658,7 @@ class HomeController extends _$HomeController {
     });
   }
 
-  /// Puts the running session on the current selection again, for a change that
-  /// only a new session picks up.
+  /// Puts the running session on the current selection again in the chosen mode.
   Future<Result<void, ConnectFailure>> reconnect({
     bool consentGranted = false,
   }) {
@@ -669,28 +666,56 @@ class HomeController extends _$HomeController {
     return _bringingGeoFiles(_replaceSession(consentGranted: consentGranted));
   }
 
+  /// Puts the running session on the current selection again with nobody having
+  /// pressed for it, for a change it has not taken. One that does not come
+  /// up ends as a failed connect does, unless the core or a refusal before it left
+  /// the running tunnel. Null while something else is under way.
+  Future<Result<void, ConnectFailure>?> reconnectForChange() async {
+    await selectionRestored;
+    if (!ref.mounted ||
+        _starts.pending ||
+        _stopping != null ||
+        _resume.ongoing ||
+        ref.read(vpnConsentQuestionProvider.notifier).stands ||
+        ref.read(vpnServiceProvider).status.switching != null ||
+        !ref.read(activeConnectionProvider).confirmed) {
+      return null;
+    }
+    return _replaceSession(consentGranted: false, forChange: true);
+  }
+
   /// Reconnects [session], the running one, on its own servers with nobody having
   /// pressed for it, so that it takes up the geo files it lacked. It changes
-  /// that very session under its standing tunnel or changes nothing, and nothing
-  /// is told of a refusal: the session that was running goes on.
-  Future<GeoFilesReconnect> reconnectForGeoFiles(SessionRouting session) async {
+  /// that very session under its standing tunnel or changes nothing. A failure is
+  /// the core's answer that the new session did not start, and names what goes on.
+  Future<Result<GeoFilesReconnect, SwitchFailed>> reconnectForGeoFiles(
+    SessionRouting session,
+  ) async {
     final AppPreferences preferences;
     try {
       await selectionRestored;
       preferences = await ref.read(settingsRepositoryProvider).read();
     } on StoreFailure {
-      return GeoFilesReconnect.needsPress;
+      return const Ok(GeoFilesReconnect.notInPlace);
     }
-    if (!ref.mounted || _starts.pending) return GeoFilesReconnect.waits;
+    if (!ref.mounted || _starts.pending) {
+      return const Ok(GeoFilesReconnect.waits);
+    }
     final awaited = session.awaited;
     if (awaited == null || preferences.sessionProxy != null) {
-      return GeoFilesReconnect.needsPress;
+      return const Ok(GeoFilesReconnect.notInPlace);
     }
-    if (_obstacleToGeoFiles(session) case final obstacle?) return obstacle;
+    if (_obstacleToGeoFiles(session) case final obstacle?) {
+      return Ok(obstacle);
+    }
     final mark = await ref.read(activeConnectionProvider).recordedSessionMark();
-    if (!ref.mounted || _starts.pending) return GeoFilesReconnect.waits;
-    if (_obstacleToGeoFiles(session) case final obstacle?) return obstacle;
-    if (mark == null) return GeoFilesReconnect.needsPress;
+    if (!ref.mounted || _starts.pending) {
+      return const Ok(GeoFilesReconnect.waits);
+    }
+    if (_obstacleToGeoFiles(session) case final obstacle?) {
+      return Ok(obstacle);
+    }
+    if (mark == null) return const Ok(GeoFilesReconnect.notInPlace);
 
     final attempt = _GeoFilesAttempt(session, awaited, mark);
     final active = ref.read(activeConnectionProvider);
@@ -708,7 +733,6 @@ class HomeController extends _$HomeController {
               disclosed: false,
               proxyRefusal: null,
               vpnRefusal: null,
-              proxyMode: null,
               forGeoFiles: attempt,
             );
           } finally {
@@ -720,11 +744,15 @@ class HomeController extends _$HomeController {
           }
         });
     try {
-      await start;
+      if (await start case Err(failure: SwitchFailed())) {
+        return Err(SwitchFailed(await _nameOf(active.selection)));
+      }
     } on Object {
       // The session that was running goes on, as after any refusal.
     }
-    return attempt.putOff ? GeoFilesReconnect.putOff : GeoFilesReconnect.ended;
+    return Ok(
+      attempt.putOff ? GeoFilesReconnect.putOff : GeoFilesReconnect.ended,
+    );
   }
 
   /// What keeps the app from reconnecting [session] by itself now. Null where
@@ -747,60 +775,7 @@ class HomeController extends _$HomeController {
             active.heldSession.mode == ConnectionMode.vpn &&
             onChoice
         ? null
-        : GeoFilesReconnect.needsPress;
-  }
-
-  /// Reconnects the running session when the proxy it was started with is not
-  /// the stored one. A start under way settles first: one begun before an edit
-  /// has already read the settings without it. [assumed] stands for a session
-  /// this process did not start. A session in another mode than the stored one
-  /// is left to the change of mode, which asks for disclosure: a refused change
-  /// leaves such a session running.
-  Future<Result<void, ConnectFailure>> applyProxySettings(
-    ProxySettings assumed,
-  ) async {
-    await _startsSettled();
-    if (!ref.mounted) return const Ok(null);
-    final settled = _starts.generation;
-    final AppPreferences stored;
-    try {
-      stored = await ref.read(settingsRepositoryProvider).read();
-    } on StoreFailure {
-      return const Err(ConfigsUnreadable());
-    }
-    // A start begun since then reads the stored proxy itself.
-    if (!ref.mounted ||
-        _starts.cancelledSince(settled) ||
-        _stopping != null ||
-        !_sessionIsUp) {
-      return const Ok(null);
-    }
-    // Another mode can be chosen after the store answered. Its change may stand
-    // on the disclosure by now, which a start begun here would cancel.
-    final chosen = ref.read(preferencesProvider).value?.connectionMode;
-    final running = _startedMode;
-    if (stored.connectionMode == ConnectionMode.vpn ||
-        (chosen != null && chosen != stored.connectionMode) ||
-        (running != null && running != stored.connectionMode) ||
-        stored.proxy == (_startedProxy ?? assumed)) {
-      return const Ok(null);
-    }
-    unawaited(_resume.end());
-    return _bringingGeoFiles(
-      _replaceSession(consentGranted: false, proxyMode: stored.connectionMode),
-    );
-  }
-
-  Future<void> _startsSettled() async {
-    while (ref.mounted && _starts.pending) {
-      final start = _startUnderway;
-      if (start == null) return;
-      try {
-        await start;
-      } catch (_) {
-        // Whoever began the start reports how it ended.
-      }
-    }
+        : GeoFilesReconnect.notInPlace;
   }
 
   Future<AddConfigOutcome> addConfigs(
@@ -1716,7 +1691,7 @@ class HomeController extends _$HomeController {
     bool disclosed = true,
     ConnectFailure? proxyRefusal,
     ConnectFailure? vpnRefusal,
-    ConnectionMode? proxyMode,
+    bool forChange = false,
   }) async {
     final active = ref.read(activeConnectionProvider);
     // A throw would otherwise leave the record standing with no status event
@@ -1734,18 +1709,28 @@ class HomeController extends _$HomeController {
                 disclosed: disclosed,
                 proxyRefusal: proxyRefusal,
                 vpnRefusal: vpnRefusal,
-                proxyMode: proxyMode,
               );
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
         case Err(failure: VpnConsentMissing()):
+          active.preparationEnded();
+        // Its port or its login may be the change, and the settings would show
+        // one the running listener does not have. A failure that is no cause of
+        // a missing VPN leaves the person without one here.
+        case Err(:final failure)
+            when forChange &&
+                _sessionIsUp &&
+                active.proxy != null &&
+                (failure.keepsRunningSession || failure.cause != null):
+          await _endFailedStart(active, cancelsAtStart, replaces: replaces);
+          if (failure.cause == null) return const Err(TunnelSetupFailed());
         case Err(failure: KillSwitchBlocksProxy() || AlwaysOnRequiresTunnel())
             when _sessionIsUp:
-        // New settings of the running proxy are not among what a refusal may
-        // leave waiting: a login just turned on would be believed in force on
-        // a listener that asks for none.
-        case Err(failure: RuleUnbuildable())
-            when _sessionIsUp && proxyMode == null:
+        case Err(failure: RuleUnbuildable()) when _sessionIsUp:
+          active.preparationEnded();
+        // The person has not left the running session for another.
+        case Err(:final failure)
+            when forChange && _sessionIsUp && !failure.keepsRunningSession:
           active.preparationEnded();
         case Err(failure: ReplaceRefused()) || Err(failure: SwitchFailed()):
         case Err(failure: SwitchUnconfirmed() || SwitchSuperseded()):
@@ -1759,9 +1744,10 @@ class HomeController extends _$HomeController {
           break;
       }
       return result;
-    } catch (_) {
+    } catch (error) {
       await _endFailedStart(active, cancelsAtStart, replaces: replaces);
-      rethrow;
+      if (!forChange) rethrow;
+      return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));
     }
   }
 
@@ -1801,7 +1787,6 @@ class HomeController extends _$HomeController {
     required bool disclosed,
     required ConnectFailure? proxyRefusal,
     required ConnectFailure? vpnRefusal,
-    required ConnectionMode? proxyMode,
     _GeoFilesAttempt? forGeoFiles,
   }) async {
     bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
@@ -1823,9 +1808,6 @@ class HomeController extends _$HomeController {
       ruleGroups = await ref.read(ruleRepositoryProvider).loadGroups();
     } on StoreFailure {
       return const Err(ConfigsUnreadable());
-    }
-    if (proxyMode != null && preferences.connectionMode != proxyMode) {
-      return const Ok(null);
     }
     if (preferences.sessionProxy != null) {
       if (proxyRefusal != null) return Err(proxyRefusal);
@@ -1924,7 +1906,6 @@ class HomeController extends _$HomeController {
         disclosed: disclosed,
         proxyRefusal: proxyRefusal,
         vpnRefusal: vpnRefusal,
-        proxyMode: proxyMode,
       );
     }
 
@@ -1945,16 +1926,19 @@ class HomeController extends _$HomeController {
       for (final group in resolved)
         for (final rule in group.rules) rule.id,
     };
-    String digest(bool Function(RoutingRule rule) runs) => routingDigest(
-      groups: ruleGroups,
-      scope: scope,
-      preferences: preferences,
-      runs: runs,
-    );
-    var routing = SessionRouting(
-      scope: scope,
-      digest: digest((rule) => ruleIds.contains(rule.id)),
-    );
+    String digest(VpnEngine? engine, bool Function(RoutingRule rule) runs) =>
+        routingDigest(
+          groups: ruleGroups,
+          scope: scope,
+          preferences: preferences,
+          providers: groups,
+          serverIds: pool.serverIds,
+          mode: preferences.connectionMode,
+          engine: engine,
+          runs: runs,
+        );
+    bool carried(RoutingRule rule) => ruleIds.contains(rule.id);
+    var routing = SessionRouting(scope: scope, digest: digest(null, carried));
     // What the app would reconnect with by itself, held against what the running
     // session has, or kept for when the files of this one have come.
     AwaitedGeoFiles? taken;
@@ -1983,33 +1967,33 @@ class HomeController extends _$HomeController {
             inPlaceOf: forGeoFiles?.mark,
             onAssembled: (catchAll, engine, routes) {
               geoWarning = geo.warningUnder(catchAll);
-              if (forGeoFiles == null && !geo.waitsForFile) return;
-              taken = AwaitedGeoFiles(
-                asked: digest((_) => true),
-                connection: connectionDigest(
-                  pool: pool,
-                  fingerprint: pool.fingerprint,
-                  preferences: preferences,
-                  groups: ruleGroups,
-                  scope: scope,
-                  providers: groups,
-                  parse: parse,
-                ),
-                engine: engine.name,
-                carried: carriedRules(
-                  groups: ruleGroups,
-                  scope: scope,
-                  ruleIds: ruleIds,
-                  routes: routes,
-                ),
-              );
-              if (geo.waitsForFile) {
-                routing = SessionRouting(
-                  scope: scope,
-                  digest: routing.digest,
-                  awaited: taken,
+              if (forGeoFiles != null || geo.waitsForFile) {
+                taken = AwaitedGeoFiles(
+                  asked: digest(engine, (_) => true),
+                  connection: connectionDigest(
+                    pool: pool,
+                    fingerprint: pool.fingerprint,
+                    preferences: preferences,
+                    groups: ruleGroups,
+                    scope: scope,
+                    providers: groups,
+                    parse: parse,
+                  ),
+                  engine: engine.name,
+                  carried: carriedRules(
+                    groups: ruleGroups,
+                    scope: scope,
+                    ruleIds: ruleIds,
+                    routes: routes,
+                  ),
                 );
               }
+              routing = SessionRouting(
+                scope: scope,
+                digest: digest(engine, carried),
+                awaited: geo.waitsForFile ? taken : null,
+                engine: engine,
+              );
             },
             confirmStart: () async {
               await _startInCore;
@@ -2057,6 +2041,7 @@ class HomeController extends _$HomeController {
                         taken!,
                         selection: selection,
                         scope: scope,
+                        engine: routing.engine,
                         available: available,
                         verdicts: verdicts,
                       );
@@ -2110,8 +2095,6 @@ class HomeController extends _$HomeController {
         case Err(failure: SwitchSessionEnded() || StartCancelled()):
           active.startEnded();
         case Ok() when startAccepted && _stopping == null:
-          _startedProxy =
-              preferences.sessionProxy == null ? null : preferences.proxy;
           active.settled(keepPreparing: !stillCurrent());
           if (stillCurrent()) {
             final sessionWarning = ref.read(sessionGeoWarningProvider.notifier);
@@ -2149,6 +2132,7 @@ class HomeController extends _$HomeController {
     AwaitedGeoFiles taken, {
     required ServerSelection selection,
     required ServerScope scope,
+    required VpnEngine? engine,
     required Set<VpnEngine> available,
     required LinkVerdicts verdicts,
   }) async {
@@ -2198,6 +2182,10 @@ class HomeController extends _$HomeController {
               groups: rules,
               scope: scope,
               preferences: preferences,
+              providers: providers,
+              serverIds: pool.serverIds,
+              mode: preferences.connectionMode,
+              engine: engine,
               runs: (_) => true,
             ) &&
         taken.connection ==

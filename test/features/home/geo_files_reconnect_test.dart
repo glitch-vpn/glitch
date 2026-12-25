@@ -5,11 +5,13 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_container.dart';
 import 'package:glitch/app/system_start.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -23,6 +25,7 @@ import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/route_targets.dart';
 import 'package:glitch/data/vpn/session_geo.dart' show GeoWarning;
+import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/settings/application/held_routing_change.dart';
@@ -55,18 +58,21 @@ void main() {
   late SessionGeoFiles files;
   late ProviderContainer container;
   late HomeController home;
-  late SaidNotices notices;
+  late ReconnectsAsked asks;
   late List<GeoWarning> warnings;
   late List<SavedServer> servers;
   late int provider;
 
   Future<void> launch() async {
+    asks = ReconnectsAsked();
     container = makeContainer(
       db,
       overrides: [
         ...files.dataOverrides,
         vpnServiceProvider.overrideWithValue(vpn),
         geoFilesReconnectProvider.overrideWith(reconnectHomeForGeoFiles),
+        ...asks.overrides,
+        unattendedConnectProvider.overrideWith(connectHomeUnattended),
       ],
     );
     home = container.read(homeControllerProvider.notifier);
@@ -75,8 +81,7 @@ void main() {
       if (raised != null) warnings.add(raised.warning);
     });
     await home.selectionRestored;
-    notices = SaidNotices();
-    container.read(heldRoutingChangeProvider.notifier).attach(notices);
+    container.read(heldRoutingChangeProvider.notifier).attach(asks);
     await pumpEventQueue();
   }
 
@@ -162,7 +167,7 @@ void main() {
     expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
     await pumpEventQueue();
     expect(active().confirmed, isTrue);
-    expect(notices.said, isEmpty);
+    expect(asks.count, 0);
   }
 
   Future<void> land(String url) async {
@@ -182,26 +187,24 @@ void main() {
     expect(vpn.replacements, isEmpty);
     expect(vpn.disconnects, 0);
     expect(vpn.status.status, VpnStatus.connected);
-    expect(notices.said, isEmpty);
+    expect(asks.count, 0);
     expect(active().routing!.awaited, isNull);
   }
 
-  /// The session that was running goes on, told of once, and nothing asks the
-  /// core again.
-  Future<void> expectStaysTold({required int asked}) async {
+  /// The session that was running goes on, the core is not asked for the files in
+  /// place again, and the reconnect that is left is asked for once.
+  Future<void> expectStays({required int asked, int reconnects = 1}) async {
     expect(vpn.inPlace, hasLength(asked));
     expect(vpn.status.status, VpnStatus.connected);
     expect(vpn.disconnects, 0);
     expect(active().confirmed, isTrue);
     expect(active().handedOver, [servers.first.id]);
     expect(active().switchOutcomeUnconfirmed, isFalse);
-    expect(notices.said, [appliesLate]);
-
     await anotherDownloadEnds();
     vpn.markSession();
     await pumpEventQueue();
     expect(vpn.inPlace, hasLength(asked));
-    expect(notices.said, [appliesLate]);
+    expect(asks.count, reconnects);
   }
 
   group('a file that lands', () {
@@ -232,6 +235,20 @@ void main() {
         expectSwitchedOnce();
       });
     }
+
+    test('under an open form waits for the hand to leave it', () async {
+      await connect();
+      asks.handAtWork = true;
+
+      await land(_theirs);
+      expect(vpn.inPlace, isEmpty);
+      expect(asks.count, 0);
+
+      asks.handAtWork = false;
+      container.read(heldRoutingChangeProvider.notifier).handLifted();
+      await pumpEventQueue();
+      expectSwitchedOnce();
+    });
 
     test('before the core names the session waits for that', () async {
       vpn.marksSessions = false;
@@ -285,7 +302,7 @@ void main() {
 
         await land(typedGeositeUrl);
         expect(vpn.inPlace, isEmpty);
-        expect(notices.said, isEmpty);
+        expect(asks.count, 0);
         await land(_theirs);
 
         expectSwitchedOnce();
@@ -294,38 +311,41 @@ void main() {
     );
 
     for (final unlisted in [false, true]) {
-      test('beside one that fails is told, and taken up once that one lands too'
-          '${unlisted ? ' without its category' : ''}', () async {
-        valueOf(
-          await files.rules.addRule(
-            groupId: await files.rules.defaultGroupId(),
-            kind: RuleKind.geosite,
-            value: _ads,
-            outcome: RuleOutcome.reject,
-          ),
-        );
-        await connect();
-        files.fail(typedGeositeUrl);
-        await pumpEventQueue();
-        await land(_theirs);
-        expect(vpn.inPlace, isEmpty);
-        expect(notices.said, [appliesLate]);
+      test(
+        'beside one that fails asks for a reconnect, and is taken up once that one lands too'
+        '${unlisted ? ' without its category' : ''}',
+        () async {
+          valueOf(
+            await files.rules.addRule(
+              groupId: await files.rules.defaultGroupId(),
+              kind: RuleKind.geosite,
+              value: _ads,
+              outcome: RuleOutcome.reject,
+            ),
+          );
+          await connect();
+          files.fail(typedGeositeUrl);
+          await pumpEventQueue();
+          await land(_theirs);
+          expect(vpn.inPlace, isEmpty);
+          expect(asks.count, 1);
 
-        if (unlisted) files.unlisted.add(_ads);
-        unawaited(
-          files.refreshSource(
-            typedGeositeUrl,
-            GeoTagKind.site,
-            owner: updateOwnerOf(null),
-          ),
-        );
-        await pumpEventQueue();
-        await land(typedGeositeUrl);
+          if (unlisted) files.unlisted.add(_ads);
+          unawaited(
+            files.refreshSource(
+              typedGeositeUrl,
+              GeoTagKind.site,
+              owner: updateOwnerOf(null),
+            ),
+          );
+          await pumpEventQueue();
+          await land(typedGeositeUrl);
 
-        expect(vpn.inPlace, hasLength(1));
-        expect(notices.said, [appliesLate, dismissed]);
-        expect(sentRules(), hasLength(unlisted ? 1 : 2));
-      });
+          expect(vpn.inPlace, hasLength(1));
+          expect(asks.count, 1);
+          expect(sentRules(), hasLength(unlisted ? 1 : 2));
+        },
+      );
     }
 
     test('is taken up though another category is not in it', () async {
@@ -345,43 +365,109 @@ void main() {
       await land(_theirs);
 
       expect(vpn.inPlace, isEmpty);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
     });
   });
 
-  group('what would change more than the rules is left to a press:', () {
-    test('a category the session runs is gone from its file', () async {
-      final own = await files.rules.defaultGroupId();
-      valueOf(
-        await files.rules.addRule(
-          groupId: own,
-          kind: RuleKind.geosite,
-          value: _ads,
-          outcome: RuleOutcome.reject,
+  group(
+    'what would change more than the rules is left to a whole reconnect:',
+    () {
+      test('a category the session runs is gone from its file', () async {
+        final own = await files.rules.defaultGroupId();
+        valueOf(
+          await files.rules.addRule(
+            groupId: own,
+            kind: RuleKind.geosite,
+            value: _ads,
+            outcome: RuleOutcome.reject,
+          ),
+        );
+        await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, [_ads]);
+        await connect();
+        expect(sentRules(), ['gaa_$_ads']);
+
+        files.unlisted.add(_ads);
+        await land(_theirs);
+
+        await expectStays(asked: 0);
+      });
+
+      for (final (name, change) in <(String, void Function())>[
+        ('another engine', () => vpn.assembledEngine = VpnEngine.mihomo),
+        (
+          'a route that became a block',
+          () => vpn.assembledRoutes = ResolvedRoutes.none,
         ),
-      );
-      await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, [_ads]);
-      await connect();
-      expect(sentRules(), ['gaa_$_ads']);
+        (
+          'a route that goes elsewhere',
+          () => vpn.assembledRoutes = _routesTo('vless://elsewhere'),
+        ),
+      ]) {
+        test(name, () async {
+          await theirRules([
+            site('ru'),
+            const RuleSpec(
+              kind: RuleKind.domain,
+              value: 'video.example',
+              outcome: RuleOutcome.route,
+              routeNames: ['b'],
+            ),
+          ]);
+          final route = (await files.rules.loadGroups())
+              .expand((group) => group.rules)
+              .singleWhere((rule) => rule.outcome == RuleOutcome.route);
+          _routedRule = route.id;
+          vpn.assembledRoutes = _routesTo('vless://b');
+          await connect();
 
-      files.unlisted.add(_ads);
-      await land(_theirs);
+          change();
+          await land(_theirs);
 
-      await expectStaysTold(asked: 0);
-    });
+          await expectStays(asked: 0);
+        });
+      }
 
-    for (final (name, change) in <(String, void Function())>[
-      ('another engine', () => vpn.assembledEngine = VpnEngine.mihomo),
-      (
-        'a route that became a block',
-        () => vpn.assembledRoutes = ResolvedRoutes.none,
-      ),
-      (
-        'a route that goes elsewhere',
-        () => vpn.assembledRoutes = _routesTo('vless://elsewhere'),
-      ),
-    ]) {
-      test(name, () async {
+      for (final (name, change) in <(String, Future<void> Function())>[
+        (
+          'the link of the server',
+          () =>
+              (db.update(db.servers)
+                ..where((row) => row.id.equals(servers.first.id))).write(
+                ServersCompanion(
+                  rawLink: Value(servers.last.rawLink.replaceAll('b', 'c')),
+                ),
+              ),
+        ),
+        (
+          'the probe address',
+          () async => valueOf(
+            await container
+                .read(settingsRepositoryProvider)
+                .setProbeAddress('https://probe.example.com/204'),
+          ),
+        ),
+        ('a rule', () => theirRules([site('ru'), site('cn')])),
+        (
+          'the DNS',
+          () async => valueOf(
+            await container
+                .read(settingsRepositoryProvider)
+                .setStandardDns(StandardDns.quad9),
+          ),
+        ),
+      ]) {
+        test('$name changed', () async {
+          await connect();
+          await change();
+
+          await land(_theirs);
+
+          expect(vpn.inPlace, isEmpty);
+          expect(asks.count, 1);
+        });
+      }
+
+      test('the server a rule routes to has another link', () async {
         await theirRules([
           site('ru'),
           const RuleSpec(
@@ -391,223 +477,163 @@ void main() {
             routeNames: ['b'],
           ),
         ]);
-        final route = (await files.rules.loadGroups())
-            .expand((group) => group.rules)
-            .singleWhere((rule) => rule.outcome == RuleOutcome.route);
-        _routedRule = route.id;
-        vpn.assembledRoutes = _routesTo('vless://b');
         await connect();
+        await (db.update(db.servers)
+          ..where((row) => row.id.equals(servers.last.id))).write(
+          ServersCompanion(
+            rawLink: Value('${servers.last.rawLink.split('#').first}&x=1#b'),
+          ),
+        );
 
-        change();
         await land(_theirs);
 
-        await expectStaysTold(asked: 0);
+        await expectStays(asked: 0);
       });
-    }
 
-    for (final (name, change) in <(String, Future<void> Function())>[
-      (
-        'the link of the server',
-        () =>
-            (db.update(db.servers)
-              ..where((row) => row.id.equals(servers.first.id))).write(
-              ServersCompanion(
-                rawLink: Value(servers.last.rawLink.replaceAll('b', 'c')),
-              ),
+      test('the pool of an Auto', () async {
+        await home.selectGroupAuto(ProviderGroupKey(provider));
+        await connect();
+        await seedServers(db, provider, [('c', null)]);
+
+        await land(_theirs);
+
+        expect(vpn.inPlace, isEmpty);
+        expect(asks.count, 1);
+      });
+
+      test('a second file whose bytes are gone', () async {
+        valueOf(
+          await files.rules.addRule(
+            groupId: await files.rules.defaultGroupId(),
+            kind: RuleKind.geosite,
+            value: _ads,
+            outcome: RuleOutcome.reject,
+          ),
+        );
+        files.withoutBytes.add(typedGeositeUrl);
+        await connect();
+        await land(typedGeositeUrl);
+
+        await land(_theirs);
+
+        await expectStays(asked: 0);
+      });
+
+      test('a core that does not name its sessions', () async {
+        vpn.marksSessions = false;
+        await connect();
+
+        await land(_theirs);
+
+        expect(vpn.inPlace, isEmpty);
+        expect(asks.count, 0);
+        await Future<void>.delayed(sessionMarkWait * 2.5);
+        expect(asks.count, 1);
+        vpn.markSession();
+        await pumpEventQueue();
+        expect(vpn.inPlace, hasLength(1));
+        expect(asks.count, 1);
+      });
+
+      for (final (name, choose, widen)
+          in <(String, Future<void> Function(), Future<void> Function())>[
+            (
+              'Auto over all, and another subscription',
+              () => home.selectAllProviders(),
+              () => anotherProvider(),
             ),
-      ),
-      (
-        'the probe address',
-        () async => valueOf(
+            (
+              'Auto over Favourites, and another provider\'s server',
+              () async {
+                await star(servers.first.id);
+                await home.selectGroupAuto(const FavouritesGroupKey());
+              },
+              () async => star(await anotherProvider()),
+            ),
+          ]) {
+        test(name, () async {
+          await choose();
+          await pumpEventQueue();
+          await connect();
+          await widen();
+          await pumpEventQueue();
+          final before = vpn.connectsPrepared;
+
+          await land(_theirs);
+
+          expect(vpn.connectsPrepared - before, 1);
+          expect(vpn.inPlace, isEmpty);
+          expect(asks.count, 1);
+          await anotherDownloadEnds();
+          expect(vpn.connectsPrepared - before, 1);
+          expect(asks.count, 1);
+        });
+      }
+
+      test('a proxy', () async {
+        valueOf(
           await container
               .read(settingsRepositoryProvider)
-              .setProbeAddress('https://probe.example.com/204'),
-        ),
-      ),
-      ('a rule', () => theirRules([site('ru'), site('cn')])),
-      (
-        'the DNS',
-        () async => valueOf(
-          await container
-              .read(settingsRepositoryProvider)
-              .setStandardDns(StandardDns.quad9),
-        ),
-      ),
-    ]) {
-      test('$name changed', () async {
+              .setConnectionMode(ConnectionMode.proxy),
+        );
         await connect();
-        await change();
 
         await land(_theirs);
 
         expect(vpn.inPlace, isEmpty);
-        expect(notices.said, [appliesLate]);
+        expect(asks.count, 1);
       });
-    }
 
-    test('the server a rule routes to has another link', () async {
-      await theirRules([
-        site('ru'),
-        const RuleSpec(
-          kind: RuleKind.domain,
-          value: 'video.example',
-          outcome: RuleOutcome.route,
-          routeNames: ['b'],
-        ),
-      ]);
-      await connect();
-      await (db.update(db.servers)
-        ..where((row) => row.id.equals(servers.last.id))).write(
-        ServersCompanion(
-          rawLink: Value('${servers.last.rawLink.split('#').first}&x=1#b'),
-        ),
-      );
-
-      await land(_theirs);
-
-      await expectStaysTold(asked: 0);
-    });
-
-    test('the pool of an Auto', () async {
-      await home.selectGroupAuto(ProviderGroupKey(provider));
-      await connect();
-      await seedServers(db, provider, [('c', null)]);
-
-      await land(_theirs);
-
-      expect(vpn.inPlace, isEmpty);
-      expect(notices.said, [appliesLate]);
-    });
-
-    test('a second file whose bytes are gone', () async {
-      valueOf(
-        await files.rules.addRule(
-          groupId: await files.rules.defaultGroupId(),
-          kind: RuleKind.geosite,
-          value: _ads,
-          outcome: RuleOutcome.reject,
-        ),
-      );
-      files.withoutBytes.add(typedGeositeUrl);
-      await connect();
-      await land(typedGeositeUrl);
-
-      await land(_theirs);
-
-      await expectStaysTold(asked: 0);
-    });
-
-    test('a core that does not name its sessions', () async {
-      vpn.marksSessions = false;
-      await connect();
-
-      await land(_theirs);
-
-      expect(vpn.inPlace, isEmpty);
-      expect(notices.said, isEmpty);
-      await Future<void>.delayed(sessionMarkWait * 1.5);
-      expect(notices.said, [appliesLate]);
-      vpn.markSession();
-      await pumpEventQueue();
-      expect(vpn.inPlace, hasLength(1));
-      expect(notices.said, [appliesLate, dismissed]);
-    });
-
-    for (final (name, choose, widen)
-        in <(String, Future<void> Function(), Future<void> Function())>[
-          (
-            'Auto over all, and another subscription',
-            () => home.selectAllProviders(),
-            () => anotherProvider(),
-          ),
-          (
-            'Auto over Favourites, and another provider\'s server',
-            () async {
-              await star(servers.first.id);
-              await home.selectGroupAuto(const FavouritesGroupKey());
-            },
-            () async => star(await anotherProvider()),
-          ),
-        ]) {
-      test(name, () async {
-        await choose();
+      test('a build that failed with every file there', () async {
+        await holdGeoFile(db, _theirs, GeoTagKind.site, ['ru']);
+        files.buildFailure = const GeoAssetsUnwritable();
+        expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
         await pumpEventQueue();
-        await connect();
-        await widen();
-        await pumpEventQueue();
-        final before = vpn.connectsPrepared;
+        expect(active().routing!.awaited, isNull);
 
-        await land(_theirs);
-
-        expect(vpn.connectsPrepared - before, 1);
-        expect(vpn.inPlace, isEmpty);
-        expect(notices.said, [appliesLate]);
+        files.buildFailure = null;
         await anotherDownloadEnds();
-        expect(vpn.connectsPrepared - before, 1);
-        expect(notices.said, [appliesLate]);
+
+        expect(vpn.inPlace, isEmpty);
       });
-    }
+    },
+  );
 
-    test('a proxy', () async {
-      valueOf(
-        await container
-            .read(settingsRepositoryProvider)
-            .setConnectionMode(ConnectionMode.proxy),
-      );
-      await connect();
+  group(
+    'refused before the core, the session stands and a reconnect is asked for once:',
+    () {
+      test('the build throws', () async {
+        await connect();
+        files.buildError = StateError('no space');
+        await land(_theirs);
+        files.buildError = null;
 
-      await land(_theirs);
+        await expectStays(asked: 0);
+        expect((await stored()).awaits, isTrue);
+      });
 
-      expect(vpn.inPlace, isEmpty);
-      expect(notices.said, [appliesLate]);
-    });
+      test('the build fails', () async {
+        await connect();
+        files.buildFailure = const GeoAssetsUnwritable();
+        await land(_theirs);
+        files.buildFailure = null;
 
-    test('a build that failed with every file there', () async {
-      await holdGeoFile(db, _theirs, GeoTagKind.site, ['ru']);
-      files.buildFailure = const GeoAssetsUnwritable();
-      expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
-      await pumpEventQueue();
-      expect(active().routing!.awaited, isNull);
+        await expectStays(asked: 0);
+      });
 
-      files.buildFailure = null;
-      await anotherDownloadEnds();
+      test('the store fails while it is prepared', () async {
+        await connect();
+        final gate = files.buildGate = Completer();
+        await land(_theirs);
+        reads.refuses = true;
+        gate.complete();
+        await pumpEventQueue();
+        reads.refuses = false;
 
-      expect(vpn.inPlace, isEmpty);
-    });
-  });
-
-  group('refused before the core, the session stands and is told once:', () {
-    test('the build throws', () async {
-      await connect();
-      files.buildError = StateError('no space');
-      await land(_theirs);
-      files.buildError = null;
-
-      await expectStaysTold(asked: 0);
-      expect((await stored()).awaits, isTrue);
-    });
-
-    test('the build fails', () async {
-      await connect();
-      files.buildFailure = const GeoAssetsUnwritable();
-      await land(_theirs);
-      files.buildFailure = null;
-
-      await expectStaysTold(asked: 0);
-    });
-
-    test('the store fails while it is prepared', () async {
-      await connect();
-      final gate = files.buildGate = Completer();
-      await land(_theirs);
-      reads.refuses = true;
-      gate.complete();
-      await pumpEventQueue();
-      reads.refuses = false;
-
-      await expectStaysTold(asked: 0);
-    });
-  });
+        await expectStays(asked: 0);
+      });
+    },
+  );
 
   test('a record that cannot be kept asks nothing of the core', () async {
     await connect();
@@ -618,23 +644,23 @@ void main() {
     await pumpEventQueue();
     reads.refusesSettingsWrites = false;
 
-    await expectStaysTold(asked: 0);
+    await expectStays(asked: 0);
     expect((await stored()).awaits, isTrue);
   });
 
-  group('a store that fails the check is told of once,', () {
+  group('a store that fails the check asks for nothing,', () {
     test('and the files are taken up once it answers', () async {
       await connect();
       reads.refusesSettings = true;
       await land(_theirs);
       await anotherDownloadEnds();
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 0);
 
       reads.refusesSettings = false;
       await anotherDownloadEnds();
 
       expect(vpn.inPlace, hasLength(1));
-      expect(notices.said, [appliesLate, dismissed]);
+      expect(asks.count, 0);
     });
 
     test('after the core refused too', () async {
@@ -645,15 +671,14 @@ void main() {
       reads.refusesSettings = true;
       gate.complete();
       await pumpEventQueue();
-      expect(notices.said, [appliesLate]);
       reads.refusesSettings = false;
 
-      await expectStaysTold(asked: 1);
+      await expectStays(asked: 1, reconnects: 0);
     });
   });
 
-  group('asked of the core and not taken, the session stands, is told once and '
-      'is not tried again:', () {
+  group('asked of the core and not taken, the session stands and '
+      'the files are not tried in place again:', () {
     for (final failure in const [
       ReplaceRefused(),
       SwitchFailed(),
@@ -669,7 +694,12 @@ void main() {
 
         await land(_theirs);
 
-        await expectStaysTold(asked: 1);
+        final fellBack = failure is SwitchFailed;
+        await expectStays(asked: 1, reconnects: fellBack ? 0 : 1);
+        expect(asks.failures.whereType<SwitchFailed>(), [
+          if (fellBack)
+            isA<SwitchFailed>().having((told) => told.server, 'server', 'a'),
+        ]);
         final kept = await stored();
         expect(kept.digest, before);
         expect(kept.awaits, isFalse);
@@ -682,12 +712,12 @@ void main() {
       await connect();
       final before = active().routing!.digest;
       await land(_theirs);
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
 
       vpn.emitSwitched(id: 'late');
       await pumpEventQueue();
 
-      expect(notices.said, [appliesLate, dismissed]);
+      expect(asks.count, 1);
       expect(active().routing!.digest, isNot(before));
       expect((await stored()).digest, active().routing!.digest);
     });
@@ -719,7 +749,7 @@ void main() {
       vpn.emitSwitchFailure(VpnSessionChangeReason.start, id: 'late');
       await pumpEventQueue();
 
-      await expectStaysTold(asked: 1);
+      await expectStays(asked: 1);
     });
 
     test('the app is started again in the middle', () async {
@@ -733,13 +763,13 @@ void main() {
       await launch();
 
       expect(vpn.inPlace, hasLength(1));
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
       gate.complete();
     });
   });
 
   test(
-    'neither engine starts: the session ends, and no notice is left',
+    'neither engine starts: the session ends, and nothing more is asked for',
     () async {
       vpn.inPlaceFailure = const SwitchSessionEnded();
       await connect();
@@ -749,7 +779,7 @@ void main() {
       expect(vpn.status.status, VpnStatus.error);
       expect(active().handedOver, isNull);
       expect((await stored()).digest, isNull);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
     },
   );
 
@@ -781,10 +811,65 @@ void main() {
         expect(active().handedOver, isNull);
         expect(active().disconnectedByHand, isTrue);
         expect((await stored()).digest, isNull);
-        expect(notices.said, isEmpty);
+        expect(asks.count, 0);
         await anotherDownloadEnds();
         expect(vpn.status.status, VpnStatus.disconnected);
       });
+
+      for (final (answer, failure) in <(String, ConnectFailure?)>[
+        ('takes the change', null),
+        ('refuses it', const ReplaceRefused()),
+        ('says the session ended', const SwitchSessionEnded()),
+      ]) {
+        test('a tunnel Windows takes away is brought back when the core '
+            '$answer', () async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          container
+            ..invalidate(serviceResumeProvider)
+            ..listen(standingConnectFailureProvider, (_, _) {});
+          await pumpEventQueue();
+          vpn
+            ..inPlaceFailure = failure
+            ..loseTunnel();
+          await pumpEventQueue();
+          gate.complete();
+          await pumpEventQueue();
+
+          expect(vpn.status.status, VpnStatus.connected);
+          expect(active().handedOver, [servers.first.id]);
+          expect(active().routing!.awaited, isNull);
+          expect(container.read(standingConnectFailureProvider), isNull);
+        });
+      }
+
+      test(
+        'a tunnel Windows takes away stays down after a Disconnect',
+        () async {
+          debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+          addTearDown(() => debugDefaultTargetPlatformOverride = null);
+          container
+            ..invalidate(serviceResumeProvider)
+            ..listen(standingConnectFailureProvider, (_, _) {});
+          await pumpEventQueue();
+          final started = vpn.elevationAllowed.length;
+          vpn.loseTunnel();
+          await pumpEventQueue();
+          final asked = vpn.elevationAllowed.length;
+          final stopped = home.disconnect();
+          await pumpEventQueue();
+          gate.complete();
+          await stopped;
+          await pumpEventQueue();
+
+          expect(asked, started);
+          expect(vpn.elevationAllowed, hasLength(started));
+          expect(vpn.status.status, VpnStatus.disconnected);
+          expect(active().handedOver, isNull);
+          expect(active().disconnectedByHand, isTrue);
+          expect(container.read(standingConnectFailureProvider), isNull);
+        },
+      );
 
       test('a pick has its own server', () async {
         final picked = home.selectServer(servers.last.id);
@@ -796,7 +881,7 @@ void main() {
         expect(vpn.connected!.single.name, 'b');
         expect(active().handedOver, [servers.last.id]);
         expect(vpn.replacements, hasLength(1));
-        expect(notices.said, isEmpty);
+        expect(asks.count, 0);
         expect(active().routing!.awaited, isNull);
       });
 
@@ -873,7 +958,7 @@ void main() {
 
       expect(vpn.inPlace, isEmpty);
       expect(active().routing!.awaited, isNotNull);
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
     });
   }
 
@@ -888,7 +973,7 @@ void main() {
 
     expect(vpn.inPlace, isEmpty);
     expect((await stored()).awaits, isTrue);
-    expect(notices.said, [appliesLate]);
+    expect(asks.count, 1);
   });
 
   test('a write of the DNS while the store is looked at last asks nothing of '
@@ -910,7 +995,7 @@ void main() {
 
     expect(vpn.inPlace, isEmpty);
     expect((await stored()).awaits, isTrue);
-    expect(notices.said, [appliesLate]);
+    expect(asks.count, 1);
   });
 
   test(
@@ -935,9 +1020,9 @@ void main() {
       await land(_theirs);
       await pumpEventQueue(times: 400);
 
-      expect(replaced, HeldRoutingChange.attemptsPerSession);
+      expect(replaced, HeldRoutingChange.attemptsPerChange);
       expect(vpn.inPlace, isEmpty);
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
       expect(container.read(sessionStartProvider), PendingStart.none);
     },
   );
@@ -969,10 +1054,10 @@ void main() {
 
       expect(
         vpn.connectsPrepared - before,
-        HeldRoutingChange.attemptsPerSession,
+        HeldRoutingChange.attemptsPerChange,
       );
       expect(vpn.inPlace, isEmpty);
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
     });
 
     test('since the write of the record, it is put off', () async {
@@ -984,7 +1069,7 @@ void main() {
       gate.complete();
       await pumpEventQueue();
       expect(vpn.inPlace, isEmpty);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
       expect((await stored()).awaits, isTrue);
 
       link(up: true);
@@ -999,7 +1084,7 @@ void main() {
       await pumpEventQueue();
       await land(_theirs);
       expect(vpn.inPlace, isEmpty);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
 
       link(up: true);
       await pumpEventQueue();
@@ -1018,7 +1103,7 @@ void main() {
       gate.complete();
       await pumpEventQueue();
       expect(vpn.inPlace, isEmpty);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
       expect(container.read(sessionStartProvider), PendingStart.none);
 
       link(up: true);
@@ -1039,7 +1124,7 @@ void main() {
     await pumpEventQueue();
 
     expect(vpn.inPlace, isEmpty);
-    expect(notices.said, isEmpty);
+    expect(asks.count, 0);
   });
 
   test('a pick the core refused leaves the file to be taken up', () async {
@@ -1097,7 +1182,7 @@ void main() {
       await Future<void>.delayed(sessionMarkWait * 2.5);
       expect(vpn.connectsPrepared, before);
       expect(vpn.inPlace, isEmpty);
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
     }
 
     test('it is taken up by itself', () async {
@@ -1118,7 +1203,7 @@ void main() {
       await relaunch();
       await land(_theirs);
       expect(vpn.inPlace, isEmpty);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
 
       vpn.markSession(mark);
       await pumpEventQueue();
@@ -1130,7 +1215,7 @@ void main() {
       ('another session runs', VpnSessionMark('core:another')),
       ('the core was started again', VpnSessionMark('restarted:1')),
     ]) {
-      test('it is told where $name', () async {
+      test('a reconnect is asked for where $name', () async {
         await connect();
         await close();
         vpn.sessionMark = mark;
@@ -1140,18 +1225,21 @@ void main() {
       });
     }
 
-    test('it is told where the mark could not be written', () async {
-      vpn.marksSessions = false;
-      await connect();
-      reads.refusesSettingsWrites = true;
-      vpn.markSession();
-      await active().recorded;
-      reads.refusesSettingsWrites = false;
-      await close();
-      await relaunch();
+    test(
+      'a reconnect is asked for where the mark could not be written',
+      () async {
+        vpn.marksSessions = false;
+        await connect();
+        reads.refusesSettingsWrites = true;
+        vpn.markSession();
+        await active().recorded;
+        reads.refusesSettingsWrites = false;
+        await close();
+        await relaunch();
 
-      await expectTold();
-    });
+        await expectTold();
+      },
+    );
 
     test('it is taken up where the start writes the mark only then', () async {
       vpn.marksSessions = false;
@@ -1161,7 +1249,7 @@ void main() {
       await relaunch();
       await land(_theirs);
       expect(vpn.inPlace, isEmpty);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
 
       final settings = container.read(settingsRepositoryProvider);
       final session = (await settings.readConnectedSession())!;
@@ -1173,7 +1261,7 @@ void main() {
           mark: vpn.sessionMark,
         ),
       );
-      await Future<void>.delayed(sessionMarkWait * 1.5);
+      await Future<void>.delayed(sessionMarkWait * 2.5);
 
       expectSwitchedOnce();
     });
@@ -1223,7 +1311,7 @@ void main() {
       await land(_theirs);
 
       expect(vpn.inPlace, hasLength(1));
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
     });
   });
 

@@ -26,7 +26,8 @@ import 'package:glitch/data/vpn/autostart_permissions.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/system_consents.dart';
-import 'package:glitch/data/vpn/vpn_service.dart' show StartCancelled;
+import 'package:glitch/data/vpn/vpn_service.dart'
+    show StartCancelled, VpnConsentMissing;
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/connect_press.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
@@ -37,6 +38,7 @@ import '../support/fake_system_consents.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
+import '../support/results.dart';
 
 /// Android's dialog, held open by [dialog].
 class _HeldDialog extends FakeSystemConsents {
@@ -187,11 +189,6 @@ void main() {
     await pumpFrames(tester);
   }
 
-  Future<void> pressReconnect(WidgetTester tester) async {
-    unawaited(container.read(routingReconnectProvider)());
-    await pumpFrames(tester);
-  }
-
   Future<void> pressTile(WidgetTester tester) async {
     unawaited(
       tester.binding.defaultBinaryMessenger.handlePlatformMessage(
@@ -244,7 +241,6 @@ void main() {
   }
 
   final replacements = <String, Future<void> Function(WidgetTester tester)>{
-    'a Reconnect': pressReconnect,
     'a pick': (tester) => pick(tester, servers.last),
   };
 
@@ -273,6 +269,21 @@ void main() {
       expect(vpn.preferences?.connectionMode, ConnectionMode.vpn);
       expect(vpn.connected?.single.name, 'A');
     });
+
+    testWidgets(
+      'a change that takes hold by itself asks nothing, and the proxy '
+      'goes on',
+      (tester) async {
+        await pumpProxyWithVpnChosen(tester);
+
+        final answer = await container.read(routingReconnectProvider)();
+        await pumpFrames(tester);
+
+        expect(failureOf(answer!), isA<VpnConsentMissing>());
+        expect(disclosure, findsNothing);
+        expectProxyOnA();
+      },
+    );
 
     for (final MapEntry(key: press, value: start) in replacements.entries) {
       testWidgets('$press asks first and changes nothing until the answer', (
@@ -441,7 +452,6 @@ void main() {
       await pumpProxyWithVpnChosen(tester);
       await pick(tester, servers.last);
       await pressTile(tester);
-      await pressReconnect(tester);
       expect(disclosure, findsOneWidget);
 
       await answer(tester, labels.common.kContinue);
@@ -604,7 +614,7 @@ void main() {
       await pumpFrames(tester);
       expect(vpn.connected?.single.name, 'B');
 
-      unawaited(container.read(routingReconnectProvider)());
+      unawaited(container.read(homeControllerProvider.notifier).reconnect());
       expect(container.read(sessionStartProvider), PendingStart.replacing);
       await pumpFrames(tester);
       expect(vpn.replacements, hasLength(2));

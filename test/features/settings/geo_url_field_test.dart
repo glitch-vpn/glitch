@@ -162,23 +162,6 @@ void main() {
     expect(written, [(GeoTagKind.ip, 'https://new.example/a.dat')]);
   });
 
-  testWidgets('an address written while a session is up says it waits for the '
-      'next connection', (tester) async {
-    await pump(tester, sessionUp: true);
-
-    await tester.tap(find.byType(GlitchField).first);
-    await pumpFrames(tester);
-    await tester.enterText(_geoipEditor, 'https://new.example/a.dat');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await pumpFrames(tester);
-
-    final context = tester.element(find.byType(GeoSettingsSection));
-    expect(
-      find.text(context.t.settings.routing.appliesOnNextConnection),
-      findsOneWidget,
-    );
-  });
-
   testWidgets('leaving the field writes the edited address once', (
     tester,
   ) async {

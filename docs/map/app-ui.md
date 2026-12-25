@@ -558,8 +558,7 @@ components and the containers, and this file does not repeat them.
   Edit config stands between Rename and Share. It opens `pushTvEditConfig` (`tv_edit_config.dart`): the screen is
   `TvLinkScreen`, the listener an add uses, naming the server it replaces. One server opens a confirmation with the
   user's name and the new address and none of the text (TV163). Save calls `replaceServerConfig` with the blob and
-  file name an add would store. Replaced returns to the row, and the connected server raises the
-  applies-on-next-connection toast with Reconnect. A text that cannot replace
+  file name an add would store. Replaced returns to the row. A text that cannot replace
   the server closes that listener and opens a new code with a full two minutes,
   the editor's line under the steps (TV164). Back from the code returns; Back
   from the confirmation asks to discard.
@@ -882,19 +881,15 @@ components and the containers, and this file does not repeat them.
   desktop and the tablet and a sheet on the phone. The port is written when the field loses focus: an empty one returns to
   the number in force, one outside 1024–65535 is not stored and the row says the range, and one another
   program holds is stored and the row says so. System proxy's panel is the port alone. Otherwise the login
-  switch is on by default; turning it off asks first. Login and password are written on blur, and the
+  switch is on by default; turning it off asks first. A running proxy takes the panel up as any other change, and one that
+  cannot ends as a failed connect does (`docs/map/vpn.md`, *A reconnect is one replace*). Login and password are written on blur, and the
   password is shown whole. A field that left out a character it cannot hold warns with what it takes
   (`proxy.characters`), and one cut at 255 with the limit (`hotspot.passwordLong`), until it is entered again, a new
   password comes or the panel closes: the value left is good and is saved. Nothing is left out while an input method is
   composing. A field is compared with what it last wrote, not with `preferencesProvider`, which tells of a write later than
-  the next edit can come. Closing saves any focused edit before it considers a reconnect. The port probe
+  the next edit can come. Closing saves any focused edit. The port probe
   provides feedback while the panel is open. The rail stays live beside the desktop's drawer, so the panel
-  can close over another page: what its close needs is taken before it opens, never from the Settings page's
-  `context` or `ref`. A close calls `proxyPanelReconnectProvider`, Home's `applyProxySettings`, which waits for
-  a start under way, then reconnects once if the session was started with other proxy settings than the stored
-  ones: a start begun before an edit read the old ones, and one begun after it already has the new. The mode
-  change owns the VPN disclosure and its own reconnect, so a session in another mode than the stored one, as a
-  refused change leaves it, is not touched.
+  can close over another page. The mode change owns the VPN disclosure and its own reconnect.
 - In a proxy mode (K15, #34) the mode's row says what stands in the proxy's way: Windows' kill switch on, or
   Android's «Block connections without VPN» (`androidProxyBlockProvider`: the default network is blocked, or
   the last tunnel had lockdown on and the block has not lifted since). With neither, Standard says that apps
@@ -978,10 +973,9 @@ components and the containers, and this file does not repeat them.
   `offerableKindsProvider` values, the chosen one `picked` (`GlitchPicked`, the one place of the picked green that
   the filter chip, the Automatic chip and the segments share). The form retains
   text between matcher types and clears an entity when its kind changes; selecting the current kind
-  preserves its value. A change that waits for a connection says so through `RoutingWriteReporter` and a removal offers Undo
-  (`routing_changes.dart`); Reconnect is `routingReconnectProvider`, wired to Home's `reconnectThroughDisclosure` in
-  `lib/app/app_container.dart`, so settings never import the home feature, and the VPN disclosure can stand over the
-  root navigator once the settings route is gone. «See what applies to a server»
+  preserves its value. A removal offers Undo (`RemovedRuleToast`,
+  `routing_changes.dart`). A change takes hold by itself through `routingReconnectProvider`, wired to Home in
+  `lib/app/app_container.dart`, so settings never import the home feature. «See what applies to a server»
   (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses, and picks its server with the home's rows (`core/ui/choice_rows.dart`) and its Auto, providers and servers lists, on a `surface2` plate. A group's ⋮ has Export (the
   profile document through `profileFilesProvider`: a save dialog on the desktop, the share sheet on the phone,
   `file_selector` and `share_plus`) and New group can read a file back in or copy another group's rules once (`createGroupCopyingRules`).
@@ -1004,8 +998,7 @@ components and the containers, and this file does not repeat them.
   On the television it is a screen of its own under Settings (`tv_split_tunneling_screen.dart`, TV60):
   Hide system apps and the rule type in the lead, the apps in one block in main, and no search. It opens on
   Bypass VPN in All through VPN and Through VPN in Selected only. ↑↓ walk the rule type without choosing, OK
-  picks, and a tick leaves its row where it stands. The Reconnect toast comes once, when the screen is left
-  with a tick made and the tunnel up, not on each tick.
+  picks, and a tick leaves its row where it stands. The ticks take hold together once the screen is left.
 - **The Windows process picker** (a `process` rule: split tunnelling, the wizard's App step, the rule
   form's `ProcessPickerSlivers`: lazy rows filling the drawer above a pinned «Browse…») adds to the installed list a second source and two ways to name an exe, all in
   `process_picker_controller.dart` and `process_picker_parts.dart`. «Installed | Running» shares the
@@ -1237,13 +1230,12 @@ components and the containers, and this file does not repeat them.
   `televisionMaxWidth` (420) with padding 0 12 and no ×, drawn at the foot of the title-safe area on the main
   column's start edge (`TvLayout`), one at a time. A toast with an action replaces whatever stands; one without an action that arrives while an
   action toast holds the D-pad waits behind it (`_ToastHost._waiting`, one slot, the newest waiting toast replacing
-  an older one) and shows when that one closes, so a Reconnect the remote cannot press again is never lost; otherwise
+  an older one) and shows when that one closes, so an Undo the remote cannot press again is never lost; otherwise
   the newest replaces the one before. One without an action runs the timer; one with an action has no timer. Its action takes the D-pad one frame after it is drawn (`_RemoteToastCard`: an explicit
   `requestFocus`, since `autofocus` yields to a scope that already holds focus), the arrows are consumed inside
   it, and OK runs the action and removes it. Back is answered by `GlitchToastHost`, which stands above
   `MaterialApp` as a `WidgetsBindingObserver` so it is asked before the app's navigator: a route's `PopScope`
-  never sees that Back. A toast that no press brought just now (`unasked`) waits until the remote has been still for
-  `GlitchToast.remoteRest` and no `GlitchToastHold` stands (a choice in place, the typing overlay, Split tunneling).
+  never sees that Back.
   Only a toast with an action takes Back; one without leaves by itself and Back pops the
   route. The toast's node goes with it, and the focus falls back through the scope's history to the
   row that raised it, also when a pushed screen closed in between (the DNS server). `GlitchToastLayer` needs a `GlitchToastHost` above it, in `glitch_app.dart`, the gallery
@@ -1332,21 +1324,11 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   engine*). A geo build that fails still connects, with an empty folder. The warning, where there is one, is a
   `GeoWarning` on a signal of its own that the shell listens to (`sessionGeoWarningProvider`), because
   `connectFailureReporter` toasts on `Err` only and ignores the value of an `Ok`.
-- **«Applies on next connection»** (K16) is raised by `showReconnectNotice` (`core/ui/reconnect_notice.dart`) alone,
-  for a routing change and an edited config: a new one takes the place of the one standing.
-  For routing `HeldRoutingChange` compares what the session took with what a connect would take now, each as one
-  `routingDigest` (`docs/map/vpn.md`), and `HeldRoutingListener` in `HomeShell` shows the answer over whatever screen is
-  open. It looks after a routing write, when a geo download ends and when the core has a session up. Equal, the notice goes, so
-  taking a change back or an Undo needs no word of its own. While a file read by the rules in force is coming it waits;
-  one that did not come holds nothing back. Where all that differs is geo files the session waited for, the app reconnects by
-  itself (`docs/map/vpn.md`, *A reconnect is one replace*), and the notice stands only for what that could not do. A write is answered each time it leaves a difference,
-  one made while the core reconnects once it has; what comes by itself does not repeat a notice.
-  Only the row (`GeoFileWaitLine`) reports a failed download on its own. A session whose record says nothing of its
-  routing (one an older version started, or after a switch nobody confirmed) is told of after a write only, and then of
-  every write until a session has taken it.
-  A screen that writes anything a connect reads takes a `RoutingWriteReporter` before its first write is awaited, hands it
-  every result and says no more than that: the write can land after the screen has closed, and those that landed are told
-  beside one that failed. Split tunneling on the television hands its writes over together, on leaving.
+- **A change takes hold by itself**: `HeldRoutingChange` reconnects for whatever the running session has not taken
+  (`docs/map/vpn.md`, *A reconnect is one replace*). `HeldRoutingListener` in `HomeShell` keeps it going, tells it when a container
+  over the shell closes or has not been touched for a while, or the app is left, and shows why a change did not take hold. A screen says only that a write failed
+  (`repositoryFailureReporter`), never that a change waits.
+  Only the row (`GeoFileWaitLine`) reports a failed download on its own.
 - **Why there is no VPN** (K9, «The cause under the state») is `CauseWords`: a title and at most one
   button. `watchHomeCause` makes it of `connectCauseProvider` (`docs/map/vpn.md`, *Why there is no VPN*), and leaves the button out where the
   page or the platform cannot take the step. `CauseNotice` (`core/ui/cause_notice.dart`) draws it centred under the state;
@@ -1526,8 +1508,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   Rename for a server the user added and opens the add flow's editor filled with the server's config: the phone's
   sheet and the simple desktop's drawer hold it in place of the list, with ←, and the advanced table and the tablet
   open a drawer of their own. Save is off until the text changes. A save the repository accepts closes the container
-  with no toast, and when the tunnel is running on that server the toast «Applies on next connection» offers
-  Reconnect. A text it refuses stays open with the reason under the field. Closing with a change not saved asks
+  with no toast. A text it refuses stays open with the reason under the field. Closing with a change not saved asks
   whether to discard it. «Check ping» puts the loader in the row's ping slot and
   the list keeps its order: every ping-ranked list of the bodies (a provider's servers, Favourites, the search across all) ranks through `HeldServerOrder.rankedByPing`, which holds what it drew when one server's ping starts until a whole group is measured or the search changes. The simple desktop's drawer draws the same bodies with the desktop's row:
   `ServerChoiceTile` hands `ServerChoiceRow` the shell's `desktop`, which ends the row in `ServerRowActions`
@@ -1757,7 +1738,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `vpnConsentProvider` does not report it granted (`GlitchVpnCore.vpnPermissionGranted`; a read that did not answer
   counts as not granted), on every platform whose `SystemConsents.asksVpnConsent` is true. Home's Connect (every
   look, Play, the TV's OK) reaches it through `pressConnect` and `HomePlayButton`; the server picks that start a
-  session through `pickThroughDisclosure`; the toasts' Reconnect and a change of mode over a session (the listener in
+  session through `pickThroughDisclosure`; a change of mode over a session (the listener in
   `HomeShell`) through `reconnectThroughDisclosure`. A press that needs no question runs in its own tap: `HomeShell`
   keeps the provider read for it. One that does (`_consentDue`: VPN chosen, no grant, and no running VPN to replace)
   does nothing before the answer, so the running proxy, the choice and the picker stand behind the question. One

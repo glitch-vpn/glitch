@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/ui/failure_reporter.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/l10n/failure_text.dart';
@@ -142,17 +143,17 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   });
 
   Future<void> _setOutcome(RuleOutcome outcome) async {
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     final repository = ref.read(ruleRepositoryProvider);
-    report.all([
-      for (final view in _group.rules)
-        if (_selected.contains(view.rule.id))
-          await repository.updateRule(view.rule.id, outcome: outcome),
-    ]);
+    for (final view in _group.rules) {
+      if (!_selected.contains(view.rule.id)) continue;
+      report(await repository.updateRule(view.rule.id, outcome: outcome));
+    }
   }
 
   Future<void> _deleteSelected() async {
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
+    final removedToast = RemovedRuleToast(context);
     final repository = ref.read(ruleRepositoryProvider);
     final removed = <RemovedRule>[];
     for (final view in _group.rules) {
@@ -167,19 +168,20 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
     }
     if (mounted) _cancelSelection();
     if (removed.isEmpty) return;
-    report.removed(
+    removedToast.show(
       () => repository.restoreRules(removed),
       ruleCount: removed.length,
     );
   }
 
   Future<void> _deleteOne(RoutingRule rule) async {
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
+    final removedToast = RemovedRuleToast(context);
     final repository = ref.read(ruleRepositoryProvider);
     final result = await repository.deleteRule(rule.id);
     switch (result) {
       case Ok(:final value):
-        report.removed(() => repository.restoreRules([value]));
+        removedToast.show(() => repository.restoreRules([value]));
       case Err():
         report(result);
     }
@@ -1526,7 +1528,7 @@ class _RulesTextState extends ConsumerState<_RulesText>
       setState(() => _apply(_controller.text));
       return;
     }
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     final result = await ref
         .read(routingControllerProvider.notifier)
         .replaceGroupRules(widget.group.id, [
