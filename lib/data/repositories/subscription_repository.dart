@@ -374,6 +374,7 @@ class SubscriptionRepository {
     int providerId,
     DateTime at, {
     NoServers? noServers,
+    bool dueAgain = false,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       if (await _find(providerId) == null) {
@@ -385,7 +386,7 @@ class SubscriptionRepository {
         providerId,
         SubscriptionsCompanion(
           state: const Value(SubscriptionState.ok),
-          lastFetchAt: Value(at),
+          lastFetchAt: Value(dueAgain ? null : at),
           lastSuccessAt: Value(at),
         ),
       );

@@ -3495,6 +3495,25 @@ Endpoint = awg.example.invalid:51820
       expect((await subscriptions.read(id))!.lastFetchAt, isNotNull);
     });
 
+    test(
+      'that is answered 304 asks for no rules, and leaves them due',
+      () async {
+        final id = await create();
+        await subscriptions.applySuccess(
+          id,
+          at: now,
+          autoroutingUrl: 'https://rules.example.com/profile.json',
+        );
+        final (refresher, geoFetcher) = refresherOf([fetchResponse(304)]);
+
+        await refresher.refresh(id, letThrough: leave());
+
+        expect(dialed(), [_url]);
+        expect(geoFetcher.scheduled, 0);
+        expect((await subscriptions.read(id))!.lastFetchAt, isNull);
+      },
+    );
+
     test('that fails tries no fallback', () async {
       final id = await create();
       await subscriptions.applySuccess(
