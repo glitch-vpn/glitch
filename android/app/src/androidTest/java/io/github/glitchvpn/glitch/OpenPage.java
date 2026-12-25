@@ -16,8 +16,9 @@ import java.net.URL;
  * since the test APK leaves Kotlin's library to the app's.
  */
 public final class OpenPage {
-    static final String OPENED = "opened\n";
-    static final String CLOSED = "closed\n";
+    // Both also in integration_test/support/another_program.dart.
+    private static final String OPENED = "opened\n";
+    private static final String CLOSED = "closed\n";
 
     private static final int PATIENCE_MS = 5000;
 

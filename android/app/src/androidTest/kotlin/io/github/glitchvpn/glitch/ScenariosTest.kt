@@ -18,7 +18,7 @@ import pl.leancode.patrol.PatrolJUnitRunner
 class ScenariosTest(private val scenario: String) {
     @Test
     fun runScenario() {
-        PageReader(instrumentation).listen()
+        DeviceShell(instrumentation).listen()
         instrumentation.runDartTest(scenario)
     }
 
