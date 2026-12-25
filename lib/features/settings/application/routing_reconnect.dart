@@ -19,10 +19,11 @@ part 'routing_reconnect.g.dart';
 /// stopped for the change, and otherwise ends it as a failed connect does.
 /// Settings never imports the home feature: the composition root wires this to
 /// the home's own (`lib/app/app_container.dart`), and where nothing is wired it
-/// does nothing.
+/// does nothing. `keepsRules` is for a change nobody asked for: one that would cost
+/// the running session a geo rule is not made (`RulesWouldBeLost`).
 @Riverpod(keepAlive: true)
-Future<Result<void, ConnectFailure>?> Function() routingReconnect(Ref ref) =>
-    () async => null;
+Future<Result<void, ConnectFailure>?> Function({bool keepsRules})
+routingReconnect(Ref ref) => ({bool keepsRules = false}) async => null;
 
 /// What came of asking the app to reconnect by itself for geo files.
 enum GeoFilesReconnect {

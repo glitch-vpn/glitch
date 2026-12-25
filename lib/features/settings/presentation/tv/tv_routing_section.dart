@@ -76,9 +76,9 @@ class _Routing extends ConsumerWidget {
     final preferences = ref.watch(preferencesProvider).value;
     final host = TvChoiceHost.of(context);
     final adsWait =
-        projection.adsAwaitGeoFile
-            ? watchGeoFileWait(ref, projection.adsRuleIds)
-            : null;
+        projection.adsMissingInGeoFile
+            ? null
+            : watchGeoFileWait(ref, projection.adsRuleIds);
 
     return TvList(
       children: [

@@ -48,6 +48,10 @@ class _FakePipeline implements GeoPipeline {
   final owners = <UpdateOwner>[];
 
   @override
+  Future<String?> namespaceServed(GeoFileTags file, GeoTagKind kind) =>
+      throw UnimplementedError();
+
+  @override
   final GeoDownloads downloads = GeoDownloads();
 
   void publish(String url, GeoTransfer? transfer) =>

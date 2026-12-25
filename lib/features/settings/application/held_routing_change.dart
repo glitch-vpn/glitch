@@ -21,12 +21,14 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/session_geo.dart' show GeoFileWaitsInForce;
+import '../../../data/vpn/session_geo_lists.dart';
 import '../../../data/vpn/session_routing.dart';
 import '../../../data/vpn/vpn_service.dart'
     show
         ConfigsUnreadable,
         ConnectFailure,
         LinkCheckFailed,
+        RulesWouldBeLost,
         SwitchFailed,
         SwitchRecordNotSaved;
 import 'routing_reconnect.dart';
@@ -80,6 +82,11 @@ enum ChangeStanding {
 /// ([SessionRouting.awaited]), the session is first changed in place
 /// ([geoFilesReconnectProvider]).
 ///
+/// A difference that came by itself, a mended geo file or an update of a
+/// subscription, never costs the session a geo rule that is in force: it is then
+/// left for the next connect, or for another file. One the person made goes
+/// through, and the rules it is without say so.
+///
 /// Its state is the one answer to whether what the settings show is in force.
 @Riverpod(keepAlive: true)
 class HeldRoutingChange extends _$HeldRoutingChange {
@@ -104,6 +111,16 @@ class HeldRoutingChange extends _$HeldRoutingChange {
   /// Whether that session is without a record because the core has not said if a
   /// change went through, so whether it runs what is stored is not known.
   var _unanswered = false;
+
+  /// What the person has set of the digest's sources while the session on record
+  /// had all of it: their own rules, the settings and which providers' groups are
+  /// off. A difference that leaves it as it is came by itself. Null where nobody
+  /// has seen that session in force.
+  String? _own;
+
+  /// Whether the last change was given up since it would have cost a rule. Other
+  /// files can mend that.
+  var _heldBack = false;
 
   /// The geo files the app has begun to take up in place, and how many times it
   /// may begin again. None are left once an attempt was not merely put off.
@@ -135,9 +152,13 @@ class HeldRoutingChange extends _$HeldRoutingChange {
       vpn.onStatusChanged
           .where((update) => update.status == VpnStatus.connected)
           .listen((_) => unawaited(_check())),
-      downloads.changes
-          .where((url) => !downloads.of(url).coming)
-          .listen((_) => unawaited(_check())),
+      downloads.changes.where((url) => !downloads.of(url).coming).listen((url) {
+        if (_heldBack && downloads.of(url).failure == null) {
+          _triedFor = null;
+          _heldBack = false;
+        }
+        unawaited(_check());
+      }),
       vpn.onSessionMarkChanged.listen((_) => unawaited(_check())),
       db
           .tableUpdates(
@@ -163,6 +184,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
         unawaited(_check());
       }
     });
+    ref.listen(sessionGeoListsProvider, (_, _) => unawaited(_check()));
     ref.onDispose(() {
       _rest?.cancel();
       _filesWait?.cancel();
@@ -213,6 +235,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
     if (ended || digest != _session) {
       _unrecorded = null;
       _unanswered = false;
+      _own = null;
       _triedFor = null;
     }
     _session = digest;
@@ -240,7 +263,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
     if (_host == null) return;
 
     final AppPreferences preferences;
-    final List<RuleGroupWithRules> groups;
+    final List<RuleGroupWithRules> stored;
     final List<ProviderWithServers> providers;
     try {
       // The settings first: the watched groups hear of a write a turn after it
@@ -250,7 +273,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
       if (superseded()) return;
       providers = await ref.read(configRepositoryProvider).loadProviders();
       if (superseded()) return;
-      groups = await ref.read(ruleRepositoryProvider).watchGroups().first;
+      stored = await ref.read(ruleRepositoryProvider).watchGroups().first;
     } on StoreFailure {
       // A connect could not read it either. The next event looks again.
       return;
@@ -262,8 +285,11 @@ class HeldRoutingChange extends _$HeldRoutingChange {
         active.proxy?.mode ??
         active.heldSession.mode ??
         preferences.connectionMode;
-    String digestWhere(bool Function(RoutingRule rule) runs) => routingDigest(
-      groups: groups,
+    String digestWhere(
+      bool Function(RoutingRule rule) runs, {
+      List<RuleGroupWithRules>? groups,
+    }) => routingDigest(
+      groups: groups ?? stored,
       scope: scope,
       preferences: preferences,
       providers: providers,
@@ -275,10 +301,27 @@ class HeldRoutingChange extends _$HeldRoutingChange {
     final digest = digestWhere(reachesNextSession);
     final taken = session?.digest ?? (_unrecorded ??= digest);
     final inOtherMode = mode != preferences.connectionMode;
+    // The digest holds the addresses of the files and not what is in them.
+    final otherFiles = ref.read(sessionGeoListsProvider);
+    final change = otherFiles == null ? digest : '$digest $otherFiles';
+    final asked = digestWhere(
+      (_) => true,
+      groups: [
+        for (final entry in stored)
+          if (entry.group.providerId == null) entry,
+      ],
+    );
+    final own =
+        '$asked ${[for (final entry in stored)
+          if (entry.group.providerId != null && !entry.group.enabled) entry.group.id]}';
+    if (digest == taken) _own = own;
     // What is stored has moved on, so the same change made again is a new one.
-    if (digest != _triedFor) _triedFor = null;
-    if (digest != session?.refused) active.changeRefused(null);
-    if (digest == taken) {
+    if (change != _triedFor) _triedFor = null;
+    // After a start of the app its files are read a moment later than its digest.
+    if (!(session?.refused ?? change).startsWith(change)) {
+      active.changeRefused(null);
+    }
+    if (digest == taken && otherFiles == null) {
       _filesWait?.cancel();
       _filesWait = null;
       state =
@@ -288,12 +331,12 @@ class HeldRoutingChange extends _$HeldRoutingChange {
       return;
     }
     final spent =
-        digest == session?.refused ||
-        (digest == _triedFor && _attemptsLeft == 0);
+        change == session?.refused ||
+        (change == _triedFor && _attemptsLeft == 0);
     state = spent ? ChangeStanding.refused : ChangeStanding.pending;
 
     final waits = GeoFileWaits.read(
-      groups,
+      stored,
       ref.read(geoPipelineProvider).downloads,
     );
     final waiting = waits.inForce(scope);
@@ -317,7 +360,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
       switch (outcome) {
         case Err(:final failure):
           _session = active.routing?.digest;
-          _refuse(digest, failure);
+          _refuse(change, failure);
           return _host?.report(failure);
         case Ok(value: GeoFilesReconnect.putOff || GeoFilesReconnect.ended):
           return _followSession(ended: false);
@@ -331,11 +374,11 @@ class HeldRoutingChange extends _$HeldRoutingChange {
     }
 
     if (spent) return;
-    if (_triedFor != digest) {
-      _triedFor = digest;
+    if (_triedFor != change) {
+      _triedFor = change;
       _attemptsLeft = attemptsPerChange;
     }
-    await _reconnect(session, digest);
+    await _reconnect(session, change, keepsRules: own == (_own ?? own));
   }
 
   /// The app does not try [change] again by itself, nor does a later process
@@ -354,12 +397,16 @@ class HeldRoutingChange extends _$HeldRoutingChange {
     state = ChangeStanding.refused;
   }
 
-  Future<void> _reconnect(SessionRouting? before, String change) async {
+  Future<void> _reconnect(
+    SessionRouting? before,
+    String change, {
+    required bool keepsRules,
+  }) async {
     final active = ref.read(activeConnectionProvider);
     _reconnecting = true;
     final Result<void, ConnectFailure>? answer;
     try {
-      answer = await ref.read(routingReconnectProvider)();
+      answer = await ref.read(routingReconnectProvider)(keepsRules: keepsRules);
     } finally {
       _reconnecting = false;
     }
@@ -372,6 +419,10 @@ class HeldRoutingChange extends _$HeldRoutingChange {
         _attemptsLeft--;
       case Ok():
         _attemptsLeft = 0;
+      case Err(failure: RulesWouldBeLost()):
+        _attemptsLeft = 0;
+        _heldBack = true;
+        state = ChangeStanding.refused;
       case Err(:final failure):
         _refuse(change, failure);
         _host?.report(failure);

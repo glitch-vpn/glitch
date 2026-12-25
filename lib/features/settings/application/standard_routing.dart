@@ -11,7 +11,6 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/geo/country_rules.dart';
-import '../../../data/geo/geo_file_waits.dart' show waitsForGeoFile;
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/sources/dns_editor_text.dart';
@@ -44,7 +43,6 @@ class StandardEntry {
     required this.rules,
     this.ipOnly = false,
     this.geoFileMissing = false,
-    this.awaitingGeoFile = false,
   });
 
   final StandardEntryKind kind;
@@ -62,9 +60,6 @@ class StandardEntry {
   /// A country the geo file has no addresses for and whose rules by name do
   /// not run either: the entry is left out of the connection.
   final bool geoFileMissing;
-
-  /// A country one of whose tags no geo file held carries yet.
-  final bool awaitingGeoFile;
 
   String get key => '${kind.name}:$value';
 
@@ -87,7 +82,6 @@ class StandardProjection {
     required this.allTrafficDirect,
     required this.blocked,
     required this.adsRuleIds,
-    required this.adsAwaitGeoFile,
     required this.adsMissingInGeoFile,
     required this.hiddenRuleCount,
     required this.appCount,
@@ -113,9 +107,6 @@ class StandardProjection {
 
   /// The ids of the rules making the ads preset; empty when it is off.
   final List<int> adsRuleIds;
-
-  /// The preset is on and no geo file held carries its tag yet.
-  final bool adsAwaitGeoFile;
 
   /// The preset is on and the geo file held has no such category, so nothing is
   /// blocked.
@@ -186,14 +177,12 @@ class StandardProjection {
 
     final entries = _entries(mine.rules, appKind);
     final adsRuleIds = <int>[];
-    var adsAwaitGeoFile = false;
     var adsMissingInGeoFile = false;
     for (final rule in mine.rules) {
       if (rule.kind == RuleKind.geosite &&
           rule.outcome == RuleOutcome.reject &&
           rule.value.trim().toLowerCase() == adsGeositeTag) {
         adsRuleIds.add(rule.id);
-        adsAwaitGeoFile = adsAwaitGeoFile || waitsForGeoFile(rule);
         adsMissingInGeoFile =
             adsMissingInGeoFile || rule.geoTagPresent == false;
       }
@@ -260,7 +249,6 @@ class StandardProjection {
         appKind: appKind,
       ),
       adsRuleIds: adsRuleIds,
-      adsAwaitGeoFile: adsAwaitGeoFile,
       adsMissingInGeoFile: adsMissingInGeoFile,
       hiddenRuleCount: hidden,
       appCount:
@@ -333,8 +321,6 @@ class StandardProjection {
               rules: [rule, ...siteRules],
               geoFileMissing:
                   rule.geoTagPresent == false && _noneCanMatch(siteRules),
-              awaitingGeoFile:
-                  waitsForGeoFile(rule) || siteRules.any(waitsForGeoFile),
               ipOnly: _noneCanMatch(siteRules),
             ),
           );

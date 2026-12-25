@@ -10,14 +10,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_downloads.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart';
+import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
+import 'package:glitch/features/settings/application/rule_support.dart';
+import 'package:glitch/features/settings/presentation/geo_file_wait_line.dart';
 import 'package:glitch/features/settings/presentation/what_applies_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnDnsMode;
 
 import '../../support/advanced_routing_host.dart';
 import '../../support/fixtures.dart';
+import '../../support/geo_downloads.dart';
 import '../../support/lazy_list_rows.dart';
 import '../../support/panel_host.dart';
 
@@ -127,6 +133,74 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
+
+  testWidgets('What applies says of a rule that its list could not be read', (
+    tester,
+  ) async {
+    final groups = [
+      ruleGroupWithRules(
+        geositeUrl: typedGeositeUrl,
+        rules: [
+          routingRule(1, RuleKind.geosite, 'mix', RuleOutcome.reject),
+          routingRule(2, RuleKind.geosite, 'mix@ads', RuleOutcome.reject),
+        ],
+      ),
+    ];
+    final downloads =
+        GeoDownloads()..setUnread({'1 geosite:mix@ads': typedGeositeUrl});
+    final host = await pumpPanelHost(
+      tester,
+      overrides: [
+        whatAppliesPlanProvider(const SelectedAllProviders()).overrideWith(
+          (ref) => RoutingPlan(
+            groups: groups,
+            dns: const PlannedDns(mode: VpnDnsMode.normal),
+            rules: {
+              RuleOutcome.reject: [
+                for (final rule in groups.single.rules)
+                  PlannedRule(rule: rule, from: groups.single),
+              ],
+            },
+            catchAll: CatchAll.proxyAll,
+          ),
+        ),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            preferences(
+              desktopAdvanced: true,
+              selection: const SelectedAllProviders(),
+            ),
+          ),
+        ),
+        configGroupsProvider.overrideWith(
+          (ref) => Stream.value(sampleProviders()),
+        ),
+        linkVerdictsProvider.overrideWith((ref) async => LinkVerdicts.empty),
+        geoFileWaitsOverride(groups, downloads),
+      ],
+    );
+    unawaited(showWhatApplies(host.context));
+    for (
+      var frame = 0;
+      frame < 30 && find.text('mix@ads').evaluate().isEmpty;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    await tester.pump();
+
+    final said = find.byType(GeoFileWaitLine);
+    expect(said, findsOneWidget);
+    expect(
+      tester.getTopLeft(said).dy,
+      greaterThan(tester.getTopLeft(find.text('mix@ads')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('mix')).dy,
+      lessThan(tester.getTopLeft(find.text('mix@ads')).dy),
+    );
+  });
 }
 
 Future<void> _untilRules(WidgetTester tester) async {

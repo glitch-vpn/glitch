@@ -3,12 +3,15 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/result.dart';
+import '../db/app_database.dart' show RoutingRule;
 import '../db/tables.dart' show CatchAll, RuleOutcome;
 import '../geo/geo_file_waits.dart';
 import '../geo/geo_pipeline.dart';
+import '../geo/geo_rule_validation.dart' show geoListTag;
 import '../repositories/rule_repository.dart' show RuleGroupWithRules;
 import 'routing_plan.dart';
 import 'routing_rules_service.dart';
+import 'session_routing.dart' show SessionRouting;
 
 /// What a person is told of a session that runs without some of its geo rules.
 enum GeoWarning {
@@ -115,18 +118,107 @@ class SessionGeo {
     }
 
     final withoutFile = ruleIdsWithoutFile;
-    final sitesGoDirect =
-        catchAll == CatchAll.directAll &&
-        included
-            .expand((entry) => entry.rules)
-            .any(
-              (rule) =>
-                  withoutFile.contains(rule.id) &&
-                  (rule.outcome == RuleOutcome.proxy ||
-                      rule.outcome == RuleOutcome.route),
-            );
-    return sitesGoDirect ? GeoWarning.sitesGoDirect : null;
+    return _warningWithout(
+      included,
+      catchAll,
+      (rule) => withoutFile.contains(rule.id),
+    );
   }
+
+  /// The same for the lists the engine could not read ([names], as the core
+  /// names them), which is known once the session is up.
+  GeoWarning? warningWithoutLists(Set<String> names, CatchAll catchAll) {
+    final given = lists;
+    return _warningWithout(
+      included,
+      catchAll,
+      (rule) => names.contains(given[_reads[rule.id]]),
+    );
+  }
+
+  /// The [SessionRouting.geoLists] of the session.
+  Map<String, String> get lists {
+    final names = {
+      for (final entry in resolve())
+        for (final rule in entry.rules)
+          if (readsGeoFile(rule))
+            rule.id: '${rule.kind.name}:${geoListTag(rule.kind, rule.value)}',
+    };
+    return {
+      for (final MapEntry(key: rule, value: read) in _reads.entries)
+        if (names[rule] case final name?) read: name,
+    };
+  }
+
+  /// What each geo rule reads, by its id.
+  Map<int, String> get _reads => {
+    for (final entry in included)
+      for (final rule in entry.rules)
+        if (readsGeoFile(rule)) rule.id: geoReadOf(entry.group, rule),
+  };
+
+  /// What this session would do to the geo rules in force in [running], for a
+  /// change nobody pressed for. [out] are the lists the core names as unread in
+  /// that one. Null where a list in force would not be given any more; a record
+  /// that does not say counts as every one in force.
+  ///
+  /// `movesFile` says that one in force would come from another file, which only
+  /// the core can tell to be readable. `mends` are the lists that are out and would
+  /// come from another file, as the core names them, and `mayLack` the others that
+  /// are not in force: still in the same file, or new to the session.
+  ({bool movesFile, Set<String> mayLack, Set<String> mends})? against(
+    SessionRouting? running, {
+    required Set<String> out,
+  }) {
+    final before = running?.geoLists;
+    final given = lists;
+    bool inForce(String read) =>
+        before == null ||
+        before.containsKey(read) && !out.contains(before[read]);
+    if (_reads.values.any(
+      (read) => inForce(read) && !given.containsKey(read),
+    )) {
+      return null;
+    }
+
+    final kept = <String>{};
+    final mayLack = <String>{};
+    final mends = <String>{};
+    for (final MapEntry(key: read, value: name) in given.entries) {
+      (inForce(read)
+              ? kept
+              : before!.containsKey(read) && !out.contains(name)
+              ? mends
+              : mayLack)
+          .add(name);
+    }
+    return (
+      movesFile: given.entries.any(
+        (list) => inForce(list.key) && before?[list.key] != list.value,
+      ),
+      // Two rules can read one file, by two addresses too.
+      mayLack: mayLack.difference(kept),
+      mends: mends.difference(kept),
+    );
+  }
+}
+
+GeoWarning? _warningWithout(
+  List<RuleGroupWithRules> groups,
+  CatchAll catchAll,
+  bool Function(RoutingRule rule) isOut,
+) {
+  final sitesGoDirect =
+      catchAll == CatchAll.directAll &&
+      groups
+          .expand((entry) => entry.rules)
+          .any(
+            (rule) =>
+                isOut(rule) &&
+                (rule.outcome == RuleOutcome.proxy ||
+                    rule.outcome == RuleOutcome.route),
+          );
+  return sitesGoDirect ? GeoWarning.sitesGoDirect : null;
 }
 
 /// Builds the files this [scope] reads, using the same addresses as the loader.

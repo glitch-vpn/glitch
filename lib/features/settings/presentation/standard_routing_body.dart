@@ -244,9 +244,9 @@ class _AdsPresetRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final wait =
-        projection.adsAwaitGeoFile
-            ? watchGeoFileWait(ref, projection.adsRuleIds)
-            : null;
+        projection.adsMissingInGeoFile
+            ? null
+            : watchGeoFileWait(ref, projection.adsRuleIds);
 
     final Widget? status = switch (wait) {
       final wait? => GeoFileWaitLine(wait: wait),
@@ -340,7 +340,7 @@ class _EntryRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final wait =
-        entry.awaitingGeoFile && !entry.geoFileMissing
+        entry.kind == StandardEntryKind.country && !entry.geoFileMissing
             ? watchGeoFileWait(ref, entry.ruleIds)
             : null;
 
@@ -455,6 +455,13 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
       group.rules,
       widget.projection.appKind,
     );
+    final failed = _failedGeoFile(
+      ref.watch(
+        geoFileWaitsProvider.select(
+          (waits) => waits.value?.ofGroup(group.group.id),
+        ),
+      ),
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -466,6 +473,8 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
         children: [
           StandardRow(
             endsAtBlockInset: true,
+            tall: failed != null,
+            wraps: failed != null,
             onTap: () => setState(() => _open = !_open),
             lead: GlyphSlot(
               icon: _open ? tokens.icons.chevronDown : tokens.icons.expand,
@@ -478,6 +487,7 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
                 tag: t.settings.routing.ownServers,
                 name: true,
               ),
+              if (failed != null) GeoFileWaitLine(wait: failed),
             ],
             trailing: GlitchTapTarget(
               focus: GlitchSurfaceFocus.outside,
@@ -527,8 +537,14 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
   }
 }
 
+/// [wait] where the file will not come by itself: a provider's group says that
+/// its rules are not in force, and Home says what is on its way.
+GeoFileFailed? _failedGeoFile(GeoFileWait? wait) =>
+    wait is GeoFileFailed ? wait : null;
+
 /// A provider's rule, read-only: the mark, the value and its tag, and the
-/// outcome in its outbound's accent at the end.
+/// outcome in its outbound's accent at the end. A rule whose geo file failed says
+/// so under it.
 class _ProviderRuleLine extends ConsumerWidget {
   const _ProviderRuleLine({required this.entry});
 
@@ -553,8 +569,12 @@ class _ProviderRuleLine extends ConsumerWidget {
       RuleOutcome.direct => colors.accentBlueFg,
       RuleOutcome.reject => colors.accentPinkFg,
     };
+    final failed =
+        entry.kind == StandardEntryKind.country
+            ? _failedGeoFile(watchGeoFileWait(ref, entry.ruleIds))
+            : null;
 
-    return SizedBox(
+    final line = SizedBox(
       height: 32 * tokens.metrics.scale,
       child: Row(
         spacing: tokens.metrics.spacingSm,
@@ -586,6 +606,20 @@ class _ProviderRuleLine extends ConsumerWidget {
           ),
         ],
       ),
+    );
+    if (failed == null) return line;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        line,
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: 24 * tokens.metrics.scale + tokens.metrics.spacingSm,
+            bottom: tokens.metrics.spacing2xs,
+          ),
+          child: GeoFileWaitLine(wait: failed),
+        ),
+      ],
     );
   }
 }

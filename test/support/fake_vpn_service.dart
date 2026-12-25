@@ -223,6 +223,31 @@ class FakeVpnService extends VpnService {
   final _externalIp = StreamController<VpnExternalIp>.broadcast();
   final _selections = StreamController<VpnServerSelection>.broadcast();
   final _sessionChanges = StreamController<VpnSessionChange>.broadcast();
+  final _unreadGeoLists = StreamController<Set<String>>.broadcast();
+
+  @override
+  Set<String>? unreadGeoLists;
+
+  @override
+  Stream<Set<String>> get onUnreadGeoListsChanged => _unreadGeoLists.stream;
+
+  /// The geo lists no engine can read, as the core names them. While there are
+  /// some, a change in place says which of them the session runs without.
+  final brokenGeoLists = <String>{};
+
+  Set<String> _brokenIn(List<RuleGroupWithRules> groups) => {
+    for (final group in groups)
+      for (final rule in group.rules)
+        if ('${rule.kind.name}:${rule.value}' case final name
+            when brokenGeoLists.contains(name))
+          name,
+  };
+
+  /// Has the core say which geo lists the session runs without.
+  void leaveOutGeoLists(Set<String> lists) {
+    unreadGeoLists = lists;
+    _unreadGeoLists.add(lists);
+  }
 
   List<ParsedServer>? connected;
   String? xrayStrategy;
@@ -331,6 +356,7 @@ class FakeVpnService extends VpnService {
     bool allowElevation = true,
     bool replace = false,
     VpnSessionMark? inPlaceOf,
+    Set<String>? mayLack,
     void Function(CatchAll catchAll, VpnEngine engine, ResolvedRoutes routes)?
     onAssembled,
     Future<bool> Function()? confirmStart,
@@ -359,9 +385,14 @@ class FakeVpnService extends VpnService {
         if (failed case SwitchSessionEnded()) await _step(VpnStatus.error);
         return Err(failed);
       }
+      final leftOut = _brokenIn(groups);
+      if (mayLack != null && !mayLack.containsAll(leftOut)) {
+        return Err(RulesWouldBeLost(unreadLists: leftOut.difference(mayLack)));
+      }
       connected = servers;
       this.groups = groups;
       markSession();
+      if (brokenGeoLists.isNotEmpty) leaveOutGeoLists(leftOut);
       return const Ok(null);
     }
     _startAbandoned = false;
@@ -385,6 +416,7 @@ class FakeVpnService extends VpnService {
     if (reportsSteps) await _step(VpnStatus.connecting);
     await connectGate?.future;
     if (_startAbandoned) return const Ok(null);
+    unreadGeoLists = null;
     connected = servers;
     xrayStrategy = xrayBalancerStrategy;
     mihomoStrategy = mihomoBalancerStrategy;
