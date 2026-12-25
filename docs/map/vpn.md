@@ -257,7 +257,9 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   says nothing about its server, and the row keeps the number it had: Windows let nothing out, the name was not found
   this way, the WireGuard or AmneziaWG key is the running session's, whose replies a second greeting would take, or a
   connect ended the run. A held Kill switch refuses no ping the user asks for; the app starts none by itself under it
-  (`windowsAutomaticTrafficAllowed`).
+  (`windowsAutomaticTrafficAllowed`), and what it began over a VPN ends with the VPN (`whenAutomaticTrafficEnds`): the
+  pings of a new server or a changed address, a diagnostics run, and every download but the one let through, a pressed
+  one too, which gets no further route, ping or relay (`DownloadRoutes`).
 - `openRelay(link)` opens a loopback SOCKS5 listener whose connections leave through that one link, with a
   login of its own: a download through a chosen server, with a tunnel up or not. It is no session: no
   consent, no TUN, no status, and it runs beside a connection, a proxy-mode session or none. The answer is a

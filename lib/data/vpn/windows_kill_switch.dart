@@ -40,6 +40,19 @@ bool windowsAutomaticTrafficAllowed(Ref ref) {
   return !killSwitch.on || ref.watch(connectedTunnelProvider);
 }
 
+/// Runs [stop] each time [windowsAutomaticTrafficAllowed] ends, for as long as
+/// [ref]'s provider lives. The container listens: Riverpod pauses a provider's
+/// own `ref.listen` while nothing listens to that provider.
+void whenAutomaticTrafficEnds(Ref ref, void Function() stop) {
+  final watch = ref.container.listen(windowsAutomaticTrafficAllowedProvider, (
+    _,
+    allowed,
+  ) {
+    if (!allowed) stop();
+  });
+  ref.onDispose(watch.close);
+}
+
 /// How often a switch that is on is checked: the plugin does not say that the
 /// service stopped, and the Start menu's item then takes the block off without a
 /// word to the app.

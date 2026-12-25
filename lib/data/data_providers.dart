@@ -320,13 +320,19 @@ ServerRelayRoutes serverRelayRoutes(Ref ref) {
 /// The routes a download tries, read at each download so a change in the
 /// settings reaches the next one.
 @Riverpod(keepAlive: true)
-UpdateRoutes updateRoutes(Ref ref) => DownloadRoutes(
-  settings: ref.watch(settingsRepositoryProvider),
-  configs: ref.watch(configRepositoryProvider),
-  resetter: ref.watch(updateRouteResetterProvider),
-  relays: ref.watch(serverRelayRoutesProvider),
-  vpn: ref.watch(vpnServiceProvider),
-);
+UpdateRoutes updateRoutes(Ref ref) {
+  final routes = DownloadRoutes(
+    settings: ref.watch(settingsRepositoryProvider),
+    configs: ref.watch(configRepositoryProvider),
+    resetter: ref.watch(updateRouteResetterProvider),
+    relays: ref.watch(serverRelayRoutesProvider),
+    vpn: ref.watch(vpnServiceProvider),
+    mayDial:
+        () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
+  );
+  whenAutomaticTrafficEnds(ref, routes.stopPinging);
+  return routes;
+}
 
 @Riverpod(keepAlive: true)
 NetworkMeter networkMeter(Ref ref) => PlatformNetworkMeter();
