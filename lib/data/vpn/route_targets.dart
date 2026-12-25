@@ -11,6 +11,7 @@ import '../repositories/config_repository.dart';
 import '../repositories/route_target.dart';
 import '../repositories/route_target_names.dart';
 import '../repositories/rule_repository.dart';
+import '../repositories/server_group.dart' show serversToPool;
 import '../sources/link_label.dart';
 import '../sources/link_parser.dart';
 import '../sources/parsed_server.dart';
@@ -376,7 +377,7 @@ class _ServerLookup {
   /// The servers a provider's group or a name stands for in a rule of [group].
   List<SavedServer> membersOf(RuleGroupWithRules group, RouteTarget target) =>
       target.kind == RuleTargetKind.group
-          ? _serversOf(target.providerId)
+          ? serversToPool(_serversOf(target.providerId)).toList()
           : serversNamed(
             target.name,
             _namedAmong(group, target),

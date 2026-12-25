@@ -128,7 +128,9 @@ final class ConnectPool {
   final String? fingerprint;
 }
 
-/// The stored servers [selection] names, whether or not their links parse.
+/// The stored servers a session [selection] makes may take, whether or not
+/// their links parse. An Auto takes what [sourcesToPool] leaves; a server the
+/// user picked is named even when only the running session keeps it.
 List<ProviderWithServers> storedServersOf(
   ServerSelection selection,
   List<ProviderWithServers> groups,
@@ -141,7 +143,7 @@ List<ProviderWithServers> storedServersOf(
   ],
   SelectedBalancer(:final group) =>
     serverGroupFor(group, groups)?.poolSources ?? const [],
-  SelectedAllProviders() => groups,
+  SelectedAllProviders() => sourcesToPool(groups),
 };
 
 /// Null when [selection] names nothing stored or no link of it parses. A link

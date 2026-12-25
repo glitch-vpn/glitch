@@ -192,9 +192,8 @@ final class StoredPoolSources {
         if (server.id != nextServer.id ||
             server.rawLink != nextServer.rawLink ||
             (favourites && server.favourite != nextServer.favourite) ||
-            (routeNames &&
-                (server.name != nextServer.name ||
-                    server.pendingRemoval != nextServer.pendingRemoval)) ||
+            server.pendingRemoval != nextServer.pendingRemoval ||
+            (routeNames && server.name != nextServer.name) ||
             ((!favourites || server.favourite) &&
                 (pingFailed(server) != pingFailed(nextServer) ||
                     (ranksByPing &&

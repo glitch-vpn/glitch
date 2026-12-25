@@ -14,9 +14,11 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/pending_removal_sweeper.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -343,6 +345,116 @@ void main() {
 
       expect(await names(), {'old-1', 'old-2', 'new-1'});
     });
+
+    test("the pool shown for Auto leaves a server as soon as only the session "
+        'holds it', () async {
+      await refresh([server('old-1'), server('old-2')]);
+      await connect(['old-1', 'old-2']);
+      final shown = autoChoicePoolProvider(ProviderGroupKey(providerId));
+      app.listen(shown, (_, _) {});
+      Future<Iterable<String>?> shownNames() async {
+        await pumpEventQueue(times: 50);
+        return app
+            .read(shown)
+            .value
+            ?.servers
+            .map((pooled) => pooled.saved.name);
+      }
+
+      expect(await shownNames(), unorderedEquals(['old-1', 'old-2']));
+
+      await refresh([server('old-1')]);
+
+      expect(await names(), {'old-1', 'old-2'});
+      expect(await shownNames(), ['old-1']);
+    });
+
+    for (final (named, choice, stays) in [
+      ("the provider's Auto", null, false),
+      ('Auto across all', const SelectedAllProviders(), false),
+      ("Favourites' Auto", const SelectedBalancer(GroupKey.favourites), true),
+    ]) {
+      test("reconnects $named on none of what the "
+          'refresh dropped, however well it answered', () async {
+        await refresh([server('old-1'), server('old-2'), server('stays')]);
+        for (final name in ['old-1', 'stays']) {
+          await configs.toggleServerFavourite(await idOf(name));
+        }
+        valueOf(
+          await configs.savePings([
+            ServerPing(serverId: await idOf('old-1'), alive: true, delayMs: 5),
+            ServerPing(serverId: await idOf('old-2'), alive: true, delayMs: 6),
+          ]),
+        );
+        await app
+            .read(settingsRepositoryProvider)
+            .setSelection(choice ?? SelectedBalancer.ofProvider(providerId));
+        fake.reportsSteps = true;
+        final home = app.read(homeControllerProvider.notifier);
+        await home.selectionRestored;
+        valueOf(await home.connect());
+        expect(fake.connected!.map((server) => server.name), contains('old-1'));
+
+        await refresh([server('new-1'), if (stays) server('stays')]);
+        expect(await names(), contains('old-1'));
+        valueOf(await home.reconnect());
+
+        expect(fake.connected!.map((server) => server.name), [
+          stays ? 'stays' : 'new-1',
+        ]);
+      });
+    }
+
+    for (final (named, choice, listed) in [
+      ("the provider's Auto", null, const <String>[]),
+      ('Auto across all', const SelectedAllProviders(), const <String>[]),
+      (
+        "Favourites' Auto",
+        const SelectedBalancer(GroupKey.favourites),
+        const ['new-1', 'new-2'],
+      ),
+    ]) {
+      for (final forChange in [false, true]) {
+        test('keeps the VPN on $named when an update dropped all of it and '
+            '${forChange ? 'a change is applied' : 'the user reconnects'}, '
+            'until the session ends', () async {
+          app.read(pendingRemovalSweeperProvider);
+          await refresh([server('old-1'), server('old-2')]);
+          for (final name in ['old-1', 'old-2']) {
+            await configs.toggleServerFavourite(await idOf(name));
+          }
+          await app
+              .read(settingsRepositoryProvider)
+              .setSelection(choice ?? SelectedBalancer.ofProvider(providerId));
+          fake.reportsSteps = true;
+          final home = app.read(homeControllerProvider.notifier);
+          await home.selectionRestored;
+          valueOf(await home.connect());
+          fake.emitSelection(report(['old-1', 'old-2'], picked: 0));
+          await pumpEventQueue(times: 50);
+
+          await refresh([...listed.map(server)]);
+          fake.connected = null;
+          valueOf(
+            forChange
+                ? (await home.reconnectForChange())!
+                : await home.reconnect(),
+          );
+          await pumpEventQueue(times: 50);
+
+          expect(
+            fake.connected?.map((server) => server.name),
+            unorderedEquals(['old-1', 'old-2']),
+          );
+          expect(fake.status.status, VpnStatus.connected);
+          expect(await names(), {'old-1', 'old-2', ...listed});
+
+          fake.emit(VpnStatus.disconnected);
+          await pumpEventQueue(times: 50);
+          expect(await names(), {...listed});
+        });
+      }
+    }
 
     for (final updated in [false, true]) {
       test('has the new list alone after an end with the VPN on and '

@@ -991,7 +991,10 @@ Auto and clears the Favourites mark with it. Route to and Download updates do no
 `isOfferedAsRouteTarget`, Favourites among them: `setUpdateServer` throws `ArgumentError`. Auto across every
 provider and a group that pools several providers (`poolsAcrossProviders`) pool every member's servers, the user's
 own included. The connect hands the core at most the 50 best of that pool
-(`docs/map/vpn.md`, *Choosing an engine*).
+(`docs/map/vpn.md`, *Choosing an engine*). A row kept only for the running session joins a new pool only where the pool
+has nothing else, so that a reconnect never ends a VPN that works: an Auto's, a rule's provider group's, that of Download
+updates and the servers `directly` falls back to (`serversToPool`, `sourcesToPool`). Its group goes on listing it until
+that session ends.
 The balancer strategy is one per engine for the app, `app_settings.balancer_strategy` (xray's) and
 `mihomo_balancer_strategy` (null is the engine's own): every Auto, one provider's or the pool's,
 connects under the one of the engine it starts, and a pinned server under none. The schema-18 step adds
