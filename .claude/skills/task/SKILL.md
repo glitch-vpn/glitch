@@ -56,10 +56,19 @@ grows expensive to write even with agents.
 
 When unsure, split: a fullstack agent that grows carries every domain's context on every call.
 
+**One piece in one hand.** Adjacent pieces go to one builder (the person, 2026-12-24). Branches that hold each
+other's commits land as one pull request: each run of a merge queue costs a quarter of an hour or more and may fall
+by chance. The joined whole is read once by somebody fresh before a release (2026-12-25).
+
+**A design names its size**, in lines added without tests and generated files, and the brief carries it. A branch
+that passes twice that stops. A fresh reviewer is then asked first what a version of a third of it would keep, and
+answers with a prototype. On 25 December 2026 such a prototype, 390 lines, took the place of 1,750 in the core and did
+better, and the app's reconnecting by itself lost two fifths of its lines and the passwords it stored.
+
 A UI card splits by screen as well as by domain. Every turn re-reads the whole context, so a run's cost
 grows with the square of its length. One `domain-dev` given the TV shell, Home and the server choice
 ran 309 turns to a context of 660k (2026-11-16). Each screen or shell piece is a run of its own, on the
-last one's merged commit. A builder writes its goldens and looks only at the ones it is fixing. The
+last one's commit. A builder writes its goldens and looks only at the ones it is fixing. The
 walk on a device is `qa`'s, never part of a builder's run.
 A screen of many frames splits further, by its sections: Settings on the TV, eight frames in one run,
 took 609k. A fix found while a builder runs goes to a run of its own, not into the running one's brief.
@@ -76,7 +85,7 @@ or Astra high. Preserve an explicit session choice. Apply the AGENTS.md effort c
   Send visual walks to `qa`. For UI style review use Haiku high or Sol medium with the style role brief.
   Reserve Luna for non-UI style checks. Escalate uncertain findings to a fresh Sonnet or Sol review.
 - Use the role's defaults for ordinary work. Raise a difficult build or investigation to high when a
-  counterexample or a second blocked review warrants it. After two unsuccessful lightweight attempts,
+  counterexample or a blocked review warrants it. After two unsuccessful lightweight attempts,
   pass evidence, failed approaches and remaining work to Sonnet or Sol. A permission refusal remains binding.
 - For high-risk domain review use Opus high or Astra high. Reserve xhigh for a specific unresolved
   architectural question with competing constraints or difficult failure paths. Record why effort changed.
@@ -104,10 +113,12 @@ stopped for low memory is started again without asking once what crowded it has 
 look first for what survived, since the harness ends the shell and the job's own process may run on (a builder:
 `agent-clis`, *A run that stops part-way*).
 
-Blocking review findings go back to the agent that wrote the change, once. If its next round still has
-one, or it reports it is stuck, a new agent continues on the same branch, given the card, the branch
-and the findings. A builder whose context has passed about 300k tokens hands its review round to a new agent
-at once: every turn re-reads the whole context, and a fresh agent given the findings costs less
+Blocking review findings go back to the agent that wrote the change, once. After a second blocked round there is no
+third patch: a fresh `architect` is asked whether the mechanism is needed at all. On 24 December 2026 a second start
+over a broken geo file, five rounds and 611 lines, became a check inside the one start, and the watch for a server
+that a network cuts became a ping. A builder that reports it is stuck is followed on the same branch by a new agent,
+given the card, the branch and the findings; so is one whose context has passed about 300k tokens when its review
+comes: every turn re-reads the whole context, and a fresh agent given the findings costs less
 (2026-11-19, a 480k overlay builder).
 
 ## 2b. Architecture before implementation

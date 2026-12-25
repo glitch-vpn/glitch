@@ -301,8 +301,9 @@ commits. A task's branch comes off `main`, is named after its issue — `142-por
 pull request. The pull request's title is the change in the product's words, and its description follows
 `.github/pull_request_template.md`: `Closes #142`, what changes, how it was checked, what was not. The merge closes
 the issue and the project moves it to Done, so `main` never holds merged work under an open card; the commits carry
-no id and none touches the board (`backlog` skill, *Closing*). One pull request is one task. It merges once CI is
-green (`docs/map/release.md`).
+no id and none touches the board (`backlog` skill, *Closing*). One pull request is one task, or several whose
+branches hold each other's commits (the `task` skill, *One piece in one hand*). It merges once CI is green
+(`docs/map/release.md`).
 
 ## Commands
 
