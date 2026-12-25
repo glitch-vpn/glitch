@@ -24,12 +24,20 @@ class FakeVlessServer {
     _server.listen((client) => unawaited(_serve(client)));
   }
 
-  static Future<FakeVlessServer> start({required String name}) async {
+  /// [port] and [userId] make it the server an earlier process of the test had,
+  /// for an app that kept its link.
+  static Future<FakeVlessServer> start({
+    required String name,
+    int port = 0,
+    List<int>? userId,
+  }) async {
     final source = Random.secure();
     return FakeVlessServer._(
-      await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
+      await ServerSocket.bind(InternetAddress.loopbackIPv4, port),
       name,
-      Uint8List.fromList([for (var i = 0; i < 16; i++) source.nextInt(256)]),
+      Uint8List.fromList(
+        userId ?? [for (var i = 0; i < 16; i++) source.nextInt(256)],
+      ),
     );
   }
 

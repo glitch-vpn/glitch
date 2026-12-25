@@ -246,7 +246,7 @@ The Inno script compiles with `ISCC.exe` (`AGENTS.local.md` says where it is); f
 
 ### What CI runs
 
-`ci.yml` checks the code in three jobs and runs the scenarios in two more (below).
+`ci.yml` checks the code in three jobs and runs the app on a real system in three more (below).
 On Linux: `flutter pub get`, `build_runner` and `slang`, then
 `git diff --exit-code` (a generated file left stale fails it), `flutter analyze`,
 `dart run tool/areas.dart --check`, and `flutter test` over every `test/` directory except
@@ -280,6 +280,14 @@ is raised: a new scenario that does not fit takes the place of one that a lower 
 in a file keeps it off Windows. Each job fails when fewer ran than it listed, so a scenario that waits for the app
 waits on the branch that makes it pass, not under `@Skip`. The ruleset does not require them, nor `Engines`: a group
 of the queue where one of them is red still merges, and a tag on its commit is refused.
+
+`The Android app from outside` runs `integration_test/outlives/`: what a scenario cannot see, since it ends with the
+app's process. The app under test is a release build of the tree under an id of its own (`-P outlives=true`), and
+Patrol presses it from the scenarios' app beside it, while Android's own commands crash it, end it and install it
+again. It is not the APK a release offers: x86_64 alone, signed with the debug key, and its update is the same build,
+so a newer version over an older one stays with a walk. The step has 6 minutes, `installed_glitch.dart` 330 lines, and
+the ruleset does not require it. It is Android 13, as on the phone where the tile's failures were seen, and what only
+a phone shows is walked (`AF-02/restart`, `AF-02/reattach`).
 
 Nothing runs on `main` itself: the queue's run is the one on the commit it puts there. No job, a release's neither,
 keeps a cache: each branch would save its own copy, up to 5 GB, in the 10 GB a repository has.
