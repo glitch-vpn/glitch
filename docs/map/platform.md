@@ -657,15 +657,12 @@ anything. It takes no provider's address: the server is the test's own. The phon
 `GLITCH_PHONE_PIN`, and read `not run` without it. The PIN is typed only while Android says that the phone is locked and
 the lock's own field has the focus. On MIUI the app is switched on in Autostart, on the page a person would use: without it
 MIUI starts nothing by itself after a crash or a restart. Its name there is «Glitch under test», so no other Glitch is
-touched. `dart run tool/devices/run.dart night` ends the app by force a hundred times while it writes a subscription, on both
-devices side by side, and asks each time for every server; it takes about half an hour. The set is started before a release
-or for a night, never by CI: a runner
-of a public repository would run anybody's code on that computer.
-A Windows that sleeps is
-`tool/devices/windows/windows_sleep.ps1`: it takes a virtual machine to hibernation and back, on each engine, with Kill switch
-on and off, and reads every packet of it. Windows tells its programs of that sleep, stops them with its adapters, and its
-clock jumps, as with a closed lid. It does not show Modern Standby, where a laptop's network can stay up while programs
-are held, nor Wi-Fi that has to find its access point again. The tile's and the
+touched. The set is started before a release, never by CI: a runner of a public repository would run anybody's code on that
+computer. A Windows that sleeps is `tool/devices/windows/windows_sleep.ps1`: it takes a virtual machine to hibernation and
+back, on each engine, with Kill switch on and off, and reads its packets; for the seconds after a wake, which `pktmon` does
+not see, a program that insists on the PC's own adapter has to be refused. Windows tells its programs of that sleep, stops
+them with its adapters, and its clock jumps, as with a closed lid. It does not show Modern Standby, where a laptop's network
+can stay up while programs are held, nor Wi-Fi that has to find its access point again. The tile's and the
 shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt` and the one handover of a link or a notice
 `PressHandoverTest.kt` beside it, run with
 `android/gradlew :app:testGithubDebugUnitTest` (stop the daemon after), and `test/app/quick_actions_test.dart`.
