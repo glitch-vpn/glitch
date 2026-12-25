@@ -10,8 +10,6 @@ areas:
       - test/data/db/**
     tests:
       - flutter test test/data/db
-    checks: []
-    checklists: [UC-06]
     risk: high
 
   - id: data/app-folders
@@ -23,8 +21,6 @@ areas:
       - test/support/system_folders.dart
     tests:
       - flutter test test/data/app_folders_test.dart
-    checks: []
-    checklists: [UC-03]
 
   - id: data/app-update-check
     what: The daily check of the app's own release description, its notice and the state the window and About read
@@ -34,8 +30,6 @@ areas:
       - test/data/updates/**
     tests:
       - flutter test test/data/updates
-    checks: []
-    checklists: [UC-02]
 
   - id: data/store-failures
     what: How a store error crosses the repository boundary — guarded reads and writes, and what may be logged
@@ -45,8 +39,6 @@ areas:
       - test/data/repositories/store_failure_test.dart
     tests:
       - flutter test test/data/repositories/store_failure_test.dart
-    checks: []
-    checklists: []
     risk: high
 
   - id: data/links
@@ -101,8 +93,6 @@ areas:
       - test/support/vmess_json_link.dart
     tests:
       - flutter test test/data/sources/broken_entries_test.dart test/data/sources/refresh_identity_test.dart test/data/sources/stored_document_test.dart test/data/sources/xray_document_test.dart test/data/sources/clash_document_test.dart test/data/sources/link_forms_test.dart test/data/sources/link_parser_test.dart test/data/sources/amnezia_links_test.dart test/data/sources/amnezia_tuning_test.dart test/data/sources/link_syntax_test.dart test/data/sources/link_host_grammar_test.dart test/data/sources/link_label_test.dart test/data/sources/share_link_test.dart test/data/sources/subscription_body_test.dart test/data/sources/subscription_metadata_test.dart test/data/sources/provider_app_list_test.dart test/data/sources/dns_editor_text_test.dart
-    checks: []
-    checklists: [UC-06]
 
   - id: data/routing-profiles
     what: A provider's routing profile and how it is delivered, and the rule values and text both sides read
@@ -120,8 +110,6 @@ areas:
       - test/data/sources/routing_link_import_test.dart
     tests:
       - flutter test test/data/sources/routing_profile_test.dart test/data/sources/routing_delivery_test.dart test/data/sources/rule_values_test.dart test/data/sources/rule_text_test.dart test/data/sources/routing_link_import_test.dart
-    checks: []
-    checklists: [UC-06, UC-07]
     risk: high
 
   - id: data/deep-links
@@ -138,8 +126,6 @@ areas:
       - test/data/sources/payload_limit_test.dart
     tests:
       - flutter test test/data/sources/deep_link_schemes_test.dart test/data/sources/import_link_test.dart test/data/sources/incoming_link_test.dart test/data/sources/payload_limit_test.dart
-    checks: []
-    checklists: [UC-04]
     risk: high
 
   - id: data/device-link
@@ -150,8 +136,6 @@ areas:
       - test/support/link_addresses.dart
     tests:
       - flutter test test/data/net/device_link
-    checks: []
-    checklists: []
     risk: high
 
   - id: data/transport
@@ -187,8 +171,6 @@ areas:
     tests:
       - flutter test test/data/net/subscription_client_test.dart test/data/net/fetch_leave_test.dart test/data/net/response_policy_test.dart test/data/net/address_policy_test.dart test/data/net/update_route_test.dart test/data/net/check_addresses_test.dart test/data/net/common_roots_test.dart test/core/utils/untrusted_input_test.dart
       - flutter test test/conformance
-    checks: []
-    checklists: [UC-06]
     risk: high
 
   - id: data/download-route
@@ -204,8 +186,6 @@ areas:
       - test/data/repositories/update_server_test.dart
     tests:
       - flutter test test/data/net/download_routes_test.dart test/data/net/server_relay_routes_test.dart test/data/net/update_route_test.dart test/data/repositories/update_server_test.dart
-    checks: []
-    checklists: []
     risk: high
 
   - id: data/refresh
@@ -232,8 +212,6 @@ areas:
       - test/data/repositories/config_refresh_test.dart
     tests:
       - flutter test test/data/net/no_servers_test.dart test/data/net/retry_holds_test.dart test/data/net/device_network_test.dart test/data/net/subscription_refresher_test.dart test/data/net/subscription_move_test.dart test/data/net/refresh_scheduler_test.dart test/data/net/first_fetch_test.dart test/data/pending_removal_sweeper_test.dart test/data/repositories/config_refresh_test.dart
-    checks: []
-    checklists: [UC-06]
     risk: high
 
   - id: data/repositories
@@ -285,8 +263,6 @@ areas:
       - test/support/gated_settings.dart
     tests:
       - flutter test test/data/repositories
-    checks: []
-    checklists: []
 
   - id: data/providers
     what: The providers the app reads the data layer through, and the test support every domain shares — shared ground
@@ -315,5 +291,3 @@ areas:
       - test/support/provider_container.dart
     tests:
       - flutter test test/data
-    checks: []
-    checklists: []

@@ -12,8 +12,6 @@ areas:
     tests:
       - dart run slang
       - flutter test test/i18n/translation_parity_test.dart
-    checks: []
-    checklists: [UC-01]
 
   - id: copy/failure-words
     what: The words given to failures, balancer strategies and plurals slang lacks
@@ -22,5 +20,3 @@ areas:
       - test/core/l10n/**
     tests:
       - flutter test test/core/l10n
-    checks: []
-    checklists: [UC-01]

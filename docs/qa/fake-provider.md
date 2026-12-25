@@ -33,7 +33,7 @@ Every request is logged on stdout in one line. Open `http://127.0.0.1:18580/` fo
 ## Walking automatic refresh
 
 Set `GLITCH_REFRESH_MINUTES` to a positive whole number of minutes when building. For a two-minute
-interval, build the ordinary app or use the second command for a [Marionette walk](agent-flows.md):
+interval, build the ordinary app or use the second command for a run driven through Marionette:
 
 ```sh
 flutter build apk --debug --dart-define=GLITCH_REFRESH_MINUTES=2

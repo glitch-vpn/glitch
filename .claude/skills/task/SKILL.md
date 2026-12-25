@@ -32,14 +32,13 @@ Domains: <each domain touched, with what changes in it>
 Contract: <the type, provider, method or format the domains share — or "none">
 Design: <for UI: the frames by id, the container each lives in, the measurements already taken — or "none">
 Copy: <new or changed strings: screen, intent — or "none">
-Flows: <the flow sections (AF-NN/<section>) and user checklists (UC-NN) that show this change, from the areas it touches>
 Done when: <commands to run and what each must show>
 Base: main at <sha>
 ```
 
 Read `docs/map/README.md` to name the domains and the contracts; open a domain's own file only where
-the card needs a fact from it. `docs/map/areas/<domain>.yaml` gives the areas, their tests, their flow
-sections and which are high-risk (`dart run tool/areas.dart --files <paths>`).
+the card needs a fact from it. `docs/map/areas/<domain>.yaml` gives the areas, their tests
+and which are high-risk (`dart run tool/areas.dart --files <paths>`).
 
 **One mechanism.** Before a card asks for new code, its `Contract:` line names the existing mechanism the
 feature is an instance of, and the parameters by which it differs: Favourites is a group of servers, as
@@ -68,8 +67,7 @@ better, and the app's reconnecting by itself lost two fifths of its lines and th
 A UI card splits by screen as well as by domain. Every turn re-reads the whole context, so a run's cost
 grows with the square of its length. One `domain-dev` given the TV shell, Home and the server choice
 ran 309 turns to a context of 660k (2026-11-16). Each screen or shell piece is a run of its own, on the
-last one's commit. A builder writes its goldens and looks only at the ones it is fixing. The
-walk on a device is `qa`'s, never part of a builder's run.
+last one's commit. A builder writes its goldens and looks only at the ones it is fixing.
 A screen of many frames splits further, by its sections: Settings on the TV, eight frames in one run,
 took 609k. A fix found while a builder runs goes to a run of its own, not into the running one's brief.
 
@@ -82,7 +80,7 @@ or Astra high. Preserve an explicit session choice. Apply the AGENTS.md effort c
 - Give each agent a fresh, bounded brief with the relevant sources, constraints and stop conditions.
   Keep full logs in scratch. Prefer a script for repeatable steps, `runner` for a bounded operation
   and `explorer` for facts. The latter two report evidence and leave decisions to their owners.
-  Send visual walks to `qa`. For UI style review use Haiku high or Sol medium with the style role brief.
+  For UI style review use Haiku high or Sol medium with the style role brief.
   Reserve Luna for non-UI style checks. Escalate uncertain findings to a fresh Sonnet or Sol review.
 - Use the role's defaults for ordinary work. Raise a difficult build or investigation to high when a
   counterexample or a blocked review warrants it. After two unsuccessful lightweight attempts,
@@ -257,15 +255,15 @@ Several pull requests can be open at once. One the queue drops, or that conflict
 worktree with `cmd /c rd /s /q "\\?\<path>"` and its branch (`merge-parallel-work`, *A worktree that will not
 delete*).
 
-## 8a. Core and plugin changes: walk on a local link, release once
+## 8a. Core and plugin changes: check on a local link, release once
 
-A change in the core, the sing-tun fork or the plugin is walked on a local link, not on a release:
+A change in the core, the sing-tun fork or the plugin is checked on a local link, not on a release:
 the fork through a `replace` to its worktree in the core's `go.mod` (or a scratch `-modfile`), the core
 built on this machine with mingw into `<core worktree>/build_output/ffi/windows` — `libglitchcore.dll`,
 `glitch_vpn_core_service.exe` (`-tags service`) and Wintun's `wintun.dll`, with the Makefile's tags and
 ldflags — and the app built with `LIBGLITCHCORE_LOCAL=<core worktree>/build_output/ffi`; a plugin change
 through a `pubspec_overrides.yaml` naming its worktree, never committed. Releases and the pin bump come
-once the feature has passed the walk. A change of the core or the plugin, the plugin's release commit
+once the feature has passed the checks of section 9. A change of the core or the plugin, the plugin's release commit
 included, reaches `main` through a pull request and the merge queue (`gh pr merge --rebase`;
 `docs/map/release.md`, *The core's and the plugin's `main`*), and a tag goes only on a commit whose CI is
 green: in those two the queue's `merge_group` run for that very commit
@@ -274,38 +272,30 @@ the middle of a pull request does not have; in a fork the run of its push. The t
 after that run reads success, job by job: `gh run list` without those filters mixes other workflows with
 CI, and a tag pushed in the same command as a glance at the Wiki's
 run left the core an empty `v0.2.50` on a red commit (2026-12-17). A release of the sing-tun fork starts by merging upstream's newest release into `glitch`;
-a fork patch that upstream now carries is dropped, not kept beside it (the person, 2026-11-23), in one release for everything it needed; a fix the walk turns up
+a fork patch that upstream now carries is dropped, not kept beside it (the person, 2026-11-23), in one release for everything it needed; a fix the checks turn up
 goes into the same local build, not a release of its own (the person, 2026-11-18).
 
-## 9. QA and the person's checklists
+## 9. No walk by hand
 
-The person wants no walk by hand at all (2026-12-24). What the app does is held by checks that run by themselves
-(`docs/qa/agent-flows.md`, *What runs without a walk*), and a path they hold is not walked again. What is still walked
-is walked only until a set of checks reaches it, and this list is meant to get empty. A set that
-`docs/qa/agent-flows.md` does not say how to run is still to be built.
+The person wants no walk by hand at all (2026-12-24 and 2026-12-25). After a change an agent runs the tests of the
+areas it touched, and CI the rest; nobody presses through the app to see that it still works. What a real system shows
+is held by checks that press by themselves:
 
-| Still walked | What takes it |
-|---|---|
-| Android: the app opened while the tile connects, a second crash, the shortcut, an update to a newer version | more of the checks that outlive the app (`integration_test/outlives`) |
-| A phone maker's own order of restarts | the same checks, run on that phone |
-| Windows: the Kill switch turned on and off in Settings | one line more of the installed app's checks |
-| Windows: the network cut, a sign-in with no network | the virtual machine's set |
-| The core or the plugin before its release (section 8a) | the engines' tests and the two sets above, on the change |
-| A card's own screens, their main actions once | the widget tests and goldens the card brings, and a scenario where the path is new |
-| A television | nothing yet |
-| A phone that restarts, the system's share window, a real server or site, a second device | nothing yet |
+| Where | What | Runs |
+|---|---|---|
+| `integration_test/` | a person's path on a real session, Android and Windows | CI, every change of code |
+| `integration_test/outlives/` | the Android app from outside: its end, its tile, its update | the same |
+| `integration_test/installed/` | the shipped Windows app from outside | CI, a change that touches it, and every release |
+| `test/engines/` | the app's code over the real core | CI |
+| `tool/devices/run.dart` | a phone and a television in the room | one command, before a release or for a night |
+| `tool/devices/windows/windows_sleep.ps1` | a Windows that sleeps, and loses its network | the same, in the virtual machine |
 
-A break that a walk finds becomes a test, at the cheapest level that fails on it. The pull request that brings a check
-deletes the section it replaces, with its name in `docs/map/areas/`, and the line here once nothing of it is left.
+The last two never run in CI: a runner of a public repository would run anybody's code on that computer. No machine
+holds a laptop's own sleep and SmartScreen's window (`docs/qa/by-the-person.md`).
 
-Launch `qa` with the card and the merged commit. It runs the agent flows the card's `Flows:` line
-names, and only those. Skip `qa` when the agent that built the change walked those flows on the commit
-the pull request merges, from a build that held it; say so in the close. Give the person the user
-checklists the card names, as a short list to tick, in their language. Where no flow section covers a card's screens,
-the brief names them.
-
-Those walks are not saved up for a milestone's end: they are walked before the next card is taken, so a defect a
-merge brought in is found while it is still that merge's (the person, 2026-11-14).
+A device is taken only to look into a defect somebody has met (`qa`). What it finds becomes a test, at the cheapest level
+that fails on it, and the test is seen failing before the mend. A path that no check holds is a check to write in the
+task that brings the path.
 
 ## 10. Design
 
@@ -317,9 +307,8 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
   card.
 - The card's `## Done` and `## Cost`, as a comment on the issue at the merge (`backlog`, *Closing*). Use the
   `usage` skill's public summary. Keep financial estimates, subscription data, limits and raw logs local.
-  - Tell the person: what changed, what is verified and how, what is not, their checklists, decisions
-  waiting on them. Short. A user checklist goes to them only for a change they can see on a screen;
-  any other walk that section 9 leaves is QA's. Questions for them are collected and asked together, not one
+  - Tell the person: what changed, what is verified and how, what is not, decisions
+  waiting on them. Short. Questions for them are collected and asked together, not one
   at a time and not scattered through progress messages: each with what it is about, the options, a recommendation, and the link to
   the frame on the comparison page where it can be seen. They go on one private page (an Artifact), not
   into the chat: each with its options to choose, the design's renders or the app's screenshots beside the option they show,

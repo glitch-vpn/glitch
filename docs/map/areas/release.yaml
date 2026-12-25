@@ -1,8 +1,7 @@
 # ABOUT: The release domain's areas: the release workflow and issue templates, the installer,
 # ABOUT: the licences and notices.
 #
-# A workflow runs only on GitHub, and the installer is checked by installing it, which needs the person
-# or an elevated session (UC-04).
+# A workflow runs only on GitHub, and the installer is checked there by installing it (installed.yml).
 domain: release
 areas:
   - id: release/workflow
@@ -14,8 +13,6 @@ areas:
       - tool/test_ci_scope.py
     tests:
       - python -B tool/test_ci_scope.py
-    checks: []
-    checklists: [UC-08]
     risk: high
 
   - id: release/issue-templates
@@ -24,19 +21,16 @@ areas:
       - .github/ISSUE_TEMPLATE/**
       - .github/pull_request_template.md
     tests: []
-    checks: []
-    checklists: []
 
   - id: release/installer
     what: The Windows installer — the app, the LocalSystem service, the glitch scheme, removal — and the checks of the installed app on GitHub
     paths:
       - installer/**
       - integration_test/installed/**
+      - tool/devices/windows/**
       - test/tool/installer_test.dart
     tests:
       - flutter test test/tool/installer_test.dart
-    checks: []
-    checklists: [UC-03, UC-04]
     risk: high
 
   - id: release/notes-source
@@ -47,8 +41,6 @@ areas:
       - test/tool/release_files_test.dart
     tests:
       - flutter test test/tool/release_files_test.dart
-    checks: []
-    checklists: [UC-08]
 
   - id: release/licences
     what: The licences and notices a shipped build carries
@@ -61,5 +53,3 @@ areas:
       - assets/icons_src/NOTICE
       - assets/licenses/**
     tests: []
-    checks: []
-    checklists: []

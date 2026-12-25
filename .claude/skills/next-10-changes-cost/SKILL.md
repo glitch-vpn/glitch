@@ -26,7 +26,7 @@ Before drawing conclusions:
 4. Separate confirmed facts from assumptions and unknowns.
 5. When conclusions depend on what really happens — parse time on a large subscription, a geo slice's size, what an
    engine does with an option — measure it: a throwaway probe in the scratchpad, the core plugin's own `CLAUDE.md`
-   and source in the pub cache, or a live run (`docs/qa/agent-flows.md`).
+   and source in the pub cache, or a live run.
 
 Do not invent numbers. If evidence is unavailable, state what is missing and what measurement would reduce the
 uncertainty.

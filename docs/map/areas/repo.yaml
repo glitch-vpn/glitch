@@ -12,16 +12,12 @@ areas:
       - .codex/agents/*.toml
     tests:
       - dart run tool/areas.dart --check
-    checks: []
-    checklists: []
 
   - id: repo/style
     what: The style guide the style-reviewer holds a diff to
     paths:
       - docs/code-style.md
     tests: []
-    checks: []
-    checklists: []
 
   - id: repo/areas-tool
     what: The tool that turns a change into its areas and checks the area files, with its tests
@@ -31,8 +27,6 @@ areas:
       - test/tool/areas_test.dart
     tests:
       - flutter test test/tool/areas_test.dart
-    checks: []
-    checklists: []
 
   - id: repo/qa-entrypoint
     what: The debug entrypoint that lets a QA agent drive the app through Marionette, and the record of the package skills installed for it
@@ -41,8 +35,6 @@ areas:
       - .config/dart_skills/**
     tests:
       - flutter analyze
-    checks: []
-    checklists: []
 
   - id: repo/fake-provider
     what: The local fake subscription provider for manual and agent QA walks, with its tests
@@ -52,8 +44,6 @@ areas:
       - test/tool/fake_vless_server_test.dart
     tests:
       - flutter test test/tool/fake_provider_test.dart test/tool/fake_vless_server_test.dart
-    checks: []
-    checklists: []
 
   - id: repo/scenarios
     what: The scenarios of a whole session on a real device, the checks that outlive the Android app, their verbs and what runs them on Android
@@ -63,8 +53,6 @@ areas:
       - android/app/src/androidTest/**
     tests:
       - flutter analyze
-    checks: []
-    checklists: []
 
   - id: repo/devices
     what: The checks on the phone and the television attached to a developer's computer, and the one command that runs them
@@ -72,16 +60,12 @@ areas:
       - tool/devices/**
     tests:
       - flutter analyze
-    checks: []
-    checklists: []
 
   - id: repo/plan
-    what: The QA flows and checklists
+    what: What only a person can check, and the fake provider's notes
     paths:
       - docs/qa/**
     tests: []
-    checks: []
-    checklists: []
 
   - id: repo/meta
     what: The repository's own files — readme and its images, contributing, security and privacy notes, git and analyzer settings, the test runner, Flutter's metadata
@@ -99,5 +83,3 @@ areas:
       - dart_test.yaml
     tests:
       - flutter analyze
-    checks: []
-    checklists: []

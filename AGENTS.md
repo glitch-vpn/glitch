@@ -188,9 +188,9 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   repositories are public, and a builder lands it, in the core and the plugin through a pull request and
   their merge queue, in a fork by pushing its branch and waiting for green CI. Green CI of a core or plugin
   commit means the queue's run for that very commit. A release is tagged, and the pin bumped in the next
-  repository down, only once the change has passed a walk on a local
-  build of the app (`LIBGLITCHCORE_LOCAL`, a `pubspec_overrides.yaml`; the `task` skill, §8a), on a device
-  or in the virtual machine of B-0697; changes that wait for a walk gather on `main` and leave in one
+  repository down, only once the change has passed the checks of a real
+  system (the `task` skill, section 9) on a local build of the app (`LIBGLITCHCORE_LOCAL`, a
+  `pubspec_overrides.yaml`; §8a there); changes that wait for them gather on `main` and leave in one
   release, never a tag per change (the person, 2026-12-09). Its
   `lib/src/bindings_generated.dart` is ffigen output and is never edited.
 - **Delete rather than deprecate.** No compatibility shims, no parallel old and new paths, no dead code
@@ -267,8 +267,8 @@ describes: context, proposal, use case and the frames, every open question again
 
 Check every claim at its source before acting on it: an agent's finding, a reviewer's, the person's
 own. Two reviewers agreeing is not evidence; they may have read the same code the same wrong way. A
-change to connection behaviour, permissions, the tray or elevation is seen on a real system, since goldens
-cannot see it: in a scenario, or walked live where none reaches it (the `task` skill, section 9).
+change to connection behaviour, permissions, the tray or elevation is held by a check that runs on a real system,
+since goldens cannot see it; nobody walks it by hand (the `task` skill, section 9).
 
 When the work is finished and green, commit it — split into commits that each say one thing — without
 stopping to ask. Leaving it uncommitted is work left undone and a tree at risk. A commit covers this
