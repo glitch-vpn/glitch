@@ -65,13 +65,13 @@ class InstalledGlitch {
     addTearDown(_provider.close);
     final consent = await runInAndroid('appops get $_app ACTIVATE_VPN');
     if (!consent.contains('allow')) await _install();
-    await _stop();
-    addTearDown(_stop);
+    await stop();
+    addTearDown(stop);
     _began = (await runInAndroid("date '+%m-%d %H:%M:%S.%N'")).trim();
   }
 
   /// Android then also forgets the app's last crash and the link that opened it.
-  Future<void> _stop() => runInAndroid('am force-stop $_app');
+  Future<void> stop() => runInAndroid('am force-stop $_app');
 
   /// A new install with a subscription, its first run done and Android's
   /// consents given. The VPN's is the last, and says that all of it is there.
@@ -181,7 +181,7 @@ class InstalledGlitch {
       final folded = (await _views(button)).isEmpty;
       await (folded ? _unfoldNotification() : _tap(button));
       await Future<void>.delayed(const Duration(seconds: 1));
-    } while ((await _logged('action=.*ACTION_DISCONNECT ')).isEmpty);
+    } while ((await logged('action=.*ACTION_DISCONNECT ')).isEmpty);
   }
 
   /// The button that unfolds a notification stands beside the app's name.
@@ -233,7 +233,7 @@ done''');
 
   /// The restarts of the VPN's service that Android has put down.
   Future<String> vpnRestarts() =>
-      _logged('Scheduling restart of crashed service $_app/.*GlitchVpnService');
+      logged('Scheduling restart of crashed service $_app/.*GlitchVpnService');
 
   /// Android holds on to a tile the shade has shown.
   Future<void> showTile() async {
@@ -241,11 +241,8 @@ done''');
     await _waitFor('dumpsys activity services $_app', 'QuickTileService');
   }
 
-  Future<String> idleStops() =>
-      _logged('Stopping service due to app idle.*GlitchVpnService');
-
   /// What Android's log holds of [words] since the check began.
-  Future<String> _logged(String words) =>
+  Future<String> logged(String words) =>
       runInAndroid("logcat -d -T '$_began' | grep '$words'");
 
   /// The site as another program reads it once it opens, null when it does not.
