@@ -1150,10 +1150,7 @@ class VpnService {
       if (presence != WindowsServicePresence.absent) {
         elevationAllowed = false;
         if (allowElevation) {
-          final running = await presenceSource.ensureRunning().timeout(
-            _serviceStartTimeout,
-            onTimeout: () => false,
-          );
+          final running = await _startService(presenceSource);
           if (abandoned() case final failure?) return failure;
           if (!running) return const Err(ServiceNotRunning());
         }
@@ -1438,6 +1435,11 @@ class VpnService {
     return !await isAdministrator();
   }
 
+  /// Whether [service] runs once a stopped one has been given time to start.
+  Future<bool> _startService(WindowsServicePresenceSource service) => service
+      .ensureRunning()
+      .timeout(_serviceStartTimeout, onTimeout: () => false);
+
   Future<WindowsServicePresence> _readServicePresence(
     WindowsServicePresenceSource source,
   ) => source.read().timeout(
@@ -1585,6 +1587,33 @@ class VpnService {
         'LINK_RELAY_FAILED' => const Err(RelayRefused()),
         _ => throw error,
       };
+    }
+  }
+
+  /// Whether this core can ask the Windows service for a connection past the
+  /// kill switch. An installed service older than the core says so only when it
+  /// is asked.
+  Future<bool> fetchPassSupported() => GlitchVpnCore.fetchPassSupported();
+
+  /// [GlitchVpnCore.openFetchPass]. An installed copy starts a stopped service
+  /// for it, as [connect] does.
+  Future<FetchPass> openFetchPass(
+    String host,
+    int port, {
+    required List<String> servers,
+  }) async {
+    Future<FetchPass> open() =>
+        GlitchVpnCore.openFetchPass(host, port, servers: servers);
+    try {
+      return await open();
+    } on PlatformException catch (error) {
+      final service = _installedServicePresence;
+      if (error.code != 'FETCH_PASS_NO_SERVICE' ||
+          service == null ||
+          !await _startService(service)) {
+        rethrow;
+      }
+      return open();
     }
   }
 }

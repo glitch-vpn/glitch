@@ -12,6 +12,7 @@ import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
@@ -155,6 +156,57 @@ void main() {
         },
       );
     }
+
+    test('a connect brings in full what a download let past the switch '
+        'left', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      final startup = Completer<void>();
+      final vpn = FakeVpnService()..initializing = startup;
+      addTearDown(vpn.blockReports.close);
+      const url = 'https://panel.example.com/sub';
+      final id =
+          valueOf(
+            await SubscriptionRepository(db).createSubscription(url),
+          ).providerId;
+      final answer = fetchResponse(200, body: oneServerLink, etag: 'first');
+      final transport = FakeSubscriptionTransport([answer, answer]);
+      final container = makeContainer(
+        db,
+        overrides: [
+          geoGroupFetcherProvider.overrideWithValue(_NoGeoFiles()),
+          subscriptionTransportProvider.overrideWithValue(transport),
+          vpnServiceProvider.overrideWithValue(vpn),
+          windowsServicePresenceProvider.overrideWithValue(
+            const FakeWindowsServicePresence(WindowsServicePresence.running),
+          ),
+          appUpdateProvider.overrideWith(_RecordingUpdate.new),
+        ],
+      );
+      container.listen(refreshLifecycleProvider, (_, _) {});
+      await pumpEventQueue();
+      vpn.reportBlock(on: true);
+      startup.complete();
+      await pumpEventQueue();
+      final leave = FetchLeave({letThroughOriginOf(url)!});
+      valueOf(
+        await container
+            .read(refreshSchedulerProvider)
+            .refreshNow(id, letThrough: leave),
+      );
+      await pumpEventQueue();
+      expect(transport.calls.map((call) => call.letThrough), [leave]);
+
+      vpn.emit(VpnStatus.connected);
+      await container.pump();
+      await fetches(transport, 2);
+
+      expect(transport.calls, hasLength(2));
+      expect(transport.calls.last.letThrough, isNull);
+      expect(transport.calls.last.etag, isNull);
+    });
 
     for (final failed in [false, true]) {
       test(

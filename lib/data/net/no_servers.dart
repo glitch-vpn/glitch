@@ -56,6 +56,7 @@ class NoServers {
     this.unreadKinds = const [],
     this.nextTryAt,
     this.scheduledTries = 0,
+    this.letThrough = false,
   });
 
   final NoServersReason reason;
@@ -83,16 +84,24 @@ class NoServers {
   /// the app's return last asked for one.
   final int scheduledTries;
 
-  NoServers scheduled({required int tries, required DateTime? nextTryAt}) =>
-      NoServers(
-        reason,
-        failure: failure,
-        providerText: providerText,
-        unreadCount: unreadCount,
-        unreadKinds: unreadKinds,
-        nextTryAt: nextTryAt,
-        scheduledTries: tries,
-      );
+  /// The person let the download past the kill switch, so this says more than
+  /// that the kill switch holds.
+  final bool letThrough;
+
+  NoServers scheduled({
+    required int tries,
+    required DateTime? nextTryAt,
+    bool letThrough = false,
+  }) => NoServers(
+    reason,
+    failure: failure,
+    providerText: providerText,
+    unreadCount: unreadCount,
+    unreadKinds: unreadKinds,
+    nextTryAt: nextTryAt,
+    scheduledTries: tries,
+    letThrough: letThrough,
+  );
 }
 
 /// The waits before the app's own tries of a subscription with no servers. The

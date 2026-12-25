@@ -185,13 +185,14 @@ RoutingPlan planRouting({
   );
 }
 
-/// The DNS of [planRouting] alone.
+/// The DNS of [planRouting] alone. With no [engine] it is what was chosen,
+/// whichever engine can read it.
 PlannedDns planDns({
   required List<RuleGroupWithRules> groups,
   required ServerScope scope,
   required RoutingDepth depth,
   required AppPreferences preferences,
-  required VpnEngine engine,
+  required VpnEngine? engine,
 }) {
   final inForce = groupsInForce(groups: groups, scope: scope);
   final defaultGroup =
@@ -224,7 +225,7 @@ const standardDnsPresets = {
 };
 
 PlannedDns _advancedDns(
-  VpnEngine engine,
+  VpnEngine? engine,
   AppPreferences preferences,
   List<RuleGroupWithRules> inForce,
   RuleGroupWithRules? defaultGroup,
@@ -251,7 +252,7 @@ PlannedDns _advancedDns(
 }
 
 PlannedDns _standardDns(
-  VpnEngine engine,
+  VpnEngine? engine,
   AppPreferences preferences,
   ServerScope scope,
   List<RuleGroupWithRules> inForce,
@@ -351,12 +352,12 @@ PlannedDns _planned(
 /// The [allowedResolvers] of a group that the engine can read: an entry it
 /// cannot is left out of any of them.
 List<String> _cleanResolvers(
-  VpnEngine engine,
+  VpnEngine? engine,
   RuleGroupWithRules group,
   String? stored,
 ) => [
   for (final resolver in allowedResolvers(group, stored))
-    if (supportsResolver(engine, resolver)) resolver,
+    if (engine == null || supportsResolver(engine, resolver)) resolver,
 ];
 
 /// The resolvers a group may hand an engine. A provider's are held to
@@ -376,9 +377,10 @@ List<String> allowedResolvers(RuleGroupWithRules group, String? stored) {
 }
 
 /// A strategy the engine lists, lower-cased; anything else is no strategy.
-String _cleanStrategy(VpnEngine engine, String? stored) {
+String _cleanStrategy(VpnEngine? engine, String? stored) {
   final value = stored?.trim().toLowerCase() ?? '';
-  return domainStrategiesFor(engine).contains(value) ? value : '';
+  final known = engine == null || domainStrategiesFor(engine).contains(value);
+  return known ? value : '';
 }
 
 /// mihomo reads a nameserver's `#…` as the interface or proxy to dial it

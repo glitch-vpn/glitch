@@ -682,6 +682,51 @@ break device counting when a provider moves domains.
   through `NetworkMeter` (Android's connectivity service, `DeviceNetwork.kt`, over the channel `io.github.glitchvpn/network`;
   every other platform is unmetered), and an answer that cannot be had reads as unmetered.
 
+### One download past the Windows kill switch
+
+- While the switch holds with no VPN up, an add and an update answer `KillSwitchHolding` before anything is stored or
+  asked. With the person's leave for that one download (`FetchLeave`, `fetch_leave.dart`) the same calls go through:
+  `addSubscription`, `replaceSubscriptionLink` and `refreshSubscription` take `letThrough`. The block itself stays as
+  it is. Nothing scheduled carries a leave, nor does Update all over several.
+- A leave names origins: scheme, host and port. `HttpSubscriptionTransport` sends nothing to an origin it does not
+  name, a redirect's included: that ends the fetch as `NeedsOrigin`, which is the one place where an origin leaves the
+  transport, since the person is asked about it.
+- One Allow is one download, a redirect within the same origin included: every press makes a leave, and it goes with one
+  request. The retry after a second Allow may ask the first host again. After `NoServiceAnswer`, when nothing was
+  sent, Try again makes a leave for the same origins without showing them anew. One cancelled before it asks for a pass
+  asks for none.
+- The way is the service's: `VpnService.openFetchPass` gives a loopback SOCKS5 listener for one TCP connection to one
+  public host, dialled outside the tunnel. The service limits neither what is sent on it nor who of the user's programs
+  asks; that it carries one request is this transport's doing. The route chosen for downloads is not used. An
+  installed copy starts a stopped service for it, as a connect does.
+- The service asks the device's own DNS for the host. Where that gives no address (a computer whose only DNS server is a
+  program of its own), it asks the servers a session on that provider's servers would take (`planDns`), and only where
+  nobody chose any, Cloudflare and Google over HTTPS (the person, 2026-12-24). The app sends them with every pass, an
+  empty list for none. One the core cannot ask (`h3://`, `udp://`) is sent too, and the DNS for direct traffic where
+  that is all somebody set: left out, they would read as no choice. One its provider or link may not name counts as
+  none, and so does one stored while the DNS setting in use does not read it.
+- Allowed downloads take turns, since the service gives one pass at a time. Each hop has a pass and a client of its own,
+  closed before the next opens, and a refused pass is asked for once more. A byte sent before the reply to the CONNECT
+  ends the pass. `FetchLeave.cancel` closes the socket at once, in the middle of the SOCKS or the TLS handshake as well:
+  one left open would hold the only pass for up to two minutes. `SecureSocket` lets nobody close the socket it was given
+  before TLS is done, so `connectThroughSocks5(closesDuringTls: true)` puts a loopback connection between.
+- One request is all that is made: no fallback, no `autorouting` profile, no geo file, no retry, no validators. The
+  routing profile of the answer waits too, so a landed one leaves neither `lastFetchAt` nor validators, and the next
+  refresh, at the connect, is due and full. A `410` beside a fallback that was not asked ends nothing.
+- That empty `lastFetchAt` is the mark of rules still owed. An ordinary try that ends `Transient` leaves it empty while
+  the subscription holds servers, so every tick tries again (a `Retry-After` still holds it back); a `401`, `403` or
+  `404` is an answer and waits its day.
+- What the leave itself ended on is `FetchLeave.end`, written by the transport and nowhere in the store or the results:
+  `NeedsOrigin`, `NotLetThrough` (the service refused), `NoServiceAnswer` (nothing was sent: the service did not start,
+  or does not answer, as one older than the core) and `BrokenOff` (a cancel, or a connection cut after it was made, the
+  TLS handshake included; the app cannot tell the service's cut from the host's). With it set, the refresh writes
+  nothing. A refused certificate is a TLS failure and an address that was not reached `unreachable`, as in any fetch;
+  such a reason carries `NoServers.letThrough`.
+- `letThroughOffered` (`let_through_offer.dart`) says when the service would let one through: Windows, a switch that is
+  on and kept, a core with passes, and nothing connected or the link lost. `letThroughOriginOf` names no origin for an
+  address on the user's network. An installed service older than the core is seen only at the CONNECT, as
+  `NoServiceAnswer`.
+
 ### A subscription's first fetch, and how often one refreshes
 
 - The add stepper's first fetch (`fetchFirstTime`) dials again after a `5xx`, a `429`, a connection that broke
@@ -1319,7 +1364,7 @@ Areas: `docs/map/areas/data.yaml`.
   WireGuard, socks and http readers),
   `parse_failure.dart`.
 - `lib/data/net/device_link/` — the device link (see *The device link*).
-- `lib/data/net/` — `subscription_client.dart`, `response_policy.dart`, `address_policy.dart`
+- `lib/data/net/` — `subscription_client.dart`, `fetch_leave.dart`, `response_policy.dart`, `address_policy.dart`
   (`redirectTarget`, the local-address rule), `update_route.dart`, `update_routes.dart`, `download_routes.dart`, `server_relay_routes.dart`, `routed_http_client.dart`, `socks5_connector.dart`, `background_download_gate.dart`, `device_network.dart`, `subscription_refresher.dart`, `no_servers.dart`, `retry_holds.dart`, `first_fetch.dart`,
   `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
   geo fetches of a group.
@@ -1344,7 +1389,8 @@ Areas: `docs/map/areas/data.yaml`.
 ### Talks to
 
 - vpn — rule groups, preferences, geo sources; `ActiveConnection`; `VpnService.openRelay` and
-  `measurePings` for the downloads that go through a server.
+  `measurePings` for the downloads that go through a server; `VpnService.openFetchPass` for one let past the
+  Windows kill switch.
 - copy — failures through `lib/core/l10n/failure_text.dart`.
 - app-ui — the notifiers watch `data_providers.dart`.
 - The provider contract in `glitch-vpn/docs`.
@@ -1354,5 +1400,5 @@ Areas: `docs/map/areas/data.yaml`.
 - `test/data/{db,sources,net,repositories}/`, `test/data/pending_removal_sweeper_test.dart`.
 - `test/conformance/`, `test/fixtures/` (real configs, redacted).
 - `test/data/db/schema/` — generated by `drift_dev schema generate`.
-- `test/support/fake_transport.dart`, `scripted_server.dart`, `subscription_harness.dart` (the
+- `test/support/fake_transport.dart`, `fake_fetch_passes.dart`, `localhost_certificate.dart`, `scripted_server.dart`, `subscription_harness.dart` (the
   conformance suites' setup), `fixtures.dart`, `results.dart`, `provider_container.dart`.

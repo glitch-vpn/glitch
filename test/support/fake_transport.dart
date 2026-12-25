@@ -6,9 +6,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_routes.dart';
+
+import 'ended_leave.dart';
 
 extension FetchResponseTestText on FetchResponse {
   String get text => utf8.decode(body, allowMalformed: true);
@@ -21,6 +24,7 @@ typedef FetchCall =
       String? etag,
       String? lastModified,
       String? hwid,
+      FetchLeave? letThrough,
     });
 
 /// Hands back queued responses in order and records how it was asked. The last
@@ -40,6 +44,7 @@ class FakeSubscriptionTransport implements SubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   }) async {
     calls.add((
       url: url,
@@ -47,9 +52,11 @@ class FakeSubscriptionTransport implements SubscriptionTransport {
       etag: etag,
       lastModified: lastModified,
       hwid: hwid,
+      letThrough: letThrough,
     ));
     final at = _index < responses.length ? _index : responses.length - 1;
     _index++;
+    endLeave(letThrough, responses[at]);
     return responses[at];
   }
 }
@@ -68,6 +75,7 @@ class ThrowingSubscriptionTransport extends FakeSubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   }) {
     if (url.host == throwingHost) {
       throw const FormatException('Invalid UTF-8 byte');
@@ -78,6 +86,7 @@ class ThrowingSubscriptionTransport extends FakeSubscriptionTransport {
       etag: etag,
       lastModified: lastModified,
       hwid: hwid,
+      letThrough: letThrough,
     );
   }
 }
@@ -96,6 +105,7 @@ class FailingSubscriptionTransport extends FakeSubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   }) {
     if (url.host != failingHost) {
       return super.get(
@@ -104,6 +114,7 @@ class FailingSubscriptionTransport extends FakeSubscriptionTransport {
         etag: etag,
         lastModified: lastModified,
         hwid: hwid,
+        letThrough: letThrough,
       );
     }
     calls.add((
@@ -112,6 +123,7 @@ class FailingSubscriptionTransport extends FakeSubscriptionTransport {
       etag: etag,
       lastModified: lastModified,
       hwid: hwid,
+      letThrough: letThrough,
     ));
     return Future.value(fetchResponse(404));
   }
@@ -134,6 +146,7 @@ class HeldSubscriptionTransport extends FakeSubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   }) async {
     if (!entered.isCompleted) entered.complete();
     await _hold.future;
@@ -143,6 +156,7 @@ class HeldSubscriptionTransport extends FakeSubscriptionTransport {
       etag: etag,
       lastModified: lastModified,
       hwid: hwid,
+      letThrough: letThrough,
     );
   }
 }
@@ -186,6 +200,7 @@ class InterceptingSubscriptionTransport extends FakeSubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   }) async {
     if (url.host == host) await onRequest();
     return super.get(
@@ -194,6 +209,7 @@ class InterceptingSubscriptionTransport extends FakeSubscriptionTransport {
       etag: etag,
       lastModified: lastModified,
       hwid: hwid,
+      letThrough: letThrough,
     );
   }
 }
@@ -205,11 +221,13 @@ extension UserDownload on SubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   }) => get(
     url,
     owner: const UserOwner(),
     etag: etag,
     lastModified: lastModified,
     hwid: hwid,
+    letThrough: letThrough,
   );
 }
