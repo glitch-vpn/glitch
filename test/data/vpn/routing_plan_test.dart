@@ -423,21 +423,21 @@ void main() {
       expect(_plan([unknownOrigin]).dns.servers, isEmpty);
     });
 
-    test("a linked group's resolvers are held to its link's rules", () {
-      final linked = _user(
-        id: 2,
-        isDefault: false,
-        dnsServers: _json([
-          'https+local://one.example/q',
-          'tls://9.9.9.9#DIRECT',
-          '192.168.0.1',
-        ]),
-      );
+    for (final engine in VpnEngine.values) {
+      test('a home resolver in any group of the user\'s own is asked on '
+          '${engine.name}', () {
+        final typed = _user(
+          id: 2,
+          isDefault: false,
+          dnsServers: _json(['10.8.0.1', 'tcp://192.168.0.1#DIRECT']),
+          dnsDirectServers: _json(['192.168.0.1']),
+        );
+        final dns = _plan([typed], engine: engine).dns;
 
-      expect(_plan([linked], engine: VpnEngine.mihomo).dns.servers, [
-        'tls://9.9.9.9',
-      ]);
-    });
+        expect(dns.servers, ['10.8.0.1', 'tcp://192.168.0.1#DIRECT']);
+        expect(dns.directServers, ['192.168.0.1']);
+      });
+    }
 
     test('malformed DNS JSON yields empty parts, never a throw', () {
       final broken = _user(
