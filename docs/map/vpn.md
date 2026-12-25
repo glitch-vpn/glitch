@@ -459,7 +459,9 @@ nobody asked for never costs a geo rule in force (*The geo databases are ours, n
 - The person is told once. A change that left the old session running is on the record by its digest (`SessionRouting.refused`), so
   no process tries it again by itself until what is stored has been anything else, for a moment too (the person took the change back
   and made it again), or a new session starts. A failure that passes (the links could not be checked, the store not read or not
-  written) is not on the record, so the next launch tries again. Where the core has not said which
+  written) is tried once more by itself, `changesRest` later, with nobody told of the first. It is not on the record, so the
+  next launch tries again. With no network (`deviceOfflineProvider`) nothing is asked at all: the change waits and is taken up
+  once there is one. An attempt the network went away during costs none, so each arrival brings one more and nothing else does. Where the core has not said which
   session runs, none is on record; the refusal waits with the one it may go back to (`ActiveConnection.changeRefused`), so a late
   answer brings no second try.
 - `HeldRoutingChange`'s state, `ChangeStanding`, is the one answer to whether what the settings show is in force: `pending` while
