@@ -12,7 +12,7 @@ import 'package:patrol/patrol.dart';
 import '../../test/support/failure_picture.dart';
 import 'glitch.dart';
 
-export 'glitch.dart' show Glitch, site;
+export 'glitch.dart' show Glitch, outside, site;
 
 const _longest = Timeout(Duration(minutes: 3));
 

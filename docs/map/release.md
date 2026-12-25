@@ -274,7 +274,9 @@ Flutter is pinned to 3.44.6. No secrets, no upload; forks run it as it is. The w
 permission is `contents: read`.
 
 `Scenarios on Android` and `Scenarios on Windows` run `integration_test/`: what a person does with the app, on a
-real session, against servers of the test's own. Each scenario is one file, and one `flutter test` on Windows, where
+real session, against servers of the test's own. Two on Android also open one page of the internet,
+`http://1.0.0.1/cdn-cgi/trace` of Cloudflare, tried twice, to see what leaves past the VPN: where it does not answer,
+the job is red and is run again. Each scenario is one file, and one `flutter test` on Windows, where
 a second does not start in the same command. The step has 8 minutes and `integration_test/support` 300 lines; neither
 is raised: a new scenario that does not fit takes the place of one that a lower test now holds. `@TestOn('android')`
 in a file keeps it off Windows. Each job fails when fewer ran than it listed, so a scenario that waits for the app
