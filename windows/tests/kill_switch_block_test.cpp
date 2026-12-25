@@ -24,21 +24,39 @@ int failures = 0;
 
 constexpr DWORD kMissing = static_cast<DWORD>(FWP_E_SUBLAYER_NOT_FOUND);
 
+int connects = 0;
+
+template <OutsideConnect kOutside>
+OutsideConnect Connect() {
+  ++connects;
+  return kOutside;
+}
+
 void ARefusalIsTheKillSwitchsOnlyWithItsSublayer() {
-  EXPECT(BlockHolds(OutsideConnect::kRefused, ERROR_ACCESS_DENIED) == true);
-  EXPECT(BlockHolds(OutsideConnect::kRefused, ERROR_SUCCESS) == true);
-  EXPECT(BlockHolds(OutsideConnect::kRefused, kMissing) == false);
+  constexpr auto kRefused = Connect<OutsideConnect::kRefused>;
+  EXPECT(BlockHolds(ERROR_ACCESS_DENIED, kRefused) == true);
+  EXPECT(BlockHolds(ERROR_SUCCESS, kRefused) == true);
+  EXPECT(BlockHolds(kMissing, kRefused) == false);
 }
 
 void AnInstalledBlockThatLetsOutDoesNotHold() {
-  EXPECT(BlockHolds(OutsideConnect::kAllowed, ERROR_ACCESS_DENIED) == false);
+  EXPECT(BlockHolds(ERROR_ACCESS_DENIED, Connect<OutsideConnect::kAllowed>) ==
+         false);
 }
 
 void WhatNothingShowsIsNotAnswered() {
-  EXPECT(BlockHolds(OutsideConnect::kNoAnswer, ERROR_ACCESS_DENIED) ==
+  EXPECT(BlockHolds(ERROR_ACCESS_DENIED, Connect<OutsideConnect::kNoAnswer>) ==
          std::nullopt);
-  EXPECT(BlockHolds(OutsideConnect::kNoAnswer, kMissing) == false);
-  EXPECT(BlockHolds(OutsideConnect::kRefused, ERROR_NOT_READY) == std::nullopt);
+}
+
+void NothingIsConnectedWithoutAnInstalledSublayer() {
+  constexpr auto kAllowed = Connect<OutsideConnect::kAllowed>;
+  connects = 0;
+  EXPECT(BlockHolds(kMissing, kAllowed) == false);
+  EXPECT(BlockHolds(ERROR_NOT_READY, kAllowed) == std::nullopt);
+  EXPECT(BlockHolds(static_cast<DWORD>(RPC_S_SERVER_UNAVAILABLE), kAllowed) ==
+         std::nullopt);
+  EXPECT(connects == 0);
 }
 
 // Windows' own sublayer stands for an installed one. This only reads.
@@ -82,6 +100,7 @@ int main() {
   ARefusalIsTheKillSwitchsOnlyWithItsSublayer();
   AnInstalledBlockThatLetsOutDoesNotHold();
   WhatNothingShowsIsNotAnswered();
+  NothingIsConnectedWithoutAnInstalledSublayer();
   WindowsTellsASublayerFromNone();
   OnlyAnAccessErrorIsARefusal();
   AConnectThatGoesOutIsAllowed();

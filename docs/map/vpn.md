@@ -1366,7 +1366,7 @@ window comes back in front, so a stopped service disables the row and a service 
 The filters outlive the service. Where the service reads as not running, the app asks Windows itself
 (`blockHolds`, `windows/runner/kill_switch_block.cpp`): the block holds when the core's sublayer is installed and a
 TCP connect to an outside address is refused. The sublayer is looked up first, so nothing is connected on a machine
-without it, and the addresses are the documentation's (`192.0.2.1`, `2001:db8::1`), nobody's. A UDP connect is not
+without it, nor where the filtering engine does not say (the answer is then not known), and the addresses are the documentation's (`192.0.2.1`, `2001:db8::1`), nobody's. A UDP connect is not
 refused under the block. The sublayer's key, `outsideTunnelSublayer`, is the core's; the runner holds the second copy.
 A refusal without the sublayer is another firewall's and is not said to be ours. With the sublayer there and no network to refuse, the answer is not known and
 the switch stays as the service last reported it, or off where it reported nothing. The one wrong answer left: our
