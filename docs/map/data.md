@@ -629,9 +629,9 @@ break device counting when a provider moves domains.
   the download, and a chosen proxy whose stored address reads as none, or a server no relay opens
   through, is `UnusableUpdateRoute`, which dials nothing. **Standard** (`routingDepthOf`:
   `app_settings.desktop_advanced` false, on both platforms) adds a fallback to `directly`: after a
-  download the direct route failed, the owner's servers by ping, at most three, stopping at the first
-  that does not fail, and an owner with none leaves the failure as it was. The owner is the provider for
-  its subscription, its `fallback-url`, its `autorouting` profile and the geo files its group names, and
+  download the direct route failed, the owner's servers by ping, one not measured after those that answered,
+  at most three, stopping at the first that does not fail, and an owner with none leaves the failure as it was.
+  The owner is the provider for its subscription, its `fallback-url`, its `autorouting` profile and the geo files its group names, and
   the user for the groups made from a routing link and the geo addresses the user typed (a subscription
   is always a provider's, and the user's servers are the ones of «My configs»). So under Standard's
   fallback a provider's address never reaches another provider's server or the user's. The two built-in

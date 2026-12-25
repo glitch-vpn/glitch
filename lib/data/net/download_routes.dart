@@ -217,8 +217,8 @@ class DownloadRoutes extends UpdateRoutes {
       for (final server in group.servers) server.rawLink,
   ];
 
-  /// The links that answer, fastest first. Nothing answers when the core refuses
-  /// the run.
+  /// The links that answer, fastest first, then those the core could not measure,
+  /// which may answer all the same. None when the core refuses the run.
   Future<List<String>> _ranked(List<String> links, AppPreferences preferences) {
     final distinct = links.toSet().toList();
     if (distinct.isEmpty) return Future.value(const []);
@@ -265,6 +265,11 @@ class DownloadRoutes extends UpdateRoutes {
                     ? a.delayMs.compareTo(b.delayMs)
                     : a.index.compareTo(b.index),
           );
-    return [for (final ping in alive) links[ping.index]];
+    return [
+      for (final ping in alive) links[ping.index],
+      for (final ping in measured)
+        if (!ping.wasMeasured && ping.index >= 0 && ping.index < links.length)
+          links[ping.index],
+    ];
   }
 }
