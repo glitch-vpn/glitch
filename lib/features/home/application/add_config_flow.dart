@@ -322,6 +322,9 @@ class AddConfigFlow extends ChangeNotifier {
   bool get isInUse =>
       !_standsOverStored && (isBusy || asksBeforeClosing || scanConnecting);
 
+  /// The field holds an address or a config that is not added yet.
+  bool get holdsText => !_standsOverStored && input.text.trim().isNotEmpty;
+
   /// Step 3.1 stands, or tries again, over a subscription that is stored, so
   /// what takes its place loses nothing.
   bool get _standsOverStored =>

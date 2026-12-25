@@ -104,7 +104,7 @@ class BackgroundRefreshWorker(context: Context, params: WorkerParameters) : Coro
         try {
             val done = CompletableDeferred<Unit>()
             // The push posts through this engine's channel once the interface is gone.
-            Notices(applicationContext).register(engine.dartExecutor.binaryMessenger, null)
+            Notices(applicationContext).register(engine.dartExecutor.binaryMessenger)
             MethodChannel(engine.dartExecutor.binaryMessenger, BackgroundRefresh.CHANNEL)
                 .setMethodCallHandler { call, result ->
                     if (call.method == "done") {

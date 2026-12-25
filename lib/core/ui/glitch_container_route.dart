@@ -285,6 +285,71 @@ Future<T?> showGlitchDialogWidget<T>(
   ),
 );
 
+/// Asks an open sheet or drawer to close, through its own guard, and answers
+/// whether none is left.
+Future<bool> closeOpenPanel(BuildContext context) async {
+  final navigator = Navigator.of(context);
+  final top = _topRoute(navigator);
+  if (top is! _PanelRoute<dynamic>) return true;
+  await navigator.maybePop();
+  return !top.isActive;
+}
+
+/// Answers whether the app's first page is what the person sees, for something
+/// tapped outside it. A panel with nothing of theirs in it closes. Whatever else
+/// stands over the page is never asked to, since that would answer, stop or
+/// discard for them: it is waited for, up to [limit]. False once the time is out,
+/// or where something else opened in its place. [isInUse] tells of work a panel
+/// does not show.
+Future<bool> waitForFirstPage(
+  BuildContext context, {
+  required bool Function() isInUse,
+  required Duration limit,
+}) async {
+  final navigator = Navigator.of(context);
+  final openAtTheTap = {..._openContainers};
+  final expired = Completer<void>();
+  final expiry = Timer(limit, expired.complete);
+  try {
+    var waited = false;
+    while (true) {
+      final top = _topRoute(navigator);
+      if (top == null || top.isFirst) {
+        if (!waited) return true;
+        // What closed it may open the next container in the same turn.
+        await WidgetsBinding.instance.endOfFrame;
+        return navigator.mounted && (_topRoute(navigator)?.isFirst ?? false);
+      }
+      if (waited &&
+          top is _ContainerRoute<dynamic> &&
+          !openAtTheTap.contains(top)) {
+        return false;
+      }
+      if (!waited &&
+          top is _PanelRoute<dynamic> &&
+          !top.holdsInput &&
+          !isInUse()) {
+        navigator.pop();
+        continue;
+      }
+      waited = true;
+      await Future.any([top.popped, expired.future]);
+      if (expired.isCompleted || !navigator.mounted) return false;
+    }
+  } finally {
+    expiry.cancel();
+  }
+}
+
+Route<dynamic>? _topRoute(NavigatorState navigator) {
+  Route<dynamic>? top;
+  navigator.popUntil((candidate) {
+    top = candidate;
+    return true;
+  });
+  return top;
+}
+
 /// One sheet or drawer at a time: opening one while another is up asks the
 /// first to close, through its own guard, and goes ahead only when it does.
 /// Resolves null when the first one stays, after [onClosed] and [onGone] have
@@ -297,13 +362,7 @@ Future<T?> _pushPanel<T>(
   bool keepsDrawerOpen = false,
 }) async {
   final navigator = Navigator.of(context);
-  Route<dynamic>? top;
-  navigator.popUntil((candidate) {
-    top = candidate;
-    return true;
-  });
-
-  if (top case final _PanelRoute<dynamic> open
+  if (_topRoute(navigator) case final _PanelRoute<dynamic> open
       when !(keepsDrawerOpen && open is _DrawerRoute<dynamic>)) {
     // `maybePop` answers true for a close a `PopScope` took over, so the route
     // having left is what says whether it went.
@@ -422,6 +481,26 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T> {
 
   final GlitchPanelBuilder builder;
   final Listenable? rebuildOn;
+
+  /// Whether closing it would ask first or lose something: a guard holds it, a
+  /// field has text, or it stands on a further step.
+  bool get holdsInput {
+    if (popDisposition == RoutePopDisposition.doNotPop) return true;
+    var holds = false;
+    void visit(Element element) {
+      if (holds) return;
+      holds = switch (element.widget) {
+        EditableText(:final readOnly, :final controller) =>
+          !readOnly && controller.text.isNotEmpty,
+        GlitchContainerHeader(:final onBack) => onBack != null,
+        _ => false,
+      };
+      element.visitChildElements(visit);
+    }
+
+    subtreeContext?.visitChildElements(visit);
+    return holds;
+  }
 }
 
 class _PanelContentBuilder extends StatelessWidget {

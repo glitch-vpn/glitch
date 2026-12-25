@@ -14,14 +14,18 @@ import '../application/notice_centre.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import 'notice_card.dart';
 import 'notice_toast.dart';
-import 'notification_centre.dart';
 
 /// Raises K46's push toast for the notices a sweep recorded as pushed without a
 /// post, which it does while the app is on screen: one toast for one notice,
-/// one for several. A press opens the centre.
+/// one for several. A press is told to [onTapped], with the newest of them.
 class NoticeToastListener extends ConsumerStatefulWidget {
-  const NoticeToastListener({required this.child, super.key});
+  const NoticeToastListener({
+    required this.onTapped,
+    required this.child,
+    super.key,
+  });
 
+  final ValueChanged<int> onTapped;
   final Widget child;
 
   @override
@@ -56,7 +60,7 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
         ref.read(tvNoticeHistoryPresenceProvider).isShown) {
       return;
     }
-    void openCentre() => showNotificationCentre(context, ref);
+    void openCentre() => widget.onTapped(arrived.first.id);
 
     if (arrived.length > 1) {
       showSeveralNoticesToast(

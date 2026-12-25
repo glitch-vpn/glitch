@@ -119,8 +119,11 @@ void main() {
     });
   }
 
-  // The phone's centre covers the width: no scrim is left to tap.
-  for (final mode in ShellMode.values.where((m) => m != ShellMode.mobile)) {
+  // The phone's centre covers the width: no scrim is left to tap. The
+  // television's is a section of Settings.
+  for (final mode in ShellMode.values.where(
+    (mode) => mode != ShellMode.mobile && !mode.isTelevision,
+  )) {
     testWidgets('barrier closes $mode centre and marks it read', (
       tester,
     ) async {

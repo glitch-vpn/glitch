@@ -1862,7 +1862,14 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 The centre (K46) is opened by the header's bell (`showNotificationCentre`): under the top bar on the phone,
 where the shell insets the drawer region by the bar and the drawer takes the full width (`showGlitchDrawer(fullWidth:)`),
 and in the F12 right drawer on the tablet and the desktop. The bell stays live and closes the centre
-(`noticeCentreOpenProvider`). `noticesProvider` lists every notice kind the repository holds
+(`noticeCentreOpenProvider`). A notice tapped in Android's shade opens it scrolled to that notice (`TappedNoticeListener` under
+`HomeShell`, `requestedNoticeProvider`), and so does one tapped on a toast; an open centre goes to it and drops a filter that hides it.
+Such a tap answers, stops and discards nothing (`waitForFirstPage`): a panel closes for it only where nothing of the
+person's is in it, by `_PanelRoute.holdsInput` and by `isTransferInUse`, the rule a link from outside follows too. A page,
+a dialog or a panel in use is waited for, a minute at most, and the tap is dropped where something else opens in its
+place: the bell keeps its mark, and nothing is marked read until the centre is on screen. On a television the notice opens
+in Settings › Notifications.
+`noticesProvider` lists every notice kind the repository holds
 (`noticeItemsProvider`, `docs/map/data.md`, *Notices*) as `NoticeEntry`, newest first; an announcement's text is
 kept whole, markup and all, and the card draws it through `NoticeText` (*A provider's notice text and its links*, above).
 The centre takes its moment from `noticeMomentProvider`, which it holds while open and

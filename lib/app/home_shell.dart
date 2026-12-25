@@ -63,6 +63,7 @@ import 'app_update_listener.dart';
 import 'app_update_window.dart';
 import 'desktop_window.dart';
 import 'home_style.dart';
+import 'incoming_link_router.dart';
 import 'launcher_disguise.dart';
 import 'move_offer_listener.dart';
 import 'play_home.dart';
@@ -76,6 +77,7 @@ import 'shell/shell_controller.dart';
 import 'shell/shell_destination.dart';
 import 'shell/tablet_shell.dart';
 import 'shell/tv_shell.dart';
+import 'tapped_notice_listener.dart';
 import 'tv_settings_notifications.dart';
 
 const _sessionGeoTopic = 'session geo';
@@ -88,12 +90,16 @@ class HomeShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppUpdateListener(
-    child: NoticeToastListener(
-      child: HeldRoutingListener(
-        routeObserver: ref.watch(appRouteObserverProvider),
-        child: TakenTunnelNotice(
-          child: StoppedTunnelNotice(
-            child: ArrivedServersListener(child: _shell(context, ref)),
+    child: TappedNoticeListener(
+      onTapped: (noticeId) => _openTappedNotice(context, ref, noticeId),
+      child: NoticeToastListener(
+        onTapped: (noticeId) => _openTappedNotice(context, ref, noticeId),
+        child: HeldRoutingListener(
+          routeObserver: ref.watch(appRouteObserverProvider),
+          child: TakenTunnelNotice(
+            child: StoppedTunnelNotice(
+              child: ArrivedServersListener(child: _shell(context, ref)),
+            ),
           ),
         ),
       ),
@@ -105,13 +111,6 @@ class HomeShell extends ConsumerWidget {
     final controller = ref.read(shellControllerProvider.notifier);
     final desktopScope = context.shellMode.isDesktopScope;
     const disguise = LauncherDisguise();
-
-    void openNotificationSettings() {
-      ref
-          .read(requestedSettingsSectionProvider.notifier)
-          .request(SettingsSection.notifications);
-      controller.select(ShellDestination.settings);
-    }
 
     ref.listen(connectStepRequestsProvider, (_, _) {
       final cause = ref.read(connectCauseProvider);
@@ -285,13 +284,7 @@ class HomeShell extends ConsumerWidget {
           onSelected: controller.select,
           onAdd: () => showAddConfig(context, ref),
           onScanQr: () => showQrScanner(context, ref),
-          onNotifications:
-              () => showNotificationCentre(
-                context,
-                ref,
-                onSettings: openNotificationSettings,
-                onUpdate: (entry) => _openNoticeUpdate(context, ref, entry),
-              ),
+          onNotifications: () => _openNotices(context, ref),
           unreadNotifications: ref.watch(hasUnreadNoticeProvider),
           page: switch (destination) {
             ShellDestination.home => TabletHome(
@@ -344,13 +337,7 @@ class HomeShell extends ConsumerWidget {
         },
         onAdd: () => showAddConfig(context, ref),
         onScanQr: () => showQrScanner(context, ref),
-        onNotifications:
-            () => showNotificationCentre(
-              context,
-              ref,
-              onSettings: openNotificationSettings,
-              onUpdate: (entry) => _openNoticeUpdate(context, ref, entry),
-            ),
+        onNotifications: () => _openNotices(context, ref),
         unreadNotifications: ref.watch(hasUnreadNoticeProvider),
         onDragWindow: desktopScope ? startWindowDrag : null,
         onMinimize: desktopScope ? minimizeWindow : null,
@@ -364,6 +351,36 @@ class HomeShell extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  void _openNotices(BuildContext context, WidgetRef ref) => unawaited(
+    showNotificationCentre(
+      context,
+      ref,
+      onSettings: () => _openNotificationSettings(ref),
+      onUpdate: (entry) => _openNoticeUpdate(context, ref, entry),
+    ),
+  );
+
+  void _openTappedNotice(BuildContext context, WidgetRef ref, int noticeId) =>
+      unawaited(
+        openTappedNotice(
+          context,
+          ref,
+          noticeId,
+          isInUse: () => isTransferInUse(ref),
+          onSettings: () => _openNotificationSettings(ref),
+          onUpdate: (entry) => _openNoticeUpdate(context, ref, entry),
+        ),
+      );
+
+  void _openNotificationSettings(WidgetRef ref) {
+    ref
+        .read(requestedSettingsSectionProvider.notifier)
+        .request(SettingsSection.notifications);
+    ref
+        .read(shellControllerProvider.notifier)
+        .select(ShellDestination.settings);
   }
 
   void _openNoticeUpdate(

@@ -39,7 +39,7 @@ void main() {
 
       await pumpScreen(
         tester,
-        const NoticeToastListener(child: SizedBox.expand()),
+        NoticeToastListener(onTapped: (_) {}, child: const SizedBox.expand()),
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           noticePushTextsProvider.overrideWithValue(FakeNoticePushTexts()),

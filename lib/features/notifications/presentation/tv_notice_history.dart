@@ -75,6 +75,27 @@ class TvNoticeHistoryState extends State<TvNoticeHistory> {
     super.dispose();
   }
 
+  /// Puts the focus on a notice, or on the head where it is not listed.
+  void goTo(int noticeId) {
+    if (_region.hasFocus) {
+      _walk.goTo(noticeId);
+      return;
+    }
+    // The walk moves only a focus that stands on the list, so it enters at the head.
+    _scroll.jumpTo(0);
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted) return;
+        _walk.focusBuilt(TvNoticeControl.provider);
+        WidgetsBinding.instance
+          ..addPostFrameCallback((_) {
+            if (mounted) _walk.goTo(noticeId);
+          })
+          ..scheduleFrame();
+      })
+      ..scheduleFrame();
+  }
+
   /// Back from a card reaches the header before Back leaves the column.
   bool back() {
     if (!_region.hasFocus) return false;

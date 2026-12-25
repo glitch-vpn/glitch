@@ -28,7 +28,7 @@ void main() {
   Future<ProviderContainer> pump(WidgetTester tester) async {
     await pumpScreen(
       tester,
-      const NoticeToastListener(child: SizedBox.expand()),
+      NoticeToastListener(onTapped: (_) {}, child: const SizedBox.expand()),
       overrides: [
         noticePushTextsProvider.overrideWithValue(FakeNoticePushTexts()),
       ],
