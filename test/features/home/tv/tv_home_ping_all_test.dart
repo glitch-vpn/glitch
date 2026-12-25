@@ -70,6 +70,7 @@ void main() {
               if (server.favourite) server.rawLink,
           ]),
         );
+        expect(vpn.pingedForCut, [true]);
       },
     );
   }

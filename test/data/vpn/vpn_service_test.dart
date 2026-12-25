@@ -852,6 +852,25 @@ void main() {
       expect(sent['engine'], 'xray');
       expect(sent.containsKey('concurrency'), isFalse);
       expect(sent.containsKey('timeoutMs'), isFalse);
+      expect(sent.containsKey('checkCut'), isFalse);
+    });
+
+    test('asks the core for cut servers when told to', () async {
+      String? request;
+      GlitchVpnCore.debugMeasurePingsJsonProvider = (json) async {
+        request = json;
+        return '[{"index":0,"engine":"xray","alive":false,"delayMs":-1}]';
+      };
+
+      await VpnService(core: core)
+          .measurePings(
+            ['vless://uuid@h.example.com:443'],
+            probeUrl: 'https://probe.example.com/generate_204',
+            checkCut: true,
+          )
+          .toList();
+
+      expect(jsonDecode(request!)['checkCut'], isTrue);
     });
 
     test('names the probe address in the request', () async {

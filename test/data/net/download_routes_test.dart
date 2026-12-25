@@ -200,6 +200,7 @@ void main() {
       () async {
         await tried(ProviderOwner(alphaId));
 
+        expect(vpn.pingedForCut, [false]);
         expect(vpn.pingedLinks.single, [
           for (final host in servers.keys)
             if (host.startsWith('alpha-')) _linkOf(host),

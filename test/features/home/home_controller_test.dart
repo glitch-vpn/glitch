@@ -573,6 +573,117 @@ void main() {
     await pumpEventQueue();
 
     expect(vpn.pingedEngines, [null]);
+    expect(vpn.pingedForCut, [false]);
+  });
+
+  test('every press on Ping looks for cut servers', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    await pumpEventQueue();
+    final server =
+        (await container.read(configRepositoryProvider).loadProviders())
+            .single
+            .servers
+            .single;
+    vpn.pingedForCut.clear();
+
+    await controller().measureServerPing(server);
+    await controller().measureGroupPings(ProviderGroupKey(server.providerId));
+    await controller().measureEveryProviderPings();
+
+    expect(vpn.pingedForCut, [true, true, true]);
+  });
+
+  test('a changed address is measured for the latency alone, until a press '
+      'asks for the same server', () async {
+    final before = savedServer(1, 'Old').copyWith(host: 'old.example.com');
+    final after = savedServer(1, 'New').copyWith(host: 'new.example.com');
+    final gate = vpn.pingGate = Completer<void>();
+    final open = controller().measureServerPing(savedServer(2, 'Open'));
+    await pumpEventQueue();
+    controller().measureServerWhenAddressMoved(before, after);
+    gate.complete();
+    await open;
+    await pumpEventQueue();
+    expect(vpn.pingedForCut, [true, false]);
+
+    final second = vpn.pingGate = Completer<void>();
+    final again = controller().measureServerPing(savedServer(2, 'Open'));
+    await pumpEventQueue();
+    controller().measureServerWhenAddressMoved(before, after);
+    unawaited(controller().measureServerPing(after));
+    second.complete();
+    await again;
+    await pumpEventQueue();
+    expect(vpn.pingedForCut, [true, false, true, true]);
+  });
+
+  test('«Check ping» of a server whose changed address is being measured gets '
+      'a run of its own after it', () async {
+    final before = savedServer(1, 'Old').copyWith(host: 'old.example.com');
+    final after = savedServer(1, 'New').copyWith(host: 'new.example.com');
+    vpn.holdPingRun = true;
+    controller().measureServerWhenAddressMoved(before, after);
+    await pumpEventQueue();
+    final pressed = controller().measureServerPing(after);
+    await pumpEventQueue();
+    expect(vpn.pingedForCut, [false]);
+
+    vpn.endPingRun();
+    await pumpEventQueue();
+    expect(vpn.pingedForCut, [false, true]);
+    expect(container.read(homeControllerProvider).pingingServers, {after.id});
+
+    vpn.endPingRun();
+    await pressed;
+    expect(container.read(homeControllerProvider).pingingServers, isEmpty);
+  });
+
+  test('«Check ping» before the run a new server brought has read its list '
+      'still gets a run of its own', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    await pumpEventQueue();
+    final server =
+        (await container.read(configRepositoryProvider).loadProviders())
+            .single
+            .servers
+            .single;
+    vpn.pingedForCut.clear();
+    Future<void>? pressed;
+    var pressing = false;
+    container.listen(homeControllerProvider, (_, state) {
+      if (state.pinging.isEmpty || pressing) return;
+      pressing = true;
+      expect(container.read(pingRunsProvider).waiting, isEmpty);
+      pressed = controller().measureServerPing(server);
+    });
+    await controller().addConfigs('vless://uuid@b.example.com:443#B');
+    await pumpEventQueue();
+    await pressed;
+
+    expect(vpn.pingedForCut, [false, true]);
+    expect(vpn.pingedLinks.last, [server.rawLink]);
+    expect(container.read(homeControllerProvider).pingingServers, isEmpty);
+  });
+
+  test('«Check ping» during the run a new server brought is measured after '
+      'it', () async {
+    final gate = vpn.pingGate = Completer<void>();
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    await pumpEventQueue();
+    final server =
+        (await container.read(configRepositoryProvider).loadProviders())
+            .single
+            .servers
+            .single;
+    final pressed = controller().measureServerPing(server);
+    await pumpEventQueue();
+    expect(vpn.pingedForCut, [false]);
+    expect(vpn.pingSubscriptionCancelled, isFalse);
+
+    gate.complete();
+    await pressed;
+    expect(vpn.pingedForCut, [false, true]);
+    expect(container.read(homeControllerProvider).pingingServers, isEmpty);
   });
 
   test(
@@ -5998,7 +6109,7 @@ void main() {
             .addSubscription('https://panel.example.com/sub');
         await pumpEventQueue();
 
-        expect(measuring.pingedLinks, hasLength(1));
+        expect(measuring.pingedForCut, [false]);
       },
     );
 

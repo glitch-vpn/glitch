@@ -170,6 +170,7 @@ void main() {
         [harness.linkOf(1), harness.linkOf(2)],
       ]);
       expect(harness.vpn.pingedProbeUrls, [_addresses.first]);
+      expect(harness.vpn.pingedForCut, [false]);
     });
   });
 

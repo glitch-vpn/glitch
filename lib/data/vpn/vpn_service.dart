@@ -1576,13 +1576,21 @@ class VpnService {
   /// the core. No concurrency or timeout is sent: the core picks both. With
   /// a pinned [engine] a link it cannot carry arrives not alive, never
   /// measured on another engine. The latency is the time of [probeUrl]
-  /// through the server.
+  /// through the server. With [checkCut] a server that answered fails when the
+  /// network drops its connections after their first kilobytes. That takes some
+  /// thirty times the traffic, so only a ping the user pressed asks for it.
   Stream<PingResult> measurePings(
     List<String> links, {
     required String probeUrl,
     VpnEngine? engine,
+    bool checkCut = false,
   }) => _pingRunRefused(
-    GlitchVpnCore.measurePings(links, engine: engine, probeUrl: probeUrl),
+    GlitchVpnCore.measurePings(
+      links,
+      engine: engine,
+      probeUrl: probeUrl,
+      checkCut: checkCut,
+    ),
   );
 
   /// Opens a relay whose connections leave through [link], on the pinned

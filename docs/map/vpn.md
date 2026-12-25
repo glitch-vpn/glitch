@@ -249,8 +249,13 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   refuses as a whole is the stream's error `PING_FAILED`, which `VpnService.measurePings` answers as
   `PingRunFailed`, and the badges then keep what they showed. A caller that wants every result takes
   the stream's list. Cancelling the subscription stops the run. No concurrency or timeout is sent:
-  the core picks both. With an engine pinned in settings the ping carries it: the core measures every
-  link on that engine alone, and a link it cannot carry comes back not alive with the core's reason.
+  the core picks both. A ping the user pressed passes `checkCut`: a server that answered is then asked for
+  some 20 KB over one connection and fails where the network cuts its connections before that, after 12 to
+  20 seconds by its distance; a good one costs some 30 KB more. The core checks only through Google's two
+  `generate_204` pages, the default among them: with any other ping address there is no check. The pings the app begins by itself (a server just added,
+  a changed address, a download choosing its server) and those of a diagnostics run never pass it, so they
+  stay light on mobile data and such a server looks good to them. With an engine pinned in settings the ping
+  carries it: the core measures every link on that engine alone, and a link it cannot carry comes back not alive with the core's reason.
   Auto passes none.
 - On Windows a ping's time is of this computer's own way to the server, connected or not and with the Kill switch
   on or off: the core's service measures it. With a tunnel up, a session starting or the switch on, its sockets are
