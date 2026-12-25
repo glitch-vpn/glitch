@@ -105,6 +105,32 @@ sealed class GroupMember {
   bool get heldUnstarred => isReference && !server.favourite;
 }
 
+/// The servers of [candidates] a new session or a download may take. The ones
+/// kept only for the running session are left out while there are others: a pool
+/// of nothing would end a VPN that works.
+Iterable<SavedServer> serversToPool(Iterable<SavedServer> candidates) {
+  final listed = _stillListed(candidates);
+  return listed.isEmpty ? candidates : listed;
+}
+
+Iterable<SavedServer> _stillListed(Iterable<SavedServer> servers) =>
+    servers.where((server) => !server.pendingRemoval);
+
+/// [sources] with the servers [serversToPool] takes of all of them together, so
+/// one source's kept servers are left out where another source has listed ones.
+List<ProviderWithServers> sourcesToPool(List<ProviderWithServers> sources) {
+  if (_stillListed(sources.expand((source) => source.servers)).isEmpty) {
+    return sources;
+  }
+  return [
+    for (final source in sources)
+      ProviderWithServers(
+        provider: source.provider,
+        servers: _stillListed(source.servers).toList(),
+      ),
+  ];
+}
+
 /// Pasted into the group, or synced from its subscription.
 final class OwnMember extends GroupMember {
   const OwnMember({required super.server, required super.owner});
@@ -161,32 +187,31 @@ class ServerGroup {
 
   static final Expando<List<SavedServer>> _serversOf = Expando();
 
-  /// Outlined rows may be starred again but cannot enter Auto.
-  Iterable<SavedServer> get poolServers =>
-      key.isBuiltIn
-          ? members
-              .where((member) => !member.heldUnstarred)
-              .map((member) => member.server)
-          : servers;
+  /// The members but those held in the list after their star was removed.
+  Iterable<GroupMember> get _candidates =>
+      members.where((member) => !member.heldUnstarred);
 
-  bool get offersAuto => poolServers.skip(1).isNotEmpty;
+  bool get offersAuto =>
+      serversToPool(
+        _candidates.map((member) => member.server),
+      ).skip(1).isNotEmpty;
 
-  /// The members as each owner's slice, in the shape the connect's pool takes:
-  /// what a group's Auto and Ping all send to the engine.
+  /// The members Auto may pick, as each owner's slice, in the shape the
+  /// connect's pool takes.
   List<ProviderWithServers> get poolSources {
     final byOwner = <int, List<SavedServer>>{};
     final owners = <int, ConfigProvider>{};
-    for (final member in members) {
+    for (final member in _candidates) {
       owners.putIfAbsent(member.owner.id, () => member.owner);
       byOwner.putIfAbsent(member.owner.id, () => []).add(member.server);
     }
-    return [
+    return sourcesToPool([
       for (final entry in owners.entries)
         ProviderWithServers(
           provider: entry.value,
           servers: byOwner[entry.key]!,
         ),
-    ];
+    ]);
   }
 }
 

@@ -341,6 +341,29 @@ void main() {
     });
   });
 
+  test("a provider's group leaves out a server waiting for removal while it "
+      'has another', () {
+    final leaving = savedServer(1, 'leaving', pendingRemoval: true);
+    final staying = savedServer(2, 'staying');
+
+    ResolvedRoutes resolve(List<SavedServer> servers) => _resolve(
+      {
+        _route(1, 'a.example'): const RouteTarget.group(
+          providerId: 1,
+          name: 'Mine',
+        ),
+      },
+      VpnEngine.xray,
+      verdicts: stubLinkVerdicts([leaving.rawLink, staying.rawLink]),
+      providers: [
+        ProviderWithServers(provider: manualProvider, servers: servers),
+      ],
+    );
+
+    expect(resolve([leaving, staying]).targets.groups.single.servers, ['s2']);
+    expect(resolve([leaving]).targets.groups.single.servers, ['s1']);
+  });
+
   group('the names of a profile', () {
     SavedServer flagged(
       int id,

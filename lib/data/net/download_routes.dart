@@ -10,8 +10,9 @@ import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart' show isLocalHost;
 import '../db/tables.dart' show ProviderKind, UpdateRouteChoice;
 import '../geo/geo_defaults.dart' show isBuiltInGeoAddress;
+import '../repositories/active_connection.dart' show storedServersOf;
 import '../repositories/config_repository.dart';
-import '../repositories/server_group.dart';
+import '../repositories/server_group.dart' show sourcesToPool;
 import '../repositories/server_selection.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/store_failure.dart';
@@ -142,17 +143,11 @@ class DownloadRoutes extends UpdateRoutes {
             for (final server in group.servers)
               if (server.id == serverId) server.rawLink,
         ];
-      case SelectedBalancer(:final group):
-        links = await _ranked([
-          for (final server
-              in serverGroupFor(group, groups)?.servers ?? const [])
-            server.rawLink,
-        ], preferences);
-      case SelectedAllProviders():
-        links = await _ranked([
-          for (final group in groups)
-            for (final server in group.servers) server.rawLink,
-        ], preferences);
+      case SelectedBalancer() || SelectedAllProviders():
+        links = await _ranked(
+          _linksOf(storedServersOf(selection!, groups)),
+          preferences,
+        );
       case null:
         links = const [];
     }
@@ -164,14 +159,15 @@ class DownloadRoutes extends UpdateRoutes {
     yield* _through(links, preferences.engineMode);
   }
 
-  /// Every saved server, the user's own first, beginning after the one a
-  /// download last failed through: servers that cannot reach the address do not
-  /// stand in front of the others for ever, and one that carried it stays first.
+  /// Every saved server [sourcesToPool] takes, the user's own first, beginning
+  /// after the one a download last failed through: servers that cannot reach the
+  /// address do not stand in front of the others for ever, and one that carried
+  /// it stays first.
   Stream<UpdateRoute> _throughAnyServerInTurn(
     Uri url,
     EngineMode engineMode,
   ) async* {
-    final groups = await _groups();
+    final groups = sourcesToPool(await _groups());
     final links =
         {
           ..._linksOf(
@@ -224,11 +220,16 @@ class DownloadRoutes extends UpdateRoutes {
   }
 
   Future<List<String>> _serversOwnedBy(UpdateOwner owner) async => _linksOf(
-    (await _groups()).where(
-      (group) => switch (owner) {
-        ProviderOwner(:final providerId) => group.provider.id == providerId,
-        UserOwner() => group.provider.kind == ProviderKind.manual,
-      },
+    sourcesToPool(
+      (await _groups())
+          .where(
+            (group) => switch (owner) {
+              ProviderOwner(:final providerId) =>
+                group.provider.id == providerId,
+              UserOwner() => group.provider.kind == ProviderKind.manual,
+            },
+          )
+          .toList(),
     ),
   );
 

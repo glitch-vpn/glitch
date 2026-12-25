@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -233,6 +234,59 @@ void main() {
 
       expect(attempts, hasLength(1 + DownloadRoutes.maximumServerAttempts));
       expect(vpn.relayLinks, hasLength(DownloadRoutes.maximumServerAttempts));
+    });
+
+    group('with servers only the running session still holds', () {
+      Future<void> drop(List<String> hosts) => (db.update(db.servers)..where(
+        (row) => row.id.isIn([for (final host in hosts) servers[host]!]),
+      )).write(const ServersCompanion(pendingRemoval: Value(true)));
+
+      test('asks none of them while there are others', () async {
+        await drop(['alpha-1.example.com']);
+        answerWith({'alpha-1.example.com': 5, 'alpha-2.example.com': 50});
+
+        await tried(ProviderOwner(alphaId));
+        expect(hostsRelayed(), ['alpha-2.example.com']);
+
+        for (final choice in [
+          SelectedBalancer.ofProvider(alphaId),
+          const SelectedAllProviders(),
+        ]) {
+          vpn.relayLinks.clear();
+          await chooseServer(choice);
+          await tried(const UserOwner());
+          expect(hostsRelayed(), ['alpha-2.example.com']);
+        }
+      });
+
+      test('asks them where there are no others', () async {
+        await drop(['beta-1.example.com']);
+
+        await tried(ProviderOwner(betaId));
+        expect(hostsRelayed(), ['beta-1.example.com']);
+
+        vpn.relayLinks.clear();
+        await chooseServer(SelectedBalancer.ofProvider(betaId));
+        await tried(const UserOwner());
+        expect(hostsRelayed(), ['beta-1.example.com']);
+      });
+
+      test('brings a built-in geo file through them only where there are no '
+          'others', () async {
+        final others = [
+          for (final host in servers.keys)
+            if (host != 'alpha-3.example.com') host,
+        ];
+        await drop(others);
+
+        await tried(const UserOwner(), Uri.parse(builtInGeoip.url));
+        expect(hostsRelayed(), ['alpha-3.example.com']);
+
+        vpn.relayLinks.clear();
+        await drop(['alpha-3.example.com']);
+        await tried(const UserOwner(), Uri.parse(builtInGeoip.url));
+        expect(vpn.relayLinks, hasLength(DownloadRoutes.maximumServerAttempts));
+      });
     });
 
     test('leaves out a server that does not answer the ping', () async {
