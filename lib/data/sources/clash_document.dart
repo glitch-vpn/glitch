@@ -42,7 +42,9 @@ BlobParseResult? parseClashProxies(String text) {
     reader.failures.add(const MalformedLink(_unnamed, 'not a list of proxies'));
   }
   final targets = <String, ClashMap?>{};
-  for (final list in [proxies, _list(root['proxy-groups']) ?? const []]) {
+  // A group repeated by its alias is looked at once.
+  final groups = <Object?>{...?_list(root['proxy-groups'])}.toList();
+  for (final list in [proxies, groups]) {
     for (final proxy in list.whereType<ClashMap>()) {
       final name = _nameOf(proxy);
       if (name.isNotEmpty) {

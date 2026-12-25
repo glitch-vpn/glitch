@@ -872,8 +872,12 @@ the cap reads as unreadable, and a test that calls `addConfigs` inside
 `testWidgets` runs it in `tester.runAsync`, since the test clock never completes a worker.
 Clash reads YAML events so quoted text, exact decimal digits, duplicate keys and merge order survive
 until each proxy can be judged by name. Indentation above `clashMaxIndentation` is refused before
-parsing. A container deeper than `clashMaxNesting` is skipped and refuses the entry it stands in. Merges and stored
-links each have a payload budget. Aliases count in full against each entry's limit.
+parsing. A container deeper than `clashMaxNesting` is skipped and refuses the entry it stands in. The reader holds an
+alias to the text it stands for: its length counts towards its entry's limit and, among the servers, towards the payload
+budget, its depth towards `clashMaxNesting`, so nothing that walks the servers needs a bound of its own. Aliases under the
+other root keys, such as groups that each list every server, spend nothing of that budget: only the keys their merges copy
+count, towards one of their own. Read no other root key deeper than its entries' own fields without counting its aliases.
+Stored links have a payload budget too.
 
 `EntryReader` (`entry_reader.dart`) is the one place that keeps an entry to itself. The Clash, Xray and line readers all
 read through it: whatever an entry holds, an error its reader throws included, it is counted as refused and the others are
