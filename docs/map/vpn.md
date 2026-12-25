@@ -1330,8 +1330,8 @@ is the only call, and event 601 is the only state of the switch: `WindowsKillSwi
 (`lib/data/vpn/windows_kill_switch.dart`) holds on, the keep it is waiting for (the trial and the seconds
 left) and whether the service is there.
 The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
-connection phase and mode. When it is on, a connected proxy is still subject to the block. Pings, update checks,
-geo-file refreshes and diagnostics raise the connect-first warning in that state. A subscription's download asks to be let
+connection phase and mode. When it is on, a connected proxy is still subject to the block. Update checks, geo-file
+refreshes and diagnostics raise the connect-first warning in that state; a ping goes through. A subscription's download asks to be let
 past the block once, with the person's leave (`docs/map/app-ui.md`, and
 `docs/map/data.md`, *One download past the Windows kill switch*). Automatic traffic waits for event 601, for the service manager to report the
 service absent or stopped, or for startup to finish with the plugin holding no report, which means the switch is
