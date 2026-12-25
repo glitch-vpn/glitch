@@ -5,6 +5,8 @@
 import 'package:flutter/material.dart';
 
 import '../../data/geo/geo_file_waits.dart';
+import '../../data/geo/geo_pipeline.dart' show GeoDatUnparseable;
+import '../../data/geo/geo_refresh_failure.dart';
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
@@ -48,6 +50,11 @@ class GeoFilesNote extends StatelessWidget {
 
   String _state(BuildContext context) => switch (wait) {
     GeoFileComing() => context.t.settings.routing.geo.downloading,
+    // The file is there, so it is not one that has not come.
+    GeoFileFailed(
+      failure: GeoRefreshPipelineFailed(failure: GeoDatUnparseable()),
+    ) =>
+      context.t.geo.refresh.unparseable,
     GeoFileNotDownloaded() ||
     GeoFileFailed() => context.t.subscription.geoFilesNotDownloaded,
   };

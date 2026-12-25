@@ -119,7 +119,8 @@ final class GeoBlobMissing extends GeoPipelineFailure {
 final class GeoDatUnparseable extends GeoStoringFailure {
   const GeoDatUnparseable(this.sourceId);
 
-  final int sourceId;
+  /// Null where an engine found it, not the store.
+  final int? sourceId;
 }
 
 /// A file the app carries, or the half it belongs to, could not be made ready.
@@ -734,6 +735,22 @@ class GeoPipeline {
     );
   }
 
+  /// The namespace a session made now would read [file] in, by what the store says
+  /// is held; null where there is none.
+  Future<String?> namespaceServed(GeoFileTags file, GeoTagKind kind) async {
+    final asked = {for (final tag in file.tags) tag.toLowerCase()};
+    final builtIn = builtInGeoFileAt(file.url);
+    if (builtIn == null) {
+      final held = await _repository.heldVersion(file.url, asked, kind: kind);
+      final digest = held?.source.sha256;
+      return digest == null ? null : geoNamespaceOf(digest);
+    }
+    return switch (await _resolveBuiltIn(builtIn, asked, _LeftOut())) {
+      Ok(:final value) => value.namespace,
+      Err() => null,
+    };
+  }
+
   /// The release of [file] that serves the categories [asked], as it is now.
   Future<Result<_ResolvedFile, GeoPipelineFailure>> _resolveBuiltIn(
     BuiltInGeoFile file,
@@ -768,7 +785,10 @@ class GeoPipeline {
             renewed: held,
             renewedIsNewer: renewedIsNewer(source, file),
           );
-      if (serves && !leftOut.files.containsKey(packed.path)) {
+      if (serves &&
+          !(downloads.isPassedOver(geoNamespaceOf(source.sha256!)) &&
+              carried.held.containsAll(held)) &&
+          !leftOut.files.containsKey(packed.path)) {
         return Ok(
           _ResolvedFile(
             url: file.url,

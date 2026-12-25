@@ -419,7 +419,8 @@ changed comes up in the new one.
 press. One owner decides, `HeldRoutingChange` (`features/settings/application/held_routing_change.dart`), attached for as long as
 the shell stands. It watches the store, not the screens, so a write of any screen, of a subscription's update or of an
 import counts and no screen announces its own. It compares the `routingDigest` on the session's record with the one a connect
-would take now, and asks `routingReconnectProvider` where they differ.
+would take now, and asks `routingReconnectProvider` where they differ, or where a list the session is without has another file. What
+nobody asked for never costs a geo rule in force (*The geo databases are ours, not the core's*).
 - In the digest: the rule groups in force with their DNS and targets, the routing mode, Advanced, the DNS choice, FakeIp, the
   engine, the fingerprint (the provider's own before the global one), Disable IPv6, Disable UDP, the ping address, a balancer's
   strategies where the session has more than one server, a proxy's port and login, and the links of the user's own servers it
@@ -1108,13 +1109,8 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   name holds a format number raised whenever what is written changes, and a folder is reused only
   if its records are exactly the tags asked for that the files have: beside one that is not, another
   is built.
-- **mihomo refuses a file with no `cn` entry**: it validates by loading that list. A slice xray takes
-  can fail there. An entry named `cn` with no records is enough (6 bytes); keep the real one when a
-  rule references it, and never put an empty `cn` ahead of a real one, since the loader takes the
-  first match. The empty one is always injected, as no file's real `cn` is plain; a `cn` that a
-  skipped file was to supply is an error, not a gap to fill.
-- **The core fails the start on a well-formed code its file lacks**, on both engines (mihomo loads the
-  matcher when it parses the rule, xray when it builds the router). So the slicer cuts each file to
+- **The core leaves a code its file lacks out of the session**, as it does a list it cannot read (below). So that the app
+  knows beforehand, the slicer cuts each file to
   the requested tags it holds and `GeoAssets.geoipTags` / `geositeTags` say what the written file
   holds; `resolveGeoRules` leaves out every `geoip:` / `geosite:` rule outside its half's set when
   the session is assembled (`HomeNotifier`), beside the keyword left out by `isWellFormedMatcher`.
@@ -1125,6 +1121,40 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   `geoRuleIdsWithoutFile` names it for `ruleSupport` (`geoFileMissing`). A build that fails for another reason (a slice that is
   unsound, a store or a disk that refuses) leaves every geo rule out in the same way, and is told:
   `GeoPipeline.buildAssets` never throws, since a throw there would end the session a change of server replaces.
+- **A list the engine cannot read is left out by the core, inside the one start**, so a provider's broken file costs its rules
+  and never the VPN, with the app closed too. Each engine judges with its own loader, and they differ: mihomo refuses a list for
+  one bad expression, name or address, Xray passes over the entry and refuses only what does not decode or a name with a zero
+  byte. Neither takes a list that matches every site or address, as one with an empty entry does. The app never judges for them: a list broken inside its record is
+  kept as it came, and the core names it.
+  - The core names the lists with every session (`VpnService.onUnreadGeoListsChanged`; an empty set for none, null from a core
+    that does not say), and again when the app opens over one. The session's record says which rules read them
+    (`SessionRouting.geoLists`): what each rule reads (`geoReadOf`: its group, its kind and its tag with the attribute) and the
+    name of the list the session was given, which holds the namespace of the file. It is the only witness of what a session
+    runs, after a relaunch too; the addresses and the files held now say what a new one would be given.
+  - `SessionGeoLists` puts the two together into `GeoDownloads.unread`: `mix@ads` can run where `mix` does not, and of two
+    addresses with the same contents only the one a rule in force reads is marked. `GeoFileWaits`
+    counts their rules among those that wait, with `geoListUnread`, so Home, the provider's group, both routing modes, «What
+    applies» and the television say it from one place.
+  - A mark stays until a session runs with that list, another file comes or the app is closed. A file no engine has read yet is not
+    called broken: its rule says nothing, though it is in force only from the next session. One the core refused in place
+    (`RulesWouldBeLost.unreadLists`) is marked like the one before it, and so is a list the carried release stands in for.
+  - `routingDigest` holds addresses and stays equal over a mended file. `SessionGeoLists` names the other files a new
+    session would be given for the lists the running one lacks (`GeoPipeline.namespaceServed`), after a relaunch too:
+    `HeldRoutingChange` then reconnects by itself, once for those files. A file no rule in force lacks a list of is not among them.
+  - **A change nobody asked for never costs a geo rule in force** (`SessionGeo.against`). `HeldRoutingChange` knows one by what
+    the person sets themselves, their own rules, the settings and which providers' groups are off, being as it was when the session
+    took it. Where a rule in force would read another file than the record says, or mended files are all there is to reconnect for,
+    it is made in place or not at all (`inPlaceOf`), with `mayLack`, the lists not in force now: the core reads the new files
+    before it touches the running session and throws `SWAP_LOSES_RULES` where another would be out. A file that is as bad as the
+    one before it therefore costs no reconnect; one that mends a list and leaves another of the session's broken waits as well.
+    Where the held file has a list in force no more, and where an ordinary reconnect would move the session's geo rules to the other
+    engine, which may refuse what this one reads, it is not made. The answer is `RulesWouldBeLost`: nothing is told, and the
+    change waits for another file or the next connect. So does one of a proxy session, which cannot be changed in place.
+  - While a change is made in place the running session stays on the stored record, for an app that is closed meanwhile.
+  - One the person made goes through, and the rules it is without say so.
+  - Of the app's own files the carried release serves in the place of a newer one with such a list
+    (`GeoDownloads.passOver`), until another release comes or the app is started anew, and only where it has every category the
+    newer one has that a rule reads. Refresh beside such a rule looks for a newer release; a Connect does not.
 - **A press asks for the files its session lacks** (`HomeController._bringingGeoFiles`: Connect, a pick, a Reconnect, new proxy
   settings), once the core has the session up: also a file whose download failed within the hour, and also where
   background downloads wait for Wi-Fi. A session gets one attempt; what fails again is the scheduler's. Before each file it is
@@ -1141,7 +1171,8 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   (`AssembledRouting.catchAll`, so not where an Android whitelist holds the chosen apps), and a `proxy` or
   `route` rule is left out without its file: `geo.sitesBypassVpn`, or
   `geo.sitesBypassProxy` for a proxy session. Rules that only wait for a download, a `block` rule of the user's own among them,
-  raise nothing: Home's line and the rules' own rows say it.
+  raise nothing: Home's line and the rules' own rows say it. The lists the engine could not read are told of by the same rule once
+  the core has named them (`SessionGeo.warningWithoutLists`). A session found running raises no toast: its rows and Home say it.
 - **A group's geo rules resolve against its own file only.** The core reads one pair per session, so
   each file's records are renamed into a namespace of their own, `g<32 hex>_<TAG>`: the first 32 hex
   digits of the source's SHA-256 (`geoNamespaceOf`), written upper-case in the file. The name comes
@@ -1159,8 +1190,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   enabled default group's address even when its rules exclude the session's servers. Where the
   default group is off or names no file, the built-in file is used. No group inherits another
   provider's address. A rule is read by `geoRuleTag` (`!` and `@attribute` off) in the slice, the set and the routing
-  screen alike. The plain `CN` of the file is the empty one the app injects, since mihomo loads that
-  list to validate the file. Both engines were run on a file written this way (the core's router
+  screen alike. Both engines were run on a file written this way (the core's router
   built and routed on xray, the rules parsed and matched on mihomo), with `!`, `@attribute` and an
   interior `!`.
 - **A skipped geo file leaves its group's rules out.** A file that is not fetched or whose bytes are
@@ -1168,9 +1198,9 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   go, since a rule never resolves against another group's file.
 - **On Windows the service reads the folder as LocalSystem, and only reads it.** It copies
   `geoip.dat` and `geosite.dat`, whichever are there, into a folder of each start's own under
-  `%ProgramData%\GlitchVpnCore` and refuses a folder that holds neither, sits off a local drive, or is reached through a junction
-  or a symlink anywhere on its path — so a profile relocated through a junction gets every geo connect
-  refused under the service. An installed copy's cache is in LocalAppData. A portable copy
+  `%ProgramData%\GlitchVpnCore`. One that another program holds, that sits off a local drive, or is reached through a junction
+  or a symlink anywhere on its path is not taken, and its lists are left out — so a profile relocated through a junction gets no
+  geo rule under the service. An installed copy's cache is in LocalAppData. A portable copy
   uses `userdata\cache` beside the executable and its core reads the files in-process.
   `getApplicationSupportDirectory()` is RoamingAppData and can be redirected to a share the service
   cannot reach. A machine-wide folder every user can write is not the fix: the service builds routes

@@ -4,6 +4,8 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show mapEquals;
+
 import 'geo_refresh_failure.dart';
 
 /// The bytes a download of one address has read so far. [total] is the declared
@@ -35,6 +37,7 @@ class GeoDownloads {
   final Map<String, GeoTransfer> _transfers = {};
   final Map<String, GeoRefreshFailure> _failures = {};
   final Set<MultiStreamController<String>> _watchers = {};
+  final _unreadChanges = StreamController<void>.broadcast();
 
   GeoDownloadState of(String url) => GeoDownloadState(
     awaited: _awaited.containsKey(url),
@@ -83,6 +86,46 @@ class GeoDownloads {
     failure == null ? _failures.remove(url) : _failures[url] = failure;
     _changed(url);
   }
+
+  /// The lists the last session went without since its engine could not read them,
+  /// where the file it had still stands or the one after it is as bad: the
+  /// `geoReadOf` of the rules and the address they read.
+  Map<String, String> get unread => _unread;
+  Map<String, String> _unread = const {};
+
+  void setUnread(Map<String, String> lists) {
+    if (mapEquals(_unread, lists)) return;
+    _unread = lists;
+    _unreadChanges.add(null);
+  }
+
+  /// The lists, as the core names them, that kept a change of the session from
+  /// being made in place: an engine has read their files and refused them.
+  final Set<String> _refused = {};
+
+  void refuseLists(Set<String> names) {
+    final known = _refused.length;
+    _refused.addAll(names);
+    if (_refused.length != known) _unreadChanges.add(null);
+  }
+
+  bool isRefused(String name) => _refused.contains(name);
+
+  /// Each change of [unread] and of what [isRefused] answers. No download ends
+  /// with one, so [changes] does not tell it.
+  Stream<void> get unreadChanges => _unreadChanges.stream;
+
+  /// The namespaces of the newer releases of the app's own files that an engine
+  /// could not read a list of. The carried release serves instead where it has
+  /// every category they have that a rule reads, for as long as the app runs: a
+  /// session on it names no list, which says nothing of these.
+  final Set<String> _passedOver = {};
+
+  void passOver(String namespace, {required String url}) {
+    if (_passedOver.add(namespace)) _changed(url);
+  }
+
+  bool isPassedOver(String namespace) => _passedOver.contains(namespace);
 
   void _changed(String url) {
     for (final watcher in _watchers.toList()) {

@@ -1076,17 +1076,20 @@ void main() {
   group('a session that takes the place of the running one', () {
     late List<bool> replaces;
     late List<Object?> namedSessions;
+    Object? lacked;
 
     Future<Result<void, ConnectFailure>> replaceWith({
       VpnSessionMark? inPlaceOf,
       AppPreferences? preferences,
       Object? error,
       Future<bool> Function()? confirmStart,
+      Set<String>? mayLack,
     }) {
       replaces = [];
       namedSessions = [];
       Future<void> answer(Invocation call) async {
         namedSessions.add(call.namedArguments[#inPlaceOf]);
+        lacked = call.namedArguments[#mayLack];
         replaces.add(call.namedArguments[#replace]! as bool);
         if (error != null) throw error;
       }
@@ -1108,6 +1111,7 @@ void main() {
           allowElevation: any(named: 'allowElevation'),
           replace: any(named: 'replace'),
           inPlaceOf: any(named: 'inPlaceOf'),
+          mayLack: any(named: 'mayLack'),
         ),
       ).thenAnswer(answer);
       return _Build(const {VpnEngine.xray}, core: core).connect(
@@ -1116,6 +1120,7 @@ void main() {
         preferences: preferences,
         replace: true,
         inPlaceOf: inPlaceOf,
+        mayLack: mayLack,
         confirmStart: confirmStart,
       );
     }
@@ -1140,6 +1145,40 @@ void main() {
 
         expect(refused, failure);
         expect(namedSessions, [mark]);
+      });
+    }
+
+    for (final (status, code, failure) in [
+      (
+        VpnStatus.connected,
+        'SWAP_LOSES_RULES',
+        isA<RulesWouldBeLost>().having(
+          (refused) => refused.unreadLists,
+          'the lists the core names',
+          {'geosite:mix@drop', 'geoip:de'},
+        ),
+      ),
+      (VpnStatus.connected, 'SWAP_NOT_POSSIBLE', isA<RulesWouldBeLost>()),
+      (VpnStatus.disconnected, 'SWAP_NOT_POSSIBLE', isA<StartCancelled>()),
+      (VpnStatus.connected, 'SWAP_FAILED', isA<SwitchFailed>()),
+    ]) {
+      test('that may lack only the lists it names, refused as $code over '
+          '${status.name}, tells whether it was for a rule', () async {
+        when(() => core.status).thenReturn(VpnStatusUpdate.now(status));
+
+        final refused = failureOf(
+          await replaceWith(
+            inPlaceOf: const VpnSessionMark('core:1'),
+            mayLack: {'geosite:ads'},
+            error: PlatformException(
+              code: code,
+              message: '[Xray] Fewer rules: geosite:mix@drop, geoip:de',
+            ),
+          ),
+        );
+
+        expect(refused, failure);
+        expect(lacked, {'geosite:ads'});
       });
     }
 

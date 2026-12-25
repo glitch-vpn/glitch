@@ -137,19 +137,23 @@ class GeoGroupFetcher {
   /// Fetches the files of [urls] that rules wait for at once, whatever their
   /// last download gave: the person asked. Each is judged when its turn comes: one
   /// that another download has brought by then is left alone, and so is every one
-  /// once [stillWanted] says no.
+  /// once [stillWanted] says no. A file the app carries is looked for in a newer
+  /// release.
   Future<void> refreshAwaited(
     Set<String> urls, {
     bool Function()? stillWanted,
   }) async {
     await _whileExpected(
       urls.toList(),
-      (url) => _downloadIfRead(
-        url,
-        background: false,
-        onlyAwaited: true,
-        stillWanted: stillWanted,
-      ),
+      (url) async => switch (builtInGeoFileAt(url)) {
+        final file? => await _renewal?.refresh(file),
+        null => await _downloadIfRead(
+          url,
+          background: false,
+          onlyAwaited: true,
+          stillWanted: stillWanted,
+        ),
+      },
     );
   }
 

@@ -624,7 +624,7 @@ class _RuleRowsState extends ConsumerState<_RuleRows> {
             )
             : _RoutedTargetNames.empty;
     final files =
-        widget.rules.any((view) => waitsForGeoFile(view.rule))
+        widget.rules.any((view) => readsGeoFile(view.rule))
             ? ref.watch(
               geoFileWaitsProvider.select(
                 (waits) => _RuleFiles(waits.value, widget.rules),
@@ -734,7 +734,7 @@ final class _RuleFiles {
     : _byRule = {
         if (waits != null)
           for (final view in rules)
-            if (waitsForGeoFile(view.rule))
+            if (readsGeoFile(view.rule))
               if (waits.ofRules({view.rule.id}) case final wait?)
                 view.rule.id:
                     wait is GeoFileComing
