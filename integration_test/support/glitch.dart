@@ -34,9 +34,6 @@ final site = Uri.http(siteBehindServer);
 /// Anybody's page, by address. While the VPN is on, it opens only past the VPN.
 final outside = Uri.parse('http://1.0.0.1/cdn-cgi/trace');
 
-/// What the core measures a session by, in place of an address on the internet.
-final _ping = Uri.http(pingBehindServer);
-
 /// What a person does in the app, in the words of the device's language. Each
 /// verb ends when what it says has happened, and fails by name when that does
 /// not come. What one scenario alone needs is a function in its own file, made
@@ -86,7 +83,9 @@ class Glitch {
     final vpn = app.read(vpnServiceProvider);
     addTearDown(vpn.disconnect);
     await vpn.setLogLevel(LogLevelChoice.debug);
-    await set((settings) => settings.setProbeAddress('$_ping'));
+    // The core measures a session by it, not by an address on the internet.
+    final ping = Uri.http(pingBehindServer);
+    await set((settings) => settings.setProbeAddress('$ping'));
   }
 
   /// Writes a setting the scenario stands on.
@@ -99,9 +98,8 @@ class Glitch {
 
   Future<void> addSubscription() async {
     await press(t.onboarding.addServers.pasteLink);
-    await Clipboard.setData(
-      ClipboardData(text: '${provider.baseUri}/sub/live'),
-    );
+    final link = '${provider.baseUri}/sub/live';
+    await Clipboard.setData(ClipboardData(text: link));
     await press(t.accessibility.paste);
     await press(t.addConfig.submit);
     await see(find.text(t.addConfig.addedTitle));
@@ -132,12 +130,15 @@ class Glitch {
       await press(t.common.kContinue);
       await android!.tap(AndroidSelector(resourceName: 'android:id/button1'));
     }
-    if (asksNotifications) await press(t.common.notNow);
+    if (asksNotifications) {
+      // The VPN's own question, with a Not now too, may still be leaving below.
+      await see(find.text(t.onboarding.notifications.title));
+      await pressOn(find.text(t.common.notNow).last);
+    }
     await see(find.text(t.connectionInfo.state.connected));
   }
 
-  /// Ends when Home says Not connected: Connect alone is there from the press
-  /// on, while the session still stops.
+  /// Ends when Home says Not connected: Connect is there while it still stops.
   Future<void> disconnect() async {
     await pressOn(control(t.accessibility.disconnect));
     await see(find.text(t.home.status.notConnected));
@@ -192,11 +193,10 @@ class Glitch {
             .map((text) => text.data)
             .nonNulls
             .join(' | ');
-        final all = find.byType(Text, skipOffstage: false);
         fail(
           '${target.describeMatch(Plurality.one)} did not come in $patience. '
           'On the screen: ${words(find.byType(Text).hitTestable())}. '
-          'In the whole app, also out of sight: ${words(all)}',
+          'In the whole app, also out of sight: ${words(find.byType(Text, skipOffstage: false))}',
         );
       }
       final drawn = target.evaluate();

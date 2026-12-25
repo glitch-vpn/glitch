@@ -1774,7 +1774,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 - K45 (`lib/core/ui/permission_screen.dart`): one component for the VPN disclosure (OM6, OB3, TV129) and the
   notifications' rationale (OM10, OM12), a screen of its own whose route fades in over 200 ms and whose Back is
   its way out. Continue is the one consent; Not now and Back are not. The tablet holds it in a 480 column and the
-  television opens it as a `TvScreen` with the focus on Continue.
+  television opens it as a `TvScreen` with the focus on Continue. Its buttons close it through
+  `answerPermissionScreen`, which closes nothing else: where Android's dialog comes before the first frame of the way
+  out, animations stand and the leaving screen still takes presses, and a plain pop would then close Home.
 - **The disclosure** (`lib/core/ui/vpn_consent.dart`; the presses that wait for it are `permission_flow.dart`'s)
   stands before Android's consent while
   `vpnConsentProvider` does not report it granted (`GlitchVpnCore.vpnPermissionGranted`; a read that did not answer
