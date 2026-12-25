@@ -233,7 +233,7 @@ void main() {
     cache = await Directory.systemTemp.createTemp('built_in_geo_cache_');
     support = await Directory.systemTemp.createTemp('built_in_geo_support_');
     network = _Upstream();
-    now = DateTime.utc(2026, 12, 24);
+    now = builtInGeosite.released.add(const Duration(days: 1));
     loadAsset = _readAsset;
     loaded = [];
     killSwitchEngaged = false;

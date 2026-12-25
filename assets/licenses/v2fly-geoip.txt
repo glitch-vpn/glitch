@@ -1,4 +1,4 @@
-geoip.dat of https://github.com/v2fly/geoip, release 202607050337, by the V2Fly
+geoip.dat of https://github.com/v2fly/geoip, release 202612050636, by the V2Fly
 community, under the Creative Commons Attribution-ShareAlike 4.0 International
 licence below. It is carried unchanged, compressed.
 
