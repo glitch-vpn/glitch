@@ -85,11 +85,9 @@ class _Session {
     );
     container.listen(connectionPhaseProvider, (_, _) {});
     container.listen(linkLostProvider, (_, _) {});
-    container.listen(standingConnectFailureProvider, (_, _) {});
-    container.listen(
-      serviceResumeFailureProvider,
-      (_, failure) => told.add(failure!),
-    );
+    container.listen(standingConnectFailureProvider, (previous, failure) {
+      if (previous == null && failure != null) told.add(failure);
+    });
     unawaited(home.selectServer(1));
     pass();
     unawaited(home.connect());
@@ -102,6 +100,8 @@ class _Session {
   final _SelectionRead settings;
   final vpn = FakeVpnService()..reportsSteps = true;
   final presence = _Presence();
+
+  /// Each reason as it comes to stand, which the tray says with the window away.
   final told = <ConnectFailure>[];
   var attemptThrows = false;
   ConnectFailure? attemptFailure;
@@ -198,17 +198,416 @@ void main() {
     });
   });
 
-  void expectTunnelLossTold(_Session session) {
-    expect(session.phase, ConnectionPhase.error);
-    expect(
-      session.standing,
-      isA<EngineRefused>().having(
-        (refusal) => refusal.kind,
-        'kind',
-        EngineRefusalKind.tunnelLost,
+  final tunnelLost = isA<EngineRefused>().having(
+    (refusal) => refusal.kind,
+    'kind',
+    EngineRefusalKind.tunnelLost,
+  );
+
+  /// Every order a lost tunnel meets the rest in, with the server that is up in
+  /// the end, or why none is: null for a person who disconnected.
+  group('a lost tunnel:', () {
+    void lose(_Session session, [Duration after = Duration.zero]) {
+      session.vpn.loseTunnel();
+      session.pass(after + const Duration(milliseconds: 20));
+    }
+
+    void disconnect(_Session session) {
+      unawaited(session.home.disconnect());
+      session.pass();
+    }
+
+    /// Loses the tunnel with [start] in the core, which then answers [answer].
+    void loseUnder(
+      _Session session,
+      void Function() start,
+      ConnectFailure answer, {
+      void Function()? meanwhile,
+    }) {
+      session.vpn.swapFailure = answer;
+      final gate = session.vpn.refusalGate = Completer<void>();
+      start();
+      session.pass();
+      expect(session.connects, hasLength(1));
+      lose(session);
+      meanwhile?.call();
+      gate.complete();
+    }
+
+    void reconnect(_Session session) => unawaited(session.home.reconnect());
+    void pick(_Session session) => unawaited(session.home.selectServer(2));
+
+    final orders = <
+      (String, void Function(_Session), {String? up, Object? told})
+    >[
+      ('once', lose, up: 'A', told: null),
+      (
+        'twice within a minute',
+        (session) {
+          lose(session, const Duration(seconds: 59));
+          lose(session);
+        },
+        up: null,
+        told: tunnelLost,
       ),
-    );
-  }
+      (
+        'again after a minute',
+        (session) {
+          lose(session, const Duration(seconds: 61));
+          lose(session);
+        },
+        up: 'A',
+        told: null,
+      ),
+      (
+        'heard twice at once',
+        (session) {
+          session.vpn
+            ..loseTunnel()
+            ..loseTunnel();
+        },
+        up: 'A',
+        told: null,
+      ),
+      (
+        'its reason heard after a Connect',
+        (session) {
+          session.vpn.emit(VpnStatus.error, reason: lostTunnelReason);
+          unawaited(session.home.connect());
+          session.pass();
+          session.vpn.tellTunnelLost();
+        },
+        up: 'A',
+        told: null,
+      ),
+      (
+        'again as the attempt comes up',
+        (session) {
+          final gate = session.vpn.connectGate = Completer<void>();
+          lose(session);
+          session.vpn
+            ..reportsSteps = false
+            ..emit(VpnStatus.connected)
+            ..loseTunnel();
+          gate.complete();
+        },
+        up: null,
+        told: tunnelLost,
+      ),
+      for (final (answered, answer) in [
+        ('refused', const ReplaceRefused()),
+        ('left with no session', const SwitchSessionEnded()),
+      ]) ...[
+        (
+          'under a reconnect $answered',
+          (session) => loseUnder(session, () => reconnect(session), answer),
+          up: 'A',
+          told: null,
+        ),
+        (
+          'under a pick $answered',
+          (session) => loseUnder(session, () => pick(session), answer),
+          up: 'B',
+          told: null,
+        ),
+        (
+          'under a reconnect of the app $answered',
+          (session) => loseUnder(
+            session,
+            () => unawaited(session.home.reconnectForChange()),
+            answer,
+          ),
+          up: 'A',
+          told: null,
+        ),
+      ],
+      (
+        'under a pick that fails by itself',
+        (session) =>
+            loseUnder(session, () => pick(session), const TunnelSetupFailed()),
+        up: null,
+        told: isA<TunnelSetupFailed>(),
+      ),
+      (
+        'under a reconnect, a pick meanwhile',
+        (session) => loseUnder(
+          session,
+          () => reconnect(session),
+          const ReplaceRefused(),
+          meanwhile: () => pick(session),
+        ),
+        up: 'B',
+        told: null,
+      ),
+      (
+        'a pick while the attempt prepares',
+        (session) {
+          final gate = session.vpn.startStandsGate = Completer<void>();
+          lose(session);
+          pick(session);
+          session.pass();
+          gate.complete();
+        },
+        up: 'B',
+        told: null,
+      ),
+      (
+        'a pick while the core holds the attempt',
+        (session) {
+          final gate = session.vpn.connectGate = Completer<void>();
+          lose(session);
+          pick(session);
+          session.pass();
+          gate.complete();
+        },
+        up: 'B',
+        told: null,
+      ),
+      (
+        'a pick meanwhile that fails by itself',
+        (session) {
+          final gate = session.vpn.startStandsGate = Completer<void>();
+          lose(session);
+          pick(session);
+          session.pass();
+          session.vpn.failure = const TunnelSetupFailed();
+          gate.complete();
+        },
+        up: null,
+        told: isA<TunnelSetupFailed>(),
+      ),
+      (
+        'under a change to a proxy that the Kill switch blocks',
+        (session) {
+          unawaited(session.settings.setConnectionMode(ConnectionMode.proxy));
+          session.pass();
+          session.vpn.refusalBeforeHandover = const KillSwitchBlocksProxy();
+          final gate =
+              session.vpn.refusalBeforeHandoverGate = Completer<void>();
+          reconnect(session);
+          session.pass();
+          lose(session);
+          gate.complete();
+        },
+        up: null,
+        told: isA<KillSwitchBlocksProxy>(),
+      ),
+      (
+        'with a proxy mode stored',
+        (session) {
+          unawaited(session.settings.setConnectionMode(ConnectionMode.proxy));
+          session.pass();
+          lose(session);
+        },
+        up: null,
+        told: tunnelLost,
+      ),
+      (
+        'with nothing left to connect',
+        (session) {
+          session.attemptFailure = const NothingSelected();
+          lose(session);
+        },
+        up: null,
+        told: tunnelLost,
+      ),
+      (
+        'the attempt fails',
+        (session) {
+          session.vpn.failure = const TunnelSetupFailed();
+          lose(session);
+        },
+        up: null,
+        told: isA<TunnelSetupFailed>(),
+      ),
+      (
+        'the attempt throws',
+        (session) {
+          session.attemptThrows = true;
+          lose(session);
+        },
+        up: null,
+        told: isA<TunnelSetupFailed>(),
+      ),
+      (
+        'the attempt needs an administrator',
+        (session) {
+          session.vpn.failure = const ServiceNotRunning();
+          session.vpn.reportsSteps = false;
+          lose(session);
+        },
+        up: null,
+        told: isA<ServiceNotRunning>(),
+      ),
+      (
+        'the service goes too',
+        (session) {
+          session.vpn.connectGate = Completer<void>();
+          lose(session);
+          session.vpn
+            ..reportsSteps = false
+            ..failure = const ServiceNotRunning()
+            ..emit(VpnStatus.error, reason: 'service stopped')
+            ..connectGate!.complete();
+          session.pass();
+          session.vpn
+            ..reportsSteps = true
+            ..failure = null;
+          session.presence.running = true;
+        },
+        up: 'A',
+        told: null,
+      ),
+      (
+        'as Disconnect is under way',
+        (session) {
+          final gate = session.vpn.stopGate = Completer<void>();
+          disconnect(session);
+          lose(session);
+          gate.complete();
+        },
+        up: null,
+        told: null,
+      ),
+      (
+        'just after a Disconnect',
+        (session) {
+          disconnect(session);
+          lose(session);
+        },
+        up: null,
+        told: null,
+      ),
+      (
+        'Disconnect before its reason',
+        (session) {
+          session.vpn.emit(VpnStatus.error, reason: lostTunnelReason);
+          disconnect(session);
+          session.vpn.tellTunnelLost();
+        },
+        up: null,
+        told: null,
+      ),
+      (
+        'Disconnect while the attempt prepares',
+        (session) {
+          final gate = session.vpn.startStandsGate = Completer<void>();
+          lose(session);
+          disconnect(session);
+          gate.complete();
+        },
+        up: null,
+        told: null,
+      ),
+      (
+        'Disconnect while the core holds the attempt',
+        (session) {
+          final gate = session.vpn.connectGate = Completer<void>();
+          lose(session);
+          disconnect(session);
+          gate.complete();
+        },
+        up: null,
+        told: null,
+      ),
+      (
+        'under a reconnect, Disconnect meanwhile',
+        (session) => loseUnder(
+          session,
+          () => reconnect(session),
+          const ReplaceRefused(),
+          meanwhile: () => disconnect(session),
+        ),
+        up: null,
+        told: null,
+      ),
+      (
+        'after Disconnect ended an attempt that never answers',
+        (session) {
+          session.attemptGate = Completer<void>();
+          lose(session, const Duration(minutes: 2));
+          expect(session.linkLost, isFalse, reason: 'not Reconnecting');
+          disconnect(session);
+          expect(session.phase, ConnectionPhase.disconnected);
+          session.attemptGate = null;
+          unawaited(session.home.connect());
+          session.pass();
+          lose(session);
+        },
+        up: 'A',
+        told: null,
+      ),
+      (
+        'under a start that never ends, then Disconnect',
+        (session) {
+          session.vpn
+            ..swapFailure = const ReplaceRefused()
+            ..refusalGate = Completer<void>();
+          reconnect(session);
+          session.pass();
+          lose(session, const Duration(minutes: 2));
+          expect(session.linkLost, isFalse, reason: 'not Reconnecting');
+          disconnect(session);
+          session.told.clear();
+        },
+        up: null,
+        told: null,
+      ),
+    ];
+
+    for (final (order, happen, :up, :told) in orders) {
+      sessionTest(order, (session) {
+        happen(session);
+        session.pass(const Duration(seconds: 50));
+
+        final off = up == null && told == null;
+        expect(
+          session.phase,
+          up != null
+              ? ConnectionPhase.connected
+              : off
+              ? ConnectionPhase.disconnected
+              : ConnectionPhase.error,
+        );
+        if (up != null) expect(session.connectedNames, [up]);
+        expect(session.standing, told);
+        expect(session.told, [if (told != null) told]);
+        expect(session.resume, ServiceResumeState.none);
+        expect(session.linkLost, isFalse);
+
+        if (told == null || order.contains('proxy')) return;
+        session
+          ..attemptFailure = null
+          ..attemptThrows = false;
+        session.vpn
+          ..failure = null
+          ..reportsSteps = true;
+        unawaited(session.home.connect());
+        session.pass();
+        expect(session.phase, ConnectionPhase.connected, reason: 'one press');
+      });
+    }
+
+    sessionTest('as the app quits', (session) {
+      unawaited(session.vpn.stopForQuit(Future.value(const Ok(null))));
+      session.pass();
+      lose(session, const Duration(minutes: 1));
+
+      expect(session.connects, isEmpty);
+      expect(session.told, isEmpty);
+    });
+
+    sessionTest('of another copy of the app is left to that copy', (session) {
+      unawaited(session.home.takenByAnotherVpn());
+      session.pass();
+      session.vpn.emit(VpnStatus.connected);
+      session.pass();
+      lose(session, const Duration(minutes: 1));
+
+      expect(session.connects, isEmpty);
+      expect(session.standing, tunnelLost);
+    });
+  });
 
   sessionTest('a session lost with its service reads Reconnecting at once', (
     session,
@@ -238,40 +637,6 @@ void main() {
     expect(session.connectedNames, ['A']);
     expect(session.resume, ServiceResumeState.none);
     expect(session.standing, isNull);
-  });
-
-  sessionTest('a tunnel taken away again soon after stays down and is told', (
-    session,
-  ) {
-    session.vpn.loseTunnel();
-    session.pass(const Duration(seconds: 59));
-    expect(session.connects, hasLength(1));
-
-    session.vpn.loseTunnel();
-    session.pass(const Duration(minutes: 2));
-
-    expect(session.connects, hasLength(1));
-    expectTunnelLossTold(session);
-
-    unawaited(session.home.connect());
-    session.pass();
-    session.vpn.loseTunnel();
-    session.pass();
-
-    expect(session.connects, hasLength(3));
-    expect(session.phase, ConnectionPhase.connected);
-  });
-
-  sessionTest('a tunnel taken away again after a minute is brought back', (
-    session,
-  ) {
-    session.vpn.loseTunnel();
-    session.pass(const Duration(seconds: 61));
-    session.vpn.loseTunnel();
-    session.pass();
-
-    expect(session.connects, hasLength(2));
-    expect(session.phase, ConnectionPhase.connected);
   });
 
   final losses = <String, void Function(_Session)>{
@@ -336,19 +701,6 @@ void main() {
     });
   }
 
-  sessionTest('a Disconnect pressed before the reason of the loss is heard '
-      'holds', (session) {
-    final gate = session.vpn.stopGate = Completer<void>();
-    session.vpn.emit(VpnStatus.error, reason: lostTunnelReason);
-    unawaited(session.home.disconnect());
-    session.vpn.tellTunnelLost();
-    session.pass();
-    gate.complete();
-    session.pass(const Duration(minutes: 1));
-
-    expect(session.connects, isEmpty);
-  });
-
   sessionTest('a tunnel of a session read back from its record is brought '
       'back', (session) {
     session.openStoreAgain();
@@ -357,145 +709,6 @@ void main() {
 
     expect(session.connects, [false]);
     expect(session.phase, ConnectionPhase.connected);
-  });
-
-  sessionTest('Disconnect while a tunnel is being brought back ends that', (
-    session,
-  ) {
-    session.vpn.connectGate = Completer<void>();
-    session.vpn.loseTunnel();
-    session.pass();
-    expect(session.connects, [false]);
-    unawaited(session.home.disconnect());
-    session.pass();
-    session.vpn.connectGate!.complete();
-    session.pass(const Duration(minutes: 2));
-
-    expect(session.connects, [false]);
-    expect(session.phase, ConnectionPhase.disconnected);
-    expect(session.standing, isNull);
-  });
-
-  group('a tunnel taken away while the core holds', () {
-    // Each on the session that is up, so the core can end it with none.
-    final starts = <String, (void Function(_Session), String)>{
-      'a reconnect': ((session) => unawaited(session.home.reconnect()), 'A'),
-      'a pick': ((session) => unawaited(session.home.selectServer(2)), 'B'),
-    };
-    const answers = <String, ConnectFailure>{
-      'refuses it': ReplaceRefused(),
-      'ends with no session': SwitchSessionEnded(),
-    };
-
-    Completer<void> loseDuring(
-      _Session session,
-      void Function(_Session) start,
-      ConnectFailure answer,
-    ) {
-      session.vpn.swapFailure = answer;
-      final gate = session.vpn.refusalGate = Completer<void>();
-      start(session);
-      session.pass();
-      expect(session.connects, [true]);
-      session.vpn.loseTunnel();
-      session.pass();
-      expect(session.connects, [true], reason: 'the start is waited for');
-      expect(session.phase, ConnectionPhase.connecting);
-      return gate;
-    }
-
-    for (final MapEntry(key: name, value: (start, server)) in starts.entries) {
-      for (final MapEntry(key: end, value: answer) in answers.entries) {
-        sessionTest('$name is brought back when the core $end', (session) {
-          loseDuring(session, start, answer).complete();
-          session.pass();
-
-          expect(session.connects, [true, false]);
-          expect(session.phase, ConnectionPhase.connected);
-          expect(session.connectedNames, [server]);
-          expect(session.resume, ServiceResumeState.none);
-          expect(session.standing, isNull);
-        });
-      }
-
-      sessionTest('$name stays down after a Disconnect', (session) {
-        final gate = loseDuring(session, start, const ReplaceRefused());
-        unawaited(session.home.disconnect());
-        session.pass();
-        gate.complete();
-        session.pass(const Duration(minutes: 2));
-
-        expect(session.connects, [true]);
-        expect(session.phase, ConnectionPhase.disconnected);
-        expect(session.standing, isNull);
-      });
-    }
-
-    sessionTest('a reconnect comes back on the server picked meanwhile', (
-      session,
-    ) {
-      final gate = loseDuring(
-        session,
-        (session) => unawaited(session.home.reconnect()),
-        const ReplaceRefused(),
-      );
-      unawaited(session.home.selectServer(2));
-      session.pass();
-      gate.complete();
-      session.pass();
-
-      expect(session.phase, ConnectionPhase.connected);
-      expect(session.connectedNames, ['B']);
-      expect(session.connects, hasLength(2));
-      expect(session.resume, ServiceResumeState.none);
-    });
-
-    sessionTest('a reconnect is brought back once, and then the loss is told', (
-      session,
-    ) {
-      final gate = loseDuring(
-        session,
-        (session) => unawaited(session.home.reconnect()),
-        const ReplaceRefused(),
-      );
-      session.vpn.failure = const TunnelSetupFailed();
-      gate.complete();
-      session.pass(const Duration(minutes: 2));
-
-      expect(session.connects, [true, false]);
-      expect(session.phase, ConnectionPhase.error);
-      expect(session.standing, isNotNull);
-    });
-  });
-
-  sessionTest('a lost tunnel is told when a proxy mode is stored', (session) {
-    unawaited(session.settings.setConnectionMode(ConnectionMode.proxy));
-    session.pass();
-    session.vpn.loseTunnel();
-    session.pass();
-
-    expect(session.connects, isEmpty);
-    expectTunnelLossTold(session);
-  });
-
-  sessionTest('a lost tunnel is told when nothing is chosen to connect', (
-    session,
-  ) {
-    session.attemptFailure = const NothingSelected();
-    session.vpn.loseTunnel();
-    session.pass();
-
-    expect(session.connects, isEmpty);
-    expectTunnelLossTold(session);
-  });
-
-  sessionTest('a tunnel that cannot be brought back is told', (session) {
-    session.attemptThrows = true;
-    session.vpn.loseTunnel();
-    session.pass();
-
-    expect(session.phase, ConnectionPhase.error);
-    expect(session.standing, isA<TunnelSetupFailed>());
   });
 
   sessionTest('the service coming back does not start a proxy', (session) {
@@ -914,10 +1127,16 @@ void main() {
       final gate = session.loseAndHoldTheAttempt();
       session.vpn
         ..reportsSteps = false
-        ..failure = const TunnelSetupFailed()
-        ..emit(VpnStatus.error, reason: 'invalid config');
+        ..failure = const CoreRefusedStart()
+        ..emit(VpnStatus.error, reason: 'invalid config')
+        ..emitEngineRefused(
+          EngineRefused(
+            kind: EngineRefusalKind.invalidConfig,
+            detail: session.vpn.recordRedactor.text('invalid config'),
+          ),
+        );
       gate.complete();
-      expectEndedTelling(session, isEmpty);
+      expectEndedTelling(session, [isA<EngineRefused>()]);
     });
 
     for (final up in [VpnStatus.connecting, VpnStatus.connected]) {

@@ -649,10 +649,8 @@ class HomeController extends _$HomeController {
         // there, whose answer decides what runs.
         await _startInCore;
         if (wasInterrupted()) return const Ok(null);
-        if (!_sessionIsUp &&
-            (failure is ReplaceRefused ||
-                failure is RulesWouldBeLost ||
-                failure is SwitchFailed)) {
+        if (!_sessionIsUp && failure.cause != null) return result;
+        if (!_sessionIsUp && failure is! SwitchRecordNotSaved) {
           // The session the core left running was lost meanwhile, which is told
           // as that loss. The choice stands for the next start.
           active.dropped();
@@ -782,7 +780,7 @@ class HomeController extends _$HomeController {
           }
         });
     try {
-      if (await start case Err(failure: SwitchFailed())) {
+      if (await start case Err(failure: SwitchFailed()) when _sessionIsUp) {
         return Err(SwitchFailed(await _nameOf(active.selection)));
       }
     } on Object {

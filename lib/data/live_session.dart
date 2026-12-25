@@ -485,6 +485,11 @@ ConnectionPhase connectionPhase(Ref ref) {
     // A start from `error` passes through `disconnected` on its way.
     VpnStatus.disconnected when resume == ServiceResumeState.notBack =>
       ConnectionPhase.error,
+    // The session's own end can be heard after the disconnect.
+    VpnStatus.error
+        when failed == null &&
+            ref.read(activeConnectionProvider).disconnectedByHand =>
+      ConnectionPhase.disconnected,
     VpnStatus.error => ConnectionPhase.error,
     // A connect refused before the core was asked leaves its status alone.
     VpnStatus.disconnected || null when failed != null => ConnectionPhase.error,

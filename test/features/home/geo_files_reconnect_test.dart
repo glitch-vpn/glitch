@@ -819,6 +819,7 @@ void main() {
       for (final (answer, failure) in <(String, ConnectFailure?)>[
         ('takes the change', null),
         ('refuses it', const ReplaceRefused()),
+        ('could not start it', const SwitchFailed()),
         ('says the session ended', const SwitchSessionEnded()),
       ]) {
         test('a tunnel Windows takes away is brought back when the core '
@@ -840,6 +841,7 @@ void main() {
           expect(active().handedOver, [servers.first.id]);
           expect(active().routing!.awaited, isNull);
           expect(container.read(standingConnectFailureProvider), isNull);
+          expect(asks.failures, isEmpty);
         });
       }
 

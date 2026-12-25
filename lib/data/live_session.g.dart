@@ -871,7 +871,7 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'8b18f0243b5cab815d5e8e327fa4d5344a67b33b';
+String _$connectionPhaseHash() => r'13e53e1d6b7897fdd4174aeaf9fc3b91cd8cf97e';
 
 /// Whether the reported tunnel is up. A new status object with the same state
 /// does not rebuild what watches this.

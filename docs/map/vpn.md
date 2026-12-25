@@ -194,10 +194,13 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   Reconnecting; the core makes an adapter that Windows removed, disabled or gave another id anew on every start. The
   loss is told only when it comes again within a minute of an attempt, so somebody who keeps disabling the adapter is
   not fought; what an attempt itself fails on is told as that failure, and one that has nothing to start (a stored
-  proxy mode, nothing chosen) tells the loss. A start under way when the tunnel goes is waited
-  out first, and the attempt follows only where it ends with no session, on the server picked last. Neither a lost tunnel nor a lost service is connected again after a
-  Disconnect, however late the loss is heard, nor for a session that another copy of the app started, which is one
-  with no record here (`ActiveConnection.sessionIsOwn`). The reason is `EngineRefusalKind.tunnelLost`
+  proxy mode, nothing chosen) tells the loss. A start under way when the tunnel goes, or
+  a pick made during the attempt, goes first: the attempt follows, on the server picked last, only where that start
+  ended with no session and no reason of its own. An attempt with no answer in 45 s stops reading Reconnecting and is
+  a start like any other. Neither a lost tunnel nor a lost service is connected again after a Disconnect: however late
+  the loss is heard, it is not told and Home reads Not connected (`connectionPhase`). Nor is a session that another
+  copy of the app started, which is one with no record here (`ActiveConnection.sessionIsOwn`).
+  The reason is `EngineRefusalKind.tunnelLost`
   only for a session known to have been up: for a start that has not connected, and for an interface that attached
   over anything but a connected session, the same reason reads `other`. Home and the tray's menu and tooltip say it
   while the error stands (*Why there is no VPN*), and with the window out of sight the tray raises a notice. Connect
