@@ -147,7 +147,13 @@ openWindowsSplitTunneling(
     variant: variant,
     overrides: overrides,
   );
-  unawaited(showSplitTunneling(host.context, routing.groups.single.id));
+  unawaited(
+    showSplitTunneling(
+      host.context,
+      groupId: routing.groups.single.id,
+      mode: CatchAll.proxyAll,
+    ),
+  );
   await tester.pumpAndSettle();
   return (repository: repository, running: running, file: file);
 }

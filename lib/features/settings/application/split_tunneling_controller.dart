@@ -45,6 +45,13 @@ class SplitTunnelingRow {
   final AppPlacement placement;
 }
 
+/// The list the routing mode makes the useful one: in All through VPN the apps
+/// that bypass it, in Selected only the apps that go through it.
+RuleOutcome openingOutcome(CatchAll mode) => switch (mode) {
+  CatchAll.proxyAll => RuleOutcome.direct,
+  CatchAll.directAll => RuleOutcome.proxy,
+};
+
 /// The listing's apps with each one's placement, and the group's rule values
 /// the listing does not carry (a hand-typed name, an app no longer installed)
 /// that match [query], so a rule is never invisible and can be removed. On

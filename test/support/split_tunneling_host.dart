@@ -93,6 +93,7 @@ Future<SplitTunnelingRepository> openSplitTunneling(
   WidgetTester tester, {
   ShellMode mode = ShellMode.mobile,
   ThemeVariant variant = ThemeVariant.dark,
+  CatchAll routingMode = CatchAll.proxyAll,
 }) async {
   final repository = SplitTunnelingRepository(inMemoryStore());
   final List<Override> overrides = [
@@ -112,7 +113,11 @@ Future<SplitTunnelingRepository> openSplitTunneling(
     overrides: overrides,
   );
   unawaited(
-    showSplitTunneling(host.context, splitTunnelingState().groups.single.id),
+    showSplitTunneling(
+      host.context,
+      groupId: splitTunnelingState().groups.single.id,
+      mode: routingMode,
+    ),
   );
   await tester.pumpAndSettle();
   return repository;

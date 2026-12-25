@@ -3,10 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/features/settings/application/app_picker_controller.dart';
 import 'package:glitch/features/settings/application/split_tunneling_controller.dart';
 import 'package:glitch/data/vpn/installed_apps_source.dart';
 
+import '../../support/advanced_routing_host.dart';
+import '../../support/fixed_app_picker.dart';
 import '../../support/fixtures.dart' show routingRule;
 import '../../support/pump_screen.dart';
 import '../../support/split_tunneling_host.dart';
@@ -67,6 +71,54 @@ void main() {
       expect(rows, isEmpty);
     });
   });
+
+  testWidgets('opens on Through VPN where only the chosen goes through', (
+    tester,
+  ) async {
+    final repository = await openSplitTunneling(
+      tester,
+      routingMode: CatchAll.directAll,
+    );
+    expect(find.text('Moves from Bypass VPN'), findsWidgets);
+
+    await tester.tap(find.text('YouTube'));
+    await tester.pumpAndSettle();
+
+    expect(repository.added, [
+      (1, RuleKind.app, 'com.google.android.youtube', RuleOutcome.proxy),
+    ]);
+  });
+
+  for (final (mode, held) in [
+    (CatchAll.proxyAll, 'Moves from Through VPN'),
+    (CatchAll.directAll, 'Moves from Bypass VPN'),
+  ]) {
+    testWidgets('a group opens it on the list that acts in ${mode.name}', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        framed(advancedRoutingPage()),
+        mode: ShellMode.desktopAdvanced,
+        overrides: [
+          ...advancedRoutingOverrides(
+            repository: recordingRuleRepository(),
+            state: splitTunnelingState(),
+            catchAll: mode,
+          ),
+          appPickerControllerProvider.overrideWith(
+            () => FixedAppPicker(splitTunnelingApps),
+          ),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester, frames: 12);
+      await tapText(tester, 'Split tunneling');
+
+      expect(find.text(held), findsWidgets);
+    });
+  }
 
   group('taps', () {
     Future<SplitTunnelingRepository> open(WidgetTester tester) =>
