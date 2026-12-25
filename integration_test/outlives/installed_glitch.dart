@@ -13,9 +13,9 @@ import '../support/another_program.dart';
 
 /// The app under test, `flutter build apk --release -P outlives=true`: a release
 /// build of this tree with an id of its own. The job puts it at [_apk].
-const _app = 'io.github.glitchvpn.glitch.outlives';
+const installedApp = 'io.github.glitchvpn.glitch.outlives';
 const _apk = '/data/local/tmp/outlives.apk';
-const _tile = '$_app/io.github.glitchvpn.glitch.QuickTileService';
+const _tile = '$installedApp/io.github.glitchvpn.glitch.QuickTileService';
 const _shade = 'com.android.systemui';
 
 /// Android restarts a service a second after its process ended, or ten where
@@ -67,7 +67,7 @@ class InstalledGlitch {
       liveLinks: [server.link],
     );
     addTearDown(_provider.close);
-    final consent = await runInAndroid('appops get $_app ACTIVATE_VPN');
+    final consent = await runInAndroid('appops get $installedApp ACTIVATE_VPN');
     if (!consent.contains('allow')) await _install();
     await stop();
     addTearDown(stop);
@@ -75,28 +75,24 @@ class InstalledGlitch {
   }
 
   /// Android then also forgets the app's last crash and the link that opened it.
-  Future<void> stop() => runInAndroid('am force-stop $_app');
+  Future<void> stop() => runInAndroid('am force-stop $installedApp');
 
   /// A new install with a subscription, its first run done and Android's
   /// consents given. The VPN's is the last, and says that all of it is there.
   Future<void> _install() async {
-    await runInAndroid('pm uninstall $_app');
+    await runInAndroid('pm uninstall $installedApp');
     expect(await runInAndroid('pm install $_apk'), contains('Success'));
     await addSubscriptionFromLink();
     await press(t.common.next);
     await press(t.onboarding.mode.advanced);
     await press(t.common.done);
-    await _openConnectionSettings();
-    final pingAddress = _row(t.settings.pingAddress.title);
-    while ((await _views(pingAddress)).isEmpty) {
-      await runInAndroid('input swipe 500 1600 500 900');
-    }
-    await _tap(pingAddress);
+    await openSettings(t.settings.tab.connection);
+    await pressRowBelow(t.settings.pingAddress.title);
     await press(t.settings.pingAddress.custom);
     // Flutter can lose what is typed as the keyboard comes, and Save stays off.
     // The Back with which Patrol would hide the keyboard closes the panel.
-    await _tap(AndroidSelector(className: 'android.widget.EditText'));
-    await _waitFor('dumpsys input_method', 'mInputShown=true');
+    await tap(AndroidSelector(className: 'android.widget.EditText'));
+    await waitFor('dumpsys input_method', 'mInputShown=true');
     do {
       await _android.enterTextByIndex(
         'http://$pingBehindServer',
@@ -109,8 +105,8 @@ class InstalledGlitch {
       AndroidSelector(contentDescriptionContains: pingBehindServer),
     );
     await runInAndroid(
-      'pm grant $_app android.permission.POST_NOTIFICATIONS; '
-      'appops set $_app ACTIVATE_VPN allow',
+      'pm grant $installedApp android.permission.POST_NOTIFICATIONS; '
+      'appops set $installedApp ACTIVATE_VPN allow',
     );
   }
 
@@ -118,19 +114,26 @@ class InstalledGlitch {
   Future<void> addSubscriptionFromLink() async {
     await runInAndroid(
       'am start -W -a android.intent.action.VIEW '
-      "-d 'glitch://add/${_provider.baseUri}/sub/live' $_app",
+      "-d 'glitch://add/${_provider.baseUri}/sub/live' $installedApp",
     );
     await press(t.addConfig.submit);
     await press(t.addConfig.done);
   }
 
-  Future<void> _openConnectionSettings() async {
+  Future<void> openSettings(String section) async {
     await press(t.navigation.settings);
-    await _tap(_row(t.settings.tab.connection));
+    await tap(_row(section));
+  }
+
+  Future<void> pressRowBelow(String label) async {
+    while ((await _views(_row(label))).isEmpty) {
+      await runInAndroid('input swipe 500 1600 500 900');
+    }
+    await tap(_row(label));
   }
 
   Future<void> open() => runInAndroid(
-    'cmd statusbar collapse; am start -W -n $_app/$_app.launcher.Glitch',
+    'cmd statusbar collapse; am start -W -n $installedApp/$installedApp.launcher.Glitch',
   );
 
   /// Connects in the app and leaves it for the launcher.
@@ -141,12 +144,11 @@ class InstalledGlitch {
     await runInAndroid('input keyevent KEYCODE_HOME');
   }
 
-  /// The row is a switch, so the next check has a new install.
+  /// The row is a switch, and stays on: the app then connects as it opens.
   Future<void> turnOnStartAutomatically() async {
-    addTearDown(() => runInAndroid('pm uninstall $_app'));
     await open();
-    await _openConnectionSettings();
-    await _tap(_row(t.settings.autostart.title));
+    await openSettings(t.settings.tab.connection);
+    await tap(_row(t.settings.autostart.title));
     await press(t.accessibility.back);
     await press(t.navigation.home);
   }
@@ -156,19 +158,21 @@ class InstalledGlitch {
   Future<void> putTileInShade() async {
     addTearDown(() => runInAndroid('cmd statusbar remove-tile $_tile'));
     await runInAndroid('cmd statusbar add-tile $_tile');
-    await _waitFor(
-      'dumpsys activity service $_shade/.SystemUIService '
-      "| grep 'spec=custom($_app/'",
-      t.home.status.notConnected,
-    );
+    await tileSays(t.home.status.notConnected);
   }
+
+  Future<void> tileSays(String words) => waitFor(
+    'dumpsys activity service $_shade/.SystemUIService '
+    "| grep 'spec=custom($installedApp/'",
+    words,
+  );
 
   Future<void> pressTile() => runInAndroid('cmd statusbar click-tile $_tile');
 
   /// Leaves the app, and ends it as Android does for the memory.
   Future<void> endInBackground() => runInAndroid(
     'input keyevent KEYCODE_HOME; '
-    'while pidof $_app; do am kill $_app; sleep 0.1; done',
+    'while pidof $installedApp; do am kill $installedApp; sleep 0.1; done',
   );
 
   /// Android may show the notification folded, and drops a press that meets a
@@ -183,7 +187,7 @@ class InstalledGlitch {
     do {
       await runInAndroid('cmd statusbar expand-notifications');
       final folded = (await _views(button)).isEmpty;
-      await (folded ? _unfoldNotification() : _tap(button));
+      await (folded ? _unfoldNotification() : tap(button));
       await Future<void>.delayed(const Duration(seconds: 1));
     } while ((await logged('action=.*ACTION_DISCONNECT ')).isEmpty);
   }
@@ -206,24 +210,25 @@ class InstalledGlitch {
   /// The app's notifications in the shade, once there are [settleAt].
   Future<int> notifications({required int settleAt}) => _until(
     () async => int.parse(
-      await runInAndroid("cmd notification list | grep -cF '|$_app|'"),
+      await runInAndroid("cmd notification list | grep -cF '|$installedApp|'"),
     ),
     (shown) => shown == settleAt,
   );
 
   /// Android can ask about a crash, and keeps the process until it is answered.
-  Future<void> crash() =>
-      _endsProcess('settings put global hide_error_dialogs 1; am crash $_app');
+  Future<void> crash() => _endsProcess(
+    'settings put global hide_error_dialogs 1; am crash $installedApp',
+  );
 
   /// Installs the same build again, as Android installs an update.
   Future<void> update() => _endsProcess('pm install -r $_apk');
 
   Future<void> _endsProcess(String command) async {
     final said = await runInAndroid('''
-old=\$(pidof $_app)
+old=\$(pidof $installedApp)
 $command
 for i in \$(seq 100); do
-  [ -n "\$old" ] && [ "\$(pidof $_app)" = "\$old" ] || { echo ended; exit; }
+  [ -n "\$old" ] && [ "\$(pidof $installedApp)" = "\$old" ] || { echo ended; exit; }
   sleep 0.1
 done''');
     expect(said, contains('ended'), reason: 'the process ends');
@@ -236,14 +241,9 @@ done''');
   );
 
   /// The restarts of the VPN's service that Android has put down.
-  Future<String> vpnRestarts() =>
-      logged('Scheduling restart of crashed service $_app/.*GlitchVpnService');
-
-  /// Android holds on to a tile the shade has shown.
-  Future<void> showTile() async {
-    await runInAndroid('cmd statusbar expand-settings');
-    await _waitFor('dumpsys activity services $_app', 'QuickTileService');
-  }
+  Future<String> vpnRestarts() => logged(
+    'Scheduling restart of crashed service $installedApp/.*GlitchVpnService',
+  );
 
   /// What Android's log holds of [words] since the check began.
   Future<String> logged(String words) =>
@@ -265,7 +265,7 @@ done''');
       openInAnotherProgram(Uri.http(siteBehindServer));
 
   /// Asks Android until its answer holds [words].
-  Future<void> _waitFor(String question, String words) async {
+  Future<void> waitFor(String question, String words) async {
     final said = await _until(
       () => runInAndroid(question),
       (said) => said.contains(words),
@@ -283,11 +283,11 @@ done''');
   }
 
   /// Presses what a screen reader calls [label].
-  Future<void> press(String label) => _tap(_called(label));
+  Future<void> press(String label) => tap(_called(label));
 
   /// Presses where [button] has come to rest: a panel that opens, or that the
   /// keyboard pushes up, moves its own. Patrol's press does not wait for that.
-  Future<void> _tap(AndroidSelector button) async {
+  Future<void> tap(AndroidSelector button) async {
     await _android.waitUntilVisible(button);
     Point2D? before;
     Point2D? now;
@@ -306,14 +306,14 @@ done''');
 
   AndroidSelector _called(String label) => AndroidSelector(
     contentDescription: label,
-    applicationPackage: _app,
+    applicationPackage: installedApp,
     isEnabled: true,
   );
 
   /// The row named [label], whose description or value follows.
   AndroidSelector _row(String label) => AndroidSelector(
     contentDescriptionStartsWith: label,
-    applicationPackage: _app,
+    applicationPackage: installedApp,
   );
 
   /// Read again where Android replaced one of them meanwhile.

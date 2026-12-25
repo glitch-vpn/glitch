@@ -16,9 +16,7 @@ wrong is corrected here in the same change as the report.
 
 | Id | Flow | Sections | Domains | Time |
 |---|---|---|---|---|
-| AF-02 | The Android app on the phone or the emulator | install, connect, reattach, restart, quick-tile, self-update-reconnect | app-ui, platform, vpn | 20 min |
-| AF-05 | The Windows kill switch holds, on a VM | on, network, off, tunnel-lost | platform, vpn | 45 min |
-| AF-09 | Logs through the system's share window | logs-share | app-ui, vpn | 15 min |
+| AF-05 | The Windows kill switch holds, on a VM | on, service-start, network, off, tunnel-lost | platform, vpn | 45 min |
 | AF-11 | Windows' proxy setting comes back, on a VM | point, power-off | platform, vpn, release | 90 min |
 
 Times are the most a whole flow takes; its own text says what the builds add or save.
@@ -70,128 +68,6 @@ named ones before walking Setup: one that needs another's work says so.
   into its report. For subscription walks, use the local fake provider (`docs/qa/fake-provider.md`).
 - Leave the machine as found: disconnect what the flow connected, stop what it started, by its id, and
   touch nothing it did not start — the installed Glitch and its service included.
-
-## AF-02 The Android app on the phone or the emulator
-
-- **Domains:** app-ui, platform, vpn
-- **Needs:** a phone on `adb` or an emulator, and a television for `AF-02/connect`; `android-device`; a server added
-  for testing.
-- **Time:** 20 min cold, 8 warm.
-
-**Setup**
-
-1. `adb devices -l`; with more than one device, every command names `-s <serial>`.
-2. `flutter build apk --debug -t tool/qa/main_marionette.dart`, then `adb install -r build\app\outputs\flutter-apk\app-github-debug.apk`
-   (the `github` flavour is the default: `docs/map/release.md`).
-3. Start the app; keep `adb logcat` for its process running into a file.
-
-**Ready when** the app's main screen is drawn.
-
-**Afterwards:** disconnect; stop the logcat; leave the app installed.
-
-### AF-02/install — It installs over the last build
-
-1. The install in Setup.
-
-**Passed when** `adb install -r` answered `Success` and the app opened with the configs it had.
-
-### AF-02/connect — Connect on a television
-
-The scenarios connect on a phone and on Windows; none runs on a television.
-
-1. By the remote's keys alone (`adb shell input keyevent`) pick the test server and press Connect.
-
-**Passed when** the status reaches connected, and `adb shell dumpsys connectivity` reads «VPN CONNECTED»
-(Android 10 and older: `type: VPN[], state: CONNECTED`).
-
-### AF-02/reattach — Back over a live tunnel
-
-1. Connect. While connected, leave the app with Back until its activity finishes
-   (`adb shell input keyevent KEYCODE_BACK`), then open it again from the launcher. A force-stop
-   ends the tunnel too and is not this check.
-2. Press the tile with the app's process ended, and open the app at once; again with the app opened 0.2 s after the
-   press, and 0.6 s (`AF-02/quick-tile`).
-
-**Passed when** at step 1 the app reads connected, with the same server, without a new connect; at step 2 it reads
-Connecting (it may read Connected for a moment first), then Connected, its counters move, and its Disconnect ends the
-session.
-
-### AF-02/restart — The VPN comes back after its process died
-
-Needs a debug build, and a phone where `adb shell am crash <package>` ends the process. On MIUI the app needs
-Autostart allowed.
-
-1. With the tile in the shade, connect; `adb shell am crash <package>`; read `dumpsys connectivity` and the notifications
-   every second for 20 s. Five times, a force stop between them.
-2. Within a minute of a return, crash it again and read the same.
-3. Connect, crash it, and start another app's VPN within the second.
-
-**Passed when** at step 1 the tunnel is back each time within a few seconds with one notification and nothing opened, and Logs hold
-an automatic start by service restart that connected; at step 2 nothing comes back and no notification stays; at step 3
-the other app's VPN stays up and Logs hold the start as failed with `AnotherVpnActive`.
-
-### AF-02/quick-tile — The tile and the launcher's shortcut connect and disconnect
-
-Needs a server chosen on Home and the VPN consent given; `<package>` is the debug build's,
-`io.github.glitchvpn.glitch.debug`. Not on a television, and not with the app disguised.
-
-1. Put the tile in the shade and open it:
-   `adb shell cmd statusbar add-tile <package>/io.github.glitchvpn.glitch.QuickTileService`,
-   `adb shell cmd statusbar expand-settings`. Read it with
-   `adb shell dumpsys activity service com.android.systemui/.SystemUIService`, the `custom(<package>/...)` tile: its
-   state (`STATE_INACTIVE`, `STATE_ACTIVE`, `STATE_UNAVAILABLE`), label «Glitch» and secondary label.
-2. With the tunnel down and the app's process ended (`adb shell am force-stop <package>`), press the tile:
-   `adb shell cmd statusbar click-tile <package>/io.github.glitchvpn.glitch.QuickTileService`. Read the tile every
-   second for 20 s, and `dumpsys connectivity`.
-3. Press it again to disconnect; read it and `dumpsys connectivity`.
-4. `adb shell dumpsys shortcut <package>` lists one dynamic shortcut, «Connect» while down and «Disconnect» while
-   connecting or connected, with the control centre closed. End the session by each other way in turn (the notification's
-   Disconnect, Disconnect in the app, another VPN app's tunnel taking over, `am force-stop`) and read the shortcut and the
-   tile again each time: all but the force stop bring both to «Connect» and «Not connected» with no app opened. After the
-   force stop they keep the old word; press the stale shortcut from a launcher's long press, and after another force stop
-   while connected the lit tile: nothing connects, no other VPN app is touched, and both read «Connect» and «Not
-   connected» afterwards. Press the tile while it says «Connecting…», and the
-   shortcut as well: each cancels the connect.
-   With no app running, press the tile while connected and press it again while it says «Disconnecting…»: the session
-   ends and a new one connects, with no third press. The same with two more presses on «Disconnecting…» connects once. The
-   notification shows no Disconnect while it says «Disconnecting…»; press it once it says «Connecting…» and nothing
-   stays connected.
-5. With no server (a fresh install) the tile reads `STATE_UNAVAILABLE` with «No server» and the dump holds no shortcut.
-   With another app's VPN up and Glitch's consent on record, a press that is not a connect (a stale «Disconnect», or a
-   press while connecting) leaves that VPN up. Another app's tunnel does not take the consent away; Settings › VPN › Glitch › «Forget VPN» does: then a press opens the app
-   and it goes on by itself to the VPN disclosure and Android's question, with no second press on Home. Lock the phone and
-   press: Android asks for the unlock, then acts what the tile said when pressed (press a lit tile, and end the session
-   from the notification before unlocking: nothing connects). An outside `adb shell am start -n
-   <package>/io.github.glitchvpn.glitch.MainActivity --ez io.github.glitchvpn.glitch.CONNECT true` connects nothing. After
-   a declined consent opened by a press, reopen the app from Recents: it does not go on to Connect.
-6. Switch the launcher identity to Weather in Settings › Interface, and look at the shade at once, then every second for 5 s: the
-   tile reads `STATE_UNAVAILABLE`, named as the launcher is (Fast Weather) with a plain ring, never Glitch's name or
-   mask; later its component is disabled and the dump holds no shortcut. Back to Glitch, the
-   shortcut returns by itself; so does the tile on MIUI, and where it does not, add it again from the shade's editor
-   (`adb shell cmd statusbar add-tile ...`). Pin the shortcut from the launcher before the switch: under Weather the pin
-   is disabled (the launcher greys it or says it is unavailable) and pressing it does nothing; back to Glitch it works.
-   Restart the device while connected: the tile reads «Not connected» and the shortcut «Connect» after the boot.
-
-**Passed when** step 2 reads «Connecting…» within a second, then the server's name with `STATE_ACTIVE`, and
-`dumpsys connectivity` reads «VPN CONNECTED», with no UI opened; step 3 ends in «Not connected» and no VPN network; the
-shortcut's word follows the state; and logcat holds no exception from the app.
-
-### AF-02/self-update-reconnect — Reconnect after an in-app update
-
-Needs the `github` flavour and two debug APKs built from this commit with the same debug signing key:
-an older version and a newer version (bumped `versionCode` and `versionName`).
-
-1. Install the older `github` debug APK (`adb install -r`), connect to the test server,
-   and start the update to the newer APK through the app's update window (granting «Install unknown apps»
-   if prompted and confirming Android's installer). Do not reopen the app after the install finishes.
-2. Wait 15 s (about 40 s on a TV, where the first start alone takes about 15 s) and check `adb shell dumpsys connectivity` and logcat.
-3. Enable «Always-on VPN» for Glitch in Android's VPN settings, confirm it is connected, and repeat
-   the in-app update to a newer `versionCode` without reopening the app; check `dumpsys connectivity` and
-   logcat after 15 s. Disable always-on VPN afterwards.
-
-**Passed when** in both runs Android replaces the package, the tunnel reconnects to the same server on its
-own (`dumpsys connectivity` reads «VPN CONNECTED» or `type: VPN[], state: CONNECTED` without launching the
-UI), and under always-on VPN the system start does not tear the tunnel down or leave an exception in logcat.
 
 ## AF-05 The Windows kill switch holds, on a VM
 
@@ -311,34 +187,6 @@ down, and Home and the tray's menu and tooltip say «VPN stopped by the system»
 off, and with it on does not, Home reading «Internet blocked by kill switch»; Retry connects though the adapter is still
 disabled; at step 4 the first loss is mended in silence and for the second Windows shows the tray's notice with the same
 words; at step 5 nothing ends the session.
-
-## AF-09 Logs through the system's share window
-
-- **Domains:** app-ui, vpn
-- **Needs:** the phone on `adb`, or an emulator; `android-device`, `marionette`; a subscription with servers that
-  answer, added for testing.
-- **Time:** 15 min, the build not counted.
-
-**Setup**
-
-1. Install and start the app as AF-02's Setup does; on a fresh install press Skip, then Next, choose Advanced and press
-   Done. In Settings › General › Language choose English. Add the subscription for testing.
-2. Choose the subscription's own Auto and connect, accepting Android's VPN dialog. The app then asks about
-   notifications: press Not now.
-
-Traffic is made from the shell user, which is inside the tunnel: `adb shell curl -s -o /dev/null <url>`.
-
-**Ready when** Home reads Connected.
-
-**Afterwards:** Logs back to Off; disconnect; delete the subscription.
-
-### AF-09/logs-share — Sharing the logs
-
-1. Info › Logs: Clear, Debug; fetch `https://example.com`; Pause; search `example`; press Share in the top bar.
-2. Read the preview; press Share in the sheet; cancel the system's sheet. Then Resume, Off and Clear.
-
-**Passed when** the preview holds the lines the search left and no IP address, and the system's sheet opens with a
-`.txt` file.
 
 ## AF-11 Windows' proxy setting comes back, on a VM
 

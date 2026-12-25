@@ -21,14 +21,14 @@ const _closed = {6, 7, 28, 52, 56};
 Future<String> runInAndroid(String script) async =>
     (await _androidShell.invokeMethod<String>('run', script))!;
 
-/// The page at [address] as another program on this device reads it, or null
-/// when that program says it does not open. Throws when nobody could look.
-Future<String?> openInAnotherProgram(Uri address) async {
+/// The page at [address] as another program on this device reads it, on Android
+/// through [proxy] if given, or null when that program says it does not open.
+Future<String?> openInAnotherProgram(Uri address, {String proxy = ''}) async {
   if (Platform.isAndroid) {
     // The shell user: the app's own traffic never enters its VPN.
     final said = await runInAndroid(
       'CLASSPATH=\$TEST_APK app_process / '
-      "io.github.glitchvpn.glitch.OpenPage '$address'",
+      "io.github.glitchvpn.glitch.OpenPage '$address' $proxy",
     ).timeout(const Duration(seconds: 20));
     if (said.startsWith(_opened)) return said.substring(_opened.length);
     if (said.startsWith(_notOpened)) return null;

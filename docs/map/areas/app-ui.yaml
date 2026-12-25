@@ -40,7 +40,7 @@ areas:
       - test/app/system_bars_test.dart
     tests:
       - flutter test test/app/glitch_app_test.dart test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/link_from_outside_hold_test.dart test/app/link_from_outside_focus_test.dart test/app/qr_scanner_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
-    checks: [AF-02/install]
+    checks: []
     checklists: []
 
   - id: app-ui/shell
@@ -657,7 +657,7 @@ areas:
       - test/golden/goldens/share_inspector_*
     tests:
       - flutter test test/golden/connection_info_golden_test.dart test/golden/logs_golden_test.dart test/golden/inspector_golden_test.dart test/golden/record_details_golden_test.dart test/golden/connection_info_page_golden_test.dart test/golden/record_share_golden_test.dart test/golden/receive_from_tv_golden_test.dart test/features/connection_info test/app/receive_from_tv_test.dart
-    checks: [AF-09/logs-share]
+    checks: []
     checklists: [UC-02]
 
   - id: app-ui/kit
@@ -820,7 +820,7 @@ areas:
     tests:
       - flutter test test/app/shell/tv_shell_test.dart test/app/shell/tv_shell_enter_page_test.dart test/app/tv_incoming_link_test.dart test/core/ui/tv_focus_test.dart test/core/ui/tv_lazy_list_test.dart test/core/ui/tv_running_text_test.dart test/core/ui/tv_screen_test.dart test/core/ui/tv_link_send_test.dart test/features/home/tv test/features/settings/tv test/features/diagnostics/tv/tv_send_report_test.dart test/features/connection_info/tv/tv_send_logs_test.dart test/features/connection_info/tv/tv_send_connections_test.dart
       - flutter test test/golden/tv_home_golden_test.dart test/golden/tv_settings_golden_test.dart test/golden/tv_info_golden_test.dart test/golden/tv_add_golden_test.dart test/golden/tv_send_golden_test.dart test/golden/tv_options_golden_test.dart test/golden/tv_edit_config_golden_test.dart
-    checks: [AF-02/connect]
+    checks: []
     checklists: []
     risk: high
 
