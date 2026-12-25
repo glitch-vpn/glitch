@@ -65,6 +65,43 @@ void main() {
       }
     });
 
+    test('is read out of a page that opens an app, from outside, a scan and '
+        'another device', () {
+      const page =
+          'https://page.example.invalid/r'
+          '?url=happ%3A//add/https%3A//sub.example.invalid/t';
+
+      for (final link in [
+        _read('glitch://add/$page'),
+        scannedImportFrom(page),
+        receivedConfigFrom(page),
+      ]) {
+        final subscription = link as IncomingSubscription;
+        expect(subscription.url, 'https://sub.example.invalid/t');
+        expect(
+          subscription.maskedAddress,
+          'https://sub.example.invalid/********',
+        );
+      }
+      expect(_read(page), isA<IncomingRefused>());
+    });
+
+    test('never opens a device link out of a page', () {
+      final invitation = Uri.encodeComponent(
+        writeLinkInvitation((
+          address: InternetAddress('192.168.1.24'),
+          port: 41873,
+          code: 'K7QM2X',
+          direction: LinkDirection.toListener,
+        )),
+      );
+
+      expect(
+        scannedImportFrom('https://page.example.invalid/r?url=$invitation'),
+        isNot(isA<IncomingDeviceLink>()),
+      );
+    });
+
     test('never shows userinfo in its masked address', () {
       final link = _read(
         'glitch://import/https://user:secret@sub.example.invalid/t',

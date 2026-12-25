@@ -430,6 +430,211 @@ void main() {
     });
   });
 
+  group('a page that opens an app, with the link in its query', () {
+    const url = 'https://sub.example.com/abc';
+    const server = 'vless://uuid@a.example.com:443#A';
+
+    Matcher subscription(String url) =>
+        isA<ImportedSubscription>().having((link) => link.url, 'url', url);
+    Matcher configs(String blob) =>
+        isA<ImportedConfigs>().having((link) => link.blob, 'blob', blob);
+    String page(String link) =>
+        'https://page.example/r?url=${Uri.encodeComponent(link)}';
+
+    test('is read as the link of any app, its slashes escaped or not', () {
+      for (final address in [
+        'https://page.example/r?url=happ%3A//add/https%3A//sub.example.com/abc',
+        'https://page.example/r?url=happ://add/https://sub.example.com/abc',
+        'https://page.example/?happ%3A//add/https%3A//sub.example.com/abc',
+        'http://page.example?id=1&to=HAPP%3a%2f%2fadd%2f${Uri.encodeComponent(url)}#go',
+        page('glitch://import/$url'),
+        page('incy://add/${_base64(url)}'),
+        page('happ://add/${Uri.encodeComponent(url)}'),
+        'glitch://add/${page('happ://add/$url')}',
+        'glitch://add/${Uri.encodeComponent(page('happ://add/$url'))}',
+      ]) {
+        expect(importedLinkFrom(address), subscription(url), reason: address);
+        expect(pastedLinkFrom(address), subscription(url), reason: address);
+      }
+    });
+
+    test('keeps the query of the address inside', () {
+      const signed = 'https://sub.example.com/s?token=a+b%2Fc&format=x';
+      expect(
+        importedLinkFrom(page('happ://add/$signed')),
+        subscription(signed),
+      );
+    });
+
+    test('gives what the link inside gives on its own', () {
+      expect(
+        importedLinkFrom(page('incy://crypt1/abc')),
+        isA<ImportedEncrypted>().having((link) => link.app, 'app', 'INCY'),
+      );
+      expect(
+        importedLinkFrom(page('happ://crypt4/abc')),
+        isA<ImportedEncrypted>().having((link) => link.app, 'app', 'Happ'),
+      );
+      expect(
+        importedLinkFrom(page('glitch://routing/add/${_base64('{}')}')),
+        isA<ImportedRoutingProfile>(),
+      );
+    });
+
+    test('gives its server, alone or in a message', () {
+      final address = page('happ://add/$server');
+      expect(importedLinkFrom(address), configs(server));
+      expect(pastedLinkFrom(address), configs(server));
+      expect(pastedLinkFrom('Your key: $address.'), configs(server));
+      expect(
+        pastedLinkFrom('$address\nvless://uuid@b.example.com:443#B'),
+        configs('$server\nvless://uuid@b.example.com:443#B'),
+      );
+    });
+
+    test('keeps the configs of two pages apart, for the user to take one', () {
+      const config =
+          '[Interface]\nPrivateKey = a\nAddress = 10.0.0.2/32\n'
+          '[Peer]\nPublicKey = b\nEndpoint = a.example.com:51820\n';
+      final pages = [
+        page('happ://add/${_base64(config)}'),
+        page('incy://add/${_base64(config.replaceAll('a.e', 'b.e'))}'),
+      ];
+      expect(
+        pastedLinkFrom(pages.join('\n')),
+        isA<ImportedSeveral>().having((link) => link.links, 'links', pages),
+      );
+    });
+
+    test('is taken out of a message like any address', () {
+      final address = page('happ://add/$url');
+      for (final message in [
+        'Add to Happ: $address',
+        '[Add to Happ]($address)',
+        '$address。',
+        'https://page.example/r?url=happ%3A//add/$url，请导入',
+        'https://t.me/share/url?url=${Uri.encodeComponent('happ://add/$url')}\n'
+            'The bot: https://t.me/example_bot',
+        'Happ: $address\nINCY: ${page('incy://add/$url')}',
+      ]) {
+        expect(pastedLinkFrom(message), subscription(url), reason: message);
+      }
+      final other = page('incy://add/https://other.example.com/s');
+      expect(
+        pastedLinkFrom('$address\n$other'),
+        isA<ImportedSeveral>().having((link) => link.links, 'links', [
+          address,
+          other,
+        ]),
+      );
+    });
+
+    test('is a subscription where its query holds no such link', () {
+      for (final address in [
+        'https://sub.example.com/s?from=https%3A%2F%2Fpage.example%2Fa',
+        'https://sub.example.com/s?from=https://page.example/a',
+        'https://sub.example.com/s?url=vless%3A%2F%2Fuuid%40a.example.com%3A443',
+        'https://sub.example.com/s?url=%3A%2F%2Fadd%2Fhttps%3A%2F%2Fa.example',
+        'https://sub.example.com/s?app=happ',
+        'https://sub.example.com/s?back=happ%3A%2F%2Fopen',
+        page('incy://autorouting/add/https://host.example/p'),
+        page('happ://routing/off'),
+        page('happ://add/file:///etc/passwd'),
+        'https://sub.example.com/s?note=see%20happ%3A%2F%2Fadd%2Fx',
+        'https://sub.example.com/happ%3A//add/https%3A//a.example',
+        'https://sub.example.com/s?bad=%zz%FF',
+        'https://sub.example.com/s#happ://add/https://a.example',
+      ]) {
+        expect(
+          importedLinkFrom(address),
+          subscription(address),
+          reason: address,
+        );
+      }
+    });
+
+    test('stays an address where its link leads to another page', () {
+      final nested = page('happ://add/${page('incy://add/$url')}');
+      for (final text in [
+        nested,
+        'glitch://add/$nested',
+        'Your key: $nested',
+      ]) {
+        expect(pastedLinkFrom(text), subscription(nested), reason: text);
+      }
+    });
+
+    test(
+      'gives an address whose query holds a link the app does not act on',
+      () {
+        for (final back in ['happ://open', 'happ://routing/off']) {
+          final kept = '$url?back=$back';
+          expect(
+            importedLinkFrom(page('happ://add/$kept')),
+            subscription(kept),
+            reason: back,
+          );
+          expect(importedLinkFrom(kept), subscription(kept), reason: back);
+        }
+      },
+    );
+
+    test(
+      'is read past the space before it, and a broken one is an address',
+      () {
+        expect(importedLinkFrom('glitch://add/%20$url'), subscription(url));
+        expect(
+          importedLinkFrom('glitch://add/%20${page('happ://add/%20$url')}'),
+          subscription(url),
+        );
+        const broken = 'https://page.example/r?url=happ%3A%2F%2Fadd%2F%E0%A4%A';
+        expect(importedLinkFrom(broken), subscription(broken));
+      },
+    );
+
+    test('gives the first link that can be used', () {
+      String both(String first, String second) =>
+          'https://page.example/r?a=${Uri.encodeComponent(first)}'
+          '&b=${Uri.encodeComponent(second)}';
+
+      for (final unusable in [
+        'happ://routing/off',
+        'happ://open',
+        'happ://add/file:///x',
+        'happ://crypt4/abc',
+      ]) {
+        expect(
+          importedLinkFrom(both(unusable, 'incy://add/$url')),
+          subscription(url),
+          reason: unusable,
+        );
+      }
+      expect(
+        importedLinkFrom(both('happ://routing/off', 'happ://crypt4/abc')),
+        isA<ImportedEncrypted>(),
+      );
+    });
+
+    test('keeps the whole query where the link is all of it', () {
+      const signed = 'https://sub.example.com/s?token=a%2Fb&sig=c';
+      expect(
+        importedLinkFrom('https://page.example/?happ://add/$signed'),
+        subscription(signed),
+      );
+      expect(
+        importedLinkFrom(
+          'https://page.example/?happ://add/$url&utm_source=bot',
+        ),
+        subscription(url),
+      );
+    });
+
+    test('is not searched for a link longer than one can be', () async {
+      final address = page('happ://add/$url?pad=${'a' * (3 * 1024 * 1024)}');
+      expect(await readImportedLink(address), subscription(address));
+    });
+  });
+
   test('an address inside a pasted Xray configuration is not the paste', () {
     const text = '''
 {

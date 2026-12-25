@@ -118,7 +118,10 @@ A provider is a source of servers, and every server came from one:
    (a subscription header or a metadata line): `parseSubscriptionBody` keeps those in `signedOnly` and the
    refresher drops them (`withoutSignedOnlyServers`) from an unsigned body, where they are an unreadable
    line like a captive portal's page. A pasted `http(s)://` line is a server only with a login or a
-   `#name`; otherwise it is a subscription address (`importedLinkFrom`). Out of a pasted message `pastedLinkFrom` takes
+   `#name`; otherwise it is a subscription address (`importedLinkFrom`). An address whose
+   query carries a `glitch://`, `happ://` or `incy://` link, as the page behind a bot's button does, is read as the
+   first such link that can be used, and the page is never fetched. A link that leads to one more page is not used, so
+   the address shown is the one fetched. Out of a pasted message `pastedLinkFrom` takes
    the one link or config letter by letter, less the sentence's own punctuation and the brackets or marks that open
    before it, Telegram's own pages aside; an address ends at a full-width mark (`。`, `，`, `）`) too, which stands
    unescaped only in the name after `#`. Several links of which one is a subscription are
