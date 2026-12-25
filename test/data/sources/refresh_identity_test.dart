@@ -61,8 +61,8 @@ void main() {
       jsonDecode(line) as Map<String, Object?>,
   ];
 
-  // `first` and `later` are the answers of the rule at 066fba885, whose links
-  // kept fewer options, run over its own links and over the ones stored now.
+  // `first` holds the answers for a server saved under its shorter link, `later`
+  // for one saved under the link that says every option (rule of 066fba885).
   final table = lines('refresh_pairs.jsonl');
   for (final (index, panel) in lines('clash_panels.jsonl').indexed) {
     test('${panel['id']} is told from one that differs in a field', () {
@@ -72,7 +72,6 @@ void main() {
       final before = _answer([proxy]).single;
       for (final (stage, saved) in [
         ('first', before.formerLink ?? before.rawLink),
-        // A link that those versions stored too may still be theirs.
         if (before.formerLink != null) ('later', before.rawLink),
       ]) {
         final kept = {
@@ -87,9 +86,8 @@ void main() {
     });
   }
 
-  // What the reader at 7128d812c, the last to know no document, stored of every
-  // entry of the two files and of their kinds with options they leave inactive.
-  // Regenerate it with that reader alone: another one proves nothing.
+  // clash_upgrade.jsonl holds the link that the reader of 7128d812c stores for
+  // every entry of the two files and for their kinds with inactive options.
   test('no server stored before documents is lost on the update', () {
     final entries = [
       for (final panel in lines('clash_panels.jsonl')) panel['proxy']! as Map,
@@ -203,8 +201,6 @@ void main() {
         },
     ]);
     final answer = servers('b');
-    // These are the links older versions stored: the test of the update holds
-    // them to it.
     final saved = [
       for (final server in servers('a')) server.formerLink ?? server.rawLink,
     ];
