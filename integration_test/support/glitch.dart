@@ -31,6 +31,9 @@ import 'another_program.dart';
 /// Opens through one of the scenario's servers and nowhere else.
 final site = Uri.http(siteBehindServer);
 
+/// Anybody's page, by address. While the VPN is on, it opens only past the VPN.
+final outside = Uri.parse('http://1.0.0.1/cdn-cgi/trace');
+
 /// What the core measures a session by, in place of an address on the internet.
 final _ping = Uri.http(pingBehindServer);
 
