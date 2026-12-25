@@ -53,10 +53,10 @@ final builtInGeoip = BuiltInGeoFile(
   renewEvery: const Duration(days: 30),
   url: 'https://github.com/v2fly/geoip/releases/latest/download/geoip.dat',
   asset: 'assets/geo/geoip.dat.packed',
-  // Release 202607050337.
-  sha256: 'b71d1999439dde2de2d2b6844a2befa50c50211ff739785c005ca7c230a17d6a',
-  bytes: 22765206,
-  released: DateTime.utc(2026, 7, 5, 3, 37),
+  // Release 202612050636.
+  sha256: 'abfb82e23d03573848fd58c2504813a95ad409abec6e2b234f287a69bae54579',
+  bytes: 23429025,
+  released: DateTime.utc(2026, 12, 5, 6, 36),
 );
 
 final builtInGeosite = BuiltInGeoFile(
@@ -66,10 +66,10 @@ final builtInGeosite = BuiltInGeoFile(
   url:
       'https://github.com/v2fly/domain-list-community/releases/latest/download/dlc.dat',
   asset: 'assets/geo/geosite.dat.packed',
-  // Release 20260711103457.
-  sha256: '1d09df82a533dd9bcdeaa8ddabb81be4cfa031dea211102ab09d115f984fbe36',
-  bytes: 2250217,
-  released: DateTime.utc(2026, 7, 11, 10, 34, 57),
+  // Release 20261225063247.
+  sha256: '9a60e8efd815e15e9a66680877410e1e051658424f2d47992c5e81e3ef409cff',
+  bytes: 2455572,
+  released: DateTime.utc(2026, 12, 25, 6, 32, 47),
 );
 
 final builtInGeoFiles = [builtInGeoip, builtInGeosite];
