@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -13,12 +12,12 @@ import 'package:glitch/core/ui/glyph_slot.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/home/presentation/server_actions.dart';
 import 'package:glitch/features/settings/presentation/app_update_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/advanced_home_harness.dart';
 import '../../support/fake_vpn_service.dart';
-import '../../support/fixtures.dart';
+import '../../support/favourites_harness.dart';
 import '../../support/home_harness.dart';
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
@@ -137,50 +136,56 @@ void main() {
     }
   });
 
-  for (final update in [false, true]) {
-    testWidgets(
-      '${update ? 'Update check' : 'Server ping'} warns with no action',
-      (tester) async {
-        final vpn = FakeVpnService();
-        late WidgetRef actionRef;
-        await pumpHome(
-          tester,
-          mode: ShellMode.desktopSimple,
-          root: Consumer(
-            builder: (context, ref, _) {
-              actionRef = ref;
-              return const Material(child: AppUpdateGroup());
-            },
-          ),
-          overrides: [
-            ...homeOverrides(vpn: vpn),
-            windowsKillSwitchProvider.overrideWithValue(
-              const WindowsKillSwitchState(on: true, reported: true),
-            ),
-          ],
-        );
-        if (update) {
-          await tester.tap(find.text(words.settings.about.update.checkNow));
-        } else {
-          final context = tester.element(find.byType(AppUpdateGroup));
-          await measureServerPing(
-            context,
-            actionRef,
-            savedServer(1, 'Amsterdam 1'),
-          );
-        }
-        await pumpFrames(tester);
-
-        final toast = tester.widget<GlitchToast>(find.byType(GlitchToast));
-        expect(toast.type, GlitchToastType.warning);
-        expect(toast.actionLabel, isNull);
-        expect(
-          find.text(words.settings.killSwitch.connectFirst),
-          findsOneWidget,
-        );
-        expect(vpn.pingedLinks, isEmpty);
-      },
-      variant: windows,
+  testWidgets('an update check warns with no action', (tester) async {
+    await pumpHome(
+      tester,
+      mode: ShellMode.desktopSimple,
+      root: const Material(child: AppUpdateGroup()),
+      overrides: [
+        ...homeOverrides(vpn: FakeVpnService()),
+        windowsKillSwitchProvider.overrideWithValue(
+          const WindowsKillSwitchState(on: true, reported: true),
+        ),
+      ],
     );
-  }
+    await tester.tap(find.text(words.settings.about.update.checkNow));
+    await pumpFrames(tester);
+
+    final toast = tester.widget<GlitchToast>(find.byType(GlitchToast));
+    expect(toast.type, GlitchToastType.warning);
+    expect(toast.actionLabel, isNull);
+    expect(find.text(words.settings.killSwitch.connectFirst), findsOneWidget);
+  }, variant: windows);
+
+  testWidgets('Check ping shows the time of the server and says nothing', (
+    tester,
+  ) async {
+    final store = await storeWithGroups(names: ['Alpha']);
+    final server = store.groups.single.servers.single;
+    final vpn = FakeVpnService()..pingDelays = {server.rawLink: 41};
+    final live = LiveGroups(advancedHomeContainer);
+    addTearDown(live.stream.close);
+    await pumpAdvancedHome(
+      tester,
+      db: store.db,
+      groups: store.groups,
+      vpn: vpn,
+      groupsStream: live.stream.stream,
+      extra: [
+        windowsKillSwitchProvider.overrideWithValue(
+          const WindowsKillSwitchState(on: true, reported: true),
+        ),
+      ],
+    );
+    await live.push(tester);
+    expect(find.text('41'), findsNothing);
+
+    await rightClickOn(tester, find.text('Alpha'));
+    await tester.tap(find.text(words.serverSelection.serverMenu.checkPing));
+    await pumpFrames(tester);
+    await live.push(tester);
+
+    expect(find.text('41'), findsOneWidget);
+    expect(find.byType(GlitchToast), findsNothing);
+  }, variant: windows);
 }
