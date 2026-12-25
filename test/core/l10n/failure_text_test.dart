@@ -188,12 +188,16 @@ void main() {
   test('a refused pin names the selected engine in every locale', () async {
     for (final locale in AppLocale.values) {
       final translations = await locale.build();
-      final message = const NoEngineCarriesGroup(
-        pinnedEngine: VpnEngine.xray,
-      ).localized(translations);
-
-      expect(message, contains(VpnEngine.xray.name));
-      expect(message, isNot(contains(VpnEngine.mihomo.name)));
+      for (final (engine, name) in [
+        (VpnEngine.xray, 'Xray'),
+        (VpnEngine.mihomo, 'Mihomo'),
+      ]) {
+        expect(
+          NoEngineCarriesGroup(pinnedEngine: engine).localized(translations),
+          translations.connectFailure.notSupportedInEngine(engine: name),
+          reason: locale.languageCode,
+        );
+      }
     }
   });
 

@@ -28,6 +28,7 @@ import 'package:glitch/data/repositories/config_repository.dart'
 import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/core/l10n/failure_text.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/link_verdicts.dart' show linkCheckTimeout;
@@ -36,6 +37,7 @@ import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
+import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -1469,6 +1471,45 @@ void main() {
       expect(refusals.single.detail.value, isNot(contains('hop.example')));
       expect(refusals.single.detail.value, isNot(contains('Premium')));
     });
+  });
+
+  group('a server the core refuses is said to be not supported', () {
+    const carriedByMihomo = (xray: false, mihomo: true);
+    const carriedByBoth = (xray: true, mihomo: true);
+    const carriedByNeither = (xray: false, mihomo: false);
+    for (final (mode, carried, words) in [
+      (EngineMode.xray, carriedByMihomo, 'Not supported in Xray'),
+      (EngineMode.auto, carriedByMihomo, 'Server not supported'),
+      (EngineMode.xray, carriedByBoth, 'Server not supported'),
+      (EngineMode.xray, carriedByNeither, 'Server not supported'),
+    ]) {
+      test('$words: engine ${mode.name}, carried by $carried', () async {
+        GlitchVpnCore.debugCheckLinksJsonProvider = stubCheckLinksJson(
+          (_, _) =>
+              linkVerdictResult(xray: carried.xray, mihomo: carried.mihomo),
+        );
+        final statuses = StreamController<VpnStatusUpdate>.broadcast();
+        when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
+        final service = _Build(const {
+          VpnEngine.xray,
+          VpnEngine.mihomo,
+        }, core: core);
+        final refusals = <ReportedConnectFailure>[];
+        service.onEngineRefused.listen(refusals.add);
+
+        await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+          preferences: preferences(engineMode: mode),
+        );
+        statuses.add(
+          VpnStatusUpdate.now(VpnStatus.error, reason: 'invalid config'),
+        );
+        await pumpEventQueue();
+
+        expect(refusals.single.localized(AppLocale.en.translations), words);
+      });
+    }
   });
 
   for (final (attachedOver, before, kind) in [

@@ -45,6 +45,7 @@
     "notEnoughStorage": "Недостаточно места",
     "systemProxyRefused": "Windows отклонила системный прокси",
     "serverNotSupported": "Сервер не поддерживается",
+    "notSupportedInEngine": "Не поддерживается в $engine",
     "serviceNotRunning": "Служба VPN не запущена",
     "alwaysOnElsewhere": "Постоянная VPN: другое приложение",
     "alwaysOnBlocksProxy": "Постоянная VPN блокирует прокси",

@@ -159,6 +159,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get notEnoughStorage => 'Недостаточно места';
 	@override String get systemProxyRefused => 'Windows отклонила системный прокси';
 	@override String get serverNotSupported => 'Сервер не поддерживается';
+	@override String notSupportedInEngine({required Object engine}) => 'Не поддерживается в ${engine}';
 	@override String get serviceNotRunning => 'Служба VPN не запущена';
 	@override String get alwaysOnElsewhere => 'Постоянная VPN: другое приложение';
 	@override String get alwaysOnBlocksProxy => 'Постоянная VPN блокирует прокси';
@@ -2751,6 +2752,7 @@ extension on TranslationsRu {
 			'connectFailure.notEnoughStorage' => 'Недостаточно места',
 			'connectFailure.systemProxyRefused' => 'Windows отклонила системный прокси',
 			'connectFailure.serverNotSupported' => 'Сервер не поддерживается',
+			'connectFailure.notSupportedInEngine' => ({required Object engine}) => 'Не поддерживается в ${engine}',
 			'connectFailure.serviceNotRunning' => 'Служба VPN не запущена',
 			'connectFailure.alwaysOnElsewhere' => 'Постоянная VPN: другое приложение',
 			'connectFailure.alwaysOnBlocksProxy' => 'Постоянная VPN блокирует прокси',
@@ -3223,9 +3225,9 @@ extension on TranslationsRu {
 			'settings.dns.serverFormats' => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableIpv6.description' => 'Предотвращает утечки IPv6',
-			'settings.disableUdp.title' => 'Отключить UDP',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
 			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',

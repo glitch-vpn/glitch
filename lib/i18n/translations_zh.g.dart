@@ -159,6 +159,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get notEnoughStorage => '存储空间不足';
 	@override String get systemProxyRefused => 'Windows 拒绝了系统代理';
 	@override String get serverNotSupported => '不支持此服务器';
+	@override String notSupportedInEngine({required Object engine}) => '${engine} 不支持此服务器';
 	@override String get serviceNotRunning => 'VPN 服务未运行';
 	@override String get alwaysOnElsewhere => '始终开启的 VPN：其他应用';
 	@override String get alwaysOnBlocksProxy => '始终开启的 VPN 会阻止代理';
@@ -2668,6 +2669,7 @@ extension on TranslationsZh {
 			'connectFailure.notEnoughStorage' => '存储空间不足',
 			'connectFailure.systemProxyRefused' => 'Windows 拒绝了系统代理',
 			'connectFailure.serverNotSupported' => '不支持此服务器',
+			'connectFailure.notSupportedInEngine' => ({required Object engine}) => '${engine} 不支持此服务器',
 			'connectFailure.serviceNotRunning' => 'VPN 服务未运行',
 			'connectFailure.alwaysOnElsewhere' => '始终开启的 VPN：其他应用',
 			'connectFailure.alwaysOnBlocksProxy' => '始终开启的 VPN 会阻止代理',
@@ -3140,9 +3142,9 @@ extension on TranslationsZh {
 			'settings.dns.serverFormats' => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://',
 			'settings.disableIpv6.title' => '禁用 IPv6',
 			'settings.disableIpv6.description' => '防止 IPv6 泄露',
-			'settings.disableUdp.title' => '禁用 UDP',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 无法使用',
 			'settings.tlsFingerprint.title' => 'TLS 指纹',
 			'settings.tlsFingerprint.description' => '替换服务器的指纹',

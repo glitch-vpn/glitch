@@ -45,6 +45,7 @@
     "notEnoughStorage": "Yetersiz depolama alanı",
     "systemProxyRefused": "Windows sistem proxy'sine izin vermedi",
     "serverNotSupported": "Sunucu desteklenmiyor",
+    "notSupportedInEngine": "$engine tarafından desteklenmiyor",
     "serviceNotRunning": "VPN hizmeti çalışmıyor",
     "alwaysOnElsewhere": "Sürekli VPN: başka uygulama",
     "alwaysOnBlocksProxy": "Sürekli VPN proxy'yi engelliyor",

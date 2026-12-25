@@ -111,9 +111,17 @@ sealed class ReportedConnectFailure extends ConnectFailure {
 }
 
 final class EngineRefused extends ReportedConnectFailure {
-  const EngineRefused({required this.kind, required this.detail});
+  const EngineRefused({
+    required this.kind,
+    required this.detail,
+    this.pinnedEngine,
+  });
 
   final EngineRefusalKind kind;
+
+  /// The engine chosen by hand, when it carries none of the servers of the last
+  /// connect and another linked engine does ([pinRefusing]).
+  final VpnEngine? pinnedEngine;
 
   /// The core's reason, redacted: the text can quote a link or an address.
   final RedactedText detail;
@@ -588,8 +596,12 @@ class VpnService {
     return EngineRefused(
       kind: engineRefusalKindOf(reason, sessionWasUp: sessionWasUp),
       detail: recordRedactor.text(reason),
+      pinnedEngine: _pinRefusingLastConnect,
     );
   }
+
+  /// Unknown to a process that attaches to a start it did not make.
+  VpnEngine? _pinRefusingLastConnect;
 
   // What is stored (told by [rememberStored]) and what the last connect handed
   // the core. A session outlives the process, so a relaunch knows the stored
@@ -1160,9 +1172,17 @@ class VpnService {
       verdicts: verdicts,
       fingerprint: wantedFingerprint,
     );
+    final refusingPin = pinRefusing(
+      servers,
+      available,
+      mode,
+      verdicts: verdicts,
+      fingerprint: wantedFingerprint,
+    );
     if (engine == null) {
-      return const Err(NoEngineCarriesGroup());
+      return Err(NoEngineCarriesGroup(pinnedEngine: refusingPin));
     }
+    _pinRefusingLastConnect = refusingPin;
 
     _knowSession(
       pool: servers,
