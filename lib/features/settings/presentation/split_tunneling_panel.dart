@@ -30,9 +30,14 @@ import 'process_picker_parts.dart';
 
 /// K18: the apps (processes on Windows) a group sends direct or through the VPN.
 /// A row is ticked when the group holds a rule for it with the chosen outcome;
-/// ticking an app the other list holds moves it here rather than doubling.
-Future<void> showSplitTunneling(BuildContext context, int groupId) {
-  final outcome = ValueNotifier<RuleOutcome>(RuleOutcome.direct);
+/// ticking an app the other list holds moves it here rather than doubling. It
+/// opens on the list that acts in the routing [mode].
+Future<void> showSplitTunneling(
+  BuildContext context, {
+  required int groupId,
+  required CatchAll mode,
+}) {
+  final outcome = ValueNotifier<RuleOutcome>(openingOutcome(mode));
   final searchController = GlitchSearchController();
   final kind =
       defaultRoutingPlatform() == RoutingPlatform.android

@@ -1019,9 +1019,10 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   to a spinner. Installed apps are listed by label through `byLabel` (`installed_apps_source.dart`), by code point and
   case aside, so Latin comes before Cyrillic. A drawer on the desktop, a sheet on the phone. `AppChoiceRow` is the row, shared with
   the Add rule wizard's App step. The rule form's `app` picker is `AppPickerBody`, a fixed box of rows.
+  Split tunnelling opens on the list that acts in the routing mode (`openingOutcome`), on the television too: Bypass
+  VPN in All through VPN, Through VPN in Selected only.
   On the television it is a screen of its own under Settings (`tv_split_tunneling_screen.dart`, TV60):
-  Hide system apps and the rule type in the lead, the apps in one block in main, and no search. It opens on
-  Bypass VPN in All through VPN and Through VPN in Selected only. ↑↓ walk the rule type without choosing, OK
+  Hide system apps and the rule type in the lead, the apps in one block in main, and no search. ↑↓ walk the rule type without choosing, OK
   picks, and a tick leaves its row where it stands. The ticks take hold together once the screen is left.
 - **The Windows process picker** (a `process` rule: split tunnelling, the wizard's App step, the rule
   form's `ProcessPickerSlivers`: lazy rows filling the drawer above a pinned «Browse…») adds to the installed list a second source and two ways to name an exe, all in

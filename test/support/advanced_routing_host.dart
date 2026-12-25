@@ -618,6 +618,7 @@ List<Override> advancedRoutingOverrides({
   ProfileFiles? files,
   List<ProviderWithServers>? providers,
   EngineMode engineMode = EngineMode.auto,
+  CatchAll catchAll = CatchAll.proxyAll,
 
   /// A download of the default group's geoip file.
   GeoTransfer? geoipDownload,
@@ -649,7 +650,7 @@ List<Override> advancedRoutingOverrides({
         lightPalette: LightPalette.neutral,
         interfaceScale: 1,
         engineMode: engineMode,
-        catchAll: CatchAll.proxyAll,
+        catchAll: catchAll,
         shareHwid: false,
         disableIpv6: false,
         disableUdp: false,

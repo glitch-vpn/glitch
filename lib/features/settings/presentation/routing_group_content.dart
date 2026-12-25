@@ -16,6 +16,7 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/inline_name_field.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/db/tables.dart' show CatchAll;
 import '../../../i18n/translations.g.dart';
 import '../../../data/sources/dns_editor_text.dart';
 import '../application/geo_settings_controller.dart';
@@ -155,6 +156,13 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       ],
     );
 
+    final routingMode =
+        ref.watch(
+          preferencesProvider.select(
+            (preferences) => preferences.value?.catchAll,
+          ),
+        ) ??
+        CatchAll.proxyAll;
     final choices = ref.watch(serverGroupChoicesProvider);
     final scopeValue = groupScopeLabel(
       t,
@@ -214,7 +222,12 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
         _SettingRow(
           icon: tokens.icons.routing,
           label: labels.splitTunneling,
-          onTap: () => showSplitTunneling(context, group.id),
+          onTap:
+              () => showSplitTunneling(
+                context,
+                groupId: group.id,
+                mode: routingMode,
+              ),
         ),
         _SettingRow(
           icon: tokens.icons.globe,

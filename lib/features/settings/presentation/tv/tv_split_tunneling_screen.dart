@@ -43,13 +43,6 @@ Future<void> pushTvSplitTunneling(
   ),
 );
 
-/// The list the routing mode makes the useful one: in All through VPN the apps
-/// that bypass it, in Selected only the apps that go through it.
-RuleOutcome openingOutcome(CatchAll mode) => switch (mode) {
-  CatchAll.proxyAll => RuleOutcome.direct,
-  CatchAll.directAll => RuleOutcome.proxy,
-};
-
 /// K35's split tunnelling, a screen of its own under Settings (TV60): in the
 /// lead «Hide system apps» and the rule type, whose rows ↑ and ↓ walk without
 /// choosing, and in main the apps by name in one block, OK ticking a row where
