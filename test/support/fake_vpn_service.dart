@@ -678,6 +678,7 @@ class FakeVpnService extends VpnService {
           engine: 'xray',
           alive: delays.containsKey(link),
           delayMs: delays[link] ?? -1,
+          error: unmeasuredLinks.contains(link) ? 'not_measured' : null,
         ),
     ];
   }
@@ -694,6 +695,9 @@ class FakeVpnService extends VpnService {
   /// The latency of each link that answers a ping, in milliseconds; a link not
   /// in it is not alive. Null answers with no results at all.
   Map<String, int>? pingDelays;
+
+  /// The links a ping run answers for without having measured them.
+  Set<String> unmeasuredLinks = const {};
 
   /// The core refusing a whole ping run, as `PING_FAILED`.
   bool pingRunFailed = false;

@@ -237,6 +237,13 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   the core picks both. With an engine pinned in settings the ping carries it: the core measures every
   link on that engine alone, and a link it cannot carry comes back not alive with the core's reason.
   Auto passes none.
+- On Windows a ping's time is of this computer's own way to the server, connected or not and with the Kill switch
+  on or off: the core's service measures it, on sockets bound to the physical adapter, and finds a server's name
+  through that adapter's resolvers. The app's process measures only where there is no service. A result with the error
+  `not_measured` (`PingMeasured.wasMeasured`) says nothing about its server, and the row keeps the number it had:
+  Windows let nothing out, no resolver answered, the WireGuard or AmneziaWG key is the running session's, whose
+  replies a second greeting would take, or a connect ended the run. A held Kill switch refuses no ping the user asks
+  for; the app starts none by itself under it (`windowsAutomaticTrafficAllowed`).
 - `openRelay(link)` opens a loopback SOCKS5 listener whose connections leave through that one link, with a
   login of its own: a download through a chosen server, with a tunnel up or not. It is no session: no
   consent, no TUN, no status, and it runs beside a connection, a proxy-mode session or none. The answer is a
