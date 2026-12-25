@@ -104,6 +104,10 @@ class SubscriptionRepository {
   /// is what carries it to [watchAll].
   final Map<int, NoServers> _noServers = {};
 
+  /// When each provider's last try ended, where the kill switch cut it off and
+  /// the row keeps the time of the fetch before it.
+  final Map<int, DateTime> _cutOffAt = {};
+
   Stream<List<SubscriptionWithProvider>> watchAll() =>
       _joined().watch().map(_rows).reportingReadFailures();
 
@@ -315,7 +319,9 @@ class SubscriptionRepository {
   /// `updateRefused` with them; a network error, a 5xx and the two temporary
   /// 4xx note nothing. 402 is the subscription's own end. A refusal may name
   /// where to turn, so [supportUrl] and [webPageUrl] are kept when it does.
-  /// [dueAgain] is [applySuccess]'s.
+  /// [dueAgain] is [applySuccess]'s. One that does not [countsAsFetch], cut off
+  /// by the Windows kill switch, leaves the time of the fetch before it, so what
+  /// was due stays due, and [SubscriptionWithProvider.lastTryAt] tells of it.
   Future<Result<void, RepositoryFailure>> applyFailure(
     int providerId, {
     required DateTime at,
@@ -326,6 +332,7 @@ class SubscriptionRepository {
     String? webPageUrl,
     NoServers? noServers,
     bool dueAgain = false,
+    bool countsAsFetch = true,
   }) {
     assert(state != SubscriptionState.ok, 'a failed fetch is not an ok state');
 
@@ -334,14 +341,21 @@ class SubscriptionRepository {
         final row = await _find(providerId);
         if (row == null) return Err(ProviderMissing(providerId));
 
-        _setNoServers(providerId, noServers);
+        _setNoServers(
+          providerId,
+          noServers,
+          cutOffAt: countsAsFetch ? null : at,
+        );
         final support = _openableUrl(supportUrl);
         final webPage = _openableUrl(webPageUrl);
         await _update(
           providerId,
           SubscriptionsCompanion(
             state: Value(state),
-            lastFetchAt: Value(dueAgain ? null : at),
+            lastFetchAt:
+                countsAsFetch
+                    ? Value(dueAgain ? null : at)
+                    : const Value.absent(),
             supportUrl: support == null ? const Value.absent() : Value(support),
             webPageUrl: webPage == null ? const Value.absent() : Value(webPage),
           ),
@@ -515,7 +529,16 @@ class SubscriptionRepository {
         )).write(ProvidersCompanion(name: Value(name))),
       );
 
-  void _setNoServers(int providerId, NoServers? noServers) {
+  void _setNoServers(
+    int providerId,
+    NoServers? noServers, {
+    DateTime? cutOffAt,
+  }) {
+    if (cutOffAt == null) {
+      _cutOffAt.remove(providerId);
+    } else {
+      _cutOffAt[providerId] = cutOffAt;
+    }
     if (noServers == null) {
       _noServers.remove(providerId);
     } else {
@@ -587,7 +610,7 @@ class SubscriptionRepository {
           address != null && address.hasPort ? address.port : null,
       announceEnabled: row.announceEnabled,
       noServers: _noServers[row.providerId],
-      lastTryAt: row.lastFetchAt,
+      lastTryAt: _cutOffAt[row.providerId] ?? row.lastFetchAt,
       lastSuccessAt: row.lastSuccessAt,
       updateIntervalHours: row.updateIntervalHours,
       refreshInterval: RefreshInterval.ofHours(row.refreshIntervalHours),

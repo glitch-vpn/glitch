@@ -406,6 +406,8 @@ Stream<MoveOffer?> moveOffer(Ref ref) => ref.watch(moveOffersProvider).watch();
 @Riverpod(keepAlive: true)
 SubscriptionRefresher subscriptionRefresher(Ref ref) {
   final clock = ref.watch(clockProvider);
+  var spell = 0;
+  whenTrafficPastTunnelEnds(ref, () => spell++);
   return SubscriptionRefresher(
     transport: ref.watch(subscriptionTransportProvider),
     subscriptions: ref.watch(subscriptionRepositoryProvider),
@@ -417,6 +419,11 @@ SubscriptionRefresher subscriptionRefresher(Ref ref) {
     geoFetcher: ref.watch(geoGroupFetcherProvider),
     moveOffers: ref.watch(moveOffersProvider),
     isOffline: ref.watch(deviceNetworkProvider).isOffline,
+    trafficSpell:
+        () =>
+            ref.mounted && ref.read(windowsTrafficPastTunnelAllowedProvider)
+                ? spell
+                : null,
   );
 }
 

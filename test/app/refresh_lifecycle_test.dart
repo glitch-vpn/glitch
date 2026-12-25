@@ -13,10 +13,15 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
+import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/net/subscription_client.dart';
+import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
+import 'package:glitch/data/sources/subscription_body.dart';
 import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../support/fake_transport.dart';
@@ -51,6 +56,58 @@ class _NoGeoFiles extends Fake implements GeoGroupFetcher {
     required bool Function(String url) allowed,
     bool background = false,
   }) {}
+}
+
+/// What the kill switch does to the update under way.
+enum _Cut {
+  none('that fails with the VPN there', isDueAgain: false),
+  forGood('cut off by the kill switch', isDueAgain: true),
+  untilBack('cut off until the VPN was back', isDueAgain: true),
+  linkLost('cut off by a lost link', isDueAgain: true),
+  linkLostUntilBack('cut off until the link was back', isDueAgain: true),
+  answered(
+    'cut off after the provider answered with an error',
+    isDueAgain: false,
+    hasAnswer: true,
+  );
+
+  const _Cut(this.words, {required this.isDueAgain, this.hasAnswer = false});
+
+  final String words;
+  final bool isDueAgain;
+  final bool hasAnswer;
+}
+
+/// Answers the first download once [answer] is complete.
+class _HeldTransport extends FakeSubscriptionTransport {
+  _HeldTransport(super.responses);
+
+  final answer = Completer<void>();
+
+  @override
+  Future<FetchResponse> get(
+    Uri url, {
+    required UpdateOwner owner,
+    String? etag,
+    String? lastModified,
+    String? hwid,
+    FetchLeave? letThrough,
+    bool sharesTime = false,
+    Duration spent = Duration.zero,
+  }) async {
+    final response = await super.get(
+      url,
+      owner: owner,
+      etag: etag,
+      lastModified: lastModified,
+      hwid: hwid,
+      letThrough: letThrough,
+      sharesTime: sharesTime,
+      spent: spent,
+    );
+    await answer.future;
+    return response;
+  }
 }
 
 void main() {
@@ -208,6 +265,111 @@ void main() {
       expect(transport.calls.last.letThrough, isNull);
       expect(transport.calls.last.etag, isNull);
     });
+
+    for (final cut in _Cut.values) {
+      test('an update ${cut.words} is ${cut.isDueAgain ? '' : 'not '}asked for '
+          'again before its hour', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final db = AppDatabase.inMemory();
+        addTearDown(db.close);
+        final startup = Completer<void>();
+        final vpn = FakeVpnService()..initializing = startup;
+        addTearDown(vpn.blockReports.close);
+        final subscriptions = SubscriptionRepository(db);
+        final id =
+            valueOf(
+              await subscriptions.createSubscription(
+                'https://panel.example.com/sub',
+              ),
+            ).providerId;
+        final lastFetch = DateTime.now().toUtc().subtract(
+          const Duration(days: 2),
+        );
+        valueOf(await subscriptions.applySuccess(id, at: lastFetch));
+        final transport = _HeldTransport([
+          cut.hasAnswer
+              ? fetchResponse(503)
+              : FetchResponse.failed(
+                const TransportFailed(TransportFailure.timeout),
+              ),
+          fetchResponse(200, body: oneServerLink),
+        ]);
+        final container = makeContainer(
+          db,
+          overrides: [
+            geoGroupFetcherProvider.overrideWithValue(_NoGeoFiles()),
+            subscriptionTransportProvider.overrideWithValue(transport),
+            vpnServiceProvider.overrideWithValue(vpn),
+            windowsServicePresenceProvider.overrideWithValue(
+              const FakeWindowsServicePresence(WindowsServicePresence.running),
+            ),
+            appUpdateProvider.overrideWith(_RecordingUpdate.new),
+          ],
+        );
+        valueOf(
+          await container
+              .read(configRepositoryProvider)
+              .refreshServers(
+                id,
+                parseSubscriptionBody(oneServerLink).servers,
+                isConnected: (_) => false,
+              ),
+        );
+        container.listen(refreshLifecycleProvider, (_, _) {});
+        vpn.reportBlock(on: true);
+        startup.complete();
+        await pumpEventQueue();
+        vpn.emit(VpnStatus.connected);
+        await container.pump();
+        await fetches(transport, 1);
+        expect(transport.calls, hasLength(1));
+
+        Future<void> report(VpnStatus status) async {
+          vpn.emit(status);
+          await pumpEventQueue();
+        }
+
+        Future<void> reportLink({required bool up}) async {
+          vpn.emitStats(VpnStats.now(0, 0, 0, linkUp: up));
+          await pumpEventQueue();
+        }
+
+        switch (cut) {
+          case _Cut.none:
+            break;
+          case _Cut.forGood || _Cut.answered:
+            await report(VpnStatus.disconnected);
+          case _Cut.untilBack:
+            await report(VpnStatus.disconnected);
+            await report(VpnStatus.connected);
+          case _Cut.linkLost:
+            await reportLink(up: false);
+          case _Cut.linkLostUntilBack:
+            await reportLink(up: false);
+            await reportLink(up: true);
+        }
+        expect(transport.calls, hasLength(1));
+        transport.answer.complete();
+        final isAskedAtItsEnd =
+            cut == _Cut.untilBack || cut == _Cut.linkLostUntilBack;
+        await fetches(transport, 2);
+        expect(transport.calls, hasLength(isAskedAtItsEnd ? 2 : 1));
+
+        if (!isAskedAtItsEnd) {
+          final fetchedAt = (await subscriptions.read(id))!.lastFetchAt!;
+          expect(
+            fetchedAt.difference(lastFetch) < const Duration(minutes: 1),
+            cut.isDueAgain,
+          );
+          // The next connect sweeps what is due.
+          await report(VpnStatus.disconnected);
+          await report(VpnStatus.connected);
+          await fetches(transport, 2);
+        }
+        expect(transport.calls, hasLength(cut.isDueAgain ? 2 : 1));
+      });
+    }
 
     for (final failed in [false, true]) {
       test(
