@@ -40,11 +40,22 @@ bool windowsAutomaticTrafficAllowed(Ref ref) {
   return !killSwitch.on || ref.watch(connectedTunnelProvider);
 }
 
-/// Runs [stop] each time [windowsAutomaticTrafficAllowed] ends, for as long as
+/// Whether the app may by itself have servers pinged or a relay opened, which
+/// goes round the tunnel: under a kill switch that is on, a session whose link
+/// is lost counts as none.
+@riverpod
+bool windowsTrafficPastTunnelAllowed(Ref ref) {
+  if (defaultTargetPlatform != TargetPlatform.windows) return true;
+  if (!ref.watch(windowsAutomaticTrafficAllowedProvider)) return false;
+  if (!ref.watch(windowsKillSwitchProvider).on) return true;
+  return ref.watch(reportedStatsProvider)?.linkUp != false;
+}
+
+/// Runs [stop] each time [windowsTrafficPastTunnelAllowed] ends, for as long as
 /// [ref]'s provider lives. The container listens: Riverpod pauses a provider's
 /// own `ref.listen` while nothing listens to that provider.
-void whenAutomaticTrafficEnds(Ref ref, void Function() stop) {
-  final watch = ref.container.listen(windowsAutomaticTrafficAllowedProvider, (
+void whenTrafficPastTunnelEnds(Ref ref, void Function() stop) {
+  final watch = ref.container.listen(windowsTrafficPastTunnelAllowedProvider, (
     _,
     allowed,
   ) {

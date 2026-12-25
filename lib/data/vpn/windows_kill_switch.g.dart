@@ -101,6 +101,60 @@ final class WindowsAutomaticTrafficAllowedProvider
 String _$windowsAutomaticTrafficAllowedHash() =>
     r'a1ec148d6b245dd163c88de707977919ef441a16';
 
+/// Whether the app may by itself have servers pinged or a relay opened, which
+/// goes round the tunnel: under a kill switch that is on, a session whose link
+/// is lost counts as none.
+
+@ProviderFor(windowsTrafficPastTunnelAllowed)
+final windowsTrafficPastTunnelAllowedProvider =
+    WindowsTrafficPastTunnelAllowedProvider._();
+
+/// Whether the app may by itself have servers pinged or a relay opened, which
+/// goes round the tunnel: under a kill switch that is on, a session whose link
+/// is lost counts as none.
+
+final class WindowsTrafficPastTunnelAllowedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether the app may by itself have servers pinged or a relay opened, which
+  /// goes round the tunnel: under a kill switch that is on, a session whose link
+  /// is lost counts as none.
+  WindowsTrafficPastTunnelAllowedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'windowsTrafficPastTunnelAllowedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$windowsTrafficPastTunnelAllowedHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return windowsTrafficPastTunnelAllowed(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$windowsTrafficPastTunnelAllowedHash() =>
+    r'9792878772361eab205bb0b70c6b1b276d2a1d7b';
+
 @ProviderFor(WindowsKillSwitch)
 final windowsKillSwitchProvider = WindowsKillSwitchProvider._();
 

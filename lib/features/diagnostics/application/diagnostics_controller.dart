@@ -89,7 +89,7 @@ class DiagnosticsController extends _$DiagnosticsController {
       if (run != null) unawaited(run.stop());
     });
     // The service pings past the kill switch, a run begun over a VPN too.
-    whenAutomaticTrafficEnds(ref, () => unawaited(stop()));
+    whenTrafficPastTunnelEnds(ref, () => unawaited(stop()));
     return const DiagnosticsSteps();
   }
 

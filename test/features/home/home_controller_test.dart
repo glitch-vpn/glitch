@@ -63,6 +63,7 @@ import 'package:glitch/features/home/application/no_servers_step.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnEngine, VpnSessionKind, VpnSessionMark;
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_transport.dart';
@@ -6409,6 +6410,25 @@ void main() {
 
       await loseVpn();
       expect(vpn.pingSubscriptionCancelled, isTrue);
+    });
+
+    test('that lost its link ends the one brought by itself, and begins '
+        'none', () async {
+      final home = connected.read(homeControllerProvider.notifier);
+      await home.addConfigs(oneServerLink);
+      await pumpEventQueue();
+      expect(vpn.pingedLinks, hasLength(1));
+
+      vpn.emitStats(VpnStats.now(0, 0, 0, linkUp: false));
+      await pumpEventQueue();
+      expect(vpn.pingSubscriptionCancelled, isTrue);
+
+      home.measureServerWhenAddressMoved(
+        savedServer(1, 'Old').copyWith(host: 'old.example.com'),
+        savedServer(1, 'New').copyWith(host: 'new.example.com'),
+      );
+      await pumpEventQueue();
+      expect(vpn.pingedLinks, hasLength(1));
     });
 
     test('leaves the one a press asked for', () async {

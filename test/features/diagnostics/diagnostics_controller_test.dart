@@ -17,6 +17,7 @@ import 'package:glitch/data/repositories/stored_configs.dart'
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/diagnostics/application/diagnostics_controller.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
 import '../../support/diagnostics_run.dart';
 import '../../support/diagnostics_step_host.dart';
@@ -239,6 +240,27 @@ void main() {
       expect(run.stops, 0);
 
       hold.phase = ConnectionPhase.disconnected;
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.idle();
+
+      expect(run.stops, 1);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  testWidgets('a link lost under the kill switch stops a running run', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      final hold = KillSwitchHold(phase: ConnectionPhase.connected);
+      await open(tester, extra: hold.stateOverrides);
+      await start(tester);
+
+      (container.read(vpnServiceProvider) as FakeVpnService).emitStats(
+        VpnStats.now(0, 0, 0, linkUp: false),
+      );
       await tester.pump(const Duration(milliseconds: 10));
       await tester.idle();
 
