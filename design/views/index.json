@@ -779,7 +779,6 @@
         "system/F18-menu.jsx",
         "system/F19-settings-group.jsx",
         "system/F6-F12-F13-containers.jsx",
-        "system/F8-notifications.jsx",
         "system/shell-layout.jsx",
         "cards/K1-window-header.jsx",
         "cards/K2-rail.jsx",
@@ -5380,13 +5379,6 @@
         "light": "test/golden/goldens/tv_settings_tv41_neutral.png"
       }
     },
-    "TV44": {
-      "status": "built test/golden/goldens/tv_settings_tv44_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/tv_settings_tv44_dark.png",
-        "light": "test/golden/goldens/tv_settings_tv44_neutral.png"
-      }
-    },
     "TV45": {
       "status": "built test/golden/goldens/tv_settings_tv45_dark.png",
       "images": {
@@ -5504,13 +5496,6 @@
       "images": {
         "dark": "test/golden/goldens/tv_settings_tv61_dark.png",
         "light": "test/golden/goldens/tv_settings_tv61_neutral.png"
-      }
-    },
-    "TV62": {
-      "status": "built test/golden/goldens/tv_settings_tv62_dark.png",
-      "images": {
-        "dark": "test/golden/goldens/tv_settings_tv62_dark.png",
-        "light": "test/golden/goldens/tv_settings_tv62_neutral.png"
       }
     },
     "TV63": {

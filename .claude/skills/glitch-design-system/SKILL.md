@@ -406,7 +406,7 @@ and every frame.
 - Write UI text like a settings interface, never like a chat. Do not ask the user questions in
   labels or titles; a confirmation's title is the one exception, a question with a verb (F13).
 - Use the standard term for every button, label and description: «Routing mode», «Bypass VPN»,
-  «Not set by provider», «Applies on next connection» with the action «Reconnect».
+  «Not set by provider».
 - Never restate what the label, the content or the behaviour already shows. This holds for hints,
   tags, status lines, tooltips and secondary text.
 - A description is at most one short line, and appears only when the control is not

@@ -29,7 +29,7 @@ const labels = {
   118: 'Reduce motion, Home, connected, focus in the list on Amsterdam 2 — the shelf collapsed, the mascot with no ring and still; ← from the list — onto the mascot',
   184: 'Geo files coming, not connected — «Geo files Downloading…» after the traffic in the provider\'s head, the dates giving way; the line takes no focus, and the D-pad stays on the mascot as it comes and goes; OK connects without those rules',
   185: 'Geo files did not come, connected — «Not downloaded yet»; D-pad: ↓ from the mascot to Auto, → to Update, OK fetches them again and the focus stays on Update',
-  186: 'Geo files are there, connected without the rules — the dates are back; once the remote has been still for a second the toast «Applies on next connection» takes the focus on Reconnect; OK reconnects, Back closes it, and the focus returns to where it was',
+  186: 'Geo files are there and taken up — the dates are back, nothing is said, and the D-pad stays where it was',
   187: 'Geo files coming, Auto open with one provider, not connected — after the number of servers «Example VPN Geo files Downloading…»; the line takes no focus; D-pad: ↓ from the mascot to Auto, → to Update all',
   188: 'Geo files did not come, a server picked from Favourites, connected — the note led by the provider\'s name; the head has no Update; D-pad: → to the shelf, on to the Example VPN tile, ↓ to Auto, → to Update',
   172: 'Amsterdam 3 is selected and the visor shows the loader. The D-pad stays on the row. Left moves to the mascot and OK disconnects.',

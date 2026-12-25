@@ -44,10 +44,9 @@ Object.assign(XP.screens, {
   NM61: () => <MobileSettings section="About" />,
   NM33: () => <MobileSettings section="Connection" advanced killSwitch />,
   NM3: () => <PhoneRouting />,
-  // A rule whose geo file is still coming (K16, #1001): NM70 on its way, Russia waiting for the same file; NM71 there, the
-  // tunnel up, K16's toast; NM72 it did not come. NM73 and NM74 two geosite rules in Advanced, on their way and failed.
+  // A rule whose geo file is still coming (K16, #1001): NM70 on its way, Russia waiting for the same file; NM71 there; NM72 it did not come. NM73 and NM74 two geosite rules in Advanced, on their way and failed.
   NM70: () => <PhoneRouting entries={waitingEntries(ADS_FILE.downloading)} adsFile={ADS_FILE.downloading} />,
-  NM71: () => <PhoneRouting entries={waitingEntries()} toast={<Toast tone="warning" title="Applies on next connection" action="Reconnect" width={MOBILE_TOAST_WIDTH} />} />,
+  NM71: () => <PhoneRouting entries={waitingEntries()} />,
   NM72: () => <PhoneRouting entries={waitingEntries(ADS_FILE.failed)} adsFile={ADS_FILE.failed} />,
   NM73: () => <PhoneAdvanced rules={waitingRules('downloading')} geoFiles={GEO_FILES_VALUE.downloading} />,
   NM74: () => <PhoneAdvanced rules={waitingRules('failed')} geoFiles={GEO_FILES_VALUE.missing} />,
