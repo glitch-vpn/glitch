@@ -51,7 +51,7 @@ final class ServerRecoveryUpdateProvider
 }
 
 String _$serverRecoveryUpdateHash() =>
-    r'89b93dc50a2e404651a4380b2518043e9ec16970';
+    r'175e0cf6a1fde2b2fb181d7c38aee7a16802cc0f';
 
 /// The subscription update offered for the current failed connection.
 

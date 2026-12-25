@@ -4,8 +4,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/glitch_top_bar.dart';
+import 'package:glitch/app/shell/shell_controller.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
@@ -15,15 +18,19 @@ import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/features/home/application/config_receiver.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/let_through_offer.dart';
 import 'package:glitch/features/home/application/pasted_link_reader.dart';
 import 'package:glitch/features/home/presentation/link_confirm.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/base64_text.dart';
+import '../support/empty_subscription_home.dart';
 import '../support/fake_listening_link.dart';
 import '../support/fake_os_link_source.dart';
 import '../support/first_run_host.dart';
 import '../support/fixtures.dart';
+import '../support/kill_switch_hold.dart';
+import '../support/no_servers_store.dart';
 import '../support/pump_screen.dart';
 import '../support/tv_add_harness.dart';
 import '../support/tv_harness.dart';
@@ -266,6 +273,46 @@ void main() {
           escapes == 0 ? isNotNull : isNull,
         );
       });
+    }
+
+    for (final supported in [true, false]) {
+      final way = supported ? 'offers its download' : 'leads to Settings';
+      testWidgets(
+        'an empty subscription under the kill switch $way',
+        (tester) async {
+          final settings = await pumpFirstRun(
+            tester,
+            mode: ShellMode.desktopSimple,
+            groups: [spellbox()],
+            noServersStore: NoServersStore(emptySubscription(null)),
+            overrides: [
+              ...KillSwitchHold().stateOverrides,
+              fetchPassSupportedProvider.overrideWith((ref) async => supported),
+            ],
+          );
+          final words = _t.subscription.noServers;
+          expect(find.text(words.killSwitch), findsOneWidget);
+          if (supported) {
+            expect(
+              find.text(words.letThrough.onceTo(host: emptyHost)),
+              findsOneWidget,
+            );
+            expect(find.text(words.letThrough.allow), findsOneWidget);
+            return;
+          }
+
+          await _tap(tester, _t.settings.killSwitch.title);
+          expect(settings.done, isTrue);
+          final container = ProviderScope.containerOf(
+            tester.element(find.byKey(homeReached)),
+          );
+          expect(
+            container.read(shellControllerProvider).destination,
+            ShellDestination.settings,
+          );
+        },
+        variant: const TargetPlatformVariant({TargetPlatform.windows}),
+      );
     }
 
     testWidgets('the phone offers the camera and no Table', (tester) async {

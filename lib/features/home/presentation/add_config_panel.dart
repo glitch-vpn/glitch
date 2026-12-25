@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/open_kill_switch_setting.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
@@ -16,6 +17,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/device_link/link_invitation.dart';
+import '../../../data/net/fetch_leave.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../i18n/translations.g.dart';
@@ -34,6 +36,10 @@ import 'add_config_stepper.dart';
 /// options opened, which a link from outside and the scanner read the same way.
 class OpenAddConfig {
   AddConfigFlow? flow;
+
+  /// The link of a stepper that closed for the kill switch's row in Settings:
+  /// the next one opened with nothing of its own holds it.
+  IncomingConfig? keptLink;
 
   /// Set by the television's first screen while it is open: whether it is the
   /// screen shown with nothing in its hands, the only moment a link from
@@ -69,7 +75,8 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 /// With [connectedSendToTv], a Send to TV step whose link the scanner opened,
 /// the stepper opens on it, at the choice of what to send. With
 /// [replacedProviderId] the link in [incomingServers] takes the place of that
-/// subscription's own.
+/// subscription's own. Opened with none of these, the stepper holds the
+/// [OpenAddConfig.keptLink].
 Future<void> showAddConfig(
   BuildContext context,
   WidgetRef ref, {
@@ -99,6 +106,21 @@ Future<void> showAddConfig(
     }
     if (connectedSendToTv != null) existing.adoptSendToTv(connectedSendToTv);
     return;
+  }
+
+  final kept = open.keptLink;
+  open.keptLink = null;
+  if (incoming == null &&
+      incomingServers == null &&
+      sendToTvInvitation == null &&
+      connectedSendToTv == null) {
+    switch (kept) {
+      case IncomingConfigs():
+        incomingServers = kept;
+      case IncomingImport():
+        incoming = kept;
+      case null:
+    }
   }
 
   final flow = newAddConfigFlow(
@@ -168,6 +190,8 @@ Future<void> showAddConfigPanel(
   final translations = context.t;
   final report = repositoryFailureReporter(context);
   final mode = context.shellMode;
+  final container = ProviderScope.containerOf(context, listen: false);
+  final navigator = Navigator.of(context);
 
   return showGlitchPanel<void>(
     context,
@@ -188,6 +212,15 @@ Future<void> showAddConfigPanel(
         flow,
         onSubmit: actions.submit,
         onTryAgain: actions.tryAgain,
+        onHeldPress: (held) {
+          if (!held.opensSetting) {
+            unawaited(actions.tryAgain(origins: held.origins));
+            return;
+          }
+          container.read(openAddConfigProvider).keptLink = flow.linkToKeep;
+          close();
+          openKillSwitchSetting(container, navigator);
+        },
         onPasteLink: actions.pasteLink,
         fillSheet: !mode.isWide,
       );
@@ -246,7 +279,12 @@ class AddConfigActions {
 
   Future<void> submit() async => _settle(await flow.submit());
 
-  Future<void> tryAgain() async => _settle(await flow.tryAgain());
+  /// With [origins], once past the kill switch to them.
+  Future<void> tryAgain({Set<Uri>? origins}) async => _settle(
+    await flow.tryAgain(
+      letThrough: origins == null ? null : FetchLeave(origins),
+    ),
+  );
 
   Future<void> pasteLink() async => _settle(await flow.pasteLink());
 

@@ -19,13 +19,13 @@ import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
-import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import 'fake_vpn_service.dart';
 import 'fixtures.dart';
 import 'home_harness.dart';
+import 'kill_switch_hold.dart';
 import 'no_servers_store.dart';
 import 'tablet_harness.dart';
 
@@ -117,7 +117,7 @@ Future<StreamController<List<ProviderWithServers>>> pumpEmptySubscriptionHome(
   Size? size,
   ThemeVariant variant = ThemeVariant.dark,
   AppLocale locale = AppLocale.en,
-  bool killSwitchHolds = false,
+  KillSwitchHold? hold,
   DeviceNetwork network = const UnknownDeviceNetwork(),
   DateTime Function()? clock,
   List<Override> extraOverrides = const [],
@@ -136,7 +136,7 @@ Future<StreamController<List<ProviderWithServers>>> pumpEmptySubscriptionHome(
             : const HomeShell(animate: false),
     overrides: [
       ...homeOverrides(
-        vpn: FakeVpnService(),
+        vpn: hold?.vpn ?? FakeVpnService(),
         network: network,
         noServersStore: store,
         groupsStream: () async* {
@@ -147,8 +147,7 @@ Future<StreamController<List<ProviderWithServers>>> pumpEmptySubscriptionHome(
       homeCollectingProvider.overrideWithValue(false),
       homeStyleProvider.overrideWithValue(style),
       clockProvider.overrideWithValue(clock ?? () => _now),
-      if (killSwitchHolds)
-        windowsKillSwitchHoldsProvider.overrideWithValue(true),
+      ...?hold?.stateOverrides,
       ...extraOverrides,
     ],
   );

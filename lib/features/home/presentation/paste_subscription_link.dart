@@ -21,10 +21,11 @@ import '../application/pasted_link_reader.dart';
 import 'add_config_panel.dart';
 
 /// Puts the subscription link on the clipboard in place of the one the provider
-/// of [providerId] refused, and fetches it. An address the add steps warn of
-/// opens them on that question, and Add puts it in the same place. Anything else
-/// opens the add stepper with the text in its field, which says what it is; so
-/// does the link of another saved subscription, which is never written over.
+/// of [providerId] refused, and fetches it. An address the add steps warn of,
+/// or any while the kill switch holds, opens them on it, and Add puts it in the
+/// same place. Anything else opens the add stepper with the text in its field,
+/// which says what it is; so does the link of another saved subscription, which
+/// is never written over.
 Future<void> pasteSubscriptionLink(
   BuildContext context,
   WidgetRef ref,
@@ -48,8 +49,16 @@ Future<void> pasteSubscriptionLink(
             SubscriptionAddressWarning.of(address) != null) {
           questioned = url;
         } else if (stored == null || stored.providerId == providerId) {
-          report(await controller.replaceSubscriptionLink(providerId, url));
-          return;
+          final replaced = await controller.replaceSubscriptionLink(
+            providerId,
+            url,
+          );
+          if (replaced case Err(failure: KillSwitchHolding())) {
+            questioned = url;
+          } else {
+            report(replaced);
+            return;
+          }
         }
       } on StoreFailure catch (failure) {
         report(Err(StoreUnavailable(failure)));

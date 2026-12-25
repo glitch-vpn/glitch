@@ -27,13 +27,17 @@ import '../../../core/ui/notice_text.dart';
 import '../../../core/utils/open_url.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/net/fetch_leave.dart';
 import '../../../data/net/no_servers.dart';
+import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
+import '../application/let_through_offer.dart';
 import '../application/no_servers_step.dart';
 import '../application/send_to_tv_flow.dart';
 import 'add_config_typing.dart';
+import 'held_download.dart';
 import 'link_confirm.dart';
 import 'provider_words_card.dart';
 import 'qr_scan_view.dart';
@@ -46,8 +50,10 @@ import 'supported_formats.dart';
 /// keeps them under the body.
 ///
 /// [onTryAgain] is step 3.1's and [onPasteLink] that step's and Paste's; the
-/// caller owns them because a refusal closes the container. In a drawer that step's buttons stand with
-/// its words under the field: the drawer's foot is a window away from them.
+/// caller owns them because a refusal closes the container. [onHeldPress] is step
+/// 3.1's button while the kill switch goes before the subscription's reason. In
+/// a drawer that step's buttons stand with its words under the field: the
+/// drawer's foot is a window away from them.
 ///
 /// [fillSheet] holds a phone's sheet at K7's height from one step to the
 /// next; a drawer fills its own height.
@@ -56,6 +62,7 @@ GlitchPanelContent addConfigStepperContent(
   AddConfigFlow flow, {
   required VoidCallback onSubmit,
   required VoidCallback onTryAgain,
+  required ValueChanged<HeldDownload> onHeldPress,
   required VoidCallback onPasteLink,
   bool fillSheet = false,
 }) {
@@ -70,6 +77,7 @@ GlitchPanelContent addConfigStepperContent(
       flow: flow,
       onSubmit: onSubmit,
       onTryAgain: onTryAgain,
+      onHeldPress: onHeldPress,
       onPasteLink: onPasteLink,
       onClose: () => closeGlitchPanel(context),
     );
@@ -152,6 +160,7 @@ GlitchPanelContent addConfigStepperContent(
     flow: flow,
     onSubmit: onSubmit,
     onTryAgain: onTryAgain,
+    onHeldPress: onHeldPress,
     onPasteLink: onPasteLink,
     onClose: () => closeGlitchPanel(context),
   );
@@ -559,6 +568,7 @@ class AddConfigStepperActions extends StatelessWidget {
     required this.onTryAgain,
     required this.onPasteLink,
     required this.onClose,
+    this.onHeldPress,
     this.remote,
     super.key,
   });
@@ -585,6 +595,9 @@ class AddConfigStepperActions extends StatelessWidget {
   final VoidCallback onSubmit;
   final VoidCallback onTryAgain;
   final VoidCallback onPasteLink;
+
+  /// Null where no kill switch of the app's can hold a download.
+  final ValueChanged<HeldDownload>? onHeldPress;
 
   /// Step 3.1's Later and the summary's Done: the container is closed.
   final VoidCallback onClose;
@@ -634,6 +647,7 @@ class AddConfigStepperActions extends StatelessWidget {
       AddConfigStep.noServers => _NoServersActions(
         flow: flow,
         onTryAgain: onTryAgain,
+        onHeldPress: onHeldPress,
         onPasteLink: onPasteLink,
         onLater: onClose,
         remote: remote,
@@ -710,6 +724,7 @@ class _NoServersActions extends ConsumerWidget {
   const _NoServersActions({
     required this.flow,
     required this.onTryAgain,
+    required this.onHeldPress,
     required this.onPasteLink,
     required this.onLater,
     required this.remote,
@@ -717,6 +732,7 @@ class _NoServersActions extends ConsumerWidget {
 
   final AddConfigFlow flow;
   final VoidCallback onTryAgain;
+  final ValueChanged<HeldDownload>? onHeldPress;
   final VoidCallback onPasteLink;
   final VoidCallback onLater;
   final RemoteControls? remote;
@@ -735,7 +751,13 @@ class _NoServersActions extends ConsumerWidget {
               ref.watch(subscriptionsProvider).value?[flow.storedProviderId],
               unopened: flow.unopenedPages,
             );
+    final held = onHeldPress == null ? null : _watchHeldDownload(ref, flow, t);
     final (icon, label, onPressed) = switch (step) {
+      _ when held != null => (
+        held.isRetry ? icons.refresh : null,
+        held.button,
+        () => onHeldPress!(held),
+      ),
       FetchAgain() => (icons.refresh, t.appUpdate.tryAgain, onTryAgain),
       PasteAnotherLink() => (
         icons.paste,
@@ -792,6 +814,27 @@ class _NoServersActions extends ConsumerWidget {
   }
 }
 
+/// Null where step 3.1 has the subscription's own reason, or the app tries by
+/// itself.
+HeldDownload? _watchHeldDownload(
+  WidgetRef ref,
+  AddConfigFlow flow,
+  Translations t,
+) {
+  final offered = ref.watch(letThroughOfferedProvider);
+  if (flow.appIsTrying) return null;
+  return heldDownload(
+    t,
+    origin: letThroughOriginOf(flow.askedUrl ?? ''),
+    held:
+        flow.killSwitchHolds ||
+        offered && flow.noServers?.reason == NoServersReason.unreachable,
+    offered: offered,
+    holds: ref.watch(windowsKillSwitchHoldsProvider),
+    last: flow.leave,
+  );
+}
+
 /// Hands [address] to the browser. The stepper tries again when the person is
 /// back, since what the page settled is why they went.
 Future<void> _openPage(AddConfigFlow flow, String address) async {
@@ -835,15 +878,17 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
     final noServers = flow.noServers;
     final subscription =
         ref.watch(subscriptionsProvider).value?[flow.storedProviderId];
-    final words =
-        noServers == null
-            ? (title: t.subscription.noServers.killSwitch, detail: null)
-            : noServersWords(
-              t,
-              noServers,
-              subscription: subscription,
-              now: ref.watch(currentMomentProvider),
-            );
+    final held = _watchHeldDownload(ref, flow, t);
+    final words = switch (noServers) {
+      _ when held != null => (title: held.title, detail: held.detail),
+      null => (title: t.subscription.noServers.killSwitch, detail: null),
+      final noServers => noServersWords(
+        t,
+        noServers,
+        subscription: subscription,
+        now: ref.watch(currentMomentProvider),
+      ),
+    };
     final providerText = noServers?.providerText;
     final supportAddress =
         widget.remote == null || noServers == null
@@ -860,7 +905,9 @@ class _NoServersWordsState extends ConsumerState<_NoServersWords> {
               context,
             ).scale(AddConfigStepperBody.sheetHeight * metrics.scale);
     final detail =
-        short && noServers?.reason == NoServersReason.unreachable
+        short &&
+                held == null &&
+                noServers?.reason == NoServersReason.unreachable
             ? null
             : words.detail;
 

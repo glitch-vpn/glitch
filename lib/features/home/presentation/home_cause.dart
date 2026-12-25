@@ -15,7 +15,6 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../data/connect_cause.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show ConnectionMode;
-import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/connect_steps.dart';
 import '../application/home_notifier.dart';
@@ -68,7 +67,6 @@ CauseAction? connectCauseAction(
     final update = read(serverRecoveryUpdateProvider);
     final recovery = serverRecovery(
       read(serverGroupsProvider()).value ?? const [],
-      holdsTraffic: read(windowsKillSwitchHoldsProvider),
       refreshedServerId: update?.loading == false ? update?.serverId : null,
     );
     step = recovery.step;

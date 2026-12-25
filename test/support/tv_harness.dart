@@ -314,8 +314,14 @@ Widget tvShell({
 /// Runs [body] as the stick runs the app, on Android, so the text and the
 /// scroll behaviour are Android's. The binding checks the override before a
 /// teardown runs, so the override is cleared here and not by one.
-Future<void> underAndroid(Future<void> Function() body) async {
-  debugDefaultTargetPlatformOverride = TargetPlatform.android;
+Future<void> underAndroid(Future<void> Function() body) =>
+    underPlatform(TargetPlatform.android, body);
+
+Future<void> underPlatform(
+  TargetPlatform platform,
+  Future<void> Function() body,
+) async {
+  debugDefaultTargetPlatformOverride = platform;
   try {
     await body();
   } finally {

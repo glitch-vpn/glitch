@@ -2214,6 +2214,14 @@ class Translations$subscription$noServers$en {
 
 	/// en: 'Download blocked by Kill switch'
 	String get killSwitch => 'Download blocked by Kill switch';
+
+	/// en: 'Connect or turn off Kill switch'
+	String get connectOrTurnOff => 'Connect or turn off Kill switch';
+
+	/// en: 'Restart the computer'
+	String get restartComputer => 'Restart the computer';
+
+	late final Translations$subscription$noServers$letThrough$en letThrough = Translations$subscription$noServers$letThrough$en.internal(_root);
 }
 
 // Path: serverSelection.serverMenu
@@ -3543,6 +3551,39 @@ class Translations$appUpdate$tvAllow$en {
 	String get path => 'Settings › Device Preferences › Security & restrictions › Unknown sources';
 }
 
+// Path: subscription.noServers.letThrough
+class Translations$subscription$noServers$letThrough$en {
+	Translations$subscription$noServers$letThrough$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: '$host, once without the VPN'
+	String onceTo({required Object host}) => '${host}, once without the VPN';
+
+	/// en: '$host, once without the VPN or encryption'
+	String onceToUnencrypted({required Object host}) => '${host}, once without the VPN or encryption';
+
+	/// en: 'Redirect to $host'
+	String redirect({required Object host}) => 'Redirect to ${host}';
+
+	/// en: 'once without the VPN'
+	String get once => 'once without the VPN';
+
+	/// en: 'once without the VPN or encryption'
+	String get onceUnencrypted => 'once without the VPN or encryption';
+
+	/// en: 'Allow'
+	String get allow => 'Allow';
+
+	/// en: 'Kill switch blocked the download'
+	String get notLetThrough => 'Kill switch blocked the download';
+
+	/// en: 'Download interrupted'
+	String get interrupted => 'Download interrupted';
+}
+
 // Path: settings.routing.catchAll
 class Translations$settings$routing$catchAll$en {
 	Translations$settings$routing$catchAll$en.internal(this._root);
@@ -4775,6 +4816,16 @@ extension on Translations {
 			'subscription.noServers.resets' => ({required Object date}) => 'Resets ${date}',
 			'subscription.noServers.unsupportedFormat' => 'Unsupported server format',
 			'subscription.noServers.killSwitch' => 'Download blocked by Kill switch',
+			'subscription.noServers.connectOrTurnOff' => 'Connect or turn off Kill switch',
+			'subscription.noServers.restartComputer' => 'Restart the computer',
+			'subscription.noServers.letThrough.onceTo' => ({required Object host}) => '${host}, once without the VPN',
+			'subscription.noServers.letThrough.onceToUnencrypted' => ({required Object host}) => '${host}, once without the VPN or encryption',
+			'subscription.noServers.letThrough.redirect' => ({required Object host}) => 'Redirect to ${host}',
+			'subscription.noServers.letThrough.once' => 'once without the VPN',
+			'subscription.noServers.letThrough.onceUnencrypted' => 'once without the VPN or encryption',
+			'subscription.noServers.letThrough.allow' => 'Allow',
+			'subscription.noServers.letThrough.notLetThrough' => 'Kill switch blocked the download',
+			'subscription.noServers.letThrough.interrupted' => 'Download interrupted',
 			'subscription.triedAtNext' => ({required Object time, required Object next}) => 'Last try ${time}, next ${next}',
 			'subscription.triedAt' => ({required Object time}) => 'Last try ${time}',
 			'subscription.pasteLink' => 'Paste link',
@@ -5047,6 +5098,8 @@ extension on Translations {
 			'settings.routing.form.type' => 'Type',
 			'settings.routing.form.value' => 'Value',
 			'settings.routing.form.action' => 'Action',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.form.editTitle' => 'Edit rule',
 			'settings.routing.selected' => ({required Object count}) => '${count} selected',
 			'settings.routing.filter.all' => 'All',
@@ -5059,8 +5112,6 @@ extension on Translations {
 			'settings.disableIpv6.title' => 'Disable IPv6',
 			'settings.disableIpv6.description' => 'Prevents IPv6 leaks',
 			'settings.disableUdp.title' => 'Disable UDP',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',
 			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',

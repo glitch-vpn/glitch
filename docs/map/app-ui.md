@@ -1715,8 +1715,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   - Paste link replaces the refused link (`pasteSubscriptionLink`). An address the add steps warn of opens the stepper on
     that warning, and Add there replaces it all the same (`AddConfigFlow.replacedProviderId`). Anything but a new
     subscription link opens the add stepper instead: another saved subscription is never written over.
-  - The kill switch goes before any reason and has no button, since every fetch would be refused and nothing turns it
-    off for one download.
+  - The kill switch (Windows) goes before any reason but that of a download the person let past it (`NoServers.letThrough`),
+    with the add stepper's words and button: `heldDownload` (`held_download.dart`) gives both for every place.
+  - Any Update the kill switch holds, and any let-through one that its leave ended, says so in a toast with the same button (SP39):
+    `refreshProvider`, for the table's group, the choice, Details and an address the provider moved to. Update all offers the
+    download where one subscription is in, and over several leads to the kill switch's row, since one press lets out one download.
+    That button closes what stands over the page, down to a container that asks before it closes (`openKillSwitchSetting`).
   - When the browser cannot open a provider's page, Home leaves the address readable and selectable. The next action
     uses the provider's other page or Update. A return from a successfully opened page updates that subscription.
   - «No internet» is said once: where the page says it of the open subscription, which Update answers, the connection's
@@ -1728,7 +1732,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
     «0 servers» (`noServersInCountPlace`); «No servers» is the headline's.
   - In the table with servers elsewhere the reason is one line under the group, unless its head has said that count already, with Paste link where it is the step; the
     provider's pages are in the group's ⋮. A folded group shows no reason.
-- An add that brings no servers ends on step 3.1 (K7, `AddConfigStep.noServers`; AM37 to AM41, AS28 to AS30, AP17):
+- An add that brings no servers ends on step 3.1 (K7, `AddConfigStep.noServers`; AM37 to AM41, AS28 to AS36, AP17):
   the fact and one step from there. «Subscription added» stands only over servers. The words are `noServersWords`
   (`core/l10n/no_servers_text.dart`), the step `noServersStepFor` (`application/no_servers_step.dart`): a provider's
   address that no browser opens, or that one failed to open while the stepper stands, is no step. Try again asks for the
@@ -1744,8 +1748,18 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   tries show there, servers they bring open step 4, and the return from the provider's page starts a try, since the
   scheduler's own try on a return waits out a minute. The drawer draws the words and the buttons under the field, the
   sheet at its foot.
-- The kill switch refuses the fetch before anything is stored (AS29): the drawer and the link stay, with Try again
-  alone, and closing asks «Stop adding?», since the link would go.
+- The kill switch refuses the fetch before anything is stored: the drawer and the link stay, and closing asks «Stop
+  adding?», since the link would go. What the step says then is `heldDownload` (`held_download.dart`), read before the
+  subscription's own reason. Where one download can be let past the switch it names the origin over Allow (AS29, AS31),
+  whose press is `AddConfigFlow.tryAgain` with a new `FetchLeave` for that origin, and after a redirect (AS32) for the
+  ones allowed on the way to it as well; a port is named where it is not the scheme's own. Where the leave ended the
+  download (AS33, AS34) Try again is an ordinary fetch, which the switch refuses again, so the person is asked anew.
+  Where no service was there to let it through (AS36), nothing was sent, and Try again asks for what was allowed. The
+  leave is cancelled when the stepper has closed. Once nothing holds the download the button is Try again, an ordinary
+  one. Where it cannot be let through, and the switch holds, the button Kill switch opens the switch's row
+  (`openKillSwitchSetting`, `lib/app/open_kill_switch_setting.dart`, which ends the first run) and closes the drawer
+  without a question: `OpenAddConfig.keptLink` holds the link for the next stepper opened with nothing of its own (AS35).
+  A connected VPN with a lost link asks too, once an ordinary fetch went unanswered.
 - Closing over the first fetch's loader asks «Stop adding?»: Stop ends the retries (`AddConfigFlow.stopFetching`) and
   deletes the group, Cancel returns to the loader. Over a later try nothing is asked.
   `HomeController.addSubscription` answers `FirstFetchLanded` or `FirstFetchFailed`; what the wait

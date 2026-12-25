@@ -705,7 +705,7 @@ class _GroupTable extends ConsumerWidget {
         onRefresh:
             provider != null &&
                     group.kind.hasSubscription &&
-                    !(emptySubscription?.killSwitchHolds ?? false)
+                    emptySubscription?.held == null
                 ? () => refreshProvider(
                   context,
                   ref,
@@ -767,7 +767,7 @@ class _WhyEmptyLine extends ConsumerWidget {
     final words = status.words(context.t);
     final said = status.noServers?.providerText ?? words.detail;
     final refused = switch (status.noServers) {
-      final noServers? when !status.loading =>
+      final noServers? when !status.fetching =>
         noServersStepFor(noServers.reason, status.subscription)
             is PasteAnotherLink,
       _ => false,
@@ -786,7 +786,7 @@ class _WhyEmptyLine extends ConsumerWidget {
             maxLines: 1,
             style: tokens.typography.bodyS.copyWith(color: tokens.colors.fg),
           ),
-          if (said != null && !status.loading)
+          if (said != null && !status.fetching)
             Flexible(
               child: Tooltip(
                 message: said,
@@ -800,6 +800,13 @@ class _WhyEmptyLine extends ConsumerWidget {
                   ),
                 ),
               ),
+            ),
+          if (status.held case final held?)
+            GlitchButton.secondary(
+              label: held.button,
+              size: GlitchButtonSize.compact,
+              loading: status.fetching,
+              onPressed: () => pressHeldUpdate(context, ref, providerId, held),
             ),
           if (refused)
             GlitchButton.secondary(
