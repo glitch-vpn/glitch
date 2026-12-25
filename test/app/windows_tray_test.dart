@@ -1012,6 +1012,7 @@ void main() {
       test('$leaving stops waiting for the VPN service', () async {
         final container = await start();
         container.listen(serviceResumeProvider, (_, _) {});
+        await container.read(activeConnectionProvider).started([1]);
         vpn.emit(VpnStatus.error, reason: 'service stopped');
         await pumpEventQueue();
         expect(

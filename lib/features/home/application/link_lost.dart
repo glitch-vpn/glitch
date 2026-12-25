@@ -20,8 +20,8 @@ part 'link_lost.g.dart';
 /// Only stats that arrive after the session was connected count: the last
 /// report of an earlier session says nothing of this one.
 ///
-/// A session lost with its service is lost too while the app waits to connect
-/// it again ([ServiceResume]).
+/// A session lost with its service or its tunnel is lost too while the app
+/// connects it again ([ServiceResume]).
 @riverpod
 class LinkLost extends _$LinkLost {
   @override

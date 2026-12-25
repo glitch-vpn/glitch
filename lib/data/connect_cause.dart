@@ -160,7 +160,15 @@ class StandingConnectFailure extends _$StandingConnectFailure {
   @override
   ConnectFailure? build() {
     ref.listen(engineRefusalsProvider, (_, next) {
-      if (next.value case final refusal?) tell(refusal);
+      final refusal = next.value;
+      if (refusal == null) return;
+      if (refusal case EngineRefused(kind: EngineRefusalKind.tunnelLost)
+          when ref
+              .read(serviceResumeProvider.notifier)
+              .bringBackTunnel(refusal)) {
+        return;
+      }
+      tell(refusal);
     });
     ref.listen(vpnInitializationProvider, (_, next) {
       if (next.value case Err(:final failure)) tell(failure);

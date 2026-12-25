@@ -430,6 +430,11 @@ class FakeVpnService extends VpnService {
   /// The session that is up loses its tunnel.
   void loseTunnel() {
     emit(VpnStatus.error, reason: lostTunnelReason);
+    tellTunnelLost();
+  }
+
+  /// The reason of a [loseTunnel], on the stream of its own.
+  void tellTunnelLost() {
     emitEngineRefused(
       EngineRefused(
         kind: EngineRefusalKind.tunnelLost,

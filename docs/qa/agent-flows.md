@@ -364,16 +364,21 @@ or so after it; the filters' file does not name Glitch.
 
 Walk it on xray and on mihomo, with the switch off and with it on.
 
-1. Connected, as an administrator inside the machine, `Disable-NetAdapter` on the tunnel's adapter. Read Home and the
-   tray; open a page.
-2. Enable the adapter, press Retry on Home, and open a page as soon as it reads Connected.
-3. Minimise the window to the tray and delete one of the tunnel's routes: `route delete 64.0.0.0 mask 192.0.0.0`.
-4. Connect again; change the server; `ipconfig /release Ethernet`, five seconds, `ipconfig /renew Ethernet`.
+1. Connected, as an administrator inside the machine, `Disable-NetAdapter` on the tunnel's adapter. Read Home; open a
+   page every second.
+2. Within the minute after, disable it once more. Read Home and the tray; open a page; press Retry on Home.
+3. A minute later, disable both of Glitch's adapters at once (with the switch on), then `pnputil /remove-device` the
+   tunnel's. Leave a minute between the two.
+4. Wait a minute, minimise the window to the tray and delete one of the tunnel's routes twice, ten seconds apart:
+   `route delete 64.0.0.0 mask 192.0.0.0`.
+5. Connect again; change the server; `ipconfig /release Ethernet`, five seconds, `ipconfig /renew Ethernet`.
 
-**Passed when** at step 1 Home leaves Connected within about four seconds, and the toast and the tray's menu and tooltip
-say «VPN stopped by the system»; the page opens directly with the switch off, and with it on does not,
-Home reading «Internet blocked by kill switch»; at step 2 it connects, the page opens through the server and no error's
-toast is left; at step 3 Windows shows the tray's notice with the same words; at step 4 nothing ends the session.
+**Passed when** at steps 1 and 3 Home reads Reconnecting and is Connected again with no press, no toast and no notice,
+and the page opens through the server within about fifteen seconds, with the switch on never directly; at step 2 Home stays
+down, and Home and the tray's menu and tooltip say «VPN stopped by the system»; the page opens directly with the switch
+off, and with it on does not, Home reading «Internet blocked by kill switch»; Retry connects though the adapter is still
+disabled; at step 4 the first loss is mended in silence and for the second Windows shows the tray's notice with the same
+words; at step 5 nothing ends the session.
 
 ## AF-09 Logs through the system's share window
 

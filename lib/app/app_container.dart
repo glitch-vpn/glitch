@@ -68,7 +68,8 @@ reconnectHomeProxy(Ref ref) =>
     (opened) =>
         ref.read(homeControllerProvider.notifier).applyProxySettings(opened);
 
-/// What the data layer calls to connect again once the service is back.
+/// What the data layer calls to connect again after a session was lost
+/// with its service or its tunnel.
 @visibleForTesting
 Future<Result<void, ConnectFailure>> Function() connectHomeUnattended(
   Ref ref,
