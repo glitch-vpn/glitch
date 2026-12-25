@@ -102,6 +102,40 @@ void main() {
       expect(flow.step, AddConfigStep.subscription);
     });
 
+    test('what is shown of a page inside a page is what is fetched', () async {
+      String page(String host, String address) =>
+          'https://$host.example.com/r'
+          '?u=${Uri.encodeComponent('happ://add/$address')}';
+      final fetched = <String>[];
+      final flow = AddConfigFlow(
+        replaceSubscriptionLink:
+            (_, _, {onCreated, cancelled, letThrough}) =>
+                fail('no link is replaced'),
+        addSubscription: (url, {onCreated, cancelled, letThrough}) async {
+          fetched.add(url);
+          return const Err(SubscriptionUrlInvalid());
+        },
+        deleteSubscription: (_) async => const Ok(null),
+        addConfigs:
+            (_, {wireguardConfigName}) async => throw UnimplementedError(),
+        readLink: (text) async => pastedLinkFrom(text),
+      );
+      addTearDown(flow.dispose);
+
+      final nested = page('one', page('two', 'http://plain.example.com/x'));
+      await flow.load('Your key: $nested');
+      expect(flow.input.text, nested);
+      expect(flow.step, AddConfigStep.subscription);
+      await flow.submit();
+      expect(fetched, [nested]);
+
+      await flow.load('Your key: ${page('one', 'http://plain.example.com/x')}');
+      expect(flow.input.text, 'http://plain.example.com/x');
+      expect(flow.step, AddConfigStep.warnedLink);
+      await flow.submit();
+      expect(fetched.last, 'http://plain.example.com/x');
+    });
+
     testWidgets('waits for typing to pause', (tester) async {
       final flow = flowReading(readAsPrefix);
 
