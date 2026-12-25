@@ -901,7 +901,8 @@ proxies:
         'b831381d-6324-4d53-ad4f-8cda48b30811@srv.example.com:443'
         '?type=ws&host=https://cdn.example#x',
       );
-      expect((failure as UnsupportedScheme).scheme, '');
+      expect(failure, isA<MalformedLink>());
+      expect(failure.entry, '<unrecognised input>');
     });
 
     test('rejects text that is not a link at all', () {

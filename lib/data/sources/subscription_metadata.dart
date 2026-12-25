@@ -34,6 +34,9 @@ class TrafficInfo {
   final DateTime? expiresAt;
   final bool hidden;
 
+  bool isSpentAt(DateTime now) =>
+      !(expiresAt?.isAfter(now) ?? true) || total > 0 && up + down >= total;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

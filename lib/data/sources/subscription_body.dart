@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:collection/collection.dart';
+
 import 'clash_document.dart' show namesClashProxies;
 import 'config_blob.dart';
 import 'flexible_base64.dart';
@@ -46,38 +48,48 @@ SubscriptionBody withoutSignedOnlyServers(SubscriptionBody body) {
 /// Reads a subscription response body in whichever of the documented
 /// shapes it arrived in. Metadata comes back even when nothing parsed, so a
 /// body that carries only `#` lines still names and dates the subscription.
-SubscriptionBody parseSubscriptionBody(String raw) =>
-    _withoutPlaceholders(_readBody(raw));
+/// 3x-ui's notes are told from servers by what came with them, [headers].
+SubscriptionBody parseSubscriptionBody(
+  String raw, {
+  SubscriptionMetadata headers = SubscriptionMetadata.empty,
+  DateTime? now,
+}) {
+  final body = _readBody(raw);
+  final told = mergeMetadata(headers, body.metadata);
+  return _withoutPlaceholders(
+    body,
+    isOver: told.userinfo?.isSpentAt(now ?? DateTime.now()) ?? false,
+    announce: told.announce,
+  );
+}
 
 /// A panel that gives no servers may put its words in their place: a list of
 /// links to nowhere, each named by a line of the text. A list of nothing else
 /// holds no server, and the names go to `placeholders`. Beside a real server
 /// such a line stays, as the provider's own row of facts.
-SubscriptionBody _withoutPlaceholders(SubscriptionBody body) {
-  if (body.servers.isEmpty || !body.servers.every(_isPlaceholder)) return body;
+SubscriptionBody _withoutPlaceholders(
+  SubscriptionBody body, {
+  bool isOver = false,
+  String? announce,
+}) {
+  bool isBlocked(ParseFailure failure) =>
+      failure is BlockingConfiguration && failure.entry == announce;
+  final placeholders = [
+    for (final server in body.servers)
+      if (server.isNote || isOver && server.isLocalNote) server.name,
+  ];
+  if (placeholders.length < body.servers.length) return body;
   return (
     servers: const [],
-    failures: body.failures,
+    failures: body.failures.whereNot(isBlocked).toList(),
     metadata: body.metadata,
     signedOnly: const [],
-    placeholders: [for (final server in body.servers) server.name],
+    placeholders: [
+      ...placeholders,
+      for (final failure in body.failures.where(isBlocked)) failure.entry,
+    ],
   );
 }
-
-/// The two links to nowhere the panels write, and no other: Remnawave's
-/// `vless://` at `0.0.0.0:1` with a user of all zeros, and 3x-ui's `socks://` at
-/// `192.0.2.1:1`.
-bool _isPlaceholder(ParsedServer server) =>
-    server.port == 1 &&
-    switch (server.protocol) {
-      ServerProtocol.vless =>
-        server.host == '0.0.0.0' &&
-            server.rawLink.startsWith(
-              'vless://00000000-0000-0000-0000-000000000000@',
-            ),
-      ServerProtocol.socks => server.host == '192.0.2.1',
-      _ => false,
-    };
 
 SubscriptionBody _readBody(String raw) {
   final body = _decodedWholeBody(raw) ?? raw;
@@ -114,8 +126,8 @@ List<ParsedServer> _httpServers(List<ParsedServer> servers) => [
     if (server.protocol == ServerProtocol.http) server,
 ];
 
-/// A whole sing-box configuration, or an Xray one that is no JSON, which holds
-/// servers this app does not read out of it.
+/// A whole engine configuration that no reader took: sing-box's, one that names
+/// no outbound, or broken JSON.
 bool _isEngineConfig(String body) {
   final text = body.trimLeft();
   return (text.startsWith('{') || text.startsWith('[')) &&
@@ -159,6 +171,15 @@ SubscriptionBody _readLines(String body) {
       () => parseLinkEntries(line, exportBudget: exportBudget),
       MalformedLink(redactEntry(line), 'unreadable link'),
     );
+  }
+
+  // Beside no server a line that sets nothing is not known to say there is none.
+  if (reader.servers.isEmpty &&
+      reader.failures.isEmpty &&
+      hashLines.any(
+        (line) => parseMetadataLines([line]) == SubscriptionMetadata.empty,
+      )) {
+    reader.failures.add(const UnsupportedScheme('#', ''));
   }
 
   return (

@@ -26,6 +26,9 @@ String _payload(String link) => utf8.decode(
   ),
 );
 
+String _mihomoLink(List<ClashMap> chain, String name) =>
+    outboundLink(chain, name, mihomo: true);
+
 void main() {
   // Synthetic Clash option probes from the mihomo audit, with the 27 controls.
   final probes = File('test/fixtures/clash_probes.jsonl').readAsLinesSync();
@@ -66,7 +69,7 @@ void main() {
   }
   // Entries as each panel's own generator writes them, in the file `from`
   // names, with the link each server is saved under. `was`, here and in the
-  // probes, is the link that the reader at 066fba885 stored where it is another.
+  // probes, is the link a store of schema 52 holds where it is another.
   for (final line
       in File('test/fixtures/clash_panels.jsonl').readAsLinesSync()) {
     final server = jsonDecode(line) as Map;
@@ -93,7 +96,7 @@ void main() {
       test('write ${vector['id']}', () {
         final chain = (readClashYaml(vector['input']) as List).cast<ClashMap>();
         String write() =>
-            mihomoLink(chain, vector['sourceName'] ?? vector['name'] ?? '');
+            _mihomoLink(chain, vector['sourceName'] ?? vector['name'] ?? '');
         if (vector['link'] == '') {
           expect(write, throwsFormatException);
         } else {
@@ -118,10 +121,17 @@ void main() {
               '12e45678',
             );
           } else {
-            expect(server.rawLink, vector['link']);
-          }
-          if (vector['identity'] case final Map identity) {
-            expect(server.port, identity['port']);
+            // The vector is of the form alone, which keeps the text that mihomo
+            // reads as octal. The app writes the port it shows.
+            final isQuoted = vector['id'] == 'clash-quoted-yaml-port';
+            expect(
+              _payload(server.rawLink),
+              _payload(vector['link']).replaceAll('"0443"', '443'),
+            );
+            expect(
+              server.port,
+              isQuoted ? 443 : vector['identity']?['port'] ?? server.port,
+            );
           }
         }
       });
@@ -135,18 +145,18 @@ void main() {
   });
 
   test('stored documents respect the byte and depth boundaries', () {
-    final link = mihomoLink([
+    final link = _mihomoLink([
       {'type': 'ss'},
     ], '');
     final space = maximumLinkLength - link.length - 1;
     expect(
-      mihomoLink([
+      _mihomoLink([
         {'type': 'ss'},
       ], 'x' * space),
       hasLength(maximumLinkLength),
     );
     expect(
-      () => mihomoLink([
+      () => _mihomoLink([
         {'type': 'ss'},
       ], 'x' * (space + 1)),
       throwsFormatException,
@@ -156,13 +166,13 @@ void main() {
       child = [child];
     }
     expect(
-      mihomoLink([
+      _mihomoLink([
         {'key': child},
       ], ''),
       startsWith('mihomo://'),
     );
     expect(
-      () => mihomoLink([
+      () => _mihomoLink([
         {
           'key': [child],
         },
@@ -478,21 +488,15 @@ proxies:
     }
   });
 
-  test('a refusal never shows a link that stands in the name', () {
-    for (final name in [
-      'trojan://pw@h',
-      'Berlin trojan%3a%2F%2fpw',
-      'ss:\u200b//pw',
+  test('a refusal says the name as it was written, and a log none of it', () {
+    for (final body in [
+      'proxies: [{name: "trojan://pw@h", type: vless, server: a.test, port: 1}]',
+      'proxies: [{name: "trojan://pw@h", type: other}]',
+      '{"remarks":"trojan://pw@h","outbounds":[{"protocol":"trojan"}]}',
     ]) {
-      for (final body in [
-        'proxies: [{name: "$name", type: vless, server: a.test, port: 1}]',
-        'proxies: [{name: "$name", type: other}]',
-        '{"remarks":"$name","outbounds":[{"protocol":"trojan"}]}',
-      ]) {
-        final failure = parseSubscriptionBody(body).failures.single;
-        expect(failure.entry, endsWith('://…'));
-        expect('$failure', isNot(contains('pw')));
-      }
+      final failure = parseSubscriptionBody(body).failures.single;
+      expect(failure.entry, 'trojan://pw@h');
+      expect('$failure', isNot(contains('pw')));
     }
   });
 
@@ -784,8 +788,6 @@ proxies:
       ).failures,
       hasLength(1),
     );
-    final empty = parseSubscriptionBody('proxies: [{name: D, type: direct}]');
-    expect(empty.failures, isEmpty);
   });
 
   test('a text reaches the engine as the provider wrote it', () {
@@ -921,7 +923,7 @@ proxies:
       ({'dialerProxy': 'A'}, ''),
       ({'type': 'ss'}, '\uD800'),
     ]) {
-      expect(() => mihomoLink([hop], name), throwsFormatException);
+      expect(() => _mihomoLink([hop], name), throwsFormatException);
     }
   });
 

@@ -21,6 +21,53 @@ String documentKey(String key, {required bool mihomo}) => key.replaceAllMapped(
   },
 );
 
+extension DocumentFields on ClashMap {
+  /// Whether a mihomo proxy has a REALITY the engine reads: one without a key
+  /// is none to it.
+  bool get namesReality => switch (field('reality-opts', mihomo: true)) {
+    final ClashMap options =>
+      '${options.field('public-key', mihomo: true) ?? ''}'.isNotEmpty,
+    _ => false,
+  };
+
+  String? keyOf(String name, {bool mihomo = false}) {
+    if (containsKey(name)) return name;
+    for (final key in keys) {
+      if (documentKey(key, mihomo: mihomo) == name) return key;
+    }
+    return null;
+  }
+
+  Object? field(String name, {bool mihomo = false}) =>
+      this[keyOf(name, mihomo: mihomo)];
+
+  /// Whether [name] stands here once, with no other key said twice.
+  bool saysOnce(String name, {bool mihomo = false}) =>
+      !containsKey(unreadableKey) &&
+      keys.where((key) => documentKey(key, mihomo: mihomo) == name).length == 1;
+
+  ClashMap object(String name) => switch (field(name)) {
+    final ClashMap map => map,
+    [final ClashMap first, ...] => first,
+    _ => const {},
+  };
+}
+
+/// [entry] with a quoted port read as decimal, where the engines take a leading
+/// zero for octal or refuse the text: every form of a server dials the same one.
+ClashMap withPlainPorts(ClashMap entry, {required bool mihomo}) => {
+  for (final MapEntry(:key, :value) in entry.entries)
+    key: switch ((documentKey(key, mihomo: mihomo), value)) {
+      ('port', final String port) => int.tryParse(port.trim()) ?? 0,
+      ('settings', final ClashMap held) => withPlainPorts(held, mihomo: mihomo),
+      ('vnext' || 'servers' || 'peers', final List<Object?> held) => [
+        for (final item in held)
+          item is ClashMap ? withPlainPorts(item, mihomo: mihomo) : item,
+      ],
+      _ => value,
+    },
+};
+
 final _control = RegExp(r'[\x00-\x1f\x7f-\x9f]');
 final _forbiddenName = RegExp(r'[\x00-\x1f\x7f-\x9f\u2028\u2029]');
 final _unpaired = RegExp(r'[\uD800-\uDFFF]', unicode: true);
@@ -89,9 +136,6 @@ void _checkEntry(
 
 /// libglitchcore/docs/stored-outbound-links.md. Never include an outbound
 /// or the resulting link in diagnostics.
-String mihomoLink(List<ClashMap> chain, String name) =>
-    outboundLink(chain, name, mihomo: true);
-
 String outboundLink(List<ClashMap> chain, String name, {required bool mihomo}) {
   for (final hop in chain) {
     _checkEntry(hop, mihomo: mihomo);
@@ -136,6 +180,50 @@ String documentLink(
       '${mihomo ? 'mihomo' : 'xray'}://$payload${fragment.isEmpty ? '' : '#$fragment'}';
   if (link.length > maximumLinkLength) throw const FormatException('too long');
   return link;
+}
+
+/// One outbound of a chain as the document holds it, and the name of the next.
+typedef DocumentHop = ({ClashMap outbound, String json, String? next});
+
+/// The chains among the outbounds of one configuration.
+class DocumentChains {
+  DocumentChains(this.targets, this.write);
+
+  /// The outbounds by name, null where a name is a group's or stands twice.
+  final Map<String, ClashMap?> targets;
+  final DocumentHop Function(ClashMap outbound) write;
+  final _written = Map<ClashMap, DocumentHop?>.identity();
+
+  /// [server] and what it dials through, nearest first, each written once
+  /// however many servers dial through it.
+  List<DocumentHop> from(ClashMap server) {
+    final chain = <DocumentHop>[];
+    var length = 0;
+    ClashMap? outbound = server;
+    while (outbound != null) {
+      final hop = _written.putIfAbsent(outbound, () => _hopOf(outbound!));
+      if (hop == null || chain.length >= maximumDocumentHops) {
+        throw const FormatException();
+      }
+      length += hop.json.length;
+      // What base64 makes of it is a third longer.
+      if (length > maximumLinkLength * 3 ~/ 4) {
+        throw const FormatException('too long');
+      }
+      chain.add(hop);
+      if (hop.next == null) return chain;
+      outbound = targets[hop.next];
+    }
+    throw const FormatException();
+  }
+
+  DocumentHop? _hopOf(ClashMap outbound) {
+    try {
+      return write(outbound);
+    } on FormatException {
+      return null;
+    }
+  }
 }
 
 String documentJson(Object? document, {required bool mihomo}) {

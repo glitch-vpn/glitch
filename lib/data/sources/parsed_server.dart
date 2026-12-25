@@ -69,6 +69,18 @@ class ParsedServer {
             formerLink: link,
           );
 
+  /// Whether this is no server but a panel's words in the place of one:
+  /// Remnawave's at `0.0.0.0:1`, and 3x-ui's to a blocked device.
+  bool get isNote =>
+      port == 1 &&
+      (protocol == ServerProtocol.vless && host == '0.0.0.0' ||
+          protocol == ServerProtocol.socks && host == '192.0.2.1');
+
+  /// The address of 3x-ui's words on a subscription that is over. A proxy of
+  /// the computer's own has it too, so it is a note only once that is known.
+  bool get isLocalNote =>
+      protocol == ServerProtocol.socks && host == '127.0.0.1' && port == 1080;
+
   String? get security => proxyLinkProtection(protocol, rawLink).security;
 
   bool get isUnencrypted => isUnencryptedProxyLink(protocol, rawLink);

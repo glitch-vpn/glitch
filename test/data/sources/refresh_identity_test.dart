@@ -95,6 +95,9 @@ void main() {
         (probe['proxies']! as List).first as Map,
     ];
     final upgrades = lines('clash_upgrade.jsonl');
+    // That reader takes no server from the 26 entries without a link.
+    expect(upgrades, hasLength(738));
+    expect(upgrades.where((upgrade) => upgrade['link'] == null), hasLength(26));
     // The first one is what an entry with a dialer dials through.
     final proxies = [
       for (final (index, upgrade) in upgrades.indexed)

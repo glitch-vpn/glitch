@@ -36,7 +36,7 @@ BlobParseResult? parseXrayConfigurations(String text) {
   final reader = EntryReader();
   for (final configuration in configurations) {
     final remarks =
-        configuration is ClashMap ? _field(configuration, 'remarks') : null;
+        configuration is ClashMap ? configuration.field('remarks') : null;
     final listed = _outboundsOf(configuration);
     if (listed == null) {
       reader.failures.add(_refused(_nameOf(const {}, remarks, isOnly: true)));
@@ -45,31 +45,24 @@ BlobParseResult? parseXrayConfigurations(String text) {
     _readConfiguration(listed, remarks, reader);
   }
   // A key written twice may have held the servers.
-  if (reader.servers.isEmpty &&
+  if (reader.hasNoServer &&
       configurations.any(
         (configuration) =>
-            configuration is ClashMap &&
-            (configuration.containsKey(unreadableKey) ||
-                configuration.keys.where(_namesOutbounds).length > 1),
+            configuration is ClashMap && !configuration.saysOnce('outbounds'),
       )) {
     reader.failures.add(_refused(''));
   }
   return reader.result;
 }
 
-List<Object?>? _outboundsOf(Object? configuration) => switch (configuration
-        is ClashMap
-    ? _field(configuration, 'outbounds')
-    : null) {
-  final List<Object?> outbounds => outbounds,
-  _ => null,
-};
-
-bool _namesOutbounds(String key) =>
-    documentKey(key, mihomo: false) == 'outbounds';
+List<Object?>? _outboundsOf(Object? configuration) {
+  final listed =
+      configuration is ClashMap ? configuration.field('outbounds') : null;
+  return listed is List<Object?> ? listed : null;
+}
 
 bool _isXray(Object? outbound) =>
-    outbound is ClashMap && _field(outbound, 'protocol') is String;
+    outbound is ClashMap && outbound.field('protocol') is String;
 
 UnsupportedServer _refused(String name) {
   final entry = displayedText(name);
@@ -81,22 +74,43 @@ void _readConfiguration(
   Object? remarks,
   EntryReader reader,
 ) {
-  final outbounds = [
-    for (final outbound in listed)
-      if (_isXray(outbound)) outbound as ClashMap,
-  ];
+  final outbounds = <ClashMap>[];
   for (final outbound in listed) {
-    if (_isXray(outbound)) continue;
-    // Which protocol it was meant for is not known, so it counts as a server.
     final entry = outbound is ClashMap ? outbound : const <String, Object?>{};
-    reader.failures.add(_refused(_nameOf(entry, remarks, isOnly: false)));
+    if (_isXray(entry)) {
+      outbounds.add(withPlainPorts(entry, mihomo: false));
+    } else {
+      // Which protocol it was meant for is not known, so it counts as a server.
+      reader.failures.add(_refused(_nameOf(entry, remarks, isOnly: false)));
+    }
   }
-  final hops = _Hops(outbounds);
-  final own = hops.listed(remarks);
+  final targets = <String, ClashMap?>{};
+  for (final outbound in outbounds) {
+    if (outbound.field('tag') case final String tag when tag.isNotEmpty) {
+      targets[tag] = targets.containsKey(tag) ? null : outbound;
+    }
+  }
+  final hops = DocumentChains(targets, (outbound) => _hop(outbound, targets));
+  // Nobody offers a hop as a server: it would come out where the relay stands.
+  final dialed = {...outbounds.expand(_dialedBy)}..removeAll({null, ''});
+  final own = [
+    for (final outbound in outbounds)
+      if (!_builtIns.contains(_protocolOf(outbound)) &&
+          !dialed.contains(outbound.field('tag')))
+        outbound,
+  ];
+  if (own.isEmpty && outbounds.length == listed.length) {
+    final name = _nameOf(const {}, remarks, isOnly: true);
+    reader.failures.add(
+      outbounds.map(_protocolOf).toSet().singleOrNull == 'blackhole'
+          ? BlockingConfiguration(name)
+          : _refused(name),
+    );
+  }
   for (final outbound in own) {
     final name = _nameOf(outbound, remarks, isOnly: own.length == 1);
     reader.read(
-      () => [LinkParsed(_read(hops.chainFrom(outbound), name))],
+      () => [LinkParsed(_read(hops.from(outbound), name))],
       _refused(name),
     );
   }
@@ -104,7 +118,7 @@ void _readConfiguration(
 
 /// A configuration of several servers, a balancer's, tells them by their tags.
 String _nameOf(ClashMap outbound, Object? remarks, {required bool isOnly}) {
-  final tag = _field(outbound, 'tag');
+  final tag = outbound.field('tag');
   final names = [
     if (remarks is String) cleanMihomoName(remarks).trim(),
     if (!isOnly && tag is String) cleanMihomoName(tag).trim(),
@@ -113,7 +127,7 @@ String _nameOf(ClashMap outbound, Object? remarks, {required bool isOnly}) {
 }
 
 // Written first: this also refuses what is ambiguous in the outbound.
-ParsedServer _read(List<_Item> chain, String name) {
+ParsedServer _read(List<DocumentHop> chain, String name) {
   final document = documentLink(
     [for (final item in chain) item.json],
     name,
@@ -187,128 +201,45 @@ Map<String, String> _hysteria2Masks(Object masks) {
 
 const _builtIns = {'freedom', 'blackhole', 'dns', 'loopback'};
 
-/// Whether [outbound] is one of Xray's own and can be nothing else: one that
-/// says its protocol twice, or names a server, is a broken server.
-bool _isBuiltIn(ClashMap outbound) {
-  final settings = _field(outbound, 'settings');
-  return _builtIns.contains(
-        _field(outbound, 'protocol').toString().toLowerCase(),
-      ) &&
-      !outbound.containsKey(unreadableKey) &&
-      outbound.keys
-              .where((key) => documentKey(key, mihomo: false) == 'protocol')
-              .length ==
-          1 &&
-      !(settings is ClashMap &&
-          const [
-            'vnext',
-            'servers',
-            'address',
-            'peers',
-          ].any((name) => _field(settings, name) != null));
-}
+String _protocolOf(ClashMap outbound) =>
+    outbound.field('protocol').toString().toLowerCase();
 
-String? _keyOf(ClashMap map, String folded) {
-  if (map.containsKey(folded)) return folded;
-  for (final key in map.keys) {
-    if (documentKey(key, mihomo: false) == folded) return key;
+/// Every tag that [outbound] dials through, whether or not it reads.
+Set<Object?> _dialedBy(ClashMap outbound) {
+  final tags = {outbound.object('proxysettings').field('tag')};
+  ClashMap add(ClashMap stream) {
+    tags.add(stream.object('sockopt').field('dialerproxy'));
+    return stream;
   }
-  return null;
-}
 
-Object? _field(ClashMap map, String folded) => map[_keyOf(map, folded)];
+  _mapDownloads(add(outbound.object('streamsettings')), add);
+  return tags;
+}
 
 /// What a stream dials through, and the same stream without saying so.
 typedef _Leg = ({ClashMap stream, String? target, bool isShared});
 
-/// One outbound of a chain as the document holds it, and the tag of the next.
-typedef _Item = ({ClashMap outbound, String json, String? next});
-
-class _Hops {
-  _Hops(List<ClashMap> outbounds) {
-    for (final outbound in outbounds) {
-      if (_field(outbound, 'tag') case final String tag when tag.isNotEmpty) {
-        // A null target is an ambiguous tag.
-        _targets[tag] = _targets.containsKey(tag) ? null : outbound;
-      }
-    }
-    _servers = outbounds.whereNot(_isBuiltIn).toList();
-  }
-
-  late final List<ClashMap> _servers;
-  final _targets = <String, ClashMap?>{};
-  final _items = Map<ClashMap, _Item?>.identity();
-
-  /// The servers that no other one dials through. Only a server that reads
-  /// whole takes the ones behind it off the list: a broken one costs itself.
-  List<ClashMap> listed(Object? remarks) {
-    final behind = Set<ClashMap>.identity();
-    for (final server in _servers) {
-      try {
-        final chain = chainFrom(server);
-        _read(chain, _nameOf(server, remarks, isOnly: false));
-        for (final item in chain.take(chain.length - 1)) {
-          if (_targets[item.next] case final next?) behind.add(next);
-        }
-      } on FormatException {
-        continue;
-      }
-    }
-    return _servers.whereNot(behind.contains).toList();
-  }
-
-  /// [server] and what it dials through, nearest first, each written once
-  /// however many servers dial through it.
-  List<_Item> chainFrom(ClashMap server) {
-    final chain = <_Item>[];
-    var length = 0;
-    ClashMap? outbound = server;
-    while (outbound != null) {
-      final item = _items.putIfAbsent(outbound, () => _write(outbound!));
-      if (item == null || chain.length >= maximumDocumentHops) {
-        throw const FormatException();
-      }
-      length += item.json.length;
-      // What base64 makes of it is a third longer.
-      if (length > maximumLinkLength * 3 ~/ 4) {
-        throw const FormatException('too long');
-      }
-      chain.add(item);
-      if (item.next == null) return chain;
-      outbound = _targets[item.next];
-    }
-    throw const FormatException();
-  }
-
-  /// A next hop that only cuts packets becomes a mask of [outbound].
-  _Item? _write(ClashMap outbound) {
-    try {
-      final leg = _withoutReference(outbound);
-      final target = _targets[leg.target];
-      final isCut =
-          target != null &&
-          _field(target, 'protocol').toString().toLowerCase() == 'freedom';
-      final written = isCut ? _masked(leg, _masksOf(target)) : leg.stream;
-      checkXrayEntry(written);
-      checkXrayCredentials(written);
-      return (
-        outbound: written,
-        json: outboundJson(written, mihomo: false),
-        next: isCut ? null : leg.target,
-      );
-    } on FormatException {
-      return null;
-    }
-  }
+/// A next hop that only cuts packets becomes a mask of [outbound].
+DocumentHop _hop(ClashMap outbound, Map<String, ClashMap?> targets) {
+  final leg = _withoutReference(outbound);
+  final target = targets[leg.target];
+  final isCut = target != null && _protocolOf(target) == 'freedom';
+  final written = isCut ? _masked(leg, _masksOf(target)) : leg.stream;
+  checkXrayEntry(written);
+  return (
+    outbound: written,
+    json: outboundJson(written, mihomo: false),
+    next: isCut ? null : leg.target,
+  );
 }
 
 _Leg _withoutReference(ClashMap outbound) {
   // Another way to dial through an outbound, which a document has no place for.
-  if (_field(outbound, 'proxysettings') case final ClashMap settings
+  if (outbound.field('proxysettings') case final ClashMap settings
       when settings.isNotEmpty) {
     throw const FormatException();
   }
-  final streamKey = _keyOf(outbound, 'streamsettings');
+  final streamKey = outbound.keyOf('streamsettings');
   final stream = outbound[streamKey];
   if (stream is! ClashMap) {
     return (stream: outbound, target: null, isShared: false);
@@ -320,8 +251,8 @@ _Leg _withoutReference(ClashMap outbound) {
     downloads.add(leg.target);
     return leg.stream;
   });
-  final sockopt = _field(stream, 'sockopt');
-  final inherits = sockopt is ClashMap && _field(sockopt, 'penetrate') == true;
+  final sockopt = stream.field('sockopt');
+  final inherits = sockopt is ClashMap && sockopt.field('penetrate') == true;
   for (final target in downloads) {
     if (target != upload.target && !(target == null && inherits)) {
       throw const FormatException();
@@ -335,18 +266,18 @@ _Leg _withoutReference(ClashMap outbound) {
 }
 
 ({ClashMap stream, String? target}) _takeReference(ClashMap stream) {
-  final sockoptKey = _keyOf(stream, 'sockopt');
+  final sockoptKey = stream.keyOf('sockopt');
   final sockopt = stream[sockoptKey];
-  final key = sockopt is ClashMap ? _keyOf(sockopt, 'dialerproxy') : null;
+  final key = sockopt is ClashMap ? sockopt.keyOf('dialerproxy') : null;
   if (key == null) return (stream: stream, target: null);
   final target = (sockopt as ClashMap)[key];
-  if (target is! String || target.isEmpty) throw const FormatException();
+  if (target is! String) throw const FormatException();
   return (
     stream: {
       ...stream,
       sockoptKey!: {...sockopt}..remove(key),
     },
-    target: target,
+    target: target.isEmpty ? null : target,
   );
 }
 
@@ -354,7 +285,7 @@ _Leg _withoutReference(ClashMap outbound) {
 /// them or in `extra`.
 ClashMap _mapDownloads(ClashMap stream, ClashMap Function(ClashMap) change) {
   ClashMap within(ClashMap map, String folded, ClashMap Function(ClashMap) to) {
-    final key = _keyOf(map, folded);
+    final key = map.keyOf(folded);
     final value = map[key];
     return value is ClashMap ? {...map, key!: to(value)} : map;
   }
@@ -376,13 +307,13 @@ typedef _Masks = ({ClashMap? tcp, ClashMap? udp});
 
 ClashMap _masked(_Leg leg, _Masks masks) {
   ClashMap cut(ClashMap stream) {
-    final key = _keyOf(stream, 'finalmask') ?? 'finalmask';
+    final key = stream.keyOf('finalmask') ?? 'finalmask';
     final existing = stream[key] ?? const <String, Object?>{};
     if (existing is! ClashMap) throw const FormatException();
     final mask = {...existing};
     for (final (name, first) in [('tcp', masks.tcp), ('udp', masks.udp)]) {
       if (first == null) continue;
-      final listKey = _keyOf(mask, name) ?? name;
+      final listKey = mask.keyOf(name) ?? name;
       final rest = mask[listKey] ?? const <Object?>[];
       if (rest is! List) throw const FormatException();
       mask[listKey] = [first, ...rest];
@@ -390,7 +321,7 @@ ClashMap _masked(_Leg leg, _Masks masks) {
     return {...stream, key: mask};
   }
 
-  final key = _keyOf(leg.stream, 'streamsettings')!;
+  final key = leg.stream.keyOf('streamsettings')!;
   final stream = cut(leg.stream[key] as ClashMap);
   return {
     ...leg.stream,

@@ -12,8 +12,7 @@ import 'payload_limit.dart';
 /// Collects what the entries of a list give. Every importer reads its entries
 /// through [read], the one place that holds an entry to itself: whatever is
 /// wrong with it, an error thrown by its reader included, it is counted as
-/// refused and the rest of the list is read. A list of broken entries is
-/// therefore never one without servers, which would empty the saved list.
+/// refused and the rest of the list is read.
 class EntryReader {
   final servers = <ParsedServer>[];
   final failures = <ParseFailure>[];
@@ -22,12 +21,15 @@ class EntryReader {
   BlobParseResult get result =>
       BlobParseResult(servers: servers, failures: failures);
 
+  /// Whether nothing was read but the words a panel puts in a server's place.
+  /// That empties the saved list, so a document that does not say as a whole
+  /// that it has no servers adds a refusal then.
+  bool get hasNoServer =>
+      failures.isEmpty &&
+      servers.every((server) => server.isNote || server.isLocalNote);
+
   /// Adds what [entry] gives, or [refusal] when it throws or gives nothing.
-  /// Returns the servers added.
-  List<ParsedServer> read(
-    Iterable<LinkParseResult> Function() entry,
-    ParseFailure refusal,
-  ) {
+  void read(Iterable<LinkParseResult> Function() entry, ParseFailure refusal) {
     final before = (servers.length, failures.length);
     try {
       for (final result in entry()) {
@@ -49,6 +51,5 @@ class EntryReader {
       failures.add(refusal);
     }
     if (before == (servers.length, failures.length)) failures.add(refusal);
-    return servers.sublist(before.$1);
   }
 }
