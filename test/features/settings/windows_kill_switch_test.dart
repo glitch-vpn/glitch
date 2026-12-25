@@ -606,6 +606,32 @@ void main() {
       });
     }
 
+    for (final ends in [true, false]) {
+      testWidgets(
+        'a filtering engine that hangs is '
+        '${ends ? 'left with who asked' : 'given up and leaves the last word'}',
+        (tester) async {
+          final presence = _MutablePresence(WindowsServicePresence.stopped)
+            ..answer = Completer<bool?>().future;
+          final box = container(presence: presence);
+          box.read(windowsKillSwitchProvider);
+          VpnTrafficBlockChannel.instance.emit(_event(on: true));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 5));
+          expect(stateOf(box).service, WindowsServicePresence.running);
+
+          if (!ends) {
+            await tester.pump(const Duration(seconds: 3));
+            await tester.pump();
+            expect(stateOf(box).service, WindowsServicePresence.stopped);
+            expect(stateOf(box).on, isTrue);
+          }
+          // A wait that outlived it would be a pending timer here.
+          box.dispose();
+        },
+      );
+    }
+
     testWidgets('a service that runs again without a report is not taken at '
         'its earlier word', (tester) async {
       final presence = _MutablePresence(WindowsServicePresence.stopped)
