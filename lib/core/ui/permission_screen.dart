@@ -389,16 +389,6 @@ Future<T?> pushPermissionScreen<T>(
   );
 }
 
-/// Closes [context]'s screen with [answer], and never the page below it. Android's
-/// dialog can come before the first frame of the way out, and the app's animations
-/// stand while it does: the screen is then still whole and takes presses, and one
-/// more would close Home.
-void answerPermissionScreen(BuildContext context, bool answer) {
-  if (ModalRoute.of(context)?.isCurrent ?? false) {
-    Navigator.of(context).pop(answer);
-  }
-}
-
 /// F19's rows for facts a reader takes in one by one: a glyph, a title and a
 /// line each.
 class PermissionFacts extends StatelessWidget {

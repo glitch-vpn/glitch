@@ -14,6 +14,7 @@ import 'glitch_button.dart';
 import 'glitch_dialog_card.dart';
 import 'glitch_field.dart';
 import 'keyboard_forcer.dart';
+import 'own_route.dart';
 import 'remote_controls.dart';
 import 'tv_focus.dart';
 import 'tv_typing_field.dart';
@@ -203,10 +204,10 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     final String error;
     switch (outcome) {
       case RemoteTypingWritten():
-        Navigator.of(context).pop(true);
+        closeOwnRoute(context, true);
         return;
       case RemoteTypingLeftAlone():
-        Navigator.of(context).pop(false);
+        closeOwnRoute(context, false);
         return;
       case RemoteTypingRefused(:final message):
         error = message;
@@ -269,7 +270,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
             label: context.t.common.cancel,
             focusNode: _cancel,
             block: true,
-            onPressed: () => Navigator.of(context).pop(false),
+            onPressed: () => closeOwnRoute(context, false),
           ),
         ),
         Expanded(

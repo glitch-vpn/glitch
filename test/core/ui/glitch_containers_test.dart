@@ -18,6 +18,7 @@ import 'package:glitch/core/ui/glitch_field.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_sheet.dart';
+import 'package:glitch/core/ui/own_route.dart';
 import 'package:glitch/i18n/translations.g.dart' show AppLocale;
 
 import '../../support/pump_screen.dart';
@@ -700,7 +701,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(panelContext.mounted, isTrue);
-      closeGlitchPanel(panelContext);
+      closeOwnRoute(panelContext);
       await tester.pumpAndSettle();
 
       expect(find.text('home'), findsOneWidget);

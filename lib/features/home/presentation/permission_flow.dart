@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/own_route.dart';
 import '../../../data/connect_cause.dart';
 import '../../../core/format/units.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -221,8 +222,8 @@ class NotificationRationaleScreen extends StatelessWidget {
       systemNote: labels.next,
       continueLabel: t.common.kContinue,
       notNowLabel: again ? labels.dontAskAgain : t.common.notNow,
-      onContinue: () => answerPermissionScreen(context, true),
-      onNotNow: () => answerPermissionScreen(context, false),
+      onContinue: () => closeOwnRoute(context, true),
+      onNotNow: () => closeOwnRoute(context, false),
       body: const StatusNotificationSample(),
     );
   }

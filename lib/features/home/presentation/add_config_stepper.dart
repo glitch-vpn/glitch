@@ -18,6 +18,7 @@ import '../../../core/ui/config_editor/budgeted_column.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
 import '../../../core/ui/keyboard_focus.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../core/ui/remote_controls.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/l10n/no_servers_text.dart';
@@ -79,7 +80,7 @@ GlitchPanelContent addConfigStepperContent(
       onTryAgain: onTryAgain,
       onHeldPress: onHeldPress,
       onPasteLink: onPasteLink,
-      onClose: () => closeGlitchPanel(context),
+      onClose: () => closeOwnRoute(context),
     );
     if (sendToTv.phase == SendToTvPhase.choose &&
         sendToTv.presetChoice == null) {
@@ -162,7 +163,7 @@ GlitchPanelContent addConfigStepperContent(
     onTryAgain: onTryAgain,
     onHeldPress: onHeldPress,
     onPasteLink: onPasteLink,
-    onClose: () => closeGlitchPanel(context),
+    onClose: () => closeOwnRoute(context),
   );
   final actionsUnderField = !fillSheet && step == AddConfigStep.noServers;
   return GlitchPanelContent(

@@ -1,0 +1,24 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+
+/// Closes the page, panel or dialog [context] belongs to with [result], and never
+/// the one below it: nothing happens once it is on its way out. Its own work, such
+/// as a fetch, can outlast it. And it can still take a press: where the app loses
+/// the focus before the first frame of the way out, as Android's dialog makes it,
+/// the animations stand and it stays whole.
+void closeOwnRoute(BuildContext context, [Object? result]) {
+  if (_isOnTop(context)) Navigator.of(context).pop(result);
+}
+
+/// [closeOwnRoute] through the route's own guard, a `PopScope` that can hold it.
+Future<void> askOwnRouteToClose(BuildContext context) async {
+  if (_isOnTop(context)) await Navigator.of(context).maybePop();
+}
+
+bool _isOnTop(BuildContext context) =>
+    context.mounted && (ModalRoute.of(context)?.isCurrent ?? false);

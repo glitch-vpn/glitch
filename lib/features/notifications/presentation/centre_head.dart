@@ -12,6 +12,7 @@ import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_select.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/notice_centre.dart';
 import '../application/notices.dart';
@@ -139,7 +140,7 @@ class CentreHead extends ConsumerWidget {
                   picked: option.value == selected,
                   onPicked: () {
                     pick(option.value);
-                    Navigator.of(sheet).maybePop();
+                    askOwnRouteToClose(sheet);
                   },
                 ),
             ],

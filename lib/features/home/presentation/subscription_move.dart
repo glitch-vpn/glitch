@@ -17,6 +17,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../core/utils/secret_clipboard.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/subscription_move.dart';
@@ -85,14 +86,14 @@ Future<void> showSubscriptionMove(
                   block: true,
                   onPressed: () {
                     moving = true;
-                    closeGlitchPanel(panelContext);
+                    closeOwnRoute(panelContext);
                   },
                 ),
               GlitchButton.secondary(
                 label: labels.keep,
                 icon: tokens.icons.check,
                 block: true,
-                onPressed: () => closeGlitchPanel(panelContext),
+                onPressed: () => closeOwnRoute(panelContext),
               ),
             ],
           ),

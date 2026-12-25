@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/config_sender.dart';
 import '../application/qr_scan_flow.dart';
@@ -61,7 +62,7 @@ Future<void> showSendToTv(BuildContext context, SendChoice choice) async {
         (panelContext) => sendToTvFromOptionsContent(
           panelContext,
           options,
-          onClose: () => closeGlitchPanel(panelContext),
+          onClose: () => closeOwnRoute(panelContext),
         ),
     onClosed: () => unawaited(options.leave()),
     onGone: options.dispose,

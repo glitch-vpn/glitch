@@ -15,6 +15,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/net/fetch_leave.dart';
@@ -198,7 +199,7 @@ Future<void> showAddConfigPanel(
     mode: mode,
     rebuildOn: flow,
     builder: (panelContext) {
-      void close() => closeGlitchPanel(panelContext);
+      void close() => closeOwnRoute(panelContext);
       final actions = AddConfigActions(
         flow: flow,
         close: close,
@@ -371,7 +372,7 @@ class _AddConfigExitGuardState extends ConsumerState<AddConfigExitGuard> {
   Future<void> _askBeforeClosing(bool didPop, Object? result) async {
     if (didPop) return;
     if (await confirmAddConfigExit(context, widget.flow) && mounted) {
-      closeGlitchPanel(context);
+      closeOwnRoute(context);
     }
   }
 

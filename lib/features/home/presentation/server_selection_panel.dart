@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/own_route.dart';
 import '../../../data/server_display_name.dart';
 import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
@@ -103,7 +104,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
         return sendToTvFromOptionsContent(
           panelContext,
           options,
-          onClose: () => closeGlitchPanel(panelContext),
+          onClose: () => closeOwnRoute(panelContext),
           onBack: sendingToTv.leave,
         );
       }
@@ -142,7 +143,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
                     (choice) => sendingToTv.open(
                       newSendToTvFromOptions(panelContext, choice),
                     ),
-                onPicked: () => closeGlitchPanel(panelContext),
+                onPicked: () => closeOwnRoute(panelContext),
               )
               : ServerChoiceBody(
                 group: group.key,
@@ -153,7 +154,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
                     (choice) => sendingToTv.open(
                       newSendToTvFromOptions(panelContext, choice),
                     ),
-                onPicked: () => closeGlitchPanel(panelContext),
+                onPicked: () => closeOwnRoute(panelContext),
               ),
         ],
       );

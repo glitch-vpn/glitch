@@ -13,6 +13,7 @@ import '../core/ui/glitch_container_route.dart';
 import '../core/ui/glitch_content_warning.dart';
 import '../core/ui/glitch_dialog.dart';
 import '../core/ui/glitch_progress_bar.dart';
+import '../core/ui/own_route.dart';
 import '../core/utils/open_url.dart';
 import '../data/data_providers.dart';
 import '../data/live_session.dart';
@@ -204,7 +205,7 @@ class _SelfUpdateDialogState extends State<SelfUpdateDialog> {
 
   void _close() {
     widget.controller.cancel();
-    Navigator.of(context).pop();
+    closeOwnRoute(context);
   }
 
   @override
@@ -268,7 +269,7 @@ class _SelfUpdateDialogState extends State<SelfUpdateDialog> {
             words.openRelease,
             true,
             () async {
-              Navigator.of(context).pop();
+              closeOwnRoute(context);
               await widget.onOpenRelease();
             },
           ),

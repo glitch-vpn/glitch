@@ -18,6 +18,7 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/config_repository.dart';
@@ -266,7 +267,7 @@ class _ExitGuard extends StatelessWidget {
   Future<void> _ask(BuildContext context, bool didPop) async {
     if (didPop || session.saving) return;
     if (await _confirmDiscard(context) && context.mounted) {
-      closeGlitchPanel(context);
+      closeOwnRoute(context);
     }
   }
 
@@ -300,7 +301,7 @@ class _SaveButton extends ConsumerWidget {
         session.endSave();
         report(result);
       case Ok(value: ServerConfigReplaced(:final server)):
-        closeGlitchPanel(context);
+        closeOwnRoute(context);
         home.measureServerWhenAddressMoved(session.server, server);
       case Ok(:final value):
         session.refuse(value);

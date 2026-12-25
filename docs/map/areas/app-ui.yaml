@@ -657,6 +657,7 @@ areas:
     what: The shared kit — surface, glyph slot, buttons, toggles, selects, menus, settings groups, segmented controls, cards, toasts, badges — shared ground
     paths:
       - lib/core/ui/glitch_*.dart
+      - lib/core/ui/own_route.dart
       - test/core/ui/whole_line_scale_test.dart
       - lib/core/ui/toast_in_front.dart
       - lib/core/ui/disposes_with.dart
@@ -722,6 +723,7 @@ areas:
       - test/core/ui/subscription_status_bar_test.dart
       - test/features/home/subscription_expiry_fit_test.dart
       - test/core/ui/glitch_*_test.dart
+      - test/core/ui/own_route_test.dart
       - test/core/ui/nested_keyboard_focus_test.dart
       - test/core/ui/control_semantics_test.dart
       - test/core/ui/config_editor_test.dart

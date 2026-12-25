@@ -20,6 +20,7 @@ import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_step_bars.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/vpn/installed_apps_source.dart';
 import '../../../data/vpn/routing_rules_service.dart'
@@ -73,7 +74,7 @@ Future<void> showAddRuleWizard(
       Future<void> add() async {
         final writes = await flow.add(editor);
         if (writes.every((write) => write is Ok) && panelContext.mounted) {
-          closeGlitchPanel(panelContext);
+          closeOwnRoute(panelContext);
         }
         writes.forEach(report);
       }

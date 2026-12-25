@@ -14,6 +14,7 @@ import '../../../../core/theme/glitch_metrics.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
+import '../../../../core/ui/own_route.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_link_send.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
@@ -218,7 +219,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
 
     return ReportDiscardGuard(
       handedOver: handedOver,
-      onClose: (context) => Navigator.of(context).pop(),
+      onClose: (context) => closeOwnRoute(context),
       child: TvScreen(
         key: const ValueKey('result'),
         main: false,

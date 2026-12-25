@@ -12,6 +12,7 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_addresses.dart';
 import '../../../i18n/translations.g.dart';
@@ -53,7 +54,7 @@ Future<void> showPingAddressPanel(
                             final repository = ref.read(
                               settingsRepositoryProvider,
                             );
-                            closeGlitchPanel(panel);
+                            closeOwnRoute(panel);
                             report(
                               await repository.setProbeAddress(draft.address),
                             );

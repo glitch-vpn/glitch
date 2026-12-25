@@ -12,6 +12,7 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_step_bars.dart';
 import '../../../core/ui/link_form.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../i18n/translations.g.dart';
@@ -222,7 +223,7 @@ class _ExitGuard extends StatelessWidget {
       DiagnosticsSteps() => child,
       DiagnosticsFinished(:final handedOver) => ReportDiscardGuard(
         handedOver: handedOver,
-        onClose: closeGlitchPanel,
+        onClose: closeOwnRoute,
         child: child,
       ),
     };

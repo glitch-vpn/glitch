@@ -9,6 +9,7 @@ import '../core/layout/tv_layout.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/glitch_button.dart';
 import '../core/ui/glitch_qr_code.dart';
+import '../core/ui/own_route.dart';
 import '../core/ui/tv_focus.dart';
 import '../core/ui/tv_screen.dart';
 import '../data/updates/app_update.dart';
@@ -128,7 +129,7 @@ class _TvSelfUpdateScreenState extends State<TvSelfUpdateScreen> {
 
   void _closeScreen() {
     widget.controller.cancel();
-    Navigator.of(context).pop();
+    closeOwnRoute(context);
   }
 
   @override
@@ -500,12 +501,12 @@ class _TvAppUpdateScreenState extends State<_TvAppUpdateScreen> {
                             label: words.update,
                             focusNode: _update,
                             autofocus: true,
-                            onPressed: () => Navigator.of(context).pop(true),
+                            onPressed: () => closeOwnRoute(context, true),
                           ),
                           GlitchButton.secondary(
                             label: words.later,
                             focusNode: _later,
-                            onPressed: () => Navigator.of(context).pop(false),
+                            onPressed: () => closeOwnRoute(context, false),
                           ),
                         ],
                       ),
