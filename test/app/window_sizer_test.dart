@@ -89,6 +89,32 @@ void main() {
     expect(drawn, isNot(contains(ShellMode.desktopAdvanced)));
   });
 
+  test('a start is ready to show its window once the window has the stored '
+      "shell's size", () async {
+    await container
+        .read(settingsRepositoryProvider)
+        .setHomeStyle(HomeStyle.table);
+    final asked = <ShellMode>[];
+    final start = makeContainer(
+      db,
+      overrides: [
+        windowResizerProvider.overrideWithValue((mode) {
+          asked.add(mode);
+          return landing.future;
+        }),
+      ],
+    );
+    var ready = false;
+    unawaited(sizeWindowForFirstPage(start).then((_) => ready = true));
+    await pumpEventQueue();
+    expect(asked, [ShellMode.desktopAdvanced]);
+    expect(ready, isFalse);
+
+    landing.complete();
+    await pumpEventQueue();
+    expect(ready, isTrue);
+  });
+
   test('a phone draws its shell without waiting for a window', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final phone = makeContainer(

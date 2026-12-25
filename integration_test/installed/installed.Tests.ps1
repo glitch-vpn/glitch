@@ -41,22 +41,28 @@ BeforeAll {
 Describe 'The first start, pressed twice' {
   BeforeAll { Install-Glitch Glitch-setup }
 
-  It 'opens one window, and it has drawn 8 seconds later' {
+  # Guards against a window that never comes or stays black for good, not against a slow one: a computer kept busy
+  # drew its first frame 72 seconds after the start.
+  It 'opens one window, and it does not stay black for good' {
     Add-Type -AssemblyName System.Drawing
     # Not by UI Automation: once it has looked at this window, it finds every menu of the checks after this one empty.
     Add-Type -Namespace Window -Name Native -MemberDefinition '[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, int[] edges);'
+    function Get-Window { (Get-Process glitch -ErrorAction Ignore | Where-Object MainWindowHandle -NE 0).MainWindowHandle }
+    function Measure-Colours {
+      $edges = [int[]]::new(4)
+      [Window.Native]::GetWindowRect((Get-Window), $edges) | Should -BeTrue
+      $left, $top, $right, $bottom = $edges
+      $picture = [Drawing.Bitmap]::new($right - $left - 40, $bottom - $top - 40)
+      [Drawing.Graphics]::FromImage($picture).CopyFromScreen($left + 20, $top + 20, 0, 0, $picture.Size)
+      $colours = foreach ($x in 0..99) { foreach ($y in 0..99) { $picture.GetPixel($x * $picture.Width / 100, $y * $picture.Height / 100).ToArgb() } }
+      @($colours | Select-Object -Unique).Count
+    }
     1..2 | ForEach-Object { [Diagnostics.Process]::Start($glitch) }
-    Start-Sleep -Seconds 8
-    $app = Get-Process glitch
-    $app | Should -HaveCount 1
-    $edges = [int[]]::new(4)
-    [Window.Native]::GetWindowRect($app.MainWindowHandle, $edges) | Should -BeTrue
-    $left, $top, $right, $bottom = $edges
-    $picture = [Drawing.Bitmap]::new($right - $left - 40, $bottom - $top - 40)
-    [Drawing.Graphics]::FromImage($picture).CopyFromScreen($left + 20, $top + 20, 0, 0, $picture.Size)
-    $colours = foreach ($x in 0..99) { foreach ($y in 0..99) { $picture.GetPixel($x * $picture.Width / 100, $y * $picture.Height / 100).ToArgb() } }
-    # A window that never drew is one colour throughout.
-    @($colours | Select-Object -Unique).Count | Should -BeGreaterThan 5
+    Wait-Until { Get-Window } 120 | Should -BeTrue -Because 'the window comes'
+    # A window that never drew is one colour throughout. The second look is for one still fading in: what is behind shows through it.
+    Wait-Until { (Measure-Colours) -gt 5 -and $(Start-Sleep -Seconds 1; (Measure-Colours) -gt 5) } 60 | Should -BeTrue -Because 'the window that came does not stay black'
+    # The second start ends once the first has answered it.
+    Wait-Until { @(Get-Process glitch).Count -eq 1 } 60 | Should -BeTrue -Because 'the second start ends in the first one''s window'
   }
 
   AfterAll {

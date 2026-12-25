@@ -65,9 +65,10 @@ final class WindowResizerProvider
 String _$windowResizerHash() => r'c53ce33b9a4b4d10689d659849532f6802323cce';
 
 /// The shell the tree draws: the one the user chose, held back until the window
-/// is as large as its frame. The window opens before a database exists, so it
-/// opens at the simple frame and grows once the stored shell arrives — an
-/// advanced user sees it grow rather than a wrong-sized first frame of content.
+/// is as large as its frame. A start that knows the stored shell has sized the
+/// window for it ([sizeWindowForFirstPage]). Where the store answers later, the
+/// window opens at the simple frame and grows, so the advanced shell is never
+/// drawn into a window too small for it.
 ///
 /// A smaller shell is drawn at once, and the window shrinks around it. Watched
 /// from the composition root; nothing else reads it.
@@ -76,18 +77,20 @@ String _$windowResizerHash() => r'c53ce33b9a4b4d10689d659849532f6802323cce';
 final drawnShellModeProvider = DrawnShellModeProvider._();
 
 /// The shell the tree draws: the one the user chose, held back until the window
-/// is as large as its frame. The window opens before a database exists, so it
-/// opens at the simple frame and grows once the stored shell arrives — an
-/// advanced user sees it grow rather than a wrong-sized first frame of content.
+/// is as large as its frame. A start that knows the stored shell has sized the
+/// window for it ([sizeWindowForFirstPage]). Where the store answers later, the
+/// window opens at the simple frame and grows, so the advanced shell is never
+/// drawn into a window too small for it.
 ///
 /// A smaller shell is drawn at once, and the window shrinks around it. Watched
 /// from the composition root; nothing else reads it.
 final class DrawnShellModeProvider
     extends $NotifierProvider<DrawnShellMode, ShellMode> {
   /// The shell the tree draws: the one the user chose, held back until the window
-  /// is as large as its frame. The window opens before a database exists, so it
-  /// opens at the simple frame and grows once the stored shell arrives — an
-  /// advanced user sees it grow rather than a wrong-sized first frame of content.
+  /// is as large as its frame. A start that knows the stored shell has sized the
+  /// window for it ([sizeWindowForFirstPage]). Where the store answers later, the
+  /// window opens at the simple frame and grows, so the advanced shell is never
+  /// drawn into a window too small for it.
   ///
   /// A smaller shell is drawn at once, and the window shrinks around it. Watched
   /// from the composition root; nothing else reads it.
@@ -121,9 +124,10 @@ final class DrawnShellModeProvider
 String _$drawnShellModeHash() => r'25c3a8b5d689fb0c6f8ff79df5cdee3c578587f9';
 
 /// The shell the tree draws: the one the user chose, held back until the window
-/// is as large as its frame. The window opens before a database exists, so it
-/// opens at the simple frame and grows once the stored shell arrives — an
-/// advanced user sees it grow rather than a wrong-sized first frame of content.
+/// is as large as its frame. A start that knows the stored shell has sized the
+/// window for it ([sizeWindowForFirstPage]). Where the store answers later, the
+/// window opens at the simple frame and grows, so the advanced shell is never
+/// drawn into a window too small for it.
 ///
 /// A smaller shell is drawn at once, and the window shrinks around it. Watched
 /// from the composition root; nothing else reads it.

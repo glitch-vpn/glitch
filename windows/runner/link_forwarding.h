@@ -72,8 +72,9 @@ class WaitingLink {
 };
 
 // Holds a request to show the window until the app has drawn its first frame.
-// Dart counts the window as hidden until it hears it shown, and draws nothing
-// but the background meanwhile. It does not hear what comes before it runs.
+// The window is black before that. After a start into the tray Dart also counts
+// the window as hidden, and mutes its animations, until it hears it shown, and it
+// does not hear what comes before it runs.
 class WaitingRestore {
  public:
   // Whether to show the window now. Held otherwise.

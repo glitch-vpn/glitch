@@ -2016,8 +2016,8 @@ closes without asking after it.
 
 `FirstRunGate` (`app/first_run/`) stands between the link listener and `HomeShell` and shows
 `FirstRunStepper` (K44, OM1 to OM5, OS1 to OS3, OB1, OB2, TV128) while `firstRunDoneProvider` is false, and only
-the page's `bg` while it is null; the fact is read from the stored preferences, so a finished first run never
-shows again. Where the preferences end in an error the gate shows `HomeShell`, whose Home draws
+the page's `bg` while it is null, on the desktop the window's header over a loader; the fact is read from the
+stored preferences, so a finished first run never shows again. Where the preferences end in an error the gate shows `HomeShell`, whose Home draws
 `StoreFailureCard` with its retry, and an automatic start (`connectNotedLaunch`, `onVpnSystemStart`) connects
 nothing. `firstRunStepsFor` is the steps' one list: Add servers, Home style and Settings mode, the television
 only the first, a launch through an import link without the first (`FirstRunImportLaunch`, which `OsLinkListener`

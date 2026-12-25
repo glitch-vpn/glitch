@@ -21,6 +21,7 @@ import 'app/system_bars.dart';
 import 'app/system_start.dart';
 import 'app/ui_launch.dart';
 import 'app/window_seen.dart';
+import 'app/window_sizer.dart';
 import 'app/windows_tray.dart';
 import 'core/l10n/plural_resolvers.dart';
 import 'core/layout/shell_mode.dart';
@@ -54,9 +55,11 @@ Future<void> main([List<String> arguments = const []]) async {
   final afterUpdate = afterUpdateLaunch(arguments);
   final sessionOnRecord =
       afterUpdate ? await connectedSessionOnRecord(container) : null;
+  var reveal = false;
   if (Platform.isWindows) {
-    container.read(windowSeenProvider.notifier).startHidden();
-    var reveal = !startsInWindowsTray(arguments);
+    final windowSeen = container.read(windowSeenProvider.notifier)
+      ..startHidden();
+    reveal = !startsInWindowsTray(arguments);
     try {
       final trayAvailable = await container.read(windowsTrayProvider.future);
       reveal = reveal || !trayAvailable;
@@ -64,7 +67,11 @@ Future<void> main([List<String> arguments = const []]) async {
       debugPrint('Windows tray startup failed: ${error.runtimeType}');
       reveal = true;
     }
-    if (reveal) await revealDesktopWindow();
+    // The first frame is what the window opens with, so the stored settings are
+    // known before it: they say which page it holds and how large the window is.
+    // Until startShown every animation on that page is muted.
+    await sizeWindowForFirstPage(container);
+    if (reveal) windowSeen.startShown();
   }
   // Read before the first frame, so a weak device never starts what Reduce
   // motion then stops.
@@ -92,6 +99,7 @@ Future<void> main([List<String> arguments = const []]) async {
       child: TranslationProvider(child: const GlitchApp()),
     ),
   );
+  if (reveal) await revealDrawnWindow();
 }
 
 /// What the uninstaller's switch runs in place of [main], with no window
