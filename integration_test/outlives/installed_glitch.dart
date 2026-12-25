@@ -235,6 +235,23 @@ done''');
   Future<String> vpnRestarts() =>
       _logged('Scheduling restart of crashed service $_app/.*GlitchVpnService');
 
+  /// Android holds on to a tile the shade has shown.
+  Future<void> showTile() async {
+    await runInAndroid('cmd statusbar expand-settings');
+    await _waitFor('dumpsys activity services $_app', 'QuickTileService');
+  }
+
+  /// Android 13 and older start the app for its tile, and stop the VPN's service
+  /// then, where the tile comes before the restart: here it always does.
+  Future<void> holdRestartsBack() async {
+    const setting = 'global activity_manager_constants';
+    addTearDown(() => runInAndroid('settings delete $setting'));
+    await runInAndroid('settings put $setting service_restart_duration=11000');
+  }
+
+  Future<String> idleStops() =>
+      _logged('Stopping service due to app idle.*GlitchVpnService');
+
   /// What Android's log holds of [words] since the check began.
   Future<String> _logged(String words) =>
       runInAndroid("logcat -d -T '$_began' | grep '$words'");
