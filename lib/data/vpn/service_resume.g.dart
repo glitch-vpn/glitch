@@ -129,17 +129,20 @@ abstract class _$ServiceResumeFailure extends $Notifier<ConnectFailure?> {
   }
 }
 
-/// Connects again when the Windows service that carried the session is back
+/// Connects again when the Windows service that carried the session is back,
+/// and at once when only its tunnel was taken away
 /// (`docs/map/vpn.md`, *Reattach, and what the core owns*).
 
 @ProviderFor(ServiceResume)
 final serviceResumeProvider = ServiceResumeProvider._();
 
-/// Connects again when the Windows service that carried the session is back
+/// Connects again when the Windows service that carried the session is back,
+/// and at once when only its tunnel was taken away
 /// (`docs/map/vpn.md`, *Reattach, and what the core owns*).
 final class ServiceResumeProvider
     extends $NotifierProvider<ServiceResume, ServiceResumeState> {
-  /// Connects again when the Windows service that carried the session is back
+  /// Connects again when the Windows service that carried the session is back,
+  /// and at once when only its tunnel was taken away
   /// (`docs/map/vpn.md`, *Reattach, and what the core owns*).
   ServiceResumeProvider._()
     : super(
@@ -168,9 +171,10 @@ final class ServiceResumeProvider
   }
 }
 
-String _$serviceResumeHash() => r'a634234cd4e371415aed5a62fad50e40a5b4ffe0';
+String _$serviceResumeHash() => r'07e55fa3b829a3ac80136d9ef9e08955585714aa';
 
-/// Connects again when the Windows service that carried the session is back
+/// Connects again when the Windows service that carried the session is back,
+/// and at once when only its tunnel was taken away
 /// (`docs/map/vpn.md`, *Reattach, and what the core owns*).
 
 abstract class _$ServiceResume extends $Notifier<ServiceResumeState> {

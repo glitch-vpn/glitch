@@ -186,13 +186,21 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   disconnect or a system start, takes no events from it: the interface shown last hears the core. The handler of a
   disconnect with no app ends only the session it was started for. An interface opened over a start still under way reads the
   running engine first, so it can read connected until the core's replay says connecting.
-- **A tunnel that is lost ends its session** (Windows). The core reads the routes its tunnel put on the adapter every 2 s;
-  two reads in a row that miss one (the adapter disabled, `route -f`, a route deleted) end the session with the status
-  `error` and the reason `[<engine>] Tunnel lost: …`. Nothing connects again by itself, and the kill switch stays as it
-  was. It is `EngineRefusalKind.tunnelLost` only for a session known to have been up: for a start that has not connected,
-  and for an interface that attached over anything but a connected session, the same reason reads `other`. Home and the tray's menu and tooltip say it while the error stands
-  (*Why there is no VPN*), and with the window out of sight the tray raises a notice. Connect from there is an ordinary
-  start.
+- **A tunnel that is lost ends its session** (Windows). The core reads the routes its tunnel put on the adapter every
+  2 s; two reads in a row that miss one (the adapter disabled, `route -f`, a route deleted) end the session with the
+  status `error` and the reason `[<engine>] Tunnel lost: …`. The kill switch stays as it was. `ServiceResume` makes
+  one attempt to connect again at once, as after a lost service, with no administrator prompt, and Home says
+  Reconnecting; the core makes an adapter that Windows removed, disabled or gave another id anew on every start. The
+  loss is told only when it comes again within a minute of an attempt, so somebody who keeps disabling the adapter is
+  not fought; what an attempt itself fails on is told as that failure, and one that has nothing to start (a stored
+  proxy mode, nothing chosen) tells the loss. A start under way when the tunnel goes is waited
+  out first, and the attempt follows only where it ends with no session, on the server picked last. Neither a lost tunnel nor a lost service is connected again after a
+  Disconnect, however late the loss is heard, nor for a session that another copy of the app started, which is one
+  with no record here (`ActiveConnection.sessionIsOwn`). The reason is `EngineRefusalKind.tunnelLost`
+  only for a session known to have been up: for a start that has not connected, and for an interface that attached
+  over anything but a connected session, the same reason reads `other`. Home and the tray's menu and tooltip say it
+  while the error stands (*Why there is no VPN*), and with the window out of sight the tray raises a notice. Connect
+  from there is an ordinary start.
 - A session whose Windows service is gone ends in the status `error` with the reason `service stopped`, and
   `ServiceResume` (`lib/data/vpn/service_resume.dart`) asks Home for a VPN-only start when the service is
   back. Home checks the stored mode after restoring the selection and uses that same mode to start the
