@@ -129,7 +129,15 @@ void main() {
       await container.read(activeConnectionProvider).recorded;
       await pumpEventQueue();
       await db.close();
-      await cache.delete(recursive: true);
+      // The sweep of older versions goes on after a start is done, and can take
+      // a folder from under this.
+      while (await cache.exists()) {
+        try {
+          await cache.delete(recursive: true);
+        } on PathNotFoundException {
+          continue;
+        }
+      }
     });
 
     groupId = await rules.defaultGroupId();
