@@ -208,9 +208,10 @@ LinkParseResult _parseSingleLink(String input, {String? wireguardConfigName}) {
     'socks5h' ||
     'http' ||
     'https' => readProxyLink(trimmed),
-    _ => LinkFailed(
-      UnsupportedScheme(redactEntry(trimmed), schemeOrEmpty(scheme)),
-    ),
+    _ => LinkFailed(switch (schemeOrEmpty(scheme)) {
+      '' => MalformedLink(redactEntry(trimmed), 'unknown scheme'),
+      _ => UnsupportedScheme(redactEntry(trimmed), scheme),
+    }),
   };
 }
 

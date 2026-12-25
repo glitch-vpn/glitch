@@ -217,7 +217,8 @@ trojan://pass@three.example.com:443#Three
         '    type: "$_uuid@srv.example.com:443"\n',
       );
 
-      expect((odd.failures.single as UnsupportedScheme).scheme, '');
+      expect(odd.failures.single, isA<UnsupportedServer>());
+      expect(odd.failures.single.entry, 'Odd');
     });
 
     test('ignores proxy-groups and rules', () {

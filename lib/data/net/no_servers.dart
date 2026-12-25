@@ -157,11 +157,10 @@ NoServers noServersIn({
     _ when saysDeviceLimit(headers) => NoServersReason.deviceLimit,
     402 => NoServersReason.ended,
     _
-        when _isSpent(
-          metadata.userinfo,
-          now,
-          storedExpiry: refused ? storedExpiry : null,
-        ) =>
+        when (metadata.userinfo?.isSpentAt(now) ?? false) ||
+            refused &&
+                metadata.userinfo?.expiresAt == null &&
+                !(storedExpiry?.isAfter(now) ?? true) =>
       NoServersReason.ended,
     _ when refused => NoServersReason.refused,
     _ when unread.isNotEmpty => NoServersReason.unreadable,
@@ -195,14 +194,6 @@ bool saysDeviceLimit(Map<String, String> headers) {
   bool says(String name) => headers[name]?.trim().toLowerCase() == 'true';
   return says('x-hwid-max-devices-reached') ||
       (says('x-hwid-limit') && !says('x-hwid-not-supported'));
-}
-
-bool _isSpent(TrafficInfo? traffic, DateTime now, {DateTime? storedExpiry}) {
-  final expiresAt = traffic?.expiresAt ?? storedExpiry;
-  if (expiresAt != null && !expiresAt.isAfter(now)) return true;
-  return traffic != null &&
-      traffic.total > 0 &&
-      traffic.up + traffic.down >= traffic.total;
 }
 
 /// The kind of each server in [body] that did not read, null where the entry

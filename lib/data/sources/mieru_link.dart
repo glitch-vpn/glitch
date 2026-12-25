@@ -55,7 +55,6 @@ String? _transport(String? protocol) => switch (protocol?.toLowerCase()) {
   _ => null,
 };
 
-// ClientConfig.activeProfile (2) selects a ClientProfile (1) by profileName (1).
 _MieruMessage _clientConfig(String link) {
   final fragment = link.indexOf('#');
   final payload = decodeBase64Bytes(
@@ -65,6 +64,7 @@ _MieruMessage _clientConfig(String link) {
   return _MieruMessage(payload);
 }
 
+// ClientConfig.activeProfile (2) selects a ClientProfile (1) by profileName (1).
 (_MieruMessage, _MieruMessage) _clientProfile(String link) {
   final config = _clientConfig(link);
   final active = config.text(2);

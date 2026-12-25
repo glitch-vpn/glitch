@@ -179,7 +179,8 @@ void main() {
         ('vless://$zeros@0.0.0.0:1?security=none#Words', true),
         ('socks://192.0.2.1:1#Words', true),
         ('vless://$zeros@0.0.0.0:443?security=none#Words', false),
-        ('vless://uuid@0.0.0.0:1?security=none#Words', false),
+        // Remnawave writes the same into Xray JSON, where no text tells it.
+        ('vless://uuid@0.0.0.0:1?security=none#Words', true),
         ('vless://$zeros@[::]:1?security=none#Words', false),
         ('trojan://secret@0.0.0.0:1#Words', false),
         ('socks://192.0.2.1:1080#Words', false),

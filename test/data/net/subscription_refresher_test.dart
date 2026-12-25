@@ -3,6 +3,8 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +20,9 @@ import 'package:glitch/data/net/update_routes.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
@@ -3013,5 +3017,166 @@ Endpoint = awg.example.invalid:51820
       expect(transport.calls.map((call) => call.etag), [null, null]);
       expect((await subscriptions.read(id))!.etag, isNull);
     });
+  });
+
+  group("a panel's words in a server's place", () {
+    String status(String protocol, {String remarks = 'Expired'}) => jsonEncode({
+      'remarks': remarks,
+      'outbounds': [
+        {
+          'tag': 'proxy',
+          'protocol': protocol,
+          'settings':
+              protocol == 'socks'
+                  ? {'address': '127.0.0.1', 'port': 1080}
+                  : const <String, Object?>{},
+        },
+        if (protocol == 'socks') ...[
+          {'tag': 'direct', 'protocol': 'freedom'},
+          {'tag': 'block', 'protocol': 'blackhole'},
+        ],
+      ],
+    });
+    // 3x-ui's internal/sub/status_node.go.
+    final notes = [
+      'socks://127.0.0.1:1080#Expired',
+      'proxies: [{name: Expired, type: socks5, server: 127.0.0.1, port: 1080}]',
+      status('socks'),
+    ];
+    final over = {
+      'subscription-userinfo':
+          'upload=0; download=0; total=0; '
+          'expire=${now.subtract(const Duration(days: 1)).millisecondsSinceEpoch ~/ 1000}',
+    };
+    const running = {
+      'subscription-userinfo': 'upload=0; download=0; total=0; expire=0',
+    };
+
+    var asked = 0;
+    Future<List<String>> after(String body, Map<String, String> headers) async {
+      final id = await create('$_url/${asked++}');
+      await configs.addConfigs(oneServerLink, providerId: id);
+      await refresherWith([
+        fetchResponse(200, body: body, headers: headers),
+      ]).refresh(id);
+      final servers = await serversOf(id);
+      if (servers.isEmpty) {
+        final words = subscriptions.noServersOf(id)!.providerText;
+        expect(words, anyOf('Expired', 'Device blocked'));
+      }
+      return [for (final server in servers) server.host];
+    }
+
+    test('are known once the subscription is over', () async {
+      final kept = parsedServer(oneServerLink).host;
+      for (final note in notes) {
+        expect(await after(note, over), isEmpty, reason: note);
+        expect(await after(note, running), ['127.0.0.1'], reason: note);
+      }
+      expect(
+        await after(
+          '${notes[1]}\nproxy-providers: {p: {type: inline, payload: [{}]}}',
+          over,
+        ),
+        [kept],
+      );
+    });
+
+    test('are known in a blocking configuration by the announcement', () async {
+      final kept = parsedServer(oneServerLink).host;
+      final body = status('blackhole', remarks: 'Device blocked');
+      final announced = {
+        'announce': 'base64:${base64Encode(utf8.encode('Device blocked'))}',
+      };
+      expect(await after(body, announced), isEmpty);
+      expect(await after('[$body]', announced), isEmpty);
+      expect(await after(body, running), [kept]);
+      expect(
+        await after(status('freedom', remarks: 'Device blocked'), announced),
+        [kept],
+      );
+    });
+  });
+
+  test('servers, stars, the choice and the rules stay through any order of '
+      'answers, until one says there are none', () async {
+    final random = Random(1107);
+    List<Object?> lines(String name, String field) => [
+      for (final line in File('test/fixtures/$name').readAsLinesSync())
+        (jsonDecode(line) as Map)[field],
+    ];
+    final panels = lines('clash_panels.jsonl', 'proxy');
+    final configurations = lines('xray_panels.jsonl', 'configuration')
+      // The note is no server.
+      ..removeLast();
+    String clash(int from, String suffix) =>
+        'proxies: ${jsonEncode([
+          for (var index = from; index < from + 6; index++) {...panels[index % panels.length]! as Map, 'name': 's$index$suffix', 'server': 's$index.test'}..remove('dialer-proxy'),
+        ])}';
+    String xray(int from, String suffix) => jsonEncode([
+      for (var index = from; index < from + 6; index++)
+        {
+          ...configurations[index % configurations.length]! as Map,
+          'remarks': 's$index$suffix',
+        },
+    ]);
+    const signed = {'profile-title': 'Panel'};
+
+    for (var round = 0; round < 24; round++) {
+      final write = round.isEven ? clash : xray;
+      final id = await create('$_url/$round');
+      Future<List<(int, bool)>> refresh(String body) async {
+        await refresherWith([
+          fetchResponse(200, body: body, headers: signed),
+        ]).refresh(id);
+        final rows = await serversOf(id);
+        return [for (final row in rows) (row.id, row.favourite)]
+          ..sort((one, other) => one.$1.compareTo(other.$1));
+      }
+
+      final first = await refresh(write(round, ''));
+      final starred = first[random.nextInt(first.length)].$1;
+      valueOf(await configs.toggleServerFavourite(starred));
+      valueOf(await settings.setSelection(SelectedServer(starred)));
+      final group = await rules.defaultGroupId();
+      valueOf(
+        await rules.addRule(
+          groupId: group,
+          kind: RuleKind.domain,
+          value: 'r$round.example',
+          outcome: RuleOutcome.route,
+          target: RouteTarget.server(serverId: starred, name: 'any'),
+        ),
+      );
+      final stored = [for (final (row, _) in first) (row, row == starred)];
+
+      final noAnswers = [
+        '# comment',
+        '[]',
+        'proxies: [{name: D, type: direct}]',
+        '{"outbounds":[{"protocol":"freedom"}]}',
+        'proxies: []\nProxies: [{type: ss}]',
+        'proxies: []\nproxy-providers: {p: {payload: [{}]}}',
+        '{"outbounds":[{"protocol":"socks","settings":{"address":"192.0.2.1","port":1}}],"Outbounds":[{"protocol":"vless"}]}',
+        'proxies: [{name: n, type: vless, server: a.test}]',
+      ];
+      for (var step = 0; step < 6; step++) {
+        final body =
+            random.nextBool()
+                ? noAnswers[random.nextInt(noAnswers.length)]
+                : write(round, random.nextBool() ? '' : ' $step');
+        expect(await refresh(body), stored, reason: body);
+        expect(
+          (await settings.watch().first).selection,
+          SelectedServer(starred),
+          reason: body,
+        );
+        final targets = (await rules.loadGroups())
+            .expand((group) => group.targets.values)
+            .map((target) => target.serverId);
+        expect(targets, contains(starred), reason: body);
+      }
+      expect(await refresh('proxies: []'), isEmpty);
+    }
   });
 }

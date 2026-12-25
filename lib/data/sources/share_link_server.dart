@@ -72,7 +72,7 @@ bool? _httpProxyHasLoginOrName(String link) {
 /// The scheme of [link], lower-cased, as an [UnsupportedScheme] names it.
 UnsupportedScheme unreadHttpEntry(String link) => UnsupportedScheme(
   redactEntry(link),
-  schemeOrEmpty(link.substring(0, link.indexOf('://')).toLowerCase()),
+  link.substring(0, link.indexOf('://')).toLowerCase(),
 );
 
 const _skipVerificationKeys = ['allowInsecure', 'insecure', 'allow_insecure'];
@@ -89,10 +89,7 @@ LinkParseResult readProxyLink(String link) {
     // A web address the core cannot cut is a page, not a broken proxy link: a
     // malformed link would clear a signed subscription's list.
     ShareLinkRefused() when _isHttpScheme(trimmed) => _failed(
-      UnsupportedScheme(
-        redactEntry(trimmed),
-        schemeOrEmpty(trimmed.substring(0, trimmed.indexOf('://'))),
-      ),
+      unreadHttpEntry(trimmed),
     ),
     ShareLinkRefused(:final refusal) => _refused(trimmed, refusal),
     ShareLinkCut(:final parts) => _proxyLinkOf(trimmed, parts),
