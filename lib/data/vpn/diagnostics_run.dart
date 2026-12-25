@@ -343,10 +343,13 @@ final class _Run implements DiagnosticsRun {
           if (result.index < 0 || result.index >= serverOf.length) return;
           final index = serverOf[result.index];
           answered.add(index);
-          settle(
-            index,
-            result.alive ? _Ping.answered(result.delayMs) : unreachable,
-          );
+          settle(index, switch (result) {
+            _ when !result.wasMeasured => _Ping.failed(
+              DiagnosticFailureKind.other,
+            ),
+            _ when result.alive => _Ping.answered(result.delayMs),
+            _ => unreachable,
+          });
         });
       } on PingRunFailed {
         for (final index in serverOf) {
