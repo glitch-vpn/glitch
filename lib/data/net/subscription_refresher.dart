@@ -494,7 +494,7 @@ class SubscriptionRefresher {
         // The subscription is unchanged, but the rules at the address it named
         // are the provider's to change on their own: a `304` reads no headers,
         // so the address comes from the row.
-        final kept = row.autoroutingUrl;
+        final kept = isLetThrough ? null : row.autoroutingUrl;
         final attached =
             kept == null
                 ? null
@@ -505,6 +505,7 @@ class SubscriptionRefresher {
             providerId,
             now,
             noServers: noServers,
+            dueAgain: isLetThrough,
           ),
           (_) => RefreshOutcome(
             noServers: noServers,
