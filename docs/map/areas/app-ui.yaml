@@ -498,6 +498,7 @@ areas:
       - lib/features/settings/presentation/proxy_panel.dart
       - test/features/settings/connection_mode_setting_test.dart
       - test/features/settings/ping_address_setting_test.dart
+      - test/features/settings/panel_outlives_page_test.dart
       - test/golden/ping_address_golden_test.dart
       - test/golden/goldens/ping_address_*
       - test/features/settings/tls_fingerprint_setting_test.dart

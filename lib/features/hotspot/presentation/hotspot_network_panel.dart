@@ -34,6 +34,8 @@ Future<void> showHotspotNetworkPanel(
   required HotspotScreenState state,
 }) {
   final draft = _NetworkDraft(state);
+  final service = ref.read(hotspotServiceProvider);
+  final report = repositoryFailureReporter(context);
 
   return showGlitchPanel<void>(
     context,
@@ -54,8 +56,6 @@ Future<void> showHotspotNetworkPanel(
                     onPressed:
                         draft.canSave
                             ? () async {
-                              final report = repositoryFailureReporter(context);
-                              final service = ref.read(hotspotServiceProvider);
                               closeOwnRoute(panel);
                               report(
                                 await service.saveNetwork(

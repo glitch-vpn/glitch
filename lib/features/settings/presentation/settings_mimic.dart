@@ -48,14 +48,17 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
   }
 
   Future<void> _apply(Future<LauncherIdentity> Function() action) async {
-    setState(() {
-      _busy = true;
-      _failed = false;
-    });
+    if (mounted) {
+      setState(() {
+        _busy = true;
+        _failed = false;
+      });
+    }
     try {
       final identity = await action();
       if (mounted) setState(() => _selected = identity);
     } on Exception {
+      if (!mounted) return;
       // A native switch may fail after enabling its replacement; read the identity in force.
       try {
         final identity = await widget.readIdentity();
@@ -80,6 +83,8 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
 
   Future<void> _open() {
     final current = _selected;
+    // Taken before the sheet: the row can go from under it.
+    final select = widget.selectIdentity;
     return showGlitchSheet<void>(
       context,
       builder: (panel) {
@@ -113,7 +118,13 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
                     ThumbnailTile(
                       label: names[identity]!,
                       selected: identity == current,
-                      onTap: () => _choose(panel, identity, names[identity]!),
+                      onTap:
+                          () => _choose(
+                            panel,
+                            select,
+                            identity,
+                            names[identity]!,
+                          ),
                       // Rasterized from the adjacent SVG to preserve its filter effects.
                       thumbnail: Image.asset(
                         'assets/images/mimic/${artwork[identity]}.png',
@@ -135,6 +146,7 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
   /// leaves the sheet open on the app in use.
   Future<void> _choose(
     BuildContext panel,
+    Future<LauncherIdentity> Function(LauncherIdentity) select,
     LauncherIdentity identity,
     String name,
   ) async {
@@ -147,7 +159,10 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
       panel,
       title: labels.title(identity: name),
       body:
-          ref.read(sessionReadsAsProxyProvider)
+          ProviderScope.containerOf(
+                panel,
+                listen: false,
+              ).read(sessionReadsAsProxyProvider)
               ? labels.proxyBody
               : labels.body,
       cancel: panel.t.common.cancel,
@@ -158,8 +173,8 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
     );
     if (!confirmed || !panel.mounted) return;
     closeOwnRoute(panel);
-    if (!mounted || _busy) return;
-    await _apply(() => widget.selectIdentity(identity));
+    if (_busy) return;
+    await _apply(() => select(identity));
   }
 
   @override
