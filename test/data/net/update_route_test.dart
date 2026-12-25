@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/tables.dart' show UpdateRouteChoice;
 import 'package:glitch/data/geo/geo_transport.dart';
 import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/net/response_policy.dart';
@@ -259,11 +260,16 @@ void main() {
     return proxy;
   }
 
-  HttpSubscriptionTransport transportFor(UpdateRoutes routes) {
+  HttpSubscriptionTransport transportFor(
+    UpdateRoutes routes, {
+    Duration stallTimeout = const Duration(seconds: 2),
+    Duration totalTimeout = const Duration(minutes: 5),
+  }) {
     final transport = HttpSubscriptionTransport(
       version: 'test',
       routes: routes,
-      stallTimeout: const Duration(seconds: 2),
+      stallTimeout: stallTimeout,
+      totalTimeout: totalTimeout,
     );
     transports.add(transport);
     return transport;
@@ -439,6 +445,10 @@ void main() {
         ).getForUser(Uri.parse('http://127.0.0.1:${site.server.port}/'));
 
         expect(response.status, isA<TransportFailed>(), reason: address);
+        expect(
+          fetchFailureOf(response.status).chosenRoute,
+          UpdateRouteChoice.proxy,
+        );
       }
       expect(site.hits, isEmpty);
     });
@@ -649,12 +659,181 @@ void main() {
     }
   });
 
+  Future<String> deadSocks5() async {
+    final closed = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final port = closed.port;
+    await closed.close();
+    return 'socks5://127.0.0.1:$port';
+  }
+
   group('a download through a relay', () {
     RelayedUpdates relayThrough(_Socks5Proxy proxy) => RelayedUpdates(
       (ProxyAddress.parse('socks5://127.0.0.1:${proxy.port}')
               as Ok<ProxyAddress, Object?>)
           .value,
     );
+
+    /// A host that turns away the first [times] who ask, for good by default.
+    Future<Uri> refusingHost({
+      int times = 1 << 30,
+      int status = HttpStatus.forbidden,
+    }) async {
+      final host = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      closers.add(() => host.close(force: true));
+      var hits = 0;
+      host.listen((request) {
+        if (++hits <= times) {
+          request.response
+            ..statusCode = status
+            ..headers.set(HttpHeaders.retryAfterHeader, '60')
+            ..write('blocked');
+        } else {
+          request.response.write('whole');
+        }
+        unawaited(request.response.close());
+      });
+      return Uri.parse('http://provider.test:${host.port}/sub');
+    }
+
+    test('tries the next relay after a 403', () async {
+      final routes = _Sequence([
+        relayThrough(await socks5()),
+        relayThrough(await socks5()),
+      ]);
+      final response = await transportFor(
+        routes,
+      ).getForUser(await refusingHost(times: 1));
+      expect(await bodyOf(response), 'whole');
+      expect(routes.offered, 2);
+    });
+
+    test('a refusal that every server brought is the provider\'s', () async {
+      for (final status in [403, 410, 503]) {
+        final routes = _Sequence([
+          relayThrough(await socks5()),
+          relayThrough(await socks5()),
+        ]);
+        final response = await transportFor(
+          routes,
+        ).getForUser(await refusingHost(status: status));
+        expect((response.status as StatusCode).value, status);
+        expect(await bodyOf(response), 'blocked');
+        expect(response.retryAfter, const Duration(seconds: 60));
+        expect(routes.offered, 2);
+      }
+    });
+
+    test(
+      'a refusal beside a road that failed is no provider\'s word',
+      () async {
+        final refused = relayThrough(await socks5());
+        final dead = RelayedUpdates(
+          (ProxyAddress.parse(await deadSocks5()) as Ok<ProxyAddress, Object?>)
+              .value,
+        );
+        for (final order in [
+          [refused, dead],
+          [dead, refused],
+        ]) {
+          final response = await transportFor(
+            _Sequence(order),
+          ).getForUser(await refusingHost());
+          expect(
+            fetchFailureOf(response.status).chosenRoute,
+            UpdateRouteChoice.server,
+          );
+          expect(response.status, isA<TransportFailed>());
+        }
+      },
+    );
+
+    test('a refusal that never ends does not keep the next server '
+        'waiting', () async {
+      var hits = 0;
+      final host = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      closers.add(() => host.close(force: true));
+      host.listen((request) async {
+        if (++hits > 1) {
+          request.response.write('whole');
+          return request.response.close();
+        }
+        final socket = await request.response.detachSocket(writeHeaders: false);
+        unawaited(socket.done.then((_) {}, onError: (_) {}));
+        socket.add(
+          ascii.encode('HTTP/1.1 403 No\r\nContent-Length: 40000\r\n\r\n'),
+        );
+        final drip = Timer.periodic(
+          const Duration(milliseconds: 50),
+          (_) => socket.add([0x61]),
+        );
+        addTearDown(drip.cancel);
+      });
+      final response = await transportFor(
+        _Sequence([relayThrough(await socks5()), relayThrough(await socks5())]),
+        stallTimeout: const Duration(milliseconds: 400),
+        totalTimeout: const Duration(seconds: 3),
+      ).getForUser(Uri.parse('http://provider.test:${host.port}/sub'));
+      expect(await bodyOf(response), 'whole');
+    });
+
+    test('a lapsed plan brings its list by a server', () async {
+      final routes = _Sequence([
+        relayThrough(await socks5()),
+        relayThrough(await socks5()),
+      ]);
+      final response = await transportFor(
+        routes,
+      ).getForUser(await refusingHost(status: HttpStatus.paymentRequired));
+      expect((response.status as StatusCode).value, 402);
+      expect(await bodyOf(response), 'blocked');
+      expect(routes.offered, 1);
+    });
+
+    test('a digest names the chosen server only when the server '
+        'failed', () async {
+      for (final (relay, named) in [
+        (await deadSocks5(), UpdateRouteChoice.server),
+        ('socks5://127.0.0.1:${(await socks5()).port}', null),
+      ]) {
+        final geo = GeoTransport(
+          version: 'test',
+          routes: FixedUpdateRoute(
+            RelayedUpdates(
+              (ProxyAddress.parse(relay) as Ok<ProxyAddress, Object?>).value,
+            ),
+          ),
+        );
+        addTearDown(geo.close);
+        GeoHttpFailed? failure;
+        final digest = await geo.fetchDigest(
+          await refusingHost(),
+          owner: const UserOwner(),
+          onFailure: (failed) => failure = failed,
+        );
+        expect(digest, isNull);
+        expect(failure, isNotNull);
+        expect(failure!.chosenRoute, named);
+      }
+    });
+
+    test('a geo file goes through the next relay after a 403', () async {
+      final routes = _Sequence([
+        relayThrough(await socks5()),
+        relayThrough(await socks5()),
+      ]);
+      final geo = GeoTransport(version: 'test', routes: routes);
+      addTearDown(geo.close);
+      final folder = await Directory.systemTemp.createTemp('geo_relay');
+      addTearDown(() => folder.delete(recursive: true));
+      final destination = File(p.join(folder.path, 'geoip.dat'));
+      final result = await geo.fetch(
+        await refusingHost(times: 1),
+        owner: const ProviderOwner(1),
+        destination: destination,
+      );
+      expect(result, isA<GeoHttpDownloaded>());
+      expect(await destination.readAsString(), 'whole');
+    });
 
     test('never carries an address on the user\'s network', () async {
       final proxy = await socks5();
@@ -787,13 +966,6 @@ void main() {
   });
 
   group('a download that has several routes to try', () {
-    Future<String> deadSocks5() async {
-      final closed = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-      final port = closed.port;
-      await closed.close();
-      return 'socks5://127.0.0.1:$port';
-    }
-
     UpdateRoute routeTo(String address) =>
         (through(address) as FixedUpdateRoute).route;
 
@@ -813,22 +985,19 @@ void main() {
       expect(routes.offered, 2);
     });
 
-    test('stops at the first answer, a refusal included', () async {
+    test('names the proxy that refused its login', () async {
       final refusing = await httpProxy(login: (user: 'me', password: 'pw'));
-      final proxy = await socks5();
       final site = await origin();
-      final routes = _Sequence([
-        routeTo('http://127.0.0.1:${refusing.port}'),
-        routeTo('socks5://127.0.0.1:${proxy.port}'),
-      ]);
 
       final response = await transportFor(
-        routes,
+        through('http://127.0.0.1:${refusing.port}'),
       ).getForUser(Uri.parse('http://127.0.0.1:${site.server.port}/'));
 
-      expect((response.status as StatusCode).value, 407);
-      expect(routes.offered, 1);
-      expect(proxy.requested, isEmpty);
+      expect(
+        (response.status as TransportFailed).chosenRoute,
+        UpdateRouteChoice.proxy,
+      );
+      expect(site.hits, isEmpty);
     });
 
     test('ends on the failure of the last route when none connects', () async {
@@ -880,20 +1049,24 @@ void main() {
     });
 
     test('keeps a geo answer that is no file from the next route', () async {
-      final refusing = await httpProxy(login: (user: 'me', password: 'pw'));
       final proxy = await socks5();
-      final site = await origin();
+      final site = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      closers.add(() => site.close(force: true));
+      site.listen((request) {
+        request.response.statusCode = HttpStatus.notFound;
+        unawaited(request.response.close());
+      });
       final scratch = await Directory.systemTemp.createTemp('update_route');
       addTearDown(() => scratch.delete(recursive: true));
       final routes = _Sequence([
-        routeTo('http://127.0.0.1:${refusing.port}'),
+        const DirectUpdates(),
         routeTo('socks5://127.0.0.1:${proxy.port}'),
       ]);
       final geo = GeoTransport(version: 'test', routes: routes);
       addTearDown(geo.close);
 
       final result = await geo.fetch(
-        Uri.parse('http://127.0.0.1:${site.server.port}/geoip.dat'),
+        Uri.parse('http://127.0.0.1:${site.port}/geoip.dat'),
         owner: const UserOwner(),
         destination: File(p.join(scratch.path, 'geoip.dat')),
       );
@@ -925,27 +1098,36 @@ void main() {
         return Uri.parse('http://127.0.0.1:${server.port}/');
       }
 
-      test('is an answer for a subscription, 403 or not', () async {
-        for (final status in ['403 Forbidden', '200 OK']) {
-          final routes = _Sequence([
-            const DirectUpdates(),
-            const DirectUpdates(),
-          ]);
-          final transport = HttpSubscriptionTransport(
-            version: 'test',
-            routes: routes,
-            stallTimeout: const Duration(milliseconds: 300),
-          );
-          transports.add(transport);
+      test(
+        'is an answer for a subscription only when the status refuses it',
+        () async {
+          for (final (status, asked) in [
+            ('403 Forbidden', 1),
+            ('503 Service Unavailable', 1),
+            ('200 OK', 2),
+          ]) {
+            final routes = _Sequence([
+              const DirectUpdates(),
+              const DirectUpdates(),
+            ]);
+            final transport = transportFor(
+              routes,
+              stallTimeout: const Duration(milliseconds: 300),
+            );
 
-          final response = await transport.getForUser(
-            await stallingAfter(status),
-          );
+            final response = await transport.getForUser(
+              await stallingAfter(status),
+            );
 
-          expect(response.status, isA<TransportFailed>(), reason: status);
-          expect(routes.offered, 1, reason: status);
-        }
-      });
+            expect(
+              response.status,
+              asked == 1 ? isA<StatusCode>() : isA<TransportFailed>(),
+              reason: status,
+            );
+            expect(routes.offered, asked, reason: status);
+          }
+        },
+      );
 
       test(
         'is an answer for a geo file only when the status refuses it',
@@ -975,6 +1157,218 @@ void main() {
           }
         },
       );
+    });
+
+    group('and an answer that breaks', () {
+      /// A provider whose page is whole for a proxy and breaks for the device.
+      Future<({Uri url, _Socks5Proxy proxy, _Sequence routes})> brokenDirectly(
+        Future<void> Function(HttpRequest request) breakOff,
+      ) async {
+        final proxy = await socks5();
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          if (proxy.requested.isEmpty) return breakOff(request);
+          request.response.write('the whole list');
+          await request.response.close();
+        });
+        closers.add(() => server.close(force: true));
+        return (
+          url: Uri.parse('http://localhost:${server.port}/sub'),
+          proxy: proxy,
+          routes: _Sequence([
+            const DirectUpdates(),
+            routeTo('socks5://127.0.0.1:${proxy.port}'),
+          ]),
+        );
+      }
+
+      Future<Socket> begun(HttpRequest request) async {
+        final socket = await request.response.detachSocket(writeHeaders: false);
+        socket.add(
+          utf8.encode('HTTP/1.1 200 OK\r\nContent-Length: 40000\r\n\r\n'),
+        );
+        socket.add(List.filled(16 * 1024, 0x61));
+        await socket.flush();
+        closers.add(() async => socket.destroy());
+        return socket;
+      }
+
+      test('goes on when the redirect leads to a closed host', () async {
+        final closed = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        final target = 'http://localhost:${closed.port}/list';
+        await closed.close();
+        final provider = await brokenDirectly(
+          (request) => request.response.redirect(Uri.parse(target)),
+        );
+
+        final response = await transportFor(
+          provider.routes,
+        ).getForUser(provider.url);
+
+        expect(await bodyOf(response), 'the whole list');
+        expect(provider.proxy.requested, ['localhost']);
+      });
+
+      test('goes on when the body stops after 16 KB', () async {
+        final provider = await brokenDirectly(
+          (request) async => begun(request),
+        );
+
+        final response = await transportFor(
+          provider.routes,
+          stallTimeout: const Duration(milliseconds: 300),
+        ).getForUser(provider.url);
+
+        expect(await bodyOf(response), 'the whole list');
+      });
+
+      test('goes on when the body is cut', () async {
+        final provider = await brokenDirectly(
+          (request) async => (await begun(request)).close(),
+        );
+
+        final response = await transportFor(
+          provider.routes,
+        ).getForUser(provider.url);
+
+        expect(await bodyOf(response), 'the whole list');
+      });
+
+      test('leaves a whole refusal to the provider', () async {
+        for (final status in [403, 404, 410, 503]) {
+          final provider = await brokenDirectly((request) async {
+            request.response
+              ..statusCode = status
+              ..write('no');
+            await request.response.close();
+          });
+
+          final response = await transportFor(
+            provider.routes,
+          ).getForUser(provider.url);
+
+          expect((response.status as StatusCode).value, status);
+          expect(provider.routes.offered, 1, reason: '$status');
+        }
+      });
+
+      test('leaves a list over the ceiling, which is as long by any '
+          'route', () async {
+        final provider = await brokenDirectly((request) async {
+          request.response.write('a list that is too long');
+          await request.response.close();
+        });
+        final transport = HttpSubscriptionTransport(
+          version: 'test',
+          routes: provider.routes,
+          maximumBodyBytes: 4,
+        );
+        transports.add(transport);
+
+        final response = await transport.getForUser(provider.url);
+
+        expect(response.status, isA<TransportFailed>());
+        expect(provider.routes.offered, 1);
+      });
+    });
+
+    group('and a provider that only drips', () {
+      /// A body with a byte every 50 ms, cut after [lasting].
+      Future<Uri> dripping({required Duration lasting}) async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          final socket = await request.response.detachSocket(
+            writeHeaders: false,
+          );
+          unawaited(socket.done.then((_) {}, onError: (_) {}));
+          socket.add(
+            utf8.encode('HTTP/1.1 200 OK\r\nContent-Length: 40000\r\n\r\n'),
+          );
+          final drip = Timer.periodic(
+            const Duration(milliseconds: 50),
+            (_) => socket.add([0x61]),
+          );
+          Timer(lasting, () {
+            drip.cancel();
+            socket.destroy();
+          });
+        });
+        closers.add(() => server.close(force: true));
+        return Uri.parse('http://127.0.0.1:${server.port}/');
+      }
+
+      test('a redirect and waiting for headers spend the same time', () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        closers.add(() => server.close(force: true));
+        final hits = <String>[];
+        server.listen((request) async {
+          hits.add(request.uri.path);
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+          request.response
+            ..statusCode = HttpStatus.found
+            ..headers.set(HttpHeaders.locationHeader, '/next');
+          await request.response.close().catchError(
+            (Object _) => request.response,
+          );
+        });
+        final response = await transportFor(
+          const FixedUpdateRoute(DirectUpdates()),
+          totalTimeout: const Duration(milliseconds: 550),
+        ).getForUser(Uri.parse('http://127.0.0.1:${server.port}/'));
+        expect(
+          (response.status as TransportFailed).failure,
+          TransportFailure.timeout,
+        );
+        expect(hits, ['/', '/next']);
+      });
+
+      test('waiting for a SOCKS connection spends the download time', () async {
+        final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        closers.add(() => server.close());
+        final sockets = <Socket>[];
+        server.listen(sockets.add);
+        addTearDown(() {
+          for (final socket in sockets) {
+            socket.destroy();
+          }
+        });
+        final watch = Stopwatch()..start();
+        final response = await transportFor(
+          through('socks5://127.0.0.1:${server.port}'),
+          totalTimeout: const Duration(milliseconds: 350),
+        ).getForUser(Uri.parse('http://provider.test/'));
+        expect(response.status, isA<TransportFailed>());
+        expect(sockets, hasLength(1));
+        expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+      });
+
+      test('has one time for the whole body, whatever the routes', () async {
+        final routes = _Sequence(List.filled(4, const DirectUpdates()));
+        final watch = Stopwatch()..start();
+
+        final response = await transportFor(
+          routes,
+          stallTimeout: const Duration(seconds: 1),
+          totalTimeout: const Duration(milliseconds: 900),
+        ).getForUser(await dripping(lasting: const Duration(seconds: 5)));
+
+        expect(response.status, isA<TransportFailed>());
+        expect(routes.offered, 1);
+        expect(watch.elapsed, lessThan(const Duration(milliseconds: 1700)));
+      });
+
+      test('is not taken to another server once the servers have had their '
+          'time', () async {
+        final routes = _Sequence(List.filled(4, const DirectUpdates()));
+
+        final response = await transportFor(
+          routes,
+          stallTimeout: const Duration(milliseconds: 200),
+        ).getForUser(await dripping(lasting: const Duration(seconds: 1)));
+
+        expect(response.status, isA<TransportFailed>());
+        expect(routes.offered, 2);
+      });
     });
 
     test('goes on to the next route for a digest too', () async {

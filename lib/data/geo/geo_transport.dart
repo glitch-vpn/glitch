@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import '../net/address_policy.dart';
+import '../db/tables.dart' show UpdateRouteChoice;
 import '../net/download_file.dart';
 import '../net/response_policy.dart';
 import '../net/routed_http_client.dart';
@@ -75,7 +75,9 @@ final class GeoHttpTooLarge extends GeoHttpResult {
 }
 
 final class GeoHttpFailed extends GeoHttpResult {
-  const GeoHttpFailed(this.failure);
+  const GeoHttpFailed(this.failure, {this.chosenRoute});
+
+  final UpdateRouteChoice? chosenRoute;
 
   final TransportFailure failure;
 
@@ -90,10 +92,8 @@ final class GeoHttpFailed extends GeoHttpResult {
 ///
 /// A route that does not bring the file has failed at whatever hop it broke, a
 /// redirect's host or a body cut short included, and the next one starts from
-/// the first address. A status other than `200`, a file over the ceiling, a
-/// redirect the policy refuses and a disk that cannot take the file are not the
-/// route's: no other is tried. A full disk is thrown, as the [FileSystemException]
-/// it is ([isDiskFull]).
+/// the first address, as it does after a server was refused ([attemptAcross]). A
+/// file over the ceiling, a forbidden redirect or a disk error ends the download. A full disk throws a [FileSystemException] ([isDiskFull]).
 class GeoTransport {
   GeoTransport({
     required String version,
@@ -110,8 +110,6 @@ class GeoTransport {
          userAgent: clientUserAgent(version, platform: platform),
          connectionTimeout: stallTimeout,
        );
-
-  static const maximumRedirects = 5;
 
   /// A digest sidecar is one hex line; a build that answers the sidecar URL with
   /// anything larger is not one, and is read no further than this.
@@ -168,6 +166,7 @@ class GeoTransport {
   /// conditional GET on any null.
   Future<String?> fetchDigest(
     Uri url, {
+    void Function(GeoHttpFailed)? onFailure,
     required UpdateOwner owner,
     DownloadPermission? permission,
   }) async {
@@ -182,10 +181,10 @@ class GeoTransport {
         final text = utf8.decode(bytes, allowMalformed: true).trim();
         final token = text.isEmpty ? '' : text.split(RegExp(r'\s')).first;
         return _hex64.hasMatch(token) ? token.toLowerCase() : null;
-      case GeoHttpDownloaded() ||
-          GeoHttpNotModified() ||
-          GeoHttpTooLarge() ||
-          GeoHttpFailed():
+      case GeoHttpFailed():
+        onFailure?.call(result);
+        return null;
+      case GeoHttpDownloaded() || GeoHttpNotModified() || GeoHttpTooLarge():
         return null;
     }
   }
@@ -205,140 +204,101 @@ class GeoTransport {
     void Function(int received, int total)? onProgress,
   }) => attemptAcross(
     _routes.attempts(owner, url),
-    (route) => _fetchVia(
+    (route, chosenRoute) => _clients.fetch(
       route,
       url,
-      into: into,
-      etag: etag,
-      lastModified: lastModified,
-      maximumBytes: maximumBytes,
-      onProgress: onProgress,
+      stallTimeout: _stallTimeout,
+      // The stored validators go to every hop: a file behind a redirect (GitHub's
+      // `/latest/`) is validated by the final host's ETag.
+      prepare: (headers, _) {
+        if (etag != null) headers.set(HttpHeaders.ifNoneMatchHeader, etag);
+        if (lastModified != null) {
+          headers.set(HttpHeaders.ifModifiedSinceHeader, lastModified);
+        }
+      },
+      read:
+          (response, _) async => (
+            outcome: await _read(
+              response,
+              into: into,
+              maximumBytes: maximumBytes,
+              onProgress: onProgress,
+            ),
+            end:
+                response.statusCode >= HttpStatus.badRequest
+                    ? AttemptEnd.refused
+                    : AttemptEnd.answered,
+          ),
+      failed: (error) {
+        if (error is _GeoTooLarge) {
+          return (
+            outcome: GeoHttpTooLarge(error.bytes),
+            end: AttemptEnd.answered,
+          );
+        }
+        if (error != null && isDiskFull(error)) throw error;
+        final routeFailed = error != null && error is! FileSystemException;
+        return (
+          outcome: GeoHttpFailed(
+            transportFailureOf(error),
+            chosenRoute: routeFailed ? chosenRoute : null,
+          ),
+          end: routeFailed ? AttemptEnd.failed : AttemptEnd.answered,
+        );
+      },
     ),
     permission: permission,
     refused: () => const GeoHttpFailed(TransportFailure.unreachable),
   );
 
-  Future<RouteAttempt<GeoHttpResult>> _fetchVia(
-    UpdateRoute route,
-    Uri url, {
-    File? into,
-    String? etag,
-    String? lastModified,
+  Future<GeoHttpResult> _read(
+    HttpClientResponse response, {
+    required File? into,
     required int maximumBytes,
-    void Function(int received, int total)? onProgress,
+    required void Function(int received, int total)? onProgress,
   }) async {
-    RouteAttempt<GeoHttpResult> answered(GeoHttpResult outcome) => (
-      outcome: outcome,
-      routeFailed: false,
-    );
-
-    var current = url;
-    // A refusing status stands even when its error body never ends.
-    var serverRefused = false;
-    for (var hop = 0; ; hop++) {
-      HttpClientRequest? request;
-      if (!routeMayCarry(route, current)) {
-        return answered(const GeoHttpFailed(TransportFailure.unreachable));
-      }
-      try {
-        request = await _clients
-            .obtain(route)
-            .getUrl(current)
-            .timeout(_stallTimeout);
-        request
-          ..followRedirects = false
-          ..headers.set(HttpHeaders.acceptHeader, '*/*');
-        // The stored validators go to every hop: a file behind a redirect (GitHub's
-        // `/latest/`) is validated by the final host's ETag.
-        if (etag != null) {
-          request.headers.set(HttpHeaders.ifNoneMatchHeader, etag);
-        }
-        if (lastModified != null) {
-          request.headers.set(HttpHeaders.ifModifiedSinceHeader, lastModified);
-        }
-
-        final response = await request.close().timeout(_stallTimeout);
-
-        if (isFollowedRedirect(response.statusCode)) {
-          final next = redirectTarget(
-            origin: url,
-            from: current,
-            location: response.headers.value(HttpHeaders.locationHeader),
-          );
-          await response.drain<void>().timeout(_stallTimeout);
-          if (next == null || hop >= maximumRedirects) {
-            return answered(const GeoHttpFailed(TransportFailure.unreachable));
-          }
-          current = next;
-          continue;
-        }
-
-        final status = response.statusCode;
-        if (status == HttpStatus.notModified) {
-          await response.drain<void>().timeout(_stallTimeout);
-          return answered(const GeoHttpNotModified());
-        }
-        if (status != HttpStatus.ok) {
-          serverRefused = true;
-          await response.drain<void>().timeout(_stallTimeout);
-          return answered(const GeoHttpFailed(TransportFailure.unreachable));
-        }
-
-        // The header is trusted to refuse before the body is dialled for; the
-        // stream guard below still stands for a response that omits it or lies.
-        final declared = response.contentLength;
-        if (declared > maximumBytes) {
-          await _discard(response);
-          return answered(GeoHttpTooLarge(declared));
-        }
-
-        final etagHeader = response.headers.value(HttpHeaders.etagHeader);
-        final modifiedHeader = response.headers.value(
-          HttpHeaders.lastModifiedHeader,
-        );
-        if (into != null) {
-          final (:bytes, :sha256) = await _stream(
-            response,
-            into,
-            maximumBytes,
-            total: declared,
-            onProgress: onProgress,
-          );
-          return answered(
-            GeoHttpDownloaded(
-              file: into,
-              bytes: bytes,
-              sha256: sha256,
-              etag: etagHeader,
-              lastModified: modifiedHeader,
-            ),
-          );
-        }
-
-        final body = await _collect(response, maximumBytes);
-        return answered(
-          GeoHttpBody(
-            bytes: body,
-            etag: etagHeader,
-            lastModified: modifiedHeader,
-          ),
-        );
-      } on _GeoTooLarge catch (tooLarge) {
-        request?.abort();
-        return answered(GeoHttpTooLarge(tooLarge.bytes));
-      } on Object catch (error) {
-        request?.abort();
-        if (isDiskFull(error)) rethrow;
-        return (
-          outcome: GeoHttpFailed(_transportFailure(error)),
-          routeFailed: !serverRefused && error is! FileSystemException,
-        );
-      }
+    if (response.statusCode != HttpStatus.ok) {
+      await _discard(response);
+      return response.statusCode == HttpStatus.notModified
+          ? const GeoHttpNotModified()
+          : const GeoHttpFailed(TransportFailure.unreachable);
     }
+
+    // The header is trusted to refuse before the body is dialled for; the
+    // stream guard below still stands for a response that omits it or lies.
+    final declared = response.contentLength;
+    if (declared > maximumBytes) {
+      await _discard(response);
+      return GeoHttpTooLarge(declared);
+    }
+
+    final etag = response.headers.value(HttpHeaders.etagHeader);
+    final lastModified = response.headers.value(HttpHeaders.lastModifiedHeader);
+    if (into == null) {
+      return GeoHttpBody(
+        bytes: await _collect(response, maximumBytes),
+        etag: etag,
+        lastModified: lastModified,
+      );
+    }
+    final (:bytes, :sha256) = await _stream(
+      response,
+      into,
+      maximumBytes,
+      total: declared,
+      onProgress: onProgress,
+    );
+    return GeoHttpDownloaded(
+      file: into,
+      bytes: bytes,
+      sha256: sha256,
+      etag: etag,
+      lastModified: lastModified,
+    );
   }
 
-  /// Drops the body without reading it, so an oversized response the precheck
-  /// caught costs no transfer beyond its headers.
+  /// Drops the body without reading it: an answer that is no file, or one the
+  /// precheck found oversized, costs no transfer beyond its headers.
   Future<void> _discard(HttpClientResponse response) async {
     final subscription = response.listen(null);
     await subscription.cancel();
@@ -423,13 +383,6 @@ class GeoTransport {
       sha256: await hashDownloadedFile(destination.path),
     );
   }
-
-  TransportFailure _transportFailure(Object error) => switch (error) {
-    TimeoutException() => TransportFailure.timeout,
-    TlsException() => TransportFailure.tls,
-    SocketException(address: null) => TransportFailure.dns,
-    _ => TransportFailure.unreachable,
-  };
 }
 
 /// A body that reached the ceiling mid-stream, carrying the count read so far so

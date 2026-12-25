@@ -109,6 +109,33 @@ void main() {
     servers.clear();
   });
 
+  test(
+    'a provider without a length can finish a list with the last chunk',
+    () async {
+      for (final complete in [false, true]) {
+        final server = await serve((request) async {
+          final socket = await request.response.detachSocket(
+            writeHeaders: false,
+          );
+          socket.add(
+            ascii.encode(
+              'HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nlist\r\n',
+            ),
+          );
+          if (complete) socket.add(ascii.encode('0\r\n\r\n'));
+          await socket.close();
+        });
+        final answer = await transport().getForUser(urlOf(server));
+        if (complete) {
+          expect(answer.text, 'list');
+        } else {
+          expect(answer.status, isA<TransportFailed>());
+          expect(answer.body, isEmpty);
+        }
+      }
+    },
+  );
+
   group('the request', () {
     test('names the app, its version and the platform', () async {
       late Map<String, List<String>> sent;

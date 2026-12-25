@@ -45,6 +45,7 @@ class FakeSubscriptionTransport implements SubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
+    bool sharesTime = false,
   }) async {
     calls.add((
       url: url,
@@ -76,6 +77,7 @@ class ThrowingSubscriptionTransport extends FakeSubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
+    bool sharesTime = false,
   }) {
     if (url.host == throwingHost) {
       throw const FormatException('Invalid UTF-8 byte');
@@ -106,6 +108,7 @@ class FailingSubscriptionTransport extends FakeSubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
+    bool sharesTime = false,
   }) {
     if (url.host != failingHost) {
       return super.get(
@@ -147,6 +150,7 @@ class HeldSubscriptionTransport extends FakeSubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
+    bool sharesTime = false,
   }) async {
     if (!entered.isCompleted) entered.complete();
     await _hold.future;
@@ -201,6 +205,7 @@ class InterceptingSubscriptionTransport extends FakeSubscriptionTransport {
     String? lastModified,
     String? hwid,
     FetchLeave? letThrough,
+    bool sharesTime = false,
   }) async {
     if (url.host == host) await onRequest();
     return super.get(

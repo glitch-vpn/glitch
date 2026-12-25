@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../db/tables.dart' show UpdateRouteChoice;
+
 /// What a fetch came back with. A request that never reached a status is not a
 /// status code, and the published contract gives it a row of its own.
 sealed class FetchStatus {
@@ -18,7 +20,9 @@ final class StatusCode extends FetchStatus {
 }
 
 final class TransportFailed extends FetchStatus {
-  const TransportFailed(this.failure);
+  const TransportFailed(this.failure, {this.chosenRoute});
+
+  final UpdateRouteChoice? chosenRoute;
 
   final TransportFailure failure;
 
@@ -127,7 +131,9 @@ enum FetchFailureKind {
 
 /// A failed fetch's kind, with the status code for the kinds that have one.
 class FetchFailure {
-  const FetchFailure(this.kind, {this.status});
+  const FetchFailure(this.kind, {this.status, this.chosenRoute});
+
+  final UpdateRouteChoice? chosenRoute;
 
   final FetchFailureKind kind;
   final int? status;
@@ -137,12 +143,15 @@ class FetchFailure {
 }
 
 FetchFailure fetchFailureOf(FetchStatus status) => switch (status) {
-  TransportFailed(:final failure) => FetchFailure(switch (failure) {
-    TransportFailure.timeout => FetchFailureKind.timeout,
-    TransportFailure.tls => FetchFailureKind.tls,
-    TransportFailure.unreachable ||
-    TransportFailure.dns => FetchFailureKind.other,
-  }),
+  TransportFailed(:final failure, :final chosenRoute) => FetchFailure(
+    switch (failure) {
+      TransportFailure.timeout => FetchFailureKind.timeout,
+      TransportFailure.tls => FetchFailureKind.tls,
+      TransportFailure.unreachable ||
+      TransportFailure.dns => FetchFailureKind.other,
+    },
+    chosenRoute: chosenRoute,
+  ),
   StatusCode(:final value) => FetchFailure(switch (value) {
     404 => FetchFailureKind.notFound,
     429 => FetchFailureKind.tooManyRequests,
