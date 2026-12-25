@@ -2361,6 +2361,49 @@ void main() {
       );
     }
 
+    group('and the app is closed, ends quietly', () {
+      late HomeController closing;
+
+      setUp(() async {
+        await controller().addConfigs('vless://uuid@a.example.com:443#A');
+        final server = (await db.select(db.servers).get()).single;
+        await controller().selectServer(server.id);
+        closing = controller();
+      });
+
+      test('before the core is asked', () async {
+        final connecting = closing.connect();
+        container.dispose();
+
+        expect(await connecting, isA<Ok<void, ConnectFailure>>());
+        expect(vpn.connected, isNull);
+      });
+
+      test('where the core then refuses it', () async {
+        final gate = vpn.connectGate = Completer<void>();
+        final connecting = closing.connect();
+        await pumpEventQueue();
+        expect(vpn.elevationAllowed, [true]);
+        container.dispose();
+        vpn.failure = const TunnelSetupFailed();
+        gate.complete();
+
+        expect(await connecting, isA<Ok<void, ConnectFailure>>());
+      });
+
+      test('in a change nobody asked for', () async {
+        await closing.connect();
+        vpn.emit(VpnStatus.connected);
+        await pumpEventQueue();
+        final changing = closing.reconnectForChange();
+        await Future<void>.value();
+        container.dispose();
+
+        expect(await changing, anyOf(isNull, isA<Ok<void, ConnectFailure>>()));
+        expect(vpn.disconnects, 0);
+      });
+    });
+
     test('a refusal before the core reports ends the pending start', () async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');
       final server = (await db.select(db.servers).get()).single;
