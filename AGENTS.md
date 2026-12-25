@@ -63,6 +63,11 @@ explained: each is a defect that blocks a release, never a «workaround» to rep
 the people who meet it, new ones who set everything up before the first connect among them, not in providers, settings
 or code paths (the person, 2026-12-24, after three such findings in one day were passed on as acceptable).
 
+The goal is a client that works well, and the first release can wait for it (the person, 2026-12-24). Beside the
+defects above, what leaves somebody without a working VPN, lets traffic past it, loses what they have or makes the app
+say what is not so is mended before the candidate; everything else is Later. There is no bin «after the candidate»,
+and a date is never the reason.
+
 ## How work runs
 
 Every task — a feature, a fix, a change — goes through the `task` skill, and its roles are the agent
