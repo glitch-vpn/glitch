@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -84,18 +85,22 @@ class AndroidDeviceNetwork implements DeviceNetwork {
 /// `iphlpapi`. The hint counts a VPN's adapter as a network, so what goes
 /// beneath it is read off the routes. Windows 10 has the hint from version 2004;
 /// an earlier one cannot answer.
+///
+/// A read takes some milliseconds and a session's start changes dozens of routes,
+/// so it runs on a worker isolate, and the changes made during one read share the
+/// next.
 class WindowsDeviceNetwork implements DeviceNetwork {
   const WindowsDeviceNetwork({
-    int? Function() readLevel = _levelBeneathVpn,
+    Future<int?> Function() readLevel = _readLevelOffThread,
     void Function()? Function(void Function() onChange) watch = _watchNetwork,
   }) : _watch = watch,
        _readLevel = readLevel;
 
-  final int? Function() _readLevel;
+  final Future<int?> Function() _readLevel;
   final void Function()? Function(void Function() onChange) _watch;
 
   @override
-  Future<bool> isOffline() async => _readLevel() == _levelNone;
+  Future<bool> isOffline() async => await _readLevel() == _levelNone;
 
   @override
   Stream<bool> get offlineChanges =>
@@ -103,28 +108,46 @@ class WindowsDeviceNetwork implements DeviceNetwork {
 
   @override
   Stream<void> get arrivals {
-    late bool online;
-    return _levels(onWatched: () => online = _isOnline(_readLevel())).where((
-      level,
-    ) {
-      if (level == null) return false;
+    bool? online;
+    return _levels(readsFirst: true).where((level) {
       final wasOnline = online;
+      if (level == null) {
+        online ??= false;
+        return false;
+      }
       online = _isOnline(level);
-      return online && !wasOnline;
+      return online! && wasOnline == false;
     });
   }
 
-  /// The level at each notice, null where it cannot be read, and null at once
-  /// where Windows gives no notice. [onWatched] runs once no change can be missed
-  /// any more.
-  Stream<int?> _levels({void Function()? onWatched}) {
+  /// The level after each change, null where it cannot be read, and null at once
+  /// where Windows gives no notice. The last one is always read after the last
+  /// change. [readsFirst] has the level at the start come before any change's,
+  /// read once no change can be missed any more.
+  Stream<int?> _levels({bool readsFirst = false}) {
     late final StreamController<int?> levels;
     late final void Function()? stop;
+    var reading = false;
+    var changedSince = false;
+    Future<void> read() async {
+      changedSince = true;
+      if (reading) return;
+      reading = true;
+      while (changedSince && levels.hasListener) {
+        changedSince = false;
+        levels.add(await _readLevel());
+      }
+      reading = false;
+    }
+
     levels = StreamController<int?>(
       onListen: () {
-        stop = _watch(() => levels.add(_readLevel()));
-        onWatched?.call();
-        if (stop == null) levels.add(null);
+        stop = _watch(() => unawaited(read()));
+        if (stop == null) {
+          levels.add(null);
+        } else if (readsFirst) {
+          unawaited(read());
+        }
       },
       onCancel: () => stop?.call(),
     );
@@ -136,6 +159,15 @@ class WindowsDeviceNetwork implements DeviceNetwork {
 }
 
 const _interfaceHint = 'GetNetworkConnectivityHintForInterface';
+
+/// Null too where no isolate can be started.
+Future<int?> _readLevelOffThread() async {
+  try {
+    return await Isolate.run(_levelBeneathVpn);
+  } on Object {
+    return null;
+  }
+}
 
 int? _levelBeneathVpn() {
   final interfaces = _interfacesBeneathVpn();
