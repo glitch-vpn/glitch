@@ -400,6 +400,64 @@ void main() {
       );
     });
 
+    test('takes the link that a message begins with', () {
+      for (final link in [
+        'happ://add/$address',
+        'incy://add/$address',
+        'glitch://add/${_base64(address)}',
+        'happ://import/${Uri.encodeComponent(address)}',
+      ]) {
+        for (final message in [
+          '$link\nPress to connect',
+          '$link\r\n\r\nPress to connect',
+          '$link Press to connect',
+          '$link\nThe bot: https://t.me/example_bot',
+        ]) {
+          expect(
+            pastedLinkFrom(message),
+            subscription(address),
+            reason: message,
+          );
+        }
+      }
+    });
+
+    test('takes the server that a link at the start of a message carries', () {
+      expect(
+        pastedLinkFrom('glitch://add/$server\nPress to connect'),
+        isA<ImportedConfigs>().having((link) => link.blob, 'blob', server),
+      );
+      expect(
+        pastedLinkFrom('happ://add/${_base64(server)}\nPress to connect'),
+        isA<ImportedConfigs>().having((link) => link.blob, 'blob', server),
+      );
+    });
+
+    test('offers apart the links of a message that begins with one', () {
+      const first = 'happ://add/$address';
+      const second = 'happ://add/https://other.example.com/s/1';
+
+      expect(
+        pastedLinkFrom('$first\n$second'),
+        isA<ImportedSeveral>().having((link) => link.links, 'links', [
+          first,
+          second,
+        ]),
+      );
+    });
+
+    test('names the app of an encrypted link a message begins with', () {
+      expect(
+        pastedLinkFrom('happ://crypt5/abc==\nPress to connect'),
+        isA<ImportedEncrypted>(),
+      );
+      expect(
+        pastedLinkFrom('happ://crypt5/abc==\n$address'),
+        isA<ImportedSeveral>(),
+      );
+      expect(pastedLinkFrom('://crypt1/abc'), isA<ImportedEncrypted>());
+    });
+
     test('a link for Happ is known as such, alone or in a message', () {
       for (final text in [
         'happ://crypt/anything',

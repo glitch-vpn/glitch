@@ -262,7 +262,12 @@ ImportedLink pastedLinkFrom(String text) {
   final whole = importedLinkFrom(text);
   final runsIntoText =
       whole is ImportedSubscription && _runsIntoText(whole.url);
-  if (whole is! ImportedConfigs && !runsIntoText) return whole;
+  // A message that begins with a deep link reads whole as that link, broken or
+  // encrypted, so those readings do not say the message holds nothing else.
+  if (whole is ImportedRoutingProfile ||
+      whole is ImportedSubscription && !runsIntoText) {
+    return whole;
+  }
   if (_isWholeConfiguration(text)) {
     return _carriesConfig(text) ? whole : const ImportedUnreadable();
   }
@@ -283,6 +288,7 @@ ImportedLink pastedLinkFrom(String text) {
   }
 
   if (found.isEmpty) {
+    if (whole is ImportedEncrypted) return whole;
     return _carriesConfig(text) ? whole : const ImportedUnreadable();
   }
   if (found.length == 1) return found.values.single;
