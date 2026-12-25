@@ -15,7 +15,8 @@ import 'package:collection/collection.dart';
 const siteBehindServer = 'a-site.glitch.test';
 const pingBehindServer = 'ping.glitch.test';
 
-/// A VLESS server on loopback for a session with no provider behind it. It is
+/// A VLESS server for a session with no provider behind it, on loopback unless
+/// it is started at another address of this computer. It is
 /// the whole internet of that session: [siteBehindServer] gives [page],
 /// [pingBehindServer] an empty answer, and every other connection is closed.
 /// While it does not answer, it takes connections and stays silent. [page] asked
@@ -32,10 +33,11 @@ class FakeVlessServer {
     int port = 0,
     List<int>? userId,
     void Function(String place)? onAsked,
+    InternetAddress? address,
   }) async {
     final source = Random.secure();
     return FakeVlessServer._(
-      await ServerSocket.bind(InternetAddress.loopbackIPv4, port),
+      await ServerSocket.bind(address ?? InternetAddress.loopbackIPv4, port),
       name,
       Uint8List.fromList(
         userId ?? [for (var i = 0; i < 16; i++) source.nextInt(256)],

@@ -66,6 +66,15 @@ areas:
     checks: []
     checklists: []
 
+  - id: repo/devices
+    what: The checks on the phone and the television attached to a developer's computer, and the one command that runs them
+    paths:
+      - tool/devices/**
+    tests:
+      - flutter analyze
+    checks: []
+    checklists: []
+
   - id: repo/plan
     what: The QA flows and checklists
     paths:
