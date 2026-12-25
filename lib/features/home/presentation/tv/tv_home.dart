@@ -25,6 +25,7 @@ import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/glitch_dialog.dart';
+import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/keyboard_focus.dart';
 import '../../../../core/ui/remote_controls.dart';
 import '../../../../core/ui/store_failure_card.dart';
@@ -59,6 +60,7 @@ import '../server_actions.dart'
         measureGroupPings,
         measureServerPing,
         providerMenu,
+        toastRefusals,
         toggleServerFavourite;
 import 'tv_edit_config.dart';
 import 'tv_focus_hub.dart';
@@ -1147,25 +1149,29 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final model = _model!;
     final id = model.listId;
     final report = repositoryFailureReporter(context);
+    final toasts = GlitchToastMessenger.maybeOf(context);
+    final translations = context.t;
     var failed = false;
+    var refusals = RefreshRefusals.empty;
     switch (id) {
       case autoTileId:
         final result = await _controller.refreshEverySubscription();
         report(result);
-        failed = switch (result) {
-          Ok(:final value) => value > 0,
-          Err() => false,
-        };
+        if (result case Ok(:final value)) {
+          failed = value.failed > 0;
+          refusals = value.refusals;
+        }
       case ProviderGroupKey(:final providerId):
         final result = await _controller.refreshSubscription(providerId);
         report(result);
-        failed = switch (result) {
-          Ok(:final value) => value.fetchFailed,
-          Err() => false,
-        };
+        if (result case Ok(:final value)) {
+          failed = value.fetchFailed;
+          refusals = value;
+        }
       case FavouritesGroupKey():
         return;
     }
+    toastRefusals(toasts, translations, refusals);
     if (mounted) setState(() => _failedUpdateId = failed ? id : null);
   }
 

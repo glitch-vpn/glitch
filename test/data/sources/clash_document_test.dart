@@ -478,6 +478,24 @@ proxies:
     }
   });
 
+  test('a refusal never shows a link that stands in the name', () {
+    for (final name in [
+      'trojan://pw@h',
+      'Berlin trojan%3a%2F%2fpw',
+      'ss:\u200b//pw',
+    ]) {
+      for (final body in [
+        'proxies: [{name: "$name", type: vless, server: a.test, port: 1}]',
+        'proxies: [{name: "$name", type: other}]',
+        '{"remarks":"$name","outbounds":[{"protocol":"trojan"}]}',
+      ]) {
+        final failure = parseSubscriptionBody(body).failures.single;
+        expect(failure.entry, endsWith('://…'));
+        expect('$failure', isNot(contains('pw')));
+      }
+    }
+  });
+
   test('built-ins disappear and rare types are counted by name', () {
     final result = parseConfigBlob('''
 proxies:

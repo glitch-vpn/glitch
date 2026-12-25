@@ -160,6 +160,7 @@ class CountingRefresh extends HomeController {
   static var pingedEvery = 0;
   static var failedToUpdate = 0;
   static var fetchFails = false;
+  static var refusals = RefreshRefusals.empty;
 
   static void reset() {
     refreshed.clear();
@@ -168,6 +169,7 @@ class CountingRefresh extends HomeController {
     pingedEvery = 0;
     failedToUpdate = 0;
     fetchFails = false;
+    refusals = RefreshRefusals.empty;
   }
 
   final Set<int> refreshing;
@@ -189,7 +191,9 @@ class CountingRefresh extends HomeController {
     int providerId,
   ) async {
     refreshed.add(providerId);
-    return Ok(RefreshRefusals(fetchFailed: fetchFails));
+    return Ok(
+      RefreshRefusals(refused: refusals.refused, fetchFailed: fetchFails),
+    );
   }
 
   @override
@@ -199,9 +203,10 @@ class CountingRefresh extends HomeController {
   }
 
   @override
-  Future<Result<int, RepositoryFailure>> refreshEverySubscription() async {
+  Future<Result<EveryRefresh, RepositoryFailure>>
+  refreshEverySubscription() async {
     refreshedEvery++;
-    return Ok(failedToUpdate);
+    return Ok((failed: failedToUpdate, refusals: refusals));
   }
 
   @override
