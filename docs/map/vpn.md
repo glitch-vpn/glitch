@@ -748,7 +748,10 @@ They are not synonyms, and this is the commonest place to get it wrong.
   and `bypass` (`app → direct`) are rules of that provider's group like any other, in force wherever the group is and
   read in the groups' order (below). They fit themselves to the mode, which is the user's alone (the person,
   2026-12-25): in `proxy-all` `on` changes nothing and `bypass` takes its apps out; in `direct-all` `on` adds its apps
-  to those that go through the tunnel and `bypass` changes nothing. The
+  to those that go through the tunnel and `bypass` changes nothing. In `direct-all` they give way to the user's
+  own rules (`providerAppRulesGivingWay`): `on` is not read while the user sends sites or addresses through the VPN or
+  blocks them and sends no installed app of their own, since a whitelist would lose those rules in every other app,
+  and `bypass` never takes out an app of theirs, whatever the groups' order. What applies leaves such a rule out. The
   app's own package ids are never in either list, whichever rule names them. A whitelist names installed apps
   only: an app the device does not have is left out, and a whitelist left with no app is not sent, so every app
   enters the tun and the engine's `direct-all` decides. `VpnService.connect` asks once which of the packages those rules name are

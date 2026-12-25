@@ -502,17 +502,25 @@ class RoutingRulesService {
   ///
   /// An app has one answer: the first rule that names it, in the order the
   /// groups are read, decides it, so a lower group's rule for an app a higher
-  /// group names never takes it in or out of the tunnel.
+  /// group names never takes it in or out of the tunnel. The rules of
+  /// [providerAppRulesGivingWay] are not read.
   static List<String> splitTunnelApps(
     List<RuleGroupWithRules> included,
-    CatchAll catchAll,
-  ) {
+    CatchAll catchAll, [
+    Set<String>? installedApps,
+  ]) {
+    final givingWay = providerAppRulesGivingWay(
+      included,
+      catchAll,
+      installedApps,
+    );
     final decided = <String, RuleOutcome>{};
     for (final group in included) {
       for (final rule in group.rules) {
         final value = rule.value.trim();
         if (rule.kind != RuleKind.app ||
             value.isEmpty ||
+            givingWay.contains(rule.id) ||
             ownPackageIds.contains(value)) {
           continue;
         }
@@ -538,7 +546,7 @@ class RoutingRulesService {
     CatchAll catchAll,
     Set<String>? installedApps,
   ) {
-    final apps = splitTunnelApps(included, catchAll);
+    final apps = splitTunnelApps(included, catchAll, installedApps);
     return switch (catchAll) {
       CatchAll.proxyAll => (type: SplitTunnelingType.blacklist, apps: apps),
       CatchAll.directAll => (

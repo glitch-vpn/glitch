@@ -891,6 +891,110 @@ void main() {
           },
         );
 
+        group('in direct-all', () {
+          RuleGroupWithRules site(
+            RuleOutcome outcome, {
+            bool provider = false,
+            RuleKind kind = RuleKind.domain,
+          }) => ruleGroupWithRules(
+            id: provider ? 8 : 2,
+            provider: provider,
+            isDefault: false,
+            rules: [routingRule(20, kind, 'mine.example', outcome)],
+          );
+
+          AssembledRouting sessionOf(
+            List<RuleGroupWithRules> own, {
+            RuleOutcome outcome = RuleOutcome.proxy,
+            List<RuleGroupWithRules> moreOfProvider = const [],
+            ServerScope? scope,
+            bool userFirst = true,
+            Set<String> installed = const {'com.a.one', 'com.b.two'},
+          }) => _assemble(
+            engine: VpnEngine.mihomo,
+            platform: RoutingPlatform.android,
+            ownRules: own,
+            providerRules: [listed(outcome), ...moreOfProvider],
+            scopeOverride: scope ?? ProviderServers(provider),
+            userGroupsFirst: userFirst,
+            preferences: preferences(catchAll: CatchAll.directAll),
+            installedApps: installed,
+          );
+
+          test(
+            'gives way to the sites the user sends through the VPN or blocks',
+            () {
+              for (final scope in [
+                ProviderServers(provider),
+                EveryProviderServers({provider}),
+              ]) {
+                for (final outcome in [
+                  RuleOutcome.proxy,
+                  RuleOutcome.route,
+                  RuleOutcome.reject,
+                ]) {
+                  for (final userFirst in [true, false]) {
+                    final session = sessionOf(
+                      [site(outcome)],
+                      scope: scope,
+                      userFirst: userFirst,
+                    );
+
+                    expect(session.splitTunnelingType, isNull);
+                    expect(session.splitTunnelingApps, isEmpty);
+                    expect(session.catchAll, CatchAll.directAll);
+                  }
+                }
+              }
+            },
+          );
+
+          test('gives way where the user\'s own app is not installed', () {
+            final own = [
+              appGroup(1, RuleOutcome.proxy, app: 'com.mine'),
+              site(RuleOutcome.proxy),
+            ];
+
+            expect(sessionOf(own).splitTunnelingApps, isEmpty);
+            expect(
+              sessionOf(
+                own,
+                installed: {'com.mine', 'com.a.one', 'com.b.two'},
+              ).splitTunnelingApps,
+              ['com.mine', 'com.a.one', 'com.b.two'],
+            );
+          });
+
+          test('stands beside rules that need no other app in the tunnel', () {
+            for (final own in [
+              [site(RuleOutcome.direct)],
+              [site(RuleOutcome.proxy, kind: RuleKind.process)],
+            ]) {
+              expect(sessionOf(own).splitTunnelingApps, [
+                'com.a.one',
+                'com.b.two',
+              ]);
+            }
+            expect(
+              sessionOf(
+                const [],
+                moreOfProvider: [site(RuleOutcome.proxy, provider: true)],
+              ).splitTunnelingApps,
+              ['com.a.one', 'com.b.two'],
+            );
+          });
+
+          test('`bypass` read first keeps the user\'s app in the tunnel', () {
+            final session = sessionOf(
+              [appGroup(1, RuleOutcome.proxy, app: 'com.a.one')],
+              outcome: RuleOutcome.direct,
+              userFirst: false,
+            );
+
+            expect(session.splitTunnelingApps, ['com.a.one']);
+          });
+        });
+
         test('is out with its group', () {
           for (final (catchAll, outcome) in [
             (CatchAll.directAll, RuleOutcome.proxy),
