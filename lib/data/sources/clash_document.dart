@@ -34,11 +34,13 @@ BlobParseResult? parseClashProxies(String text) {
   if (root is! ClashMap || !root.containsKey('proxies')) return null;
   final listed = root['proxies'];
   final reader = EntryReader();
-  final proxies = _list(listed) ?? const [];
+  final proxies = [
+    for (final proxy in _list(listed) ?? const [])
+      proxy is ClashMap ? withPlainPorts(proxy, mihomo: true) : proxy,
+  ];
   if (listed != null && listed is! List) {
     reader.failures.add(const MalformedLink(_unnamed, 'not a list of proxies'));
   }
-  // A null target is a group or an ambiguous name.
   final targets = <String, ClashMap?>{};
   for (final list in [proxies, _list(root['proxy-groups']) ?? const []]) {
     for (final proxy in list.whereType<ClashMap>()) {
@@ -50,16 +52,16 @@ BlobParseResult? parseClashProxies(String text) {
     }
   }
 
-  final hops = _Hops(targets);
+  final hops = DocumentChains(targets, _hop);
   for (final proxy in proxies) {
     if (proxy is! ClashMap) {
       reader.failures.add(const MalformedLink(_unnamed, 'not a proxy mapping'));
       continue;
     }
-    if (_isBuiltIn(proxy)) continue;
+    if (_builtIns.contains(_type(proxy))) continue;
     final label = cleanMihomoName(_nameOf(proxy));
     reader.read(() {
-      mihomoName(_field(proxy, 'name'));
+      mihomoName(proxy.field('name', mihomo: true));
       checkMihomoEntry(proxy);
       return [
         switch (_clashProxy(proxy, label, hops)) {
@@ -71,40 +73,28 @@ BlobParseResult? parseClashProxies(String text) {
       ];
     }, UnsupportedServer(displayedText(label).nullIfEmpty ?? _unnamed));
   }
-  // A key written twice may have held the servers.
-  if (reader.servers.isEmpty &&
-      (root.containsKey(unreadableKey) ||
-          root.keys.where((key) => mihomoKey(key) == 'proxies').length > 1)) {
-    reader.failures.add(const MalformedLink(_unnamed, 'a key written twice'));
+  // An answer without servers empties the saved list, so it has to say it whole.
+  final saysNone =
+      root.saysOnce('proxies', mihomo: true) &&
+      _isUnset(root.field('proxy-providers', mihomo: true)) &&
+      (proxies.isEmpty || reader.servers.isNotEmpty);
+  if (reader.hasNoServer && !saysNone) {
+    reader.failures.add(const MalformedLink(_unnamed, 'no servers read'));
   }
   return reader.result;
 }
 
-/// Whether [proxy] is one of mihomo's own outbounds and can be nothing else: an
-/// entry that says its type twice, or names a server, is a broken server.
-bool _isBuiltIn(ClashMap proxy) =>
-    const {'direct', 'reject', 'dns'}.contains(_type(proxy)) &&
-    !proxy.containsKey(unreadableKey) &&
-    proxy.keys.where((key) => mihomoKey(key) == 'type').length == 1 &&
-    _field(proxy, 'server') == null &&
-    _field(proxy, 'peers') == null;
-
 /// The name others dial [proxy] by, empty when it has none that can be one.
 String _nameOf(ClashMap proxy) {
   try {
-    return mihomoName(_field(proxy, 'name'));
+    return mihomoName(proxy.field('name', mihomo: true));
   } on FormatException {
     return '';
   }
 }
 
-Object? _field(ClashMap proxy, String key) {
-  if (proxy.containsKey(key)) return proxy[key];
-  for (final entry in proxy.entries) {
-    if (mihomoKey(entry.key) == key) return entry.value;
-  }
-  return null;
-}
+/// mihomo's own outbounds.
+const _builtIns = {'direct', 'reject', 'dns'};
 
 const _protocols = {
   'vless': ServerProtocol.vless,
@@ -121,7 +111,11 @@ const _protocols = {
   'http': ServerProtocol.http,
 };
 
-LinkParseResult _clashProxy(ClashMap source, String label, _Hops hops) {
+LinkParseResult _clashProxy(
+  ClashMap source,
+  String label,
+  DocumentChains hops,
+) {
   final name = label.trim().nullIfEmpty;
   final type = _type(source);
   final proxy = _optionsRead(source);
@@ -131,7 +125,10 @@ LinkParseResult _clashProxy(ClashMap source, String label, _Hops hops) {
   }
   final protocol = _protocols[type];
   if (protocol == null) {
-    return LinkFailed(UnsupportedScheme(name ?? _unnamed, schemeOrEmpty(type)));
+    return LinkFailed(switch (schemeOrEmpty(type)) {
+      '' => UnsupportedServer(name ?? _unnamed),
+      final known => UnsupportedScheme(name ?? _unnamed, known),
+    });
   }
   if (_fitsLink(type, proxy)) return _asLink(type, proxy, name);
   if (type == 'http') {
@@ -139,7 +136,11 @@ LinkParseResult _clashProxy(ClashMap source, String label, _Hops hops) {
       return parseLink(outboundLink([outbound], label, mihomo: false));
     }
   }
-  final link = documentLink(hops.chainFrom(source), label, mihomo: true);
+  final link = documentLink(
+    [for (final hop in hops.from(source)) hop.json],
+    label,
+    mihomo: true,
+  );
   return LinkParsed(mihomoServer([source], label, link));
 }
 
@@ -148,17 +149,29 @@ LinkParseResult _asLink(
   ClashMap proxy,
   String? name, {
   bool former = false,
-}) => switch (type) {
-  'vless' => _vless(proxy, name, former: former),
-  'trojan' => _trojan(proxy, name, former: former),
-  'vmess' => _vmess(proxy, name, former: former),
-  'tuic' => _tuic(proxy, name),
-  'anytls' => _anytls(proxy, name),
-  'ss' => _shadowsocks(proxy, name),
-  'hysteria2' => _hysteria2(proxy, name),
-  'socks5' || 'http' => _proxyServer(proxy, name, type),
-  _ => LinkFailed(UnsupportedServer(name ?? _unnamed)),
-};
+}) {
+  final endpoint = _endpoint({...proxy, 'port': _documentPort(proxy)});
+  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
+  final credential = switch (type) {
+    'vless' || 'vmess' => 'uuid',
+    'trojan' || 'anytls' => 'password',
+    _ => null,
+  };
+  if (credential != null && _text(proxy[credential]) == null) {
+    return LinkFailed(MalformedLink(name ?? _unnamed, 'no $credential'));
+  }
+  return switch (type) {
+    'vless' => _vless(proxy, name, endpoint, former: former),
+    'trojan' => _trojan(proxy, name, endpoint, former: former),
+    'vmess' => _vmess(proxy, name, former: former),
+    'tuic' => _tuic(proxy, name, endpoint),
+    'anytls' => _anytls(proxy, name, endpoint),
+    'ss' => _shadowsocks(proxy, name, endpoint),
+    'hysteria2' => _hysteria2(proxy, name, endpoint),
+    'socks5' || 'http' => _proxyServer(proxy, name, endpoint, type),
+    _ => LinkFailed(UnsupportedServer(name ?? _unnamed)),
+  };
+}
 
 /// The link a store of schema 52 or older holds for [source]: the one written of
 /// what those versions read, whatever else stands in the entry. It is compared
@@ -283,7 +296,7 @@ ClashMap? _httpOutbound(ClashMap proxy) {
       if (_text(proxy['password']) case final password?) 'pass': password,
       if (headers.isNotEmpty) 'headers': headers,
     },
-    if (_flag(proxy['tls']))
+    if (isSwitchedOn(proxy['tls']))
       'streamSettings': {
         'security': 'tls',
         'tlsSettings': {
@@ -299,58 +312,30 @@ ClashMap? _httpOutbound(ClashMap proxy) {
   };
 }
 
-typedef _Hop = ({String outbound, String? next});
-
-/// Every entry as one outbound of a chain, written once however many servers
-/// dial through it.
-class _Hops {
-  _Hops(this.targets);
-  final Map<String, ClashMap?> targets;
-  final _written = Map<ClashMap, _Hop?>.identity();
-
-  List<String> chainFrom(ClashMap proxy) {
-    final chain = <String>[];
-    ClashMap? entry = proxy;
-    while (entry != null) {
-      final hop = _written.putIfAbsent(entry, () => _write(entry!));
-      if (hop == null || chain.length >= maximumDocumentHops) {
-        throw const FormatException();
-      }
-      chain.add(hop.outbound);
-      if (hop.next == null) return chain;
-      entry = targets[hop.next];
-    }
-    throw const FormatException();
-  }
-
-  _Hop? _write(ClashMap entry) {
-    try {
-      checkMihomoEntry(entry);
-      final type = _type(entry);
-      final proxy = _foldedKeys(entry);
-      if (!_isDocumentServer(type, proxy)) return null;
-      final outbound = {
-        for (final field in entry.entries)
-          if (!const {'type', 'dialer-proxy'}.contains(mihomoKey(field.key)))
-            field.key: field.value,
-        'type': type,
-      };
-      return (
-        outbound: outboundJson(outbound, mihomo: true),
-        next:
-            proxy.containsKey('dialer-proxy')
-                ? mihomoName(proxy['dialer-proxy'])
-                : null,
-      );
-    } on FormatException {
-      return null;
-    }
-  }
+DocumentHop _hop(ClashMap entry) {
+  checkMihomoEntry(entry);
+  final type = _type(entry);
+  final proxy = _foldedKeys(entry);
+  if (!_isDocumentServer(type, proxy)) throw const FormatException();
+  final outbound = {
+    for (final field in entry.entries)
+      if (!const {'type', 'dialer-proxy'}.contains(mihomoKey(field.key)))
+        field.key: field.value,
+    'type': type,
+  };
+  return (
+    outbound: outbound,
+    json: outboundJson(outbound, mihomo: true),
+    next:
+        proxy.containsKey('dialer-proxy')
+            ? mihomoName(proxy['dialer-proxy'])
+            : null,
+  );
 }
 
 /// The type as mihomo spells it.
 String _type(ClashMap proxy) {
-  final type = _text(_field(proxy, 'type'))?.toLowerCase() ?? '';
+  final type = _text(proxy.field('type', mihomo: true))?.toLowerCase() ?? '';
   return type == 'hy2' ? 'hysteria2' : type;
 }
 
@@ -393,7 +378,9 @@ ClashMap _optionsRead(ClashMap source) {
 }
 
 bool _uncheckedHttp(String type, ClashMap proxy) =>
-    type == 'http' && _flag(proxy['tls']) && _flag(proxy['skip-cert-verify']);
+    type == 'http' &&
+    isSwitchedOn(proxy['tls']) &&
+    isSwitchedOn(proxy['skip-cert-verify']);
 
 int? _documentPort(ClashMap proxy) {
   final port = proxy['port'];
@@ -508,7 +495,7 @@ const _deviceKeys = {
 const _silentKeysOfType = {
   'vless': {
     ...{'alterid', 'cipher', 'xudp', 'sni'},
-    ...{'tcp-opts', 'raw-opts', 'ws-headers'},
+    ...{'tcp-opts', 'raw-opts'},
   },
   'vmess': {'sni', 'tcp-opts', 'raw-opts'},
   'trojan': {'tls', 'tcp-opts', 'raw-opts'},
@@ -526,7 +513,7 @@ const _tlsOnlyKeys = {..._tlsKeys, 'servername'};
 bool _saysReality(String type, ClashMap proxy) => switch (type) {
   'vless' => proxy['tls'] != false && proxy['tls'] != 'false',
   'vmess' || 'trojan' =>
-    (type == 'trojan' || _flag(proxy['tls'])) &&
+    (type == 'trojan' || isSwitchedOn(proxy['tls'])) &&
         const {
           'tcp',
           'raw',
@@ -561,14 +548,19 @@ bool _fitsLink(String type, ClashMap proxy) {
         _silentKeys.contains(key) ||
         _deviceKeys.contains(key) ||
         (_silentKeysOfType[type]?.contains(key) ?? false) ||
-        isProxyServer && !_flag(proxy['tls']) && _tlsOnlyKeys.contains(key)) {
+        isProxyServer &&
+            !isSwitchedOn(proxy['tls']) &&
+            _tlsOnlyKeys.contains(key)) {
       return true;
     }
     return switch (key) {
       'packet-encoding' => value == 'xudp',
-      'smux' || 'ss-opts' => value is ClashMap && !_flag(value['enabled']),
+      'ws-headers' => '${proxy['network']}'.toLowerCase() != 'ws',
+      'smux' ||
+      'ss-opts' => value is ClashMap && !isSwitchedOn(value['enabled']),
       'server' || 'port' => _plain(value),
-      'ech-opts' when value is ClashMap && !_flag(value['enable']) => true,
+      'ech-opts' when value is ClashMap && !isSwitchedOn(value['enable']) =>
+        true,
       _ when !keys.contains(key) => false,
       'ech-opts' => _options(value, {
         'enable': _boolean,
@@ -577,7 +569,8 @@ bool _fitsLink(String type, ClashMap proxy) {
       'fingerprint' ||
       'name-cert-verify' => _plain(value) && !'$value'.contains(','),
       'udp-over-tcp' => _boolean(value),
-      'udp-over-tcp-version' => value == 1 || !_flag(proxy['udp-over-tcp']),
+      'udp-over-tcp-version' =>
+        value == 1 || !isSwitchedOn(proxy['udp-over-tcp']),
       'ports' => _portList.hasMatch(_hoppingPorts(proxy) ?? ''),
       'hop-interval' => _seconds.hasMatch('$value'),
       'up' || 'down' => value is int || value is String && value.length < 32,
@@ -586,30 +579,41 @@ bool _fitsLink(String type, ClashMap proxy) {
         'aggressive',
         'conservative',
       }.contains(value),
-      'tls' => _boolean(value) && (type != 'socks5' || !_flag(value)),
+      'tls' => _boolean(value) && (type != 'socks5' || !isSwitchedOn(value)),
       'disable-sni' || 'skip-cert-verify' => _boolean(value),
       'alpn' => _joinedText(value),
       'ws-opts' when value is ClashMap => _options(value, {
         'path': _plain,
-        'headers': (headers) => _options(headers, {'Host': _plain}),
+        'headers':
+            (headers) =>
+                _options(headers, {'Host': _plain}, isUnset: _neverUnset),
         // Both engines send the early data of a link in this header.
         'max-early-data':
             (size) =>
                 size is int &&
-                (_flag(value['v2ray-http-upgrade']) ||
+                (isSwitchedOn(value['v2ray-http-upgrade']) ||
                     value['early-data-header-name'] == _earlyDataHeader),
         'early-data-header-name': _anything,
         'v2ray-http-upgrade': _boolean,
         'v2ray-http-upgrade-fast-open': _boolean,
       }),
       'h2-opts' => _options(value, {'path': _plain, 'host': _joinedText}),
-      'grpc-opts' => _options(value, {'grpc-service-name': _plain}),
+      'grpc-opts' => _options(value, {
+        'grpc-service-name': _plain,
+        // How this device keeps and spreads its connections.
+        'ping-interval': _anything,
+        'max-connections': _anything,
+        'min-streams': _anything,
+        'max-streams': _anything,
+      }),
       'http-opts' => _options(value, {
         'method': (method) => method == 'GET',
         // One of several is drawn for each request, and a link has one.
         'path':
             (path) => _joinedText(path) && !(_joined(path) ?? '').contains(','),
-        'headers': (headers) => _options(headers, {'Host': _joinedText}),
+        'headers':
+            (headers) =>
+                _options(headers, {'Host': _joinedText}, isUnset: _neverUnset),
         // Panels put it here, where mihomo does not look for it.
         'host': _anything,
       }),
@@ -643,6 +647,9 @@ bool _isUnset(Object? value) => switch (value) {
 
 bool _anything(Object? value) => true;
 
+/// A header goes out even when it is empty, so none is unset.
+bool _neverUnset(Object? value) => false;
+
 bool _plain(Object? value) =>
     value is int || value is String && value == value.trim();
 bool _boolean(Object? value) =>
@@ -657,9 +664,7 @@ bool _options(
     value is ClashMap &&
     value.entries.every(
       (entry) =>
-          isUnset(entry.value) ||
-          _deviceKeys.contains(entry.key) ||
-          (keys[entry.key]?.call(entry.value) ?? false),
+          isUnset(entry.value) || (keys[entry.key]?.call(entry.value) ?? false),
     );
 
 /// The headers mihomo puts on an mKCP packet. It takes any other name for none.
@@ -672,15 +677,12 @@ const _kcpHeaders = {
   'wireguard',
 };
 
-LinkParseResult _vless(ClashMap proxy, String? name, {bool former = false}) {
-  final endpoint = _endpoint(proxy);
-  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
-
-  final uuid = _text(proxy['uuid']);
-  if (uuid == null) {
-    return LinkFailed(MalformedLink(name ?? _unnamed, 'no uuid'));
-  }
-
+LinkParseResult _vless(
+  ClashMap proxy,
+  String? name,
+  String endpoint, {
+  required bool former,
+}) {
   final query = <String, String>{
     'encryption': _text(proxy['encryption']) ?? 'none',
   };
@@ -688,24 +690,23 @@ LinkParseResult _vless(ClashMap proxy, String? name, {bool former = false}) {
   // Those versions took a REALITY without a key for one.
   if (former && proxy['reality-opts'] != null) query['security'] = 'reality';
   query.addAll(reality);
-  if (_flag(proxy['tls'])) query.putIfAbsent('security', () => 'tls');
+  if (isSwitchedOn(proxy['tls'])) query.putIfAbsent('security', () => 'tls');
   query.addAll(_transport(proxy, former: former));
   query.addAllPresent({'flow': _text(proxy['flow'])});
 
-  return parseLink('vless://$uuid@$endpoint${_query(query)}${_tag(name)}');
+  return parseLink(
+    'vless://${_text(proxy['uuid'])}@$endpoint${_query(query)}${_tag(name)}',
+  );
 }
 
-LinkParseResult _trojan(ClashMap proxy, String? name, {bool former = false}) {
-  final endpoint = _endpoint(proxy);
-  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
-
-  final password = _text(proxy['password']);
-  if (password == null) {
-    return LinkFailed(MalformedLink(name ?? _unnamed, 'no password'));
-  }
-
+LinkParseResult _trojan(
+  ClashMap proxy,
+  String? name,
+  String endpoint, {
+  required bool former,
+}) {
   return parseLink(
-    'trojan://${Uri.encodeComponent(password)}@$endpoint'
+    'trojan://${Uri.encodeComponent(_text(proxy['password'])!)}@$endpoint'
     '${_query({if (!former) ..._realityWords(proxy), ..._transport(proxy, former: former)})}${_tag(name)}',
   );
 }
@@ -726,7 +727,7 @@ Map<String, String> _certificateWords(ClashMap proxy, {String pin = 'pcs'}) {
   return <String, String>{}..addAllPresent({
     pin: _text(proxy['fingerprint']),
     'vcn': _text(proxy['name-cert-verify']),
-    if (_flag(ech?['enable'])) 'ech': _text(ech?['config']) ?? '1',
+    if (isSwitchedOn(ech?['enable'])) 'ech': _text(ech?['config']) ?? '1',
   });
 }
 
@@ -738,8 +739,8 @@ String? _webSocketPath(ClashMap? ws) {
   final size = switch (ws?['max-early-data']) {
     final int size when size > 0 => size,
     _
-        when _flag(ws?['v2ray-http-upgrade']) &&
-            _flag(ws?['v2ray-http-upgrade-fast-open']) =>
+        when isSwitchedOn(ws?['v2ray-http-upgrade']) &&
+            isSwitchedOn(ws?['v2ray-http-upgrade-fast-open']) =>
       // HTTPUpgrade has no size: any stands for the switch.
       2560,
     _ => null,
@@ -753,18 +754,7 @@ final _earlyDataInPath = RegExp('[?&]ed=');
 /// Written as v2rayN's base64 JSON, the one form that carries an alterId, which
 /// only mihomo runs. mKCP is always said here: the core runs it on Xray alone,
 /// which reads no document of mihomo's.
-LinkParseResult _vmess(ClashMap proxy, String? name, {bool former = false}) {
-  final host = _text(proxy['server']);
-  final port = _port(proxy['port']);
-  if (host == null || port == null) {
-    return LinkFailed(MissingEndpoint(name ?? _unnamed));
-  }
-
-  final uuid = _text(proxy['uuid']);
-  if (uuid == null) {
-    return LinkFailed(MalformedLink(name ?? _unnamed, 'no uuid'));
-  }
-
+LinkParseResult _vmess(ClashMap proxy, String? name, {required bool former}) {
   final network = _text(proxy['network'])?.toLowerCase() ?? 'tcp';
   final ws = _mapping(proxy['ws-opts']);
   final h2 = _mapping(proxy['h2-opts']);
@@ -774,17 +764,17 @@ LinkParseResult _vmess(ClashMap proxy, String? name, {bool former = false}) {
   final fields = <String, Object?>{
     'v': '2',
     'ps': name,
-    'add': host,
-    'port': port,
-    'id': uuid,
+    'add': _text(proxy['server']),
+    'port': proxy['port'],
+    'id': _text(proxy['uuid']),
     'aid': _text(proxy['alterid']) ?? '0',
     'scy': _text(proxy['cipher']) ?? 'auto',
     'net': network,
-    'tls': _flag(proxy['tls']) ? 'tls' : '',
+    'tls': isSwitchedOn(proxy['tls']) ? 'tls' : '',
     'sni': _serverName(proxy),
     'alpn': _joined(proxy['alpn']),
     'fp': _text(proxy['client-fingerprint']),
-    'insecure': _flag(proxy['skip-cert-verify']) ? '1' : null,
+    'insecure': isSwitchedOn(proxy['skip-cert-verify']) ? '1' : null,
     ..._certificateWords(proxy),
   };
   final reality = _realityWords(proxy);
@@ -794,7 +784,9 @@ LinkParseResult _vmess(ClashMap proxy, String? name, {bool former = false}) {
   }
   switch (network) {
     case 'ws':
-      if (_flag(ws?['v2ray-http-upgrade'])) fields['net'] = 'httpupgrade';
+      if (isSwitchedOn(ws?['v2ray-http-upgrade'])) {
+        fields['net'] = 'httpupgrade';
+      }
       fields['path'] = _webSocketPath(ws);
       fields['host'] = _text(_mapping(ws?['headers'])?['Host']);
     case 'h2':
@@ -835,36 +827,25 @@ LinkParseResult _vmess(ClashMap proxy, String? name, {bool former = false}) {
   );
 }
 
-LinkParseResult _anytls(ClashMap proxy, String? name) {
-  final endpoint = _endpoint(proxy);
-  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
-
-  final password = _text(proxy['password']);
-  if (password == null) {
-    return LinkFailed(MalformedLink(name ?? _unnamed, 'no password'));
-  }
-
+LinkParseResult _anytls(ClashMap proxy, String? name, String endpoint) {
   final query = <String, String>{};
   query.addAllPresent({
     'sni': _text(proxy['sni']),
     'fp': _text(proxy['client-fingerprint']),
     'alpn': _joined(proxy['alpn']),
   });
-  if (_flag(proxy['skip-cert-verify'])) query['insecure'] = '1';
+  if (isSwitchedOn(proxy['skip-cert-verify'])) query['insecure'] = '1';
   query.addAll(_certificateWords(proxy));
 
   return parseLink(
-    'anytls://${Uri.encodeComponent(password)}@$endpoint'
+    'anytls://${Uri.encodeComponent(_text(proxy['password'])!)}@$endpoint'
     '${_query(query)}${_tag(name)}',
   );
 }
 
 /// A v5 proxy has a uuid and a password, a v4 one a token, which mihomo goes by
 /// wherever it is set.
-LinkParseResult _tuic(ClashMap proxy, String? name) {
-  final endpoint = _endpoint(proxy);
-  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
-
+LinkParseResult _tuic(ClashMap proxy, String? name, String endpoint) {
   final uuid = _text(proxy['uuid']);
   final password = _text(proxy['password']);
   final token = _text(proxy['token']);
@@ -886,18 +867,15 @@ LinkParseResult _tuic(ClashMap proxy, String? name) {
     'udp_relay_mode': _text(proxy['udp-relay-mode']),
     ..._certificateWords(proxy),
   });
-  if (_flag(proxy['disable-sni'])) query['disable_sni'] = '1';
-  if (_flag(proxy['skip-cert-verify'])) query['allow_insecure'] = '1';
+  if (isSwitchedOn(proxy['disable-sni'])) query['disable_sni'] = '1';
+  if (isSwitchedOn(proxy['skip-cert-verify'])) query['allow_insecure'] = '1';
 
   return parseLink('tuic://$userInfo@$endpoint${_query(query)}${_tag(name)}');
 }
 
 /// The base64 userinfo form rather than the plain one: it is what every panel
 /// emits and what the core's own reader is written against.
-LinkParseResult _shadowsocks(ClashMap proxy, String? name) {
-  final endpoint = _endpoint(proxy);
-  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
-
+LinkParseResult _shadowsocks(ClashMap proxy, String? name, String endpoint) {
   final cipher = _text(proxy['cipher']);
   final password = _text(proxy['password']);
   if (cipher == null || password == null) {
@@ -905,14 +883,11 @@ LinkParseResult _shadowsocks(ClashMap proxy, String? name) {
   }
 
   final userInfo = _base64Url('$cipher:$password');
-  final query = {if (_flag(proxy['udp-over-tcp'])) 'uot': '1'};
+  final query = {if (isSwitchedOn(proxy['udp-over-tcp'])) 'uot': '1'};
   return parseLink('ss://$userInfo@$endpoint${_query(query)}${_tag(name)}');
 }
 
-LinkParseResult _hysteria2(ClashMap proxy, String? name) {
-  final endpoint = _endpoint({...proxy, 'port': _documentPort(proxy)});
-  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
-
+LinkParseResult _hysteria2(ClashMap proxy, String? name, String endpoint) {
   final password = _text(proxy['password']) ?? _text(proxy['auth']);
   if (password == null) {
     return LinkFailed(MalformedLink(name ?? _unnamed, 'no password'));
@@ -925,7 +900,7 @@ LinkParseResult _hysteria2(ClashMap proxy, String? name) {
     'obfs-password': _text(proxy['obfs-password']),
     'alpn': _joined(proxy['alpn']),
   });
-  if (_flag(proxy['skip-cert-verify'])) query['insecure'] = '1';
+  if (isSwitchedOn(proxy['skip-cert-verify'])) query['insecure'] = '1';
   query.addAll(_certificateWords(proxy, pin: 'pinSHA256'));
   query.addAllPresent({
     'mport': _hoppingPorts(proxy),
@@ -943,11 +918,13 @@ LinkParseResult _hysteria2(ClashMap proxy, String? name) {
 
 /// A `socks5` or `http` proxy as the link the core reads. `tls` makes an http
 /// proxy an `https://` one, pinned by `fingerprint`; the core's SOCKS has no TLS.
-LinkParseResult _proxyServer(ClashMap proxy, String? name, String type) {
-  final endpoint = _endpoint(proxy);
-  if (endpoint == null) return LinkFailed(MissingEndpoint(name ?? _unnamed));
-
-  final isTls = _flag(proxy['tls']);
+LinkParseResult _proxyServer(
+  ClashMap proxy,
+  String? name,
+  String endpoint,
+  String type,
+) {
+  final isTls = isSwitchedOn(proxy['tls']);
 
   final username = _text(proxy['username']);
   final password = _text(proxy['password']);
@@ -1039,7 +1016,7 @@ Map<String, String> _transport(ClashMap proxy, {required bool former}) {
 
   final query = <String, String>{
     'type':
-        network == 'ws' && _flag(options?['v2ray-http-upgrade'])
+        network == 'ws' && isSwitchedOn(options?['v2ray-http-upgrade'])
             ? 'httpupgrade'
             : hasHttpHeader
             ? 'tcp'
@@ -1067,7 +1044,7 @@ Map<String, String> _transport(ClashMap proxy, {required bool former}) {
       _ => const <String, String?>{},
     },
   });
-  if (_flag(proxy['skip-cert-verify'])) query['allowInsecure'] = '1';
+  if (isSwitchedOn(proxy['skip-cert-verify'])) query['allowInsecure'] = '1';
   query.addAll(_impliedNames(proxy, network, host: query['host']));
 
   return query..addAll(_certificateWords(proxy));
@@ -1084,7 +1061,7 @@ Map<String, String> _transportBefore(ClashMap proxy, String network) {
     'path': _text(ws?['path']) ?? _text(h2?['path']),
     'host': _text(_mapping(ws?['headers'])?['Host']) ?? _joined(h2?['host']),
     'serviceName': _text(_mapping(proxy['grpc-opts'])?['grpc-service-name']),
-    'allowInsecure': _flag(proxy['skip-cert-verify']) ? '1' : null,
+    'allowInsecure': isSwitchedOn(proxy['skip-cert-verify']) ? '1' : null,
   });
 }
 
@@ -1099,7 +1076,7 @@ Map<String, String> _impliedNames(
   required String? host,
 }) {
   final isTrojan = _type(proxy) == 'trojan';
-  if (!isTrojan && !_flag(proxy['tls'])) return const {};
+  if (!isTrojan && !isSwitchedOn(proxy['tls'])) return const {};
   final name = _serverName(proxy);
   if (name == null) {
     return host == null || network == 'ws' && !isTrojan
@@ -1154,12 +1131,10 @@ String? _text(Object? value) => switch (value) {
   _ => null,
 };
 
-int? _port(Object? value) {
-  final port = value is String ? clashNumber(value.trim()) : value;
-  return port is int && isValidPort(port) ? port : null;
-}
+int? _port(Object? port) => port is int && isValidPort(port) ? port : null;
 
-bool _flag(Object? value) => switch (value) {
+/// Whether an option of an engine is on: a number or a text says it too.
+bool isSwitchedOn(Object? value) => switch (value) {
   bool() => value,
   num() => value != 0,
   _ => _text(value)?.toLowerCase() == 'true',
