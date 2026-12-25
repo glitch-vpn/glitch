@@ -34,7 +34,7 @@ void main() {
     expect(await glitch.open(site), isNull);
 
     file.complete(listOfWork);
-    expect(await glitch.openInTime(site), harbor.page);
+    expect(await openInTime(glitch, site), harbor.page);
   });
 }
 
@@ -45,3 +45,15 @@ final listOfWork = recordOf('WORK', [
     ...[18, siteBehindServer.length, ...ascii.encode(siteBehindServer)],
   ],
 ]);
+
+/// The page once it opens with nothing pressed, or null when it does not.
+Future<String?> openInTime(Glitch glitch, Uri address) async {
+  final waited = Stopwatch()..start();
+  while (true) {
+    final page = await glitch.open(address);
+    if (page != null || waited.elapsed > Glitch.patience) return page;
+    for (var frame = 0; frame < 20; frame++) {
+      await glitch.tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+}
