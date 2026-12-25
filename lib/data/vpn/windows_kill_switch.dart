@@ -58,6 +58,9 @@ void whenAutomaticTrafficEnds(Ref ref, void Function() stop) {
 /// word to the app.
 const _blockCheckInterval = Duration(seconds: 5);
 
+/// Past the runner's own limits: only a filtering engine that hangs is given up.
+const _blockAnswerLimit = Duration(seconds: 3);
+
 /// The kill switch as event 601 reports it, or as Windows' filters show it
 /// while the service is not running, and whether the service is there. The row and the dialog read this, never the request just sent.
 class WindowsKillSwitchState {
@@ -150,6 +153,9 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
 
   Timer? _blockCheck;
 
+  /// Ends the wait for Windows' answer with no answer.
+  void Function()? _giveUpAsking;
+
   /// The service has been seen gone and has reported nothing since, so what it
   /// said before does not stand, whether or not it runs again.
   var _reportsLost = false;
@@ -161,7 +167,10 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
         service: WindowsServicePresence.absent,
       );
     }
-    ref.onDispose(() => _keepChecking(false));
+    ref.onDispose(() {
+      _keepChecking(false);
+      _giveUpAsking?.call();
+    });
     final vpn = ref.watch(vpnServiceProvider);
     final subscription = vpn.onTrafficBlockChanged.listen(_applyReport);
     ref.onDispose(subscription.cancel);
@@ -215,9 +224,10 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
       final generation = _presenceGeneration;
       final source = ref.read(windowsServicePresenceProvider);
       final value = await source.read();
+      if (!ref.mounted) return;
       final serviceRuns = value == WindowsServicePresence.running;
       final asksWindows = !serviceRuns || _reportsLost;
-      final holds = asksWindows ? await source.blockHolds() : null;
+      final holds = asksWindows ? await _askWindows(source) : null;
       if (!ref.mounted) return;
       if (_presenceReadAgain || generation != _presenceGeneration) {
         if (_presenceReadAgain) continue;
@@ -242,6 +252,22 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
       if (_presenceReadAgain) continue;
       return;
     }
+  }
+
+  /// Null where Windows gives no answer in time, or this notifier ends first.
+  Future<bool?> _askWindows(WindowsServicePresenceSource source) {
+    final answer = Completer<bool?>();
+    late final Timer limit;
+    void settle(bool? holds) {
+      if (answer.isCompleted) return;
+      limit.cancel();
+      answer.complete(holds);
+    }
+
+    limit = Timer(_blockAnswerLimit, () => settle(null));
+    _giveUpAsking = () => settle(null);
+    source.blockHolds().then(settle, onError: (_) => settle(null));
+    return answer.future;
   }
 
   void _keepChecking(bool needed) {
