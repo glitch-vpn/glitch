@@ -119,6 +119,10 @@ class _FakePipeline implements GeoPipeline {
   Future<void> pruneUnreferencedSources() async {}
 }
 
+/// [time]'s day as the card writes it, in UTC.
+String _dayOf(DateTime time) =>
+    '${'${time.day}'.padLeft(2, '0')}.${'${time.month}'.padLeft(2, '0')}.${time.year}';
+
 void main() {
   late AppDatabase db;
   late GeoRepository geo;
@@ -151,13 +155,14 @@ void main() {
     expect(state.geoip.fetchedAt, builtInGeoip.released);
     expect(state.geoip.bytes, builtInGeoip.bytes);
     expect(state.geoip.download.coming, isFalse);
-    expect(state.geoip.dateText, '05.07.2026');
-    expect(state.geosite.dateText, '11.07.2026');
+    expect(state.geoip.dateText, _dayOf(builtInGeoip.released));
+    expect(state.geosite.dateText, _dayOf(builtInGeosite.released));
   });
 
   test('a newer release fetched has the day of its download, and one older '
       'than the app carries is not dated', () async {
-    final fetched = DateTime.utc(2026, 12, 24, 12);
+    final DateTime(:year, :month, :day) = builtInGeoip.released;
+    final fetched = DateTime.utc(year, month, day + 1, 12);
     await recordFetch(builtInGeoip.url, fetched);
     await recordFetch(builtInGeosite.url, DateTime.utc(2026, 2));
 
@@ -169,8 +174,8 @@ void main() {
       ).future,
     );
 
-    expect(state.geoip.dateText, '24.12.2026');
-    expect(state.geosite.dateText, '11.07.2026');
+    expect(state.geoip.dateText, _dayOf(fetched));
+    expect(state.geosite.dateText, _dayOf(builtInGeosite.released));
   });
 
   test('a source cut down to nothing reports the size of the file at its '
