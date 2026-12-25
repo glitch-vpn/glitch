@@ -315,9 +315,8 @@ void main() {
     expect(find.text('Spellbox VPN'), findsOneWidget);
   });
 
-  testWidgets('a summary leaves out a fact the provider did not report', (
-    tester,
-  ) async {
+  testWidgets('a summary tells what did not read and leaves out a fact the '
+      'provider did not report', (tester) async {
     final run = _Run(
       fetch:
           (_) async => const Ok(
@@ -326,6 +325,7 @@ void main() {
                 providerId: 1,
                 name: 'Spellbox VPN',
                 serverCount: 3,
+                refused: [MalformedLink('ss://…', 'unreadable link')],
               ),
             ),
           ),
@@ -339,6 +339,7 @@ void main() {
     expect(find.text(_labels.facts.trafficLimit), findsNothing);
     expect(find.text(_labels.facts.trafficReset), findsNothing);
     expect(find.text(_labels.facts.expires), findsNothing);
+    expect(find.text(_labels.rejected(count: 1)), findsOneWidget);
   });
 
   testWidgets('a raw config is stored and closes with its toast', (

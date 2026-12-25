@@ -56,7 +56,11 @@ components and the containers, and this file does not repeat them.
 A document in Share uses the Glitch import link for the QR code. Copy and system Share give
 one Clash proxy or one Xray outbound with the current name. A chain travels as a single Glitch
 import link so a recipient cannot accidentally use its first server without its dependencies.
-When the code is too large, the text is still available up to the receiving app's limit.
+When the code is too large, the text is still available up to the receiving app's limit. A document with
+no room for the name the user gave is shared under the provider's.
+
+Entries of an answer that did not read are told by the toast of Update, of one subscription or of all
+(`toastRefusals`), and under the facts of step 4 (`AddedSubscription.refused`). An update the schedule runs says nothing.
 
 ### Where code lives
 
@@ -1541,7 +1545,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   updated». `EveryProviderActions` is the pair over every provider —
   K5's toolbar beside the search, and the provider choice's header (`GlitchPanelContent.actions`, drawn by
   `GlitchContainerHeader` between the title and the close button, in the sheet and the drawer alike) — reset runs `refreshEverySubscription` (the subscriptions
-  together, one toast only when some could not be updated, with their count) and pulse
+  together, a toast when some could not be updated, with their count, and one for the entries that did not read) and pulse
   `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
   Update shows the loader while its refresh runs. Ping all, while a run is open, is the stop face:
   `PingAllButton` draws `PingGauge` (F1), a 16 ring whose arc is the share of links measured, and a press

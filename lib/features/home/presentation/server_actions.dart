@@ -221,31 +221,12 @@ Future<bool> refreshProvider(
   final result = await controller.refreshSubscription(providerId);
 
   report(result);
-  if (result case Ok(
-    :final value,
-  ) when value.fetchFailed && toastsFetchFailure) {
-    toasts?.show(
-      type: GlitchToastType.error,
-      message: translations.serverSelection.updateAllFailed(n: 1),
-    );
-  }
-  if (result case Ok(:final value) when value.isNotEmpty) {
-    toasts?.show(
-      type: GlitchToastType.warning,
-      // The toast is cut at its last line, so what matters most comes first.
-      message: [
-        if (value.refused.isNotEmpty)
-          translations.addConfig.rejected(count: value.refused.length),
-        if (value.routingRefused case final profile?)
-          profile.localized(translations),
-        for (final failure in value.refused.take(GlitchToast.maxLines))
-          translations.addConfig.rejectedEntry(
-            entry: displayedText(
-              clippedToLength(failure.entry, maximum: maximumDisplayedText),
-            ),
-            reason: failure.localized(translations),
-          ),
-      ].take(GlitchToast.maxLines).join('\n'),
+  if (result case Ok(:final value)) {
+    toastRefusals(
+      toasts,
+      translations,
+      value,
+      failed: value.fetchFailed && toastsFetchFailure ? 1 : 0,
     );
   }
   if (result case Ok(:final value) when !value.fetchFailed) onUpdated?.call();
@@ -255,10 +236,38 @@ Future<bool> refreshProvider(
   };
 }
 
-/// The reset of the lists' head and the pull of the phone's lists. Only the
-/// number of subscriptions that could not be updated is said, and only when
-/// there is one; what a provider refused of its entries is said by that
-/// provider's own refresh.
+/// Says what an update refused, when it refused anything, after how many
+/// subscriptions [failed]: a second toast would take the place of the first.
+void toastRefusals(
+  GlitchToastMessenger? toasts,
+  Translations translations,
+  RefreshRefusals refusals, {
+  int failed = 0,
+}) {
+  if (refusals.isEmpty && failed == 0) return;
+  toasts?.show(
+    type: failed > 0 ? GlitchToastType.error : GlitchToastType.warning,
+    // The toast is cut at its last line, so what matters most comes first.
+    message: [
+      if (failed > 0) translations.serverSelection.updateAllFailed(n: failed),
+      if (refusals.refused.isNotEmpty)
+        translations.addConfig.rejected(count: refusals.refused.length),
+      if (refusals.routingRefused case final profile?)
+        profile.localized(translations),
+      for (final failure in refusals.refused.take(GlitchToast.maxLines))
+        translations.addConfig.rejectedEntry(
+          entry: displayedText(
+            clippedToLength(failure.entry, maximum: maximumDisplayedText),
+          ),
+          reason: failure.localized(translations),
+        ),
+    ].take(GlitchToast.maxLines).join('\n'),
+  );
+}
+
+/// The reset of the lists' head and the pull of the phone's lists. The number of
+/// subscriptions that could not be updated is said when there is one, and what
+/// the answers refused as after an update of one.
 Future<void> refreshEverySubscription(
   BuildContext context,
   HomeController controller,
@@ -271,13 +280,8 @@ Future<void> refreshEverySubscription(
   switch (result) {
     case Err():
       report(result);
-    case Ok(value: final failed) when failed > 0:
-      toasts?.show(
-        type: GlitchToastType.error,
-        message: translations.serverSelection.updateAllFailed(n: failed),
-      );
-    case Ok():
-      break;
+    case Ok(value: (:final failed, :final refusals)):
+      toastRefusals(toasts, translations, refusals, failed: failed);
   }
 }
 
