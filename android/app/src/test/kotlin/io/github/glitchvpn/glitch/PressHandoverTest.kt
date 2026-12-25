@@ -9,15 +9,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class LinkHandoverTest {
+class PressHandoverTest {
     private val sent = mutableListOf<String>()
 
     private fun started(
         link: String?,
         flags: Int = Intent.FLAG_ACTIVITY_NEW_TASK,
-        restoredFrom: LinkHandover? = null,
-    ) = LinkHandover { sent += it }.apply {
-        activityStarted(link, flags, restored = restoredFrom != null, savedLink = restoredFrom?.waiting)
+        restoredFrom: PressHandover<String>? = null,
+    ) = PressHandover<String> { sent += it }.apply {
+        activityStarted(link, flags, restored = restoredFrom != null, saved = restoredFrom?.waiting)
     }
 
     @Test
@@ -47,7 +47,7 @@ class LinkHandoverTest {
     fun theSameLinkPressedAfterAndroidEndedTheAppIsOfferedAgain() {
         val first = started(LINK).apply { takeWaiting() }
         val second = started(LINK, restoredFrom = first)
-        second.linkPressed(LINK)
+        second.pressed(LINK)
         assertEquals(LINK, second.takeWaiting())
         assertEquals(emptyList<String>(), sent)
     }
@@ -55,8 +55,8 @@ class LinkHandoverTest {
     @Test
     fun theSameLinkPressedWhileTheAppRunsIsSentAgain() {
         val activity = started(LINK).apply { takeWaiting() }
-        activity.linkPressed(LINK)
-        activity.linkPressed(LINK)
+        activity.pressed(LINK)
+        activity.pressed(LINK)
         assertEquals(listOf(LINK, LINK), sent)
         assertNull(started(LINK, restoredFrom = activity).takeWaiting())
     }
@@ -64,7 +64,7 @@ class LinkHandoverTest {
     @Test
     fun aLinkPressedBeforeDartListensWaitsForIt() {
         val activity = started(null)
-        activity.linkPressed(LINK)
+        activity.pressed(LINK)
         assertEquals(emptyList<String>(), sent)
         assertEquals(LINK, activity.takeWaiting())
     }
@@ -73,7 +73,7 @@ class LinkHandoverTest {
     fun aLinkDartHadNoTimeToTakeOutlivesTheActivity() {
         val pressedAtStart = started(LINK)
         assertEquals(LINK, started(LINK, restoredFrom = pressedAtStart).takeWaiting())
-        val pressedLater = started(null).apply { linkPressed(LINK) }
+        val pressedLater = started(null).apply { pressed(LINK) }
         assertEquals(LINK, started(null, restoredFrom = pressedLater).takeWaiting())
     }
 

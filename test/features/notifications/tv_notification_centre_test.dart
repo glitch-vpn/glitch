@@ -13,8 +13,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/shell/shell_controller.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
+import 'package:glitch/app/tapped_notice_source.dart';
 import 'package:glitch/app/tv_app_update.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_inbox_card.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/link_warning.dart';
@@ -27,9 +30,15 @@ import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/updates/release_manifest.dart';
 import 'package:glitch/data/updates/self_update_platform.dart';
+import 'package:glitch/features/diagnostics/application/diagnostics_controller.dart';
+import 'package:glitch/features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
+import 'package:glitch/features/notifications/presentation/tv_notice_history.dart';
 
+import '../../support/diagnostics_run.dart';
+import '../../support/fake_diagnostics_run.dart';
 import '../../support/fake_notice_push_texts.dart';
+import '../../support/fake_tapped_notice_source.dart';
 import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
 import '../../support/tv_harness.dart';
@@ -141,7 +150,11 @@ Future<_NoticeStore> _open(
 ProviderContainer _shellContainer(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(HomeShell)));
 
-Future<void> _pumpHome(WidgetTester tester, _NoticeStore store) async {
+Future<void> _pumpHome(
+  WidgetTester tester,
+  _NoticeStore store, {
+  List<Override> overrides = const [],
+}) async {
   addTearDown(store.changes.close);
   await pumpHomeOver(
     tester,
@@ -151,6 +164,7 @@ Future<void> _pumpHome(WidgetTester tester, _NoticeStore store) async {
     extraOverrides: [
       noticePushTextsProvider.overrideWithValue(FakeNoticePushTexts()),
       noticeRepositoryProvider.overrideWithValue(store),
+      ...overrides,
     ],
   );
 }
@@ -196,6 +210,93 @@ void main() {
     await pressKeys(tester, [_up]);
     expect(store.readIds, hasLength(40));
     expect(store.readBatches, hasLength(1));
+  });
+
+  testWidgets('a tapped notice opens Settings on it, from any page and level', (
+    tester,
+  ) async {
+    final source = FakeTappedNoticeSource(30);
+    final store = _NoticeStore(inMemoryStore(), [
+      for (var id = 1; id <= 40; id++) _notice(id, age: Duration(hours: id)),
+    ]);
+    await _pumpHome(
+      tester,
+      store,
+      overrides: [
+        noticeMomentProvider.overrideWithValue(_moment),
+        tappedNoticeSourceProvider.overrideWithValue(source),
+      ],
+    );
+    final shell = _shellContainer(tester);
+
+    Future<void> expectOn(int noticeId) async {
+      await settleTv(tester);
+      expect(find.byType(GlitchDrawer), findsNothing);
+      expect(
+        shell.read(shellControllerProvider).destination,
+        ShellDestination.settings,
+      );
+      expect(focusedSpot(), 'notice $noticeId');
+      expectFocusOnScreen(topInset: 24);
+    }
+
+    await expectOn(30);
+
+    source.controller.add(2);
+    await expectOn(2);
+
+    await pressBack(tester);
+    await pressKeys(tester, [_down, _down, _select]);
+    await settleTv(tester);
+    expect(find.byType(TvNoticeHistory), findsNothing);
+    source.controller.add(25);
+    await expectOn(25);
+
+    shell.read(shellControllerProvider.notifier).select(ShellDestination.info);
+    await settleTv(tester);
+    source.controller.add(12);
+    await expectOn(12);
+  });
+
+  testWidgets('a tapped notice leaves a running diagnostics alone, and opens '
+      'once its screen is gone', (tester) async {
+    final source = FakeTappedNoticeSource();
+    final store = _NoticeStore(inMemoryStore(), [
+      for (var id = 1; id <= 5; id++) _notice(id),
+    ]);
+    FakeDiagnosticsRun? run;
+    await _pumpHome(
+      tester,
+      store,
+      overrides: [
+        noticeMomentProvider.overrideWithValue(_moment),
+        tappedNoticeSourceProvider.overrideWithValue(source),
+        fakeDiagnosticsStarter(
+          initial: (servers) => sampleRun(count: servers.length, checked: 0),
+          onStarted: (started) => run = started,
+        ),
+      ],
+    );
+    final shell = tester.element(find.byType(HomeShell));
+    unawaited(pushTvDiagnostics(shell));
+    await settleTv(tester);
+    unawaited(
+      ProviderScope.containerOf(shell)
+          .read(diagnosticsControllerProvider.notifier)
+          .run(homeGroups().first, providerName: 'Example VPN'),
+    );
+    await pumpFrames(tester);
+    expect(run, isNotNull);
+
+    source.controller.add(4);
+    await pumpFrames(tester);
+    expect(run!.stops, 0);
+    expect(find.widgetWithText(GlitchButton, 'Stop'), findsOneWidget);
+    expect(store.readIds, isEmpty);
+
+    Navigator.of(shell).pop();
+    await settleTv(tester);
+    expect(focusedSpot(), 'notice 4');
   });
 
   testWidgets('Back returns to Provider from beyond the history cache', (

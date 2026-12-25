@@ -13,6 +13,7 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.text.SpannableString
 import android.text.Spanned
@@ -33,17 +34,27 @@ import io.flutter.plugin.common.MethodChannel
 class Notices(private val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
     private var dartChannel: MethodChannel? = null
-    private var launchNotice: Int? = null
+    private val tapped = PressHandover<Int> { dartChannel?.invokeMethod("opened", it) }
 
-    /** [launch] is the intent the activity started with: a tap on a notice opens the app with it. */
-    fun register(messenger: BinaryMessenger, launch: Intent?) {
-        launchNotice = noticeOf(launch)
+    fun register(messenger: BinaryMessenger) {
         dartChannel = MethodChannel(messenger, CHANNEL).also { it.setMethodCallHandler(::handle) }
     }
 
-    /** Tells Dart which notice a tap on the shade opened while the app was running. */
+    /** A tap on a notice opens the app with [intent]; [savedState] is that of an activity made anew. */
+    fun activityStarted(intent: Intent, savedState: Bundle?) = tapped.activityStarted(
+        launch = noticeOf(intent),
+        launchFlags = intent.flags,
+        restored = savedState != null,
+        saved = savedState?.getInt(WAITING_NOTICE)?.takeIf { it > 0 },
+    )
+
+    fun saveWaiting(state: Bundle) {
+        tapped.waiting?.let { state.putInt(WAITING_NOTICE, it) }
+    }
+
+    /** A tap on the shade while the activity exists. */
     fun opened(intent: Intent) {
-        noticeOf(intent)?.let { dartChannel?.invokeMethod("opened", it) }
+        noticeOf(intent)?.let(tapped::pressed)
     }
 
     private fun noticeOf(intent: Intent?): Int? =
@@ -66,10 +77,7 @@ class Notices(private val context: Context) {
                 openChannel(call.argument<String>("id"))
                 result.success(null)
             }
-            "takeLaunchNotice" -> {
-                result.success(launchNotice)
-                launchNotice = null
-            }
+            "takeLaunchNotice" -> result.success(tapped.takeWaiting())
             else -> result.notImplemented()
         }
     }
@@ -251,6 +259,7 @@ class Notices(private val context: Context) {
         const val ANNOUNCEMENTS_CHANNEL = "announcements"
         const val SUBSCRIPTION_ENDING_CHANNEL = "subscription_ending"
         const val UPDATES_CHANNEL = "app_updates"
+        private const val WAITING_NOTICE = "waiting_notice"
         // The same three answers are in `platform_notice_pusher.dart`.
         const val POSTED = "posted"
         const val DECLINED = "declined"

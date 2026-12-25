@@ -24,6 +24,7 @@ import 'notice_list.dart';
 /// read once it closes, so the dots stay on the cards for as long as it is
 /// open. [onSettings] opens Settings › Notifications and [onUpdate] the app's
 /// update; a centre given neither draws no such menu item and Update disabled.
+/// A panel that does not close, such as one holding input, keeps it from opening.
 Future<void> showNotificationCentre(
   BuildContext context,
   WidgetRef ref, {
@@ -35,7 +36,60 @@ Future<void> showNotificationCentre(
     await Navigator.of(context).maybePop();
     return;
   }
+  open.takeTurn();
+  ref.read(requestedNoticeProvider.notifier).clear();
+  if (!await closeOpenPanel(context) || !context.mounted) return;
+  await _openCentre(context, ref, onSettings: onSettings, onUpdate: onUpdate);
+}
 
+/// How long a tapped notice waits for what stands over the page: past it the
+/// person is on to something else, and the bell's mark tells of the notice.
+const tappedNoticeWait = Duration(minutes: 1);
+
+/// Opens the centre at a notice tapped in Android's shade or on a toast; one
+/// already open goes to it. What stands over the page is left as it is where it
+/// asks, runs or holds input ([isInUse] for what a panel does not show), and the
+/// notice opens once it is gone, within [tappedNoticeWait]; the last of several
+/// taps counts. On a television it opens in Settings › Notifications, which
+/// [onSettings] opens.
+Future<void> openTappedNotice(
+  BuildContext context,
+  WidgetRef ref,
+  int noticeId, {
+  required bool Function() isInUse,
+  required VoidCallback onSettings,
+  ValueChanged<NoticeEntry>? onUpdate,
+}) async {
+  final open = ref.read(noticeCentreOpenProvider.notifier);
+  final requested = ref.read(requestedNoticeProvider.notifier)
+    ..request(noticeId);
+  if (ref.read(noticeCentreOpenProvider)) return;
+
+  final turn = open.takeTurn();
+  final isPageSeen = await waitForFirstPage(
+    context,
+    isInUse: isInUse,
+    limit: tappedNoticeWait,
+  );
+  if (!open.isLastTurn(turn)) return;
+  if (!isPageSeen || !context.mounted) {
+    requested.clear();
+    return;
+  }
+  if (context.shellMode.isTelevision) {
+    onSettings();
+    return;
+  }
+  await _openCentre(context, ref, onSettings: onSettings, onUpdate: onUpdate);
+}
+
+Future<void> _openCentre(
+  BuildContext context,
+  WidgetRef ref, {
+  required VoidCallback? onSettings,
+  required ValueChanged<NoticeEntry>? onUpdate,
+}) async {
+  final open = ref.read(noticeCentreOpenProvider.notifier);
   final report = repositoryFailureReporter(context);
   final mode = context.shellMode;
   final title = context.t.notificationCentre.title;
@@ -76,6 +130,7 @@ Future<void> showNotificationCentre(
   );
 
   open.closed();
+  ref.read(requestedNoticeProvider.notifier).clear();
   final unread = {
     for (final entry in ref.read(noticesProvider))
       if (entry.unread) entry.noticeId,
@@ -136,6 +191,8 @@ class NotificationCentreBody extends ConsumerWidget {
             now: now,
             reach: reach,
             onUpdate: onUpdate,
+            requested: ref.watch(requestedNoticeProvider),
+            onReached: ref.read(requestedNoticeProvider.notifier).clear,
           ),
         ),
       ],

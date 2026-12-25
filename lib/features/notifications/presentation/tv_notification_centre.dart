@@ -123,6 +123,26 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
     });
   }
 
+  /// Goes to a tapped notice once the notices are read, from any level.
+  void _goToRequested(int noticeId) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          ref.read(requestedNoticeProvider) != noticeId ||
+          !ref.read(noticeItemsProvider).hasValue) {
+        return;
+      }
+      if (_level != _NoticeLevel.history) {
+        setState(() {
+          _returnTo = null;
+          _level = _NoticeLevel.history;
+        });
+        return;
+      }
+      _history.currentState?.goTo(noticeId);
+      ref.read(requestedNoticeProvider.notifier).clear();
+    });
+  }
+
   void _showSettings(FocusNode target) {
     setState(() => _level = _NoticeLevel.settings);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -168,6 +188,9 @@ class _TvNotificationCentreState extends ConsumerState<TvNotificationCentre> {
       for (final entry in shown)
         if (entry.unread) entry.noticeId,
     };
+    if (ref.watch(requestedNoticeProvider) case final requested?) {
+      _goToRequested(requested);
+    }
     _unread = {
       for (final entry in all)
         if (entry.unread) entry.noticeId,

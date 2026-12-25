@@ -107,6 +107,25 @@ List<NoticeEntry> shownNotices(Ref ref) {
   ];
 }
 
+/// The notice the centre goes to, until it has. It is kept while the centre
+/// waits for a panel to close, or for its page to be built.
+@Riverpod(keepAlive: true)
+class RequestedNotice extends _$RequestedNotice {
+  @override
+  int? build() => null;
+
+  /// Drops a filter that would hide the notice.
+  void request(int noticeId) {
+    final hidden = ref
+        .read(shownNoticesProvider)
+        .every((entry) => entry.noticeId != noticeId);
+    if (hidden) ref.read(noticeFilterProvider.notifier).to(null);
+    state = noticeId;
+  }
+
+  void clear() => state = null;
+}
+
 /// The notices the open centre has shown, which are read once it closes.
 @riverpod
 class NoticesSeen extends _$NoticesSeen {
@@ -124,6 +143,14 @@ class NoticesSeen extends _$NoticesSeen {
 class NoticeCentreOpen extends _$NoticeCentreOpen {
   @override
   bool build() => false;
+
+  int _lastTurn = 0;
+
+  /// Numbers a request to open, which takes the place of one still waiting for
+  /// what stands over the page to go.
+  int takeTurn() => ++_lastTurn;
+
+  bool isLastTurn(int turn) => turn == _lastTurn;
 
   void opened() => state = true;
 

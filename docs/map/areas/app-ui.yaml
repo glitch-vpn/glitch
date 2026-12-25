@@ -26,10 +26,14 @@ areas:
       - lib/app/kill_switch_not_kept.dart
       - lib/app/route_observer.dart
       - lib/app/os_link_source.dart
+      - lib/app/tapped_notice_listener.dart
+      - lib/app/tapped_notice_source.dart
       - test/app/os_link_listener_test.dart
       - test/app/link_from_outside_hold_test.dart
       - test/app/link_from_outside_focus_test.dart
       - test/support/fake_os_link_source.dart
+      - test/support/fake_tapped_notice_source.dart
+      - test/app/tapped_notice_test.dart
       - test/support/os_link_app.dart
       - test/app/move_offer_listener_test.dart
       - test/app/update_route_reset_listener_test.dart

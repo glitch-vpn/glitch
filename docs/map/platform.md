@@ -46,7 +46,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   toasts a link that carries nothing importable. It never adds anything by itself. The channel is
   our own rather than `app_links`: no dependency, no licence to check, and the Windows runner needs
   the same channel anyway.
-- **A link is handed over once** (`LinkHandover.kt`). Android starts an activity it makes anew — after it ended the
+- **A link is handed over once** (`PressHandover.kt`), and so is a notice tapped in the shade. Android starts an activity it makes anew — after it ended the
   process, or closed the activity — with the intent of its first start, and an app opened from the recent apps
   with the task's. So the launch intent's link counts only without a saved state and without
   `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`. Until Dart asks with `takeInitialLink` a link waits in the activity, and
@@ -266,8 +266,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   update uses it; any other update posts silent, and the announcements channel leaves the sound to what the user set
   in Android. Reading, dismissing or withdrawing a notice cancels its push: the
   interface calls `NoticePusher.cancel`, and every `push` takes down what is posted but no longer unread and
-  standing. A tap opens `MainActivity` with the extra `noticeId`; Dart reads it from `takeLaunchNotice` at launch and
-  the host calls `opened` while running. The centre's navigation is the interface's. Text in the shade is plain:
+  standing. A tap opens `MainActivity` with the extra `noticeId`; Dart reads it from `takeLaunchNotice` once Home is up and
+  the host calls `opened` after that, each tap once (`PressHandover`). The centre's navigation is the interface's. Text in the shade is plain:
   links as their text, emphasis without its marks (`plainNoticeText`). Settings reads the channels through the same
   channel: `channelStates` answers `sound`, `silent` or `off` for each of the three that exists (the plugin makes
   `glitch_vpn_core` only on its first start, so it may be missing, and below Android 8 none exists), and
@@ -647,8 +647,8 @@ Areas: `docs/map/areas/platform.yaml`.
 ### Tests
 
 What only a real system shows of the manifest and the tray is walked (`docs/qa/agent-flows.md`). The tile's and the
-shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt` and a link's one handover
-`LinkHandoverTest.kt` beside it, run with
+shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt` and the one handover of a link or a notice
+`PressHandoverTest.kt` beside it, run with
 `android/gradlew :app:testGithubDebugUnitTest` (stop the daemon after), and `test/app/quick_actions_test.dart`.
 The system proxy's decisions are `windows/tests/system_proxy_test.cpp`, the Kill switch's block without its service
 `kill_switch_block_test.cpp`, which only reads the filtering engine, and the way of a link from a second instance to the

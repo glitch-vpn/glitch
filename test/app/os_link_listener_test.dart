@@ -430,6 +430,21 @@ void main() {
       expect(_fieldText(tester), 'My rules');
     });
 
+    testWidgets('leaves an address typed in the stepper', (tester) async {
+      final source = FakeOsLinkSource();
+      await _pump(tester, source);
+      await tester.tap(find.byIcon(GlitchIcons.add).first);
+      await pumpFrames(tester);
+      await tester.enterText(find.byType(TextField), 'typed by hand');
+      await pumpFrames(tester);
+
+      source.controller.add(_routingLink);
+      await _awaitWorkers(tester);
+
+      expect(find.text(_translations.routingImport.title), findsNothing);
+      expect(_fieldText(tester), 'typed by hand');
+    });
+
     testWidgets('pasted into the stepper opens the same drawer', (
       tester,
     ) async {

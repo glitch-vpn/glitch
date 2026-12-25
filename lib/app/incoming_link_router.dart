@@ -70,9 +70,9 @@ Future<void> openIncomingLink(
         replacing: fromScanner,
       );
     case IncomingRoutingProfile(:final json):
-      // Its drawer takes the stepper's place, and closing a stepper in use asks
-      // first.
-      if (!fromScanner && _addStepperInUse(ref)) break;
+      // Its drawer takes the stepper's place, which would ask first or drop what
+      // was typed.
+      if (!fromScanner && isTransferInUse(ref)) break;
       await openRoutingLink(context, ref, json);
     case IncomingDeviceLink(:final invitation):
       // The television is always the listener and has no Send to TV, so it
@@ -117,6 +117,16 @@ Future<void> _openDeviceLink(
           await showReceiveFromTv(context, invitation: invitation);
       }
   }
+}
+
+/// Whether something tapped outside the page, a link or a notice, would take the
+/// place of a stepper or a link to a TV that the person is working in.
+bool isTransferInUse(WidgetRef ref) =>
+    _linksHeldOff(ref) || _addStepperInUse(ref) || _addStepperHoldsText(ref);
+
+bool _addStepperHoldsText(WidgetRef ref) {
+  final flow = ref.read(openAddConfigProvider).flow;
+  return flow != null && !flow.isDisposed && flow.holdsText;
 }
 
 bool _linksHeldOff(WidgetRef ref) =>

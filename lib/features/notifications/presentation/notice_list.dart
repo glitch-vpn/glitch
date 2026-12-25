@@ -2,6 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../../core/format/notice_dates.dart';
 
@@ -23,10 +26,16 @@ class NoticeList extends StatefulWidget {
     required this.now,
     required this.reach,
     this.onUpdate,
+    this.requested,
+    this.onReached,
     super.key,
   });
 
   final List<NoticeGroup> groups;
+
+  /// The notice to scroll to; [onReached] tells that it is on screen.
+  final int? requested;
+  final VoidCallback? onReached;
 
   /// The moment the heads are counted from.
   final DateTime now;
@@ -103,6 +112,64 @@ class _NoticeListState extends State<NoticeList> {
   /// again when scrolling builds it anew.
   final _built = <int>{};
 
+  final _cardKeys = <int, GlobalKey>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _goToRequested();
+  }
+
+  @override
+  void didUpdateWidget(NoticeList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _goToRequested();
+  }
+
+  /// The search starts from the top, since only the cards near the viewport are
+  /// laid out and the others' places are not known.
+  void _goToRequested() {
+    final requested = widget.requested;
+    if (requested == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.requested != requested) return;
+      final isListed = widget.groups.any(
+        (group) => group.entries.any((entry) => entry.noticeId == requested),
+      );
+      if (!isListed) return;
+      _scroll.jumpTo(0);
+      _searchDownFor(requested);
+    });
+  }
+
+  void _searchDownFor(int noticeId) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.requested != noticeId) return;
+      final card = _cardKeys[noticeId]?.currentContext;
+      final position = _scroll.position;
+      if (card == null && position.extentAfter > 0) {
+        _scroll.jumpTo(
+          math.min(
+            position.pixels + position.viewportDimension,
+            position.maxScrollExtent,
+          ),
+        );
+        _searchDownFor(noticeId);
+        return;
+      }
+      if (card != null) {
+        unawaited(
+          Scrollable.ensureVisible(
+            card,
+            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          ),
+        );
+      }
+      widget.onReached?.call();
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
   @override
   void dispose() {
     _scroll.dispose();
@@ -157,15 +224,22 @@ class _NoticeListState extends State<NoticeList> {
                                             SizedBox(height: metrics.spacingSm),
                                     itemBuilder: (_, i) {
                                       final entry = group.entries[i];
-                                      return NoticeCard(
-                                        key: ValueKey(entry.noticeId),
-                                        entry: entry,
-                                        onUpdate:
-                                            entry.canUpdate &&
-                                                    widget.onUpdate != null
-                                                ? () => widget.onUpdate!(entry)
-                                                : null,
-                                        pulses: _built.add(entry.noticeId),
+                                      return KeyedSubtree(
+                                        key: _cardKeys.putIfAbsent(
+                                          entry.noticeId,
+                                          GlobalKey.new,
+                                        ),
+                                        child: NoticeCard(
+                                          key: ValueKey(entry.noticeId),
+                                          entry: entry,
+                                          onUpdate:
+                                              entry.canUpdate &&
+                                                      widget.onUpdate != null
+                                                  ? () =>
+                                                      widget.onUpdate!(entry)
+                                                  : null,
+                                          pulses: _built.add(entry.noticeId),
+                                        ),
                                       );
                                     },
                                   ),

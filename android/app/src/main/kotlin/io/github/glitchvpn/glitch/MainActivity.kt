@@ -33,7 +33,7 @@ import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
 
 /**
- * Hands the `glitch://` link an intent carries to Dart, once each ([LinkHandover]).
+ * Hands the `glitch://` link an intent carries to Dart, once each ([PressHandover]).
  * Answers the QR scanner's two questions the camera plugin cannot: whether the system would still show
  * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
  * a limit, which a background download waits on when the user asked it to. Says whether the system shows
@@ -53,7 +53,7 @@ import kotlin.concurrent.thread
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private val notices by lazy { Notices(this) }
-    private val links = LinkHandover { channel?.invokeMethod("link", it) }
+    private val links = PressHandover<String> { channel?.invokeMethod("link", it) }
     private var pendingDocument: MethodChannel.Result? = null
     private var pendingDocumentBytes: ByteArray? = null
     private var pendingOpen: MethodChannel.Result? = null
@@ -71,7 +71,7 @@ class MainActivity : FlutterActivity() {
         SecretClipboard(this).register(flutterEngine.dartExecutor.binaryMessenger)
         quickActions?.close()
         quickActions = QuickActions.register(this, flutterEngine.dartExecutor.binaryMessenger)
-        notices.register(flutterEngine.dartExecutor.binaryMessenger, intent)
+        notices.register(flutterEngine.dartExecutor.binaryMessenger)
         BackgroundRefresh.register(this, flutterEngine.dartExecutor.binaryMessenger)
         BackgroundRefresh.attachedEngine = flutterEngine
         selfUpdate?.close()
@@ -171,11 +171,12 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         links.activityStarted(
-            launchLink = linkOf(intent),
+            launch = linkOf(intent),
             launchFlags = intent.flags,
             restored = savedInstanceState != null,
-            savedLink = savedInstanceState?.getString(WAITING_LINK),
+            saved = savedInstanceState?.getString(WAITING_LINK),
         )
+        notices.activityStarted(intent, savedInstanceState)
         super.onCreate(savedInstanceState)
         val content = findViewById<ViewGroup>(android.R.id.content)
         val flutterView = content.getChildAt(0) ?: return
@@ -193,6 +194,7 @@ class MainActivity : FlutterActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         links.waiting?.let { outState.putString(WAITING_LINK, it) }
+        notices.saveWaiting(outState)
     }
 
     /**
@@ -579,7 +581,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        linkOf(intent)?.let(links::linkPressed)
+        linkOf(intent)?.let(links::pressed)
         notices.opened(intent)
         QuickActions.launched(intent)
     }

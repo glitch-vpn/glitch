@@ -230,6 +230,68 @@ final class ShownNoticesProvider
 
 String _$shownNoticesHash() => r'660225e9dcddaba690d6f0416f117bed8235b7de';
 
+/// The notice the centre goes to, until it has. It is kept while the centre
+/// waits for a panel to close, or for its page to be built.
+
+@ProviderFor(RequestedNotice)
+final requestedNoticeProvider = RequestedNoticeProvider._();
+
+/// The notice the centre goes to, until it has. It is kept while the centre
+/// waits for a panel to close, or for its page to be built.
+final class RequestedNoticeProvider
+    extends $NotifierProvider<RequestedNotice, int?> {
+  /// The notice the centre goes to, until it has. It is kept while the centre
+  /// waits for a panel to close, or for its page to be built.
+  RequestedNoticeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'requestedNoticeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$requestedNoticeHash();
+
+  @$internal
+  @override
+  RequestedNotice create() => RequestedNotice();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int?>(value),
+    );
+  }
+}
+
+String _$requestedNoticeHash() => r'ca5d3c07c03d1424804b0a3a736fc22c63b0d2f0';
+
+/// The notice the centre goes to, until it has. It is kept while the centre
+/// waits for a panel to close, or for its page to be built.
+
+abstract class _$RequestedNotice extends $Notifier<int?> {
+  int? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int?, int?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int?, int?>,
+              int?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The notices the open centre has shown, which are read once it closes.
 
 @ProviderFor(NoticesSeen)
@@ -324,7 +386,7 @@ final class NoticeCentreOpenProvider
   }
 }
 
-String _$noticeCentreOpenHash() => r'1c472f2b493af77f09b4e5164ef489a57a0f904e';
+String _$noticeCentreOpenHash() => r'15c94cac2f28789aa8dd49101414f15b873b4374';
 
 /// Whether the centre is open, so the bell that opened it closes it.
 
