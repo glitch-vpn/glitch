@@ -226,23 +226,28 @@ Widget _emptySubscriptionRow(
     label: providerDisplayName(t, provider),
     value: status?.inCountPlace(t),
     description: words?.detail,
-    control:
-        status == null || status.killSwitchHolds
-            ? null
-            : GlitchButton.secondary(
-              label: t.serverSelection.update,
-              icon: context.tokens.icons.refresh,
-              loading: status.loading,
-              onPressed:
-                  () => unawaited(
-                    refreshProvider(
-                      context,
-                      ref,
-                      provider.id,
-                      toastsFetchFailure: false,
-                    ),
-                  ),
+    control: switch (status) {
+      null => null,
+      EmptySubscriptionStatus(:final held?) => GlitchButton.secondary(
+        label: held.button,
+        loading: status.fetching,
+        onPressed: () => pressHeldUpdate(context, ref, provider.id, held),
+      ),
+      _ => GlitchButton.secondary(
+        label: t.serverSelection.update,
+        icon: context.tokens.icons.refresh,
+        loading: status.fetching,
+        onPressed:
+            () => unawaited(
+              refreshProvider(
+                context,
+                ref,
+                provider.id,
+                toastsFetchFailure: false,
+              ),
             ),
+      ),
+    },
   );
 }
 

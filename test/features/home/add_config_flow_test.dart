@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/sources/config_blob.dart';
@@ -20,6 +21,7 @@ import 'package:glitch/features/home/application/qr_scan_flow.dart';
 import 'package:glitch/features/home/application/qr_scanner.dart';
 
 import '../../support/base64_text.dart';
+import '../../support/ended_leave.dart';
 import '../../support/fake_qr_scanner.dart';
 import '../../support/scan_flow.dart';
 
@@ -59,9 +61,11 @@ void main() {
     AddConfigFlow flowReading(ImportedLink Function(String text) read) {
       final flow = AddConfigFlow(
         replaceSubscriptionLink:
-            (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+            (_, _, {onCreated, cancelled, letThrough}) =>
+                fail('no link is replaced'),
         addSubscription:
-            (_, {onCreated, cancelled}) async => throw UnimplementedError(),
+            (_, {onCreated, cancelled, letThrough}) async =>
+                throw UnimplementedError(),
         deleteSubscription: (_) async => throw UnimplementedError(),
         addConfigs:
             (_, {wireguardConfigName}) async => throw UnimplementedError(),
@@ -172,8 +176,9 @@ void main() {
       routed.clear();
       final flow = AddConfigFlow(
         replaceSubscriptionLink:
-            (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
-        addSubscription: (url, {onCreated, cancelled}) async {
+            (_, _, {onCreated, cancelled, letThrough}) =>
+                fail('no link is replaced'),
+        addSubscription: (url, {onCreated, cancelled, letThrough}) async {
           fetchedUrls.add(url);
           if (fetch != null) return fetch();
           return const Err<FirstFetch, RepositoryFailure>(
@@ -531,6 +536,7 @@ void main() {
       expiresAt: null,
     );
     late List<(int, String)> replaced;
+    late List<FetchLeave?> leaves;
     late List<String> asked;
 
     /// The next ask is held until this completes.
@@ -553,9 +559,12 @@ void main() {
     AddConfigFlow newFlow({
       IncomingConfig? incoming,
       bool savedBefore = false,
+      Future<Result<void, RepositoryFailure>> Function(int)? deleteSubscription,
       PastedLinkReader? readLink,
     }) {
-      Future<Result<FirstFetch, RepositoryFailure>> answer() async {
+      Future<Result<FirstFetch, RepositoryFailure>> answer(
+        FetchLeave? leave,
+      ) async {
         final answer =
             answers.isEmpty
                 ? const Ok<FirstFetch, RepositoryFailure>(
@@ -563,25 +572,37 @@ void main() {
                 )
                 : answers.removeAt(0);
         await held?.future;
+        endLeave(leave, answer);
         return answer;
       }
 
       final flow = AddConfigFlow(
-        addSubscription: (url, {onCreated, cancelled}) {
+        addSubscription: (url, {onCreated, cancelled, letThrough}) {
           asked.add(url);
+          leaves.add(letThrough);
           if (!savedBefore) onCreated?.call(7);
-          return answer();
+          return answer(letThrough);
         },
-        replaceSubscriptionLink: (providerId, url, {onCreated, cancelled}) {
+        replaceSubscriptionLink: (
+          providerId,
+          url, {
+          onCreated,
+          cancelled,
+          letThrough,
+        }) {
+          leaves.add(letThrough);
           replaced.add((providerId, url));
-          return answer();
+          return answer(letThrough);
         },
-        deleteSubscription: (_) async => fail('nothing is deleted'),
+        deleteSubscription:
+            deleteSubscription ?? (_) async => fail('nothing is deleted'),
         addConfigs: (_, {wireguardConfigName}) async => fail('no config'),
         readLink: readLink ?? (text) async => ImportedSubscription(text.trim()),
         incoming: incoming,
       );
-      addTearDown(flow.dispose);
+      addTearDown(() {
+        if (!flow.isDisposed) flow.dispose();
+      });
       return flow;
     }
 
@@ -597,6 +618,7 @@ void main() {
     setUp(() {
       replaced = [];
       asked = [];
+      leaves = [];
       answers = [];
       held = null;
     });
@@ -809,13 +831,14 @@ void main() {
         const elsewhere = 'https://other.example.invalid/api/token';
         var asks = 0;
         final flow = AddConfigFlow(
-          addSubscription: (url, {onCreated, cancelled}) async {
+          addSubscription: (url, {onCreated, cancelled, letThrough}) async {
             if (++asks > 1) return Completer<Never>().future;
             onCreated?.call(7);
             return const Ok(FirstFetchFailed(7, none));
           },
           replaceSubscriptionLink:
-              (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+              (_, _, {onCreated, cancelled, letThrough}) =>
+                  fail('no link is replaced'),
           deleteSubscription: (_) async => fail('nothing is deleted'),
           addConfigs: (_, {wireguardConfigName}) async => fail('no config'),
           readLink: (text) async => ImportedSubscription(text.trim()),
@@ -1027,6 +1050,145 @@ void main() {
       expect(replaced, [(7, other), (7, other)]);
       expect(flow.linkIsStored, isTrue);
       expect(flow.asksBeforeClosing, isFalse);
+    });
+
+    group('let past the kill switch', () {
+      final cdn = fetchOriginOf(Uri.parse('https://cdn.example.com/list'));
+
+      Future<AddConfigFlow> heldFlow() async {
+        answers = [const Err(KillSwitchHolding())];
+        return failedFlow();
+      }
+
+      Future<void> allow(AddConfigFlow flow) =>
+          flow.tryAgain(letThrough: FetchLeave({letThroughOriginOf(link)!}));
+
+      test(
+        'a masked link is kept for the next stepper, still masked',
+        () async {
+          final flow = newFlow(
+            incoming: const IncomingSubscription(
+              url: link,
+              maskedAddress: 'sub',
+            ),
+          );
+          answers = [const Err(KillSwitchHolding())];
+          await flow.submit();
+
+          final kept = flow.linkToKeep! as IncomingSubscription;
+          expect((kept.url, kept.maskedAddress), (link, 'sub'));
+          final next = newFlow(incoming: kept);
+          await next.submit();
+          expect(next.input.text, 'sub');
+          expect(asked.last, link);
+        },
+      );
+
+      test('is asked once a press', () async {
+        final flow = await heldFlow();
+        expect(leaves, [null]);
+
+        held = Completer<void>();
+        final press = allow(flow);
+        await allow(flow);
+        expect(flow.step, AddConfigStep.fetching);
+        expect(asked, [link, link]);
+
+        held!.complete();
+        await press;
+        // The provider answered and gave no servers: its own reason stands, and
+        // the next try is asked about anew.
+        expect(flow.noServers, same(none));
+        await flow.tryAgain();
+        expect(leaves.last, isNull);
+      });
+
+      test('is not taken for the arrival of servers a saved subscription had '
+          'before', () async {
+        answers = [
+          const Err(KillSwitchHolding()),
+          endedBy(Ok(FirstFetchFailed(7, none)), NeedsOrigin(cdn)),
+        ];
+        final flow = await failedFlow(savedBefore: true);
+        await allow(flow);
+
+        flow.showArrived(arrived);
+        expect(flow.step, AddConfigStep.noServers);
+      });
+
+      test('gives way to what the app\'s own try comes to', () async {
+        final flow = await heldFlow();
+        answers = [endedBy(Ok(FirstFetchFailed(7, none)), const BrokenOff())];
+        await allow(flow);
+        expect(flow.leave!.end, isA<BrokenOff>());
+
+        flow.followTries(running: true, noServers: null);
+        flow.followTries(running: false, noServers: none);
+        expect(flow.leave, isNull);
+        expect(flow.noServers, same(none));
+      });
+
+      test(
+        'another link ends the allowed try of a stored subscription',
+        () async {
+          final flow = await failedFlow(savedBefore: true);
+          answers = [const Err(KillSwitchHolding())];
+          await flow.tryAgain();
+          held = Completer<void>();
+          final download = allow(flow);
+          await pumpEventQueue();
+          final leave = leaves.last!;
+
+          final taken = flow.confirmIncoming(
+            const IncomingSubscription(url: other, maskedAddress: 'sub'),
+            replacing: false,
+          );
+          held!.complete();
+          await download;
+          expect(taken, isTrue);
+          expect(leave.isCancelled, isTrue);
+          expect(flow.input.text, other);
+        },
+      );
+
+      test(
+        'Stop cancels even when deletion fails and the panel stays open',
+        () async {
+          final flow = newFlow(
+            deleteSubscription: (id) async => Err(ProviderMissing(id)),
+          );
+          answers = [const Err(KillSwitchHolding())];
+          flow.input.text = link;
+          await pumpEventQueue();
+          await flow.submit();
+          held = Completer<void>();
+          final download = allow(flow);
+          await pumpEventQueue();
+          expect(
+            await flow.stopFetching(),
+            isA<Err<void, RepositoryFailure>>(),
+          );
+          expect(leaves.last!.isCancelled, isTrue);
+          held!.complete();
+          await download;
+        },
+      );
+
+      test('ends when the container closes over it', () async {
+        final flow = newFlow();
+        answers = [const Err(KillSwitchHolding())];
+        flow.input.text = link;
+        await pumpEventQueue();
+        await flow.submit();
+        held = Completer<void>();
+        unawaited(allow(flow));
+        await pumpEventQueue();
+        expect(leaves.last!.isCancelled, isFalse);
+
+        flow.dispose();
+        expect(leaves.last!.isCancelled, isTrue);
+        held!.complete();
+      });
     });
   });
 }

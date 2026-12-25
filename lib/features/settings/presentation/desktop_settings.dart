@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/home_style.dart';
+import '../../../app/open_kill_switch_setting.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../app/windows_tray_settings.dart';
 import '../../../core/l10n/balancer_text.dart';
@@ -333,6 +334,7 @@ class _WindowAndTraySettings extends ConsumerWidget {
                     ? null
                     : () async {
                       final container = ProviderScope.containerOf(context);
+                      final navigator = Navigator.of(context);
                       final turningLaunchOff =
                           setting == WindowsTraySwitch.launchAtSignIn && value;
                       final killSwitchOn =
@@ -355,7 +357,8 @@ class _WindowAndTraySettings extends ConsumerWidget {
                         type: GlitchToastType.warning,
                         message: warning,
                         actionLabel: context.t.common.show,
-                        onAction: () => openKillSwitchSetting(container),
+                        onAction:
+                            () => openKillSwitchSetting(container, navigator),
                       );
                     },
           ),

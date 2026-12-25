@@ -312,7 +312,19 @@
       "trafficUsed": "Tráfico agotado",
       "resets": "Se restablece $date",
       "unsupportedFormat": "Formato no admitido",
-      "killSwitch": "Kill switch: sin descarga"
+      "killSwitch": "Descarga bloqueada por Kill switch",
+      "connectOrTurnOff": "Conéctate o desactiva Kill switch",
+      "restartComputer": "Reinicia el ordenador",
+      "letThrough": {
+        "onceTo": "$host, una vez sin VPN",
+        "onceToUnencrypted": "$host, una vez sin VPN ni cifrado",
+        "redirect": "Redirección a $host",
+        "once": "una vez sin VPN",
+        "onceUnencrypted": "una vez sin VPN ni cifrado",
+        "allow": "Permitir",
+        "notLetThrough": "El kill switch bloqueó la descarga",
+        "interrupted": "Descarga interrumpida"
+      }
     },
     "triedAtNext": "Último intento $time, próximo $next",
     "triedAt": "Último intento $time",

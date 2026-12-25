@@ -7,8 +7,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/shell/shell_controller.dart';
-import '../../../app/shell/shell_destination.dart';
 import '../../../app/window_seen.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -18,21 +16,7 @@ import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../data/vpn/windows_service_presence.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/kill_switch_row_focus.dart';
-import '../application/settings_section.dart';
 import 'kill_switch_on_dialog.dart';
-
-/// Opens Settings on Connection and moves the keyboard onto the kill switch's
-/// row. The ring is the one the keyboard draws, and it stays while the focus
-/// does.
-void openKillSwitchSetting(ProviderContainer container) {
-  container
-      .read(requestedSettingsSectionProvider.notifier)
-      .request(SettingsSection.connection);
-  container
-      .read(shellControllerProvider.notifier)
-      .select(ShellDestination.settings);
-  container.read(killSwitchRowFocusProvider.notifier).request();
-}
 
 /// The Windows kill switch in Settings › Connection (K15). The toggle is what
 /// event 601 says, applied at once in both directions. Where the service is
