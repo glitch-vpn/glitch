@@ -36,6 +36,19 @@ const _vless = 'vless://uuid@one.example.com:443?type=xhttp#One';
 const _trojan = 'trojan://pass@two.example.com:443#Two';
 const _third = 'vless://uuid@three.example.com:443#Three';
 
+const _deviceConfig = '''
+[Interface]
+PrivateKey = made-up-key
+Address = 10.8.0.2/32
+
+[Peer]
+PublicKey = made-up-peer
+Endpoint = 192.0.2.24:51820
+
+[Device]
+Jc = 4
+''';
+
 void main() {
   late AppDatabase db;
   late FakeVpnService vpn;
@@ -214,6 +227,15 @@ void main() {
       expect(await db.select(db.servers).get(), hasLength(2));
     });
 
+    test('knows a config with [Device] copied out and pasted back', () async {
+      final added = (await repository.addConfigs(_deviceConfig)).added.single;
+      for (final pasted in [added.rawLink, _deviceConfig]) {
+        final again = await repository.addConfigs(pasted);
+        expect(again.added, isEmpty);
+        expect(again.duplicates, 1);
+      }
+    });
+
     test('appends rather than reordering existing servers', () async {
       await repository.addConfigs(_vless);
       final second = await repository.addConfigs(_trojan);
@@ -263,6 +285,15 @@ void main() {
         _ => fail('expected the config to replace the row'),
       };
     }
+
+    test('keeps an edit of a key that came in [Device]', () async {
+      final added = (await repository.addConfigs(_deviceConfig)).added.single;
+      expect('Jc = 4'.allMatches(added.rawLink), hasLength(1));
+
+      final edited = added.rawLink.replaceFirst('Jc = 4', 'Jc = 9');
+      await replace(added.id, edited);
+      expect((await stored(added.id)).rawLink, edited);
+    });
 
     test(
       'keeps the name, place, Favourites mark and ping when the endpoint stays',
