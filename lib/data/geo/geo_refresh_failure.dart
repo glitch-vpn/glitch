@@ -32,6 +32,10 @@ final class GeoRefreshPipelineFailed extends GeoRefreshFailure {
   final GeoStoringFailure failure;
 }
 
+/// The file is held and the engine of the last session could not read a list of
+/// it: for a person the same as a file that does not parse.
+const geoListUnread = GeoRefreshPipelineFailed(GeoDatUnparseable(null));
+
 /// Reduces a refresh result to the one thing the UI surfaces: a fetch that
 /// crossed the wire or was already current is a success, everything else names
 /// its cause.

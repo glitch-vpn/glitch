@@ -36,6 +36,7 @@ final class SessionRouting {
     required this.digest,
     this.awaited,
     this.engine,
+    this.geoLists,
     this.refused,
   });
 
@@ -52,6 +53,11 @@ final class SessionRouting {
   /// The engine it runs on, whose settings alone reach it.
   final VpnEngine? engine;
 
+  /// The geo lists it was given, each by the `geoReadOf` of the rules that read
+  /// it: the name the core has for it, which is of the contents of its file. Those
+  /// the core names as unread are not in force. Null on a record that does not say.
+  final Map<String, String>? geoLists;
+
   /// The [routingDigest] of a change that did not come up in its place, so no
   /// process tries that one again.
   final String? refused;
@@ -61,6 +67,7 @@ final class SessionRouting {
     scope: scope,
     digest: digest,
     engine: engine,
+    geoLists: geoLists,
     refused: refused,
   );
 
@@ -69,6 +76,7 @@ final class SessionRouting {
     digest: digest,
     awaited: awaited,
     engine: engine,
+    geoLists: geoLists,
     refused: change,
   );
 
@@ -83,6 +91,7 @@ final class SessionRouting {
     },
     if (awaited case final awaited?) 'awaited': awaited.toJson(),
     if (engine case final engine?) 'engine': engine.name,
+    if (geoLists case final lists?) 'geoLists': lists,
     if (refused case final refused?) 'refused': refused,
   };
 
@@ -102,6 +111,13 @@ final class SessionRouting {
         digest: digest,
         awaited: AwaitedGeoFiles.fromJson((stored as Map)['awaited']),
         engine: VpnEngine.values.asNameMap()[stored['engine']],
+        geoLists: switch (stored['geoLists']) {
+          final Map<Object?, Object?> lists => {
+            for (final MapEntry(:key, :value) in lists.entries)
+              '$key': '$value',
+          },
+          _ => null,
+        },
         refused: switch (stored['refused']) {
           final String refused => refused,
           _ => null,

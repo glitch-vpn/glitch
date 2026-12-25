@@ -234,6 +234,23 @@ final class ReplaceRefused extends ConnectFailure {
   bool get keepsRunningSession => true;
 }
 
+/// A change nobody pressed for would have cost the running session a geo rule
+/// that works, or nobody could tell beforehand. Nothing was stopped for it, and
+/// there is nothing to tell.
+final class RulesWouldBeLost extends ConnectFailure {
+  const RulesWouldBeLost({this.unreadLists = const {}});
+
+  /// The geo lists the engine could not read in the new files, as the core names
+  /// them. Empty where it was not asked.
+  final Set<String> unreadLists;
+
+  @override
+  bool get toldByStatus => true;
+
+  @override
+  bool get keepsRunningSession => true;
+}
+
 /// The new engine did not start. The session that was running is still up,
 /// and [server] is what Home calls it.
 final class SwitchFailed extends ConnectFailure {
@@ -935,6 +952,13 @@ class VpnService {
   Stream<VpnServerSelection> get onServerSelectionChanged =>
       _core.onServerSelectionChanged;
 
+  /// The geo lists the session runs without since its engine cannot read them,
+  /// as the rules name them. Null until the core says, and with no session.
+  Set<String>? get unreadGeoLists => _core.unreadGeoLists;
+
+  Stream<Set<String>> get onUnreadGeoListsChanged =>
+      _core.onUnreadGeoListsChanged;
+
   Stream<VpnSessionChange> get onSessionChange => _core.onSessionChange;
 
   /// Names the running session for [connect]'s `inPlaceOf`. The core tells it
@@ -1081,6 +1105,7 @@ class VpnService {
     bool allowElevation = true,
     bool replace = false,
     VpnSessionMark? inPlaceOf,
+    Set<String>? mayLack,
     void Function(CatchAll catchAll, VpnEngine engine, ResolvedRoutes routes)?
     onAssembled,
     Future<bool> Function()? confirmStart,
@@ -1201,17 +1226,16 @@ class VpnService {
 
     // A change in place keeps what the running session is known by, and one that
     // is given up leaves that session running.
-    if (inPlaceOf == null) {
-      _knowSession(
-        pool: servers,
-        named: [
-          ...targets.named,
-          ...targets.firstHops,
-          ...targets.laterHops,
-          ...targets.groupMembers,
-        ],
-      );
-    }
+    void knowSession() => _knowSession(
+      pool: servers,
+      named: [
+        ...targets.named,
+        ...targets.firstHops,
+        ...targets.laterHops,
+        ...targets.groupMembers,
+      ],
+    );
+    if (inPlaceOf == null) knowSession();
     if (providers.isNotEmpty && _rememberedProviders == null) {
       rememberStored(
         providers: providers,
@@ -1323,8 +1347,10 @@ class VpnService {
         allowElevation: elevationAllowed,
         replace: replace,
         inPlaceOf: inPlaceOf,
+        mayLack: mayLack,
       );
       accepted = true;
+      if (inPlaceOf != null) knowSession();
     } on PlatformException catch (error) {
       switch (error.code) {
         case 'REPLACE_CANCELLED':
@@ -1334,6 +1360,10 @@ class VpnService {
         // result, once.
         case _alwaysOnRefusal:
           return const Err(AlwaysOnRequiresTunnel());
+        case 'SWAP_LOSES_RULES':
+          return Err(
+            RulesWouldBeLost(unreadLists: _geoListsNamedIn(error.message)),
+          );
         case 'SWAP_FAILED':
           return const Err(SwitchFailed());
         case 'SWAP_RESTORE_FAILED':
@@ -1352,7 +1382,11 @@ class VpnService {
       if (replace &&
           (status.status == VpnStatus.connected ||
               status.status == VpnStatus.connecting)) {
-        return const Err(ReplaceRefused());
+        return Err(
+          mayLack != null && error.code == 'SWAP_NOT_POSSIBLE'
+              ? const RulesWouldBeLost()
+              : const ReplaceRefused(),
+        );
       }
       if (inPlaceOf != null) return const Err(StartCancelled());
       return Err(_connectFailureOf(error));
@@ -1600,6 +1634,14 @@ ConnectFailure _connectFailureOf(PlatformException error) => switch (error
   'SYSTEM_START_CANCELLED' => const StartCancelled(),
   'ANOTHER_VPN_ACTIVE' => const AnotherVpnActive(),
   _ => const CoreRefusedStart(),
+};
+
+/// The geo lists a refusal of the core names in its text.
+Set<String> _geoListsNamedIn(String? message) => {
+  for (final name in RegExp(
+    r'geo(?:ip|site):[^\s,]+',
+  ).allMatches(message ?? ''))
+    name[0]!,
 };
 
 final _proxyPortInUseReason = RegExp(

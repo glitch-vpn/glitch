@@ -68,6 +68,11 @@ String _$changesRestHash() => r'a66cb6d2fae84fcc8f03c4718042336f96187660';
 /// ([SessionRouting.awaited]), the session is first changed in place
 /// ([geoFilesReconnectProvider]).
 ///
+/// A difference that came by itself, a mended geo file or an update of a
+/// subscription, never costs the session a geo rule that is in force: it is then
+/// left for the next connect, or for another file. One the person made goes
+/// through, and the rules it is without say so.
+///
 /// Its state is the one answer to whether what the settings show is in force.
 
 @ProviderFor(HeldRoutingChange)
@@ -84,6 +89,11 @@ final heldRoutingChangeProvider = HeldRoutingChangeProvider._();
 /// ([SessionRouting.awaited]), the session is first changed in place
 /// ([geoFilesReconnectProvider]).
 ///
+/// A difference that came by itself, a mended geo file or an update of a
+/// subscription, never costs the session a geo rule that is in force: it is then
+/// left for the next connect, or for another file. One the person made goes
+/// through, and the rules it is without say so.
+///
 /// Its state is the one answer to whether what the settings show is in force.
 final class HeldRoutingChangeProvider
     extends $NotifierProvider<HeldRoutingChange, ChangeStanding> {
@@ -97,6 +107,11 @@ final class HeldRoutingChangeProvider
   /// Where all that differs is geo files the session waited for
   /// ([SessionRouting.awaited]), the session is first changed in place
   /// ([geoFilesReconnectProvider]).
+  ///
+  /// A difference that came by itself, a mended geo file or an update of a
+  /// subscription, never costs the session a geo rule that is in force: it is then
+  /// left for the next connect, or for another file. One the person made goes
+  /// through, and the rules it is without say so.
   ///
   /// Its state is the one answer to whether what the settings show is in force.
   HeldRoutingChangeProvider._()
@@ -126,7 +141,7 @@ final class HeldRoutingChangeProvider
   }
 }
 
-String _$heldRoutingChangeHash() => r'a4a8348823ed53ed1abd9c4b8ffcd989b1b0f49a';
+String _$heldRoutingChangeHash() => r'303169b4e56e536f635c9369eebe1f1b61a5adc5';
 
 /// Compares what the running session took of the routing, the settings and its
 /// servers with what a connect would take now, and reconnects by itself where
@@ -138,6 +153,11 @@ String _$heldRoutingChangeHash() => r'a4a8348823ed53ed1abd9c4b8ffcd989b1b0f49a';
 /// Where all that differs is geo files the session waited for
 /// ([SessionRouting.awaited]), the session is first changed in place
 /// ([geoFilesReconnectProvider]).
+///
+/// A difference that came by itself, a mended geo file or an update of a
+/// subscription, never costs the session a geo rule that is in force: it is then
+/// left for the next connect, or for another file. One the person made goes
+/// through, and the rules it is without say so.
 ///
 /// Its state is the one answer to whether what the settings show is in force.
 

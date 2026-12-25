@@ -16,6 +16,7 @@ import '../../../core/ui/select_server_button.dart';
 import '../../../data/data_providers.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/geo/geo_file_waits.dart' show GeoFileWaits;
 import '../../../data/server_display_name.dart';
 import '../../../data/repositories/rule_repository.dart'
     show RuleGroupWithRules;
@@ -29,6 +30,7 @@ import '../application/routing_notifier.dart';
 import '../application/rule_support.dart';
 import '../application/server_group_choices.dart';
 import 'applies_to.dart';
+import 'geo_file_wait_line.dart';
 import 'rule_labels.dart';
 import '../../../core/ui/route_target_line.dart';
 import 'server_pick_body.dart';
@@ -218,6 +220,7 @@ class _PreviewBody extends ConsumerWidget {
               plan,
               ref.watch(serverGroupChoicesProvider),
               ref.watch(ruleSupportProvider),
+              ref.watch(geoFileWaitsProvider).value,
             );
 
     return SliverMainAxisGroup(
@@ -236,6 +239,7 @@ class _PreviewBody extends ConsumerWidget {
     RoutingPlan plan,
     List<ServerGroupChoice> choices,
     RuleSupportReport support,
+    GeoFileWaits? waits,
   ) {
     final tokens = context.tokens;
     final colors = tokens.colors;
@@ -360,6 +364,8 @@ class _PreviewBody extends ConsumerWidget {
                       ],
                     ),
                   ),
+                if (waits?.ofRules({plannedRule.rule.id}) case final wait?)
+                  GeoFileWaitLine(wait: wait),
                 if (plannedRule.rule.kind == RuleKind.app &&
                     support.states[plannedRule.rule.id] ==
                         RuleSupportState.requiresTunnel)

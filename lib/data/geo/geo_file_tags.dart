@@ -34,8 +34,8 @@ class GeoFileSlice {
 
 const _namespaceHexLength = 32;
 
-/// `g`, the hex digits and `_`.
-const _namespaceLength = 1 + _namespaceHexLength + 1;
+/// The length of a [geoNamespaceOf]: `g`, the hex digits and `_`.
+const geoNamespaceLength = 1 + _namespaceHexLength + 1;
 
 /// The most bytes xray takes in a code, the namespace included.
 const _codeByteLimit = 127;
@@ -43,7 +43,7 @@ const _codeByteLimit = 127;
 /// The longest code a rule may name, so that its file's namespace in front of it
 /// keeps the code within the limit. A rule on a longer one is refused where it is
 /// written, since no file could hold it.
-const maximumGeoCodeLength = _codeByteLimit - _namespaceLength;
+const maximumGeoCodeLength = _codeByteLimit - geoNamespaceLength;
 
 /// The longest code moved into its file's namespace, in a rule or a merged file.
 const maximumNamespacedGeoCodeLength = _codeByteLimit;

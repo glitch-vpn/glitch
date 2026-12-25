@@ -11,10 +11,12 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/app_folders.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/geo/geo_file_waits.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/sources/dns_editor_text.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
+import 'package:glitch/data/vpn/session_geo_lists.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -99,6 +101,8 @@ class Glitch {
     );
     addTearDown(log.cancel);
     addTearDown(glitch._home.disconnect);
+    // The shell has it follow the session.
+    container.read(sessionGeoListsProvider);
     return glitch;
   }
 
@@ -203,6 +207,29 @@ class Glitch {
     valueOf(await _rules.setUserGeoUrls(geoipUrl: null, geositeUrl: url));
   }
 
+  /// Has the address of the ads serve [file] from now on, and the app fetch it.
+  Future<void> adsChangeTo(Uint8List file) async {
+    _lists.whenExhausted = ScriptedResponse(body: file);
+    final fetcher = _container.read(geoGroupFetcherProvider);
+    await fetcher.refreshAwaited({'${_lists.url()}'});
+    await adsCome();
+  }
+
+  /// What the rule of the ads says of its file; null where it says nothing.
+  Future<GeoFileWait?> adsWait() async {
+    final waits = GeoFileWaits.read(
+      await _rules.loadGroups(),
+      _container.read(geoPipelineProvider).downloads,
+    );
+    return waits.ofRules({
+      for (final waiting in waits.rules)
+        if (waiting.rule.outcome == RuleOutcome.reject) waiting.rule.id,
+    });
+  }
+
+  bool get filesChangedSince =>
+      _container.read(sessionGeoListsProvider) != null;
+
   /// Ends once the app has downloaded the file of the ads once more.
   Future<void> adsCome() async {
     final downloads = _container.read(geoPipelineProvider).downloads;
@@ -221,9 +248,17 @@ class Glitch {
     }
   }
 
+  /// How many times an engine was started for the last [connect].
+  int starts = 0;
+
   /// Presses Connect, or Reconnect over a session. Ends once one is up, and on
   /// the engine the test is about.
   Future<void> connect() async {
+    starts = 0;
+    final starting = _vpn.onStatusChanged
+        .where((update) => update.status == VpnStatus.connecting)
+        .listen((_) => starts++);
+    addTearDown(starting.cancel);
     final up = _vpn.onStatusChanged.firstWhere(
       (update) => update.status == VpnStatus.connected,
     );
@@ -235,6 +270,7 @@ class Glitch {
       onTimeout: () => fail('No session: ${_vpn.status.reason}'),
     );
     final VpnServerSelection(:engine, :servers) = await handed;
+    await starting.cancel();
     expect(engine, _engine.name);
     pool = [for (final server in servers) server.name];
   }

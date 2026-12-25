@@ -262,6 +262,7 @@ extension ConnectFailureText on ConnectFailure {
     StartCancelled() ||
     SwitchSessionEnded() ||
     ReplaceRefused() ||
+    RulesWouldBeLost() ||
     LinkCheckFailed() ||
     CoreUnavailable() ||
     ConfigsUnreadable() => t.connectFailure.other,
