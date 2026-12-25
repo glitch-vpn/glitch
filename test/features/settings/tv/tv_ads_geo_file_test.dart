@@ -4,7 +4,6 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch/data/data_providers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart' show AppDatabase;
 import 'package:glitch/data/db/tables.dart';
@@ -25,14 +24,17 @@ const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
 
 /// K35's Ads and trackers while its geo file comes, over a store and a download
-/// the test lands or fails: the D-pad stays on the row until the notice.
+/// the test lands or fails: the D-pad stays on the row throughout.
 void main() {
   setUpAll(loadAppFonts);
 
   final t = AppLocale.en.buildSync();
   final labels = t.settings.routing;
   final downloading = find.text(labels.geo.downloading);
-  final notice = find.text(labels.appliesOnNextConnection);
+
+  late ReconnectsAsked asks;
+
+  setUp(() => asks = ReconnectsAsked());
 
   /// The D-pad on Ads and trackers, over a running session that took what the
   /// store holds: with [adsHeld] the rule, and a file that lists [heldCategory].
@@ -60,6 +62,7 @@ void main() {
     await pumpTvSettings(
       tester,
       sessionUp: true,
+      asks: asks,
       db: files.db,
       routingProjection:
           () => files.rules.watchGroups().map(
@@ -81,7 +84,7 @@ void main() {
     await downTo(tester, 'tv section SettingsSection.routing');
     await pressKeys(tester, [_right, _down]);
     expect(focusedSpot(), labels.adsPreset);
-    expect(notice, findsNothing);
+    asks.count = 0;
     return files;
   }
 
@@ -92,19 +95,14 @@ void main() {
     return files;
   }
 
-  testWidgets('live Ads and trackers off is told, and on again is '
-      'not', (tester) async {
+  testWidgets('live Ads and trackers off takes hold and leaves the D-pad on '
+      'the row', (tester) async {
     await openRouting(tester, adsHeld: true);
 
     await pressKeys(tester, [_select]);
     await pumpFrames(tester);
-    expect(notice, findsOneWidget);
-    expect(focusedSpot(), 'toast action');
 
-    await pressBack(tester);
-    await pressKeys(tester, [_select]);
-    await pumpFrames(tester);
-    expect(notice, findsNothing);
+    expect(asks.count, 1);
     expect(focusedSpot(), labels.adsPreset);
   });
 
@@ -114,23 +112,7 @@ void main() {
     expect(find.text(labels.entryLeftOut.geoMissing), findsOneWidget);
   });
 
-  testWidgets('a DNS server is told, and the one the session runs is '
-      'not', (tester) async {
-    await openRouting(tester);
-
-    await pressKeys(tester, [_down, _down, _select, _down, _down, _select]);
-    await pumpFrames(tester, frames: 8);
-    expect(notice, findsOneWidget);
-
-    await pressBack(tester);
-    await pressKeys(tester, [_select]);
-    await downTo(tester, labels.dnsServer.automatic);
-    await pressKeys(tester, [_select]);
-    await pumpFrames(tester, frames: 8);
-    expect(notice, findsNothing);
-  });
-
-  testWidgets('a DNS server is told also when its level closes before the '
+  testWidgets('a DNS server takes hold also when its level closes before the '
       'store answers', (tester) async {
     final writes = HeldWrites();
     addTearDown(writes.database.close);
@@ -140,64 +122,69 @@ void main() {
     await pressKeys(tester, [_down, _down, _select, _down, _down, _select]);
     await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
     await pumpFrames(tester);
-    expect(notice, findsNothing);
+    expect(asks.count, 0);
     writes.release();
     await pumpFrames(tester, frames: 8);
 
-    expect(notice, findsOneWidget);
+    expect(asks.count, 1);
   });
 
-  testWidgets('the D-pad stays on the row while the file comes, and goes to '
-      'Reconnect a second after it is there', (tester) async {
+  for (final (name, steps) in [
+    ('a choice in place', [LogicalKeyboardKey.arrowUp, _select]),
+    ('Split tunneling', [_down, _select]),
+  ]) {
+    testWidgets('$name that is open holds a change from elsewhere until it '
+        'closes', (tester) async {
+      final files = await openRouting(tester);
+      await pressKeys(tester, steps);
+      await files.rules.addRule(
+        groupId: await files.rules.defaultGroupId(),
+        kind: RuleKind.domain,
+        value: 'example.org',
+        outcome: RuleOutcome.reject,
+      );
+      await pumpFrames(tester);
+      expect(asks.count, 0);
+
+      await pressBack(tester);
+      await pumpFrames(tester);
+
+      expect(asks.count, 1);
+    });
+  }
+
+  testWidgets('a choice left open holds a change for a while only', (
+    tester,
+  ) async {
+    final files = await openRouting(tester);
+    await pressKeys(tester, [LogicalKeyboardKey.arrowUp, _select]);
+    await files.rules.addRule(
+      groupId: await files.rules.defaultGroupId(),
+      kind: RuleKind.domain,
+      value: 'example.org',
+      outcome: RuleOutcome.reject,
+    );
+    await tester.pump(const Duration(seconds: 23));
+    await pumpFrames(tester);
+    expect(asks.count, 0);
+
+    await tester.pump(const Duration(seconds: 3));
+    await pumpFrames(tester);
+    expect(asks.count, 1);
+  });
+
+  testWidgets('the D-pad stays on the row while the file comes and once it is '
+      'there', (tester) async {
     final files = await turnAdsOn(tester);
     expect(downloading, findsOneWidget);
     expect(focusedSpot(), labels.adsPreset);
+    expect(asks.count, 0);
 
     files.land(typedGeositeUrl);
     await pumpFrames(tester);
+
     expect(downloading, findsNothing);
-    expect(notice, findsNothing);
-    expect(focusedSpot(), labels.adsPreset);
-
-    await pumpFrames(tester, frames: 20);
-    expect(notice, findsOneWidget);
-    expect(focusedSpot(), 'toast action');
-
-    await pressKeys(tester, [_select]);
-    expect(focusedSpot(), labels.adsPreset);
-  });
-
-  testWidgets('a replacement while the remote rests cancels the notice', (
-    tester,
-  ) async {
-    final files = await turnAdsOn(tester);
-    final container = ProviderScope.containerOf(
-      tester.element(downloading),
-      listen: false,
-    );
-    files.land(typedGeositeUrl);
-    await pumpFrames(tester);
-    expect(downloading, findsNothing);
-    await container.read(activeConnectionProvider).started([1]);
-    await pumpFrames(tester, frames: 30);
-    expect(notice, findsNothing);
-    expect(focusedSpot(), labels.adsPreset);
-  });
-
-  testWidgets('a new session also ends a visible Reconnect offer', (
-    tester,
-  ) async {
-    final files = await turnAdsOn(tester);
-    final container = ProviderScope.containerOf(
-      tester.element(downloading),
-      listen: false,
-    );
-    files.land(typedGeositeUrl);
-    await pumpFrames(tester, frames: 30);
-    expect(notice, findsOneWidget);
-    await container.read(activeConnectionProvider).started([1]);
-    await pumpFrames(tester);
-    expect(notice, findsNothing);
+    expect(asks.count, 1);
     expect(focusedSpot(), labels.adsPreset);
   });
 
@@ -212,7 +199,7 @@ void main() {
       expect(focusedSpot(), labels.adsPreset);
       await pumpFrames(tester, frames: 30);
       expect(find.text(t.geo.refresh.unreachable), findsOneWidget);
-      expect(notice, findsNothing);
+      expect(asks.count, 0);
       expect(focusedSpot(), labels.adsPreset);
 
       await pressKeys(tester, [_select]);
@@ -226,19 +213,4 @@ void main() {
       expect(focusedSpot(), labels.adsPreset);
     },
   );
-
-  testWidgets('the notice waits for a choice open in place to '
-      'close', (tester) async {
-    final files = await turnAdsOn(tester);
-    await pressKeys(tester, [LogicalKeyboardKey.arrowUp, _select]);
-    await pumpFrames(tester);
-
-    files.land(typedGeositeUrl);
-    await pumpFrames(tester, frames: 40);
-    expect(notice, findsNothing);
-
-    await pressBack(tester);
-    await pumpFrames(tester, frames: 30);
-    expect(notice, findsOneWidget);
-  });
 }

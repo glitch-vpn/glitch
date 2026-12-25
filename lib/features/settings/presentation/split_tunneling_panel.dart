@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -26,7 +27,6 @@ import '../application/split_tunneling_controller.dart';
 import 'app_choice_row.dart';
 import 'app_search_line.dart';
 import 'process_picker_parts.dart';
-import 'routing_changes.dart';
 
 /// K18: the apps (processes on Windows) a group sends direct or through the VPN.
 /// A row is ticked when the group holds a rule for it with the chosen outcome;
@@ -88,7 +88,7 @@ Future<void> _addProcessName(
   required String name,
   required GlitchSearchController searchController,
 }) async {
-  final report = RoutingWriteReporter(context, ref);
+  final report = repositoryFailureReporter(context);
   final rules = _rulesOf(ref, groupId);
   searchController.clear();
   final held =
@@ -178,7 +178,7 @@ class _SplitTunnelingSliversState
   }
 
   Future<void> _toggle(String value, List<RoutingRule> groupRules) async {
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     final result = await ref
         .read(splitTunnelingControllerProvider)
         .toggle(

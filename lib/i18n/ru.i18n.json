@@ -649,8 +649,6 @@
       },
       "chooseApps": "Выбор приложений",
       "chooseProcesses": "Выбор процессов",
-      "appliesOnNextConnection": "Применится при следующем подключении",
-      "reconnect": "Переподключить",
       "mode": {
         "title": "Режим маршрутизации",
         "proxy": "Всё через VPN",

@@ -63,14 +63,14 @@ class _ServingFetcher implements GeoFetcher {
 }
 
 // The files a session's rules lack are asked for once it is up, and taken up by
-// the Reconnect the notice offers.
+// the reconnect that follows.
 void main() {
   late AppDatabase db;
   late FakeVpnService vpn;
   late SessionGeoFiles files;
   late ProviderContainer container;
   late HomeController home;
-  late SaidNotices notices;
+  late ReconnectsAsked asks;
 
   /// «Wi-Fi only» is on, and the network carries a limit.
   late bool metered;
@@ -92,12 +92,14 @@ void main() {
       windowsAutomaticTrafficAllowed:
           () => container.read(windowsAutomaticTrafficAllowedProvider),
     );
+    asks = ReconnectsAsked();
     container = makeContainer(
       db,
       overrides: [
         ...files.dataOverrides,
         vpnServiceProvider.overrideWithValue(vpn),
         windowsKillSwitchProvider.overrideWith(() => killSwitch),
+        ...asks.overrides,
       ],
     );
     await typeGeoAddresses(files.rules);
@@ -105,8 +107,7 @@ void main() {
     home = container.read(homeControllerProvider.notifier);
     await home.addConfigs('vless://uuid@a.example.com:443#A');
     await home.selectServer((await db.select(db.servers).get()).single.id);
-    notices = SaidNotices();
-    container.read(heldRoutingChangeProvider.notifier).attach(notices);
+    container.read(heldRoutingChangeProvider.notifier).attach(asks);
     await pumpEventQueue();
   });
 
@@ -144,11 +145,11 @@ void main() {
     await expectOk(home.connect());
     expect(sentRules(), isEmpty);
     expect(files.asked, [typedGeositeUrl]);
-    expect(notices.said, isEmpty);
+    expect(asks.count, 0);
 
     files.land(typedGeositeUrl);
     await pumpEventQueue();
-    expect(notices.said, [appliesLate]);
+    expect(asks.count, 1);
 
     await expectOk(home.reconnect());
     expect(sentRules(), ['gaa_$_ads']);
@@ -307,6 +308,7 @@ void main() {
       final geo = GeoRepository(db);
       final rules = RuleRepository(db);
       fetcher = _ServingFetcher(blobs, db, served);
+      asks = ReconnectsAsked();
       container = makeContainer(
         db,
         overrides: [
@@ -314,6 +316,7 @@ void main() {
           windowsKillSwitchProvider.overrideWith(
             () => FakeWindowsKillSwitch(killSwitch.held),
           ),
+          ...asks.overrides,
           geoPipelineProvider.overrideWithValue(
             GeoPipeline(
               fetcher: fetcher,
@@ -328,8 +331,7 @@ void main() {
       );
       container.listen(windowsAutomaticTrafficAllowedProvider, (_, _) {});
       home = container.read(homeControllerProvider.notifier);
-      notices = SaidNotices();
-      container.read(heldRoutingChangeProvider.notifier).attach(notices);
+      container.read(heldRoutingChangeProvider.notifier).attach(asks);
 
       valueOf(
         await rules.addRule(
@@ -355,8 +357,8 @@ void main() {
       await expectOk(home.connect());
       expect(sentRules(), isEmpty);
 
-      await until(() => notices.said.isNotEmpty);
-      expect(notices.said, [appliesLate]);
+      await until(() => asks.count > 0);
+      expect(asks.count, 1);
       expect(fetcher.fetches, 1);
 
       await expectOk(home.reconnect());
@@ -369,7 +371,7 @@ void main() {
         'open', () async {
       await home.addConfigs('vless://uuid@b.example.com:443#B');
       await expectOk(home.connect());
-      await until(() => notices.said.isNotEmpty);
+      await until(() => asks.count > 0);
       opens = false;
 
       await expectOk(

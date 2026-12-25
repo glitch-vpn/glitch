@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -21,7 +22,6 @@ import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
 import '../application/rule_support.dart';
 import '../application/standard_routing.dart';
-import 'routing_changes.dart';
 import '../../../core/ui/standard_choice_row.dart';
 import 'standard_routing_rows.dart';
 
@@ -148,7 +148,7 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
     if (!reads) return;
     if (dnsServersStored(text) == widget.projection.customDnsServers) return;
 
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     final result = await ref
         .read(standardRoutingEditorProvider)
         .setCustomDnsServers(widget.projection.defaultGroupId, text);
@@ -173,7 +173,7 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
     final providerDns = watchProviderDns(ref);
 
     Future<void> choose(StandardDns choice) async {
-      final report = RoutingWriteReporter(context, ref);
+      final report = repositoryFailureReporter(context);
       final result = await ref
           .read(settingsRepositoryProvider)
           .setStandardDns(choice);

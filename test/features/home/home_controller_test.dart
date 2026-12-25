@@ -3314,37 +3314,6 @@ void main() {
         expect(sentValues(vpn), isEmpty);
       });
 
-      test('new settings of a proxy replace its session while its file is not '
-          'there', () async {
-        await routeRule(await providerSiteGroup(), targetServer: serverId);
-        await settings().setConnectionMode(ConnectionMode.proxy);
-        vpn.reportsSteps = true;
-        final running = makeContainer(
-          db,
-          overrides: [
-            vpnServiceProvider.overrideWithValue(vpn),
-            geoPipelineProvider.overrideWithValue(
-              _FakeGeoPipeline(Ok(notFetched)),
-            ),
-          ],
-        );
-        final home = running.read(homeControllerProvider.notifier);
-        await home.selectServer(serverId);
-        expect(await home.connect(), isA<Ok<void, ConnectFailure>>());
-        await pumpEventQueue();
-        final started = (await settings().read()).proxy;
-        await settings().setProxyPort(15808);
-
-        expect(
-          await home.applyProxySettings(started),
-          isA<Ok<void, ConnectFailure>>(),
-        );
-        await pumpEventQueue();
-
-        expect(vpn.replacements, hasLength(1));
-        expect(vpn.disconnects, 0);
-      });
-
       test(
         'a reconnect with the file carries the rule to its target',
         () async {
@@ -3530,14 +3499,11 @@ void main() {
       }
 
       group('that is a proxy', () {
-        late ProxySettings started;
-
         setUp(() async {
           await settings().setConnectionMode(ConnectionMode.proxy);
           expect(await home.reconnect(), isA<Ok<void, ConnectFailure>>());
           await pumpEventQueue();
           vpn.replacements.clear();
-          started = (await settings().read()).proxy;
         });
 
         test('a reconnect refused for a rule leaves it', () async {
@@ -3550,35 +3516,6 @@ void main() {
             running.read(activeConnectionProvider).proxy?.mode,
             ConnectionMode.proxy,
           );
-        });
-
-        test('new settings of the proxy refused for a rule end it, since the '
-            'old listener does not have them', () async {
-          await _seedUnmatchableRoute(db);
-          await settings().setProxyPort(15808);
-
-          expect(await home.applyProxySettings(started), isA<Err>());
-          await pumpEventQueue();
-
-          expect(vpn.disconnects, 1);
-          expect(vpn.status.status, VpnStatus.disconnected);
-          expect(running.read(activeConnectionProvider).handedOver, isNull);
-          expect(await settings().readConnectedSession(), isNull);
-        });
-
-        test('new settings of the proxy take its session over without a block '
-            'rule whose file is not there', () async {
-          await seed(RuleOutcome.reject);
-          await settings().setProxyPort(15808);
-
-          expect(
-            await home.applyProxySettings(started),
-            isA<Ok<void, ConnectFailure>>(),
-          );
-          await pumpEventQueue();
-
-          expect(vpn.replacements, hasLength(1));
-          expect(vpn.disconnects, 0);
         });
       });
     });
@@ -4581,10 +4518,10 @@ void main() {
       test(
         'ends not connected when the start never reaches the core',
         () async {
-          await connectedAndWatched();
+          final servers = await connectedAndWatched();
           await db.delete(db.servers).go();
 
-          final moved = await controller().reconnect();
+          final moved = await controller().selectServer(servers.last.id);
           await pumpEventQueue();
 
           expect(moved, isA<Err<void, ConnectFailure>>());
@@ -5219,44 +5156,6 @@ void main() {
       expect(reattached.replacements, isEmpty);
     });
 
-    test('a proxy edit starts nothing once the VPN is chosen, its consent '
-        'granted', () async {
-      await settings().setConnectionMode(ConnectionMode.proxy);
-      await connectedThroughFirstOfTwo();
-      final assumed = (await settings().read()).proxy;
-      await settings().setProxyPort(15808);
-      final edited = await settings().read();
-      final reads = GatedPreferenceRead(db);
-      final held = makeContainer(
-        db,
-        overrides: [
-          vpnServiceProvider.overrideWithValue(vpn),
-          settingsRepositoryProvider.overrideWithValue(reads),
-          systemPermissionReadsProvider.overrideWithValue(
-            SystemPermissionReads(vpnConsent: () async => true),
-          ),
-        ],
-      );
-      final home = held.read(homeControllerProvider.notifier);
-      await home.selectionRestored;
-      final decision = Completer<AppPreferences>();
-      final start = Completer<AppPreferences>();
-      reads.nextRead = decision.future;
-      final applied = home.applyProxySettings(assumed);
-      await pumpEventQueue();
-      expect(reads.nextRead, isNull);
-      reads.nextRead = start.future;
-      decision.complete(edited);
-      await pumpEventQueue();
-      expect(reads.nextRead, isNull);
-
-      await settings().setConnectionMode(ConnectionMode.vpn);
-      start.complete(await settings().read());
-
-      expect(await applied, isA<Ok<void, ConnectFailure>>());
-      expect(vpn.replacements, isEmpty);
-    });
-
     for (final beforeRestore in [false, true]) {
       test('a refused pick over a proxy with no session on record keeps the '
           'choice from before the picks, picked before it was read: '
@@ -5370,31 +5269,37 @@ void main() {
       expect(container.read(runningSessionModeProvider), ConnectionMode.proxy);
     });
 
-    test('a change of mode that fails after the stop leaves nothing', () async {
-      final servers = await connectedThroughFirstOfTwo();
-      await settings().setConnectionMode(ConnectionMode.proxy);
-      vpn
-        ..reportsSteps = true
-        ..failure = const EngineStartFailed();
+    for (final (what, picks) in [
+      ('a change of mode', false),
+      ('a pick', true),
+    ]) {
+      test('$what that fails after the stop leaves nothing', () async {
+        final servers = await connectedThroughFirstOfTwo();
+        await settings().setConnectionMode(ConnectionMode.proxy);
+        vpn
+          ..reportsSteps = true
+          ..failure = const EngineStartFailed();
 
-      final result = await controller().reconnect();
+        final chosen = picks ? servers.last : servers.first;
+        final result =
+            picks
+                ? await controller().selectServer(chosen.id)
+                : await controller().reconnect();
 
-      expect(failureOf(result), isA<EngineStartFailed>());
-      expect(vpn.status.status, VpnStatus.error);
-      expect(vpn.disconnects, 0);
-      expect(container.read(connectedTunnelProvider), isFalse);
-      final active = container.read(activeConnectionProvider);
-      await active.recorded;
-      expect(vpn.replacements, hasLength(1));
-      expect(active.handedOver, isNull);
-      expect(active.proxy, isNull);
-      expect(active.carries(servers.first), isFalse);
-      expect(await settings().readConnectedSession(), isNull);
-      expect(
-        await settings().readSelection(),
-        SelectedServer(servers.first.id),
-      );
-    });
+        expect(failureOf(result), isA<EngineStartFailed>());
+        expect(vpn.status.status, VpnStatus.error);
+        expect(vpn.disconnects, 0);
+        expect(container.read(connectedTunnelProvider), isFalse);
+        final active = container.read(activeConnectionProvider);
+        await active.recorded;
+        expect(vpn.replacements, hasLength(1));
+        expect(active.handedOver, isNull);
+        expect(active.proxy, isNull);
+        expect(active.carries(servers.first), isFalse);
+        expect(await settings().readConnectedSession(), isNull);
+        expect(await settings().readSelection(), SelectedServer(chosen.id));
+      });
+    }
 
     test(
       'disconnect clears a session whose record is still being written',

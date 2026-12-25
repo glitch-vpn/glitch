@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/ui/failure_reporter.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/layout/shell_mode.dart';
@@ -20,7 +21,6 @@ import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
 import '../application/standard_routing.dart' show dnsServersRead;
-import 'routing_changes.dart';
 import 'settings_field_row.dart';
 
 /// The domain strategies the section offers; the stored form is the xray name,
@@ -123,7 +123,7 @@ class _ResolverFieldState extends ConsumerState<_ResolverField> {
     if (_invalid == reads) setState(() => _invalid = !reads);
     if (!reads) return;
     if (_controller.text == _seed) return;
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     final repository = ref.read(ruleRepositoryProvider);
     final json = encodeDnsResolvers(_controller.text);
     report(
@@ -198,7 +198,7 @@ class _StrategyRow extends ConsumerWidget {
     final current = _strategyOf(stored);
 
     Future<void> choose(_Strategy strategy) async {
-      final report = RoutingWriteReporter(context, ref);
+      final report = repositoryFailureReporter(context);
       report(
         await ref
             .read(ruleRepositoryProvider)
@@ -340,7 +340,7 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
     });
     final json = _json();
     if (json == widget.stored) return;
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     report(
       await ref
           .read(ruleRepositoryProvider)

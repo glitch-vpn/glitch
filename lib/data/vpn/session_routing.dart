@@ -19,10 +19,16 @@ import '../repositories/settings_repository.dart';
 import '../sources/link_parser.dart';
 import '../sources/parsed_server.dart';
 import '../sources/rule_values.dart';
+import 'engine_support.dart' show storedBalancerStrategy;
 import 'installed_apps_source.dart';
 import 'route_targets.dart';
 import 'routing_plan.dart';
-import 'routing_rules_service.dart' show RoutingRulesService;
+import 'routing_rules_service.dart'
+    show
+        RoutingPlatform,
+        RoutingRulesService,
+        defaultRoutingPlatform,
+        offerableRuleKinds;
 
 /// What a session took of the routing, kept with its record so a later change
 /// can be compared with it, after a relaunch too.
@@ -31,6 +37,8 @@ final class SessionRouting {
     required this.scope,
     required this.digest,
     this.awaited,
+    this.engine,
+    this.refused,
   });
 
   /// The servers its groups were read for.
@@ -43,8 +51,28 @@ final class SessionRouting {
   /// up by itself once the file is there.
   final AwaitedGeoFiles? awaited;
 
+  /// The engine it runs on, whose settings alone reach it.
+  final VpnEngine? engine;
+
+  /// The [routingDigest] of a change that did not come up in its place, so no
+  /// process tries that one again.
+  final String? refused;
+
   /// The same session once the app has tried that, which it does only once.
-  SessionRouting get spent => SessionRouting(scope: scope, digest: digest);
+  SessionRouting get spent => SessionRouting(
+    scope: scope,
+    digest: digest,
+    engine: engine,
+    refused: refused,
+  );
+
+  SessionRouting refusing(String? change) => SessionRouting(
+    scope: scope,
+    digest: digest,
+    awaited: awaited,
+    engine: engine,
+    refused: change,
+  );
 
   Map<String, Object> toJson() => {
     'digest': digest,
@@ -56,6 +84,8 @@ final class SessionRouting {
       UnknownServers() => const {},
     },
     if (awaited case final awaited?) 'awaited': awaited.toJson(),
+    if (engine case final engine?) 'engine': engine.name,
+    if (refused case final refused?) 'refused': refused,
   };
 
   /// Null for anything [toJson] does not write.
@@ -73,6 +103,11 @@ final class SessionRouting {
         scope: scope,
         digest: digest,
         awaited: AwaitedGeoFiles.fromJson((stored as Map)['awaited']),
+        engine: VpnEngine.values.asNameMap()[stored['engine']],
+        refused: switch (stored['refused']) {
+          final String refused => refused,
+          _ => null,
+        },
       ),
       _ => null,
     };
@@ -150,21 +185,26 @@ String connectionDigest({
     providers,
     parse: parse,
   );
-  List<String> links(Iterable<ParsedServer> servers) => [
-    for (final server in servers) server.rawLink,
-  ];
   return _digestOf([
-    links(pool.servers.map((pooled) => pooled.parsed)),
+    _links(pool.servers.map((pooled) => pooled.parsed)),
     pool.xrayBalancerStrategy,
     pool.mihomoBalancerStrategy,
     fingerprint,
     preferences.effectiveProbeAddress,
-    links(targets.named),
-    links(targets.firstHops),
-    links(targets.laterHops),
-    links(targets.groupMembers),
+    ..._targetLinks(targets),
   ]);
 }
+
+List<String> _links(Iterable<ParsedServer> servers) => [
+  for (final server in servers) server.rawLink,
+];
+
+List<List<String>> _targetLinks(RouteTargetLinks targets) => [
+  _links(targets.named),
+  _links(targets.firstHops),
+  _links(targets.laterHops),
+  _links(targets.groupMembers),
+];
 
 /// Every geo and `route` rule of [groups] on [scope] that is in [ruleIds], those
 /// the session runs: its matcher, its outcome, the address of its file and the
@@ -211,33 +251,74 @@ bool _readsGeoFile(RoutingRule rule) =>
 String _digestOf(Object value) =>
     sha256.convert(utf8.encode(jsonEncode(value))).toString();
 
-/// One value for everything a connect on [scope] takes from the rule groups and
-/// the settings: two that are equal make the same session. [groups] are all the
-/// stored ones, since one that is not in force can still name the geo file
-/// another reads.
+/// One value for everything a person can change that a connect on [scope] takes,
+/// from the rule groups, the settings and the servers: two that are equal make
+/// the same session. [groups] are all the stored ones, since one that is not in
+/// force can still name the geo file another reads.
 ///
 /// [runs] says whether a session gets a geo rule: one without its file is left
 /// out, so it changes nothing until the file is there.
 ///
-/// The DNS is taken for every engine, as the one a session runs on is not known
-/// after a relaunch.
+/// What only one engine reads, the DNS and a balancer's strategy, is taken for
+/// [engine], the one the session runs on, and for every engine where that is not
+/// known.
+///
+/// [mode] is the session's, not the stored one, whose change has a path of its
+/// own. A proxy's port and login count only in a proxy, and of the app rules only
+/// the list an Android tunnel is given, each app in it taken for installed. A
+/// rule of a kind [platform] does not carry is left out.
+///
+/// Of the servers it takes the links the user can edit, their own ones among
+/// [serverIds] and behind the targets in force. A provider's links are not in it:
+/// an update of the subscription moves them with nobody asking, and the session
+/// goes on with those it has. The strategies count only where the session
+/// balances, with more than one server in [serverIds].
 String routingDigest({
   required List<RuleGroupWithRules> groups,
   required ServerScope scope,
   required AppPreferences preferences,
+  required List<ProviderWithServers> providers,
+  required List<int> serverIds,
+  required ConnectionMode mode,
+  required VpnEngine? engine,
   required bool Function(RoutingRule rule) runs,
+  RoutingPlatform? platform,
 }) {
+  final onPlatform = platform ?? defaultRoutingPlatform();
+  final kinds = offerableRuleKinds(onPlatform);
   final inForce = groupsInForce(groups: groups, scope: scope);
   final addressOf = geoAddresses(groups.map((entry) => entry.group));
+  final splitApps =
+      mode == ConnectionMode.vpn && onPlatform == RoutingPlatform.android
+          ? (RoutingRulesService.splitTunnelApps(inForce, preferences.catchAll)
+            ..sort())
+          : const <String>[];
+  final engines = engine == null ? VpnEngine.values : [engine];
+  final proxy = preferences.proxy;
   final taken = [
     preferences.catchAll.name,
     preferences.disableIpv6,
     preferences.disableUdp,
     preferences.engineMode.name,
-    preferences.tlsFingerprint,
-    preferences.xrayBalancerStrategy,
-    preferences.mihomoBalancerStrategy,
-    for (final engine in VpnEngine.values)
+    _fingerprintOn(scope, providers) ?? preferences.tlsFingerprint,
+    if (serverIds.length > 1)
+      for (final engine in engines)
+        storedBalancerStrategy(
+          engine,
+          xray: preferences.xrayBalancerStrategy,
+          mihomo: preferences.mihomoBalancerStrategy,
+        ),
+    switch (mode) {
+      ConnectionMode.vpn => null,
+      ConnectionMode.systemProxy => [proxy.port],
+      ConnectionMode.proxy => [
+        proxy.port,
+        if (proxy.auth) proxy.credentials?.digest,
+      ],
+    },
+    preferences.effectiveProbeAddress,
+    _ownLinks(inForce, providers, serverIds),
+    for (final engine in engines)
       _dns(
         planDns(
           groups: groups,
@@ -247,11 +328,14 @@ String routingDigest({
           engine: engine,
         ),
       ),
-    RoutingRulesService.splitTunnelApps(inForce, preferences.catchAll)..sort(),
+    if (splitApps.isNotEmpty) splitApps,
     for (final entry in inForce)
       if ([
             for (final rule in entry.rules)
-              if (rule.kind != RuleKind.app && runs(rule)) rule,
+              if (rule.kind != RuleKind.app &&
+                  kinds.contains(rule.kind) &&
+                  runs(rule))
+                rule,
           ]
           case final rules when rules.isNotEmpty)
         _rules(entry, rules, addressOf),
@@ -296,6 +380,39 @@ Future<List<RuleGroupWithRules>> withoutIdleAppRules(
         serverGroupIds: entry.serverGroupIds,
         targets: entry.targets,
       ),
+  ];
+}
+
+/// The fingerprint the providers of [scope] agree on, as a connect takes it.
+String? _fingerprintOn(ServerScope scope, List<ProviderWithServers> providers) {
+  final inScope = switch (scope) {
+    ProviderServers(:final providerId) => {providerId},
+    EveryProviderServers(:final providerIds) => providerIds,
+    UnknownServers() => const <int>{},
+  };
+  final fingerprints = {
+    for (final entry in providers)
+      if (inScope.contains(entry.provider.id)) entry.provider.fingerprint,
+  };
+  return fingerprints.length == 1 ? fingerprints.single : null;
+}
+
+List<Object> _ownLinks(
+  List<RuleGroupWithRules> inForce,
+  List<ProviderWithServers> providers,
+  List<int> serverIds,
+) {
+  final own = [
+    for (final entry in providers)
+      if (entry.provider.kind == ProviderKind.manual) entry,
+  ];
+  return [
+    [
+      for (final entry in own)
+        for (final server in entry.servers)
+          if (serverIds.contains(server.id)) server.rawLink,
+    ],
+    ..._targetLinks(routeTargetLinks(inForce, own)),
   ];
 }
 

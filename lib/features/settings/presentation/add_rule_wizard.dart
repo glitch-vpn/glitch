@@ -8,6 +8,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -32,7 +33,6 @@ import '../application/standard_routing.dart';
 import 'app_choice_row.dart';
 import 'app_search_line.dart';
 import 'process_picker_parts.dart';
-import 'routing_changes.dart';
 import '../../../core/ui/standard_choice_row.dart';
 import 'standard_routing_rows.dart';
 
@@ -46,7 +46,7 @@ Future<void> showAddRuleWizard(
   String? deviceRegion,
 }) {
   final flow = AddRuleFlow(projection: projection);
-  final report = RoutingWriteReporter(context, ref);
+  final report = repositoryFailureReporter(context);
   final editor = ref.read(standardRoutingEditorProvider);
   final region = deviceRegion ?? PlatformDispatcher.instance.locale.countryCode;
   final windows = defaultRoutingPlatform() == RoutingPlatform.desktop;
@@ -75,7 +75,7 @@ Future<void> showAddRuleWizard(
         if (writes.every((write) => write is Ok) && panelContext.mounted) {
           closeGlitchPanel(panelContext);
         }
-        report.all(writes);
+        writes.forEach(report);
       }
 
       final footer =

@@ -7,14 +7,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch/core/ui/vpn_consent.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_qr_code.dart';
 import 'package:glitch/data/data_providers.dart';
-import 'package:glitch/data/live_session.dart';
-import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
@@ -107,7 +104,6 @@ String? _focusedButton() =>
 Future<FakeConfigReceiver> _open(
   WidgetTester tester, {
   required _RecordedReplace record,
-  LiveConnection? live,
   FakeVpnService? vpn,
 }) async {
   final receiver = FakeConfigReceiver();
@@ -131,7 +127,6 @@ Future<FakeConfigReceiver> _open(
       ),
       configReceiverOpenerProvider.overrideWithValue(receiver.opener),
       receivedConfigReaderProvider.overrideWithValue(readReceivedAtOnce),
-      if (live != null) liveConnectionProvider.overrideWith((ref) => live),
       systemConsentsProvider.overrideWithValue(FakeSystemConsents()),
       systemPermissionReadsProvider.overrideWithValue(
         SystemPermissionReads(vpnConsent: () async => false),
@@ -320,41 +315,6 @@ void main() {
       expect(record.text, tvReceivedAmneziaConfig);
       expect(record.wireguardConfigName, 'Home router');
       expect(find.text(_t.editConfig.title), findsNothing);
-      expect(
-        find.text(_t.settings.routing.appliesOnNextConnection),
-        findsNothing,
-      );
-    });
-  });
-
-  // The toast's action must still work after the editor route is disposed.
-  testWidgets('editing a connected server focuses a working Reconnect', (
-    tester,
-  ) async {
-    await underAndroid(() async {
-      final record = _RecordedReplace();
-      final receiver = await _open(
-        tester,
-        record: record,
-        live: LiveSavedServer(provider: manualProvider, server: _server),
-      );
-      await _send(tester, receiver, tvReceivedServer);
-
-      final editor = tester.element(find.text(_t.editConfig.title));
-      await pressKeys(tester, [LogicalKeyboardKey.select]);
-      await pumpFrames(tester);
-
-      expect(editor.mounted, isFalse);
-      expect(
-        find.text(_t.settings.routing.appliesOnNextConnection),
-        findsOneWidget,
-      );
-      expect(find.text(_t.settings.routing.reconnect), findsOneWidget);
-      expect(focusedSpot(), 'toast action');
-
-      await pressKeys(tester, [LogicalKeyboardKey.select]);
-      await pumpFrames(tester);
-      expect(find.byType(VpnDisclosureScreen), findsOneWidget);
     });
   });
 
@@ -417,11 +377,7 @@ void main() {
           _RecordedReplace()
             ..gate = gate
             ..next = Ok(ServerConfigReplaced(_server));
-      final receiver = await _open(
-        tester,
-        record: record,
-        live: LiveSavedServer(provider: manualProvider, server: _server),
-      );
+      final receiver = await _open(tester, record: record);
       await _send(tester, receiver, tvReceivedServer);
       await pressKeys(tester, [LogicalKeyboardKey.select]);
 
@@ -436,11 +392,6 @@ void main() {
       await pumpFrames(tester);
 
       expect(find.text(_t.editConfig.title), findsNothing);
-      expect(
-        find.text(_t.settings.routing.appliesOnNextConnection),
-        findsOneWidget,
-      );
-      expect(find.text(_t.settings.routing.reconnect), findsOneWidget);
     });
   });
 

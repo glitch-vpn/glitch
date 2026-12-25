@@ -6,7 +6,6 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/features/settings/presentation/app_choice_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -15,7 +14,7 @@ import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_split_tunneling_host.dart';
 
-// K35's split tunnelling (TV60, TV61, TV67, TV68, TV62): a screen under
+// K35's split tunnelling (TV60, TV61, TV67, TV68): a screen under
 // Settings with the rule type and Hide system apps in the lead and the apps in
 // main.
 
@@ -206,77 +205,15 @@ void main() {
     expect(find.byType(AppChoiceRow).evaluate().length, lessThan(40));
   });
 
-  group('leaving', () {
-    testWidgets('after a tick with the tunnel up raises one toast on '
-        'Reconnect', (tester) async {
-      await openTvSplitTunneling(tester, sessionUp: true);
-      await pressKeys(tester, [_select, _down, _select]);
-      expect(find.text(_t.appliesOnNextConnection), findsNothing);
+  testWidgets('leaving after a tick puts the D-pad back on the row', (
+    tester,
+  ) async {
+    await openTvSplitTunneling(tester, sessionUp: true);
+    await pressKeys(tester, [_select]);
 
-      await pressBack(tester);
-      await pumpFrames(tester, frames: 3);
+    await pressBack(tester);
+    await pumpFrames(tester, frames: 3);
 
-      expect(find.text(_t.appliesOnNextConnection), findsOneWidget);
-      expect(focusedSpot(), 'toast action');
-    });
-
-    testWidgets('after a tick with the tunnel down raises none', (
-      tester,
-    ) async {
-      await openTvSplitTunneling(tester);
-      await pressKeys(tester, [_select]);
-
-      await pressBack(tester);
-      await pumpFrames(tester, frames: 3);
-
-      expect(find.text(_t.appliesOnNextConnection), findsNothing);
-      expect(focusedSpot(), _t.splitTunneling);
-    });
-
-    testWidgets('after a tick whose write lands behind the way back is raised '
-        'once it has', (tester) async {
-      final repository = await openTvSplitTunneling(tester, sessionUp: true);
-      final landing = Completer<void>();
-      repository.landing = landing.future;
-      await pressKeys(tester, [_select]);
-
-      await pressBack(tester);
-      await pumpFrames(tester, frames: 3);
-      expect(find.text(_t.appliesOnNextConnection), findsNothing);
-      landing.complete();
-      await pumpFrames(tester, frames: 3);
-
-      expect(repository.deleted, [1]);
-      expect(find.text(_t.appliesOnNextConnection), findsOneWidget);
-    });
-
-    testWidgets('with nothing changed raises none', (tester) async {
-      await openTvSplitTunneling(tester, sessionUp: true);
-      await pressKeys(tester, [_left, _down, _select]);
-
-      await pressBack(tester);
-      await pumpFrames(tester, frames: 3);
-
-      expect(find.text(_t.appliesOnNextConnection), findsNothing);
-    });
-
-    testWidgets('OK on Reconnect restarts the connection', (tester) async {
-      final reconnects = <String>[];
-      await openTvSplitTunneling(
-        tester,
-        sessionUp: true,
-        reconnect: () async {
-          reconnects.add('reconnect');
-          return const Ok(null);
-        },
-      );
-      await pressKeys(tester, [_select]);
-      await pressBack(tester);
-      await pumpFrames(tester, frames: 3);
-
-      await pressKeys(tester, [_select]);
-
-      expect(reconnects, ['reconnect']);
-    });
+    expect(focusedSpot(), _t.splitTunneling);
   });
 }

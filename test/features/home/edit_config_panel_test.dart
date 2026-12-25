@@ -7,15 +7,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch/core/ui/vpn_consent.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
-import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/data_providers.dart';
-import 'package:glitch/data/live_session.dart';
-import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/vpn/autostart_permissions.dart';
@@ -105,7 +101,6 @@ GlitchButton _save(WidgetTester tester) => tester.widget<GlitchButton>(
 Future<BuildContext> _open(
   WidgetTester tester, {
   required _RecordedReplace record,
-  LiveConnection? live,
   FakeVpnService? vpn,
 }) async {
   final host = await pumpPanelHost(
@@ -124,7 +119,6 @@ Future<BuildContext> _open(
           record,
         ),
       ),
-      liveConnectionProvider.overrideWith((ref) => live),
       systemConsentsProvider.overrideWithValue(FakeSystemConsents()),
       systemPermissionReadsProvider.overrideWithValue(
         SystemPermissionReads(vpnConsent: () async => false),
@@ -227,59 +221,6 @@ void main() {
     expect(find.text(_labels.editConfig.duplicate), findsOneWidget);
   });
 
-  // The toast's action must still work after the editor route is disposed.
-  testWidgets('editing a connected server offers a working Reconnect', (
-    tester,
-  ) async {
-    final record = _RecordedReplace()..next = Ok(ServerConfigReplaced(_server));
-    await _open(tester, record: record);
-    await _typeAndSave(tester);
-
-    expect(find.text(_labels.editConfig.title), findsNothing);
-    expect(
-      find.text(_labels.settings.routing.appliesOnNextConnection),
-      findsNothing,
-    );
-
-    await _open(
-      tester,
-      record: record,
-      live: LiveSavedServer(provider: manualProvider, server: _server),
-    );
-    final editor = tester.element(find.text(_labels.editConfig.title));
-    await _typeAndSave(tester);
-
-    expect(editor.mounted, isFalse);
-    expect(find.text(_labels.editConfig.title), findsNothing);
-    expect(
-      find.text(_labels.settings.routing.appliesOnNextConnection),
-      findsOneWidget,
-    );
-    await tester.tap(find.text(_labels.settings.routing.reconnect));
-    await pumpFrames(tester);
-    expect(find.byType(VpnDisclosureScreen), findsOneWidget);
-  });
-
-  testWidgets('two edits of a connected server leave one notice', (
-    tester,
-  ) async {
-    final record = _RecordedReplace()..next = Ok(ServerConfigReplaced(_server));
-    final context = await _open(
-      tester,
-      record: record,
-      live: LiveSavedServer(provider: manualProvider, server: _server),
-    );
-    await _typeAndSave(tester);
-    if (!context.mounted) fail('the host is gone');
-    unawaited(showEditConfig(context, _server));
-    await _frames(tester);
-    await _typeAndSave(tester);
-
-    expect(record.calls, 2);
-    expect(find.byType(GlitchToast), findsOneWidget);
-    expect(find.byType(GlitchToastBehind), findsNothing);
-  });
-
   testWidgets('a replaced server is measured again when its address moved', (
     tester,
   ) async {
@@ -316,11 +257,7 @@ void main() {
         _RecordedReplace()
           ..gate = gate
           ..next = Ok(ServerConfigReplaced(_server));
-    await _open(
-      tester,
-      record: record,
-      live: LiveSavedServer(provider: manualProvider, server: _server),
-    );
+    await _open(tester, record: record);
     await tester.enterText(find.byType(EditableText), _moved);
     await tester.pump();
     await tester.tap(find.text(_labels.common.save));
@@ -340,11 +277,6 @@ void main() {
     await _frames(tester);
 
     expect(find.text(_labels.editConfig.title), findsNothing);
-    expect(
-      find.text(_labels.settings.routing.appliesOnNextConnection),
-      findsOneWidget,
-    );
-    expect(find.text(_labels.settings.routing.reconnect), findsOneWidget);
   });
 
   testWidgets('a close while a failing save runs still reports it', (

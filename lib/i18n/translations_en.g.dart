@@ -2569,12 +2569,6 @@ class Translations$settings$routing$en {
 	/// en: 'Choose processes'
 	String get chooseProcesses => 'Choose processes';
 
-	/// en: 'Applies on next connection'
-	String get appliesOnNextConnection => 'Applies on next connection';
-
-	/// en: 'Reconnect'
-	String get reconnect => 'Reconnect';
-
 	late final Translations$settings$routing$mode$en mode = Translations$settings$routing$mode$en.internal(_root);
 	late final Translations$settings$routing$list$en list = Translations$settings$routing$list$en.internal(_root);
 	late final Translations$settings$routing$outcome$en outcome = Translations$settings$routing$outcome$en.internal(_root);
@@ -4994,8 +4988,6 @@ extension on Translations {
 			'settings.routing.preview.everythingElse' => 'Everything else',
 			'settings.routing.chooseApps' => 'Choose apps',
 			'settings.routing.chooseProcesses' => 'Choose processes',
-			'settings.routing.appliesOnNextConnection' => 'Applies on next connection',
-			'settings.routing.reconnect' => 'Reconnect',
 			'settings.routing.mode.title' => 'Routing mode',
 			'settings.routing.mode.proxy' => 'All through VPN',
 			'settings.routing.mode.direct' => 'Selected only',
@@ -5064,6 +5056,8 @@ extension on Translations {
 			'settings.disableIpv6.description' => 'Prevents IPv6 leaks',
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',
 			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',
 			'settings.tlsFingerprint.fromServer' => 'From the server',

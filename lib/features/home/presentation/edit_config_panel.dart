@@ -18,16 +18,11 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
-import '../../../core/ui/glitch_toast.dart';
-import '../../../core/ui/reconnect_notice.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
-import '../../../data/live_session.dart';
-import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
-import 'permission_flow.dart';
 import 'add_config_stepper.dart';
 
 /// The editor open on one server the user added. The field starts as the
@@ -217,17 +212,6 @@ String? editConfigRefusalText(
   ServerConfigDuplicate() => translations.editConfig.duplicate,
 };
 
-/// The tunnel is carrying [serverId], so a saved edit of it applies on the
-/// next connection.
-bool tunnelCarriesServer(LiveConnection? live, int serverId) => switch (live) {
-  LiveSavedServer(:final server) => server.id == serverId,
-  LiveUnsavedServer() ||
-  LiveBalancedPool() ||
-  LiveUnreported() ||
-  LiveUnconfirmed() ||
-  null => false,
-};
-
 class _EditConfigBody extends StatelessWidget {
   const _EditConfigBody({required this.session});
 
@@ -301,13 +285,7 @@ class _SaveButton extends ConsumerWidget {
 
   Future<void> _save(BuildContext context, WidgetRef ref) async {
     final report = repositoryFailureReporter(context);
-    final connectReport = connectFailureReporter(context);
-    final messenger = GlitchToastMessenger.maybeOf(context);
-    final navigator = Navigator.of(context, rootNavigator: true);
-    final translations = context.t;
     final home = ref.read(homeControllerProvider.notifier);
-    final live = ref.read(liveConnectionProvider);
-    final tunnelRunsHere = tunnelCarriesServer(live, session.server.id);
     final repository = ref.read(configRepositoryProvider);
 
     session.beginSave();
@@ -324,14 +302,6 @@ class _SaveButton extends ConsumerWidget {
       case Ok(value: ServerConfigReplaced(:final server)):
         closeGlitchPanel(context);
         home.measureServerWhenAddressMoved(session.server, server);
-        if (!tunnelRunsHere) return;
-        showReconnectNotice(
-          messenger,
-          translations,
-          onReconnect:
-              () async =>
-                  connectReport(await reconnectThroughDisclosure(navigator)),
-        );
       case Ok(:final value):
         session.refuse(value);
     }

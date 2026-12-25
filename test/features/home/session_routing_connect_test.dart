@@ -74,14 +74,14 @@ class _LandingGeoRepository extends GeoRepository {
   }
 }
 
-/// What a connect through Home records of the routing, against what the notice
+/// What a connect through Home records of the routing, against what the app
 /// reads of the store.
 void main() {
   late AppDatabase db;
   late FakeVpnService vpn;
   late ProviderContainer container;
   late RuleRepository rules;
-  late SaidNotices notices;
+  late ReconnectsAsked asks;
   late int groupId;
   late List<SavedServer> servers;
   late int first;
@@ -103,9 +103,11 @@ void main() {
     rules = RuleRepository(db);
     geo = _LandingGeoRepository(db);
     final blobs = GeoBlobStore(() async => cache);
+    asks = ReconnectsAsked();
     container = makeContainer(
       db,
       overrides: [
+        ...asks.overrides,
         vpnServiceProvider.overrideWithValue(vpn),
         ruleRepositoryProvider.overrideWithValue(rules),
         installedAppsSourceProvider.overrideWithValue(
@@ -231,8 +233,7 @@ void main() {
     await download(_mine, ['CATEGORY-ADS-ALL']);
     await download(_theirs, ['RU']);
 
-    notices = SaidNotices();
-    container.read(heldRoutingChangeProvider.notifier).attach(notices);
+    container.read(heldRoutingChangeProvider.notifier).attach(asks);
   });
 
   HomeController home() => container.read(homeControllerProvider.notifier);
@@ -249,7 +250,7 @@ void main() {
       ('All providers', () => const SelectedAllProviders()),
     ]) {
       test('a session on $name in ${advanced ? 'Advanced' : 'Standard'} has '
-          'nothing to be told of', () async {
+          'nothing to reconnect for', () async {
         valueOf(
           await container
               .read(settingsRepositoryProvider)
@@ -273,19 +274,21 @@ void main() {
         expect(vpn.geoAssetsDir, isNotEmpty);
         final routing = active.routing!;
         expect(
-          (await routingNow(container, scope: routing.scope)).digest,
+          (await routingNow(
+            container,
+            scope: routing.scope,
+            servers: active.handedOver!,
+            engine: routing.engine,
+          )).digest,
           routing.digest,
         );
-        expect(notices.said, isEmpty);
-
-        await container.read(heldRoutingChangeProvider.notifier).changed();
-        expect(notices.said, isEmpty);
+        expect(asks.count, 0);
       });
     }
   }
 
   test('a DNS server of one\'s own is the session\'s with My rules off, and a '
-      'change of it is told', () async {
+      'change of it is taken up', () async {
     final settings = container.read(settingsRepositoryProvider);
     valueOf(await settings.setStandardDns(StandardDns.custom));
     valueOf(await rules.setGroupDnsServers(groupId, '["1.0.0.1"]'));
@@ -304,43 +307,44 @@ void main() {
     );
     expect(plan.dns.servers, ['1.0.0.1']);
     expect([for (final group in plan.groups) group.group.providerId], [first]);
-    expect(notices.said, isEmpty);
+    expect(asks.count, 0);
 
     valueOf(await rules.setGroupDnsServers(groupId, '["1.0.0.2"]'));
-    await container.read(heldRoutingChangeProvider.notifier).changed();
     await pumpEventQueue();
-    expect(notices.said, [applies]);
+    expect(asks.count, 1);
   });
 
-  test('a rule written while the core is still starting is told once the core '
-      'has the session up', () async {
-    await choose(SelectedServer(servers.first.id));
-    final gate = vpn.connectGate = Completer<void>();
+  test(
+    'a rule written while the core is still starting is taken up once the core '
+    'has the session up',
+    () async {
+      await choose(SelectedServer(servers.first.id));
+      final gate = vpn.connectGate = Completer<void>();
 
-    final connecting = home().connectWithoutDisclosure();
-    while (container.read(activeConnectionProvider).routing == null) {
+      final connecting = home().connectWithoutDisclosure();
+      while (container.read(activeConnectionProvider).routing == null) {
+        await pumpEventQueue();
+      }
+      valueOf(
+        await rules.addRule(
+          groupId: groupId,
+          kind: RuleKind.domain,
+          value: 'late.example.org',
+          outcome: RuleOutcome.reject,
+        ),
+      );
       await pumpEventQueue();
-    }
-    valueOf(
-      await rules.addRule(
-        groupId: groupId,
-        kind: RuleKind.domain,
-        value: 'late.example.org',
-        outcome: RuleOutcome.reject,
-      ),
-    );
-    await container.read(heldRoutingChangeProvider.notifier).changed();
-    await pumpEventQueue();
-    expect(notices.said, isEmpty);
+      expect(asks.count, 0);
 
-    gate.complete();
-    expect(await connecting, isA<Ok<void, Object>>());
-    await pumpEventQueue();
+      gate.complete();
+      expect(await connecting, isA<Ok<void, Object>>());
+      await pumpEventQueue();
 
-    expect(notices.said, [appliesLate]);
-  });
+      expect(asks.count, 1);
+    },
+  );
 
-  test('a start the core refuses is told of nothing', () async {
+  test('a start the core refuses is not reconnected', () async {
     await choose(SelectedServer(servers.first.id));
     final gate = vpn.connectGate = Completer<void>();
     vpn.failure = const TunnelSetupFailed();
@@ -354,12 +358,11 @@ void main() {
           .read(settingsRepositoryProvider)
           .setStandardDns(StandardDns.quad9),
     );
-    await container.read(heldRoutingChangeProvider.notifier).changed();
     gate.complete();
     expect(await connecting, isA<Err<void, Object>>());
     await pumpEventQueue();
 
-    expect(notices.said, isEmpty);
+    expect(asks.count, 0);
   });
 
   group('a provider\'s rule to a named server without its category', () {
@@ -397,11 +400,6 @@ void main() {
       expect(sentValues(), isEmpty);
     }
 
-    Future<void> routingChanged() async {
-      await container.read(heldRoutingChangeProvider.notifier).changed();
-      await pumpEventQueue();
-    }
-
     Future<void> reconnectWithTheRule() async {
       expect(await home().reconnect(), isA<Ok<void, Object>>());
       await pumpEventQueue();
@@ -412,28 +410,31 @@ void main() {
       expect(group.targets[group.rules.single.id]?.name, 'second-b');
     }
 
-    test('is told once the file lands, and a Reconnect takes it up', () async {
-      await connectWithoutTheRule();
-      await routingChanged();
-      expect(notices.said, isEmpty);
+    test(
+      'asks for a reconnect once the file lands, which takes it up',
+      () async {
+        await connectWithoutTheRule();
+        await pumpEventQueue();
+        expect(asks.count, 0);
 
-      final downloads = container.read(geoPipelineProvider).downloads;
-      downloads.expect([theirs]);
-      await download(theirs, ['NETFLIX']);
-      downloads.release(theirs);
-      await pumpEventQueue();
+        final downloads = container.read(geoPipelineProvider).downloads;
+        downloads.expect([theirs]);
+        await download(theirs, ['NETFLIX']);
+        downloads.release(theirs);
+        await pumpEventQueue();
 
-      expect(notices.said, [appliesLate]);
-      await reconnectWithTheRule();
-    });
+        expect(asks.count, 1);
+        await reconnectWithTheRule();
+      },
+    );
 
-    test('is told of nothing when the file lands without it', () async {
+    test('asks for nothing when the file lands without it', () async {
       await connectWithoutTheRule();
 
       await download(theirs, ['OTHER']);
-      await routingChanged();
+      await pumpEventQueue();
 
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
       expect(await home().reconnect(), isA<Ok<void, Object>>());
       await pumpEventQueue();
       expect(sentValues(), isEmpty);

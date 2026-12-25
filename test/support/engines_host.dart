@@ -267,15 +267,14 @@ class Glitch {
     (update) => update.status != VpnStatus.connected,
   );
 
-  /// Changes the port under a session, as closing the proxy's panel does. Ends
-  /// once a session is up again.
+  /// Changes the port under a session and has the app reconnect for it, which it
+  /// does by itself where its window is there. Ends once a session is up again.
   Future<void> moveToAnotherPort() async {
-    final before = (await _settings.read()).proxy;
     valueOf(await _settings.setProxyPort(_anotherPort));
     final up = _vpn.onStatusChanged.firstWhere(
       (update) => update.status == VpnStatus.connected,
     );
-    valueOf(await _home.applyProxySettings(before));
+    valueOf((await _home.reconnectForChange())!);
     await up.timeout(
       const Duration(seconds: 10),
       onTimeout: () => fail('The session stayed on port $port'),

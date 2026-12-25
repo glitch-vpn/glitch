@@ -9,17 +9,15 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../core/result.dart';
 import '../data/data_providers.dart';
 import '../data/geo/geo_file_owner.dart';
-import '../data/repositories/proxy_settings.dart' show ProxySettings;
 import '../data/repositories/settings_repository.dart';
 import '../data/vpn/service_resume.dart';
 import '../data/vpn/session_routing.dart' show SessionRouting;
-import '../data/vpn/vpn_service.dart' show ConnectFailure, StartCancelled;
+import '../data/vpn/vpn_service.dart'
+    show ConnectFailure, StartCancelled, SwitchFailed;
 import '../features/home/application/connect_steps.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/connect_press.dart';
-import '../features/home/presentation/permission_flow.dart';
 import '../features/settings/application/routing_reconnect.dart';
-import 'route_observer.dart';
 import 'slang_notice_push_texts.dart';
 import 'connect_steps.dart';
 import 'television.dart';
@@ -38,7 +36,6 @@ Future<ProviderContainer> appContainer({
       noticePushTextsProvider.overrideWithValue(const SlangNoticePushTexts()),
       settingsRepositoryProvider.overrideWith(settingsOnThisDevice),
       routingReconnectProvider.overrideWith(reconnectHome),
-      proxyPanelReconnectProvider.overrideWith(reconnectHomeProxy),
       serverPickProvider.overrideWithValue(pickThroughDisclosure),
       geoFilesReconnectProvider.overrideWith(reconnectHomeForGeoFiles),
       unattendedConnectProvider.overrideWith(connectHomeUnattended),
@@ -58,22 +55,13 @@ SettingsRepository settingsOnThisDevice(Ref ref) => SettingsRepository(
   television: ref.watch(isTelevisionProvider).requireValue,
 );
 
-/// What a feature that cannot import the home calls to put the connection back
-/// on the current selection.
+/// What a change the running session has not taken calls once it is made.
 @visibleForTesting
-Future<Result<void, ConnectFailure>> Function() reconnectHome(Ref ref) {
-  final routes = ref.watch(appRouteObserverProvider);
-  return () => reconnectThroughDisclosure(routes.navigator);
-}
+Future<Result<void, ConnectFailure>?> Function() reconnectHome(Ref ref) =>
+    () => ref.read(homeControllerProvider.notifier).reconnectForChange();
 
 @visibleForTesting
-Future<Result<void, ConnectFailure>> Function(ProxySettings opened)
-reconnectHomeProxy(Ref ref) =>
-    (opened) =>
-        ref.read(homeControllerProvider.notifier).applyProxySettings(opened);
-
-@visibleForTesting
-Future<GeoFilesReconnect> Function(SessionRouting session)
+Future<Result<GeoFilesReconnect, SwitchFailed>> Function(SessionRouting session)
 reconnectHomeForGeoFiles(Ref ref) =>
     (session) =>
         ref.read(homeControllerProvider.notifier).reconnectForGeoFiles(session);

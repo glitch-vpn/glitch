@@ -22,6 +22,7 @@ import '../../../../data/repositories/settings_repository.dart'
     show AppPreferences;
 import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
+import '../../application/held_routing_change.dart';
 import '../../application/settings_section.dart';
 import '../home_style_rows.dart' show connectLookName;
 import '../reduce_motion_row.dart';
@@ -105,6 +106,7 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
       focused.complete();
     });
     await focused.future;
+    if (mounted) ref.read(heldRoutingChangeProvider.notifier).handLifted();
     report?.call();
   }
 

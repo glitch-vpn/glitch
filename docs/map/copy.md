@@ -52,10 +52,8 @@ the title again, and where the app already has a word for the thing, that word (
 ### Terms
 
 The field's own words, the same everywhere: Routing mode, Bypass VPN, Domain / IP / Country,
-«Overridden by …», «Not set by provider», and «Applies on next connection» with the action
-«Reconnect» — every routing change reaches the engine on the next connect (`docs/map/vpn.md`), and so do
-the settings only a session's start reads: the engine, a balancer's strategy, the TLS fingerprint, Disable IPv6
-and Disable UDP (`RoutingWriteReporter`, or `SettingToggleRow.appliesOnNextConnection`). The
+«Overridden by …» and «Not set by provider». A changed setting says nothing of a connection: the app reconnects by
+itself (`docs/map/vpn.md`, *A reconnect is one replace*). The
 design's annotations are not product copy.
 
 - **Favourites** («Избранное»), with the actions «Add to favourites» and «Remove from favourites»; the

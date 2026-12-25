@@ -10,14 +10,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/failure_text.dart';
 import '../../../../core/layout/tv_layout.dart';
-import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_checkbox.dart';
 import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
-import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/tv_choice_row.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
@@ -25,40 +23,25 @@ import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/db/app_database.dart' show RoutingRule;
 import '../../../../data/db/tables.dart';
-import '../../../../data/repositories/repository_failure.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/app_picker_controller.dart';
 import '../../application/routing_notifier.dart';
 import '../../application/split_tunneling_controller.dart';
 import '../app_choice_row.dart';
-import '../routing_changes.dart';
 
-/// Opens split tunnelling (TV60) from Routing's row and, on the way back, says
-/// once that a changed list applies on the next connection (TV62): a toast on
-/// the television takes the focus, so one per tick would cost a Back each.
+/// Opens split tunnelling (TV60) from Routing's row. The ticks take hold
+/// together once the screen is left.
 Future<void> pushTvSplitTunneling(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required int groupId,
   required CatchAll mode,
-}) async {
-  final report = RoutingWriteReporter(context, ref);
-  final writes = <Future<Result<void, RepositoryFailure>>>[];
-  await pushTvScreen<void>(
-    context,
-    (_) => GlitchToastHold(
-      child: TvSplitTunnelingScreen(
-        groupId: groupId,
-        initialOutcome: openingOutcome(mode),
-        onWrite: writes.add,
-      ),
-    ),
-  );
-  // The last tick's write can land after the way back.
-  final landed =
-      (await Future.wait(writes)).whereType<Ok<void, RepositoryFailure>>();
-  if (landed.isNotEmpty) report.all(landed);
-}
+}) => pushTvScreen<void>(
+  context,
+  (_) => TvSplitTunnelingScreen(
+    groupId: groupId,
+    initialOutcome: openingOutcome(mode),
+  ),
+);
 
 /// The list the routing mode makes the useful one: in All through VPN the apps
 /// that bypass it, in Selected only the apps that go through it.
@@ -75,15 +58,11 @@ class TvSplitTunnelingScreen extends ConsumerStatefulWidget {
   const TvSplitTunnelingScreen({
     required this.groupId,
     required this.initialOutcome,
-    required this.onWrite,
     super.key,
   });
 
   final int groupId;
   final RuleOutcome initialOutcome;
-
-  /// Handed each write a tick makes. The screen tells a failure itself.
-  final ValueChanged<Future<Result<void, RepositoryFailure>>> onWrite;
 
   @override
   ConsumerState<TvSplitTunnelingScreen> createState() =>
@@ -184,7 +163,6 @@ class _TvSplitTunnelingScreenState
           outcome: _outcome,
           groupRules: groupRules,
         );
-    widget.onWrite(write);
     report(await write);
   }
 
