@@ -18,6 +18,7 @@ const CONNECT_CAUSES = {
   proxyRefused: { on: 'device', title: 'Windows refused the system proxy', step: 'Proxy mode', ru: ['Windows отклонила системный прокси', 'Режим прокси'], from: 'SystemProxyRefused' },
   offline: { on: 'network', title: 'No internet', waits: 'Waiting for network', ru: ['Нет интернета', null, 'Ожидание сети'], from: 'the system reports no network' },
   server: { on: 'rest', title: 'Server not supported', step: 'Change server', listed: true, ru: ['Сервер не поддерживается', 'Другой сервер'], from: 'invalidConfig, invalidOptions, NoEngineCarriesGroup' },
+  serverInEngine: { on: 'rest', title: 'Not supported in Xray', step: 'Change server', listed: true, ru: ['Не поддерживается в Xray', 'Другой сервер'], from: 'the same, with the engine chosen by hand and only the other one carrying the server; Mihomo alike' },
   rule: { on: 'rest', title: 'Invalid rule', step: 'Open', ru: ['Ошибка в правиле', 'Открыть'], from: 'RuleUnbuildable, RouteTargetsNotInBuild' },
   app: { on: 'rest', title: 'VPN failed to start', ru: ['VPN не запустился'], from: 'TunnelSetupFailed, tunnelNotPrepared, EngineStartFailed, startFailed, CoreRefusedStart, CoreUnavailable, LinkCheckFailed, ConfigsUnreadable, other' },
 };

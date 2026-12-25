@@ -159,6 +159,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get notEnoughStorage => 'Espacio insuficiente';
 	@override String get systemProxyRefused => 'Windows rechazó el proxy del sistema';
 	@override String get serverNotSupported => 'Servidor no compatible';
+	@override String notSupportedInEngine({required Object engine}) => 'No compatible con ${engine}';
 	@override String get serviceNotRunning => 'Servicio VPN no iniciado';
 	@override String get alwaysOnElsewhere => 'VPN permanente: otra app';
 	@override String get alwaysOnBlocksProxy => 'La VPN permanente bloquea el proxy';
@@ -2688,6 +2689,7 @@ extension on TranslationsEs {
 			'connectFailure.notEnoughStorage' => 'Espacio insuficiente',
 			'connectFailure.systemProxyRefused' => 'Windows rechazó el proxy del sistema',
 			'connectFailure.serverNotSupported' => 'Servidor no compatible',
+			'connectFailure.notSupportedInEngine' => ({required Object engine}) => 'No compatible con ${engine}',
 			'connectFailure.serviceNotRunning' => 'Servicio VPN no iniciado',
 			'connectFailure.alwaysOnElsewhere' => 'VPN permanente: otra app',
 			'connectFailure.alwaysOnBlocksProxy' => 'La VPN permanente bloquea el proxy',
@@ -3160,9 +3162,9 @@ extension on TranslationsEs {
 			'settings.dns.serverFormats' => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'Desactivar IPv6',
 			'settings.disableIpv6.description' => 'Evita fugas de IPv6',
-			'settings.disableUdp.title' => 'Desactivar UDP',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.title' => 'Desactivar UDP',
 			'settings.disableUdp.warning' => 'QUIC, DoH y WebRTC dejan de funcionar',
 			'settings.tlsFingerprint.title' => 'Huella TLS',
 			'settings.tlsFingerprint.description' => 'Sustituye la huella del servidor',

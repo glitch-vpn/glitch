@@ -240,6 +240,9 @@ class Translations$connectFailure$en {
 	/// en: 'Server not supported'
 	String get serverNotSupported => 'Server not supported';
 
+	/// en: 'Not supported in $engine'
+	String notSupportedInEngine({required Object engine}) => 'Not supported in ${engine}';
+
 	/// en: 'VPN service not running'
 	String get serviceNotRunning => 'VPN service not running';
 
@@ -4538,6 +4541,7 @@ extension on Translations {
 			'connectFailure.notEnoughStorage' => 'Not enough storage',
 			'connectFailure.systemProxyRefused' => 'Windows refused the system proxy',
 			'connectFailure.serverNotSupported' => 'Server not supported',
+			'connectFailure.notSupportedInEngine' => ({required Object engine}) => 'Not supported in ${engine}',
 			'connectFailure.serviceNotRunning' => 'VPN service not running',
 			'connectFailure.alwaysOnElsewhere' => 'Always-on VPN: another app',
 			'connectFailure.alwaysOnBlocksProxy' => 'Always-on VPN blocks the proxy',
@@ -5010,9 +5014,9 @@ extension on Translations {
 			'settings.dns.serverFormats' => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'Disable IPv6',
 			'settings.disableIpv6.description' => 'Prevents IPv6 leaks',
-			'settings.disableUdp.title' => 'Disable UDP',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',
 			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',

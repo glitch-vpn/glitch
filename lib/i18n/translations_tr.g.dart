@@ -159,6 +159,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get notEnoughStorage => 'Yetersiz depolama alanı';
 	@override String get systemProxyRefused => 'Windows sistem proxy\'sine izin vermedi';
 	@override String get serverNotSupported => 'Sunucu desteklenmiyor';
+	@override String notSupportedInEngine({required Object engine}) => '${engine} tarafından desteklenmiyor';
 	@override String get serviceNotRunning => 'VPN hizmeti çalışmıyor';
 	@override String get alwaysOnElsewhere => 'Sürekli VPN: başka uygulama';
 	@override String get alwaysOnBlocksProxy => 'Sürekli VPN proxy\'yi engelliyor';
@@ -2669,6 +2670,7 @@ extension on TranslationsTr {
 			'connectFailure.notEnoughStorage' => 'Yetersiz depolama alanı',
 			'connectFailure.systemProxyRefused' => 'Windows sistem proxy\'sine izin vermedi',
 			'connectFailure.serverNotSupported' => 'Sunucu desteklenmiyor',
+			'connectFailure.notSupportedInEngine' => ({required Object engine}) => '${engine} tarafından desteklenmiyor',
 			'connectFailure.serviceNotRunning' => 'VPN hizmeti çalışmıyor',
 			'connectFailure.alwaysOnElsewhere' => 'Sürekli VPN: başka uygulama',
 			'connectFailure.alwaysOnBlocksProxy' => 'Sürekli VPN proxy\'yi engelliyor',
@@ -3141,9 +3143,9 @@ extension on TranslationsTr {
 			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (port isteğe bağlı), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableIpv6.description' => 'IPv6 sızıntılarını önler',
-			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			_ => null,
 		} ?? switch (path) {
+			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
 			'settings.tlsFingerprint.title' => 'TLS parmak izi',
 			'settings.tlsFingerprint.description' => 'Sunucunun parmak izini değiştirir',

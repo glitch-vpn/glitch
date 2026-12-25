@@ -34,7 +34,7 @@ import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../data/vpn/autostart_permissions.dart';
-import '../../../data/vpn/engine_support.dart' show candidateEngines, engineFor;
+import '../../../data/vpn/engine_support.dart' show engineFor, pinRefusing;
 import '../../../data/vpn/link_verdicts.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
@@ -1777,25 +1777,16 @@ class HomeController extends _$HomeController {
     // and forget that the user disconnected.
     if (!stillCurrent()) return const Ok(null);
     if (pool == null) {
-      final pinned = engineFor(preferences.engineMode);
-      final candidates = candidateEngines(available);
-      final canChangeEngine =
-          pinned != null &&
-          candidates.any(
-            (engine) =>
-                engine != pinned &&
-                built.servers.any(
-                  (server) =>
-                      verdicts.carries(
-                        engine,
-                        server.parsed.rawLink,
-                        fingerprint: fingerprint,
-                      ) ==
-                      true,
-                ),
-          );
       return Err(
-        NoEngineCarriesGroup(pinnedEngine: canChangeEngine ? pinned : null),
+        NoEngineCarriesGroup(
+          pinnedEngine: pinRefusing(
+            [for (final pooled in built.servers) pooled.parsed],
+            available,
+            preferences.engineMode,
+            verdicts: verdicts,
+            fingerprint: fingerprint,
+          ),
+        ),
       );
     }
     active.preparing(pool.serverIds);

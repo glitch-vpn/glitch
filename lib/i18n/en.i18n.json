@@ -45,6 +45,7 @@
     "notEnoughStorage": "Not enough storage",
     "systemProxyRefused": "Windows refused the system proxy",
     "serverNotSupported": "Server not supported",
+    "notSupportedInEngine": "Not supported in $engine",
     "serviceNotRunning": "VPN service not running",
     "alwaysOnElsewhere": "Always-on VPN: another app",
     "alwaysOnBlocksProxy": "Always-on VPN blocks the proxy",

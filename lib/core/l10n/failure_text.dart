@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+
 import '../../data/connect_cause.dart';
 import '../../data/geo/geo_pipeline.dart';
 import '../../data/geo/geo_refresh_failure.dart';
@@ -212,17 +214,15 @@ extension ConnectFailureText on ConnectFailure {
     KillSwitchBlocksProxy() => t.proxy.warning.killSwitch,
     AlwaysOnRequiresTunnel() => t.connectFailure.alwaysOnBlocksProxy,
     SystemProxyRefused() => t.connectFailure.systemProxyRefused,
-    NoEngineCarriesGroup(pinnedEngine: final engine?) => t
-        .settings
-        .routing
-        .entryLeftOut
-        .engine(engine: engine.name),
-    NoEngineCarriesGroup() => t.connectFailure.serverNotSupported,
+    NoEngineCarriesGroup(:final pinnedEngine) => _serverNotSupported(
+      t,
+      pinnedEngine,
+    ),
     RuleUnbuildable() ||
     RouteTargetsNotInBuild() => t.connectFailure.invalidRule,
-    EngineRefused(:final kind) => switch (kind) {
+    EngineRefused(:final kind, :final pinnedEngine) => switch (kind) {
       EngineRefusalKind.invalidOptions ||
-      EngineRefusalKind.invalidConfig => t.connectFailure.serverNotSupported,
+      EngineRefusalKind.invalidConfig => _serverNotSupported(t, pinnedEngine),
       EngineRefusalKind.coreConflict ||
       EngineRefusalKind.anotherVpnActive => t.connectFailure.coreConflict,
       EngineRefusalKind.adapterHeld => t.connectFailure.appAlreadyRunning,
@@ -252,6 +252,15 @@ extension ConnectFailureText on ConnectFailure {
     SelectionNotSaved() => t.connectFailure.selectionNotSaved,
   };
 }
+
+String _serverNotSupported(
+  Translations t,
+  VpnEngine? pinnedEngine,
+) => switch (pinnedEngine) {
+  null => t.connectFailure.serverNotSupported,
+  VpnEngine.xray => t.connectFailure.notSupportedInEngine(engine: 'Xray'),
+  VpnEngine.mihomo => t.connectFailure.notSupportedInEngine(engine: 'Mihomo'),
+};
 
 extension ConnectCauseText on ConnectCause {
   String localized(Translations t) => switch (this) {

@@ -118,6 +118,30 @@ VpnEngine? engineForServers(
   );
 }
 
+/// The engine [mode] pins when the pin alone keeps [servers] from starting: it
+/// carries none of them and another engine carries one. Null under
+/// [EngineMode.auto], and where no engine carries any.
+VpnEngine? pinRefusing(
+  Iterable<ParsedServer> servers,
+  Set<VpnEngine> available,
+  EngineMode mode, {
+  required LinkVerdicts verdicts,
+  String? fingerprint,
+}) {
+  final pinned = engineFor(mode);
+  if (pinned == null) return null;
+  final candidates = candidateEngines(available);
+  bool carriesAny(VpnEngine engine) =>
+      candidates.contains(engine) &&
+      servers.any(
+        (server) =>
+            engineCarries(engine, server, verdicts, fingerprint: fingerprint),
+      );
+  return !carriesAny(pinned) && VpnEngine.values.any(carriesAny)
+      ? pinned
+      : null;
+}
+
 bool engineCarries(
   VpnEngine engine,
   ParsedServer server,

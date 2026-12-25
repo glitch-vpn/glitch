@@ -339,7 +339,10 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   the reason (`engineRefusalKindOf`) and carries the reason redacted with the hosts and proxy names of
   the last connect. A
   start the core accepts and then refuses throws nothing: the reason arrives on the status stream
-  alone, and Home says it by its kind (*Why there is no VPN*); the shell logs the kind only. A toast that says why there is
+  alone, and Home says it by its kind (*Why there is no VPN*); the shell logs the kind only. Where the engine was
+  chosen by hand and only the other one carries the server, the refusal names the engine (`pinRefusing`), and the words
+  are «Not supported in Xray». A process that did not make the start
+  lacks that start's servers and verdicts, though the choice itself is stored, and names none. A toast that says why there is
   no session goes once one is connected (`ConnectFailure.endsOnceConnected`, `dismissEndedConnectFailures`).
 - `VpnConnEvent` carries the source address and is not scrubbed by the core. Screens draw `VpnLog` and
   `VpnConnEvent` as they are; Share and Copy JSON take only `SharedLogLine` and `SharedConnection`,
