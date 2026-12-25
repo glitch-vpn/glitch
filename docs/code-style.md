@@ -1668,6 +1668,11 @@ below a widget, so no parameter reaches it (the seed of Connect's random look), 
 is what the app does: the app overrides nothing, a test calls `overrideWithValue`, and there is no second path.
 `connectSeedProvider` in `home_connect.dart`, overridden by `homeOverrides`.
 
+### 5.8 A test counts once it has been seen failing on a real break
+
+The break is made in the product's code, not in the test or its fakes, and the test fails on the line that says what
+broke (the person, 2026-12-24). A test nobody has seen fail may be passing over a broken product.
+
 ---
 
 ## 6. Comments

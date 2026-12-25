@@ -124,6 +124,7 @@ traps and when an image may be redrawn are the `goldens` skill — load it befor
 2. Cover the happy path, every error branch the code can actually reach, and the boundary
    conditions specific to that layer (see above).
 3. Do not test private methods, framework behaviour, or generated code.
-4. Run the tests of the areas you touched (`docs/map/areas/<domain>.yaml`) and report the
+4. See each new test fail (`docs/code-style.md` §5.8), and say in the report on which break.
+5. Run the tests of the areas you touched (`docs/map/areas/<domain>.yaml`) and report the
    actual result. If a test fails, fix the test or report the bug — never weaken an assertion
    to make it pass.

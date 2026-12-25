@@ -87,6 +87,8 @@ or Astra high. Preserve an explicit session choice. Apply the AGENTS.md effort c
 - Use the role's defaults for ordinary work. Raise a difficult build or investigation to high when a
   counterexample or a blocked review warrants it. After two unsuccessful lightweight attempts,
   pass evidence, failed approaches and remaining work to Sonnet or Sol. A permission refusal remains binding.
+- Tests are written by a strong model (the person, 2026-12-24): those that run the app itself, `integration_test/` and
+  `test/engines`, by Opus high or Astra high, whatever the role's default.
 - For high-risk domain review use Opus high or Astra high. Reserve xhigh for a specific unresolved
   architectural question with competing constraints or difficult failure paths. Record why effort changed.
 - Only `designer` draws on the design pages. Give a fresh designer one or two review points per round.
