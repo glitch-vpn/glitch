@@ -615,7 +615,7 @@ opens MIUI's autostart list, and the app's info page when that list cannot be op
 ### Live runs
 
 Which changes have to be seen on a real system: AGENTS.md, *Finishing the work*; that this kind of machine builds and
-runs the Windows app: AGENTS.md, *Environment*. The flows are in `docs/qa/agent-flows.md`; running the
+runs the Windows app: AGENTS.md, *Environment*. Running the
 app is the `windows-host` and `android-device` skills.
 
 ## Map
@@ -660,7 +660,12 @@ MIUI starts nothing by itself after a crash or a restart. Its name there is «Gl
 touched. `dart run tool/devices/run.dart night` ends the app by force a hundred times while it writes a subscription, on both
 devices side by side, and asks each time for every server; it takes about half an hour. The set is started before a release
 or for a night, never by CI: a runner
-of a public repository would run anybody's code on that computer. The tile's and the
+of a public repository would run anybody's code on that computer.
+A Windows that sleeps is
+`tool/devices/windows/windows_sleep.ps1`: it takes a virtual machine to hibernation and back, on each engine, with Kill switch
+on and off, and reads every packet of it. Windows tells its programs of that sleep, stops them with its adapters, and its
+clock jumps, as with a closed lid. It does not show Modern Standby, where a laptop's network can stay up while programs
+are held, nor Wi-Fi that has to find its access point again. The tile's and the
 shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt` and the one handover of a link or a notice
 `PressHandoverTest.kt` beside it, run with
 `android/gradlew :app:testGithubDebugUnitTest` (stop the daemon after), and `test/app/quick_actions_test.dart`.

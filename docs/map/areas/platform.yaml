@@ -41,8 +41,6 @@ areas:
       - flutter build apk --debug
       - gradlew :app:testGithubDebugUnitTest  # in android/, then gradlew --stop
       - flutter test test/app/android_backup_rules_test.dart test/app/background_refresh_test.dart test/app/background_refresh_host_test.dart test/app/launcher_disguise_test.dart test/app/quick_actions_test.dart test/features/home/quick_connect_request_test.dart test/app/reduce_motion_test.dart test/app/television_test.dart test/data/net/background_update_routes_test.dart test/data/notices
-    checks: []
-    checklists: [UC-02]
     risk: high
 
   - id: platform/windows-runner
@@ -57,8 +55,6 @@ areas:
       - powershell -NoProfile -File windows/test_data_folder.ps1 Debug
       - powershell -NoProfile -File windows/test_data_folder.ps1 Profile
       - powershell -NoProfile -File windows/tests/run.ps1
-    checks: []
-    checklists: [UC-03, UC-05]
 
   - id: platform/window
     what: The desktop window and tray — shell frames, window controls, the tray menu and sign-in preferences
@@ -76,14 +72,10 @@ areas:
       - test/app/windows_tray_test.dart
     tests:
       - flutter test test/app/desktop_window_test.dart test/app/window_seen_test.dart test/app/windows_tray_test.dart test/app/shell
-    checks: []
-    checklists: [UC-05]
 
   - id: platform/ios
     what: The iOS project, a later target kept in the tree
     paths:
       - ios/**
     tests: []
-    checks: []
-    checklists: []
 

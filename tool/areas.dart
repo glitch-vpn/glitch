@@ -12,8 +12,6 @@ import 'package:yaml/yaml.dart';
 import 'areas_reach.dart';
 
 const areasDirectory = 'docs/map/areas';
-const agentFlowsPath = 'docs/qa/agent-flows.md';
-const userChecklistsPath = 'docs/qa/user-checklists.md';
 
 const _usage = '''
 usage: dart run tool/areas.dart <base>..<head> [--json]
@@ -21,28 +19,13 @@ usage: dart run tool/areas.dart <base>..<head> [--json]
        dart run tool/areas.dart --check [--json]''';
 
 const _areaFileKeys = {'domain', 'areas'};
-const _areaKeys = {
-  'id',
-  'what',
-  'paths',
-  'tests',
-  'checks',
-  'checklists',
-  'risk',
-};
+const _areaKeys = {'id', 'what', 'paths', 'tests', 'risk'};
 
 /// The one value `risk` takes; an area that leaves `risk` out is ordinary.
 const _highRisk = 'high';
 
 /// The part of an id after `<domain>/`: lower case words joined by hyphens.
 final _areaName = RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$');
-
-/// A check: a whole flow, `AF-06`, or one section of it, `AF-06/server`.
-final _check = RegExp(r'^AF-\d{2,}(/[a-z0-9]+(-[a-z0-9]+)*)?$');
-
-final _checklist = RegExp(r'^UC-\d{2,}$');
-
-final _heading = RegExp(r'^#{1,6}\s+(\S+)');
 
 const _json = JsonEncoder.withIndent('  ');
 
@@ -142,17 +125,11 @@ Future<int> runAreas(
     return 1;
   }
   final areaMap = readAreaMap(root);
-  final agentFlows = _textOf('$root/$agentFlowsPath');
 
   try {
     if (request.isCheck) {
       final trackedFiles = await git(root, ['ls-files', '-z']);
-      final problems = checkAreaMap(
-        areaMap,
-        trackedFiles: trackedFiles,
-        agentFlows: agentFlows,
-        userChecklists: _textOf('$root/$userChecklistsPath'),
-      );
+      final problems = checkAreaMap(areaMap, trackedFiles: trackedFiles);
       if (request.isJson) {
         output.writeln(_json.convert({'problems': problems}));
       } else if (problems.isEmpty) {
@@ -204,7 +181,6 @@ Future<int> runAreas(
     final touched = Touched.by(
       files,
       areaMap.areas,
-      flowHeadings: headingIds(agentFlows),
       derivedTests: await _testsReaching(
         root,
         files,
@@ -343,8 +319,6 @@ class Area {
     required this.what,
     required this.globs,
     required this.tests,
-    required this.checks,
-    required this.checklists,
     required this.source,
     this.isHighRisk = false,
   });
@@ -357,12 +331,6 @@ class Area {
 
   /// Commands, each run from the repository's root as written.
   final List<String> tests;
-
-  /// Sections of the agent flows, as `AF-NN/<section>`.
-  final List<String> checks;
-
-  /// Items of the user checklists, as `UC-NN`.
-  final List<String> checklists;
 
   /// The area file it is written in, from the repository's root.
   final String source;
@@ -491,22 +459,6 @@ void _readAreaFile(File file, List<Area> areas, List<String> problems) {
       }
     }
     final tests = _stringsOf(entry, 'tests', where, problems);
-    final checks = <String>[];
-    for (final check in _stringsOf(entry, 'checks', where, problems)) {
-      if (_check.hasMatch(check)) {
-        checks.add(check);
-      } else {
-        problems.add('$where: check "$check" is not AF-NN or AF-NN/<section>');
-      }
-    }
-    final checklists = <String>[];
-    for (final item in _stringsOf(entry, 'checklists', where, problems)) {
-      if (_checklist.hasMatch(item)) {
-        checklists.add(item);
-      } else {
-        problems.add('$where: checklist "$item" is not UC-NN');
-      }
-    }
 
     final Object? risk = entry['risk'];
     if (risk != null && risk != _highRisk) {
@@ -519,8 +471,6 @@ void _readAreaFile(File file, List<Area> areas, List<String> problems) {
         what: what is String ? what.trim() : '',
         globs: globs,
         tests: tests,
-        checks: checks,
-        checklists: checklists,
         source: source,
         isHighRisk: risk == _highRisk,
       ),
@@ -546,13 +496,10 @@ List<String> _stringsOf(
 /// What `--check` finds wrong: each tracked file in no area, each way the
 /// area files stray from the format, and each name in them that points at
 /// nothing. It reads the tree as CI would: a file exists when git tracks it,
-/// and an area file, the flows or the checklists git does not track are not
-/// read at all.
+/// and an area file git does not track is not read at all.
 List<String> checkAreaMap(
   AreaMap areaMap, {
   required List<String> trackedFiles,
-  required String agentFlows,
-  required String userChecklists,
 }) {
   final trackedPaths = {
     for (final file in trackedFiles) ...[file, ..._foldersOf(file)],
@@ -564,23 +511,11 @@ List<String> checkAreaMap(
   final problems = [
     for (final file in trackedFiles)
       if (!areas.any((area) => area.holds(file))) '$file: in no area',
-    for (final source in [
-      ...areaMap.sources,
-      agentFlowsPath,
-      userChecklistsPath,
-    ])
+    for (final source in areaMap.sources)
       if (!trackedPaths.contains(source))
         '$source: not tracked by git, so CI does not read it',
     ...areaMap.problems,
   ];
-  final flowHeadings =
-      trackedPaths.contains(agentFlowsPath)
-          ? headingIds(agentFlows).toSet()
-          : const <String>{};
-  final checklistItems =
-      trackedPaths.contains(userChecklistsPath)
-          ? headingIds(userChecklists).toSet()
-          : const <String>{};
 
   for (final area in areas) {
     final where = '${area.source}: ${area.id}';
@@ -596,20 +531,6 @@ List<String> checkAreaMap(
         }
       }
     }
-    for (final check in area.checks) {
-      if (!flowHeadings.contains(check)) {
-        // A flow is a heading of its own, and its sections sit under it.
-        final heading = check.contains('/') ? '### $check' : '## $check';
-        problems.add('$where: no heading "$heading" in $agentFlowsPath');
-      }
-    }
-    for (final checklist in area.checklists) {
-      if (!checklistItems.contains(checklist)) {
-        problems.add(
-          '$where: no heading "### $checklist" in $userChecklistsPath',
-        );
-      }
-    }
   }
   return problems;
 }
@@ -620,23 +541,6 @@ Iterable<String> _foldersOf(String file) sync* {
     yield file.substring(0, slash);
     slash = file.indexOf('/', slash + 1);
   }
-}
-
-/// The first word of each heading in [markdown], outside its code blocks:
-/// `AF-06/server` of `### AF-06/server The Server screen`, `UC-02` of
-/// `### UC-02 A finger on the phone`. In the order the document has them.
-List<String> headingIds(String markdown) {
-  final ids = <String>[];
-  var isInCodeBlock = false;
-  for (final line in LineSplitter.split(markdown)) {
-    if (line.trimLeft().startsWith('```')) {
-      isInCodeBlock = !isInCodeBlock;
-      continue;
-    }
-    final heading = isInCodeBlock ? null : _heading.firstMatch(line);
-    if (heading != null) ids.add(heading.group(1)!);
-  }
-  return ids;
 }
 
 /// The repository paths a `tests` command names, each once, as they are
@@ -797,7 +701,7 @@ List<_ShellWord> _shellWords(String command) {
 }
 
 /// What a change touched: the areas that hold its files, and what those
-/// areas say to run and to walk.
+/// areas say to run.
 class Touched {
   Touched._({
     required this.files,
@@ -805,16 +709,12 @@ class Touched {
     required this.highRiskAreas,
     required this.filesInNoArea,
     required this.tests,
-    required this.checks,
-    required this.checklists,
   });
 
-  /// What [files] touch among [areas]. The checks of one flow come in the
-  /// order of [flowHeadings], the agent flows' headings.
+  /// What [files] touch among [areas].
   factory Touched.by(
     List<String> files,
     List<Area> areas, {
-    List<String> flowHeadings = const [],
     List<String> derivedTests = const [],
   }) {
     final sortedFiles = {...files}.toList()..sort();
@@ -822,28 +722,6 @@ class Touched {
       for (final area in areas)
         if (sortedFiles.any(area.holds)) area,
     ]..sort((first, second) => first.id.compareTo(second.id));
-
-    final named = {for (final area in touchedAreas) ...area.checks};
-    // A whole flow walks every section of it, so a section another area
-    // names is already in it.
-    final checks = [
-      for (final check in named)
-        if (!check.contains('/') || !named.contains(_flowOf(check))) check,
-    ];
-    final firstSeen = {
-      for (final (index, check) in checks.indexed) check: index,
-    };
-    final placeInFlows = {
-      for (final (index, heading) in flowHeadings.indexed) heading: index,
-    };
-    int place(String check) => placeInFlows[check] ?? flowHeadings.length;
-    checks.sort((first, second) {
-      final byFlow = _flowOf(first).compareTo(_flowOf(second));
-      if (byFlow != 0) return byFlow;
-      final byPlace = place(first).compareTo(place(second));
-      if (byPlace != 0) return byPlace;
-      return firstSeen[first]!.compareTo(firstSeen[second]!);
-    });
 
     return Touched._(
       files: sortedFiles,
@@ -860,10 +738,6 @@ class Touched {
         ...{for (final area in touchedAreas) ...area.tests},
         ..._commandsFor(derivedTests, touchedAreas),
       ],
-      checks: checks,
-      checklists:
-          {for (final area in touchedAreas) ...area.checklists}.toList()
-            ..sort(),
     );
   }
 
@@ -880,13 +754,6 @@ class Touched {
 
   /// The areas' test commands, each once, in the order the areas name them.
   final List<String> tests;
-
-  /// The flows and sections to walk, as the area files write them, by flow
-  /// and in each flow's order: `AF-03`, `AF-06/server`, `AF-06/files`. A
-  /// whole flow stands in for any section of it.
-  final List<String> checks;
-
-  final List<String> checklists;
 
   String toText() {
     final text = StringBuffer();
@@ -914,16 +781,6 @@ class Touched {
     }
     if (filesInNoArea.isNotEmpty) section('In no area', filesInNoArea);
     section('Tests', tests);
-    final sectionsByFlow = <String, List<String>>{};
-    for (final check in checks) {
-      final sections = sectionsByFlow.putIfAbsent(_flowOf(check), () => []);
-      if (check.contains('/')) sections.add(check.split('/').last);
-    }
-    section('Checks', [
-      for (final MapEntry(key: flow, value: sections) in sectionsByFlow.entries)
-        '$flow: ${sections.isEmpty ? 'all sections' : sections.join(', ')}',
-    ]);
-    section('Checklists', checklists);
     return text.toString().trimRight();
   }
 
@@ -935,8 +792,6 @@ class Touched {
     'highRisk': [for (final area in highRiskAreas) area.id],
     'filesInNoArea': filesInNoArea,
     'tests': tests,
-    'checks': checks,
-    'checklists': checklists,
   };
 }
 
@@ -961,10 +816,4 @@ List<String> _commandsFor(List<String> derived, List<Area> areas) {
     for (final folder in byFolder.keys.toList()..sort())
       'flutter test ${byFolder[folder]!.join(' ')}',
   ];
-}
-
-/// The flow a check belongs to: `AF-06` of `AF-06/server`.
-String _flowOf(String check) {
-  final slash = check.indexOf('/');
-  return slash == -1 ? check : check.substring(0, slash);
 }

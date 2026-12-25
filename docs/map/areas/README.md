@@ -53,8 +53,6 @@ areas:
       - test/data/db/**
     tests:
       - flutter test test/data/db
-    checks: []
-    checklists: [UC-06]
     risk: high      # optional; left out, the area is ordinary
 ```
 
@@ -66,10 +64,6 @@ areas:
 - `tests` are commands, each run from the repository's root as written: the narrowest that show the
   area, never a whole domain's suite unless the area is the domain's shared ground (the kit, the
   theme, the harness), and then saying so in `what`.
-- `checks` name sections of `docs/qa/agent-flows.md` as `AF-NN/<section>`, or a whole flow as
-  `AF-NN`; `checklists` name items of `docs/qa/user-checklists.md` as `UC-NN`. Either may be empty.
-  Each is found by its heading: `## AF-NN …` for a flow, `### AF-NN/<section> …` for a section,
-  `### UC-NN …` for an item.
 - `risk: high` marks an area where a mistake is quiet and costly: it runs concurrently or across
   processes (connect and disconnect, the Windows service, a worker isolate, the refresh); it crosses a
   trust boundary (key material, subscription and deep-link input, what leaves outside the tunnel); it
@@ -80,9 +74,7 @@ areas:
 ## What it is for
 
 - **An agent** runs the `tests` of the areas its change touched, not its domains' whole suites.
-- **The coordinator** writes a card's `Flows:` line from the areas the card touches, and checks after
-  the work that it touched no others.
-- **`qa`** walks a flow's setup and then only the named sections.
+- **The coordinator** checks after the work that it touched no areas but the card's.
 - **The model an agent runs on** follows `risk`: the `task` skill raises the effort for a change that
   touches a high-risk area.
 - **CI** runs `--check`, so a new file in no area fails the build and the map is kept as the code

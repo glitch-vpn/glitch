@@ -20,8 +20,6 @@ areas:
     tests:
       - flutter test test/features/settings_screen_test.dart
       - flutter test --tags golden test/golden/screens_golden_test.dart --plain-name "the settings"
-    checks: [AF-06/settings]
-    checklists: [UC-02]
   - id: app-ui/kit
     what: The kit every screen is built from
     paths:
@@ -31,8 +29,6 @@ areas:
     tests:
       - flutter test test/core/ui/kit_test.dart
       - flutter test test/features/settings_screen_test.dart
-    checks: [AF-06/files, AF-03/keys]
-    checklists: [UC-02, UC-01]
 ''';
 
 const _platformAreas = '''
@@ -45,8 +41,6 @@ areas:
       - windows/test/**
     tests:
       - (cd windows && dart test test/runner_test.dart)
-    checks: [AF-03/keys]
-    checklists: []
 ''';
 
 const _repoAreas = '''
@@ -67,45 +61,10 @@ areas:
     paths: [fastlane/**]
 ''';
 
-const _agentFlows = '''
-# Agent flows
-
-## Before any flow
-
-```sh
-# a comment in a code block, not a heading
-### AF-03/printed An example, not a heading
-```
-
-## AF-03 The Windows host
-
-### AF-03/setup Before the host
-### AF-03/keys The keys
-
-## AF-06 The main window
-
-### AF-06/setup A core and a window
-### AF-06/settings The Settings screen
-### AF-06/files The files
-''';
-
-const _userChecklists = '''
-# User checklists
-
-| UC-01 | The Russian reads as Russian |
-| UC-02 | A finger on the phone |
-| UC-03 | Onboarding |
-
-### UC-01 The Russian reads as Russian
-### UC-02 A finger on the phone
-''';
-
 const _trackedFiles = [
   'docs/map/areas/app-ui.yaml',
   'docs/map/areas/repo.yaml',
   'docs/map/areas/platform.yaml',
-  'docs/qa/agent-flows.md',
-  'docs/qa/user-checklists.md',
   'lib/core/ui/button.dart',
   'lib/features/settings/settings_screen.dart',
   'test/golden/screens_golden_test.dart',
@@ -116,15 +75,13 @@ const _trackedFiles = [
   'windows/test/runner_test.dart',
 ];
 
-/// A repository of its own in the system's temp folder: its area files, its
-/// flows and checklists on disk, and what git answers about it.
+/// A repository of its own in the system's temp folder: its area files, and
+/// what git answers about it.
 class _Repository {
   _Repository() : root = Directory.systemTemp.createTempSync('areas_test_') {
     write('docs/map/areas/app-ui.yaml', _appUiAreas);
     write('docs/map/areas/platform.yaml', _platformAreas);
     write('docs/map/areas/repo.yaml', _repoAreas);
-    write('docs/qa/agent-flows.md', _agentFlows);
-    write('docs/qa/user-checklists.md', _userChecklists);
   }
 
   final Directory root;
@@ -182,8 +139,7 @@ void main() {
   tearDown(() => repository.root.deleteSync(recursive: true));
 
   group('what a change touched', () {
-    test('names its areas, their tests once each, the checks by flow in the '
-        "flows' order, and the checklists", () async {
+    test('names its areas, and their tests once each', () async {
       final answer = await repository.run([
         '--files',
         'lib/features/settings/settings_screen.dart',
@@ -203,14 +159,6 @@ Tests
   flutter test test/core/ui/kit_test.dart
   flutter test test/features/settings_screen_test.dart
   flutter test --tags golden test/golden/screens_golden_test.dart --plain-name "the settings"
-
-Checks
-  AF-03: keys
-  AF-06: settings, files
-
-Checklists
-  UC-01
-  UC-02
 ''');
     });
 
@@ -240,14 +188,6 @@ Tests
   flutter test test/core/ui/kit_test.dart
   flutter test test/features/settings_screen_test.dart
   (cd windows && dart test test/runner_test.dart)
-
-Checks
-  AF-03: keys
-  AF-06: files
-
-Checklists
-  UC-01
-  UC-02
 ''');
       expect(check.code, 0, reason: check.errorOutput);
     });
@@ -283,12 +223,6 @@ In no area
 
 Tests
   (cd windows && dart test test/runner_test.dart)
-
-Checks
-  AF-03: keys
-
-Checklists
-  none
 ''');
     });
 
@@ -368,37 +302,7 @@ Checklists
           'flutter test test/core/ui/kit_test.dart',
           'flutter test test/features/settings_screen_test.dart',
         ],
-        'checks': ['AF-03/keys', 'AF-06/files'],
-        'checklists': ['UC-01', 'UC-02'],
       });
-    });
-
-    test('keeps a whole flow whole where another area names one of its '
-        'sections', () async {
-      repository.write(
-        'docs/map/areas/app-ui.yaml',
-        _appUiAreas.replaceFirst(
-          '[AF-06/files, AF-03/keys]',
-          '[AF-06, AF-03/keys]',
-        ),
-      );
-      final files = [
-        '--files',
-        'lib/features/settings/settings_screen.dart',
-        'lib/core/ui/button.dart',
-      ];
-
-      final text = await repository.run(files);
-      final json = await repository.run([...files, '--json']);
-
-      expect(
-        text.output,
-        contains('Checks\n  AF-03: keys\n  AF-06: all sections\n'),
-      );
-      expect((jsonDecode(json.output) as Map<String, Object?>)['checks'], [
-        'AF-03/keys',
-        'AF-06',
-      ]);
     });
 
     test('names the high-risk areas it touched under a heading of their own, '
@@ -406,8 +310,8 @@ Checklists
       repository.write(
         'docs/map/areas/app-ui.yaml',
         _appUiAreas.replaceFirst(
-          '    checklists: [UC-02]\n',
-          '    checklists: [UC-02]\n    risk: high\n',
+          '    what: The Settings screen\n',
+          '    what: The Settings screen\n    risk: high\n',
         ),
       );
 
@@ -443,8 +347,8 @@ Checklists
       repository.write(
         'docs/map/areas/platform.yaml',
         _platformAreas.replaceFirst(
-          'checklists: []',
-          'checklists: []\n    risk: low',
+          'what: The Windows runner',
+          'what: The Windows runner\n    risk: low',
         ),
       );
 
@@ -469,7 +373,7 @@ Checklists
     test('refuses area files that stray from the format', () async {
       repository.write(
         'docs/map/areas/platform.yaml',
-        _platformAreas.replaceFirst('checks:', 'check:'),
+        _platformAreas.replaceFirst('tests:', 'test:'),
       );
 
       final answer = await repository.run([
@@ -482,7 +386,7 @@ Checklists
       expect(
         answer.errorOutput,
         startsWith(
-          'docs/map/areas/platform.yaml: platform/windows: unknown key "check"\n',
+          'docs/map/areas/platform.yaml: platform/windows: unknown key "test"\n',
         ),
       );
     });
@@ -733,7 +637,7 @@ Checklists
         expect(answer.code, 0);
         expect(
           answer.output,
-          'Areas check passed: 4 areas hold all 13 tracked files.\n',
+          'Areas check passed: 4 areas hold all 11 tracked files.\n',
         );
       },
     );
@@ -781,67 +685,6 @@ Checklists
       ]);
     });
 
-    test('names a check with no heading in the agent flows', () async {
-      repository.write(
-        'docs/map/areas/platform.yaml',
-        _platformAreas.replaceFirst(
-          '[AF-03/keys]',
-          '[AF-03/typing, AF-03, AF-07]',
-        ),
-      );
-
-      expect(await problemsOf(['--check']), [
-        'docs/map/areas/platform.yaml: platform/windows: no heading "### AF-03/typing" '
-            'in docs/qa/agent-flows.md',
-        'docs/map/areas/platform.yaml: platform/windows: no heading "## AF-07" '
-            'in docs/qa/agent-flows.md',
-      ]);
-    });
-
-    test('names a check or a checklist that is not one by its shape', () async {
-      repository.write(
-        'docs/map/areas/platform.yaml',
-        _platformAreas
-            .replaceFirst('[AF-03/keys]', '[Before, AF-3/keys, AF-03/Keys]')
-            .replaceFirst('checklists: []', 'checklists: [Agent, UC-2]'),
-      );
-
-      expect(await problemsOf(['--check']), [
-        'docs/map/areas/platform.yaml: platform/windows: check "Before" is not AF-NN '
-            'or AF-NN/<section>',
-        'docs/map/areas/platform.yaml: platform/windows: check "AF-3/keys" is not AF-NN '
-            'or AF-NN/<section>',
-        'docs/map/areas/platform.yaml: platform/windows: check "AF-03/Keys" is not '
-            'AF-NN or AF-NN/<section>',
-        'docs/map/areas/platform.yaml: platform/windows: checklist "Agent" is not UC-NN',
-        'docs/map/areas/platform.yaml: platform/windows: checklist "UC-2" is not UC-NN',
-      ]);
-    });
-
-    test('takes no line in a code block for a heading', () async {
-      repository.write(
-        'docs/map/areas/platform.yaml',
-        _platformAreas.replaceFirst('AF-03/keys', 'AF-03/printed'),
-      );
-
-      expect(await problemsOf(['--check']), [
-        'docs/map/areas/platform.yaml: platform/windows: no heading "### AF-03/printed" '
-            'in docs/qa/agent-flows.md',
-      ]);
-    });
-
-    test('names a checklist the user checklists do not have', () async {
-      repository.write(
-        'docs/map/areas/platform.yaml',
-        _platformAreas.replaceFirst('checklists: []', 'checklists: [UC-03]'),
-      );
-
-      expect(await problemsOf(['--check']), [
-        'docs/map/areas/platform.yaml: platform/windows: no heading "### UC-03" in '
-            'docs/qa/user-checklists.md',
-      ]);
-    });
-
     test('names a path in a test command that does not exist', () async {
       repository.write(
         'docs/map/areas/platform.yaml',
@@ -875,32 +718,6 @@ Checklists
       expect(await problemsOf(['--check']), [
         'fastlane/metadata.txt: in no area',
         'docs/map/areas/release.yaml: not tracked by git, so CI does not read it',
-      ]);
-    });
-
-    test('reads no flows or checklists git does not track', () async {
-      repository.trackedFiles.removeWhere(
-        (file) => file.startsWith('docs/qa/'),
-      );
-
-      expect(await problemsOf(['--check']), [
-        'docs/qa/agent-flows.md: not tracked by git, so CI does not read it',
-        'docs/qa/user-checklists.md: not tracked by git, so CI does not read '
-            'it',
-        'docs/map/areas/app-ui.yaml: app-ui/settings: no heading '
-            '"### AF-06/settings" in docs/qa/agent-flows.md',
-        'docs/map/areas/app-ui.yaml: app-ui/settings: no heading "### UC-02" in '
-            'docs/qa/user-checklists.md',
-        'docs/map/areas/app-ui.yaml: app-ui/kit: no heading "### AF-06/files" '
-            'in docs/qa/agent-flows.md',
-        'docs/map/areas/app-ui.yaml: app-ui/kit: no heading "### AF-03/keys" '
-            'in docs/qa/agent-flows.md',
-        'docs/map/areas/app-ui.yaml: app-ui/kit: no heading "### UC-02" in '
-            'docs/qa/user-checklists.md',
-        'docs/map/areas/app-ui.yaml: app-ui/kit: no heading "### UC-01" in '
-            'docs/qa/user-checklists.md',
-        'docs/map/areas/platform.yaml: platform/windows: no heading "### AF-03/keys" in '
-            'docs/qa/agent-flows.md',
       ]);
     });
 

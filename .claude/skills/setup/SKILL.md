@@ -66,7 +66,7 @@ Afterwards, change the file when a fact changes, in the session that finds it, w
 - Windows: `net session` succeeds only in an elevated shell; or, in PowerShell,
   `([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)`.
 - What needs an administrator the session lacks — installing the app for everyone, a UAC prompt — goes to the
-  person (`docs/qa/user-checklists.md`).
+  person.
 
 ## An installed Glitch
 

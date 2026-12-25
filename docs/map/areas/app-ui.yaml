@@ -40,8 +40,6 @@ areas:
       - test/app/system_bars_test.dart
     tests:
       - flutter test test/app/glitch_app_test.dart test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/link_from_outside_hold_test.dart test/app/link_from_outside_focus_test.dart test/app/qr_scanner_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
-    checks: []
-    checklists: []
 
   - id: app-ui/shell
     what: The shell — top bar, rail, bottom bar, destinations, the shell mode and its controller
@@ -73,8 +71,6 @@ areas:
     tests:
       - flutter test test/golden/still_wordmark_golden_test.dart test/golden/window_header_golden_test.dart test/app/shell test/app/home_shell_test.dart test/app/screen_reader_tree_test.dart test/app/play_home_test.dart test/app/home_style_test.dart test/app/short_window_test.dart test/app/simple_window_width_test.dart test/app/window_sizer_test.dart test/core/layout
       - flutter test test/golden/shell_golden_test.dart
-    checks: []
-    checklists: [UC-02]
 
   - id: app-ui/first-run
     what: The first run — the gate before Home and its steps on every shell
@@ -91,8 +87,6 @@ areas:
     tests:
       - flutter test test/app/first_run_test.dart test/app/tv_first_run_test.dart test/app/small_phone_test.dart test/app/large_text_test.dart test/app/first_run
       - flutter test test/golden/first_run_golden_test.dart
-    checks: []
-    checklists: []
 
   - id: app-ui/refresh-lifecycle
     what: When the subscriptions refresh — on the app's foreground lifecycle
@@ -102,8 +96,6 @@ areas:
       - test/app/refresh_lifecycle_test.dart
     tests:
       - flutter test test/app/refresh_lifecycle_test.dart
-    checks: []
-    checklists: [UC-06]
 
   - id: app-ui/home-connect
     what: The home notifiers — the connect wiring, geo build, selection and pings
@@ -135,8 +127,6 @@ areas:
       - test/features/settings/vpn_consent_rows_test.dart
     tests:
       - flutter test test/core/ui/permission_screen_test.dart test/features/home/permission_flow_test.dart test/features/home/permission_entry_test.dart test/features/home/quick_connect_request_test.dart test/golden/permission_screens_golden_test.dart test/features/home/connect_after_cancel_test.dart test/features/home/start_from_another_isolate_test.dart test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart test/features/home/favourites_follow_test.dart test/features/home/link_lost_test.dart test/features/home/let_through_test.dart test/features/settings/vpn_consent_rows_test.dart
-    checks: []
-    checklists: [UC-07]
     risk: high
 
   - id: app-ui/home-screens
@@ -271,8 +261,6 @@ areas:
       - flutter test test/golden/no_servers_home_golden_test.dart
       - flutter test test/golden/proxy_session_golden_test.dart
       - flutter test test/golden/home_golden_test.dart test/golden/receive_from_tv_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/send_to_tv_golden_test.dart test/golden/send_to_tv_phone_golden_test.dart test/golden/send_to_tv_from_options_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/server_favourites_golden_test.dart test/golden/edit_config_golden_test.dart test/golden/share_server_golden_test.dart test/golden/subscription_details_golden_test.dart test/golden/subscription_move_golden_test.dart test/golden/select_server_golden_test.dart test/golden/advanced_home_golden_test.dart test/golden/reduce_motion_home_golden_test.dart test/golden/play_home_golden_test.dart test/golden/link_lost_home_golden_test.dart test/golden/home_cause_golden_test.dart test/golden/provider_geo_files_golden_test.dart
-    checks: []
-    checklists: [UC-02, UC-06]
 
   - id: app-ui/settings-routing
     what: Routing settings — the ordered groups, a group's content with its DNS, the rules table and its phone form, What applies, New group, the app and process picker
@@ -363,8 +351,6 @@ areas:
       - flutter test test/core/utils/picked_text_file_test.dart
       - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/advanced_routing_test.dart test/features/settings/group_out_of_force_test.dart test/features/settings/routing_rules_head_test.dart test/features/settings/long_routing_rules_test.dart test/features/settings/rule_row_height_test.dart test/features/settings/settings_list_scale_test.dart test/features/settings/group_setting_panels_test.dart test/features/settings/rule_form_sheet_test.dart test/features/settings/rule_drawer_test.dart test/features/settings/rule_type_choices_test.dart test/features/settings/route_rules_test.dart test/features/settings/rule_support_test.dart test/features/settings/rule_left_out_note_test.dart test/features/settings/routing_notifier_test.dart test/features/settings/routing_import_panel_test.dart test/features/settings/application/app_picker_controller_test.dart test/features/settings/application/fixed_app_picker_test.dart test/features/settings/split_tunneling_panel_test.dart test/features/settings/process_picker_test.dart test/features/settings/process_picker_wizard_test.dart test/features/settings/rule_form_process_step_test.dart test/features/settings/long_server_pick_test.dart test/features/settings/long_app_picker_test.dart test/features/settings/app_search_line_text_scale_test.dart test/features/settings/rule_form_reveal_test.dart test/features/settings/long_what_applies_test.dart test/features/settings/proxy_app_rule_note_test.dart
       - flutter test test/golden/advanced_routing_golden_test.dart test/golden/routing_rules_head_golden_test.dart test/golden/route_rules_golden_test.dart test/golden/routing_import_golden_test.dart test/golden/app_picker_golden_test.dart test/golden/split_tunneling_golden_test.dart test/golden/process_picker_golden_test.dart test/golden/standard_routing_golden_test.dart
-    checks: []
-    checklists: [UC-07]
     risk: high
 
   - id: app-ui/settings-standard-routing
@@ -387,8 +373,6 @@ areas:
     tests:
       - flutter test test/features/settings/standard_routing_test.dart test/features/settings/standard_routing_screen_test.dart test/features/settings/standard_routing_layout_test.dart test/features/settings/app_rule_icons_test.dart test/features/settings/settings_tab_order_test.dart
       - flutter test test/golden/standard_routing_golden_test.dart
-    checks: []
-    checklists: [UC-07]
     risk: high
 
   - id: app-ui/settings-geo
@@ -415,8 +399,6 @@ areas:
     tests:
       - flutter test test/features/settings/geo_settings_controller_test.dart test/features/settings/geo_url_field_test.dart test/features/settings/application/held_routing_change_test.dart test/features/home/change_reconnect_test.dart test/features/home/geo_files_reconnect_test.dart test/features/home/session_geo_files_test.dart test/features/home/session_routing_connect_test.dart test/features/settings/geo_file_wait_rows_test.dart test/features/settings/unread_geo_list_rows_test.dart test/features/settings/written_change_test.dart test/features/settings/held_routing_listener_test.dart test/features/settings/held_change_toast_test.dart test/features/settings/tv/tv_ads_geo_file_test.dart
       - flutter test test/golden/geo_file_wait_golden_test.dart
-    checks: []
-    checklists: []
 
   - id: app-ui/settings-screen
     what: The settings screen around its parts — groups, interface controls, language, theme, scale, the shell setting
@@ -533,8 +515,6 @@ areas:
       - flutter test test/features/settings/autostart_block_test.dart test/features/settings/battery_offer_test.dart test/features/settings/system_state_rows_test.dart test/golden/autostart_golden_test.dart
       - flutter test test/features/settings/settings_mimic_test.dart test/golden/settings_mimic_golden_test.dart
       - flutter test test/golden/settings_golden_test.dart test/golden/notifications_golden_test.dart test/features/settings/notifications_section_test.dart test/features/settings/updates_setting_test.dart test/features/settings/updates_server_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/phone_engine_setting_test.dart test/features/settings/interface_choices_test.dart test/features/settings/reduce_motion_row_test.dart test/features/settings/home_style_rows_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/desktop_settings_layout_test.dart test/features/settings/settings_overflow_test.dart test/features/settings/tls_fingerprint_setting_test.dart test/features/settings/session_settings_test.dart test/features/settings/kill_switch_row_test.dart test/features/settings/ping_address_setting_test.dart test/features/settings/connection_mode_setting_test.dart test/core/ui/glitch_leaving_row_test.dart test/golden/ping_address_golden_test.dart
-    checks: []
-    checklists: [UC-01, UC-02]
 
   - id: app-ui/hotspot
     what: The Windows Wi-Fi hotspot's screen, its panels, the rail's item and the switch in Settings › Connection
@@ -550,8 +530,6 @@ areas:
       - test/golden/goldens/hotspot_*
     tests:
       - flutter test test/features/hotspot test/golden/hotspot_golden_test.dart test/golden/hotspot_kill_switch_golden_test.dart
-    checks: []
-    checklists: []
 
   - id: app-ui/settings-about
     what: The About tab — the app's, the core's and the engines' versions with copying, the Support row, the Telegram group and the open-source licences
@@ -564,8 +542,6 @@ areas:
       - test/golden/goldens/about_*
     tests:
       - flutter test test/features/settings/about_tab_test.dart test/golden/about_golden_test.dart
-    checks: []
-    checklists: [UC-01]
 
   - id: app-ui/licences
     what: The open-source licences, About's row, the list and a licence's text in the drawer or the sheet
@@ -578,8 +554,6 @@ areas:
       - test/golden/goldens/licences_*
     tests:
       - flutter test test/features/licences test/golden/licences_golden_test.dart
-    checks: []
-    checklists: [UC-01]
 
   - id: app-ui/notification-centre
     what: The notification centre — the inbox cards, filter, and unread markers opened from the bell or the TV's Notifications section
@@ -605,8 +579,6 @@ areas:
     tests:
       - flutter test test/features/notifications test/core/ui/notice_text_test.dart test/core/ui/link_warning_test.dart test/core/format/notice_markup_test.dart test/features/notifications/notice_toast_test.dart test/app/notice_push_host_test.dart test/golden/notification_centre_golden_test.dart test/golden/notice_links_golden_test.dart
       - flutter test test/golden/tv_notice_history_golden_test.dart
-    checks: []
-    checklists: [UC-02]
 
   - id: app-ui/app-update
     what: The new-version window over Home (K47) and About's update row with Check now
@@ -624,8 +596,6 @@ areas:
     tests:
       - flutter test test/app/autostart_update_line_test.dart
       - flutter test test/golden/app_update_golden_test.dart test/golden/app_update_tv_golden_test.dart test/features/settings/about_tab_test.dart test/golden/about_golden_test.dart
-    checks: []
-    checklists: [UC-02]
 
   - id: app-ui/connection-info
     what: The Info destination — the connection strip and the phone's connection card (K22) over the live-session providers, the logs (K23), the Routing Inspector (K24) and the record details (K25) and Share's preview (K31)
@@ -657,8 +627,6 @@ areas:
       - test/golden/goldens/share_inspector_*
     tests:
       - flutter test test/golden/connection_info_golden_test.dart test/golden/logs_golden_test.dart test/golden/inspector_golden_test.dart test/golden/record_details_golden_test.dart test/golden/connection_info_page_golden_test.dart test/golden/record_share_golden_test.dart test/golden/receive_from_tv_golden_test.dart test/features/connection_info test/app/receive_from_tv_test.dart
-    checks: []
-    checklists: [UC-02]
 
   - id: app-ui/kit
     what: The shared kit — surface, glyph slot, buttons, toggles, selects, menus, settings groups, segmented controls, cards, toasts, badges — shared ground
@@ -767,8 +735,6 @@ areas:
     tests:
       - flutter test test/core/ui test/golden/protocol_line_golden_test.dart
       - flutter test test/golden
-    checks: []
-    checklists: [UC-02]
 
   - id: app-ui/television
     what: The Android TV shell, Home and Settings — the lead column, the shelf, the list, the sections and their rows, the screens under Settings, the D-pad focus and its Back chain
@@ -820,8 +786,6 @@ areas:
     tests:
       - flutter test test/app/shell/tv_shell_test.dart test/app/shell/tv_shell_enter_page_test.dart test/app/tv_incoming_link_test.dart test/core/ui/tv_focus_test.dart test/core/ui/tv_lazy_list_test.dart test/core/ui/tv_running_text_test.dart test/core/ui/tv_screen_test.dart test/core/ui/tv_link_send_test.dart test/features/home/tv test/features/settings/tv test/features/diagnostics/tv/tv_send_report_test.dart test/features/connection_info/tv/tv_send_logs_test.dart test/features/connection_info/tv/tv_send_connections_test.dart
       - flutter test test/golden/tv_home_golden_test.dart test/golden/tv_settings_golden_test.dart test/golden/tv_info_golden_test.dart test/golden/tv_add_golden_test.dart test/golden/tv_send_golden_test.dart test/golden/tv_options_golden_test.dart test/golden/tv_edit_config_golden_test.dart
-    checks: []
-    checklists: []
     risk: high
 
   - id: app-ui/tablet
@@ -844,8 +808,6 @@ areas:
     tests:
       - flutter test test/app/window_shell_test.dart test/app/shell test/core/layout test/core/ui/tablet_panel_test.dart test/features/home/tablet test/features/settings/tablet_settings_test.dart test/features/connection_info/tablet_info_test.dart
       - flutter test test/golden/tablet_home_golden_test.dart test/golden/tablet_pages_golden_test.dart
-    checks: []
-    checklists: [UC-02]
 
   - id: app-ui/connect-button
     what: The connect button, the mascot, the status line under it and the glitch animator
@@ -894,8 +856,6 @@ areas:
     tests:
       - flutter test test/core/ui/baked_svg_test.dart test/core/ui/connect_button_test.dart test/core/ui/play_button_test.dart test/core/ui/mascot_look_test.dart test/core/ui/power_comet_look_test.dart test/core/ui/power_comet_motion_test.dart test/core/ui/power_comet_tail_test.dart test/features/home/home_connect_test.dart test/app/connect_look_provider_test.dart test/core/ui/connection_status_test.dart test/core/ui/glitch_animator_test.dart test/core/ui/glitch_effect_state_test.dart
       - flutter test test/golden/glitch_golden_test.dart test/golden/home_golden_test.dart test/golden/visor_focus_golden_test.dart test/golden/power_comet_look_golden_test.dart test/golden/play_button_golden_test.dart test/golden/reduce_motion_home_golden_test.dart test/golden/server_switch_golden_test.dart
-    checks: []
-    checklists: []
 
   - id: app-ui/icons
     what: The icon vectors, the GlitchIcons font built from them, and the roles widgets read
@@ -909,8 +869,6 @@ areas:
       - test/core/ui/app_icons_test.dart
     tests:
       - flutter test test/core/ui/icon_ink_test.dart test/core/ui/icon_button_semantics_test.dart test/core/ui/app_icons_test.dart
-    checks: []
-    checklists: []
 
   - id: app-ui/theme
     what: The tokens, typography, effects and metrics in four themes — shared ground
@@ -920,8 +878,6 @@ areas:
     tests:
       - flutter test test/core/theme
       - flutter test test/golden
-    checks: []
-    checklists: [UC-01, UC-02]
 
   - id: app-ui/format
     what: Units, dates, the shared clock, the URL opener and the copy of a secret the screens use
@@ -939,8 +895,6 @@ areas:
       - test/core/format/**
     tests:
       - flutter test test/core/format test/core/utils/secret_clipboard_test.dart test/core/utils/timestamp_format_test.dart
-    checks: []
-    checklists: []
 
   - id: app-ui/assets
     what: The brand fonts and the images the screens draw — shared ground
@@ -952,8 +906,6 @@ areas:
       - tool/make_flags.py
     tests:
       - flutter test test/golden
-    checks: []
-    checklists: []
 
   - id: app-ui/diagnostics
     what: The diagnostics wizard (provider step, check addresses, run step K27, result step K28), its controller and the panel that holds the steps, and how a report leaves the app, as a saved file or through the share sheet
@@ -974,8 +926,6 @@ areas:
     tests:
       - flutter test test/features/diagnostics test/app/receive_from_tv_test.dart
       - flutter test test/golden/diagnostics_provider_step_golden_test.dart test/golden/diagnostics_result_golden_test.dart test/golden/diagnostics_run_golden_test.dart test/golden/receive_from_tv_golden_test.dart
-    checks: []
-    checklists: []
 
   - id: app-ui/receive-from-tv
     what: Receive from TV in Settings > About (K38) - the address and code container, the wait, and what the TV sent opened as a report, logs or connections
@@ -990,8 +940,6 @@ areas:
     tests:
       - flutter test test/app/receive_from_tv_test.dart test/features/settings/about_tab_test.dart test/data/vpn/received_document_test.dart
       - flutter test test/golden/receive_from_tv_golden_test.dart
-    checks: []
-    checklists: []
     risk: high
 
   - id: app-ui/gallery
@@ -1001,8 +949,6 @@ areas:
       - lib/gallery/**
     tests:
       - flutter analyze lib/gallery_main.dart lib/gallery
-    checks: []
-    checklists: []
 
   - id: app-ui/test-harness
     what: The widget and golden harness every screen test pumps through — shared ground
@@ -1024,5 +970,3 @@ areas:
       - test/support/app_lifecycle.dart
     tests:
       - flutter test test/golden
-    checks: []
-    checklists: []
