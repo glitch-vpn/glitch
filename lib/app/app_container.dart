@@ -15,6 +15,7 @@ import '../data/vpn/service_resume.dart';
 import '../data/vpn/vpn_service.dart' show ConnectFailure, StartCancelled;
 import '../features/home/application/connect_steps.dart';
 import '../features/home/application/home_notifier.dart';
+import '../features/home/presentation/connect_press.dart';
 import '../features/home/presentation/permission_flow.dart';
 import '../features/settings/application/routing_reconnect.dart';
 import 'route_observer.dart';
@@ -37,6 +38,7 @@ Future<ProviderContainer> appContainer({
       settingsRepositoryProvider.overrideWith(settingsOnThisDevice),
       routingReconnectProvider.overrideWith(reconnectHome),
       proxyPanelReconnectProvider.overrideWith(reconnectHomeProxy),
+      serverPickProvider.overrideWithValue(pickThroughDisclosure),
       unattendedConnectProvider.overrideWith(connectHomeUnattended),
       connectStepsProvider.overrideWith(connectStepsHere),
     ],

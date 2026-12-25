@@ -682,6 +682,11 @@
       },
       "adsPreset": "Werbung und Tracker",
       "ownServers": "Nur seine Server",
+      "outOfForce": {
+        "everyProviderAuto": "Unter dem allgemeinen Auto nicht aktiv",
+        "chosenServers": "Für die gewählten Server nicht aktiv",
+        "providerAuto": "Auto dieses Anbieters"
+      },
       "priority": "Priorität",
       "removed": {
         "one": "Regel entfernt",

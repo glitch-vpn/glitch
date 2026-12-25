@@ -852,8 +852,7 @@ direct rule and a chain is never shortened: the rule's matchers go into the same
 blocks too.
 
 `connect` chooses the engine over the pool, the servers rules name one by one, and a chain's hops, and
-the rules table settles it the same way (`sessionEngine`). «What applies» reads the pool's engine alone
-(`autoPoolEngine`), so it misses a session that a named server moves to mihomo.
+the rules table and «What applies» settle it the same way (`sessionEngine`, in `selectionReachProvider`).
 On xray the first hop counts only when `carried` and `laterHop` are both true, so a first hop that
 would look up ECH or dial through the browser is left out with the rule, and the connect is never
 handed a chain xray refuses. mihomo still counts the first hop by `carried` and every later hop by

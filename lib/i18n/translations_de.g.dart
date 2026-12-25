@@ -1481,6 +1481,7 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 	);
 	@override String get adsPreset => 'Werbung und Tracker';
 	@override String get ownServers => 'Nur seine Server';
+	@override late final _Translations$settings$routing$outOfForce$de outOfForce = _Translations$settings$routing$outOfForce$de._(_root);
 	@override String get priority => 'Priorität';
 	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: 'Regel entfernt',
@@ -2410,6 +2411,18 @@ class _Translations$settings$routing$entryLeftOut$de extends Translations$settin
 	@override String get geoMissing => 'Geo-Datei fehlt';
 }
 
+// Path: settings.routing.outOfForce
+class _Translations$settings$routing$outOfForce$de extends Translations$settings$routing$outOfForce$en {
+	_Translations$settings$routing$outOfForce$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get everyProviderAuto => 'Unter dem allgemeinen Auto nicht aktiv';
+	@override String get chosenServers => 'Für die gewählten Server nicht aktiv';
+	@override String get providerAuto => 'Auto dieses Anbieters';
+}
+
 // Path: settings.routing.wizard
 class _Translations$settings$routing$wizard$de extends Translations$settings$routing$wizard$en {
 	_Translations$settings$routing$wizard$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -3136,6 +3149,9 @@ extension on TranslationsDe {
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel mit Server steht in „Tabelle“', other: '${n} Regeln mit Server stehen in „Tabelle“', ), 
 			'settings.routing.adsPreset' => 'Werbung und Tracker',
 			'settings.routing.ownServers' => 'Nur seine Server',
+			'settings.routing.outOfForce.everyProviderAuto' => 'Unter dem allgemeinen Auto nicht aktiv',
+			'settings.routing.outOfForce.chosenServers' => 'Für die gewählten Server nicht aktiv',
+			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',
 			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
 			'settings.routing.splitTunneling' => 'Split-Tunneling',
@@ -3159,11 +3175,11 @@ extension on TranslationsDe {
 			'settings.routing.filter.errors' => 'Fehler',
 			'settings.routing.filter.unsupported' => 'Nicht unterstützt',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
+			_ => null,
+		} ?? switch (path) {
 			'settings.dns.serverFormats' => 'Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'IPv6 deaktivieren',
 			'settings.disableIpv6.description' => 'Verhindert IPv6-Lecks',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.title' => 'UDP deaktivieren',
 			'settings.disableUdp.warning' => 'QUIC, DoH und WebRTC funktionieren nicht mehr',
 			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',

@@ -682,6 +682,11 @@
       },
       "adsPreset": "Anuncios y rastreadores",
       "ownServers": "Solo sus servidores",
+      "outOfForce": {
+        "everyProviderAuto": "Sin efecto con el Auto general",
+        "chosenServers": "Sin efecto en los servidores elegidos",
+        "providerAuto": "Auto de este proveedor"
+      },
       "priority": "Prioridad",
       "removed": {
         "one": "Regla eliminada",

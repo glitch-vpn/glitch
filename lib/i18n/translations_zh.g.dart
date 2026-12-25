@@ -1466,6 +1466,7 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	);
 	@override String get adsPreset => '广告和跟踪器';
 	@override String get ownServers => '仅其服务器';
+	@override late final _Translations$settings$routing$outOfForce$zh outOfForce = _Translations$settings$routing$outOfForce$zh._(_root);
 	@override String get priority => '优先级';
 	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '已移除 ${n} 条规则',
@@ -2391,6 +2392,18 @@ class _Translations$settings$routing$entryLeftOut$zh extends Translations$settin
 	@override String get geoMissing => '缺少 geo 文件';
 }
 
+// Path: settings.routing.outOfForce
+class _Translations$settings$routing$outOfForce$zh extends Translations$settings$routing$outOfForce$en {
+	_Translations$settings$routing$outOfForce$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get everyProviderAuto => '在通用“自动”下不生效';
+	@override String get chosenServers => '对所选服务器不生效';
+	@override String get providerAuto => '此提供商的自动';
+}
+
 // Path: settings.routing.wizard
 class _Translations$settings$routing$wizard$zh extends Translations$settings$routing$wizard$en {
 	_Translations$settings$routing$wizard$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -3116,6 +3129,9 @@ extension on TranslationsZh {
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条指向服务器的规则在“表格”中', ), 
 			'settings.routing.adsPreset' => '广告和跟踪器',
 			'settings.routing.ownServers' => '仅其服务器',
+			'settings.routing.outOfForce.everyProviderAuto' => '在通用“自动”下不生效',
+			'settings.routing.outOfForce.chosenServers' => '对所选服务器不生效',
+			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
 			'settings.routing.priority' => '优先级',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			'settings.routing.splitTunneling' => '分流',
@@ -3139,11 +3155,11 @@ extension on TranslationsZh {
 			'settings.routing.filter.errors' => '错误',
 			'settings.routing.filter.unsupported' => '不支持',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
+			_ => null,
+		} ?? switch (path) {
 			'settings.dns.serverFormats' => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://',
 			'settings.disableIpv6.title' => '禁用 IPv6',
 			'settings.disableIpv6.description' => '防止 IPv6 泄露',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 无法使用',
 			'settings.tlsFingerprint.title' => 'TLS 指纹',

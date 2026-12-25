@@ -59,6 +59,7 @@ import 'vpn/engine_support.dart';
 import 'vpn/hotspot_service.dart';
 import 'vpn/installed_apps_source.dart';
 import 'vpn/link_verdicts.dart';
+import 'vpn/routing_plan.dart' show ServerScope;
 import 'vpn/running_processes.dart';
 import 'vpn/system_consents.dart';
 import 'vpn/system_kill_switch.dart';
@@ -547,6 +548,40 @@ StoredPoolSources? storedPoolSources(
             ),
   ),
 );
+
+/// The servers a connect on [selection] would hand over. Null with nothing
+/// chosen, and for a pool that is not known yet or that no engine carries.
+@riverpod
+ConnectPool? choicePool(Ref ref, ServerSelection? selection) {
+  if (selection == null) return null;
+  final providers =
+      ref
+          .watch(
+            storedPoolSourcesProvider(
+              favourites:
+                  selection == const SelectedBalancer(GroupKey.favourites),
+            ),
+          )
+          ?.groups;
+  final preferences = ref.watch(preferencesProvider).value;
+  if (providers == null || preferences == null) return null;
+  return sessionPoolFor(
+    selection,
+    providers,
+    available: ref.watch(availableEnginesProvider).value ?? const {},
+    mode: preferences.engineMode,
+    verdicts: ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty,
+    globalFingerprint: preferences.tlsFingerprint,
+    parse: ref.watch(storedLinkCacheProvider).parse,
+  );
+}
+
+/// The servers of [choicePool] as the rule groups are read against them.
+@riverpod
+ServerScope? choiceScope(Ref ref, ServerSelection? selection) {
+  final pool = ref.watch(choicePoolProvider(selection));
+  return pool == null ? null : serverScopeOf(selection!, pool);
+}
 
 @riverpod
 FutureOr<ConnectPool?> autoChoicePool(Ref ref, GroupKey? group) {

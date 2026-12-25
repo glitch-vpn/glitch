@@ -2601,6 +2601,8 @@ class Translations$settings$routing$en {
 	/// en: 'Its servers only'
 	String get ownServers => 'Its servers only';
 
+	late final Translations$settings$routing$outOfForce$en outOfForce = Translations$settings$routing$outOfForce$en.internal(_root);
+
 	/// en: 'Priority'
 	String get priority => 'Priority';
 
@@ -4130,6 +4132,24 @@ class Translations$settings$routing$entryLeftOut$en {
 	String get geoMissing => 'Geo file missing';
 }
 
+// Path: settings.routing.outOfForce
+class Translations$settings$routing$outOfForce$en {
+	Translations$settings$routing$outOfForce$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Not in force under the general Auto'
+	String get everyProviderAuto => 'Not in force under the general Auto';
+
+	/// en: 'Not in force for the chosen servers'
+	String get chosenServers => 'Not in force for the chosen servers';
+
+	/// en: 'This provider's Auto'
+	String get providerAuto => 'This provider\'s Auto';
+}
+
 // Path: settings.routing.wizard
 class Translations$settings$routing$wizard$en {
 	Translations$settings$routing$wizard$en.internal(this._root);
@@ -4988,6 +5008,9 @@ extension on Translations {
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule with a server is in Table', other: '${n} rules with a server are in Table', ), 
 			'settings.routing.adsPreset' => 'Ads and trackers',
 			'settings.routing.ownServers' => 'Its servers only',
+			'settings.routing.outOfForce.everyProviderAuto' => 'Not in force under the general Auto',
+			'settings.routing.outOfForce.chosenServers' => 'Not in force for the chosen servers',
+			'settings.routing.outOfForce.providerAuto' => 'This provider\'s Auto',
 			'settings.routing.priority' => 'Priority',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
 			'settings.routing.splitTunneling' => 'Split tunneling',
@@ -5011,11 +5034,11 @@ extension on Translations {
 			'settings.routing.filter.errors' => 'Errors',
 			'settings.routing.filter.unsupported' => 'Unsupported',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
+			_ => null,
+		} ?? switch (path) {
 			'settings.dns.serverFormats' => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'Disable IPv6',
 			'settings.disableIpv6.description' => 'Prevents IPv6 leaks',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',

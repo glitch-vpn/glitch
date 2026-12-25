@@ -10,7 +10,6 @@ import '../../../data/db/app_database.dart';
 import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/vpn/session_geo.dart';
 import 'home_notifier.dart';
-import 'subscription_status.dart';
 
 part 'provider_geo_files.g.dart';
 
@@ -47,7 +46,11 @@ GeoFilesInUse? geoFilesInUse(Ref ref) {
     ),
   );
   if (!waiting) return null;
-  final scope = ref.watch(choiceScopeProvider);
+  final scope = ref.watch(
+    choiceScopeProvider(
+      ref.watch(homeControllerProvider.select((home) => home.selection)),
+    ),
+  );
   if (scope == null) return null;
 
   final inUse = ref.watch(

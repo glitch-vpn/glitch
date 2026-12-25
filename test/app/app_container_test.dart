@@ -13,6 +13,8 @@ import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
+import 'package:glitch/features/home/presentation/connect_press.dart';
+import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:television/television.dart';
 
@@ -88,6 +90,14 @@ void main() {
 
       expect(version, '1.2.3');
       expect(() => used.read(appVersionProvider), throwsStateError);
+    });
+
+    test('hands settings the home\'s own pick of a server', () async {
+      final pick = await withSystemStartContainer(
+        (c) async => c.read(serverPickProvider),
+      );
+
+      expect(pick, pickThroughDisclosure);
     });
 
     test('is shared by bodies that overlap, until the last returns', () async {

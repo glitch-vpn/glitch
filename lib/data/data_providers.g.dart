@@ -2534,6 +2534,183 @@ final class StoredPoolSourcesFamily extends $Family
   String toString() => r'storedPoolSourcesProvider';
 }
 
+/// The servers a connect on [selection] would hand over. Null with nothing
+/// chosen, and for a pool that is not known yet or that no engine carries.
+
+@ProviderFor(choicePool)
+final choicePoolProvider = ChoicePoolFamily._();
+
+/// The servers a connect on [selection] would hand over. Null with nothing
+/// chosen, and for a pool that is not known yet or that no engine carries.
+
+final class ChoicePoolProvider
+    extends $FunctionalProvider<ConnectPool?, ConnectPool?, ConnectPool?>
+    with $Provider<ConnectPool?> {
+  /// The servers a connect on [selection] would hand over. Null with nothing
+  /// chosen, and for a pool that is not known yet or that no engine carries.
+  ChoicePoolProvider._({
+    required ChoicePoolFamily super.from,
+    required ServerSelection? super.argument,
+  }) : super(
+         retry: null,
+         name: r'choicePoolProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$choicePoolHash();
+
+  @override
+  String toString() {
+    return r'choicePoolProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<ConnectPool?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ConnectPool? create(Ref ref) {
+    final argument = this.argument as ServerSelection?;
+    return choicePool(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ConnectPool? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ConnectPool?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChoicePoolProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$choicePoolHash() => r'5ec2e942483086c8d410abba7acac862a9f06af0';
+
+/// The servers a connect on [selection] would hand over. Null with nothing
+/// chosen, and for a pool that is not known yet or that no engine carries.
+
+final class ChoicePoolFamily extends $Family
+    with $FunctionalFamilyOverride<ConnectPool?, ServerSelection?> {
+  ChoicePoolFamily._()
+    : super(
+        retry: null,
+        name: r'choicePoolProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The servers a connect on [selection] would hand over. Null with nothing
+  /// chosen, and for a pool that is not known yet or that no engine carries.
+
+  ChoicePoolProvider call(ServerSelection? selection) =>
+      ChoicePoolProvider._(argument: selection, from: this);
+
+  @override
+  String toString() => r'choicePoolProvider';
+}
+
+/// The servers of [choicePool] as the rule groups are read against them.
+
+@ProviderFor(choiceScope)
+final choiceScopeProvider = ChoiceScopeFamily._();
+
+/// The servers of [choicePool] as the rule groups are read against them.
+
+final class ChoiceScopeProvider
+    extends $FunctionalProvider<ServerScope?, ServerScope?, ServerScope?>
+    with $Provider<ServerScope?> {
+  /// The servers of [choicePool] as the rule groups are read against them.
+  ChoiceScopeProvider._({
+    required ChoiceScopeFamily super.from,
+    required ServerSelection? super.argument,
+  }) : super(
+         retry: null,
+         name: r'choiceScopeProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$choiceScopeHash();
+
+  @override
+  String toString() {
+    return r'choiceScopeProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<ServerScope?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ServerScope? create(Ref ref) {
+    final argument = this.argument as ServerSelection?;
+    return choiceScope(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ServerScope? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ServerScope?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChoiceScopeProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$choiceScopeHash() => r'249b35d925619a737d988f192f65b63b24ee17ac';
+
+/// The servers of [choicePool] as the rule groups are read against them.
+
+final class ChoiceScopeFamily extends $Family
+    with $FunctionalFamilyOverride<ServerScope?, ServerSelection?> {
+  ChoiceScopeFamily._()
+    : super(
+        retry: null,
+        name: r'choiceScopeProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The servers of [choicePool] as the rule groups are read against them.
+
+  ChoiceScopeProvider call(ServerSelection? selection) =>
+      ChoiceScopeProvider._(argument: selection, from: this);
+
+  @override
+  String toString() => r'choiceScopeProvider';
+}
+
 @ProviderFor(autoChoicePool)
 final autoChoicePoolProvider = AutoChoicePoolFamily._();
 

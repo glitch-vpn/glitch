@@ -29,6 +29,7 @@ import '../application/routing_notifier.dart';
 import '../application/rule_support.dart';
 import '../application/server_group_choices.dart';
 import 'applies_to.dart';
+import 'group_out_of_force.dart';
 import 'rule_labels.dart';
 import '../../../core/ui/route_target_line.dart';
 import 'server_pick_body.dart';
@@ -36,7 +37,8 @@ import 'server_pick_body.dart';
 /// «See what applies to a server»: read-only. The server is picked as the home
 /// picks one, Auto across providers included, and the view lists the groups in
 /// force, the DNS and where each part of it comes from, the rules by outcome and
-/// the Catch All. It reads the plan a connection to that server would use.
+/// the Catch All. It reads the plan a connection to that server would use, and
+/// says of a group switched on that this plan leaves out why.
 Future<void> showWhatApplies(BuildContext context) {
   final pick = ValueNotifier<ServerSelection?>(null);
   final step = ValueNotifier<_Step>(const _Preview());
@@ -218,6 +220,8 @@ class _PreviewBody extends ConsumerWidget {
               plan,
               ref.watch(serverGroupChoicesProvider),
               ref.watch(ruleSupportProvider),
+              ref.watch(routingControllerProvider).value!.groups,
+              ref.watch(selectionReachProvider(selection)),
             );
 
     return SliverMainAxisGroup(
@@ -236,6 +240,8 @@ class _PreviewBody extends ConsumerWidget {
     RoutingPlan plan,
     List<ServerGroupChoice> choices,
     RuleSupportReport support,
+    List<RoutingGroupView> groups,
+    GroupReach? reach,
   ) {
     final tokens = context.tokens;
     final colors = tokens.colors;
@@ -419,6 +425,30 @@ class _PreviewBody extends ConsumerWidget {
                 ),
               ],
             ),
+          for (final RoutingGroupView(source: group) in groups)
+            if (reach != null && reach.leavesOut(group))
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: 16 * tokens.metrics.scale + tokens.metrics.spacingSm,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      fromOf(group) ?? '',
+                      style: tokens.typography.rowTitle.copyWith(
+                        color: colors.fg,
+                      ),
+                    ),
+                    GroupOutOfForce(
+                      group: group,
+                      reach: reach,
+                      // The pick is the home's own, so the view follows it.
+                      onPicked: () => pick.value = null,
+                    ),
+                  ],
+                ),
+              ),
         ]),
       ),
       SliverToBoxAdapter(

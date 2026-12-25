@@ -709,6 +709,11 @@
       },
       "adsPreset": "Реклама и трекеры",
       "ownServers": "Только его серверы",
+      "outOfForce": {
+        "everyProviderAuto": "Не действуют под общим Авто",
+        "chosenServers": "Не действуют для выбранных серверов",
+        "providerAuto": "Авто этого провайдера"
+      },
       "priority": "Приоритет",
       "removed": {
         "zero": "Удалено $n правил",

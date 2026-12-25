@@ -1530,6 +1530,7 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	);
 	@override String get adsPreset => 'Реклама и трекеры';
 	@override String get ownServers => 'Только его серверы';
+	@override late final _Translations$settings$routing$outOfForce$ru outOfForce = _Translations$settings$routing$outOfForce$ru._(_root);
 	@override String get priority => 'Приоритет';
 	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
 		zero: 'Удалено ${n} правил',
@@ -2471,6 +2472,18 @@ class _Translations$settings$routing$entryLeftOut$ru extends Translations$settin
 	@override String get geoMissing => 'Нет geo-файла';
 }
 
+// Path: settings.routing.outOfForce
+class _Translations$settings$routing$outOfForce$ru extends Translations$settings$routing$outOfForce$en {
+	_Translations$settings$routing$outOfForce$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get everyProviderAuto => 'Не действуют под общим Авто';
+	@override String get chosenServers => 'Не действуют для выбранных серверов';
+	@override String get providerAuto => 'Авто этого провайдера';
+}
+
 // Path: settings.routing.wizard
 class _Translations$settings$routing$wizard$ru extends Translations$settings$routing$wizard$en {
 	_Translations$settings$routing$wizard$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -3199,6 +3212,9 @@ extension on TranslationsRu {
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил с сервером — в таблице', one: '${n} правило с сервером — в таблице', few: '${n} правила с сервером — в таблице', many: '${n} правил с сервером — в таблице', other: '${n} правила с сервером — в таблице', ), 
 			'settings.routing.adsPreset' => 'Реклама и трекеры',
 			'settings.routing.ownServers' => 'Только его серверы',
+			'settings.routing.outOfForce.everyProviderAuto' => 'Не действуют под общим Авто',
+			'settings.routing.outOfForce.chosenServers' => 'Не действуют для выбранных серверов',
+			'settings.routing.outOfForce.providerAuto' => 'Авто этого провайдера',
 			'settings.routing.priority' => 'Приоритет',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
@@ -3222,11 +3238,11 @@ extension on TranslationsRu {
 			'settings.routing.filter.errors' => 'Ошибки',
 			'settings.routing.filter.unsupported' => 'Не поддерживаются',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
+			_ => null,
+		} ?? switch (path) {
 			'settings.dns.serverFormats' => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableIpv6.description' => 'Предотвращает утечки IPv6',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
