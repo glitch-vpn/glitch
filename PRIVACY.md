@@ -1,6 +1,6 @@
 # Glitch privacy policy
 
-Updated 23 December 2026 · Windows and Android
+Updated 25 December 2026 · Windows and Android
 
 Glitch is a VPN client. It connects to servers you add, from a provider's subscription or from your own configuration.
 The app sends the Glitch maintainers no usage analytics, telemetry or crash reports. Your VPN provider operates the
@@ -67,6 +67,7 @@ one download.
 | Looking up your VPN server's name | Always outside the VPN. Depending on the protocol, your device's DNS or the DNS server you or a routing profile set. With none set, Cloudflare's 1.1.1.1 and Google's 8.8.8.8 are asked together, and your device's DNS if neither answers within a second. A ping on Android may ask Cloudflare and Google even if you set another DNS server. Android's **Private DNS** setting covers only the queries your device's DNS answers | Set a DNS server in Settings → Routing, or use a server given by its IP address |
 | Connecting to or pinging a server whose link hides the site name (ECH) and names a DNS server for the key | That DNS server, outside the VPN, on the same network as the connection to the server. It receives the name the key belongs to. The key is kept for that session or ping only, for up to ten minutes | Use a server whose link carries the key or does not use ECH |
 | Ping, and checks of the connection while connected | The ping address, reached through the server: `https://www.google.com/generate_204` by default | Change **Ping address** in Settings → Connection, with Advanced settings on. Android TV does not have this setting |
+| On Windows with the VPN service not running: a ping, or a check while the Kill switch's filters are installed | An empty connection attempt to a reserved address that belongs to nobody, `192.0.2.1` or `2001:db8::1`, to learn whether the Kill switch blocks the internet | None: this check is automatic |
 | Connecting, changing server or reconnecting | Cloudflare, or ipify if Cloudflare does not answer, through the server. They see and return the server's exit IP address; Cloudflare also returns its country | None: this check is automatic |
 | App update check, at most once a day, or when you press **Check now** | GitHub Releases. The request carries no identifier | Turn off **App updates** in Settings → Notifications to stop the automatic check |
 | Downloading an update in the Android version from GitHub | GitHub Releases | Starts only when you press **Update** |
