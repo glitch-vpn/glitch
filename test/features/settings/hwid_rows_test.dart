@@ -64,6 +64,7 @@ class _HwidStore extends SettingsRepository {
   }
 }
 
+/// The row on a page that is built anew when the screen turns, as a tablet's is.
 class _Row extends ConsumerWidget {
   const _Row();
 
@@ -72,6 +73,7 @@ class _Row extends ConsumerWidget {
     final preferences = ref.watch(preferencesProvider).value;
     if (preferences == null) return const SizedBox.shrink();
     return Align(
+      key: ValueKey(MediaQuery.orientationOf(context)),
       alignment: Alignment.topCenter,
       child: GlitchSettingsGroup(
         children: [
@@ -190,6 +192,54 @@ void main() {
 
     expect(switchedOn(tester), isFalse);
     expect(numberColor(tester), isNot(shownColor));
+  });
+
+  Future<void> turnScreen(WidgetTester tester) async {
+    final row = tester.state(find.byType(HwidRow));
+    tester.view.physicalSize = tester.view.physicalSize.flipped;
+    await pumpFrames(tester);
+    expect(row.mounted, isFalse);
+  }
+
+  testWidgets('changes the number when the screen turned under the dialog', (
+    tester,
+  ) async {
+    final store = await pumpRow(tester);
+
+    await tapButton(tester, _labels.change.title);
+    await turnScreen(tester);
+    await answer(tester, _labels.change.confirm.action);
+
+    expect(store.stored.hwid, _nextHwid);
+    expect(find.text(_nextHwid), findsOneWidget);
+  });
+
+  testWidgets('switches off when the screen turned under the dialog', (
+    tester,
+  ) async {
+    final store = await pumpRow(tester);
+
+    await tester.tap(find.text(_labels.title));
+    await pumpFrames(tester);
+    await turnScreen(tester);
+    await answer(tester, _translations.settings.killSwitch.keep.turnOff);
+
+    expect(store.stored.shareHwid, isFalse);
+    expect(switchedOn(tester), isFalse);
+  });
+
+  testWidgets('a refusal is told when the screen turned under the dialog', (
+    tester,
+  ) async {
+    await pumpRow(tester, refusing: true);
+
+    await tapButton(tester, _labels.change.title);
+    await turnScreen(tester);
+    await answer(tester, _labels.change.confirm.action);
+
+    expect(find.text(_translations.storeFailure.notSaved), findsOneWidget);
+    // The toast's own time.
+    await tester.pump(const Duration(seconds: 10));
   });
 
   testWidgets('Cancel keeps it shared', (tester) async {

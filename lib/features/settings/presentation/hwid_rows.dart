@@ -205,6 +205,9 @@ Future<void> _toggleSharing(
   WidgetRef ref, {
   required bool shared,
 }) async {
+  // Taken before the question: a turned tablet can rebuild the row under it.
+  final report = repositoryFailureReporter(context);
+  final settings = ref.read(settingsRepositoryProvider);
   if (shared) {
     final labels = context.t.settings.hwid.turnOff;
     final turnedOff = await showGlitchDialog(
@@ -217,15 +220,17 @@ Future<void> _toggleSharing(
       mode: context.shellMode,
       tone: GlitchDialogTone.neutral,
     );
-    if (!turnedOff || !context.mounted) return;
+    if (!turnedOff) return;
   }
-  final report = repositoryFailureReporter(context);
-  report(await ref.read(settingsRepositoryProvider).setShareHwid(!shared));
+  report(await settings.setShareHwid(!shared));
 }
 
 /// Asks, then makes a new number; true once it is stored.
 Future<bool> _changeHwid(BuildContext context, WidgetRef ref) async {
   final labels = context.t.settings.hwid.change.confirm;
+  // Taken before the question: a turned tablet can rebuild the row under it.
+  final report = repositoryFailureReporter(context);
+  final settings = ref.read(settingsRepositoryProvider);
   final confirmed = await showGlitchDialog(
     context,
     title: labels.title,
@@ -235,9 +240,8 @@ Future<bool> _changeHwid(BuildContext context, WidgetRef ref) async {
     icon: context.tokens.icons.refresh,
     mode: context.shellMode,
   );
-  if (!confirmed || !context.mounted) return false;
-  final report = repositoryFailureReporter(context);
-  final changed = await ref.read(settingsRepositoryProvider).regenerateHwid();
+  if (!confirmed) return false;
+  final changed = await settings.regenerateHwid();
   report(changed);
   return changed is Ok;
 }

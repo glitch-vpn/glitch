@@ -576,6 +576,26 @@ void main() {
     expect(find.byKey(_passwordKey), findsNothing);
   });
 
+  testMode('auth goes off when the panel left under the question', (
+    tester,
+  ) async {
+    await storeProxy();
+    await pumpSettings(tester, ShellMode.desktopSimple);
+    await openConnection(tester);
+    await openPanel(tester);
+    await tester.tap(find.byKey(const Key('proxy-auth')));
+    await pumpFrames(tester);
+
+    final panel = tester.element(find.byKey(const Key('proxy-auth')));
+    Navigator.of(panel).removeRoute(ModalRoute.of(panel)!);
+    await pumpFrames(tester);
+    expect(find.byKey(const Key('proxy-auth')), findsNothing);
+    await tester.tap(find.text(_labels.settings.killSwitch.keep.turnOff));
+    await letWritesFinish(tester);
+
+    expect((await stored()).proxyAuth, isFalse);
+  });
+
   testMode('a login keeps the allowed characters and can be copied', (
     tester,
   ) async {
