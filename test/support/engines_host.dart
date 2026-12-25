@@ -11,10 +11,12 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/app_folders.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/sources/dns_editor_text.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/session_records.dart';
+import 'package:glitch/features/connection_info/application/inspector_recording.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
@@ -28,6 +30,7 @@ import 'no_internet.dart';
 import 'provider_container.dart';
 import 'results.dart';
 import 'scripted_server.dart';
+import 'settle_recorded_frame.dart';
 import 'until.dart';
 import 'xray_server.dart';
 
@@ -53,6 +56,7 @@ final _files = Directory('build/engines_$pid').absolute;
 
 /// Its own for each process, and below the ports a system hands out by itself.
 final _proxyPort = 20000 + pid % 10000;
+final _anotherPort = 10000 + pid % 10000;
 
 /// The app without its interface, in proxy mode, with nothing but this machine
 /// behind its servers.
@@ -114,6 +118,9 @@ class Glitch {
   late final ScriptedServer _lists;
   var _came = 0;
 
+  /// The port of the app's proxy.
+  int port = _proxyPort;
+
   /// The servers the engine was handed, in their order.
   late List<String> pool;
 
@@ -128,10 +135,12 @@ class Glitch {
     return added.serverCount;
   }
 
-  Future<void> choose(XrayServer server) async {
+  Future<void> choose(XrayServer server) async =>
+      valueOf(await _home.selectServer(await _idOf(server)));
+
+  Future<int> _idOf(XrayServer server) async {
     final saved = await _db.select(_db.servers).get();
-    final chosen = saved.singleWhere((row) => row.name == server.name);
-    valueOf(await _home.selectServer(chosen.id));
+    return saved.singleWhere((row) => row.name == server.name).id;
   }
 
   Future<void> chooseAuto() async =>
@@ -157,6 +166,28 @@ class Glitch {
             ? StandardEntryKind.site
             : StandardEntryKind.country;
     valueOf(await _routing.add(kind: kind, value: value, outcome: outcome));
+  }
+
+  /// Adds the rule of Advanced that sends [site] through [server].
+  Future<void> sendThrough(XrayServer server, String site) async {
+    valueOf(await _settings.setDesktopAdvanced(true));
+    final id = await _idOf(server);
+    valueOf(
+      await _rules.addRule(
+        groupId: await _rules.defaultGroupId(),
+        kind: RuleKind.domain,
+        value: site,
+        outcome: RuleOutcome.route,
+        target: RouteTarget.server(serverId: id, name: server.name),
+      ),
+    );
+  }
+
+  Future<void> askForLogin(String login, String password) async {
+    valueOf(await _settings.setProxyAuth(true));
+    valueOf(
+      await _settings.setProxyCredentials(login: login, password: password),
+    );
   }
 
   Future<void> blockAds() async {
@@ -210,14 +241,74 @@ class Glitch {
 
   /// The page another program on this machine gets, null where the engine took
   /// the connection and closed it (52). Any other failure is no rule's answer.
-  Future<String?> open(String site) async {
-    final read = await Process.run('curl', [
-      ...['-q', '-sS', '--max-time', '5', '--noproxy', ''],
-      ...['--proxy', 'socks5h://127.0.0.1:$_proxyPort'],
-      'http://$site:${_internet.port}',
-    ]);
+  Future<String?> open(String site, {String? login}) async {
+    final read = await _read(site, login: login);
     if (read.exitCode == 52) return null;
     expect(read.exitCode, 0, reason: '$site: ${read.stderr}');
     return '${read.stdout}';
+  }
+
+  /// Whether the proxy itself turns the program away (97).
+  Future<bool> refuses(String site, {String? login}) async =>
+      (await _read(site, login: login)).exitCode == 97;
+
+  Future<ProcessResult> _read(String site, {String? login}) =>
+      Process.run('curl', [
+        ...['-q', '-sS', '--max-time', '5', '--noproxy', ''],
+        ...['--proxy', 'socks5h://127.0.0.1:$port'],
+        if (login != null) ...['--proxy-user', login],
+        'http://$site:${_internet.port}',
+      ]);
+
+  Future<void> disconnect() => _home.disconnect();
+
+  /// Ends once a change of server is on its way.
+  Future<void> changing() => _vpn.onStatusChanged.firstWhere(
+    (update) => update.status != VpnStatus.connected,
+  );
+
+  /// Changes the port under a session, as closing the proxy's panel does. Ends
+  /// once a session is up again.
+  Future<void> moveToAnotherPort() async {
+    final before = (await _settings.read()).proxy;
+    valueOf(await _settings.setProxyPort(_anotherPort));
+    final up = _vpn.onStatusChanged.firstWhere(
+      (update) => update.status == VpnStatus.connected,
+    );
+    valueOf(await _home.applyProxySettings(before));
+    await up.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () => fail('The session stayed on port $port'),
+    );
+    port = _anotherPort;
+  }
+
+  /// Starts a recording of routes.
+  Future<void> record() =>
+      _container.read(inspectorRecordingProvider.notifier).start();
+
+  /// The way of each site in the recording, once it holds [sites] of them.
+  Future<Map<String, Type>> recorded(int sites) async {
+    final ways = <String, Type>{};
+    while (ways.length < sites) {
+      await settleRecordedFrame();
+      for (final record
+          in _container.read(inspectorRecordingProvider).records) {
+        if (record.event.port == '${_internet.port}') {
+          ways[record.event.host] = record.outcome.runtimeType;
+        }
+      }
+    }
+    return ways;
+  }
+
+  /// Whether anything on this machine takes a connection on [port].
+  Future<bool> listens(int port) async {
+    try {
+      (await Socket.connect('127.0.0.1', port)).destroy();
+      return true;
+    } on SocketException {
+      return false;
+    }
   }
 }

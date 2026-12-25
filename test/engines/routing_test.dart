@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 
 import '../support/engines_host.dart';
@@ -46,6 +47,37 @@ void main() {
     expect(await glitch.open('news.example'), Glitch.directPage);
     expect(await harbor.asked(), ['work.example']);
     expect(glitch.askedDirectly, ['tracker.example', 'news.example']);
+  });
+
+  onEachEngine('sends the site a rule names through the server of the rule, '
+      'and the rest through the chosen one', (glitch) async {
+    final harbor = await XrayServer.start('Harbor 01');
+    final kestrel = await XrayServer.start('Kestrel 02');
+    await glitch.addSubscription([harbor.link, kestrel.link]);
+    await glitch.choose(harbor);
+    await glitch.sendThrough(kestrel, 'work.example');
+    await glitch.connect();
+    expect(await glitch.open('work.example'), kestrel.page);
+    expect(await glitch.open('news.example'), harbor.page);
+    expect(await kestrel.asked(), ['work.example']);
+    expect(await harbor.asked(), ['news.example']);
+  });
+
+  onEachEngine('names in a recording the way each site went', (glitch) async {
+    final harbor = await XrayServer.start('Harbor 01');
+    await glitch.addSubscription([harbor.link]);
+    await glitch.list('bank.example', RuleOutcome.direct);
+    await glitch.list('tracker.example', RuleOutcome.reject);
+    await glitch.connect();
+    await glitch.record();
+    await glitch.open('news.example');
+    await glitch.open('bank.example');
+    await glitch.open('tracker.example');
+    expect(await glitch.recorded(3), {
+      'news.example': ProxyOutcome,
+      'bank.example': DirectOutcome,
+      'tracker.example': BlockOutcome,
+    });
   });
 
   final adsList = recordOf(adsGeositeTag, [
