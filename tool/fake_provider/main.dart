@@ -9,14 +9,16 @@ import 'server.dart';
 import 'vless_server.dart';
 
 const _usage = '''
-usage: dart run tool/fake_provider/main.dart [--port 18580] [--live]
+usage: dart run tool/fake_provider/main.dart [--port 18580] [--live [--address <ip>]]
 
 Starts a loopback-only fake subscription provider for manual and agent QA walks.
-With --live, /sub/live hands out a server that runs beside it.''';
+With --live, /sub/live hands out a server that runs beside it. --address has that
+server listen where another machine of the local network reaches it.''';
 
 Future<void> main(List<String> arguments) async {
   var port = defaultFakeProviderPort;
   var live = false;
+  InternetAddress? address;
 
   for (var i = 0; i < arguments.length; i++) {
     final argument = arguments[i];
@@ -27,6 +29,8 @@ Future<void> main(List<String> arguments) async {
         return;
       case '--live':
         live = true;
+      case '--address' when i + 1 < arguments.length:
+        address = InternetAddress(arguments[++i]);
       case '--port':
       case '-p':
         if (i + 1 >= arguments.length) {
@@ -64,6 +68,7 @@ Future<void> main(List<String> arguments) async {
       live
           ? await FakeVlessServer.start(
             name: 'Harbor 01',
+            address: address,
             onAsked:
                 (place) => stdout.writeln('Harbor 01 was asked for $place'),
           )
