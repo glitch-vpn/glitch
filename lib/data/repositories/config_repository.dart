@@ -418,8 +418,8 @@ class ConfigRepository {
 
   /// Sweeps the rows a refresh could not delete because the tunnel was on them.
   /// Called once a session ends, so the carve-out does not outlive its reason.
-  /// With [sessionEnded] false another session took the ended one's place, and
-  /// what that one carries stays.
+  /// With [sessionEnded] false another session may be up, and what that one
+  /// carries stays.
   Future<Result<void, RepositoryFailure>> dropPendingRemovals({
     bool sessionEnded = true,
   }) => _announcingMoves(
@@ -441,17 +441,14 @@ class ConfigRepository {
     }),
   );
 
-  /// Moves a choice that names Favourites on once Favourites has lost what it
-  /// stood on while the app was closed. Called at launch with no session live:
-  /// the engine keeps the pool it was given while one is, and a session's end
-  /// settles it through [dropPendingRemovals].
-  Future<Result<void, RepositoryFailure>> settleFavouritesChoice() =>
-      _announcingMoves(
-        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-          await _settleFavouritesChoice();
-          return const Ok(null);
-        }),
-      );
+  /// Does what a session's end would have done when nothing here saw it: Android
+  /// or a force stop ended the app with the VPN on, or the tile ended the session
+  /// with no interface up. Called at a launch and before a start with no
+  /// interface connects; what a session still up carries stays.
+  Future<Result<void, RepositoryFailure>> settleUnseenSessionEnd() async {
+    await _active.restored;
+    return dropPendingRemovals(sessionEnded: false);
+  }
 
   /// A server picked from Favourites that lost its star stays chosen and is
   /// read as picked from its own provider's group at once: it is the same

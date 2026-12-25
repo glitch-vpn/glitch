@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -402,6 +403,39 @@ void main() {
       expect(await connectFor(VpnSystemStart.boot), 1);
       expect(await recorded(), ['connected by itself: boot']);
     });
+
+    test(
+      'a tile start leaves behind what the session before had kept',
+      () async {
+        await seedServer();
+        final [kept] = await db.select(db.servers).get();
+        await db
+            .into(db.servers)
+            .insert(
+              kept
+                  .toCompanion(true)
+                  .copyWith(
+                    id: const Value.absent(),
+                    rawLink: const Value('vless://u@left.example.com:443#Left'),
+                    pendingRemoval: const Value(true),
+                  ),
+            );
+        List<int>? atConnect;
+
+        await onVpnSystemStart(
+          VpnSystemStart.quickAction,
+          connect: (_) async {
+            atConnect = [
+              for (final row in await db.select(db.servers).get()) row.id,
+            ];
+            vpn.emit(VpnStatus.connected);
+            return const Ok(null);
+          },
+        );
+
+        expect(atConnect, [kept.id]);
+      },
+    );
 
     test('connects an update when Connect on launch is on', () async {
       await seedServer();

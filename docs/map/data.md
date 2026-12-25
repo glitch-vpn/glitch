@@ -327,7 +327,9 @@ delete one, and a
 subscription's own name is its `profile-title`, so the repository refuses to rename it and the group's
 menu does not offer Rename. A provider that carries the live connection is not deleted. Only the user deletes a
 subscription; a refresh that drops the connected server keeps it until the session ends or another replaces it, and the
-removal is swept after.
+removal is swept after. Nothing sees the end of a session that Android, a force stop or the tile ended with no
+interface up, so `settleUnseenSessionEnd` sweeps at launch and before a start with no interface connects: a kept row
+left in the store would join the next Auto pool and be kept for that session too.
 
 ### The published pages are the spec
 
@@ -978,7 +980,7 @@ A server picked from Favourites that loses its star stays chosen and is read at 
 group (the same server, so nothing reconnects). Favourites' Auto outlives its last star while a session is live,
 since the engine keeps the pool it was given (`ActiveConnection.isLive`, read after `restored`); once no
 session is live, at launch, at the session's end, or at the write that took the last favourite away (a toggle, a
-refresh, a delete), `ConfigRepository.settleFavouritesChoice` and the writers move it to Auto across all and fire
+refresh, a delete), `ConfigRepository.settleUnseenSessionEnd` and the writers move it to Auto across all and fire
 `selectionInputChanges`. That announcement belongs to the write that made it (it travels in the write's zone),
 so overlapping writes cannot take one another's. A refresh that drops the chosen server leaves its provider's
 Auto and clears the Favourites mark with it. Route to and Download updates do not take a group whose kind is not

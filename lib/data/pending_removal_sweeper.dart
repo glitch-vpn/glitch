@@ -14,7 +14,8 @@ part 'pending_removal_sweeper.g.dart';
 
 /// Runs `ConfigRepository.dropPendingRemovals` when a session ends, and when one
 /// has taken another's place, which the status shows as connected, connecting
-/// and connected again. Watched from the composition root; nothing else reads it.
+/// and connected again. At launch it settles a session whose end nothing saw.
+/// Watched from the composition root; nothing else reads it.
 @Riverpod(keepAlive: true)
 void pendingRemovalSweeper(Ref ref) {
   final service = ref.watch(vpnServiceProvider);
@@ -23,7 +24,7 @@ void pendingRemovalSweeper(Ref ref) {
   var last = service.status.status;
   var live = _sessionLive(last);
   var replaced = false;
-  if (!live) unawaited(configs.settleFavouritesChoice());
+  unawaited(configs.settleUnseenSessionEnd());
   final subscription = service.onStatusChanged.listen((update) {
     final nowLive = _sessionLive(update.status);
     // A store that will not answer is not surfaced out of a status listener;
