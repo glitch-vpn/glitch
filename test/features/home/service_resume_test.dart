@@ -46,6 +46,9 @@ class _Presence implements WindowsServicePresenceSource {
 
   @override
   Future<bool> ensureRunning() async => false;
+
+  @override
+  Future<bool?> blockHolds() async => false;
 }
 
 class _SelectionRead extends SettingsRepository {

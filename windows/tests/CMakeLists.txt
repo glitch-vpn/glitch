@@ -18,5 +18,7 @@ function(add_runner_test name)
   set_tests_properties(${name} PROPERTIES TIMEOUT 60)
 endfunction()
 
+add_runner_test(kill_switch_block)
+target_link_libraries(kill_switch_block_test PRIVATE fwpuclnt ws2_32)
 add_runner_test(link_forwarding)
 add_runner_test(system_proxy)

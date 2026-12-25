@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "hotspot_switch.cpp"
+  "kill_switch_block.cpp"
   "link_forwarding.cpp"
   "main.cpp"
   "secret_clipboard.cpp"
@@ -45,9 +46,11 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "advapi32.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "fwpuclnt.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "iphlpapi.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "rasapi32.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "wininet.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "ws2_32.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 

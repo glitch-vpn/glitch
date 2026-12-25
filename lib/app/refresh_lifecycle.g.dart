@@ -55,4 +55,4 @@ final class RefreshLifecycleProvider
   }
 }
 
-String _$refreshLifecycleHash() => r'90378c8dfecac8e76e8e5ef090a9d9bce588c0eb';
+String _$refreshLifecycleHash() => r'afec91ee066e7b4ca1d70703e99519947f62b989';

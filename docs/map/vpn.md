@@ -1326,7 +1326,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 ### The Windows kill switch
 
 The block is the service's, applied at once and kept across disconnect, quit and reboot. `VpnService.setTrafficBlock`
-is the only call, and event 601 is the only state of the switch: `WindowsKillSwitch`
+is the only call, and event 601 is the state of the switch while the service runs: `WindowsKillSwitch`
 (`lib/data/vpn/windows_kill_switch.dart`) holds on, the keep it is waiting for (the trial and the seconds
 left) and whether the service is there.
 The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
@@ -1335,7 +1335,8 @@ refreshes and diagnostics raise the connect-first warning in that state; a ping 
 past the block once, with the person's leave (`docs/map/app-ui.md`, and
 `docs/map/data.md`, *One download past the Windows kill switch*). Automatic traffic waits for event 601, for the service manager to report the
 service absent or stopped, or for startup to finish with the plugin holding no report, which means the switch is
-not holding. When the switch is on, automatic traffic waits for the core to report Connected.
+not holding. A stopped or absent service whose block still holds is a switch that is on. When the switch is on,
+automatic traffic waits for the core to report Connected.
 A switch that falls back to stopping and starting waits for the new tunnel. The foreground refresh
 lifecycle restarts due subscription and geo work and the daily update check when traffic can pass again, and a
 resume runs the daily check again while traffic can pass.
@@ -1344,10 +1345,21 @@ Turn off sends `on: false`. Launch at sign-in is turned on with a turn-on the
 service accepts, from the settings screen (`kill_switch_launch.dart`), and a
 write that does not save is reported there; the switch stays as event 601
 reports it. `needsRestart` and `notAutomatic` install nothing. Where the service is not
-installed the row is absent (`docs/map/platform.md`, the `vpn_service` channel). A portable copy treats the
+installed and no block is left the row is absent (`docs/map/platform.md`, the `vpn_service` channel). A portable copy treats the
 service as absent even when it is running. The plugin does not report the service stopping. While Connection
 is on screen and the window is in front, the row reads that channel every few seconds, and again when the
 window comes back in front, so a stopped service disables the row and a service that has started enables it.
+
+The filters outlive the service. Whenever the service reads as not running, the app asks Windows itself
+(`blockHolds`, `windows/runner/kill_switch_block.cpp`): the block holds when the core's sublayer is installed and a
+TCP connect to an outside address is refused. The sublayer is looked up first, so nothing is connected on a machine
+without it, and the addresses are the documentation's (`192.0.2.1`, `2001:db8::1`), nobody's. A UDP connect is not
+refused under the block. The sublayer's key, `outsideTunnelSublayer`, is the core's; the runner holds the second copy.
+A refusal without the sublayer is another firewall's and is not said to be ours. With the sublayer there and no network to refuse, the answer is not known and
+the switch stays as the service last reported it, or off where it reported nothing. The one wrong answer left: our
+filters are installed but disabled by Windows, since the service does not start by itself, while another firewall
+refuses the same. A block that holds, or that nothing shows, is asked about every five seconds, and every return of
+the window reads the service again, so «Turn off Glitch kill switch» in the Start menu clears Home and the row.
 
 ### The Windows hotspot
 

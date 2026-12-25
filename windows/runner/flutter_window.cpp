@@ -1,7 +1,11 @@
+// Before windows.h, which would bring the older winsock.h.
+#include <winsock2.h>
+
 #include "flutter_window.h"
 
 #include <flutter/standard_method_codec.h>
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <thread>
@@ -9,6 +13,7 @@
 #include <winsvc.h>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "kill_switch_block.h"
 #include "secret_clipboard.h"
 #include "system_proxy_windows.h"
 #include "utils.h"
@@ -221,21 +226,31 @@ bool FlutterWindow::OnCreate() {
                  result) {
         if (call.method_name() == "presence") {
           result->Success(flutter::EncodableValue(VpnServicePresence()));
-        } else if (call.method_name() == "ensureRunning") {
-          const uint64_t id = next_service_start_id_++;
-          pending_service_starts_.emplace(id, std::move(result));
-          const HWND window = GetHandle();
-          std::thread([outcomes = service_start_outcomes_, window, id] {
-            const bool running = EnsureVpnServiceRunning();
-            {
-              std::lock_guard<std::mutex> lock(outcomes->mutex);
-              outcomes->done.emplace(id, running);
-            }
-            ::PostMessageW(window, kGlitchVpnServiceStartedMessage, 0, 0);
-          }).detach();
+          return;
+        }
+        std::function<flutter::EncodableValue()> ask;
+        if (call.method_name() == "ensureRunning") {
+          ask = [] { return flutter::EncodableValue(EnsureVpnServiceRunning()); };
+        } else if (call.method_name() == "blockHolds") {
+          ask = [] {
+            const std::optional<bool> holds = KillSwitchBlockHolds();
+            return holds ? flutter::EncodableValue(*holds)
+                         : flutter::EncodableValue();
+          };
         } else {
           result->NotImplemented();
+          return;
         }
+        const uint64_t id = next_service_call_id_++;
+        pending_service_calls_.emplace(id, std::move(result));
+        std::thread([answers = service_answers_, window = GetHandle(), id, ask] {
+          flutter::EncodableValue answer = ask();
+          {
+            std::lock_guard<std::mutex> lock(answers->mutex);
+            answers->done.emplace(id, std::move(answer));
+          }
+          ::PostMessageW(window, kGlitchVpnServiceAnsweredMessage, 0, 0);
+        }).detach();
       });
   system_proxy_channel_ =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
@@ -318,7 +333,7 @@ bool FlutterWindow::OnCreate() {
 void FlutterWindow::OnDestroy() {
   // An unanswered result answers through the engine when it is destroyed, so
   // it goes before the engine does.
-  pending_service_starts_.clear();
+  pending_service_calls_.clear();
   pending_proxy_calls_.clear();
   tray_.reset();
   secret_clipboard_channel_ = nullptr;
@@ -385,17 +400,17 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
           "link", std::make_unique<flutter::EncodableValue>(std::move(*link)));
       return TRUE;
     }
-    case kGlitchVpnServiceStartedMessage: {
-      std::map<uint64_t, bool> done;
+    case kGlitchVpnServiceAnsweredMessage: {
+      std::map<uint64_t, flutter::EncodableValue> done;
       {
-        std::lock_guard<std::mutex> lock(service_start_outcomes_->mutex);
-        done.swap(service_start_outcomes_->done);
+        std::lock_guard<std::mutex> lock(service_answers_->mutex);
+        done.swap(service_answers_->done);
       }
-      for (const auto& [id, running] : done) {
-        const auto pending = pending_service_starts_.find(id);
-        if (pending == pending_service_starts_.end()) continue;
-        pending->second->Success(flutter::EncodableValue(running));
-        pending_service_starts_.erase(pending);
+      for (const auto& [id, answer] : done) {
+        const auto pending = pending_service_calls_.find(id);
+        if (pending == pending_service_calls_.end()) continue;
+        pending->second->Success(answer);
+        pending_service_calls_.erase(pending);
       }
       return 0;
     }

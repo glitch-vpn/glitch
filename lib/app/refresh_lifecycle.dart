@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -53,6 +54,13 @@ void refreshLifecycle(Ref ref) {
     // check still runs; it skips what is not due.
     onResume: () {
       foreground = true;
+      // The service stops, and the Start menu's item takes its block off, while
+      // another window is in front.
+      if (defaultTargetPlatform == TargetPlatform.windows) {
+        unawaited(
+          ref.read(windowsKillSwitchProvider.notifier).refreshServicePresence(),
+        );
+      }
       final trafficAllowed = ref.read(windowsAutomaticTrafficAllowedProvider);
       if (running && trafficAllowed) {
         unawaited(scheduler.appReturned());

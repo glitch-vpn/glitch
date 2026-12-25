@@ -19,9 +19,10 @@ import '../application/kill_switch_row_focus.dart';
 import 'kill_switch_on_dialog.dart';
 
 /// The Windows kill switch in Settings › Connection (K15). The toggle is what
-/// event 601 says, applied at once in both directions. Where the service is
-/// installed but not running, the toggle is locked off and the reason is the
-/// row's second line. A portable copy has no row.
+/// event 601 says, applied at once in both directions. Where the service is not
+/// running, the toggle is locked at what Windows' filters show and the reason is
+/// the row's second line. A portable copy has no row, nor has one without the
+/// service unless the block it left still holds.
 class WindowsKillSwitchRow extends ConsumerStatefulWidget {
   const WindowsKillSwitchRow({required this.simple, super.key});
 
@@ -110,7 +111,9 @@ class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
     if (!killSwitch.shown) return const SizedBox.shrink();
 
     final labels = context.t.settings.killSwitch;
-    final unavailable = killSwitch.service == WindowsServicePresence.stopped;
+    final unavailable =
+        killSwitch.service == WindowsServicePresence.stopped ||
+        killSwitch.service == WindowsServicePresence.absent;
     final description =
         unavailable
             ? labels.unavailable
@@ -125,7 +128,7 @@ class _WindowsKillSwitchRowState extends ConsumerState<WindowsKillSwitchRow> {
       focusNode: unavailable ? null : _focus,
       control:
           unavailable
-              ? const GlitchToggle(value: false, enabled: false)
+              ? GlitchToggle(value: killSwitch.on, enabled: false)
               : GlitchRowToggle(value: killSwitch.on),
       onTap:
           unavailable
