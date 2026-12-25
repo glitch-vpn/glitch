@@ -3,8 +3,8 @@ Status: approved 2026-12-01 B-0593
 
 ## What stays on TV
 
-- Sections: Interface (Language, App theme, Reduce motion), Connection (start-up, Share HWID with providers, TLS
-  fingerprint and own traffic),
+- Sections: Interface (Language, App theme, Reduce motion), Connection (start-up, Share HWID with providers, Change
+  HWID, TLS fingerprint and own traffic),
   Routing in Standard (Routing mode, Ads and trackers, Split tunneling, DNS server: presets and one's own
   address, Custom), Announcements (K30's switches; that is the section's name in the app,
   settings.announcementsSection), About (K20's versions, nothing to copy, Collect diagnostics, and the
@@ -13,14 +13,21 @@ Status: approved 2026-12-01 B-0593
   TLS fingerprint.
 - Share HWID with providers (#934, the person, 2026-12-23): K15's row as the phone has it — person_alert, the words, the line «Lets providers
   enforce device limits», the switch, on by default. The TV sends the value, so it has to be able to stop. It stands after Start
-  automatically and before TLS fingerprint, the phone's order (TV175, TV158). ↑↓ walk the list: Connect on launch, Start
-  automatically, Share HWID with providers, TLS fingerprint, App's own traffic. OK toggles it in place, the focus
-  stays, and there is no toast: the value goes with the next subscription update, not with the connection.
+  automatically and before Change HWID, the phone's order (TV175, TV158). ↑↓ walk the list: Connect on launch, Start
+  automatically, Share HWID with providers, Change HWID, TLS fingerprint, App's own traffic. OK turns it on in place, the focus
+  stays, and there is no toast: the value goes with the next subscription update, not with the connection. Turning it off
+  asks first (K15 «HWID», TV206; a proposal, #1179).
   Rejected: last in the list — it would part from the phone's order and follow the row the toast's Settings leads to (TV148);
   an Advanced depth on the TV for one switch.
+- Change HWID (a proposal, #1179): the reset icon, the words, the number in force in code-s as the second line, to read off
+  the screen for a provider's list or its support (TV204). There is no copy: a TV has nothing to paste it into, as in About.
+  OK asks in K15's dialog, the D-pad on Cancel (TV205); after Change the focus is back on the row with the new number.
+  The row stands under the switch and stays while it is off (TV207). It has no ›: nothing opens but the question.
+  Rejected: the phone's one row — two buttons inside a row would be walked with ←→, and a row does one thing. A row «HWID»
+  with the number — OK on it would change what its name only shows.
 - TLS fingerprint (the person's decision, 2026-11-23) is one shared setting, not a choice per provider:
   subscription details on TV do not have it (TV63). The phone's K15 row (shield_lock, «TLS fingerprint», the
-  value on the second line, ›) stands after Share HWID with providers. OK opens the choice in place
+  value on the second line, ›) stands after Change HWID. OK opens the choice in place
   (TV66), as language does (TV24): «From the server» and K15's names at Engine Auto
   (tlsFingerprintsFor('auto'): TV has no Engine row), K16's choice rows, the one in force marked with a radio
   and focused on entry. A list longer than the column runs off the bottom into a fade; the D-pad scrolls.
@@ -28,7 +35,7 @@ Status: approved 2026-12-01 B-0593
   row, as on the desktop — eleven items open on a remote is the same sheet, with no place of its own;
   segments — eleven names do not fit in a row.
 - No proxy mode (the person, 2026-12-22, #34): the TV offers the VPN alone, so Connection has no Connection mode and no
-  Proxy row. It holds Connect on launch and Start automatically (K51), Share HWID with providers, TLS fingerprint, and the app's own traffic (K50):
+  Proxy row. It holds Connect on launch and Start automatically (K51), Share HWID with providers, Change HWID, TLS fingerprint, and the app's own traffic (K50):
   TV158. Why, and what was rejected: K15, «No proxy mode on the TV».
 - Rejected on TV: Mode Advanced and everything in it (rules, Geo files, Ping address, Download updates — all
   of it is typed), scale (TV is fixed, K32), Mimic (it is the phone's app).

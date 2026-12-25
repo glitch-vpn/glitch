@@ -31,13 +31,13 @@ function NavGroup({ ids, hover = null, values = {} }) {
 
 const PHONE_SECTIONS = ['interface', 'notifications', 'connection', 'routing'];
 
-function PhoneConnection({ advanced, values, updates, killSwitch, probe, mode = 'vpn', proxy = {}, lead, ownTraffic, autostart }) {
+function PhoneConnection({ advanced, values, updates, killSwitch, probe, mode = 'vpn', proxy = {}, lead, ownTraffic, autostart, hwid }) {
   return (
     <Sections>
       {lead}
       <ConnectionModeGroup mode={mode} advanced={advanced} {...proxy} />
       {autostart}
-      <ConnectionGroup advanced={advanced} values={values} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} blocked={proxy.blocked} ownTraffic={ownTraffic} />
+      <ConnectionGroup advanced={advanced} values={values} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} blocked={proxy.blocked} ownTraffic={ownTraffic} hwid={hwid} />
     </Sections>
   );
 }

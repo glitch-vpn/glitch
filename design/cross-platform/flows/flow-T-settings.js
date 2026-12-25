@@ -1,4 +1,4 @@
-// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV45–TV48, TV60, TV61, TV66–TV68, TV106, TV107, TV119, TV120, TV174, TV175, TV181–TV183 · Android TV, Settings, the
+// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV45–TV48, TV60, TV61, TV66–TV68, TV106, TV107, TV119, TV120, TV174, TV175, TV181–TV183, TV204–TV207 · Android TV, Settings, the
 // diagnostics and Info: flow T's row of frames and their labels, drawn by screens/T-tv-settings.jsx.
 // The strings are the design's documentation.
 
@@ -14,7 +14,11 @@ const labels = {
   28: 'Diagnostics, step 3, the result — D-pad: «Send» in focus, OK — the «Send to another device» link (TV29); ← «Settings» in the bar; ↓ the list (scroll); Back or «Settings» — «Discard the report?»',
   31: 'Info — D-pad: the rows Logs and Routing Inspector — in the lead under the navigation, like the Settings sections; ↑↓ through them, OK opens; ↑ from Logs — navigation; card K22 in main does not take focus',
   174: '#933 — TV31 on a server whose certificate is not checked: K8’s mark after the protocol in the K22 card, which takes no focus. D-pad: as TV31',
-  175: '#934 — Settings › Connection, the D-pad on Share HWID with providers: K15’s row, on by default, between Start automatically and TLS fingerprint. D-pad: OK — toggle in place, the focus stays, no toast; ↑ — Start automatically; ↓ — TLS fingerprint; ← and Back — the sections',
+  175: '#934 — Settings › Connection, the D-pad on Share HWID with providers: K15’s switch, on by default, between Start automatically and Change HWID. D-pad: OK — on, it asks first (TV206); off, it turns on in place, no toast; ↑ — Start automatically; ↓ — Change HWID (TV204); ← and Back — the sections',
+  204: '#1179 — ↓ from TV175: Change HWID, the number in force as its second line, to read off the screen; no copy, a TV has nothing to paste it into. D-pad: OK — asks first (TV205); ↑ — Share HWID with providers; ↓ — TLS fingerprint',
+  205: '#1179 — OK on Change HWID: the dialog. D-pad: on Cancel; → Change. OK on Change — back on the row, the new number in its second line; Cancel and Back — the row, unchanged',
+  206: '#1179 — OK on the switch while it is on: the dialog. D-pad: on Cancel; → Turn off. OK on Turn off — back on the switch, off (TV207); Cancel and Back — the switch, on',
+  207: '#1179 — not shared: the switch is off, Change HWID keeps the number. D-pad: on the switch, OK turns it on, with no question',
   32: 'Logs, the D-pad has moved up into the bar — D-pad: focus on «Info» (OK = Back — to Info, focus on the Logs row); → Send (the device link, TV33); ↓ the level (←→ Off / Errors / Info / Debug), then the rows, scrolling. The screen opens with focus on the level',
   36: 'Routing Inspector — D-pad: the screen opens on the outcome tab in effect (All); ←→ the tabs, the list follows at once; ↓ the rows, scrolling; ↑ — the bar: «Info», → Send (the device link, with «Hide app names», as TV33); Back — Info',
   37: 'Diagnostics, step 1 — D-pad: ↑↓ the providers (OK sets the radio and moves focus to Run), Check addresses (OK expands), Run; ↑ from the first row — «Settings» in the bar; Back — About',
@@ -45,6 +49,7 @@ const status = {
   TV46: 'approved 2026-12-01 B-0593', TV47: 'approved 2026-12-01 B-0593', TV25: 'approved 2026-12-01 B-0593',
   TV107: 'approved 2026-12-01 B-0593', 
   TV174: 'approved 2026-12-23 #933',
+  TV204: 'proposal #1179', TV205: 'proposal #1179', TV206: 'proposal #1179', TV207: 'proposal #1179',
   TV181: 'approved 2026-12-23 #1001', TV182: 'approved 2026-12-23 #1001', TV183: 'approved 2026-12-23 #1001',
   TV26: 'approved 2026-12-01 B-0593', TV27: 'approved 2026-12-01 B-0593',
 };
@@ -52,5 +57,5 @@ const status = {
 const frame = (n) => ({ id: 'TV' + n, label: labels[n], status: status['TV' + n] });
 
 XP.flows.T.rows.push(
-  { name: 'Android TV · Settings, diagnostics and Info', size: '960 × 540', note: 'K35: a section is a plain list, the choice opens in place; the bar with the back button on the screens — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 93, 119, 120, 24, 106, 175, 66, 25, 107, 39, 46, 47, 60, 61, 67, 68, 181, 182, 183, 26, 27, 37, 45, 48, 38, 28, 31, 174, 32, 36].map(frame) },
+  { name: 'Android TV · Settings, diagnostics and Info', size: '960 × 540', note: 'K35: a section is a plain list, the choice opens in place; the bar with the back button on the screens — K32.', w: '960px', h: '540px', r: '0px', frames: [23, 93, 119, 120, 24, 106, 175, 204, 205, 206, 207, 66, 25, 107, 39, 46, 47, 60, 61, 67, 68, 181, 182, 183, 26, 27, 37, 45, 48, 38, 28, 31, 174, 32, 36].map(frame) },
 );

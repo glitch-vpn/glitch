@@ -1,9 +1,8 @@
-// Area: settings | K15 · Connection: HWID, IPv6 and UDP, the desktop's rows, the phone's CONNECTION group with the kill switch,
-// the Connection tab. The TLS fingerprint and the ping address, the updates' route and the connection mode are
+// Area: settings | K15 · Connection: IPv6 and UDP, the desktop's rows, the phone's CONNECTION group with the kill switch,
+// the Connection tab. The HWID, the TLS fingerprint and the ping address, the updates' route and the connection mode are
 // in the K15-connection-*.jsx beside it. Its rules: K15-connection.rules.md.
 
 const CONNECTION_SETTINGS = {
-  hwid: { icon: 'person_alert', label: 'Share HWID with providers', description: HWID_DESCRIPTION },
   ipv6: { icon: 'globe_2_question', label: 'Disable IPv6', description: 'Prevents IPv6 leaks' },
   udp: { icon: 'phone_cancel', label: 'Disable UDP', danger: 'Breaks QUIC, DoH and WebRTC' },
 };
@@ -12,19 +11,20 @@ const CONNECTION_SETTINGS = {
 // while other programs' IPv6 goes direct, so «Prevents IPv6 leaks» holds for the VPN alone (#34).
 const connectionSettingLine = (id, mode) => (id === 'ipv6' && mode !== 'vpn' ? undefined : CONNECTION_SETTINGS[id].description || CONNECTION_SETTINGS[id].danger);
 
-const CONNECTION_DEFAULTS = { hwid: true, ipv6: false, udp: false };
+const CONNECTION_DEFAULTS = { ipv6: false, udp: false };
 
-// The Connection tab (advanced only): one F19 block of rows, three ending in their toggle, then the TLS
+// The Connection tab (advanced only): one F19 block of rows, the HWID's (`hwid`: hwidRows' props), two ending in their toggle, then the TLS
 // fingerprint (`fingerprint`: its value, the select's state, the engine whose names it offers), the ping
 // address (`probe`: the stored address, '' for the default), and the row of how updates download (`updates`,
 // the route); the last two open their drawers. An open select hangs over the block's edge, so the block does
 // not clip then.
 // `ownTraffic`: K50's row in the place of how updates download (B-0460, a proposal). `killSwitch`: the Windows kill
 // switch's row first (KillSwitchDesktopRow's props; B-0186). `mode`: the connection mode, which decides Disable IPv6's line.
-function ConnectionRows({ mode = 'vpn', values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct', ownTraffic, killSwitch }) {
+function ConnectionRows({ mode = 'vpn', values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct', ownTraffic, killSwitch, hwid }) {
   return (
     <SettingsGroup style={fingerprint.state === 'open' ? { overflow: 'visible' } : undefined}>
       {killSwitch && <KillSwitchDesktopRow {...killSwitch} />}
+      {hwidRows({ density: 'desktop', ...hwid })}
       {Object.entries(CONNECTION_SETTINGS).map(([id, s]) => (
         <SettingsGroupRow key={id} density="desktop" icon={s.icon} label={s.label} description={connectionSettingLine(id, mode)} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={values[id]} />} />
       ))}
@@ -36,10 +36,10 @@ function ConnectionRows({ mode = 'vpn', values = CONNECTION_DEFAULTS, fingerprin
 }
 
 // The same setting as a row of the phone's CONNECTION group: icon, label and toggle, its one line under
-// the label — the description in muted-fg, or the danger note in danger. `mode` as ConnectionRows'. `density`: the TV's plain list takes the desktop's (K35).
-function ConnectionRow({ id, mode = 'vpn', on = CONNECTION_DEFAULTS[id], density }) {
+// the label — the description in muted-fg, or the danger note in danger. `mode` as ConnectionRows'.
+function ConnectionRow({ id, mode = 'vpn', on = CONNECTION_DEFAULTS[id] }) {
   const s = CONNECTION_SETTINGS[id];
-  return <SettingsGroupRow density={density} icon={s.icon} label={s.label} description={connectionSettingLine(id, mode)} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={on} />} />;
+  return <SettingsGroupRow icon={s.icon} label={s.label} description={connectionSettingLine(id, mode)} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={on} />} />;
 }
 
 // ── K15: the kill switch on the phone ──
@@ -68,10 +68,12 @@ function WifiOnlyRow({ on = false }) {
 // the stored ping address, '' for the default (ProbeAddressRow). `mode` and `blocked`: in a proxy mode the kill
 // switch's row stands only while Android reports the block, and Disable IPv6 has no line (#34). The Advanced rows are a list, not a fragment:
 // SettingsGroup flattens lists and draws its dividers between the rows it gets, and a fragment is one row.
+// `hwid`: hwidRows' props.
 // `ownTraffic`: K50's row, last in both modes, in the place of Advanced's updates row (B-0460, a proposal).
-function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, engine = 'auto', updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false, probe = '', mode = 'vpn', blocked = false, ownTraffic }) {
+function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, engine = 'auto', updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false, probe = '', mode = 'vpn', blocked = false, ownTraffic, hwid }) {
   const advancedRows = advanced
     ? [
+        hwidRows(hwid),
         Object.keys(CONNECTION_SETTINGS).map((id) => <ConnectionRow key={id} id={id} mode={mode} on={values[id]} />),
         <EngineRow key="engine" selected={engine} />,
         balancerEngines(engine).map((id) => <BalancerStrategyRow key={id} engine={id} />),
@@ -132,6 +134,7 @@ XP.specs.K15 = () => (
         <ConnectionRows />
       </Stage>
     </Specimen>
+    <HwidSpecimens />
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="Connection mode · phone — VPN: one row / Proxy: the mode's line under the segments, a Proxy row with the value in force and › / Proxy, Android reports a network block — a warning in the line's place">
         <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>

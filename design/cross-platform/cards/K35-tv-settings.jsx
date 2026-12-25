@@ -53,9 +53,9 @@ function TvSectionList({ active, focus = null, sections = TV_SECTIONS, density, 
   );
 }
 
-function TvSettingsPage({ active = 'interface', focus = null, navFocus = null, children }) {
+function TvSettingsPage({ active = 'interface', focus = null, navFocus = null, overlay, children }) {
   return (
-    <TvPage active="settings" navFocus={navFocus} lead={<TvSectionList active={active} focus={focus} />}>
+    <TvPage active="settings" navFocus={navFocus} overlay={overlay} lead={<TvSectionList active={active} focus={focus} />}>
       {children}
     </TvPage>
   );
@@ -273,17 +273,15 @@ function TvToastLayer({ children }) {
   return <div style={TV_TOAST_BOX}>{children}</div>;
 }
 
-// Connection on a TV holds Share HWID with providers (K15's row, #934), a switch OK toggles in place, and after it, as
+// Connection on a TV holds Share HWID with providers (K15's row, #934), a switch, and Change HWID under it (#1179, `hwid`: TvHwidRows' props), and after them, as
 // on the phone, TLS fingerprint, its value as the second line and ›, a choice opened in place, as Language's. The
 // TV has the VPN alone, so there is no connection mode (K15) to choose. `autostart`: K51's rows, first, which carry their
 // own focus (B-0672). `ownTraffic`: K50's row, last (B-0460); its focus is `focus` ownTraffic.
-function TvConnectionBody({ fingerprint = FROM_SERVER, focus = null, ownTraffic, autostart }) {
+function TvConnectionBody({ fingerprint = FROM_SERVER, focus = null, ownTraffic, autostart, hwid }) {
   return (
     <TvList>
       {autostart}
-      <TvListRow on={focus === 'hwid'}>
-        <ConnectionRow id="hwid" density="desktop" />
-      </TvListRow>
+      <TvHwidRows focus={focus} {...hwid} />
       <TvListRow on={focus === 'fingerprint'}>
         <FingerprintRow density="desktop" value={fingerprint} />
       </TvListRow>
