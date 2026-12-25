@@ -325,6 +325,13 @@ class AddConfigFlow extends ChangeNotifier {
   /// The field holds an address or a config that is not added yet.
   bool get holdsText => !_standsOverStored && input.text.trim().isNotEmpty;
 
+  /// Something of the person's is in the stepper or in its Send to TV step, also
+  /// where the step on screen does not show it. The summary of what was added
+  /// holds nothing.
+  bool get holdsInput =>
+      step != AddConfigStep.added &&
+      (isInUse || holdsText || (_sendToTv?.holdsInput ?? false));
+
   /// Step 3.1 stands, or tries again, over a subscription that is stored, so
   /// what takes its place loses nothing.
   bool get _standsOverStored =>

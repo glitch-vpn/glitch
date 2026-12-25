@@ -22,6 +22,9 @@ abstract interface class DeviceLinkStep implements Listenable {
   /// opening: nothing of the person's is in it.
   bool get isUntouched;
 
+  /// Closing the step would end a link or lose what is in it.
+  bool get holdsInput;
+
   /// Writes [invitation] into the fields and closes the scanner. Nothing
   /// connects.
   void fillFromLink(LinkInvitation invitation);
@@ -61,6 +64,9 @@ mixin DeviceLinkInput on ChangeNotifier implements DeviceLinkStep {
   /// The scanner the form's link opens; the step builds it with the camera
   /// and host it was given, if any.
   ScannerSlot get scanSlot;
+
+  @override
+  bool get holdsInput => !isUntouched;
 
   bool get inputHeld => _inputHold.held;
 

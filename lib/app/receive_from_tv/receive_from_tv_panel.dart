@@ -93,7 +93,12 @@ GlitchPanelContent receiveFromTvContent(
   final tokens = context.tokens;
 
   if (flow.phase == ReceiveFromTvPhase.form && flow.scan != null) {
-    return qrScanContent(context, flow.scan!, onBack: flow.leaveScanner);
+    return qrScanContent(
+      context,
+      flow.scan!,
+      onBack: flow.leaveScanner,
+      holdsChoice: flow.holdsInput,
+    );
   }
 
   return switch (flow.phase) {

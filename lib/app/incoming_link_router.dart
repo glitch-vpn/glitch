@@ -70,9 +70,9 @@ Future<void> openIncomingLink(
         replacing: fromScanner,
       );
     case IncomingRoutingProfile(:final json):
-      // Its drawer takes the stepper's place, which would ask first or drop what
-      // was typed.
-      if (!fromScanner && isTransferInUse(ref)) break;
+      // Its drawer takes the stepper's place, and closing a stepper in use asks
+      // first.
+      if (!fromScanner && _addStepperInUse(ref)) break;
       await openRoutingLink(context, ref, json);
     case IncomingDeviceLink(:final invitation):
       // The television is always the listener and has no Send to TV, so it
@@ -119,19 +119,23 @@ Future<void> _openDeviceLink(
   }
 }
 
-/// Whether something tapped outside the page, a link or a notice, would take the
-/// place of a stepper or a link to a TV that the person is working in.
+/// Whether a notice opened now would take the place of a stepper or a link to a
+/// TV that the person is working in.
 bool isTransferInUse(WidgetRef ref) =>
-    _linksHeldOff(ref) || _addStepperInUse(ref) || _addStepperHoldsText(ref);
+    _openSteps(ref).any((step) => step.holdsInput) ||
+    _topBarScanConnects(ref) ||
+    _addStepperHoldsInput(ref);
 
-bool _addStepperHoldsText(WidgetRef ref) {
+bool _addStepperHoldsInput(WidgetRef ref) {
   final flow = ref.read(openAddConfigProvider).flow;
-  return flow != null && !flow.isDisposed && flow.holdsText;
+  return flow != null && !flow.isDisposed && flow.holdsInput;
 }
 
 bool _linksHeldOff(WidgetRef ref) =>
-    holdsOffLinks(_openSteps(ref)) ||
-    (ref.read(qrScanHostProvider).topBarScan?.isConnecting ?? false);
+    holdsOffLinks(_openSteps(ref)) || _topBarScanConnects(ref);
+
+bool _topBarScanConnects(WidgetRef ref) =>
+    ref.read(qrScanHostProvider).topBarScan?.isConnecting ?? false;
 
 bool _addStepperInUse(WidgetRef ref) {
   final flow = ref.read(openAddConfigProvider).flow;

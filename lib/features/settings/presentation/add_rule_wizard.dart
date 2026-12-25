@@ -71,6 +71,8 @@ Future<void> showAddRuleWizard(
     builder: (panelContext) {
       final t = panelContext.t;
       final second = flow.step == AddRuleStep.value;
+      // Closing on the second step loses the first one's answer.
+      final typePicked = second;
 
       Future<void> add() async {
         final writes = await flow.add(editor);
@@ -106,6 +108,7 @@ Future<void> showAddRuleWizard(
         StandardEntryKind.address => GlitchPanelContent(
           title: t.settings.routing.addRule,
           onBack: flow.back,
+          holdsChoice: typePicked,
           footer: footer,
           bodyKey: flow.kind,
           body: _Steps(step: 2, child: _TextStep(flow: flow)),
@@ -113,6 +116,7 @@ Future<void> showAddRuleWizard(
         StandardEntryKind.country => GlitchPanelContent.slivers(
           title: t.settings.routing.addRule,
           onBack: flow.back,
+          holdsChoice: typePicked,
           footer: footer,
           bodyKey: flow.kind,
           focusesField: false,
@@ -121,6 +125,7 @@ Future<void> showAddRuleWizard(
         StandardEntryKind.app => GlitchPanelContent.slivers(
           title: t.settings.routing.addRule,
           onBack: flow.back,
+          holdsChoice: typePicked,
           footer: footer,
           bodyKey: flow.kind,
           focusesField: false,

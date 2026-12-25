@@ -62,6 +62,8 @@ Future<void> showUpdatesPanel(BuildContext context) {
         case _Choices():
           return GlitchPanelContent(
             title: labels.title,
+            // A proxy address that does not read is in the field alone.
+            holdsChoice: picked.value != null ? true : null,
             icon: panel.tokens.icons.download,
             bodyKey: 'choices',
             body: UpdatesChoices(
@@ -78,6 +80,7 @@ Future<void> showUpdatesPanel(BuildContext context) {
             bodyKey: 'providers',
             focusesField: false,
             onBack: () => step.value = const _Choices(),
+            holdsChoice: picked.value != null,
             slivers: [
               _Pick(
                 builder:
@@ -100,6 +103,7 @@ Future<void> showUpdatesPanel(BuildContext context) {
             bodyKey: 'servers:$providerId',
             focusesField: false,
             onBack: () => step.value = const _Providers(),
+            holdsChoice: picked.value != null,
             slivers: [
               _Pick(
                 builder:

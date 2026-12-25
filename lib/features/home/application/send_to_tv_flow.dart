@@ -83,6 +83,9 @@ class SendToTvFlow extends ChangeNotifier with DeviceLinkInput {
       _phase == SendToTvPhase.form && form.isUntouched && !scanConnecting;
 
   @override
+  bool get holdsInput => !isUntouched && _phase != SendToTvPhase.sent;
+
+  @override
   bool get isLinked => _phase != SendToTvPhase.form;
 
   SendingLink? _link;

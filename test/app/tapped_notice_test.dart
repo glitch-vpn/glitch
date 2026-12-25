@@ -3,7 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:io' show InternetAddress;
 
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -16,21 +18,38 @@ import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/utils/platform_channels.dart';
+import 'package:glitch/core/ui/link_form.dart';
 import 'package:glitch/core/ui/vpn_consent.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/net/device_link/link_direction.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/features/diagnostics/presentation/diagnostics_panel.dart';
+import 'package:glitch/features/home/application/add_config_flow.dart';
+import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/send_to_tv_flow.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/features/home/presentation/edit_config_panel.dart';
+import 'package:glitch/features/home/presentation/send_to_tv_step.dart';
+import 'package:glitch/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch/features/licences/application/licence_catalogue_provider.dart';
+import 'package:glitch/features/licences/data/component_licences.dart';
+import 'package:glitch/features/licences/data/licence_catalogue.dart';
+import 'package:glitch/features/licences/presentation/licences_panel.dart';
 import 'package:glitch/features/notifications/application/notice_centre.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
+import 'package:glitch/features/settings/application/standard_routing.dart';
+import 'package:glitch/features/settings/presentation/add_rule_wizard.dart';
+import 'package:glitch/features/settings/presentation/rule_form_sheet.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/diagnostics_step_host.dart';
 import '../support/fake_diagnostics_run.dart';
+import '../support/fake_link_opener.dart';
 import '../support/fake_notice_push_texts.dart';
 import '../support/fake_tapped_notice_source.dart';
 import '../support/fake_vpn_service.dart';
@@ -53,6 +72,19 @@ final List<NoticeItem> _notices = [
     ),
 ];
 
+final _catalogue = LicenceCatalogue({
+  for (final group in LicenceGroup.values)
+    group: [
+      if (group == LicenceGroup.packages)
+        LicenceItem(
+          name: 'example_package',
+          entries: const [
+            LicenseEntryWithLineBreaks(['example_package'], 'Some terms.'),
+          ],
+        ),
+    ],
+});
+
 /// Counts what is read, and writes nothing.
 class _ReadsCounted extends NoticeRepository {
   _ReadsCounted(this.database) : super(database);
@@ -74,7 +106,20 @@ class _ReadsCounted extends NoticeRepository {
 }
 
 /// What stands over Home with something of the person's in it.
-enum _Held { diagnostics, disclosure, edit, addConfig }
+enum _Held { diagnostics, disclosure, edit, addConfig, sendToTv, newRule }
+
+/// What stands over Home with nothing of the person's in it.
+enum _Unused {
+  addConfig,
+  added,
+  sendToTv,
+  sentToTv,
+  untouchedEdit,
+  untouchedRule,
+  providerServers,
+  searchedServers,
+  licenceText,
+}
 
 Finder _text(int noticeId) =>
     find.text('Notice number $noticeId', findRichText: true);
@@ -122,6 +167,7 @@ void main() {
           onStarted: (started) => run = started,
         ),
         noticeMomentProvider.overrideWithValue(_now),
+        licenceCatalogueProvider.overrideWith((ref) => _catalogue),
         tappedNoticeSourceProvider.overrideWithValue(source),
         noticeRepositoryProvider.overrideWithValue(repository),
         noticePushTextsProvider.overrideWithValue(FakeNoticePushTexts()),
@@ -181,6 +227,18 @@ void main() {
     expectOnScreen(tester, 40);
   });
 
+  Future<SendToTvFlow> linkedSendToTv() async {
+    final sendToTv = SendToTvFlow(open: FakeLinkOpener.sending().opener);
+    sendToTv.form.fill((
+      direction: LinkDirection.toListener,
+      address: InternetAddress('192.168.1.9'),
+      port: 1111,
+      code: 'K7QM2X',
+    ));
+    await sendToTv.connect();
+    return sendToTv;
+  }
+
   /// Opens what [held] names and puts the person's part in it; answers what
   /// shows that it is still there.
   Future<Finder> openHeld(WidgetTester tester, _Held held) async {
@@ -211,6 +269,128 @@ void main() {
         await tester.enterText(find.byType(EditableText), 'typed by hand');
         await tester.pumpAndSettle();
         return find.text('typed by hand');
+      case _Held.sendToTv:
+        final sendToTv = await linkedSendToTv();
+        unawaited(showAddConfig(shell, ref, connectedSendToTv: sendToTv));
+        await tester.pumpAndSettle();
+        return find.text(_labels.deviceLink.sendToTv);
+      case _Held.newRule:
+        final projection = StandardProjection.read(
+          mode: CatchAll.proxyAll,
+          appKind: RuleKind.app,
+          groups: [ruleGroupWithRules()],
+        );
+        unawaited(showAddRuleWizard(shell, ref, projection: projection));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.text(_labels.settings.routing.entryKind.country).last,
+        );
+        await tester.pumpAndSettle();
+        return find.text(_labels.settings.routing.addRule);
+    }
+  }
+
+  /// Opens what [unused] names; answers what shows that it is still there.
+  Future<Finder> openUnused(WidgetTester tester, _Unused unused) async {
+    final shell = tester.element(find.byType(HomeShell));
+    switch (unused) {
+      case _Unused.addConfig:
+        unawaited(showAddConfig(shell, shell as WidgetRef));
+        await tester.pumpAndSettle();
+        return find.byType(EditableText);
+      case _Unused.sendToTv:
+        unawaited(showAddConfig(shell, shell as WidgetRef));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(_labels.deviceLink.sendToTv));
+        await tester.pumpAndSettle();
+        return find.byType(LinkForm);
+      case _Unused.added:
+        final flow = AddConfigFlow(
+          addSubscription: (_, {onCreated, cancelled, letThrough}) async {
+            onCreated?.call(1);
+            return const Ok(
+              FirstFetchLanded(
+                AddedSubscription(
+                  providerId: 1,
+                  name: 'Example VPN',
+                  serverCount: 3,
+                ),
+              ),
+            );
+          },
+          replaceSubscriptionLink:
+              (_, _, {onCreated, cancelled, letThrough}) async =>
+                  throw UnimplementedError(),
+          deleteSubscription: (_) async => const Ok(null),
+          addConfigs:
+              (_, {wireguardConfigName}) async => throw UnimplementedError(),
+          readLink: (text) async => ImportedSubscription(text),
+        );
+        ProviderScope.containerOf(shell).read(openAddConfigProvider).flow =
+            flow;
+        unawaited(showAddConfigPanel(shell, flow: flow));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byType(EditableText),
+          'https://sub.example.invalid/token',
+        );
+        await tester.pumpAndSettle();
+        await flow.submit();
+        await tester.pumpAndSettle();
+        expect(flow.step, AddConfigStep.added);
+        return find.text(_labels.addConfig.addedTitle);
+      case _Unused.sentToTv:
+        final sendToTv = await linkedSendToTv();
+        unawaited(
+          showAddConfig(shell, shell as WidgetRef, connectedSendToTv: sendToTv),
+        );
+        await tester.pumpAndSettle();
+        sendToTv.choose(
+          SendChoice(
+            key: (kind: SendChoiceKind.subscription, id: 2),
+            name: 'Example VPN',
+            read: () async => const Ok('https://sub.example.invalid/token'),
+          ),
+        );
+        await sendToTv.send();
+        await tester.pumpAndSettle();
+        return find.byType(SendToTvSent);
+      case _Unused.untouchedEdit:
+        unawaited(showEditConfig(shell, savedServer(7, 'Home router')));
+        await tester.pumpAndSettle();
+        return find.text(_labels.editConfig.title);
+      case _Unused.untouchedRule:
+        unawaited(
+          showRuleForm(
+            shell,
+            groupId: 1,
+            rule: routingRule(
+              1,
+              RuleKind.domain,
+              'example.org',
+              RuleOutcome.direct,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return find.text(_labels.settings.routing.form.editTitle);
+      case _Unused.providerServers:
+        unawaited(showServerSelection(shell));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('SecureNet VPN').last);
+        await tester.pumpAndSettle();
+        return find.byType(ServerChoiceBody);
+      case _Unused.searchedServers:
+        final list = await openUnused(tester, _Unused.providerServers);
+        await tester.enterText(find.byType(EditableText), 'a');
+        await tester.pumpAndSettle();
+        return list;
+      case _Unused.licenceText:
+        unawaited(showLicencesPanel(shell));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('example_package'));
+        await tester.pumpAndSettle();
+        return find.byType(LicenceTextSliver);
     }
   }
 
@@ -273,20 +453,22 @@ void main() {
     expectOnScreen(tester, 3);
   });
 
-  testWidgets('a panel with nothing of the person\'s in it gives way', (
-    tester,
-  ) async {
-    final source = FakeTappedNoticeSource();
-    await pump(tester, source);
-    final shell = tester.element(find.byType(HomeShell));
-    unawaited(showAddConfig(shell, shell as WidgetRef));
-    await tester.pumpAndSettle();
+  for (final unused in _Unused.values) {
+    testWidgets(
+      '${unused.name} with nothing of the person\'s in it gives way',
+      (tester) async {
+        final source = FakeTappedNoticeSource();
+        await pump(tester, source);
+        final still = await openUnused(tester, unused);
+        expect(still, findsOneWidget);
 
-    source.controller.add(3);
-    await tester.pumpAndSettle();
-    expect(find.byType(EditableText), findsNothing);
-    expectOnScreen(tester, 3);
-  });
+        source.controller.add(3);
+        await tester.pumpAndSettle();
+        expect(still, findsNothing);
+        expectOnScreen(tester, 3);
+      },
+    );
+  }
 
   testWidgets('of two taps that wait the later opens, once', (tester) async {
     final source = FakeTappedNoticeSource();

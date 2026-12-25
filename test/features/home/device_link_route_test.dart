@@ -20,6 +20,9 @@ class _Step extends ChangeNotifier implements DeviceLinkStep {
   final bool isUntouched;
 
   @override
+  bool get holdsInput => !isUntouched;
+
+  @override
   LinkFormController<ClosableLink> get form => throw UnimplementedError();
 
   @override

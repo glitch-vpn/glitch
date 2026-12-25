@@ -97,6 +97,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
           bodyKey: 'details',
           focusesField: false,
           onBack: () => detailed.value = null,
+          holdsChoice: false,
           body: SubscriptionDetailsBody(providerId: opened.id),
         );
       }
@@ -121,6 +122,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
           bodyKey: 'share',
           focusesField: false,
           onBack: () => sharing.value = null,
+          holdsChoice: false,
           body: ShareServerBody(server: server),
         );
       }
@@ -131,6 +133,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
         actions: group == null ? providerChoiceActions(panelContext) : null,
         onRefresh: refresh,
         onBack: group == null ? null : () => chosen.value = null,
+        holdsChoice: false,
         slivers: [
           group == null
               ? ProviderChoiceBody(
