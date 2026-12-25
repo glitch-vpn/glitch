@@ -532,7 +532,7 @@ no name. The answer for a name is kept on the list of servers it was looked up i
 ### The HWID
 
 A random identifier made per install — nothing hardware-derived — sent as `x-hwid`, on by default.
-The user can switch it off or make a new one; a provider can do neither. Since it is per install, a
+The user can read it, switch it off or make a new one in Settings › Connection (K15); a provider can do neither. Since it is per install, a
 reinstall uses up a device slot and two installs on one machine count as two devices; the pages tell
 providers so. It is 32 characters `0-9a-f` without dashes, because a provider's own filter refuses a
 UUID with dashes. It is one value for every

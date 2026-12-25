@@ -488,7 +488,19 @@
     },
     "hwid": {
       "title": "Compartir HWID con proveedores",
-      "description": "Para el límite de dispositivos"
+      "description": "Para el límite de dispositivos",
+      "change": {
+        "title": "Cambiar HWID",
+        "confirm": {
+          "title": "¿Cambiar HWID?",
+          "body": "Los proveedores contarán un dispositivo más; si se alcanzó el límite, elimina el anterior de tu cuenta para seguir recibiendo servidores.",
+          "action": "Cambiar"
+        }
+      },
+      "turnOff": {
+        "title": "¿Dejar de compartir el HWID?",
+        "body": "Los proveedores con límite de dispositivos enviarán un aviso en lugar de los servidores."
+      }
     },
     "routing": {
       "title": "Enrutamiento",

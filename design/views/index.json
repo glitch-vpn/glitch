@@ -2916,6 +2916,20 @@
         "light": "test/golden/goldens/geo_file_wait_nm74_light.png"
       }
     },
+    "NM75": {
+      "status": "built test/golden/goldens/settings_hwid_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_hwid_mobile_dark.png",
+        "light": "test/golden/goldens/settings_hwid_mobile_light.png"
+      }
+    },
+    "NM76": {
+      "status": "built test/golden/goldens/settings_hwid_change_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_hwid_change_mobile_dark.png",
+        "light": "test/golden/goldens/settings_hwid_change_mobile_light.png"
+      }
+    },
     "NM8": {
       "status": "built test/golden/goldens/routing_advanced_selection_mobile_dark.png",
       "images": {
@@ -3145,6 +3159,20 @@
       "images": {
         "dark": "test/golden/goldens/process_picker_installed_advanced_dark.png",
         "light": "test/golden/goldens/process_picker_installed_advanced_light.png"
+      }
+    },
+    "NP51": {
+      "status": "built test/golden/goldens/settings_hwid_turn_off_advanced_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_hwid_turn_off_advanced_dark.png",
+        "light": "test/golden/goldens/settings_hwid_turn_off_advanced_light.png"
+      }
+    },
+    "NP52": {
+      "status": "built test/golden/goldens/settings_hwid_not_shared_advanced_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_hwid_not_shared_advanced_dark.png",
+        "light": "test/golden/goldens/settings_hwid_not_shared_advanced_light.png"
       }
     },
     "NP6": {
@@ -5308,6 +5336,20 @@
       "images": {
         "dark": "test/golden/goldens/home_cause_tv202_dark.png",
         "light": "test/golden/goldens/home_cause_tv202_light.png"
+      }
+    },
+    "TV204": {
+      "status": "built test/golden/goldens/tv_settings_tv204_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_settings_tv204_dark.png",
+        "light": "test/golden/goldens/tv_settings_tv204_neutral.png"
+      }
+    },
+    "TV205": {
+      "status": "built test/golden/goldens/tv_settings_tv205_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/tv_settings_tv205_dark.png",
+        "light": "test/golden/goldens/tv_settings_tv205_neutral.png"
       }
     },
     "TV21": {

@@ -254,7 +254,7 @@ void main() {
 
     for (final (name, count) in [
       ('interface', 3),
-      ('connection', 4),
+      ('connection', 5),
       ('routing', 4),
       ('notifications', 2),
       ('about', 3),
@@ -275,7 +275,7 @@ void main() {
       {for (final entry in rows.entries) entry.key: entry.value.length},
       {
         'interface': 4,
-        'connection': 4,
+        'connection': 5,
         'routing': 4,
         'notifications': 2,
         'about': 3,
@@ -383,9 +383,8 @@ void main() {
   });
 
   group('Share HWID with providers', () {
-    testWidgets('stands between Start automatically and TLS fingerprint', (
-      tester,
-    ) async {
+    testWidgets('its two rows stand between Start automatically and TLS '
+        'fingerprint', (tester) async {
       await pumpTvSettings(tester);
       await pressKeys(tester, [_down, _right, _down]);
       expect(focusedSpot(), _t.autostart.title);
@@ -394,13 +393,16 @@ void main() {
       expect(focusedSpot(), _t.hwid.title);
 
       await pressKeys(tester, [_down]);
+      expect(focusedSpot(), '${_t.hwid.change.title}, ${fixtures.sampleHwid}');
+
+      await pressKeys(tester, [_down]);
       expect(focusedSpot(), _t.tlsFingerprint.title);
 
-      await pressKeys(tester, [_up]);
+      await pressKeys(tester, [_up, _up]);
       expect(focusedSpot(), _t.hwid.title);
     });
 
-    testWidgets('OK turns it off in place, and the next subscription request '
+    testWidgets('OK asks and turns it off, and the next subscription request '
         'carries no identifier', (tester) async {
       final db = inMemoryStore();
       final transport = FakeSubscriptionTransport([
@@ -414,7 +416,12 @@ void main() {
       await pressKeys(tester, [_down, _right, _down, _down]);
       expect(_hwidSwitch(tester).value, isTrue);
 
-      await pressKeys(tester, [_select]);
+      // The dialog's focus starts on Cancel.
+      await pressKeys(tester, [_select, _select]);
+      expect(_hwidSwitch(tester).value, isTrue);
+      expect(focusedSpot(), _t.hwid.title);
+
+      await pressKeys(tester, [_select, _right, _select]);
 
       expect((await _stored(tester)).shareHwid, isFalse);
       expect(_hwidSwitch(tester).value, isFalse);
@@ -440,6 +447,34 @@ void main() {
             .refresh(created.providerId);
       });
       expect(transport.calls.single.hwid, isNull);
+    });
+
+    testWidgets('OK on Change HWID asks, and the row reads the new number', (
+      tester,
+    ) async {
+      final db = inMemoryStore();
+      await pumpTvSettings(
+        tester,
+        db: db,
+        preferencesStream: SettingsRepository(db).watch(),
+      );
+      await pressKeys(tester, [_down, _right, _down, _down, _down]);
+      final first = (await _stored(tester)).hwid!;
+      await pumpFrames(tester);
+      expect(find.text(first), findsOneWidget);
+      expect(focusedSpot(), startsWith(_t.hwid.change.title));
+
+      // The dialog's focus starts on Cancel.
+      await pressKeys(tester, [_select, _select]);
+      expect((await _stored(tester)).hwid, first);
+
+      await pressKeys(tester, [_select, _right, _select]);
+      final next = (await _stored(tester)).hwid!;
+      await pumpFrames(tester);
+
+      expect(next, isNot(first));
+      expect(find.text(next), findsOneWidget);
+      expect(focusedSpot(), startsWith(_t.hwid.change.title));
     });
   });
 
@@ -626,13 +661,13 @@ void main() {
   group('Connection', () {
     Future<void> openFingerprint(WidgetTester tester) async {
       await _toSection(tester, 'connection');
-      await pressKeys(tester, [_right, _down, _down, _down, _select]);
+      await pressKeys(tester, [_right, _down, _down, _down, _down, _select]);
     }
 
     testWidgets('the row shows the value in force', (tester) async {
       await pumpTvSettings(tester, tlsFingerprint: 'firefox');
       await _toSection(tester, 'connection');
-      await pressKeys(tester, [_right, _down, _down, _down]);
+      await pressKeys(tester, [_right, _down, _down, _down, _down]);
 
       expect(focusedSpot(), _t.tlsFingerprint.title);
       expect(find.text('firefox'), findsOneWidget);

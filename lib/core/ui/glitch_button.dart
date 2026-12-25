@@ -41,6 +41,7 @@ class GlitchButton extends StatefulWidget {
     this.code = false,
     this.shrinkWrap = false,
     this.confirmsCopy = false,
+    this.confirmed = false,
     this.tonal = false,
     this.picked = false,
     this.dense = false,
@@ -175,7 +176,9 @@ class GlitchButton extends StatefulWidget {
   /// fits a table row or a field, with a smaller [glyphSize] where the page
   /// draws one. [danger] draws the glyph in `danger`, for a control that removes.
   /// [mutedGlyph] draws it in `muted-fg` in every state, for a column of buttons
-  /// that stands beside names (a touch row's ping).
+  /// that stands beside names (a touch row's ping). [confirmed] shows the check
+  /// that [confirmsCopy] shows, for an action whose outcome comes after the tap;
+  /// the caller holds it for [copiedDuration].
   const GlitchButton.icon({
     required IconData icon,
     required String semanticLabel,
@@ -188,6 +191,7 @@ class GlitchButton extends StatefulWidget {
     double glyphSize = iconSize,
     bool loading = false,
     bool confirmsCopy = false,
+    bool confirmed = false,
     GlitchButtonState? forcedState,
     FocusNode? focusNode,
     bool autofocus = false,
@@ -205,6 +209,7 @@ class GlitchButton extends StatefulWidget {
          glyphSize: glyphSize,
          loading: loading,
          confirmsCopy: confirmsCopy,
+         confirmed: confirmed,
          forcedState: forcedState,
          focusNode: focusNode,
          autofocus: autofocus,
@@ -360,6 +365,7 @@ class GlitchButton extends StatefulWidget {
   /// still lay it out.
   final bool shrinkWrap;
   final bool confirmsCopy;
+  final bool confirmed;
   final bool tonal;
   final bool picked;
   final bool dense;
@@ -413,7 +419,7 @@ class _GlitchButtonState extends State<GlitchButton> {
     if (forced != null) return forced;
     if (widget.loading) return GlitchButtonState.loading;
     if (widget.onPressed == null) return GlitchButtonState.disabled;
-    if (_copied) return GlitchButtonState.copied;
+    if (_copied || widget.confirmed) return GlitchButtonState.copied;
     if (_pressed) return GlitchButtonState.pressed;
     if (_hovered) return GlitchButtonState.hover;
     return GlitchButtonState.calm;

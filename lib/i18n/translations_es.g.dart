@@ -1429,6 +1429,8 @@ class _Translations$settings$hwid$es extends Translations$settings$hwid$en {
 	// Translations
 	@override String get title => 'Compartir HWID con proveedores';
 	@override String get description => 'Para el límite de dispositivos';
+	@override late final _Translations$settings$hwid$change$es change = _Translations$settings$hwid$change$es._(_root);
+	@override late final _Translations$settings$hwid$turnOff$es turnOff = _Translations$settings$hwid$turnOff$es._(_root);
 }
 
 // Path: settings.routing
@@ -2090,6 +2092,28 @@ class _Translations$subscription$noServers$letThrough$es extends Translations$su
 	@override String get interrupted => 'Descarga interrumpida';
 }
 
+// Path: settings.hwid.change
+class _Translations$settings$hwid$change$es extends Translations$settings$hwid$change$en {
+	_Translations$settings$hwid$change$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Cambiar HWID';
+	@override late final _Translations$settings$hwid$change$confirm$es confirm = _Translations$settings$hwid$change$confirm$es._(_root);
+}
+
+// Path: settings.hwid.turnOff
+class _Translations$settings$hwid$turnOff$es extends Translations$settings$hwid$turnOff$en {
+	_Translations$settings$hwid$turnOff$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '¿Dejar de compartir el HWID?';
+	@override String get body => 'Los proveedores con límite de dispositivos enviarán un aviso en lugar de los servidores.';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$es extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -2629,6 +2653,18 @@ class _Translations$notificationCentre$kind$refused$es extends Translations$noti
 	@override String code({required Object code}) => 'HTTP ${code}';
 }
 
+// Path: settings.hwid.change.confirm
+class _Translations$settings$hwid$change$confirm$es extends Translations$settings$hwid$change$confirm$en {
+	_Translations$settings$hwid$change$confirm$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '¿Cambiar HWID?';
+	@override String get body => 'Los proveedores contarán un dispositivo más; si se alcanzó el límite, elimina el anterior de tu cuenta para seguir recibiendo servidores.';
+	@override String get action => 'Cambiar';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$es extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -3051,6 +3087,12 @@ extension on TranslationsEs {
 			'settings.scale.title' => 'Escala de la interfaz',
 			'settings.hwid.title' => 'Compartir HWID con proveedores',
 			'settings.hwid.description' => 'Para el límite de dispositivos',
+			'settings.hwid.change.title' => 'Cambiar HWID',
+			'settings.hwid.change.confirm.title' => '¿Cambiar HWID?',
+			'settings.hwid.change.confirm.body' => 'Los proveedores contarán un dispositivo más; si se alcanzó el límite, elimina el anterior de tu cuenta para seguir recibiendo servidores.',
+			'settings.hwid.change.confirm.action' => 'Cambiar',
+			'settings.hwid.turnOff.title' => '¿Dejar de compartir el HWID?',
+			'settings.hwid.turnOff.body' => 'Los proveedores con límite de dispositivos enviarán un aviso en lugar de los servidores.',
 			'settings.routing.title' => 'Enrutamiento',
 			'settings.routing.catchAll.title' => 'Por defecto',
 			'settings.routing.catchAll.description' => 'A dónde va el tráfico cuando ninguna regla coincide',
@@ -3203,14 +3245,14 @@ extension on TranslationsEs {
 			'settings.routing.priority' => 'Prioridad',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Regla eliminada', other: '${n} reglas eliminadas', ), 
 			'settings.routing.splitTunneling' => 'Túnel dividido',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} app', other: '${n} apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Paso ${step} de ${steps}',
 			'settings.routing.wizard.domain' => 'Dominio',
 			'settings.routing.wizard.ipRange' => 'Dirección IP o rango',
 			'settings.routing.wizard.appsNotBlocked' => 'Las apps no se pueden bloquear',
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Añadir ${count}',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.wizard.browse' => 'Examinar…',
 			'settings.routing.wizard.ruleType' => 'Tipo de regla',
 			'settings.routing.wizard.movesHere.bypass' => 'Se moverá desde «Omite la VPN»',

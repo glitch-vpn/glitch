@@ -112,7 +112,7 @@ void main() {
   // TV158: Connection, the D-pad on the TLS fingerprint row.
   _frames('tv158', 'Connection', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _right, _down, _down, _down]);
+    await pressKeys(tester, [_down, _right, _down, _down, _down, _down]);
   });
 
   // TV175: Connection, the D-pad on Share HWID with providers.
@@ -122,12 +122,34 @@ void main() {
     await pressKeys(tester, [_down, _right, _down, _down]);
   });
 
+  // TV204: Connection, the D-pad on Change HWID.
+  // Design golden: TV204 goldens/tv_settings_tv204
+  _frames('tv204', 'Change HWID', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _right, _down, _down, _down]);
+  });
+
+  // TV205: OK on Change HWID asks, the D-pad on Cancel.
+  // Design golden: TV205 goldens/tv_settings_tv205
+  _frames('tv205', 'Change HWID asks', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _right, _down, _down, _down, _select]);
+  });
+
   // TV66: the TLS fingerprint choice in place; From the server is in force and
   // holds the D-pad, and the list runs under the column's foot.
   // Design golden: TV66 goldens/tv_settings_tv66
   _frames('tv66', 'the TLS fingerprint choice', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _right, _down, _down, _down, _select]);
+    await pressKeys(tester, [
+      _down,
+      _right,
+      _down,
+      _down,
+      _down,
+      _down,
+      _select,
+    ]);
   });
 
   // TV106: the App theme choice in place, the theme of the frame in force and the

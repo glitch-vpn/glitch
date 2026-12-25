@@ -3310,6 +3310,50 @@ final class PreferencesProvider
 
 String _$preferencesHash() => r'd0daf510fdd441378f88b3cc208d97b6bd47936c';
 
+/// The HWID for a screen that shows it before anything has been fetched: it
+/// makes the number when [AppPreferences.hwid] is still null, and
+/// [preferencesProvider] tells it from then on.
+
+@ProviderFor(firstHwid)
+final firstHwidProvider = FirstHwidProvider._();
+
+/// The HWID for a screen that shows it before anything has been fetched: it
+/// makes the number when [AppPreferences.hwid] is still null, and
+/// [preferencesProvider] tells it from then on.
+
+final class FirstHwidProvider
+    extends $FunctionalProvider<AsyncValue<String>, String, FutureOr<String>>
+    with $FutureModifier<String>, $FutureProvider<String> {
+  /// The HWID for a screen that shows it before anything has been fetched: it
+  /// makes the number when [AppPreferences.hwid] is still null, and
+  /// [preferencesProvider] tells it from then on.
+  FirstHwidProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'firstHwidProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$firstHwidHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<String> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<String> create(Ref ref) {
+    return firstHwid(ref);
+  }
+}
+
+String _$firstHwidHash() => r'fe66936950fdb5fd7a33bd69d9c437f0f039b82c';
+
 /// Null while the preferences load, so a gate waits for the answer rather than
 /// reading it as a first run.
 

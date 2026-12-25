@@ -1429,6 +1429,8 @@ class _Translations$settings$hwid$de extends Translations$settings$hwid$en {
 	// Translations
 	@override String get title => 'HWID an Anbieter senden';
 	@override String get description => 'Lässt Anbieter Gerätelimits durchsetzen';
+	@override late final _Translations$settings$hwid$change$de change = _Translations$settings$hwid$change$de._(_root);
+	@override late final _Translations$settings$hwid$turnOff$de turnOff = _Translations$settings$hwid$turnOff$de._(_root);
 }
 
 // Path: settings.routing
@@ -2090,6 +2092,28 @@ class _Translations$subscription$noServers$letThrough$de extends Translations$su
 	@override String get interrupted => 'Download abgebrochen';
 }
 
+// Path: settings.hwid.change
+class _Translations$settings$hwid$change$de extends Translations$settings$hwid$change$en {
+	_Translations$settings$hwid$change$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'HWID ändern';
+	@override late final _Translations$settings$hwid$change$confirm$de confirm = _Translations$settings$hwid$change$confirm$de._(_root);
+}
+
+// Path: settings.hwid.turnOff
+class _Translations$settings$hwid$turnOff$de extends Translations$settings$hwid$turnOff$en {
+	_Translations$settings$hwid$turnOff$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'HWID-Übermittlung deaktivieren?';
+	@override String get body => 'Anbieter mit Gerätelimit senden dann einen Hinweis statt der Server.';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$de extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -2629,6 +2653,18 @@ class _Translations$notificationCentre$kind$refused$de extends Translations$noti
 	@override String code({required Object code}) => 'HTTP ${code}';
 }
 
+// Path: settings.hwid.change.confirm
+class _Translations$settings$hwid$change$confirm$de extends Translations$settings$hwid$change$confirm$en {
+	_Translations$settings$hwid$change$confirm$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'HWID ändern?';
+	@override String get body => 'Anbieter zählen ein weiteres Gerät. Ist das Gerätelimit erreicht, das alte im Anbieterkonto entfernen, um weiter Server zu erhalten.';
+	@override String get action => 'Ändern';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$de extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -3051,6 +3087,12 @@ extension on TranslationsDe {
 			'settings.scale.title' => 'Oberflächenskalierung',
 			'settings.hwid.title' => 'HWID an Anbieter senden',
 			'settings.hwid.description' => 'Lässt Anbieter Gerätelimits durchsetzen',
+			'settings.hwid.change.title' => 'HWID ändern',
+			'settings.hwid.change.confirm.title' => 'HWID ändern?',
+			'settings.hwid.change.confirm.body' => 'Anbieter zählen ein weiteres Gerät. Ist das Gerätelimit erreicht, das alte im Anbieterkonto entfernen, um weiter Server zu erhalten.',
+			'settings.hwid.change.confirm.action' => 'Ändern',
+			'settings.hwid.turnOff.title' => 'HWID-Übermittlung deaktivieren?',
+			'settings.hwid.turnOff.body' => 'Anbieter mit Gerätelimit senden dann einen Hinweis statt der Server.',
 			'settings.routing.title' => 'Routing',
 			'settings.routing.catchAll.title' => 'Standardregel',
 			'settings.routing.catchAll.description' => 'Wohin der Datenverkehr geht, wenn keine Regel passt',
@@ -3203,14 +3245,14 @@ extension on TranslationsDe {
 			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
 			'settings.routing.splitTunneling' => 'Split-Tunneling',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} App', other: '${n} Apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Schritt ${step} von ${steps}',
 			'settings.routing.wizard.domain' => 'Domain',
 			'settings.routing.wizard.ipRange' => 'IP-Adresse oder Bereich',
 			'settings.routing.wizard.appsNotBlocked' => 'Apps können nicht blockiert werden',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} hinzufügen',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.wizard.browse' => 'Durchsuchen…',
 			'settings.routing.wizard.ruleType' => 'Regeltyp',
 			'settings.routing.wizard.movesHere.bypass' => 'Wird aus „Am VPN vorbei“ verschoben',

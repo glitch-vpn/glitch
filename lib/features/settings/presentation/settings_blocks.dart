@@ -28,7 +28,7 @@ import 'reduce_motion_row.dart';
 import 'setting_toggle_row.dart';
 import 'settings_controls.dart';
 import 'settings_mimic.dart';
-import 'share_hwid_row.dart';
+import 'hwid_rows.dart';
 import 'updates_panel.dart';
 
 /// The phone keeps Language on the list. The tablet groups it with Interface.
@@ -175,7 +175,7 @@ class ConnectionBlock extends ConsumerWidget {
               if (killSwitch != null) killSwitch,
               // Advanced's settings keep their values in Standard.
               if (preferences.desktopAdvanced) ...[
-                ShareHwidRow(shared: preferences.shareHwid),
+                HwidRow(shared: preferences.shareHwid, hwid: preferences.hwid),
                 SettingToggleRow(
                   icon: icons.disableIpv6,
                   label: labels.disableIpv6.title,

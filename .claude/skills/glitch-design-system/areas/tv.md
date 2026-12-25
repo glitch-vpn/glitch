@@ -475,7 +475,7 @@ named in the rules of K32–K35.
   for what is wrong.
 - **K35 what stays on the TV:** the sections: Interface (Language, App theme, Reduce motion: an F3 toggle row after App theme, K14, TV93; OK
   switches it and Home takes the look at once; Connect button, a value row whose looks open in place with a thumbnail each, Power Comet by default, K43, TV119, TV120; no Home style row: the TV's Home is one), Connection (Connect on launch and
-  Start automatically, K51; TLS fingerprint; the app's own traffic, K50; TV158), Routing in Standard (Routing
+  Start automatically, K51; Share HWID with providers, TV175, and Change HWID with the number as its second line, TV204, each asking first, TV205, TV206; TLS fingerprint; the app's own traffic, K50; TV158), Routing in Standard (Routing
   mode, Ads and trackers, Split tunneling, DNS server: the ready ones and an own address, Custom), Announcements (K30's switches;
   the section is called so in the app, `settings.announcementsSection`), About (K20's versions without
   copying, then the Telegram group's address written out in `code-s` to read, with no focus, since a TV has no browser to hand it to (TV165, B-0687, approved 2026-12-09), then Collect diagnostics and the licences' row). **No proxy mode on the TV** (the person,

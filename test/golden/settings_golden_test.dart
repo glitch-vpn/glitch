@@ -78,6 +78,7 @@ final _routing = RoutingState(
 List<Override> _overrides(
   ThemeVariant variant,
   ShellMode shell, {
+  bool shareHwid = true,
   bool advanced = false,
   UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
   ServerSelection? updateServer,
@@ -112,7 +113,7 @@ List<Override> _overrides(
       preferences(
         themeMode: variant.mode,
         lightPalette: LightPalette.neutral,
-        shareHwid: true,
+        shareHwid: shareHwid,
         desktopAdvanced: advanced,
         updateRoute: updateRoute,
         updateProxy: 'socks5://me:pw@10.0.0.2:1080',
@@ -172,6 +173,7 @@ void main() {
     ShellMode mode,
     ThemeVariant variant, {
     bool advanced = false,
+    bool shareHwid = true,
     UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
     ServerSelection? updateServer,
     Stream<UpdateRouteReset>? resets,
@@ -210,6 +212,7 @@ void main() {
           variant,
           mode,
           advanced: advanced || mode == ShellMode.desktopAdvanced,
+          shareHwid: shareHwid,
           updateRoute: updateRoute,
           updateServer: updateServer,
           resets: resets,
@@ -1107,6 +1110,59 @@ void main() {
       await expectFrame(
         tester,
         'settings_proxy_lockdown_mobile_${variant.key}',
+      );
+    });
+
+    // The HWID (K15), Advanced's row under the kill switch.
+    // Design golden: NM75 goldens/settings_hwid_mobile
+    testWidgets('hwid mobile ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.mobile,
+        variant.value,
+        advanced: true,
+      );
+      await openConnection(tester);
+      await expectFrame(tester, 'settings_hwid_mobile_${variant.key}');
+    });
+
+    // Design golden: NM76 goldens/settings_hwid_change_mobile
+    testWidgets('hwid change mobile ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.mobile,
+        variant.value,
+        advanced: true,
+      );
+      await openConnection(tester);
+      await tester.tap(findIconButton(_labels.settings.hwid.change.title));
+      await pumpFrames(tester);
+      await expectOverlay(tester, 'settings_hwid_change_mobile_${variant.key}');
+    });
+
+    // Design golden: NP51 goldens/settings_hwid_turn_off_advanced
+    testWidgets('hwid turn off advanced ${variant.key}', (tester) async {
+      await pumpSettings(tester, ShellMode.desktopAdvanced, variant.value);
+      await openConnection(tester);
+      await tap(tester, _labels.settings.hwid.title);
+      await expectOverlay(
+        tester,
+        'settings_hwid_turn_off_advanced_${variant.key}',
+      );
+    });
+
+    // Design golden: NP52 goldens/settings_hwid_not_shared_advanced
+    testWidgets('hwid not shared advanced ${variant.key}', (tester) async {
+      await pumpSettings(
+        tester,
+        ShellMode.desktopAdvanced,
+        variant.value,
+        shareHwid: false,
+      );
+      await openConnection(tester);
+      await expectFrame(
+        tester,
+        'settings_hwid_not_shared_advanced_${variant.key}',
       );
     });
   }

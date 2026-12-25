@@ -274,12 +274,17 @@ class GlitchSettingsRow extends StatelessWidget {
     this.enabled = true,
     this.child,
     this.childBleeds = false,
+    this.footer,
     this.fill,
     this.spotlight,
     super.key,
   }) : assert(
          value == null || detail == null,
          'a row has a value string or a line of its own, not both',
+       ),
+       assert(
+         child == null || footer == null,
+         'a tall row holds one control or a line under it, not both',
        );
 
   static const iconSize = 16.0;
@@ -324,6 +329,11 @@ class GlitchSettingsRow extends StatelessWidget {
   /// row's padding, for a child whose own rows carry that padding.
   final bool childBleeds;
 
+  /// A line under the row's own, with controls of its own, that makes the row a
+  /// tall one. It stands outside [onTap]: a press beside its controls does
+  /// nothing, and a screen reader meets them apart from the row's switch.
+  final Widget? footer;
+
   /// The row's own fill, for a row of a block that draws the fill itself and
   /// lets a ring out: the block's `surface` at rest, one step up under the
   /// television's D-pad. The pointer's rungs stay put.
@@ -353,7 +363,7 @@ class GlitchSettingsRow extends StatelessWidget {
     final scale = tokens.metrics.scale;
     final inset = tokens.metrics.spacingSm;
     final tone = danger ? colors.dangerFg : colors.fg;
-    final tall = child != null;
+    final tall = child != null || footer != null;
 
     final titleStyle = tokens.typography.rowTitle.copyWith(color: tone);
     final texts = Column(
@@ -452,13 +462,15 @@ class GlitchSettingsRow extends StatelessWidget {
                       child: line,
                     ),
                   ),
-                  SizedBox(height: inset),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: childBleeds ? 0 : inset,
+                  if (child case final child?) ...[
+                    SizedBox(height: inset),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: childBleeds ? 0 : inset,
+                      ),
+                      child: child,
                     ),
-                    child: child!,
-                  ),
+                  ],
                 ],
               ),
             )
@@ -511,13 +523,28 @@ class GlitchSettingsRow extends StatelessWidget {
                 ),
       ),
     );
-    if (switched == null) return row;
-    return ControlSemantics(
-      toggled: switched,
-      label: label,
-      hint: description,
-      onTap: enabled ? onTap : null,
-      child: row,
+    final named =
+        switched == null
+            ? row
+            : ControlSemantics(
+              toggled: switched,
+              label: label,
+              hint: description,
+              onTap: enabled ? onTap : null,
+              child: row,
+            );
+    final lowerLine = footer;
+    if (lowerLine == null) return named;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        named,
+        Padding(
+          padding: EdgeInsets.fromLTRB(inset, 0, inset, inset),
+          child: lowerLine,
+        ),
+      ],
     );
   }
 }

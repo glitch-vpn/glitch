@@ -27,7 +27,7 @@ import '../../application/settings_section.dart';
 import '../home_style_rows.dart' show connectLookName;
 import '../reduce_motion_row.dart';
 import '../settings_controls.dart';
-import '../share_hwid_row.dart';
+import '../hwid_rows.dart';
 import 'tv_about_section.dart';
 import 'tv_autostart_rows.dart';
 import 'tv_choice_host.dart';
@@ -273,7 +273,7 @@ class _ConnectionSection extends ConsumerWidget {
     return TvList(
       children: [
         ...tvAutostartRows(context, ref),
-        ShareHwidRow.television(shared: preferences.shareHwid),
+        TvHwidRows(shared: preferences.shareHwid, hwid: preferences.hwid),
         TvSettingsRow(
           icon: tokens.icons.shieldLock,
           label: t.settings.tlsFingerprint.title,

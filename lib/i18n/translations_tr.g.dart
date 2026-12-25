@@ -1416,6 +1416,8 @@ class _Translations$settings$hwid$tr extends Translations$settings$hwid$en {
 	// Translations
 	@override String get title => 'HWID\'yi sağlayıcılarla paylaş';
 	@override String get description => 'Cihaz sınırı için gerekli';
+	@override late final _Translations$settings$hwid$change$tr change = _Translations$settings$hwid$change$tr._(_root);
+	@override late final _Translations$settings$hwid$turnOff$tr turnOff = _Translations$settings$hwid$turnOff$tr._(_root);
 }
 
 // Path: settings.routing
@@ -2073,6 +2075,28 @@ class _Translations$subscription$noServers$letThrough$tr extends Translations$su
 	@override String get interrupted => 'İndirme kesildi';
 }
 
+// Path: settings.hwid.change
+class _Translations$settings$hwid$change$tr extends Translations$settings$hwid$change$en {
+	_Translations$settings$hwid$change$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'HWID\'yi değiştir';
+	@override late final _Translations$settings$hwid$change$confirm$tr confirm = _Translations$settings$hwid$change$confirm$tr._(_root);
+}
+
+// Path: settings.hwid.turnOff
+class _Translations$settings$hwid$turnOff$tr extends Translations$settings$hwid$turnOff$en {
+	_Translations$settings$hwid$turnOff$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'HWID paylaşımı kapatılsın mı?';
+	@override String get body => 'Cihaz sınırı olan sağlayıcılar sunucular yerine bir bildirim gönderir.';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$tr extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -2610,6 +2634,18 @@ class _Translations$notificationCentre$kind$refused$tr extends Translations$noti
 	@override String code({required Object code}) => 'HTTP ${code}';
 }
 
+// Path: settings.hwid.change.confirm
+class _Translations$settings$hwid$change$confirm$tr extends Translations$settings$hwid$change$confirm$en {
+	_Translations$settings$hwid$change$confirm$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'HWID değiştirilsin mi?';
+	@override String get body => 'Sağlayıcılar bir cihaz daha sayar; cihaz sınırı dolduysa sunucu almaya devam etmek için eskisini hesabınızdan kaldırın.';
+	@override String get action => 'Değiştir';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$tr extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -3032,6 +3068,12 @@ extension on TranslationsTr {
 			'settings.scale.title' => 'Arayüz ölçeği',
 			'settings.hwid.title' => 'HWID\'yi sağlayıcılarla paylaş',
 			'settings.hwid.description' => 'Cihaz sınırı için gerekli',
+			'settings.hwid.change.title' => 'HWID\'yi değiştir',
+			'settings.hwid.change.confirm.title' => 'HWID değiştirilsin mi?',
+			'settings.hwid.change.confirm.body' => 'Sağlayıcılar bir cihaz daha sayar; cihaz sınırı dolduysa sunucu almaya devam etmek için eskisini hesabınızdan kaldırın.',
+			'settings.hwid.change.confirm.action' => 'Değiştir',
+			'settings.hwid.turnOff.title' => 'HWID paylaşımı kapatılsın mı?',
+			'settings.hwid.turnOff.body' => 'Cihaz sınırı olan sağlayıcılar sunucular yerine bir bildirim gönderir.',
 			'settings.routing.title' => 'Yönlendirme',
 			'settings.routing.catchAll.title' => 'Varsayılan yönlendirme',
 			'settings.routing.catchAll.description' => 'Hiçbir kural eşleşmediğinde trafiğin nereye gideceği',
@@ -3184,14 +3226,14 @@ extension on TranslationsTr {
 			'settings.routing.priority' => 'Öncelik',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} uygulama', other: '${n} uygulama', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Adım ${step} / ${steps}',
 			'settings.routing.wizard.domain' => 'Alan adı',
 			'settings.routing.wizard.ipRange' => 'IP adresi veya aralığı',
 			'settings.routing.wizard.appsNotBlocked' => 'Uygulamalar engellenemez',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} ekle',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.wizard.browse' => 'Gözat…',
 			'settings.routing.wizard.ruleType' => 'Kural türü',
 			'settings.routing.wizard.movesHere.bypass' => '“VPN dışında” listesinden taşınır',

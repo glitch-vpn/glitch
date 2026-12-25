@@ -482,7 +482,19 @@
     },
     "hwid": {
       "title": "HWID'yi sağlayıcılarla paylaş",
-      "description": "Cihaz sınırı için gerekli"
+      "description": "Cihaz sınırı için gerekli",
+      "change": {
+        "title": "HWID'yi değiştir",
+        "confirm": {
+          "title": "HWID değiştirilsin mi?",
+          "body": "Sağlayıcılar bir cihaz daha sayar; cihaz sınırı dolduysa sunucu almaya devam etmek için eskisini hesabınızdan kaldırın.",
+          "action": "Değiştir"
+        }
+      },
+      "turnOff": {
+        "title": "HWID paylaşımı kapatılsın mı?",
+        "body": "Cihaz sınırı olan sağlayıcılar sunucular yerine bir bildirim gönderir."
+      }
     },
     "routing": {
       "title": "Yönlendirme",
