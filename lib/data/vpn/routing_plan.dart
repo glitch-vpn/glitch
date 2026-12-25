@@ -11,7 +11,6 @@ import '../db/tables.dart';
 import '../net/address_policy.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
-import '../sources/routing_link_import.dart';
 import '../sources/rule_values.dart';
 import 'engine_support.dart';
 
@@ -362,22 +361,18 @@ List<String> _cleanResolvers(
 
 /// The resolvers a group may hand an engine. A provider's are held to
 /// the policy its subscription's origin sets and lose their `#…` fragment, in
-/// whatever the group applies to; a group made from a routing link is held to
-/// the policy its link was held to; the default group's stand as typed.
+/// whatever the group applies to. Those of the user's own groups stand as
+/// typed: what a routing link brings is judged before it is stored.
 List<String> allowedResolvers(RuleGroupWithRules group, String? stored) {
   final entries = _stringList(stored);
-  if (group.group.providerId != null) {
-    return [
-      for (final entry in entries)
-        if (_withoutFragment(entry) case final resolver
-            when resolver.isNotEmpty &&
-                resolverAllowed(group.subscriptionOrigin, resolver))
-          resolver,
-    ];
-  } else if (group.group.isDefault) {
-    return entries;
-  }
-  return linkResolvers(entries).kept;
+  if (group.group.providerId == null) return entries;
+  return [
+    for (final entry in entries)
+      if (_withoutFragment(entry) case final resolver
+          when resolver.isNotEmpty &&
+              resolverAllowed(group.subscriptionOrigin, resolver))
+        resolver,
+  ];
 }
 
 /// A strategy the engine lists, lower-cased; anything else is no strategy.

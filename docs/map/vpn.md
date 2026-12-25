@@ -681,6 +681,9 @@ recording: the notification carries the tunnel's state alone (the person, 2026-1
   `tcp`, and dropping one silently downgrades DNS to plaintext.
   A provider's entries are the one edit: the assembler strips their `#…` fragment, which mihomo reads
   as the interface or proxy to dial through (`#DIRECT` bypasses the tunnel); the user's keep theirs.
+  A resolver on the local networks (`10.8.0.1`) in `directServers` is asked outside the tunnel on both engines. In
+  `servers` xray asks it outside the tunnel too, so it answers in the network it stands in; mihomo in proxy-all asks it
+  through the server, so it answers where it stands behind that server.
 - **A VPN server's own name is asked outside the tunnel.** xray asks the device's resolver. mihomo asks the session's
   `servers`, and those alone. With none set, on Android and Windows the core asks `1.1.1.1` and `8.8.8.8` together and the
   device's resolver too when neither has answered within a second; the first good answer wins (#965). A ping on Android outside a
@@ -915,8 +918,8 @@ DNS in Advanced is field by field — the resolvers, the direct resolvers and th
 come from the first group in force that sets it, after that group's own cleaning, so a profile that sets
 only a strategy leaves the user's resolvers; none set leaves the engine's default. The cleaning keys on
 the group, not on where it applies: a provider's group (`providerId != null`) loses the `#…` fragment
-of each resolver and is held to `resolverAllowed(subscriptionOrigin, …)`, a group made from a link is
-held to the link's rules (`linkResolvers`), the default group's stand as typed, and every group's lose
+of each resolver and is held to `resolverAllowed(subscriptionOrigin, …)`, those of every group of the user's own stand as typed (a
+link's are judged by `linkResolvers` before they are stored), and every group's lose
 what the engine cannot read (`supportsResolver`, `domainStrategiesFor`). Records come from the default
 group only, while it is in force. Standard follows `standard_dns`: Automatic sets none, Provider takes
 the resolvers of the provider whose servers are the whole scope, under Auto across providers too, a preset
