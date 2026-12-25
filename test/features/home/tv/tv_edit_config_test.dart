@@ -11,6 +11,7 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_qr_code.dart';
+import 'package:glitch/core/ui/tv_screen.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -392,6 +393,35 @@ void main() {
       await pumpFrames(tester);
 
       expect(find.text(_t.editConfig.title), findsNothing);
+    });
+  });
+
+  testWidgets('a save that ends under another screen leaves that screen, and '
+      'no edit below it', (tester) async {
+    await underAndroid(() async {
+      final gate = Completer<void>();
+      final record = _RecordedReplace()..gate = gate;
+      final receiver = await _open(tester, record: record);
+      await _send(tester, receiver, tvReceivedServer);
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+      unawaited(
+        pushTvScreen<void>(
+          tester.element(find.byType(TvEditConfig)),
+          (_) => const Text('From a link'),
+        ),
+      );
+      await pumpFrames(tester);
+
+      gate.complete();
+      await pumpFrames(tester);
+
+      expect(find.text('From a link'), findsOneWidget);
+
+      await pressBack(tester);
+
+      expect(find.text('From a link'), findsNothing);
+      expect(find.byType(TvEditConfig, skipOffstage: false), findsNothing);
+      expect(find.text('open edit'), findsOneWidget);
     });
   });
 

@@ -20,5 +20,18 @@ Future<void> askOwnRouteToClose(BuildContext context) async {
   if (_isOnTop(context)) await Navigator.of(context).maybePop();
 }
 
+/// [closeOwnRoute] for a window whose work is done: with something open over it,
+/// it goes from underneath, with no guard asked, and what is over it stays.
+void endOwnRoute(BuildContext context) {
+  if (!context.mounted) return;
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isActive) return;
+  if (route.isCurrent) {
+    Navigator.of(context).pop();
+  } else {
+    Navigator.of(context).removeRoute(route);
+  }
+}
+
 bool _isOnTop(BuildContext context) =>
     context.mounted && (ModalRoute.of(context)?.isCurrent ?? false);

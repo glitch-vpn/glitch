@@ -17,6 +17,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/app/kill_switch_not_kept.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_step_bars.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/data/app_folders.dart';
@@ -31,6 +32,7 @@ import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/settings/application/kill_switch_launch.dart';
+import 'package:glitch/features/settings/presentation/kill_switch_on_dialog.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/features/settings/presentation/windows_kill_switch_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -1366,6 +1368,47 @@ void main() {
 
       expect(find.text(_labels.settings.killSwitch.keep.title), findsNothing);
       expect(requests, isEmpty);
+    });
+
+    testWidgets('a keep the service ends under a panel goes alone, and Turn on '
+        'works again', (tester) async {
+      await open(tester);
+      await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+      await hold(tester);
+      requests.clear();
+      unawaited(
+        showGlitchPanel<void>(
+          tester.element(find.byType(WindowsKillSwitchRow)),
+          mode: ShellMode.desktopSimple,
+          builder:
+              (_) => const GlitchPanelContent(
+                title: 'From a link',
+                body: Text('Panel body'),
+              ),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.text(_labels.settings.killSwitch.keep.title), findsOneWidget);
+
+      VpnTrafficBlockChannel.instance.emit(_event(notKept: true));
+      await pumpFrames(tester);
+
+      expect(find.text('Panel body'), findsOneWidget);
+      expect(find.byType(KillSwitchOnDialog), findsNothing);
+      expect(requests, isEmpty);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pumpFrames(tester);
+      expect(find.text('Panel body'), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text(_labels.settings.killSwitch.title));
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.settings.killSwitch.confirm.action));
+      await pumpFrames(tester);
+
+      expect(requests, [
+        '{"on":true,"localNetworks":true,"keepWithinSeconds":15}',
+      ]);
     });
 
     for (final (result, message) in <(TrafficBlockResult, String)>[

@@ -134,7 +134,7 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
         setState(() => _saving = false);
         report(result);
       case Ok(value: ServerConfigReplaced(:final server)):
-        closeOwnRoute(context);
+        endOwnRoute(context);
         home.measureServerWhenAddressMoved(widget.server, server);
       case Ok(:final value):
         setState(() {
