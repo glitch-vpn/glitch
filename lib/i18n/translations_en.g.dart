@@ -3864,6 +3864,8 @@ class Translations$settings$routing$dnsServer$en {
 
 	/// en: 'Not set by provider'
 	String get notSetByProvider => 'Not set by provider';
+
+	late final Translations$settings$routing$dnsServer$outOfForce$en outOfForce = Translations$settings$routing$dnsServer$outOfForce$en.internal(_root);
 }
 
 // Path: settings.routing.group
@@ -4460,6 +4462,24 @@ class Translations$settings$routing$dns$hosts$en {
 	String get removed => 'Record removed';
 }
 
+// Path: settings.routing.dnsServer.outOfForce
+class Translations$settings$routing$dnsServer$outOfForce$en {
+	Translations$settings$routing$dnsServer$outOfForce$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Not in force under the general Auto'
+	String get everyProviderAuto => _root.settings.routing.outOfForce.everyProviderAuto;
+
+	/// en: 'Not in force for the chosen servers'
+	String get chosenServers => _root.settings.routing.outOfForce.chosenServers;
+
+	/// en: 'Instead of the provider'
+	String get instead => 'Instead of the provider';
+}
+
 // Path: settings.routing.route.missing
 class Translations$settings$routing$route$missing$en {
 	Translations$settings$routing$route$missing$en.internal(this._root);
@@ -4944,6 +4964,9 @@ extension on Translations {
 			'settings.routing.dnsServer.provider' => 'Provider',
 			'settings.routing.dnsServer.custom' => 'Custom',
 			'settings.routing.dnsServer.notSetByProvider' => 'Not set by provider',
+			'settings.routing.dnsServer.outOfForce.everyProviderAuto' => _root.settings.routing.outOfForce.everyProviderAuto,
+			'settings.routing.dnsServer.outOfForce.chosenServers' => _root.settings.routing.outOfForce.chosenServers,
+			'settings.routing.dnsServer.outOfForce.instead' => 'Instead of the provider',
 			'settings.routing.group.kNew' => 'New group',
 			'settings.routing.group.rename' => 'Rename',
 			'settings.routing.group.export' => 'Export',
@@ -5031,11 +5054,11 @@ extension on Translations {
 			'settings.routing.form.editTitle' => 'Edit rule',
 			'settings.routing.selected' => ({required Object count}) => '${count} selected',
 			'settings.routing.filter.all' => 'All',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.filter.errors' => 'Errors',
 			'settings.routing.filter.unsupported' => 'Unsupported',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
-			_ => null,
-		} ?? switch (path) {
 			'settings.dns.serverFormats' => 'Supported formats: ip (port optional), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'Disable IPv6',
 			'settings.disableIpv6.description' => 'Prevents IPv6 leaks',

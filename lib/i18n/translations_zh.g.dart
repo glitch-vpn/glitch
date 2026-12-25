@@ -2234,6 +2234,7 @@ class _Translations$settings$routing$dnsServer$zh extends Translations$settings$
 	@override String get provider => '提供商';
 	@override String get custom => '自定义';
 	@override String get notSetByProvider => '提供商未设置';
+	@override late final _Translations$settings$routing$dnsServer$outOfForce$zh outOfForce = _Translations$settings$routing$dnsServer$outOfForce$zh._(_root);
 }
 
 // Path: settings.routing.group
@@ -2597,6 +2598,18 @@ class _Translations$settings$routing$dns$hosts$zh extends Translations$settings$
 	@override String get title => '自定义 DNS 记录';
 	@override String get add => '添加记录';
 	@override String get removed => '记录已移除';
+}
+
+// Path: settings.routing.dnsServer.outOfForce
+class _Translations$settings$routing$dnsServer$outOfForce$zh extends Translations$settings$routing$dnsServer$outOfForce$en {
+	_Translations$settings$routing$dnsServer$outOfForce$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get everyProviderAuto => _root.settings.routing.outOfForce.everyProviderAuto;
+	@override String get chosenServers => _root.settings.routing.outOfForce.chosenServers;
+	@override String get instead => '代替提供商';
 }
 
 // Path: settings.routing.route.missing
@@ -3065,6 +3078,9 @@ extension on TranslationsZh {
 			'settings.routing.dnsServer.provider' => '提供商',
 			'settings.routing.dnsServer.custom' => '自定义',
 			'settings.routing.dnsServer.notSetByProvider' => '提供商未设置',
+			'settings.routing.dnsServer.outOfForce.everyProviderAuto' => _root.settings.routing.outOfForce.everyProviderAuto,
+			'settings.routing.dnsServer.outOfForce.chosenServers' => _root.settings.routing.outOfForce.chosenServers,
+			'settings.routing.dnsServer.outOfForce.instead' => '代替提供商',
 			'settings.routing.group.kNew' => '新建分组',
 			'settings.routing.group.rename' => '重命名',
 			'settings.routing.group.export' => '导出',
@@ -3152,11 +3168,11 @@ extension on TranslationsZh {
 			'settings.routing.form.editTitle' => '编辑规则',
 			'settings.routing.selected' => ({required Object count}) => '已选 ${count} 项',
 			'settings.routing.filter.all' => '全部',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.filter.errors' => '错误',
 			'settings.routing.filter.unsupported' => '不支持',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
-			_ => null,
-		} ?? switch (path) {
 			'settings.dns.serverFormats' => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://',
 			'settings.disableIpv6.title' => '禁用 IPv6',
 			'settings.disableIpv6.description' => '防止 IPv6 泄露',

@@ -2235,6 +2235,7 @@ class _Translations$settings$routing$dnsServer$tr extends Translations$settings$
 	@override String get provider => 'Sağlayıcı';
 	@override String get custom => 'Özel';
 	@override String get notSetByProvider => 'Sağlayıcı tarafından ayarlanmadı';
+	@override late final _Translations$settings$routing$dnsServer$outOfForce$tr outOfForce = _Translations$settings$routing$dnsServer$outOfForce$tr._(_root);
 }
 
 // Path: settings.routing.group
@@ -2598,6 +2599,18 @@ class _Translations$settings$routing$dns$hosts$tr extends Translations$settings$
 	@override String get title => 'Özel DNS kayıtları';
 	@override String get add => 'Kayıt ekle';
 	@override String get removed => 'Kayıt kaldırıldı';
+}
+
+// Path: settings.routing.dnsServer.outOfForce
+class _Translations$settings$routing$dnsServer$outOfForce$tr extends Translations$settings$routing$dnsServer$outOfForce$en {
+	_Translations$settings$routing$dnsServer$outOfForce$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get everyProviderAuto => _root.settings.routing.outOfForce.everyProviderAuto;
+	@override String get chosenServers => _root.settings.routing.outOfForce.chosenServers;
+	@override String get instead => 'Sağlayıcı yerine';
 }
 
 // Path: settings.routing.route.missing
@@ -3066,6 +3079,9 @@ extension on TranslationsTr {
 			'settings.routing.dnsServer.provider' => 'Sağlayıcı',
 			'settings.routing.dnsServer.custom' => 'Özel',
 			'settings.routing.dnsServer.notSetByProvider' => 'Sağlayıcı tarafından ayarlanmadı',
+			'settings.routing.dnsServer.outOfForce.everyProviderAuto' => _root.settings.routing.outOfForce.everyProviderAuto,
+			'settings.routing.dnsServer.outOfForce.chosenServers' => _root.settings.routing.outOfForce.chosenServers,
+			'settings.routing.dnsServer.outOfForce.instead' => 'Sağlayıcı yerine',
 			'settings.routing.group.kNew' => 'Yeni grup',
 			'settings.routing.group.rename' => 'Yeniden adlandır',
 			'settings.routing.group.export' => 'Dışa aktar',
@@ -3153,11 +3169,11 @@ extension on TranslationsTr {
 			'settings.routing.form.editTitle' => 'Kuralı düzenle',
 			'settings.routing.selected' => ({required Object count}) => '${count} seçili',
 			'settings.routing.filter.all' => 'Tümü',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.filter.errors' => 'Hatalar',
 			'settings.routing.filter.unsupported' => 'Desteklenmeyen',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
-			_ => null,
-		} ?? switch (path) {
 			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (port isteğe bağlı), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableIpv6.description' => 'IPv6 sızıntılarını önler',

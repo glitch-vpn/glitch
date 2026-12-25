@@ -19,6 +19,7 @@ import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/session_routing.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/application/routing_reconnect.dart';
+import 'package:glitch/features/settings/presentation/standard_dns_section.dart';
 import 'package:glitch/features/settings/presentation/standard_routing_body.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -316,6 +317,114 @@ void main() {
       await start({manualProvider.id, _provider});
       expect(find.text(why.everyProviderAuto), findsOneWidget);
     });
+  });
+
+  group('Standard\'s DNS', () {
+    final dns = labels.dnsServer;
+
+    const across = SelectedAllProviders();
+    final refused = AppLocale.en.buildSync().routingLink.refused.resolvers;
+
+    Future<void> expectSaid(
+      WidgetTester tester, {
+      required bool instead,
+      required String? reason,
+    }) async {
+      Finder inSection(String text) => find.descendant(
+        of: find.byType(StandardDnsSection),
+        matching: find.text(text),
+      );
+      expect(
+        inSection(dns.outOfForce.instead),
+        instead ? findsOneWidget : findsNothing,
+      );
+      for (final words in [
+        dns.outOfForce.everyProviderAuto,
+        dns.outOfForce.chosenServers,
+        refused,
+        labels.dns.dotNote,
+      ]) {
+        expect(
+          inSection(words),
+          words == reason ? findsOneWidget : findsNothing,
+          reason: words,
+        );
+      }
+    }
+
+    for (final (name, selection, sources) in [
+      ('Auto over that provider alone', across, _sources(ownServer: false)),
+      ('its own Auto', _ownAuto, _sources()),
+    ]) {
+      testWidgets('Provider is asked under $name', (tester) async {
+        await pumpStandard(
+          tester,
+          selection: selection,
+          standardDns: StandardDns.provider,
+          sources: sources,
+        );
+        await expectSaid(tester, instead: false, reason: null);
+      });
+    }
+
+    for (final (selection, reason) in [
+      (across, dns.outOfForce.everyProviderAuto),
+      (const SelectedServer(11), dns.outOfForce.chosenServers),
+    ]) {
+      testWidgets('Provider says $reason', (tester) async {
+        await pumpStandard(
+          tester,
+          selection: selection,
+          standardDns: StandardDns.provider,
+        );
+        await expectSaid(tester, instead: true, reason: reason);
+      });
+    }
+
+    testWidgets('another choice says nothing of it', (tester) async {
+      await pumpStandard(tester, selection: across);
+      await expectSaid(tester, instead: false, reason: null);
+    });
+
+    testWidgets('a server that only Mihomo reads is asked where the servers '
+        'run on Mihomo', (tester) async {
+      await pumpStandard(
+        tester,
+        selection: _ownAuto,
+        standardDns: StandardDns.provider,
+        providerDns: 'udp://9.9.9.9',
+        sources: _sources(protocol: ServerProtocol.hysteria2),
+      );
+      await expectSaid(tester, instead: false, reason: null);
+    });
+
+    for (final selection in [_ownAuto, across]) {
+      testWidgets('a group switched off does not blame the servers of '
+          '$selection', (tester) async {
+        await pumpStandard(
+          tester,
+          selection: selection,
+          standardDns: StandardDns.provider,
+          enabled: false,
+        );
+        await expectSaid(tester, instead: true, reason: null);
+      });
+    }
+
+    for (final (server, reason) in [
+      ('10.0.0.1', refused),
+      ('tls://dns.example.com', labels.dns.dotNote),
+    ]) {
+      testWidgets('$server on Xray says $reason', (tester) async {
+        await pumpStandard(
+          tester,
+          selection: _ownAuto,
+          standardDns: StandardDns.provider,
+          providerDns: server,
+        );
+        await expectSaid(tester, instead: true, reason: reason);
+      });
+    }
   });
 
   group('Advanced', () {

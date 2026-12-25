@@ -44,9 +44,11 @@ import 'tv_harness.dart';
 /// provider's group, Automatic DNS.
 final tvRoutingProjection = tvRoutingProjectionWith();
 
-/// The same, with [customDnsServers] kept on the default group.
+/// The same, with [customDnsServers] kept on the default group and
+/// [providerDnsServers] on the provider's.
 StandardProjection tvRoutingProjectionWith({
   String? customDnsServers,
+  String? providerDnsServers,
   CatchAll mode = CatchAll.proxyAll,
 }) => StandardProjection.read(
   mode: mode,
@@ -67,6 +69,7 @@ StandardProjection tvRoutingProjectionWith({
       providerId: 2,
       name: 'Example VPN',
       position: 1,
+      dnsServers: providerDnsServers,
     ),
   ],
 );

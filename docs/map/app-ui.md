@@ -992,6 +992,11 @@ components and the containers, and this file does not repeat them.
   wired to Home's `pickThroughDisclosure` as Reconnect is. `currentReachProvider` reads the connected session's stored scope,
   so a source added over it changes the row only at the next connect, and with no session the stored choice's pool. The
   television's Routing draws no groups and says nothing of them.
+- Standard's DNS on Provider, where the session takes no provider's (`watchProviderDns`, which reads the session's plan and
+  engine), says «Instead of the provider» at the end of Automatic's row, whose servers are asked, and the cause at the end of
+  Provider's: the servers chosen, a list the subscription's origin does not allow, or DoT on xray. A group switched off or
+  another scheme the engine cannot read has no words, so Provider's row says nothing. The
+  television's closed row reads Automatic.
 - Standard DNS is one list of choices — Automatic, Provider, four resolvers, Custom; custom records exist in
   Advanced only.
 - Where an engine's limits show, and who decides them: `docs/map/vpn.md`, *`app` rules and `process`

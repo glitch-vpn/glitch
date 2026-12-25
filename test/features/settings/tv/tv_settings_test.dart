@@ -22,6 +22,7 @@ import 'package:glitch/core/theme/glitch_colors.dart';
 import 'package:glitch/core/ui/tv_more_below.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/sources/dns_editor_text.dart';
 import 'package:glitch/data/vpn/engine_support.dart'
@@ -34,10 +35,12 @@ import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/core/ui/tv_settings_rows.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../../support/advanced_routing_host.dart' show routingGroupsOverride;
 import '../../../support/licence_registry.dart';
 import '../../../support/tv_held_arrow.dart';
 import '../../../support/fake_transport.dart';
 import '../../../support/fake_vpn_service.dart';
+import '../../../support/fixtures.dart' as fixtures;
 import '../../../support/geo_downloads.dart' show holdGeoFile;
 import '../../../support/home_harness.dart' show inMemoryStore;
 import '../../../support/provider_container.dart';
@@ -789,6 +792,34 @@ void main() {
 
       await pressBack(tester);
       expect(focusedSpot(), _t.routing.dnsServer.title);
+    });
+
+    testWidgets('Provider\'s DNS under Auto across providers reads Automatic, '
+        'and its level says why', (tester) async {
+      final projection = tvRoutingProjectionWith(
+        providerDnsServers: '["https://dns.example.com/dns-query"]',
+      );
+      await pumpTvSettings(
+        tester,
+        preferencesStream: Stream.value(
+          fixtures.preferences(
+            standardDns: StandardDns.provider,
+            selection: const SelectedAllProviders(),
+          ),
+        ),
+        routingProjection: () => Stream.value(projection),
+        extraOverrides: [routingGroupsOverride(projection.providers)],
+      );
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right, _down, _down, _down]);
+      final dns = _t.routing.dnsServer;
+      expect(find.text(dns.automatic), findsOneWidget);
+      expect(find.text(dns.provider), findsNothing);
+
+      await pressKeys(tester, [_select]);
+      expect(focusedSpot(), dns.provider);
+      expect(find.text(dns.outOfForce.everyProviderAuto), findsOneWidget);
+      expect(find.text(dns.outOfForce.instead), findsOneWidget);
     });
 
     group('Custom', () {

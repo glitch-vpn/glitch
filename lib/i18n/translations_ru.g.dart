@@ -2310,6 +2310,7 @@ class _Translations$settings$routing$dnsServer$ru extends Translations$settings$
 	@override String get provider => 'Провайдер';
 	@override String get custom => 'Свой';
 	@override String get notSetByProvider => 'Не задан провайдером';
+	@override late final _Translations$settings$routing$dnsServer$outOfForce$ru outOfForce = _Translations$settings$routing$dnsServer$outOfForce$ru._(_root);
 }
 
 // Path: settings.routing.group
@@ -2680,6 +2681,18 @@ class _Translations$settings$routing$dns$hosts$ru extends Translations$settings$
 	@override String get title => 'Свои DNS-записи';
 	@override String get add => 'Добавить запись';
 	@override String get removed => 'Запись удалена';
+}
+
+// Path: settings.routing.dnsServer.outOfForce
+class _Translations$settings$routing$dnsServer$outOfForce$ru extends Translations$settings$routing$dnsServer$outOfForce$en {
+	_Translations$settings$routing$dnsServer$outOfForce$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get everyProviderAuto => 'Не действует под общим Авто';
+	@override String get chosenServers => 'Не действует для выбранных серверов';
+	@override String get instead => 'Вместо провайдера';
 }
 
 // Path: settings.routing.route.missing
@@ -3148,6 +3161,9 @@ extension on TranslationsRu {
 			'settings.routing.dnsServer.provider' => 'Провайдер',
 			'settings.routing.dnsServer.custom' => 'Свой',
 			'settings.routing.dnsServer.notSetByProvider' => 'Не задан провайдером',
+			'settings.routing.dnsServer.outOfForce.everyProviderAuto' => 'Не действует под общим Авто',
+			'settings.routing.dnsServer.outOfForce.chosenServers' => 'Не действует для выбранных серверов',
+			'settings.routing.dnsServer.outOfForce.instead' => 'Вместо провайдера',
 			'settings.routing.group.kNew' => 'Новая группа',
 			'settings.routing.group.rename' => 'Переименовать',
 			'settings.routing.group.export' => 'Экспорт',
@@ -3235,11 +3251,11 @@ extension on TranslationsRu {
 			'settings.routing.form.editTitle' => 'Изменить правило',
 			'settings.routing.selected' => ({required Object count}) => 'Выбрано: ${count}',
 			'settings.routing.filter.all' => 'Все',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.filter.errors' => 'Ошибки',
 			'settings.routing.filter.unsupported' => 'Не поддерживаются',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
-			_ => null,
-		} ?? switch (path) {
 			'settings.dns.serverFormats' => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableIpv6.description' => 'Предотвращает утечки IPv6',

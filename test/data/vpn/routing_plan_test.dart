@@ -523,14 +523,16 @@ void main() {
       expect(dns.serversFrom, same(off));
     });
 
-    test('Provider under Auto has no provider to take from', () {
-      expect(
-        standard(
-          StandardDns.provider,
-          scope: const EveryProviderServers({_example}),
-        ).servers,
-        isEmpty,
-      );
+    test('Provider under Auto is asked where the pool is that provider\'s', () {
+      List<String> under(Set<int> pooled) =>
+          standard(
+            StandardDns.provider,
+            scope: EveryProviderServers(pooled),
+          ).servers;
+
+      expect(under({_example}), ['https://provider.example/dns']);
+      expect(under({_example, _notAVpn}), isEmpty);
+      expect(under({}), isEmpty);
     });
 
     test('direct servers and strategy come from the default group', () {

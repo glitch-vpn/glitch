@@ -117,7 +117,9 @@ class _Routing extends ConsumerWidget {
           label: t.dnsServer.title,
           value: standardDnsName(
             context.t,
-            preferences?.standardDns ?? StandardDns.automatic,
+            watchProviderDns(ref).leftOut
+                ? StandardDns.automatic
+                : preferences?.standardDns ?? StandardDns.automatic,
           ),
           trail: GlitchRowTrail.link,
           focusNode: host.rowNode(TvSettingsChoice.dnsServer),
@@ -177,6 +179,7 @@ class TvDnsServerLevel extends ConsumerWidget {
     );
     final routing = ref.watch(standardRoutingProvider).value;
     final providerSet = routing?.providerSetsDns ?? false;
+    final providerDns = watchProviderDns(ref);
     final customServers = dnsServersText(routing?.customDnsServers);
     final settings = ref.read(settingsRepositoryProvider);
 
@@ -239,6 +242,7 @@ class TvDnsServerLevel extends ConsumerWidget {
       options: [
         TvChoiceOption(
           label: t.dnsServer.automatic,
+          hint: providerDns.leftOut ? t.dnsServer.outOfForce.instead : null,
           selected: selected == StandardDns.automatic,
           focused: opening == StandardDns.automatic,
           onSelect: () => choose(StandardDns.automatic),
@@ -248,7 +252,7 @@ class TvDnsServerLevel extends ConsumerWidget {
           selected: selected == StandardDns.provider,
           focused: opening == StandardDns.provider,
           enabled: providerSet,
-          hint: providerSet ? null : t.dnsServer.notSetByProvider,
+          hint: providerSet ? providerDns.why : t.dnsServer.notSetByProvider,
           onSelect: () => choose(StandardDns.provider),
         ),
         for (final (choice, name, address) in standardDnsPresets)

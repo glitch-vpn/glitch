@@ -261,13 +261,13 @@ PlannedDns _standardDns(
   // group's rules are switched on.
   RuleGroupWithRules? customDnsGroup,
 ) {
-  final providerGroup = switch (scope) {
-    ProviderServers(:final providerId) =>
-      inForce
-          .where((group) => group.group.providerId == providerId)
-          .firstOrNull,
-    EveryProviderServers() || UnknownServers() => null,
-  };
+  final providerId = scope.soleProviderId;
+  final providerGroup =
+      providerId == null
+          ? null
+          : inForce
+              .where((group) => group.group.providerId == providerId)
+              .firstOrNull;
   final choice = preferences.standardDns;
 
   final ({List<String> value, RuleGroupWithRules? from}) servers;
@@ -349,20 +349,25 @@ PlannedDns _planned(
   return (value: '', from: null);
 }
 
-/// A group's resolvers as the engine receives them. A provider's are held to
-/// the policy its subscription's origin sets and lose their `#…` fragment, in
-/// whatever the group applies to; a group made from a routing link is held to
-/// the policy its link was held to; the default group's stand as typed. An
-/// entry the engine cannot read is left out of any of them.
+/// The [allowedResolvers] of a group that the engine can read: an entry it
+/// cannot is left out of any of them.
 List<String> _cleanResolvers(
   VpnEngine engine,
   RuleGroupWithRules group,
   String? stored,
-) {
+) => [
+  for (final resolver in allowedResolvers(group, stored))
+    if (supportsResolver(engine, resolver)) resolver,
+];
+
+/// The resolvers a group may hand an engine. A provider's are held to
+/// the policy its subscription's origin sets and lose their `#…` fragment, in
+/// whatever the group applies to; a group made from a routing link is held to
+/// the policy its link was held to; the default group's stand as typed.
+List<String> allowedResolvers(RuleGroupWithRules group, String? stored) {
   final entries = _stringList(stored);
-  final List<String> held;
   if (group.group.providerId != null) {
-    held = [
+    return [
       for (final entry in entries)
         if (_withoutFragment(entry) case final resolver
             when resolver.isNotEmpty &&
@@ -370,14 +375,9 @@ List<String> _cleanResolvers(
           resolver,
     ];
   } else if (group.group.isDefault) {
-    held = entries;
-  } else {
-    held = linkResolvers(entries).kept;
+    return entries;
   }
-  return [
-    for (final resolver in held)
-      if (supportsResolver(engine, resolver)) resolver,
-  ];
+  return linkResolvers(entries).kept;
 }
 
 /// A strategy the engine lists, lower-cased; anything else is no strategy.

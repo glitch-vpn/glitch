@@ -852,7 +852,7 @@ direct rule and a chain is never shortened: the rule's matchers go into the same
 blocks too.
 
 `connect` chooses the engine over the pool, the servers rules name one by one, and a chain's hops, and
-the rules table and «What applies» settle it the same way (`sessionEngine`, in `selectionReachProvider`).
+the rules table, «What applies» and Standard's DNS settle it the same way (`sessionEngine`, in `selectionReachProvider`).
 On xray the first hop counts only when `carried` and `laterHop` are both true, so a first hop that
 would look up ECH or dial through the browser is left out with the rule, and the connect is never
 handed a chain xray refuses. mihomo still counts the first hop by `carried` and every later hop by
@@ -919,8 +919,8 @@ of each resolver and is held to `resolverAllowed(subscriptionOrigin, …)`, a gr
 held to the link's rules (`linkResolvers`), the default group's stand as typed, and every group's lose
 what the engine cannot read (`supportsResolver`, `domainStrategiesFor`). Records come from the default
 group only, while it is in force. Standard follows `standard_dns`: Automatic sets none, Provider takes
-the scope's provider group's resolvers, a preset its address (`standardDnsPresets`), Custom the default
-group's; the direct resolvers and the strategy come from the default group, the provider's first when
+the resolvers of the provider whose servers are the whole scope, under Auto across providers too, a preset
+its address (`standardDnsPresets`), Custom the default group's; the direct resolvers and the strategy come from the default group, the provider's first when
 Provider is chosen. mihomo always gets an empty strategy. A group's geo address serves its own rules,
 and a group naming none reads the default group's file, else a provider's, never another linked
 group's.

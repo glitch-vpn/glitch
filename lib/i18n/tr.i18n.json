@@ -577,7 +577,12 @@
         "automatic": "Otomatik",
         "provider": "Sağlayıcı",
         "custom": "Özel",
-        "notSetByProvider": "Sağlayıcı tarafından ayarlanmadı"
+        "notSetByProvider": "Sağlayıcı tarafından ayarlanmadı",
+        "outOfForce": {
+          "everyProviderAuto": "@:settings.routing.outOfForce.everyProviderAuto",
+          "chosenServers": "@:settings.routing.outOfForce.chosenServers",
+          "instead": "Sağlayıcı yerine"
+        }
       },
       "group": {
         "new": "Yeni grup",
