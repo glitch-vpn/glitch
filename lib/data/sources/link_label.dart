@@ -20,7 +20,11 @@ String relabelLink(String link, String name, {String? countryCode}) {
 
 /// The identity of [link] across a rename. Query order and credentials matter.
 /// Never log [link]: it carries credentials.
-String linkWithoutName(String link) => _relabel(link, '');
+String linkWithoutName(String link) {
+  // A VMess link made of a Clash entry says its name after `#` too.
+  final hash = isVmessJsonLink(link) ? link.indexOf('#') : -1;
+  return _relabel(hash < 0 ? link : link.substring(0, hash), '');
+}
 
 /// The regional-indicator flag of a two-letter [countryCode], the pair
 /// `splitCountryFlag` takes back out of a name; null for anything else.
