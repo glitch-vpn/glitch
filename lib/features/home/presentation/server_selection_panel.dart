@@ -27,7 +27,6 @@ import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/repositories/server_selection.dart';
-import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
@@ -85,12 +84,6 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
       final group = chosen.value;
       Future<void> refresh() {
         final container = ProviderScope.containerOf(panelContext);
-        if (container.read(windowsKillSwitchHoldsProvider) &&
-            !anyServers(
-              container.read(serverGroupsProvider()).value ?? const [],
-            )) {
-          return Future.value();
-        }
         return refreshEverySubscription(
           panelContext,
           container.read(homeControllerProvider.notifier),

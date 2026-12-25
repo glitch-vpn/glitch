@@ -28,8 +28,7 @@ import '../../support/fake_sending_link.dart';
 import '../../support/scan_flow.dart';
 
 const _toListener = 'glitch://link/to-listener/192.168.1.24:41873/K7QM2X';
-const _fromListener =
-    'glitch://link/from-listener/192.168.1.24:41873/K7QM2X';
+const _fromListener = 'glitch://link/from-listener/192.168.1.24:41873/K7QM2X';
 const _vless =
     'vless://00000000-0000-4000-8000-000000000000@ams1.example.invalid:443'
     '?type=xhttp&security=reality&sni=sni.example.invalid#Amsterdam';

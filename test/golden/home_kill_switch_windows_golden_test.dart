@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
@@ -23,6 +25,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
+import '../support/kill_switch_hold.dart';
 import '../support/pump_screen.dart';
 
 void main() {
@@ -42,7 +45,13 @@ void main() {
       ('held', 'advanced', VpnStatus.disconnected, false),
     ]) {
       testWidgets('$scene on $shell in ${variant.key}', (tester) async {
-        final vpn = FakeVpnService();
+        final vpn = FakeVpnService()..supportsFetchPass = true;
+        final subscription = meteredSubscription(
+          2,
+          'Example VPN',
+          20,
+          refillAt: refillDate,
+        );
         final server = savedServer(
           1,
           'Amsterdam 1',
@@ -57,14 +66,7 @@ void main() {
           overrides: [
             ...homeOverrides(
               vpn: vpn,
-              subscriptions: {
-                2: meteredSubscription(
-                  2,
-                  'Example VPN',
-                  20,
-                  refillAt: refillDate,
-                ),
-              },
+              subscriptions: {2: subscription},
               groups: [
                 ProviderWithServers(
                   provider: subscriptionProvider(2, 'Example VPN'),
@@ -73,6 +75,12 @@ void main() {
               ],
             ),
             statusBarMomentProvider.overrideWithValue(DateTime(2026, 8, 10)),
+            subscriptionRepositoryProvider.overrideWith(
+              (ref) => OneAddressStore(
+                ref.watch(appDatabaseProvider),
+                'https://${subscription.subscriptionHost}/sub',
+              ),
+            ),
             windowsKillSwitchProvider.overrideWithValue(
               const WindowsKillSwitchState(on: true, reported: true),
             ),
@@ -95,8 +103,25 @@ void main() {
             ),
           );
           await pumpFrames(tester);
+          final toast = find.byType(GlitchToast);
+          final noServers = words.subscription.noServers;
+          final destination = noServers.letThrough.onceTo(
+            host: subscription.subscriptionHost,
+          );
           expect(
-            find.text(words.settings.killSwitch.connectFirst),
+            find.descendant(
+              of: toast,
+              matching: find.text('${noServers.killSwitch}\n$destination'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find
+                .descendant(
+                  of: toast,
+                  matching: find.text(noServers.letThrough.allow),
+                )
+                .hitTestable(),
             findsOneWidget,
           );
         }

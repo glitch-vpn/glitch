@@ -270,8 +270,9 @@ Future<void> _addConfig(WidgetTester tester, _Run run) async {
   final fetching = Completer<Result<FirstFetch, RepositoryFailure>>();
   final flow = AddConfigFlow(
     replaceSubscriptionLink:
-        (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
-    addSubscription: (_, {onCreated, cancelled}) => fetching.future,
+        (_, _, {onCreated, cancelled, letThrough}) =>
+            fail('no link is replaced'),
+    addSubscription: (_, {onCreated, cancelled, letThrough}) => fetching.future,
     deleteSubscription: (_) async => const Ok(null),
     addConfigs:
         (_, {wireguardConfigName}) async => const AddConfigOutcome(

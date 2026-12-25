@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/updates/app_update.dart' show AppUpdateView;
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch/core/result.dart';
@@ -188,8 +189,9 @@ class CountingRefresh extends HomeController {
 
   @override
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
-    int providerId,
-  ) async {
+    int providerId, {
+    FetchLeave? letThrough,
+  }) async {
     refreshed.add(providerId);
     return Ok(
       RefreshRefusals(refused: refusals.refused, fetchFailed: fetchFails),

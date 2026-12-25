@@ -115,6 +115,7 @@ areas:
       - test/features/home/quick_connect_request_test.dart
       - test/features/home/favourites_follow_test.dart
       - test/features/home/link_lost_test.dart
+      - test/features/home/let_through_test.dart
       - test/features/home/server_choice_test.dart
       - test/features/home/permission_flow_test.dart
       - test/features/home/permission_entry_test.dart
@@ -129,7 +130,7 @@ areas:
       - lib/data/vpn/vpn_consent_question.g.dart
       - test/features/settings/vpn_consent_rows_test.dart
     tests:
-      - flutter test test/core/ui/permission_screen_test.dart test/features/home/permission_flow_test.dart test/features/home/permission_entry_test.dart test/features/home/quick_connect_request_test.dart test/golden/permission_screens_golden_test.dart test/features/home/connect_after_cancel_test.dart test/features/home/start_from_another_isolate_test.dart test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart test/features/home/favourites_follow_test.dart test/features/home/link_lost_test.dart test/features/settings/vpn_consent_rows_test.dart
+      - flutter test test/core/ui/permission_screen_test.dart test/features/home/permission_flow_test.dart test/features/home/permission_entry_test.dart test/features/home/quick_connect_request_test.dart test/golden/permission_screens_golden_test.dart test/features/home/connect_after_cancel_test.dart test/features/home/start_from_another_isolate_test.dart test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart test/features/home/favourites_follow_test.dart test/features/home/link_lost_test.dart test/features/home/let_through_test.dart test/features/settings/vpn_consent_rows_test.dart
     checks: [AF-01/reattach]
     checklists: [UC-07]
     risk: high
@@ -161,9 +162,13 @@ areas:
       - test/support/scan_flow.dart
       - test/support/no_servers_store.dart
       - test/support/empty_subscription_home.dart
+      - test/support/kill_switch_hold.dart
+      - test/support/ended_leave.dart
       - test/features/home/home_screen_test.dart
       - test/features/home/home_cause_test.dart
       - test/features/home/empty_subscription_home_test.dart
+      - test/features/home/empty_subscription_let_through_test.dart
+      - test/features/home/update_let_through_test.dart
       - test/features/home/stopped_tunnel_notice_test.dart
       - test/features/home/taken_tunnel_notice_test.dart
       - test/features/home/phone_home_layout_test.dart
@@ -416,6 +421,7 @@ areas:
       - lib/features/settings/presentation/phone_settings.dart
       - lib/features/settings/presentation/kill_switch_row.dart
       - lib/features/settings/presentation/windows_kill_switch_row.dart
+      - lib/app/open_kill_switch_setting.dart
       - lib/features/settings/presentation/kill_switch_on_dialog.dart
       - lib/data/vpn/windows_kill_switch.dart
       - lib/data/vpn/windows_kill_switch.g.dart

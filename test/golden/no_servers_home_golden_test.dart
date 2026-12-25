@@ -14,7 +14,9 @@ import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/empty_subscription_home.dart';
 import '../support/first_run_host.dart';
+import '../support/fixtures.dart';
 import '../support/golden_frames.dart';
+import '../support/kill_switch_hold.dart';
 import '../support/no_servers_store.dart';
 import '../support/play_home_harness.dart' show playTabletPortrait;
 import '../support/pump_screen.dart';
@@ -24,13 +26,15 @@ import '../support/pump_screen.dart';
 void _frame(
   String name,
   String label,
-  Future<void> Function(WidgetTester tester, ThemeVariant variant) pump,
-) => goldenFrames(
+  Future<void> Function(WidgetTester tester, ThemeVariant variant) pump, {
+  TargetPlatform platform = TargetPlatform.android,
+}) => goldenFrames(
   file: 'no_servers_home',
   name: name,
   label: label,
   pump: pump,
   variants: goldenVariants,
+  platform: platform,
 );
 
 NoServersStore _store([NoServers? noServers]) =>
@@ -124,15 +128,20 @@ void main() {
     // Design golden: SS57 goldens/no_servers_home_ss57
     // Design golden: SS58 goldens/no_servers_home_ss58
     // Design golden: SS59 goldens/no_servers_home_ss59
-    _frame(name, label, (tester, variant) async {
-      await pumpEmptySubscriptionHome(
-        tester,
-        store: _store(noServers),
-        mode: ShellMode.desktopSimple,
-        killSwitchHolds: killSwitch,
-        variant: variant,
-      );
-    });
+    _frame(
+      name,
+      label,
+      (tester, variant) async {
+        await pumpEmptySubscriptionHome(
+          tester,
+          store: _store(noServers),
+          mode: ShellMode.desktopSimple,
+          hold: killSwitch ? KillSwitchHold() : null,
+          variant: variant,
+        );
+      },
+      platform: killSwitch ? TargetPlatform.windows : TargetPlatform.android,
+    );
   }
 
   // Design golden: SP37 goldens/no_servers_home_sp37
@@ -157,6 +166,46 @@ void main() {
       variant: variant,
     );
   });
+
+  // Design golden: SP38 goldens/no_servers_home_sp38
+  _frame(
+    'sp38',
+    'the table, one of several, the kill switch',
+    (tester, variant) async {
+      await pumpEmptySubscriptionHome(
+        tester,
+        store: _store(),
+        groups: [workingProvider(), spellbox()],
+        mode: ShellMode.desktopAdvanced,
+        hold: KillSwitchHold(),
+        variant: variant,
+      );
+    },
+    platform: TargetPlatform.windows,
+  );
+
+  // Design golden: SP39 goldens/no_servers_home_sp39
+  _frame(
+    'sp39',
+    'the table, an update the kill switch holds',
+    (tester, variant) async {
+      await pumpEmptySubscriptionHome(
+        tester,
+        store: NoServersStore(
+          subscriptionWithProvider(providerId: 1, subscriptionHost: emptyHost),
+        ),
+        groups: [workingProvider()],
+        mode: ShellMode.desktopAdvanced,
+        hold: KillSwitchHold(address: 'https://$emptyHost/sub'),
+        variant: variant,
+      );
+      await tester.tap(
+        find.byTooltip(AppLocale.en.translations.accessibility.update).first,
+      );
+      await pumpFrames(tester);
+    },
+    platform: TargetPlatform.windows,
+  );
 
   // Design golden: LM44 goldens/no_servers_home_lm44
   _frame('lm44', 'List', (tester, variant) async {
@@ -215,10 +264,10 @@ void main() {
       store: _store(),
       mode: ShellMode.desktopSimple,
       style: HomeStyle.list,
-      killSwitchHolds: true,
+      hold: KillSwitchHold(),
       variant: variant,
     );
-  });
+  }, platform: TargetPlatform.windows);
 
   _frame('list_portrait', 'List on a tablet held upright', (
     tester,

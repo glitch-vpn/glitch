@@ -38,11 +38,13 @@ in English instead of failing, so `test/i18n/translation_parity_test.dart` is wh
   strategies. A `message` getter returning English from a repository or a parser is the thing this
   rule exists to prevent.
 
-### How a failure reads
+### A fact and a button
 
-A failure is a noun phrase with the fact, and its step is the button: «Address unreachable» with «Try again». A second
-line stands only where it carries another fact (a host, a date, a code). No advice, no «ask» or «try», no line that says
-the title again, and where the app already has a word for the thing, that word (the person, 2026-12-24).
+What the app says is a fact, and the step from it is the button: «Address unreachable» with «Try again». A failure is a
+noun phrase. No advice, no «ask» or «try», no second line that repeats the first: one stands only where it carries another
+fact (a host, a date, a code). The app's own words come before new ones: look for a key that says it already (the person,
+2026-12-24). The person made two exceptions, where no button of the app does the step: «Connect or turn off Kill switch»
+over the button that leads to the switch, and «Restart the computer» where Windows does not start the service.
 
 - `connectFailure.other` («VPN failed to start») is a start that failed. A failed change of server keeps
   `connectFailure.couldNotSwitch`.

@@ -22,6 +22,7 @@ import 'package:glitch/core/utils/timestamp_format.dart';
 import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -44,11 +45,13 @@ import '../../support/empty_subscription_home.dart';
 import '../../support/fake_device_network.dart';
 import '../../support/first_run_host.dart';
 import '../../support/fixtures.dart';
+import '../../support/kill_switch_hold.dart';
 import '../../support/no_servers_store.dart';
 import '../../support/pump_screen.dart';
 import '../../support/recording_url_launcher.dart';
 
 final _t = AppLocale.en.translations;
+const _windows = TargetPlatformVariant({TargetPlatform.windows});
 
 typedef _Home = ({ShellMode mode, HomeStyle style});
 
@@ -63,11 +66,19 @@ const _homes = <String, _Home>{
 
 /// Records what Home asks for, and answers of servers that came.
 class _Controller extends HomeController {
-  _Controller(this.asked, {this.chosen, this.refreshOutcome});
+  _Controller(
+    this.asked, {
+    this.chosen,
+    this.refreshOutcome,
+    this.refusesLinks = false,
+  });
 
   final List<String> asked;
   final ServerSelection? chosen;
   final Future<Result<RefreshRefusals, RepositoryFailure>>? refreshOutcome;
+
+  /// The kill switch holds a new link's first fetch.
+  final bool refusesLinks;
 
   @override
   HomeState build() =>
@@ -75,8 +86,9 @@ class _Controller extends HomeController {
 
   @override
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
-    int providerId,
-  ) async {
+    int providerId, {
+    FetchLeave? letThrough,
+  }) async {
     asked.add('update $providerId');
     return refreshOutcome ?? const Ok(RefreshRefusals(fetchFailed: true));
   }
@@ -90,8 +102,10 @@ class _Controller extends HomeController {
     String url, {
     void Function(int providerId)? onCreated,
     bool Function()? cancelled,
+    FetchLeave? letThrough,
   }) async {
     asked.add('replace $providerId $url');
+    if (refusesLinks) return const Err(KillSwitchHolding());
     return Ok(FirstFetchFailed(providerId, unreachable));
   }
 
@@ -117,16 +131,14 @@ void main() {
     group(name, () {
       Future<NoServersStore> pump(
         WidgetTester tester,
-        NoServers? noServers, {
-        bool killSwitchHolds = false,
-      }) async {
+        NoServers? noServers,
+      ) async {
         final store = NoServersStore(emptySubscription(noServers));
         await pumpEmptySubscriptionHome(
           tester,
           store: store,
           mode: home.mode,
           style: home.style,
-          killSwitchHolds: killSwitchHolds,
           extraOverrides: [
             homeControllerProvider.overrideWith(() => _Controller(asked)),
           ],
@@ -188,19 +200,6 @@ void main() {
         await tester.tap(find.text(_t.serverSelection.details));
         await pumpFrames(tester);
         expect(find.byType(SubscriptionDetailsBody), findsOneWidget);
-      });
-
-      testWidgets('names the kill switch first, with nothing to press', (
-        tester,
-      ) async {
-        await pump(tester, unreachable, killSwitchHolds: true);
-        expect(find.text(_t.subscription.noServers.killSwitch), findsOneWidget);
-        expect(find.text(_t.subscription.noServers.unreachable), findsNothing);
-        expect(update(), findsNothing);
-        expect(
-          find.text(_t.subscription.triedAt(time: '13:04')),
-          findsOneWidget,
-        );
       });
 
       testWidgets('with no reason known says that there are none, and updates '
@@ -695,7 +694,7 @@ void main() {
           tester,
           store: NoServersStore(emptySubscription(offline)),
           groups: [spellbox(), spellbox(id: 3)],
-          killSwitchHolds: true,
+          hold: KillSwitchHold(),
         );
         await tester.tap(find.text(emptyHost).last);
         await pumpFrames(tester);
@@ -710,7 +709,7 @@ void main() {
           findsNothing,
         );
         expect(find.byTooltip(_t.serverSelection.pingAll), findsNothing);
-        expect(find.byTooltip(_t.serverSelection.updateAll), findsNothing);
+        expect(find.byTooltip(_t.serverSelection.updateAll), findsOneWidget);
       },
     );
 
@@ -738,7 +737,7 @@ void main() {
           ),
           groups: [workingProvider(), spellbox()],
           mode: ShellMode.desktopAdvanced,
-          killSwitchHolds: killSwitch,
+          hold: killSwitch ? KillSwitchHold() : null,
         );
         expect(find.text(_t.serverSelection.serverCount(n: 0)), findsOneWidget);
         expect(find.text(_t.home.empty.title), findsNothing);
@@ -750,7 +749,7 @@ void main() {
           find.text(_t.subscription.noServers.deviceLimit),
           noServers == deviceLimit ? findsOneWidget : findsNothing,
         );
-      });
+      }, variant: _windows);
     }
 
     testWidgets('in the choice with the count of none, as any other', (
@@ -767,19 +766,21 @@ void main() {
       expect(find.text(_t.home.empty.title), findsNothing);
     });
 
-    testWidgets('in the table, with no refresh the kill switch would refuse', (
-      tester,
-    ) async {
-      Finder refresh() => find.byTooltip(_t.accessibility.update);
-      final store = NoServersStore(emptySubscription(unreachable));
-      await pumpEmptySubscriptionHome(
-        tester,
-        store: store,
-        mode: ShellMode.desktopAdvanced,
-        killSwitchHolds: true,
-      );
-      expect(refresh(), findsNothing);
-    });
+    testWidgets(
+      'in the table, with no refresh the kill switch would refuse',
+      (tester) async {
+        Finder refresh() => find.byTooltip(_t.accessibility.update);
+        final store = NoServersStore(emptySubscription(unreachable));
+        await pumpEmptySubscriptionHome(
+          tester,
+          store: store,
+          mode: ShellMode.desktopAdvanced,
+          hold: KillSwitchHold(),
+        );
+        expect(refresh(), findsNothing);
+      },
+      variant: _windows,
+    );
   });
 
   for (final home in ['the table', 'the window']) {
@@ -806,9 +807,11 @@ void main() {
       Completer<Result<FirstFetch, RepositoryFailure>> fetch,
     ) async {
       final flow = AddConfigFlow(
-        addSubscription: (_, {onCreated, cancelled}) => fetch.future,
+        addSubscription:
+            (_, {onCreated, cancelled, letThrough}) => fetch.future,
         replaceSubscriptionLink:
-            (_, _, {onCreated, cancelled}) => fail('no link is replaced'),
+            (_, _, {onCreated, cancelled, letThrough}) =>
+                fail('no link is replaced'),
         deleteSubscription: (_) async => const Ok(null),
         addConfigs: (_, {wireguardConfigName}) => fail('nothing is stored'),
         readLink: (text) async => pastedLinkFrom(text),
@@ -1033,7 +1036,11 @@ void main() {
       expect(asked, ['update 2']);
     });
 
-    Future<void> pasteLink(WidgetTester tester, String text) async {
+    Future<void> pasteLink(
+      WidgetTester tester,
+      String text, {
+      bool refusesLinks = false,
+    }) async {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
         (call) async =>
@@ -1049,7 +1056,9 @@ void main() {
         tester,
         store: NoServersStore(emptySubscription(refused)),
         extraOverrides: [
-          homeControllerProvider.overrideWith(() => _Controller(asked)),
+          homeControllerProvider.overrideWith(
+            () => _Controller(asked, refusesLinks: refusesLinks),
+          ),
           pastedLinkReaderProvider.overrideWithValue(
             (text) async => pastedLinkFrom(text),
           ),
@@ -1088,6 +1097,20 @@ void main() {
         expect(asked, ['replace 2 $address']);
       });
     }
+
+    testWidgets('hands a link the kill switch holds to the add stepper', (
+      tester,
+    ) async {
+      const link = 'https://spellbox.io/sub/new';
+      await pasteLink(tester, link, refusesLinks: true);
+      expect(find.byType(GlitchToast), findsNothing);
+      final flow =
+          tester
+              .widget<AddConfigStepperBody>(find.byType(AddConfigStepperBody))
+              .flow;
+      expect(flow.input.text, link);
+      expect(flow.replacedProviderId, 2);
+    });
 
     testWidgets('hands any other text to the add stepper', (tester) async {
       await pasteLink(tester, 'hello');

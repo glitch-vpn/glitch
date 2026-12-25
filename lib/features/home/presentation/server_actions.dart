@@ -2,11 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/server_display_name.dart';
+import '../../../app/open_kill_switch_setting.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
@@ -21,11 +23,16 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/live_session.dart';
+import '../../../data/net/fetch_leave.dart';
+import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
+import '../../../data/server_display_name.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import '../application/let_through_offer.dart';
+import 'held_download.dart';
 
 /// What the menus of a provider and of a server do, shared by the picker's rows
 /// (K10, K11) and the advanced servers table (K12): each reads what it needs
@@ -205,33 +212,106 @@ void refreshOwnGeoFiles(BuildContext context, WidgetRef ref) =>
 
 /// Updates one subscription and answers whether its address could not be
 /// reached. [toastsFetchFailure] false leaves that toast to the caller, which
-/// says it in its own place.
+/// says it in its own place. [letThrough] is the person's leave to pass the kill
+/// switch once; where the kill switch is why nothing came, the toast is
+/// [HeldDownload]'s in every place.
 Future<bool> refreshProvider(
   BuildContext context,
   WidgetRef ref,
   int providerId, {
+  FetchLeave? letThrough,
   bool toastsFetchFailure = true,
   VoidCallback? onUpdated,
-}) async {
-  final controller = ref.read(homeControllerProvider.notifier);
+}) => _updateSubscription(
+  context,
+  providerId,
+  letThrough: letThrough,
+  toastsFetchFailure: toastsFetchFailure,
+  onUpdated: onUpdated,
+);
+
+/// [refreshProvider]. It reads the tree once, so the button of its toast works
+/// after the place that asked is gone.
+Future<bool> _updateSubscription(
+  BuildContext context,
+  int providerId, {
+  FetchLeave? letThrough,
+  bool toastsFetchFailure = true,
+  VoidCallback? onUpdated,
+}) {
+  final container = ProviderScope.containerOf(context, listen: false);
   final translations = context.t;
   final toasts = GlitchToastMessenger.maybeOf(context);
   final report = repositoryFailureReporter(context);
-  final result = await controller.refreshSubscription(providerId);
+  final showHeld = _heldToast(context);
 
-  report(result);
-  if (result case Ok(:final value)) {
-    toastRefusals(
-      toasts,
-      translations,
-      value,
-      failed: value.fetchFailed && toastsFetchFailure ? 1 : 0,
-    );
+  Future<bool> update(FetchLeave? leave) async {
+    final result = await container
+        .read(homeControllerProvider.notifier)
+        .refreshSubscription(providerId, letThrough: leave);
+    final (:refused, :failed) = switch (result) {
+      Err(failure: KillSwitchHolding()) => (refused: true, failed: false),
+      Err() => (refused: false, failed: false),
+      Ok(:final value) => (refused: false, failed: value.fetchFailed),
+    };
+    final held =
+        refused || failed
+            ? await readHeldUpdate(
+              container,
+              translations,
+              providerId,
+              refused: refused,
+              last: leave,
+            )
+            : null;
+    if (held != null) {
+      showHeld(held, onAgain: (leave) => unawaited(update(leave)));
+      return false;
+    }
+    report(result);
+    if (result case Ok(:final value)) {
+      toastRefusals(
+        toasts,
+        translations,
+        value,
+        failed: failed && toastsFetchFailure ? 1 : 0,
+      );
+      if (!failed) onUpdated?.call();
+    }
+    return failed;
   }
-  if (result case Ok(:final value) when !value.fetchFailed) onUpdated?.call();
-  return switch (result) {
-    Ok(:final value) => value.fetchFailed,
-    Err() => false,
+
+  return update(letThrough);
+}
+
+/// Shows what the kill switch holds with its one button. A press that asks
+/// again gives the leave it asks with, null where nothing holds by then.
+void Function(HeldDownload held, {ValueChanged<FetchLeave?>? onAgain})
+_heldToast(BuildContext context) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final navigator = Navigator.of(context);
+  final toasts = GlitchToastMessenger.maybeOf(context);
+  const topic = 'kill-switch-update';
+  return (held, {onAgain}) {
+    toasts?.dismissTopic(topic);
+    toasts?.show(
+      type: GlitchToastType.warning,
+      topic: topic,
+      message: [held.title, held.detail].nonNulls.join('\n'),
+      actionLabel: held.button,
+      onAction: () {
+        if (held.opensSetting) {
+          openKillSwitchSetting(container, navigator);
+          return;
+        }
+        final origins = held.origins;
+        onAgain?.call(
+          origins != null && container.read(letThroughOfferedProvider)
+              ? FetchLeave(origins)
+              : null,
+        );
+      },
+    );
   };
 }
 
@@ -264,7 +344,10 @@ void toastRefusals(
 
 /// The reset of the lists' head and the pull of the phone's lists. The number of
 /// subscriptions that could not be updated is said when there is one, and what
-/// the answers refused as after an update of one.
+/// the answers refused as after an update of one. The Windows kill switch lets
+/// one download past at a press, so the only subscription there is updated as
+/// from its own button, which offers that, and over several the toast leads to
+/// the switch.
 Future<void> refreshEverySubscription(
   BuildContext context,
   HomeController controller,
@@ -272,9 +355,26 @@ Future<void> refreshEverySubscription(
   final translations = context.t;
   final toasts = GlitchToastMessenger.maybeOf(context);
   final report = repositoryFailureReporter(context);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final stored = container.read(subscriptionsProvider).value?.keys ?? const [];
+  if (defaultTargetPlatform == TargetPlatform.windows && stored.length == 1) {
+    await _updateSubscription(context, stored.single);
+    return;
+  }
+  final showHeld = _heldToast(context);
   final result = await controller.refreshEverySubscription();
 
   switch (result) {
+    case Err(failure: KillSwitchHolding()):
+      showHeld(
+        heldDownload(
+          translations,
+          origin: null,
+          held: true,
+          offered: false,
+          holds: true,
+        )!,
+      );
     case Err():
       report(result);
     case Ok(value: (:final failed, :final refusals)):
