@@ -141,7 +141,7 @@ final class HeldRoutingChangeProvider
   }
 }
 
-String _$heldRoutingChangeHash() => r'fb6c21eecd29862491fb3376e21e16a62676f5cd';
+String _$heldRoutingChangeHash() => r'081eff6f68844dc45b3ff51c36e6404c4fdf1cde';
 
 /// Compares what the running session took of the routing, the settings and its
 /// servers with what a connect would take now, and reconnects by itself where

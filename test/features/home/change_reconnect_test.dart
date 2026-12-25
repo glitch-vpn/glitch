@@ -27,6 +27,7 @@ import 'package:glitch/features/settings/application/routing_reconnect.dart';
 import 'package:glitch_vpn_core/vpn_session_change_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../../support/fake_device_network.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/geo_downloads.dart';
 import '../../support/provider_container.dart';
@@ -52,6 +53,7 @@ void main() {
   late AppDatabase db;
   late FakeVpnService vpn;
   late SessionGeoFiles files;
+  late FakeDeviceNetwork network;
   late ProviderContainer container;
   late HomeController home;
   late _Host host;
@@ -67,6 +69,7 @@ void main() {
       overrides: [
         ...files.dataOverrides,
         vpnServiceProvider.overrideWithValue(vpn),
+        deviceNetworkProvider.overrideWithValue(network),
         changesRestProvider.overrideWithValue(rest),
         routingReconnectProvider.overrideWith(reconnectHome),
         unattendedConnectProvider.overrideWith(connectHomeUnattended),
@@ -117,6 +120,7 @@ void main() {
     db = AppDatabase.inMemory();
     addTearDown(db.close);
     vpn = FakeVpnService()..reportsSteps = true;
+    network = FakeDeviceNetwork();
     files = SessionGeoFiles(db);
     subscription = await db
         .into(db.providers)
@@ -177,6 +181,21 @@ void main() {
       expect(host.failures, isEmpty);
     });
   }
+
+  test('a change made with no network waits for one', () async {
+    await connect(theirs);
+    network.leave();
+
+    await block('example.org');
+    await settle();
+    expect(vpn.replacements, isEmpty);
+    expect(standing(), ChangeStanding.pending);
+
+    network.arrive();
+    await settle();
+    expect(vpn.replacements, hasLength(1));
+    expect(sentRules(), ['example.org']);
+  });
 
   test('several changes cost one reconnect', () async {
     await connect(theirs);
@@ -678,8 +697,8 @@ void main() {
       expect(standing(), ChangeStanding.inForce);
     });
 
-    test('for a passing reason is tried by the next launch, not again by this '
-        'one', () async {
+    test('for a passing reason is tried once more, and then by the next '
+        'launch', () async {
       await connect(theirs);
       vpn.refusalBeforeHandover = const LinkCheckFailed();
       final asked = vpn.connectsPrepared;
@@ -687,7 +706,8 @@ void main() {
       await settle();
       container.read(heldRoutingChangeProvider.notifier).handLifted();
       await settle();
-      expect(vpn.connectsPrepared, asked + 1);
+      expect(vpn.connectsPrepared, asked + 2);
+      expect(host.failures, hasLength(1));
       vpn.refusalBeforeHandover = null;
       await container.read(activeConnectionProvider).recorded;
       container.dispose();
@@ -695,7 +715,74 @@ void main() {
       await launch();
       await settle();
 
+      expect(vpn.connectsPrepared, asked + 3);
+      expect(standing(), ChangeStanding.inForce);
+    });
+
+    test('for a passing reason and then does is told to nobody', () async {
+      await connect(theirs);
+      vpn.refusalBeforeHandover = const LinkCheckFailed();
+      await block('example.org');
+      container.read(heldRoutingChangeProvider.notifier).appLeft();
+      await pumpEventQueue();
+      expect(standing(), ChangeStanding.pending);
+      vpn.refusalBeforeHandover = null;
+      await settle();
+
+      expect(sentRules(), ['example.org']);
+      expect(standing(), ChangeStanding.inForce);
+      expect(host.failures, isEmpty);
+    });
+
+    test('since the network went is tried at each return of it, however '
+        'often', () async {
+      await connect(theirs);
+      vpn
+        ..swapFailure = const SwitchFailed()
+        ..refusalGate = Completer<void>();
+      final asked = vpn.connectsPrepared;
+      await block('example.org');
+      await settle();
+      for (final drop in [1, 2, 3, 4, 5]) {
+        network.leave();
+        vpn.refusalGate!.complete();
+        await settle();
+        expect(vpn.connectsPrepared, asked + drop);
+        expect(standing(), ChangeStanding.pending);
+        expect(host.failures, isEmpty);
+
+        vpn.refusalGate = Completer<void>();
+        network.arrive();
+        await settle();
+      }
+      expect(vpn.connectsPrepared, asked + 6);
+      vpn.refusalGate!.complete();
+      await settle();
+      await settle();
+      expect(vpn.connectsPrepared, asked + 6, reason: 'no network was missed');
+      expect(standing(), ChangeStanding.refused);
+      expect(host.failures, hasLength(1));
+    });
+
+    test('since the network was away for a moment only is tried '
+        'again', () async {
+      await connect(theirs);
+      vpn
+        ..swapFailure = const SwitchFailed()
+        ..refusalGate = Completer<void>();
+      final asked = vpn.connectsPrepared;
+      await block('example.org');
+      await settle();
+      network
+        ..leave()
+        ..arrive();
+      vpn.refusalGate!.complete();
+      await pumpEventQueue();
+      vpn.swapFailure = null;
+      await settle();
+
       expect(vpn.connectsPrepared, asked + 2);
+      expect(sentRules(), ['example.org']);
       expect(standing(), ChangeStanding.inForce);
     });
 
@@ -729,8 +816,9 @@ void main() {
 
         await block('example.org');
         await settle();
+        await settle();
 
-        await expectStands(asked + 1);
+        await expectStands(asked + (refusal is LinkCheckFailed ? 2 : 1));
         expect(host.failures.single, refusal);
       });
     }

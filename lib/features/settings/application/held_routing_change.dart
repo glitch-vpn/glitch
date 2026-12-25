@@ -10,6 +10,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart' show VpnStatus;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/result.dart';
+import '../../../data/connect_cause.dart' show deviceOfflineProvider;
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart' show RoutingRule;
 import '../../../data/geo/geo_file_waits.dart';
@@ -122,6 +123,14 @@ class HeldRoutingChange extends _$HeldRoutingChange {
   /// files can mend that.
   var _heldBack = false;
 
+  /// The change that failed for a reason that passes and has had its one more
+  /// try.
+  String? _triedAgain;
+
+  /// Whether the device was without a network at some time during the attempt
+  /// under way. What fails then says nothing of the change and costs no attempt.
+  var _networkWent = false;
+
   /// The geo files the app has begun to take up in place, and how many times it
   /// may begin again. None are left once an attempt was not merely put off.
   AwaitedGeoFiles? _filesTried;
@@ -185,6 +194,13 @@ class HeldRoutingChange extends _$HeldRoutingChange {
       }
     });
     ref.listen(sessionGeoListsProvider, (_, _) => unawaited(_check()));
+    ref.listen(deviceOfflineProvider, (_, offline) {
+      if (offline) {
+        _networkWent = true;
+      } else {
+        _checkAfterRest();
+      }
+    });
     ref.onDispose(() {
       _rest?.cancel();
       _filesWait?.cancel();
@@ -219,10 +235,14 @@ class HeldRoutingChange extends _$HeldRoutingChange {
 
   void _written() {
     if (_host == null || !sessionIsLive(ref.read(vpnServiceProvider))) return;
-    _rest?.cancel();
-    _rest = Timer(ref.read(changesRestProvider), () => unawaited(_check()));
+    _checkAfterRest();
     // A refused change made again within the rest is told by what stands between.
     if (state == ChangeStanding.refused) unawaited(_check());
+  }
+
+  void _checkAfterRest() {
+    _rest?.cancel();
+    _rest = Timer(ref.read(changesRestProvider), () => unawaited(_check()));
   }
 
   void _followSession({required bool ended}) {
@@ -321,6 +341,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
     if (digest == taken) _own = own;
     // What is stored has moved on, so the same change made again is a new one.
     if (change != _triedFor) _triedFor = null;
+    if (change != _triedAgain) _triedAgain = null;
     // After a start of the app its files are read a moment later than its digest.
     if (!(session?.refused ?? change).startsWith(change)) {
       active.changeRefused(null);
@@ -351,6 +372,8 @@ class HeldRoutingChange extends _$HeldRoutingChange {
       if (wait.isActive) return;
     }
     if (_rest?.isActive ?? false) return;
+    // An engine that starts with no network can fail for that alone.
+    if (ref.read(deviceOfflineProvider)) return;
     if (_host?.handAtWork ?? true) return;
 
     if (session?.awaited case final awaited?
@@ -364,8 +387,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
       switch (outcome) {
         case Err(:final failure):
           _session = active.routing?.digest;
-          _refuse(change, failure);
-          return _host?.report(failure);
+          return _refuse(change, failure);
         case Ok(value: GeoFilesReconnect.putOff || GeoFilesReconnect.ended):
           return _followSession(ended: false);
         case Ok() when missed:
@@ -386,17 +408,25 @@ class HeldRoutingChange extends _$HeldRoutingChange {
   }
 
   /// The app does not try [change] again by itself, nor does a later process
-  /// where [failure] is the change's and not one that passes.
+  /// where [failure] is the change's. One that passes, over a session that goes
+  /// on, is worth one more try before anybody is told.
   void _refuse(String change, ConnectFailure failure) {
+    final active = ref.read(activeConnectionProvider);
+    final live = sessionIsLive(ref.read(vpnServiceProvider));
+    final passes =
+        failure is LinkCheckFailed ||
+        failure is ConfigsUnreadable ||
+        failure is SwitchRecordNotSaved;
+    final wentWithNetwork = _networkWent && (passes || failure is SwitchFailed);
+    if (live && (wentWithNetwork || passes && _triedAgain != change)) {
+      if (!wentWithNetwork) _triedAgain = change;
+      return _checkAfterRest();
+    }
     _triedFor = change;
     _attemptsLeft = 0;
-    final active = ref.read(activeConnectionProvider);
-    if (failure is! LinkCheckFailed &&
-        failure is! ConfigsUnreadable &&
-        failure is! SwitchRecordNotSaved) {
-      active.changeRefused(change);
-    }
-    if (!sessionIsLive(ref.read(vpnServiceProvider))) return;
+    if (!passes) active.changeRefused(change);
+    _host?.report(failure);
+    if (!live) return;
     _unanswered = active.routing == null && _unrecorded == null;
     state = ChangeStanding.refused;
   }
@@ -408,6 +438,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
   }) async {
     final active = ref.read(activeConnectionProvider);
     _reconnecting = true;
+    _networkWent = false;
     final Result<void, ConnectFailure>? answer;
     try {
       answer = await ref.read(routingReconnectProvider)(keepsRules: keepsRules);
@@ -420,7 +451,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
         break;
       // Another start or a stop took over.
       case Ok() when identical(active.routing, before):
-        _attemptsLeft--;
+        if (!_networkWent) _attemptsLeft--;
       case Ok():
         _attemptsLeft = 0;
       case Err(failure: RulesWouldBeLost()):
@@ -429,7 +460,6 @@ class HeldRoutingChange extends _$HeldRoutingChange {
         state = ChangeStanding.refused;
       case Err(:final failure):
         _refuse(change, failure);
-        _host?.report(failure);
     }
     _session = active.routing?.digest;
     final missed = _missedCheck;
@@ -441,6 +471,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
     SessionRouting session,
   ) async {
     _reconnecting = true;
+    _networkWent = false;
     if (!identical(session.awaited, _filesTried)) {
       _filesTried = session.awaited;
       _filesAttemptsLeft = attemptsPerChange;

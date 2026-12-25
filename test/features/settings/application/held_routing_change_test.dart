@@ -13,10 +13,13 @@ import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch/data/vpn/installed_apps_source.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart';
+import 'package:glitch/data/vpn/vpn_service.dart'
+    show ConnectFailure, SwitchFailed;
 import 'package:glitch/features/settings/application/held_routing_change.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import '../../../support/fake_device_network.dart';
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/geo_downloads.dart';
 import '../../../support/held_routing.dart';
@@ -33,6 +36,7 @@ void main() {
   late ProviderContainer container;
   late FakeVpnService vpn;
   late ReconnectsAsked asks;
+  late FakeDeviceNetwork network;
   late int groupId;
   late InstalledAppsSource apps;
 
@@ -42,6 +46,7 @@ void main() {
   /// The app over [db], with the core reporting a tunnel.
   Future<void> launch() async {
     vpn = FakeVpnService()..emit(VpnStatus.connected);
+    network = FakeDeviceNetwork();
     asks =
         ReconnectsAsked()
           ..answer = () async {
@@ -53,6 +58,7 @@ void main() {
         ...files.overrides,
         vpnServiceProvider.overrideWithValue(vpn),
         installedAppsSourceProvider.overrideWithValue(apps),
+        deviceNetworkProvider.overrideWithValue(network),
         ...asks.overrides,
       ],
     );
@@ -867,6 +873,32 @@ void main() {
       await pumpEventQueue();
 
       expect(asks.count, 1);
+    });
+
+    test('takes a change whose try after the network came back something else '
+        'put off', () async {
+      final takes = asks.answer;
+      final answers = [
+        () async {
+          network.leave();
+          return const Err<void, ConnectFailure>(SwitchFailed());
+        },
+        () async => const Ok<void, ConnectFailure>(null),
+        takes,
+      ];
+      asks.answer = () => answers.removeAt(0)();
+      await blockSite();
+      expect(asks.count, 1);
+
+      network.arrive();
+      await pumpEventQueue();
+      expect(asks.count, 2);
+
+      container.read(heldRoutingChangeProvider.notifier).handLifted();
+      await pumpEventQueue();
+      expect(asks.count, 3);
+      expect(asks.failures, isEmpty);
+      expect(container.read(heldRoutingChangeProvider), ChangeStanding.inForce);
     });
   });
 }
