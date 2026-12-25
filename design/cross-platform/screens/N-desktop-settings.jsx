@@ -95,7 +95,7 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   // A rule whose geo file is still coming (K16, #1001). NS37 Ads and trackers just turned on, Russia waiting for the same
-  // file; NS38 the file is there, the tunnel up: the lines are gone and K16's toast has come; NS39 it did not come. NP45 and
+  // file; NS38 the file is there: the lines are gone; NS39 it did not come. NP45 and
   // NP46 the same two rules in Advanced, on their way and failed.
   NS37: () => (
     <SettingsWindow tab="routing" connected>
@@ -105,7 +105,7 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   NS38: () => (
-    <SettingsWindow tab="routing" connected toast={<ReconnectToast />}>
+    <SettingsWindow tab="routing" connected>
       <SettingsPage>
         <StandardRouting entries={waitingEntries()} />
       </SettingsPage>

@@ -23,9 +23,9 @@ const cometMotionFrames = (prefix, first) => COMET_MOMENTS.map((moment, i) => ({
 // Edit config of an own server (flow S step 28, B-0691), a proposal: the editor opened, a change, what a Save refuses,
 // the toast while connected, the dialog on closing.
 const EDIT_CONFIG_FRAMES = {
-  SS: [[33, 'Edit config from an own server\'s options: K7\'s editor in the drawer with ←, the Endpoint typed over, Save on'], [34, 'Edit config: a bare address saved — unsupported format under the field'], [35, 'Edit config saved on the connected server: the drawer closed, toast «Applies on next connection» with Reconnect']],
-  SP: [[26, 'Edit config from an own server\'s ⋮ in the table: K7\'s editor in a drawer of its own, Save on'], [27, 'Edit config saved on the connected server: toast «Applies on next connection» with Reconnect']],
-  SM: [[47, 'Edit config from an own server\'s options: K7\'s editor filled with its config in the sheet with ←, Save off'], [48, 'Edit config: the Endpoint typed over, Save on'], [49, 'Edit config: a bare address saved — unsupported format under the field'], [50, 'Edit config: three links saved — 3 servers found, keep one'], [51, 'Edit config: another own server\'s link saved — Already in My own servers'], [52, 'Edit config saved on the connected server: the sheet closed, toast «Applies on next connection» with Reconnect'], [53, 'Edit config closed with a change not saved: F13 «Discard changes?»']],
+  SS: [[33, 'Edit config from an own server\'s options: K7\'s editor in the drawer with ←, the Endpoint typed over, Save on'], [34, 'Edit config: a bare address saved — unsupported format under the field']],
+  SP: [[26, 'Edit config from an own server\'s ⋮ in the table: K7\'s editor in a drawer of its own, Save on']],
+  SM: [[47, 'Edit config from an own server\'s options: K7\'s editor filled with its config in the sheet with ←, Save off'], [48, 'Edit config: the Endpoint typed over, Save on'], [49, 'Edit config: a bare address saved — unsupported format under the field'], [50, 'Edit config: three links saved — 3 servers found, keep one'], [51, 'Edit config: another own server\'s link saved — Already in My own servers'], [53, 'Edit config closed with a change not saved: F13 «Discard changes?»']],
 };
 const editConfigFrames = (prefix) => EDIT_CONFIG_FRAMES[prefix].map(([n, label]) => ({ id: prefix + n, label, status: 'approved 2026-12-09 B-0691' }));
 // The kill switch holding traffic (flow S step 29, K15, B-0186), approved 2026-12-09 (q159).
@@ -67,7 +67,7 @@ const GEO_FILES_LABELS = {
   SM65: 'Geo files coming, connected without the rules',
   SM66: 'Geo files did not come: «Not downloaded yet» and Refresh',
   SM67: 'Geo files coming, a provider with neither traffic nor a date: the note over the server\'s button, nothing moves',
-  SM73: 'Geo files are there, connected without the rules: the date is back, the toast «Applies on next connection» with Reconnect',
+  SM73: 'Geo files are there and taken up: the date is back, nothing is said',
   SM74: 'Geo files did not come, a phone of 360: the bar gives way, the figures stay',
   SM75: 'Geo files did not come, text size 2.0: the note on a line of its own under the traffic, its state with Refresh under the name; the mascot and its status scroll',
   SM76: 'Geo files coming, Auto with one provider, not connected: the note over the server\'s button, led by the provider\'s name',
@@ -75,7 +75,7 @@ const GEO_FILES_LABELS = {
   SM78: 'Geo files did not come, Auto with one provider, text size 2.0: the note a line of the column, its state with Refresh under the name; the mascot and its status scroll',
   SS49: 'Geo files coming, not connected: «Geo files Downloading…» in the date\'s place',
   SS50: 'Geo files did not come, connected: «Not downloaded yet» and Refresh',
-  SS55: 'Geo files are there, connected without the rules: the date is back, the toast «Applies on next connection» with Reconnect',
+  SS55: 'Geo files are there and taken up: the date is back, nothing is said',
   SS56: 'Geo files coming, Auto with one provider, not connected: the bar already names the provider, whose servers are the whole pool, and says it there',
   SP35: 'Geo files coming, the table: in the group\'s header, in the count\'s place',
   SP36: 'Geo files did not come, the table: «Not downloaded yet» in the header, whose Refresh fetches them again',

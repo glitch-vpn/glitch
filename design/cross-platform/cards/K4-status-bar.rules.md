@@ -57,12 +57,10 @@
   the Refresh in it.
 - They came — the date comes back, or the number of servers stands alone. A session begun without the rules takes them up by
   itself, once for all that waited (the person, 2026-12-24): Home stays on Connected, or says Switching where it takes longer than
-  0.4 s, and nothing is said. Where the app cannot, since something else changed too or the switch was refused, the toast «Applies
-  on next connection» stands with Reconnect (SM73, SS55, TB49, TV186), K16's; with no session nothing more is said.
+  0.4 s, and nothing is said (SM73, SS55, TB49, TV186). Rules an update of the subscription changed take hold the same way (K16). A
+  reconnect that fails is told by the connect failure's toast.
 - A remote: the line takes no focus, and the D-pad stays where it is as the line comes, changes and goes. Refresh is the Update
-  beside Auto: ↓ from the shelf to Auto, → to Update (TV185); OK leaves the focus on it. Only the toast takes the
-  focus, by K35's rules for one that comes late: once the remote has been still for a second, not over a dialog, a menu or the
-  typing overlay, and OK or Back returns the focus to where it was taken from.
+  beside Auto: ↓ from the shelf to Auto, → to Update (TV185); OK leaves the focus on it.
 - What Connect tells depends on what the session is, never on what stands on a screen, and is one toast at most. Rules that only
   wait for a download raise none: the line and the rules' rows in Settings (K16) say it. Under Only selected, when a rule that
   sends its sites through the VPN or to a named server is left out for want of its file, the warning «Some traffic bypasses

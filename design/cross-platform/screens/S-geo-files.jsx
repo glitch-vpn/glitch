@@ -1,6 +1,6 @@
 // Area: servers | SM64–SM67, SM73–SM78, SS49, SS50, SS55, SS56, SP35, SP36, LM32–LM35, LM40–LM43, LS15, LS16, LS20, LS21, TB47–TB51, TV184–TV188 · Home while a
 // provider's geo files are still coming, in the provider's own line (K4 «Geo files of the provider», #1012): coming, not here, and
-// the toast once the files are there over a session begun without them.
+// there, the date back and nothing said.
 
 const GEO_SERVER = { ...SELECTION.disconnected, ping: 87 };
 const CALM_USE = { fill: '36%', barColor: 'var(--accent-green)', trafficColor: 'var(--muted-fg)', noteColor: 'var(--muted-fg)', traffic: '7.2 GB / 20 GB' };
@@ -10,24 +10,10 @@ const WINDOW_USE = { ...CALM_USE, name: 'Example VPN', note: 'resets on: 12.08.2
 const GeoPhone = (props) => <MobileServerHome choice={GEO_SERVER} allowance={PHONE_USE} {...props} />;
 const GeoWindow = (props) => <SimpleServerHome selection={GEO_SERVER} allowance={WINDOW_USE} {...props} />;
 
-const APPLIES = { title: 'Applies on next connection', action: 'Reconnect' };
-
-const Applies = ({ phone = false, children }) => (
-  <div style={FILL}>
-    {children}
-    <div style={phone ? MOBILE_TOAST_BOX : DESKTOP_TOAST_BOX}>
-      <Toast {...APPLIES} progress={90} width={phone ? MOBILE_TOAST_WIDTH : undefined} />
-    </div>
-  </div>
-);
-
 const TABLE_WAIT = (state) => TABLE_GROUPS.map((g) => (g.name === 'StreamGuard VPN' ? { ...g, geoFiles: state } : g));
 
-const GeoTablet = ({ geoFiles, connected, toast = false }) => (
-  <TabletHome
-    state={connected ? 'connected' : 'disconnected'}
-    overlay={toast && <div style={{ ...MOBILE_TOAST_BOX, top: 16, alignItems: 'center' }}><Toast {...APPLIES} progress={90} width={MOBILE_TOAST_WIDTH} /></div>}
-  >
+const GeoTablet = ({ geoFiles, connected }) => (
+  <TabletHome state={connected ? 'connected' : 'disconnected'}>
     <TabletHead name="Example VPN" facts={<SubscriptionFacts geoFiles={geoFiles} />} />
     <ProviderSearch />
     <TvListArea>
@@ -37,12 +23,8 @@ const GeoTablet = ({ geoFiles, connected, toast = false }) => (
 );
 
 // `focus` is the D-pad on Connect, `poolFocus` on one of the buttons beside Auto.
-const GeoTv = ({ geoFiles, connected, focus, poolFocus, toast = false }) => (
-  <TvHome
-    state={connected ? 'connected' : 'disconnected'}
-    focus={focus}
-    overlay={toast && <TvToastLayer><Toast {...APPLIES} remote /></TvToastLayer>}
-  >
+const GeoTv = ({ geoFiles, connected, focus, poolFocus }) => (
+  <TvHome state={connected ? 'connected' : 'disconnected'} focus={focus}>
     <TvPoolPane name="Example VPN" facts={<SubscriptionFacts geoFiles={geoFiles} />} focus={poolFocus}>
       <TvServerList connected={connected} />
     </TvPoolPane>
@@ -92,10 +74,10 @@ Object.assign(XP.screens, {
   SM65: () => <GeoPhone state="connected" geoFiles="coming" />,
   SM66: () => <GeoPhone state="connected" geoFiles="failed" />,
   SM67: () => <GeoPhone statusBar={false} geoNote={<GeoFilesNote />} />,
-  SM73: () => <Applies phone><GeoPhone state="connected" /></Applies>,
+  SM73: () => <GeoPhone state="connected" />,
   SS49: () => <GeoWindow geoFiles="coming" />,
   SS50: () => <GeoWindow state="connected" geoFiles="failed" />,
-  SS55: () => <Applies><GeoWindow state="connected" /></Applies>,
+  SS55: () => <GeoWindow state="connected" />,
   SP35: () => <AdvancedServerHome connected inUse="StreamGuard VPN" groups={TABLE_WAIT('coming')} />,
   SP36: () => <AdvancedServerHome connected inUse="StreamGuard VPN" groups={TABLE_WAIT('failed')} />,
   LM32: () => <PlayHomePhone geoFiles="coming" />,
@@ -176,9 +158,9 @@ Object.assign(XP.screens, {
 
   TB47: () => <GeoTablet geoFiles="coming" />,
   TB48: () => <GeoTablet connected="Amsterdam 1" geoFiles="failed" />,
-  TB49: () => <GeoTablet connected="Amsterdam 1" toast />,
+  TB49: () => <GeoTablet connected="Amsterdam 1" />,
 
   TV184: () => <GeoTv geoFiles="coming" focus="mascot" />,
   TV185: () => <GeoTv connected="Amsterdam 1" geoFiles="failed" poolFocus="update" />,
-  TV186: () => <GeoTv connected="Amsterdam 1" toast />,
+  TV186: () => <GeoTv connected="Amsterdam 1" focus="mascot" />,
 });

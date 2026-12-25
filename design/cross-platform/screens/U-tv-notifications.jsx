@@ -2,8 +2,8 @@
 // Settings › Routing, where a routing write raises them, and a board per locale on the stage.
 
 // TV109 a routing write failed: the error alone, in Russian, at the foot of the main column where K35's toast stands
-// (TvToastLayer); no ×, since nothing on a remote reaches it, and the timer runs. TV110 the K16 toast in German, the
-// D-pad on «Neu verbinden» at once.
+// (TvToastLayer); no ×, since nothing on a remote reaches it, and the timer runs. TV110 the toast of a removed rule in
+// German, the D-pad on its Undo at once.
 XP.screens.TV109 = () => (
   <TvPage
     active="settings"
@@ -24,11 +24,11 @@ XP.screens.TV110 = () => (
     lead={<TvSectionList active="routing" />}
     overlay={
       <TvToastLayer>
-        <Toast {...TOAST_SAMPLES.de.reconnect} remote />
+        <Toast {...TOAST_SAMPLES.de.undo} remote />
       </TvToastLayer>
     }
   >
-    <TvRoutingBody ads={false} />
+    <TvRoutingBody />
   </TvPage>
 );
 

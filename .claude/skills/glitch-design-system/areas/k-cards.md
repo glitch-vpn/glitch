@@ -9,7 +9,7 @@ components come from the UI-kit through their replicas in `design/cross-platform
 UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), U (Notifications), I (Connection
 info), D (Diagnostics for support), H (Wi-Fi hotspot), L (Home with Play), then S simple / P advanced / M mobile, then the step — AS1, NM3. The
 later flows: O (first run and permissions), V (app updates), W (window and tray), R (the app's own traffic), G (autostart), with the same S / P / M letters (OS, OM, VS, VM, RS, RP, RM, GM). The
-two platform flows are numbered by frame only: T (Android TV) is `TV1`–`TV172` with gaps (other flows draw their own TV frames: N `TV40`, `TV41`, `TV165`; U `TV109`–`TV113`, `TV130`–`TV138`; O `TV128`, `TV129`, `TV166`; V `TV140`–`TV147`; R `TV148`–`TV151`; G `TV158`–`TV161`; flow T's own are `TV1`–`TV39`, `TV44`–`TV93`, `TV104`–`TV107`, `TV114`–`TV124`, `TV126`, `TV127`, `TV152`–`TV157`, `TV162`–`TV164`, `TV172`), B (the tablet) `TB1`–`TB36`.
+two platform flows are numbered by frame only: T (Android TV) is `TV1`–`TV172` with gaps (other flows draw their own TV frames: N `TV40`, `TV41`, `TV165`; U `TV109`–`TV113`, `TV130`–`TV138`; O `TV128`, `TV129`, `TV166`; V `TV140`–`TV147`; R `TV148`–`TV151`; G `TV158`–`TV161`; flow T's own are `TV1`–`TV39`, `TV45`–`TV61`, `TV63`–`TV93`, `TV104`–`TV107`, `TV114`–`TV124`, `TV126`, `TV127`, `TV152`–`TV157`, `TV162`–`TV164`, `TV172`), B (the tablet) `TB1`–`TB36`.
 
 Each jsx file runs in its own scope and publishes its components on `window` (`Object.assign(window,
 {…})`). The exports column lists what each card's section publishes.
@@ -87,8 +87,8 @@ K16 exports, by the file's sections:
   `STANDARD_ENTRIES`, `STANDARD_PROVIDERS`;
 - the Add rule wizard (F12 drawer on desktop, F6 sheet on the phone): `AddRuleWizard`,
   `StepSegments`, `WizardTypeStep`, `WizardTextStep`, `WizardCountryStep`, `WizardFooter`,
-  `COUNTRIES`; `ReconnectToast({ remote })` (warning, Reconnect) and `UndoToast({ title, width })` (success, Undo:
-  «Rule removed», or what a phone list's Edit mode removed), the two F8 app toasts, both with an
+  `COUNTRIES`; `UndoToast({ title, width })` (success, Undo:
+  «Rule removed», or what a phone list's Edit mode removed), an F8 app toast with an
   action, so 5s, drawn with the `Toast` replica from `design/cross-platform/system/F8-notifications.jsx`;
 - the named outcome: `ROUTE_TARGETS`, `ROUTE_MISSING`, `NAMED_RULES`, `RuleOutcome`, `TargetLine({ target, text,
   dense })` (the target's name in `fg` with its glyph; `text` is the names' role, body in a control; `dense`
@@ -172,7 +172,7 @@ UI-kit component goes into its card and its replica together.
 | R | The app's own traffic (K50) | RS1–RS4 | RP1 | RM1–RM5 (and TV148–TV151) |
 | G | Autostart (K51) | — | — | GM1–GM7 (GB1 on the tablet, TV158–TV161) |
 
-The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV39`, `TV44`–`TV93`, `TV104`–`TV107`, `TV114`–`TV124`, `TV126`, `TV127`, `TV152`–`TV157`, `TV162`–`TV164` and `TV172` at 960 × 540,
+The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV39`, `TV45`–`TV61`, `TV63`–`TV93`, `TV104`–`TV107`, `TV114`–`TV124`, `TV126`, `TV127`, `TV152`–`TV157`, `TV162`–`TV164` and `TV172` at 960 × 540,
 and **B** the tablet («Tablet»), `TB1`–`TB15`, `TB20`–`TB24`, `TB26`–`TB35` at 1280 × 800 (`TB16` 800 × 1280, `TB17` and `TB25` 960 × 600). The
 frames of the licences on those two platforms and of the tablet's proxy panel — `TV40`, `TV41`, `TB18`, `TB19` — are drawn in
 flow N's own rows «Android TV» and «Tablet» (`flows/flow-N.js`), not in `flows/flow-T.js` or `flows/flow-B.js`. Both are

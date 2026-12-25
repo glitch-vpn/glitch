@@ -404,7 +404,7 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   and no others: success `accent-green`, needs attention (warning) `accent-yellow`, error `danger`.
   Surface, 1px ring, radius 8, a 2px `divider` timer bar along the bottom; the title in label 14/20, the
   ×, a `dense` ghost icon-btn 24 with a 12 glyph in `muted-fg`; the action — an F1 secondary compact
-  («Undo», «Reconnect») — is what the toast offers and the × only dismisses it, so the × stays the
+  («Undo») — is what the toast offers and the × only dismisses it, so the × stays the
   smaller. **Phone** (`width` 358, the column): padding 12 8 12 12; the title wraps in full, with the ×
   on the first line at the right, and the action stands under the text, 8 below it, at the left; at
   least 48 (`--control` + 8), so a one-line toast with no action stays 48. The limit is 6 lines of
@@ -431,8 +431,8 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   height; when the front one leaves, the next takes its own height over 200ms (`ToastStack({ toasts,
   width })`, the newest first).
 - **TV toast (`remote`, K35):** the desktop's toast up to 420, the main column, at the foot of the safe area on that column's left edge (`TvToastLayer`), with no ×: nothing on a remote reaches it. A toast with an action takes the D-pad on the action at once (the F1 ring) and stays until OK presses the action or Back dismisses it, with no timer bar, since it does not leave by itself. A toast with no action runs the desktop's timer and leaves by itself (TV109–TV113). Padding 0 12, so the ring (flush, 2 wide on the TV) keeps air inside the toast's edge. The arrows do not take focus out of the toast. Replica: `Toast({ …, remote })`; the card draws it as a third specimen of the app toast: action in focus, no × and no timer.
-- **App toast specimens:** success — «Rule removed» with Undo, «Profile imported»; warning — «Applies
-  on next connection» with Reconnect, «Subscription not updated»; error — «Could not connect» with
+- **App toast specimens:** success — «Rule removed» with Undo, «Profile imported»; warning —
+  «Subscription not updated»; error — «Could not connect» with
   Retry, «Network error».
 - **Inbox card:** radius 12, padding 12, a `surface3` line above the footer (time code-s `muted-fg`,
   cta right, an F1 secondary compact). Unread — `surface2` + `border`, an 8 dot in a 12 ring

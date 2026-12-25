@@ -35,8 +35,8 @@
   switch fills its column's width; one row keeps its natural width. Radius 8 on the outer corners, no ring. The check
   is bg, as the chosen label. A press does not change a fill. The focus ring is the one row's, outside the segment and
   over every neighbour, above and below too. An outcome a rule cannot take is left out, not disabled.
-- Edits apply on the next connection. While connected, an F8 toast «Applies on next connection» (a warning,
-  accent-yellow) with «Reconnect». × on a record — a toast «Rule removed» (a success, accent-green) with «Undo»,
+- An edit takes hold by itself: while connected the app reconnects a moment after the last one, or once the open container
+  or the television's choice in place closes, half a minute after the last touch at the latest, and says nothing (the person, 2026-12-24). A change that does not take hold is told by the connect failure's toast. × on a record — a toast «Rule removed» (a success, accent-green) with «Undo»,
   and no dialog.
 
 ## Standard
@@ -87,15 +87,14 @@ there yet. It comes in a second, in half a minute, or not at all.
   record (NS37, NM70, TB44, TV181). Until the size is known the words stand alone. The row grows as for any status, the
   switch is on and nothing is dimmed or blocked. The line stands only while a file is coming: with the file
   already there, turning a rule on shows nothing.
-- There — the line goes, and the toast «Applies on next connection» comes then, not at the press (NS38, NM71, TB45,
-  TV182). So «Reconnect» can always do what it says. Any other change made while a file for this connection is coming waits for it, and one
-  toast speaks for them all.
+- There — the line goes, and the rule takes hold by itself (NS38, NM71, TB45, TV182). Any other change made while a file for
+  this connection is coming waits for it, half a minute at the longest, and one reconnect takes them all.
 - It did not come — the reason from geo.refresh.* in danger-fg in the same line, wrapping, never cut. In Standard the
   row gets Refresh, K17's F1 ghost reset, before the switch or the × (NS39, NM72, TB46): Standard has no Geo files row. No
   toast: the session runs as it did. The rule stays on. An automatic retry shows «Downloading…» again, and Refresh does so
   at once.
-- Another change beside it is not left unsaid. A rule without its file stops neither a Connect nor a Reconnect, whatever it does with its
-  sites (the person, 2026-12-24): the session runs without it, and «Applies on next connection» comes as usual.
+- Another change beside it does not wait. A rule without its file stops neither a Connect nor a Reconnect, whatever it does with its
+  sites (the person, 2026-12-24): the session runs without it, and the other change takes hold as usual.
 - Connect asks for the file again once the VPN is up, also where it failed a moment before: with the Kill switch on it can come only
   then. Until it is there a blocked site is not blocked, and the row says so; under Only selected K4's warning tells of sites that go direct.
 - Not there and nothing bringing it — after a restart, or with background downloads held: «Not downloaded yet» in muted, K17's word,
@@ -104,13 +103,12 @@ there yet. It comes in a second, in half a minute, or not at all.
 - Two rules, one file — each waiting row shows the same line with the same numbers, and Refresh on either row
   fetches for both. A country that waits for both files adds their sizes up; while one size is not known, the words alone.
 - Turned off or removed while the file comes — the line goes at once with no toast, since the session never had the
-  rule; a held change to something else then gets its toast. The download is not stopped: turned on again, the
+  rule; a change to something else that waited for it then takes hold. The download is not stopped: turned on again, the
   row picks up the same progress.
-- Leaving and coming back — the download is the app's, not the screen's: the row shows where it stands. The toast comes over
-  whatever screen is open. With the app in the background it waits, as every toast does (F8).
-- Not connected — the same lines. A Disconnect ends the wait and the toast. A connection that began without a rule's file,
+- Leaving and coming back — the download is the app's, not the screen's: the row shows where it stands.
+- Not connected — the same lines. A Disconnect ends the wait. A connection that began without a rule's file,
   the person's own or a provider's (K4), takes it up by itself once the file is there, with no press and no toast (the person,
-  2026-12-24). The toast comes only where the app could not: something else changed too, or the switch was refused.
+  2026-12-24).
 - In a group that is switched off a rule fetches nothing and says nothing. Switching the group on fetches at once.
 - Advanced — under the rule's row, where a left-out reason stands: «Downloading…» in muted with no bar, or the reason in
   danger-fg with no ring, the row not dimmed (NP45, NP46, NM73, NM74). The Geo files row says «Downloading…» too, and the
