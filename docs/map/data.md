@@ -329,7 +329,11 @@ menu does not offer Rename. A provider that carries the live connection is not d
 subscription; a refresh that drops the connected server keeps it until the session ends or another replaces it, and the
 removal is swept after. Nothing sees the end of a session that Android, a force stop or the tile ended with no
 interface up, so `settleUnseenSessionEnd` sweeps at launch and before a start with no interface connects: a kept row
-left in the store would join the next Auto pool and be kept for that session too.
+left in the store would join the next Auto pool and be kept for that session too. Which servers a session is on,
+`ActiveConnection.carries` reads by id from the connect's record, which a tile's start and an earlier process leave too.
+The core's report names them by host, port and protocol, which a provider can give to every server it has, so it
+counts only while no record names the running session: a record cleared for a replace the process did not outlive, one
+the store could not give, a switch the core has not confirmed, or a core mark that is another session's.
 
 ### The published pages are the spec
 
