@@ -176,6 +176,18 @@ void ALinkWaitsUntilDartAsks() {
   EXPECT(waiting.Take().empty());
 }
 
+void ARestoreWaitsForTheFirstFrameOnce() {
+  WaitingRestore started_twice;
+  EXPECT(!started_twice.Receive());
+  EXPECT(!started_twice.Receive());
+  EXPECT(started_twice.FirstFrameDrawn());
+  EXPECT(started_twice.Receive());
+
+  WaitingRestore started_once;
+  EXPECT(!started_once.FirstFrameDrawn());
+  EXPECT(started_once.Receive());
+}
+
 void AnElevatedRestartHasNoLink() {
   EXPECT(LaunchLink({kLink}) == kLink);
   EXPECT(LaunchLink({"--tray", kLink}) == kLink);
@@ -198,6 +210,7 @@ int main() {
   AFirstInstanceThatQuitsLeavesTheLinkToTheSecond();
   AStartWithoutALinkShowsTheWindowOrTakesOver();
   ALinkWaitsUntilDartAsks();
+  ARestoreWaitsForTheFirstFrameOnce();
   AnElevatedRestartHasNoLink();
   std::printf(failures ? "%d failed\n" : "All passed\n", failures);
   return failures ? EXIT_FAILURE : EXIT_SUCCESS;

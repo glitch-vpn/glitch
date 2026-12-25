@@ -113,3 +113,13 @@ std::string WaitingLink::Take() {
   dart_asked_ = true;
   return std::exchange(link_, std::string());
 }
+
+bool WaitingRestore::Receive() {
+  if (!drawn_) held_ = true;
+  return drawn_;
+}
+
+bool WaitingRestore::FirstFrameDrawn() {
+  drawn_ = true;
+  return std::exchange(held_, false);
+}

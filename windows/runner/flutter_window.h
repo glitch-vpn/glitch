@@ -51,6 +51,7 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       link_channel_;
   WaitingLink waiting_link_;
+  WaitingRestore waiting_restore_;
 
   // The channel Dart reads the system's animation setting from:
   // `io.github.glitchvpn/device`, named also in
