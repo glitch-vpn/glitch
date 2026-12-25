@@ -818,7 +818,9 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   fetch, can outlast a close, so it closes itself with `closeOwnRoute` (`lib/core/ui/own_route.dart`), which leaves a panel that is
   already leaving alone. So does everything that closes the page, the panel or the dialog it stands in, or
   `askOwnRouteToClose` where a `PopScope` may hold it, and never a plain `Navigator.pop`: a press on what is
-  leaving would take the page below, Home among them. Android's dialog can hold a leaving page whole. A choice made from inside a panel, such as the rule form's Route to, is a step of
+  leaving would take the page below, Home among them. Android's dialog can hold a leaving page whole. A window whose
+  work ends by itself, a save or a countdown, goes with `endOwnRoute`: from under whatever opened over it too,
+  where it would otherwise stay dead. A choice made from inside a panel, such as the rule form's Route to, is a step of
   that panel (`RouteToFlow`), never a second one: the first would close and take its draft with it.
 - A panel's content reads providers through its own `ref` (a `ConsumerWidget`), never the `WidgetRef` of the
   screen that opened it: a watch through the caller's ref rebuilds the caller, so a value that arrives later

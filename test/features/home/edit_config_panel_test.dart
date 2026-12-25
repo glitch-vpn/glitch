@@ -7,9 +7,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -276,6 +278,34 @@ void main() {
     gate.complete();
     await _frames(tester);
 
+    expect(find.text(_labels.editConfig.title), findsNothing);
+  });
+
+  testWidgets('a save that ends under a dialog closes the editor alone', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final record =
+        _RecordedReplace()
+          ..gate = gate
+          ..next = Ok(ServerConfigReplaced(_server));
+    final context = await _open(tester, record: record);
+    await _typeAndSave(tester);
+    unawaited(
+      showGlitchDialog(
+        context,
+        title: 'From elsewhere',
+        cancel: _labels.common.cancel,
+        verb: 'Verb',
+        mode: ShellMode.mobile,
+      ),
+    );
+    await _frames(tester);
+
+    gate.complete();
+    await _frames(tester);
+
+    expect(find.text('From elsewhere'), findsOneWidget);
     expect(find.text(_labels.editConfig.title), findsNothing);
   });
 

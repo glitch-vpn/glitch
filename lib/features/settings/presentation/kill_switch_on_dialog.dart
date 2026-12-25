@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_step_bars.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../data/vpn/traffic_block.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/vpn/windows_kill_switch.dart';
@@ -112,7 +113,7 @@ class _KillSwitchOnDialogState extends ConsumerState<KillSwitchOnDialog> {
   void _close() {
     if (_closed || !mounted) return;
     _closed = true;
-    Navigator.of(context).pop();
+    endOwnRoute(context);
   }
 
   void _closeAfterFrame() {

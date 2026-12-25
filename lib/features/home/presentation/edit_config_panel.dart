@@ -301,7 +301,7 @@ class _SaveButton extends ConsumerWidget {
         session.endSave();
         report(result);
       case Ok(value: ServerConfigReplaced(:final server)):
-        closeOwnRoute(context);
+        endOwnRoute(context);
         home.measureServerWhenAddressMoved(session.server, server);
       case Ok(:final value):
         session.refuse(value);
