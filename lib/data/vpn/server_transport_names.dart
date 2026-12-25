@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:io' show InternetAddress;
 
+import '../sources/clash_yaml.dart' show ClashMap;
 import '../sources/link_syntax.dart';
 import '../sources/mieru_link.dart';
 import '../sources/mihomo_document.dart';
@@ -133,6 +134,20 @@ class _TransportNames {
   void addDocument(Object? document, {bool mihomo = false}) {
     // A list in place of recursion: the depth is the provider's to choose.
     final pending = [document];
+    final borrowers = Set<Object?>.identity();
+    if (mihomo && document is List<ClashMap>) {
+      for (final proxy in document) {
+        if (proxy.runsReality) borrowers.add(proxy);
+        if (proxy.downloadProxy case final download?) {
+          if (download.runsReality) {
+            borrowers.add(proxy.downloadSettings);
+          } else if (download['servername'] case final String name) {
+            // It may be the server's own, which the download then takes for TLS.
+            addHosts(name);
+          }
+        }
+      }
+    }
     while (pending.isNotEmpty) {
       switch (pending.removeLast()) {
         case final List<Object?> items:
@@ -140,7 +155,7 @@ class _TransportNames {
         case final Map<String, Object?> written:
           final fields = _foldedKeys(written, mihomo: mihomo);
           _addRealityName(fields);
-          if (mihomo && written.namesReality) {
+          if (borrowers.contains(written)) {
             borrowed.addAll([
               for (final key in const ['servername', 'sni'])
                 if (fields.remove(key) case final String name) name,

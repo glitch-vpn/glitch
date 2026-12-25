@@ -879,6 +879,11 @@ other root keys, such as groups that each list every server, spend nothing of th
 count, towards one of their own. Read no other root key deeper than its entries' own fields without counting its aliases.
 Stored links have a payload budget too.
 
+What the row and the import sheet say of a `mihomo://` document is what the core does with it (`runsReality`): it refuses
+a REALITY on a protocol other than VLESS, VMess and Trojan, over WebSocket and HTTP/3 and with TLS turned off, and turns
+TLS on where the entry says nothing of it. An XHTTP `download-settings` is a second connection (`downloadProxy`): the
+server is marked by the weaker of the two.
+
 `EntryReader` (`entry_reader.dart`) is the one place that keeps an entry to itself. The Clash, Xray and line readers all
 read through it: whatever an entry holds, an error its reader throws included, it is counted as refused and the others are
 read. An outbound without a protocol counts as a server that did not

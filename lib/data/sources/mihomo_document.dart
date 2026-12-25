@@ -4,6 +4,7 @@
 
 import 'dart:convert';
 
+import 'clash_document.dart' show isSwitchedOn;
 import 'clash_yaml.dart';
 import 'link_parser.dart';
 
@@ -22,13 +23,65 @@ String documentKey(String key, {required bool mihomo}) => key.replaceAllMapped(
 );
 
 extension DocumentFields on ClashMap {
-  /// Whether a mihomo proxy has a REALITY the engine reads: one without a key
-  /// is none to it.
-  bool get namesReality => switch (field('reality-opts', mihomo: true)) {
-    final ClashMap options =>
-      '${options.field('public-key', mihomo: true) ?? ''}'.isNotEmpty,
-    _ => false,
-  };
+  /// Whether the core runs this mihomo proxy over REALITY. One without a key is
+  /// none, and the core refuses one on another protocol, with TLS turned off, over
+  /// WebSocket and over HTTP/3. Where nothing is said of TLS it turns TLS on.
+  bool get runsReality {
+    Object? option(String name) => field(name, mihomo: true);
+    String word(String name) => '${option(name) ?? ''}'.toLowerCase();
+    final options = option('reality-opts');
+    if (options is! ClashMap ||
+        '${options.field('public-key', mihomo: true) ?? ''}'.isEmpty) {
+      return false;
+    }
+    final tls = option('tls');
+    final hasLayer = switch (word('type')) {
+      'trojan' => true,
+      'vless' || 'vmess' => tls == null || isSwitchedOn(tls),
+      _ => false,
+    };
+    return hasLayer &&
+        switch (word('network')) {
+          'ws' => false,
+          'xhttp' => switch (option('alpn')) {
+            'h3' || ['h3'] => false,
+            _ => true,
+          },
+          _ => true,
+        };
+  }
+
+  /// The settings of a second connection that a mihomo proxy downloads over.
+  ClashMap? get downloadSettings {
+    Object? option(String name) => field(name, mihomo: true);
+    if ('${option('type')}'.toLowerCase() != 'vless' ||
+        '${option('network')}'.toLowerCase() != 'xhttp') {
+      return null;
+    }
+    final xhttp = option('xhttp-opts');
+    final settings =
+        xhttp is ClashMap
+            ? xhttp.field('download-settings', mihomo: true)
+            : null;
+    return settings is ClashMap ? settings : null;
+  }
+
+  /// That connection as a proxy of its own, with what it takes from this one.
+  ClashMap? get downloadProxy {
+    final settings = downloadSettings;
+    if (settings == null) return null;
+    return {
+      for (final MapEntry(:key, :value) in entries)
+        if (_sharedWithDownload.contains(mihomoKey(key))) mihomoKey(key): value,
+      if (runsReality) 'tls': true,
+      for (final MapEntry(:key, :value) in settings.entries)
+        if (value != null) mihomoKey(key): value,
+      'type': 'vless',
+      'network': 'xhttp',
+      // It has no download of its own.
+      'xhttp-opts': null,
+    };
+  }
 
   String? keyOf(String name, {bool mihomo = false}) {
     if (containsKey(name)) return name;
@@ -52,6 +105,11 @@ extension DocumentFields on ClashMap {
     _ => const {},
   };
 }
+
+const _sharedWithDownload = {
+  ...{'tls', 'reality-opts', 'alpn', 'encryption'},
+  ...{'skip-cert-verify', 'fingerprint', 'name-cert-verify', 'servername'},
+};
 
 /// [entry] with a quoted port read as decimal, where the engines take a leading
 /// zero for octal or refuse the text: every form of a server dials the same one.
