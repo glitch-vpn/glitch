@@ -512,6 +512,11 @@ class AddedSummary extends StatelessWidget {
             ],
           ),
         ),
+        if (added.refused.isNotEmpty)
+          Text(
+            configRejectionLines(added.refused, context.t).join('\n'),
+            style: tokens.typography.label.copyWith(color: colors.mutedFg),
+          ),
       ],
     );
   }

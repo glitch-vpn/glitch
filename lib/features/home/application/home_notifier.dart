@@ -116,6 +116,7 @@ class AddedSubscription {
     required this.providerId,
     required this.name,
     required this.serverCount,
+    this.refused = const [],
     this.trafficTotal,
     this.refillAt,
     this.expiresAt,
@@ -124,6 +125,9 @@ class AddedSubscription {
   final int providerId;
   final String name;
   final int serverCount;
+
+  /// The entries of the answer that did not read.
+  final List<ParseFailure> refused;
 
   /// Null when the provider reported no limit, or asked for its traffic to be
   /// hidden.
@@ -175,6 +179,10 @@ class RefreshRefusals {
   bool get isEmpty => refused.isEmpty && routingRefused == null;
   bool get isNotEmpty => !isEmpty;
 }
+
+/// What an update of every subscription came to: how many could not be fetched,
+/// and what the others' answers refused.
+typedef EveryRefresh = ({int failed, RefreshRefusals refusals});
 
 /// What a server picked from the list of [group] records as its origin: the
 /// built-in group's key, and null for a provider's, whose list is the server's
@@ -909,6 +917,7 @@ class HomeController extends _$HomeController {
       name: subscription.providerName,
       serverCount:
           group.servers.where((server) => !server.pendingRemoval).length,
+      refused: ref.read(refreshSchedulerProvider).refusedOf(providerId),
       trafficTotal: subscription.hideTraffic ? null : subscription.trafficTotal,
       refillAt: subscription.refillAt,
       expiresAt: subscription.expiresAt,
@@ -1044,10 +1053,10 @@ class HomeController extends _$HomeController {
 
   /// Fetches every subscription now, all together: they are different hosts,
   /// so one slow provider does not hold up the rest. Answers how many could
-  /// not be updated; what a provider refused of its entries stays with the
-  /// refresh of that provider alone. A subscription already being refreshed is
-  /// not dialled again.
-  Future<Result<int, RepositoryFailure>> refreshEverySubscription() async {
+  /// not be updated, and what the answers refused, taken together. A
+  /// subscription already being refreshed is not dialled again.
+  Future<Result<EveryRefresh, RepositoryFailure>>
+  refreshEverySubscription() async {
     if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
     final List<ProviderWithServers> groups;
     try {
@@ -1069,16 +1078,20 @@ class HomeController extends _$HomeController {
         return const Err(KillSwitchHolding());
       }
     }
-    return Ok(
-      results
-          .where(
-            (result) => switch (result) {
-              Ok(:final value) => value.fetchFailed,
-              Err() => true,
-            },
-          )
-          .length,
-    );
+    final answers = [
+      for (final result in results)
+        if (result case Ok(:final value)) value,
+    ];
+    return Ok((
+      failed:
+          results.length -
+          answers.where((answer) => !answer.fetchFailed).length,
+      refusals: RefreshRefusals(
+        refused: [for (final answer in answers) ...answer.refused],
+        routingRefused:
+            answers.map((answer) => answer.routingRefused).nonNulls.firstOrNull,
+      ),
+    ));
   }
 
   Future<Result<SavedServer, RepositoryFailure>> deleteServer(

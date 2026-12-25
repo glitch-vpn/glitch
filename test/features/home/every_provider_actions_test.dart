@@ -7,6 +7,7 @@ import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -123,19 +124,25 @@ void main() {
       expect(CountingRefresh.pingedEvery, 1);
     });
 
-    testWidgets('says how many subscriptions failed, and says nothing when '
-        'none did', (tester) async {
+    testWidgets('says how many subscriptions failed and entries did not read, '
+        'and says nothing when none did', (tester) async {
       await pumpTable(tester);
       await tester.tap(findIconButton(_labels.serverSelection.updateAll));
       await pumpFrames(tester);
       expect(find.byType(GlitchToast), findsNothing);
 
       CountingRefresh.failedToUpdate = 2;
+      CountingRefresh.refusals = const RefreshRefusals(
+        refused: [MalformedLink('ss://…', 'unreadable link')],
+      );
       await tester.tap(findIconButton(_labels.serverSelection.updateAll));
       await pumpFrames(tester);
 
       expect(
-        find.text(_labels.serverSelection.updateAllFailed(n: 2)),
+        find.textContaining(
+          '${_labels.serverSelection.updateAllFailed(n: 2)}\n'
+          '${_labels.addConfig.rejected(count: 1)}',
+        ),
         findsOneWidget,
       );
     });

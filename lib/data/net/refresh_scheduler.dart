@@ -12,6 +12,7 @@ import '../db/tables.dart';
 import '../geo/geo_group_fetcher.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/subscription_repository.dart';
+import '../sources/parse_failure.dart';
 import '../sources/subscription_metadata.dart';
 import 'device_network.dart';
 import 'no_servers.dart';
@@ -156,6 +157,13 @@ class RefreshScheduler {
 
   final ValueNotifier<Set<int>> _trying = ValueNotifier(const {});
 
+  final Map<int, List<ParseFailure>> _refused = {};
+
+  /// The entries that did not read in the last answer of [providerId], whoever
+  /// asked for it.
+  List<ParseFailure> refusedOf(int providerId) =>
+      _refused[providerId] ?? const [];
+
   /// The providers a fetch is open for, whoever asked for it.
   ValueListenable<Set<int>> get trying => _trying;
 
@@ -255,6 +263,7 @@ class RefreshScheduler {
           held: await _holds.standing(providerId, now: _nowUtc()),
         );
         if (result case Ok(:final value)) {
+          _refused[providerId] = value.refused;
           await _holds.replace(providerId, value.held, now: _nowUtc());
         }
         return result;

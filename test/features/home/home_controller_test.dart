@@ -5948,7 +5948,8 @@ void main() {
               200,
               body:
                   'vless://uuid@a.example.com:443#A\n'
-                  'vless://uuid@b.example.com:443#B',
+                  'vless://uuid@b.example.com:443#B\n'
+                  'hy://a@c.example:1',
               headers: const {
                 'subscription-userinfo':
                     'upload=0; download=0; total=1073741824',
@@ -5969,6 +5970,7 @@ void main() {
 
         expect(added.added.name, 'Panel');
         expect(added.added.serverCount, 2);
+        expect(added.added.refused.single.entry, 'hy://…');
         expect(added.added.trafficTotal, 1073741824);
 
         final subscriptions =
@@ -6432,7 +6434,7 @@ void main() {
     test('refreshes every subscription together and counts the failures, '
         'leaving the own configs out', () async {
       final transport = FailingSubscriptionTransport([
-        fetchResponse(200, body: oneServerLink),
+        fetchResponse(200, body: '$oneServerLink\nhy://a@b.example:1'),
       ], failingHost: 'bad.example.com');
       final other = overTransport(transport);
       final subscriptions = other.read(subscriptionRepositoryProvider);
@@ -6443,13 +6445,14 @@ void main() {
           .addConfigs('vless://uuid@a.example.com:443#A');
       transport.calls.clear();
 
-      final failed = valueOf(
+      final (:failed, :refusals) = valueOf(
         await other
             .read(homeControllerProvider.notifier)
             .refreshEverySubscription(),
       );
 
       expect(failed, 1);
+      expect(refusals.refused.single.entry, 'hy://…');
       expect(transport.calls.map((call) => call.url.host).toSet(), {
         'good.example.com',
         'bad.example.com',
@@ -6474,8 +6477,8 @@ void main() {
         final second = notifier.refreshEverySubscription();
 
         transport.release();
-        expect(valueOf(await first), 0);
-        expect(valueOf(await second), 0);
+        expect(valueOf(await first).failed, 0);
+        expect(valueOf(await second).failed, 0);
         expect(transport.calls, hasLength(1));
       },
     );
