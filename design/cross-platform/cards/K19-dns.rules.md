@@ -8,7 +8,7 @@
 - One F19 choice block, LIST_ROW rows — 48 on the phone, 40 on the desktop — with an F3 radio: Automatic, Provider (0.4 and «Not
   set by provider», if the provider sent no server), Cloudflare, Quad9, AdGuard, Google (the address at the end of the row),
   Custom. Only Custom opens, under the row, 4 below, an F2 field; the typed address is kept while another
-  option is chosen. 4 under the field, a formats row, and 8 on the engine's tag «DoT: Mihomo only». One's own records are only in Advanced.
+  option is chosen in Standard. 4 under the field, a formats row, and 8 on the engine's tag «DoT: Mihomo only». One's own records are only in Advanced.
 - The server field (F2, «Width and wrap»): one server a line, a DoH address wraps on a token boundary, the field grows
   by lines of 20, and nothing is cut. The formats row is the field's message row: on an error its place is taken by the message in
   danger, and the field's ring is danger («Not a DNS server address» — a draft of the string).
@@ -22,9 +22,11 @@
   Domain Strategy (K14 segments of 32, on the phone the full panel width; under them «Xray-Core only» and a warning) and,
   only in the default group (My rules), Custom DNS records. There is no footer: a field is written when it loses focus.
   There is no «Use provider DNS settings» switch (B-0314).
-- Which DNS is used: the first enabled group in order that applies to the server and sets DNS. That is read
-  in the view «See what applies to a server» (K16): the DNS section — the servers, Domain Strategy and «From <group>». In the group's
-  DNS section itself there is no «whose DNS» row and no dimming.
+- The server chosen in Standard stands here in the default group's «DNS through VPN», in place of any address Custom holds. A
+  server typed there is the choice in Standard too, and an emptied field is Automatic.
+- Which DNS is used: the first enabled group in order that applies to the server and sets DNS, the default group's like any
+  other. That is read in the view «See what applies to a server» (K16): the DNS section — the servers, Domain
+  Strategy and «From <group>». In the group's DNS section itself there is no «whose DNS» row and no dimming.
 - FakeIp is a setting outside the groups: at the top of Routing's group column, with Catch All (K16), not here.
 - Custom DNS records are rows: an F2 field for the domain and an icon-btn delete_forever on its first line (on the phone —
   only in edit mode), 4 on a field of addresses (one a line), ending where the domain field ends; both fields have

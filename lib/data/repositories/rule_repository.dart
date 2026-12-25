@@ -16,6 +16,7 @@ import '../db/tables.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_rule_validation.dart';
 import '../net/update_routes.dart' show UpdateOwner, updateOwnerOf;
+import '../sources/dns_editor_text.dart';
 import '../sources/routing_link_import.dart';
 import '../sources/routing_profile.dart' show encodeRoutingProfile;
 import '../sources/rule_content.dart';
@@ -479,10 +480,30 @@ class RuleRepository {
         }),
       );
 
+  /// In Advanced a server typed into the default group is the choice Standard
+  /// shows too, and is stored as that with it.
   Future<Result<void, RepositoryFailure>> setGroupDnsServers(
     int groupId,
     String? json,
-  ) => _writeGroupDns(groupId, RuleGroupsCompanion(dnsServers: Value(json)));
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final written = await _writeGroupDns(
+        groupId,
+        RuleGroupsCompanion(dnsServers: Value(json)),
+      );
+      if (written is Err) return written;
+
+      if ((await _findGroup(groupId))!.isDefault) {
+        await (_db.update(_db.appSettings)
+          ..where((s) => s.desktopAdvanced.equals(true))).write(
+          AppSettingsCompanion(
+            standardDns: Value(standardDnsOf(dnsResolvers(json))),
+          ),
+        );
+      }
+      return const Ok(null);
+    }),
+  );
 
   Future<Result<void, RepositoryFailure>> setGroupDnsDirectServers(
     int groupId,

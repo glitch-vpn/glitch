@@ -11,6 +11,7 @@ import '../db/tables.dart';
 import '../net/address_policy.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
+import '../sources/dns_editor_text.dart' show standardDnsPresets;
 import '../sources/rule_values.dart';
 import 'engine_support.dart';
 
@@ -214,15 +215,6 @@ PlannedDns planDns({
     ),
   };
 }
-
-/// The addresses Standard's presets name, which the migration to the schema
-/// that stores the choice recognises the same way.
-const standardDnsPresets = {
-  StandardDns.cloudflare: '1.1.1.1',
-  StandardDns.quad9: '9.9.9.9',
-  StandardDns.adguard: '94.140.14.14',
-  StandardDns.google: '8.8.8.8',
-};
 
 PlannedDns _advancedDns(
   VpnEngine? engine,
