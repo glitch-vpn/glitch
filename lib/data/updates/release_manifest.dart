@@ -208,6 +208,10 @@ bool isReleaseVersion(String version) =>
     version.length <= releaseVersionLength &&
     _semanticVersion.hasMatch(version);
 
+/// Whether [version] is one before a full release, such as a release candidate.
+bool isPreReleaseVersion(String version) =>
+    _semanticVersion.firstMatch(version)?.group(4) != null;
+
 /// Whether [candidate] is a later release than [running], by semantic
 /// versioning's precedence: the numbers in order, a release after its own
 /// pre-releases, pre-release identifiers one by one (a number below a word, a

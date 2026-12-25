@@ -2,7 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -31,7 +33,7 @@ void main() {
   late SettingsRepository settings;
   late DateTime now;
   late int fetches;
-  late String Function() answer;
+  late String? Function() answer;
   var fromPlay = false;
   var fromPlayThrows = false;
 
@@ -129,6 +131,57 @@ void main() {
     expect(await checker().checkNow(), isA<UpdateCheckCurrent>());
     answer = () => _release(version: '1.2.9');
     expect(await checker().checkNow(), isA<UpdateCheckCurrent>());
+  });
+
+  test('while no full release is out a candidate is up to date', () async {
+    answer = () => null;
+    expect(
+      await checker(running: '1.0.0-rc.1').checkNow(),
+      isA<UpdateCheckCurrent>(),
+    );
+    expect(await standing(), isEmpty);
+  });
+
+  test('that answer is a failure on a full release, and the notice of a newer '
+      'one stays', () async {
+    await checker().checkNow();
+    answer = () => null;
+
+    expect(await checker().checkNow(), isA<UpdateCheckFailed>());
+    expect((await standing()).single.version, '1.4.0');
+  });
+
+  group('GitHub\'s answer', () {
+    late HttpServer server;
+
+    setUp(() async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        final response = request.response..statusCode = HttpStatus.notFound;
+        if (request.uri.path == '/latest-lacks-file') {
+          response
+            ..statusCode = HttpStatus.found
+            ..headers.set(HttpHeaders.locationHeader, '/asset');
+        }
+        if (request.uri.path == '/busy') {
+          response.statusCode = HttpStatus.serviceUnavailable;
+        }
+        unawaited(response.close());
+      });
+    });
+    tearDown(() => server.close(force: true));
+
+    Future<String?> fetch(String path) =>
+        fetchReleaseManifest(Uri.parse('http://127.0.0.1:${server.port}$path'));
+
+    test('404 at the address itself says no full release is out', () async {
+      expect(await fetch('/none'), isNull);
+    });
+
+    test('a release without the file, or a busy GitHub, is a failure', () {
+      expect(fetch('/latest-lacks-file'), throwsA(isA<HttpException>()));
+      expect(fetch('/busy'), throwsA(isA<HttpException>()));
+    });
   });
 
   test(
