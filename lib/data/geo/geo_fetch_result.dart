@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../db/tables.dart' show UpdateRouteChoice;
 import '../net/response_policy.dart';
 import '../repositories/repository_failure.dart';
 
@@ -48,7 +49,9 @@ final class GeoRefusedTooLarge extends GeoFetchResult {
 /// The fetch never produced a usable body. All transport failures are transient;
 /// the reason is coarse on purpose and carries no address or raw error string.
 final class GeoTransportFailed extends GeoFetchResult {
-  const GeoTransportFailed(super.sourceId, this.failure);
+  const GeoTransportFailed(super.sourceId, this.failure, {this.chosenRoute});
+
+  final UpdateRouteChoice? chosenRoute;
 
   final TransportFailure failure;
 }

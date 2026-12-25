@@ -24,6 +24,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
+import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/server_group.dart';
@@ -145,6 +146,23 @@ void main() {
         );
         return store;
       }
+
+      testWidgets(
+        'keeps the failed proxy in the reason after switching to Direct',
+        (tester) async {
+          await pump(
+            tester,
+            const NoServers(
+              NoServersReason.unreachable,
+              failure: FetchFailure(
+                FetchFailureKind.timeout,
+                chosenRoute: UpdateRouteChoice.proxy,
+              ),
+            ),
+          );
+          expect(find.textContaining(_t.settings.updates.proxy), findsWidgets);
+        },
+      );
 
       testWidgets('says why, when it tries, and updates on a press', (
         tester,

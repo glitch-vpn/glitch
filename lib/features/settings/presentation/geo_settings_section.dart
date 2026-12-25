@@ -264,7 +264,11 @@ class _Status extends StatelessWidget {
         Flexible(
           child: Text(
             leading,
-            overflow: TextOverflow.ellipsis,
+            // An ellipsis would hide the route, which stands last.
+            overflow:
+                failure is! GeoRefreshUnreachable || failure.chosenRoute == null
+                    ? TextOverflow.ellipsis
+                    : null,
             style: tokens.typography.bodyS.copyWith(color: tone),
           ),
         ),

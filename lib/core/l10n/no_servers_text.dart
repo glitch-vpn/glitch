@@ -9,6 +9,7 @@ import '../../data/server_choice.dart';
 import '../../i18n/translations.g.dart';
 import '../utils/timestamp_format.dart';
 import 'failure_text.dart';
+import 'update_route_text.dart';
 
 /// Why a subscription has no servers: [title] is the fact, and [detail] another
 /// fact beside it, null where there is none.
@@ -28,7 +29,10 @@ NoServersWords noServersWords(
     NoServersReason.offline => (title: t.common.noInternet, detail: null),
     NoServersReason.unreachable => (
       title: words.unreachable,
-      detail: _unreachableHost(t, subscription?.subscriptionHost, failure),
+      detail: _joined([
+        _unreachableHost(t, subscription?.subscriptionHost, failure),
+        chosenUpdateRouteLabel(t, failure?.chosenRoute),
+      ]),
     ),
     NoServersReason.providerDown => (
       title: switch (failure) {
@@ -68,6 +72,11 @@ String noServersInCountPlace(
   final noServers =>
     noServersWords(t, noServers, subscription: subscription, now: now).title,
 };
+
+String? _joined(List<String?> facts) {
+  final known = facts.nonNulls;
+  return known.isEmpty ? null : known.join(' · ');
+}
 
 /// The host, and what the connection to it came to where the app can name it.
 String? _unreachableHost(Translations t, String? host, FetchFailure? failure) =>

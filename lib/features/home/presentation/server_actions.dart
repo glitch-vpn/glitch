@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/open_kill_switch_setting.dart';
 import '../../../core/l10n/failure_text.dart';
+import '../../../core/l10n/update_route_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -328,7 +329,12 @@ void toastRefusals(
     type: failed > 0 ? GlitchToastType.error : GlitchToastType.warning,
     // The toast is cut at its last line, so what matters most comes first.
     message: [
-      if (failed > 0) translations.serverSelection.updateAllFailed(n: failed),
+      if (failed > 0) ...[
+        translations.serverSelection.updateAllFailed(n: failed),
+        if (chosenUpdateRouteLabel(translations, refusals.chosenRoute)
+            case final route?)
+          '${translations.settings.updates.title} · $route',
+      ],
       if (refusals.refused.isNotEmpty)
         translations.addConfig.rejected(count: refusals.refused.length),
       if (refusals.routingRefused case final profile?)

@@ -4,6 +4,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/l10n/no_servers_text.dart';
+import 'package:glitch/data/db/tables.dart' show UpdateRouteChoice;
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -46,6 +47,34 @@ void main() {
       'spellbox.io · TLS handshake failed',
     );
     expect(unreachable(FetchFailureKind.other).detail, 'spellbox.io');
+  });
+
+  test('an address that does not answer names the route the person chose, and '
+      'a provider that did does not', () {
+    String? detail(NoServersReason reason, FetchFailure failure) =>
+        wordsOf(reason, failure: failure).detail;
+
+    expect(
+      detail(
+        NoServersReason.unreachable,
+        const FetchFailure(
+          FetchFailureKind.timeout,
+          chosenRoute: UpdateRouteChoice.proxy,
+        ),
+      ),
+      'spellbox.io, timed out · Through my proxy',
+    );
+    expect(
+      detail(
+        NoServersReason.providerDown,
+        const FetchFailure(
+          FetchFailureKind.serverUnavailable,
+          status: 503,
+          chosenRoute: UpdateRouteChoice.proxy,
+        ),
+      ),
+      isNull,
+    );
   });
 
   test('a provider that failed is named with its status', () {

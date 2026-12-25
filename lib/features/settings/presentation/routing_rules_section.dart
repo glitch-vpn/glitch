@@ -1138,6 +1138,7 @@ class RuleRow extends ConsumerWidget {
     final topHeight = math.max(minLineHeight, lineHeight);
 
     final reason = _ruleRowReason(
+      file: file,
       t: t,
       view: view,
       support: support,
@@ -1196,6 +1197,7 @@ class RuleRow extends ConsumerWidget {
         support != RuleSupportState.supported &&
         support != RuleSupportState.targetMissing;
     final reason = _ruleRowReason(
+      file: file,
       t: t,
       view: view,
       support: support,
@@ -1601,6 +1603,7 @@ bool _isTargetMissing(RoutingRuleView view, RuleSupportState support) =>
         (view.target?.isMissing ?? false));
 
 String? _ruleRowReason({
+  required GeoFileWait? file,
   required Translations t,
   required RoutingRuleView view,
   required RuleSupportState support,
@@ -1621,6 +1624,7 @@ String? _ruleRowReason({
       t,
       view.target ?? const RouteTarget.server(serverId: null, name: ''),
     ),
+    (_, RuleSupportState.geoFileMissing) when file is GeoFileFailed => null,
     (_, RuleSupportState.geoFileMissing) =>
       t.settings.routing.entryLeftOut.geoMissing,
     (_, RuleSupportState.requiresTunnel) =>
