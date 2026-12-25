@@ -74,6 +74,7 @@ import 'schema/schema_v48.dart';
 import 'schema/schema_v49.dart';
 import 'schema/schema_v50.dart';
 import 'schema/schema_v51.dart';
+import 'schema/schema_v52.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -3637,5 +3638,26 @@ void main() {
 
     final stored = await db.select(db.notices).get();
     expect(stored.map((notice) => notice.kind), [NoticeKind.newVersion]);
+  });
+
+  test('v53 asks every subscription for a full answer once', () async {
+    final schema = await verifier.schemaAt(52);
+    final old = DatabaseAtV52(schema.newConnection());
+    await old.customStatement(
+      "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'subscription')",
+    );
+    await old.customStatement(
+      'INSERT INTO subscriptions (provider_id, url, etag, last_modified) '
+      "VALUES (1, 'https://p.test/sub', 'tag', 'Mon')",
+    );
+    await old.close();
+
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    final row = await db.select(db.subscriptions).getSingle();
+    expect(row.etag, isNull);
+    expect(row.lastModified, isNull);
+    expect(row.url, 'https://p.test/sub');
   });
 }
