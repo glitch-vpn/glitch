@@ -133,6 +133,51 @@ void main() {
     await expectLater(reduce(source, const {}), throwsA(isA<GeoDatFailure>()));
   });
 
+  group('a record whose name cannot be told for certain', () {
+    List<int> name(String code) => lengthDelimited(1, code.codeUnits);
+    final entry = lengthDelimited(2, [0x41]);
+    for (final MapEntry(key: what, value: body)
+        in {
+          'two names': [...name('ru'), ...entry, ...name('us')],
+          'one name twice': [...name('ru'), ...entry, ...name('ru')],
+          'an empty second name': [...name('ru'), ...entry, ...name('')],
+          'a second name past every length': [
+            ...name('ru'),
+            ...name('a' * 1025),
+            ...name('us'),
+            ...entry,
+          ],
+          'a second name after a group': [
+            ...name('ru'),
+            ...[0x1B, 0x1C],
+            ...name('us'),
+            ...entry,
+          ],
+        }.entries) {
+      test('is left out, and the others stay: $what', () async {
+        final unsure = Uint8List.fromList(lengthDelimited(1, body));
+        final sound = record('cn', entries: 1);
+        final source = datOf([unsure, sound]);
+
+        final reduction = await reduce(source, {'ru', 'us', 'cn'});
+
+        expect([for (final tag in reduction.tags) tag.tag], ['cn']);
+        expect(held(), sound);
+
+        // A file held whole goes into the merged one with no cut before it.
+        final whole = File(p.join(directory.path, 'source.dat'));
+        final merged = File(p.join(directory.path, 'merged.dat'));
+        final writer = GeoMergeWriter(merged);
+        expect(writer.add(whole, {'ru', 'us', 'cn'}, prefix: 'g1_'), {'g1_cn'});
+        writer
+          ..finish()
+          ..close();
+        expect(merged.readAsBytesSync(), record('G1_CN', entries: 1));
+        expect(geoCodesIn(whole), {'cn'});
+      });
+    }
+  });
+
   test('a tag listed twice is one row that is held when either is', () async {
     final first = record('ru', entries: 1);
     final second = record('ru', entries: 2);

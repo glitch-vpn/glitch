@@ -234,7 +234,8 @@ or it stands blank. Nothing is fetched for a group switched off: switching it on
 fetched inventory, for a group that names no address against the file it reads (`geoAddresses`), and `watchRules` fetches again when a rule reads a category the held file lacks. Each
 address is judged again against the origin that answered, as at delivery; on the watch path, which has no
 answer in hand, a provider's stored address is judged against the stored subscription address
-(`storedGeoAddressAllowed`), as `docs/map/vpn.md` says. A failed fetch keeps the file already held. A geo code longer than 93 characters is refused where a rule or profile
+(`storedGeoAddressAllowed`), as `docs/map/vpn.md` says. A failed fetch keeps the file already held. A record of a file whose code cannot be told for certain, one with two codes or a
+group in it, is left out and the rest of the file stands. A geo code longer than 93 characters is refused where a rule or profile
 names it (`maximumGeoCodeLength`), and a rule stored before that is never waited on. A source refused for size
 by the schema step keeps the digest of the file held before it as its upstream digest.
 

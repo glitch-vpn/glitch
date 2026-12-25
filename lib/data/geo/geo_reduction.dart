@@ -50,10 +50,6 @@ const _maximumTagBytes = 1024;
 
 const _windowBytes = 256 * 1024;
 
-/// The most codes one record may give. A real one gives one, and each is kept in
-/// memory where it stands.
-const _maximumRecordCodes = 16;
-
 /// Streams [source], a GeoIPList or GeoSiteList, through a fixed window on a
 /// worker isolate and writes to [destination] the records whose tag is in
 /// [wanted], verbatim and in source order, so a file of any size costs no
@@ -124,7 +120,7 @@ Iterable<_Tally> _copyWanted(
     while (window.position < window.length) {
       final start = window.position;
       final end = _openRecord(window);
-      final (:tag, :entries, codes: _) = _scanBody(window, end);
+      final (:tag, :entries, code: _) = _scanBody(window, end);
       if (tag == null) continue;
       final code = tag.toLowerCase();
       final keep = isGeoCodeTag(tag) && wanted.contains(code);
@@ -190,8 +186,9 @@ class GeoMergeWriter {
       while (window.position < window.length) {
         final end = _openRecord(window);
         final start = window.position;
-        final (:tag, entries: _, :codes) = _scanBody(window, end);
+        final (:tag, entries: _, :code) = _scanBody(window, end);
         if (tag == null ||
+            code == null ||
             !isGeoCodeTag(tag) ||
             !wanted.contains(tag.toLowerCase())) {
           continue;
@@ -199,7 +196,7 @@ class GeoMergeWriter {
         final name = '$prefix$tag'.toLowerCase();
         names.add(name);
         if (_written.contains(name)) continue;
-        _copyRenamed(window, start, end, codes, name.toUpperCase());
+        _copyRenamed(window, start, end, code, name.toUpperCase());
         window.position = end;
       }
       _written.addAll(names);
@@ -209,27 +206,20 @@ class GeoMergeWriter {
     }
   }
 
-  /// The record body `[start, end)` with [name] in place of its [codes].
+  /// The record body `[start, end)` with [name] in place of its code, [old].
   void _copyRenamed(
     _Window window,
     int start,
     int end,
-    List<({int from, int to})> codes,
+    ({int from, int to}) old,
     String name,
   ) {
     final code = utf8.encode(name);
     final codeFrame = [_listField, ..._varint(code.length), ...code];
-    var length = end - start + codeFrame.length;
-    for (final old in codes) {
-      length -= old.to - old.from;
-    }
+    final length = end - start - (old.to - old.from) + codeFrame.length;
     _addBytes([_listField, ..._varint(length), ...codeFrame]);
-    var from = start;
-    for (final old in codes) {
-      window.copy(from, old.from, _kept.add);
-      from = old.to;
-    }
-    window.copy(from, end, _kept.add);
+    window.copy(start, old.from, _kept.add);
+    window.copy(old.to, end, _kept.add);
   }
 
   void _addBytes(List<int> bytes) =>
@@ -337,19 +327,22 @@ int _openRecord(_Window window) {
 }
 
 /// Reads a record body up to [end]: its `country_code` (field #1), where the
-/// frame of each such field lies, the last being the one that counts, and how
-/// many field-#2 entries it holds, skipping each entry unread. What is broken
-/// inside ends the reading there, with what came before it: the engines still find
-/// such a list by its code and refuse it alone. The window stands at [end] after.
-({String? tag, int entries, List<({int from, int to})> codes}) _scanBody(
+/// frame of that field lies, and how many field-#2 entries it holds, skipping each
+/// entry unread. What is broken inside ends the reading there, with what came
+/// before it: the engines still find such a list by its code and refuse it alone.
+///
+/// A list has one code: the tag of any other record is null. The window stands at
+/// [end] after.
+({String? tag, int entries, ({int from, int to})? code}) _scanBody(
   _Window window,
   int end,
 ) {
   String? tag;
   var entries = 0;
-  final codes = <({int from, int to})>[];
+  ({int from, int to})? code;
 
   try {
+    fields:
     while (window.position < end) {
       final fieldStart = window.position;
       final key = window.readVarint();
@@ -365,21 +358,25 @@ int _openRecord(_Window window) {
         case 2:
           final length = window.readVarint();
           if (field == 1) {
+            if (code != null) {
+              tag = null;
+              break fields;
+            }
             if (length > _maximumTagBytes) {
               throw GeoDatFailure('country_code too long', window.position);
             }
             if (length < 0 || length > end - window.position) {
               throw GeoDatFailure('field runs past end', window.position);
             }
-            if (codes.length == _maximumRecordCodes) {
-              throw GeoDatFailure('too many country codes', window.position);
-            }
             tag = _decodeTag(window.read(length), window.position);
-            codes.add((from: fieldStart, to: window.position));
+            code = (from: fieldStart, to: window.position);
           } else {
             if (field == 2) entries++;
             window.skip(length, end);
           }
+        case 3:
+          tag = null;
+          break fields;
         default:
           throw GeoDatFailure('unknown wire type $wire', window.position);
       }
@@ -391,7 +388,7 @@ int _openRecord(_Window window) {
     // The list is broken from here on.
   }
   window.position = end;
-  return (tag: tag == '' ? null : tag, entries: entries, codes: codes);
+  return (tag: tag == '' ? null : tag, entries: entries, code: code);
 }
 
 String _decodeTag(Uint8List bytes, int at) {
