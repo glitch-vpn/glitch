@@ -29,13 +29,14 @@ class ProviderAppList {
 
   final List<String> apps;
 
-  /// What the list does to [apps]: proxy for `on` (only they go through the
-  /// tunnel), direct for `bypass` (they leave it).
+  /// What the list does to [apps]: proxy for `on` (they go through the
+  /// tunnel where only chosen apps do), direct for `bypass` (they leave it).
   final RuleOutcome outcome;
   final List<String> refused;
 }
 
-/// `bypass` keeps the listed apps out of the tunnel and `on` lets only them in.
+/// `bypass` keeps the listed apps out of the tunnel, and `on` adds them to the
+/// apps that go through it where only chosen ones do.
 /// `off`, an unknown word and a missing mode read as no list: `off` is not an
 /// explicit instruction, and a list the app misreads must not take apps out.
 ///
