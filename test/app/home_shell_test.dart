@@ -11,6 +11,7 @@ import 'package:glitch/app/app_update_listener.dart';
 import 'package:glitch/app/app_update_window.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/shell/glitch_top_bar.dart';
+import 'package:glitch/app/shell/glitch_wordmark.dart';
 import 'package:glitch/app/shell/shell_controller.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -45,6 +46,7 @@ import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
 import '../support/pump_screen.dart';
+import '../support/window_manager_channel.dart';
 
 final _labels = AppLocale.en.translations;
 
@@ -94,6 +96,28 @@ final _redactor = RecordRedactor(
 
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets(
+    'the header drags, minimises and closes the window',
+    (tester) async {
+      final asked = <String>[];
+      mockWindowManager((call) async {
+        if (call.method == 'isFullScreen') return false;
+        asked.add(call.method);
+        return null;
+      });
+      await _pumpShell(tester, mode: ShellMode.desktopSimple);
+      asked.clear();
+
+      await tester.drag(find.byType(GlitchWordmark), const Offset(60, 20));
+      await tester.tap(find.bySemanticsLabel(_labels.accessibility.minimize));
+      await tester.tap(find.bySemanticsLabel(_labels.accessibility.close));
+      await pumpFrames(tester);
+
+      expect(asked, ['startDragging', 'minimize', 'close']);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+  );
 
   group('the mascot through a transition', () {
     /// The core answers `connect()` from `disconnecting` by tearing the tunnel

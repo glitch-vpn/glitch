@@ -76,7 +76,11 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<void> pumpSettings(WidgetTester tester, ShellMode mode) async {
+  Future<void> pumpSettings(
+    WidgetTester tester,
+    ShellMode mode, {
+    bool interface = true,
+  }) async {
     currentTester = tester;
     await pumpScreen(
       tester,
@@ -93,7 +97,7 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
-    if (mode == ShellMode.mobile) {
+    if (mode == ShellMode.mobile && interface) {
       await tester.tap(find.text(_labels.settings.interfaceSection));
       await pumpFrames(tester);
     }
@@ -110,6 +114,20 @@ void main() {
   Future<void> open(WidgetTester tester, String row) async {
     await tester.tap(find.text(row));
     await pumpFrames(tester);
+  }
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    testWidgets('a language pick is stored on the ${mode.name}', (
+      tester,
+    ) async {
+      await pumpSettings(tester, mode, interface: false);
+      await open(tester, _labels.settings.language.title);
+      await tester.tap(find.text(_labels.settings.language.de));
+      await pumpFrames(tester);
+
+      expect((await settings.read()).localeCode, 'de');
+      expect(find.text(_labels.settings.language.de), findsNothing);
+    });
   }
 
   group('on the phone', () {

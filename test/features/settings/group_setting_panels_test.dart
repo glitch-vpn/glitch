@@ -149,6 +149,28 @@ void main() {
         expect(repository.dnsServersWritten, [(3, '["9.9.9.9"]')]);
       });
 
+      testWidgets('a DNS server that does not read says so and is not kept', (
+        tester,
+      ) async {
+        await pumpPage(tester, mode);
+        await tapText(tester, labels.dns.title);
+
+        for (final field in [0, 1]) {
+          await tester.enterText(
+            inPanel(mode, find.byType(EditableText)).at(field),
+            'not-a-server!',
+          );
+          FocusManager.instance.primaryFocus?.unfocus();
+          await pumpFrames(tester, frames: 12);
+          expect(
+            inPanel(mode, find.text(labels.invalid.dnsServer)),
+            findsNWidgets(field + 1),
+          );
+        }
+        expect(repository.dnsServersWritten, isEmpty);
+        expect(repository.dnsDirectServersWritten, isEmpty);
+      });
+
       testWidgets('closing the panel with a DNS field focused keeps its edit', (
         tester,
       ) async {

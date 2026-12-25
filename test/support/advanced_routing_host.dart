@@ -319,6 +319,8 @@ RoutingGroupView routingGroup({
   int droppedEntries = 0,
   Set<int>? serverGroupIds,
   String? dnsServers,
+  String? dnsDirectServers,
+  String? domainStrategy,
 }) {
   // A provider's group given no [providerName] is labelled by its provider; one
   // given it is labelled by its profile's name.
@@ -330,6 +332,8 @@ RoutingGroupView routingGroup({
     group: RuleGroup(
       droppedEntryCount: droppedEntries,
       dnsServers: dnsServers,
+      dnsDirectServers: dnsDirectServers,
+      domainStrategy: domainStrategy,
       scopedToServerGroups: serverGroupIds != null,
       position: position,
       id: id,
