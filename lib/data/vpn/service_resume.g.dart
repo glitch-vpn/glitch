@@ -70,65 +70,6 @@ final class UnattendedConnectProvider
 
 String _$unattendedConnectHash() => r'f16cced0d5b6d0e8ed80bf29f3cfbcc49489b4ec';
 
-/// The failure of a resume that the service's status does not carry.
-
-@ProviderFor(ServiceResumeFailure)
-final serviceResumeFailureProvider = ServiceResumeFailureProvider._();
-
-/// The failure of a resume that the service's status does not carry.
-final class ServiceResumeFailureProvider
-    extends $NotifierProvider<ServiceResumeFailure, ConnectFailure?> {
-  /// The failure of a resume that the service's status does not carry.
-  ServiceResumeFailureProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'serviceResumeFailureProvider',
-        isAutoDispose: false,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$serviceResumeFailureHash();
-
-  @$internal
-  @override
-  ServiceResumeFailure create() => ServiceResumeFailure();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(ConnectFailure? value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<ConnectFailure?>(value),
-    );
-  }
-}
-
-String _$serviceResumeFailureHash() =>
-    r'379da5ffd84eff3a28b2e99b55e351785dc71164';
-
-/// The failure of a resume that the service's status does not carry.
-
-abstract class _$ServiceResumeFailure extends $Notifier<ConnectFailure?> {
-  ConnectFailure? build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<ConnectFailure?, ConnectFailure?>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<ConnectFailure?, ConnectFailure?>,
-              ConnectFailure?,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 /// Connects again when the Windows service that carried the session is back,
 /// and at once when only its tunnel was taken away
 /// (`docs/map/vpn.md`, *Reattach, and what the core owns*).
@@ -171,7 +112,7 @@ final class ServiceResumeProvider
   }
 }
 
-String _$serviceResumeHash() => r'07e55fa3b829a3ac80136d9ef9e08955585714aa';
+String _$serviceResumeHash() => r'5df07b72858662b26b5c9631feb428eee8548699';
 
 /// Connects again when the Windows service that carried the session is back,
 /// and at once when only its tunnel was taken away

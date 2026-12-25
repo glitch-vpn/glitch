@@ -163,19 +163,15 @@ class StandingConnectFailure extends _$StandingConnectFailure {
     ref.listen(engineRefusalsProvider, (_, next) {
       final refusal = next.value;
       if (refusal == null) return;
-      if (refusal case EngineRefused(kind: EngineRefusalKind.tunnelLost)
-          when ref
-              .read(serviceResumeProvider.notifier)
-              .bringBackTunnel(refusal)) {
+      if (refusal case EngineRefused(
+        kind: EngineRefusalKind.tunnelLost,
+      ) when ref.read(serviceResumeProvider.notifier).takesOn(refusal)) {
         return;
       }
       tell(refusal);
     });
     ref.listen(vpnInitializationProvider, (_, next) {
       if (next.value case Err(:final failure)) tell(failure);
-    });
-    ref.listen(serviceResumeFailureProvider, (_, failure) {
-      if (failure != null) tell(failure);
     });
     ref.listen(reportedStatusProvider, (_, update) {
       if (_isUp(update?.status)) clear();
@@ -219,6 +215,11 @@ class StandingConnectFailure extends _$StandingConnectFailure {
     }
     // The status names the reason of these more closely.
     if (failure.toldByStatus && state != null) return true;
+    // The resume goes on from these, or tells why it ended.
+    if ((failure.toldByStatus || failure is ServiceNotRunning) &&
+        ref.read(serviceResumeProvider) == ServiceResumeState.waiting) {
+      return true;
+    }
     state = failure;
     return true;
   }

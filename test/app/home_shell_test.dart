@@ -32,7 +32,6 @@ import 'package:glitch/data/updates/app_update.dart';
 import 'package:glitch/data/updates/release_manifest.dart';
 import 'package:glitch/data/updates/self_update_platform.dart';
 import 'package:glitch/data/vpn/record_redaction.dart';
-import 'package:glitch/data/vpn/service_resume.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/session_geo.dart';
 import 'package:glitch/data/vpn/vpn_service.dart';
@@ -364,7 +363,7 @@ void main() {
     await _pumpShell(tester);
 
     ProviderScope.containerOf(tester.element(find.byType(HomeScreen)))
-        .read(serviceResumeFailureProvider.notifier)
+        .read(standingConnectFailureProvider.notifier)
         .tell(const ServiceNotRunning());
     await pumpFrames(tester);
 
