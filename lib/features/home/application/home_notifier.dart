@@ -175,6 +175,7 @@ class RefreshRefusals {
     this.refused = const [],
     this.routingRefused,
     this.fetchFailed = false,
+    this.unanswered = false,
     this.chosenRoute,
   });
 
@@ -184,8 +185,11 @@ class RefreshRefusals {
   final RoutingLinkRefusal? routingRefused;
   final bool fetchFailed;
 
-  /// The route the person chose, where the fetch failed over it with no answer
-  /// from the address.
+  /// The fetch failed with no answer from the address, while there was a network
+  /// to ask over.
+  final bool unanswered;
+
+  /// The route the person chose, where an [unanswered] fetch failed over it.
   final UpdateRouteChoice? chosenRoute;
 
   bool get isEmpty => refused.isEmpty && routingRefused == null;
@@ -1174,6 +1178,7 @@ class HomeController extends _$HomeController {
             refused: value.refused,
             routingRefused: value.routingRefused,
             fetchFailed: value.failure != null,
+            unanswered: value.noServers?.reason == NoServersReason.unreachable,
             chosenRoute:
                 value.noServers?.reason == NoServersReason.unreachable
                     ? value.failure?.chosenRoute
