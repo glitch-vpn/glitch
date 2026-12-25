@@ -551,11 +551,12 @@ Every Auto, a provider's, Favourites', a group's and across providers, takes its
 1. Take the best 50: the best last ping first, then unmeasured, then failed, ties in the store's
    order (`serversByPing`). If an engine here carries every one of them, nothing is left out and the engine is
    chosen by `sessionEngine`: the one that also carries what the rules name, xray when both do.
-2. Otherwise the engine is the one that carries more of the servers that are not known to have failed their
-   ping, counted over the whole list, before the 50; xray unless mihomo has more than twice as many. Then what
-   that engine cannot carry is left out, and the best 50 of the rest go to it.
-3. Nothing measured decides more than that: no latency, no reply counts, so ping refreshes do not change the
-   engine.
+2. Otherwise the engine is the one that carries the most, counted over the whole list, before the 50, xray on a
+   tie. The other one takes its place only with more than twice as many servers that are not known to have failed
+   their ping, so a list of dead servers does not win. Then what that engine cannot carry is left out, and the
+   best 50 of the rest go to it.
+3. Nothing measured decides more than that: no latency, no plain majority of the answering, which a few random
+   timeouts in lists of like size would turn over at each refresh, and a session with it.
 
 A server no engine here carries is left out before the first step. So the pool carries no engine beside it: where
 the second step chose one, a server the other refuses is in the pool, and `sessionEngine` can only settle on
