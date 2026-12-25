@@ -81,6 +81,7 @@ class _FakeGeoTransport implements GeoTransport {
   @override
   Future<String?> fetchDigest(
     Uri url, {
+    void Function(GeoHttpFailed)? onFailure,
     required UpdateOwner owner,
     DownloadPermission? permission,
   }) async {

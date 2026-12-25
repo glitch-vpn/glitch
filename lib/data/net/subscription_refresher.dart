@@ -154,9 +154,11 @@ class SubscriptionRefresher {
 
       final owner = ProviderOwner(providerId);
       var origin = Uri.parse(url);
+      final fallbackUrl = row.fallbackUrl;
       var response = await _transport.get(
         origin,
         owner: owner,
+        sharesTime: fallbackUrl != null,
         // A `304` says that the list stands, which is no answer to a
         // subscription that holds none.
         etag: empty || isLetThrough ? null : row.etag,
@@ -171,7 +173,6 @@ class SubscriptionRefresher {
       }
       var read = await _interpret(response, origin);
 
-      final fallbackUrl = row.fallbackUrl;
       if (isLetThrough) {
         // Nothing is over while the provider's second address is unheard.
         if (read.outcome case Rejected(
@@ -187,6 +188,7 @@ class SubscriptionRefresher {
         final fallbackResponse = await _transport.get(
           origin,
           owner: owner,
+          sharesTime: true,
           hwid: hwid,
         );
         final fallbackRead = await _interpret(fallbackResponse, origin);

@@ -97,6 +97,62 @@ void main() {
       .having((r) => (r.status as TransportFailed).failure, 'failure', failure);
 
   group('a fetch that is let through', () {
+    test('waiting for a pass spends the download time', () async {
+      final url = at('provider.test');
+      final leave = leaveFor([url]);
+      final client = HttpSubscriptionTransport(
+        version: 'test',
+        totalTimeout: const Duration(milliseconds: 200),
+        openFetchPass: (address, owner) async {
+          await Future<void>.delayed(const Duration(milliseconds: 600));
+          return passes.openPass(address, owner);
+        },
+      );
+      addTearDown(client.close);
+      expect(
+        await client.getForUser(url, letThrough: given = leave),
+        failsWith(TransportFailure.timeout),
+      );
+      expect(leave.isCancelled, isFalse);
+      expect(requests, isEmpty);
+    });
+
+    test('waiting for its turn spends none of the download time', () async {
+      final url = at('provider.test');
+      final client = HttpSubscriptionTransport(
+        version: 'test',
+        totalTimeout: const Duration(seconds: 1),
+        openFetchPass: (address, owner) async {
+          await Future<void>.delayed(const Duration(milliseconds: 700));
+          return passes.openPass(address, owner);
+        },
+      );
+      addTearDown(client.close);
+      final answers = await Future.wait([
+        for (var turn = 0; turn < 2; turn++)
+          client.getForUser(url, letThrough: leaveFor([url])),
+      ]);
+      expect(
+        [for (final answer in answers) answer.text],
+        ['the list', 'the list'],
+      );
+    });
+
+    test('takes no other route when its answer breaks', () async {
+      answer =
+          (request) =>
+              request.response
+                ..contentLength = 40000
+                ..write('begun');
+      final url = at('provider.test');
+
+      final response = await fetch(url, leaveFor([url]));
+
+      expect(response.status, isA<TransportFailed>());
+      expect(requests, hasLength(1));
+      expect(routes.asked, 0);
+    });
+
     test('asks its address once, over a pass and no other route', () async {
       final url = at('provider.test');
 

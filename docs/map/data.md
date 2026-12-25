@@ -601,15 +601,19 @@ break device counting when a provider moves domains.
   `update_*` selection columns; B-0315, B-0359). Both transports take an `UpdateRoutes`, which a download
   asks for its routes once, with its owner (`UpdateOwner`) and its address, and tries them in turn
   (`attemptAcross`; `RoutedHttpClient` builds the `HttpClient` of each route). Which failures send a
-  download on to the next route is the transport's. A subscription's: only when no response arrived over
-  the one before (a failed dial, a TLS failure, a timeout before the status line); once a response is
-  in, whatever it is and however its body ends (a `403` whose body stalls included), the download is
-  that answer's. A geo file's: whenever the route did not bring the file, at whatever hop it broke, a
-  redirect's host that is closed (GitHub serves a release's file from another one) and a body cut short
-  or stalled included, and the next route starts from the first address; a status other than `200`, a
-  file over the ceiling and a disk that cannot take it are not the route's, and a file that is no geo
-  database is judged after the transport. For both, a redirect the policy refuses is an answer, and the
-  last failure is the result. `DownloadRoutes` reads the stored choice at
+  download on to the next route is the transport's, and the same for a subscription and a geo file: whenever the
+  route did not bring the whole answer, at whatever hop it broke, a redirect's host that is closed (GitHub serves a
+  release's file from another one) and a body cut short or stalled included, and the next route starts from the first
+  address (`RoutedHttpClient.fetch` follows the redirects for both). An HTTP error is a refusal, heard by its status
+  even if its body stalls. By the direct route it ends the attempts. Through a server or a proxy it may be meant for that
+  address alone, so the next server is tried, and it counts as the provider's only where every route tried was refused;
+  beside a route that failed, the failure is the result. A `402` is no refusal: it brings a list by any route. A proxy's
+  `407` is the proxy's own failure. A body over the ceiling, a disk error and a redirect the policy refuses end the
+  attempts.
+  One subscription refresh has five minutes, including route selection, connecting, redirects and reading; with a fallback
+  address each of the two has half. At each address, once the second route has begun, no other begins after thirty
+  seconds.
+  `DownloadRoutes` reads the stored choice at
   each download, so a change reaches the next one. `directly` dials the network as it is, ignoring the
   platform's proxy variables; on Android the app's own package is outside the tunnel (`docs/map/vpn.md`),
   so that is the device's own network whether or not a tunnel is up. `proxy` dials the address stored

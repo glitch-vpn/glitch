@@ -325,7 +325,7 @@ void main() {
 
       expect(attempts, [
         const DirectUpdates(),
-        const UnusableUpdateRoute(),
+        const UnusableUpdateRoute(UpdateRouteChoice.server),
         isA<RelayedUpdates>(),
       ]);
     });
@@ -351,10 +351,16 @@ void main() {
         for (final file in builtInFiles) {
           final carriedBy = await attemptAcross(
             routes.attempts(const UserOwner(), file),
-            (route) async => (
-              outcome: route,
-              routeFailed: route is DirectUpdates,
-            ),
+            (route, chosenRoute) async {
+              expect(chosenRoute, isNull);
+              return (
+                outcome: route,
+                end:
+                    route is DirectUpdates
+                        ? AttemptEnd.failed
+                        : AttemptEnd.answered,
+              );
+            },
           );
 
           expect(carriedBy, isA<RelayedUpdates>(), reason: '$file');
@@ -368,9 +374,9 @@ void main() {
 
       final outcome = await attemptAcross<UpdateRoute?>(
         routes.attempts(const UserOwner(), builtInFiles.first),
-        (route) async {
+        (route, _) async {
           allowed = false;
-          return (outcome: route, routeFailed: true);
+          return (outcome: route, end: AttemptEnd.failed);
         },
         permission: () async => allowed,
         refused: () => null,
@@ -387,9 +393,9 @@ void main() {
 
       final outcome = await attemptAcross<UpdateRoute?>(
         routes.attempts(const UserOwner(), builtInFiles.first),
-        (route) async {
+        (route, _) async {
           tried.add(route);
-          return (outcome: route, routeFailed: true);
+          return (outcome: route, end: AttemptEnd.failed);
         },
         permission: () async => hostsRelayed().isEmpty,
         refused: () => null,
@@ -403,7 +409,7 @@ void main() {
     test('takes no route at all where it may not begin', () async {
       final outcome = await attemptAcross<UpdateRoute?>(
         routes.attempts(const UserOwner(), builtInFiles.first),
-        (route) async => (outcome: route, routeFailed: false),
+        (route, _) async => (outcome: route, end: AttemptEnd.answered),
         permission: () async => false,
         refused: () => null,
       );
@@ -611,7 +617,7 @@ void main() {
       await chooseServer(SelectedBalancer.ofProvider(alphaId));
 
       expect(await tried(ProviderOwner(alphaId)), [
-        const UnusableUpdateRoute(),
+        const UnusableUpdateRoute(UpdateRouteChoice.server),
       ]);
     });
 
@@ -623,7 +629,7 @@ void main() {
         await chooseServer(SelectedServer(servers['alpha-2.example.com']!));
 
         expect(await tried(ProviderOwner(alphaId)), [
-          const UnusableUpdateRoute(),
+          const UnusableUpdateRoute(UpdateRouteChoice.server),
         ]);
       },
     );
@@ -861,7 +867,7 @@ void main() {
       );
 
       expect(await tried(ProviderOwner(alphaId)), [
-        const UnusableUpdateRoute(),
+        const UnusableUpdateRoute(UpdateRouteChoice.proxy),
       ]);
     });
   });

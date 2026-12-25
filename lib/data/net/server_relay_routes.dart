@@ -6,6 +6,7 @@ import 'dart:async';
 
 import '../../core/result.dart';
 import '../vpn/engine_support.dart';
+import '../db/tables.dart' show UpdateRouteChoice;
 import '../vpn/server_relay.dart';
 import '../vpn/vpn_service.dart';
 import 'update_route.dart';
@@ -146,7 +147,7 @@ class _HeldRelay {
       }
     }
     onUnusable();
-    return const UnusableUpdateRoute();
+    return const UnusableUpdateRoute(UpdateRouteChoice.server);
   }
 
   Future<void> close() async {
