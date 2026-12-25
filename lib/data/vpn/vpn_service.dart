@@ -1550,8 +1550,9 @@ class VpnService {
   ) => _verdictCache.ensureBatches(linksByFingerprint);
 
   /// Each link's result arrives as it is measured. A link that fails carries
-  /// its own error. A run the core refuses as a whole is a [PingRunFailed]
-  /// error on the stream, and cancelling the subscription stops the run in
+  /// its own error, and one that says nothing of its server is not
+  /// [PingMeasured.wasMeasured]. A run the core refuses as a whole is a
+  /// [PingRunFailed] error on the stream, and cancelling the subscription stops the run in
   /// the core. No concurrency or timeout is sent: the core picks both. With
   /// a pinned [engine] a link it cannot carry arrives not alive, never
   /// measured on another engine. The latency is the time of [probeUrl]
@@ -1586,6 +1587,13 @@ class VpnService {
       };
     }
   }
+}
+
+extension PingMeasured on PingResult {
+  /// False where the core could not take the measurement: Windows let no
+  /// connection out, no resolver answered, the server's key is the session's,
+  /// or a connect ended the run.
+  bool get wasMeasured => error != 'not_measured';
 }
 
 /// The core refused the whole ping run, so no server has a fresh latency.
