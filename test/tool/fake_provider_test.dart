@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -966,6 +967,35 @@ void main() {
         expect((stillAlive.status as StatusCode).value, 200);
       },
     );
+  });
+
+  group('rules of the live subscription', () {
+    test('go out with it, and their file once it is there', () async {
+      server.giveRules({
+        'reject': ['geosite:ads'],
+        'geosite': '${server.ruleFileUri}',
+      });
+      final subscription = await fetch('/sub/live');
+      final header = subscription.headers['routing']!;
+      expect(jsonDecode(utf8.decode(base64.decode(header))), {
+        'reject': ['geosite:ads'],
+        'geosite': '${server.ruleFileUri}',
+      });
+
+      final client = HttpClient();
+      addTearDown(client.close);
+      Future<HttpClientResponse> download() async =>
+          (await client.getUrl(server.ruleFileUri)).close();
+      expect((await download()).statusCode, HttpStatus.notFound);
+
+      final file = Completer<List<int>>();
+      server.ruleFile = file.future;
+      final waiting = download();
+      file.complete([1, 2, 3]);
+      expect(await (await waiting).expand((bytes) => bytes).toList(), [
+        ...[1, 2, 3],
+      ]);
+    });
   });
 
   group('request logging', () {
