@@ -5,20 +5,30 @@
 const WAITING_HOST = 'spellbox.io';
 const SPELLBOX = 'Spellbox VPN';
 
-// `title` what happened; `body` what helps, or what the app does by itself; `action` the one step (`update` where trying again can
-// help, and it then reads «Try again» in the stepper, «Update» on Home); `detail` the technical reason, in the stepper alone, for
-// whoever writes to support; `note` a warning on the action. `fixed`: the body on a computer and a TV, which have no mobile data of
-// their own; `row`: the title in a row that already names the subscription.
+// `title` what happened; `body` one more fact, where there is one: a host, a date; `action` the one step (`update` reads «Try again» in
+// the stepper, «Update» on Home). The words are the app's.
 const NO_SERVERS = {
-  offline: { title: 'No internet', body: 'The servers will load when the network is back', action: 'update' },
-  unreachable: { title: `${WAITING_HOST} doesn't open`, body: 'Try another Wi-Fi network or mobile data', fixed: "Try another network, such as your phone's hotspot", row: "Doesn't open on this network", action: 'update', detail: 'Timed out' },
-  down: { title: "The provider's server is down", body: 'The servers will load when it answers', action: 'update', detail: 'Server unavailable (503)' },
-  devices: { title: 'Too many devices', body: "Remove one in your provider's account", action: 'account' },
-  ended: { title: 'This subscription has ended', body: 'The servers will load once it is renewed', action: 'renew' },
-  refused: { title: "The provider didn't accept this link", body: 'Ask the provider for a new one', action: 'paste', detail: 'Not found (404)' },
-  empty: { title: 'No servers in the subscription', body: 'Ask the provider why its list is empty', action: 'support' },
-  unreadable: { title: "Glitch can't read these servers", body: 'Ask the provider for a Clash or Xray link', action: 'support' },
-  killSwitch: { title: 'Download blocked by Kill switch' },
+  offline: { title: 'No internet', action: 'update' },
+  unreachable: { title: 'Address unreachable', body: `${WAITING_HOST}, timed out`, action: 'update' },
+  down: { title: 'Server unavailable (503)', action: 'update' },
+  devices: { title: 'Device limit reached', action: 'account' },
+  ended: { title: 'Subscription expired', action: 'renew' },
+  spent: { title: 'Traffic used up', body: 'Resets 12.08', action: 'renew' },
+  refused: { title: 'Not found (404)', action: 'paste' },
+  empty: { title: 'No servers', action: 'support' },
+  unreadable: { title: 'Unsupported server format', action: 'support' },
+};
+
+// The same where the kill switch holds the download, on every Home and in the stepper: the question names where it goes, and a download
+// let through that ended without an answer says how. `stored: false`: nothing is stored yet, so the stepper has no Later.
+const KILL_SWITCH_DOWNLOAD = {
+  ask: { title: 'Download blocked by Kill switch', body: `${WAITING_HOST}, once without the VPN`, action: 'allow', stored: false },
+  askHttp: { title: 'Download blocked by Kill switch', body: `${WAITING_HOST}, once without the VPN or encryption`, action: 'allow', stored: false },
+  redirect: { title: 'Redirect to cdn.example.com', body: 'once without the VPN', action: 'allow' },
+  notLetThrough: { title: 'Kill switch blocked the download', action: 'again' },
+  interrupted: { title: 'Download interrupted', action: 'again' },
+  noPass: { title: 'Download blocked by Kill switch', body: 'Connect or turn off Kill switch', action: 'setting', stored: false },
+  noService: { title: "The VPN service isn't running", body: 'Restart the computer', action: 'again' },
 };
 
 const NO_SERVERS_ACTION = {
@@ -26,16 +36,19 @@ const NO_SERVERS_ACTION = {
   account: 'Account',
   renew: 'Renew',
   support: 'Support',
-  paste: 'Paste new link',
+  paste: 'Paste link',
+  allow: 'Allow',
+  again: 'Try again',
+  setting: 'Kill switch',
 };
 
-const NO_SERVERS_ICON = { update: 'reset', account: 'account_circle', renew: 'account_circle', support: 'help_center', paste: 'content_paste' };
+const NO_SERVERS_ICON = { update: 'reset', again: 'reset', account: 'account_circle', renew: 'account_circle', support: 'help_center', paste: 'content_paste' };
 
-const LOADING_SERVERS = 'Loading servers…';
+const LOADING_SERVERS = 'Fetching server configs…';
 // The app's own next try stands beside the last one; with no network, or while the kill switch holds, there is no time to name.
-const LAST_TRY = 'Last try at 13:04, next at 13:09';
-const LAST_TRY_OFFLINE = 'Last try at 13:04';
-const triedAt = (reason) => ([NO_SERVERS.offline, NO_SERVERS.killSwitch].includes(reason) ? LAST_TRY_OFFLINE : LAST_TRY);
+const LAST_TRY = 'Last try 13:04, next 13:09';
+const LAST_TRY_ALONE = 'Last try 13:04';
+const triedAt = (reason) => (reason === NO_SERVERS.offline || Object.values(KILL_SWITCH_DOWNLOAD).includes(reason) ? LAST_TRY_ALONE : LAST_TRY);
 
 // What the provider said with an answer that holds no servers, at the length a panel writes.
 const PROVIDER_SAID = 'Device limit reached: 3 of 3. Remove a device in the bot, then update the subscription.';
@@ -43,13 +56,10 @@ const PROVIDER_SUPPORT = 't.me/spellbox_support';
 
 // The longest of the six locales, for the narrow frames.
 const GERMAN_UNREACHABLE = {
-  reason: { title: `${WAITING_HOST} öffnet nicht`, body: 'Versuche ein anderes WLAN oder mobile Daten', action: 'update' },
-  words: { update: 'Aktualisieren', again: 'Wiederholen', later: 'Später' },
+  reason: { title: 'Adresse nicht erreichbar', body: `${WAITING_HOST}, Zeitüberschreitung`, action: 'update' },
+  words: { update: 'Aktualisieren', again: 'Erneut versuchen', later: 'Später' },
   tried: 'Letzter Versuch 13:04',
 };
-
-// The same reason in the words of a computer or a TV.
-const onFixed = (reason) => (reason.fixed ? { ...reason, body: reason.fixed } : reason);
 
 const HAPP_LINK = 'happ://crypt4/kQ7xV2mZr9LbT0uYpW3sEo8aJcNdHf';
 const TWO_SUBSCRIPTION_LINKS = `https://${WAITING_HOST}/sub/8f3ac91e2b7dasdpja\nhttps://mugvpn.example/s/4b1c7e90`;
@@ -58,12 +68,12 @@ Object.assign(window, {
   WAITING_HOST,
   SPELLBOX,
   NO_SERVERS,
+  KILL_SWITCH_DOWNLOAD,
   NO_SERVERS_ACTION,
   NO_SERVERS_ICON,
   LOADING_SERVERS,
   LAST_TRY,
   triedAt,
-  onFixed,
   PROVIDER_SAID,
   PROVIDER_SUPPORT,
   GERMAN_UNREACHABLE,
