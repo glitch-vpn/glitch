@@ -4,9 +4,11 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_defaults.dart';
@@ -25,6 +27,7 @@ import 'package:glitch/data/vpn/server_relay.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../support/fake_vpn_service.dart';
+import '../../support/kill_switch_hold.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
 
@@ -734,6 +737,102 @@ void main() {
         );
       },
     );
+  });
+
+  group('the Windows kill switch, on over a VPN that goes', () {
+    late ProviderContainer container;
+    late KillSwitchHold hold;
+    late StreamIterator<UpdateRoute> attempts;
+
+    Future<void> beginOverVpn() async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      hold = KillSwitchHold(phase: ConnectionPhase.connected);
+      container = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          ...hold.stateOverrides,
+        ],
+      );
+      attempts = StreamIterator(
+        container
+            .read(updateRoutesProvider)
+            .attempts(ProviderOwner(alphaId), _subscription),
+      );
+      addTearDown(attempts.cancel);
+    }
+
+    Future<void> loseVpn() async {
+      hold.phase = ConnectionPhase.disconnected;
+      await pumpEventQueue();
+    }
+
+    test('before a download leaves it no route', () async {
+      await beginOverVpn();
+      await loseVpn();
+
+      expect(await attempts.moveNext(), isFalse);
+    });
+
+    test('during the direct try pings nobody and opens no relay', () async {
+      await beginOverVpn();
+      await attempts.moveNext();
+      expect(attempts.current, const DirectUpdates());
+      await loseVpn();
+
+      expect(await attempts.moveNext(), isFalse);
+      expect(vpn.pingedLinks, isEmpty);
+      expect(vpn.relayLinks, isEmpty);
+    });
+
+    test(
+      'during the pings ends them, and the next download pings anew',
+      () async {
+        await beginOverVpn();
+        vpn.pingGate = Completer();
+        await attempts.moveNext();
+        final next = attempts.moveNext();
+        await pumpEventQueue();
+        expect(vpn.pingedLinks, hasLength(1));
+
+        await loseVpn();
+        expect(vpn.pingSubscriptionCancelled, isTrue);
+        expect(await next, isFalse);
+        expect(vpn.relayLinks, isEmpty);
+
+        vpn.pingGate = null;
+        hold.phase = ConnectionPhase.connected;
+        await pumpEventQueue();
+        final later =
+            await container
+                .read(updateRoutesProvider)
+                .attempts(ProviderOwner(alphaId), _subscription)
+                .toList();
+        expect(later, hasLength(4));
+        expect(vpn.pingedLinks, hasLength(2));
+      },
+    );
+
+    test('during a try through a server opens no other relay', () async {
+      await beginOverVpn();
+      await attempts.moveNext();
+      await attempts.moveNext();
+      expect(attempts.current, isA<RelayedUpdates>());
+      await loseVpn();
+
+      expect(await attempts.moveNext(), isFalse);
+      expect(vpn.relayLinks, hasLength(1));
+    });
+
+    test('leaves a chosen server unasked', () async {
+      await chooseServer(const SelectedAllProviders());
+      await beginOverVpn();
+      await loseVpn();
+
+      expect(await attempts.moveNext(), isFalse);
+      expect(vpn.pingedLinks, isEmpty);
+    });
   });
 
   group('an address on the user\'s own network', () {

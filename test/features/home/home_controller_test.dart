@@ -67,6 +67,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/kill_switch_hold.dart';
 import '../../support/fixtures.dart';
 import '../../support/gated_settings.dart';
 import '../../support/link_verdicts.dart';
@@ -6363,6 +6364,64 @@ void main() {
       expect(update.unanswered, unanswered);
     });
   }
+
+  group('the Windows kill switch, on over a VPN that goes during a ping', () {
+    late ProviderContainer connected;
+    late KillSwitchHold hold;
+
+    setUp(() async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      hold = KillSwitchHold(phase: ConnectionPhase.connected);
+      connected = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          ...hold.stateOverrides,
+        ],
+      );
+      vpn.pingGate = Completer();
+    });
+
+    Future<void> loseVpn() async {
+      hold.phase = ConnectionPhase.disconnected;
+      await pumpEventQueue();
+    }
+
+    test('ends the one a new server brought by itself', () async {
+      final home = connected.read(homeControllerProvider.notifier);
+      await home.addConfigs(oneServerLink);
+      await pumpEventQueue();
+      expect(vpn.pingedLinks, hasLength(1));
+
+      await loseVpn();
+      expect(vpn.pingSubscriptionCancelled, isTrue);
+    });
+
+    test('ends the one a changed address brought by itself', () async {
+      final home = connected.read(homeControllerProvider.notifier);
+      home.measureServerWhenAddressMoved(
+        savedServer(1, 'Old').copyWith(host: 'old.example.com'),
+        savedServer(1, 'New').copyWith(host: 'new.example.com'),
+      );
+      await pumpEventQueue();
+      expect(vpn.pingedLinks, hasLength(1));
+
+      await loseVpn();
+      expect(vpn.pingSubscriptionCancelled, isTrue);
+    });
+
+    test('leaves the one a press asked for', () async {
+      final home = connected.read(homeControllerProvider.notifier);
+      unawaited(home.measureServerPing(savedServer(1, 'Pressed')));
+      await pumpEventQueue();
+      expect(vpn.pingedLinks, hasLength(1));
+
+      await loseVpn();
+      expect(vpn.pingSubscriptionCancelled, isFalse);
+      vpn.pingGate!.complete();
+    });
+  });
 
   group('refreshing and pinging every provider', () {
     for (final mixed in [true, false]) {

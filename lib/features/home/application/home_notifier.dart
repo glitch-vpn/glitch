@@ -356,6 +356,10 @@ class HomeController extends _$HomeController {
       (_) => ref.read(activeConnectionProvider).markTold(),
     );
     ref.onDispose(marks.cancel);
+    whenAutomaticTrafficEnds(ref, () {
+      final open = _openRun;
+      if (open != null && open.automatic) _beginStop(open);
+    });
     final changes = vpn.onSessionChange.listen((change) {
       if (_stopping != null || vpn.status.status != VpnStatus.connected) {
         return;
@@ -855,7 +859,9 @@ class HomeController extends _$HomeController {
     // stop it.
     if (_openRun != null || _nextRun != null) return;
     try {
-      await measureGroupPings(ProviderGroupKey(providerId));
+      await _queueRun(
+        _GroupRequest(ProviderGroupKey(providerId))..automatic = true,
+      );
     } on Object {
       // The pulse measures again on request.
     }
@@ -1289,6 +1295,7 @@ class HomeController extends _$HomeController {
     if (open != null && open.measuring == key) return _stopRun(open);
     final waiting = _nextRun;
     if (waiting is _GroupRequest && waiting.key == key) {
+      waiting.automatic = false;
       return waiting.result.future;
     }
     return _queueRun(_GroupRequest(key));
@@ -1316,15 +1323,16 @@ class HomeController extends _$HomeController {
   ) {
     if (previous.host == current.host && previous.port == current.port) return;
     if (!ref.read(windowsAutomaticTrafficAllowedProvider)) return;
-    unawaited(measureServerPing(current));
+    unawaited(measureServersPings([current], automatic: true));
   }
 
   /// The latency of [servers] alone, for one server's «Check ping». A server
   /// the open run is still waiting on gets its result from that run. The rest
   /// wait for the open run to end, which they never stop, and run together.
   Future<Result<void, RepositoryFailure>> measureServersPings(
-    List<SavedServer> servers,
-  ) {
+    List<SavedServer> servers, {
+    bool automatic = false,
+  }) {
     if (!ref.mounted) return Future.value(const Ok(null));
     final waiting = ref.read(pingRunsProvider).waiting;
     final measured = [
@@ -1341,7 +1349,8 @@ class HomeController extends _$HomeController {
         for (final server in measured) server.id,
       },
     );
-    final queued = _nextServers ??= _ServersRequest();
+    final queued = _nextServers ??= _ServersRequest()..automatic = automatic;
+    queued.automatic &= automatic;
     queued.servers.addAll(measured);
     unawaited(_driveRuns());
     return queued.result.future;
@@ -1454,9 +1463,15 @@ class HomeController extends _$HomeController {
     _ServersRequest request,
   ) async {
     final ids = {for (final server in request.servers) server.id};
+    final session = request.session = _GroupPingSession();
     try {
-      return await _measureLinks(request.servers);
+      return await _measureLinks(
+        request.servers,
+        session: session,
+        automatic: request.automatic,
+      );
     } finally {
+      session.complete();
       if (ref.mounted) {
         state = state.copyWith(
           pingingServers: {...state.pingingServers}..removeAll(ids),
@@ -1540,6 +1555,7 @@ class HomeController extends _$HomeController {
       return await _measureLinks(
         servers,
         session: session,
+        automatic: request.automatic,
         onArrived:
             (pings) =>
                 runs.arrived(key, [for (final ping in pings) ping.serverId]),
@@ -1563,7 +1579,8 @@ class HomeController extends _$HomeController {
   /// arrived before a failure are written.
   Future<Result<void, RepositoryFailure>> _measureLinks(
     List<SavedServer> servers, {
-    _GroupPingSession? session,
+    required _GroupPingSession session,
+    required bool automatic,
     void Function(Iterable<ServerPing> pings)? onArrived,
   }) async {
     final AppPreferences preferences;
@@ -1572,7 +1589,9 @@ class HomeController extends _$HomeController {
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
-    if (!ref.mounted || (session?.stopRequested ?? false)) {
+    if (!ref.mounted ||
+        session.stopRequested ||
+        automatic && !ref.read(windowsAutomaticTrafficAllowedProvider)) {
       return const Ok(null);
     }
 
@@ -1583,7 +1602,7 @@ class HomeController extends _$HomeController {
       save: ref.read(configRepositoryProvider).savePings,
       mounted: () => ref.mounted,
       cancelGrace: pingCancelGrace,
-      done: session?.done,
+      done: session.done,
       onArrived: (pings) {
         unstored.add(pings);
         onArrived?.call(pings);
@@ -1604,8 +1623,8 @@ class HomeController extends _$HomeController {
     unawaited(
       arriving.finished.whenComplete(() => _openArrivals.remove(arriving)),
     );
-    session?.attach(arriving);
-    if (session?.stopRequested ?? false) {
+    session.attach(arriving);
+    if (session.stopRequested) {
       arriving.stop();
       return const Ok(null);
     }
@@ -2871,6 +2890,10 @@ sealed class _PingRequest {
 
   /// The links being read now, which a stop ends.
   _GroupPingSession? session;
+
+  /// Whether the app began it with no press. The Windows kill switch ends such a
+  /// run once the VPN is gone, and leaves one the person asked for.
+  var automatic = false;
 
   /// A stop has been asked for, so no further group of the run starts.
   var stopping = false;

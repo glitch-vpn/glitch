@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show PingResult;
 
 import '../../core/result.dart';
@@ -33,6 +35,9 @@ import 'update_routes.dart';
 /// best of the chosen pool by ping, and tries the next one when a server fails: it
 /// carries every download of every owner, and never falls back to a direct one. An
 /// address on the user's own network is offered no server under any choice.
+///
+/// Where [mayDial] is false there is no route at all. The Windows kill switch
+/// stops the app's own connections, but the service pings the servers past it.
 class DownloadRoutes extends UpdateRoutes {
   DownloadRoutes({
     required SettingsRepository settings,
@@ -40,13 +45,17 @@ class DownloadRoutes extends UpdateRoutes {
     required UpdateRouteResetter resetter,
     required ServerRelayRoutes relays,
     required VpnService vpn,
+    bool Function() mayDial = _always,
     DateTime Function() now = DateTime.now,
   }) : _settings = settings,
        _configs = configs,
        _resetter = resetter,
        _relays = relays,
        _vpn = vpn,
+       _mayDial = mayDial,
        _now = now;
+
+  static bool _always() => true;
 
   /// The most servers one download goes through before it gives up.
   static const maximumServerAttempts = 3;
@@ -56,11 +65,16 @@ class DownloadRoutes extends UpdateRoutes {
   final UpdateRouteResetter _resetter;
   final ServerRelayRoutes _relays;
   final VpnService _vpn;
+  final bool Function() _mayDial;
   final DateTime Function() _now;
 
   /// The ranking of a pool by ping, kept as long as a relay is, so the downloads
   /// of one refresh measure it once.
   final _rankings = <String, ({DateTime at, Future<List<String>> links})>{};
+
+  /// The ping runs under way, each with what its end completes: whether it was
+  /// left to end by itself.
+  final _pinging = <StreamSubscription<PingResult>, Completer<bool>>{};
 
   /// The server a built-in geo download last failed through, empty before any
   /// has.
@@ -81,6 +95,7 @@ class DownloadRoutes extends UpdateRoutes {
       yield const UnusableUpdateRoute();
       return;
     }
+    if (!_mayDial()) return;
 
     switch (preferences.updateRoute) {
       case UpdateRouteChoice.directly:
@@ -137,6 +152,7 @@ class DownloadRoutes extends UpdateRoutes {
       case null:
         links = const [];
     }
+    if (!_mayDial()) return;
     if (links.isEmpty) {
       yield const UnusableUpdateRoute(UpdateRouteChoice.server);
       return;
@@ -185,7 +201,9 @@ class DownloadRoutes extends UpdateRoutes {
     void Function(String link)? onFailed,
   }) async* {
     for (final link in links.take(maximumServerAttempts)) {
+      if (!_mayDial()) return;
       final route = await _relays.routeThrough(link, engineMode);
+      if (!_mayDial()) return;
       onTaken?.call(link);
       yield route;
       _relays.discard(route);
@@ -215,11 +233,22 @@ class DownloadRoutes extends UpdateRoutes {
       for (final server in group.servers) server.rawLink,
   ];
 
+  /// Ends the pings under way and forgets every ranking, which one cut short
+  /// would leave empty for the next download.
+  void stopPinging() {
+    _rankings.clear();
+    for (final MapEntry(key: run, value: ended) in _pinging.entries) {
+      run.cancel().ignore();
+      ended.complete(false);
+    }
+    _pinging.clear();
+  }
+
   /// The links that answer, fastest first, then those the core could not measure,
   /// which may answer all the same. None when the core refuses the run.
   Future<List<String>> _ranked(List<String> links, AppPreferences preferences) {
     final distinct = links.toSet().toList();
-    if (distinct.isEmpty) return Future.value(const []);
+    if (distinct.isEmpty || !_mayDial()) return Future.value(const []);
 
     final now = _now();
     _rankings.removeWhere(
@@ -237,19 +266,24 @@ class DownloadRoutes extends UpdateRoutes {
     List<String> links,
     AppPreferences preferences,
   ) async {
-    final List<PingResult> measured;
-    try {
-      measured =
-          await _vpn
-              .measurePings(
-                links,
-                engine: engineFor(preferences.engineMode),
-                probeUrl: preferences.effectiveProbeAddress,
-              )
-              .toList();
-    } on Object {
-      return const [];
-    }
+    final measured = <PingResult>[];
+    final ended = Completer<bool>();
+    final run = _vpn
+        .measurePings(
+          links,
+          engine: engineFor(preferences.engineMode),
+          probeUrl: preferences.effectiveProbeAddress,
+        )
+        .listen(
+          measured.add,
+          onError: (Object _) => ended.complete(false),
+          onDone: () => ended.complete(true),
+          cancelOnError: true,
+        );
+    _pinging[run] = ended;
+    final whole = await ended.future;
+    _pinging.remove(run);
+    if (!whole) return const [];
     final alive =
         measured
             .where(

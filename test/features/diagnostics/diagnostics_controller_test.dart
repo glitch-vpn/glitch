@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/stored_configs.dart'
     show StoredLinkCache;
@@ -22,6 +23,7 @@ import '../../support/diagnostics_step_host.dart';
 import '../../support/fake_diagnostics_run.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
+import '../../support/kill_switch_hold.dart';
 import '../../support/provider_container.dart';
 import '../../support/results.dart';
 
@@ -224,6 +226,26 @@ void main() {
     await tester.idle();
 
     expect(run.stops, 1);
+  });
+
+  testWidgets('a VPN that goes under the kill switch stops a running run', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      final hold = KillSwitchHold(phase: ConnectionPhase.connected);
+      await open(tester, extra: hold.stateOverrides);
+      await start(tester);
+      expect(run.stops, 0);
+
+      hold.phase = ConnectionPhase.disconnected;
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.idle();
+
+      expect(run.stops, 1);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('a held kill switch returns the hold and starts nothing', (
