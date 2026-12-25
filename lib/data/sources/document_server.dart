@@ -100,36 +100,77 @@ _xrayEndpoint(ClashMap hop) {
 
 bool _present(Object? value) => value is String && value.trim().isNotEmpty;
 
-({String? security, bool isUnencrypted, bool skipsCheck})? documentProtection(
-  ServerProtocol protocol,
-  String link,
-) {
+DocumentProtection? documentProtection(ServerProtocol protocol, String link) {
   final document = StoredDocument.read(link);
   if (document == null) return null;
   final first = document.chain.first;
+  if (document.mihomo) return _mihomoProtection(protocol, first);
   final stream = first.object('streamsettings');
   final tls = stream.object('tlssettings');
   final endpoint = _endpoint(first.object('settings'));
-  final mihomo = document.mihomo;
-  Object? option(String key) => first.field(key, mihomo: true);
   final layer = stream.field('security')?.toString().toLowerCase();
-  final reality = mihomo ? first.namesReality : layer == 'reality';
-  final secure =
-      mihomo
-          ? isSwitchedOn(option('tls')) ||
-              const {
-                ServerProtocol.trojan,
-                ServerProtocol.hysteria,
-                ServerProtocol.hysteria2,
-                ServerProtocol.anytls,
-                ServerProtocol.tuic,
-              }.contains(protocol)
-          : layer == 'tls';
-  final encryption =
-      mihomo
-          ? option('encryption')
-          : endpoint.field('encryption') ??
-              endpoint.object('users').field('encryption');
+  return _protection(
+    protocol,
+    reality: layer == 'reality',
+    secure: layer == 'tls',
+    encryption:
+        endpoint.field('encryption') ??
+        endpoint.object('users').field('encryption'),
+    skip:
+        isSwitchedOn(tls.field('allowinsecure')) &&
+        !['pinnedpeercertsha256', 'verifypeercertbyname'].any(
+          (key) => switch (tls.field(key)) {
+            final List values => values.any(_present),
+            final value => _present(value),
+          },
+        ),
+  );
+}
+
+typedef DocumentProtection =
+    ({String? security, bool isUnencrypted, bool skipsCheck});
+
+/// What protects [proxy], and no more than what protects the connection it
+/// downloads over.
+DocumentProtection _mihomoProtection(ServerProtocol protocol, ClashMap proxy) {
+  Object? option(String key) => proxy.field(key, mihomo: true);
+  final own = _protection(
+    protocol,
+    reality: proxy.runsReality,
+    secure:
+        isSwitchedOn(option('tls')) ||
+        const {
+          ServerProtocol.trojan,
+          ServerProtocol.hysteria,
+          ServerProtocol.hysteria2,
+          ServerProtocol.anytls,
+          ServerProtocol.tuic,
+        }.contains(protocol),
+    encryption: option('encryption'),
+    skip:
+        (isSwitchedOn(option('skip-cert-verify')) ||
+            protocol == ServerProtocol.tuic &&
+                isSwitchedOn(option('disable-sni'))) &&
+        !_present(option('fingerprint')) &&
+        !_present(option('name-cert-verify')),
+  );
+  final downloadProxy = proxy.downloadProxy;
+  if (downloadProxy == null) return own;
+  final download = _mihomoProtection(protocol, downloadProxy);
+  return (
+    security: download.security == null ? null : own.security,
+    isUnencrypted: own.isUnencrypted || download.isUnencrypted,
+    skipsCheck: own.skipsCheck || download.skipsCheck,
+  );
+}
+
+DocumentProtection _protection(
+  ServerProtocol protocol, {
+  required bool reality,
+  required bool secure,
+  required Object? encryption,
+  required bool skip,
+}) {
   final plain =
       !secure &&
       !reality &&
@@ -144,19 +185,6 @@ bool _present(Object? value) => value is String && value.trim().isNotEmpty;
         }.contains(encryption?.toString().toLowerCase() ?? ''),
         _ => false,
       };
-  final skip =
-      mihomo
-          ? (isSwitchedOn(option('skip-cert-verify')) ||
-                  protocol == ServerProtocol.tuic &&
-                      isSwitchedOn(option('disable-sni'))) &&
-              !_present(option('fingerprint'))
-          : isSwitchedOn(tls.field('allowinsecure')) &&
-              !['pinnedpeercertsha256', 'verifypeercertbyname'].any(
-                (key) => switch (tls.field(key)) {
-                  final List values => values.any(_present),
-                  final value => _present(value),
-                },
-              );
   return (
     security:
         reality

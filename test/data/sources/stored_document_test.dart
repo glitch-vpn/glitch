@@ -142,8 +142,8 @@ void main() {
         _link(
           'mihomo',
           '[$first]'.replaceFirst(
-            '"tls":true',
-            '"tls":true,"reality-opts":{"public-key":"key"}',
+            '"network":"ws","tls":true',
+            '"network":"grpc","tls":true,"reality-opts":{"public-key":"key"}',
           ),
         ),
         'reality',
@@ -220,6 +220,168 @@ void main() {
       expect(plain.security, isNull);
       expect(plain.isUnencrypted, isTrue);
     }
+  });
+
+  group('REALITY is said where the core has it', () {
+    const reality = '"reality-opts":{"public-key":"k"}';
+    for (final (options, security, plain, skipped) in [
+      ('"type":"socks5"', null, true, false),
+      ('"type":"hysteria2"', 'tls', false, true),
+      ('"type":"tuic"', 'tls', false, true),
+      ('"type":"anytls"', 'tls', false, true),
+      ('"type":"vless","tls":false', null, true, false),
+      ('"type":"vless","tls":true,"network":"ws"', 'tls', false, true),
+      (
+        '"type":"vless","tls":true,"network":"xhttp","alpn":["h3"]',
+        'tls',
+        false,
+        true,
+      ),
+      ('"type":"vmess","tls":true,"network":"ws"', 'tls', false, true),
+      ('"type":"trojan","network":"ws"', 'tls', false, true),
+      // The core turns TLS on for a REALITY that says nothing of it.
+      ('"type":"vless"', 'reality', false, false),
+      ('"type":"vless","tls":true,"network":"xhttp"', 'reality', false, false),
+      ('"type":"vmess"', 'reality', false, false),
+      ('"type":"vmess","tls":true,"network":"h2"', 'reality', false, false),
+      ('"type":"trojan","tls":false', 'reality', false, false),
+    ]) {
+      test(options, () {
+        final link = _link(
+          'mihomo',
+          '[{"server":"a.test","port":443,"servername":"site.example",'
+              '"skip-cert-verify":true,$reality,$options}]',
+        );
+        final server = _read(link);
+        expect(
+          (
+            server.security,
+            server.isUnencrypted,
+            skipsCertificateCheck(server.protocol, link),
+          ),
+          (security, plain, skipped),
+        );
+        expect(
+          serverTransportNames(link, address: 'a.test').hosts,
+          security == 'reality'
+              ? isNot(contains('site.example'))
+              : contains('site.example'),
+        );
+      });
+    }
+  });
+
+  group('an XHTTP download over its own connection', () {
+    const none = '"reality-opts":{"public-key":""}';
+    for (final (download, security, plain, skipped, isBorrowed) in [
+      ('{}', 'reality', false, false, true),
+      ('{"tls":false,$none}', null, true, false, false),
+      ('{$none,"skip-cert-verify":true}', 'reality', false, true, false),
+      (
+        '{"reality-opts":{"public-key":"other"}}',
+        'reality',
+        false,
+        false,
+        true,
+      ),
+    ]) {
+      test(download, () {
+        final settings = download.replaceFirst(
+          '{',
+          '{"servername":"down.example"${download == '{}' ? '' : ','}',
+        );
+        final link = _link(
+          'mihomo',
+          '[{"type":"vless","server":"a.test","port":443,"tls":true,'
+              '"reality-opts":{"public-key":"k"},"network":"xhttp",'
+              '"xhttp-opts":{"download-settings":$settings}}]',
+        );
+        final server = _read(link);
+        expect(
+          (
+            server.security,
+            server.isUnencrypted,
+            skipsCertificateCheck(server.protocol, link),
+          ),
+          (security, plain, skipped),
+        );
+        expect(
+          serverTransportNames(link, address: 'a.test').hosts,
+          isBorrowed
+              ? isNot(contains('down.example'))
+              : contains('down.example'),
+        );
+      });
+    }
+  });
+
+  test('a download without REALITY gives away the name it takes', () {
+    for (final (download, isBorrowed) in [
+      ('{"reality-opts":{"public-key":""}}', false),
+      ('{"tls":false,"reality-opts":{"public-key":""}}', false),
+      ('{"path":"/down"}', true),
+    ]) {
+      final names = serverTransportNames(
+        _link(
+          'mihomo',
+          '[{"type":"vless","server":"a.test","port":443,"tls":true,'
+              '"servername":"site.example","reality-opts":{"public-key":"k"},'
+              '"network":"xhttp","xhttp-opts":{"download-settings":$download}}]',
+        ),
+        address: 'a.test',
+      );
+      expect(
+        names.hosts.contains('site.example'),
+        !isBorrowed,
+        reason: download,
+      );
+    }
+  });
+
+  test('a certificate checked by a name is not said to be unchecked', () {
+    const none = '"reality-opts":{"public-key":""}';
+    for (final (options, skipped) in [
+      ('"type":"trojan","name-cert-verify":"c.test"', false),
+      ('"type":"trojan","name-cert-verify":""', true),
+      ('"type":"tuic","disable-sni":true,"name-cert-verify":"c.test"', false),
+      (
+        '"type":"vless","tls":true,"network":"xhttp","name-cert-verify":"c.test",'
+            '"xhttp-opts":{"download-settings":{$none}}',
+        false,
+      ),
+      (
+        '"type":"vless","tls":true,"network":"xhttp","name-cert-verify":"c.test",'
+            '"xhttp-opts":{"download-settings":{"name-cert-verify":""}}',
+        true,
+      ),
+      (
+        '"type":"vless","tls":true,"network":"xhttp",'
+            '"xhttp-opts":{"download-settings":{"name-cert-verify":"c.test"}}',
+        true,
+      ),
+    ]) {
+      final link = _link(
+        'mihomo',
+        '[{"server":"a.test","port":443,"skip-cert-verify":true,$options}]',
+      );
+      expect(
+        skipsCertificateCheck(_read(link).protocol, link),
+        skipped,
+        reason: options,
+      );
+    }
+  });
+
+  test('a REALITY named in an option nothing reads hides no name', () {
+    final names = serverTransportNames(
+      _link(
+        'mihomo',
+        '[{"type":"vless","server":"one.test","port":1,"tls":true,'
+            '"x":{"tls":true,"servername":"own.example","reality-opts":{"public-key":"k"}}}]',
+      ),
+      address: 'one.test',
+    );
+    expect(names.hosts, contains('own.example'));
   });
 
   test('a document keeps the fingerprint its provider gave it', () {
