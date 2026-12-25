@@ -825,6 +825,10 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 - A panel's content reads providers through its own `ref` (a `ConsumerWidget`), never the `WidgetRef` of the
   screen that opened it: a watch through the caller's ref rebuilds the caller, so a value that arrives later
   (an app's label) never reaches the panel.
+- A panel, a sheet or a dialog outlives the page that opened it: the desktop's rail changes the page under it, and
+  a turned tablet rebuilds one. So what an answer writes with, and what tells its failure, is taken before it opens
+  (`repositoryFailureReporter`, the repository) or read in the panel, never through the page's `context` or `ref`
+  at the press, and never dropped on the page's `mounted`.
 - Focus starts on the first field of the body, else its first button, then the footer, and the header's
   buttons last (`GlitchInitialFocus`); a dialog starts on Cancel. Content that asks for focus keeps it.
   A body that wants another node first, as `LinkForm` does for Address, names it with `GlitchInitialFocusTarget`.
@@ -881,8 +885,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   rule notes and both controls take them from; the row's «Auto» is `serverSelection.auto.title`.
   Each strategy row (Advanced only, under Engine) shows the strategy in force and ›, and opens
   `showBalancerStrategyPanel` (NP30, NM40): the F12 drawer or the F6 sheet without ×, titled «Xray balancer» or
-  «Mihomo balancer», the engine's strategies as `StandardChoiceRow`s. A pick writes through `chooseBalancerStrategy`
-  and closes, with no Save.
+  «Mihomo balancer», the engine's strategies as `StandardChoiceRow`s. A pick writes and closes, with no Save.
 - Windows General has a separate F19 block after the appearance rows and before Notifications
   in both desktop shells (K49, K51, NS22). Minimize to tray on close and Launch at sign-in read
   from Windows (`windowsTrayPreferencesProvider`). Directly below, `ConnectOnLaunchRow` shares

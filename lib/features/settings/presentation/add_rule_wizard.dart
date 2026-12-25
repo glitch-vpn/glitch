@@ -49,6 +49,7 @@ Future<void> showAddRuleWizard(
   final flow = AddRuleFlow(projection: projection);
   final report = repositoryFailureReporter(context);
   final editor = ref.read(standardRoutingEditorProvider);
+  final container = ProviderScope.containerOf(context, listen: false);
   final region = deviceRegion ?? PlatformDispatcher.instance.locale.countryCode;
   final windows = defaultRoutingPlatform() == RoutingPlatform.desktop;
   final searchController = GlitchSearchController();
@@ -57,7 +58,7 @@ Future<void> showAddRuleWizard(
   /// does, and the search is emptied so it stands in view.
   Future<void> browse() async {
     final name =
-        await ref.read(processPickerControllerProvider.notifier).browse();
+        await container.read(processPickerControllerProvider.notifier).browse();
     if (name == null) return;
     searchController.clear();
     if (!flow.apps.contains(name)) flow.toggleApp(name);

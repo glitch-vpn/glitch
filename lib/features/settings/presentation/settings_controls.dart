@@ -23,6 +23,7 @@ import '../../../core/ui/own_route.dart';
 import '../../../core/ui/selectable_button_semantics.dart';
 import '../../../core/ui/surface_stroke.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
@@ -87,6 +88,9 @@ Future<void> showEnginePanel(
   WidgetRef ref, {
   required EngineMode current,
 }) {
+  final repository = ref.read(settingsRepositoryProvider);
+  final report = repositoryFailureReporter(context);
+
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
@@ -112,11 +116,7 @@ Future<void> showEnginePanel(
                   onTap: () async {
                     closeOwnRoute(panel);
                     if (value == current) return;
-                    final report = repositoryFailureReporter(context);
-                    final result = await ref
-                        .read(settingsRepositoryProvider)
-                        .setEngineMode(value);
-                    report(result);
+                    report(await repository.setEngineMode(value));
                   },
                 );
               }
@@ -159,21 +159,6 @@ String balancerTitle(VpnEngine engine, Translations translations) =>
       VpnEngine.xray => translations.balancer.xrayTitle,
     };
 
-Future<void> chooseBalancerStrategy(
-  BuildContext context,
-  WidgetRef ref,
-  VpnEngine engine,
-  String? strategy,
-) async {
-  final repository = ref.read(settingsRepositoryProvider);
-  final report = repositoryFailureReporter(context);
-  final result = await switch (engine) {
-    VpnEngine.mihomo => repository.setMihomoBalancerStrategy(strategy),
-    VpnEngine.xray => repository.setXrayBalancerStrategy(strategy),
-  };
-  report(result);
-}
-
 /// K15's TLS fingerprint select, the desktop's: «From the server» first, then
 /// the names the engine setting offers. Under Auto only the names both engines
 /// list are there, so the choice holds whichever engine connects.
@@ -195,7 +180,12 @@ class TlsFingerprintSelect extends ConsumerWidget {
           preferences.tlsFingerprint,
         ),
         options: tlsFingerprintOptions(preferences.engineMode, context.t),
-        onChanged: (name) => chooseTlsFingerprint(context, ref, name),
+        onChanged: (name) async {
+          final report = repositoryFailureReporter(context);
+          report(
+            await ref.read(settingsRepositoryProvider).setTlsFingerprint(name),
+          );
+        },
       ),
     );
   }
@@ -209,18 +199,6 @@ List<({String? value, String label})> tlsFingerprintOptions(
   for (final name in tlsFingerprintChoices(mode)) (value: name, label: name),
 ];
 
-Future<void> chooseTlsFingerprint(
-  BuildContext context,
-  WidgetRef ref,
-  String? name,
-) async {
-  final report = repositoryFailureReporter(context);
-  final result = await ref
-      .read(settingsRepositoryProvider)
-      .setTlsFingerprint(name);
-  report(result);
-}
-
 /// NM28: the names as F18 items in a sheet, since the list is too long to open
 /// in place. Choosing applies it and closes.
 Future<void> showTlsFingerprintPanel(
@@ -232,6 +210,8 @@ Future<void> showTlsFingerprintPanel(
     preferences.engineMode,
     preferences.tlsFingerprint,
   );
+  final repository = ref.read(settingsRepositoryProvider);
+  final report = repositoryFailureReporter(context);
 
   return showGlitchPanel<void>(
     context,
@@ -254,7 +234,7 @@ Future<void> showTlsFingerprintPanel(
                   onTap: () async {
                     closeOwnRoute(panel);
                     if (option.value == current) return;
-                    await chooseTlsFingerprint(context, ref, option.value);
+                    report(await repository.setTlsFingerprint(option.value));
                   },
                 ),
             ],
@@ -323,12 +303,10 @@ Future<void> showLanguagePanel(BuildContext context, WidgetRef ref) {
 /// Applies [variant]: dark is the theme mode alone, a light one also picks its
 /// palette.
 Future<void> selectThemeVariant(
-  BuildContext context,
-  WidgetRef ref,
+  SettingsRepository repository,
+  FailureReport<RepositoryFailure> report,
   ThemeVariant variant,
 ) async {
-  final report = repositoryFailureReporter(context);
-  final repository = ref.read(settingsRepositoryProvider);
   if (variant == ThemeVariant.dark) {
     report(await repository.setThemeMode(AppThemeMode.dark));
     return;
@@ -396,7 +374,12 @@ class ThemePicker extends ConsumerWidget {
                     ? GlitchColors.themeSwatchLight
                     : GlitchColors.themeSwatchDark,
             selected: variant == selected,
-            onTap: () => selectThemeVariant(context, ref, variant),
+            onTap:
+                () => selectThemeVariant(
+                  ref.read(settingsRepositoryProvider),
+                  repositoryFailureReporter(context),
+                  variant,
+                ),
           ),
       ],
     );
@@ -489,15 +472,6 @@ double nearestInterfaceScale(double scale) => interfaceScaleStops.reduce(
   (best, stop) => (stop - scale).abs() < (best - scale).abs() ? stop : best,
 );
 
-Future<void> selectInterfaceScale(
-  BuildContext context,
-  WidgetRef ref,
-  double stop,
-) async {
-  final report = repositoryFailureReporter(context);
-  report(await ref.read(settingsRepositoryProvider).setInterfaceScale(stop));
-}
-
 /// K14's desktop Interface scale: a select at the row's end whose list closes
 /// before the app takes the new scale, so nothing reflows under the pointer.
 class ScaleSelect extends ConsumerWidget {
@@ -519,7 +493,12 @@ class ScaleSelect extends ConsumerWidget {
             (value: stop, label: interfaceScaleName(stop)),
         ],
         applyAfterClose: true,
-        onChanged: (stop) => selectInterfaceScale(context, ref, stop),
+        onChanged: (stop) async {
+          final report = repositoryFailureReporter(context);
+          report(
+            await ref.read(settingsRepositoryProvider).setInterfaceScale(stop),
+          );
+        },
       ),
     );
   }
@@ -532,6 +511,9 @@ Future<void> showThemePanel(
   WidgetRef ref, {
   required ThemeVariant current,
 }) {
+  final repository = ref.read(settingsRepositoryProvider);
+  final report = repositoryFailureReporter(context);
+
   return showGlitchSheet<void>(
     context,
     builder:
@@ -551,7 +533,7 @@ Future<void> showThemePanel(
                   onTap: () {
                     closeOwnRoute(panel);
                     if (variant == current) return;
-                    selectThemeVariant(context, ref, variant);
+                    selectThemeVariant(repository, report, variant);
                   },
                 ),
             ],
@@ -605,14 +587,14 @@ Future<void> showScalePanel(
   required double current,
 }) {
   double? picked;
+  final repository = ref.read(settingsRepositoryProvider);
+  final report = repositoryFailureReporter(context);
 
   return showGlitchSheet<void>(
     context,
-    onGone: () {
+    onGone: () async {
       final stop = picked;
-      if (stop != null && context.mounted) {
-        selectInterfaceScale(context, ref, stop);
-      }
+      if (stop != null) report(await repository.setInterfaceScale(stop));
     },
     builder:
         (panel) => GlitchPanelContent(

@@ -238,9 +238,6 @@ class RoutingController extends _$RoutingController {
       .read(ruleRepositoryProvider)
       .renameGroup(groupId, name, defaultGroupTitle: defaultGroupTitle);
 
-  Future<Result<void, RepositoryFailure>> deleteGroup(int groupId) =>
-      ref.read(ruleRepositoryProvider).deleteGroup(groupId);
-
   Future<Result<void, RepositoryFailure>> replaceGroupRules(
     int groupId,
     List<RuleSpec> rules,

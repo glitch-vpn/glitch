@@ -86,6 +86,10 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
 
   Future<void> _delete() async {
     final t = context.t;
+    // Taken before the question: the page can go from under it.
+    final report = repositoryFailureReporter(context);
+    final rules = ref.read(ruleRepositoryProvider);
+    final groupId = _group.id;
     final confirmed = await showGlitchDialog(
       context,
       title: t.settings.routing.group.deleteTitle(name: _group.label ?? ''),
@@ -95,12 +99,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       icon: context.tokens.icons.delete,
       mode: context.shellMode,
     );
-    if (!confirmed || !mounted) return;
-    final report = repositoryFailureReporter(context);
-    final result = await ref
-        .read(routingControllerProvider.notifier)
-        .deleteGroup(_group.id);
-    report(result);
+    if (confirmed) report(await rules.deleteGroup(groupId));
   }
 
   @override

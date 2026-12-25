@@ -8,8 +8,10 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/own_route.dart';
+import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import 'settings_controls.dart';
 import '../../../core/ui/standard_choice_row.dart';
@@ -24,6 +26,9 @@ Future<void> showBalancerStrategyPanel(
   required VpnEngine engine,
   required String? current,
 }) {
+  final repository = ref.read(settingsRepositoryProvider);
+  final report = repositoryFailureReporter(context);
+
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
@@ -43,12 +48,14 @@ Future<void> showBalancerStrategyPanel(
                   onTap: () async {
                     closeOwnRoute(panel);
                     if (option.value == current) return;
-                    await chooseBalancerStrategy(
-                      context,
-                      ref,
-                      engine,
-                      option.value,
-                    );
+                    report(await switch (engine) {
+                      VpnEngine.mihomo => repository.setMihomoBalancerStrategy(
+                        option.value,
+                      ),
+                      VpnEngine.xray => repository.setXrayBalancerStrategy(
+                        option.value,
+                      ),
+                    });
                   },
                 ),
             ],

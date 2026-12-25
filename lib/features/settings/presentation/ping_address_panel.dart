@@ -28,6 +28,8 @@ Future<void> showPingAddressPanel(
   required String? stored,
 }) {
   final draft = _PingAddressDraft(stored);
+  final repository = ref.read(settingsRepositoryProvider);
+  final report = repositoryFailureReporter(context);
 
   return showGlitchPanel<void>(
     context,
@@ -50,10 +52,6 @@ Future<void> showPingAddressPanel(
                   onPressed:
                       draft.canSave
                           ? () async {
-                            final report = repositoryFailureReporter(context);
-                            final repository = ref.read(
-                              settingsRepositoryProvider,
-                            );
                             closeOwnRoute(panel);
                             report(
                               await repository.setProbeAddress(draft.address),

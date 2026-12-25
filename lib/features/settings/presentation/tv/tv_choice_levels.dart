@@ -81,7 +81,11 @@ class TvThemeLevel extends ConsumerWidget {
             ),
             onSelect: () async {
               if (variant != current) {
-                await selectThemeVariant(context, ref, variant);
+                await selectThemeVariant(
+                  ref.read(settingsRepositoryProvider),
+                  repositoryFailureReporter(context),
+                  variant,
+                );
               }
               await host.close();
             },
