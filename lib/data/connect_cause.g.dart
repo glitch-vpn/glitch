@@ -109,7 +109,7 @@ final class StandingConnectFailureProvider
 }
 
 String _$standingConnectFailureHash() =>
-    r'501fb9aea281c7ce50e138792e28c7dd110f2e42';
+    r'e998a51460c5b52e691c709e2e8d9fddd6b7a1de';
 
 /// The failed connect that Home, the tray and the notification tell of. It
 /// stands until the next start, a change of the connection's mode or

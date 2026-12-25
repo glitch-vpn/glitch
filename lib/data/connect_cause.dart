@@ -165,7 +165,7 @@ class StandingConnectFailure extends _$StandingConnectFailure {
       if (refusal == null) return;
       if (refusal case EngineRefused(
         kind: EngineRefusalKind.tunnelLost,
-      ) when ref.read(serviceResumeProvider.notifier).takesOn(refusal)) {
+      ) when ref.read(serviceResumeProvider.notifier).leavesUntold(refusal)) {
         return;
       }
       tell(refusal);

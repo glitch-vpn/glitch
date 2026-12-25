@@ -30,7 +30,7 @@ enum ServiceResumeState {
   /// The session was lost with its service or its tunnel and is on its way back.
   waiting,
 
-  /// The service stayed away. The app still connects when it returns.
+  /// The session stayed away for long. The app still connects when it can.
   notBack,
 }
 
@@ -47,7 +47,7 @@ class ServiceResume extends _$ServiceResume {
 
   Timer? _nextAsk;
 
-  /// Runs out once, 45 seconds into a wait.
+  /// Runs out once in a wait, [_notBackAfter] into it.
   Timer? _limit;
 
   /// Runs while a tunnel lost again is left alone: somebody keeps taking it away.
@@ -104,7 +104,7 @@ class ServiceResume extends _$ServiceResume {
   /// Whether a tunnel that was taken away is left untold: it is brought back,
   /// or the user has disconnected. One lost again soon after is for the user to
   /// decide.
-  bool takesOn(EngineRefused loss) {
+  bool leavesUntold(EngineRefused loss) {
     if (ref.read(activeConnectionProvider).disconnectedByHand ||
         ref.read(vpnServiceProvider).stoppingOnPurpose) {
       return true;
@@ -141,10 +141,9 @@ class ServiceResume extends _$ServiceResume {
   void _beginWait() {
     state = ServiceResumeState.waiting;
     _limit = Timer(_notBackAfter, () {
-      // An attempt the core does not answer is a start like any other.
-      if (_attempt != null) return _end();
       state = ServiceResumeState.notBack;
-      _tell(_loss ?? const ServiceNotRunning());
+      // A start with no answer yet can still bring the session back.
+      if (_attempt == null && _loss == null) _tell(const ServiceNotRunning());
     });
   }
 
@@ -207,6 +206,7 @@ class ServiceResume extends _$ServiceResume {
     };
     if (serviceGoneAgain) {
       _loss = null;
+      if (state == ServiceResumeState.notBack) _tell(const ServiceNotRunning());
       return _askLater();
     }
     // A pick took the attempt over.
