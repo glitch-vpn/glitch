@@ -329,8 +329,10 @@ UpdateRoutes updateRoutes(Ref ref) {
     vpn: ref.watch(vpnServiceProvider),
     mayDial:
         () => ref.mounted && ref.read(windowsAutomaticTrafficAllowedProvider),
+    mayPassTunnel:
+        () => ref.mounted && ref.read(windowsTrafficPastTunnelAllowedProvider),
   );
-  whenAutomaticTrafficEnds(ref, routes.stopPinging);
+  whenTrafficPastTunnelEnds(ref, routes.stopPinging);
   return routes;
 }
 

@@ -356,7 +356,7 @@ class HomeController extends _$HomeController {
       (_) => ref.read(activeConnectionProvider).markTold(),
     );
     ref.onDispose(marks.cancel);
-    whenAutomaticTrafficEnds(ref, () {
+    whenTrafficPastTunnelEnds(ref, () {
       final open = _openRun;
       if (open != null && open.automatic) _beginStop(open);
     });
@@ -854,7 +854,7 @@ class HomeController extends _$HomeController {
   /// happens beside the add, so a refused or failed one leaves the badges as
   /// they are and the add unaffected.
   Future<void> _measureAfterAdd(int providerId) async {
-    if (!ref.read(windowsAutomaticTrafficAllowedProvider)) return;
+    if (!ref.read(windowsTrafficPastTunnelAllowedProvider)) return;
     // A run already open is left to finish. Calling the group's ping would
     // stop it.
     if (_openRun != null || _nextRun != null) return;
@@ -1322,7 +1322,7 @@ class HomeController extends _$HomeController {
     SavedServer current,
   ) {
     if (previous.host == current.host && previous.port == current.port) return;
-    if (!ref.read(windowsAutomaticTrafficAllowedProvider)) return;
+    if (!ref.read(windowsTrafficPastTunnelAllowedProvider)) return;
     unawaited(measureServersPings([current], automatic: true));
   }
 
@@ -1591,7 +1591,7 @@ class HomeController extends _$HomeController {
     }
     if (!ref.mounted ||
         session.stopRequested ||
-        automatic && !ref.read(windowsAutomaticTrafficAllowedProvider)) {
+        automatic && !ref.read(windowsTrafficPastTunnelAllowedProvider)) {
       return const Ok(null);
     }
 

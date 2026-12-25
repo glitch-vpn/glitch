@@ -38,6 +38,7 @@ import 'update_routes.dart';
 ///
 /// Where [mayDial] is false there is no route at all. The Windows kill switch
 /// stops the app's own connections, but the service pings the servers past it.
+/// Where [mayPassTunnel] is false no server is pinged or gone through.
 class DownloadRoutes extends UpdateRoutes {
   DownloadRoutes({
     required SettingsRepository settings,
@@ -46,6 +47,7 @@ class DownloadRoutes extends UpdateRoutes {
     required ServerRelayRoutes relays,
     required VpnService vpn,
     bool Function() mayDial = _always,
+    bool Function() mayPassTunnel = _always,
     DateTime Function() now = DateTime.now,
   }) : _settings = settings,
        _configs = configs,
@@ -53,6 +55,7 @@ class DownloadRoutes extends UpdateRoutes {
        _relays = relays,
        _vpn = vpn,
        _mayDial = mayDial,
+       _mayPassTunnel = mayPassTunnel,
        _now = now;
 
   static bool _always() => true;
@@ -66,6 +69,7 @@ class DownloadRoutes extends UpdateRoutes {
   final ServerRelayRoutes _relays;
   final VpnService _vpn;
   final bool Function() _mayDial;
+  final bool Function() _mayPassTunnel;
   final DateTime Function() _now;
 
   /// The ranking of a pool by ping, kept as long as a relay is, so the downloads
@@ -152,7 +156,7 @@ class DownloadRoutes extends UpdateRoutes {
       case null:
         links = const [];
     }
-    if (!_mayDial()) return;
+    if (!_mayPassTunnel()) return;
     if (links.isEmpty) {
       yield const UnusableUpdateRoute(UpdateRouteChoice.server);
       return;
@@ -201,9 +205,9 @@ class DownloadRoutes extends UpdateRoutes {
     void Function(String link)? onFailed,
   }) async* {
     for (final link in links.take(maximumServerAttempts)) {
-      if (!_mayDial()) return;
+      if (!_mayPassTunnel()) return;
       final route = await _relays.routeThrough(link, engineMode);
-      if (!_mayDial()) return;
+      if (!_mayPassTunnel()) return;
       onTaken?.call(link);
       yield route;
       _relays.discard(route);
@@ -248,7 +252,7 @@ class DownloadRoutes extends UpdateRoutes {
   /// which may answer all the same. None when the core refuses the run.
   Future<List<String>> _ranked(List<String> links, AppPreferences preferences) {
     final distinct = links.toSet().toList();
-    if (distinct.isEmpty || !_mayDial()) return Future.value(const []);
+    if (distinct.isEmpty || !_mayPassTunnel()) return Future.value(const []);
 
     final now = _now();
     _rankings.removeWhere(

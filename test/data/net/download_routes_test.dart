@@ -25,6 +25,7 @@ import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/vpn/engine_support.dart';
 import 'package:glitch/data/vpn/server_relay.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/kill_switch_hold.dart';
@@ -824,6 +825,31 @@ void main() {
       expect(await attempts.moveNext(), isFalse);
       expect(vpn.relayLinks, hasLength(1));
     });
+
+    test(
+      'that lost its link keeps the way into the tunnel alone, until the link '
+      'is back',
+      () async {
+        await beginOverVpn();
+        Future<List<UpdateRoute>> tried() =>
+            container
+                .read(updateRoutesProvider)
+                .attempts(ProviderOwner(alphaId), _subscription)
+                .toList();
+        Future<void> tellLink({required bool up}) async {
+          vpn.emitStats(VpnStats.now(0, 0, 0, linkUp: up));
+          await pumpEventQueue();
+        }
+
+        await tellLink(up: false);
+        expect(await tried(), [const DirectUpdates()]);
+        expect(vpn.pingedLinks, isEmpty);
+        expect(vpn.relayLinks, isEmpty);
+
+        await tellLink(up: true);
+        expect(await tried(), hasLength(4));
+      },
+    );
 
     test('leaves a chosen server unasked', () async {
       await chooseServer(const SelectedAllProviders());

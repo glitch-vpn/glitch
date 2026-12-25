@@ -1313,7 +1313,7 @@ final class UpdateRoutesProvider
   }
 }
 
-String _$updateRoutesHash() => r'10e3b11b5c2e0d74a4262da7ed3da5e4e7ce2550';
+String _$updateRoutesHash() => r'ac4eef2d43dc4cd527492375de5c576dde01c59c';
 
 @ProviderFor(networkMeter)
 final networkMeterProvider = NetworkMeterProvider._();
