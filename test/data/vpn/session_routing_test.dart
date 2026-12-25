@@ -250,6 +250,21 @@ void main() {
       }
     });
 
+    test('leave the digest where they give way to the user\'s site', () {
+      String besideMySite(List<RoutingRule> rules) => _digest([
+        _withRule(RuleKind.domain, 'mine.org', RuleOutcome.proxy, id: 9),
+        ruleGroupWithRules(
+          id: 2,
+          provider: true,
+          providerId: _provider,
+          position: 1,
+          rules: rules,
+        ),
+      ], settings: preferences(catchAll: CatchAll.directAll));
+
+      expect(besideMySite([onList]), besideMySite([]));
+    });
+
     test('leave the digest after the first', () {
       expect(inProviderGroup([bypassed, through]), inProviderGroup([bypassed]));
     });

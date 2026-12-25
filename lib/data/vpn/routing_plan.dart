@@ -180,7 +180,7 @@ RoutingPlan planRouting({
       preferences: preferences,
       engine: engine,
     ),
-    rules: _mergedRules(inForce),
+    rules: _mergedRules(inForce, preferences.catchAll),
     catchAll: preferences.catchAll,
   );
 }
@@ -397,9 +397,49 @@ bool _canAct(RoutingRule rule) =>
         ? isWellFormedMatcher(rule.kind, rule.value)
         : reachesSession(rule.kind, rule.value);
 
+/// The ids of the providers' `app:` rules that would undo the user's own in
+/// `direct-all`: an `app → direct` for an app they send through the VPN, and
+/// every `app → proxy` while they send sites through it or block them and chose
+/// no app among [installedApps], since a tunnel of listed apps loses those sites
+/// in the rest. Null [installedApps] stands for every app.
+Set<int> providerAppRulesGivingWay(
+  List<RuleGroupWithRules> inForce,
+  CatchAll catchAll, [
+  Set<String>? installedApps,
+]) {
+  if (catchAll == CatchAll.proxyAll) return const {};
+  bool isApp(RoutingRule rule) => rule.kind == RuleKind.app;
+  final (own, providers) = (<RoutingRule>[], <RoutingRule>[]);
+  for (final group in inForce) {
+    (group.group.providerId == null ? own : providers).addAll(group.rules);
+  }
+  // Reversed, so the first rule naming an app decides it.
+  final apps = {
+    for (final rule in own.reversed.where(isApp))
+      if (installedApps?.contains(rule.value.trim()) ?? true)
+        rule.value.trim(): rule.outcome,
+  };
+  final sitesNeedEveryApp =
+      !apps.containsValue(RuleOutcome.proxy) &&
+      own.any(
+        (rule) =>
+            !const {RuleKind.app, RuleKind.process}.contains(rule.kind) &&
+            rule.outcome != RuleOutcome.direct,
+      );
+  return {
+    for (final rule in providers.where(isApp))
+      if (rule.outcome == RuleOutcome.proxy
+          ? sitesNeedEveryApp
+          : apps[rule.value.trim()] == RuleOutcome.proxy)
+        rule.id,
+  };
+}
+
 Map<RuleOutcome, List<PlannedRule>> _mergedRules(
   List<RuleGroupWithRules> inForce,
+  CatchAll catchAll,
 ) {
+  final givingWay = providerAppRulesGivingWay(inForce, catchAll);
   const strength = {
     RuleOutcome.reject: 0,
     RuleOutcome.direct: 1,
@@ -414,7 +454,7 @@ Map<RuleOutcome, List<PlannedRule>> _mergedRules(
   final order = <String>[];
   for (final group in inForce) {
     for (final rule in group.rules) {
-      if (!_canAct(rule)) continue;
+      if (!_canAct(rule) || givingWay.contains(rule.id)) continue;
       final key = matcherKey(rule.kind, rule.value);
       final held = decided[key];
       if (held == null) {

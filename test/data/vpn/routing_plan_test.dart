@@ -656,6 +656,32 @@ void main() {
       expect(plan.rules[RuleOutcome.reject], isEmpty);
     });
 
+    test('lists a provider\'s app only where its rule acts', () {
+      List<int> through(CatchAll catchAll) => [
+        for (final planned
+            in _plan([
+              _user(
+                id: 1,
+                position: 0,
+                rules: [
+                  routingRule(1, RuleKind.domain, 'a.org', RuleOutcome.proxy),
+                ],
+              ),
+              _provider(
+                id: 2,
+                providerId: _example,
+                position: 1,
+                rules: [routingRule(2, RuleKind.app, 'a.b', RuleOutcome.proxy)],
+              ),
+            ], preferences: preferences(catchAll: catchAll)).rules[RuleOutcome
+                .proxy]!)
+          planned.rule.id,
+      ];
+
+      expect(through(CatchAll.proxyAll), [1, 2]);
+      expect(through(CatchAll.directAll), [1]);
+    });
+
     test('the engine receives one tier per group in force, in order', () {
       final high = _user(
         id: 1,
