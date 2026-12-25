@@ -520,8 +520,11 @@ leaves a person without internet after the app is gone, so the decisions are pla
   three times, a quarter of a second apart. Then the record and the sign-in entry go; after three failures both stay, and
   it answers `failed`. While a policy keeps Windows on per-machine settings, looked at before and after each read, it
   touches nothing, keeps the record and answers `policyForbids`. Nothing tries again by itself while the app lives.
-- **The lock** is a mutex of the account, `Global\GlitchSystemProxy-<SID>`, in every session and open to it elevated or
-  not, as the record is. After five seconds a point refuses, and a restore goes on without it: a person at a dead port
+- **The lock** is a mutex of the account, `GlitchSystemProxy`, in every session and open to it elevated or not, as the
+  record is. It is in a private namespace whose boundary is the account's SID and medium integrity
+  (`windows/runner/account_mutex.cpp`), which Windows opens to that account's ordinary and elevated processes only. Each
+  process keeps it open from its first turn to its end, since the namespace goes with the last that does; one that could
+  not open it tries again at the next turn. After five seconds a point refuses, and a restore goes on without it: a person at a dead port
   is the worse harm. Such a restore looks at the record again right before each write, stops if it is another's by
   then, and deletes neither the record nor the sign-in entry.
 - **The watcher** is the same executable started through Explorer (the desktop shell's `ShellExecute`), one per app
@@ -632,7 +635,7 @@ Areas: `docs/map/areas/platform.yaml`.
 - `android/app/src/main/kotlin/**/Notices.kt`, `BackgroundRefreshWorker.kt`, `lib/data/notices/` and
   `lib/app/background_refresh*.dart` — the shade and the background job.
 - `lib/app/launcher_disguise.dart` and `android/app/src/main/kotlin/**/LauncherDisguise.kt` ? launcher identities.
-- `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `kill_switch_block.cpp`,
+- `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `account_mutex.cpp`, `kill_switch_block.cpp`,
   `link_forwarding.cpp`, `system_proxy.cpp`, `system_proxy_windows.cpp`, `Runner.rc`; `windows/CMakeLists.txt`; `windows/tests/`.
 - `lib/app/desktop_window.dart` — the window's frames, minimums and controls.
 - `ios/` — the future target, kept building.
@@ -650,7 +653,7 @@ What only a real system shows of the manifest and the tray is walked (`docs/qa/a
 shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt` and the one handover of a link or a notice
 `PressHandoverTest.kt` beside it, run with
 `android/gradlew :app:testGithubDebugUnitTest` (stop the daemon after), and `test/app/quick_actions_test.dart`.
-The system proxy's decisions are `windows/tests/system_proxy_test.cpp`, the Kill switch's block without its service
+The system proxy's decisions are `windows/tests/system_proxy_test.cpp`, its lock `account_mutex_test.cpp`, the Kill switch's block without its service
 `kill_switch_block_test.cpp`, which only reads the filtering engine, and the way of a link from a second instance to the
 first `link_forwarding_test.cpp` beside it, in a CMake project of its own that the app's build does not include: `powershell -NoProfile -File windows/tests/run.ps1`. It changes no setting of the machine. CI runs it
 on its Windows job (`docs/map/release.md`, *What CI runs*).
