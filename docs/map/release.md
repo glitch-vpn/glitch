@@ -62,7 +62,9 @@ note over the limit, fails the release.
 
 The draft release body also links the app, plugin and core tags and names their full commits, using
 the revisions exported by the source archive script. A pre-release uses the base version's notes
-file. Its published manifest and asset names keep the pre-release suffix. A test tag is no exception, on a
+file, and a candidate's body says above them, in each language, that it is one and where to report problems
+(`_candidateNotes` in the tool), so the final needs no other
+notes. A pre-release's manifest and asset names keep its suffix. A test tag is no exception, on a
 fork too: `v1.0.0-ci.1` needs `releases/1.0.0.json` in the commit it tags, and without it the run builds
 everything and fails in its last job.
 
