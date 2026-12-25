@@ -671,8 +671,10 @@ class FakeVpnService extends VpnService {
     List<String> links, {
     required String probeUrl,
     VpnEngine? engine,
+    bool checkCut = false,
   }) {
     pingedProbeUrls.add(probeUrl);
+    pingedForCut.add(checkCut);
     pingedEngines.add(engine);
     pingedLinks.add(List<String>.of(links));
     pingSubscriptionCancelled = false;
@@ -809,6 +811,9 @@ class FakeVpnService extends VpnService {
 
   /// The engine each ping run was asked to measure on; null is none pinned.
   final pingedEngines = <VpnEngine?>[];
+
+  /// Whether each ping run was asked to look for cut servers.
+  final pingedForCut = <bool>[];
 
   /// The links each ping run was asked to measure.
   final pingedLinks = <List<String>>[];

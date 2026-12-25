@@ -1327,19 +1327,27 @@ class HomeController extends _$HomeController {
   }
 
   /// The latency of [servers] alone, for one server's «Check ping». A server
-  /// the open run is still waiting on gets its result from that run. The rest
-  /// wait for the open run to end, which they never stop, and run together.
+  /// the open run is still waiting on gets its result from that run, unless the
+  /// app began it by itself: such a run does not look for cut servers, as a
+  /// press does. The rest wait for the open run to end, which they never stop,
+  /// and run together.
   Future<Result<void, RepositoryFailure>> measureServersPings(
     List<SavedServer> servers, {
     bool automatic = false,
   }) {
     if (!ref.mounted) return Future.value(const Ok(null));
-    final waiting = ref.read(pingRunsProvider).waiting;
+    final queuedIds = _queuedServerIds;
+    if (!automatic && servers.any((server) => queuedIds.contains(server.id))) {
+      _nextServers?.automatic = false;
+    }
+    final joinsOpenRun = automatic || !(_openRun?.automatic ?? false);
+    final awaited =
+        joinsOpenRun
+            ? {...state.pingingServers, ...ref.read(pingRunsProvider).waiting}
+            : queuedIds;
     final measured = [
       for (final server in servers)
-        if (!state.pingingServers.contains(server.id) &&
-            !waiting.contains(server.id))
-          server,
+        if (!awaited.contains(server.id)) server,
     ];
     if (measured.isEmpty) return Future.value(const Ok(null));
 
@@ -1355,6 +1363,11 @@ class HomeController extends _$HomeController {
     unawaited(_driveRuns());
     return queued.result.future;
   }
+
+  Set<int> get _queuedServerIds => {
+    for (final server in _nextServers?.servers ?? const <SavedServer>[])
+      server.id,
+  };
 
   /// A run that starts ahead of a queued «Check ping» measures [serverIds]
   /// itself, so the check no longer asks for them and the rows keep one loader.
@@ -1474,7 +1487,8 @@ class HomeController extends _$HomeController {
       session.complete();
       if (ref.mounted) {
         state = state.copyWith(
-          pingingServers: {...state.pingingServers}..removeAll(ids),
+          pingingServers: {...state.pingingServers}
+            ..removeAll(ids.difference(_queuedServerIds)),
         );
       }
     }
@@ -1551,7 +1565,7 @@ class HomeController extends _$HomeController {
       }
       final measured = {for (final server in servers) server.id};
       runs.setServers(key, measured);
-      _dropQueuedChecks(measured);
+      if (!request.automatic) _dropQueuedChecks(measured);
       return await _measureLinks(
         servers,
         session: session,
@@ -1635,6 +1649,7 @@ class HomeController extends _$HomeController {
             [for (final server in servers) server.rawLink],
             engine: engineFor(preferences.engineMode),
             probeUrl: preferences.effectiveProbeAddress,
+            checkCut: !automatic,
           ),
     );
   }
@@ -2917,7 +2932,8 @@ sealed class _PingRequest {
   _GroupPingSession? session;
 
   /// Whether the app began it with no press. The Windows kill switch ends such a
-  /// run once the VPN is gone, and leaves one the person asked for.
+  /// run once the VPN is gone, and leaves one the person asked for. Only a run
+  /// they asked for looks for servers whose connections the network cuts.
   var automatic = false;
 
   /// A stop has been asked for, so no further group of the run starts.
