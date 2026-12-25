@@ -151,6 +151,18 @@ class Glitch {
     return page;
   }
 
+  /// The page once it opens with nothing pressed, or null when it does not.
+  Future<String?> openInTime(Uri address) async {
+    final waited = Stopwatch()..start();
+    while (true) {
+      final page = await open(address);
+      if (page != null || waited.elapsed > _patience) return page;
+      for (var frame = 0; frame < 20; frame++) {
+        await _tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+  }
+
   /// Presses what carries [label].
   Future<void> press(String label) => pressOn(
     find.byElementPredicate((element) {
