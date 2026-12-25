@@ -7,7 +7,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent;
 
 import '../../i18n/translations.g.dart';
 import '../format/notice_markup.dart';
@@ -170,10 +169,6 @@ class GlitchToast extends StatelessWidget {
   /// What each line after the first adds to a toast's time on the desktop and
   /// the television; the phone keeps [duration] and [actionDuration].
   static const lineDuration = Duration(seconds: 2);
-
-  /// How long the remote has to be still before a toast that no press brought
-  /// takes the D-pad.
-  static const remoteRest = Duration(seconds: 1);
 
   static Duration timeout({required bool staysLonger, required int lines}) =>
       (staysLonger ? actionDuration : duration) + lineDuration * (lines - 1);
@@ -560,11 +555,6 @@ class GlitchToastMessenger {
   /// [duration] is [GlitchToast.timeout] of the toast's laid-out lines on the
   /// desktop and the television, and the phone's 3 s or 5 s. [topic] names what
   /// the toast is about, for [dismissTopic].
-  ///
-  /// [unasked] is given with a toast that no press brought just now, and answers
-  /// whether it is still true. On a television such a toast waits until the
-  /// remote has been still for [GlitchToast.remoteRest] and no
-  /// [GlitchToastHold] stands, so an OK on its way does not land on its action.
   void show({
     required GlitchToastType type,
     String? title,
@@ -574,7 +564,6 @@ class GlitchToastMessenger {
     VoidCallback? onDiscard,
     Duration? duration,
     String? topic,
-    bool Function()? unasked,
   }) {
     final toast = _ToastMessage(
       type: type,
@@ -591,11 +580,7 @@ class GlitchToastMessenger {
       duration: duration,
       topic: topic,
     );
-    if (unasked != null && onTelevision) {
-      _host.addAtRest(toast, stillTrue: unasked);
-    } else {
-      _host.add(toast);
-    }
+    _host.add(toast);
   }
 
   /// Takes away every toast raised with [topic], those behind the newest too.
@@ -688,52 +673,6 @@ class _ToastHost {
   /// D-pad; the newest such toast replaces an older one.
   _ToastMessage? _waiting;
 
-  /// The television's toast that waits for the remote to rest.
-  ({_ToastMessage message, bool Function() stillTrue})? _atRest;
-  Timer? _rest;
-  int _holds = 0;
-
-  void addAtRest(_ToastMessage message, {required bool Function() stillTrue}) {
-    if (_disposed) return message.onDiscard?.call();
-    _dropAtRest()?.onDiscard?.call();
-    _atRest = (message: message, stillTrue: stillTrue);
-    HardwareKeyboard.instance.addHandler(_onKeyAtRest);
-    _waitForRest();
-  }
-
-  bool _onKeyAtRest(KeyEvent event) {
-    _waitForRest();
-    return false;
-  }
-
-  void _waitForRest() {
-    _rest?.cancel();
-    if (_holds > 0) return;
-    _rest = Timer(GlitchToast.remoteRest, () {
-      final stillTrue = _atRest!.stillTrue();
-      final message = _dropAtRest()!;
-      stillTrue ? add(message) : message.onDiscard?.call();
-    });
-  }
-
-  _ToastMessage? _dropAtRest() {
-    final message = _atRest?.message;
-    if (message != null) HardwareKeyboard.instance.removeHandler(_onKeyAtRest);
-    _rest?.cancel();
-    _atRest = null;
-    return message;
-  }
-
-  void hold() {
-    _holds++;
-    _rest?.cancel();
-  }
-
-  void letGo() {
-    _holds--;
-    if (_atRest != null) _waitForRest();
-  }
-
   void add(_ToastMessage message) {
     if (_disposed) return message.onDiscard?.call();
     final holding = remote;
@@ -789,7 +728,6 @@ class _ToastHost {
 
   void dismissTopic(String topic) {
     if (_waiting?.topic == topic) _waiting = null;
-    if (_atRest?.message.topic == topic) _dropAtRest()?.onDiscard?.call();
     for (final message in messages.value) {
       if (message.topic == topic) dismiss(message);
     }
@@ -797,10 +735,7 @@ class _ToastHost {
 
   void dispose() {
     _disposed = true;
-    for (final message in [
-      if (_dropAtRest() case final waiting?) waiting,
-      ...messages.value,
-    ]) {
+    for (final message in messages.value) {
       if (message.onDiscard case final release?) scheduleMicrotask(release);
     }
     messages.dispose();
@@ -814,38 +749,6 @@ class _ToastScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_ToastScope oldWidget) => false;
-}
-
-/// Keeps the television's toasts that no press brought ([GlitchToastMessenger.show])
-/// waiting while [child] stands: a choice in place or a page the D-pad must not
-/// be taken from.
-class GlitchToastHold extends StatefulWidget {
-  const GlitchToastHold({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  State<GlitchToastHold> createState() => _GlitchToastHoldState();
-}
-
-class _GlitchToastHoldState extends State<GlitchToastHold> {
-  _ToastHost? _host;
-
-  @override
-  void initState() {
-    super.initState();
-    _host = context.getInheritedWidgetOfExactType<_ToastScope>()?.host;
-    _host?.hold();
-  }
-
-  @override
-  void dispose() {
-    _host?.letGo();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 /// Owns the toasts and answers the remote's Back for them. It stands above
