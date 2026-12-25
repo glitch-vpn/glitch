@@ -25,8 +25,9 @@ OutsideConnect TryConnect(const sockaddr* address, int size);
 // shows it. `sublayer` is what the filtering engine answers for the sublayer
 // that the core installs with its filters. A refusal alone may be another
 // firewall's, and the sublayer alone may hold filters that Windows disabled
-// because the service does not start by itself.
-std::optional<bool> BlockHolds(OutsideConnect outside, DWORD sublayer);
+// because the service does not start by itself. |connect| is called only where
+// the sublayer is installed.
+std::optional<bool> BlockHolds(DWORD sublayer, OutsideConnect (*connect)());
 
 // What the filtering engine answers for a sublayer's key. Unelevated, one that
 // is there is refused with ERROR_ACCESS_DENIED, and one that is not is still

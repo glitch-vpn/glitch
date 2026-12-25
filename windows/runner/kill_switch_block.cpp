@@ -83,15 +83,19 @@ OutsideConnect TryConnect(const sockaddr* address, int size) {
   return OutsideConnectOf(error);
 }
 
-std::optional<bool> BlockHolds(OutsideConnect outside, DWORD sublayer) {
-  if (outside == OutsideConnect::kAllowed ||
-      sublayer == static_cast<DWORD>(FWP_E_SUBLAYER_NOT_FOUND)) {
-    return false;
+std::optional<bool> BlockHolds(DWORD sublayer, OutsideConnect (*connect)()) {
+  if (sublayer == static_cast<DWORD>(FWP_E_SUBLAYER_NOT_FOUND)) return false;
+  if (sublayer != ERROR_SUCCESS && sublayer != ERROR_ACCESS_DENIED) {
+    return std::nullopt;
   }
-  const bool installed =
-      sublayer == ERROR_SUCCESS || sublayer == ERROR_ACCESS_DENIED;
-  if (installed && outside == OutsideConnect::kRefused) return true;
-  return std::nullopt;
+  switch (connect()) {
+    case OutsideConnect::kAllowed:
+      return false;
+    case OutsideConnect::kRefused:
+      return true;
+    default:
+      return std::nullopt;
+  }
 }
 
 DWORD LookUpSublayer(const GUID& key) {
@@ -110,7 +114,5 @@ DWORD LookUpSublayer(const GUID& key) {
 }
 
 std::optional<bool> KillSwitchBlockHolds() {
-  const DWORD sublayer = LookUpSublayer(kKillSwitchSublayer);
-  if (sublayer == static_cast<DWORD>(FWP_E_SUBLAYER_NOT_FOUND)) return false;
-  return BlockHolds(ConnectOutside(), sublayer);
+  return BlockHolds(LookUpSublayer(kKillSwitchSublayer), ConnectOutside);
 }
