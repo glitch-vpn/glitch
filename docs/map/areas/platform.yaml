@@ -1,5 +1,5 @@
 # ABOUT: The platform domain's areas: the Android app module, the Windows runner and the window, and the iOS and
-# ABOUT: web targets kept in the tree. Native behavior is walked live; the launcher bridge also has channel tests.
+# ABOUT: web targets kept in the tree. Native behavior no test reaches is walked; the launcher bridge has channel tests.
 domain: platform
 areas:
   - id: platform/android
@@ -57,7 +57,7 @@ areas:
       - powershell -NoProfile -File windows/test_data_folder.ps1 Debug
       - powershell -NoProfile -File windows/test_data_folder.ps1 Profile
       - powershell -NoProfile -File windows/tests/run.ps1
-    checks: [AF-01/launch, AF-01/window, AF-01/tray, AF-11]
+    checks: [AF-01/tray, AF-11]
     checklists: [UC-03, UC-05]
 
   - id: platform/window
@@ -76,7 +76,7 @@ areas:
       - test/app/windows_tray_test.dart
     tests:
       - flutter test test/app/desktop_window_test.dart test/app/window_seen_test.dart test/app/windows_tray_test.dart test/app/shell
-    checks: [AF-01/launch, AF-01/shells, AF-01/window, AF-01/tray]
+    checks: [AF-01/tray]
     checklists: [UC-05]
 
   - id: platform/ios

@@ -260,8 +260,8 @@ describes: context, proposal, use case and the frames, every open question again
 
 Check every claim at its source before acting on it: an agent's finding, a reviewer's, the person's
 own. Two reviewers agreeing is not evidence; they may have read the same code the same wrong way. A
-change to connection behaviour, permissions, the tray or elevation is walked live (`docs/qa/`), since
-goldens cannot see it.
+change to connection behaviour, permissions, the tray or elevation is seen on a real system, since goldens
+cannot see it: in a scenario, or walked live where none reaches it (the `task` skill, section 9).
 
 When the work is finished and green, commit it — split into commits that each say one thing — without
 stopping to ask. Leaving it uncommitted is work left undone and a tree at risk. A commit covers this

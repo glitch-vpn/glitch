@@ -36,7 +36,7 @@ areas:
       - test/app/system_bars_test.dart
     tests:
       - flutter test test/app/glitch_app_test.dart test/app/home_shell_test.dart test/app/os_link_listener_test.dart test/app/link_from_outside_hold_test.dart test/app/link_from_outside_focus_test.dart test/app/qr_scanner_test.dart test/app/move_offer_listener_test.dart test/app/update_route_reset_listener_test.dart test/app/system_bars_test.dart
-    checks: [AF-01/launch, AF-02/install, AF-06/outside, AF-10/link]
+    checks: [AF-02/install, AF-06/outside]
     checklists: []
 
   - id: app-ui/shell
@@ -69,7 +69,7 @@ areas:
     tests:
       - flutter test test/golden/still_wordmark_golden_test.dart test/golden/window_header_golden_test.dart test/app/shell test/app/home_shell_test.dart test/app/screen_reader_tree_test.dart test/app/play_home_test.dart test/app/home_style_test.dart test/app/short_window_test.dart test/app/simple_window_width_test.dart test/app/window_sizer_test.dart test/core/layout
       - flutter test test/golden/shell_golden_test.dart
-    checks: [AF-01/launch, AF-01/shells]
+    checks: []
     checklists: [UC-02]
 
   - id: app-ui/first-run
@@ -87,7 +87,7 @@ areas:
     tests:
       - flutter test test/app/first_run_test.dart test/app/tv_first_run_test.dart test/app/small_phone_test.dart test/app/large_text_test.dart test/app/first_run
       - flutter test test/golden/first_run_golden_test.dart
-    checks: [AF-01/first-run]
+    checks: []
     checklists: []
 
   - id: app-ui/refresh-lifecycle
@@ -128,7 +128,7 @@ areas:
       - test/features/settings/vpn_consent_rows_test.dart
     tests:
       - flutter test test/core/ui/permission_screen_test.dart test/features/home/permission_flow_test.dart test/features/home/permission_entry_test.dart test/features/home/quick_connect_request_test.dart test/golden/permission_screens_golden_test.dart test/features/home/connect_after_cancel_test.dart test/features/home/start_from_another_isolate_test.dart test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart test/features/home/favourites_follow_test.dart test/features/home/link_lost_test.dart test/features/settings/vpn_consent_rows_test.dart
-    checks: [AF-01/connect, AF-01/disconnect, AF-01/reattach, AF-02/connect, AF-03, AF-07/server, AF-07/auto, AF-07/ping, AF-09/in-use]
+    checks: [AF-01/reattach]
     checklists: [UC-07]
     risk: high
 
@@ -260,7 +260,7 @@ areas:
       - flutter test test/golden/no_servers_home_golden_test.dart
       - flutter test test/golden/proxy_session_golden_test.dart
       - flutter test test/golden/home_golden_test.dart test/golden/receive_from_tv_golden_test.dart test/golden/add_stepper_golden_test.dart test/golden/send_to_tv_golden_test.dart test/golden/send_to_tv_phone_golden_test.dart test/golden/send_to_tv_from_options_golden_test.dart test/golden/screens_golden_test.dart test/golden/server_selection_golden_test.dart test/golden/server_favourites_golden_test.dart test/golden/edit_config_golden_test.dart test/golden/share_server_golden_test.dart test/golden/subscription_details_golden_test.dart test/golden/subscription_move_golden_test.dart test/golden/select_server_golden_test.dart test/golden/advanced_home_golden_test.dart test/golden/reduce_motion_home_golden_test.dart test/golden/play_home_golden_test.dart test/golden/link_lost_home_golden_test.dart test/golden/home_cause_golden_test.dart test/golden/provider_geo_files_golden_test.dart
-    checks: [AF-01/shells, AF-06, AF-07, AF-10/send, AF-10/link]
+    checks: [AF-06]
     checklists: [UC-02, UC-06]
 
   - id: app-ui/settings-routing
@@ -350,7 +350,7 @@ areas:
       - flutter test test/core/utils/picked_text_file_test.dart
       - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/advanced_routing_test.dart test/features/settings/routing_rules_head_test.dart test/features/settings/long_routing_rules_test.dart test/features/settings/rule_row_height_test.dart test/features/settings/settings_list_scale_test.dart test/features/settings/group_setting_panels_test.dart test/features/settings/rule_form_sheet_test.dart test/features/settings/rule_drawer_test.dart test/features/settings/rule_type_choices_test.dart test/features/settings/route_rules_test.dart test/features/settings/rule_support_test.dart test/features/settings/rule_left_out_note_test.dart test/features/settings/routing_notifier_test.dart test/features/settings/routing_import_panel_test.dart test/features/settings/application/app_picker_controller_test.dart test/features/settings/application/fixed_app_picker_test.dart test/features/settings/split_tunneling_panel_test.dart test/features/settings/process_picker_test.dart test/features/settings/process_picker_wizard_test.dart test/features/settings/rule_form_process_step_test.dart test/features/settings/long_server_pick_test.dart test/features/settings/long_app_picker_test.dart test/features/settings/app_search_line_text_scale_test.dart test/features/settings/rule_form_reveal_test.dart test/features/settings/long_what_applies_test.dart test/features/settings/proxy_app_rule_note_test.dart
       - flutter test test/golden/advanced_routing_golden_test.dart test/golden/routing_rules_head_golden_test.dart test/golden/route_rules_golden_test.dart test/golden/routing_import_golden_test.dart test/golden/app_picker_golden_test.dart test/golden/split_tunneling_golden_test.dart test/golden/process_picker_golden_test.dart test/golden/standard_routing_golden_test.dart
-    checks: [AF-02/split-tunnel, AF-08/rule, AF-08/rule-undo, AF-08/groups, AF-08/dns]
+    checks: []
     checklists: [UC-07]
     risk: high
 
@@ -374,7 +374,7 @@ areas:
     tests:
       - flutter test test/features/settings/standard_routing_test.dart test/features/settings/standard_routing_screen_test.dart test/features/settings/standard_routing_layout_test.dart test/features/settings/app_rule_icons_test.dart test/features/settings/settings_tab_order_test.dart
       - flutter test test/golden/standard_routing_golden_test.dart
-    checks: [AF-02/split-tunnel]
+    checks: []
     checklists: [UC-07]
     risk: high
 
@@ -398,7 +398,7 @@ areas:
     tests:
       - flutter test test/features/settings/geo_settings_controller_test.dart test/features/settings/geo_url_field_test.dart test/features/settings/application/held_routing_change_test.dart test/features/home/session_geo_files_test.dart test/features/home/session_routing_connect_test.dart test/features/settings/geo_file_wait_rows_test.dart test/features/settings/routing_write_reporter_test.dart test/features/settings/tv/tv_ads_geo_file_test.dart
       - flutter test test/golden/geo_file_wait_golden_test.dart
-    checks: [AF-03]
+    checks: []
     checklists: []
 
   - id: app-ui/settings-screen
@@ -512,7 +512,7 @@ areas:
       - flutter test test/features/settings/autostart_block_test.dart test/features/settings/battery_offer_test.dart test/features/settings/system_state_rows_test.dart test/golden/autostart_golden_test.dart
       - flutter test test/features/settings/settings_mimic_test.dart test/golden/settings_mimic_golden_test.dart
       - flutter test test/golden/settings_golden_test.dart test/golden/notifications_golden_test.dart test/features/settings/notifications_section_test.dart test/features/settings/updates_setting_test.dart test/features/settings/updates_server_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/phone_engine_setting_test.dart test/features/settings/interface_choices_test.dart test/features/settings/reduce_motion_row_test.dart test/features/settings/home_style_rows_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/desktop_settings_layout_test.dart test/features/settings/settings_overflow_test.dart test/features/settings/tls_fingerprint_setting_test.dart test/features/settings/applies_on_next_connection_test.dart test/features/settings/kill_switch_row_test.dart test/features/settings/ping_address_setting_test.dart test/features/settings/connection_mode_setting_test.dart test/core/ui/glitch_leaving_row_test.dart test/golden/ping_address_golden_test.dart
-    checks: [AF-01/shells, AF-08/look, AF-08/mode, AF-08/engine, AF-08/addresses]
+    checks: []
     checklists: [UC-01, UC-02]
 
   - id: app-ui/hotspot
@@ -529,7 +529,7 @@ areas:
       - test/golden/goldens/hotspot_*
     tests:
       - flutter test test/features/hotspot test/golden/hotspot_golden_test.dart test/golden/hotspot_kill_switch_golden_test.dart
-    checks: [AF-01/shells]
+    checks: []
     checklists: []
 
   - id: app-ui/settings-about
@@ -543,7 +543,7 @@ areas:
       - test/golden/goldens/about_*
     tests:
       - flutter test test/features/settings/about_tab_test.dart test/golden/about_golden_test.dart
-    checks: [AF-01/shells, AF-08/about]
+    checks: []
     checklists: [UC-01]
 
   - id: app-ui/licences
@@ -557,7 +557,7 @@ areas:
       - test/golden/goldens/licences_*
     tests:
       - flutter test test/features/licences test/golden/licences_golden_test.dart
-    checks: [AF-01/shells, AF-08/about]
+    checks: []
     checklists: [UC-01]
 
   - id: app-ui/notification-centre
@@ -584,7 +584,7 @@ areas:
     tests:
       - flutter test test/features/notifications test/core/ui/notice_text_test.dart test/core/ui/link_warning_test.dart test/core/format/notice_markup_test.dart test/features/notifications/notice_toast_test.dart test/app/notice_push_host_test.dart test/golden/notification_centre_golden_test.dart test/golden/notice_links_golden_test.dart
       - flutter test test/golden/tv_notice_history_golden_test.dart
-    checks: [AF-01/shells]
+    checks: []
     checklists: [UC-02]
 
   - id: app-ui/app-update
@@ -603,7 +603,7 @@ areas:
     tests:
       - flutter test test/app/autostart_update_line_test.dart
       - flutter test test/golden/app_update_golden_test.dart test/golden/app_update_tv_golden_test.dart test/features/settings/about_tab_test.dart test/golden/about_golden_test.dart
-    checks: [AF-01/shells, AF-08/about]
+    checks: []
     checklists: [UC-02]
 
   - id: app-ui/connection-info
@@ -636,7 +636,7 @@ areas:
       - test/golden/goldens/share_inspector_*
     tests:
       - flutter test test/golden/connection_info_golden_test.dart test/golden/logs_golden_test.dart test/golden/inspector_golden_test.dart test/golden/record_details_golden_test.dart test/golden/connection_info_page_golden_test.dart test/golden/record_share_golden_test.dart test/golden/receive_from_tv_golden_test.dart test/features/connection_info test/app/receive_from_tv_test.dart
-    checks: [AF-01/shells, AF-09/counters, AF-09/logs, AF-09/logs-share, AF-09/recording, AF-09/recording-share, AF-09/time-limit]
+    checks: [AF-09/logs-share]
     checklists: [UC-02]
 
   - id: app-ui/kit
@@ -822,7 +822,7 @@ areas:
     tests:
       - flutter test test/app/window_shell_test.dart test/app/shell test/core/layout test/core/ui/tablet_panel_test.dart test/features/home/tablet test/features/settings/tablet_settings_test.dart test/features/connection_info/tablet_info_test.dart
       - flutter test test/golden/tablet_home_golden_test.dart test/golden/tablet_pages_golden_test.dart
-    checks: [AF-01/shells]
+    checks: []
     checklists: [UC-02]
 
   - id: app-ui/connect-button
@@ -872,7 +872,7 @@ areas:
     tests:
       - flutter test test/core/ui/baked_svg_test.dart test/core/ui/connect_button_test.dart test/core/ui/play_button_test.dart test/core/ui/mascot_look_test.dart test/core/ui/power_comet_look_test.dart test/core/ui/power_comet_motion_test.dart test/core/ui/power_comet_tail_test.dart test/features/home/home_connect_test.dart test/app/connect_look_provider_test.dart test/core/ui/connection_status_test.dart test/core/ui/glitch_animator_test.dart test/core/ui/glitch_effect_state_test.dart
       - flutter test test/golden/glitch_golden_test.dart test/golden/home_golden_test.dart test/golden/visor_focus_golden_test.dart test/golden/power_comet_look_golden_test.dart test/golden/play_button_golden_test.dart test/golden/reduce_motion_home_golden_test.dart test/golden/server_switch_golden_test.dart
-    checks: [AF-01/connect, AF-02/connect]
+    checks: []
     checklists: []
 
   - id: app-ui/icons
@@ -898,7 +898,7 @@ areas:
     tests:
       - flutter test test/core/theme
       - flutter test test/golden
-    checks: [AF-08/look]
+    checks: []
     checklists: [UC-01, UC-02]
 
   - id: app-ui/format
@@ -952,7 +952,7 @@ areas:
     tests:
       - flutter test test/features/diagnostics test/app/receive_from_tv_test.dart
       - flutter test test/golden/diagnostics_provider_step_golden_test.dart test/golden/diagnostics_result_golden_test.dart test/golden/diagnostics_run_golden_test.dart test/golden/receive_from_tv_golden_test.dart
-    checks: [AF-10/check-addresses, AF-10/run, AF-10/report, AF-10/discard]
+    checks: []
     checklists: []
 
   - id: app-ui/receive-from-tv
@@ -968,7 +968,7 @@ areas:
     tests:
       - flutter test test/app/receive_from_tv_test.dart test/features/settings/about_tab_test.dart test/data/vpn/received_document_test.dart
       - flutter test test/golden/receive_from_tv_golden_test.dart
-    checks: [AF-10/receive]
+    checks: []
     checklists: []
     risk: high
 
