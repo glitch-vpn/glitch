@@ -171,6 +171,25 @@ Describe 'System proxy' {
     Stop-Glitch
   }
 
+  It 'leaves alone what another program set meanwhile' {
+    Set-SystemProxy 'proxy.other.example:8080' ''
+    Stop-Glitch
+    Wait-Until { -not (Get-Process glitch -ErrorAction Ignore) } 10 | Should -BeTrue
+    Read-SystemProxy | Should -BeLike '1 proxy.other.example:8080 *'
+    Set-SystemProxy 'proxy.office.example:3128' '*.office.example'
+  }
+
+  # Windows says so to the window, and waits for its answer. The helper is gone first, so the app alone gives it back.
+  It 'gives it back before Windows signs the person out' {
+    Add-Type -Namespace SignOut -Name Native -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr ends, IntPtr why);'
+    $window = (Get-Process glitch | Where-Object MainWindowHandle -NE 0).MainWindowHandle
+    Stop-Glitch -Helper
+    $endSession = 0x16
+    [SignOut.Native]::SendMessage($window, $endSession, 1, 0) | Out-Null
+    Read-SystemProxy | Should -Be $own
+    Stop-Process -Name glitch -Force -ErrorAction Ignore
+  }
+
   It 'gives it back when the window is closed and is not kept in the tray' {
     (Get-Process -Id (Get-CimInstance Win32_Process -Filter "Name = 'glitch.exe'" | Where-Object CommandLine -NotMatch '-system-proxy').ProcessId).CloseMainWindow() | Should -BeTrue
     Wait-Until { -not (Get-Process glitch -ErrorAction Ignore) } 10 | Should -BeTrue
