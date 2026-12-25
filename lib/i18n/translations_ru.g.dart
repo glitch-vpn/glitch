@@ -1472,6 +1472,8 @@ class _Translations$settings$hwid$ru extends Translations$settings$hwid$en {
 	// Translations
 	@override String get title => 'Передавать HWID провайдерам';
 	@override String get description => 'Нужен для лимита устройств';
+	@override late final _Translations$settings$hwid$change$ru change = _Translations$settings$hwid$change$ru._(_root);
+	@override late final _Translations$settings$hwid$turnOff$ru turnOff = _Translations$settings$hwid$turnOff$ru._(_root);
 }
 
 // Path: settings.routing
@@ -2148,6 +2150,28 @@ class _Translations$subscription$noServers$letThrough$ru extends Translations$su
 	@override String get interrupted => 'Загрузка прервана';
 }
 
+// Path: settings.hwid.change
+class _Translations$settings$hwid$change$ru extends Translations$settings$hwid$change$en {
+	_Translations$settings$hwid$change$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Сменить HWID';
+	@override late final _Translations$settings$hwid$change$confirm$ru confirm = _Translations$settings$hwid$change$confirm$ru._(_root);
+}
+
+// Path: settings.hwid.turnOff
+class _Translations$settings$hwid$turnOff$ru extends Translations$settings$hwid$turnOff$en {
+	_Translations$settings$hwid$turnOff$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Выключить передачу HWID?';
+	@override String get body => 'Провайдеры с лимитом устройств пришлют уведомление вместо серверов.';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$ru extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -2692,6 +2716,18 @@ class _Translations$notificationCentre$kind$refused$ru extends Translations$noti
 	@override String code({required Object code}) => 'HTTP ${code}';
 }
 
+// Path: settings.hwid.change.confirm
+class _Translations$settings$hwid$change$confirm$ru extends Translations$settings$hwid$change$confirm$en {
+	_Translations$settings$hwid$change$confirm$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Сменить HWID?';
+	@override String get body => 'Провайдеры засчитают ещё одно устройство; если лимит исчерпан, удалите у провайдера старое, чтобы получать серверы.';
+	@override String get action => 'Сменить';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$ru extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -3114,6 +3150,12 @@ extension on TranslationsRu {
 			'settings.scale.title' => 'Масштаб интерфейса',
 			'settings.hwid.title' => 'Передавать HWID провайдерам',
 			'settings.hwid.description' => 'Нужен для лимита устройств',
+			'settings.hwid.change.title' => 'Сменить HWID',
+			'settings.hwid.change.confirm.title' => 'Сменить HWID?',
+			'settings.hwid.change.confirm.body' => 'Провайдеры засчитают ещё одно устройство; если лимит исчерпан, удалите у провайдера старое, чтобы получать серверы.',
+			'settings.hwid.change.confirm.action' => 'Сменить',
+			'settings.hwid.turnOff.title' => 'Выключить передачу HWID?',
+			'settings.hwid.turnOff.body' => 'Провайдеры с лимитом устройств пришлют уведомление вместо серверов.',
 			'settings.routing.title' => 'Маршрутизация',
 			'settings.routing.catchAll.title' => 'По умолчанию',
 			'settings.routing.catchAll.description' => 'Куда идёт трафик, если ни одно правило не подошло',
@@ -3266,14 +3308,14 @@ extension on TranslationsRu {
 			'settings.routing.priority' => 'Приоритет',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} приложений', one: '${n} приложение', few: '${n} приложения', many: '${n} приложений', other: '${n} приложения', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Шаг ${step} из ${steps}',
 			'settings.routing.wizard.domain' => 'Домен',
 			'settings.routing.wizard.ipRange' => 'IP-адрес или диапазон',
 			'settings.routing.wizard.appsNotBlocked' => 'Приложения нельзя блокировать',
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Добавить ${count}',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.wizard.browse' => 'Обзор…',
 			'settings.routing.wizard.ruleType' => 'Тип правила',
 			'settings.routing.wizard.movesHere.bypass' => 'Перенесётся из «В обход VPN»',

@@ -44,6 +44,7 @@ class AppPreferences {
     required this.engineMode,
     required this.catchAll,
     required this.shareHwid,
+    this.hwid,
     required this.disableIpv6,
     required this.disableUdp,
     required this.fakeIp,
@@ -126,6 +127,9 @@ class AppPreferences {
   final EngineMode engineMode;
   final CatchAll catchAll;
   final bool shareHwid;
+
+  /// Null until the first read of [SettingsRepository.hwid] makes one.
+  final String? hwid;
   final bool disableIpv6;
   final bool disableUdp;
   final bool fakeIp;
@@ -742,6 +746,7 @@ class SettingsRepository {
       engineMode: row.engineMode,
       catchAll: row.catchAll,
       shareHwid: row.shareHwid,
+      hwid: row.hwid,
       disableIpv6: row.disableIpv6,
       disableUdp: row.disableUdp,
       fakeIp: row.fakeIp,

@@ -482,7 +482,19 @@
     },
     "hwid": {
       "title": "向提供商共享 HWID",
-      "description": "让提供商能够执行设备数量限制"
+      "description": "让提供商能够执行设备数量限制",
+      "change": {
+        "title": "更换 HWID",
+        "confirm": {
+          "title": "更换 HWID？",
+          "body": "提供商会多计一台设备；若已达设备数量上限，请在账户中移除旧设备，以继续获取服务器。",
+          "action": "更换"
+        }
+      },
+      "turnOff": {
+        "title": "关闭 HWID 共享？",
+        "body": "有设备数量限制的提供商会发送通知，而不是服务器。"
+      }
     },
     "routing": {
       "title": "路由",

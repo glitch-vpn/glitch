@@ -2516,6 +2516,9 @@ class Translations$settings$hwid$en {
 
 	/// en: 'Lets providers enforce device limits'
 	String get description => 'Lets providers enforce device limits';
+
+	late final Translations$settings$hwid$change$en change = Translations$settings$hwid$change$en.internal(_root);
+	late final Translations$settings$hwid$turnOff$en turnOff = Translations$settings$hwid$turnOff$en.internal(_root);
 }
 
 // Path: settings.routing
@@ -3590,6 +3593,35 @@ class Translations$subscription$noServers$letThrough$en {
 	String get interrupted => 'Download interrupted';
 }
 
+// Path: settings.hwid.change
+class Translations$settings$hwid$change$en {
+	Translations$settings$hwid$change$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Change HWID'
+	String get title => 'Change HWID';
+
+	late final Translations$settings$hwid$change$confirm$en confirm = Translations$settings$hwid$change$confirm$en.internal(_root);
+}
+
+// Path: settings.hwid.turnOff
+class Translations$settings$hwid$turnOff$en {
+	Translations$settings$hwid$turnOff$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Turn off HWID sharing?'
+	String get title => 'Turn off HWID sharing?';
+
+	/// en: 'Providers with a device limit will send a notice instead of servers.'
+	String get body => 'Providers with a device limit will send a notice instead of servers.';
+}
+
 // Path: settings.routing.catchAll
 class Translations$settings$routing$catchAll$en {
 	Translations$settings$routing$catchAll$en.internal(this._root);
@@ -4488,6 +4520,24 @@ class Translations$notificationCentre$kind$refused$en {
 	String code({required Object code}) => 'HTTP ${code}';
 }
 
+// Path: settings.hwid.change.confirm
+class Translations$settings$hwid$change$confirm$en {
+	Translations$settings$hwid$change$confirm$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Change HWID?'
+	String get title => 'Change HWID?';
+
+	/// en: 'Providers will count one more device; at the device limit, remove the old one from your account to keep getting servers.'
+	String get body => 'Providers will count one more device; at the device limit, remove the old one from your account to keep getting servers.';
+
+	/// en: 'Change'
+	String get action => 'Change';
+}
+
 // Path: settings.routing.dns.hosts
 class Translations$settings$routing$dns$hosts$en {
 	Translations$settings$routing$dns$hosts$en.internal(this._root);
@@ -4940,6 +4990,12 @@ extension on Translations {
 			'settings.scale.title' => 'Interface scale',
 			'settings.hwid.title' => 'Share HWID with providers',
 			'settings.hwid.description' => 'Lets providers enforce device limits',
+			'settings.hwid.change.title' => 'Change HWID',
+			'settings.hwid.change.confirm.title' => 'Change HWID?',
+			'settings.hwid.change.confirm.body' => 'Providers will count one more device; at the device limit, remove the old one from your account to keep getting servers.',
+			'settings.hwid.change.confirm.action' => 'Change',
+			'settings.hwid.turnOff.title' => 'Turn off HWID sharing?',
+			'settings.hwid.turnOff.body' => 'Providers with a device limit will send a notice instead of servers.',
 			'settings.routing.title' => 'Routing',
 			'settings.routing.catchAll.title' => 'Catch All',
 			'settings.routing.catchAll.description' => 'Where traffic goes when no rule matches it',
@@ -5092,14 +5148,14 @@ extension on Translations {
 			'settings.routing.priority' => 'Priority',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
 			'settings.routing.splitTunneling' => 'Split tunneling',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} app', other: '${n} apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Step ${step} of ${steps}',
 			'settings.routing.wizard.domain' => 'Domain',
 			'settings.routing.wizard.ipRange' => 'IP address or range',
 			'settings.routing.wizard.appsNotBlocked' => 'Apps can\'t be blocked',
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Add ${count}',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.wizard.browse' => 'Browse…',
 			'settings.routing.wizard.ruleType' => 'Rule type',
 			'settings.routing.wizard.movesHere.bypass' => 'Moves from Bypass VPN',

@@ -488,7 +488,19 @@
     },
     "hwid": {
       "title": "Share HWID with providers",
-      "description": "Lets providers enforce device limits"
+      "description": "Lets providers enforce device limits",
+      "change": {
+        "title": "Change HWID",
+        "confirm": {
+          "title": "Change HWID?",
+          "body": "Providers will count one more device; at the device limit, remove the old one from your account to keep getting servers.",
+          "action": "Change"
+        }
+      },
+      "turnOff": {
+        "title": "Turn off HWID sharing?",
+        "body": "Providers with a device limit will send a notice instead of servers."
+      }
     },
     "routing": {
       "title": "Routing",

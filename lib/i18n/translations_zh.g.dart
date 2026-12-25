@@ -1416,6 +1416,8 @@ class _Translations$settings$hwid$zh extends Translations$settings$hwid$en {
 	// Translations
 	@override String get title => '向提供商共享 HWID';
 	@override String get description => '让提供商能够执行设备数量限制';
+	@override late final _Translations$settings$hwid$change$zh change = _Translations$settings$hwid$change$zh._(_root);
+	@override late final _Translations$settings$hwid$turnOff$zh turnOff = _Translations$settings$hwid$turnOff$zh._(_root);
 }
 
 // Path: settings.routing
@@ -2072,6 +2074,28 @@ class _Translations$subscription$noServers$letThrough$zh extends Translations$su
 	@override String get interrupted => '下载已中断';
 }
 
+// Path: settings.hwid.change
+class _Translations$settings$hwid$change$zh extends Translations$settings$hwid$change$en {
+	_Translations$settings$hwid$change$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '更换 HWID';
+	@override late final _Translations$settings$hwid$change$confirm$zh confirm = _Translations$settings$hwid$change$confirm$zh._(_root);
+}
+
+// Path: settings.hwid.turnOff
+class _Translations$settings$hwid$turnOff$zh extends Translations$settings$hwid$turnOff$en {
+	_Translations$settings$hwid$turnOff$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '关闭 HWID 共享？';
+	@override String get body => '有设备数量限制的提供商会发送通知，而不是服务器。';
+}
+
 // Path: settings.routing.catchAll
 class _Translations$settings$routing$catchAll$zh extends Translations$settings$routing$catchAll$en {
 	_Translations$settings$routing$catchAll$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -2609,6 +2633,18 @@ class _Translations$notificationCentre$kind$refused$zh extends Translations$noti
 	@override String code({required Object code}) => 'HTTP ${code}';
 }
 
+// Path: settings.hwid.change.confirm
+class _Translations$settings$hwid$change$confirm$zh extends Translations$settings$hwid$change$confirm$en {
+	_Translations$settings$hwid$change$confirm$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '更换 HWID？';
+	@override String get body => '提供商会多计一台设备；若已达设备数量上限，请在账户中移除旧设备，以继续获取服务器。';
+	@override String get action => '更换';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$zh extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -3031,6 +3067,12 @@ extension on TranslationsZh {
 			'settings.scale.title' => '界面缩放',
 			'settings.hwid.title' => '向提供商共享 HWID',
 			'settings.hwid.description' => '让提供商能够执行设备数量限制',
+			'settings.hwid.change.title' => '更换 HWID',
+			'settings.hwid.change.confirm.title' => '更换 HWID？',
+			'settings.hwid.change.confirm.body' => '提供商会多计一台设备；若已达设备数量上限，请在账户中移除旧设备，以继续获取服务器。',
+			'settings.hwid.change.confirm.action' => '更换',
+			'settings.hwid.turnOff.title' => '关闭 HWID 共享？',
+			'settings.hwid.turnOff.body' => '有设备数量限制的提供商会发送通知，而不是服务器。',
 			'settings.routing.title' => '路由',
 			'settings.routing.catchAll.title' => '默认去向',
 			'settings.routing.catchAll.description' => '没有任何规则匹配时流量的去向',
@@ -3183,14 +3225,14 @@ extension on TranslationsZh {
 			'settings.routing.priority' => '优先级',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			'settings.routing.splitTunneling' => '分流',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个应用', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => '第 ${step} 步，共 ${steps} 步',
 			'settings.routing.wizard.domain' => '域名',
 			'settings.routing.wizard.ipRange' => 'IP 地址或范围',
 			'settings.routing.wizard.appsNotBlocked' => '无法拦截应用',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '添加 ${count} 项',
-			_ => null,
-		} ?? switch (path) {
 			'settings.routing.wizard.browse' => '浏览…',
 			'settings.routing.wizard.ruleType' => '规则类型',
 			'settings.routing.wizard.movesHere.bypass' => '将从“绕过 VPN”移入',

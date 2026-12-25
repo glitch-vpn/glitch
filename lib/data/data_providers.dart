@@ -891,6 +891,13 @@ Stream<Map<int, SubscriptionWithProvider>> subscriptions(Ref ref) => ref
 Stream<AppPreferences> preferences(Ref ref) =>
     ref.watch(settingsRepositoryProvider).watch();
 
+/// The HWID for a screen that shows it before anything has been fetched: it
+/// makes the number when [AppPreferences.hwid] is still null, and
+/// [preferencesProvider] tells it from then on.
+@riverpod
+Future<String> firstHwid(Ref ref) =>
+    ref.watch(settingsRepositoryProvider).hwid();
+
 /// Null while the preferences load, so a gate waits for the answer rather than
 /// reading it as a first run.
 @Riverpod(keepAlive: true)

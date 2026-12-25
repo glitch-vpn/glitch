@@ -488,7 +488,19 @@
     },
     "hwid": {
       "title": "HWID an Anbieter senden",
-      "description": "Lässt Anbieter Gerätelimits durchsetzen"
+      "description": "Lässt Anbieter Gerätelimits durchsetzen",
+      "change": {
+        "title": "HWID ändern",
+        "confirm": {
+          "title": "HWID ändern?",
+          "body": "Anbieter zählen ein weiteres Gerät. Ist das Gerätelimit erreicht, das alte im Anbieterkonto entfernen, um weiter Server zu erhalten.",
+          "action": "Ändern"
+        }
+      },
+      "turnOff": {
+        "title": "HWID-Übermittlung deaktivieren?",
+        "body": "Anbieter mit Gerätelimit senden dann einen Hinweis statt der Server."
+      }
     },
     "routing": {
       "title": "Routing",

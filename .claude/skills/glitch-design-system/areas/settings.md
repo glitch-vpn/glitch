@@ -253,9 +253,14 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   alone, and what advanced set stays in force there, B-0368): one F19 block (K13; `density` `desktop`, a replica comment says so; the K15
   card's own Desktop text still describes 240-column rows, see the report) of rows 40, 48 with a description —
   HWID «Share HWID with providers»
-  «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks» (in a proxy mode no line, below), UDP with no description, only a
+  «Lets providers enforce device limits» (a tall row, below), IPv6 «Prevents IPv6 leaks» (in a proxy mode no line, below), UDP with no description, only a
   `danger` line «Breaks QUIC, DoH and WebRTC» — an icon, the label, the description under it in body-s
   `muted-fg`, the F3 toggler at the row's right padding. Defaults: HWID on, IPv6 and UDP not disabled.
+  **HWID** (#1179; NP47–NP52, NM75–NM79, NM81, NM82): 12 under the switch's line the number in code-s `fg`, and at its end two ghost
+  icon-btns 8 apart, change (`reset`) and copy. The number starts level with the row's text where it fits so on one line, else at
+  the icon's edge (a phone narrower than 399), and wraps rather than being cut. Only the switch's line toggles. Copy and a change are confirmed
+  by a check on their button for 1 s. Changing asks in a destructive F13, switching off in a neutral one, switching on asks
+  nothing; not shared, the number stays in `muted-fg`.
   **TLS fingerprint** (B-0132, DRAFT) under Disable UDP: a row of the same block, «Replaces the one each
   server sets», and at the end, 12 from the block's edge, the K14 select 200 × 32; an open select hangs over
   the block's edge, so the block does not clip then. The default «From the server» — each server takes the
@@ -283,8 +288,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   the label; the drawer has no description line, it is on the row; «Change» replaces the drawer's content
   with the provider choice and ← (SS3, SS4).
   **Phone:** the CONNECTION section is one F19 block whose rows depend on the mode. Standard — two rows:
-  Kill switch and Background downloads on Wi-Fi only. Advanced — Kill switch, then Share HWID with
-  providers, Disable IPv6, Disable UDP (rows 56 with an icon, a label, a description line and a toggler;
+  Kill switch and Background downloads on Wi-Fi only. Advanced — Kill switch, then the HWID (the tall row, above), Disable IPv6, Disable UDP (rows 56 with an icon, a label, a description line and a toggler;
   UDP's line in `danger`), then Engine (K14, B-0411; NM36) — the engine as the second line and ›, which
   raises the F6 sheet of engines — and right after it its balancer strategies (K14), rows 56 with the
   value as the second line and ›, opening a sheet (NM40): under Auto Xray balancer and Mihomo balancer, with an engine pinned its

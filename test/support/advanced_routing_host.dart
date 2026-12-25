@@ -652,6 +652,7 @@ List<Override> advancedRoutingOverrides({
         engineMode: engineMode,
         catchAll: catchAll,
         shareHwid: false,
+        hwid: sampleHwid,
         disableIpv6: false,
         disableUdp: false,
         fakeIp: true,

@@ -403,8 +403,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   `_back` runs in place of climbing, and ← and Back return to that row; ↑ from the first option goes nowhere. A pick
   closes the level, waits for the row to hold the focus, and only then raises K16's toast (the routing levels hand their write to `TvChoiceController.close(routingWrite:)`, and the main column, which outlives the level, reports it), so the toast's
   fall-back lands on the row. A list longer than the column fades and keeps a reached row above the fade. Split
-  tunnelling, the licences and the diagnostics stay screens. Connection's Share HWID with providers is the phone's
-  `ShareHwidRow` (`.television`), always drawn since the television has no Advanced depth. The rows are `TvSettingsRow`/`TvFocusBox` in
+  tunnelling, the licences and the diagnostics stay screens. Connection's HWID is `TvHwidRows`, the switch and
+  Change HWID with the number as its value, always drawn since the television has no Advanced depth. The rows are `TvSettingsRow`/`TvFocusBox` in
   `lib/core/ui/tv_settings_rows.dart`: one focus node a row, a row inside a `TvList` filled only under the D-pad, the ring outside
   and flush, the controls inside drawn for the eye and excluded from focus. A text field in a list is a stop the D-pad passes without raising the
   keyboard, and a field a remote types is never typed in its row: OK opens K34's overlay
@@ -917,6 +917,12 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download
   updates) keeps its value and stays in force in Standard, where it is neither drawn nor marked (the person,
   2026-11-11).
+- The HWID (K15, `hwid_rows.dart`) is one row on the desktop and the phone: the switch, and in the row's `footer` the
+  number with change and copy, outside the switch's tap and its semantics. The number is `AppPreferences.hwid`, one for
+  every place that shows it; while the store has none, `firstHwidProvider` makes it, so it stands there before any
+  request. It starts level with the row's text where it fits so on one line beside the buttons, else at the icon's edge
+  (a phone of 390). Changing it and switching the sharing off ask first; neither fetches anything, and the next update
+  sends what stands.
 - Start automatically and Connect on launch (K51, GM1–GM3, GB1, TV158, TV159) are an F19
   block of their own above the connection block on the phone and the tablet, and the first rows of the
   television's Connection list. Connect on launch has no description. While Start automatically is on, the
@@ -1091,7 +1097,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   `glitch_button_look.dart`, the loader is `glitch_button_loader.dart`, and the 200 ms ease is
   `GlitchMotion`. A loading button stays focusable and drops the tap, so pass `loading`, never a null
   `onPressed`, while work runs. `forcedState` draws one state regardless of the pointer, for the gallery
-  and the goldens; `confirmsCopy` owns the one-second «copied» flash. A widget that draws its own button
+  and the goldens; `confirmsCopy` owns the one-second «copied» flash, and `confirmed` shows the same check for an action
+  that ends after the tap, held by the caller. A widget that draws its own button
   instead is a review failure. The exceptions are the window's minimise and close, which are Windows' own
   shape over a `GlitchSurface`, and the rail's theme toggle, which is not an F1 type, stays private to its
   bar and is to be replaced.

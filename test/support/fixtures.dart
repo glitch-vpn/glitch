@@ -267,12 +267,16 @@ VpnServerSelection reportedPool({
   at: DateTime.utc(2026),
 );
 
+/// The number K15's frames draw.
+const sampleHwid = '7f3a9c1e5b2d48609ae4c7f1038bd652';
+
 AppPreferences preferences({
   AppThemeMode themeMode = AppThemeMode.dark,
   LightPalette lightPalette = LightPalette.neutral,
   EngineMode engineMode = EngineMode.auto,
   CatchAll catchAll = CatchAll.proxyAll,
   bool shareHwid = false,
+  String? hwid = sampleHwid,
   bool disableIpv6 = false,
   bool disableUdp = false,
   bool fakeIp = true,
@@ -317,6 +321,7 @@ AppPreferences preferences({
   engineMode: engineMode,
   catchAll: catchAll,
   shareHwid: shareHwid,
+  hwid: hwid,
   disableIpv6: disableIpv6,
   disableUdp: disableUdp,
   fakeIp: fakeIp,
