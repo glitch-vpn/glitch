@@ -854,7 +854,7 @@ rules:
     });
 
     test(
-      'x-hwid is a random UUID that stays the same across fetches',
+      'x-hwid is a random identifier that stays the same across fetches',
       () async {
         final id = await harness.create();
         await serve(id, _vless);
@@ -863,15 +863,7 @@ rules:
         final sent =
             harness.server.requests.map((r) => r.header('x-hwid')).toSet();
         expect(sent, hasLength(1));
-        expect(
-          sent.single,
-          matches(
-            RegExp(
-              r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-'
-              r'[0-9a-f]{12}$',
-            ),
-          ),
-        );
+        expect(sent.single, matches(RegExp(r'^[0-9a-f]{32}$')));
       },
     );
 

@@ -6,7 +6,7 @@
 // section. Group names are the page's headings and test names quote or
 // paraphrase its sentences. subscription_conformance_test.dart and
 // subscription_page_conformance_test.dart already hold x-hwid on and off, its
-// UUID shape, a subscription failing to switch it on and the headers beyond
+// form, a subscription failing to switch it on and the headers beyond
 // the documented ones; this file holds what the page says in full, for every
 // kind of request the client makes.
 //
@@ -38,9 +38,7 @@ import '../support/subscription_harness.dart';
 const _vless =
     'vless://11111111-1111-1111-1111-111111111111@one.example.com:443#One';
 
-final _uuidV4 = RegExp(
-  r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-);
+final _hex32 = RegExp(r'^[0-9a-f]{32}$');
 
 void main() {
   final harness = SubscriptionHarness();
@@ -118,11 +116,11 @@ void main() {
   });
 
   group('What the value is', () {
-    test('a random UUID', () async {
+    test('a random identifier', () async {
       final id = await harness.create();
       await serve(id, _vless);
 
-      expect(harness.server.requests.single.header('x-hwid'), matches(_uuidV4));
+      expect(harness.server.requests.single.header('x-hwid'), matches(_hex32));
     });
 
     test('generated once when the app is installed: it is stored, and the '
@@ -132,7 +130,7 @@ void main() {
 
       expect(again, first);
       expect(await harness.settings.hwid(), first);
-      expect(first, matches(_uuidV4));
+      expect(first, matches(_hex32));
     });
 
     test(
@@ -152,7 +150,7 @@ void main() {
       final minted = {for (var i = 0; i < 64; i++) mintHwid()};
 
       expect(minted, hasLength(64));
-      expect(minted, everyElement(matches(_uuidV4)));
+      expect(minted, everyElement(matches(_hex32)));
     });
 
     test('reinstalling produces a new identifier, and so does clearing the '
