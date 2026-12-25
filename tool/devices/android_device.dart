@@ -80,14 +80,6 @@ class AndroidDevice {
   /// Runs on this computer and is reached over Wi-Fi, so it is gone with it.
   late final FakeVlessServer server;
 
-  /// What the subscription hands out, [server] alone at first.
-  late final List<String> links = [server.link];
-
-  final _answered = StreamController<void>.broadcast();
-
-  /// The subscription's provider on this computer has sent an answer.
-  Stream<void> get answered => _answered.stream;
-
   Future<String> _adb(List<String> arguments, {String input = ''}) async {
     final adb = await Process.start('adb', ['-s', serial, ...arguments]);
     adb.stdin.write(input);
@@ -169,8 +161,7 @@ class AndroidDevice {
     addTearDown(server.close);
     final provider = await FakeProviderServer.start(
       port: 0,
-      liveLinks: links,
-      onLog: (_) => _answered.add(null),
+      liveLinks: [server.link],
     );
     addTearDown(provider.close);
     await _adb(['reverse', 'tcp:$_providerPort', 'tcp:${provider.port}']);
@@ -197,8 +188,7 @@ class AndroidDevice {
 
   Future<void> open() => shell('am start -W -n $app/$app.launcher.Glitch');
 
-  Future<void> stop({Duration after = Duration.zero}) =>
-      shell('sleep ${after.inMilliseconds / 1000}; am force-stop $app');
+  Future<void> stop() => shell('am force-stop $app');
 
   Future<void> crash() => shell(
     'settings put global hide_error_dialogs 1; old=\$(pidof $app); '

@@ -287,7 +287,7 @@ is held by checks that press by themselves:
 | `integration_test/outlives/` | the Android app from outside: its end, its tile, its update | the same |
 | `integration_test/installed/` | the shipped Windows app from outside | CI, a change that touches it, and every release |
 | `test/engines/` | the app's code over the real core | CI |
-| `tool/devices/run.dart` | a phone and a television in the room | one command, before a release or for a night |
+| `tool/devices/run.dart` | a phone and a television in the room | one command, before a release |
 | `tool/devices/windows/windows_sleep.ps1` | a Windows that sleeps, and loses its network | the same, in the virtual machine |
 
 The last two never run in CI: a runner of a public repository would run anybody's code on that computer. No machine
