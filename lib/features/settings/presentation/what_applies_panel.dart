@@ -382,6 +382,7 @@ class _PreviewBody extends ConsumerWidget {
       ],
     );
 
+    final numberWidth = 16 * tokens.metrics.scale;
     return [
       SliverToBoxAdapter(
         child: section(preview.groups, [
@@ -395,7 +396,7 @@ class _PreviewBody extends ConsumerWidget {
               spacing: tokens.metrics.spacingSm,
               children: [
                 SizedBox(
-                  width: 16 * tokens.metrics.scale,
+                  width: numberWidth,
                   child: Text(
                     '${index + 1}',
                     style: tokens.typography.codeS.copyWith(
@@ -429,7 +430,7 @@ class _PreviewBody extends ConsumerWidget {
             if (reach != null && reach.leavesOut(group))
               Padding(
                 padding: EdgeInsetsDirectional.only(
-                  start: 16 * tokens.metrics.scale + tokens.metrics.spacingSm,
+                  start: numberWidth + tokens.metrics.spacingSm,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

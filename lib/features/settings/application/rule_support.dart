@@ -211,7 +211,7 @@ GroupReach? selectionReach(Ref ref, ServerSelection? selection) {
 /// and with none, of the stored choice.
 @riverpod
 GroupReach? currentReach(Ref ref) {
-  // Tells of every session put on record.
+  // Rebuilds this once a connect records the session it handed over.
   ref.watch(handedOverServersProvider);
   final connected = ref.watch(reportedConnectedProvider);
   final active = ref.watch(activeConnectionProvider);
