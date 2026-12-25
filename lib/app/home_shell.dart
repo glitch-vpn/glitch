@@ -331,7 +331,7 @@ class HomeShell extends ConsumerWidget {
         statusBarHeight:
             SubscriptionStatusBar.height * context.tokens.metrics.scale,
         onSelected: (next) {
-          if (!desktopScope &&
+          if (!context.shellMode.isTelevision &&
               next == ShellDestination.settings &&
               next != destination) {
             ref.read(requestedSettingsSectionProvider.notifier).request(null);

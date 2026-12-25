@@ -1446,6 +1446,7 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 	@override String get noRules => 'Keine Regeln';
 	@override String get noRulesAllDirect => 'Keine Regeln, alles direkt';
 	@override String get addRule => 'Regel hinzufügen';
+	@override String get openRule => 'Regel öffnen';
 	@override late final _Translations$settings$routing$invalid$de invalid = _Translations$settings$routing$invalid$de._(_root);
 	@override late final _Translations$settings$routing$ruleKind$de ruleKind = _Translations$settings$routing$ruleKind$de._(_root);
 	@override late final _Translations$settings$routing$ruleOutcome$de ruleOutcome = _Translations$settings$routing$ruleOutcome$de._(_root);
@@ -3059,6 +3060,7 @@ extension on TranslationsDe {
 			'settings.routing.noRules' => 'Keine Regeln',
 			'settings.routing.noRulesAllDirect' => 'Keine Regeln, alles direkt',
 			'settings.routing.addRule' => 'Regel hinzufügen',
+			'settings.routing.openRule' => 'Regel öffnen',
 			'settings.routing.invalid.geosite' => 'Kategorie nicht in der geosite-Datei gefunden',
 			'settings.routing.invalid.geoip' => 'Land nicht in der geoip-Datei gefunden',
 			'settings.routing.invalid.comma' => 'Darf diese Zeichen nicht enthalten: ,',
@@ -3207,9 +3209,9 @@ extension on TranslationsDe {
 			'settings.routing.wizard.ipRange' => 'IP-Adresse oder Bereich',
 			'settings.routing.wizard.appsNotBlocked' => 'Apps können nicht blockiert werden',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} hinzufügen',
-			'settings.routing.wizard.browse' => 'Durchsuchen…',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.wizard.browse' => 'Durchsuchen…',
 			'settings.routing.wizard.ruleType' => 'Regeltyp',
 			'settings.routing.wizard.movesHere.bypass' => 'Wird aus „Am VPN vorbei“ verschoben',
 			'settings.routing.wizard.movesHere.through' => 'Wird aus „Über das VPN“ verschoben',

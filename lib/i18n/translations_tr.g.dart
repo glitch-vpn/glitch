@@ -1433,6 +1433,7 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override String get noRules => 'Kural yok';
 	@override String get noRulesAllDirect => 'Kural yok, tüm trafik doğrudan';
 	@override String get addRule => 'Kural ekle';
+	@override String get openRule => 'Kuralı aç';
 	@override late final _Translations$settings$routing$invalid$tr invalid = _Translations$settings$routing$invalid$tr._(_root);
 	@override late final _Translations$settings$routing$ruleKind$tr ruleKind = _Translations$settings$routing$ruleKind$tr._(_root);
 	@override late final _Translations$settings$routing$ruleOutcome$tr ruleOutcome = _Translations$settings$routing$ruleOutcome$tr._(_root);
@@ -3040,6 +3041,7 @@ extension on TranslationsTr {
 			'settings.routing.noRules' => 'Kural yok',
 			'settings.routing.noRulesAllDirect' => 'Kural yok, tüm trafik doğrudan',
 			'settings.routing.addRule' => 'Kural ekle',
+			'settings.routing.openRule' => 'Kuralı aç',
 			'settings.routing.invalid.geosite' => 'Kategori geosite dosyasında bulunamadı',
 			'settings.routing.invalid.geoip' => 'Ülke geoip dosyasında bulunamadı',
 			'settings.routing.invalid.comma' => 'Şu karakterleri içermemelidir: ,',
@@ -3188,9 +3190,9 @@ extension on TranslationsTr {
 			'settings.routing.wizard.ipRange' => 'IP adresi veya aralığı',
 			'settings.routing.wizard.appsNotBlocked' => 'Uygulamalar engellenemez',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} ekle',
-			'settings.routing.wizard.browse' => 'Gözat…',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.wizard.browse' => 'Gözat…',
 			'settings.routing.wizard.ruleType' => 'Kural türü',
 			'settings.routing.wizard.movesHere.bypass' => '“VPN dışında” listesinden taşınır',
 			'settings.routing.wizard.movesHere.through' => '“VPN üzerinden” listesinden taşınır',

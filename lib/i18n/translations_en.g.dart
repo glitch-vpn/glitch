@@ -2549,6 +2549,9 @@ class Translations$settings$routing$en {
 	/// en: 'Add rule'
 	String get addRule => 'Add rule';
 
+	/// en: 'Open rule'
+	String get openRule => 'Open rule';
+
 	late final Translations$settings$routing$invalid$en invalid = Translations$settings$routing$invalid$en.internal(_root);
 	late final Translations$settings$routing$ruleKind$en ruleKind = Translations$settings$routing$ruleKind$en.internal(_root);
 	late final Translations$settings$routing$ruleOutcome$en ruleOutcome = Translations$settings$routing$ruleOutcome$en.internal(_root);
@@ -4946,6 +4949,7 @@ extension on Translations {
 			'settings.routing.noRules' => 'No rules',
 			'settings.routing.noRulesAllDirect' => 'No rules, all traffic direct',
 			'settings.routing.addRule' => 'Add rule',
+			'settings.routing.openRule' => 'Open rule',
 			'settings.routing.invalid.geosite' => 'Category not found in the geosite file',
 			'settings.routing.invalid.geoip' => 'Country not found in the geoip file',
 			'settings.routing.invalid.comma' => 'Must not contain characters: ,',
@@ -5094,9 +5098,9 @@ extension on Translations {
 			'settings.routing.wizard.ipRange' => 'IP address or range',
 			'settings.routing.wizard.appsNotBlocked' => 'Apps can\'t be blocked',
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Add ${count}',
-			'settings.routing.wizard.browse' => 'Browse…',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.wizard.browse' => 'Browse…',
 			'settings.routing.wizard.ruleType' => 'Rule type',
 			'settings.routing.wizard.movesHere.bypass' => 'Moves from Bypass VPN',
 			'settings.routing.wizard.movesHere.through' => 'Moves from Through VPN',

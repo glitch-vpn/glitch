@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch/app/route_observer.dart';
 import 'package:glitch/app/tv_settings_notifications.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
+import 'package:glitch/app/shell/shell_controller.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/shell_mode_provider.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -79,6 +80,12 @@ const tvVersions = CoreVersions(
   xrayCore: 'v1.260327.1-0.20261021115930-1b1647cd9ddf',
   mihomo: 'v1.19.34-0.20261105120044-7e1c4f9a2b3d',
 );
+
+class _OnSettings extends ShellController {
+  @override
+  ShellState build() =>
+      const ShellState(destination: ShellDestination.settings);
+}
 
 /// The television's Settings at 960x540: the shell on Settings with the sections
 /// in its lead and the page's rows in main. Every provider and subscription of
@@ -159,6 +166,7 @@ Future<void> pumpTvSettings(
     overrides: [
       // The Connect button's default is the television's own.
       shellModeProvider.overrideWithValue(ShellMode.television),
+      shellControllerProvider.overrideWith(_OnSettings.new),
       ...homeOverrides(
         db: db ?? inMemoryStore(),
         vpn:

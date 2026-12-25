@@ -10,6 +10,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/shell/shell_controller.dart';
+import '../../../app/shell/shell_destination.dart';
+import '../../../core/l10n/failure_text.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_toast.dart';
@@ -17,10 +21,13 @@ import '../../../core/ui/tv_choice_level.dart';
 import '../../../data/connect_cause.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
-import '../../../data/vpn/vpn_service.dart' show ConnectFailure;
+import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/held_routing_change.dart';
 import '../application/routing_reconnect.dart' show sessionIsLive;
+import '../application/settings_section.dart';
+import 'broken_rule.dart';
+import 'settings_section_row.dart';
 
 /// Keeps [HeldRoutingChange] reconnecting for as long as the shell stands, and
 /// tells it when the hand is off the settings. It stands in the shell's route,
@@ -140,23 +147,73 @@ class _HeldRoutingListenerState extends ConsumerState<HeldRoutingListener>
       (_hand?.isActive ?? false) &&
       !_isLeft(WidgetsBinding.instance.lifecycleState);
 
-  /// Over a session that goes on, a failure with no words of its own is the
-  /// change's, and neither a change of server nor a VPN that did not start.
   @override
   void report(ConnectFailure failure) {
     if (!mounted) return;
-    final named = switch (failure.cause) {
-      null || FailedConnectCause.other => false,
-      _ => true,
-    };
-    if (named ||
-        failure.toldByStatus ||
-        !sessionIsLive(ref.read(vpnServiceProvider))) {
+    if (failure.toldByStatus || !sessionIsLive(ref.read(vpnServiceProvider))) {
       return connectFailureReporter(context)(Err(failure));
     }
+    unawaited(_tellOfChange(failure));
+  }
+
+  /// The session goes on without the change. The toast leads to what broke it,
+  /// and to Routing where the app does not know, unless that is where the person
+  /// is. A cause that has words of its own keeps them.
+  Future<void> _tellOfChange(ConnectFailure failure) async {
+    final openRule = switch (failure) {
+      RuleUnbuildable(:final ruleId) => await ownRuleForm(
+        context,
+        ref.read(ruleRepositoryProvider),
+        ruleId,
+      ),
+      _ => null,
+    };
+    if (!mounted) return;
+    final t = context.t;
+    final named = switch (failure.cause) {
+      null || FailedConnectCause.other || FailedConnectCause.rule => false,
+      _ => true,
+    };
+    final section = switch (failure) {
+      NoEngineCarriesGroup(pinnedEngine: _?) =>
+        context.shellMode.isDesktopScope
+            ? SettingsSection.interface
+            : SettingsSection.connection,
+      KillSwitchBlocksProxy() ||
+      AlwaysOnRequiresTunnel() ||
+      VpnConsentMissing() => SettingsSection.connection,
+      // Nothing in the settings mends these.
+      LinkCheckFailed() ||
+      ConfigsUnreadable() ||
+      SwitchRecordNotSaved() => null,
+      _ => named ? null : SettingsSection.routing,
+    };
+    final isHere =
+        ref.read(shellControllerProvider).destination ==
+            ShellDestination.settings &&
+        ref.read(shownSettingsSectionProvider) == section;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final (String, VoidCallback)? way = switch (section) {
+      _ when openRule != null => (
+        t.settings.routing.openRule,
+        () {
+          if (mounted) unawaited(openRule(context));
+        },
+      ),
+      final section? when !isHere => (
+        // The desktop's first tab holds the engine.
+        section == SettingsSection.interface
+            ? t.settings.tab.general
+            : settingsSectionLabel(t, section),
+        () => openSettingsSection(container, section),
+      ),
+      _ => null,
+    };
     GlitchToastMessenger.maybeOf(context)?.show(
       type: GlitchToastType.error,
-      message: context.t.connectFailure.changeNotApplied,
+      message: named ? failure.localized(t) : t.connectFailure.changeNotApplied,
+      actionLabel: way?.$1,
+      onAction: way?.$2,
     );
   }
 

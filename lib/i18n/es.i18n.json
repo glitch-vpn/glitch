@@ -502,6 +502,7 @@
       "noRules": "Sin reglas",
       "noRulesAllDirect": "Sin reglas, todo el tráfico va directo",
       "addRule": "Añadir regla",
+      "openRule": "Abrir regla",
       "invalid": {
         "geosite": "Categoría no encontrada en el archivo geosite",
         "geoip": "País no encontrado en el archivo geoip",

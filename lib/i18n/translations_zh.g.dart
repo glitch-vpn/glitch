@@ -1433,6 +1433,7 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override String get noRules => '无规则';
 	@override String get noRulesAllDirect => '无规则，所有流量直连';
 	@override String get addRule => '添加规则';
+	@override String get openRule => '打开规则';
 	@override late final _Translations$settings$routing$invalid$zh invalid = _Translations$settings$routing$invalid$zh._(_root);
 	@override late final _Translations$settings$routing$ruleKind$zh ruleKind = _Translations$settings$routing$ruleKind$zh._(_root);
 	@override late final _Translations$settings$routing$ruleOutcome$zh ruleOutcome = _Translations$settings$routing$ruleOutcome$zh._(_root);
@@ -3039,6 +3040,7 @@ extension on TranslationsZh {
 			'settings.routing.noRules' => '无规则',
 			'settings.routing.noRulesAllDirect' => '无规则，所有流量直连',
 			'settings.routing.addRule' => '添加规则',
+			'settings.routing.openRule' => '打开规则',
 			'settings.routing.invalid.geosite' => '在 geosite 文件中未找到该类别',
 			'settings.routing.invalid.geoip' => '在 geoip 文件中未找到该国家/地区',
 			'settings.routing.invalid.comma' => '不能包含以下字符：,',
@@ -3187,9 +3189,9 @@ extension on TranslationsZh {
 			'settings.routing.wizard.ipRange' => 'IP 地址或范围',
 			'settings.routing.wizard.appsNotBlocked' => '无法拦截应用',
 			'settings.routing.wizard.addCount' => ({required Object count}) => '添加 ${count} 项',
-			'settings.routing.wizard.browse' => '浏览…',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.wizard.browse' => '浏览…',
 			'settings.routing.wizard.ruleType' => '规则类型',
 			'settings.routing.wizard.movesHere.bypass' => '将从“绕过 VPN”移入',
 			'settings.routing.wizard.movesHere.through' => '将从“通过 VPN”移入',

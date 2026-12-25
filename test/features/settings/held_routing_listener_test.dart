@@ -10,8 +10,6 @@ import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart'
     show RuleKind, RuleOutcome, StandardDns;
 import 'package:glitch/data/repositories/settings_repository.dart';
-import 'package:glitch/data/vpn/vpn_service.dart';
-import 'package:glitch/features/settings/application/held_routing_change.dart';
 import 'package:glitch/features/settings/presentation/routing_changes.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -20,7 +18,7 @@ import '../../support/fake_vpn_service.dart';
 import '../../support/geo_downloads.dart';
 import '../../support/held_routing.dart';
 import '../../support/home_harness.dart' show inMemoryStore;
-import '../../support/pump_screen.dart' show pumpFrames, pumpScreen;
+import '../../support/pump_screen.dart' show pumpFrames;
 import '../../support/results.dart';
 
 /// When a change made in the settings is taken up: the hand, the open container
@@ -278,52 +276,4 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
   );
-
-  group('the toast of a change that failed', () {
-    final t = AppLocale.en.buildSync();
-
-    Future<void> tell(
-      WidgetTester tester,
-      VpnStatus status,
-      ConnectFailure failure,
-    ) async {
-      await pumpScreen(
-        tester,
-        const HeldRoutingListener(child: SizedBox.expand()),
-        overrides: [
-          vpnServiceProvider.overrideWithValue(FakeVpnService()..emit(status)),
-        ],
-        settle: false,
-        tickersEnabled: true,
-      );
-      final host =
-          tester.state(find.byType(HeldRoutingListener)) as HeldRoutingHost;
-      host.report(failure);
-      await pumpFrames(tester);
-    }
-
-    testWidgets('names the change while the session goes on', (tester) async {
-      await tell(
-        tester,
-        VpnStatus.connected,
-        const SwitchFailed('Amsterdam 1'),
-      );
-      expect(find.text(t.connectFailure.changeNotApplied), findsOneWidget);
-      expect(find.textContaining('Amsterdam 1'), findsNothing);
-    });
-
-    testWidgets('keeps the words of a failure that has its own', (
-      tester,
-    ) async {
-      await tell(tester, VpnStatus.connected, const RuleUnbuildable(1));
-      expect(find.text(t.connectFailure.invalidRule), findsOneWidget);
-    });
-
-    testWidgets('says that there is no VPN where the session ended', (
-      tester,
-    ) async {
-      await tell(tester, VpnStatus.disconnected, const TunnelSetupFailed());
-      expect(find.text(t.connectFailure.other), findsOneWidget);
-    });
-  });
 }

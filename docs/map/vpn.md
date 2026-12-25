@@ -466,7 +466,9 @@ nobody asked for never costs a geo rule in force (*The geo databases are ours, n
   answer brings no second try.
 - `HeldRoutingChange`'s state, `ChangeStanding`, is the one answer to whether what the settings show is in force: `pending` while
   the app is about to take a change up, `refused` where it did not come up or the session runs in another mode than the chosen one.
-  A screen that marks this reads it there.
+  A screen that marks this reads it there. No screen does: the toast of a change that failed over a session that goes on says it,
+  and its button leads to the rule, or to the engine's or the mode's section, and to Routing where the cause is not known. The
+  core's own refusal of a change (`SwitchFailed`) names no rule.
 - It asks no question: a VPN chosen without the consent is `VpnConsentMissing`, told, and the proxy goes on.
 
 **Geo files a session went without** are first taken up in place (`reconnectForGeoFiles`, reached

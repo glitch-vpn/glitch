@@ -94,6 +94,12 @@ class _TvSettingsSectionsState extends ConsumerState<TvSettingsSections> {
     final tokens = context.tokens;
     final sections = ref.watch(settingsSectionsProvider);
     final active = ref.watch(shownSettingsSectionProvider);
+    // A toast's button can open another section. The focus stands on the one it
+    // opened: on the one before, it would open that again.
+    ref.listen(
+      shownSettingsSectionProvider,
+      (_, opened) => _nodes[opened]!.requestFocus(),
+    );
 
     // ↓ and OK in the navigation, and Back from the rows, land on the section
     // that is shown.

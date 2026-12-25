@@ -1489,6 +1489,7 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override String get noRules => 'Нет правил';
 	@override String get noRulesAllDirect => 'Нет правил, весь трафик напрямую';
 	@override String get addRule => 'Добавить правило';
+	@override String get openRule => 'Открыть правило';
 	@override late final _Translations$settings$routing$invalid$ru invalid = _Translations$settings$routing$invalid$ru._(_root);
 	@override late final _Translations$settings$routing$ruleKind$ru ruleKind = _Translations$settings$routing$ruleKind$ru._(_root);
 	@override late final _Translations$settings$routing$ruleOutcome$ru ruleOutcome = _Translations$settings$routing$ruleOutcome$ru._(_root);
@@ -3122,6 +3123,7 @@ extension on TranslationsRu {
 			'settings.routing.noRules' => 'Нет правил',
 			'settings.routing.noRulesAllDirect' => 'Нет правил, весь трафик напрямую',
 			'settings.routing.addRule' => 'Добавить правило',
+			'settings.routing.openRule' => 'Открыть правило',
 			'settings.routing.invalid.geosite' => 'Категория не найдена в файле geosite',
 			'settings.routing.invalid.geoip' => 'Страна не найдена в файле geoip',
 			'settings.routing.invalid.comma' => 'Не должно содержать символы: ,',
@@ -3270,9 +3272,9 @@ extension on TranslationsRu {
 			'settings.routing.wizard.ipRange' => 'IP-адрес или диапазон',
 			'settings.routing.wizard.appsNotBlocked' => 'Приложения нельзя блокировать',
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Добавить ${count}',
-			'settings.routing.wizard.browse' => 'Обзор…',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.wizard.browse' => 'Обзор…',
 			'settings.routing.wizard.ruleType' => 'Тип правила',
 			'settings.routing.wizard.movesHere.bypass' => 'Перенесётся из «В обход VPN»',
 			'settings.routing.wizard.movesHere.through' => 'Перенесётся из «Через VPN»',
