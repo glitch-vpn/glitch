@@ -156,12 +156,14 @@ areas:
     risk: high
 
   - id: vpn/over-the-core
-    what: The app's own code over the pinned core in proxy mode, against a real Xray as the server, with no device
+    what: The app's own code over the pinned core in proxy mode, against a real Xray or a real AmneziaWG as the server, with no device
     paths:
       - test/engines/**
       - test/support/engines_host.dart
       - test/support/until.dart
       - test/support/xray_server.dart
+      - test/support/awg_server.dart
+      - tool/awg_server/**
       - test/support/no_internet.dart
     tests:
       - flutter test test/engines

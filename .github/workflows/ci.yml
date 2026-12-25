@@ -133,6 +133,18 @@ jobs:
           fetch core "https://github.com/glitch-vpn/libglitchcore/releases/download/$(pin version)/libglitchcore-$(pin version).zip" "$(pin sha256)"
           fetch xray "https://github.com/XTLS/Xray-core/releases/download/$XRAY_VERSION/Xray-linux-64.zip" "$XRAY_SHA256"
 
+      # The AmneziaWG server is a program of this repository over the project's own devices.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: needs.scope.outputs.code != 'false'
+        with:
+          go-version-file: tool/awg_server/go.mod
+          cache-dependency-path: tool/awg_server/go.sum
+
+      - name: Build the AmneziaWG server
+        if: needs.scope.outputs.code != 'false'
+        timeout-minutes: 3
+        run: go build -C tool/awg_server -o "$RUNNER_TEMP/awg_server" .
+
       # The core writes its log to the output as well; a failed test prints its own.
       # The last line counts skipped rows behind a ~, and this job may skip none.
       - name: Test the app over the real engines
@@ -140,7 +152,7 @@ jobs:
         timeout-minutes: 3
         shell: bash
         run: |
-          LD_LIBRARY_PATH="$RUNNER_TEMP/core/ffi/linux" XRAY="$RUNNER_TEMP/xray/xray" \
+          LD_LIBRARY_PATH="$RUNNER_TEMP/core/ffi/linux" XRAY="$RUNNER_TEMP/xray/xray" AWG_SERVER="$RUNNER_TEMP/awg_server" \
             flutter test --reporter expanded test/engines \
             | grep -v '^Shell: {"component"' | tee "$RUNNER_TEMP/engines.log"
           grep -qE ' \+[1-9][0-9]*: All tests passed!$' "$RUNNER_TEMP/engines.log"
