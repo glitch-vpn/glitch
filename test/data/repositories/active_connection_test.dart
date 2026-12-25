@@ -1462,6 +1462,45 @@ void main() {
       expect(active.carries(savedServer(3, 'C')), isFalse);
     });
 
+    test(
+      'still covers by address the unrecorded session a start is to replace',
+      () async {
+        vpn
+          ..emit(VpnStatus.connected)
+          ..reportedSelection = reportedPool(servers: [liveServer('A')]);
+
+        await active.started([2]);
+
+        expect(active.carries(savedServer(1, 'A')), isTrue);
+        active.settled();
+        expect(active.carries(savedServer(1, 'A')), isFalse);
+        expect(active.carries(savedServer(2, 'B')), isTrue);
+      },
+    );
+
+    test('covers by address where the core runs another session than the one '
+        'on record', () async {
+      await active.started(
+        [2],
+        routing: const SessionRouting(
+          scope: ProviderServers(1),
+          digest: 'took',
+        ),
+      );
+      vpn
+        ..emit(VpnStatus.connected)
+        ..reportedSelection = reportedPool(servers: [liveServer('A')])
+        ..markSession();
+      active
+        ..settled()
+        ..markTold();
+      expect(active.carries(savedServer(1, 'A')), isFalse);
+
+      vpn.markSession();
+
+      expect(active.carries(savedServer(1, 'A')), isTrue);
+    });
+
     /// With no record stored, the core's replayed pool is what answers for a
     /// tunnel this process did not start.
     test('follows the core’s pool with no record of its own', () {

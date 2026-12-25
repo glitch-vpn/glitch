@@ -554,13 +554,13 @@ final class SwitchRestored extends SwitchReconciliation {
 const sessionMarkWait = Duration(seconds: 1);
 
 /// Which saved servers the tunnel is carrying, which is what a delete has to be
-/// refused against. The answer is the union of two sources because neither
-/// covers the whole session: the connect's record of the ids it handed the core,
-/// which a relaunch reads back from the store, and the core's report, which only
-/// stands once the session's first push lands and names servers by endpoint.
+/// refused against and a refresh keeps. The connect's record says it by the ids
+/// handed to the core, and a relaunch reads that record back from the store. The
+/// core's report names servers by endpoint, which a provider can give to all of
+/// its servers, so it answers only for a running session no record names.
 ///
-/// Over-claiming only refuses a delete; under-claiming deletes a server the
-/// tunnel is carrying, so every case here errs toward the first.
+/// Over-claiming refuses a delete and leaves servers the provider dropped in the
+/// list; under-claiming deletes one the tunnel is carrying.
 class ActiveConnection implements CarriedServers {
   /// [replayed] completes once the core has replayed a live session onto the
   /// service, which is what says whether a record read back still has a tunnel
@@ -1355,7 +1355,19 @@ class ActiveConnection implements CarriedServers {
       (_replaced?.session?.serverIds.contains(server.id) ?? false) ||
       (_preparing?.contains(server.id) ?? false) ||
       _unconfirmedServers.contains(server.id) ||
-      _reported(server);
+      (!_recordNamesRunning && _reported(server));
+
+  /// While a start replaces a session, the running one is still the replaced. A
+  /// record read back can be of a session that is gone, which the core's mark
+  /// tells.
+  bool get _recordNamesRunning {
+    if (_replaced case final replaced?) return replaced.session != null;
+    final session = _session;
+    if (session == null) return false;
+    final recorded = session.mark;
+    final running = _service.sessionMark;
+    return recorded == null || running == null || recorded == running;
+  }
 
   bool _reported(SavedServer server) {
     final pool = _service.serverSelection?.servers;
