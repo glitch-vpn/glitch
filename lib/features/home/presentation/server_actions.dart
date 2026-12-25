@@ -17,7 +17,6 @@ import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/utils/open_url.dart';
-import '../../../core/utils/untrusted_input.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -256,9 +255,7 @@ void toastRefusals(
         profile.localized(translations),
       for (final failure in refusals.refused.take(GlitchToast.maxLines))
         translations.addConfig.rejectedEntry(
-          entry: displayedText(
-            clippedToLength(failure.entry, maximum: maximumDisplayedText),
-          ),
+          entry: failure.entry,
           reason: failure.localized(translations),
         ),
     ].take(GlitchToast.maxLines).join('\n'),
