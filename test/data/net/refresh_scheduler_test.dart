@@ -1245,6 +1245,7 @@ class _HeldHostTransport extends FakeSubscriptionTransport {
     String? hwid,
     FetchLeave? letThrough,
     bool sharesTime = false,
+    Duration spent = Duration.zero,
   }) async {
     final answer = super.get(
       url,

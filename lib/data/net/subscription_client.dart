@@ -43,6 +43,7 @@ class FetchResponse {
     this.etag,
     this.lastModified,
     this.retryAfter,
+    this.mayBeCut = false,
     Map<String, String>? headers,
     Uint8List? body,
   }) : headers = headers ?? const {},
@@ -56,12 +57,18 @@ class FetchResponse {
       etag = null,
       lastModified = null,
       retryAfter = null,
+      mayBeCut = false,
       headers = const {},
       body = _noBody;
 
   static final _noBody = Uint8List(0);
 
   final FetchStatus status;
+
+  /// Whether the server named no end of the body, as HTTP/1.0 does not: a cut
+  /// one looks the same as a whole one.
+  final bool mayBeCut;
+
   final bool everyHopOnUsersNetwork;
   final bool anyHopHttps;
   final String? etag;
@@ -81,7 +88,8 @@ abstract interface class SubscriptionTransport {
   /// With [letThrough] the request passes the Windows kill switch, straight to
   /// the origins it names, whatever route the user chose. It is made once and
   /// sends no validators. With [sharesTime] the provider has a second address,
-  /// and each may take half of the time one update has.
+  /// and each may take half of the time one update has. [spent] is what the
+  /// address has already had of its own.
   Future<FetchResponse> get(
     Uri url, {
     required UpdateOwner owner,
@@ -90,6 +98,7 @@ abstract interface class SubscriptionTransport {
     String? hwid,
     FetchLeave? letThrough,
     bool sharesTime = false,
+    Duration spent = Duration.zero,
   });
 }
 
@@ -153,6 +162,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     String? hwid,
     FetchLeave? letThrough,
     bool sharesTime = false,
+    Duration spent = Duration.zero,
   }) {
     if (letThrough != null) {
       return _getLetThrough(url, owner, letThrough, hwid: hwid);
@@ -164,7 +174,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       connectionTimeout: _stallTimeout,
     );
     _downloadsInFlight.add(client);
-    final timeLimit = sharesTime ? _totalTimeout ~/ 2 : _totalTimeout;
+    final timeLimit = (sharesTime ? _totalTimeout ~/ 2 : _totalTimeout) - spent;
     final elapsed = Stopwatch()..start();
     var routesTried = 0;
     Duration? secondRouteBegan;
@@ -402,6 +412,10 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       retryAfter: _retryAfter(
         response.headers.value(HttpHeaders.retryAfterHeader),
       ),
+      // dart:io reports an early end where the server named one.
+      mayBeCut:
+          response.contentLength < 0 &&
+          !response.headers.chunkedTransferEncoding,
       headers: headers,
       body: body,
     );
