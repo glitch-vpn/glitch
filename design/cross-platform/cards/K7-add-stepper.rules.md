@@ -77,7 +77,7 @@
 
 ## Step 3.1
 
-- Approved 2026-12-24, #1060: AM37–AM41, AM44, AS28–AS30, AP17, on the TV TV189, TV190. Any answer without a server leads here, an answer
+- Approved 2026-12-24, #1060: AM37–AM41, AM44, AS28–AS36, AP17, on the TV TV189, TV190. Any answer without a server leads here, an answer
   that came and holds none too: step 4 is reached only with servers.
 - What happened (title, fg), and where the app can name it, one fact beside it (body-s, muted-fg). The reasons, their words and steps are K3's
   («A subscription with no servers»), as is the provider's own text under them.
@@ -93,8 +93,17 @@
 - A link refused for good: Paste link stands in the step's place and the Paste row goes, since both would paste (AM40).
 - In the drawer the words stand 24 under the field, not at its foot: in a window 730 high the two were 400 apart. On the phone they keep the bottom, where the
   loader was.
-- The kill switch (Windows) refuses the request: this step says «Download blocked by Kill switch» and offers Try again alone (AS29). The link is
-  not stored yet, so closing asks «Stop adding?».
+- The kill switch (Windows) holds the download: this step, never a toast over a closed drawer, and the link stays. Nothing is asked, looked up or
+  stored before the press. Approved 2026-12-24, #1059: under the title, body-s muted-fg, the host and «once without the VPN», for an http link «once without
+  the VPN or encryption», and one button, Allow, with no icon (AS29, AS31). Allow lets that one download out over step 3's loader; the kill switch stays on.
+  A redirect to a host that was not named asks again, naming it (AS32), with its port where that is not the scheme's own. A download the
+  service did not let through (AS33) or that was cut (AS34) says so over Try again, which asks to allow anew; any other end has its own reason above.
+  Allow starts a stopped service by itself. One that does not start or does not answer says «The VPN service isn't running», «Restart the
+  computer», over Try again, which goes on with what was allowed (AS36). After the first press the subscription is stored, so
+  Later is back. With the VPN up or the switch off meanwhile the title stands alone over Try again, an ordinary download. Where it cannot be let
+  through (an address in the local network, a core without passes) «Connect or turn off Kill switch» stands under the title, and the button Kill switch closes
+  the drawer and opens the switch's row in Settings › Connection, with no question: the next Add opens with the link in its field (AS35). Rejected: Turn off and load, which opened the
+  whole computer for one download.
 - On a small phone at a large text size the sheet opens on what happened, the field a scroll up, and the technical reason is left out (AM44).
 - Paste with nothing on the clipboard says «No link or config found» only where the field holds no link that may still work.
 - On the TV nothing on the step is out of the remote's reach: the line breaks of the provider's words become spaces, so its support address

@@ -1,4 +1,4 @@
-// Area: servers | SM79–SM86, SS57–SS59, SP37, LM44–LM46, LS22, LS23, TB52, TV191–TV194, OM26, OS4 · Every Home, and the first run, while a
+// Area: servers | SM79–SM86, SS57–SS59, SP37–SP39, LM44–LM46, LS22, LS23, TB52, TV191–TV194, OM26, OS4 · Every Home, and the first run, while a
 // subscription is in and has brought no servers (K3 «A subscription with no servers»): why, the one step from there, and the
 // subscription itself with Details and Delete. SM85 is the other answer, everything in one card.
 
@@ -7,7 +7,7 @@ const PhoneWaiting = ({ reason = NO_SERVERS.offline, message, loading, menu, ...
 );
 
 const WindowWaiting = ({ reason, message }) => (
-  <SimpleHome waiting={<WaitingState reason={onFixed(reason)} message={message} />} row={<WaitingSubscriptionRow tried={triedAt(reason)} />} />
+  <SimpleHome waiting={<WaitingState reason={reason} message={message} />} row={<WaitingSubscriptionRow tried={triedAt(reason)} />} />
 );
 
 const Tried = ({ children = LAST_TRY }) => <span style={{ ...T.bodyS, color: 'var(--muted-fg)', flexShrink: 0 }}>{children}</span>;
@@ -20,7 +20,7 @@ const ListPhone = ({ reason = NO_SERVERS.offline, loading, words, tried = triedA
   <PlayHomePhone empty {...props} page={<WaitingHead name={<ProviderPickName name={WAITING_HOST} />} tried={loading ? 'Updating…' : tried} />} waiting={<WaitingState layout="mobile" reason={reason} loading={loading} words={words} />} />
 );
 
-const ListWindow = ({ reason }) => <PlayHomeDesktop empty page={<WaitingHead tried={triedAt(reason)} />} waiting={<WaitingState reason={onFixed(reason)} />} />;
+const ListWindow = ({ reason }) => <PlayHomeDesktop empty page={<WaitingHead tried={triedAt(reason)} />} waiting={<WaitingState reason={reason} />} />;
 
 const Middle = ({ children }) => <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{children}</div>;
 
@@ -30,7 +30,7 @@ const WAITING_TILES = [{ id: WAITING_HOST, name: WAITING_HOST, count: '0 servers
 const TvWaiting = ({ reason = NO_SERVERS.unreachable, loading, focus = true, message, support }) => (
   <TvHome waiting tiles={WAITING_TILES} open={WAITING_HOST} selected={null}>
     <WaitingHead options={false} tried={loading ? 'Updating…' : undefined} />
-    <Middle><WaitingState layout="advanced" reason={onFixed(reason)} loading={loading} focus={focus} message={message} support={support} second="Delete" /></Middle>
+    <Middle><WaitingState layout="advanced" reason={reason} loading={loading} focus={focus} message={message} support={support} second="Delete" /></Middle>
   </TvHome>
 );
 
@@ -41,7 +41,7 @@ function WaitingCard({ reason = NO_SERVERS.unreachable }) {
     <div style={{ width: 361, maxWidth: '100%', boxSizing: 'border-box', padding: 12, borderRadius: 'var(--round-card)', background: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={T.title}>{WAITING_HOST}</span>
-        <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{`${reason.title}. ${reason.body}`}</span>
+        <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{[reason.title, reason.body].filter(Boolean).join(', ')}</span>
         <Tried />
       </div>
       <div style={{ display: 'flex', gap: 12 }}>
@@ -67,7 +67,28 @@ const WaitingSheet = () => (
 const TableWaiting = () => (
   <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
     <GroupHeader waiting name={WAITING_HOST} count={LAST_TRY} />
-    <Middle><WaitingState layout="advanced" reason={onFixed(NO_SERVERS.unreachable)} /></Middle>
+    <Middle><WaitingState layout="advanced" reason={NO_SERVERS.unreachable} /></Middle>
+  </div>
+);
+
+const WorkingGroup = () => (
+  <>
+      <GroupHeader name="Example VPN" count="2 servers" />
+      <TableRow name="Amsterdam 1" ping={42} protocol={{ transport: 'vless', network: 'tls' }} updated="-" />
+      <TableRow flag="de" name="Berlin 1" ping={57} protocol={{ transport: 'vless', network: 'tls' }} updated="-" />
+  </>
+);
+
+// One of several: the group's reason, its step at the line's end.
+const TableHeld = () => (
+  <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+    <WorkingGroup />
+    <GroupHeader waiting held name={WAITING_HOST} count={triedAt(KILL_SWITCH_DOWNLOAD.ask)} />
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingLeft: 44 }}>
+      <span style={{ ...T.bodyS, color: 'var(--fg)', flexShrink: 0 }}>{KILL_SWITCH_DOWNLOAD.ask.title}</span>
+      <span style={{ ...T.bodyS, color: 'var(--muted-fg)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{KILL_SWITCH_DOWNLOAD.ask.body}</span>
+      <BtnSecondary label={NO_SERVERS_ACTION.allow} size="compact" style={{ flexShrink: 0 }} />
+    </div>
   </div>
 );
 
@@ -93,16 +114,26 @@ Object.assign(XP.screens, {
   SM86: () => <MobileServerHome sheet={<WaitingSheet />} />,
 
   SS57: () => <WindowWaiting reason={NO_SERVERS.unreachable} />,
-  SS58: () => <WindowWaiting reason={NO_SERVERS.killSwitch} />,
+  SS58: () => <WindowWaiting reason={KILL_SWITCH_DOWNLOAD.ask} />,
   SS59: () => <WindowWaiting reason={NO_SERVERS.devices} message={PROVIDER_SAID} />,
 
   SP37: () => <AdvancedHome waiting={<TableWaiting />} subscriptions="1" />,
+
+  SP38: () => <AdvancedHome waiting={<TableHeld />} subscriptions="1" />,
+  SP39: () => (
+    <div style={FILL}>
+      <AdvancedHome waiting={<div style={{ flex: 1 }}><WorkingGroup /></div>} subscriptions="1" />
+      <div style={DESKTOP_TOAST_BOX}>
+        <Toast title={<>{KILL_SWITCH_DOWNLOAD.ask.title}<br />{KILL_SWITCH_DOWNLOAD.ask.body}</>} action={NO_SERVERS_ACTION.allow} />
+      </div>
+    </div>
+  ),
 
   LM44: () => <ListPhone />,
   LM45: () => <ListPhone loading />,
   LM46: () => <SmallPhone><ListPhone width={320} narrow {...GERMAN_UNREACHABLE} tried={null} /></SmallPhone>,
   LS22: () => <ListWindow reason={NO_SERVERS.unreachable} />,
-  LS23: () => <ListWindow reason={NO_SERVERS.killSwitch} />,
+  LS23: () => <ListWindow reason={KILL_SWITCH_DOWNLOAD.ask} />,
 
   TB52: () => (
     <TabletHome waiting tiles={WAITING_TILES} open={WAITING_HOST} selected={null}>
@@ -115,7 +146,7 @@ Object.assign(XP.screens, {
   TV192: () => <TvWaiting loading />,
   TV193: () => <TvWaiting reason={{ ...NO_SERVERS.devices, action: 'update' }} message={PROVIDER_SAID} support={PROVIDER_SUPPORT} />,
 
-  TV194: () => <TvFirstRun focus="update" subscriptions={[WAITING_HOST]} waiting={{ title: NO_SERVERS.unreachable.row }} />,
+  TV194: () => <TvFirstRun focus="update" subscriptions={[WAITING_HOST]} waiting={{ title: NO_SERVERS.unreachable.title }} />,
   OM26: () => <PhoneFirstRun step="add" added={{ name: WAITING_HOST, servers: NO_SERVERS.offline.title, waiting: NO_SERVERS.offline }} />,
-  OS4: () => <DesktopFirstRun step="add" added={{ name: WAITING_HOST, servers: NO_SERVERS.unreachable.row, waiting: onFixed(NO_SERVERS.unreachable) }} />,
+  OS4: () => <DesktopFirstRun step="add" added={{ name: WAITING_HOST, servers: NO_SERVERS.unreachable.title, waiting: NO_SERVERS.unreachable }} />,
 });
