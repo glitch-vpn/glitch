@@ -10,6 +10,7 @@ import '../../../app/open_kill_switch_setting.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../app/windows_tray_settings.dart';
 import '../../../core/l10n/balancer_text.dart';
+import '../../../core/l10n/update_route_text.dart';
 import '../../../core/layout/settings_column.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/result.dart';

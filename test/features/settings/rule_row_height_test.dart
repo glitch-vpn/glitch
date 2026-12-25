@@ -228,7 +228,7 @@ List<_RowCase> _cases() => [
       RuleOutcome.direct,
       geoFileHeld: false,
     ),
-    support: RuleSupportState.supported,
+    support: RuleSupportState.geoFileMissing,
     engine: null,
     appLabel: null,
   ),
@@ -236,7 +236,9 @@ List<_RowCase> _cases() => [
 
 const _files = <String, GeoFileWait>{
   'geosite whose file is coming': GeoFileComing(received: 0),
-  'geosite whose file did not come': GeoFileFailed(GeoRefreshUnreachable()),
+  'geosite whose file did not come': GeoFileFailed(
+    GeoRefreshUnreachable(chosenRoute: UpdateRouteChoice.server),
+  ),
 };
 
 // Holds RuleRow.measureHeight to the row's laid-out height across shells and
@@ -341,6 +343,7 @@ void main() {
           );
           await pumpFrames(tester, frames: 8);
 
+          expect(find.textContaining('Through a server'), findsOneWidget);
           for (final entry in cases) {
             final actual = tester.getSize(find.byKey(keys[entry.name]!)).height;
             expect(

@@ -165,14 +165,16 @@ class BuiltInGeoRenewal {
         source = value;
     }
 
+    GeoHttpFailed? digestFailure;
     final published = await _transport.fetchDigest(
       file.publishedDigest,
+      onFailure: (failure) => digestFailure = failure,
       owner: const UserOwner(),
       permission: permission,
     );
     if (published == null) {
       _transport.broughtNoFile(file.publishedDigest);
-      return const GeoRefreshUnreachable();
+      return GeoRefreshUnreachable(chosenRoute: digestFailure?.chosenRoute);
     }
     final support = await _supportDirectory();
     final isFetched =
@@ -219,7 +221,9 @@ class BuiltInGeoRenewal {
           return GeoRefreshPipelineFailed(GeoDatUnparseable(source.id));
         case GeoHttpBody() || GeoHttpNotModified() || GeoHttpFailed():
           _transport.broughtNoFile(url);
-          return const GeoRefreshUnreachable();
+          return GeoRefreshUnreachable(
+            chosenRoute: result is GeoHttpFailed ? result.chosenRoute : null,
+          );
       }
     } finally {
       await _delete(scratch);

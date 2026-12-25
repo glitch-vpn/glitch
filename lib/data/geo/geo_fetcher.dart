@@ -94,7 +94,11 @@ class GeoFetcher {
       );
       final outcome = switch (result) {
         GeoHttpNotModified() => await _confirmed(source.id),
-        GeoHttpFailed(:final failure) => GeoTransportFailed(source.id, failure),
+        GeoHttpFailed(:final failure, :final chosenRoute) => GeoTransportFailed(
+          source.id,
+          failure,
+          chosenRoute: chosenRoute,
+        ),
         GeoHttpTooLarge(:final bytes) => await _refuse(source.id, bytes),
         // Only a digest sidecar is read into memory, never a `.dat`.
         GeoHttpBody() => GeoTransportFailed(

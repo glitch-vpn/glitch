@@ -188,7 +188,12 @@ class HeldGeoDownloads implements GeoPipeline {
 
   void land(String url) => _ends.remove(url)!.complete(true);
 
-  void fail(String url) => _ends.remove(url)!.complete(false);
+  final _failedRoutes = <String, UpdateRouteChoice?>{};
+
+  void fail(String url, {UpdateRouteChoice? chosenRoute}) {
+    _failedRoutes[url] = chosenRoute;
+    _ends.remove(url)!.complete(false);
+  }
 
   @override
   final GeoDownloads downloads = GeoDownloads();
@@ -214,8 +219,18 @@ class HeldGeoDownloads implements GeoPipeline {
     downloads.progress(url, const GeoTransfer(received: 1, total: 4));
     final landed = await (_ends[url] = Completer()).future;
     if (!landed) {
-      downloads.finish(url, failure: const GeoRefreshUnreachable());
-      return const Ok(GeoTransportFailed(1, TransportFailure.unreachable));
+      final chosenRoute = _failedRoutes.remove(url);
+      downloads.finish(
+        url,
+        failure: GeoRefreshUnreachable(chosenRoute: chosenRoute),
+      );
+      return Ok(
+        GeoTransportFailed(
+          1,
+          TransportFailure.unreachable,
+          chosenRoute: chosenRoute,
+        ),
+      );
     }
     await holdGeoFile(db, url, kind, {
       for (final tag

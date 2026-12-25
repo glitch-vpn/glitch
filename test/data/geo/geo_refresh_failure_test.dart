@@ -4,6 +4,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/db/tables.dart' show UpdateRouteChoice;
 import 'package:glitch/data/geo/geo_fetch_result.dart';
 import 'package:glitch/data/geo/geo_pipeline.dart';
 import 'package:glitch/data/geo/geo_refresh_failure.dart';
@@ -34,9 +35,16 @@ void main() {
 
     test('a transport failure reads as unreachable', () {
       final outcome = geoRefreshOutcome(
-        const Ok(GeoTransportFailed(1, TransportFailure.unreachable)),
+        const Ok(
+          GeoTransportFailed(
+            1,
+            TransportFailure.unreachable,
+            chosenRoute: UpdateRouteChoice.server,
+          ),
+        ),
       );
-      expect((outcome as Err).failure, isA<GeoRefreshUnreachable>());
+      final failure = (outcome as Err).failure as GeoRefreshUnreachable;
+      expect(failure.chosenRoute, UpdateRouteChoice.server);
     });
 
     test('a pipeline cause is carried through', () {
