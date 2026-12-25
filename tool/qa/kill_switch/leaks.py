@@ -15,8 +15,8 @@ network, and so is a DNS question for any other name, to the local network too. 
 name of the local network (.local, a bare name, a reverse lookup) are printed on a line of their own.
 The optional window limits the verdict to a span of local time.
 
-A reset that carries nothing, of a connection made before the window, is printed apart too: Windows
-sends it past any filter. Those connections are the ones the capture shows before the window and the
+A reset or a close that carries nothing, of a connection made before the window, is printed apart too:
+Windows sends it past any filter. Those connections are the ones the capture shows before the window and the
 ones listed in the file, a line each: <local port> <remote address> <remote port>.
 
 A domain that a rule of the user's sends directly is let out by the switch too: its lookup, and port 443
@@ -35,6 +35,7 @@ import pcap
 
 DNS_PORTS = (53, 853)
 LOCAL_NAME_PORTS = (5353, 5355)  # mDNS and LLMNR, asked of the whole local network
+TCP_CLOSE = 0x01
 TCP_SYN = 0x02
 TCP_RESET = 0x04
 MIN_SILENCE_SECONDS = 1
@@ -77,7 +78,7 @@ def main() -> int:
     to_server = [0, "", ""]  # packets, first time, last time
     local_names = collections.Counter()
     local_traffic = collections.Counter()
-    resets = collections.Counter()
+    closes = collections.Counter()
     direct = collections.Counter()
     direct_addresses = set()
     packet_count = 0
@@ -120,8 +121,12 @@ def main() -> int:
         if protocol == "tcp":
             if packet.tcp_flags & TCP_SYN:
                 open_before.discard(connection)
-            elif packet.tcp_flags & TCP_RESET and not packet.data_length and connection in open_before:
-                resets[(str(destination), port)] += 1
+            elif (
+                packet.tcp_flags & (TCP_RESET | TCP_CLOSE)
+                and not packet.data_length
+                and connection in open_before
+            ):
+                closes[(str(destination), port)] += 1
                 continue
         name = ""
         if protocol == "udp" and port in (53, *LOCAL_NAME_PORTS):
@@ -149,7 +154,7 @@ def main() -> int:
         print("  LEAK", *key, leak[0], leak[1], leak[2], " ".join(sorted(leak[3])[:8]))
     print("  names of the local network:", dict(local_names))
     print("  sent directly by a rule:", dict(direct))
-    print("  resets of connections made before:", dict(resets))
+    print("  ends of connections made before:", dict(closes))
     print("  local:", dict(local_traffic))
     print("  nothing to the server for:", silences)
     if not sent_count:
