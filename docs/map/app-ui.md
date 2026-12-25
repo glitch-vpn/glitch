@@ -995,8 +995,8 @@ components and the containers, and this file does not repeat them.
 - Standard's DNS on Provider, where the session takes no provider's (`watchProviderDns`, which reads the session's plan and
   engine), says «Instead of the provider» at the end of Automatic's row, whose servers are asked, and the cause at the end of
   Provider's: the servers chosen, a list the subscription's origin does not allow, or DoT on xray. A group switched off or
-  another scheme the engine cannot read has no words, so Provider's row says nothing. The
-  television's closed row reads Automatic.
+  another scheme the engine cannot read has no words, so Provider's row says nothing. While no engine is named or
+  pinned, neither row says anything an engine still to be named could change. The television's closed row reads Automatic.
 - Standard DNS is one list of choices — Automatic, Provider, four resolvers, Custom; custom records exist in
   Advanced only.
 - Where an engine's limits show, and who decides them: `docs/map/vpn.md`, *`app` rules and `process`

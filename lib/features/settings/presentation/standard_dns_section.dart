@@ -15,6 +15,7 @@ import '../../../data/db/app_database.dart' show RuleGroup;
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/sources/dns_editor_text.dart';
+import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/routing_plan.dart' show allowedResolvers;
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
@@ -51,15 +52,18 @@ String standardDnsName(Translations translations, StandardDns choice) {
 
 /// Whether Standard's DNS is Provider and a session takes no server of a
 /// provider's, so Automatic's are asked; [why] stands at the end of Provider's
-/// row where the app has words for the cause.
+/// row where the app has words for the cause. Neither is told while an engine
+/// still to be named could change the answer.
 ({bool leftOut, String? why}) watchProviderDns(WidgetRef ref) {
   final reach = ref.watch(currentReachProvider);
   final dns = ref.watch(reachPlanProvider(reach))?.dns;
-  final chosen = ref.watch(preferencesProvider).value?.standardDns;
+  final preferences = ref.watch(preferencesProvider).value;
+  final engine =
+      reach?.engine ?? engineFor(preferences?.engineMode ?? EngineMode.auto);
   // The core drops DoT on xray, which the plan hands it all the same.
   bool dropped(String server) =>
-      reach?.engine == VpnEngine.xray && server.startsWith('tls://');
-  if (chosen != StandardDns.provider ||
+      engine == VpnEngine.xray && server.startsWith('tls://');
+  if (preferences?.standardDns != StandardDns.provider ||
       reach == null ||
       dns == null ||
       !dns.servers.every(dropped)) {
@@ -83,6 +87,18 @@ String standardDnsName(Translations translations, StandardDns choice) {
         (group) => reach.leavesOut(group) && allowed(group).isNotEmpty,
       ) ??
       setting.firstOrNull;
+  // The engine still to be named may read one of the provider's resolvers.
+  if (engine == null &&
+      group != null &&
+      group.group.enabled &&
+      !reach.leavesOut(group) &&
+      allowed(group).any(
+        (server) => VpnEngine.values.any(
+          (candidate) => supportsResolver(candidate, server),
+        ),
+      )) {
+    return (leftOut: false, why: null);
+  }
   final t = ref.context.t;
   final why = t.settings.routing.dnsServer.outOfForce;
   return (
