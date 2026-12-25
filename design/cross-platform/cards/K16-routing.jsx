@@ -109,10 +109,9 @@ XP.specs.K16 = () => (
           </div>
         ), 12)}
       </Specimen>
-      <Specimen caption="F8 toast, desktop — connected, after an edit / after ×">
+      <Specimen caption="F8 toast, desktop — after ×">
         {desktopStageFor(TOAST_MAX_WIDTH.desktop + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <ReconnectToast />
             <UndoToast />
           </div>
         ))}

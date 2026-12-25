@@ -77,7 +77,7 @@
   font beside star). OK on ★ swaps outline for fill and back, at once.
 - The provider's geo files still coming, or not here (#1012): K4's note in the dates' place, after the traffic (TV184,
   TV185), and in Auto's head or Favourites' after the number of servers, led by the provider's name (TV187, TV188). It takes no
-  focus and moves nothing; Update, → from Auto, fetches them again; Favourites has none, and the provider's own tile does. The rest, the toast and its focus
+  focus and moves nothing; Update, → from Auto, fetches them again; Favourites has none, and the provider's own tile does. The rest
   (TV186) included: K4 «Geo files of the provider».
 
 ## A list without focus, and the end (B-0565, B-0564; the person's review, 2026-11-24)
@@ -148,8 +148,7 @@
   (K8 «Ping all runs», a proposal, #725; TV15). The list does not re-sort during or after: the row under focus stays.
   Update is a loader in the button and «Updating…» in the facts row; an error is a standing F5 warning under
   the head, focus stays on Update: an error has nothing to press, and a toast with no action would leave
-  while the person looks for it. A toast with an action on TV takes focus and stands until OK or Back (K35,
-  TV44). An empty provider puts focus on the Update icon over the K3 empty state.
+  while the person looks for it. A toast with an action on TV takes focus and stands until OK or Back (K35). An empty provider puts focus on the Update icon over the K3 empty state.
 - Proposal: a provider with no servers says why in its list's place (K3, «A subscription with no servers»): Update with its word holds the focus, Delete beside it, and the Update icon over them goes (TV191–TV193).
 - Where you are in a long list. Chosen: the shelf does not vanish; it folds into a name strip (TvShelfStrip):
   32 high, a tab is the tile's name (Auto and Favourites keep their glyph), the open one surface3 and fg, the

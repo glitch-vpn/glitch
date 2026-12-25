@@ -297,27 +297,24 @@ UIKIT.cards.F8 = () => (
       <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 358px)', gap: '16px 24px', justifyContent: 'start', alignItems: 'start' }}>
         <Toast title="Rule removed" action="Undo" tone="success" width={358} />
         <Toast title="Profile imported" tone="success" progress={40} width={358} />
-        <Toast title="Applies on next connection" action="Reconnect" width={358} />
         <Toast title="Subscription not updated" progress={40} width={358} />
         <Toast title="Could not connect" action="Retry" tone="error" width={358} />
         <Toast title="Network error" tone="error" progress={40} width={358} />
         <Toast title="No single engine carries vless, hysteria2, tuic and awg together. This build ships Xray-Core and Mihomo" tone="error" progress={80} width={358} />
-        <Toast title="Applies on next connection. Groups that route to a server you removed block their traffic until you pick another server for them" action="Reconnect" progress={70} width={358} />
+        <Toast title="Groups that route to a server you removed block their traffic until you pick another server for them" progress={70} width={358} />
         <Toast title="Your provider's routing profile could not be applied: three of its rules name geo files this build does not have, two name processes that do not exist on Android, and one names a server that is no longer in the subscription. The rest of the profile is in force" tone="error" progress={50} width={358} />
-        <ToastStack width={358} toasts={[{ title: 'Rule removed', action: 'Undo', tone: 'success', progress: 30 }, { title: 'Applies on next connection', action: 'Reconnect' }, { title: 'Could not connect', tone: 'error' }]} />
+        <ToastStack width={358} toasts={[{ title: 'Rule removed', action: 'Undo', tone: 'success', progress: 30 }, { title: 'Subscription not updated' }, { title: 'Could not connect', tone: 'error' }]} />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>phone: long text wraps · 6 lines is the limit, the sixth ends in “…” (186 with an action, 146 without) · a stack of three: two behind, 8 under the front edge</span>
       <div data-platform="desktop" style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexWrap: 'wrap', gap: '16px 24px', alignItems: 'flex-start' }}>
-        <Toast title="Applies on next connection" action="Reconnect" />
         <Toast title="Rule removed" action="Undo" tone="success" progress={30} />
-        <Toast title="Applies on next connection" action="Reconnect" remote />
+        <Toast title="Rule removed" action="Undo" tone="success" remote />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>success accent-green · attention accent-yellow · error danger · 5s with an action, 3s without, on desktop and TV +2s a line · TV (third): the action is focused, no × and no timer</span>
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>approved 2026-12-01 B-0608 · desktop and TV: the text in full, wrap up to 6 lines</span>
       <div data-platform="desktop" style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
-        <Toast title="Applies on next connection" action="Reconnect" />
         <Toast title="The system key store did not answer, so the encrypted database stayed locked." tone="error" progress={40} />
-        <Toast title="Applies on next connection" action="Reconnect" remote />
+        <Toast title="Rule removed" action="Undo" tone="success" remote />
         <Toast title="The local database could not be written, so the change was not saved." tone="error" progress={40} remote />
       </div>
       <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>by content from 328 to 512 on desktop and 420 on TV, then wrap · a line of 40, each next +20 · the action and × on the right, centred on the text · TV with no action: no ×, with a timer · 3s / 5s and +2s a line (the phone adds none) · frames US3–US7, TV109–TV113</span>

@@ -16,8 +16,8 @@ side padding 16 on desktop and on the phone; a frame shows the initial scroll, e
 steps, whose cut falls between rows. Adding in Standard is the «Add rule» wizard (F12 drawer on
 desktop, F6 sheet without × on the phone). In Advanced on the desktop a rule is added and edited in an F12
 drawer with the phone's form (NP31, NP32), and a group's Applies to, Geo files and DNS are rows with their
-values that open a drawer or a sheet, so the page never grows under a row (B-0438). Edits apply on the next connection: while connected, the F8
-toast «Applies on next connection» with «Reconnect» (K16). A selected control (a segment, a chip) is
+values that open a drawer or a sheet, so the page never grows under a row (B-0438). Edits take hold by themselves: while connected the app
+reconnects a moment after the last one and says nothing (K16). A selected control (a segment, a chip) is
 green, a selected row is a neutral `surface3` fill with no ring; an outbound choice takes its
 outbound's colour. The group rows, Applies to, the reset lines, New group, Delete and the view are drafts
 for the copywriter.
@@ -440,8 +440,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K13-set
   «See what applies to a server» view. The page is sections, not cards: an overline and rows; sections 24
   apart, 12 from the title to the rows, rows 8 apart on the phone and 0 on the desktop (rows 40, 48 with a
   second line); primary sections do not collapse, only a provider's list of rules does; in a row all controls
-  share one height and one axis. Edits apply on the next connection: while connected, the F8 toast «Applies
-  on next connection» (attention, `accent-yellow`) with «Reconnect»; the × of an entry — the toast «Rule
+  share one height and one axis. Edits take hold by themselves: while connected the app reconnects a
+  moment after the last one and says nothing; the × of an entry — the toast «Rule
   removed» (success, `accent-green`) with «Undo», no dialog.
 - **K16 Standard:** toolbar: on desktop one 32 line — the F1 secondary «Add rule» at the left, Routing
   mode «All through VPN | Selected only» at the column's right edge (segments raised to the button's 32); on

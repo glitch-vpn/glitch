@@ -1,4 +1,4 @@
-// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106, TV107, TV119, TV120, TV174, TV175 · Android TV, Settings,
+// Area: tv | TV23–TV28, TV93, TV31, TV32, TV36–TV39, TV45–TV48, TV60, TV61, TV66–TV68, TV106, TV107, TV119, TV120, TV174, TV175 · Android TV, Settings,
 // the diagnostics and Info (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info are
 // pages with the navigation; a section is a plain list, and a choice opens in place in its column; what opens from them
 // as more than a choice is a screen whose band names the page Back returns to (K32). Flow N's TV row, TV40, TV41 and TV165, is in
@@ -62,7 +62,7 @@ XP.screens.TV47 = () => (
 XP.screens.TV66 = () => <TvSettingsChoice section="connection" title="TLS fingerprint" options={TV_FINGERPRINT_CHOICES} selected={FROM_SERVER} />;
 
 // TV107 OK on Routing mode: its two modes in place, All through VPN in force, the D-pad passed down to Selected only.
-// A pick with the tunnel up returns to the row with K16's toast, as TV44.
+// A pick returns to the row.
 XP.screens.TV107 = () => <TvSettingsChoice section="routing" title="Routing mode" options={TV_ROUTING_MODE_CHOICES} selected="proxy" focus="direct" />;
 
 // TV25 Routing (Standard), a plain list, the D-pad on Ads and trackers.
@@ -118,40 +118,8 @@ XP.screens.TV68 = () => (
   />
 );
 
-// TV62 back on Routing after the list changed, the tunnel up: K16's toast holds the D-pad on «Reconnect», raised once
-// on the way out rather than at every tick; the row reads the new count.
-XP.screens.TV62 = () => (
-  <TvPage
-    active="settings"
-    lead={<TvSectionList active="routing" />}
-    overlay={
-      <TvToastLayer>
-        <ReconnectToast remote />
-      </TvToastLayer>
-    }
-  >
-    <TvRoutingBody apps="4 apps" />
-  </TvPage>
-);
-
-// TV44 Routing, Ads and trackers just turned off with the tunnel up: K16's toast at the foot of the main column holds
-// the D-pad on «Reconnect» until OK or Back; either returns it to the Ads and trackers row.
-XP.screens.TV44 = () => (
-  <TvPage
-    active="settings"
-    lead={<TvSectionList active="routing" />}
-    overlay={
-      <TvToastLayer>
-        <ReconnectToast remote />
-      </TvToastLayer>
-    }
-  >
-    <TvRoutingBody ads={false} />
-  </TvPage>
-);
-
 // A preset whose geo file is still coming (K16, #1001). TV181 Ads and trackers just turned on, the D-pad where it was; TV182
-// the file is there, the tunnel up: TV44's toast; TV183 it did not come, the D-pad still on the row.
+// the file is there, the line gone and the D-pad where it was; TV183 it did not come, the D-pad still on the row.
 const TvRoutingPage = ({ overlay, ...body }) => (
   <TvPage active="settings" lead={<TvSectionList active="routing" />} overlay={overlay}>
     <TvRoutingBody {...body} />
@@ -159,15 +127,7 @@ const TvRoutingPage = ({ overlay, ...body }) => (
 );
 
 XP.screens.TV181 = () => <TvRoutingPage focus="ads" adsFile={ADS_FILE.downloading} />;
-XP.screens.TV182 = () => (
-  <TvRoutingPage
-    overlay={
-      <TvToastLayer>
-        <ReconnectToast remote />
-      </TvToastLayer>
-    }
-  />
-);
+XP.screens.TV182 = () => <TvRoutingPage focus="ads" />;
 XP.screens.TV183 = () => <TvRoutingPage focus="ads" adsFile={ADS_FILE.failed} />;
 
 // TV26 Announcements: a toggler per provider, a plain list; the D-pad on the second row.
