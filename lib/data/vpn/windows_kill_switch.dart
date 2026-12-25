@@ -64,6 +64,16 @@ void whenTrafficPastTunnelEnds(Ref ref, void Function() stop) {
   ref.onDispose(watch.close);
 }
 
+/// Completes once [WindowsKillSwitchState.known] is true.
+Future<void> windowsKillSwitchKnown(Ref ref) async {
+  final known = Completer<void>();
+  final watch = ref.listen(windowsKillSwitchProvider, (_, state) {
+    if (state.known && !known.isCompleted) known.complete();
+  }, fireImmediately: true);
+  await known.future;
+  watch.close();
+}
+
 /// How often a switch that is on is checked: the plugin does not say that the
 /// service stopped, and the Start menu's item then takes the block off without a
 /// word to the app.
