@@ -815,8 +815,10 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   guard and goes ahead only when it does. A dialog opens over either, and a sheet opened with
   `showGlitchSheet(overDrawer: true)` opens over a drawer (the notification centre's Provider filter, UM18);
   no other panel stacks. A panel's own work, such as a
-  fetch, can outlast a close, so it closes itself with `closeGlitchPanel`, which leaves a panel that is
-  already leaving alone. A choice made from inside a panel, such as the rule form's Route to, is a step of
+  fetch, can outlast a close, so it closes itself with `closeOwnRoute` (`lib/core/ui/own_route.dart`), which leaves a panel that is
+  already leaving alone. So does everything that closes the page, the panel or the dialog it stands in, or
+  `askOwnRouteToClose` where a `PopScope` may hold it, and never a plain `Navigator.pop`: a press on what is
+  leaving would take the page below, Home among them. Android's dialog can hold a leaving page whole. A choice made from inside a panel, such as the rule form's Route to, is a step of
   that panel (`RouteToFlow`), never a second one: the first would close and take its draft with it.
 - A panel's content reads providers through its own `ref` (a `ConsumerWidget`), never the `WidgetRef` of the
   screen that opened it: a watch through the caller's ref rebuilds the caller, so a value that arrives later
@@ -1774,9 +1776,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 - K45 (`lib/core/ui/permission_screen.dart`): one component for the VPN disclosure (OM6, OB3, TV129) and the
   notifications' rationale (OM10, OM12), a screen of its own whose route fades in over 200 ms and whose Back is
   its way out. Continue is the one consent; Not now and Back are not. The tablet holds it in a 480 column and the
-  television opens it as a `TvScreen` with the focus on Continue. Its buttons close it through
-  `answerPermissionScreen`, which closes nothing else: where Android's dialog comes before the first frame of the way
-  out, animations stand and the leaving screen still takes presses, and a plain pop would then close Home.
+  television opens it as a `TvScreen` with the focus on Continue.
 - **The disclosure** (`lib/core/ui/vpn_consent.dart`; the presses that wait for it are `permission_flow.dart`'s)
   stands before Android's consent while
   `vpnConsentProvider` does not report it granted (`GlitchVpnCore.vpnPermissionGranted`; a read that did not answer

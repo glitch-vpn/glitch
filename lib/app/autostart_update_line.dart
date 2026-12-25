@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/glitch_button.dart';
+import '../core/ui/own_route.dart';
 import '../data/data_providers.dart';
 import '../data/live_session.dart';
 import '../features/notifications/application/notice_centre.dart';
@@ -35,7 +36,7 @@ void openAutostartSettingFromUpdate(BuildContext context, WidgetRef ref) {
   final centreCoversSettings = ref.read(noticeCentreOpenProvider);
   openAutostartSetting(ref);
   final navigator = Navigator.of(context);
-  navigator.pop();
+  closeOwnRoute(context);
   if (centreCoversSettings && navigator.canPop()) navigator.pop();
 }
 

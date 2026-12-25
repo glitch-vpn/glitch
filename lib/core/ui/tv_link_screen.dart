@@ -23,6 +23,7 @@ import 'glitch_button.dart';
 import 'glitch_button_loader.dart';
 import 'glitch_qr_code.dart';
 import 'glyph_slot.dart';
+import 'own_route.dart';
 import 'tv_remote_controls.dart';
 import 'tv_screen.dart';
 
@@ -354,7 +355,7 @@ class _TvLinkScreenState<Outcome extends Object>
           case GoOn(:final go):
             go();
           case LeaveScreen():
-            unawaited(Navigator.of(context).maybePop());
+            unawaited(askOwnRouteToClose(context));
           case Refuse(:final reason):
             _closeWith(reason);
           case KeepListening(:final reason):

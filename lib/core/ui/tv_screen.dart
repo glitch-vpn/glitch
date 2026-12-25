@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../layout/tv_layout.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
+import 'own_route.dart';
 import 'tv_focus.dart';
 import 'tv_lazy_list.dart';
 
@@ -264,7 +265,7 @@ class _TvScreenState extends State<TvScreen> {
                               label: widget.backLabel,
                               icon: tokens.icons.back,
                               focusNode: _back,
-                              onPressed: () => Navigator.of(context).maybePop(),
+                              onPressed: () => askOwnRouteToClose(context),
                             ),
                       ),
                     ),

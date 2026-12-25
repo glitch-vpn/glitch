@@ -16,6 +16,7 @@ import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/keyboard_focus.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -70,7 +71,7 @@ Future<void> showRuleForm(
         draft: draft,
         groupId: groupId,
         rule: rule,
-        close: () => closeGlitchPanel(panelContext),
+        close: () => closeOwnRoute(panelContext),
       );
       if (choosingTarget.value) {
         return routeFlow.content(

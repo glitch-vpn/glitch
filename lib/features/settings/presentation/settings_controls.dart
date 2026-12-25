@@ -19,6 +19,7 @@ import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../core/ui/selectable_button_semantics.dart';
 import '../../../core/ui/surface_stroke.dart';
 import '../../../data/data_providers.dart';
@@ -109,7 +110,7 @@ Future<void> showEnginePanel(
                   enabled: !missing,
                   hint: missing ? panel.t.settings.engine.unavailable : null,
                   onTap: () async {
-                    closeGlitchPanel(panel);
+                    closeOwnRoute(panel);
                     if (value == current) return;
                     final report = repositoryFailureReporter(context);
                     final result = await ref
@@ -251,7 +252,7 @@ Future<void> showTlsFingerprintPanel(
                   label: option.label,
                   checked: option.value == current,
                   onTap: () async {
-                    closeGlitchPanel(panel);
+                    closeOwnRoute(panel);
                     if (option.value == current) return;
                     await chooseTlsFingerprint(context, ref, option.value);
                   },
@@ -308,7 +309,7 @@ Future<void> showLanguagePanel(BuildContext context, WidgetRef ref) {
                   label: endonym(panel.t, locale),
                   checked: locale == current,
                   onTap: () async {
-                    closeGlitchPanel(panel);
+                    closeOwnRoute(panel);
                     if (locale == current) return;
                     report(await repository.setLocaleCode(locale.languageCode));
                   },
@@ -548,7 +549,7 @@ Future<void> showThemePanel(
                   selected: variant == current,
                   lead: _ThemeSwatchMark(variant: variant),
                   onTap: () {
-                    closeGlitchPanel(panel);
+                    closeOwnRoute(panel);
                     if (variant == current) return;
                     selectThemeVariant(context, ref, variant);
                   },
@@ -629,7 +630,7 @@ Future<void> showScalePanel(
                   lead: _ScaleSample(stop: stop),
                   onTap: () {
                     if (stop != current) picked = stop;
-                    closeGlitchPanel(panel);
+                    closeOwnRoute(panel);
                   },
                 ),
             ],

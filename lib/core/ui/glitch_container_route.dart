@@ -22,6 +22,7 @@ import 'glitch_drawer.dart';
 import 'glitch_sheet.dart';
 import 'keyboard_settle_guard.dart';
 import '../../i18n/translations.g.dart';
+import 'own_route.dart';
 
 /// What a sheet and a drawer both hold, so a caller describes its content once
 /// and the shell decides the container.
@@ -318,16 +319,6 @@ Future<T?> _pushPanel<T>(
     unawaited(Future.wait<T?>([closed, route.completed]).whenComplete(onGone));
   }
   return closed;
-}
-
-/// Closes the panel [panelContext] belongs to, unless it is already on its way
-/// out. A panel's own work, such as a fetch, can outlast a swipe or a tap on the
-/// scrim, and a pop sent then would take the screen under it.
-void closeGlitchPanel(BuildContext panelContext) {
-  if (!panelContext.mounted) return;
-  if (ModalRoute.of(panelContext)?.isCurrent ?? false) {
-    Navigator.of(panelContext).pop();
-  }
 }
 
 // The containers that are up, so that a tap shield stands down for a container
@@ -699,7 +690,7 @@ class _SheetPageState extends State<_SheetPage>
     // there is nothing to animate here when it leaves. `maybePop` answers true
     // for a close that a `PopScope` took over as well, so the exit having begun
     // is what says whether the route went.
-    if (leaves) await Navigator.of(context).maybePop();
+    if (leaves) await askOwnRouteToClose(context);
     if (!mounted || !widget.animation.status.isForwardOrCompleted) return;
 
     // Back to rest: a release short of the threshold, or a close that something
@@ -770,7 +761,7 @@ class _SheetPageState extends State<_SheetPage>
     );
 
     return _CloseOnEscape(
-      onEscape: () => Navigator.of(context).maybePop(),
+      onEscape: () => askOwnRouteToClose(context),
       child: Stack(
         children: [
           Positioned.fill(
@@ -783,7 +774,7 @@ class _SheetPageState extends State<_SheetPage>
                         (1 - _pulled.value / _panelHeight).clamp(0, 1),
                     child: child,
                   ),
-              child: _Scrim(onTap: () => Navigator.of(context).maybePop()),
+              child: _Scrim(onTap: () => askOwnRouteToClose(context)),
             ),
           ),
           _InsetAvoider(
@@ -914,13 +905,13 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
     return ContainerRegionFrame(
       region: ContainerRegion.drawer,
       child: _CloseOnEscape(
-        onEscape: () => Navigator.of(context).maybePop(),
+        onEscape: () => askOwnRouteToClose(context),
         child: Stack(
           children: [
             Positioned.fill(
               child: FadeTransition(
                 opacity: curved,
-                child: _Scrim(onTap: () => Navigator.of(context).maybePop()),
+                child: _Scrim(onTap: () => askOwnRouteToClose(context)),
               ),
             ),
             // The panel runs the region's full height; the scrim covers the
@@ -1070,7 +1061,7 @@ class _DialogRoute<T> extends _ContainerRoute<T> {
     return ContainerRegionFrame(
       region: ContainerRegion.dialog,
       child: _CloseOnEscape(
-        onEscape: () => Navigator.of(context).pop(),
+        onEscape: () => closeOwnRoute(context),
         child: Stack(
           children: [
             // A tap on the scrim does nothing: a dialog is answered, not
@@ -1079,8 +1070,7 @@ class _DialogRoute<T> extends _ContainerRoute<T> {
               child: FadeTransition(
                 opacity: curved,
                 child: _Scrim(
-                  onTap:
-                      scrimCancels ? () => Navigator.of(context).pop() : null,
+                  onTap: scrimCancels ? () => closeOwnRoute(context) : null,
                 ),
               ),
             ),

@@ -12,6 +12,7 @@ import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_container_route.dart';
 import '../../core/ui/glitch_button_loader.dart';
 import '../../core/ui/link_form.dart';
+import '../../core/ui/own_route.dart';
 import '../../data/net/device_link/link_invitation.dart';
 import '../../data/vpn/received_document.dart';
 import '../../features/connection_info/application/record_share_file.dart';
@@ -125,7 +126,7 @@ GlitchPanelContent receiveFromTvContent(
         receivedFrom: flow.peer,
         footer: ReportDiscardGuard(
           handedOver: flow.handedOver,
-          onClose: closeGlitchPanel,
+          onClose: closeOwnRoute,
           child: DiagnosticsResultActions(
             report: report,
             onHandedOver: flow.markHandedOver,

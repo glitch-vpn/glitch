@@ -9,6 +9,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'glyph_slot.dart';
 import 'measure_line_width.dart';
+import 'own_route.dart';
 
 /// Where Tab starts in a sheet and a drawer: the first field of the body, else
 /// its main button, then the footer, and the header's buttons last.
@@ -228,7 +229,7 @@ class GlitchContainerHeader extends StatelessWidget {
               GlitchButton.icon(
                 icon: tokens.icons.close,
                 semanticLabel: context.t.accessibility.close,
-                onPressed: () => Navigator.of(context).maybePop(),
+                onPressed: () => askOwnRouteToClose(context),
               ),
             ],
           ],

@@ -9,6 +9,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../i18n/translations.g.dart';
 import 'settings_controls.dart';
 import '../../../core/ui/standard_choice_row.dart';
@@ -40,7 +41,7 @@ Future<void> showBalancerStrategyPanel(
                   label: option.label,
                   selected: option.value == current,
                   onTap: () async {
-                    closeGlitchPanel(panel);
+                    closeOwnRoute(panel);
                     if (option.value == current) return;
                     await chooseBalancerStrategy(
                       context,

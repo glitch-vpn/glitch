@@ -12,6 +12,7 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../core/ui/thumbnails/thumbnail_tile.dart';
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
@@ -138,7 +139,7 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
     String name,
   ) async {
     if (identity == _selected) {
-      closeGlitchPanel(panel);
+      closeOwnRoute(panel);
       return;
     }
     final labels = panel.t.settings.mimic.confirm;
@@ -156,7 +157,7 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
       mode: panel.shellMode,
     );
     if (!confirmed || !panel.mounted) return;
-    closeGlitchPanel(panel);
+    closeOwnRoute(panel);
     if (!mounted || _busy) return;
     await _apply(() => widget.selectIdentity(identity));
   }

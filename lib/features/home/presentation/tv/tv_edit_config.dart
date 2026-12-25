@@ -15,6 +15,7 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_container_route.dart';
+import '../../../../core/ui/own_route.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_link_screen.dart';
 import '../../../../core/ui/tv_remote_controls.dart';
@@ -111,13 +112,12 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
       icon: context.tokens.icons.editConfig,
       mode: context.shellMode,
     );
-    if (discard && mounted) Navigator.of(context).pop();
+    if (discard && mounted) closeOwnRoute(context);
   }
 
   Future<void> _save(IncomingServer arrived) async {
     if (_saving) return;
     final report = repositoryFailureReporter(context);
-    final navigator = Navigator.of(context);
     final home = ref.read(homeControllerProvider.notifier);
     final repository = ref.read(configRepositoryProvider);
 
@@ -134,7 +134,7 @@ class _TvEditConfigState extends ConsumerState<TvEditConfig> {
         setState(() => _saving = false);
         report(result);
       case Ok(value: ServerConfigReplaced(:final server)):
-        navigator.pop();
+        closeOwnRoute(context);
         home.measureServerWhenAddressMoved(widget.server, server);
       case Ok(:final value):
         setState(() {

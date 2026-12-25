@@ -21,6 +21,7 @@ import '../../../core/ui/glitch_segmented.dart' show GlitchOutboundTone;
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/measure_line_width.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/data_providers.dart';
@@ -131,11 +132,11 @@ Future<void> showRoutingImportPanel(
       Future<void> add() async {
         switch (await flow.submit()) {
           case RoutingImportAdded():
-            closeGlitchPanel(panelContext);
+            closeOwnRoute(panelContext);
           case RoutingImportNameTaken():
             break;
           case RoutingImportRefused(:final failure):
-            closeGlitchPanel(panelContext);
+            closeOwnRoute(panelContext);
             report(Err(failure));
         }
       }

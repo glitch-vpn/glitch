@@ -21,6 +21,7 @@ import '../../../core/ui/glitch_radio.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../core/utils/picked_text_file.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -128,7 +129,7 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
                         }
                         report(result);
                         if (result is Ok && panelContext.mounted) {
-                          closeGlitchPanel(panelContext);
+                          closeOwnRoute(panelContext);
                         }
                       }
                       : null,

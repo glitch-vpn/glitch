@@ -14,6 +14,7 @@ import '../../data/vpn/vpn_consent_question.dart';
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'always_on_vpn_toast.dart';
+import 'own_route.dart';
 import 'permission_screen.dart';
 
 /// Where the VPN question is raised from, which the disclosure's words and the
@@ -57,8 +58,8 @@ class VpnDisclosureScreen extends StatelessWidget {
               : t.navigation.settings,
       continueLabel: t.common.kContinue,
       notNowLabel: t.common.notNow,
-      onContinue: () => answerPermissionScreen(context, true),
-      onNotNow: () => answerPermissionScreen(context, false),
+      onContinue: () => closeOwnRoute(context, true),
+      onNotNow: () => closeOwnRoute(context, false),
       body: PermissionFacts(
         facts: [
           PermissionFact(

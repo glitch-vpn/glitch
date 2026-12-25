@@ -10,6 +10,7 @@ import 'glitch_dialog_card.dart';
 import 'glitch_button.dart';
 import 'glitch_button_pair.dart';
 import 'glyph_slot.dart';
+import 'own_route.dart';
 
 /// The affected object of a destructive dialog: its name on one line and, under
 /// it, a detail of at most two.
@@ -190,7 +191,7 @@ class GlitchDialog extends StatelessWidget {
                   // The card opens on the answer that changes nothing, wherever
                   // the pair puts it.
                   autofocus: true,
-                  onPressed: onCancel ?? () => Navigator.of(context).pop(false),
+                  onPressed: onCancel ?? () => closeOwnRoute(context, false),
                 ),
                 trailing:
                     news
@@ -200,7 +201,7 @@ class GlitchDialog extends StatelessWidget {
                           onPressed:
                               verbEnabled
                                   ? (onVerb ??
-                                      () => Navigator.of(context).pop(true))
+                                      () => closeOwnRoute(context, true))
                                   : null,
                         )
                         : neutral
@@ -210,7 +211,7 @@ class GlitchDialog extends StatelessWidget {
                           onPressed:
                               verbEnabled
                                   ? (onVerb ??
-                                      () => Navigator.of(context).pop(true))
+                                      () => closeOwnRoute(context, true))
                                   : null,
                         )
                         : GlitchButton.danger(
@@ -219,7 +220,7 @@ class GlitchDialog extends StatelessWidget {
                           onPressed:
                               verbEnabled
                                   ? (onVerb ??
-                                      () => Navigator.of(context).pop(true))
+                                      () => closeOwnRoute(context, true))
                                   : null,
                         ),
               ),

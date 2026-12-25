@@ -13,6 +13,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_search_field.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
@@ -36,7 +37,7 @@ Future<void> showProviderPick(BuildContext context) => showGlitchPanel<void>(
         title: panelContext.t.serverSelection.chooseProvider,
         focusesField: false,
         slivers: [
-          ProviderPickBody(onPicked: () => closeGlitchPanel(panelContext)),
+          ProviderPickBody(onPicked: () => closeOwnRoute(panelContext)),
         ],
       ),
 );

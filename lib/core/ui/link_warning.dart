@@ -14,6 +14,7 @@ import 'glitch_container_route.dart';
 import 'glitch_dialog.dart';
 import 'glitch_qr_code.dart';
 import 'link_address.dart';
+import 'own_route.dart';
 import 'tv_screen.dart';
 
 /// K48's warning before a link a provider wrote opens: not the app's link, open
@@ -120,7 +121,7 @@ class TvLinkWarning extends StatelessWidget {
                 GlitchButton.secondary(
                   label: translations.common.close,
                   autofocus: true,
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () => closeOwnRoute(context),
                 ),
               ],
             ),

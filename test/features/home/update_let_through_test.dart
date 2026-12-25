@@ -16,6 +16,7 @@ import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/core/ui/own_route.dart';
 import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
@@ -386,7 +387,7 @@ void main() {
 
       await press(tester, _t.settings.killSwitch.title);
       expect(find.text('Unsaved'), findsOneWidget);
-      closeGlitchPanel(tester.element(find.text('Unsaved')));
+      closeOwnRoute(tester.element(find.text('Unsaved')));
       await pumpFrames(tester);
       expectRow();
     }, variant: windows);

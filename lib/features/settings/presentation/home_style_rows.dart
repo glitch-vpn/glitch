@@ -12,6 +12,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/ui/own_route.dart';
 import '../../../core/ui/thumbnails/connect_look_thumbnail.dart';
 import '../../../core/ui/thumbnails/home_style_thumbnail.dart';
 import '../../../core/ui/thumbnails/thumbnail_tile.dart';
@@ -164,7 +165,7 @@ Future<void> showHomeStylePanel(
                   selected: style == current,
                   thumbnail: HomeStyleThumbnail.phone(style: style),
                   onTap: () async {
-                    closeGlitchPanel(panel);
+                    closeOwnRoute(panel);
                     if (style == current) return;
                     report(await repository.setHomeStyle(style));
                   },
@@ -198,7 +199,7 @@ Future<void> showConnectLookPanel(
                   selected: look == current,
                   thumbnail: ConnectLookThumbnail(look: look),
                   onTap: () async {
-                    closeGlitchPanel(panel);
+                    closeOwnRoute(panel);
                     if (look == current) return;
                     report(await repository.setConnectLook(look));
                   },
