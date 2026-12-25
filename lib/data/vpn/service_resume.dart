@@ -40,14 +40,15 @@ class ServiceResumeFailure extends _$ServiceResumeFailure {
 enum ServiceResumeState {
   none,
 
-  /// The session was lost with its service and is on its way back.
+  /// The session was lost with its service or its tunnel and is on its way back.
   waiting,
 
   /// The service stayed away. The app still connects when it returns.
   notBack,
 }
 
-/// Connects again when the Windows service that carried the session is back
+/// Connects again when the Windows service that carried the session is back,
+/// and at once when only its tunnel was taken away
 /// (`docs/map/vpn.md`, *Reattach, and what the core owns*).
 @Riverpod(keepAlive: true)
 class ServiceResume extends _$ServiceResume {
@@ -55,11 +56,15 @@ class ServiceResume extends _$ServiceResume {
   static const _notBackAfter = Duration(seconds: 45);
   static const _askEveryOnceNotBack = Duration(seconds: 5);
   static const _answerWithin = Duration(seconds: 2);
+  static const _tunnelLostAgainWithin = Duration(minutes: 1);
 
   Timer? _nextAsk;
 
   /// Runs out once, 45 seconds into a wait.
   Timer? _limit;
+
+  /// Runs while a tunnel lost again is left alone: somebody keeps taking it away.
+  Timer? _tunnelBroughtBack;
 
   /// Moves on when a wait ends, so what it left under way changes nothing.
   int _wait = 0;
@@ -77,6 +82,7 @@ class ServiceResume extends _$ServiceResume {
           .listen(_follow);
       ref.onDispose(statuses.cancel);
       ref.onDispose(_cancelWait);
+      ref.onDispose(() => _tunnelBroughtBack?.cancel());
     }
     return ServiceResumeState.none;
   }
@@ -97,18 +103,47 @@ class ServiceResume extends _$ServiceResume {
     return attempt != null;
   }
 
+  /// Nothing connects by itself after a disconnect, however late the loss is
+  /// heard, nor for a session that another copy of the app started.
+  bool get _mayConnectAgain {
+    final active = ref.read(activeConnectionProvider);
+    return active.sessionIsOwn &&
+        !active.disconnectedByHand &&
+        !ref.read(sessionStartProvider).stopping &&
+        !ref.read(vpnServiceProvider).stoppingOnPurpose;
+  }
+
+  /// Connects again over a tunnel that was taken away, and answers whether it
+  /// does. A tunnel lost again soon after is for the user to decide. [loss] is
+  /// told when the attempt has nothing to start.
+  bool bringBackTunnel(EngineRefused loss) {
+    if (defaultTargetPlatform != TargetPlatform.windows ||
+        ongoing ||
+        !_mayConnectAgain ||
+        (_tunnelBroughtBack?.isActive ?? false)) {
+      return false;
+    }
+    _tunnelBroughtBack = Timer(_tunnelLostAgainWithin, () {});
+    _beginWait();
+    unawaited(_attemptOnce(_wait, loss: loss));
+    return true;
+  }
+
   void _follow(VpnStatusUpdate update) {
     // What an attempt comes to is read off its result.
     if (_attempt != null) return;
     if (!isServiceStopped(update)) {
       // The user or the core moved the session.
       _end();
-    } else if (state == ServiceResumeState.none &&
-        !ref.read(vpnServiceProvider).stoppingOnPurpose) {
-      state = ServiceResumeState.waiting;
-      _limit = Timer(_notBackAfter, () {});
+    } else if (state == ServiceResumeState.none && _mayConnectAgain) {
+      _beginWait();
       _askLater();
     }
+  }
+
+  void _beginWait() {
+    state = ServiceResumeState.waiting;
+    _limit = Timer(_notBackAfter, () {});
   }
 
   void _end() {
@@ -139,33 +174,44 @@ class ServiceResume extends _$ServiceResume {
     if (wait != _wait) return;
 
     if (presence == WindowsServicePresence.running) {
-      final attempt = _attempt = _connect();
-      final result = await attempt;
-      if (identical(_attempt, attempt)) _attempt = null;
-      if (wait != _wait) return;
-
-      final status = ref.read(vpnServiceProvider).status;
-      final goneAgain = switch (result) {
-        Ok() => isServiceStopped(status),
-        Err(:final failure) => failure is ServiceNotRunning,
-      };
-      if (!goneAgain) {
-        _end();
-        // An engine's refusal is told off its status. Anything else refused
-        // while a session is up means the service carries it after all.
-        final sessionUp =
-            status.status == VpnStatus.connected ||
-            status.status == VpnStatus.connecting;
-        if (result case Err(:final failure)
-            when failure is! StartCancelled &&
-                !sessionUp &&
-                !isEngineRefusal(status)) {
-          _tell(failure);
-        }
-        return;
-      }
+      await _attemptOnce(wait);
+    } else {
+      _waitOn();
     }
+  }
 
+  Future<void> _attemptOnce(int wait, {EngineRefused? loss}) async {
+    final before = ref.read(vpnServiceProvider).status;
+    final attempt = _attempt = _connect(wait);
+    final result = await attempt;
+    if (identical(_attempt, attempt)) _attempt = null;
+    if (wait != _wait) return;
+
+    final status = ref.read(vpnServiceProvider).status;
+    final goneAgain = switch (result) {
+      Ok() => isServiceStopped(status),
+      Err(:final failure) => failure is ServiceNotRunning,
+    };
+    if (goneAgain) return _waitOn();
+    _end();
+    // An engine's refusal of this attempt is told off its status. Anything
+    // else refused while a session is up means the service carries it after
+    // all.
+    if (_sessionIsUp ||
+        (!identical(status, before) && isEngineRefusal(status))) {
+      return;
+    }
+    switch (result) {
+      case Ok() || Err(failure: StartCancelled()):
+        if (loss != null) _tell(loss);
+      case Err(failure: NothingSelected()) when loss != null:
+        _tell(loss);
+      case Err(:final failure):
+        _tell(failure);
+    }
+  }
+
+  void _waitOn() {
     if (state == ServiceResumeState.waiting && !_limit!.isActive) {
       state = ServiceResumeState.notBack;
       _tell(const ServiceNotRunning());
@@ -173,9 +219,20 @@ class ServiceResume extends _$ServiceResume {
     _askLater();
   }
 
-  Future<Result<void, ConnectFailure>> _connect() async {
+  bool get _sessionIsUp => switch (ref.read(vpnServiceProvider).status.status) {
+    VpnStatus.connected || VpnStatus.connecting => true,
+    _ => false,
+  };
+
+  /// A start already under way is waited out first. It was made with the lost
+  /// session still there and can end with none, and then one of its own follows.
+  Future<Result<void, ConnectFailure>> _connect(int wait) async {
     try {
-      return await ref.read(unattendedConnectProvider)();
+      while (true) {
+        final joins = ref.read(sessionStartProvider).underway;
+        final result = await ref.read(unattendedConnectProvider)();
+        if (!joins || wait != _wait || _sessionIsUp) return result;
+      }
     } on Object catch (error) {
       return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));
     }

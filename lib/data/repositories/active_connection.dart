@@ -649,6 +649,13 @@ class ActiveConnection implements CarriedServers {
   /// The choice recorded with [handedOver].
   ServerSelection? get selection => _session?.selection;
 
+  bool _ownSessionDropped = false;
+
+  /// Whether the session that is up, or that has just ended by itself, is this
+  /// app's. One that another copy of the app started leaves no record here.
+  bool get sessionIsOwn =>
+      _session != null || switchOutcomeUnconfirmed || _ownSessionDropped;
+
   /// What the session on record took of the routing.
   SessionRouting? get routing => _session?.routing;
 
@@ -779,6 +786,7 @@ class ActiveConnection implements CarriedServers {
   /// or connected. That isolate stores the record before it asks the core, and
   /// a proxy's login only after the core has taken the start.
   Future<void> adoptReported() async {
+    _ownSessionDropped = false;
     if (_sessionIsUnaccounted) await _adopt();
     if (_proxyLacksLogin) await _completeProxy();
   }
@@ -1092,11 +1100,14 @@ class ActiveConnection implements CarriedServers {
   /// The running session ended on its own. A start being prepared goes on.
   void dropped() {
     if (_replaced != null) return;
+    final own = sessionIsOwn;
     _finish();
+    _ownSessionDropped = own;
   }
 
   void _finish({bool? disconnectedByHand}) {
     _recordedThisProcess = true;
+    _ownSessionDropped = false;
     _replaced = null;
     _replacementPending = false;
     _unconfirmedServers.clear();

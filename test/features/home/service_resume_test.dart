@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_container.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
@@ -17,6 +18,7 @@ import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/service_resume.dart';
+import 'package:glitch/data/vpn/session_records.dart' show EngineRefusalKind;
 import 'package:glitch/data/vpn/vpn_service.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
@@ -71,6 +73,7 @@ class _Session {
         unattendedConnectProvider.overrideWith(
           (ref) => () async {
             if (attemptThrows) throw StateError('nothing to connect with');
+            if (attemptFailure case final failure?) return Err(failure);
             if (attemptGate case final gate?) {
               await gate.future;
               return const Ok(null);
@@ -82,6 +85,7 @@ class _Session {
     );
     container.listen(connectionPhaseProvider, (_, _) {});
     container.listen(linkLostProvider, (_, _) {});
+    container.listen(standingConnectFailureProvider, (_, _) {});
     container.listen(
       serviceResumeFailureProvider,
       (_, failure) => told.add(failure!),
@@ -100,6 +104,7 @@ class _Session {
   final presence = _Presence();
   final told = <ConnectFailure>[];
   var attemptThrows = false;
+  ConnectFailure? attemptFailure;
 
   /// Holds an attempt in its preparation, which a cancel ends with nothing
   /// started.
@@ -109,6 +114,8 @@ class _Session {
   HomeController get home => container.read(homeControllerProvider.notifier);
   ConnectionPhase get phase => container.read(connectionPhaseProvider);
   bool get linkLost => container.read(linkLostProvider);
+  ConnectFailure? get standing =>
+      container.read(standingConnectFailureProvider);
   ServiceResumeState get resume => container.read(serviceResumeProvider);
 
   /// The connects asked of the core since the session came up, each with
@@ -191,6 +198,18 @@ void main() {
     });
   });
 
+  void expectTunnelLossTold(_Session session) {
+    expect(session.phase, ConnectionPhase.error);
+    expect(
+      session.standing,
+      isA<EngineRefused>().having(
+        (refusal) => refusal.kind,
+        'kind',
+        EngineRefusalKind.tunnelLost,
+      ),
+    );
+  }
+
   sessionTest('a session lost with its service reads Reconnecting at once', (
     session,
   ) {
@@ -200,6 +219,283 @@ void main() {
     expect(session.linkLost, isTrue);
     expect(session.told, isEmpty);
     expect(session.connects, isEmpty);
+  });
+
+  sessionTest('a tunnel taken away is brought back at once, untold', (session) {
+    session.vpn.connectGate = Completer<void>();
+    session.vpn.loseTunnel();
+    session.pass();
+
+    expect(session.connects, [false]);
+    expect(session.phase, ConnectionPhase.connecting);
+    expect(session.linkLost, isTrue);
+    expect(session.standing, isNull);
+
+    session.vpn.connectGate!.complete();
+    session.pass();
+
+    expect(session.phase, ConnectionPhase.connected);
+    expect(session.connectedNames, ['A']);
+    expect(session.resume, ServiceResumeState.none);
+    expect(session.standing, isNull);
+  });
+
+  sessionTest('a tunnel taken away again soon after stays down and is told', (
+    session,
+  ) {
+    session.vpn.loseTunnel();
+    session.pass(const Duration(seconds: 59));
+    expect(session.connects, hasLength(1));
+
+    session.vpn.loseTunnel();
+    session.pass(const Duration(minutes: 2));
+
+    expect(session.connects, hasLength(1));
+    expectTunnelLossTold(session);
+
+    unawaited(session.home.connect());
+    session.pass();
+    session.vpn.loseTunnel();
+    session.pass();
+
+    expect(session.connects, hasLength(3));
+    expect(session.phase, ConnectionPhase.connected);
+  });
+
+  sessionTest('a tunnel taken away again after a minute is brought back', (
+    session,
+  ) {
+    session.vpn.loseTunnel();
+    session.pass(const Duration(seconds: 61));
+    session.vpn.loseTunnel();
+    session.pass();
+
+    expect(session.connects, hasLength(2));
+    expect(session.phase, ConnectionPhase.connected);
+  });
+
+  final losses = <String, void Function(_Session)>{
+    'tunnel': (session) => session.vpn.loseTunnel(),
+    'service': (session) {
+      session.presence.running = true;
+      session.vpn.emit(VpnStatus.error, reason: 'service stopped');
+    },
+  };
+  for (final MapEntry(key: lost, value: lose) in losses.entries) {
+    sessionTest('a $lost lost while Disconnect is under way stays down', (
+      session,
+    ) {
+      final gate = session.vpn.stopGate = Completer<void>();
+      unawaited(session.home.disconnect());
+      session.pass();
+      lose(session);
+      session.pass();
+      gate.complete();
+      session.pass(const Duration(minutes: 1));
+
+      expect(session.connects, isEmpty);
+      expect(session.vpn.disconnects, 1);
+      expect(session.resume, ServiceResumeState.none);
+    });
+
+    sessionTest('a $lost lost just after a Disconnect stays down', (session) {
+      unawaited(session.home.disconnect());
+      session.pass();
+      expect(session.phase, ConnectionPhase.disconnected);
+      lose(session);
+      session.pass(const Duration(minutes: 1));
+
+      expect(session.connects, isEmpty);
+      expect(session.resume, ServiceResumeState.none);
+    });
+
+    sessionTest('a $lost lost while the app ends the session stays down', (
+      session,
+    ) {
+      final gate = session.vpn.stopGate = Completer<void>();
+      unawaited(session.home.takenByAnotherVpn());
+      session.pass();
+      lose(session);
+      session.pass();
+      gate.complete();
+      session.pass(const Duration(minutes: 1));
+
+      expect(session.connects, isEmpty);
+    });
+
+    sessionTest('a $lost that another copy of the app was using is left to '
+        'that copy', (session) {
+      unawaited(session.home.takenByAnotherVpn());
+      session.pass();
+      session.vpn.emit(VpnStatus.connected);
+      session.pass();
+      lose(session);
+      session.pass(const Duration(minutes: 1));
+
+      expect(session.connects, isEmpty);
+    });
+  }
+
+  sessionTest('a Disconnect pressed before the reason of the loss is heard '
+      'holds', (session) {
+    final gate = session.vpn.stopGate = Completer<void>();
+    session.vpn.emit(VpnStatus.error, reason: lostTunnelReason);
+    unawaited(session.home.disconnect());
+    session.vpn.tellTunnelLost();
+    session.pass();
+    gate.complete();
+    session.pass(const Duration(minutes: 1));
+
+    expect(session.connects, isEmpty);
+  });
+
+  sessionTest('a tunnel of a session read back from its record is brought '
+      'back', (session) {
+    session.openStoreAgain();
+    session.vpn.loseTunnel();
+    session.pass();
+
+    expect(session.connects, [false]);
+    expect(session.phase, ConnectionPhase.connected);
+  });
+
+  sessionTest('Disconnect while a tunnel is being brought back ends that', (
+    session,
+  ) {
+    session.vpn.connectGate = Completer<void>();
+    session.vpn.loseTunnel();
+    session.pass();
+    expect(session.connects, [false]);
+    unawaited(session.home.disconnect());
+    session.pass();
+    session.vpn.connectGate!.complete();
+    session.pass(const Duration(minutes: 2));
+
+    expect(session.connects, [false]);
+    expect(session.phase, ConnectionPhase.disconnected);
+    expect(session.standing, isNull);
+  });
+
+  group('a tunnel taken away while the core holds', () {
+    // Each on the session that is up, so the core can end it with none.
+    final starts = <String, (void Function(_Session), String)>{
+      'a reconnect': ((session) => unawaited(session.home.reconnect()), 'A'),
+      'a pick': ((session) => unawaited(session.home.selectServer(2)), 'B'),
+    };
+    const answers = <String, ConnectFailure>{
+      'refuses it': ReplaceRefused(),
+      'ends with no session': SwitchSessionEnded(),
+    };
+
+    Completer<void> loseDuring(
+      _Session session,
+      void Function(_Session) start,
+      ConnectFailure answer,
+    ) {
+      session.vpn.swapFailure = answer;
+      final gate = session.vpn.refusalGate = Completer<void>();
+      start(session);
+      session.pass();
+      expect(session.connects, [true]);
+      session.vpn.loseTunnel();
+      session.pass();
+      expect(session.connects, [true], reason: 'the start is waited for');
+      expect(session.phase, ConnectionPhase.connecting);
+      return gate;
+    }
+
+    for (final MapEntry(key: name, value: (start, server)) in starts.entries) {
+      for (final MapEntry(key: end, value: answer) in answers.entries) {
+        sessionTest('$name is brought back when the core $end', (session) {
+          loseDuring(session, start, answer).complete();
+          session.pass();
+
+          expect(session.connects, [true, false]);
+          expect(session.phase, ConnectionPhase.connected);
+          expect(session.connectedNames, [server]);
+          expect(session.resume, ServiceResumeState.none);
+          expect(session.standing, isNull);
+        });
+      }
+
+      sessionTest('$name stays down after a Disconnect', (session) {
+        final gate = loseDuring(session, start, const ReplaceRefused());
+        unawaited(session.home.disconnect());
+        session.pass();
+        gate.complete();
+        session.pass(const Duration(minutes: 2));
+
+        expect(session.connects, [true]);
+        expect(session.phase, ConnectionPhase.disconnected);
+        expect(session.standing, isNull);
+      });
+    }
+
+    sessionTest('a reconnect comes back on the server picked meanwhile', (
+      session,
+    ) {
+      final gate = loseDuring(
+        session,
+        (session) => unawaited(session.home.reconnect()),
+        const ReplaceRefused(),
+      );
+      unawaited(session.home.selectServer(2));
+      session.pass();
+      gate.complete();
+      session.pass();
+
+      expect(session.phase, ConnectionPhase.connected);
+      expect(session.connectedNames, ['B']);
+      expect(session.connects, hasLength(2));
+      expect(session.resume, ServiceResumeState.none);
+    });
+
+    sessionTest('a reconnect is brought back once, and then the loss is told', (
+      session,
+    ) {
+      final gate = loseDuring(
+        session,
+        (session) => unawaited(session.home.reconnect()),
+        const ReplaceRefused(),
+      );
+      session.vpn.failure = const TunnelSetupFailed();
+      gate.complete();
+      session.pass(const Duration(minutes: 2));
+
+      expect(session.connects, [true, false]);
+      expect(session.phase, ConnectionPhase.error);
+      expect(session.standing, isNotNull);
+    });
+  });
+
+  sessionTest('a lost tunnel is told when a proxy mode is stored', (session) {
+    unawaited(session.settings.setConnectionMode(ConnectionMode.proxy));
+    session.pass();
+    session.vpn.loseTunnel();
+    session.pass();
+
+    expect(session.connects, isEmpty);
+    expectTunnelLossTold(session);
+  });
+
+  sessionTest('a lost tunnel is told when nothing is chosen to connect', (
+    session,
+  ) {
+    session.attemptFailure = const NothingSelected();
+    session.vpn.loseTunnel();
+    session.pass();
+
+    expect(session.connects, isEmpty);
+    expectTunnelLossTold(session);
+  });
+
+  sessionTest('a tunnel that cannot be brought back is told', (session) {
+    session.attemptThrows = true;
+    session.vpn.loseTunnel();
+    session.pass();
+
+    expect(session.phase, ConnectionPhase.error);
+    expect(session.standing, isA<TunnelSetupFailed>());
   });
 
   sessionTest('the service coming back does not start a proxy', (session) {

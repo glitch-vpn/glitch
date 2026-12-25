@@ -611,6 +611,14 @@ class HomeController extends _$HomeController {
         // there, whose answer decides what runs.
         await _startInCore;
         if (wasInterrupted()) return const Ok(null);
+        if (!_sessionIsUp &&
+            (failure is ReplaceRefused || failure is SwitchFailed)) {
+          // The session the core left running was lost meanwhile, which is told
+          // as that loss. The choice stands for the next start.
+          active.dropped();
+          ref.read(switchChromeProvider.notifier).dismiss();
+          return const Ok(null);
+        }
         final running = active.selection;
         // A proxy an earlier process left can have no choice on record. After
         // an unconfirmed switch the choice stays the one it asked for, which
