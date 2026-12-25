@@ -17,6 +17,7 @@ Future<void> _opens(Glitch glitch, AwgServer server, String config) async {
   final outcome = await glitch.paste(config, ping: AwgServer.address);
   expect(outcome.added, 1);
   expect(await glitch.pings(), [isNotNull]);
+  await Future<void>.delayed(_handshakesApart);
   await glitch.connect();
   expect(await glitch.open(AwgServer.address, port: 80), server.page);
 }
@@ -106,3 +107,8 @@ void main() {
 
 /// The size of WireGuard's first message, the least any version sends.
 const _handshakeSize = 148;
+
+/// A WireGuard server drops a client's second handshake within 20 ms of the
+/// first as a flood, and the client sends the next one 5 s later. The ping and
+/// the session have one key, and on one machine they come that close.
+const _handshakesApart = Duration(milliseconds: 50);
