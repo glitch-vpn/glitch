@@ -64,7 +64,7 @@ final class WindowSeenProvider extends $NotifierProvider<WindowSeen, bool> {
   }
 }
 
-String _$windowSeenHash() => r'77c900d7770b7cf1bc6c79cda6cd6042d2a5ed5d';
+String _$windowSeenHash() => r'81833ef3992930daab06a5085102d61639999215';
 
 /// Whether a person can see the app's window: not hidden to the tray, not
 /// minimised, and not reported hidden by the system's lifecycle.

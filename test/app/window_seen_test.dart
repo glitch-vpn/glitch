@@ -106,6 +106,17 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isTrue);
   });
 
+  desktopTest('tickers run before the window of a start is shown', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester, startsHidden: true);
+
+    container.read(windowSeenProvider.notifier).startShown();
+    await tester.pump();
+    expect(container.read(windowSeenProvider), isTrue);
+    expect(tester.binding.hasScheduledFrame, isTrue);
+  });
+
   for (final (hide, show) in [('hide', 'show'), ('minimize', 'restore')]) {
     desktopTest('tickers stop on $hide and run again on $show', (tester) async {
       final container = await pumpApp(tester);

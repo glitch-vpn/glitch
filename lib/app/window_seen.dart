@@ -48,8 +48,16 @@ class WindowSeen extends _$WindowSeen with WindowListener {
     return !_hidden && !_minimized && !_lifecycleHidden;
   }
 
+  /// The window of this start is not shown yet: every animation is muted until
+  /// [startShown] or the window's own show.
   void startHidden() {
     _hidden = true;
+    _publish();
+  }
+
+  /// The window is about to be shown: animations run from the first frame on.
+  void startShown() {
+    _hidden = false;
     _publish();
   }
 

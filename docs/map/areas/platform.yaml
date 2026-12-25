@@ -68,10 +68,11 @@ areas:
       - lib/app/windows_tray_settings.g.dart
       - test/support/window_manager_channel.dart
       - test/app/desktop_window_test.dart
+      - test/app/window_first_frame_test.dart
       - test/app/window_seen_test.dart
       - test/app/windows_tray_test.dart
     tests:
-      - flutter test test/app/desktop_window_test.dart test/app/window_seen_test.dart test/app/windows_tray_test.dart test/app/shell
+      - flutter test test/app/desktop_window_test.dart test/app/window_first_frame_test.dart test/app/window_seen_test.dart test/app/windows_tray_test.dart test/app/shell
 
   - id: platform/ios
     what: The iOS project, a later target kept in the tree

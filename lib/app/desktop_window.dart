@@ -134,6 +134,13 @@ Future<void> revealDesktopWindow() async {
   await windowManager.focus();
 }
 
+/// Shows the window with the app's first frame on it. Before that frame the
+/// window is black, for as long as the computer needs to draw it.
+Future<void> revealDrawnWindow() async {
+  await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+  await revealDesktopWindow();
+}
+
 /// Runs resizes one at a time, in the order they were asked for:
 /// `window_manager` drives one process-wide window, so two in flight can land
 /// out of order and leave it below the minimum it just took. One that fails is

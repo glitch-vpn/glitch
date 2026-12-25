@@ -342,7 +342,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - **A window nobody sees draws nothing.** The Windows embedder reports no `hidden` lifecycle for
   `windowManager.hide()` (nothing at all) and only `inactive` for a minimise, so a hidden or minimised window kept
   asking for frames, about 240 a second on a debug run. `windowSeenProvider` (`lib/app/window_seen.dart`) is false
-  between `window_manager`'s `hide` and `show` events, between `minimize` and `restore`, and, on every platform,
+  from a start on Windows until its window is about to be shown (`startShown`; for a start into the tray, until the
+  `show` event), between `window_manager`'s `hide` and `show` events, between `minimize` and `restore`, and, on every platform,
   while the lifecycle says `hidden`, `paused` or `detached` — on a phone `inactive` too, while a desktop window
   reports `inactive` whenever it is visible and unfocused. A `Timer` does not stop with the app as a `Ticker` does,
   and a running VPN keeps an Android app's process alive behind the lock screen. `WindowSeenTickers`, at the root of `GlitchApp`, wraps the app in a
@@ -395,8 +396,13 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   window as `WM_COPYDATA` before it exits (`link_forwarding.cpp`). It tries for 5 s, until the window has
   answered: a first instance that is still starting has no window yet, or one busy with the engine, and a link
   that comes before Dart asks is held for it. A request to show the window waits for the first frame
-  (`WaitingRestore`): Dart takes the window for hidden until it hears `show`, and hears nothing sent before it
-  runs. When the first instance quits instead,
+  (`WaitingRestore`): the window is black before it, and after a start into the tray Dart takes the window for
+  hidden until it hears `show`, and hears nothing sent before it runs. The start's own show waits for that frame too
+  (`revealDrawnWindow`), and the frame for the stored settings and the window's resize to their shell
+  (`sizeWindowForFirstPage`), so the window comes once, at its size, with a page on it. Until then a slow computer shows
+  nothing: its taskbar button comes with the window. Settings that take longer than `firstPagePatience`, as where
+  Windows is slow to unseal the database's key, are not waited for: the window comes with the loader under its header,
+  and grows if the stored shell turns out to be the Advanced one. When the first instance quits instead,
   the second gets the mutex and starts itself, with the link. A process started with
   `--glitch-admin-elevated` repeats the arguments of the one it replaces, so its link is left out.
   The window lets that message through UIPI so an elevated window hears an unelevated shell.

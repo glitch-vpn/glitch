@@ -2,10 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/first_run/first_run_gate.dart';
 import 'package:glitch/app/shell/glitch_top_bar.dart';
 import 'package:glitch/app/shell/shell_controller.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
@@ -13,7 +17,10 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_loader.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/features/home/application/config_receiver.dart';
@@ -83,6 +90,56 @@ void main() {
 
       expect(find.text(_t.onboarding.addServers.title), findsNothing);
       expect(find.byKey(homeReached), findsNothing);
+      expect(find.byType(GlitchLoader), findsNothing);
+    });
+
+    for (final (answer, stored) in [
+      ('has loaded', Stream.value(preferences())),
+      ('does not answer', Stream<AppPreferences>.error('no store')),
+    ]) {
+      test('has a page once the store $answer, not before', () async {
+        final settings = StreamController<AppPreferences>();
+        final container = ProviderContainer(
+          overrides: [
+            preferencesProvider.overrideWith((ref) => settings.stream),
+          ],
+        );
+        addTearDown(container.dispose);
+        var known = false;
+        unawaited(firstPageKnown(container).then((_) => known = true));
+        await pumpEventQueue();
+        expect(known, isFalse);
+
+        unawaited(settings.addStream(stored));
+        await pumpEventQueue();
+        expect(known, isTrue);
+      });
+    }
+
+    test('a store that is slow to answer does not hold the window back', () {
+      FakeAsync().run((time) {
+        final container = ProviderContainer(
+          overrides: [
+            preferencesProvider.overrideWith((ref) => const Stream.empty()),
+          ],
+        );
+        var completed = false;
+        unawaited(firstPageKnown(container).then((_) => completed = true));
+        time.elapse(firstPagePatience - const Duration(milliseconds: 1));
+        expect(completed, isFalse);
+
+        time.elapse(const Duration(milliseconds: 1));
+        expect(completed, isTrue);
+        container.dispose();
+      });
+    });
+
+    testWidgets('a window shown before the store answers says it is loading, '
+        'and can be closed', (tester) async {
+      await pumpFirstRun(tester, mode: ShellMode.desktopSimple, loaded: false);
+
+      expect(find.byType(GlitchLoader), findsOneWidget);
+      expect(find.bySemanticsLabel(_t.accessibility.close), findsOneWidget);
     });
 
     testWidgets('never shows once it is done', (tester) async {
