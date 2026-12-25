@@ -10,25 +10,36 @@ import 'dart:io';
 /// with nobody at them: `dart run tool/devices/run.dart`, from the checkout's
 /// root. It builds the app, runs each file for as long as its devices are free,
 /// prints a table and ends with 1 where a check failed. `--no-build` takes the
-/// app built before.
+/// app built before. With `night` it does stops_test.dart alone instead: a
+/// hundred forced stops while the app writes, on both devices side by side.
 ///
 /// Never in CI: a runner registered for a public repository would run what
 /// anybody sends it on this computer.
 Future<void> main(List<String> arguments) async {
   if (!arguments.contains('--no-build')) await _build();
   final attached = await _attached();
+  final isNight = arguments.contains('night');
   final rows = <_Row>[
     ...(await [
-          _run('phone_test.dart', needs: const {_Device.phone}, attached),
-          _run('tv_test.dart', needs: const {_Device.television}, attached),
+          for (final (device, file) in [
+            (_Device.phone, 'phone_test.dart'),
+            (_Device.television, 'tv_test.dart'),
+          ])
+            _run(
+              isNight ? 'stops_test.dart' : file,
+              needs: {device},
+              only: isNight ? 'on the ${device.name}' : '',
+              attached,
+            ),
         ].wait)
         .expand((rows) => rows),
     // Both devices at once, so after both.
-    ...await _run(
-      'phone_and_tv_test.dart',
-      needs: _Device.values.toSet(),
-      attached,
-    ),
+    if (!isNight)
+      ...await _run(
+        'phone_and_tv_test.dart',
+        needs: _Device.values.toSet(),
+        attached,
+      ),
   ];
   for (final row in rows) {
     stdout.writeln('| ${row.device} | ${row.check} | ${row.outcome} |');
@@ -91,6 +102,7 @@ Future<List<_Row>> _run(
   String file,
   Set<_Device> attached, {
   required Set<_Device> needs,
+  String only = '',
 }) async {
   final device = needs.map((device) => device.name).join(' and ');
   final missing = needs.difference(attached);
@@ -98,18 +110,21 @@ Future<List<_Row>> _run(
     final names = missing.map((device) => device.name).join(', ');
     return [(device: device, check: file, outcome: 'not run: no $names')];
   }
-  final report = File('build/devices/$file.json');
+  final record =
+      'build/devices/${needs.map((each) => each.name).join('-')}-$file';
+  final report = File('$record.json');
   await report.parent.create(recursive: true);
   final log = await Process.run(
     'flutter',
     [
       ...const ['test', '--no-pub', '--timeout', '8x'],
-      ...['--file-reporter', 'json:${report.path}', 'tool/devices/$file'],
+      ...['--plain-name', only, '--file-reporter', 'json:${report.path}'],
+      'tool/devices/$file',
     ],
     runInShell: true,
     stdoutEncoding: utf8,
   );
-  await File('build/devices/$file.log').writeAsString('${log.stdout}');
+  await File('$record.log').writeAsString('${log.stdout}');
   return _read(device, await report.readAsLines());
 }
 
