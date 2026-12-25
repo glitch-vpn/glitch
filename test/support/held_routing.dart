@@ -26,6 +26,9 @@ class ReconnectsAsked implements HeldRoutingHost {
 
   int count = 0;
 
+  /// Whether each was one that may cost no rule.
+  final List<bool> keptRules = [];
+
   final List<ConnectFailure> failures = [];
 
   /// What each is answered. A refusal leaves the session as it was, and the app
@@ -42,8 +45,9 @@ class ReconnectsAsked implements HeldRoutingHost {
   /// Counts the asks.
   List<Override> get overrides => [
     if (rest case final rest?) changesRestProvider.overrideWithValue(rest),
-    routingReconnectProvider.overrideWithValue(() {
+    routingReconnectProvider.overrideWithValue(({bool keepsRules = false}) {
       count++;
+      keptRules.add(keepsRules);
       return answer();
     }),
   ];

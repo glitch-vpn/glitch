@@ -270,16 +270,23 @@ Set<String> _lowerCased(Set<String> tags) => {
   for (final tag in tags) tag.toLowerCase(),
 };
 
+/// What a `geoip:` or `geosite:` rule reads, lower-cased: the [geoRuleTag] with
+/// the `@attribute` that narrows it.
+String geoListTag(RuleKind kind, String value) {
+  final tag = value.trim().toLowerCase();
+  return kind == RuleKind.geoip && tag.startsWith('!') ? tag.substring(1) : tag;
+}
+
 /// The list a `geoip:` or `geosite:` rule tests, lower-cased: the one name the
 /// slice is cut to, the file's tag set is checked against and the routing
 /// screen marks. A `geoip:` loses its optional leading `!` (`geoip:!ru` still
 /// names `ru`). A `geosite:` loses its `@attribute` (`geosite:cn@ads` is not a
 /// list of its own); an interior `!` (`geolocation-!cn`) is part of the name.
 String geoRuleTag(RuleKind kind, String value) {
-  final tag = value.trim().toLowerCase();
+  final tag = geoListTag(kind, value);
   return switch (kind) {
-    RuleKind.geoip => tag.startsWith('!') ? tag.substring(1) : tag,
     RuleKind.geosite => tag.split('@').first,
+    RuleKind.geoip ||
     RuleKind.domain ||
     RuleKind.full ||
     RuleKind.keyword ||

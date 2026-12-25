@@ -97,6 +97,7 @@ extension ConnectFailureCause on ConnectFailure {
     NothingSelected() ||
     StartCancelled() ||
     ReplaceRefused() ||
+    RulesWouldBeLost() ||
     SwitchFailed() ||
     SwitchRecordNotSaved() ||
     SwitchUnconfirmed() ||

@@ -11,7 +11,7 @@ import '../repositories/store_failure.dart';
 import 'geo_downloads.dart';
 import 'geo_file_tags.dart' show isGeoCodeTag;
 import 'geo_refresh_failure.dart';
-import 'geo_rule_validation.dart' show geoRuleTag;
+import 'geo_rule_validation.dart' show geoListTag, geoRuleTag;
 import 'geo_wanted_tags.dart';
 
 /// Where the geo file a rule waits for stands.
@@ -76,18 +76,23 @@ final class GeoFileNotDownloaded extends GeoFileWait {
   const GeoFileNotDownloaded();
 }
 
-/// A rule whose geo file lacks its category until a download brings it, and the
-/// [url] of that file.
+/// A rule whose geo file lacks its category until a download brings it, or has it
+/// in a form the engine cannot read ([GeoDownloads.unread]), and the [url] of
+/// that file.
 class GeoWaitingRule {
   const GeoWaitingRule({
     required this.rule,
     required this.group,
     required this.url,
+    required this.unread,
   });
 
   final RoutingRule rule;
   final RuleGroup group;
   final String url;
+
+  /// Whether the file has the category and an engine could not read it.
+  final bool unread;
 }
 
 /// The rules of the groups that are on that wait for a geo file, and where the
@@ -105,12 +110,19 @@ class GeoFileWaits {
       for (final entry in groups)
         if (entry.group.enabled)
           for (final rule in entry.rules)
-            if (waitsForGeoFile(rule))
-              GeoWaitingRule(
-                rule: rule,
-                group: entry.group,
-                url: addressOf(entry.group, rule.kind),
-              ),
+            if (readsGeoFile(rule))
+              if ((
+                    url: addressOf(entry.group, rule.kind),
+                    waits: waitsForGeoFile(rule),
+                  )
+                  case (:final url, :final waits)
+                  when waits || _isUnread(entry.group, rule, downloads))
+                GeoWaitingRule(
+                  rule: rule,
+                  group: entry.group,
+                  url: url,
+                  unread: !waits,
+                ),
     ];
     return GeoFileWaits._(groups, rules, {
       for (final waiting in rules) waiting.url: downloads.of(waiting.url),
@@ -132,16 +144,20 @@ class GeoFileWaits {
   };
 
   /// What the rules of [ruleIds] wait for; null when their files are there.
-  GeoFileWait? ofRules(Set<int> ruleIds) => _waitFor(addressesOf(ruleIds));
+  GeoFileWait? ofRules(Set<int> ruleIds) =>
+      _waitFor(rules.where((waiting) => ruleIds.contains(waiting.rule.id)));
 
   /// What the rules of the group [groupId] wait for.
-  GeoFileWait? ofGroup(int groupId) => _waitFor({
-    for (final waiting in rules)
-      if (waiting.group.id == groupId) waiting.url,
+  GeoFileWait? ofGroup(int groupId) =>
+      _waitFor(rules.where((waiting) => waiting.group.id == groupId));
+
+  GeoFileWait? _waitFor(Iterable<GeoWaitingRule> waiting) => GeoFileWait.of({
+    for (final rule in waiting)
+      if (_files[rule.url]! case final file)
+        rule.unread && !file.coming ? _unread : file,
   });
 
-  GeoFileWait? _waitFor(Set<String> urls) =>
-      GeoFileWait.of([for (final url in urls) _files[url]!]);
+  static const _unread = GeoDownloadState(failure: geoListUnread);
 }
 
 /// [GeoFileWaits] as the rules change and the downloads move. The rules are read
@@ -173,6 +189,9 @@ Stream<GeoFileWaits> watchGeoFileWaits(
       if (known == null) return;
       downloads.of(url).coming ? show(known) : unawaited(reread());
     }),
+    downloads.unreadChanges.listen((_) {
+      if (groups case final known?) show(known);
+    }),
   ];
   controller.onCancel = () async {
     for (final subscription in subscriptions) {
@@ -181,8 +200,20 @@ Stream<GeoFileWaits> watchGeoFileWaits(
   };
 });
 
+bool readsGeoFile(RoutingRule rule) =>
+    rule.kind == RuleKind.geoip || rule.kind == RuleKind.geosite;
+
+/// What [rule] of [group] reads, whichever file its address has now. It keeps the
+/// attribute, since an engine can read `mix@ads` and refuse the rest of `mix`.
+String geoReadOf(RuleGroup group, RoutingRule rule) =>
+    '${group.id} ${rule.kind.name}:${geoListTag(rule.kind, rule.value)}';
+
+bool _isUnread(RuleGroup group, RoutingRule rule, GeoDownloads downloads) =>
+    (rule.geoTagPresent ?? false) &&
+    downloads.unread.containsKey(geoReadOf(group, rule));
+
 /// Whether no geo file held for [rule] carries its category yet.
 bool waitsForGeoFile(RoutingRule rule) =>
-    (rule.kind == RuleKind.geoip || rule.kind == RuleKind.geosite) &&
+    readsGeoFile(rule) &&
     rule.geoTagPresent == null &&
     isGeoCodeTag(geoRuleTag(rule.kind, rule.value));

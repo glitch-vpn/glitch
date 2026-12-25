@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -86,6 +87,75 @@ void main() {
     expect(waits.file(typedGeositeUrl)!.failure, unreachable);
     expect(waits.ofRules({1}), isA<GeoFileNotDownloaded>());
   });
+
+  test('a rule whose list the engine could not read says so, beside one of the '
+      'same file that runs', () {
+    downloads.setUnread({'1 geosite:category-ads-all': typedGeositeUrl});
+    GeoFileWaits held() => GeoFileWaits.read([
+      ruleGroupWithRules(
+        geositeUrl: typedGeositeUrl,
+        rules: [
+          routingRule(2, RuleKind.geosite, 'ru', RuleOutcome.direct),
+          routingRule(
+            3,
+            RuleKind.geosite,
+            'Category-Ads-All',
+            RuleOutcome.reject,
+          ),
+        ],
+      ),
+    ], downloads);
+
+    expect(held().ofRules({3}), const GeoFileFailed(geoListUnread));
+    expect(held().ofRules({2}), isNull);
+    expect(held().ofGroup(1), const GeoFileFailed(geoListUnread));
+
+    downloads.progress(typedGeositeUrl, const GeoTransfer(received: 1));
+    expect(held().ofRules({3}), const GeoFileComing(received: 1));
+
+    downloads
+      ..finish(typedGeositeUrl)
+      ..setUnread(const {});
+    expect(held().ofRules({3}), isNull);
+  });
+
+  test(
+    'a list is known by its attribute, and a rule beside it that waits for a '
+    'download says its own',
+    () {
+      RoutingRule rule(int id, String value, {bool? present = true}) =>
+          routingRule(
+            id,
+            RuleKind.geosite,
+            value,
+            RuleOutcome.reject,
+          ).copyWith(geoTagPresent: Value(present));
+      downloads
+        ..finish(typedGeositeUrl, failure: const GeoRefreshUnreachable())
+        ..setUnread({
+          '1 geosite:mix@drop': typedGeositeUrl,
+          '1 geosite:gone': typedGeositeUrl,
+        });
+      final waits = GeoFileWaits.read([
+        ruleGroupWithRules(
+          geositeUrl: typedGeositeUrl,
+          rules: [
+            rule(1, 'mix'),
+            rule(2, 'Mix@Drop'),
+            rule(3, 'mix@keep'),
+            rule(4, 'other', present: null),
+            rule(5, 'gone', present: false),
+          ],
+        ),
+      ], downloads);
+
+      expect(waits.ofRules({1}), isNull);
+      expect(waits.ofRules({2}), const GeoFileFailed(geoListUnread));
+      expect(waits.ofRules({3}), isNull);
+      expect(waits.ofRules({4}), const GeoFileFailed(GeoRefreshUnreachable()));
+      expect(waits.ofRules({5}), isNull);
+    },
+  );
 
   test('a rule that reads no geo file waits for none', () {
     expect(read().ofRules({4}), isNull);

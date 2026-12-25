@@ -17,6 +17,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/ping_runs.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/geo/geo_defaults.dart' show builtInGeoFileAt;
 import '../../../data/geo/geo_file_waits.dart';
 import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
 import '../../../data/net/first_fetch.dart';
@@ -380,6 +381,7 @@ class HomeController extends _$HomeController {
         .selectionInputChanges
         .listen((_) => unawaited(_followStoredSelection()));
     ref.onDispose(moves.cancel);
+    ref.onDispose(() => unawaited(_unreadLists?.cancel()));
     ref.onDispose(_endOpenPings);
     // A failed connect was the connect of its choice.
     listenSelf((previous, next) {
@@ -596,10 +598,12 @@ class HomeController extends _$HomeController {
   /// session carries. A session that is being stopped is waited for, and the
   /// new one starts fresh after it. [forChange] is a replace nobody pressed for:
   /// one refused before the core was asked leaves a running tunnel, not a proxy,
-  /// whose port or login may be the change.
+  /// whose port or login may be the change. [keepsRules] gives one up that would
+  /// cost the running session a geo rule ([RulesWouldBeLost]).
   Future<Result<void, ConnectFailure>> _replaceSession({
     required bool consentGranted,
     bool forChange = false,
+    bool keepsRules = false,
     Future<void> Function()? before,
   }) {
     final active = ref.read(activeConnectionProvider);
@@ -637,6 +641,7 @@ class HomeController extends _$HomeController {
         replaces: true,
         disclosed: consentGranted,
         forChange: forChange,
+        keepsRules: keepsRules,
       );
       if (result case Err(:final failure) when failure.keepsRunningSession) {
         if (wasInterrupted()) return const Ok(null);
@@ -645,7 +650,9 @@ class HomeController extends _$HomeController {
         await _startInCore;
         if (wasInterrupted()) return const Ok(null);
         if (!_sessionIsUp &&
-            (failure is ReplaceRefused || failure is SwitchFailed)) {
+            (failure is ReplaceRefused ||
+                failure is RulesWouldBeLost ||
+                failure is SwitchFailed)) {
           // The session the core left running was lost meanwhile, which is told
           // as that loss. The choice stands for the next start.
           active.dropped();
@@ -691,7 +698,13 @@ class HomeController extends _$HomeController {
   /// pressed for it, for a change it has not taken. One that does not come
   /// up ends as a failed connect does, unless the core or a refusal before it left
   /// the running tunnel. Null while something else is under way.
-  Future<Result<void, ConnectFailure>?> reconnectForChange() async {
+  ///
+  /// With [keepsRules], for a change nobody asked for, it is not made where the
+  /// new session would go without a geo rule that is in force now
+  /// ([RulesWouldBeLost]).
+  Future<Result<void, ConnectFailure>?> reconnectForChange({
+    bool keepsRules = false,
+  }) async {
     await selectionRestored;
     if (!ref.mounted ||
         _starts.pending ||
@@ -702,7 +715,11 @@ class HomeController extends _$HomeController {
         !ref.read(activeConnectionProvider).confirmed) {
       return null;
     }
-    return _replaceSession(consentGranted: false, forChange: true);
+    return _replaceSession(
+      consentGranted: false,
+      forChange: true,
+      keepsRules: keepsRules,
+    );
   }
 
   /// Reconnects [session], the running one, on its own servers with nobody having
@@ -1079,7 +1096,9 @@ class HomeController extends _$HomeController {
       ref.read(geoPipelineProvider).downloads,
     );
     _refreshGeoFiles({
-      for (final waiting in waits.inForce(session.scope)) waiting.url,
+      for (final waiting in waits.inForce(session.scope))
+        // A newer release of these has a time of its own.
+        if (builtInGeoFileAt(waiting.url) == null) waiting.url,
     }, stillWanted: stillRuns);
   }
 
@@ -1718,6 +1737,7 @@ class HomeController extends _$HomeController {
     ConnectFailure? proxyRefusal,
     ConnectFailure? vpnRefusal,
     bool forChange = false,
+    bool keepsRules = false,
   }) async {
     final active = ref.read(activeConnectionProvider);
     // A throw would otherwise leave the record standing with no status event
@@ -1735,10 +1755,11 @@ class HomeController extends _$HomeController {
                 disclosed: disclosed,
                 proxyRefusal: proxyRefusal,
                 vpnRefusal: vpnRefusal,
+                keepsRules: keepsRules,
               );
       if (_starts.cancelledSince(cancelsAtStart)) return const Ok(null);
       switch (result) {
-        case Err(failure: VpnConsentMissing()):
+        case Err(failure: VpnConsentMissing() || RulesWouldBeLost()):
           active.preparationEnded();
         // Its port or its login may be the change, and the settings would show
         // one the running listener does not have. A failure that is no cause of
@@ -1813,6 +1834,7 @@ class HomeController extends _$HomeController {
     required bool disclosed,
     required ConnectFailure? proxyRefusal,
     required ConnectFailure? vpnRefusal,
+    bool keepsRules = false,
     _GeoFilesAttempt? forGeoFiles,
   }) async {
     bool stillCurrent() => !_starts.cancelledSince(cancelsAtStart);
@@ -1932,6 +1954,7 @@ class HomeController extends _$HomeController {
         disclosed: disclosed,
         proxyRefusal: proxyRefusal,
         vpnRefusal: vpnRefusal,
+        keepsRules: keepsRules,
       );
     }
 
@@ -1969,7 +1992,34 @@ class HomeController extends _$HomeController {
           runs: runs,
         );
     bool carried(RoutingRule rule) => ruleIds.contains(rule.id);
-    var routing = SessionRouting(scope: scope, digest: digest(null, carried));
+    final geoLists = geo.lists;
+    var routing = SessionRouting(
+      scope: scope,
+      digest: digest(null, carried),
+      geoLists: geoLists,
+    );
+
+    final running = active.routing;
+    // Without another change, mended files are all there is to reconnect for, and
+    // each has to be mended: one that is bad every time costs no reconnect.
+    final onlyMends = digest(running?.engine, carried) == running?.digest;
+    var inPlaceOf = forGeoFiles?.mark;
+    final rules = geo.against(
+      running,
+      out: ref.read(vpnServiceProvider).unreadGeoLists ?? const {},
+    );
+    if (keepsRules || forGeoFiles != null) {
+      if (rules == null) return const Err(RulesWouldBeLost());
+      if (rules.movesFile || onlyMends) {
+        inPlaceOf ??=
+            preferences.sessionProxy == null
+                ? await active.recordedSessionMark()
+                : null;
+        if (!stillCurrent()) return const Ok(null);
+        if (inPlaceOf == null) return const Err(RulesWouldBeLost());
+      }
+    }
+    var onOtherEngine = false;
     // What the app would reconnect with by itself, held against what the running
     // session has, or kept for when the files of this one have come.
     AwaitedGeoFiles? taken;
@@ -1978,6 +2028,7 @@ class HomeController extends _$HomeController {
     var startAccepted = false;
     var recordRefused = false;
     GeoWarning? geoWarning;
+    CatchAll? sessionCatchAll;
     try {
       final answer = await ref
           .read(vpnServiceProvider)
@@ -1995,9 +2046,14 @@ class HomeController extends _$HomeController {
             providers: groups,
             allowElevation: allowElevation,
             replace: replaces,
-            inPlaceOf: forGeoFiles?.mark,
+            inPlaceOf: inPlaceOf,
+            mayLack:
+                inPlaceOf == null
+                    ? null
+                    : {...rules!.mayLack, if (!onlyMends) ...rules.mends},
             onAssembled: (catchAll, engine, routes) {
               geoWarning = geo.warningUnder(catchAll);
+              sessionCatchAll = catchAll;
               if (forGeoFiles != null || geo.waitsForFile) {
                 taken = AwaitedGeoFiles(
                   asked: digest(engine, (_) => true),
@@ -2024,6 +2080,7 @@ class HomeController extends _$HomeController {
                 digest: digest(engine, carried),
                 awaited: geo.waitsForFile ? taken : null,
                 engine: engine,
+                geoLists: geoLists,
               );
             },
             confirmStart: () async {
@@ -2040,6 +2097,14 @@ class HomeController extends _$HomeController {
                 active.preparationEnded();
                 return false;
               }
+              // It may refuse a list the running one reads, and only a change in
+              // place finds that out beforehand.
+              onOtherEngine =
+                  keepsRules &&
+                  inPlaceOf == null &&
+                  geoLists.isNotEmpty &&
+                  routing.engine != running?.engine;
+              if (onOtherEngine) return false;
               if (forGeoFiles case final attempt?) {
                 attempt.putOff = _lostItsSession(attempt);
                 if (attempt.putOff ||
@@ -2056,7 +2121,7 @@ class HomeController extends _$HomeController {
                 proxy: proxy,
                 routing: routing,
                 replacing: replacing,
-                forGeoFiles: forGeoFiles != null,
+                inPlace: inPlaceOf != null,
                 switchLinks: {
                   if (replacing)
                     for (final server in pool.servers)
@@ -2103,6 +2168,10 @@ class HomeController extends _$HomeController {
             },
           );
       if (recordRefused) return const Err(SwitchRecordNotSaved());
+      if (onOtherEngine) return const Err(RulesWouldBeLost());
+      if (answer case Err(failure: RulesWouldBeLost(:final unreadLists))) {
+        ref.read(geoPipelineProvider).downloads.refuseLists(unreadLists);
+      }
       // Before the next start, which takes the record over, goes to the core.
       switch (answer) {
         case Err(failure: SwitchUnconfirmed(:final requestId))
@@ -2117,7 +2186,9 @@ class HomeController extends _$HomeController {
         case Err(failure: AlwaysOnRequiresTunnel())
             when startAccepted && _sessionIsUp:
         case Err(failure: KillSwitchBlocksProxy()) when startAccepted:
-        case Err(failure: ReplaceRefused() || SwitchFailed()):
+        case Err(
+          failure: ReplaceRefused() || RulesWouldBeLost() || SwitchFailed(),
+        ):
           active.replaceRefused();
         case Err(failure: SwitchUnconfirmed(:final requestId)):
           active.switchUnconfirmed(requestId);
@@ -2133,6 +2204,9 @@ class HomeController extends _$HomeController {
               sessionWarning.raise(warning);
             } else {
               sessionWarning.withdraw();
+              if (sessionCatchAll case final catchAll?) {
+                _warnOfUnreadLists(geo, catchAll, stillCurrent: stillCurrent);
+              }
             }
           }
           if (replaces || proxy != null) await active.recorded;
@@ -2170,6 +2244,7 @@ class HomeController extends _$HomeController {
     final settings = ref.read(settingsRepositoryProvider);
     final ruleRepository = ref.read(ruleRepositoryProvider);
     final configs = ref.read(configRepositoryProvider);
+    final apps = ref.read(installedAppsSourceProvider);
     AppPreferences preferences;
     List<RuleGroupWithRules> rules;
     List<ProviderWithServers> providers;
@@ -2183,7 +2258,10 @@ class HomeController extends _$HomeController {
       do {
         overtaken = false;
         preferences = await settings.read();
-        rules = await ruleRepository.loadGroups();
+        rules = await withoutIdleAppRules(
+          await ruleRepository.loadGroups(),
+          apps,
+        );
         providers = await configs.loadProviders();
       } while (overtaken);
     } finally {
@@ -2230,6 +2308,28 @@ class HomeController extends _$HomeController {
               parse: parse,
             );
   }
+
+  /// The core names the lists its engine could not read once the session is up,
+  /// which can be after the start has been answered.
+  void _warnOfUnreadLists(
+    SessionGeo geo,
+    CatchAll catchAll, {
+    required bool Function() stillCurrent,
+  }) {
+    void tell(Set<String> lists) {
+      if (!ref.mounted || !stillCurrent()) return;
+      if (geo.warningWithoutLists(lists, catchAll) case final warning?) {
+        ref.read(sessionGeoWarningProvider.notifier).raise(warning);
+      }
+    }
+
+    unawaited(_unreadLists?.cancel());
+    final vpn = ref.read(vpnServiceProvider);
+    if (vpn.unreadGeoLists case final lists?) return tell(lists);
+    _unreadLists = vpn.onUnreadGeoListsChanged.take(1).listen(tell);
+  }
+
+  StreamSubscription<Set<String>>? _unreadLists;
 
   /// The settings a start runs on. A proxy that asks for a login gets one here
   /// where none is stored, before anything is asked of the core.

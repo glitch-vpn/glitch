@@ -456,6 +456,7 @@ void main() {
         scope: _here,
         digest: 'a',
         awaited: awaited,
+        geoLists: {'1 geosite:ads': 'geosite:gaa_ads'},
       );
       SessionRouting reread(SessionRouting session) =>
           SessionRouting.fromJson(jsonDecode(jsonEncode(session.toJson())))!;
@@ -463,6 +464,9 @@ void main() {
       expect(reread(session).awaited!.toJson(), awaited.toJson());
       expect(reread(session.spent).awaited, isNull);
       expect(session.spent.digest, 'a');
+      for (final kept in [session, session.spent, session.refusing('b')]) {
+        expect(reread(kept).geoLists, session.geoLists);
+      }
     });
 
     AwaitedGeoFiles candidate({

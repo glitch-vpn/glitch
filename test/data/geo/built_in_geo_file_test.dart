@@ -579,7 +579,6 @@ void main() {
         record.tag.toLowerCase(),
     };
     expect(records, {
-      'cn',
       '${carriedNamespace()}$_ads',
       '${geoNamespaceOf(builtInGeoip.sha256)}ru',
     });
@@ -756,6 +755,42 @@ void main() {
       expect(await valuesRunning(session), {_ads, 'category-ru'});
       // One release speaks for every rule, never a part of each.
       expect(session.assets!.geositeFiles.single.namespace, carriedNamespace());
+    });
+
+    test(
+      'with a list no engine reads gives way to the carried one until another '
+      'comes',
+      () async {
+        await block(_ads);
+        await fetchNewer([_ads, _onlyNewer]);
+        final renewed = geoNamespaceOf(network.digestOf(builtInGeosite));
+        Future<String?> served() async =>
+            (await connect()).assets!.geositeFiles.single.namespace;
+        pipeline.downloads.passOver(renewed, url: builtInGeosite.url);
+        expect(await served(), carriedNamespace());
+
+        // The carried one would cost this rule.
+        await block(_onlyNewer);
+        expect(await served(), renewed);
+        expect(await valuesRunning(await connect()), {_ads, _onlyNewer});
+
+        await fetchNewer([_ads, _onlyNewer, 'category-ru']);
+        expect(
+          await served(),
+          geoNamespaceOf(network.digestOf(builtInGeosite)),
+        );
+      },
+    );
+
+    test('with a list no engine reads is looked for anew where the person '
+        'presses Refresh beside its rule', () async {
+      await block(_ads);
+      await fetchNewer([_ads]);
+      network.publish(builtInGeosite, [_ads, 'category-ru']);
+
+      await fetcher.refreshAwaited({builtInGeosite.url});
+
+      expect((await row())!.sha256, network.digestOf(builtInGeosite));
     });
 
     test('last known to be the latest before the carried one came out gives '

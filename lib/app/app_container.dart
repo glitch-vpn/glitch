@@ -57,8 +57,12 @@ SettingsRepository settingsOnThisDevice(Ref ref) => SettingsRepository(
 
 /// What a change the running session has not taken calls once it is made.
 @visibleForTesting
-Future<Result<void, ConnectFailure>?> Function() reconnectHome(Ref ref) =>
-    () => ref.read(homeControllerProvider.notifier).reconnectForChange();
+Future<Result<void, ConnectFailure>?> Function({bool keepsRules}) reconnectHome(
+  Ref ref,
+) =>
+    ({bool keepsRules = false}) => ref
+        .read(homeControllerProvider.notifier)
+        .reconnectForChange(keepsRules: keepsRules);
 
 @visibleForTesting
 Future<Result<GeoFilesReconnect, SwitchFailed>> Function(SessionRouting session)

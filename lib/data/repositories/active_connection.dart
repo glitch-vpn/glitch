@@ -608,7 +608,7 @@ class ActiveConnection implements CarriedServers {
     HeldSession held,
     VpnStatusUpdate status,
     bool expectsMark,
-    bool forGeoFiles,
+    bool inPlace,
   })?
   _replaced;
 
@@ -725,16 +725,16 @@ class ActiveConnection implements CarriedServers {
     if (_keepMark()) unawaited(_remember(_session));
   }
 
-  /// Puts the mark on the record, while that waits for geo files: a later
-  /// process knows by it that the session is the one on record. Answers whether
-  /// there is something to write.
+  /// Puts the mark on the record: a change nobody pressed for is made to the
+  /// session it names alone, and a later process knows by it that the session is
+  /// the one on record. Answers whether there is something to write.
   bool _keepMark() {
     final session = _session;
     final mark = _service.sessionMark;
     if (!_expectsMark ||
         !confirmed ||
         mark == null ||
-        session?.routing?.awaited == null) {
+        session?.routing == null) {
       return false;
     }
     _expectsMark = false;
@@ -1017,9 +1017,10 @@ class ActiveConnection implements CarriedServers {
   /// A start clears a prior manual disconnect, and a tunnel's clears a prior
   /// takeover, since the user is connected through this app again.
   ///
-  /// [forGeoFiles] is a replace the app makes by itself, on the same servers. The
-  /// store then keeps the running session's record as [SessionRouting.spent], so
-  /// whatever becomes of this replace, the app does not try another.
+  /// [inPlace] is a replace the app makes by itself, under the standing tunnel. The
+  /// store then keeps the running session's record, for a process that ends
+  /// meanwhile, and as [SessionRouting.spent], so whatever becomes of this replace,
+  /// the app does not take up those files in this way again.
   ///
   /// A replace asks [lastLook] once that is stored. False puts the running
   /// session's record back and answers [ConnectionStartRecord.cancelled].
@@ -1029,14 +1030,14 @@ class ActiveConnection implements CarriedServers {
     ServerSelection? selection,
     SessionRouting? routing,
     bool replacing = false,
-    bool forGeoFiles = false,
+    bool inPlace = false,
     Map<int, String> switchLinks = const {},
     bool Function()? stillCurrent,
     Future<bool> Function()? lastLook,
   }) async {
     final preparing = _preparing;
     final kept = switch (_session) {
-      final session? when forGeoFiles => _copy(
+      final session? when inPlace => _copy(
         session,
         routing: session.routing?.spent,
       ),
@@ -1075,7 +1076,7 @@ class ActiveConnection implements CarriedServers {
     _unconfirmedChange = null;
     _switchLinks = switchLinks;
     _replaced = (
-      session: forGeoFiles ? kept : _session,
+      session: inPlace ? kept : _session,
       report: _service.serverSelection,
       proxy: _proxy,
       held: _held,
@@ -1083,7 +1084,7 @@ class ActiveConnection implements CarriedServers {
       expectsMark:
           _expectsMark ||
           (_session?.mark != null && _session?.mark == _service.sessionMark),
-      forGeoFiles: forGeoFiles,
+      inPlace: inPlace,
     );
     _expectsMark = false;
     _replacementPending = replacing;
@@ -1293,10 +1294,10 @@ class ActiveConnection implements CarriedServers {
   }
 
   /// The running session ended on its own. A start being prepared goes on. A
-  /// replace takes the previous tunnel down itself, save one for the geo files,
-  /// which leaves it standing.
+  /// replace takes the previous tunnel down itself, save one in place, which
+  /// leaves it standing.
   void dropped() {
-    if (_replaced case final replaced? when !replaced.forGeoFiles) return;
+    if (_replaced case final replaced? when !replaced.inPlace) return;
     final own = sessionIsOwn;
     _finish();
     _ownSessionDropped = own;
