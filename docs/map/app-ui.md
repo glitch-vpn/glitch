@@ -1374,7 +1374,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   While Home is collecting information, the status stands alone.
   In advanced details it follows the status and wraps onto the next row when necessary (SP28).
   Home with Play's `PlayStatusHead` puts it after the status too, while no session runs (LS17, LS18), and
-  with no servers the desktop draws the status and the line alone over the empty state (LS19). Every Home
+  with no servers, or with a store it cannot read, the desktop draws the status and the line alone over what stands
+  there (LS19). Every Home
   takes the condition from `watchHomeKillSwitchHolds` (`home_status_line.dart`).
   The phone adds the session's timer beside the status and the traffic line under the location;
   the desktop leaves both to the status bar. The home draws no connection-info panel: the simple desktop's
