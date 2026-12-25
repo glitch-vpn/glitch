@@ -33,6 +33,32 @@ const _languageNames = {
   'de': 'Deutsch',
 };
 
+const _telegramGroup = 'https://t.me/glitch_vpn_client';
+const _issues = 'https://github.com/glitch-vpn/glitch/issues';
+
+/// What a candidate's page says above the notes of [version], which it shares
+/// with the final.
+Map<String, String> _candidateNotes(String version) => {
+  'en':
+      'This is a release candidate, published for testing before version $version. '
+      'Report problems in the [Telegram group]($_telegramGroup) or as an [issue on GitHub]($_issues).',
+  'ru':
+      'Это релиз-кандидат: его проверяют перед выходом версии $version. '
+      'О проблемах пишите в [группу Telegram]($_telegramGroup) или в [Issues на GitHub]($_issues).',
+  'tr':
+      'Bu bir sürüm adayıdır; $version sürümünden önce test için yayımlanır. '
+      "Sorunları [Telegram grubunda]($_telegramGroup) veya [GitHub Issues'ta]($_issues) bildirin.",
+  'zh':
+      '这是候选版本，在 $version 正式发布前供测试使用。'
+      '如遇问题，请在 [Telegram 群组]($_telegramGroup)或 [GitHub Issues]($_issues) 中反馈。',
+  'es':
+      'Esta es una versión candidata, publicada para pruebas antes de la $version. '
+      'Informa de los problemas en el [grupo de Telegram]($_telegramGroup) o en [GitHub Issues]($_issues).',
+  'de':
+      'Dies ist ein Release Candidate zum Testen vor Version $version. '
+      'Probleme bitte in der [Telegram-Gruppe]($_telegramGroup) oder als [Issue auf GitHub]($_issues) melden.',
+};
+
 /// The longest note, in characters, the app's window and Play's field show without cutting.
 const maxNoteLength = 400;
 
@@ -113,15 +139,24 @@ class ReleaseNotes {
   final bool play;
   final Map<String, String> notes;
 
-  /// The GitHub release's body: English first, then the other languages.
-  String body() {
-    final buffer = StringBuffer(notes['en']!)..writeln();
-    for (final locale in playLocaleByNotesLocale.keys.skip(1)) {
-      buffer
-        ..writeln()
-        ..writeln('### ${_languageNames[locale]}')
-        ..writeln()
-        ..writeln(notes[locale]);
+  /// The GitHub release's body: English first, then the other languages. A
+  /// [candidate]'s says in each that it is one, and where to report problems.
+  String body({bool candidate = false}) {
+    final candidateNotes = candidate ? _candidateNotes(version) : null;
+    final buffer = StringBuffer();
+    for (final locale in playLocaleByNotesLocale.keys) {
+      if (locale != 'en') {
+        buffer
+          ..writeln()
+          ..writeln('### ${_languageNames[locale]}')
+          ..writeln();
+      }
+      if (candidateNotes != null) {
+        buffer
+          ..writeln(candidateNotes[locale])
+          ..writeln();
+      }
+      buffer.writeln(notes[locale]);
     }
     return buffer.toString();
   }
@@ -262,7 +297,10 @@ void writeReleaseFiles(
 }) {
   File('${outDir.path}/body.md')
     ..createSync(recursive: true)
-    ..writeAsStringSync('${notes.body()}${sourceSection ?? ''}');
+    ..writeAsStringSync(
+      '${notes.body(candidate: releaseVersion?.contains('-rc.') ?? false)}'
+      '${sourceSection ?? ''}',
+    );
   final release = notes.releaseJson(
     sums,
     sizes,
