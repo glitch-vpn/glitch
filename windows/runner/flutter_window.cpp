@@ -369,6 +369,11 @@ bool FlutterWindow::OnCreate() {
   ::ChangeWindowMessageFilterEx(GetHandle(), kGlitchVpnRestoreMessage,
                                 MSGFLT_ALLOW, nullptr);
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
+  flutter_controller_->engine()->SetNextFrameCallback([this] {
+    if (waiting_restore_.FirstFrameDrawn()) {
+      ::PostMessageW(GetHandle(), kGlitchVpnRestoreMessage, 0, 0);
+    }
+  });
 
   // Window visibility is managed by window_manager from Dart
   // (configureDesktopWindow → waitUntilReadyToShow → show).
@@ -450,6 +455,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
           "link", std::make_unique<flutter::EncodableValue>(std::move(*link)));
       return TRUE;
     }
+    case kGlitchVpnRestoreMessage:
+      if (!waiting_restore_.Receive()) return 0;
+      break;
     case kGlitchVpnServiceAnsweredMessage: {
       std::map<uint64_t, flutter::EncodableValue> done;
       {

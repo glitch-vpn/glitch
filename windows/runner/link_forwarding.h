@@ -71,4 +71,19 @@ class WaitingLink {
   bool dart_asked_ = false;
 };
 
+// Holds a request to show the window until the app has drawn its first frame.
+// Dart counts the window as hidden until it hears it shown, and draws nothing
+// but the background meanwhile. It does not hear what comes before it runs.
+class WaitingRestore {
+ public:
+  // Whether to show the window now. Held otherwise.
+  bool Receive();
+  // Whether a request was held, for the window to show now.
+  bool FirstFrameDrawn();
+
+ private:
+  bool drawn_ = false;
+  bool held_ = false;
+};
+
 #endif  // RUNNER_LINK_FORWARDING_H_

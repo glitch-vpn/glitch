@@ -393,7 +393,10 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - A `glitch://` link reaches the app as its first non-switch argument. The first instance answers
   it to Dart (`takeInitialLink`, same channel as Android); a second instance sends it to the running
   window as `WM_COPYDATA` before it exits (`link_forwarding.cpp`). It tries for 5 s, until the window has
-  answered: a first instance that is still starting has no window yet, or one busy with the engine, and a link that comes before Dart asks is held for it. When the first instance quits instead,
+  answered: a first instance that is still starting has no window yet, or one busy with the engine, and a link
+  that comes before Dart asks is held for it. A request to show the window waits for the first frame
+  (`WaitingRestore`): Dart takes the window for hidden until it hears `show`, and hears nothing sent before it
+  runs. When the first instance quits instead,
   the second gets the mutex and starts itself, with the link. A process started with
   `--glitch-admin-elevated` repeats the arguments of the one it replaces, so its link is left out.
   The window lets that message through UIPI so an elevated window hears an unelevated shell.
