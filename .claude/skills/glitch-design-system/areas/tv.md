@@ -28,7 +28,7 @@ named in the rules of K32–K35.
 | a subscription's details | TV63–TV65 | K33 |
 | the focus at the main column's edges | TV104 (the first tile), TV105 (the last, Add) | K32 |
 | link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33, TV69–TV72 (no network, a device being served), TV84–TV86 (step 4 added subscription, outside link confirmation) | K34 (the back band: K32) |
-| Settings, diagnostics and Info | TV23–TV28, TV106, TV107 (App theme and Routing mode in place), TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint; the whole Connection section is flow G's TV158), TV93 (Interface with Reduce motion on) | K35 (the back band: K32; the overlay: K34) |
+| Settings, diagnostics and Info | TV23–TV28, TV106, TV107 (App theme and Routing mode in place), TV31, TV32, TV36–TV39, TV45–TV48 (the typing overlay), TV60, TV61, TV67, TV68 (split tunnelling), TV66 (TLS fingerprint; the whole Connection section is flow G's TV158), TV93 (Interface with Reduce motion on) | K35 (the back band: K32; the overlay: K34) |
 
 - **K32 scale and grid:** a TV has no pointer and no touch, so the stage is the desktop scope of the
   tokens (`--control` 32, list row 48, F19 row 40) times 1.25 (`TV_SCALE`): body 14 reads as 17.5 dp, a 48
@@ -236,7 +236,7 @@ named in the rules of K32–K35.
   reached keep what they showed before (K8 «Ping all runs», a proposal, #725; TV15). The list is not
   re-sorted during or after: the row under focus does not move. **Update** — a loader in the button,
   «Updating…» in the head's second line; an error is a permanent F5 warning under the head (a toast without an action has nothing to press, and
-  would go while the person looks for it; a toast with an action on a TV takes the focus and stays until OK or Back, K35, TV44), focus stays on Update. An empty provider is K3's empty state with no
+  would go while the person looks for it; a toast with an action on a TV takes the focus and stays until OK or Back, K35), focus stays on Update. An empty provider is K3's empty state with no
   button of its own: the refresh icon button stands above it and holds the focus (TV17). **Where am I in a long list.**
   Chosen: the shelf does not disappear, it folds into a strip of names (`TvShelfStrip`): 32, a tab is the
   tile's name (Auto and Favourites their glyph), the open one `surface3` and `fg`, the others `surface` and
@@ -444,8 +444,7 @@ named in the rules of K32–K35.
   typed is not kept — nothing is written until Add (K7). The habitual Back that hides a keyboard erases nothing, and
   cancelling is explicit.
 - **K34 after closing, empty and wrong:** the focus is on the row the field belongs to, with K32's ring. Done or Save on
-  Custom applies the choice and returns, as any choice of TV39, to the DNS server row in Routing (with the tunnel up
-  the toast TV44). Done or Save on a link that reads leads to K7 step 2.2 (TV21). Empty and wrong are the same under
+  Custom applies the choice and returns, as any choice of TV39, to the DNS server row in Routing. Done or Save on a link that reads leads to K7 step 2.2 (TV21). Empty and wrong are the same under
   Done and Save. Empty: the field's placeholder in `muted-fg` (the link has none: the title already names the
   field), the caret, the message line. Done or Save on an empty check address removes the row, as saving in the list
   does (the focus on the next row or «Add address»); on an empty Custom it removes the saved own address, as an empty field does on the phone, and the choice stays as it was (the person, 2026-12-01, B-0525); on an empty link it is as Cancel. Wrong:
@@ -531,8 +530,8 @@ named in the rules of K32–K35.
   stays on it through a start, a stop and a recording that runs out, and it opens there before the first recording,
   when the tabs and Send are off. «Send» opens the K34 link with
   «Hide app names» (K31) over the code.
-- **K35 toast with an action** (the person, 2026-11-17): an edit that applies on the next connection — Routing mode and DNS server (as their choice in place returns to the row), Ads and trackers, Split tunneling (on leaving its screen, TV62) — raises, with the tunnel up, K16's toast «Applies on next connection» with «Reconnect» (TV44). On the TV it takes the focus on «Reconnect» at once (the F1 ring) and stays until OK reconnects or Back dismisses it without reconnecting; the arrows do not take focus out of it. After OK and after Back the focus returns to the row that raised the toast. No timer and no × (F8 `remote`): Back on the remote closes it. Place: at the foot of the safe area, on the left edge of the main column, under the section's rows, so the row with the new value stays in view (`TvToastLayer`, `TV_TOAST_BOX`); no scrim: it is not a dialog, the page under it is the same. Rejected: a toast the focus does not reach, as on the desktop (it goes in 5s and «Reconnect» cannot be pressed from a remote: the edit waits for the next connection and the person does not know why); a × as a second D-pad stop (it does what Back does, an extra stop at the only action); a toast at the top, as on the phone (it covers the first rows of main, exactly those that raise it); a toast in the centre with a scrim (it reads as an F13 dialog, and it asks nothing).
-- **K35 split tunnelling (B-0469, 2026-11-23; TV60–TV62, TV67, TV68):** OK on the Split tunneling row in Routing
+- **K35 toast with an action** (the person, 2026-11-17): a settings edit takes hold by itself and raises none (K16; the person, 2026-12-24). A toast with an action takes the focus on it at once (the F1 ring) and stays until OK acts or Back dismisses it; the arrows do not take focus out of it. After OK and after Back the focus returns to the row that raised the toast. No timer and no × (F8 `remote`): Back on the remote closes it. Place: at the foot of the safe area, on the left edge of the main column, under the section's rows, so the row with the new value stays in view (`TvToastLayer`, `TV_TOAST_BOX`); no scrim: it is not a dialog, the page under it is the same. Rejected: a toast the focus does not reach, as on the desktop (it goes in 5s and its action cannot be pressed from a remote); a × as a second D-pad stop (it does what Back does, an extra stop at the only action); a toast at the top, as on the phone (it covers the first rows of main, exactly those that raise it); a toast in the centre with a scrim (it reads as an F13 dialog, and it asks nothing).
+- **K35 split tunnelling (B-0469, 2026-11-23; TV60, TV61, TV67, TV68):** OK on the Split tunneling row in Routing
   (TV25) opens a screen under Settings (TV60), not the phone's sheet: a TV has no touch, the D-pad goes a row a press,
   and typing is only through K34's overlay.
 - **K35 split tunnelling, two columns:** the lead holds what shapes the list and is in view while it scrolls. At the top
@@ -557,9 +556,8 @@ named in the rules of K32–K35.
   overline «Choose apps» (`routing.chooseApps`, as on the phone); the row under the D-pad has the hover fill and the
   ring outside; OK ticks or unticks, the row stays where it is. The order is by name, and the ticked do not rise (the
   person, 2026-11-23): the row does not leave after an OK or after a change of type.
-- **K35 split tunnelling, the toast:** K16's toast «Applies on next connection» with «Reconnect», with the tunnel up,
-  is raised once — when the screen is left for Routing after an edit (TV62), the focus on «Reconnect», afterwards on the
-  Split tunneling row. Not on every tick or change of type: a toast on a TV takes the focus, and every tick would cost a Back.
+- **K35 split tunnelling, on leaving:** the ticks take hold together once the screen is left for Routing, with no toast (K16); the focus
+  is on the Split tunneling row.
   Rejected: the phone's sheet as it is — a search field that cannot be typed into from a remote without the overlay, and
   a sheet by touch; a search — a TV has few launchable apps (the person, 2026-11-23); the ticked first — the person: the
   list goes by name; a re-sort right after OK — the row would leave from under the ring; «Hide
@@ -592,7 +590,7 @@ named in the rules of K32–K35.
   With no network on the TV a card of the dead code with its own glyph and words stands in the QR's place, «New code»
   in focus (TV69, TV70); while a phone or a computer that proved the code is served, a card «Receiving from <name>» or
   «Sending to <name>» with a loader stands there instead of the countdown (TV71, TV72).
-  5 Settings, diagnostics and Info, TV23–TV28, TV93, TV119, TV120, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62, TV66–TV68, TV106, TV107 (K35): a
+  5 Settings, diagnostics and Info, TV23–TV28, TV93, TV119, TV120, TV31, TV32, TV36–TV39, TV45–TV48, TV60, TV61, TV66–TV68, TV106, TV107 (K35): a
   full-screen page, the sections in the lead, a section in main as a plain list (Interface, Connection with the start-up switches and TLS
   fingerprint, Routing in Standard, Announcements, About with Collect diagnostics). A row with its value and › opens its
   choice in place, in main under the section's name and the title, the lead keeping the sections (the language, the theme,
@@ -603,11 +601,8 @@ named in the rules of K32–K35.
   Cancel close without a write; the focus is on the field's row (TV45 a check address, TV48 the keyboard hidden,
   TV46 an empty Custom, TV47 an address that does not read). Diagnostics is three screens: the provider and Run, the
   run with Stop, the result with «Send» (the screen «Send to another device»); Info is K22's card and the Logs and
-  Routing Inspector rows, with «Send» on Logs and Inspector. Split tunneling (TV60–TV62, TV67, TV68) is a screen under Settings: in
+  Routing Inspector rows, with «Send» on Logs and Inspector. Split tunneling (TV60, TV61, TV67, TV68) is a screen under Settings: in
   the lead «Hide system apps» and the rule type — «Bypass VPN» or «Through VPN», as Standard's lists (↑↓ along it
   change nothing, OK picks); in main the apps by name, the ticked do not rise; OK ticks, the row stays; there is no
-  search. A change that applies on the
-  next connection (Routing mode, Ads and trackers, DNS server, Split tunneling — the toast is raised once, on leaving the
-  screen) raises, with the tunnel up, K16's toast «Applies on next connection» with «Reconnect» (TV44): the focus
-  at once on «Reconnect», the toast stands until OK reconnects or Back closes it; afterwards the focus is on the row
-  that raised it.
+  search. A change takes hold by itself, with
+  no toast: a choice once it has returned to the row, Split tunneling once its screen is left.

@@ -39,8 +39,7 @@
   link on TV20 is not stored — nothing is written before Add (K7). The Back one uses to hide a keyboard
   erases nothing; cancelling is its own act.
 - After it closes, focus is on the row the field belongs to, with K32's ring. Done or Save on Custom applies
-  the choice and returns, as any choice on TV39, to the DNS server row in Routing (tunnel up — the TV44
-  toast). Done or Save on a link that can be read goes to K7 step 2.2 (TV21).
+  the choice and returns, as any choice on TV39, to the DNS server row in Routing. Done or Save on a link that can be read goes to K7 step 2.2 (TV21).
 - Empty and invalid behave the same under Done and under Save. Empty: the placeholder in muted-fg (a link
   has none — the title already names the field), the caret, the message line. Done or Save on an empty check
   address removes the row, as a save in the list does (focus moves to the next row, or to «Add address»); on

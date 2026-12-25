@@ -382,7 +382,7 @@ XP.specs.K35 = () => (
           tvSettingsCell('announcements · focus SecureNet VPN', <TvNotificationsBody focus="SecureNet VPN" />),
           tvSettingsCell('about · focus diagnostics', <TvAboutBody focus="diagnostics" />),
           tvSettingsCell('info · focus logs', <TvInfoLinks focus="logs" />),
-          tvSettingsCell('toast K16: focus Reconnect', <ReconnectToast remote />),
+          tvSettingsCell('toast: focus on its action', <Toast tone="success" title="Rule removed" action="Undo" remote />),
         ]}
       />
       <SpecGrid

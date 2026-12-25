@@ -51,7 +51,7 @@ const tabletLabels = {
   43: 'Search across every server from the Auto tile — results by country, each naming its provider',
   47: 'Geo files coming, not connected — «Geo files Downloading…» after the traffic in the provider\'s head, the dates giving way; a tap on the mascot connects without those rules',
   48: 'Geo files did not come, connected — «Not downloaded yet»; a tap on Update fetches them again',
-  49: 'Geo files are there, connected without the rules — the dates are back, the toast «Applies on next connection»; a tap on Reconnect applies them',
+  49: 'Geo files are there and taken up — the dates are back, nothing is said',
   50: 'Geo files coming, Auto open with one provider, not connected — after the number of servers «Example VPN Geo files Downloading…»; a tap on Update all fetches again',
   51: 'Geo files did not come, a server picked from Favourites, connected — the note led by the provider\'s name; a tap on it, Refresh in it, fetches them again',
 };

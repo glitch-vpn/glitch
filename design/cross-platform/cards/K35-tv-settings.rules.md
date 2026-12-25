@@ -50,7 +50,7 @@ Status: approved 2026-12-01 B-0593
   TV107): above it, main shows the section's name as a body-s muted-fg caption —
   where Back and ← lead — and the setting's title in display. Lead keeps the sections; the open one is
   marked (surface3), and focus is not there. Options are K16 choice rows; a radio marks the one in force;
-  the level opens on it. OK applies and returns to the row with the new value (tunnel up — a toast, below);
+  the level opens on it. OK applies and returns to the row with the new value;
   Back and ← return to the row unchanged; ↑ from the first option goes nowhere. App theme carries a swatch
   at the start of the row (K14's colour, 24, radius 4) — the four themes still read by colour. A list longer
   than the column fades off the bottom and scrolls with the D-pad (TV66).
@@ -120,9 +120,8 @@ Status: approved 2026-12-01 B-0593
   (routing.chooseApps, as on the phone). The row under the D-pad has a hover fill and a ring outside; OK
   sets or clears the check, and the row stays. Order is by name; checked rows do not rise (the person's
   decision, 2026-11-23): a row leaves neither after OK nor after the type changes.
-- The K16 toast «Applies on next connection», with «Reconnect», rises once when the tunnel is up — on
-  leaving the screen for Routing after an edit (TV62). Focus is on «Reconnect», then on the Split tunneling
-  row. Not on every check: a toast on TV takes the focus, and every check would cost a Back.
+- The checks take hold together on leaving the screen for Routing, with no toast (K16; the person, 2026-12-24). Focus is on the
+  Split tunneling row.
 - Rejected: the phone's sheet as it stands — a search field the remote cannot type in without the overlay,
   and a sheet built for touch; search itself — few apps launch on TV (the person's decision, 2026-11-23);
   checked rows first — the person: the list runs by name; sorting again the moment OK lands — the row would
@@ -132,33 +131,26 @@ Status: approved 2026-12-01 B-0593
 ## Ads and trackers waits for its geo file
 
 - Approved 2026-12-23, #1001; K16 «A rule that waits for its geo file». The row's second line is «Downloading…» with the bar and the
-  size (TV181), then the reason in danger-fg if the file did not come (TV183). The D-pad stays where it is
-  until the toast, and OK works the switch all along.
+  size (TV181), then the reason in danger-fg if the file did not come (TV183). The D-pad stays where it is,
+  and OK works the switch all along.
 - After a failure OK turns the preset off and OK again turns it on and fetches the file. There is no Refresh: a row does
   one thing. Rejected: Refresh reached with → — nothing on a row is walked with ←→; a row of its own under the
   preset — the list would shift under the D-pad, and it costs the same two presses.
-- The toast comes seconds after the press, when the person may be somewhere else. It still takes the focus, as the person
-  decided (below; TV182), but only once the remote has been still for a second, so an OK on its way does not land on
-  «Reconnect», and not over a choice in place, the typing overlay or Split tunneling: it waits for them to
-  close. OK and Back return the focus to the row it was taken from.
 
 ## A toast with an action
 
-- The person's decision (2026-11-17). An edit that applies on the next connection — Routing mode and DNS
-  server (a choice in place, once focus is back on the row), Ads and trackers, Split tunneling (on leaving
-  the screen, TV62) — raises, while the tunnel is up, the K16 toast «Applies on next connection» with
-  «Reconnect» (TV44). On TV it takes focus onto «Reconnect» at once (an F1 ring) and stays until OK
-  reconnects, or Back closes it without reconnecting; the arrows do not move focus off the toast. After OK
-  and after Back, focus returns to the row that raised it. No timer and no × (F8 remote): the remote's Back
-  closes it.
+- «Rule removed» with «Undo» and the like. On TV it takes focus onto its action at once (an F1 ring) and stays until OK runs it
+  or Back closes it; the arrows do not move focus off the toast. After OK and after Back, focus returns to the row that raised
+  it. No timer and no × (F8 remote): the remote's Back closes it. A changed setting raises none: it takes hold by itself (K16; the
+  person, 2026-12-24, over the decision of 2026-11-17).
 - It sits at the bottom of the safe area, on main's left edge, under the section's rows, so the row with the
   new value stays visible while it stands. No scrim: it is not a dialog, and the page under it is the same.
 - Width and text (B-0608, approved 2026-12-01; flow U, step 5, TV109–TV113): the toast sizes to its content,
   from 328 to 420, the width of main; past that the title wraps, up to 6 lines, and is not cut with «…». A
   toast with no action (an error saving the routing) stands in the same place, with no × — the remote cannot
   reach it — and leaves on the desktop's timer: 3 s, and 2 s more for each line after the first.
-- Rejected: a toast the focus never reaches, as on the desktop (it leaves in 5 s, and «Reconnect» cannot be
-  pressed from the remote — the edit waits for the next connection, and the person does not know why); × as
+- Rejected: a toast the focus never reaches, as on the desktop (it leaves in 5 s, and its action cannot be
+  pressed from the remote); × as
   a second D-pad stop — it does what Back does, and it is an extra stop on the only action; the toast at the
   top, as on the phone — it covers the first rows of main, the ones that raised it; a toast in the centre,
   with a scrim — it reads as an F13 dialog, and it asks nothing.

@@ -76,7 +76,7 @@ const toastLabels = {
   US6: 'Toasts in Russian',
   US7: 'Toasts in German',
   TV109: 'A toast in Russian: the routing write failed, no action',
-  TV110: 'Toast K16 in German, «Neu verbinden» in focus',
+  TV110: 'The toast of a removed rule in German, its Undo in focus',
   TV111: 'Toasts in English',
   TV112: 'Toasts in Russian',
   TV113: 'Toasts in German',

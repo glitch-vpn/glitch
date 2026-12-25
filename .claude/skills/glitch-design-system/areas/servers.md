@@ -41,7 +41,7 @@ Auto rows use a single line with the title and ping (K39). They have no menu.
 | 25 | Home, the link lost | SS27–SS30, SP22–SP25, SM35–SM38 (and TV121–TV124, TB30–TB33) |
 | 26 | Home, Power Comet in motion | SM39–SM44 |
 | 27 | Connect while connecting | SS31, SS32, SM45, SM46 (and TV3, TV88, TV115, TV126, TV127, LS12, LM26) |
-| 28 | Edit an own server's config | SS33–SS35, SP26, SP27, SM47–SM53 (and TB34, TB35, TV51, TV162–TV164) |
+| 28 | Edit an own server's config | SS33, SS34, SP26, SM47–SM51, SM53 (and TB34, TB35, TV51, TV162–TV164) |
 | 29 | The kill switch holds traffic | SS36–SS38, SP28, SM54 |
 
 The page's frame list puts the phone's frames in the order SM9, SM1, SM2, SM6, SM7, SM3, SM4, SM10, SM11,
@@ -263,7 +263,7 @@ Step rules:
     shows by the focus ring; no word in the visor). Power Comet: the track lightens and is 1 thicker, the contour 2 wider, the comet keeps
     running. Screen reader: «Cancel connection» while connecting, Disconnect while reconnecting. On the TV, Back while connecting is as always,
     up one level, and from the mascot it is the Exit dialog (K32). Why: the K9 and K32 rules.
-28. **Edit an own server's config** (B-0691, approved 2026-12-09; SS33–SS35, SP26, SP27, SM47–SM53; TB34, TB35, TV51, TV162–TV164). A server of the
+28. **Edit an own server's config** (B-0691, approved 2026-12-09; SS33, SS34, SP26, SM47–SM51, SM53; TB34, TB35, TV51, TV162–TV164). A server of the
     user's own (My own servers) has «Edit config» in its options, after Rename: on the phone by a long press (SM23), on the desktop by its ⋮ or
     a right click (SS16, SP13), on the tablet by a long press (TB34), on the TV by a long OK (TV51). A subscription's server has none: its next
     update would overwrite the edit. It opens K7's config editor filled with what the server holds, titled «Edit config», in the container Share
@@ -272,8 +272,8 @@ Step rules:
     off while the text is the server's own (SM47) and on after a change (SM48, SS33). Save reads the text as Add does and replaces the server in
     place: its name (the user's, never the config's), its star, its place and what points at it stay; the container closes with no toast. A
     refused Save keeps the editor open, the ring `danger` and one body-s `danger-fg` line under the field: «unsupported format», the add flow's
-    words (SM49, SS34); «3 servers found, keep one» (SM50); «Already in My own servers» (SM51). The edited server is the one connected: K16's
-    toast «Applies on next connection» with «Reconnect» (SM52, SS35, SP27). Closing with a change not saved opens F13 «Discard changes?» (SM53).
+    words (SM49, SS34); «3 servers found, keep one» (SM50); «Already in My own servers» (SM51). The edited server is the one connected: the app
+    reconnects by itself (K16). Closing with a change not saved opens F13 «Discard changes?» (SM53).
     On the TV no editor: a room sees the screen, so no key stands on it (B-0648), and a D-pad cannot type a config of sixteen lines; Edit config
     waits for the new config from another device, naming the server (TV162), confirms what arrived without its text, with Save (TV163), and says
     why it cannot use a text that does not fit (TV164). Why, and what was rejected: the K7 rules, «Edit config».

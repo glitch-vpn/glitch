@@ -33,16 +33,15 @@ XP.screens.TB18 = () => (
   </TabletSettings>
 );
 
-// A rule whose geo file is still coming (K16, #1001), the phone's rows in the 640 column: TB44 on its way, TB45 there with the
-// tunnel up — the phone's toast, 16 under the status bar and centred on the screen (K36) —, TB46 it did not come.
-const RoutingTablet = ({ toast, ...routing }) => (
-  <TabletSettings section="routing" more overlay={toast && <div style={{ ...MOBILE_TOAST_BOX, top: 16, alignItems: 'center' }}>{toast}</div>}>
+// A rule whose geo file is still coming (K16, #1001), the phone's rows in the 640 column: TB44 on its way, TB45 there, TB46 it did not come.
+const RoutingTablet = (routing) => (
+  <TabletSettings section="routing" more>
     <StandardRouting form="phone" {...routing} />
   </TabletSettings>
 );
 
 XP.screens.TB44 = () => <RoutingTablet entries={waitingEntries(ADS_FILE.downloading)} adsFile={ADS_FILE.downloading} />;
-XP.screens.TB45 = () => <RoutingTablet entries={waitingEntries()} toast={<Toast tone="warning" title="Applies on next connection" action="Reconnect" width={MOBILE_TOAST_WIDTH} />} />;
+XP.screens.TB45 = () => <RoutingTablet entries={waitingEntries()} />;
 XP.screens.TB46 = () => <RoutingTablet entries={waitingEntries(ADS_FILE.failed)} adsFile={ADS_FILE.failed} />;
 
 // TB36 Settings › About with the Telegram group (K20, B-0687): the phone's blocks in the 640 column, the last

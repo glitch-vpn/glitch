@@ -140,8 +140,8 @@
 - A refused Save keeps the editor open: the ring danger, and under the field one body-s danger-fg line, as the add flow's
   unreadable config — «unsupported format» (the add flow's words), «3 servers found, keep one» (the text holds several),
   «Already in My own servers» (another own server holds that config). The line goes once the text changes; Save stays on.
-- The edited server is the one connected: the container closes and the K16 toast «Applies on next connection» with
-  «Reconnect» rises (SM52, SS35, SP27); on the TV it takes the focus, as TV44.
+- The edited server is the one connected: the container closes and the new config takes hold by itself, with no toast (K16; the
+  person, 2026-12-24).
 - Closing with a changed text not saved (×, Esc, the scrim, a swipe, Back) opens F13 «Discard changes?» — «The server keeps
   its config.», Cancel · Discard (danger), icon edit_note (SM53). With the text unchanged it closes at once.
 - The TV has no editor: a room sees the screen, so no key stands on it (B-0648, as TV152 confirms a sent config
