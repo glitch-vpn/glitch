@@ -67,6 +67,25 @@ Describe 'The VPN on <_> with Kill switch on' -ForEach xray, mihomo {
     Stop-Process -InputObject $longPage
   }
 
+  # A PC that sleeps stops every program at once, and its clock goes on. A real sleep is the person's to check (UC-07).
+  # On one engine: the job's 8 minutes do not hold it twice.
+  It 'opens every page again within 20 seconds of a minute in which neither it nor its service ran, as after sleep' -Skip:($_ -eq 'mihomo') {
+    Add-Type -Namespace Sleep -Name Native -MemberDefinition @'
+[DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr process);
+[DllImport("ntdll.dll")] public static extern int NtResumeProcess(IntPtr process);
+'@
+    $asleep = Get-Process glitch, glitch_vpn_core_service
+    $asleep | ForEach-Object { [Sleep.Native]::NtSuspendProcess($_.Handle) | Should -Be 0 }
+    try {
+      Open-Page | Should -BeNullOrEmpty
+      Read-Internet | Should -Not -Be 'open'
+      Start-Sleep -Seconds 60
+    } finally { $asleep | ForEach-Object { [Sleep.Native]::NtResumeProcess($_.Handle) } }
+    # Steady is 5 seconds of pages with none missing.
+    $script:missed = Get-Date
+    Wait-Until { if ((Open-Page) -ne $page) { $script:missed = Get-Date }; ((Get-Date) - $missed).TotalSeconds -ge 5 } 25 | Should -BeTrue
+  }
+
   It 'ends within 15 seconds of the app, and the internet stays closed' {
     $longPage = Open-LongPage
     Stop-Glitch
