@@ -279,15 +279,33 @@ goes into the same local build, not a release of its own (the person, 2026-11-18
 
 ## 9. QA and the person's checklists
 
+The person wants no walk by hand at all (2026-12-24). What the app does is held by checks that run by themselves
+(`docs/qa/agent-flows.md`, *What runs without a walk*), and a path they hold is not walked again. What is still walked
+is walked only until a set of checks reaches it, and this list is meant to get empty. A set that
+`docs/qa/agent-flows.md` does not say how to run is still to be built.
+
+| Still walked | What takes it |
+|---|---|
+| Android: the tile, a process that ends, an update, a link the system hands over | the set that outlives the app: a test in another package, which goes on when the app has ended |
+| A phone maker's own order of restarts | the same set, run on that phone |
+| Windows: the tray, the service or the app or the tunnel ending, the Kill switch, an update, an uninstall, the proxy given back | the installed set: the shipped app, checked from outside on GitHub's Windows |
+| Windows: the network cut, the power cut, a sign-in with no network | the virtual machine's set |
+| The core or the plugin before its release (section 8a) | the engines' tests and the two sets above, on the change |
+| A card's own screens, their main actions once | the widget tests and goldens the card brings, and a scenario where the path is new |
+| A television | nothing yet |
+| A phone that restarts, the system's share window, a real server or site, a second device | nothing yet |
+
+A break that a walk finds becomes a test, at the cheapest level that fails on it. The pull request that brings a check
+deletes the section it replaces, with its name in `docs/map/areas/`, and the line here once nothing of it is left.
+
 Launch `qa` with the card and the merged commit. It runs the agent flows the card's `Flows:` line
 names, and only those. Skip `qa` when the agent that built the change walked those flows on the commit
 the pull request merges, from a build that held it; say so in the close. Give the person the user
-checklists the card names, as a short list to tick, in their language.
+checklists the card names, as a short list to tick, in their language. Where no flow section covers a card's screens,
+the brief names them.
 
-A card whose screens no flow section covers is walked all the same: the brief names its screens and
-their main actions, on the phone and on Windows. Walks are not saved up for a milestone's end: what
-merged since the last walk is walked before the next card is taken, so a defect a merge brought in is
-found while it is still that merge's (the person, 2026-11-14).
+Those walks are not saved up for a milestone's end: they are walked before the next card is taken, so a defect a
+merge brought in is found while it is still that merge's (the person, 2026-11-14).
 
 ## 10. Design
 
@@ -301,9 +319,8 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
   `usage` skill's public summary. Keep financial estimates, subscription data, limits and raw logs local.
   - Tell the person: what changed, what is verified and how, what is not, their checklists, decisions
   waiting on them. Short. A user checklist goes to them only for a change they can see on a screen;
-  the coordinator assigns a theme, data or engine walk to QA on the phone and on
-  Windows. Questions for them are collected and asked together, not one at a time and not scattered
-  through progress messages: each with what it is about, the options, a recommendation, and the link to
+  any other walk that section 9 leaves is QA's. Questions for them are collected and asked together, not one
+  at a time and not scattered through progress messages: each with what it is about, the options, a recommendation, and the link to
   the frame on the comparison page where it can be seen. They go on one private page (an Artifact), not
   into the chat: each with its options to choose, the design's renders or the app's screenshots beside the option they show,
   and a comment field (the person, 2026-12-16); the chat carries the link;

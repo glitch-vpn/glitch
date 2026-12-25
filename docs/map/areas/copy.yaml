@@ -12,7 +12,7 @@ areas:
     tests:
       - dart run slang
       - flutter test test/i18n/translation_parity_test.dart
-    checks: [AF-04/parity]
+    checks: []
     checklists: [UC-01]
 
   - id: copy/failure-words

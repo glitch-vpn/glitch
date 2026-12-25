@@ -23,7 +23,7 @@ areas:
       - test/support/system_folders.dart
     tests:
       - flutter test test/data/app_folders_test.dart
-    checks: [AF-01/launch]
+    checks: []
     checklists: [UC-03]
 
   - id: data/app-update-check
@@ -34,7 +34,7 @@ areas:
       - test/data/updates/**
     tests:
       - flutter test test/data/updates
-    checks: [AF-08/about]
+    checks: []
     checklists: [UC-02]
 
   - id: data/store-failures
@@ -83,7 +83,7 @@ areas:
       - test/support/vmess_json_link.dart
     tests:
       - flutter test test/data/sources/link_parser_test.dart test/data/sources/link_syntax_test.dart test/data/sources/link_host_grammar_test.dart test/data/sources/link_label_test.dart test/data/sources/share_link_test.dart test/data/sources/subscription_body_test.dart test/data/sources/subscription_metadata_test.dart test/data/sources/provider_app_list_test.dart test/data/sources/dns_editor_text_test.dart
-    checks: [AF-06/link, AF-06/several, AF-06/config-text, AF-07/share, AF-07/edit]
+    checks: []
     checklists: [UC-06]
 
   - id: data/routing-profiles
@@ -102,7 +102,7 @@ areas:
       - test/data/sources/routing_link_import_test.dart
     tests:
       - flutter test test/data/sources/routing_profile_test.dart test/data/sources/routing_delivery_test.dart test/data/sources/rule_values_test.dart test/data/sources/rule_text_test.dart test/data/sources/routing_link_import_test.dart
-    checks: [AF-08/rule]
+    checks: []
     checklists: [UC-06, UC-07]
     risk: high
 
@@ -120,7 +120,7 @@ areas:
       - test/data/sources/payload_limit_test.dart
     tests:
       - flutter test test/data/sources/deep_link_schemes_test.dart test/data/sources/import_link_test.dart test/data/sources/incoming_link_test.dart test/data/sources/payload_limit_test.dart
-    checks: [AF-06/outside, AF-10/link]
+    checks: [AF-06/outside]
     checklists: [UC-04]
     risk: high
 
@@ -132,7 +132,7 @@ areas:
       - test/support/link_addresses.dart
     tests:
       - flutter test test/data/net/device_link
-    checks: [AF-10/receive, AF-10/send, AF-10/link]
+    checks: []
     checklists: []
     risk: high
 
@@ -165,7 +165,7 @@ areas:
     tests:
       - flutter test test/data/net/subscription_client_test.dart test/data/net/response_policy_test.dart test/data/net/address_policy_test.dart test/data/net/update_route_test.dart test/data/net/check_addresses_test.dart test/data/net/common_roots_test.dart test/core/utils/untrusted_input_test.dart
       - flutter test test/conformance
-    checks: [AF-06/subscription, AF-06/refused, AF-06/details]
+    checks: []
     checklists: [UC-06]
     risk: high
 
@@ -182,7 +182,7 @@ areas:
       - test/data/repositories/update_server_test.dart
     tests:
       - flutter test test/data/net/download_routes_test.dart test/data/net/server_relay_routes_test.dart test/data/net/update_route_test.dart test/data/repositories/update_server_test.dart
-    checks: [AF-02, AF-08/addresses]
+    checks: [AF-02]
     checklists: []
     risk: high
 
@@ -210,7 +210,7 @@ areas:
       - test/data/repositories/config_refresh_test.dart
     tests:
       - flutter test test/data/net/no_servers_test.dart test/data/net/retry_holds_test.dart test/data/net/device_network_test.dart test/data/net/subscription_refresher_test.dart test/data/net/subscription_move_test.dart test/data/net/refresh_scheduler_test.dart test/data/net/first_fetch_test.dart test/data/pending_removal_sweeper_test.dart test/data/repositories/config_refresh_test.dart
-    checks: [AF-06/details, AF-06/remove]
+    checks: []
     checklists: [UC-06]
     risk: high
 
@@ -263,7 +263,7 @@ areas:
       - test/support/gated_settings.dart
     tests:
       - flutter test test/data/repositories
-    checks: [AF-06/remove, AF-07/favourites, AF-07/edit, AF-07/delete, AF-08/rule, AF-08/rule-undo, AF-08/groups]
+    checks: []
     checklists: []
 
   - id: data/providers

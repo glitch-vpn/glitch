@@ -603,7 +603,7 @@ opens MIUI's autostart list, and the app's info page when that list cannot be op
 
 ### Live runs
 
-Which changes are walked live: AGENTS.md, *Finishing the work*; that this kind of machine builds and
+Which changes have to be seen on a real system: AGENTS.md, *Finishing the work*; that this kind of machine builds and
 runs the Windows app: AGENTS.md, *Environment*. The flows are in `docs/qa/agent-flows.md`; running the
 app is the `windows-host` and `android-device` skills.
 
@@ -638,7 +638,7 @@ Areas: `docs/map/areas/platform.yaml`.
 
 ### Tests
 
-The manifest and the runner's windows are walked live (`docs/qa/agent-flows.md`). The tile's and the
+What only a real system shows of the manifest and the tray is walked (`docs/qa/agent-flows.md`). The tile's and the
 shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt` and a link's one handover
 `LinkHandoverTest.kt` beside it, run with
 `android/gradlew :app:testGithubDebugUnitTest` (stop the daemon after), and `test/app/quick_actions_test.dart`.
