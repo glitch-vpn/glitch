@@ -19,7 +19,7 @@ import leaks
 OWN_MAC = "70a8a524e976"
 OWN = "10.1.0.37"
 OWN_IPV6 = "2001:db8::2"
-SYN, RESET, PUSH = 0x02, 0x14, 0x18
+SYN, CLOSE, RESET, PUSH = 0x02, 0x11, 0x14, 0x18
 
 
 def frame(destination, protocol, port, *, source=None, source_port=50000, flags=PUSH, data=b"", mac=OWN_MAC):
@@ -112,17 +112,22 @@ class Leaks(unittest.TestCase):
         self.assert_leak(frame("198.51.100.7", 6, 443), direct="example.net")
         self.assert_leak(frame("168.63.129.16", 17, 53, data=question("notexample.net")), direct="example.net")
 
-    def test_an_empty_reset_of_a_connection_made_before_is_listed_apart(self):
-        reset = frame("1.1.1.1", 6, 443, flags=RESET)
-        self.assert_no_leak(reset, before=[frame("1.1.1.1", 6, 443)])
-        self.assert_no_leak(reset, listed="50000 1.1.1.1 443\n")
+    def test_an_empty_end_of_a_connection_made_before_is_listed_apart(self):
+        for flags in (RESET, CLOSE):
+            with self.subTest(flags=flags):
+                end = frame("1.1.1.1", 6, 443, flags=flags)
+                self.assert_no_leak(end, before=[frame("1.1.1.1", 6, 443)])
+                self.assert_no_leak(end, listed="50000 1.1.1.1 443\n")
 
-    def test_any_other_reset_is_a_leak(self):
-        reset = frame("1.1.1.1", 6, 443, flags=RESET)
-        self.assert_leak(reset)
-        self.assert_leak(reset, before=[frame("1.1.1.1", 6, 443, source_port=50001)])
-        self.assert_leak(frame("1.1.1.1", 6, 443, flags=RESET, data=b"told"), before=[frame("1.1.1.1", 6, 443)])
-        self.assert_leak(frame("1.1.1.1", 6, 443, flags=SYN), reset, before=[frame("1.1.1.1", 6, 443)])
+    def test_any_other_end_is_a_leak(self):
+        before = [frame("1.1.1.1", 6, 443)]
+        for flags in (RESET, CLOSE):
+            with self.subTest(flags=flags):
+                end = frame("1.1.1.1", 6, 443, flags=flags)
+                self.assert_leak(end)
+                self.assert_leak(end, before=[frame("1.1.1.1", 6, 443, source_port=50001)])
+                self.assert_leak(frame("1.1.1.1", 6, 443, flags=flags, data=b"told"), before=before)
+                self.assert_leak(frame("1.1.1.1", 6, 443, flags=SYN), end, before=before)
 
 
 if __name__ == "__main__":
