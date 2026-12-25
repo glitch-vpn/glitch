@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -65,7 +66,7 @@ void main() {
       int? level = internet;
       final notices = <void Function()>[];
       final network = WindowsDeviceNetwork(
-        readLevel: () => level,
+        readLevel: () async => level,
         watch: (onChange) {
           notices.add(onChange);
           return () {};
@@ -85,8 +86,8 @@ void main() {
           for (final notice in notices) {
             notice();
           }
+          await pumpEventQueue();
         }
-        await pumpEventQueue();
         return '$arrived $offline';
       }
 
@@ -108,7 +109,7 @@ void main() {
     var level = internet;
     late void Function() notice;
     final network = WindowsDeviceNetwork(
-      readLevel: () => level,
+      readLevel: () async => level,
       watch: (onChange) {
         level = none;
         notice = onChange;
@@ -127,13 +128,59 @@ void main() {
     }
   });
 
+  test('Windows is asked once more for all that changed during a read, and the '
+      'last answer is of the last change', () async {
+    const none = 1, internet = 3;
+    var level = internet;
+    late void Function() notice;
+    final reads = <Completer<int?>>[];
+    final levelsAtRead = <int>[];
+    final network = WindowsDeviceNetwork(
+      readLevel: () {
+        levelsAtRead.add(level);
+        return (reads..add(Completer())).last.future;
+      },
+      watch: (onChange) {
+        notice = onChange;
+        return () {};
+      },
+    );
+    final offline = <bool>[];
+    final watch = network.offlineChanges.listen(offline.add);
+    addTearDown(watch.cancel);
+
+    for (var i = 0; i < 30; i++) {
+      notice();
+    }
+    level = none;
+    notice();
+    expect(reads, hasLength(1));
+    reads.first.complete(levelsAtRead.first);
+    await pumpEventQueue();
+    expect(reads, hasLength(2));
+    reads.last.complete(levelsAtRead.last);
+    await pumpEventQueue();
+
+    expect(offline, [false, true]);
+    expect(reads, hasLength(2));
+  });
+
   test('Windows is not offline for good where it tells of no change', () async {
     const none = 1;
+    const internet = 3;
+    var level = none;
     final network = WindowsDeviceNetwork(
-      readLevel: () => none,
+      readLevel: () async => level,
       watch: (_) => null,
     );
     expect(await network.offlineChanges.first, isFalse);
+
+    level = internet;
+    var arrived = 0;
+    final watch = network.arrivals.listen((_) => arrived++);
+    addTearDown(watch.cancel);
+    await pumpEventQueue();
+    expect(arrived, 0);
   });
 
   test('a network with no way out of it is one, an unplugged one is not', () {
@@ -147,6 +194,20 @@ void main() {
     expect(level(true, null), local);
     expect(level(false, null), none);
   });
+
+  test(
+    'Windows is read off the UI isolate',
+    () async {
+      const network = WindowsDeviceNetwork();
+      await network.isOffline();
+      final read = network.isOffline();
+      var turned = false;
+      Timer.run(() => turned = true);
+      await read;
+      expect(turned, isTrue);
+    },
+    skip: Platform.isWindows ? false : 'iphlpapi is on Windows only',
+  );
 
   test(
     'Windows answers, and is watched and left again',
