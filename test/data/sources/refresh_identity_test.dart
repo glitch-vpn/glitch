@@ -87,6 +87,56 @@ void main() {
     });
   }
 
+  // What the reader at 7128d812c, the last to know no document, stored of every
+  // entry of the two files and of their kinds with options they leave inactive.
+  // Regenerate it with that reader alone: another one proves nothing.
+  test('no server stored before documents is lost on the update', () {
+    final entries = [
+      for (final panel in lines('clash_panels.jsonl')) panel['proxy']! as Map,
+      for (final probe in lines('clash_probes.jsonl'))
+        (probe['proxies']! as List).first as Map,
+    ];
+    final upgrades = lines('clash_upgrade.jsonl');
+    // The first one is what an entry with a dialer dials through.
+    final proxies = [
+      for (final (index, upgrade) in upgrades.indexed)
+        {
+          for (final MapEntry(:key, :value)
+              in ((upgrade['proxy'] ?? entries[index]) as Map).entries)
+            '$key': key == 'dialer-proxy' ? 'n0' : value,
+          'name': 'n$index',
+        },
+    ];
+    final refused = <Object?>[];
+    final saved = <String>[];
+    for (final (index, proxy) in proxies.indexed) {
+      final link = upgrades[index]['link'] as String?;
+      if (link == null) continue;
+      for (final name in [proxy['name'], 'other']) {
+        final read = parseConfigBlob(
+          'proxies: ${jsonEncode([
+            {...proxy, 'name': name},
+            {...proxies.first, 'server': 'dialer.example'},
+          ])}',
+        );
+        if (read.failures.isNotEmpty) {
+          refused.add(upgrades[index]['id']);
+          break;
+        }
+        expect(_kept([link], read.servers), {
+          link: read.servers.first.rawLink,
+        }, reason: '${upgrades[index]['id']} as $name');
+      }
+      if (refused.lastOrNull != upgrades[index]['id']) saved.add(link);
+    }
+    expect(refused, ['wireguard||dialer-proxy', 'http|tls| with numbers']);
+
+    final together = parseConfigBlob('proxies: ${jsonEncode(proxies)}').servers;
+    final kept = _kept(saved, together);
+    expect(saved.where((link) => !kept.containsKey(link)), isEmpty);
+    expect(kept.values.toSet(), hasLength(saved.length));
+  });
+
   const node = {'type': 'vless', 'server': 'a.test', 'port': 443, 'uuid': 'u'};
   String former(String name) =>
       'vless://u@a.test:443?encryption=none&type=tcp#$name';
@@ -153,6 +203,8 @@ void main() {
         },
     ]);
     final answer = servers('b');
+    // These are the links older versions stored: the test of the update holds
+    // them to it.
     final saved = [
       for (final server in servers('a')) server.formerLink ?? server.rawLink,
     ];
@@ -160,6 +212,6 @@ void main() {
     final watch = Stopwatch()..start();
     final paired = pairRefreshedServers(saved, answer);
     expect(watch.elapsed, lessThan(const Duration(seconds: 3)));
-    expect(paired.length, greaterThan(8000));
+    expect(paired.length, 10000);
   });
 }
