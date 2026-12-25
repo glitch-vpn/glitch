@@ -49,7 +49,7 @@ const status = {
   TV46: 'approved 2026-12-01 B-0593', TV47: 'approved 2026-12-01 B-0593', TV25: 'approved 2026-12-01 B-0593',
   TV107: 'approved 2026-12-01 B-0593', 
   TV174: 'approved 2026-12-23 #933',
-  TV204: 'proposal #1179', TV205: 'proposal #1179', TV206: 'proposal #1179', TV207: 'proposal #1179',
+  TV204: 'approved 2026-12-25 #1179', TV205: 'approved 2026-12-25 #1179', TV206: 'approved 2026-12-25 #1179', TV207: 'approved 2026-12-25 #1179',
   TV181: 'approved 2026-12-23 #1001', TV182: 'approved 2026-12-23 #1001', TV183: 'approved 2026-12-23 #1001',
   TV26: 'approved 2026-12-01 B-0593', TV27: 'approved 2026-12-01 B-0593',
 };

@@ -1,4 +1,4 @@
-// Area: settings | NM1–NM46, NM48–NM82 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM46, NM48–NM79, NM81, NM82 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences, the Telegram group. The page and the pushed screen are
 // system/settings-pages.jsx.
 
@@ -102,13 +102,12 @@ Object.assign(XP.screens, {
   NM62: () => <MobileSettings section="Connection" killSwitch={null} />,
 
   // The HWID (K15, #1179), Advanced: NM75 at rest, NM76 the change asks, NM77 just changed, NM78 switching off asks, NM79 not
-  // shared, NM80 the other way to lay it out, two rows; NM81 a small phone with a number of 36 and NM82 the change there.
+  // shared; NM81 a small phone with a number of 36 and NM82 the change there.
   NM75: () => <MobileSettings section="Connection" advanced />,
   NM76: () => <MobileSettings section="Connection" advanced dialog={<HwidChangeDialog />} />,
   NM77: () => <MobileSettings section="Connection" advanced hwid={{ done: 'changed', value: HWID_SAMPLE.next }} />,
   NM78: () => <MobileSettings section="Connection" advanced dialog={<HwidOffDialog />} />,
   NM79: () => <MobileSettings section="Connection" advanced hwid={{ shared: false }} />,
-  NM80: () => <MobileSettings section="Connection" advanced hwid={{ layout: 'two' }} />,
   NM81: () => (
     <SmallPhone>
       <MobileScreen title="Connection" scrolled><SettingsGroup>{hwidRows({ value: HWID_SAMPLE.old })}</SettingsGroup></MobileScreen>

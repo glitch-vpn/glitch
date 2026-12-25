@@ -129,14 +129,16 @@ Status: approved 2026-12-09 B-0186
   switch works in a proxy mode, and hiding it would hide a setting in force. Another line for a proxy mode — Advanced does
   not explain what the label says.
 
-## HWID (a proposal, #1179)
+## HWID (the person, 2026-12-25, #1179)
 
 - The number a provider's device list and its support go by, shown where it is shared, in Advanced as before (NP47,
   NM75). One tall F19 row: person_alert, «Share HWID with providers», its line and the F3 toggle; 12 under them the
   number in code-s, and at the end of its line two F1 ghost icon-btns 8 apart, change (reset) and copy, in the order the
-  proxy's password has them. The number is 32 characters, or 36 with dashes when it was made earlier; it is never cut,
-  and where it does not fit it wraps, at its dashes when it has them. Only the switch's line toggles; a press on the
-  number's line outside its buttons does nothing.
+  proxy's password has them. The number is 32 characters, or 36 with dashes when it was made earlier. It starts
+  level with the row's text wherever it and the buttons fit so on one line: the desktop (NP47), the tablet, a phone from 399
+  wide. On a narrower phone it starts at the icon's edge (NM75, 390), which holds 32 characters on one line from 371.
+  It is never cut: narrower still, or in a larger text size, it wraps, at its dashes when it has them (NM81). Only the switch's line toggles;
+  a press on the number's line outside its buttons does nothing.
 - reset is the glyph of a new value on this card already (the proxy's password, K37's), so the font needs nothing new. The
   button's name, for the tooltip and a screen reader, is «Change HWID», copy's is «Copy».
 - Copying is confirmed by its button: check in accent-green for 1 s (NP48). Changing asks first; then the new number is in
@@ -148,11 +150,8 @@ Status: approved 2026-12-09 B-0186
 - Not shared (NP52, NM79), the number stays, in muted-fg, with both buttons: the provider still lists this device, and the
   number is how to find it there.
 - On the TV two rows, since a row there does one thing (K35).
-- The other layout, NP53 and NM80, playable beside this one in `design/explorations/1179-hwid.html`: the switch's row, and under
-  it an F19 value row, «HWID» with the buttons on its label's line and the number below. It gives the number the
-  row's whole width, and a press anywhere on the first row toggles; but it says HWID twice, is 20 taller on the phone and
-  12 on the desktop, and reads as two settings.
-- Rejected: the number in place of the line under the label — it does not fit beside two buttons and the toggle on a
+- Rejected: two rows, the switch's and a value row «HWID» — it says HWID twice, is taller and reads as two settings. The
+  number in place of the line under the label — it does not fit beside two buttons and the toggle on a
   phone. The number behind a › — copying it takes one press more, and it is there to be read. The number hidden while
   the switch is off, as the proxy's login is with Auth off — see «Not shared». A toast after a change or a copy — the button
   says it. The old number in the dialog — the row shows the one in force, so the other is the old one at the
@@ -161,7 +160,7 @@ Status: approved 2026-12-09 B-0186
 ## Desktop
 
 - The Connection tab is in both modes: the connection mode first (above), and in advanced, 24 under it, an F19
-  block (K13) of the connection settings. The HWID (below), then two rows with a description — an icon, the label, under it a
+  block (K13) of the connection settings. The HWID (above), then two rows with a description — an icon, the label, under it a
   description in body-s muted-fg, an F3 toggle at the end. The row is 48. In simple the tab holds only the mode.
   The other values, set in advanced, stay in force (B-0368). Rejected: the mode on the simple General tab —
   changing Standard / Advanced would move the setting between tabs.
@@ -199,7 +198,7 @@ Status: approved 2026-12-09 B-0186
 ## Phone
 
 - The CONNECTION section is one block, an F19 settings group. In Standard it holds two rows — Kill switch (in Proxy only
-  while Android blocks, above) and Background downloads on Wi-Fi only. In Advanced: Kill switch, the HWID (a tall row, below), Disable IPv6, Disable
+  while Android blocks, above) and Background downloads on Wi-Fi only. In Advanced: Kill switch, the HWID (a tall row, above), Disable IPv6, Disable
   UDP — rows of 56 with an icon, a label, a description line and a toggle (Disable IPv6 in a proxy mode 48, with no line). UDP's row is in danger. Under them,
   Engine (K14, B-0411) — the engine on a second line and ›, opening an F6 sheet of the engines. Straight after it,
   its balancer strategies (K14), rows of 56 with the value on a second line and ›, opening an F6 sheet of that

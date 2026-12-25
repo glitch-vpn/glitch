@@ -16,10 +16,10 @@ Status: approved 2026-12-01 B-0593
   automatically and before Change HWID, the phone's order (TV175, TV158). ↑↓ walk the list: Connect on launch, Start
   automatically, Share HWID with providers, Change HWID, TLS fingerprint, App's own traffic. OK turns it on in place, the focus
   stays, and there is no toast: the value goes with the next subscription update, not with the connection. Turning it off
-  asks first (K15 «HWID», TV206; a proposal, #1179).
+  asks first (K15 «HWID», TV206; #1179).
   Rejected: last in the list — it would part from the phone's order and follow the row the toast's Settings leads to (TV148);
   an Advanced depth on the TV for one switch.
-- Change HWID (a proposal, #1179): the reset icon, the words, the number in force in code-s as the second line, to read off
+- Change HWID (the person, 2026-12-25, #1179): the reset icon, the words, the number in force in code-s as the second line, to read off
   the screen for a provider's list or its support (TV204). There is no copy: a TV has nothing to paste it into, as in About.
   OK asks in K15's dialog, the D-pad on Cancel (TV205); after Change the focus is back on the row with the new number.
   The row stands under the switch and stays while it is off (TV207). It has no ›: nothing opens but the question.

@@ -48,7 +48,7 @@ const GEO_WAIT_LABEL = {
 };
 const geoWaitFrame = (id, state) => ({ id, label: GEO_WAIT_LABEL[state], status: 'approved 2026-12-23 #1001' });
 // The HWID in Connection (K15, #1179).
-const hwidFrame = (id, label) => ({ id, label: 'HWID — ' + label, status: 'proposal #1179' });
+const hwidFrame = (id, label) => ({ id, label: 'HWID — ' + label, status: 'approved 2026-12-25 #1179' });
 const settings = {
   id: 'N',
   name: 'Settings',
@@ -63,15 +63,13 @@ const settings = {
       hwidFrame('NP49', 'changing it asks first'),
       hwidFrame('NP50', 'just changed: the new number, the button confirms it'),
       hwidFrame('NP51', 'switching off asks first'),
-      hwidFrame('NP52', 'not shared: the number stays, muted'),
-      hwidFrame('NP53', 'the other layout: two rows')] },
+      hwidFrame('NP52', 'not shared: the number stays, muted')] },
     { name: 'Mobile', size: '390 × 844', note: 'General, four links and About. Each link opens a screen under the back header. The bottom bar stays on Settings. The two modes share Interface and Notifications (UM9).', w: '390px', h: '844px', r: '0px', frames: [{ id: 'NM1', label: 'Settings, Standard' }, { id: 'NM69', label: 'Settings, Advanced' }, reduceMotionFrame('NM51'), { id: 'NM52', label: 'Interface in both modes' }, sheetChoiceFrame('NM53', 'Home style: List — no Connect button row'), sheetChoiceFrame('NM54', 'pressing Home style — sheet F6 with no ×, thumbnails of Button and List, Button selected'), sheetChoiceFrame('NM55', 'pressing Connect button — sheet F6 with no ×, thumbnails of the looks, Glitch Dog selected'), sheetChoiceFrame('NM56', 'pressing App theme — sheet F6 with no ×, four themes, the frame’s theme marked'), sheetChoiceFrame('NM57', 'pressing Interface scale — sheet F6 with no ×, four scales, 1 in effect'), sheetChoiceFrame('NM58', '1.25 selected — the sheet closed, the app under the system status bar at scale 1.25'), sheetChoiceFrame('NM59', 'pressing Mimic to app — sheet F6 with no ×, a row and three tiles, Glitch in effect'), sheetChoiceFrame('NM60', 'pressing Fast Weather — the look-change dialog over the sheet, the ring stays on Glitch'), ...settingsFrames('NM', [[27, 44], [34, 52], [35, 53], [2, 14], [33, 51], [36, 56], [40, 60], [28, 45], [37, 57], [38, 58], [39, 59], [3, 15], [4, 16], [5, 17], [6, 18], [7, 19], [23, 40], [8, 21], [24, 41], [25, 42], [26, 43], [29, 46], [30, 50], [31, 47], [32, 49], [9, 26], [10, 27], [41, 63], [42, 64], [43, 20], [11, 22], [12, 23], [13, 24], [14, 28], [15, 29], [16, 30], [17, 31], [18, 32], [19, 33], [20, 34], [21, 35], [22, 36], [44, 65], [45, 67], [46, 66], [64, 68], [49, 71]]), proxyFrame('NM63', 'Proxy panel, the port in use'), leftOutFrame('NM65', 'password'), ...settingsFrames('NM', [[48, 70], [50, 72]]), killSwitchFrame('NM62', 'not connected: the row has no value, ↗ still opens Android’s VPN settings, after the VPN consent where it is missing (OM21)', 'approved 2026-12-22 #892'), communityFrame('NM61'), geoWaitFrame('NM70', 'coming'), geoWaitFrame('NM71', 'there'), geoWaitFrame('NM72', 'failed'), geoWaitFrame('NM73', 'comingAdvanced'), geoWaitFrame('NM74', 'failedAdvanced'),
       hwidFrame('NM75', 'Advanced: the number under the switch, change and copy at the end of its line'),
       hwidFrame('NM76', 'changing it asks first'),
       hwidFrame('NM77', 'just changed: the new number, the button confirms it'),
       hwidFrame('NM78', 'switching off asks first'),
-      hwidFrame('NM79', 'not shared: the number stays, muted'),
-      hwidFrame('NM80', 'the other layout: two rows')] },
+      hwidFrame('NM79', 'not shared: the number stays, muted')] },
     { name: 'Mobile · small phone, large text', size: '320 × 480', note: 'Text size 2.0, #909.', w: '320px', h: '480px', r: '24px', frames: [
       { id: 'NM66', label: 'Mimic to app, the confirmation — «Cancel» does not fit half the card, so the answers stand one above the other, Switch on top', status: 'approved 2026-12-22 #909' },
       { id: 'NM67', label: 'Mimic to app — «Fast Weather» does not fit its tile, so the tiles are a column, the name beside the icon', status: 'approved 2026-12-22 #909' },
