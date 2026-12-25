@@ -12,9 +12,10 @@ import '../repositories/geo_repository.dart' show GeoTagSpec;
 import 'chunked_sha256.dart';
 import 'geo_file_tags.dart' show isGeoCodeTag, maximumNamespacedGeoCodeLength;
 
-/// A `.dat` that is not a well-formed GeoIPList / GeoSiteList: a truncated
-/// varint, a length reaching past the end, an unknown wire type or a tag that is
-/// not UTF-8. [offset] is where reading gave up.
+/// A `.dat` that is no GeoIPList / GeoSiteList: its records do not follow one
+/// another to its end, or none of them has a code. What is broken inside a record
+/// is that list's alone, as it is for the engines. [offset] is where reading gave
+/// up.
 final class GeoDatFailure implements Exception {
   const GeoDatFailure(this.reason, this.offset);
 
@@ -124,6 +125,7 @@ Iterable<_Tally> _copyWanted(
       final start = window.position;
       final end = _openRecord(window);
       final (:tag, :entries, codes: _) = _scanBody(window, end);
+      if (tag == null) continue;
       final code = tag.toLowerCase();
       final keep = isGeoCodeTag(tag) && wanted.contains(code);
       final tally =
@@ -133,6 +135,9 @@ Iterable<_Tally> _copyWanted(
                   : throw GeoDatFailure('too many distinct tags', start);
       tally.add(entries, end - start, keep);
       if (keep && kept != null) window.copy(start, end, kept.add);
+    }
+    if (tallies.isEmpty && window.length > 0) {
+      throw const GeoDatFailure('no record has a country_code', 0);
     }
     return tallies.values;
   } finally {
@@ -150,7 +155,8 @@ Set<String> geoCodesIn(File file) {
     final codes = <String>{};
     while (window.position < window.length) {
       final tag = _scanBody(window, _openRecord(window)).tag;
-      if (isGeoCodeTag(tag, longest: maximumNamespacedGeoCodeLength)) {
+      if (tag != null &&
+          isGeoCodeTag(tag, longest: maximumNamespacedGeoCodeLength)) {
         codes.add(tag.toLowerCase());
       }
     }
@@ -165,16 +171,6 @@ Set<String> geoCodesIn(File file) {
 class GeoMergeWriter {
   GeoMergeWriter(File destination)
     : _output = destination.openSync(mode: FileMode.write);
-
-  /// The empty `cn` record, framed as the published lists write it. mihomo
-  /// validates a geo file by loading that list.
-  static final _emptyCn = Uint8List.fromList([
-    _listField,
-    4,
-    _listField,
-    2,
-    ...[0x43, 0x4E],
-  ]);
 
   final RandomAccessFile _output;
   late final _KeptWriter _kept = _KeptWriter(_output, hashed: false);
@@ -195,7 +191,11 @@ class GeoMergeWriter {
         final end = _openRecord(window);
         final start = window.position;
         final (:tag, entries: _, :codes) = _scanBody(window, end);
-        if (!isGeoCodeTag(tag) || !wanted.contains(tag.toLowerCase())) continue;
+        if (tag == null ||
+            !isGeoCodeTag(tag) ||
+            !wanted.contains(tag.toLowerCase())) {
+          continue;
+        }
         final name = '$prefix$tag'.toLowerCase();
         names.add(name);
         if (_written.contains(name)) continue;
@@ -235,11 +235,7 @@ class GeoMergeWriter {
   void _addBytes(List<int> bytes) =>
       _kept.add(Uint8List.fromList(bytes), 0, bytes.length);
 
-  /// Ends the file with the empty `cn`.
-  void finish() {
-    _kept.add(_emptyCn, 0, _emptyCn.length);
-    _kept.flush();
-  }
+  void finish() => _kept.flush();
 
   void close() => _output.closeSync();
 }
@@ -342,59 +338,60 @@ int _openRecord(_Window window) {
 
 /// Reads a record body up to [end]: its `country_code` (field #1), where the
 /// frame of each such field lies, the last being the one that counts, and how
-/// many field-#2 entries it holds, skipping each entry unread. A body with no
-/// `country_code` is malformed.
-({String tag, int entries, List<({int from, int to})> codes}) _scanBody(
+/// many field-#2 entries it holds, skipping each entry unread. What is broken
+/// inside ends the reading there, with what came before it: the engines still find
+/// such a list by its code and refuse it alone. The window stands at [end] after.
+({String? tag, int entries, List<({int from, int to})> codes}) _scanBody(
   _Window window,
   int end,
 ) {
-  final bodyStart = window.position;
   String? tag;
   var entries = 0;
   final codes = <({int from, int to})>[];
 
-  while (window.position < end) {
-    final fieldStart = window.position;
-    final key = window.readVarint();
-    final field = key >> 3;
-    final wire = key & 7;
-    switch (wire) {
-      case 0:
-        window.readVarint();
-      case 1:
-        window.skip(8, end);
-      case 5:
-        window.skip(4, end);
-      case 2:
-        final length = window.readVarint();
-        if (field == 1) {
-          if (length > _maximumTagBytes) {
-            throw GeoDatFailure('country_code too long', window.position);
+  try {
+    while (window.position < end) {
+      final fieldStart = window.position;
+      final key = window.readVarint();
+      final field = key >> 3;
+      final wire = key & 7;
+      switch (wire) {
+        case 0:
+          window.readVarint();
+        case 1:
+          window.skip(8, end);
+        case 5:
+          window.skip(4, end);
+        case 2:
+          final length = window.readVarint();
+          if (field == 1) {
+            if (length > _maximumTagBytes) {
+              throw GeoDatFailure('country_code too long', window.position);
+            }
+            if (length < 0 || length > end - window.position) {
+              throw GeoDatFailure('field runs past end', window.position);
+            }
+            if (codes.length == _maximumRecordCodes) {
+              throw GeoDatFailure('too many country codes', window.position);
+            }
+            tag = _decodeTag(window.read(length), window.position);
+            codes.add((from: fieldStart, to: window.position));
+          } else {
+            if (field == 2) entries++;
+            window.skip(length, end);
           }
-          if (length < 0 || length > end - window.position) {
-            throw GeoDatFailure('field runs past end', window.position);
-          }
-          if (codes.length == _maximumRecordCodes) {
-            throw GeoDatFailure('too many country codes', window.position);
-          }
-          tag = _decodeTag(window.read(length), window.position);
-          codes.add((from: fieldStart, to: window.position));
-        } else {
-          if (field == 2) entries++;
-          window.skip(length, end);
-        }
-      default:
-        throw GeoDatFailure('unknown wire type $wire', window.position);
+        default:
+          throw GeoDatFailure('unknown wire type $wire', window.position);
+      }
+      if (window.position > end) {
+        throw GeoDatFailure('field runs past end', window.position);
+      }
     }
-    if (window.position > end) {
-      throw GeoDatFailure('field runs past end', window.position);
-    }
+  } on GeoDatFailure {
+    // The list is broken from here on.
   }
-
-  if (tag == null) {
-    throw GeoDatFailure('record without country_code', bodyStart);
-  }
-  return (tag: tag, entries: entries, codes: codes);
+  window.position = end;
+  return (tag: tag == '' ? null : tag, entries: entries, codes: codes);
 }
 
 String _decodeTag(Uint8List bytes, int at) {

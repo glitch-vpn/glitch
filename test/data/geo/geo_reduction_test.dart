@@ -178,18 +178,6 @@ void main() {
         ...List.filled(9, 0xFF),
         0x01,
       ]),
-      'an entry whose length wraps past the end of the file':
-          Uint8List.fromList([
-            0x0A,
-            0x0E,
-            0x0A,
-            0x02,
-            0x72,
-            0x75,
-            0x12,
-            ...List.filled(8, 0xFF),
-            0x7F,
-          ]),
       'a country code of negative length': Uint8List.fromList([
         0x0A,
         0x0C,
@@ -216,6 +204,31 @@ void main() {
         expect(reduce(value, {'ru'}), throwsA(isA<GeoDatFailure>()));
       });
     }
+  });
+
+  test('a list broken past its code goes into the merged file under its name, '
+      'with the others whole', () async {
+    final broken = Uint8List.fromList([
+      ...[0x0A, 0x0E, 0x0A, 0x02, 0x72, 0x75],
+      ...[0x12, ...List.filled(8, 0xFF), 0x7F],
+    ]);
+    await reduce(datOf([broken, record('us', entries: 1)]), {'ru', 'us'});
+
+    final merged = File(p.join(directory.path, 'merged.dat'));
+    GeoMergeWriter(merged)
+      ..add(File(p.join(directory.path, 'held.dat')), {
+        'ru',
+        'us',
+      }, prefix: 'g1_')
+      ..finish()
+      ..close();
+
+    expect(geoCodesIn(merged), {'g1_ru', 'g1_us'});
+    final body = [...lengthDelimited(1, 'G1_RU'.codeUnits), ...broken.skip(6)];
+    expect(merged.readAsBytesSync(), [
+      ...lengthDelimited(1, body),
+      ...record('G1_US', entries: 1),
+    ]);
   });
 
   group('GeoMergeWriter', () {
@@ -247,10 +260,9 @@ void main() {
       final bytes = destination.readAsBytesSync();
       expect(
         [for (final record in recordsOf(bytes)) (record.tag, record.entries)],
-        [('G1_CN', 4), ('G1_RU', 2), ('G2_RU', 7), ('CN', 0)],
+        [('G1_CN', 4), ('G1_RU', 2), ('G2_RU', 7)],
       );
-      expect(bytes.sublist(bytes.length - 6), [10, 4, 10, 2, 0x43, 0x4E]);
-      expect(geoCodesIn(destination), {'g1_cn', 'g1_ru', 'g2_ru', 'cn'});
+      expect(geoCodesIn(destination), {'g1_cn', 'g1_ru', 'g2_ru'});
     });
 
     test('keeps a code written after the entries, once', () {
@@ -285,7 +297,7 @@ void main() {
         ..finish()
         ..close();
 
-      expect(recordsOf(destination.readAsBytesSync()), hasLength(2));
+      expect(recordsOf(destination.readAsBytesSync()), hasLength(1));
     });
 
     test('refuses a source that is not a list', () {

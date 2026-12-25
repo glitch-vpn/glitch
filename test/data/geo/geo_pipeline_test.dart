@@ -497,8 +497,8 @@ void main() {
           File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
       final geosite =
           File(p.join(assets.directory, 'geosite.dat')).readAsBytesSync();
-      expect(tagsIn(geoip), {'${ns(geoipUrl)}ru', 'cn'});
-      expect(tagsIn(geosite), {'${ns(geositeUrl)}google', 'cn'});
+      expect(tagsIn(geoip), {'${ns(geoipUrl)}ru'});
+      expect(tagsIn(geosite), {'${ns(geositeUrl)}google'});
     });
 
     group('two files of one half', () {
@@ -516,11 +516,7 @@ void main() {
           GeoFileTags(url: otherGeoipUrl, tags: {'de'}),
         ]);
 
-        expect(tagsIn(merged), {
-          '${ns(geoipUrl)}ru',
-          '${ns(otherGeoipUrl)}de',
-          'cn',
-        });
+        expect(tagsIn(merged), {'${ns(geoipUrl)}ru', '${ns(otherGeoipUrl)}de'});
       });
 
       test('keep a tag both carry apart, each file its own', () async {
@@ -608,7 +604,6 @@ void main() {
           expect(tagsIn(geoip.readAsBytesSync()), {
             '${ns(geoipUrl)}ru',
             '${ns(geoipUrl)}de',
-            'cn',
           });
           expect(namespacesOf(assets), [ns(geoipUrl), null, null]);
         },
@@ -675,8 +670,7 @@ void main() {
       });
     });
 
-    test('keeps a real cn in its file\'s namespace beside the empty plain '
-        'one', () async {
+    test('keeps a cn in its file\'s namespace, as any other code', () async {
       await fetched(geoipUrl, datOf([record('cn', entries: 4), record('ru')]));
 
       final assets = valueOf(
@@ -701,7 +695,6 @@ void main() {
             .entries,
         4,
       );
-      expect(specs.firstWhere((s) => s.tag == 'CN').entries, 0);
     });
 
     test('identical inputs reuse the directory without rewriting', () async {
@@ -717,10 +710,7 @@ void main() {
 
       // Replace the written file with another well-formed one; a reuse leaves
       // the sentinel, a rewrite would restore the real slice.
-      final sentinel = datOf([
-        record('${ns(geoipUrl)}ru', entries: 7),
-        record('CN'),
-      ]);
+      final sentinel = datOf([record('${ns(geoipUrl)}ru', entries: 7)]);
       final file = File(p.join(first.directory, 'geoip.dat'));
       file.writeAsBytesSync(sentinel);
 
@@ -769,12 +759,12 @@ void main() {
         await fetched(geoipUrl, datOf([record('ru'), record('us')]));
         final first = await build();
         final file = File(p.join(first.directory, 'geoip.dat'));
-        file.writeAsBytesSync(datOf([record('ru'), record('CN')]));
+        file.writeAsBytesSync(datOf([record('ru')]));
 
         final second = await build();
 
         expect(heldTags(second), {'${ns(geoipUrl)}ru'});
-        expect(builtTags(second), {'${ns(geoipUrl)}ru', 'cn'});
+        expect(builtTags(second), {'${ns(geoipUrl)}ru'});
       });
 
       test('with a record of another namespace is rebuilt', () async {
@@ -782,16 +772,12 @@ void main() {
         final first = await build();
         final file = File(p.join(first.directory, 'geoip.dat'));
         file.writeAsBytesSync(
-          datOf([
-            record('${ns(geoipUrl)}ru'),
-            record('g${'0' * 32}_ru'),
-            record('CN'),
-          ]),
+          datOf([record('${ns(geoipUrl)}ru'), record('g${'0' * 32}_ru')]),
         );
 
         final second = await build();
 
-        expect(builtTags(second), {'${ns(geoipUrl)}ru', 'cn'});
+        expect(builtTags(second), {'${ns(geoipUrl)}ru'});
       });
     });
 
@@ -919,7 +905,7 @@ void main() {
       expect(heldTags(assets), {'${ns(geoipUrl)}ru'});
       final written =
           File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
-      expect(tagsIn(written), {'${ns(geoipUrl)}ru', 'cn'});
+      expect(tagsIn(written), {'${ns(geoipUrl)}ru'});
     });
 
     test('a tag outside letters, digits, _, ! and - is not sliced', () async {
@@ -985,7 +971,6 @@ void main() {
         expect(tagsIn(written), {
           '${ns(geoipUrl)}ru',
           '${ns(otherGeoipUrl)}ru',
-          'cn',
         });
       });
 
@@ -1024,7 +1009,7 @@ void main() {
 
         final written =
             File(p.join(assets.directory, 'geoip.dat')).readAsBytesSync();
-        expect(tagsIn(written), {'${ns(geoipUrl)}ru', 'cn'});
+        expect(tagsIn(written), {'${ns(geoipUrl)}ru'});
       });
 
       test('is left out of the tags the file holds', () async {
