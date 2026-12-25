@@ -498,7 +498,7 @@
         }
       },
       "turnOff": {
-        "title": "¿Dejar de compartir el HWID?",
+        "title": "¿Desactivar el envío del HWID?",
         "body": "Los proveedores con límite de dispositivos enviarán un aviso en lugar de los servidores."
       }
     },

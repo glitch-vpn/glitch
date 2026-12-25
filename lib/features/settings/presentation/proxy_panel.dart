@@ -357,6 +357,9 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
       );
 
   Future<void> _setLogin(bool on) async {
+    // Taken before the question: the panel can go from under it.
+    final report = repositoryFailureReporter(context);
+    final settings = ref.read(settingsRepositoryProvider);
     if (!on) {
       final labels = context.t.proxy.disableAuth;
       final turnedOff = await showGlitchDialog(
@@ -369,10 +372,9 @@ class _ProxyPanelState extends ConsumerState<_ProxyPanel> {
         mode: context.shellMode,
         tone: GlitchDialogTone.neutral,
       );
-      if (!turnedOff || !mounted) return;
+      if (!turnedOff) return;
     }
-    final report = repositoryFailureReporter(context);
-    report(await ref.read(settingsRepositoryProvider).setProxyAuth(on));
+    report(await settings.setProxyAuth(on));
   }
 
   Future<void> _newPassword() async {

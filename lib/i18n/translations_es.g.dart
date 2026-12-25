@@ -2110,7 +2110,7 @@ class _Translations$settings$hwid$turnOff$es extends Translations$settings$hwid$
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '¿Dejar de compartir el HWID?';
+	@override String get title => '¿Desactivar el envío del HWID?';
 	@override String get body => 'Los proveedores con límite de dispositivos enviarán un aviso en lugar de los servidores.';
 }
 
@@ -3091,7 +3091,7 @@ extension on TranslationsEs {
 			'settings.hwid.change.confirm.title' => '¿Cambiar HWID?',
 			'settings.hwid.change.confirm.body' => 'Los proveedores contarán un dispositivo más; si se alcanzó el límite, elimina el anterior de tu cuenta para seguir recibiendo servidores.',
 			'settings.hwid.change.confirm.action' => 'Cambiar',
-			'settings.hwid.turnOff.title' => '¿Dejar de compartir el HWID?',
+			'settings.hwid.turnOff.title' => '¿Desactivar el envío del HWID?',
 			'settings.hwid.turnOff.body' => 'Los proveedores con límite de dispositivos enviarán un aviso en lugar de los servidores.',
 			'settings.routing.title' => 'Enrutamiento',
 			'settings.routing.catchAll.title' => 'Por defecto',
