@@ -35,6 +35,20 @@ void main() {
     expect(await glitch.vpnRestarts(), isNotEmpty);
   });
 
+  outlives('The VPN comes back after a crash with the tile in the shade', (
+    glitch,
+  ) async {
+    await glitch.putTileInShade();
+    await glitch.showTile();
+    await glitch.holdRestartsBack();
+    await glitch.connect();
+    await glitch.crash();
+    final page = await glitch.siteOpens();
+    expect(await glitch.idleStops(), isNotEmpty, reason: 'the tile was first');
+    expect(page, glitch.server.page);
+    expect(await glitch.notifications(settleAt: 1), 1);
+  });
+
   outlives('After Disconnect a crash leaves the VPN off', (glitch) async {
     await glitch.connect();
     await glitch.disconnectInNotification();
