@@ -10,7 +10,6 @@
 #include <exdisp.h>
 #include <ras.h>
 #include <raserror.h>
-#include <sddl.h>
 #include <servprov.h>
 #include <shldisp.h>
 #include <shlguid.h>
@@ -26,6 +25,7 @@
 #include <future>
 #include <thread>
 
+#include "account_mutex.h"
 #include "proxy_thread.h"
 #include "utils.h"
 
@@ -60,8 +60,8 @@ constexpr wchar_t kRunOnceKey[] =
 // leading mark does not keep it until the command ends.
 constexpr wchar_t kRunOnceValue[] = L"!GlitchSystemProxy";
 
-// With the account's SID after it: the record is the account's, in every session.
-constexpr wchar_t kTurnMutexPrefix[] = L"Global\\GlitchSystemProxy-";
+// One for the account in every session, as the record is.
+constexpr wchar_t kTurnMutex[] = L"GlitchSystemProxy";
 constexpr DWORD kTurnMilliseconds = 5000;
 // Once the Windows session ends: its deadline is
 // kEndSessionMilliseconds in flutter_window.cpp.
@@ -617,7 +617,9 @@ class WindowsProxyHost : public ProxyHost {
   void PauseBeforeRetry() override { ::Sleep(kRetryMilliseconds); }
 
   std::shared_ptr<void> TakeTurn() override {
-    const HANDLE mutex = OpenTurnMutex();
+    auto account = AccountOf(::GetCurrentProcess());
+    if (account.empty()) return nullptr;
+    const HANDLE mutex = turn_.Open(SidOf(account), kTurnMutex);
     if (!mutex) return nullptr;
     // The turn first: both can be ready.
     const HANDLE events[] = {mutex, session_ends_};
@@ -625,14 +627,8 @@ class WindowsProxyHost : public ProxyHost {
     if (wait == WAIT_OBJECT_0 + 1) {
       wait = ::WaitForSingleObject(mutex, kTurnMillisecondsAtSessionEnd);
     }
-    if (wait != WAIT_OBJECT_0 && wait != WAIT_ABANDONED_0) {
-      ::CloseHandle(mutex);
-      return nullptr;
-    }
-    return std::shared_ptr<void>(mutex, [](HANDLE held) {
-      ::ReleaseMutex(held);
-      ::CloseHandle(held);
-    });
+    if (wait != WAIT_OBJECT_0 && wait != WAIT_ABANDONED_0) return nullptr;
+    return std::shared_ptr<void>(mutex, [](HANDLE held) { ::ReleaseMutex(held); });
   }
 
   // From any thread. Cuts short every wait of a point or a restore under way.
@@ -642,27 +638,7 @@ class WindowsProxyHost : public ProxyHost {
   }
 
  private:
-  // For this account alone, elevated or not: an elevated process would otherwise
-  // give its mutex to administrators only.
-  static HANDLE OpenTurnMutex() {
-    auto account = AccountOf(::GetCurrentProcess());
-    wchar_t* sid = nullptr;
-    if (account.empty() || !::ConvertSidToStringSidW(SidOf(account), &sid)) return nullptr;
-    const std::wstring name = std::wstring(kTurnMutexPrefix) + sid;
-    // SYNCHRONIZE and MUTEX_MODIFY_STATE, at the integrity of an ordinary process.
-    const auto access = std::wstring(L"D:P(A;;0x100001;;;") + sid + L")S:(ML;;NW;;;ME)";
-    ::LocalFree(sid);
-    SECURITY_ATTRIBUTES attributes = {sizeof(attributes)};
-    if (!::ConvertStringSecurityDescriptorToSecurityDescriptorW(
-            access.c_str(), SDDL_REVISION_1, &attributes.lpSecurityDescriptor, nullptr)) {
-      return nullptr;
-    }
-    const HANDLE mutex = ::CreateMutexExW(&attributes, name.c_str(), 0,
-                                          SYNCHRONIZE | MUTEX_MODIFY_STATE);
-    ::LocalFree(attributes.lpSecurityDescriptor);
-    return mutex;
-  }
-
+  AccountMutex turn_;
   const HANDLE session_ends_ = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
   std::future<HRESULT> explorer_answer_;
   bool watcher_started_ = false;
