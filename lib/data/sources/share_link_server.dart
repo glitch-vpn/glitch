@@ -19,6 +19,7 @@ import 'link_parser.dart'
         decodeLinkFragment,
         splitCountryFlag;
 import 'link_syntax.dart';
+import 'mihomo_document.dart' show carriesReality;
 import 'parse_failure.dart';
 import 'parsed_server.dart';
 import 'share_link.dart';
@@ -390,7 +391,7 @@ Map<String, String>? proxyLinkParameters(
   }
   final parameters = proxyLinkParameters(protocol, rawLink);
   final security = switch (_linkOption(parameters?['security'])) {
-    'reality' => 'reality',
+    'reality' when carriesReality(parameters?['type'] ?? '') => 'reality',
     'tls' => 'tls',
     _ when protocol == ServerProtocol.trojan => 'tls',
     _ => null,
@@ -404,7 +405,25 @@ Map<String, String>? proxyLinkParameters(
           noEncryption.contains(_linkOption(parameters?['encryption'])),
     _ => false,
   };
-  return (security: security, isUnencrypted: isUnencrypted);
+  final download = _downloadProtection(protocol, parameters);
+  return (
+    security: download != null && download.security == null ? null : security,
+    isUnencrypted: isUnencrypted || (download?.isUnencrypted ?? false),
+  );
+}
+
+/// What protects the connection that the `extra` of an XHTTP link downloads
+/// over, null where it has none of its own.
+DocumentProtection? _downloadProtection(
+  ServerProtocol protocol,
+  Map<String, String>? parameters,
+) {
+  final extra = parameters?['extra'];
+  if (extra == null) return null;
+  return streamDownloadProtection(protocol, {
+    'network': _linkOption(parameters?['type']),
+    'xhttpsettings': {'extra': readXhttpExtra(extra)},
+  }, _linkOption(parameters?['encryption']));
 }
 
 bool isUnencryptedProxyLink(ServerProtocol protocol, String rawLink) =>
@@ -438,12 +457,16 @@ bool skipsCertificateCheck(ServerProtocol protocol, String rawLink) {
     case ServerProtocol.vless || ServerProtocol.vmess:
       final parameters = proxyLinkParameters(protocol, rawLink);
       return parameters != null &&
-          _linkOption(parameters['security']) == 'tls' &&
-          _skipsUnpinned(parameters);
+              _linkOption(parameters['security']) == 'tls' &&
+              _skipsUnpinned(parameters) ||
+          (_downloadProtection(protocol, parameters)?.skipsCheck ?? false);
     case ServerProtocol.trojan:
       final parameters = firstQueryValues(rawLinkQuery(rawLink));
-      return _linkOption(parameters['security']) != 'reality' &&
-          _skipsUnpinned(parameters);
+      final isReality =
+          _linkOption(parameters['security']) == 'reality' &&
+          carriesReality(parameters['type'] ?? '');
+      return !isReality && _skipsUnpinned(parameters) ||
+          (_downloadProtection(protocol, parameters)?.skipsCheck ?? false);
     case ServerProtocol.shadowsocks ||
         ServerProtocol.shadowsocksR ||
         ServerProtocol.mieru ||

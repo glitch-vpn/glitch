@@ -24,8 +24,8 @@ String documentKey(String key, {required bool mihomo}) => key.replaceAllMapped(
 
 extension DocumentFields on ClashMap {
   /// Whether the core runs this mihomo proxy over REALITY. One without a key is
-  /// none, and the core refuses one on another protocol, with TLS turned off, over
-  /// WebSocket and over HTTP/3. Where nothing is said of TLS it turns TLS on.
+  /// none, and the core refuses one on another protocol, with TLS turned off and
+  /// over HTTP/3. Where nothing is said of TLS it turns TLS on.
   bool get runsReality {
     Object? option(String name) => field(name, mihomo: true);
     String word(String name) => '${option(name) ?? ''}'.toLowerCase();
@@ -40,15 +40,31 @@ extension DocumentFields on ClashMap {
       'vless' || 'vmess' => tls == null || isSwitchedOn(tls),
       _ => false,
     };
-    return hasLayer &&
-        switch (word('network')) {
-          'ws' => false,
-          'xhttp' => switch (option('alpn')) {
-            'h3' || ['h3'] => false,
-            _ => true,
-          },
-          _ => true,
-        };
+    final network = word('network');
+    final isHttp3 = switch (option('alpn')) {
+      'h3' || ['h3'] => network == 'xhttp',
+      _ => false,
+    };
+    return hasLayer && !isHttp3 && carriesReality(network);
+  }
+
+  /// Whether this Xray stream runs over REALITY.
+  bool get isRealityStream =>
+      '${field('security')}'.toLowerCase() == 'reality' &&
+      carriesReality('${field('method') ?? field('network') ?? ''}');
+
+  /// The stream of its own that this Xray stream downloads over. An `extra`
+  /// stands for all of the settings around it.
+  ClashMap? get downloadStream {
+    final network = '${field('method') ?? field('network')}'.toLowerCase();
+    if (network != 'xhttp' && network != 'splithttp') return null;
+    final settings = field('xhttpsettings') ?? field('splithttpsettings');
+    if (settings is! ClashMap) return null;
+    final extra = settings.field('extra');
+    final download = (extra is ClashMap ? extra : settings).field(
+      'downloadsettings',
+    );
+    return download is ClashMap ? download : null;
   }
 
   /// The settings of a second connection that a mihomo proxy downloads over.
@@ -105,6 +121,12 @@ extension DocumentFields on ClashMap {
     _ => const {},
   };
 }
+
+/// Whether an engine runs REALITY over the transport [network], TCP where it is
+/// empty. The core refuses it over any other.
+bool carriesReality(String network) => const {
+  ...{'', 'tcp', 'raw', 'grpc', 'xhttp', 'splithttp', 'h2', 'http'},
+}.contains(network.trim().toLowerCase());
 
 const _sharedWithDownload = {
   ...{'tls', 'reality-opts', 'alpn', 'encryption'},

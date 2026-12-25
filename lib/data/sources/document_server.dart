@@ -106,16 +106,41 @@ DocumentProtection? documentProtection(ServerProtocol protocol, String link) {
   final first = document.chain.first;
   if (document.mihomo) return _mihomoProtection(protocol, first);
   final stream = first.object('streamsettings');
-  final tls = stream.object('tlssettings');
   final endpoint = _endpoint(first.object('settings'));
-  final layer = stream.field('security')?.toString().toLowerCase();
+  final encryption =
+      endpoint.field('encryption') ??
+      endpoint.object('users').field('encryption');
+  return _streamProtection(
+    protocol,
+    stream,
+    encryption,
+  ).withDownload(streamDownloadProtection(protocol, stream, encryption));
+}
+
+/// What protects the connection that the Xray [stream] downloads over, null
+/// where it has none of its own.
+DocumentProtection? streamDownloadProtection(
+  ServerProtocol protocol,
+  ClashMap stream,
+  Object? encryption,
+) => switch (stream.downloadStream) {
+  final download? => _streamProtection(protocol, download, encryption),
+  null => null,
+};
+
+DocumentProtection _streamProtection(
+  ServerProtocol protocol,
+  ClashMap stream,
+  Object? encryption,
+) {
+  final tls = stream.object('tlssettings');
+  // Said twice, it is whichever the engine meets last.
+  final isSaidOnce = stream.saysOnce('security');
   return _protection(
     protocol,
-    reality: layer == 'reality',
-    secure: layer == 'tls',
-    encryption:
-        endpoint.field('encryption') ??
-        endpoint.object('users').field('encryption'),
+    reality: isSaidOnce && stream.isRealityStream,
+    secure: isSaidOnce && '${stream.field('security')}'.toLowerCase() == 'tls',
+    encryption: encryption,
     skip:
         isSwitchedOn(tls.field('allowinsecure')) &&
         !['pinnedpeercertsha256', 'verifypeercertbyname'].any(
@@ -129,6 +154,18 @@ DocumentProtection? documentProtection(ServerProtocol protocol, String link) {
 
 typedef DocumentProtection =
     ({String? security, bool isUnencrypted, bool skipsCheck});
+
+extension DownloadProtection on DocumentProtection {
+  /// This, and no more than what protects the [download] beside it.
+  DocumentProtection withDownload(DocumentProtection? download) =>
+      download == null
+          ? this
+          : (
+            security: download.security == null ? null : security,
+            isUnencrypted: isUnencrypted || download.isUnencrypted,
+            skipsCheck: skipsCheck || download.skipsCheck,
+          );
+}
 
 /// What protects [proxy], and no more than what protects the connection it
 /// downloads over.
@@ -154,14 +191,10 @@ DocumentProtection _mihomoProtection(ServerProtocol protocol, ClashMap proxy) {
         !_present(option('fingerprint')) &&
         !_present(option('name-cert-verify')),
   );
-  final downloadProxy = proxy.downloadProxy;
-  if (downloadProxy == null) return own;
-  final download = _mihomoProtection(protocol, downloadProxy);
-  return (
-    security: download.security == null ? null : own.security,
-    isUnencrypted: own.isUnencrypted || download.isUnencrypted,
-    skipsCheck: own.skipsCheck || download.skipsCheck,
-  );
+  return own.withDownload(switch (proxy.downloadProxy) {
+    final download? => _mihomoProtection(protocol, download),
+    null => null,
+  });
 }
 
 DocumentProtection _protection(
