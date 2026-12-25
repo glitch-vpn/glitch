@@ -19,7 +19,7 @@ const autostartLabels = {
   GM8: 'After the update link with notifications denied — VPN status warns below Start automatically',
   GM6: 'After the link — Settings on CONNECTION, the switch\'s row found (F19 found)',
   GB1: 'Tablet — Settings › Connection on a Xiaomi: the head with battery and Autostart warning-fg, the mode block, Start automatically on with VPN access, the connection block',
-  TV158: 'TV — Settings › Connection, the whole section: Connect on launch and Start automatically, both off, Share HWID with providers, TLS fingerprint and the app\'s own traffic; the D-pad on Start automatically',
+  TV158: 'TV — Settings › Connection, the whole section: Connect on launch and Start automatically, both off, Share HWID with providers, Change HWID, TLS fingerprint and the app\'s own traffic; the D-pad on Start automatically',
   TV159: 'TV — both on, another app took the VPN consent: an indented row, the D-pad on it, OK opens the VPN disclosure (TV129), then the Android dialog',
   TV160: 'TV — the update screen, Install, the tunnel up, not ready: the line, and the path to the setting',
   TV161: 'TV — the update screen, Install, the tunnel up, on and everything granted: it reconnects by itself',

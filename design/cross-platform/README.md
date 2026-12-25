@@ -289,7 +289,8 @@ Each card's rules are in `.rules.md` beside it. The QR row's TV codes (AM27, AM2
 | `cards/K13-settings-page.jsx` | K13, the settings page: the desktop tab strip, the setting rows and card, the phone's section overline |
 | `cards/K14-interface.jsx` | K14, Interface: the segmented control, mode and engine, the selects, language, the balancer strategies, the General tab's rows |
 | `cards/K14-interface-appearance.jsx` | K14: the theme swatches, the scale slider, Mimic to app, the picture picker's tile (Mimic's, K43's), the phone's INTERFACE group, and the phone's value rows for App theme, Interface scale and Mimic to app with their sheets and the desktop's scale select (B-0628) |
-| `cards/K15-connection.jsx` | K15, Connection: HWID, IPv6 and UDP, the phone's CONNECTION group with the kill switch, the Connection tab |
+| `cards/K15-connection-hwid.jsx` | K15: the HWID — the switch, the number with copy and change, the two dialogs, the TV's rows |
+| `cards/K15-connection.jsx` | K15, Connection: IPv6 and UDP, the phone's CONNECTION group with the kill switch, the Connection tab |
 | `cards/K15-connection-tls-ping.jsx` | K15: the TLS fingerprint and the ping address, their rows, choices, sheet and drawer |
 | `cards/K15-connection-updates.jsx` | K15: Download updates, the route's choices with the proxy field and the server |
 | `cards/K15-connection-mode.jsx` | K15: the connection mode, the Proxy row and its panel, the Wi-Fi hotspot's switch, turning auth off |

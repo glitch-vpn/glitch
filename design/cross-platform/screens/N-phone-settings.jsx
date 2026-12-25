@@ -1,4 +1,4 @@
-// Area: settings | NM1–NM46, NM48–NM74 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM46, NM48–NM82 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences, the Telegram group. The page and the pushed screen are
 // system/settings-pages.jsx.
 
@@ -100,6 +100,25 @@ Object.assign(XP.screens, {
   NM50: () => <MobileSettings section="Connection" mode="proxy" proxy={{ blocked: true }} killSwitch />,
   // NM62: not connected — Android tells the app nothing about lockdown, so the kill switch row has no value (K15, B-0186).
   NM62: () => <MobileSettings section="Connection" killSwitch={null} />,
+
+  // The HWID (K15, #1179), Advanced: NM75 at rest, NM76 the change asks, NM77 just changed, NM78 switching off asks, NM79 not
+  // shared, NM80 the other way to lay it out, two rows; NM81 a small phone with a number of 36 and NM82 the change there.
+  NM75: () => <MobileSettings section="Connection" advanced />,
+  NM76: () => <MobileSettings section="Connection" advanced dialog={<HwidChangeDialog />} />,
+  NM77: () => <MobileSettings section="Connection" advanced hwid={{ done: 'changed', value: HWID_SAMPLE.next }} />,
+  NM78: () => <MobileSettings section="Connection" advanced dialog={<HwidOffDialog />} />,
+  NM79: () => <MobileSettings section="Connection" advanced hwid={{ shared: false }} />,
+  NM80: () => <MobileSettings section="Connection" advanced hwid={{ layout: 'two' }} />,
+  NM81: () => (
+    <SmallPhone>
+      <MobileScreen title="Connection" scrolled><SettingsGroup>{hwidRows({ value: HWID_SAMPLE.old })}</SettingsGroup></MobileScreen>
+    </SmallPhone>
+  ),
+  NM82: () => (
+    <SmallPhone>
+      <MobileScreen title="Connection" dialog={<HwidChangeDialog stacked />}><SettingsGroup>{hwidRows({ value: HWID_SAMPLE.old })}</SettingsGroup></MobileScreen>
+    </SmallPhone>
+  ),
 
   // A small phone at text size 2.0 (#909): NM66 the dialog's answers one above the other (F13), NM67 Mimic's tiles as a
   // column (K14), NM68 a geo file's download in two lines (K16).

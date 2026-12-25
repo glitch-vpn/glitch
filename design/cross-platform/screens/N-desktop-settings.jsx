@@ -1,4 +1,4 @@
-// Area: settings | NS1–NS31, NS35, NS37–NS39, NP1–NP46 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
+// Area: settings | NS1–NS31, NS35, NS37–NS39, NP1–NP53 · Settings on the desktop, simple (NS) and advanced (NP): the four tabs, their drawers and
 // dialogs, Standard's and Advanced's Routing, the connection mode and the proxy, the hotspot's switch, the kill switch, the
 // licences and the Telegram group. The window and page are system/settings-pages.jsx.
 
@@ -526,6 +526,26 @@ Object.assign(XP.screens, {
       </SettingsPage>
     </SettingsWindow>
   ),
+});
+
+// The HWID (K15, #1179): NP47 at rest, the pointer on copy; NP48 just copied; NP49 the change asks; NP50 just changed; NP51
+// switching off asks; NP52 not shared; NP53 the other way to lay it out, two rows.
+const HwidDesktop = ({ dialog, ...hwid }) => (
+  <SettingsWindow advanced tab="connection" dialog={dialog}>
+    <SettingsPage>
+      <ConnectionTab advanced killSwitch={{}} hwid={hwid} />
+    </SettingsPage>
+  </SettingsWindow>
+);
+
+Object.assign(XP.screens, {
+  NP47: () => <HwidDesktop copy="hover" />,
+  NP48: () => <HwidDesktop done="copied" />,
+  NP49: () => <HwidDesktop dialog={<HwidChangeDialog desktop />} />,
+  NP50: () => <HwidDesktop done="changed" value={HWID_SAMPLE.next} />,
+  NP51: () => <HwidDesktop dialog={<HwidOffDialog desktop />} />,
+  NP52: () => <HwidDesktop shared={false} />,
+  NP53: () => <HwidDesktop layout="two" />,
 });
 
 // The keep (K15, approved 2026-12-10 B-0701): Turn on in NS25 turns the block on at once and the same dialog becomes the second

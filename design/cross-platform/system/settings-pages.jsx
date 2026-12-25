@@ -124,8 +124,9 @@ const PROVIDER_RULES = [
 // preview action, so the action the sheet came from shows under the scrim.
 const PREVIEW_CUT = 76;
 
-// Connection at its last rows under the fingerprint, ping address and update sheets.
-const CONNECTION_END = { section: 'Connection', scrolled: true };
+// Connection near its last rows under the fingerprint, ping address and update sheets: short of the end, so the cut falls
+// between Kill switch and the HWID.
+const CONNECTION_END = { section: 'Connection', scrolled: 23 };
 // Keep the last link above About in view under the licences sheet.
 const ABOUT_CUT = { section: 'About', past: -96 };
 

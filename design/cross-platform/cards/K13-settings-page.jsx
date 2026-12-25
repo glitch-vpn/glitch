@@ -110,10 +110,10 @@ XP.specs.K13 = () => (
         </Stage>
       </Specimen>
     </div>
-    <Specimen caption="settings group · desktop, rows with a description — 48, the description on a second line, the toggle at the right inset">
+    <Specimen caption="settings group · desktop, rows with a description — a tall one with the HWID and its buttons (K15) / 48, the description on a second line, the toggle at the right inset">
       <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
         <SettingsGroup>
-          <SettingsGroupRow density="desktop" icon="person_alert" label="Share HWID with providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
+          {hwidRows({ density: 'desktop' })}
           <SettingsGroupRow density="desktop" icon="phone_cancel" label="Disable UDP" description="Breaks QUIC, DoH and WebRTC" tone="var(--danger-fg)" control={<Toggle />} />
         </SettingsGroup>
       </Stage>
@@ -123,17 +123,17 @@ XP.specs.K13 = () => (
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <Section title="Connection">
             <SettingsGroup>
-              <SettingsGroupRow icon="person_alert" label="Share HWID with providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
+              {hwidRows()}
               <SettingsGroupRow icon="language" label="Language" value="English" trail="link" state="hover" />
             </SettingsGroup>
           </Section>
         </Stage>
       </Specimen>
-      <Specimen caption="settings group · phone · ru — the Russian label and description wrap, and the row grows">
+      <Specimen caption="settings group · phone · ru">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <Section title="Подключение">
             <SettingsGroup>
-              <SettingsGroupRow icon="person_alert" label="Передавать HWID провайдерам" description="Позволяет провайдерам ограничивать число устройств" control={<Toggle on />} />
+              {hwidRows({ words: { label: 'Передавать HWID провайдерам', description: 'Нужен для лимита устройств' } })}
               <SettingsGroupRow icon="vpn_lock" label="Стратегия балансировщика Mihomo" value="URL-тест" trail="collapsed" />
             </SettingsGroup>
           </Section>
