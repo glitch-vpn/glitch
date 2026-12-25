@@ -15,6 +15,7 @@ import 'package:glitch/data/geo/geo_group_fetcher.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/updates/app_update.dart';
+import 'package:glitch/data/vpn/windows_kill_switch.dart';
 import 'package:glitch/data/vpn/windows_service_presence.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -283,6 +284,37 @@ void main() {
         expect(update.checks, 2);
       },
     );
+
+    test('a resume finds the block taken off with the service gone', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+      final vpn = FakeVpnService();
+      addTearDown(vpn.blockReports.close);
+      final container = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(vpn),
+          windowsServicePresenceProvider.overrideWithValue(
+            const FakeWindowsServicePresence(WindowsServicePresence.stopped),
+          ),
+          appUpdateProvider.overrideWith(_RecordingUpdate.new),
+        ],
+      );
+      container.listen(refreshLifecycleProvider, (_, _) {});
+      await pumpEventQueue();
+      vpn.reportBlock(on: true);
+      await pumpEventQueue();
+      expect(container.read(windowsKillSwitchProvider).on, isTrue);
+
+      final binding = TestWidgetsFlutterBinding.instance;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpEventQueue();
+
+      expect(container.read(windowsKillSwitchProvider).on, isFalse);
+    });
 
     test('a resume with the sweep running tries a subscription with no servers '
         'again', () async {

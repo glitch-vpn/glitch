@@ -69,6 +69,7 @@ class _MutablePresence implements WindowsServicePresenceSource {
   _MutablePresence(this.value);
 
   WindowsServicePresence value;
+  bool? holds = false;
   var reads = 0;
 
   @override
@@ -79,6 +80,9 @@ class _MutablePresence implements WindowsServicePresenceSource {
 
   @override
   Future<bool> ensureRunning() async => false;
+
+  @override
+  Future<bool?> blockHolds() async => holds;
 }
 
 /// Each read stays open until the test completes it, in the order they started.
@@ -94,6 +98,9 @@ class _HeldPresence implements WindowsServicePresenceSource {
 
   @override
   Future<bool> ensureRunning() async => false;
+
+  @override
+  Future<bool?> blockHolds() async => false;
 }
 
 void main() {
@@ -478,7 +485,9 @@ void main() {
         VpnTrafficBlockChannel.instance.emit(_event(on: true));
         await pumpEventQueue();
 
-        presence.value = WindowsServicePresence.stopped;
+        presence
+          ..value = WindowsServicePresence.stopped
+          ..holds = true;
         await box
             .read(windowsKillSwitchProvider.notifier)
             .refreshServicePresence();
@@ -496,6 +505,71 @@ void main() {
         expect(stateOf(box).on, isTrue);
       },
     );
+  });
+
+  group('with no service running', () {
+    for (final service in [
+      WindowsServicePresence.stopped,
+      WindowsServicePresence.absent,
+    ]) {
+      test('a block the ${service.name} service left holds', () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final startup = Completer<Result<void, ConnectFailure>>();
+        final box = container(
+          presence: _MutablePresence(service)..holds = true,
+          initialization: startup.future,
+          phase: ConnectionPhase.disconnected,
+        );
+        box.read(windowsKillSwitchProvider);
+        await pumpEventQueue();
+        startup.complete(const Err(CoreUnavailable()));
+        await pumpEventQueue();
+
+        expect(stateOf(box).on, isTrue);
+        expect(stateOf(box).shown, isTrue);
+        expect(box.read(windowsKillSwitchHoldsProvider), isTrue);
+        expect(box.read(windowsAutomaticTrafficAllowedProvider), isFalse);
+      });
+    }
+
+    test('a block nothing shows is what the service last reported', () async {
+      for (final reported in [true, false]) {
+        final presence = _MutablePresence(WindowsServicePresence.stopped)
+          ..holds = null;
+        final box = container(presence: presence);
+        box.read(windowsKillSwitchProvider);
+        VpnTrafficBlockChannel.instance.emit(_event(on: reported));
+        await pumpEventQueue();
+
+        await box
+            .read(windowsKillSwitchProvider.notifier)
+            .refreshServicePresence();
+
+        expect(stateOf(box).service, WindowsServicePresence.stopped);
+        expect(stateOf(box).on, reported);
+      }
+    });
+
+    testWidgets('a block the Start menu takes off is off here soon', (
+      tester,
+    ) async {
+      final presence = _MutablePresence(WindowsServicePresence.stopped)
+        ..holds = true;
+      final box = container(presence: presence);
+      box.read(windowsKillSwitchProvider);
+      await tester.pump();
+      expect(stateOf(box).on, isTrue);
+
+      presence.holds = false;
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(stateOf(box).on, isFalse);
+
+      final reads = presence.reads;
+      await tester.pump(const Duration(minutes: 1));
+      expect(presence.reads, reads);
+    });
   });
 
   group('requests', () {
@@ -621,7 +695,8 @@ void main() {
       },
     );
 
-    test('no service leaves the row unavailable and the switch off', () async {
+    test('no service leaves the row unavailable and the switch as it '
+        'was', () async {
       code = TrafficBlockResult.noService.code;
       final box = container();
       box.read(windowsKillSwitchProvider);
@@ -633,7 +708,7 @@ void main() {
 
       expect(answer, TrafficBlockAnswer.noService);
       expect(stateOf(box).service, WindowsServicePresence.stopped);
-      expect(stateOf(box).on, isFalse);
+      expect(stateOf(box).on, isTrue);
       expect(stateOf(box).shown, isTrue);
     });
 
@@ -824,6 +899,31 @@ void main() {
       );
       expect(requests, isEmpty);
     });
+
+    for (final service in [
+      WindowsServicePresence.stopped,
+      WindowsServicePresence.absent,
+    ]) {
+      testWidgets('a block the ${service.name} service left reads on', (
+        tester,
+      ) async {
+        await pumpRow(
+          tester,
+          presence: service,
+          source: _MutablePresence(service)..holds = true,
+        );
+        await pumpFrames(tester);
+
+        final toggle = tester.widget<GlitchToggle>(find.byType(GlitchToggle));
+        expect(toggle.value, isTrue);
+        expect(toggle.enabled, isFalse);
+        expect(
+          find.text(_labels.settings.killSwitch.unavailable),
+          findsOneWidget,
+        );
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
 
     testWidgets(
       'a service that stops while Connection is open disables the row',

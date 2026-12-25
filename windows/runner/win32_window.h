@@ -24,7 +24,7 @@ constexpr wchar_t kGlitchWindowTitle[] = L"Glitch";
 
 // Posted by the worker that starts the GlitchVpnCore service, to answer Dart on
 // the window's thread.
-constexpr UINT kGlitchVpnServiceStartedMessage = WM_APP + 0x3F1;
+constexpr UINT kGlitchVpnServiceAnsweredMessage = WM_APP + 0x3F1;
 // Posted by the system proxy's thread, for the same.
 constexpr UINT kGlitchVpnSystemProxyAnsweredMessage = WM_APP + 0x3F2;
 

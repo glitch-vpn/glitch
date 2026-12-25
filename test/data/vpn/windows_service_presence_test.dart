@@ -54,4 +54,22 @@ void main() {
 
     expect(await source.read(), WindowsServicePresence.stopped);
   });
+
+  test('a block that nothing shows is told from one that does not hold; with '
+      'no runner none is claimed', () async {
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(vpnServiceChannel, null),
+    );
+    final source = PlatformWindowsServicePresence(isWindows: true);
+    expect(await source.blockHolds(), isFalse);
+    for (final answer in [true, false, null]) {
+      messenger.setMockMethodCallHandler(vpnServiceChannel, (call) async {
+        expect(call.method, 'blockHolds');
+        return answer;
+      });
+      expect(await source.blockHolds(), answer);
+    }
+  });
 }

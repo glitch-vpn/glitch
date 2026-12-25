@@ -89,19 +89,19 @@ class FlutterWindow : public Win32Window {
       pending_proxy_calls_;
   uint64_t next_proxy_call_id_ = 0;
 
-  // What the workers that start the service left for the window's thread, by
-  // the id of the `ensureRunning` call that asked.
-  struct ServiceStartOutcomes {
+  // What the workers of `ensureRunning` and `blockHolds` left for the window's
+  // thread, by the id of the call that asked.
+  struct ServiceAnswers {
     std::mutex mutex;
-    std::map<uint64_t, bool> done;
+    std::map<uint64_t, flutter::EncodableValue> done;
   };
-  std::shared_ptr<ServiceStartOutcomes> service_start_outcomes_ =
-      std::make_shared<ServiceStartOutcomes>();
-  // The `ensureRunning` calls not answered yet. Only the window's thread touches it.
+  std::shared_ptr<ServiceAnswers> service_answers_ =
+      std::make_shared<ServiceAnswers>();
+  // The calls not answered yet. Only the window's thread touches it.
   std::map<uint64_t,
            std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>>
-      pending_service_starts_;
-  uint64_t next_service_start_id_ = 0;
+      pending_service_calls_;
+  uint64_t next_service_call_id_ = 0;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

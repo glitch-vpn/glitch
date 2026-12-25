@@ -22,9 +22,14 @@ abstract interface class WindowsServicePresenceSource {
   /// stopped, which the installer lets an interactive user do. False when
   /// Windows refuses the start or the service does not come up.
   Future<bool> ensureRunning();
+
+  /// Whether the kill switch's block holds the internet, asked of Windows and
+  /// not of the service. Null when it is installed and nothing shows whether it
+  /// is in force, as with no network.
+  Future<bool?> blockHolds();
 }
 
-/// `presence` and `ensureRunning` on `io.github.glitchvpn/vpn_service`, answered by the
+/// `presence`, `ensureRunning` and `blockHolds` on `io.github.glitchvpn/vpn_service`, answered by the
 /// Windows runner. Named also in `windows/runner/flutter_window.cpp`. Off Windows, and
 /// where the runner is not there to answer, the service is absent.
 const vpnServiceChannel = MethodChannel('io.github.glitchvpn/vpn_service');
@@ -80,6 +85,16 @@ class PlatformWindowsServicePresence implements WindowsServicePresenceSource {
   Future<bool> ensureRunning() async {
     if (!_isWindows) return false;
     return await _ensureRunningChannel() ?? false;
+  }
+
+  @override
+  Future<bool?> blockHolds() async {
+    if (!_isWindows) return false;
+    try {
+      return await vpnServiceChannel.invokeMethod<bool>('blockHolds');
+    } on MissingPluginException {
+      return false;
+    }
   }
 }
 

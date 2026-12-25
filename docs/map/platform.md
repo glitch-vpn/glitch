@@ -329,7 +329,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   manager: `absent` for a portable copy or when `GlitchVpnCore` is not installed, `stopped` when it is installed and not running
   (and when the manager cannot be asked), `running` while it is running or starting. Dart is
   `lib/data/vpn/windows_service_presence.dart`. A test has no runner, so the channel is missing and the
-  service reads as absent.
+  service reads as absent. `blockHolds` answers whether the Kill switch's filters hold the internet without the
+  service (`docs/map/vpn.md`, *The Windows kill switch*): true, false, or null where nothing shows it.
 - **The `device` channel serves the system's animation setting.** The runner (`windows/runner/flutter_window.cpp`)
   answers `systemAnimationsDisabled` from `SPI_GETCLIENTAREAANIMATION` and, on each `WM_SETTINGCHANGE`,
   pushes `systemAnimationsDisabledChanged` when the value differs from the last one. Flutter's embedder does not
@@ -358,7 +359,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - The runner answers `presence` and `ensureRunning` on `io.github.glitchvpn/vpn_service`
   (`lib/data/vpn/windows_service_presence.dart`). `ensureRunning` starts a stopped service and waits on a worker
   thread until it reads `SERVICE_RUNNING`, which it reports once its pipes are open; the answer is posted back to the
-  window's thread (`kGlitchVpnServiceStartedMessage`). `presence` calls a pending start running too. An installed copy
+  window's thread (`kGlitchVpnServiceAnsweredMessage`). `presence` calls a pending start running too. An installed copy
   connects through it, so `ensureAdmin()` is not reached there; the prompt stays for a debug build and a portable copy.
 - The installer installs the `GlitchVpnCore` service, which runs as LocalSystem and admits only
   LocalSystem, the Administrators and the user at the console to pipes it publishes under fresh names
@@ -626,8 +627,8 @@ Areas: `docs/map/areas/platform.yaml`.
 - `android/app/src/main/kotlin/**/Notices.kt`, `BackgroundRefreshWorker.kt`, `lib/data/notices/` and
   `lib/app/background_refresh*.dart` — the shade and the background job.
 - `lib/app/launcher_disguise.dart` and `android/app/src/main/kotlin/**/LauncherDisguise.kt` ? launcher identities.
-- `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `link_forwarding.cpp`, `system_proxy.cpp`,
-  `system_proxy_windows.cpp`, `Runner.rc`; `windows/CMakeLists.txt`; `windows/tests/`.
+- `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `kill_switch_block.cpp`,
+  `link_forwarding.cpp`, `system_proxy.cpp`, `system_proxy_windows.cpp`, `Runner.rc`; `windows/CMakeLists.txt`; `windows/tests/`.
 - `lib/app/desktop_window.dart` — the window's frames, minimums and controls.
 - `ios/` — the future target, kept building.
 
@@ -644,6 +645,7 @@ What only a real system shows of the manifest and the tray is walked (`docs/qa/a
 shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt` and a link's one handover
 `LinkHandoverTest.kt` beside it, run with
 `android/gradlew :app:testGithubDebugUnitTest` (stop the daemon after), and `test/app/quick_actions_test.dart`.
-The system proxy's decisions are `windows/tests/system_proxy_test.cpp` and the way of a link from a second instance to the
+The system proxy's decisions are `windows/tests/system_proxy_test.cpp`, the Kill switch's block without its service
+`kill_switch_block_test.cpp`, which only reads the filtering engine, and the way of a link from a second instance to the
 first `link_forwarding_test.cpp` beside it, in a CMake project of its own that the app's build does not include: `powershell -NoProfile -File windows/tests/run.ps1`. It changes no setting of the machine. CI runs it
 on its Windows job (`docs/map/release.md`, *What CI runs*).

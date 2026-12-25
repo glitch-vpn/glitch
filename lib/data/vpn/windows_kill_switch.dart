@@ -40,8 +40,12 @@ bool windowsAutomaticTrafficAllowed(Ref ref) {
   return !killSwitch.on || ref.watch(connectedTunnelProvider);
 }
 
-/// The kill switch as event 601 reports it, and whether the service is there
-/// to hold it. The row and the dialog read this, never the request just sent.
+/// How often Windows is asked about a block whose service is not there to
+/// report it: the Start menu's item takes it off without a word to the app.
+const _blockCheckInterval = Duration(seconds: 5);
+
+/// The kill switch as event 601 reports it, or as Windows' filters show it
+/// while the service is not running, and whether the service is there. The row and the dialog read this, never the request just sent.
 class WindowsKillSwitchState {
   const WindowsKillSwitchState({
     this.service,
@@ -67,7 +71,7 @@ class WindowsKillSwitchState {
   /// last said.
   final bool reported;
 
-  /// Startup finished and the plugin held no 601, so the switch is not
+  /// Startup finished and the plugin held no 601, so a running service is not
   /// holding. A later 601 replaces this.
   final bool startedWithoutReport;
 
@@ -79,7 +83,8 @@ class WindowsKillSwitchState {
 
   bool get shown =>
       service == WindowsServicePresence.stopped ||
-      service == WindowsServicePresence.running;
+      service == WindowsServicePresence.running ||
+      (service == WindowsServicePresence.absent && on);
 
   /// Waiting for the user to keep a turn-on the service is already holding.
   bool get awaitingKeepDecision => on && awaitingKeep != null && trial != null;
@@ -129,6 +134,8 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
   /// A read was asked for while [_presenceRead] was in flight.
   var _presenceReadAgain = false;
 
+  Timer? _blockCheck;
+
   @override
   WindowsKillSwitchState build() {
     if (ref.watch(portableDataDirectoryProvider) != null) {
@@ -136,6 +143,7 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
         service: WindowsServicePresence.absent,
       );
     }
+    ref.onDispose(() => _blockCheck?.cancel());
     final vpn = ref.watch(vpnServiceProvider);
     final subscription = vpn.onTrafficBlockChanged.listen(_applyReport);
     ref.onDispose(subscription.cancel);
@@ -186,16 +194,24 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
     while (ref.mounted) {
       _presenceReadAgain = false;
       final generation = _presenceGeneration;
-      final value = await ref.read(windowsServicePresenceProvider).read();
+      final source = ref.read(windowsServicePresenceProvider);
+      final value = await source.read();
+      final serviceRuns = value == WindowsServicePresence.running;
+      final holds = serviceRuns ? null : await source.blockHolds();
       if (!ref.mounted) return;
       if (_presenceReadAgain || generation != _presenceGeneration) {
         if (_presenceReadAgain) continue;
         return;
       }
-      if (state.service != value) {
+      _blockCheck?.cancel();
+      if (!serviceRuns && holds != false) {
+        _blockCheck = Timer(_blockCheckInterval, refreshServicePresence);
+      }
+      final on = holds ?? state.on;
+      if (state.service != value || state.on != on) {
         state = WindowsKillSwitchState(
           service: value,
-          on: state.on,
+          on: on,
           localNetworks: state.localNetworks,
           error: state.error,
           awaitingKeep: state.awaitingKeep,
@@ -246,6 +262,7 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
     }
     state = WindowsKillSwitchState(
       service: state.service,
+      on: state.on,
       startedWithoutReport: true,
     );
   }
@@ -271,10 +288,12 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
     reported: true,
   );
 
+  /// The filters outlive the service, so the switch stays as it was.
   void _serviceGone() {
     _presenceGeneration++;
-    state = const WindowsKillSwitchState(
+    state = WindowsKillSwitchState(
       service: WindowsServicePresence.stopped,
+      on: state.on,
       reported: true,
     );
   }
