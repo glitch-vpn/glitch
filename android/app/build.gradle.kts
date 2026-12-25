@@ -93,6 +93,8 @@ android {
         }
     }
 
+    if (isOutlived) sourceSets["release"].res.srcDir("src/outlives/res")
+
     buildTypes {
         debug {
             applicationIdSuffix = if (runsScenarios) ".scenarios" else ".debug"

@@ -649,7 +649,16 @@ Areas: `docs/map/areas/platform.yaml`.
 
 ### Tests
 
-What only a real system shows of the manifest and the tray is walked (`docs/qa/agent-flows.md`). The tile's and the
+What only a device in the hand shows is held by `tool/devices/`: a phone maker's own rules for an app off the screen, its
+sleep and its restart, a Wi-Fi that goes, the television by its remote, a subscription sent from one to the other.
+`dart run tool/devices/run.dart` builds the app under an id of its own, runs every check on the phone and the television
+attached over adb and on one Wi-Fi with this computer, gives them back without the app and prints a table; nobody presses
+anything. It takes no provider's address: the server is the test's own. The phone's sleep and restart need its PIN in
+`GLITCH_PHONE_PIN`, and read `not run` without it. The PIN is typed only while Android says that the phone is locked and
+the lock's own field has the focus. On MIUI the app is switched on in Autostart, on the page a person would use: without it
+MIUI starts nothing by itself after a crash or a restart. Its name there is «Glitch under test», so no other Glitch is
+touched. It is started before a release or for a night, never by CI: a runner
+of a public repository would run anybody's code on that computer. The tile's and the
 shortcut's decisions are `android/app/src/test/kotlin/**/QuickActionsPolicyTest.kt` and the one handover of a link or a notice
 `PressHandoverTest.kt` beside it, run with
 `android/gradlew :app:testGithubDebugUnitTest` (stop the daemon after), and `test/app/quick_actions_test.dart`.

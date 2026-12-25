@@ -1,0 +1,5 @@
+<resources>
+    <!-- Over src/main's, for a build with -P outlives=true: a list of a phone's apps by name, as
+         MIUI's Autostart, tells it from any other Glitch. Also in tool/devices/android_device.dart. -->
+    <string name="app_name">Glitch under test</string>
+</resources>

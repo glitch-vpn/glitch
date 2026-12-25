@@ -191,7 +191,7 @@ class InstalledGlitch {
   /// The button that unfolds a notification stands beside the app's name.
   Future<void> _unfoldNotification() async {
     final names = await _views(
-      AndroidSelector(text: t.appName, applicationPackage: _shade),
+      AndroidSelector(textStartsWith: t.appName, applicationPackage: _shade),
     );
     final buttons = await _views(
       AndroidSelector(resourceName: 'android:id/expand_button'),
