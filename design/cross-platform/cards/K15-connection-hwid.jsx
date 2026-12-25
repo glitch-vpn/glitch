@@ -23,29 +23,26 @@ function HwidActions({ done = null, reset = 'calm', copy = 'calm' }) {
   );
 }
 
-// In the two-row layout the number stands under the switch's label: the row's inset, the icon and the gap.
-const UNDER_LABEL = 12 + 16 + 12;
+// How far the number's line is set in: level with the row's text (the icon 16 and the gap 12) where the number, the gap and the two
+// buttons fit beside that inset on one line, else 0, from the icon's edge. A character of code-s is 7.2 wide; two icon-btns and
+// the 8 between them are 72 on the phone and 64 on the desktop.
+const TEXT_INSET = 16 + 12;
+const numberInset = (value, density) => {
+  const needed = TEXT_INSET + value.length * 7.2 + 12 + (density === 'desktop' ? 64 : 72);
+  return `clamp(0px, calc((100% - ${needed}px) * 999), ${TEXT_INSET}px)`;
+};
 
 // The HWID in the connection's block, as a list: SettingsGroup divides the rows it gets. One tall F19 row: the switch on its
-// line, 12 under it the number with its buttons. The number stays while the switch is off, in muted-fg. `layout` 'two': the
-// other way, the switch's row and an F19 value row under it. `words`: the row's in another language; `toggle`: the toggle's state.
-function hwidRows({ density, words, shared = true, value = HWID_SAMPLE.current, layout = 'one', toggle, ...actions } = {}) {
-  const share = { density, ...HWID_SHARE, ...words, control: <Toggle on={shared} state={toggle} /> };
-  if (layout === 'one') {
-    return [
-      <SettingsGroupRow key="hwid" {...share}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-          <span style={{ flex: 1, minWidth: 0, display: 'flex' }}><HwidNumber value={value} muted={!shared} /></span>
-          <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}><HwidActions {...actions} /></div>
-        </div>
-      </SettingsGroupRow>,
-    ];
-  }
+// line, 12 under it the number with its buttons. The number stays while the switch is off, in muted-fg. `words`: the row's in
+// another language; `toggle`: the toggle's state.
+function hwidRows({ density, words, shared = true, value = HWID_SAMPLE.current, toggle, ...actions } = {}) {
   return [
-    <SettingsGroupRow key="hwid" {...share} />,
-    <SettingsGroupValueRow key="hwid-number" label="HWID" actions={<HwidActions {...actions} />} style={{ paddingLeft: UNDER_LABEL }}>
-      <HwidNumber value={value} muted={!shared} />
-    </SettingsGroupValueRow>,
+    <SettingsGroupRow key="hwid" density={density} {...HWID_SHARE} {...words} control={<Toggle on={shared} state={toggle} />}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, paddingLeft: numberInset(value, density) }}>
+        <span style={{ flex: 1, minWidth: 0, display: 'flex' }}><HwidNumber value={value} muted={!shared} /></span>
+        <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}><HwidActions {...actions} /></div>
+      </div>
+    </SettingsGroupRow>,
   ];
 }
 
@@ -81,17 +78,12 @@ const HWID_OFF = {
 const HwidChangeDialog = (props) => <Dialog {...HWID_CHANGE} {...props} />;
 const HwidOffDialog = (props) => <Dialog tone="neutral" {...HWID_OFF} {...props} />;
 
-const HWID_LAYOUTS = [
-  { layout: 'one', name: 'one row, proposed' },
-  { layout: 'two', name: 'two rows' },
-];
-
 // The states HWID_STATES names, one under another.
 const HWID_STATES = 'at rest / the pointer on copy / the keyboard on change / copied / changed / not shared / 36 characters';
-const HwidStates = ({ density, layout }) => (
+const HwidStates = ({ density }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
     {[{}, { copy: 'hover' }, { reset: 'focus' }, { done: 'copied' }, { done: 'changed', value: HWID_SAMPLE.next }, { shared: false }, { value: HWID_SAMPLE.old }].map((props, i) => (
-      <SettingsGroup key={i}>{hwidRows({ density, layout, ...props })}</SettingsGroup>
+      <SettingsGroup key={i}>{hwidRows({ density, ...props })}</SettingsGroup>
     ))}
   </div>
 );
@@ -100,27 +92,26 @@ function HwidSpecimens() {
   return (
     <>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        {HWID_LAYOUTS.map(({ layout, name }) => (
-          <Specimen key={layout} caption={`HWID · desktop, ${name} — ${HWID_STATES}`}>
-            <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}><HwidStates density="desktop" layout={layout} /></Stage>
-          </Specimen>
-        ))}
+        <Specimen caption={`HWID · desktop — ${HWID_STATES}`}>
+          <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}><HwidStates density="desktop" /></Stage>
+        </Specimen>
+        <Specimen caption="HWID · phone of 390 — the number from the icon's edge">
+          <Stage width={PHONE_COLUMN + 32} padding={16}><HwidStates /></Stage>
+        </Specimen>
       </div>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        {HWID_LAYOUTS.map(({ layout, name }) => (
-          <Specimen key={layout} caption={`HWID · phone, ${name}`}>
-            <Stage width={PHONE_COLUMN + 32} padding={16}><HwidStates layout={layout} /></Stage>
-          </Specimen>
-        ))}
+        <Specimen caption="HWID · a phone of 412 — level with the text; 36 characters still from the icon's edge">
+          <Stage width={412} padding={16}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {[HWID_SAMPLE.current, HWID_SAMPLE.old].map((value) => <SettingsGroup key={value}>{hwidRows({ value })}</SettingsGroup>)}
+            </div>
+          </Stage>
+        </Specimen>
         <Specimen caption="HWID · a phone of 320, the longest label (es)">
           <Stage width={320} padding={16}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {HWID_LAYOUTS.map(({ layout }) => (
-                <SettingsGroup key={layout}>
-                  {hwidRows({ layout, value: HWID_SAMPLE.old, words: { label: 'Compartir HWID con proveedores', description: 'Para el límite de dispositivos' } })}
-                </SettingsGroup>
-              ))}
-            </div>
+            <SettingsGroup>
+              {hwidRows({ value: HWID_SAMPLE.old, words: { label: 'Compartir HWID con proveedores', description: 'Para el límite de dispositivos' } })}
+            </SettingsGroup>
           </Stage>
         </Specimen>
         <Specimen caption="HWID · the dialogs, F13: changing it / switching off">
