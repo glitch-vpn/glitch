@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/live_session.dart';
@@ -23,6 +24,7 @@ import '../../support/diagnostics_run.dart';
 import '../../support/diagnostics_step_host.dart';
 import '../../support/fake_diagnostics_run.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/fake_windows_kill_switch.dart';
 import '../../support/fixtures.dart';
 import '../../support/kill_switch_hold.dart';
 import '../../support/provider_container.dart';
@@ -269,6 +271,72 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+
+  for (final phase in [
+    ConnectionPhase.connecting,
+    ConnectionPhase.switching,
+    ConnectionPhase.disconnecting,
+    ConnectionPhase.connected,
+  ]) {
+    testWidgets(
+      'no run starts under the kill switch while '
+      '${phase == ConnectionPhase.connected ? 'the link is lost' : phase.name}',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        try {
+          final hold = KillSwitchHold(phase: phase);
+          await open(tester, extra: hold.stateOverrides);
+          // The core's first answer clears the figures.
+          await tester.pump();
+          (container.read(vpnServiceProvider) as FakeVpnService).emitStats(
+            VpnStats.now(0, 0, 0, linkUp: false),
+          );
+          await tester.pump(const Duration(milliseconds: 10));
+
+          final outcome = await controller().run(
+            groupOf(manualProvider, 3),
+            providerName: 'Example Provider',
+          );
+
+          expect(failureOf(outcome), isA<KillSwitchHolding>());
+          expect(started, 0);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      },
+    );
+  }
+
+  for (final on in [true, false]) {
+    testWidgets('a run waits to know the kill switch, then '
+        '${on ? 'is refused' : 'starts'}', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      try {
+        final killSwitch = FakeWindowsKillSwitch(
+          const WindowsKillSwitchState(),
+        );
+        await open(
+          tester,
+          extra: [windowsKillSwitchProvider.overrideWith(() => killSwitch)],
+        );
+        final outcome = controller().run(
+          groupOf(manualProvider, 3),
+          providerName: 'Example Provider',
+        );
+        await tester.pump();
+        expect(started, 0);
+
+        killSwitch.report(WindowsKillSwitchState(on: on, reported: true));
+        await tester.pump();
+
+        expect(await outcome, on ? isA<Err>() : isA<Ok>());
+        expect(started, on ? 0 : 1);
+        await tester.pump(const Duration(milliseconds: 10));
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
 
   testWidgets('a held kill switch returns the hold and starts nothing', (
     tester,

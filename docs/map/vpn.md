@@ -1341,7 +1341,9 @@ is the only call, and event 601 is the state of the switch while the service run
 left) and whether the service is there.
 The row and the dialog read that. `windowsKillSwitchHoldsProvider` combines the reported switch with the
 connection phase and mode. When it is on, a connected proxy is still subject to the block. Update checks, geo-file
-refreshes and diagnostics raise the connect-first warning in that state; a ping goes through. A subscription's download
+refreshes and diagnostics raise the connect-first warning in that state; a ping goes through. Diagnostics raise it
+wherever the switch would stop a run under way, so also while a session starts, changes or has lost its link, and a run
+asked for before the switch is known waits for that. A subscription's download
 asks to be let past the block once, with the person's leave (`docs/map/app-ui.md`, and `docs/map/data.md`, *One download
 past the Windows kill switch*). Automatic traffic waits for event 601, for the service manager to report the service
 absent or stopped and Windows to say whether its block still holds, or for startup to finish, after that read, with the

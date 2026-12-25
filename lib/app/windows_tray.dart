@@ -364,12 +364,7 @@ class _WindowsTray {
   /// the notice.
   Future<void> _noticeKillSwitchAtSignIn() async {
     if (!_ref.mounted) return;
-    final known = Completer<void>();
-    final watch = _ref.listen(windowsKillSwitchProvider, (_, state) {
-      if (state.known && !known.isCompleted) known.complete();
-    }, fireImmediately: true);
-    await known.future;
-    watch.close();
+    await windowsKillSwitchKnown(_ref);
     if (!_ref.mounted || _ref.read(appOnScreenProvider)()) return;
     if (!_ref.read(windowsKillSwitchHoldsProvider)) return;
     await _showNotice(

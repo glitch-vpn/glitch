@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show CoreVersions, VpnEngine;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -94,13 +95,17 @@ class DiagnosticsController extends _$DiagnosticsController {
   }
 
   /// Starts a run over [provider]'s servers with the user's check list.
-  /// [providerName] is what the report calls the provider. A kill switch that
-  /// is holding answers [KillSwitchHolding] and starts nothing.
+  /// [providerName] is what the report calls the provider. Where the kill switch
+  /// would stop a run under way, none starts: [KillSwitchHolding].
   Future<Result<void, KillSwitchHolding>> run(
     ProviderWithServers provider, {
     required String providerName,
   }) async {
-    if (ref.read(windowsKillSwitchHoldsProvider)) {
+    if (defaultTargetPlatform == TargetPlatform.windows) {
+      await windowsKillSwitchKnown(ref);
+      if (!ref.mounted) return const Ok(null);
+    }
+    if (!ref.read(windowsTrafficPastTunnelAllowedProvider)) {
       return const Err(KillSwitchHolding());
     }
     switch (state) {

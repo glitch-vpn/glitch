@@ -16,6 +16,8 @@ class FakeWindowsKillSwitch extends WindowsKillSwitch {
   @override
   WindowsKillSwitchState build() => held;
 
+  void report(WindowsKillSwitchState next) => state = held = next;
+
   void setOn(bool on) {
     held = WindowsKillSwitchState(
       service: held.service,
