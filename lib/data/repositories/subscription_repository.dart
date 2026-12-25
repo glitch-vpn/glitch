@@ -229,6 +229,9 @@ class SubscriptionRepository {
   /// rather than refused: a title longer than `providers.name` takes, or a
   /// support address the app would not open, would otherwise fail the whole
   /// refresh over a field the design draws as optional.
+  ///
+  /// [dueAgain] leaves the time of the fetch empty, so the next refresh does not
+  /// wait for the interval.
   Future<Result<void, RepositoryFailure>> applySuccess(
     int providerId, {
     required DateTime at,
@@ -249,6 +252,7 @@ class SubscriptionRepository {
     String? announce,
     bool paymentRequired = false,
     NoServers? noServers,
+    bool dueAgain = false,
   }) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       final existing = await _find(providerId);
@@ -263,7 +267,7 @@ class SubscriptionRepository {
                 ? SubscriptionState.paymentRequired
                 : SubscriptionState.ok,
           ),
-          lastFetchAt: Value(at),
+          lastFetchAt: Value(dueAgain ? null : at),
           lastSuccessAt: Value(at),
           etag: Value(etag),
           lastModified: Value(lastModified),
@@ -311,6 +315,7 @@ class SubscriptionRepository {
   /// `updateRefused` with them; a network error, a 5xx and the two temporary
   /// 4xx note nothing. 402 is the subscription's own end. A refusal may name
   /// where to turn, so [supportUrl] and [webPageUrl] are kept when it does.
+  /// [dueAgain] is [applySuccess]'s.
   Future<Result<void, RepositoryFailure>> applyFailure(
     int providerId, {
     required DateTime at,
@@ -320,6 +325,7 @@ class SubscriptionRepository {
     String? supportUrl,
     String? webPageUrl,
     NoServers? noServers,
+    bool dueAgain = false,
   }) {
     assert(state != SubscriptionState.ok, 'a failed fetch is not an ok state');
 
@@ -335,7 +341,7 @@ class SubscriptionRepository {
           providerId,
           SubscriptionsCompanion(
             state: Value(state),
-            lastFetchAt: Value(at),
+            lastFetchAt: Value(dueAgain ? null : at),
             supportUrl: support == null ? const Value.absent() : Value(support),
             webPageUrl: webPage == null ? const Value.absent() : Value(webPage),
           ),
