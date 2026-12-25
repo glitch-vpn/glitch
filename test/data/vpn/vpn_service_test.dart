@@ -2269,23 +2269,27 @@ void main() {
       },
     );
 
-    test(
-      'falls back to the blacklist in proxy-all when the read fails',
-      () async {
+    for (final (catchAll, installed, type, apps) in [
+      (CatchAll.proxyAll, null, SplitTunnelingType.blacklist, ['com.bank']),
+      (
+        CatchAll.directAll,
+        {'com.listed'},
+        SplitTunnelingType.whitelist,
+        ['com.listed'],
+      ),
+    ]) {
+      test("a provider's `on` list fits itself to ${catchAll.name}", () async {
         final result = await connectWith(
-          null,
-          catchAll: CatchAll.proxyAll,
+          installed,
+          catchAll: catchAll,
           ownRules: [userBypass],
           providerRules: [providerOnList],
         );
 
         expect(result, isA<Ok<void, ConnectFailure>>());
-        expect(sentToCore(), [
-          SplitTunnelingType.blacklist,
-          ['com.bank'],
-        ]);
-      },
-    );
+        expect(sentToCore(), [type, apps]);
+      });
+    }
   });
 
   group('the groups the engine receives', () {

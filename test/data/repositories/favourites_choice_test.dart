@@ -163,6 +163,14 @@ void main() {
       expect(serverScopeOf(selection, pool), isA<EveryProviderServers>());
     });
 
+    test('Favourites of one provider are that provider\'s servers', () async {
+      await star('vless://u@c.example.com:443#C');
+      const selection = SelectedBalancer(GroupKey.favourites);
+      final pool = connectPoolFor(selection, await repository.loadProviders())!;
+
+      expect(serverScopeOf(selection, pool).soleProviderId, remoteId);
+    });
+
     test('with nothing starred there is no pool', () async {
       expect(
         connectPoolFor(

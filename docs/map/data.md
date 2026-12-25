@@ -153,7 +153,7 @@ exactly what is stored in force at the next connect. A withdrawal empties it the
 A provider's `per-app-proxy-mode` and `per-app-proxy-list` (header or `#` lines) are read apart from the
 profile, on every response that applies a body, `200` and `402`; a `304` reads no headers and leaves them. `bypass`
 and `on` act: each listed app becomes an `app:` rule in the provider's group, made when none exists, with the
-outcome direct for `bypass` (the app leaves the tunnel) and proxy for `on` (only the listed apps enter it), marked
+outcome direct for `bypass` (the app leaves the tunnel) and proxy for `on` (the app goes through it in `direct-all`), marked
 `rules.from_app_list` so a new profile replaces the profile's rules and keeps these
 and a response without the list removes these and keeps the profile's. `off`, an unknown word and a missing mode
 give no rules: `off` is not an explicit instruction. The list is untrusted text: split on

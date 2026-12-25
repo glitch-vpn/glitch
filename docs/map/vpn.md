@@ -745,23 +745,17 @@ They are not synonyms, and this is the commonest place to get it wrong.
   `reject` is never offered for `app`: VpnService cannot express it, so the design's Block card has
   no apps.
   A provider's `per-app-proxy-mode: on` (`app → proxy` rules marked `from_app_list`, `docs/map/data.md`)
-  acts only when the session's servers all come from that provider (`ProviderServers`): the whitelist is
-  that provider's own group's, and under Auto or on
-  another provider's server it is ignored. It then makes the tun a whitelist in either
-  mode, so only the apps some rule sends through the tunnel are in it; a user's `app → direct` for a listed
-  app takes it out when the user's group is read first (below). In `proxy-all` a whitelist that comes out empty falls
-  back to the blacklist of the other `app → direct` rules, never to an empty one, which Android reads as
-  every app; in `direct-all` no split-tunnel type means every app enters the tun, as that mode says. The
+  and `bypass` (`app → direct`) are rules of that provider's group like any other, in force wherever the group is and
+  read in the groups' order (below). They fit themselves to the mode, which is the user's alone (the person,
+  2026-12-25): in `proxy-all` `on` changes nothing and `bypass` takes its apps out; in `direct-all` `on` adds its apps
+  to those that go through the tunnel and `bypass` changes nothing. The
   app's own package ids are never in either list, whichever rule names them. A whitelist names installed apps
-  only: an app the device does not have is left out, and a whitelist left with no app is not sent, so the
-  fallback above applies. `VpnService.connect` asks once which of the packages those rules name are
+  only: an app the device does not have is left out, and a whitelist left with no app is not sent, so every app
+  enters the tun and the engine's `direct-all` decides. `VpnService.connect` asks once which of the packages those rules name are
   installed (`InstalledAppsSource.installedPackages`, over the plugin's `appsInstalled`, system apps
-  included; `RoutingRulesService.packagesSentThroughTunnel` names them), and only when a rule sends an app
-  through the tunnel (`RoutingRulesService.installedAppsNeed`). When that read fails, no whitelist app is taken and
-  the fallback applies, except that a `direct-all` connect with the user's own `app → proxy` rule is refused
-  (`TunnelSetupFailed`).
-  A `bypass` list is `app → direct` rules in the provider's group: it takes apps out of the
-  tunnel in `proxy-all` and is a no-op in `direct-all`, like any `app → direct` rule.
+  included; `RoutingRulesService.packagesSentThroughTunnel` names them), and only in `direct-all`, when a rule sends an app
+  through the tunnel (`RoutingRulesService.installedAppsNeed`). When that read fails, no whitelist is sent,
+  except that a connect with the user's own `app → proxy` rule is refused (`TunnelSetupFailed`).
   A proxy session has no VPN interface to apply these rules. The routing report marks them
   `requiresTunnel`, connect skips the installed-apps read, and the engine keeps the saved catch-all.
 - **`app` on Windows** resolves through `listInstalledApps()` to an exe basename and becomes a
@@ -893,8 +887,7 @@ the order; the user orders the groups.
 with the group each field came from, the rules that decide per outcome with the group each came from,
 and Catch All. `VpnService.connect` takes every stored group and the scope, plans for the engine it
 settles on, and hands the plan to `RoutingRulesService.assemble`; the screen that explains a session
-reads the same plan. `assemble` takes the on-list of the scope's own provider only, and never one
-under Auto or on another provider's server.
+reads the same plan.
 
 Where two groups' rules overlap, the group read first wins for these kinds and no others:
 

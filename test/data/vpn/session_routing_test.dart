@@ -134,7 +134,7 @@ void main() {
           RuleOutcome.direct,
           geositeUrl: 'https://mine.example/geosite.dat',
         ),
-        _withRule(RuleKind.app, 'org.example', RuleOutcome.proxy),
+        _withRule(RuleKind.app, 'org.example', RuleOutcome.direct),
       ])
         _digest([group]),
     ];
@@ -207,10 +207,10 @@ void main() {
 
     String inProviderGroup(
       List<RoutingRule> rules, {
-      ServerScope scope = _here,
+      CatchAll catchAll = CatchAll.proxyAll,
     }) => _digest([
       ruleGroupWithRules(provider: true, providerId: _provider, rules: rules),
-    ], scope: scope);
+    ], settings: preferences(desktopAdvanced: true, catchAll: catchAll));
 
     test('count in their order beside the provider\'s list', () {
       expect(
@@ -234,22 +234,20 @@ void main() {
       expect(mineAt(0), isNot(mineAt(2)));
     });
 
-    test('on a provider\'s list count on its servers alone', () {
-      const elsewhere = EveryProviderServers({_provider});
-
-      expect(inProviderGroup([onList]), isNot(inProviderGroup([])));
-      expect(
-        inProviderGroup([onList], scope: elsewhere),
-        inProviderGroup([], scope: elsewhere),
-      );
-    });
-
-    test('tell the provider\'s list by itself', () {
-      // The list makes the tunnel hold the listed apps alone.
-      expect(
-        inProviderGroup([through, onList]),
-        isNot(inProviderGroup([through])),
-      );
+    test('count only in the mode that carries them', () {
+      for (final (rule, carriedIn, other) in [
+        (onList, CatchAll.directAll, CatchAll.proxyAll),
+        (bypassed, CatchAll.proxyAll, CatchAll.directAll),
+      ]) {
+        expect(
+          inProviderGroup([rule], catchAll: carriedIn),
+          isNot(inProviderGroup([], catchAll: carriedIn)),
+        );
+        expect(
+          inProviderGroup([rule], catchAll: other),
+          inProviderGroup([], catchAll: other),
+        );
+      }
     });
 
     test('leave the digest after the first', () {

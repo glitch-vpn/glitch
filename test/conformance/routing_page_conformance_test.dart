@@ -192,7 +192,6 @@ AssembledRouting _assembleOnProvider({
       preferences: preferences,
       engine: engine,
     ),
-    scope: scope,
     preferences: preferences,
   );
 }
