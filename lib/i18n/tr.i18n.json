@@ -496,6 +496,7 @@
       "noRules": "Kural yok",
       "noRulesAllDirect": "Kural yok, tüm trafik doğrudan",
       "addRule": "Kural ekle",
+      "openRule": "Kuralı aç",
       "invalid": {
         "geosite": "Kategori geosite dosyasında bulunamadı",
         "geoip": "Ülke geoip dosyasında bulunamadı",

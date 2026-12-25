@@ -69,12 +69,41 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
   _Tab _selected = _Tab.general;
   final _notifications = GlobalKey();
 
+  void _open(_Tab tab) =>
+      ref.read(requestedSettingsSectionProvider.notifier).request(switch (tab) {
+        _Tab.general => SettingsSection.interface,
+        _Tab.connection => SettingsSection.connection,
+        _Tab.routing => SettingsSection.routing,
+        _Tab.about => SettingsSection.about,
+      });
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final labels = context.t.settings;
     final advanced = widget.preferences.desktopAdvanced;
     final icons = tokens.icons;
+    final requested = ref.watch(requestedSettingsSectionProvider);
+    final open = _selected;
+    _selected = switch (requested) {
+      null => _selected,
+      SettingsSection.interface ||
+      SettingsSection.notifications => _Tab.general,
+      SettingsSection.connection => _Tab.connection,
+      SettingsSection.routing => _Tab.routing,
+      SettingsSection.about => _Tab.about,
+    };
+    // «Notification settings» asks for the section General ends with.
+    if (requested == SettingsSection.notifications) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _open(_Tab.general);
+        if (_notifications.currentContext case final section?) {
+          Scrollable.ensureVisible(section);
+        }
+      });
+    }
+
     // Connection holds the mode in both depths. The kill switch's row, where
     // the service is installed, is what a launch toast asks to show.
     final killSwitch = ref.watch(windowsKillSwitchProvider);
@@ -91,25 +120,14 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
       if (killSwitchShown) {
         _selected = _Tab.connection;
       } else {
+        _selected = open;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           if (ref.read(killSwitchRowFocusProvider) == 0) return;
           ref.read(killSwitchRowFocusProvider.notifier).clear();
+          _open(open);
         });
       }
-    }
-
-    // «Notification settings» asks for the section General ends with.
-    if (ref.watch(requestedSettingsSectionProvider) ==
-        SettingsSection.notifications) {
-      _selected = _Tab.general;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        ref.read(requestedSettingsSectionProvider.notifier).request(null);
-        if (_notifications.currentContext case final section?) {
-          Scrollable.ensureVisible(section);
-        }
-      });
     }
 
     final tabs = [
@@ -144,7 +162,7 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
         windowsKillSwitchShown: killSwitchShown,
       ),
       _Tab.routing => RoutingSettingsBody(
-        onOpenMode: () => setState(() => _selected = _Tab.general),
+        onOpenMode: () => _open(_Tab.general),
       ),
       _Tab.about => AboutTab(
         onCollectDiagnostics: widget.onCollectDiagnostics,
@@ -159,7 +177,7 @@ class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
           standsClear: true,
           tabs: tabs,
           selected: _selected,
-          onSelected: (tab) => setState(() => _selected = tab),
+          onSelected: _open,
         ),
         Expanded(
           child:

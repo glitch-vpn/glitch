@@ -496,6 +496,7 @@
       "noRules": "无规则",
       "noRulesAllDirect": "无规则，所有流量直连",
       "addRule": "添加规则",
+      "openRule": "打开规则",
       "invalid": {
         "geosite": "在 geosite 文件中未找到该类别",
         "geoip": "在 geoip 文件中未找到该国家/地区",

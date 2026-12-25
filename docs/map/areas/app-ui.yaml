@@ -392,6 +392,8 @@ areas:
     paths:
       - lib/features/settings/application/held_routing_change*
       - lib/features/settings/presentation/geo_file_wait_line.dart
+      - lib/features/settings/presentation/broken_rule.dart
+      - test/features/settings/held_change_toast_test.dart
       - test/features/settings/application/held_routing_change_test.dart
       - test/features/settings/geo_file_wait_rows_test.dart
       - test/features/settings/unread_geo_list_rows_test.dart
@@ -407,7 +409,7 @@ areas:
       - test/features/settings/geo_settings_controller_test.dart
       - test/features/settings/geo_url_field_test.dart
     tests:
-      - flutter test test/features/settings/geo_settings_controller_test.dart test/features/settings/geo_url_field_test.dart test/features/settings/application/held_routing_change_test.dart test/features/home/change_reconnect_test.dart test/features/home/geo_files_reconnect_test.dart test/features/home/session_geo_files_test.dart test/features/home/session_routing_connect_test.dart test/features/settings/geo_file_wait_rows_test.dart test/features/settings/unread_geo_list_rows_test.dart test/features/settings/written_change_test.dart test/features/settings/held_routing_listener_test.dart test/features/settings/tv/tv_ads_geo_file_test.dart
+      - flutter test test/features/settings/geo_settings_controller_test.dart test/features/settings/geo_url_field_test.dart test/features/settings/application/held_routing_change_test.dart test/features/home/change_reconnect_test.dart test/features/home/geo_files_reconnect_test.dart test/features/home/session_geo_files_test.dart test/features/home/session_routing_connect_test.dart test/features/settings/geo_file_wait_rows_test.dart test/features/settings/unread_geo_list_rows_test.dart test/features/settings/written_change_test.dart test/features/settings/held_routing_listener_test.dart test/features/settings/held_change_toast_test.dart test/features/settings/tv/tv_ads_geo_file_test.dart
       - flutter test test/golden/geo_file_wait_golden_test.dart
     checks: []
     checklists: []
