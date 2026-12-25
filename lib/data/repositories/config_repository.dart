@@ -118,6 +118,17 @@ _Announcement? get _announcement =>
 
 void _announceSelectionMoved() => _announcement?.selectionMoved = true;
 
+/// Whether a list that may be cut names [link], whole or as the last one cut
+/// short.
+bool listsServer(List<ParsedServer> servers, String link) =>
+    servers.any((server) => server.rawLink == link) ||
+    _isCutShort(link, servers);
+
+bool _isCutShort(String link, List<ParsedServer> servers) =>
+    servers.isNotEmpty &&
+    link != servers.last.rawLink &&
+    link.startsWith(servers.last.rawLink);
+
 class ConfigRepository {
   ConfigRepository(this._db, this._active);
 
@@ -372,13 +383,25 @@ class ConfigRepository {
   /// [Servers.pendingRemoval] and kept. A dropped link that returns clears the
   /// mark. The predicate is passed rather than read off a field so the diff is
   /// testable without a live connection.
+  ///
+  /// A list that [mayBeCut] adds and changes servers and removes none, but for a
+  /// link an earlier cut shortened. With [askedBefore], what the page listed a
+  /// moment earlier, a server missing from both goes.
   Future<Result<void, RepositoryFailure>> refreshServers(
     int providerId,
     List<ParsedServer> servers, {
     required bool Function(SavedServer) isConnected,
+    bool mayBeCut = false,
+    List<ParsedServer>? askedBefore,
   }) => _announcingMoves(
     () => _db.transaction<Result<void, RepositoryFailure>>(
-      () => _replaceServers(providerId, servers, isConnected),
+      () => _replaceServers(
+        providerId,
+        servers,
+        isConnected,
+        mayBeCut: mayBeCut,
+        askedBefore: askedBefore,
+      ),
     ),
   );
 
@@ -480,13 +503,22 @@ class ConfigRepository {
   Future<Result<void, RepositoryFailure>> _replaceServers(
     int providerId,
     List<ParsedServer> servers,
-    bool Function(SavedServer) isConnected,
-  ) async {
+    bool Function(SavedServer) isConnected, {
+    bool mayBeCut = false,
+    List<ParsedServer>? askedBefore,
+  }) async {
     final provider = await _findProvider(providerId);
     if (provider == null) return Err(ProviderMissing(providerId));
     final namedByProvider = provider.kind != ProviderKind.manual;
 
     final existing = await _readProviderServers(_db, providerId);
+    // The cut may fall inside the last link and leave one that still reads.
+    final cutShort = [
+      if (mayBeCut)
+        for (final row in existing)
+          if (_isCutShort(row.rawLink, servers)) row.rawLink,
+    ];
+    if (cutShort.isNotEmpty) servers = servers.sublist(0, servers.length - 1);
     final incoming = {for (final server in servers) server.rawLink: server};
     final saved = [for (final row in existing) row.rawLink];
     final reworded =
@@ -525,6 +557,12 @@ class ConfigRepository {
             pendingRemoval: const Value(false),
           );
         }
+      } else if (mayBeCut &&
+          (askedBefore == null ||
+              cutShort.contains(row.rawLink) ||
+              listsServer(askedBefore, row.rawLink)) &&
+          !incoming.keys.any((link) => link.startsWith(row.rawLink))) {
+        continue;
       } else if (isConnected(row)) {
         if (!row.pendingRemoval) {
           updates[row.id] = const ServersCompanion(pendingRemoval: Value(true));
