@@ -4,16 +4,20 @@
 
 package io.github.glitchvpn.glitch;
 
+import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
 import java.net.URL;
 
 /**
  * Prints {@link #OPENED} and the page at an address, or {@link #CLOSED} and why. Anything else is a
  * reader that failed. Started by app_process as the shell user: not every device has curl. In Java,
- * since the test APK leaves Kotlin's library to the app's.
+ * since the test APK leaves Kotlin's library to the app's. After the address may come the HTTP proxy
+ * to ask, as `host:port`, and what it is told of who asks, as `login:password`.
  */
 public final class OpenPage {
     // Both also in integration_test/support/another_program.dart.
@@ -24,7 +28,11 @@ public final class OpenPage {
 
     public static void main(String[] arguments) throws IOException {
         HttpURLConnection connection =
-                (HttpURLConnection) new URL(arguments[0]).openConnection();
+                (HttpURLConnection) new URL(arguments[0]).openConnection(proxy(arguments));
+        if (arguments.length > 2) {
+            String login = Base64.encodeToString(arguments[2].getBytes(), Base64.NO_WRAP);
+            connection.setRequestProperty("Proxy-Authorization", "Basic " + login);
+        }
         connection.setConnectTimeout(PATIENCE_MS);
         connection.setReadTimeout(PATIENCE_MS);
         ByteArrayOutputStream page = new ByteArrayOutputStream();
@@ -41,6 +49,14 @@ public final class OpenPage {
         System.out.print(OPENED);
         page.writeTo(System.out);
         System.out.flush();
+    }
+
+    private static Proxy proxy(String[] arguments) {
+        if (arguments.length < 2) return Proxy.NO_PROXY;
+        String[] address = arguments[1].split(":");
+        return new Proxy(
+                Proxy.Type.HTTP,
+                new InetSocketAddress(address[0], Integer.parseInt(address[1])));
     }
 
     private OpenPage() {}

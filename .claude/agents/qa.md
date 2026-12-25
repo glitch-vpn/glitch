@@ -26,7 +26,7 @@ tests.
   alone shows.
 - Build what the flows need from the merged commit you were given, and check the build holds it
   (*Before any flow*).
-- The card names sections (`AF-02/restart`) or, rarely, a whole flow (`AF-05`: every section of it).
+- The card names sections (`AF-05/on`) or, rarely, a whole flow (`AF-05`: every section of it).
   For each, read the sections first, then walk its flow's Setup, its **Ready when** if it has one, and
   the named sections alone, in the flow's order; then its **Afterwards**. A section that says it needs
   another one's work is taken at its word.

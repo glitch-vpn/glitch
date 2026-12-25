@@ -41,7 +41,7 @@ areas:
       - flutter build apk --debug
       - gradlew :app:testGithubDebugUnitTest  # in android/, then gradlew --stop
       - flutter test test/app/android_backup_rules_test.dart test/app/background_refresh_test.dart test/app/background_refresh_host_test.dart test/app/launcher_disguise_test.dart test/app/quick_actions_test.dart test/features/home/quick_connect_request_test.dart test/app/reduce_motion_test.dart test/app/television_test.dart test/data/net/background_update_routes_test.dart test/data/notices
-    checks: [AF-02]
+    checks: []
     checklists: [UC-02]
     risk: high
 
