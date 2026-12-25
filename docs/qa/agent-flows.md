@@ -17,9 +17,8 @@ wrong is corrected here in the same change as the report.
 | Id | Flow | Sections | Domains | Time |
 |---|---|---|---|---|
 | AF-01 | The Windows app, from this commit | tray, reattach | app-ui, platform, vpn, data | 20 min |
-| AF-02 | The Android app on the phone or the emulator | install, connect, disconnect, reattach, restart, quick-tile, self-update-reconnect | app-ui, platform, vpn | 20 min |
+| AF-02 | The Android app on the phone or the emulator | install, connect, reattach, restart, quick-tile, self-update-reconnect | app-ui, platform, vpn | 20 min |
 | AF-05 | The Windows kill switch holds, on a VM | on, crash, service-start, network, app-killed, off, tunnel-lost | platform, vpn | 45 min |
-| AF-06 | A link from outside the app | outside | app-ui, data | 15 min |
 | AF-09 | Logs through the system's share window | logs-share | app-ui, vpn | 15 min |
 | AF-11 | Windows' proxy setting comes back, on a VM | point, killed, killed-both, power-off, update, uninstall | platform, vpn, release | 90 min |
 
@@ -33,6 +32,10 @@ CI runs each of these on a pull request that touches the code (`docs/map/release
   `flutter test integration_test/<file> -d windows`, one file a command; on Android
   `dart pub global run patrol_cli:main test --target integration_test/<file>`, on a test device with no VPN on and
   with the `patrol_cli` that `ci.yml` names.
+- **The checks that outlive the app**, `integration_test/outlives`, on Android: the tile with the app closed, Disconnect
+  in the notification, a crash, a link from another app, an update over a connected app. A test in another package
+  presses a release build, on an emulator: `docs/map/release.md`, *What CI runs*, and the job in `ci.yml` for how
+  its two apps are built.
 - **The engines' tests**, `test/engines`, the app's code over the pinned core with no device, on Linux:
   `docs/map/vpn.md`, *Tests*.
 - **The Windows runner's own tests and Android's**, with no session: `docs/map/platform.md`, *Tests*.
@@ -150,38 +153,31 @@ The scenarios connect on a phone and on Windows; none runs on a television.
 **Passed when** the status reaches connected, and `adb shell dumpsys connectivity` reads «VPN CONNECTED»
 (Android 10 and older: `type: VPN[], state: CONNECTED`).
 
-### AF-02/disconnect — Disconnect
-
-1. Press the connect button again.
-
-**Passed when** the status returns to disconnected, the status bar's VPN mark goes, and
-`dumpsys connectivity` no longer reads «VPN CONNECTED» or `type: VPN[], state: CONNECTED`.
-
 ### AF-02/reattach — Back over a live tunnel
 
 1. Connect. While connected, leave the app with Back until its activity finishes
    (`adb shell input keyevent KEYCODE_BACK`), then open it again from the launcher. A force-stop
    ends the tunnel too and is not this check.
-2. Leave it the same way, press Disconnect in the notification, and open the app after it.
-3. Press the tile with the app's process ended, and open the app while it connects (`AF-02/quick-tile`).
+2. Press the tile with the app's process ended, and open the app at once; again with the app opened 0.2 s after the
+   press, and 0.6 s (`AF-02/quick-tile`).
 
-**Passed when** at step 1 the app reads connected, with the same server, without a new connect; at step 2 the
-notification and the status bar's VPN mark go within a second with no app opened, and the app reads Not connected; at step 3 it reads Connecting (it may read Connected for a moment first), then Connected, its
-counters move, and its Disconnect ends the session.
+**Passed when** at step 1 the app reads connected, with the same server, without a new connect; at step 2 it reads
+Connecting (it may read Connected for a moment first), then Connected, its counters move, and its Disconnect ends the
+session.
 
 ### AF-02/restart — The VPN comes back after its process died
 
 Needs a debug build, and a phone where `adb shell am crash <package>` ends the process. On MIUI the app needs
 Autostart allowed.
 
-1. Connect; `adb shell am crash <package>`; read `dumpsys connectivity` and the notifications every second for 20 s.
-2. Within a minute of the return, crash it again and read the same.
-3. Connect by hand, press Disconnect in the notification and crash the process at once.
-4. Connect, crash it, and start another app's VPN within the second.
+1. With the tile in the shade, connect; `adb shell am crash <package>`; read `dumpsys connectivity` and the notifications
+   every second for 20 s. Five times, a force stop between them.
+2. Within a minute of a return, crash it again and read the same.
+3. Connect, crash it, and start another app's VPN within the second.
 
-**Passed when** at step 1 the tunnel is back within a few seconds with one notification and nothing opened, and Logs hold
+**Passed when** at step 1 the tunnel is back each time within a few seconds with one notification and nothing opened, and Logs hold
 an automatic start by service restart that connected; at step 2 nothing comes back and no notification stays; at step 3
-it stays off; at step 4 the other app's VPN stays up and Logs hold the start as failed with `AnotherVpnActive`.
+the other app's VPN stays up and Logs hold the start as failed with `AnotherVpnActive`.
 
 ### AF-02/quick-tile — The tile and the launcher's shortcut connect and disconnect
 
@@ -379,36 +375,6 @@ say «VPN stopped by the system»; the page opens directly with the switch off, 
 Home reading «Internet blocked by kill switch»; at step 2 it connects, the page opens through the server and no error's
 toast is left; at step 3 Windows shows the tray's notice with the same words; at step 4 nothing ends the session.
 
-## AF-06 A link from outside the app
-
-- **Domains:** app-ui, data
-- **Needs:** the phone on `adb`, or an emulator; `android-device`, `marionette`; the fake provider (`fake-provider.md`).
-- **Time:** 15 min, the build not counted.
-
-**Setup**
-
-1. Install and start the app as AF-02's Setup does. On a fresh install press Skip, then Next, choose Advanced and press
-   Done.
-2. In Settings › General › Language choose English: the steps name controls by their English text.
-3. Start the fake provider and forward its port: `adb -s <serial> reverse tcp:18580 tcp:18580`.
-
-Typing, toasts and the keyboard have their traps: `marionette`, *Traps on the phone*, and *PowerShell 5.1* for a value
-holding `&` or a newline.
-
-**Ready when** Home is drawn and `http://127.0.0.1:18580/` answers on this machine.
-
-**Afterwards:** delete what the section added, stop the provider, `adb -s <serial> reverse --remove tcp:18580`.
-
-### AF-06/outside — A link from outside the app
-
-Scenario `provider-b`.
-
-1. `adb -s <serial> shell am start -a android.intent.action.VIEW -d 'glitch://add/http://127.0.0.1:18580/sub/provider-b' <package>`.
-2. Read Add configuration and the provider's log; then press Add, and Done.
-
-**Passed when** the sheet shows the address hidden past the host with its http warning; the log has no request for
-`provider-b` before Add and one after it; and Southstar Fake is added.
-
 ## AF-09 Logs through the system's share window
 
 - **Domains:** app-ui, vpn
@@ -418,7 +384,8 @@ Scenario `provider-b`.
 
 **Setup**
 
-1. AF-06's Setup without the fake provider; add the subscription for testing.
+1. Install and start the app as AF-02's Setup does; on a fresh install press Skip, then Next, choose Advanced and press
+   Done. In Settings › General › Language choose English. Add the subscription for testing.
 2. Choose the subscription's own Auto and connect, accepting Android's VPN dialog. The app then asks about
    notifications: press Not now.
 

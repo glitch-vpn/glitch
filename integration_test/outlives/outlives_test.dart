@@ -1,0 +1,69 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+@TestOn('android')
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/i18n/translations.g.dart';
+
+import 'installed_glitch.dart';
+
+void main() {
+  outlives('The tile connects a closed app, and its notification disconnects', (
+    glitch,
+  ) async {
+    await glitch.putTileInShade();
+    await glitch.endInBackground();
+    await glitch.pressTile();
+    expect(await glitch.siteOpens(), glitch.server.page);
+
+    await glitch.disconnectInNotification();
+    expect(await glitch.siteCloses(), isNull);
+    expect(await glitch.vpnNetworks(), isEmpty);
+    expect(await glitch.notifications(settleAt: 0), 0);
+  });
+
+  outlives('The VPN comes back after a crash, with one notification', (
+    glitch,
+  ) async {
+    await glitch.connect();
+    await glitch.crash();
+    expect(await glitch.siteOpens(), glitch.server.page);
+    expect(await glitch.notifications(settleAt: 1), 1);
+    expect(await glitch.vpnRestarts(), isNotEmpty);
+  });
+
+  outlives('After Disconnect a crash leaves the VPN off', (glitch) async {
+    await glitch.connect();
+    await glitch.disconnectInNotification();
+    expect(await glitch.siteCloses(), isNull);
+    await glitch.crash();
+    await glitch.open();
+    await glitch.see(t.home.status.notConnected);
+    expect(await glitch.vpnRestarts(), isEmpty);
+    expect(await glitch.siteCloses(), isNull);
+  });
+
+  outlives('An added link is not offered again after Android ended the app', (
+    glitch,
+  ) async {
+    await glitch.addSubscriptionFromLink();
+    await glitch.endInBackground();
+    await glitch.connect();
+    expect(await glitch.siteOpens(), glitch.server.page);
+  });
+
+  outlives('An update over a connected app keeps its servers and the VPN', (
+    glitch,
+  ) async {
+    await glitch.turnOnStartAutomatically();
+    await glitch.connect();
+    await glitch.update();
+    expect(await glitch.siteOpens(), glitch.server.page);
+    await glitch.open();
+    await glitch.see(t.connectionInfo.state.connected);
+    await glitch.see(glitch.server.name);
+  });
+}

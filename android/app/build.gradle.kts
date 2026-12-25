@@ -18,6 +18,9 @@ if (keystorePropertiesFile.exists()) {
 // is never one a person uses. Also `package_name` in pubspec.yaml.
 val runsScenarios = project.hasProperty("patrol-enabled")
 
+// The release that integration_test/outlives presses and ends from another package. Signed with the debug key.
+val isOutlived = project.hasProperty("outlives")
+
 // Without that word there is no test app, so nothing can run the scenarios on the debug build.
 androidComponents {
     beforeVariants { it.androidTest.enable = runsScenarios }
@@ -95,7 +98,8 @@ android {
             applicationIdSuffix = if (runsScenarios) ".scenarios" else ".debug"
         }
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (isOutlived) "debug" else "release")
+            if (isOutlived) applicationIdSuffix = ".outlives"
         }
     }
     

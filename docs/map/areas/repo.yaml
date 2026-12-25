@@ -56,7 +56,7 @@ areas:
     checklists: []
 
   - id: repo/scenarios
-    what: The scenarios of a whole session on a real device, their layer of verbs and what runs them on Android
+    what: The scenarios of a whole session on a real device, the checks that outlive the Android app, their verbs and what runs them on Android
     paths:
       - integration_test/**
       - test/support/failure_picture.dart
