@@ -177,11 +177,11 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
 - **The core is a pinned dependency.** `glitch_vpn_core` is a git dependency pinned by ref, not a
   submodule and not editable from here; a change it needs lands in `glitch-vpn/libglitchcore`,
   `glitch-vpn/glitch_vpn_core_plugin` or the `glitch-vpn/tun2socks` fork and comes back as a new ref. The
-  coordinating session does that chain itself, without asking: it reviews the change (with a separate
-  reviewer, since these repositories are public), runs the repository's own gate and lands it: in the core
-  and the plugin through a pull request and their merge queue, in a fork by pushing its branch and waiting
-  for green CI. Green CI of a core or plugin commit means the queue's run for that very commit. It tags a
-  release and bumps the pin in the next repository down only once the change has passed a walk on a local
+  coordinating session has that chain run without asking: a separate reviewer reads the change, since these
+  repositories are public, and a builder lands it, in the core and the plugin through a pull request and
+  their merge queue, in a fork by pushing its branch and waiting for green CI. Green CI of a core or plugin
+  commit means the queue's run for that very commit. A release is tagged, and the pin bumped in the next
+  repository down, only once the change has passed a walk on a local
   build of the app (`LIBGLITCHCORE_LOCAL`, a `pubspec_overrides.yaml`; the `task` skill, §8a), on a device
   or in the virtual machine of B-0697; changes that wait for a walk gather on `main` and leave in one
   release, never a tag per change (the person, 2026-12-09). Its

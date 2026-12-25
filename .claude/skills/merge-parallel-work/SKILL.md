@@ -15,7 +15,7 @@ A pull request that conflicts after another merged is rebased onto `origin/main`
 Push the branch by its name (`git push --force-with-lease origin <branch>`), never `HEAD`, and only once `git status`
 shows no rebase in progress: a rebase that stopped leaves `HEAD` on the base, and pushing it empties the pull request's
 branch, which GitHub then closes for good (#6, 9 Dec 2026).
-The coordinator opens, watches and merges pull requests; a builder never pushes. Remove the worktree
+Who pushes and merges: the `task` skill, *8. The pull request*. Remove the worktree
 and the branch only after the pull request has merged. A rebase that stops leaves the branch as the
 only copy of its commits.
 

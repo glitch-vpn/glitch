@@ -6,11 +6,11 @@ description: How the coordinating session runs any piece of work on Glitch — a
 # Running a task
 
 The main session coordinates; agents build. The coordinator measures, decides, writes the card and
-the briefs, launches the agent types in `.claude/agents/`, reads their reports, opens and merges the
-pull request, hands the person their checklists, sends the design its prompt and
-keeps the backlog. It reads maps and reports, not whole domains: its context carries the decisions,
-and spending it on edits and test loops is what forces a compaction. A one-line fix it makes itself
-only where launching an agent would cost more.
+the briefs, launches the agent types in `.claude/agents/`, reads their reports, says when a branch lands,
+hands the person their checklists, sends the design its prompt and keeps the backlog. It neither checks nor
+mends the work itself, not the last ten lines either (the person, 2026-12-24). It reads maps and reports, not
+whole domains: its context carries the decisions, and spending it on edits and test loops is what forces a
+compaction.
 
 Load `usage` when opening a card. Mark the coordinator's starting boundary before delegation and record
 each round as it ends. Checkpoint with `handoff` at milestones, before a limit or transfer and on a pause.
@@ -222,21 +222,23 @@ Give a `domain-reviewer` the card, domain and commit range. For keys, untrusted 
 the tunnel, assign a `security-reviewer` independently. Require evidence for each finding.
 Check a finding as AGENTS.md, *Finishing the work*, says, and say so when a reviewer
 turns out to be wrong. Blocking findings go back to that domain's agent
-(`SendMessage`), not to a new one — once; then as step 2a says. The coordinator may review a change of
-at most about 100 lines directly only outside high-risk areas, core, plugin and trust boundaries.
-The precommit style review still applies.
+(`SendMessage`), not to a new one — once; then as step 2a says. The last mends of a review are looked at by an agent
+that did not make them. The precommit style review still applies.
 
 ## 8. The pull request
 
 The repository is `glitch-vpn/glitch`. A task's branch comes off `main`; the local `main` tracks
 `origin/main`. The builder runs the tests `dart run tool/areas.dart --files <changed files>` names,
-with `flutter test --concurrency=2`. The coordinator pushes the branch and opens the pull request with
-`gh pr create`. Before the first push the coordinator runs what CI would refuse at once: `dart run
-tool/areas.dart --check` after `git add` (a new test file needs an area) and `build_runner` from a clean cache
-(`.dart_tool/build` removed first), whose output must leave no diff; the tile's pull request failed on each once
-(2026-12-17). The branch is named after the issue, `<number>-<word>` (`142-portable-zip`), and the description
-follows `.github/pull_request_template.md`, whose first line `Closes #<number>` closes the card at the merge
-(`backlog`, *Closing*). One pull request is one task. Builders never push.
+with `flutter test --concurrency=2`.
+
+Landing is a builder's: the one that wrote the branch or a fresh one, whose brief says that it lands it. No other
+builder pushes. Before the first push it runs what CI would refuse at once: `dart run tool/areas.dart --check` after
+`git add` (a new test file needs an area) and `build_runner` from a clean cache (`.dart_tool/build` removed first),
+whose output must leave no diff; the tile's pull request failed on each once (2026-12-17). Then it pushes the branch
+and opens the pull request with `gh pr create`. The branch is named after the issue, `<number>-<word>`
+(`142-portable-zip`), and the description follows `.github/pull_request_template.md`, whose first line
+`Closes #<number>` closes the card at the merge (`backlog`, *Closing*). One pull request is one task, or several as
+section 2 says (*One piece in one hand*), with a `Closes` line for each.
 
 CI (`.github/workflows/ci.yml`; `docs/map/release.md`, *What CI runs*) runs on the pull request's head,
 not on each commit: the generators' no-diff check, the analyzer, `dart run tool/areas.dart --check`,
@@ -244,9 +246,9 @@ the whole suite on Ubuntu, the goldens on Windows and the scenarios on Android a
 again. A golden CI reports moved is redrawn by that pull request's own builder, who looks at every
 image it redraws (the `goldens` skill). No whole suite and no golden pass run on this machine.
 
-Once CI is green, the coordinator puts it in the merge queue with `gh pr merge --rebase`; the queue runs
-the two jobs on the pull request rebased onto `main` with those ahead of it, then merges. Branch protection
-on `main` requires that pull request and the two CI jobs (`docs/map/release.md`, *Branch protection*).
+Once CI is green and the coordinator says so, the builder puts it in the merge queue with `gh pr merge --rebase`;
+the queue runs the two jobs on the pull request rebased onto `main` with those ahead of it, then merges. Branch
+protection on `main` requires that pull request and the two CI jobs (`docs/map/release.md`, *Branch protection*).
 Several pull requests can be open at once. One the queue drops, or that conflicts after another merged, is rebased onto
 `origin/main` and pushed again (`merge-parallel-work`). After the pull request merges, bring the local `main` onto
 `origin/main` with `git pull --rebase` (a rebase merge gives the commits new hashes), and remove the
