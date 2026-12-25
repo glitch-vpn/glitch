@@ -32,7 +32,8 @@ Cutting a release on a machine: the `release` skill.
   later candidate was tagged is tagged anew, not re-run.
 - A candidate's page is a GitHub pre-release, and `releases/latest` leaves those out: the update check offers it
   to nobody. A candidate's install is offered the final, and takes a later candidate by hand. Until a first
-  final is published the address answers 404, and a check the user asks for reports that it failed.
+  final is published the address answers 404 with no redirect, and a candidate says it is up to date; a final
+  takes that answer for a failed check.
 - A tag is built only from a commit the merge queue passed: `release.yml`'s first job asks for a successful
   `merge_group` run of `ci.yml` on it, a pre-release tag's commit included, and nothing builds without
   one. A fork has no queue, so there the step is skipped.

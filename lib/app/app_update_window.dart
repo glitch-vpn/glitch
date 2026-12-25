@@ -160,7 +160,8 @@ Future<bool> showAppUpdateWindow(
 
 Future<ReleaseManifest?> _fetchReleaseManifestSafe() async {
   try {
-    return ReleaseManifest.tryParse(await fetchReleaseManifest());
+    final body = await fetchReleaseManifest();
+    return body == null ? null : ReleaseManifest.tryParse(body);
   } on Object {
     return null;
   }

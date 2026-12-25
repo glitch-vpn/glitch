@@ -24,8 +24,9 @@ const releaseCheckInterval = Duration(days: 1);
 /// Google Play's installer package, which an install from Play reports.
 const googlePlayInstaller = 'com.android.vending';
 
-/// Reads the release description, or throws when it cannot be reached.
-typedef ReleaseFetcher = Future<String> Function();
+/// Reads the release description: null while no full release is out, and throws
+/// when it cannot be reached.
+typedef ReleaseFetcher = Future<String?> Function();
 
 /// What a check came to.
 sealed class UpdateCheckResult {
@@ -121,11 +122,19 @@ class AppUpdateChecker {
   }
 
   Future<UpdateCheckResult> _check(bool windowFollows) async {
-    final String body;
+    final String? body;
     try {
       body = await _fetch();
     } on Object {
       return const UpdateCheckFailed();
+    }
+    if (body == null) {
+      // A full release running means that one was out, so its absence is a fault.
+      if (!isPreReleaseVersion(runningVersion)) {
+        return const UpdateCheckFailed();
+      }
+      await _notices.clearNewVersion();
+      return const UpdateCheckCurrent();
     }
     final release = ReleaseManifest.tryParse(body);
     if (release == null) return const UpdateCheckFailed();
@@ -156,15 +165,23 @@ class AppUpdateChecker {
   }
 }
 
-/// The release description from [releaseManifestUrl], over https, without
-/// cookies or credentials, held to a short timeout and a size limit.
-Future<String> fetchReleaseManifest() async {
+/// The release description from [address], by default [releaseManifestUrl],
+/// without cookies or credentials, held to a short timeout and a size limit.
+///
+/// GitHub's «latest» leaves out drafts and pre-releases. With a full release out
+/// it redirects to that release's asset, so a `404` with no redirect says that
+/// there is none, and one after a redirect that the release lacks the file.
+Future<String?> fetchReleaseManifest([Uri? address]) async {
   final client = HttpClient()..connectionTimeout = releaseCheckTimeout;
   try {
     final request = await client
-        .getUrl(Uri.parse(releaseManifestUrl))
+        .getUrl(address ?? Uri.parse(releaseManifestUrl))
         .timeout(releaseCheckTimeout);
     final response = await request.close().timeout(releaseCheckTimeout);
+    if (response.statusCode == HttpStatus.notFound &&
+        response.redirects.isEmpty) {
+      return null;
+    }
     if (response.statusCode != HttpStatus.ok) {
       throw HttpException('status ${response.statusCode}');
     }
