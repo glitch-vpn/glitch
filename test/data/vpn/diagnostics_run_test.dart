@@ -201,6 +201,19 @@ void main() {
     });
   });
 
+  test('a server that was not measured is not reported unreachable', () {
+    fakeAsync((async) {
+      final harness = _Harness(servers: 1);
+      harness.vpn
+        ..pingDelays = {}
+        ..unmeasuredLinks = {harness.linkOf(1)};
+      harness.start();
+      _settle(async);
+      final answered = harness.latest.servers.single as ServerAnswered;
+      expect(answered.pingFailure?.kind, DiagnosticFailureKind.other);
+    });
+  });
+
   test('a ping that answers gives its delay', () {
     fakeAsync((async) {
       final harness = _Harness(servers: 1);

@@ -1234,9 +1234,6 @@ class HomeController extends _$HomeController {
     if (!ref.mounted) return Future.value(const Ok(null));
     final open = _openRun;
     if (open != null && open.measuring == key) return _stopRun(open);
-    if (_windowsKillSwitchHolds) {
-      return Future.value(const Err(KillSwitchHolding()));
-    }
     final waiting = _nextRun;
     if (waiting is _GroupRequest && waiting.key == key) {
       return waiting.result.future;
@@ -1251,9 +1248,6 @@ class HomeController extends _$HomeController {
     if (!ref.mounted) return Future.value(const Ok(null));
     final open = _openRun;
     if (open is _EveryProviderRequest) return _stopRun(open);
-    if (_windowsKillSwitchHolds) {
-      return Future.value(const Err(KillSwitchHolding()));
-    }
     final waiting = _nextRun;
     if (waiting is _EveryProviderRequest) return waiting.result.future;
     return _queueRun(_EveryProviderRequest());
@@ -1279,9 +1273,6 @@ class HomeController extends _$HomeController {
     List<SavedServer> servers,
   ) {
     if (!ref.mounted) return Future.value(const Ok(null));
-    if (_windowsKillSwitchHolds) {
-      return Future.value(const Err(KillSwitchHolding()));
-    }
     final waiting = ref.read(pingRunsProvider).waiting;
     final measured = [
       for (final server in servers)
@@ -1411,7 +1402,6 @@ class HomeController extends _$HomeController {
   ) async {
     final ids = {for (final server in request.servers) server.id};
     try {
-      if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
       return await _measureLinks(request.servers);
     } finally {
       if (ref.mounted) {
@@ -1461,7 +1451,6 @@ class HomeController extends _$HomeController {
     _PingRequest request,
   ) async {
     if (!ref.mounted) return const Ok(null);
-    if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
 
     final session = _GroupPingSession();
     final runs = ref.read(pingRunsProvider.notifier);
@@ -2623,9 +2612,10 @@ class HomeController extends _$HomeController {
   };
 }
 
-/// Holds a run's results as they arrive. [onArrived] hears them at most once
-/// per window. The store is written once, when the run ends in any way, with
-/// every result that arrived; a run that delivered nothing writes nothing.
+/// Holds a run's results as they arrive. A server that was not measured keeps
+/// the latency it had. [onArrived] hears them at most once per window. The store
+/// is written once, when the run ends in any way, with every result that arrived;
+/// a run that delivered nothing writes nothing.
 class _ArrivingPings {
   _ArrivingPings({
     required List<SavedServer> servers,
@@ -2748,7 +2738,7 @@ class _ArrivingPings {
   void _take(PingResult result) {
     if (_closed || _stopRequested) return;
     if (result.index < 0 || result.index >= _servers.length) return;
-    if (!_seen.add(result.index)) return;
+    if (!_seen.add(result.index) || !result.wasMeasured) return;
     final server = _servers[result.index];
     _arrived.add(
       ServerPing(
