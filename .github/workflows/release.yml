@@ -242,7 +242,7 @@ jobs:
         run: |
           ISL="C:/Program Files (x86)/Inno Setup 6/Languages/ChineseSimplified.isl"
           if [ ! -f "$ISL" ]; then
-            curl -fsSL "https://raw.githubusercontent.com/jrsoftware/issrc/1f29baac6c6dfd35e04c237af2ea51c482ee782a/Files/Languages/ChineseSimplified.isl" -o "$ISL"
+            curl -fsSL --retry 8 --retry-all-errors "https://raw.githubusercontent.com/jrsoftware/issrc/1f29baac6c6dfd35e04c237af2ea51c482ee782a/Files/Languages/ChineseSimplified.isl" -o "$ISL"
             echo "e0b0b350e2245f3c5e65586dfe43d574f6e7f06f2261149aba284954b3fc9a8d *$ISL" | sha256sum -c -
           fi
 
