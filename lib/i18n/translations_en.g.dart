@@ -225,6 +225,9 @@ class Translations$connectFailure$en {
 	/// en: 'Couldn't switch. Still on $server.'
 	String couldNotSwitch({required Object server}) => 'Couldn\'t switch. Still on ${server}.';
 
+	/// en: 'Couldn't apply the change'
+	String get changeNotApplied => 'Couldn\'t apply the change';
+
 	/// en: 'Couldn't confirm the server switch'
 	String get switchUnconfirmed => 'Couldn\'t confirm the server switch';
 
@@ -4614,6 +4617,7 @@ extension on Translations {
 			'connectFailure.tunnelLost' => 'VPN stopped by the system',
 			'connectFailure.other' => 'VPN failed to start',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Couldn\'t switch. Still on ${server}.',
+			'connectFailure.changeNotApplied' => 'Couldn\'t apply the change',
 			'connectFailure.switchUnconfirmed' => 'Couldn\'t confirm the server switch',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} in use',
 			'connectFailure.notEnoughStorage' => 'Not enough storage',
@@ -5097,9 +5101,9 @@ extension on Translations {
 			'settings.routing.wizard.movesHere.block' => 'Moves from Block',
 			'settings.routing.form.type' => 'Type',
 			'settings.routing.form.value' => 'Value',
-			'settings.routing.form.action' => 'Action',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => 'Action',
 			'settings.routing.form.editTitle' => 'Edit rule',
 			'settings.routing.selected' => ({required Object count}) => '${count} selected',
 			'settings.routing.filter.all' => 'All',

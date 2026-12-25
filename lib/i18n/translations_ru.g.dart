@@ -154,6 +154,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get tunnelLost => 'VPN отключён системой';
 	@override String get other => 'VPN не запустился';
 	@override String couldNotSwitch({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.';
+	@override String get changeNotApplied => 'Не удалось применить изменение';
 	@override String get switchUnconfirmed => 'Не удалось подтвердить смену сервера';
 	@override String portInUse({required Object port}) => 'Порт ${port} занят';
 	@override String get notEnoughStorage => 'Недостаточно места';
@@ -2792,6 +2793,7 @@ extension on TranslationsRu {
 			'connectFailure.tunnelLost' => 'VPN отключён системой',
 			'connectFailure.other' => 'VPN не запустился',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Не удалось переключиться. Работает прежний сервер: ${server}.',
+			'connectFailure.changeNotApplied' => 'Не удалось применить изменение',
 			'connectFailure.switchUnconfirmed' => 'Не удалось подтвердить смену сервера',
 			'connectFailure.portInUse' => ({required Object port}) => 'Порт ${port} занят',
 			'connectFailure.notEnoughStorage' => 'Недостаточно места',
@@ -3275,9 +3277,9 @@ extension on TranslationsRu {
 			'settings.routing.wizard.movesHere.block' => 'Перенесётся из «Блокировка»',
 			'settings.routing.form.type' => 'Тип',
 			'settings.routing.form.value' => 'Значение',
-			'settings.routing.form.action' => 'Действие',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => 'Действие',
 			'settings.routing.form.editTitle' => 'Изменить правило',
 			'settings.routing.selected' => ({required Object count}) => 'Выбрано: ${count}',
 			'settings.routing.filter.all' => 'Все',

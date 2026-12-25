@@ -40,6 +40,7 @@
     "tunnelLost": "VPN отключён системой",
     "other": "VPN не запустился",
     "couldNotSwitch": "Не удалось переключиться. Работает прежний сервер: $server.",
+    "changeNotApplied": "Не удалось применить изменение",
     "switchUnconfirmed": "Не удалось подтвердить смену сервера",
     "portInUse": "Порт $port занят",
     "notEnoughStorage": "Недостаточно места",

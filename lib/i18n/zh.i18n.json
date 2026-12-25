@@ -40,6 +40,7 @@
     "tunnelLost": "VPN 已被系统断开",
     "other": "VPN 启动失败",
     "couldNotSwitch": "无法切换。仍连接 $server。",
+    "changeNotApplied": "无法应用更改",
     "switchUnconfirmed": "无法确认是否已切换服务器",
     "portInUse": "端口 $port 已被占用",
     "notEnoughStorage": "存储空间不足",

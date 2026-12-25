@@ -40,6 +40,7 @@
     "tunnelLost": "VPN detenida por el sistema",
     "other": "No se pudo iniciar la VPN",
     "couldNotSwitch": "No se pudo cambiar. Sigue en $server.",
+    "changeNotApplied": "No se pudo aplicar el cambio",
     "switchUnconfirmed": "No se pudo confirmar el cambio de servidor",
     "portInUse": "Puerto $port en uso",
     "notEnoughStorage": "Espacio insuficiente",
