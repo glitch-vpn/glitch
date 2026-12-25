@@ -562,7 +562,7 @@ void main() {
         ),
       );
 
-      expect(tagsIn(p.join(assets.directory, 'geoip.dat')), {'ru', 'cn'});
+      expect(tagsIn(p.join(assets.directory, 'geoip.dat')), {'ru'});
     });
   });
 
@@ -763,36 +763,11 @@ void main() {
 
         final geoip = p.join(assets.directory, 'geoip.dat');
         final geosite = p.join(assets.directory, 'geosite.dat');
-        expect(tagsIn(geoip), {'ru', 'cn'});
-        expect(tagsIn(geosite), {'category-ru', 'cn'});
+        expect(tagsIn(geoip), {'ru'});
+        expect(tagsIn(geosite), {'category-ru'});
         expect(File(geoip).lengthSync(), lessThan(_v2flyGeoip.length));
         expect(File(geosite).lengthSync(), lessThan(_v2flyGeosite.length));
       });
-
-      test('cn is always kept or synthesised, whatever your rules say, in both '
-          'halves', () async {
-        final assets = await sliced(
-          geoip: _v2flyGeoip,
-          geosite: _v2flyGeosite,
-          geoipTags: {'us'},
-          geositeTags: {'category-ru'},
-        );
-
-        expect(tagsIn(p.join(assets.directory, 'geoip.dat')), {'us', 'cn'});
-        expect(tagsIn(p.join(assets.directory, 'geosite.dat')), {
-          'category-ru',
-          'cn',
-        });
-      });
-
-      test(
-        'a rule set naming nothing the file holds still carries cn',
-        () async {
-          final assets = await sliced(geoip: _renamedGeoip, geoipTags: {'ru'});
-
-          expect(tagsIn(p.join(assets.directory, 'geoip.dat')), {'cn'});
-        },
-      );
 
       test('slicing does not save the download: the whole file crosses the '
           'wire', () async {

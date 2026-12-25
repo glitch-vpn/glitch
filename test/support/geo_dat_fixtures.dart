@@ -39,6 +39,12 @@ Uint8List recordOf(String tag, List<List<int>> entries) {
   return Uint8List.fromList([0x0A, ...varint(body.length), ...body]);
 }
 
+List<int> lengthDelimited(int field, List<int> bytes) => [
+  field << 3 | 2,
+  ...varint(bytes.length),
+  ...bytes,
+];
+
 /// Concatenates framed [records] into one buffer.
 Uint8List datOf(List<Uint8List> records) {
   final out = BytesBuilder();

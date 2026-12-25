@@ -41,7 +41,7 @@ import 'temp_suffix.dart';
 
 /// What the files of a version folder look like, in its name: raised whenever
 /// what is written changes, so a folder of an earlier build is never reused.
-const _writtenFormat = 2;
+const _writtenFormat = 3;
 
 /// The on-disk geoip/geosite pair `connect(geoAssetsDir:)` points at: the
 /// absolute [directory] holding them and which halves it holds. A half is
@@ -475,8 +475,7 @@ class GeoPipeline {
   ///
   /// Each file's tags are renamed into the file's own namespace
   /// ([geoNamespaceOf]), so no tag of one file is the tag of another, and are
-  /// written upper-case. Both halves carry a plain `cn`, the empty one injected,
-  /// because mihomo validates a geo file by loading that list.
+  /// written upper-case.
   ///
   /// Of a file the app carries, the release that [renewedServes] says is unpacked
   /// beside the pair and cut, with no network and without waiting for a renewal.
@@ -938,7 +937,7 @@ class GeoPipeline {
     ]);
     if (clash != null) return failed(const GeoSliceUnsound());
 
-    final expected = {'cn'};
+    final expected = <String>{};
     try {
       final merged = GeoMergeWriter(destination);
       try {
@@ -970,7 +969,7 @@ class GeoPipeline {
   }
 
   /// The tags of a pair already on disk, or null when one of its files no
-  /// longer reads or does not carry exactly the empty `cn` and what the files
+  /// longer reads or does not carry exactly what the files
   /// asked for have to give, each under its namespace, so another is built.
   Future<({Set<String> geoip, Set<String> geosite})?> _reusedTags(
     ({File file, List<_ResolvedFile> files})? geoip,
@@ -982,7 +981,6 @@ class GeoPipeline {
       if (half == null) return const {};
       final tags = await _tagsIn(half.file.path);
       return const SetEquality<String>().equals(tags, {
-            'cn',
             for (final file in half.files)
               for (final code in file.held) '${file.namespace}$code',
           })
