@@ -175,7 +175,9 @@ class _HeldRoutingListenerState extends ConsumerState<HeldRoutingListener>
       _ => true,
     };
     final section = switch (failure) {
-      NoEngineCarriesGroup(pinnedEngine: _?) =>
+      // Standard shows no engine.
+      NoEngineCarriesGroup(pinnedEngine: _?)
+          when ref.read(preferencesProvider).value?.desktopAdvanced ?? false =>
         context.shellMode.isDesktopScope
             ? SettingsSection.interface
             : SettingsSection.connection,

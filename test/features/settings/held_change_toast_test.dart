@@ -70,16 +70,19 @@ final _groups = [
 final _t = AppLocale.en.buildSync();
 final _failed = _t.connectFailure.changeNotApplied;
 
-/// The app's one page here: Settings once it is chosen, and nothing before.
+/// The app's one page here: Settings once it is chosen, and nothing before. It
+/// watches the preferences all the while, as the shell does.
 class _Page extends ConsumerWidget {
   const _Page();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      ref.watch(shellControllerProvider).destination ==
-              ShellDestination.settings
-          ? const SettingsScreen()
-          : const SizedBox.expand();
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(preferencesProvider);
+    return ref.watch(shellControllerProvider).destination ==
+            ShellDestination.settings
+        ? const SettingsScreen()
+        : const SizedBox.expand();
+  }
 }
 
 void main() {
@@ -89,6 +92,7 @@ void main() {
     WidgetTester tester, {
     ShellMode mode = ShellMode.mobile,
     VpnStatus status = VpnStatus.connected,
+    bool advanced = false,
   }) async {
     await pumpScreen(
       tester,
@@ -99,7 +103,7 @@ void main() {
         subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
         configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
         preferencesProvider.overrideWith(
-          (ref) => Stream.value(preferences(desktopAdvanced: false)),
+          (ref) => Stream.value(preferences(desktopAdvanced: advanced)),
         ),
         availableEnginesProvider.overrideWith(
           (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
@@ -202,6 +206,23 @@ void main() {
   ]) {
     testWidgets('an engine chosen by hand is named and leads to its section, '
         '${mode.name}', (tester) async {
+      await pump(tester, mode: mode, advanced: true);
+      await fail(
+        tester,
+        const NoEngineCarriesGroup(pinnedEngine: VpnEngine.xray),
+      );
+      expect(
+        find.text(_t.connectFailure.notSupportedInEngine(engine: 'Xray')),
+        findsOneWidget,
+      );
+
+      await tester.tap(button(section));
+      await pumpFrames(tester, frames: 20);
+      expect(find.text(_t.settings.engine.title), findsOneWidget);
+    });
+
+    testWidgets('an engine chosen by hand has no button in Standard, which '
+        'does not show it, ${mode.name}', (tester) async {
       await pump(tester, mode: mode);
       await fail(
         tester,
@@ -211,7 +232,7 @@ void main() {
         find.text(_t.connectFailure.notSupportedInEngine(engine: 'Xray')),
         findsOneWidget,
       );
-      expect(button(section), findsOneWidget);
+      expect(anyButton, findsNothing);
     });
   }
 
