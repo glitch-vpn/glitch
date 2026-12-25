@@ -364,7 +364,9 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   A provider's resolver loses any `#…` fragment when the rules are assembled (mihomo reads it as the
   interface or proxy to dial through, and `#DIRECT` leaves the tunnel); the user's own resolvers keep
   theirs. Standard's choice of resolvers is `app_settings.standard_dns` (`StandardDns`, `setStandardDns`); Custom's
-  addresses are the default group's `dns_servers`. `hosts` is the default group's alone (`RuleRepository.setGroupDnsHosts` refuses any other,
+  addresses are the default group's `dns_servers`. Those are what Advanced shows and asks, so `setDesktopAdvanced` writes the
+  preset's address there on the way in (none for Automatic and Provider) and reads the choice back on the way out, and in
+  Advanced `setGroupDnsServers` on the default group stores the choice with the servers. `hosts` is the default group's alone (`RuleRepository.setGroupDnsHosts` refuses any other,
   `RecordsOnlyInDefaultGroup`), and fake-ip is the user's global setting.
 
 ### Notices

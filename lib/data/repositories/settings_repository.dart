@@ -14,6 +14,7 @@ import '../../core/theme/theme_variant.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../net/check_addresses.dart';
+import '../sources/dns_editor_text.dart';
 import '../vpn/engine_support.dart';
 import '../vpn/session_routing.dart';
 import 'proxy_settings.dart';
@@ -591,8 +592,47 @@ class SettingsRepository {
     ConnectLookChoice look,
   ) => _write(AppSettingsCompanion(connectLook: Value(look)));
 
+  /// Advanced shows and asks the default group's resolvers, so the server chosen
+  /// in Standard is put there on the way in, and one the group holds by the way
+  /// out is the choice.
   Future<Result<void, RepositoryFailure>> setDesktopAdvanced(bool advanced) =>
-      _write(AppSettingsCompanion(desktopAdvanced: Value(advanced)));
+      guardedWrite(
+        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+          final settings = await _row().getSingle();
+          if (settings.desktopAdvanced == advanced) return const Ok(null);
+
+          final choice = settings.standardDns;
+          final isDefaultGroup = _db.ruleGroups.isDefault.equals(true);
+          var kept = choice;
+          if (!advanced) {
+            final group =
+                await (_db.select(_db.ruleGroups)
+                  ..where((_) => isDefaultGroup)).getSingleOrNull();
+            final servers = dnsResolvers(group?.dnsServers);
+            if (servers.isNotEmpty && choice != StandardDns.custom) {
+              kept = standardDnsOf(servers);
+            }
+          } else if (choice != StandardDns.custom) {
+            final address = standardDnsPresets[choice];
+            await (_db.update(_db.ruleGroups)
+              ..where((_) => isDefaultGroup)).write(
+              RuleGroupsCompanion(
+                dnsServers: Value(
+                  address == null ? null : encodeDnsResolvers(address),
+                ),
+              ),
+            );
+          }
+          await (_db.update(_db.appSettings)
+            ..where((s) => s.id.equals(settingsRowId))).write(
+            AppSettingsCompanion(
+              desktopAdvanced: Value(advanced),
+              standardDns: Value(kept),
+            ),
+          );
+          return const Ok(null);
+        }),
+      );
 
   /// Null follows the device locale — the app applies whatever slang resolves
   /// from the platform — so it is stored as null rather than a sentinel code.
