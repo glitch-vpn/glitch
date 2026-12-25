@@ -366,7 +366,8 @@ EOF
 `glitch-vpn/libglitchcore` and `glitch-vpn/glitch_vpn_core_plugin` take the same settings and ruleset as
 above, with their own required checks. The core requires `Core CI`, a job that answers for every other:
 a pull request runs gofmt and the module notices check, and the queue's `merge_group` run runs everything,
-two groups at a time at most (`max_entries_to_build`). The plugin requires `Analyze and test` and
+two groups at a time at most (`max_entries_to_build`). That is the core's whole gate, so nobody starts a run of their
+own before it (2026-12-25). The plugin requires `Analyze and test` and
 `ffigen bindings match pinned header`, which run on the pull request and on the group.
 
 The queue's run is the only one on the commit it puts on `main`. The core's release workflow runs no

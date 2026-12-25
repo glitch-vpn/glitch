@@ -110,7 +110,7 @@ tool*).
 the core, each take several gigabytes; two of them beside each other and the session's harness stops background
 jobs for low memory (it stopped three on 5 Dec 2026). Reviews, analyses and design run beside one heavy job.
 Stop the Gradle daemons after an APK build (`android/gradlew --stop`): idle, they hold about 2.5 GB.
-A builder in another tool that runs the core's gate is a heavy job too, for as long as it runs. A job the harness
+A builder in another tool that runs the core's tests is a heavy job too, for as long as they run. A job the harness
 stopped for low memory is started again without asking once what crowded it has ended (the person, 2026-12-05);
 look first for what survived, since the harness ends the shell and the job's own process may run on (a builder:
 `agent-clis`, *A run that stops part-way*).

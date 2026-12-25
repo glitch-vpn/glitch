@@ -62,8 +62,8 @@ what "done" means, and the report — its length and where it goes. A tool start
 A reviewer whose worktree a builder is still editing reads the code at a commit (`git show <sha>:<path>`,
 `git diff <base> <sha>`), never the working files.
 
-A builder that runs the core's gate is a heavy job for as long as it runs (`task`, *One heavy job at a time*): its
-brief asks for `go test -p 4`, and nothing else heavy starts beside it.
+A builder that runs the core's tests is a heavy job for as long as they run (`task`, *One heavy job at a time*): its
+brief asks for the narrow ones with `go test -p 4`, and nothing else heavy starts beside it.
 
 ## Claude Code
 
