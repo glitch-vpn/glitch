@@ -74,6 +74,7 @@ class _MutablePresence implements WindowsServicePresenceSource {
   bool? holds = false;
   Future<bool?>? answer;
   var reads = 0;
+  var asked = 0;
 
   @override
   Future<WindowsServicePresence> read() async {
@@ -88,7 +89,10 @@ class _MutablePresence implements WindowsServicePresenceSource {
   Future<bool> enableDisabled() async => false;
 
   @override
-  Future<bool?> blockHolds() async => answer ?? Future.value(holds);
+  Future<bool?> blockHolds() async {
+    asked++;
+    return answer ?? Future.value(holds);
+  }
 }
 
 /// Each read stays open until the test completes it, in the order they started.
@@ -143,6 +147,7 @@ void main() {
     WindowsServicePresenceSource? presence,
     Future<Result<void, ConnectFailure>>? initialization,
     ConnectionPhase? phase,
+    bool connectedTunnel = false,
   }) {
     final box = ProviderContainer(
       overrides: [
@@ -160,6 +165,7 @@ void main() {
               Completer<Result<void, ConnectFailure>>().future,
         ),
         if (phase != null) connectionPhaseProvider.overrideWithValue(phase),
+        if (connectedTunnel) connectedTunnelProvider.overrideWithValue(true),
       ],
     );
     addTearDown(box.dispose);
@@ -640,30 +646,64 @@ void main() {
       );
     }
 
-    testWidgets('a service that runs again without a report is not taken at '
-        'its earlier word', (tester) async {
+    testWidgets('Windows is asked only until the service runs again', (
+      tester,
+    ) async {
       final presence = _MutablePresence(WindowsServicePresence.stopped)
         ..holds = true;
       final box = container(presence: presence);
       box.read(windowsKillSwitchProvider);
       await tester.pump();
+      expect(stateOf(box).on, isTrue);
 
-      presence.value = WindowsServicePresence.running;
+      presence
+        ..value = WindowsServicePresence.running
+        ..holds = false;
+      final asked = presence.asked;
       await tester.pump(const Duration(seconds: 5));
       await tester.pump();
       expect(stateOf(box).service, WindowsServicePresence.running);
       expect(stateOf(box).on, isTrue);
+      expect(presence.asked, asked);
 
-      presence.holds = false;
-      await tester.pump(const Duration(seconds: 5));
+      VpnTrafficBlockChannel.instance.emit(_event());
       await tester.pump();
       expect(stateOf(box).on, isFalse);
+    });
 
+    testWidgets('a request the running service did not answer leaves the '
+        'switch on', (tester) async {
+      final presence = _MutablePresence(WindowsServicePresence.running);
+      final box = container(presence: presence);
+      box.read(windowsKillSwitchProvider);
       VpnTrafficBlockChannel.instance.emit(_event(on: true));
       await tester.pump();
+
+      code = TrafficBlockResult.noService.code;
+      await box.read(windowsKillSwitchProvider.notifier).turnOff();
       await tester.pump(const Duration(seconds: 5));
       await tester.pump();
+
+      expect(stateOf(box).service, WindowsServicePresence.running);
       expect(stateOf(box).on, isTrue);
+      expect(presence.asked, 0);
+      box.dispose();
+    });
+
+    testWidgets('Windows is not asked while a VPN is up without the service', (
+      tester,
+    ) async {
+      final presence = _MutablePresence(WindowsServicePresence.stopped)
+        ..holds = true;
+      final box = container(presence: presence, connectedTunnel: true);
+      box.read(windowsKillSwitchProvider);
+      VpnTrafficBlockChannel.instance.emit(_event(on: true));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+
+      expect(stateOf(box).service, WindowsServicePresence.stopped);
+      expect(stateOf(box).on, isTrue);
+      expect(presence.asked, 0);
       box.dispose();
     });
 
