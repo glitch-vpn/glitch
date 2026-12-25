@@ -57,7 +57,7 @@ areas:
       - powershell -NoProfile -File windows/test_data_folder.ps1 Debug
       - powershell -NoProfile -File windows/test_data_folder.ps1 Profile
       - powershell -NoProfile -File windows/tests/run.ps1
-    checks: [AF-11]
+    checks: []
     checklists: [UC-03, UC-05]
 
   - id: platform/window

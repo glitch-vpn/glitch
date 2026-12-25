@@ -17,7 +17,6 @@ wrong is corrected here in the same change as the report.
 | Id | Flow | Sections | Domains | Time |
 |---|---|---|---|---|
 | AF-05 | The Windows kill switch holds, on a VM | on, service-start, network, off, tunnel-lost | platform, vpn | 45 min |
-| AF-11 | Windows' proxy setting comes back, on a VM | point, power-off | platform, vpn, release | 90 min |
 
 Times are the most a whole flow takes; its own text says what the builds add or save.
 
@@ -187,70 +186,3 @@ down, and Home and the tray's menu and tooltip say «VPN stopped by the system»
 off, and with it on does not, Home reading «Internet blocked by kill switch»; Retry connects though the adapter is still
 disabled; at step 4 the first loss is mended in silence and for the second Windows shows the tray's notice with the same
 words; at step 5 nothing ends the session.
-
-## AF-11 Windows' proxy setting comes back, on a VM
-
-- **Domains:** platform, vpn, release
-- **Needs:** the walk machine in Hyper-V (`windows-vm`), never the host: every section changes the proxy setting a
-  person's programs use. The release installer; a server added for testing. power-off is walked on
-  Windows 10 too.
-- **Shell:** PowerShell on the host, and inside the machine as the console user: the setting is each account's own.
-- **Time:** 90 min.
-
-**Setup**
-
-1. Start the machine from its `clean` checkpoint, install, and add the server, as AF-05's Setup does.
-2. Inside the machine, as the console user, define what each section reads:
-
-   ```powershell
-   function Read-Proxy {
-     $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
-     $all = Get-ItemProperty $key
-     [pscustomobject]@{
-       Server = $all.ProxyServer; Exceptions = $all.ProxyOverride; Script = $all.AutoConfigURL
-       # 1 direct, 2 manual proxy, 4 script, 8 automatic detection, added together.
-       Flags = (Get-ItemProperty "$key\Connections").DefaultConnectionSettings[8]
-       Record = Test-Path HKCU:\Software\Glitch\SystemProxy
-       SignIn = (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce).'!GlitchSystemProxy'
-     }
-   }
-   Get-CimInstance Win32_Process -Filter "Name = 'glitch.exe'" | Select-Object ProcessId, ParentProcessId, CommandLine
-   ```
-
-3. In Settings › Network & internet › Proxy set a manual proxy that works from the machine, never an invented address,
-   so that Edge opens a site through the person's own setting, with the exception
-   `*.office.example`, and leave automatic detection on. Keep what `Read-Proxy` answers: it is **the person's setting**.
-4. Choose System proxy in the app and connect.
-
-**Ready when** `Read-Proxy` answers the app's `127.0.0.1:<port>`, Flags 3, Record True and a SignIn command, and a
-second `glitch.exe` runs with `--watch-system-proxy`, its parent `explorer.exe`.
-
-A section **comes back** when `Read-Proxy` answers the person's setting in every field, with Record False and no
-SignIn, and no `glitch.exe` is left but what the section started. Each section starts connected, as Setup leaves it.
-
-**Afterwards:** restore `clean` and turn the machine off.
-
-### AF-11/point — Connect points Windows, Disconnect puts it back
-
-1. Open a site in Edge, then the router's page by its address, `http://<gateway>/`, with a server on xray and with one on
-   mihomo. Open the same address from a program on WinINET (`(New-Object -ComObject Msxml2.XMLHTTP)`: `open`, `send`,
-   `status`). Reconnect, and change the server.
-2. Disconnect.
-
-**Passed when** Edge goes out through the server; the router's page opens each time, and Connection info's Inspector
-shows it going direct; `Exceptions` reads `localhost;127.0.0.1;<local>`; the setting stays ours
-through the reconnect and the change of server; it comes back at Disconnect, and Edge opens a site with no restart.
-
-### AF-11/power-off — The power is cut
-
-1. Ten seconds after connecting, `Stop-VM -TurnOff` on the host. Start the machine and sign in; do not start the app.
-2. Turn on launch at sign-in, connect, cut the power and sign in. Choose Connect in the tray's menu as soon as the icon
-   shows, and read the setting once the app has connected and a minute has passed. Compare `Record`'s process start with the time RunOnce ran
-   (Shell-Core 9707): the step counts only when the app pointed first, so repeat it until it did.
-3. Turn it off, connect, cut the power, and before the sign-in deny the console user writing to
-   `Internet Settings\Connections` in its loaded registry. Sign in, read `SignIn` after half a minute, allow the writing
-   again, and sign out and in.
-
-**Passed when** at step 1 it comes back within a minute of the sign-in with no window shown; at step 2 the setting is
-ours, and SignIn holds `--restore-system-proxy-at-sign-in` again; at step 3 SignIn holds `--restore-system-proxy` after
-the first sign-in, and it comes back after the second.

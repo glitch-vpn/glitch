@@ -12,6 +12,58 @@ BeforeAll {
   $ethernet = (Get-NetRoute 0.0.0.0/0 | Select-Object -First 1).InterfaceIndex
   New-NetIPAddress 2001:db8::2 -InterfaceIndex $ethernet -PrefixLength 64 -DefaultGateway 2001:db8::1 | Out-Null
   New-NetNeighbor 2001:db8::1 -InterfaceIndex $ethernet -LinkLayerAddress 12-34-56-78-9a-bc | Out-Null
+
+  Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+  Add-Type -Namespace Tray -Name Native -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr place, IntPtr what);
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
+'@
+  # What Windows tells the app of a press on its icon: kTrayCallback of windows_tray.cpp, with the icon's number.
+  function Send-ToTray([int]$Press) { [Tray.Native]::PostMessage($window, 0x8052, 0x00100010, 0x10000 -bor $Press) | Should -BeTrue }
+  # Clicks an item of the menu that a right click on the icon opens. A screen reader's press needs the app's window in front.
+  function Select-InTray([string]$Item) {
+    Send-ToTray 0x7B
+    $isMenu = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ClassNameProperty, '#32768')
+    $isItem = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $Item)
+    Wait-Until {
+      $menu = [Windows.Automation.AutomationElement]::RootElement.FindFirst('Children', $isMenu)
+      $script:pressed = if ($menu) { $menu.FindFirst('Descendants', $isItem) }
+      $pressed
+    } 5 | Should -BeTrue -Because "the menu has '$Item'"
+    $place = $pressed.Current.BoundingRectangle
+    [Tray.Native]::SetCursorPos($place.X + $place.Width / 2, $place.Y + $place.Height / 2) | Should -BeTrue
+    foreach ($button in 2, 4) { [Tray.Native]::mouse_event($button, 0, 0, 0, [UIntPtr]::Zero) }
+  }
+}
+
+# First, while the app has no data: with some the window mostly draws even where a second start breaks it.
+Describe 'The first start, pressed twice' {
+  BeforeAll { Install-Glitch Glitch-setup }
+
+  It 'opens one window, and it has drawn 8 seconds later' {
+    Add-Type -AssemblyName System.Drawing
+    # Not by UI Automation: once it has looked at this window, it finds every menu of the checks after this one empty.
+    Add-Type -Namespace Window -Name Native -MemberDefinition '[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, int[] edges);'
+    1..2 | ForEach-Object { [Diagnostics.Process]::Start($glitch) }
+    Start-Sleep -Seconds 8
+    $app = Get-Process glitch
+    $app | Should -HaveCount 1
+    $edges = [int[]]::new(4)
+    [Window.Native]::GetWindowRect($app.MainWindowHandle, $edges) | Should -BeTrue
+    $left, $top, $right, $bottom = $edges
+    $picture = [Drawing.Bitmap]::new($right - $left - 40, $bottom - $top - 40)
+    [Drawing.Graphics]::FromImage($picture).CopyFromScreen($left + 20, $top + 20, 0, 0, $picture.Size)
+    $colours = foreach ($x in 0..99) { foreach ($y in 0..99) { $picture.GetPixel($x * $picture.Width / 100, $y * $picture.Height / 100).ToArgb() } }
+    # A window that never drew is one colour throughout.
+    @($colours | Select-Object -Unique).Count | Should -BeGreaterThan 5
+  }
+
+  AfterAll {
+    Stop-Process -Name glitch -Force -ErrorAction Ignore
+    Uninstall-Glitch
+    Remove-Item "$env:APPDATA\app.glitch.vpn", "$env:LOCALAPPDATA\app.glitch.vpn" -Recurse -Force
+  }
 }
 
 Describe 'The VPN on <_> with Kill switch on' -ForEach xray, mihomo {
@@ -46,6 +98,20 @@ Describe 'The VPN on <_> with Kill switch on' -ForEach xray, mihomo {
     Wait-Until { $longPage.HasExited } 5 | Should -BeTrue
     runas.exe /trustlevel:0x20000 'sc.exe start GlitchVpnCore'
     Wait-Until { (Open-Page) -eq $page } 15 | Should -BeTrue
+  }
+
+  # Windows asks for an administrator then, and GitHub's answers by itself. The person's own answer is theirs to see.
+  It 'comes back on Connect when its service is disabled in Windows, and not by a start of the app' -Skip:($_ -eq 'mihomo') {
+    Stop-Glitch
+    sc.exe config GlitchVpnCore start= disabled | Out-Null
+    Stop-Service GlitchVpnCore
+    Start-Glitch
+    Wait-Until { Open-Page } 10 | Should -BeFalse
+    (Get-Service GlitchVpnCore).StartType | Should -Be 'Disabled'
+    $window = (Get-Process glitch | Where-Object MainWindowHandle -NE 0).MainWindowHandle
+    Select-InTray 'Connect'
+    Wait-Until { (Open-Page) -eq $page } 20 | Should -BeTrue
+    (Get-Service GlitchVpnCore).StartType | Should -Be 'Automatic'
   }
 
   It 'is still on 5 seconds after its window is closed' {
@@ -160,6 +226,41 @@ Describe 'System proxy' {
   It "gives the person's own setting back when the app is killed" {
     Stop-Glitch
     Wait-Until { (Read-SystemProxy) -eq $own } 5 | Should -BeTrue
+  }
+
+  # WinINET is what most programs read the setting through. The VPN's server closes whatever is not its own site.
+  It 'takes a program of the PC through the server, and to an address of the local network past it' {
+    function Read-ThroughWindows([string]$Address) { $asked = New-Object -ComObject Msxml2.XMLHTTP; $asked.open('GET', $Address, $false); $asked.send(); $asked.responseText }
+    Read-ThroughWindows $site | Should -Be $page
+    $own = (Get-NetIPAddress -InterfaceIndex (Get-NetRoute 0.0.0.0/0 | Select-Object -First 1).InterfaceIndex -AddressFamily IPv4).IPAddress
+    $router = Start-Process python "-m http.server 18599 --directory `"$PSScriptRoot`"" -WindowStyle Hidden -PassThru
+    try {
+      Wait-Until { curl.exe --silent --noproxy '*' "http://${own}:18599/steps.ps1" } 10 | Should -BeTrue
+      Read-ThroughWindows "http://${own}:18599/steps.ps1" | Should -BeLike '*What a person does with the installed app*'
+    } finally { Stop-Process -InputObject $router }
+    Stop-Glitch
+  }
+
+  It "does in the tray's menu what each of its items says" {
+    $window = (Get-Process glitch | Where-Object MainWindowHandle -NE 0).MainWindowHandle
+    Select-InTray 'Disconnect'
+    Wait-Until { (Read-SystemProxy) -eq $own } 10 | Should -BeTrue
+    Open-Page $proxy | Should -BeNullOrEmpty
+    Select-InTray 'Connect'
+    Wait-Until { (Read-SystemProxy) -like '1 127.0.0.1:*' -and (Open-Page $proxy) -eq $page } 15 | Should -BeTrue
+    Select-InTray 'Quit Glitch'
+    Wait-Until { -not (Get-Process glitch -ErrorAction Ignore) } 10 | Should -BeTrue
+    Read-SystemProxy | Should -Be $own
+  }
+
+  # What a power cut leaves: neither the app nor its helper lived to give it back. Windows runs the command at the sign-in.
+  It 'gives it back at the next sign-in when the power was cut' {
+    Stop-Glitch -Helper
+    Stop-Glitch
+    Read-SystemProxy | Should -BeLike "1 $proxy *"
+    Start-Process runonce.exe '/AlternateShellStartup'
+    Wait-Until { (Read-SystemProxy) -eq $own } 15 | Should -BeTrue
+    Wait-Until { -not (Get-Process glitch -ErrorAction Ignore) } 10 | Should -BeTrue
   }
 
   It "gives it back at the next start when the app's helper was killed too" {
