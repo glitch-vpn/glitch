@@ -1466,6 +1466,7 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	);
 	@override String get adsPreset => 'Reklamlar ve izleyiciler';
 	@override String get ownServers => 'Yalnızca kendi sunucuları';
+	@override late final _Translations$settings$routing$outOfForce$tr outOfForce = _Translations$settings$routing$outOfForce$tr._(_root);
 	@override String get priority => 'Öncelik';
 	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${n} kural kaldırıldı',
@@ -2392,6 +2393,18 @@ class _Translations$settings$routing$entryLeftOut$tr extends Translations$settin
 	@override String get geoMissing => 'Geo dosyası yok';
 }
 
+// Path: settings.routing.outOfForce
+class _Translations$settings$routing$outOfForce$tr extends Translations$settings$routing$outOfForce$en {
+	_Translations$settings$routing$outOfForce$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get everyProviderAuto => 'Genel Otomatik\'te geçerli değil';
+	@override String get chosenServers => 'Seçilen sunucularda geçerli değil';
+	@override String get providerAuto => 'Bu sağlayıcının Otomatik\'i';
+}
+
 // Path: settings.routing.wizard
 class _Translations$settings$routing$wizard$tr extends Translations$settings$routing$wizard$en {
 	_Translations$settings$routing$wizard$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -3117,6 +3130,9 @@ extension on TranslationsTr {
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Sunucuya yönlendiren ${n} kural Tablo görünümünde', ), 
 			'settings.routing.adsPreset' => 'Reklamlar ve izleyiciler',
 			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
+			'settings.routing.outOfForce.everyProviderAuto' => 'Genel Otomatik\'te geçerli değil',
+			'settings.routing.outOfForce.chosenServers' => 'Seçilen sunucularda geçerli değil',
+			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',
 			'settings.routing.priority' => 'Öncelik',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
@@ -3140,11 +3156,11 @@ extension on TranslationsTr {
 			'settings.routing.filter.errors' => 'Hatalar',
 			'settings.routing.filter.unsupported' => 'Desteklenmeyen',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
+			_ => null,
+		} ?? switch (path) {
 			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (port isteğe bağlı), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableIpv6.description' => 'IPv6 sızıntılarını önler',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
 			'settings.tlsFingerprint.title' => 'TLS parmak izi',

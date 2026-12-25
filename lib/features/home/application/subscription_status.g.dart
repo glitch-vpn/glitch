@@ -8,58 +8,6 @@ part of 'subscription_status.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The servers a connect on the choice would hand over, as the rule groups are
-/// read against them. Null with nothing chosen, and for a pool that is not known
-/// yet or that no engine carries.
-
-@ProviderFor(choiceScope)
-final choiceScopeProvider = ChoiceScopeProvider._();
-
-/// The servers a connect on the choice would hand over, as the rule groups are
-/// read against them. Null with nothing chosen, and for a pool that is not known
-/// yet or that no engine carries.
-
-final class ChoiceScopeProvider
-    extends $FunctionalProvider<ServerScope?, ServerScope?, ServerScope?>
-    with $Provider<ServerScope?> {
-  /// The servers a connect on the choice would hand over, as the rule groups are
-  /// read against them. Null with nothing chosen, and for a pool that is not known
-  /// yet or that no engine carries.
-  ChoiceScopeProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'choiceScopeProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$choiceScopeHash();
-
-  @$internal
-  @override
-  $ProviderElement<ServerScope?> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  ServerScope? create(Ref ref) {
-    return choiceScope(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(ServerScope? value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<ServerScope?>(value),
-    );
-  }
-}
-
-String _$choiceScopeHash() => r'7ee6acb8ae277cc5165c661df5eea8503f86ff0c';
-
 /// The subscription K4's bar speaks for: the one of the selection's provider,
 /// which under Auto across every provider is the provider of the node a live
 /// session is on. Before the core names a node, a pool of one provider speaks
@@ -144,7 +92,7 @@ final class StatusBarSubscriptionProvider
 }
 
 String _$statusBarSubscriptionHash() =>
-    r'59e4a7d11c4038110beaffd77760f909703011f7';
+    r'bf3680c6309650dfe1dc1bdbc8ffb5420de5cbe1';
 
 /// The subscription K4's bar speaks for: the one of the selection's provider,
 /// which under Auto across every provider is the provider of the node a live

@@ -141,3 +141,52 @@ final class ProxyPanelReconnectProvider
 
 String _$proxyPanelReconnectHash() =>
     r'a66dbb5c6ba3a043c28d0ae534e3649128076ed8';
+
+/// The home's own pick, with its VPN disclosure and its report of a failure.
+/// Wired as [routingReconnect] is.
+
+@ProviderFor(serverPick)
+final serverPickProvider = ServerPickProvider._();
+
+/// The home's own pick, with its VPN disclosure and its report of a failure.
+/// Wired as [routingReconnect] is.
+
+final class ServerPickProvider
+    extends $FunctionalProvider<ServerPick, ServerPick, ServerPick>
+    with $Provider<ServerPick> {
+  /// The home's own pick, with its VPN disclosure and its report of a failure.
+  /// Wired as [routingReconnect] is.
+  ServerPickProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'serverPickProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$serverPickHash();
+
+  @$internal
+  @override
+  $ProviderElement<ServerPick> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ServerPick create(Ref ref) {
+    return serverPick(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ServerPick value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ServerPick>(value),
+    );
+  }
+}
+
+String _$serverPickHash() => r'595e834ea3f65a112c730b3df2b775afe696594d';

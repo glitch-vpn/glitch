@@ -673,6 +673,11 @@
       },
       "adsPreset": "Reklamlar ve izleyiciler",
       "ownServers": "Yalnızca kendi sunucuları",
+      "outOfForce": {
+        "everyProviderAuto": "Genel Otomatik'te geçerli değil",
+        "chosenServers": "Seçilen sunucularda geçerli değil",
+        "providerAuto": "Bu sağlayıcının Otomatik'i"
+      },
       "priority": "Öncelik",
       "removed": {
         "other": "$n kural kaldırıldı"

@@ -8,7 +8,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart' show RuleOutcome;
-import '../../../data/repositories/active_connection.dart';
+import '../../../data/live_session.dart';
 import '../../../data/repositories/rule_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
@@ -53,51 +53,19 @@ RuleSupportReport ruleSupport(Ref ref) {
     return const RuleSupportReport(states: {}, engines: {});
   }
 
-  final available =
-      ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
   final every = [for (final group in groups) group.source];
 
   // The session the selection makes: the groups in force on it share one
   // engine and one set of the core's caps, as the connect settles them. A group
   // not in force is judged alone on the engine the settings ask for.
   final parse = ref.watch(storedLinkCacheProvider).parse;
-  final pool =
-      selection == null
-          ? null
-          : sessionPoolFor(
-            selection,
-            providers,
-            available: available,
-            mode: preferences.engineMode,
-            verdicts: verdicts,
-            globalFingerprint: preferences.tlsFingerprint,
-            parse: parse,
-          );
+  final reach = ref.watch(selectionReachProvider(selection));
   final inForce =
-      pool == null
+      reach == null
           ? const <RuleGroupWithRules>[]
-          : groupsInForce(
-            groups: every,
-            scope: serverScopeOf(selection!, pool),
-          );
-  final poolServers = [
-    for (final pooled in pool?.servers ?? const <PooledServer>[]) pooled.parsed,
-  ];
-  final wantedFingerprint = pool?.fingerprint ?? preferences.tlsFingerprint;
-  final targets = routeTargetLinks(inForce, providers, parse: parse);
+          : groupsInForce(groups: every, scope: reach.scope);
   final sessionEngineChoice =
-      sessionEngine(
-        pool: poolServers,
-        named: targets.named,
-        firstHops: targets.firstHops,
-        laterHops: targets.laterHops,
-        available: available,
-        mode: preferences.engineMode,
-        verdicts: verdicts,
-        fingerprint: wantedFingerprint,
-      ) ??
-      engineFor(preferences.engineMode) ??
-      VpnEngine.xray;
+      reach?.engine ?? strategyEngineFor(preferences.engineMode);
   final inForceRoutes = resolveRoutes(
     groups: inForce,
     providers: providers,
@@ -161,48 +129,125 @@ RuleSupportReport ruleSupport(Ref ref) {
   return RuleSupportReport(states: support, engines: engines);
 }
 
+/// What the rule groups are read against: the servers of a session, and whether
+/// they are those of Auto across every provider.
+class GroupReach {
+  const GroupReach({
+    required this.scope,
+    required this.everyProviderAuto,
+    required this.engine,
+  });
+
+  final ServerScope scope;
+  final bool everyProviderAuto;
+
+  /// Null while the core has not said that one carries every server.
+  final VpnEngine? engine;
+
+  /// Whether [group] is switched on and still not in force. One applied to no
+  /// servers says that itself.
+  bool leavesOut(RuleGroupWithRules group) =>
+      group.group.enabled &&
+      !(group.serverGroupIds?.isEmpty ?? false) &&
+      groupsInForce(groups: [group], scope: scope).isEmpty;
+}
+
+/// The reach of a session made on [selection]; null with none, and while its
+/// pool is not known.
 @riverpod
-RoutingPlan? whatAppliesPlan(Ref ref, ServerSelection? selection) {
-  if (selection == null) return null;
-  final routing = ref.watch(routingControllerProvider).value;
+GroupReach? selectionReach(Ref ref, ServerSelection? selection) {
+  final scope = ref.watch(choiceScopeProvider(selection));
+  final pool = ref.watch(choicePoolProvider(selection));
+  final groups = ref.watch(routingControllerProvider).value?.groups;
   final preferences = ref.watch(preferencesProvider).value;
   final providers =
       ref
-          .watch(
-            storedPoolSourcesProvider(
-              favourites:
-                  selection == const SelectedBalancer(GroupKey.favourites),
-            ),
-          )
+          .watch(storedPoolSourcesProvider(favourites: false, routeNames: true))
           ?.groups;
-  if (routing == null || preferences == null || providers == null) return null;
-  final available =
-      ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
+  if (scope == null ||
+      pool == null ||
+      groups == null ||
+      preferences == null ||
+      providers == null) {
+    return null;
+  }
+  final servers = [for (final pooled in pool.servers) pooled.parsed];
   final verdicts = ref.watch(linkVerdictsProvider).value ?? LinkVerdicts.empty;
-  final pool = sessionPoolFor(
-    selection,
+  final fingerprint = pool.fingerprint ?? preferences.tlsFingerprint;
+  final targets = routeTargetLinks(
+    groupsInForce(
+      groups: [for (final group in groups) group.source],
+      scope: scope,
+    ),
     providers,
-    available: available,
-    mode: preferences.engineMode,
-    verdicts: verdicts,
-    globalFingerprint: preferences.tlsFingerprint,
     parse: ref.watch(storedLinkCacheProvider).parse,
   );
-  if (pool == null) return null;
-  return planRouting(
-    groups: [for (final group in routing.groups) group.source],
-    scope: serverScopeOf(selection, pool),
-    depth: routingDepthOf(preferences),
-    preferences: preferences,
-    engine: autoPoolEngine(
-      pool,
-      preferences.engineMode,
-      verdicts: verdicts,
-      available: available,
-      globalFingerprint: preferences.tlsFingerprint,
-    ),
+  final engine = sessionEngine(
+    pool: servers,
+    named: targets.named,
+    firstHops: targets.firstHops,
+    laterHops: targets.laterHops,
+    available: ref.watch(availableEnginesProvider).value ?? const {},
+    mode: preferences.engineMode,
+    verdicts: verdicts,
+    fingerprint: fingerprint,
+  );
+  return GroupReach(
+    scope: scope,
+    everyProviderAuto: selection!.choosesEveryProvider,
+    engine:
+        engine != null &&
+                engineCarriesAll(
+                  engine,
+                  servers,
+                  verdicts,
+                  fingerprint: fingerprint,
+                )
+            ? engine
+            : null,
   );
 }
+
+/// The reach the groups have now: of the connected session as it was started,
+/// and with none, of the stored choice.
+@riverpod
+GroupReach? currentReach(Ref ref) {
+  // Tells of every session put on record.
+  ref.watch(handedOverServersProvider);
+  final connected = ref.watch(reportedConnectedProvider);
+  final active = ref.watch(activeConnectionProvider);
+  final session = connected ? active.routing : null;
+  final selection =
+      session == null
+          ? ref.watch(preferencesProvider).value?.selection
+          : active.selection;
+  final reach = ref.watch(selectionReachProvider(selection));
+  if (session == null) return reach;
+  return GroupReach(
+    scope: session.scope,
+    everyProviderAuto: selection?.choosesEveryProvider ?? false,
+    engine: reach?.engine,
+  );
+}
+
+/// What a session on [reach] takes from the rule groups and the settings.
+@riverpod
+RoutingPlan? reachPlan(Ref ref, GroupReach? reach) {
+  final routing = ref.watch(routingControllerProvider).value;
+  final preferences = ref.watch(preferencesProvider).value;
+  if (reach == null || routing == null || preferences == null) return null;
+  return planRouting(
+    groups: [for (final group in routing.groups) group.source],
+    scope: reach.scope,
+    depth: routingDepthOf(preferences),
+    preferences: preferences,
+    engine: reach.engine ?? strategyEngineFor(preferences.engineMode),
+  );
+}
+
+@riverpod
+RoutingPlan? whatAppliesPlan(Ref ref, ServerSelection? selection) =>
+    ref.watch(reachPlanProvider(ref.watch(selectionReachProvider(selection))));
 
 /// What [ruleSupport] answers: each rule's state and the engine it was judged
 /// on, which names the engine that ignores it.

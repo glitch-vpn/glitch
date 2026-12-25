@@ -673,6 +673,11 @@
       },
       "adsPreset": "广告和跟踪器",
       "ownServers": "仅其服务器",
+      "outOfForce": {
+        "everyProviderAuto": "在通用“自动”下不生效",
+        "chosenServers": "对所选服务器不生效",
+        "providerAuto": "此提供商的自动"
+      },
       "priority": "优先级",
       "removed": {
         "other": "已移除 $n 条规则"

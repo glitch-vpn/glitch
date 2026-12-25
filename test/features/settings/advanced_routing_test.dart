@@ -1199,7 +1199,11 @@ void main() {
   });
 
   testWidgets('Tab from the server button lands on Close', (tester) async {
-    await pumpPage(tester, selection: const SelectedAllProviders());
+    await pumpPage(
+      tester,
+      selection: const SelectedBalancer(ProviderGroupKey(42)),
+      providers: routeProviders(),
+    );
     final onPage = find.text('.ru').evaluate().length;
 
     await tester.tap(find.text(labels.preview.action));

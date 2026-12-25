@@ -87,6 +87,9 @@ design's annotations are not product copy.
   is not shown in a proxy mode: Disable IPv6 has no «Prevents IPv6 leaks» there (2026-12-22, #34).
 - **Auto** (`serverSelection.auto.title`) selects the automatic pool for the current list. Advanced
   settings name the strategy separately for each engine.
+- **The general Auto** («общее Авто») is Auto across all providers, named so only beside one provider's own:
+  `settings.routing.outOfForce` says that a group's rules are «Not in force» under it, or for the chosen servers, and
+  offers «This provider's Auto».
 - **Connection mode** (`proxy.mode.*`) is VPN, Proxy or System proxy. The proxy's panel uses Auth, No auth,
   Login, the port's own words (`proxy.port.*`) and what a login and a password take (`proxy.characters`). `proxy.scope` is Standard's one line under both proxy modes: it
   names what goes past the proxy, never a leak or protection. The password's label and the new-password action reuse

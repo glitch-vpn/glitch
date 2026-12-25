@@ -544,11 +544,13 @@ List<ProviderWithServers> sampleProviders() => [
         101,
         'Amsterdam',
         countryCode: 'nl',
+        providerId: 42,
       ).copyWith(lastPingMs: const Value(87)),
       savedServer(
         102,
         'Frankfurt',
         countryCode: 'de',
+        providerId: 42,
       ).copyWith(lastPingMs: const Value(120)),
     ],
   ),
@@ -655,6 +657,28 @@ List<Override> advancedRoutingOverrides({
     ),
   ),
 ];
+
+/// The store holding [groups], as everything that plans a session reads them.
+Override routingGroupsOverride(List<RuleGroupWithRules> groups) =>
+    routingControllerProvider.overrideWith(
+      () => StaticRoutingController(
+        RoutingState(
+          groups: [
+            for (final group in groups)
+              RoutingGroupView(
+                group: group.group,
+                label: group.label,
+                providerName: group.providerName,
+                subscriptionOrigin: group.subscriptionOrigin,
+                serverGroupIds: group.serverGroupIds,
+                rules: [
+                  for (final rule in group.rules) RoutingRuleView(rule: rule),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
 
 /// The page as the desktop's Routing tab and the phone's Routing screen draw
 /// it; the phone's page keeps its 16 side padding.

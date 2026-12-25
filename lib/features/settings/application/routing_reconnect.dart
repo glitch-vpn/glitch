@@ -2,11 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show WidgetRef;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart' show VpnStatus;
 
 import '../../../core/result.dart';
 import '../../../data/repositories/proxy_settings.dart' show ProxySettings;
+import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/vpn_service.dart' show ConnectFailure, VpnService;
 
 part 'routing_reconnect.g.dart';
@@ -25,6 +28,20 @@ Future<Result<void, ConnectFailure>> Function() routingReconnect(Ref ref) =>
 @Riverpod(keepAlive: true)
 Future<Result<void, ConnectFailure>> Function(ProxySettings opened)
 proxyPanelReconnect(Ref ref) => (_) async => const Ok(null);
+
+/// Picks a server or an Auto; `onPicked` is called once the pick goes ahead.
+typedef ServerPick =
+    Future<void> Function(
+      BuildContext context,
+      WidgetRef ref,
+      ServerSelection selection, {
+      VoidCallback? onPicked,
+    });
+
+/// The home's own pick, with its VPN disclosure and its report of a failure.
+/// Wired as [routingReconnect] is.
+@Riverpod(keepAlive: true)
+ServerPick serverPick(Ref ref) => (_, _, _, {onPicked}) async {};
 
 /// Whether a session is up or coming up, which is when a routing change waits
 /// for the next connection.

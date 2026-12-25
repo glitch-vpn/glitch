@@ -985,6 +985,13 @@ components and the containers, and this file does not repeat them.
   (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses, and picks its server with the home's rows (`core/ui/choice_rows.dart`) and its Auto, providers and servers lists, on a `surface2` plate. A group's ⋮ has Export (the
   profile document through `profileFilesProvider`: a save dialog on the desktop, the share sheet on the phone,
   `file_selector` and `share_plus`) and New group can read a file back in or copy another group's rules once (`createGroupCopyingRules`).
+- A group switched on and not in force (`GroupReach.leavesOut`) says so in place of where it applies, in both depths and
+  under Groups in What applies: `GroupOutOfForce`; a group of the user's own keeps the servers it is set to above it in
+  Advanced. A provider's group has the link to that provider's own Auto, only while an engine carries that Auto's servers
+  (`GroupReach.engine`): picked over a session, an Auto that cannot connect ends it. The link is `serverPickProvider`,
+  wired to Home's `pickThroughDisclosure` as Reconnect is. `currentReachProvider` reads the connected session's stored scope,
+  so a source added over it changes the row only at the next connect, and with no session the stored choice's pool. The
+  television's Routing draws no groups and says nothing of them.
 - Standard DNS is one list of choices — Automatic, Provider, four resolvers, Custom; custom records exist in
   Advanced only.
 - Where an engine's limits show, and who decides them: `docs/map/vpn.md`, *`app` rules and `process`

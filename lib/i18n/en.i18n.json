@@ -682,6 +682,11 @@
       },
       "adsPreset": "Ads and trackers",
       "ownServers": "Its servers only",
+      "outOfForce": {
+        "everyProviderAuto": "Not in force under the general Auto",
+        "chosenServers": "Not in force for the chosen servers",
+        "providerAuto": "This provider's Auto"
+      },
       "priority": "Priority",
       "removed": {
         "one": "Rule removed",

@@ -19,9 +19,11 @@ import '../../../data/db/tables.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
+import '../application/rule_support.dart';
 import '../application/selected_routing_group.dart';
 import '../application/server_group_choices.dart';
 import 'applies_to.dart';
+import 'group_out_of_force.dart';
 import 'routing_changes.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 
@@ -141,7 +143,8 @@ class UngroupedSettings extends ConsumerWidget {
 }
 
 /// The groups as one ordered list: a handle, the place in the order, the name
-/// over where it applies, the toggler. Dragging the handle reorders; on the
+/// over where it applies and why it is not in force, the toggler. Dragging the
+/// handle reorders; on the
 /// phone a long press on the row drags.
 class OrderedGroupsList extends ConsumerWidget {
   const OrderedGroupsList({
@@ -222,6 +225,8 @@ class _GroupRow extends ConsumerWidget {
     final t = context.t;
     final title =
         group.isDefault ? t.settings.routing.userRules : (group.label ?? '');
+    final reach = ref.watch(currentReachProvider);
+    final leftOut = reach != null && reach.leavesOut(group.source);
 
     Future<void> toggle() async {
       final report = RoutingWriteReporter(context, ref);
@@ -256,9 +261,9 @@ class _GroupRow extends ConsumerWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             tokens.metrics.spacing2xs,
-            0,
+            leftOut ? tokens.metrics.spacingXs : 0,
             tokens.metrics.spacingSm,
-            0,
+            leftOut ? tokens.metrics.spacingXs : 0,
           ),
           child: Row(
             spacing: tokens.metrics.spacingXs,
@@ -292,20 +297,23 @@ class _GroupRow extends ConsumerWidget {
                         color: colors.fg,
                       ),
                     ),
-                    Text(
-                      groupScopeLabel(
-                        t,
-                        providerName: group.providerName,
-                        isProvider: group.isProvider,
-                        serverGroupIds: group.serverGroupIds,
-                        choices: ref.watch(serverGroupChoicesProvider),
+                    if (!leftOut || !group.isProvider)
+                      Text(
+                        groupScopeLabel(
+                          t,
+                          providerName: group.providerName,
+                          isProvider: group.isProvider,
+                          serverGroupIds: group.serverGroupIds,
+                          choices: ref.watch(serverGroupChoicesProvider),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tokens.typography.bodyS.copyWith(
+                          color: colors.mutedFg,
+                        ),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.bodyS.copyWith(
-                        color: colors.mutedFg,
-                      ),
-                    ),
+                    if (leftOut)
+                      GroupOutOfForce(group: group.source, reach: reach),
                   ],
                 ),
               ),

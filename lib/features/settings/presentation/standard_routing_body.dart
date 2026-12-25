@@ -31,6 +31,7 @@ import '../application/rule_support.dart';
 import '../application/standard_routing.dart';
 import 'add_rule_wizard.dart';
 import 'geo_file_wait_line.dart';
+import 'group_out_of_force.dart';
 import 'routing_changes.dart';
 import 'standard_dns_section.dart';
 import 'standard_routing_rows.dart';
@@ -453,6 +454,8 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
       group.rules,
       widget.projection.appKind,
     );
+    final reach = ref.watch(currentReachProvider);
+    final leftOut = reach != null && reach.leavesOut(group);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -464,6 +467,8 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
         children: [
           StandardRow(
             endsAtBlockInset: true,
+            tall: leftOut,
+            wraps: leftOut,
             onTap: () => setState(() => _open = !_open),
             lead: GlyphSlot(
               icon: _open ? tokens.icons.chevronDown : tokens.icons.expand,
@@ -473,9 +478,10 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
             content: [
               StandardValueLine(
                 value: group.label ?? '',
-                tag: t.settings.routing.ownServers,
+                tag: leftOut ? null : t.settings.routing.ownServers,
                 name: true,
               ),
+              if (leftOut) GroupOutOfForce(group: group, reach: reach),
             ],
             trailing: GlitchTapTarget(
               focus: GlitchSurfaceFocus.outside,
