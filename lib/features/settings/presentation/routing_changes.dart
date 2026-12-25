@@ -14,10 +14,13 @@ import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/tv_choice_level.dart';
+import '../../../data/connect_cause.dart';
+import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/vpn/vpn_service.dart' show ConnectFailure;
 import '../../../i18n/translations.g.dart';
 import '../application/held_routing_change.dart';
+import '../application/routing_reconnect.dart' show sessionIsLive;
 
 /// Keeps [HeldRoutingChange] reconnecting for as long as the shell stands, and
 /// tells it when the hand is off the settings. It stands in the shell's route,
@@ -137,9 +140,24 @@ class _HeldRoutingListenerState extends ConsumerState<HeldRoutingListener>
       (_hand?.isActive ?? false) &&
       !_isLeft(WidgetsBinding.instance.lifecycleState);
 
+  /// Over a session that goes on, a failure with no words of its own is the
+  /// change's, and neither a change of server nor a VPN that did not start.
   @override
   void report(ConnectFailure failure) {
-    if (mounted) connectFailureReporter(context)(Err(failure));
+    if (!mounted) return;
+    final named = switch (failure.cause) {
+      null || FailedConnectCause.other => false,
+      _ => true,
+    };
+    if (named ||
+        failure.toldByStatus ||
+        !sessionIsLive(ref.read(vpnServiceProvider))) {
+      return connectFailureReporter(context)(Err(failure));
+    }
+    GlitchToastMessenger.maybeOf(context)?.show(
+      type: GlitchToastType.error,
+      message: context.t.connectFailure.changeNotApplied,
+    );
   }
 
   @override

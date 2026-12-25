@@ -154,6 +154,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get tunnelLost => 'VPN\'i sistem kapattı';
 	@override String get other => 'VPN başlatılamadı';
 	@override String couldNotSwitch({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.';
+	@override String get changeNotApplied => 'Değişiklik uygulanamadı';
 	@override String get switchUnconfirmed => 'Sunucu değişikliği doğrulanamadı';
 	@override String portInUse({required Object port}) => '${port} portu kullanımda';
 	@override String get notEnoughStorage => 'Yetersiz depolama alanı';
@@ -2710,6 +2711,7 @@ extension on TranslationsTr {
 			'connectFailure.tunnelLost' => 'VPN\'i sistem kapattı',
 			'connectFailure.other' => 'VPN başlatılamadı',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Geçilemedi. Hâlâ ${server} sunucusunda.',
+			'connectFailure.changeNotApplied' => 'Değişiklik uygulanamadı',
 			'connectFailure.switchUnconfirmed' => 'Sunucu değişikliği doğrulanamadı',
 			'connectFailure.portInUse' => ({required Object port}) => '${port} portu kullanımda',
 			'connectFailure.notEnoughStorage' => 'Yetersiz depolama alanı',
@@ -3193,9 +3195,9 @@ extension on TranslationsTr {
 			'settings.routing.wizard.movesHere.block' => '“Engelle” listesinden taşınır',
 			'settings.routing.form.type' => 'Tür',
 			'settings.routing.form.value' => 'Değer',
-			'settings.routing.form.action' => 'Eylem',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => 'Eylem',
 			'settings.routing.form.editTitle' => 'Kuralı düzenle',
 			'settings.routing.selected' => ({required Object count}) => '${count} seçili',
 			'settings.routing.filter.all' => 'Tümü',

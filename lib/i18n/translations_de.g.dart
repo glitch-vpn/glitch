@@ -154,6 +154,7 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String get tunnelLost => 'VPN vom System beendet';
 	@override String get other => 'VPN-Start fehlgeschlagen';
 	@override String couldNotSwitch({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.';
+	@override String get changeNotApplied => 'Änderung konnte nicht angewendet werden';
 	@override String get switchUnconfirmed => 'Serverwechsel konnte nicht bestätigt werden';
 	@override String portInUse({required Object port}) => 'Port ${port} belegt';
 	@override String get notEnoughStorage => 'Zu wenig Speicher';
@@ -2729,6 +2730,7 @@ extension on TranslationsDe {
 			'connectFailure.tunnelLost' => 'VPN vom System beendet',
 			'connectFailure.other' => 'VPN-Start fehlgeschlagen',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => 'Wechseln nicht möglich. Weiterhin verbunden mit ${server}.',
+			'connectFailure.changeNotApplied' => 'Änderung konnte nicht angewendet werden',
 			'connectFailure.switchUnconfirmed' => 'Serverwechsel konnte nicht bestätigt werden',
 			'connectFailure.portInUse' => ({required Object port}) => 'Port ${port} belegt',
 			'connectFailure.notEnoughStorage' => 'Zu wenig Speicher',
@@ -3212,9 +3214,9 @@ extension on TranslationsDe {
 			'settings.routing.wizard.movesHere.block' => 'Wird aus „Blockieren“ verschoben',
 			'settings.routing.form.type' => 'Typ',
 			'settings.routing.form.value' => 'Wert',
-			'settings.routing.form.action' => 'Aktion',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => 'Aktion',
 			'settings.routing.form.editTitle' => 'Regel bearbeiten',
 			'settings.routing.selected' => ({required Object count}) => '${count} ausgewählt',
 			'settings.routing.filter.all' => 'Alle',

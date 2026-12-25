@@ -154,6 +154,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get tunnelLost => 'VPN 已被系统断开';
 	@override String get other => 'VPN 启动失败';
 	@override String couldNotSwitch({required Object server}) => '无法切换。仍连接 ${server}。';
+	@override String get changeNotApplied => '无法应用更改';
 	@override String get switchUnconfirmed => '无法确认是否已切换服务器';
 	@override String portInUse({required Object port}) => '端口 ${port} 已被占用';
 	@override String get notEnoughStorage => '存储空间不足';
@@ -2709,6 +2710,7 @@ extension on TranslationsZh {
 			'connectFailure.tunnelLost' => 'VPN 已被系统断开',
 			'connectFailure.other' => 'VPN 启动失败',
 			'connectFailure.couldNotSwitch' => ({required Object server}) => '无法切换。仍连接 ${server}。',
+			'connectFailure.changeNotApplied' => '无法应用更改',
 			'connectFailure.switchUnconfirmed' => '无法确认是否已切换服务器',
 			'connectFailure.portInUse' => ({required Object port}) => '端口 ${port} 已被占用',
 			'connectFailure.notEnoughStorage' => '存储空间不足',
@@ -3192,9 +3194,9 @@ extension on TranslationsZh {
 			'settings.routing.wizard.movesHere.block' => '将从“拦截”移入',
 			'settings.routing.form.type' => '类型',
 			'settings.routing.form.value' => '值',
-			'settings.routing.form.action' => '操作',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.form.action' => '操作',
 			'settings.routing.form.editTitle' => '编辑规则',
 			'settings.routing.selected' => ({required Object count}) => '已选 ${count} 项',
 			'settings.routing.filter.all' => '全部',

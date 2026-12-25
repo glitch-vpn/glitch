@@ -40,6 +40,7 @@
     "tunnelLost": "VPN'i sistem kapattı",
     "other": "VPN başlatılamadı",
     "couldNotSwitch": "Geçilemedi. Hâlâ $server sunucusunda.",
+    "changeNotApplied": "Değişiklik uygulanamadı",
     "switchUnconfirmed": "Sunucu değişikliği doğrulanamadı",
     "portInUse": "$port portu kullanımda",
     "notEnoughStorage": "Yetersiz depolama alanı",

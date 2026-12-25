@@ -40,6 +40,7 @@
     "tunnelLost": "VPN vom System beendet",
     "other": "VPN-Start fehlgeschlagen",
     "couldNotSwitch": "Wechseln nicht möglich. Weiterhin verbunden mit $server.",
+    "changeNotApplied": "Änderung konnte nicht angewendet werden",
     "switchUnconfirmed": "Serverwechsel konnte nicht bestätigt werden",
     "portInUse": "Port $port belegt",
     "notEnoughStorage": "Zu wenig Speicher",
