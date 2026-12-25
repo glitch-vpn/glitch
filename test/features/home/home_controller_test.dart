@@ -5676,6 +5676,22 @@ void main() {
       expect(container.read(homeControllerProvider).selection, isNull);
     });
 
+    test("keeps a choice in another provider's group", () async {
+      final kept = await _insertSubscription(db);
+      final gone = await _insertSubscription(db);
+      await serverIn(gone);
+      final server = await serverIn(kept);
+
+      await controller().selectServer(server.id);
+
+      valueOf(await controller().deleteProvider(gone.id));
+
+      expect(
+        container.read(homeControllerProvider).selection,
+        SelectedServer(server.id),
+      );
+    });
+
     test('keeps the selection when the delete was refused', () async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');
       final server = (await db.select(db.servers).get()).single;

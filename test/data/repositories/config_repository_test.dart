@@ -14,12 +14,15 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/active_connection.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
+import 'package:glitch/data/repositories/route_target.dart';
+import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/store_failure.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/payload_limit.dart';
+import 'package:glitch/data/sources/rule_content.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
@@ -635,6 +638,67 @@ void main() {
         isA<Ok<void, RepositoryFailure>>(),
       );
       expect(await db.select(db.servers).get(), isEmpty);
+    });
+
+    test('deletes a subscription group and nothing of anybody else', () async {
+      final kept = await insertSubscriptionProvider();
+      final own = (await repository.addConfigs(_trojan)).added.single;
+      final favourite =
+          (await repository.addConfigs(_third, providerId: kept)).added.single;
+      valueOf(await repository.toggleServerFavourite(favourite.id));
+      final settings = SettingsRepository(db);
+      await settings.setSelection(SelectedServer(favourite.id));
+      valueOf(await settings.setUpdateServer(SelectedServer(own.id)));
+      final rules = RuleRepository(db);
+      final scoped = valueOf(
+        await rules.createEmptyGroup('Work', defaultGroupTitle: 'My rules'),
+      );
+      valueOf(await rules.setGroupAppliesToServerGroups(scoped, {kept}));
+      for (final (group, target) in [
+        (
+          await rules.defaultGroupId(),
+          RouteTarget.server(serverId: own.id, name: own.name),
+        ),
+        (scoped, RouteTarget.group(providerId: kept, name: 'Remote')),
+      ]) {
+        valueOf(
+          await rules.addRule(
+            groupId: group,
+            kind: RuleKind.domain,
+            value: 'work.example',
+            outcome: RuleOutcome.route,
+            target: target,
+          ),
+        );
+      }
+      const profile = RuleGroupContent(
+        rules: [
+          RuleSpec(
+            kind: RuleKind.domain,
+            value: 'provider.example',
+            outcome: RuleOutcome.direct,
+          ),
+        ],
+      );
+      valueOf(await rules.replaceProviderGroup(kept, profile));
+      Future<Map<String, List<Map<String, Object?>>>> stored() async => {
+        for (final table in db.allTables)
+          table.actualTableName: [
+            for (final row
+                in await db
+                    .customSelect('SELECT * FROM ${table.actualTableName}')
+                    .get())
+              row.data,
+          ],
+      };
+      final before = await stored();
+
+      final deleted = await insertSubscriptionProvider();
+      await repository.addConfigs(_vless, providerId: deleted);
+      valueOf(await rules.replaceProviderGroup(deleted, profile));
+      valueOf(await repository.deleteProvider(deleted));
+
+      expect(await stored(), before);
     });
 
     test('reports a missing group instead of failing silently', () async {
