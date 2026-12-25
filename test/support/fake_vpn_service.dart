@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
@@ -858,6 +859,25 @@ class FakeVpnService extends VpnService {
       ),
     );
   }
+
+  /// Whether the core knows of passes.
+  bool supportsFetchPass = false;
+
+  @override
+  Future<bool> fetchPassSupported() async => supportsFetchPass;
+
+  @override
+  Future<FetchPass> openFetchPass(
+    String host,
+    int port, {
+    required List<String> servers,
+  }) async {
+    fetchPassServers.add(servers);
+    throw PlatformException(code: 'FETCH_PASS_FAILED');
+  }
+
+  /// The DNS servers every pass was asked for with.
+  final List<List<String>> fetchPassServers = [];
 
   /// Event 601. Empty until [reportBlock].
   final blockReports = StreamController<TrafficBlockReport>.broadcast();

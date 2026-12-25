@@ -28,6 +28,7 @@ import '../sources/rule_content.dart';
 import '../sources/subscription_body.dart';
 import '../sources/subscription_metadata.dart';
 import 'address_policy.dart';
+import 'fetch_leave.dart';
 import 'no_servers.dart';
 import 'response_policy.dart';
 import 'retry_holds.dart';
@@ -127,12 +128,19 @@ class SubscriptionRefresher {
   /// with this one, which sets when a subscription with no servers is next tried.
   /// [held] is the `Retry-After` still standing from an earlier answer: an answer
   /// replaces it, and a try that got none leaves it.
+  ///
+  /// With [letThrough] the subscription's own address is asked past the kill
+  /// switch and nothing else is: no fallback, no routing profile, no geo file.
+  /// The rules its answer brought wait, so a landed one leaves no validators and
+  /// no time of a fetch, and the next refresh is due at once and answered in full.
   Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
     int providerId, {
     bool background = false,
     int scheduledTries = 0,
     RetryHold? held,
+    FetchLeave? letThrough,
   }) async {
+    final isLetThrough = letThrough != null;
     try {
       final row = await _subscriptions.read(providerId);
       if (row == null) return Err(ProviderMissing(providerId));
@@ -151,14 +159,27 @@ class SubscriptionRefresher {
         owner: owner,
         // A `304` says that the list stands, which is no answer to a
         // subscription that holds none.
-        etag: empty ? null : row.etag,
-        lastModified: empty ? null : row.lastModified,
+        etag: empty || isLetThrough ? null : row.etag,
+        lastModified: empty || isLetThrough ? null : row.lastModified,
         hwid: hwid,
+        letThrough: letThrough,
       );
+      if (letThrough?.end != null) {
+        return Ok(
+          RefreshOutcome(held: held, failure: fetchFailureOf(response.status)),
+        );
+      }
       var read = await _interpret(response, origin);
 
       final fallbackUrl = row.fallbackUrl;
-      if (fallbackUrl != null &&
+      if (isLetThrough) {
+        // Nothing is over while the provider's second address is unheard.
+        if (read.outcome case Rejected(
+          stopsImmediately: true,
+        ) when fallbackUrl != null) {
+          read = read.passing;
+        }
+      } else if (fallbackUrl != null &&
           shouldTryFallback(outcome: read.outcome, triedFallback: false)) {
         // The stored validators belong to the primary host, so the fallback is
         // fetched fresh: a 304 to headers it never set would read as an answer.
@@ -213,8 +234,12 @@ class SubscriptionRefresher {
           empty: empty,
           scheduledTries: scheduledTries,
           heldUntil: heldNext?.until,
+          isLetThrough: isLetThrough,
         ),
+        isLetThrough: isLetThrough,
+        owesRules: !empty && row.lastFetchAt == null,
       );
+      if (isLetThrough) return applied;
       // Whatever the response, the group's files are revalidated on this
       // refresh's cadence, off the refresh; a group switched off fetches nothing.
       _geoFetcher?.scheduleProvider(
@@ -275,6 +300,7 @@ class SubscriptionRefresher {
     required bool empty,
     required int scheduledTries,
     required DateTime? heldUntil,
+    required bool isLetThrough,
   }) async {
     final outcome = read.outcome;
     if ((outcome is NotModified && !empty) ||
@@ -299,8 +325,10 @@ class SubscriptionRefresher {
         outcome.stopsImmediately;
     return why.scheduled(
       tries: scheduledTries,
+      letThrough: isLetThrough,
       nextTryAt:
-          offline || keepsServers || stoppedForGood
+          // Behind a kill switch the app tries nothing by itself.
+          isLetThrough || offline || keepsServers || stoppedForGood
               ? null
               : nextNoServersTry(
                 now,
@@ -331,8 +359,10 @@ class SubscriptionRefresher {
     NamingSource source,
     DateTime now,
     RetryHold? held,
-    NoServers? noServers,
-  ) async {
+    NoServers? noServers, {
+    required bool isLetThrough,
+    required bool owesRules,
+  }) async {
     final outcome = read.outcome;
     final parsed = read.parsed;
     final metadata = read.metadata;
@@ -359,6 +389,7 @@ class SubscriptionRefresher {
             source,
             paymentRequired: paymentRequired,
             noServers: noServers,
+            isLetThrough: isLetThrough,
           ),
           (routingRefused) => RefreshOutcome(
             move: _offerMove(providerId, row, metadata, source),
@@ -385,6 +416,7 @@ class SubscriptionRefresher {
             source,
             paymentRequired: paymentRequired,
             noServers: noServers,
+            isLetThrough: isLetThrough,
           ),
           (routingRefused) => RefreshOutcome(
             move: _offerMove(providerId, row, metadata, source),
@@ -432,6 +464,8 @@ class SubscriptionRefresher {
             providerId,
             at: now,
             state: SubscriptionState.transient,
+            // Rules a let-through answer left are still owed.
+            dueAgain: owesRules,
             statusCode: _statusOf(response),
             responseText: read.refusalPage,
             supportUrl: metadata.supportUrl,
@@ -484,22 +518,29 @@ class SubscriptionRefresher {
     NamingSource source, {
     required bool paymentRequired,
     required NoServers? noServers,
+    required bool isLetThrough,
   }) async {
-    final applied = await _applyRoutingCarrier(providerId, metadata, source);
+    final applied =
+        isLetThrough
+            ? _AppliedCarrier(autoroutingUrl: row.autoroutingUrl)
+            : await _applyRoutingCarrier(providerId, metadata, source);
     final appList = await _applyAppList(providerId, metadata);
     final setAside = applied.setAside || appList.setAside;
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
 
     // Validators of an answer with no servers would bring a `304`, which says
-    // nothing of why there were none.
-    final empty = noServers != null;
+    // nothing of why there were none, and those of an answer that was let
+    // through one that leaves its rules unread.
+    final forgetsValidators = noServers != null || isLetThrough;
     final written = await _subscriptions.applySuccess(
       providerId,
       at: now,
-      etag: setAside ? row.etag : (empty ? null : response.etag),
+      etag: setAside ? row.etag : (forgetsValidators ? null : response.etag),
       lastModified:
-          setAside ? row.lastModified : (empty ? null : response.lastModified),
+          setAside
+              ? row.lastModified
+              : (forgetsValidators ? null : response.lastModified),
       title: metadata.title,
       supportUrl: metadata.supportUrl,
       webPageUrl: metadata.webPageUrl,
@@ -519,6 +560,7 @@ class SubscriptionRefresher {
       announce: metadata.announce,
       paymentRequired: paymentRequired,
       noServers: noServers,
+      dueAgain: isLetThrough,
     );
     return switch (written) {
       Ok() => Ok(applied.refusal ?? appList.refusal),

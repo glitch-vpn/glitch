@@ -13,6 +13,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/device_network.dart';
+import 'package:glitch/data/net/fetch_leave.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/refresh_scheduler.dart';
 import 'package:glitch/data/net/response_policy.dart';
@@ -1242,6 +1243,7 @@ class _HeldHostTransport extends FakeSubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   }) async {
     final answer = super.get(
       url,
@@ -1249,6 +1251,7 @@ class _HeldHostTransport extends FakeSubscriptionTransport {
       etag: etag,
       lastModified: lastModified,
       hwid: hwid,
+      letThrough: letThrough,
     );
     if (url.host == heldHost) {
       if (!entered.isCompleted) entered.complete();
@@ -1318,6 +1321,7 @@ class _RefusingRefresher implements SubscriptionRefresher {
     bool background = false,
     int scheduledTries = 0,
     RetryHold? held,
+    FetchLeave? letThrough,
   }) async {
     tried.add(providerId);
     if (hanging.contains(providerId)) await Completer<void>().future;
@@ -1391,6 +1395,7 @@ class _CountingRefresher implements SubscriptionRefresher {
     bool background = false,
     int scheduledTries = 0,
     RetryHold? held,
+    FetchLeave? letThrough,
   }) async {
     refreshes++;
     return const Ok(RefreshOutcome());

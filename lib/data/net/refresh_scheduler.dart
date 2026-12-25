@@ -15,6 +15,7 @@ import '../repositories/subscription_repository.dart';
 import '../sources/parse_failure.dart';
 import '../sources/subscription_metadata.dart';
 import 'device_network.dart';
+import 'fetch_leave.dart';
 import 'no_servers.dart';
 import 'response_policy.dart';
 import 'retry_holds.dart';
@@ -208,10 +209,18 @@ class RefreshScheduler {
   /// The manual refresh button. Ignores the schedule, so a fix on the
   /// provider's side is picked up at once, even after a `410` ended the
   /// automatic refresh or under a `Retry-After`. A fetch already open for the
-  /// provider answers this one too.
+  /// provider answers this one too, but not one with [letThrough], which asks
+  /// past the kill switch by itself once that one has ended.
   Future<Result<RefreshOutcome, RepositoryFailure>> refreshNow(
-    int providerId,
-  ) => _fetch(providerId);
+    int providerId, {
+    FetchLeave? letThrough,
+  }) async {
+    // Whoever else waited for the open fetch may have started the next one.
+    while (letThrough != null && _open.containsKey(providerId)) {
+      await _open[providerId];
+    }
+    return _fetch(providerId, letThrough: letThrough);
+  }
 
   /// Runs [write], which puts another address in place of [providerId]'s, once
   /// the fetch open at the old one has written its answer. A fetch asked for
@@ -249,6 +258,7 @@ class RefreshScheduler {
     int providerId, {
     bool background = false,
     int scheduledTries = 0,
+    FetchLeave? letThrough,
   }) {
     final open = _open[providerId];
     if (open != null) return open;
@@ -261,6 +271,7 @@ class RefreshScheduler {
           background: background,
           scheduledTries: scheduledTries,
           held: await _holds.standing(providerId, now: _nowUtc()),
+          letThrough: letThrough,
         );
         if (result case Ok(:final value)) {
           _refused[providerId] = value.refused;

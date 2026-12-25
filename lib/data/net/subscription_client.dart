@@ -7,10 +7,18 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show PlatformException;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show FetchPass, FetchPassReply;
+
+import '../../core/result.dart';
+import '../../core/utils/untrusted_input.dart' show isLocalHost;
 import '../sources/payload_limit.dart';
 import 'address_policy.dart';
+import 'fetch_leave.dart';
 import 'response_policy.dart';
 import 'routed_http_client.dart';
+import 'socks5_connector.dart';
 import 'update_route.dart';
 import 'update_routes.dart';
 
@@ -68,14 +76,24 @@ class FetchResponse {
 abstract interface class SubscriptionTransport {
   /// [owner] is whose servers may carry the download if the route the user chose
   /// does not connect.
+  ///
+  /// With [letThrough] the request passes the Windows kill switch, straight to
+  /// the origins it names, whatever route the user chose. It is made once and
+  /// sends no validators.
   Future<FetchResponse> get(
     Uri url, {
     required UpdateOwner owner,
     String? etag,
     String? lastModified,
     String? hwid,
+    FetchLeave? letThrough,
   });
 }
+
+/// Opens a pass to [address] for a download of [owner]'s
+/// (`VpnService.openFetchPass`).
+typedef FetchPassOpener =
+    Future<FetchPass> Function(Uri address, UpdateOwner owner);
 
 /// The published contract fixes the request: a user agent, `Accept`, and the
 /// device identifier when the user has left it on. Nothing else — no model, no
@@ -88,7 +106,10 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     Duration stallTimeout = const Duration(seconds: 10),
     Duration totalTimeout = const Duration(minutes: 5),
     int maximumBodyBytes = maximumPayloadBytes,
-  }) : _routes = routes ?? const FixedUpdateRoute(DirectUpdates()),
+    FetchPassOpener? openFetchPass,
+  }) : _openFetchPass = openFetchPass,
+       _userAgent = clientUserAgent(version, platform: platform),
+       _routes = routes ?? const FixedUpdateRoute(DirectUpdates()),
        _stallTimeout = stallTimeout,
        _totalTimeout = totalTimeout,
        _maximumBodyBytes = maximumBodyBytes,
@@ -101,6 +122,14 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
 
   final UpdateRoutes _routes;
   final RoutedHttpClient _clients;
+  final String _userAgent;
+
+  /// Null where nothing can be let past a kill switch.
+  final FetchPassOpener? _openFetchPass;
+
+  /// The last download asked past the kill switch. The service carries one
+  /// connection at a time, so the next waits for it.
+  Future<void> _lastLetThrough = Future.value();
 
   /// A fetch that has produced nothing for this long is abandoned.
   final Duration _stallTimeout;
@@ -118,11 +147,22 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     String? etag,
     String? lastModified,
     String? hwid,
-  }) => attemptAcross(
-    _routes.attempts(owner, url),
-    (route) =>
-        _getVia(route, url, etag: etag, lastModified: lastModified, hwid: hwid),
-  );
+    FetchLeave? letThrough,
+  }) {
+    if (letThrough != null) {
+      return _getLetThrough(url, owner, letThrough, hwid: hwid);
+    }
+    return attemptAcross(
+      _routes.attempts(owner, url),
+      (route) => _getVia(
+        route,
+        url,
+        etag: etag,
+        lastModified: lastModified,
+        hwid: hwid,
+      ),
+    );
+  }
 
   Future<RouteAttempt<FetchResponse>> _getVia(
     UpdateRoute route,
@@ -150,9 +190,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
             .obtain(route)
             .getUrl(current)
             .timeout(_stallTimeout);
-        request
-          ..followRedirects = false
-          ..headers.set(HttpHeaders.acceptHeader, '*/*');
+        _prepare(request, hwid: hwid);
         // A redirect points at a different address, and the stored validators
         // belong to the first: a 304 to headers it never set reads as an answer.
         if (hop == 0 && etag != null) {
@@ -161,7 +199,6 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         if (hop == 0 && lastModified != null) {
           request.headers.set(HttpHeaders.ifModifiedSinceHeader, lastModified);
         }
-        if (hwid != null) request.headers.set(_hwidHeader, hwid);
 
         final response = await request.close().timeout(_stallTimeout);
         responded = true;
@@ -188,32 +225,13 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           continue;
         }
 
-        final body = await _collect(response);
-
-        final headers = <String, String>{};
-        response.headers.forEach((name, values) {
-          final key = name.toLowerCase();
-          final read =
-              _opaqueHeaders.contains(key) ? values : values.map(_headerText);
-          headers[key] = read.join(', ');
-        });
-
         return (
-          outcome: FetchResponse(
-            status: StatusCode(response.statusCode),
+          outcome: await _read(
+            response,
             everyHopOnUsersNetwork:
                 routeAnswersFromUsersNetwork(route) &&
                 trail.everyHopOnUsersNetwork,
             anyHopHttps: trail.anyHopHttps,
-            etag: response.headers.value(HttpHeaders.etagHeader),
-            lastModified: response.headers.value(
-              HttpHeaders.lastModifiedHeader,
-            ),
-            retryAfter: _retryAfter(
-              response.headers.value(HttpHeaders.retryAfterHeader),
-            ),
-            headers: headers,
-            body: body,
           ),
           routeFailed: false,
         );
@@ -227,6 +245,170 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         );
       }
     }
+  }
+
+  /// Fetches [url] past the kill switch, each hop over a pass and a client of
+  /// its own: a pass is one connection to one host. An origin [leave] does not
+  /// name is not dialled.
+  Future<FetchResponse> _getLetThrough(
+    Uri url,
+    UpdateOwner owner,
+    FetchLeave leave, {
+    required String? hwid,
+  }) async {
+    final previous = _lastLetThrough;
+    final done = Completer<void>();
+    _lastLetThrough = done.future;
+    HttpClient? client;
+    unawaited(leave.cancelled.then((_) => client?.close(force: true)));
+
+    Future<HttpClientResponse> ask(Uri address) async {
+      if (leave.isCancelled) throw const SocketException.closed();
+      client?.close(force: true);
+      final pass = await _openFetchPass!(address, owner);
+      if (leave.isCancelled) throw const SocketException.closed();
+      client = switch (ProxyAddress.parse(pass.address)) {
+        Ok(:final value) => _clientOver(value),
+        Err() => throw const Socks5Refused('address'),
+      };
+      final request = await client!.getUrl(address).timeout(_passTimeout);
+      request.persistentConnection = false;
+      _prepare(request, hwid: hwid);
+      return request.close().timeout(_stallTimeout);
+    }
+
+    var current = url;
+    final trail = HopTrail();
+    var hop = 0;
+    FetchResponse failed([
+      TransportFailure failure = TransportFailure.unreachable,
+    ]) => FetchResponse.failed(TransportFailed(failure));
+    try {
+      await previous;
+      while (true) {
+        if (!leave.allows(current)) {
+          leave.end = NeedsOrigin(fetchOriginOf(current));
+          return failed();
+        }
+        if (isLocalHost(current.host)) return failed();
+        trail.add(current);
+        HttpClientResponse response;
+        try {
+          response = await ask(current);
+        } on Socks5Refused catch (refusal) {
+          if (refusal.code != FetchPassReply.refused.code) rethrow;
+          // The service may not have noticed yet that the connection before
+          // this one is closed.
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          response = await ask(current);
+        }
+        if (!isFollowedRedirect(response.statusCode)) {
+          return await _read(
+            response,
+            everyHopOnUsersNetwork: false,
+            anyHopHttps: trail.anyHopHttps,
+          );
+        }
+        final next = redirectTarget(
+          origin: url,
+          from: current,
+          location: response.headers.value(HttpHeaders.locationHeader),
+        );
+        if (next == null || hop >= maximumRedirects) return failed();
+        current = next;
+        hop++;
+      }
+    } on Object catch (error) {
+      leave.end =
+          leave.isCancelled
+              ? const BrokenOff()
+              : _letThroughEndOf(error, providerAsked: hop > 0);
+      return failed(_transportFailure(error));
+    } finally {
+      client?.close(force: true);
+      done.complete();
+    }
+  }
+
+  /// How long a pass may take to connect: the core answers the CONNECT within
+  /// 12 seconds, and TLS follows it.
+  Duration get _passTimeout => const Duration(seconds: 12) + _stallTimeout;
+
+  HttpClient _clientOver(ProxyAddress pass) =>
+      HttpClient()
+        ..userAgent = _userAgent
+        ..findProxy = ((_) => 'DIRECT')
+        ..connectionFactory =
+            (url, _, _) => connectThroughSocks5(
+              url,
+              pass,
+              timeout: _passTimeout,
+              closesDuringTls: true,
+            );
+
+  /// What [error] says of the leave, or null where the address is the reason.
+  /// A connection that ended is all the app sees, whoever ended it. Once the
+  /// [providerAsked] has answered with a redirect, the leave is used.
+  static LetThroughEnd? _letThroughEndOf(
+    Object error, {
+    required bool providerAsked,
+  }) {
+    final reply = switch (error) {
+      Socks5Refused(:final code?) => FetchPassReply.fromCode(code),
+      PlatformException(code: 'FETCH_PASS_NO_SERVICE') =>
+        FetchPassReply.noService,
+      Socks5Refused() || PlatformException() => FetchPassReply.unknown,
+      _ => null,
+    };
+    return switch (reply) {
+      FetchPassReply.noService when !providerAsked => const NoServiceAnswer(),
+      FetchPassReply.offline ||
+      FetchPassReply.addressRejected ||
+      FetchPassReply.unreachable => null,
+      FetchPassReply.ended => const BrokenOff(),
+      null => switch (error) {
+        HandshakeException(message: _cutHandshake) => const BrokenOff(),
+        TimeoutException() || TlsException() || _BodyTooLarge() => null,
+        _ => const BrokenOff(),
+      },
+      _ => const NotLetThrough(),
+    };
+  }
+
+  void _prepare(HttpClientRequest request, {required String? hwid}) {
+    request
+      ..followRedirects = false
+      ..headers.set(HttpHeaders.acceptHeader, '*/*');
+    if (hwid != null) request.headers.set(_hwidHeader, hwid);
+  }
+
+  Future<FetchResponse> _read(
+    HttpClientResponse response, {
+    required bool everyHopOnUsersNetwork,
+    required bool anyHopHttps,
+  }) async {
+    final body = await _collect(response);
+
+    final headers = <String, String>{};
+    response.headers.forEach((name, values) {
+      final key = name.toLowerCase();
+      final read =
+          _opaqueHeaders.contains(key) ? values : values.map(_headerText);
+      headers[key] = read.join(', ');
+    });
+
+    return FetchResponse(
+      status: StatusCode(response.statusCode),
+      everyHopOnUsersNetwork: everyHopOnUsersNetwork,
+      anyHopHttps: anyHopHttps,
+      etag: response.headers.value(HttpHeaders.etagHeader),
+      lastModified: response.headers.value(HttpHeaders.lastModifiedHeader),
+      retryAfter: _retryAfter(
+        response.headers.value(HttpHeaders.retryAfterHeader),
+      ),
+      headers: headers,
+      body: body,
+    );
   }
 
   void close() => _clients.close();
@@ -306,6 +488,11 @@ String _headerText(String value) {
     return value;
   }
 }
+
+/// What `dart:io` says of a connection that closed during the TLS handshake. A
+/// refused certificate is a [HandshakeException] too, and only the message
+/// tells them apart.
+const _cutHandshake = 'Connection terminated during handshake';
 
 /// A body that outran [HttpSubscriptionTransport._maximumBodyBytes]. It never
 /// leaves the transport: like any unfinished fetch it becomes a transient

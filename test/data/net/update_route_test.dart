@@ -12,35 +12,14 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/data/geo/geo_transport.dart';
 import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/net/socks5_connector.dart';
 import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/net/update_route.dart';
 import 'package:glitch/data/net/update_routes.dart';
 import 'package:path/path.dart' as p;
 
 import '../../support/fake_transport.dart';
-
-// A certificate for `localhost` made for these tests, with its key.
-const _certificate = '''
------BEGIN CERTIFICATE-----
-MIIBmjCCAUGgAwIBAgIUQOVJW04NoEXwYVQ1TwNQxSqcM+IwCgYIKoZIzj0EAwIw
-FDESMBAGA1UEAwwJbG9jYWxob3N0MCAXDTI2MTEwNTIyMDAxOFoYDzIxMjYxMDEy
-MjIwMDE4WjAUMRIwEAYDVQQDDAlsb2NhbGhvc3QwWTATBgcqhkjOPQIBBggqhkjO
-PQMBBwNCAARkW6uU5utG2ix9NlqqpB/twXN44h92cazYO4PnQKQh3f3K6A3stcUc
-Y8J0lSad8+7lUaw/jjmomL3/OvS7wviBo28wbTAdBgNVHQ4EFgQUvfOs7M1N/fuB
-Wc8QIbXdPwRu0bgwHwYDVR0jBBgwFoAUvfOs7M1N/fuBWc8QIbXdPwRu0bgwDwYD
-VR0TAQH/BAUwAwEB/zAaBgNVHREEEzARgglsb2NhbGhvc3SHBH8AAAEwCgYIKoZI
-zj0EAwIDRwAwRAIgIBQ/xTc5v6Bp69IahNur0bMN5Rz2qVLHvYNeiMavHvkCICYo
-lkjJJg6HdLhoXCi6U8e0PIKJkU4a7P/vbZ+g/tm5
------END CERTIFICATE-----
-''';
-
-const _privateKey = '''
------BEGIN PRIVATE KEY-----
-MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgq92eHuFCqpTzzU8D
-5INSMXVNZN8dum1wu5jnVIz58cKhRANCAARkW6uU5utG2ix9NlqqpB/twXN44h92
-cazYO4PnQKQh3f3K6A3stcUcY8J0lSad8+7lUaw/jjmomL3/OvS7wviB
------END PRIVATE KEY-----
-''';
+import '../../support/localhost_certificate.dart';
 
 typedef _Login = ({String user, String password});
 
@@ -83,6 +62,8 @@ class _Reader {
         _waiting?.complete();
         _waiting = null;
       },
+      // A connection that was reset is done, and says so next.
+      onError: (Object _) {},
       onDone: () {
         _closed = true;
         _waiting?.complete();
@@ -137,6 +118,8 @@ class _Socks5Proxy {
   Future<void> close() => _server.close();
 
   Future<void> _serve(Socket client) async {
+    // The download may close while this still sends.
+    client.done.ignore();
     final reader = _Reader(client);
     try {
       final head = await reader.take(2);
@@ -174,8 +157,14 @@ class _Socks5Proxy {
         (portBytes[0] << 8) | portBytes[1],
       );
       client.add([5, 0, 0, 1, 127, 0, 0, 1, 0, 0]);
+      upstream.done.ignore();
       reader.relayTo(upstream);
-      upstream.listen(client.add, onDone: client.destroy);
+      // Destroying the connection would drop what it has not sent yet.
+      upstream.listen(
+        client.add,
+        onDone: () => unawaited(client.close()),
+        onError: (Object _) {},
+      );
     } on Object {
       client.destroy();
     }
@@ -235,18 +224,15 @@ void main() {
 
   Future<({HttpServer server, List<String> hits})> origin({
     bool secure = false,
+    String body = 'origin',
   }) async {
     final hits = <String>[];
     final HttpServer server;
     if (secure) {
-      final context =
-          SecurityContext()
-            ..useCertificateChainBytes(utf8.encode(_certificate))
-            ..usePrivateKeyBytes(utf8.encode(_privateKey));
       server = await HttpServer.bindSecure(
         InternetAddress.loopbackIPv4,
         0,
-        context,
+        localhostServerContext(),
       );
     } else {
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -254,7 +240,7 @@ void main() {
     server.listen((request) {
       hits.add(request.headers.host ?? '');
       request.response
-        ..write('origin')
+        ..write(body)
         ..close();
     });
     closers.add(() => server.close(force: true));
@@ -393,7 +379,7 @@ void main() {
 
     test('is secured end to end through a SOCKS5 proxy', () async {
       SecurityContext.defaultContext.setTrustedCertificatesBytes(
-        utf8.encode(_certificate),
+        utf8.encode(localhostCertificate),
       );
       final proxy = await socks5();
       final site = await origin(secure: true);
@@ -510,6 +496,157 @@ void main() {
       expect(result, isA<GeoHttpDownloaded>());
       expect(proxy.requested, ['geo.test']);
     });
+  });
+
+  test('a cancelled dial closes its connection in the middle of TLS', () async {
+    final proxy = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    closers.add(proxy.close);
+    final greeted = Completer<void>();
+    final closed = Completer<void>();
+    proxy.listen((client) async {
+      final reader = _Reader(client);
+      await reader.take(3);
+      client.add([5, 0]);
+      await reader.take(4);
+      await reader.take((await reader.take(1))[0] + 2);
+      client.add([5, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
+      // The first byte of TLS, which is left without an answer.
+      await reader.take(1);
+      greeted.complete();
+      reader._subscription.onDone(closed.complete);
+    });
+
+    final dial = await connectThroughSocks5(
+      Uri.parse('https://provider.test/'),
+      (ProxyAddress.parse('socks5://127.0.0.1:${proxy.port}')
+              as Ok<ProxyAddress, Object?>)
+          .value,
+      timeout: const Duration(seconds: 2),
+      closesDuringTls: true,
+    );
+    final refused = expectLater(
+      dial.socket,
+      throwsA(isA<HandshakeException>()),
+    );
+    await greeted.future;
+    dial.cancel();
+
+    await refused;
+    await closed.future.timeout(const Duration(seconds: 1));
+  });
+
+  test('a cancelled dial closes its connection between the proxy\'s reply and '
+      'TLS', () async {
+    final proxy = await socks5();
+    final site = await origin();
+    late final ConnectionTask<Socket> dial;
+    await IOOverrides.runZoned(
+      () async {
+        dial = await connectThroughSocks5(
+          Uri.parse('https://provider.test:${site.server.port}/'),
+          (ProxyAddress.parse('socks5://127.0.0.1:${proxy.port}')
+                  as Ok<ProxyAddress, Object?>)
+              .value,
+          timeout: const Duration(seconds: 2),
+          closesDuringTls: true,
+        );
+        await expectLater(
+          dial.socket.timeout(const Duration(seconds: 1)),
+          throwsA(isA<HandshakeException>()),
+        );
+      },
+      // The loopback connection in between is made once the proxy has replied.
+      serverSocketBind: (
+        address,
+        port, {
+        backlog = 0,
+        v6Only = false,
+        shared = false,
+      }) async {
+        dial.cancel();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return Zone.root.run(() => ServerSocket.bind(address, port));
+      },
+    );
+  });
+
+  test('a download closed in the middle of its body leaves no error '
+      'behind', () async {
+    SecurityContext.defaultContext.setTrustedCertificatesBytes(
+      utf8.encode(localhostCertificate),
+    );
+    final proxy = await socks5();
+    final address =
+        (ProxyAddress.parse('socks5://127.0.0.1:${proxy.port}')
+                as Ok<ProxyAddress, Object?>)
+            .value;
+    final site = await origin(secure: true, body: 'x' * 20000000);
+    final client =
+        HttpClient()
+          ..findProxy = ((_) => 'DIRECT')
+          ..connectionFactory =
+              (url, _, _) => connectThroughSocks5(
+                url,
+                address,
+                timeout: const Duration(seconds: 2),
+                closesDuringTls: true,
+              );
+    final request = await client.getUrl(
+      Uri.parse('https://localhost:${site.server.port}/'),
+    );
+    final arrived = Completer<void>();
+    final ended = Completer<void>();
+    void end() => ended.isCompleted ? null : ended.complete();
+    (await request.close()).listen(
+      (_) => arrived.isCompleted ? null : arrived.complete(),
+      onError: (Object _) => end(),
+      onDone: end,
+    );
+    await arrived.future;
+    client.close(force: true);
+
+    await ended.future.timeout(const Duration(seconds: 2));
+    // An error nobody took would come now, and fail the test.
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  });
+
+  test('a long body read slowly comes whole from a host that closes behind '
+      'it', () async {
+    SecurityContext.defaultContext.setTrustedCertificatesBytes(
+      utf8.encode(localhostCertificate),
+    );
+    final body = List.generate(60000, (line) => 'line $line').join('\n');
+    final proxy = await socks5();
+    final address =
+        (ProxyAddress.parse('socks5://127.0.0.1:${proxy.port}')
+                as Ok<ProxyAddress, Object?>)
+            .value;
+    final client =
+        HttpClient()
+          ..findProxy = ((_) => 'DIRECT')
+          ..connectionFactory =
+              (url, proxyHost, proxyPort) => connectThroughSocks5(
+                url,
+                address,
+                timeout: const Duration(seconds: 2),
+                closesDuringTls: true,
+              );
+    addTearDown(() => client.close(force: true));
+
+    for (final scheme in ['http', 'https']) {
+      final site = await origin(secure: scheme == 'https', body: body);
+      final request = await client.getUrl(
+        Uri.parse('$scheme://localhost:${site.server.port}/'),
+      );
+      request.persistentConnection = false;
+      final received = BytesBuilder();
+      await for (final chunk in await request.close()) {
+        received.add(chunk);
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+
+      expect(utf8.decode(received.takeBytes()), body, reason: scheme);
+    }
   });
 
   group('a download through a relay', () {

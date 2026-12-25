@@ -59,6 +59,7 @@ import 'vpn/engine_support.dart';
 import 'vpn/hotspot_service.dart';
 import 'vpn/installed_apps_source.dart';
 import 'vpn/link_verdicts.dart';
+import 'vpn/routing_plan.dart';
 import 'vpn/running_processes.dart';
 import 'vpn/system_consents.dart';
 import 'vpn/system_kill_switch.dart';
@@ -355,6 +356,28 @@ SubscriptionTransport subscriptionTransport(Ref ref) {
   final transport = HttpSubscriptionTransport(
     version: ref.watch(appVersionProvider),
     routes: ref.watch(updateRoutesProvider),
+    openFetchPass: (address, owner) async {
+      final preferences = await ref.read(settingsRepositoryProvider).read();
+      // What a session on the owner's servers would take, in whatever form: the
+      // core asks nobody in place of a chosen server it cannot ask.
+      final dns = planDns(
+        groups: await ref.read(ruleRepositoryProvider).loadGroups(),
+        scope: switch (owner) {
+          ProviderOwner(:final providerId) => ProviderServers(providerId),
+          UserOwner() => const UnknownServers(),
+        },
+        depth: routingDepthOf(preferences),
+        preferences: preferences,
+        engine: null,
+      );
+      return ref
+          .read(vpnServiceProvider)
+          .openFetchPass(
+            address.host,
+            address.port,
+            servers: dns.servers.isEmpty ? dns.directServers : dns.servers,
+          );
+    },
   );
   ref.onDispose(transport.close);
   return transport;

@@ -86,8 +86,9 @@ areas:
     paths:
       - lib/data/vpn/server_relay.dart
       - test/data/vpn/server_relay_test.dart
+      - test/data/vpn/fetch_pass_test.dart
     tests:
-      - flutter test test/data/vpn/server_relay_test.dart
+      - flutter test test/data/vpn/server_relay_test.dart test/data/vpn/fetch_pass_test.dart
     checks: []
     checklists: []
 

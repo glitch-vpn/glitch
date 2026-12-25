@@ -156,6 +156,7 @@ areas:
     what: The subscription fetch, the response policy and the local-address rule, held to the published responses
     paths:
       - lib/data/net/subscription_client.dart
+      - lib/data/net/fetch_leave.dart
       - lib/data/net/response_policy.dart
       - lib/data/net/address_policy.dart
       - lib/data/net/update_route.dart
@@ -167,6 +168,7 @@ areas:
       - assets/certificates/common_roots.pem
       - lib/core/utils/untrusted_input.dart
       - test/data/net/subscription_client_test.dart
+      - test/data/net/fetch_leave_test.dart
       - test/data/net/response_policy_test.dart
       - test/data/net/address_policy_test.dart
       - test/data/net/update_route_test.dart
@@ -176,10 +178,12 @@ areas:
       - test/conformance/**
       - test/support/fake_transport.dart
       - test/support/scripted_server.dart
+      - test/support/fake_fetch_passes.dart
+      - test/support/localhost_certificate.dart
       - test/support/subscription_harness.dart
       - test/support/geo_stack.dart
     tests:
-      - flutter test test/data/net/subscription_client_test.dart test/data/net/response_policy_test.dart test/data/net/address_policy_test.dart test/data/net/update_route_test.dart test/data/net/check_addresses_test.dart test/data/net/common_roots_test.dart test/core/utils/untrusted_input_test.dart
+      - flutter test test/data/net/subscription_client_test.dart test/data/net/fetch_leave_test.dart test/data/net/response_policy_test.dart test/data/net/address_policy_test.dart test/data/net/update_route_test.dart test/data/net/check_addresses_test.dart test/data/net/common_roots_test.dart test/core/utils/untrusted_input_test.dart
       - flutter test test/conformance
     checks: []
     checklists: [UC-06]

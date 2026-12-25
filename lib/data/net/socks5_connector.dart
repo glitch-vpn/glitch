@@ -11,9 +11,12 @@ import 'update_route.dart';
 
 /// The proxy answered, but not with a connection to the target.
 class Socks5Refused implements Exception {
-  const Socks5Refused(this.reason);
+  const Socks5Refused(this.reason, {this.code});
 
   final String reason;
+
+  /// The reply to the CONNECT, where that is what refused.
+  final int? code;
 
   @override
   String toString() => 'Socks5Refused($reason)';
@@ -26,14 +29,21 @@ class Socks5Refused implements Exception {
 ///
 /// The target's name goes to the proxy as a name unless it is an address, so
 /// the lookup is the proxy's. No path of this function dials the target itself.
+///
+/// With [closesDuringTls] a cancel closes the connection in the middle of the
+/// TLS handshake too, at the cost of one more connection on loopback.
 Future<ConnectionTask<Socket>> connectThroughSocks5(
   Uri target,
   ProxyAddress proxy, {
   required Duration timeout,
+  bool closesDuringTls = false,
 }) async {
   final dialing = Socket.startConnect(proxy.host, proxy.port);
+  Socket? open;
+  var cancelled = false;
   Future<Socket> established() async {
-    final raw = await (await dialing).socket.timeout(timeout);
+    final raw = open = await (await dialing).socket.timeout(timeout);
+    if (cancelled) raw.destroy();
     final inbox = _Inbox(raw);
     try {
       await _negotiate(raw, inbox, proxy, target).timeout(timeout);
@@ -42,15 +52,57 @@ Future<ConnectionTask<Socket>> connectThroughSocks5(
       rethrow;
     }
     if (target.scheme == 'https') {
+      if (closesDuringTls) {
+        final near = await _bridgedTo(_ResumedSocket(raw, inbox));
+        return SecureSocket.secure(near, host: target.host);
+      }
       inbox.pause();
       return SecureSocket.secure(raw, host: target.host);
     }
     return _ResumedSocket(raw, inbox);
   }
 
-  return ConnectionTask.fromSocket(established(), () async {
-    (await dialing).cancel();
+  return ConnectionTask.fromSocket(established(), () {
+    cancelled = true;
+    open?.destroy();
+    dialing.then((task) => task.cancel()).ignore();
   });
+}
+
+/// A loopback connection whose bytes [carrier] carries, and which ends with it.
+/// `SecureSocket` takes over the socket it is given, and nothing can close that
+/// one until TLS is done; behind this one [carrier] stays ours to close.
+Future<Socket> _bridgedTo(Socket carrier) async {
+  final listener = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+  try {
+    final accepted = listener.first..ignore();
+    final near = await Socket.connect(listener.address, listener.port);
+    final far = await accepted;
+    if (far.remotePort != near.port) {
+      near.destroy();
+      far.destroy();
+      throw const Socks5Refused('bridge');
+    }
+    // Either end can go first, and the other then fails to write.
+    carrier.listen(
+      far.add,
+      // Closed rather than destroyed, which would drop what is not sent yet.
+      onDone: () => far.close().ignore(),
+      onError: (Object _) => far.destroy(),
+    );
+    unawaited(
+      carrier
+          .addStream(far)
+          .then((_) {}, onError: (_) {})
+          .whenComplete(carrier.destroy),
+    );
+    return near;
+  } on Object {
+    carrier.destroy();
+    rethrow;
+  } finally {
+    listener.close().ignore();
+  }
 }
 
 const _version = 5;
@@ -104,7 +156,7 @@ Future<void> _negotiate(
 
   final head = await inbox.take(4);
   if (head[0] != _version) throw const Socks5Refused('reply');
-  if (head[1] != 0) throw Socks5Refused('code ${head[1]}');
+  if (head[1] != 0) throw Socks5Refused('code ${head[1]}', code: head[1]);
   final addressLength = switch (head[3]) {
     1 => 4,
     4 => 16,
@@ -165,6 +217,8 @@ class _Inbox {
   /// What the proxy sent past the reply, which a well-behaved one does not.
   Uint8List takeRest() => _held.takeBytes();
 
+  bool get isClosed => _closed;
+
   void pause() => subscription.pause();
 }
 
@@ -192,6 +246,8 @@ class _ResumedSocket extends Stream<Uint8List> implements Socket {
     if (rest.isNotEmpty && onData != null) {
       scheduleMicrotask(() => onData(rest));
     }
+    // A subscription says once that the connection ended, and it may have.
+    if (_inbox.isClosed && onDone != null) scheduleMicrotask(onDone);
     return subscription;
   }
 

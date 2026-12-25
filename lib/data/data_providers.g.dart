@@ -1577,7 +1577,7 @@ final class SubscriptionTransportProvider
 }
 
 String _$subscriptionTransportHash() =>
-    r'0b878a7307361831b091e2e7f5e99a8b40dbbfe8';
+    r'352574887b61b6cd892d921a806830d234459f05';
 
 /// The moves providers have asked for and the user has not answered.
 
