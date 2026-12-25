@@ -187,7 +187,7 @@ final class WindowsKillSwitchProvider
   }
 }
 
-String _$windowsKillSwitchHash() => r'fb17a003190ac7dff618c168f97602463ffd72ed';
+String _$windowsKillSwitchHash() => r'4ecd3f0e1d7a16d61341764e2b0a21d9cc5dad6e';
 
 abstract class _$WindowsKillSwitch extends $Notifier<WindowsKillSwitchState> {
   WindowsKillSwitchState build();

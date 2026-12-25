@@ -177,10 +177,6 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
   /// Ends the wait for Windows' answer with no answer.
   void Function()? _giveUpAsking;
 
-  /// The service has been seen gone and has reported nothing since, so what it
-  /// said before does not stand, whether or not it runs again.
-  var _reportsLost = false;
-
   @override
   WindowsKillSwitchState build() {
     if (ref.watch(portableDataDirectoryProvider) != null) {
@@ -247,16 +243,17 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
       final value = await source.read();
       if (!ref.mounted) return;
       final serviceRuns = value == WindowsServicePresence.running;
-      final asksWindows = !serviceRuns || _reportsLost;
+      // A connect into a tunnel tells nothing of the block, and a service that
+      // runs reports to every client that attaches.
+      final asksWindows = !serviceRuns && !ref.read(connectedTunnelProvider);
       final holds = asksWindows ? await _askWindows(source) : null;
       if (!ref.mounted) return;
       if (_presenceReadAgain || generation != _presenceGeneration) {
         if (_presenceReadAgain) continue;
         return;
       }
-      if (!serviceRuns) _reportsLost = true;
       final on = holds ?? state.on;
-      _keepChecking(on || asksWindows && holds == null);
+      _keepChecking(on || !serviceRuns && holds == null);
       if (state.service != value || state.on != on) {
         state = WindowsKillSwitchState(
           service: value,
@@ -355,7 +352,6 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
     _presenceGeneration++;
     final notKept = report.notKept && !_turnedOffByUser;
     if (report.on) _turnedOffByUser = false;
-    _reportsLost = false;
     _keepChecking(report.on);
     state = _reportedState(report, notKept: notKept);
   }
@@ -378,7 +374,6 @@ class WindowsKillSwitch extends _$WindowsKillSwitch {
   /// Windows answers.
   void _serviceGone() {
     _presenceGeneration++;
-    _reportsLost = true;
     _keepChecking(state.on);
     state = WindowsKillSwitchState(
       service: WindowsServicePresence.stopped,

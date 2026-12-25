@@ -1363,7 +1363,7 @@ service as absent even when it is running. The plugin does not report the servic
 is on screen and the window is in front, the row reads that channel every few seconds, and again when the
 window comes back in front, so a stopped service disables the row and a service that has started enables it.
 
-The filters outlive the service. Whenever the service reads as not running, the app asks Windows itself
+The filters outlive the service. Where the service reads as not running, the app asks Windows itself
 (`blockHolds`, `windows/runner/kill_switch_block.cpp`): the block holds when the core's sublayer is installed and a
 TCP connect to an outside address is refused. The sublayer is looked up first, so nothing is connected on a machine
 without it, and the addresses are the documentation's (`192.0.2.1`, `2001:db8::1`), nobody's. A UDP connect is not
@@ -1372,9 +1372,10 @@ A refusal without the sublayer is another firewall's and is not said to be ours.
 the switch stays as the service last reported it, or off where it reported nothing. The one wrong answer left: our
 filters are installed but disabled by Windows, since the service does not start by itself, while another firewall
 refuses the same. While the switch is on, or nothing shows whether the block holds, the service is read every
-five seconds, with the window hidden too, and on every return of the window. Windows is asked again until the
-service reports: a service that runs again without a 601 is not taken at its earlier word. So «Turn off Glitch
-kill switch» in the Start menu clears Home, the tray and the row.
+five seconds, with the window hidden too, and on every return of the window. Windows is asked only while the service
+does not run and no VPN is up, since a connect that goes into a tunnel says nothing of the block. A service that runs
+again reports to every client that attaches, and until then the switch stays as it was. So «Turn off Glitch kill
+switch» in the Start menu clears Home, the tray and the row.
 
 ### The Windows hotspot
 
