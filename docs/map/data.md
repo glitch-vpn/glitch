@@ -735,6 +735,11 @@ break device counting when a provider moves domains.
 - That empty `lastFetchAt` is the mark of rules still owed. An ordinary try that ends `Transient` leaves it empty while
   the subscription holds servers, so every tick tries again (a `Retry-After` still holds it back); a `401`, `403` or
   `404` is an answer and waits its day.
+- An ordinary update that got no answer, because the switch cut it off or stopped it from the start, is no fetch: it
+  leaves `lastFetchAt` as it was (`applyFailure(countsAsFetch: false)`), so what was due is due at the connect, and
+  `lastTryAt` tells of it until the next try. A `5xx` or a `429` is an answer and counts. The refresher tells a cut by
+  `trafficSpell`, which changes when the VPN goes and comes back during the update too; the connect's sweep passes over
+  such an update while it is open, so the scheduler asks once more as it ends.
 - What the leave itself ended on is `FetchLeave.end`, written by the transport and nowhere in the store or the results:
   `NeedsOrigin`, `NotLetThrough` (the service refused), `NoServiceAnswer` (nothing was sent: the service did not start,
   or does not answer, as one older than the core) and `BrokenOff` (a cancel, or a connection cut after it was made, the

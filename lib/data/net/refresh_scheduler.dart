@@ -263,6 +263,7 @@ class RefreshScheduler {
     final open = _open[providerId];
     if (open != null) return open;
 
+    var wasCutOff = false;
     Future<Result<RefreshOutcome, RepositoryFailure>> refresh() async {
       try {
         await _addressChanges[providerId];
@@ -274,6 +275,7 @@ class RefreshScheduler {
           letThrough: letThrough,
         );
         if (result case Ok(:final value)) {
+          wasCutOff = value.wasCutOff;
           _refused[providerId] = value.refused;
           await _holds.replace(providerId, value.held, now: _nowUtc());
         }
@@ -291,10 +293,20 @@ class RefreshScheduler {
       _open.remove(providerId);
       _trying.value = {..._open.keys};
       unawaited(_scheduleNextTry());
+      if (wasCutOff) unawaited(_askAfterCut(providerId));
     });
     _open[providerId] = fetch;
     _trying.value = {..._open.keys};
     return fetch;
+  }
+
+  /// The connect's sweep passed over [providerId] while the try that the kill
+  /// switch cut off was still open, so it is asked for as that try ends. With
+  /// nothing let out yet, the next sweep asks.
+  Future<void> _askAfterCut(int providerId) async {
+    if (_timer == null || !_refresher.isLetOut) return;
+    await _tryIfDue(providerId, _Occasion.appReturned);
+    await _tryIfDue(providerId, _Occasion.schedule);
   }
 
   /// Tries every subscription with no servers that is due on [occasion], all

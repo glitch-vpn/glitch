@@ -45,7 +45,8 @@ import 'update_routes.dart' show ProviderOwner;
 /// whether or not the ones from before still stand: why, as kept with the
 /// subscription. [refused] is each entry of the response that did not parse, with its reason,
 /// and [routingRefused] is why the response's routing profile, or an app in
-/// its list, was not applied.
+/// its list, was not applied. [wasCutOff] says that no answer came and the
+/// Windows kill switch let nothing out for a part of the try.
 class RefreshOutcome {
   const RefreshOutcome({
     this.move,
@@ -55,6 +56,7 @@ class RefreshOutcome {
     this.noServers,
     this.refused = const [],
     this.routingRefused,
+    this.wasCutOff = false,
   });
 
   final PendingMove? move;
@@ -64,6 +66,7 @@ class RefreshOutcome {
   final NoServers? noServers;
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? routingRefused;
+  final bool wasCutOff;
 }
 
 /// Runs one subscription's refresh end to end: fetch, classify, and hand the
@@ -86,7 +89,9 @@ class SubscriptionRefresher {
     MoveOffers? moveOffers,
     bool recordsNoAnswer = true,
     Future<bool> Function() isOffline = _neverOffline,
+    int? Function() trafficSpell = _oneSpell,
   }) : _isOffline = isOffline,
+       _trafficSpell = trafficSpell,
        _recordsNoAnswer = recordsNoAnswer,
        _geoFetcher = geoFetcher,
        _moveOffers = moveOffers,
@@ -118,6 +123,15 @@ class SubscriptionRefresher {
   /// Whether the system says that the device has no network at all.
   final Future<bool> Function() _isOffline;
 
+  /// The stretch of time, by number, for which the Windows kill switch has let
+  /// downloads out without a break; null while it does not.
+  final int? Function() _trafficSpell;
+
+  static int? _oneSpell() => 0;
+
+  /// Whether the Windows kill switch lets downloads out now.
+  bool get isLetOut => _trafficSpell() != null;
+
   /// [Ok] carries a [RefreshOutcome] — a [PendingMove] when the response asked
   /// to relocate, and a `Retry-After` when a transient response named one. A
   /// store that refuses a write comes back as an [Err] the caller can log or
@@ -142,6 +156,7 @@ class SubscriptionRefresher {
     FetchLeave? letThrough,
   }) async {
     final isLetThrough = letThrough != null;
+    final startedIn = _trafficSpell();
     try {
       final row = await _subscriptions.read(providerId);
       if (row == null) return Err(ProviderMissing(providerId));
@@ -256,6 +271,10 @@ class SubscriptionRefresher {
           isLetThrough: isLetThrough,
         ),
         isLetThrough: isLetThrough,
+        wasCutOff:
+            !isLetThrough &&
+            response.status is TransportFailed &&
+            (startedIn == null || startedIn != _trafficSpell()),
         owesRules: !empty && row.lastFetchAt == null,
       );
       if (isLetThrough) return applied;
@@ -414,6 +433,7 @@ class SubscriptionRefresher {
     RetryHold? held,
     NoServers? noServers, {
     required bool isLetThrough,
+    required bool wasCutOff,
     required bool owesRules,
   }) async {
     final outcome = read.outcome;
@@ -531,6 +551,7 @@ class SubscriptionRefresher {
             state: SubscriptionState.transient,
             // Rules a let-through answer left are still owed.
             dueAgain: owesRules,
+            countsAsFetch: !wasCutOff,
             statusCode: _statusOf(response),
             responseText: read.refusalPage,
             supportUrl: metadata.supportUrl,
@@ -543,6 +564,7 @@ class SubscriptionRefresher {
             failure: fetchFailureOf(response.status),
             noServers: noServers,
             refused: read.parsed?.failures ?? const [],
+            wasCutOff: wasCutOff,
           ),
         );
 

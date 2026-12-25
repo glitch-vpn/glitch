@@ -59,7 +59,7 @@ final _bodyRoutingBase64 = routingProfile(
 );
 
 void main() {
-  final now = DateTime.utc(2026, 8, 8, 12);
+  var now = DateTime.utc(2026, 8, 8, 12);
 
   late AppDatabase db;
   late SubscriptionRepository subscriptions;
@@ -87,6 +87,7 @@ void main() {
     FakeSubscriptionTransport fakeTransport, {
     RuleRepository? fakeRules,
     MoveOffers? moveOffers,
+    int? Function()? trafficSpell,
   }) {
     transport = fakeTransport;
     return SubscriptionRefresher(
@@ -98,6 +99,7 @@ void main() {
       rules: fakeRules ?? rules,
       nowUtc: () => now,
       moveOffers: moveOffers,
+      trafficSpell: trafficSpell ?? () => 0,
     );
   }
 
@@ -3091,6 +3093,45 @@ Endpoint = awg.example.invalid:51820
 
     Future<SubscriptionWithProvider> projected() async =>
         (await subscriptions.watchAll().first).single;
+
+    test(
+      'tells when it was tried after a try the kill switch cut off',
+      () async {
+        final id = await create();
+        final refresher = refresherOver(
+          FakeSubscriptionTransport([
+            fetchResponse(503),
+            FetchResponse.failed(
+              const TransportFailed(TransportFailure.timeout),
+            ),
+            fetchResponse(503),
+          ]),
+          trafficSpell: () => null,
+        );
+        await refresher.refresh(id);
+        final answeredAt = now;
+        expect(
+          (await subscriptions.read(id))!.lastFetchAt!.isAtSameMomentAs(now),
+          isTrue,
+          reason: 'an answer is a fetch, though the link reads down',
+        );
+
+        now = now.add(const Duration(hours: 1));
+        await refresher.refresh(id);
+        final cutOff = await projected();
+        expect(cutOff.lastTryAt!.isAtSameMomentAs(now), isTrue);
+        expect(
+          (await subscriptions.read(
+            id,
+          ))!.lastFetchAt!.isAtSameMomentAs(answeredAt),
+          isTrue,
+        );
+
+        now = now.add(const Duration(hours: 1));
+        await refresher.refresh(id);
+        expect((await projected()).lastTryAt!.isAtSameMomentAs(now), isTrue);
+      },
+    );
 
     test('is kept with the subscription until servers come', () async {
       final id = await create();
