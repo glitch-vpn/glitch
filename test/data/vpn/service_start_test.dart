@@ -84,10 +84,12 @@ void main() {
   Future<Result<void, ConnectFailure>> connect(
     VpnService service, {
     bool allowElevation = true,
+    bool enablesService = false,
   }) => service.connect(
     notification: testNotificationTexts,
     servers: [oneServer],
     allowElevation: allowElevation,
+    enablesService: enablesService,
   );
 
   group('an installed copy with its service stopped', () {
@@ -154,6 +156,95 @@ void main() {
       expect(result, isA<Ok<void, ConnectFailure>>());
       expect(presence.starts, 0);
       expect(elevationAllowed, [false]);
+    });
+  });
+
+  group('an installed copy with its service disabled', () {
+    test('a press enables it, starts it and connects', () async {
+      final presence = FakeStartableServicePresence(
+        enableAnswer: Completer()..complete(true),
+      );
+      final result = await connect(
+        _Build(presence, core: core),
+        enablesService: true,
+      );
+
+      expect(result, isA<Ok<void, ConnectFailure>>());
+      expect(presence.enableRequests, 1);
+      expect(presence.starts, 2);
+      expect(elevationAllowed, [false]);
+    });
+
+    for (final (reason, pressed, requests) in [
+      ('a press that is declined', true, 1),
+      ('a start nobody pressed for', false, 0),
+    ]) {
+      test('$reason says the service is not running', () async {
+        final presence = FakeStartableServicePresence(
+          enableAnswer: Completer()..complete(false),
+        );
+        final result = await connect(
+          _Build(presence, core: core),
+          enablesService: pressed,
+        );
+
+        expect(
+          (result as Err<void, ConnectFailure>).failure,
+          isA<ServiceNotRunning>(),
+        );
+        expect(presence.enableRequests, requests);
+        expect(presence.starts, 1);
+        expect(elevationAllowed, isEmpty);
+      });
+    }
+
+    test('a press after a cancelled one waits for the question that '
+        'stands', () async {
+      final answer = Completer<bool>();
+      final presence = FakeStartableServicePresence(enableAnswer: answer);
+      final service = _Build(presence, core: core);
+      when(() => core.disconnect()).thenAnswer((_) async {});
+
+      final cancelled = connect(service, enablesService: true);
+      await pumpEventQueue();
+      await service.disconnect();
+      final pressedAgain = connect(service, enablesService: true);
+      await pumpEventQueue();
+      expect(presence.enableRequests, 1);
+      expect(elevationAllowed, isEmpty);
+      answer.complete(true);
+
+      expect(await cancelled, isA<Ok<void, ConnectFailure>>());
+      expect(await pressedAgain, isA<Ok<void, ConnectFailure>>());
+      expect(elevationAllowed, [false]);
+    });
+
+    test('a press after a declined one asks again', () async {
+      final presence = FakeStartableServicePresence(
+        enableAnswer: Completer()..complete(false),
+      );
+      final service = _Build(presence, core: core);
+      await connect(service, enablesService: true);
+      await connect(service, enablesService: true);
+
+      expect(presence.enableRequests, 2);
+    });
+
+    test('a Disconnect while Windows asks starts nothing', () async {
+      final answer = Completer<bool>();
+      final presence = FakeStartableServicePresence(enableAnswer: answer);
+      final service = _Build(presence, core: core);
+      when(() => core.disconnect()).thenAnswer((_) async {});
+
+      final connecting = connect(service, enablesService: true);
+      await pumpEventQueue();
+      expect(presence.enableRequests, 1);
+      await service.disconnect();
+      answer.complete(true);
+
+      expect(await connecting, isA<Ok<void, ConnectFailure>>());
+      expect(presence.starts, 1);
+      expect(elevationAllowed, isEmpty);
     });
   });
 

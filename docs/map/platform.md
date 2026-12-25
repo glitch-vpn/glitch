@@ -330,7 +330,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   (and when the manager cannot be asked), `running` while it is running or starting. Dart is
   `lib/data/vpn/windows_service_presence.dart`. A test has no runner, so the channel is missing and the
   service reads as absent. `blockHolds` answers whether the Kill switch's filters hold the internet without the
-  service (`docs/map/vpn.md`, *The Windows kill switch*): true, false, or null where nothing shows it.
+  service (`docs/map/vpn.md`, *The Windows kill switch*): true, false, or null where nothing shows it. `enableDisabled` sets a
+  disabled service to start automatically, with administrator rights, and asks for none where it is not disabled or
+  is marked for deletion.
 - **The `device` channel serves the system's animation setting.** The runner (`windows/runner/flutter_window.cpp`)
   answers `systemAnimationsDisabled` from `SPI_GETCLIENTAREAANIMATION` and, on each `WM_SETTINGCHANGE`,
   pushes `systemAnimationsDisabledChanged` when the value differs from the last one. Flutter's embedder does not

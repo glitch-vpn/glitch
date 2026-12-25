@@ -1071,8 +1071,9 @@ class VpnService {
   ///
   /// For a VPN connection, [allowElevation] false skips the administrator prompt. With no
   /// running service the answer is [ServiceNotRunning]. An installed copy
-  /// starts a stopped service itself and never raises the prompt; a service that
-  /// does not start in time is [ServiceNotRunning] too.
+  /// starts a stopped service itself; a service that does not start in time is
+  /// [ServiceNotRunning] too. It raises the prompt only with [enablesService],
+  /// for a press on Connect: once, to enable a service that is disabled.
   ///
   /// [replace] puts this session in the place of the running one
   /// (`docs/map/vpn.md`, *A reconnect is one replace*).
@@ -1103,6 +1104,7 @@ class VpnService {
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
+    bool enablesService = false,
     bool replace = false,
     VpnSessionMark? inPlaceOf,
     Set<String>? mayLack,
@@ -1150,7 +1152,14 @@ class VpnService {
       if (presence != WindowsServicePresence.absent) {
         elevationAllowed = false;
         if (allowElevation) {
-          final running = await _startService(presenceSource);
+          var running = await _startService(presenceSource);
+          if (abandoned() case final failure?) return failure;
+          if (!running &&
+              enablesService &&
+              await _enableDisabledService(presenceSource)) {
+            if (abandoned() case final failure?) return failure;
+            running = await _startService(presenceSource);
+          }
           if (abandoned() case final failure?) return failure;
           if (!running) return const Err(ServiceNotRunning());
         }
@@ -1434,6 +1443,15 @@ class VpnService {
     }
     return !await isAdministrator();
   }
+
+  Future<bool>? _serviceEnabling;
+
+  /// Windows' question outlives a cancelled connect, so the next press waits
+  /// for the answer to the one that stands.
+  Future<bool> _enableDisabledService(WindowsServicePresenceSource service) =>
+      _serviceEnabling ??= service.enableDisabled().whenComplete(
+        () => _serviceEnabling = null,
+      );
 
   /// Whether [service] runs once a stopped one has been given time to start.
   Future<bool> _startService(WindowsServicePresenceSource service) => service

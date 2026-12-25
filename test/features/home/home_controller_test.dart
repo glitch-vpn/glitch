@@ -2733,6 +2733,20 @@ void main() {
       },
     );
 
+    test('only a press on Connect may enable a disabled service', () async {
+      await controller().connect();
+      await controller().reconnect();
+      vpn.emit(VpnStatus.connected);
+      await pumpEventQueue();
+      await controller().reconnectForChange();
+      await controller().disconnect();
+      await controller().connectStoredSelection();
+      await controller().disconnect();
+      await controller().connectWithoutDisclosure();
+
+      expect(vpn.serviceEnabling, [true, false, false, false, true]);
+    });
+
     test('an automatic start answers with the answer of the manual one it '
         'finds under way', () async {
       final gate = vpn.connectGate = Completer<void>();

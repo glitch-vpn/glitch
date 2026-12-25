@@ -89,8 +89,8 @@ class FlutterWindow : public Win32Window {
       pending_proxy_calls_;
   uint64_t next_proxy_call_id_ = 0;
 
-  // What the workers of `ensureRunning` and `blockHolds` left for the window's
-  // thread, by the id of the call that asked.
+  // What the workers of `ensureRunning`, `enableDisabled` and `blockHolds` left
+  // for the window's thread, by the id of the call that asked.
   struct ServiceAnswers {
     std::mutex mutex;
     std::map<uint64_t, flutter::EncodableValue> done;

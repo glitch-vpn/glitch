@@ -268,6 +268,9 @@ class FakeVpnService extends VpnService {
   /// Whether each connect was let raise the administrator prompt, in order.
   final elevationAllowed = <bool>[];
 
+  /// Whether each start asked might have a disabled service enabled.
+  final serviceEnabling = <bool>[];
+
   /// The servers of each connect that took a running session's place, in order.
   final replacements = <List<ParsedServer>>[];
 
@@ -355,6 +358,7 @@ class FakeVpnService extends VpnService {
     Set<int> geoRuleIdsWithoutFile = const {},
     List<ProviderWithServers> providers = const [],
     bool allowElevation = true,
+    bool enablesService = false,
     bool replace = false,
     VpnSessionMark? inPlaceOf,
     Set<String>? mayLack,
@@ -376,6 +380,7 @@ class FakeVpnService extends VpnService {
     }
     if (confirmStart != null && !await confirmStart()) return const Ok(null);
     elevationAllowed.add(allowElevation);
+    serviceEnabling.add(enablesService);
     if (inPlaceOf != null) {
       inPlace.add(inPlaceOf);
       if (inPlaceOf != sessionMark) return Err(_notInPlace);

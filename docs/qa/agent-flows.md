@@ -332,8 +332,14 @@ Needs the installed app, signed in as an unelevated user, not connected.
 2. In the app, Connect on Home.
 
 **Passed when** no administrator prompt appears and the app is not restarted; Home reads Connecting, then Connected;
-`sc.exe query GlitchVpnCore` reads `RUNNING`. With the service disabled first (`sc.exe config GlitchVpnCore start=
-disabled`), Connect says «The VPN service isn't running» and raises no prompt either; set it back to `start= auto`.
+`sc.exe query GlitchVpnCore` reads `RUNNING`.
+
+Stopped and disabled first (`sc.exe config GlitchVpnCore start= disabled`), three checks more:
+
+1. Connect, and No to Windows' question: Home says «VPN service not running», and nothing asks again by itself.
+2. Connect, and Yes: Home reads Connected; `sc.exe qc GlitchVpnCore` reads `AUTO_START`. The same from the tray's
+   menu with the window closed, where the question comes to the front by itself.
+3. Disabled again, with Connect on launch on, start the app: no question, and Home says the service is not running.
 
 ### AF-05/network — The network goes away and comes back
 
