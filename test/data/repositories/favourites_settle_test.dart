@@ -131,7 +131,7 @@ void main() {
       replayed = Completer<void>();
       build();
 
-      final settled = repository.settleFavouritesChoice();
+      final settled = repository.settleUnseenSessionEnd();
       await pumpEventQueue();
       vpn.emit(VpnStatus.connected);
       replayed.complete();
@@ -145,7 +145,7 @@ void main() {
       replayed = Completer<void>();
       build();
 
-      final settled = repository.settleFavouritesChoice();
+      final settled = repository.settleUnseenSessionEnd();
       await pumpEventQueue();
       replayed.complete();
       valueOf(await settled);

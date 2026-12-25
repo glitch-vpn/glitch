@@ -122,6 +122,7 @@ Future<void> connectNotedLaunch(
     // The host's disconnected-by-hand answer arrives here, including when
     // the core did not start.
     await active.restored;
+    await container.read(configRepositoryProvider).settleUnseenSessionEnd();
     final hasServer = await anySavedServer(container);
     if (elevatedConnect || resumeSession) {
       // No automatic-start record. A disconnect in this process does not

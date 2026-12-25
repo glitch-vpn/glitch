@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:drift/drift.dart' show LazyDatabase;
+import 'package:drift/drift.dart' show LazyDatabase, Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/app_container.dart';
@@ -94,6 +94,41 @@ void main() {
         'connected by itself: connect on launch',
         'connected by itself: connect on launch',
       ]);
+    },
+  );
+
+  test(
+    'a launch that connects leaves behind what the session before had kept',
+    () async {
+      await seedServer();
+      await enableConnectOnLaunch();
+      final [kept] = await db.select(db.servers).get();
+      await db
+          .into(db.servers)
+          .insert(
+            kept
+                .toCompanion(true)
+                .copyWith(
+                  id: const Value.absent(),
+                  rawLink: const Value('vless://u@left.example.com:443#Left'),
+                  pendingRemoval: const Value(true),
+                ),
+          );
+      List<int>? atConnect;
+
+      await onUiLaunch(
+        container,
+        gate: gate,
+        connect: (_) async {
+          atConnect = [
+            for (final row in await db.select(db.servers).get()) row.id,
+          ];
+          vpn.emit(VpnStatus.connected);
+          return const Ok(null);
+        },
+      );
+
+      expect(atConnect, [kept.id]);
     },
   );
 

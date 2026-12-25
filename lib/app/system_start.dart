@@ -169,6 +169,7 @@ Future<void> _onVpnSystemStart(
     // The host's disconnected-by-hand answer arrives here, including when
     // the core did not start.
     await active.restored;
+    await container.read(configRepositoryProvider).settleUnseenSessionEnd();
     await applyStoredLocale(preferences.localeCode);
     container.read(connectFailureNoticeProvider);
     final hasServer = await anySavedServer(container);
