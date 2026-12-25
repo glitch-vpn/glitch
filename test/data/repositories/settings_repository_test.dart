@@ -811,23 +811,23 @@ void main() {
   });
 
   group('hwid', () {
-    final v4 = RegExp(
-      r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-    );
+    // Remnawave takes ^[a-zA-Z0-9=-]{10,64}$; a provider's own filter in front of
+    // it can refuse a UUID with dashes.
+    final hex32 = RegExp(r'^[0-9a-f]{32}$');
 
     test('is not minted before it is asked for', () async {
       expect((await db.select(db.appSettings).getSingle()).hwid, isNull);
     });
 
-    test('is a version 4 uuid', () async {
-      expect(await repository.hwid(), matches(v4));
+    test('is 32 hex characters', () async {
+      expect(await repository.hwid(), matches(hex32));
     });
 
     test('minting never repeats itself and always answers the format', () {
       final minted = {for (var i = 0; i < 500; i++) mintHwid()};
 
       expect(minted, hasLength(500));
-      expect(minted.every(v4.hasMatch), isTrue);
+      expect(minted.every(hex32.hasMatch), isTrue);
     });
 
     test('the second call answers with the first value', () async {
@@ -854,7 +854,7 @@ void main() {
 
       final rotated = valueOf(await repository.regenerateHwid());
 
-      expect(rotated, matches(v4));
+      expect(rotated, matches(hex32));
       expect(rotated, isNot(first));
       expect((await db.select(db.appSettings).getSingle()).hwid, rotated);
       expect(await repository.hwid(), rotated);
@@ -863,7 +863,7 @@ void main() {
     test('rotating on a first launch mints rather than reading', () async {
       final rotated = valueOf(await repository.regenerateHwid());
 
-      expect(rotated, matches(v4));
+      expect(rotated, matches(hex32));
       expect(await repository.hwid(), rotated);
     });
   });
