@@ -965,6 +965,117 @@ proxies:
     expect(result.servers.single.name, 'B');
   });
 
+  test('aliases spend the budget of what they stand for, written out', () {
+    final read =
+        readClashYaml('''
+a: &a [${List.filled(1000, 'abcdefg').join(', ')}]
+proxies: [${List.filled(2000, '*a').join(', ')}]
+''')!
+            as ClashMap;
+    final aliases = read['proxies']! as List;
+    final taken = aliases.whereType<List<Object?>>().length;
+    expect(taken, inInclusiveRange(900, 1100));
+  });
+
+  test('groups that all list every server take none from the servers', () {
+    const count = 1000;
+    final names = [
+      for (var index = 0; index < count; index++)
+        'server number $index of a list whose names are long enough',
+    ];
+    const anchors = '''
+tls: &tls {tls: true, sni: a.test}
+base: &base {<<: *tls, type: trojan, server: a.test, port: 1, password: p}
+''';
+    final groups = [
+      'all: &all [${names.join(', ')}]',
+      'group: &group {type: select, proxies: *all}',
+      'proxy-groups:',
+      for (var index = 0; index < 200; index++)
+        '  - {name: G$index, <<: *group, use: *all}',
+    ].join('\n');
+    final proxies = [
+      'proxies:',
+      for (final name in names) '  - {<<: *base, name: $name}',
+    ].join('\n');
+    for (final parts in [
+      [anchors, groups, proxies],
+      [groups, anchors, proxies],
+      [anchors, proxies, groups],
+    ]) {
+      final result = parseConfigBlob(parts.join('\n'));
+      expect(result.servers, hasLength(count));
+      expect(result.failures, isEmpty);
+    }
+  });
+
+  test('servers that a merge brings are no longer than a document', () {
+    final read =
+        readClashYaml('''
+a: &a [${List.filled(1000, 'abcdefg').join(', ')}]
+<<: {proxies: [${List.filled(2000, '*a').join(', ')}]}
+''')!
+            as ClashMap;
+    final aliases = read['proxies']! as List;
+    expect(aliases.whereType<List<Object?>>().length, lessThan(1000));
+  });
+
+  test('an anchor longer than any document is not taken again', () {
+    final wide = List.filled(1000, 'abcdefg').join(', ');
+    final read =
+        readClashYaml('''
+a: &a [$wide]
+b: &b [${List.filled(2000, '*a').join(', ')}]
+c: [*b]
+''')!
+            as ClashMap;
+    expect((read['c']! as List).single, isNot(isA<List<Object?>>()));
+  });
+
+  test('aliases of aliases cost their own entry, wherever they stand', () {
+    for (final key in ['settings', 'peers', 'servers', 'vnext', 'x']) {
+      final levels = [
+        'l0: &l0 {a: 1}',
+        for (var level = 1; level <= 9; level++)
+          'l$level: &l$level {$key: [${List.filled(4, '*l${level - 1}').join(', ')}]}',
+      ].join('\n');
+      final result = parseConfigBlob('''
+$levels
+good: &good {type: trojan, server: a.test, port: 1, password: p}
+proxies:
+  - {<<: *good, name: A, $key: [*l9]}
+  - {<<: *good, name: B}
+''');
+      expect(result.failures.single.entry, 'A', reason: key);
+      expect(result.servers.single.name, 'B', reason: key);
+    }
+  });
+
+  test('aliases nest no deeper than what is written out', () {
+    final levels = [
+      'l0: &l0 {a: 1}',
+      for (var level = 1; level <= 20000; level++)
+        'l$level: &l$level {settings: *l${level - 1}}',
+    ].join('\n');
+    final result = parseConfigBlob('''
+$levels
+good: &good {type: trojan, server: a.test, port: 1, password: p}
+proxies:
+  - {<<: *good, name: A, settings: *l20000}
+  - {<<: *good, name: B}
+''');
+    expect(result.failures.single.entry, 'A');
+    expect(result.servers.single.name, 'B');
+
+    var depth = 0;
+    Object? level = (readClashYaml(levels)! as ClashMap)['l20000'];
+    while (level is ClashMap && depth < 1000) {
+      level = level['settings'];
+      depth++;
+    }
+    expect(depth, lessThan(clashMaxNesting));
+  });
+
   test('an entry nested past every depth costs itself alone', () {
     for (final depth in [40, 100, 4100, 50000]) {
       final deep = '${'[' * depth}${']' * depth}';

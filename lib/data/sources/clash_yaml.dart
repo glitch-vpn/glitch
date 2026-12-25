@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math';
+
 // The public loader resolves scalars and rejects a duplicate before the
 // surrounding proxy can be named. Events retain tags, style and exact digits.
 // ignore: implementation_imports
@@ -10,14 +12,19 @@ import 'package:yaml/src/event.dart';
 import 'package:yaml/src/parser.dart';
 import 'package:yaml/yaml.dart';
 
+import 'link_parser.dart' show maximumLinkLength;
 import 'payload_limit.dart';
 
 /// The containers read inside one another. A server's document holds 32, and
 /// what lies deeper is skipped, so that it costs the entry it stands in.
 const clashMaxNesting = 64;
 
-/// The most fields the merge keys of one mapping may bring.
-const _mostMerged = 64 * 1024;
+/// Where an entry of a list of the document stands: a proxy, a group.
+const _entryDepth = 2;
+
+/// The length past which an entry takes no more aliases. Its own check refuses it
+/// at half of that as too long, which is what the person is told.
+const _fullEntryLength = 2 * maximumLinkLength;
 
 typedef ClashMap = Map<String, Object?>;
 
@@ -109,28 +116,70 @@ String _character(Match escape) {
       : '\uFFFD';
 }
 
+/// What an anchor names, how long it is written out and how deep it nests.
+typedef _Anchored = ({Object? value, int length, int height});
+
+/// An alias gives the anchored value itself, and whoever walks the servers meets
+/// it whole each time. So each alias among them is held here to what its text
+/// would be held to: the length of a document and of an entry, and the nesting.
+/// Nobody walks what the rest of the document holds, so an alias there leaves the
+/// servers their whole budget, and only the keys a merge copies there are counted.
 class _Reader {
   _Reader(this.parser);
   final Parser parser;
-  final _anchors = <String, Object?>{};
-  final _merges = ImportExpansionBudget();
+  final _anchors = <String, _Anchored>{};
+  final _aliases = ImportExpansionBudget();
+  final _mergedKeys = ImportExpansionBudget();
+
+  /// Whether the servers are being read. A merge may bring them to the document as
+  /// well, but as one alias or one entry, whose own limits hold it.
+  var _inServers = false;
+
+  /// How long what was read so far is with every alias written out.
+  var _length = 0;
+
+  /// [_length] where the entry being read starts.
+  var _entryStart = 0;
+
+  /// The deepest that the node being read has nested so far.
+  var _deepest = 0;
+
+  Object? _alias(String name, int depth) {
+    final anchored = _anchors[name];
+    if (anchored == null) return _Invalid.value;
+    final deepest = depth + anchored.height;
+    if (deepest > clashMaxNesting ||
+        depth > _entryDepth && _length - _entryStart > _fullEntryLength ||
+        // Longer than any document, so no server can use it.
+        anchored.length > maximumPayloadBytes ||
+        _inServers && !_aliases.tryTake(anchored.length)) {
+      return _Invalid.value;
+    }
+    _length += anchored.length;
+    _deepest = max(_deepest, deepest);
+    return anchored.value;
+  }
 
   Object? read(Event event, int depth) {
-    if (event is AliasEvent) {
-      return _anchors.containsKey(event.name)
-          ? _anchors[event.name]
-          : _Invalid.value;
-    }
+    if (event is AliasEvent) return _alias(event.name, depth);
     final anchor = switch (event) {
       ScalarEvent() => event.anchor,
       MappingStartEvent() => event.anchor,
       SequenceStartEvent() => event.anchor,
       _ => throw const FormatException(),
     };
+    final start = _length;
+    final deepestBefore = _deepest;
+    _deepest = depth;
+    if (depth == _entryDepth) _entryStart = start;
     Object? value;
     if (event is ScalarEvent) {
+      // With the separator after it.
+      _length += event.value.length + 1;
       value = _scalar(event);
     } else {
+      // The brackets and the separator.
+      _length += 3;
       if (depth >= clashMaxNesting) {
         _skipContainer();
         value = _Invalid.value;
@@ -148,9 +197,20 @@ class _Reader {
         value = _mapping(depth + 1);
       }
     }
-    if (anchor != null) _anchors[anchor] = value;
+    if (anchor != null) {
+      _anchors[anchor] = (
+        value: value,
+        length: _length - start,
+        height: _deepest - depth,
+      );
+    }
+    _deepest = max(_deepest, deepestBefore);
     return value;
   }
+
+  /// A key written out takes three characters at least.
+  bool _mayCopy(ClashMap source) =>
+      _inServers || _mergedKeys.tryTake(3 * source.length);
 
   /// Passes over the rest of the container whose start was read last.
   void _skipContainer() {
@@ -176,6 +236,7 @@ class _Reader {
       event = parser.parse()
     ) {
       final key = read(event, depth);
+      if (depth == 1) _inServers = key == 'proxies';
       final value = read(parser.parse(), depth);
       if (key == '<<' && event is ScalarEvent && event.tag == null) {
         if (merged) invalid = true;
@@ -188,11 +249,8 @@ class _Reader {
       }
     }
     if (merged) {
-      var fields = 0;
       for (final source in merge is List ? merge : [merge]) {
-        if (source is! ClashMap ||
-            (fields += 1 + source.length) > _mostMerged ||
-            !_merges.tryTake(1 + source.length)) {
+        if (source is! ClashMap || !_mayCopy(source)) {
           invalid = true;
           break;
         }
