@@ -84,8 +84,8 @@ const KillSwitchNote = ({ wraps = false }) => (
   </span>
 );
 
-// The toasts on Windows. `held`: a refresh or a check the user asked for while not connected waits for the tunnel (the
-// person's q121, point 4); what the app does on its own waits silently. `launch`: «Launch at sign-in» (K49) turned off while
+// The toasts on Windows. `held`: a ping, an app update check or diagnostics while the kill switch holds (K15's rules).
+// `launch`: «Launch at sign-in» (K49) turned off while
 // the switch is on (the person's q157): after a restart the block holds with no app to say why, so the toast says the
 // switch stays, and «Show» opens Settings › Connection with the focus on the switch's row, the focus ring (q166). Turning
 // the switch on turns «Launch at sign-in» on with it: the row in General reads on, and NS25's dialog says so.
@@ -129,7 +129,7 @@ function KillSwitchSpecimens() {
             <KillSwitchKeepDialog />
           </Stage>
         </Specimen>
-        <Specimen caption="Toasts · Windows — a refresh asked for while not connected / Launch at sign-in turned off while the switch is on: Show opens Connection, the focus on the row (q157, q166) / the keep ran out, the switch off (B-0701)">
+        <Specimen caption="Toasts · Windows — a ping, an app update check or diagnostics while the kill switch holds / Launch at sign-in turned off while the switch is on: Show opens Connection, the focus on the row (q157, q166) / the keep ran out, the switch off (B-0701)">
           <Stage platform="desktop" width={480} padding={16}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
               <Toast tone={KILL_SWITCH_TOASTS.held.tone} title={KILL_SWITCH_TOASTS.held.title} />

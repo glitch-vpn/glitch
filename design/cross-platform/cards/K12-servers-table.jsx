@@ -132,7 +132,7 @@ function AutoChip({ state = 'default' }) {
 // `geoFiles`: the provider's geo files are coming or did not come (K4's GeoFilesNote), in the count's place, a long
 // name giving way to it. `waiting`: a subscription with no servers yet: `count` is when it was last tried, and there is
 // nothing to ping or balance.
-function GroupHeader({ name, count, expanded = true, chip = 'default', mine = false, menuOpen = false, refreshing = false, pinging = false, pingState = 'calm', geoFiles, waiting = false }) {
+function GroupHeader({ name, count, expanded = true, chip = 'default', mine = false, menuOpen = false, refreshing = false, pinging = false, pingState = 'calm', geoFiles, waiting = false, held = false }) {
   return (
     <div style={{ height: GROUP_HEAD, boxSizing: 'border-box', padding: '0 16px 0 0', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, color: 'var(--fg)' }}>
       <span style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -141,7 +141,7 @@ function GroupHeader({ name, count, expanded = true, chip = 'default', mine = fa
       <span style={{ ...T.label, color: 'var(--strong-muted)', whiteSpace: 'nowrap', ...(geoFiles ? { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' } : null) }}>{name}</span>
       {geoFiles ? <GeoFilesNote state={geoFiles} /> : <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{count}</span>}
       <span style={{ flex: 1, minWidth: 0, height: 1, background: 'var(--border)' }} />
-      {!mine && <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />}
+      {!mine && !held && <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />}
       {!waiting && <IconBtn icon="pulse" stop={pinging} state={pingState} />}
       {!waiting && <AutoChip state={chip} />}
       <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} anchor={RIGHT_EDGE} />

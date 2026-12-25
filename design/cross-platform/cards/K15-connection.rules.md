@@ -290,11 +290,10 @@ Status: approved 2026-12-09 B-0186
   learned); a toast (gone before the instruction is read); an OK-only notice (the user learns the consequence and
   cannot step back). Turning it off asks nothing: it gives the internet back.
 - Windows, the service not running: the toggle locked off at 0.4, «The VPN service isn't running» as its line, as
-  the hotspot's locked row writes its reason. The app's own Windows traffic under the block — a refresh, a ping, a
-  check — goes through the service and the tunnel; not connected, a request the user asked for gets the F8 warning
-  toast «Kill switch is on. Connect first.», with no action (SS38), and what the app does on its own waits silently
-  (q121, point 4). Rejected: a Connect action on the toast — it would not finish the refresh it interrupted, and
-  Connect is one tap away. A Wi-Fi asking to sign in is not detected (the person's q158: it would need a probe outside
+  the hotspot's locked row writes its reason. With no tunnel and the block holding, a server ping, an app update check
+  or diagnostics gets the F8 warning toast «Kill switch is on. Connect first.» with no action. Subscription updates
+  follow K3 «The kill switch holds the download» (SS38, SP39). Automatic requests wait silently (q121, point 4).
+  A Wi-Fi asking to sign in is not detected (the person's q158: it would need a probe outside
   the tunnel); signing in to one means turning the switch off, and a way through is added only if users ask (q165).
 - Windows, local networks: they stay reachable under the block — the printer, the router's page, the device link —
   as the routing already keeps them off the tunnel (localNetworksDirect), so there is no row for them. Rejected: an

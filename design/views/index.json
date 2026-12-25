@@ -1627,6 +1627,48 @@
         "light": "test/golden/goldens/add_stepper_as30_light.png"
       }
     },
+    "AS31": {
+      "status": "built test/golden/goldens/add_stepper_as31_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/add_stepper_as31_dark.png",
+        "light": "test/golden/goldens/add_stepper_as31_light.png"
+      }
+    },
+    "AS32": {
+      "status": "built test/golden/goldens/add_stepper_as32_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/add_stepper_as32_dark.png",
+        "light": "test/golden/goldens/add_stepper_as32_light.png"
+      }
+    },
+    "AS33": {
+      "status": "built test/golden/goldens/add_stepper_as33_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/add_stepper_as33_dark.png",
+        "light": "test/golden/goldens/add_stepper_as33_light.png"
+      }
+    },
+    "AS34": {
+      "status": "built test/golden/goldens/add_stepper_as34_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/add_stepper_as34_dark.png",
+        "light": "test/golden/goldens/add_stepper_as34_light.png"
+      }
+    },
+    "AS35": {
+      "status": "built test/golden/goldens/add_stepper_as35_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/add_stepper_as35_dark.png",
+        "light": "test/golden/goldens/add_stepper_as35_light.png"
+      }
+    },
+    "AS36": {
+      "status": "built test/golden/goldens/add_stepper_as36_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/add_stepper_as36_dark.png",
+        "light": "test/golden/goldens/add_stepper_as36_light.png"
+      }
+    },
     "AS4": {
       "status": "built test/golden/goldens/add_stepper_as4_dark.png",
       "images": {
@@ -4082,6 +4124,20 @@
       "images": {
         "dark": "test/golden/goldens/no_servers_home_sp37_dark.png",
         "light": "test/golden/goldens/no_servers_home_sp37_light.png"
+      }
+    },
+    "SP38": {
+      "status": "built test/golden/goldens/no_servers_home_sp38_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/no_servers_home_sp38_dark.png",
+        "light": "test/golden/goldens/no_servers_home_sp38_light.png"
+      }
+    },
+    "SP39": {
+      "status": "built test/golden/goldens/no_servers_home_sp39_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/no_servers_home_sp39_dark.png",
+        "light": "test/golden/goldens/no_servers_home_sp39_light.png"
       }
     },
     "SP40": {
