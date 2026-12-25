@@ -141,9 +141,13 @@ A provider is a source of servers, and every server came from one:
    config. A fragment supplies the name when present, followed by the AmneziaVPN description
    or the 3x-ui remark above the first peer, which moves to the stored link's name.
    Comments that disable a setting stay in the config.
-   INCY's `[Device]` tuning goes into the core's
-   `[Interface]` settings. The original schemes are masked in logs, and the stored link
-   carries the name and country flag for sharing.
+   The tuning of a `[Device]` section, where AmneziaWG's documentation and INCY write it, moves into the first
+   `[Interface]` from every form of a config, a raw `.conf` too: over the same key there, unless it has no value. The
+   stored text has no `[Device]`, so an edit has one place for each key and a config copied out and pasted back is the
+   same server. A config that sets a key of the numbered families no version read here has (`S5`, `H5`, `I6`, `J4`)
+   is refused as unsupported; an empty one or a padding of zero sets nothing. Any other unknown key is passed over: files written for other clients, WireSock's first, hold
+   keys of their own and connect. The original schemes are masked in logs, and the stored link carries the name and
+   country flag for sharing.
 
    These links use the same parser for files, pastes, scans, deep links, device transfer
    and subscription lists. The Windows file picker includes `.vpn` text exports.

@@ -533,12 +533,8 @@ LinkParseResult _parseImportedWireguard(
   if (!isRawWireguardConfig(config)) {
     return LinkFailed(MalformedLink(entry, 'undecodable payload'));
   }
-  final ini = wireguardIniFromShare(config);
-  final stored = awgLinkFor(ini, name: name);
-  if (stored.length > maximumLinkLength) {
-    return LinkFailed(MalformedLink(entry, 'too long'));
-  }
-  return _parseWireguardIni(ini, rawLink: stored, name: name, entry: entry);
+  final link = awgLinkFor(config, name: name);
+  return _parseWireguardIni(config, rawLink: link, name: name, entry: entry);
 }
 
 /// The base64 of a leading byte order mark. Dart drops the mark as it decodes,
@@ -546,17 +542,25 @@ LinkParseResult _parseImportedWireguard(
 final _encodedByteOrderMark = RegExp(r'^\s*77u[/_]');
 
 LinkParseResult _parseWireguardIni(
-  String ini, {
+  String config, {
   String? rawLink,
   String? name,
   String? wireguardConfigName,
   String? entry,
 }) {
-  final stored = rawLink ?? ini;
-  final config = readWireguardIni(ini);
-  if (config == null) {
-    return LinkFailed(MissingEndpoint(entry ?? redactEntry(stored)));
+  final ini = wireguardIniWithDevice(config);
+  final stored = switch (rawLink) {
+    null => ini,
+    final link when ini == config => link,
+    _ => awgLinkFor(ini, name: name),
+  };
+  final shown = entry ?? redactEntry(stored);
+  if (stored.length > maximumLinkLength) {
+    return LinkFailed(MalformedLink(shown, 'too long'));
   }
+  final read = readWireguardIni(ini);
+  if (read == null) return LinkFailed(MissingEndpoint(shown));
+  if (holdsNewerTuning(ini)) return LinkFailed(UnsupportedServer(shown));
 
   final (name: displayName, :countryCode) = splitCountryFlag(name ?? '');
 
@@ -564,15 +568,13 @@ LinkParseResult _parseWireguardIni(
     ParsedServer(
       rawLink: stored,
       protocol:
-          config.isAmnezia
-              ? ServerProtocol.amneziaWg
-              : ServerProtocol.wireguard,
+          read.isAmnezia ? ServerProtocol.amneziaWg : ServerProtocol.wireguard,
       name:
           wireguardConfigName ??
           displayName.nullIfEmpty ??
-          hostAndPort(config.host, config.port),
-      host: config.host,
-      port: config.port,
+          hostAndPort(read.host, read.port),
+      host: read.host,
+      port: read.port,
       countryCode: countryCode,
     ),
   );
