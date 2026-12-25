@@ -108,6 +108,9 @@ void main() {
       overrides: [
         vpnServiceProvider.overrideWithValue(vpn),
         ruleRepositoryProvider.overrideWithValue(rules),
+        installedAppsSourceProvider.overrideWithValue(
+          DeviceWithApps({'org.example.mail'}),
+        ),
         geoPipelineProvider.overrideWithValue(
           GeoPipeline(
             fetcher: _NoFetches(),
@@ -182,6 +185,7 @@ void main() {
     for (final (kind, value, outcome) in [
       (RuleKind.domain, 'Example.org', RuleOutcome.direct),
       (RuleKind.app, 'org.example.mail', RuleOutcome.direct),
+      (RuleKind.app, 'org.example.missing', RuleOutcome.direct),
       (RuleKind.geosite, 'category-ads-all', RuleOutcome.reject),
       // Its file was never fetched, so the session goes without it.
       (RuleKind.geoip, 'ru', RuleOutcome.direct),

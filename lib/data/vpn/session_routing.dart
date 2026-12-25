@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_wanted_tags.dart';
@@ -14,6 +15,7 @@ import '../repositories/route_target.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
 import '../sources/rule_values.dart';
+import 'installed_apps_source.dart';
 import 'routing_plan.dart';
 import 'routing_rules_service.dart' show RoutingRulesService;
 
@@ -99,6 +101,46 @@ String routingDigest({
         _rules(entry, rules, addressOf),
   ];
   return sha256.convert(utf8.encode(jsonEncode(taken))).toString();
+}
+
+/// [groups] for the [routingDigest], without the app rules that change nothing
+/// on this device: those of an app it does not have, and off Android all of
+/// them. Where the apps could not be read, every rule stays.
+Future<List<RuleGroupWithRules>> withoutIdleAppRules(
+  List<RuleGroupWithRules> groups,
+  InstalledAppsSource apps,
+) async {
+  final named = {
+    for (final group in groups)
+      for (final rule in group.rules)
+        if (rule.kind == RuleKind.app) rule.value.trim(),
+  };
+  if (named.isEmpty) return groups;
+  final Set<String> installed;
+  switch (await apps.installedPackages(named)) {
+    case Ok(:final value):
+      installed = value;
+    case Err(failure: InstalledAppsUnsupported()):
+      installed = const {};
+    case Err(failure: InstalledAppsCoreError()):
+      return groups;
+  }
+  return [
+    for (final entry in groups)
+      RuleGroupWithRules(
+        group: entry.group,
+        rules: [
+          for (final rule in entry.rules)
+            if (rule.kind != RuleKind.app ||
+                installed.contains(rule.value.trim()))
+              rule,
+        ],
+        providerName: entry.providerName,
+        subscriptionOrigin: entry.subscriptionOrigin,
+        serverGroupIds: entry.serverGroupIds,
+        targets: entry.targets,
+      ),
+  ];
 }
 
 /// Whether a connect made now gets [rule]: a geo rule needs its category in the

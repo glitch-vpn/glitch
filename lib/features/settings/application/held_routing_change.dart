@@ -124,6 +124,7 @@ class HeldRoutingChange extends _$HeldRoutingChange {
     }
     if (session == null && !_changed) return;
 
+    final apps = ref.read(installedAppsSourceProvider);
     final AppPreferences preferences;
     final List<RuleGroupWithRules> groups;
     try {
@@ -132,7 +133,10 @@ class HeldRoutingChange extends _$HeldRoutingChange {
       // write starts are already marked as coming.
       preferences = await ref.read(settingsRepositoryProvider).read();
       if (superseded()) return;
-      groups = await ref.read(ruleRepositoryProvider).watchGroups().first;
+      groups = await withoutIdleAppRules(
+        await ref.read(ruleRepositoryProvider).watchGroups().first,
+        apps,
+      );
     } on StoreFailure {
       if (!superseded() && _unanswered) _tell(notice, digest: null);
       return;
