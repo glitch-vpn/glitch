@@ -130,7 +130,7 @@ commands only, one alone per call. A Claude model in agy has no `grep_search`: i
 working directory, which agy allows, so a brief for one names that instead. A commit message goes with `-m` flags, since agy writes only inside the
 directories its settings name — and with none of `<`, `>`, `$` or a backtick in it, so code names go plain and the
 `Co-Authored-By` line goes without its angle brackets (`-m "Co-Authored-By: Claude Opus 5.5 noreply@anthropic.com"`),
-which the coordinator restores with an `--exec` rebase before pushing; a builder told to end with the line as written
+which is restored with an `--exec` rebase before the push; a builder told to end with the line as written
 has its commit refused and the run ends uncommitted (14 Dec 2026).
 
 ## Cursor

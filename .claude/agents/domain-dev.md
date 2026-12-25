@@ -49,7 +49,8 @@ card cannot be done inside your domain, stop and say what the other domain must 
   `goldens` skill).
 - A defect you meet that does not block the card: leave it, report it.
 - If what you change makes `docs/map/<your domain>.md` untrue, fix the file in the same commit.
-- Commit when green, split by what changed, as AGENTS.md says. Never push.
+- Commit when green, split by what changed, as AGENTS.md says. Push only where the brief has you land the branch
+  (the `task` skill, section 8).
 - Keep any scratch file in a folder of your own under the session's scratchpad, named for the card and
   your domain (`B-0021-vpn/`): agents of one session share the scratchpad, and a file at its top is
   another agent's to overwrite.
