@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 
 import '../layout/tv_layout.dart';
 import '../theme/glitch_tokens.dart';
-import 'glitch_toast.dart';
 import 'glitch_toggle.dart';
 import 'tv_choice_row.dart';
 import 'tv_focus.dart';
@@ -122,40 +121,38 @@ class _TvChoiceLevelState extends State<TvChoiceLevel> {
     final metrics = context.tokens.metrics;
     final clearBelow = TvLayout.lazyClearBelow * metrics.scale;
 
-    return GlitchToastHold(
-      child: TvSettingsLevel(
-        above: widget.above,
-        title: widget.title,
-        scroll: _scroll,
-        child: TvList(
-          children: [
-            for (final (index, option) in widget.options.indexed) ...[
-              if (option.switchedOn case final switchedOn?)
-                TvSettingsRow(
-                  label: option.label,
-                  control: GlitchRowToggle(value: switchedOn),
-                  enabled: option.enabled,
-                  clearBelow: clearBelow,
-                  focusNode: _nodes[index],
-                  onSelect: () => unawaited(Future.sync(option.onSelect)),
-                )
-              else
-                TvChoiceRow(
-                  label: option.label,
-                  selected: option.selected,
-                  lead: option.lead,
-                  hint: option.hint,
-                  description: option.description,
-                  enabled: option.enabled,
-                  clearBelow: clearBelow,
-                  focusNode: _nodes[index],
-                  onSelect: () => unawaited(Future.sync(option.onSelect)),
-                ),
-              if (option.setApart)
-                SizedBox(height: metrics.spacingLg - 2 * metrics.spacing2xs),
-            ],
+    return TvSettingsLevel(
+      above: widget.above,
+      title: widget.title,
+      scroll: _scroll,
+      child: TvList(
+        children: [
+          for (final (index, option) in widget.options.indexed) ...[
+            if (option.switchedOn case final switchedOn?)
+              TvSettingsRow(
+                label: option.label,
+                control: GlitchRowToggle(value: switchedOn),
+                enabled: option.enabled,
+                clearBelow: clearBelow,
+                focusNode: _nodes[index],
+                onSelect: () => unawaited(Future.sync(option.onSelect)),
+              )
+            else
+              TvChoiceRow(
+                label: option.label,
+                selected: option.selected,
+                lead: option.lead,
+                hint: option.hint,
+                description: option.description,
+                enabled: option.enabled,
+                clearBelow: clearBelow,
+                focusNode: _nodes[index],
+                onSelect: () => unawaited(Future.sync(option.onSelect)),
+              ),
+            if (option.setApart)
+              SizedBox(height: metrics.spacingLg - 2 * metrics.spacing2xs),
           ],
-        ),
+        ],
       ),
     );
   }
