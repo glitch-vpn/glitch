@@ -80,7 +80,7 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
 
-  static const latestSchemaVersion = 52;
+  static const latestSchemaVersion = 53;
 
   /// SQLite's count of commits made by other connections: it moves for none of
   /// this connection's own.
@@ -731,6 +731,14 @@ class AppDatabase extends _$AppDatabase {
           await _blankSeededGeoAddresses();
           await _forgetGeoFilesAtBuiltInAddresses();
           await transaction(_nameCountrySitesByWhatExists);
+        });
+      }
+      if (from < 53) {
+        await _step('ask-for-whole-servers', () async {
+          // A 304 would keep the links stored without options they now carry.
+          await customStatement(
+            'UPDATE subscriptions SET etag = NULL, last_modified = NULL',
+          );
         });
       }
       if (from < 52) {
