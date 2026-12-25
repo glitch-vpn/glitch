@@ -1262,7 +1262,6 @@ class VpnService {
           engine: engine,
           platform: _platform,
           plan: plan,
-          scope: scope,
           preferences: preferences,
           installedApps: installedApps,
           geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,

@@ -102,7 +102,6 @@ RuleSupportReport ruleSupport(Ref ref) {
         rules: const {},
         catchAll: preferences.catchAll,
       ),
-      scope: const EveryProviderServers({}),
       preferences: preferences,
       routes: routes,
       geoRuleIdsWithoutFile: geoRouteRuleIdsWithoutFile(group.source, routes),

@@ -71,7 +71,6 @@ String routingDigest({
 }) {
   final inForce = groupsInForce(groups: groups, scope: scope);
   final addressOf = geoAddresses(groups.map((entry) => entry.group));
-  final apps = RoutingRulesService.appOutcomes(inForce, scope);
   final taken = [
     preferences.catchAll.name,
     preferences.disableIpv6,
@@ -90,8 +89,7 @@ String routingDigest({
           engine: engine,
         ),
       ),
-    if (apps.withOnList case final outcomes?) _apps(outcomes) else null,
-    _apps(apps.withoutOnList),
+    RoutingRulesService.splitTunnelApps(inForce, preferences.catchAll)..sort(),
     for (final entry in inForce)
       if ([
             for (final rule in entry.rules)
@@ -124,10 +122,6 @@ List<Object> _dns(PlannedDns dns) => [
   [
     for (final name in dns.hosts.keys.toList()..sort()) [name, dns.hosts[name]],
   ],
-];
-
-List<Object> _apps(Map<String, RuleOutcome> outcomes) => [
-  for (final app in outcomes.keys.toList()..sort()) [app, outcomes[app]!.name],
 ];
 
 /// The rules of one group as the core tells them apart. The order counts only

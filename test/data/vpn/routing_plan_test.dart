@@ -92,13 +92,12 @@ AppPreferences _preferences({
 }) => preferences(standardDns: standardDns, fakeIp: fakeIp);
 
 /// The tiers the engine receives for [plan], through the assembler.
-List<VpnRoutingTier> _tiers(RoutingPlan plan, ServerScope scope) =>
+List<VpnRoutingTier> _tiers(RoutingPlan plan) =>
     const RoutingRulesService()
         .assemble(
           engine: VpnEngine.xray,
           platform: RoutingPlatform.desktop,
           plan: plan,
-          scope: scope,
           preferences: _preferences(),
         )
         .routing!
@@ -674,7 +673,7 @@ void main() {
         ],
       );
       const scope = ProviderServers(_example);
-      final tiers = _tiers(_plan([low, high], scope: scope), scope);
+      final tiers = _tiers(_plan([low, high], scope: scope));
 
       expect(tiers[0].proxy, ['domain:u.example']);
       expect(tiers[1].direct, ['domain:p.example']);
@@ -686,52 +685,6 @@ void main() {
       ], preferences: preferences(catchAll: CatchAll.directAll));
 
       expect(plan.catchAll, CatchAll.directAll);
-    });
-  });
-
-  group('the on-list', () {
-    RuleGroupWithRules onList(int id, int providerId) => _provider(
-      id: id,
-      providerId: providerId,
-      rules: [
-        routingRule(
-          id,
-          RuleKind.app,
-          'com.on.list',
-          RuleOutcome.proxy,
-        ).copyWith(fromAppList: true),
-      ],
-    );
-
-    SplitTunnelingType? splitFor(
-      List<RuleGroupWithRules> groups,
-      ServerScope scope,
-    ) {
-      final plan = _plan(groups, scope: scope);
-      return const RoutingRulesService()
-          .assemble(
-            engine: VpnEngine.xray,
-            platform: RoutingPlatform.android,
-            plan: plan,
-            scope: scope,
-            preferences: _preferences(),
-            installedApps: {'com.on.list'},
-          )
-          .splitTunnelingType;
-    }
-
-    test('acts on its own provider\'s servers only', () {
-      final example = onList(2, _example);
-
-      expect(
-        splitFor([example], const ProviderServers(_example)),
-        SplitTunnelingType.whitelist,
-      );
-      expect(splitFor([example], const ProviderServers(_notAVpn)), isNull);
-      expect(
-        splitFor([example], const EveryProviderServers({_example})),
-        isNull,
-      );
     });
   });
 }

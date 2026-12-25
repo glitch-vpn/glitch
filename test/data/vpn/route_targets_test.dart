@@ -880,7 +880,6 @@ void main() {
           rules: const {},
           catchAll: prefs.catchAll,
         ),
-        scope: const EveryProviderServers({}),
         preferences: prefs,
         routes: resolveRoutes(
           groups: [group],
@@ -990,7 +989,6 @@ void main() {
           rules: const {},
           catchAll: prefs.catchAll,
         ),
-        scope: const EveryProviderServers({}),
         preferences: prefs,
       );
 

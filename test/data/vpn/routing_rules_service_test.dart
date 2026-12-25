@@ -28,7 +28,6 @@ AssembledRouting _assemble({
   required RoutingPlatform platform,
   List<RuleGroupWithRules> ownRules = const [],
   List<RuleGroupWithRules> providerRules = const [],
-  bool spansProviders = false,
   bool userGroupsFirst = false,
   required AppPreferences preferences,
   Set<String>? installedApps,
@@ -51,7 +50,7 @@ AssembledRouting _assemble({
   ];
   final ServerScope scope =
       scopeOverride ??
-      (spansProviders || providerRules.length != 1
+      (providerRules.length != 1
           ? EveryProviderServers({
             for (final group in providerRules) group.group.providerId!,
           })
@@ -67,7 +66,6 @@ AssembledRouting _assemble({
     engine: engine,
     platform: platform,
     plan: plan,
-    scope: scope,
     preferences: preferences,
     installedApps: installedApps,
     geoRuleIdsWithoutFile: geoRuleIdsWithoutFile,
@@ -525,12 +523,10 @@ void main() {
       AssembledRouting assembleWith(
         CatchAll catchAll,
         List<RuleGroupWithRules> providerRules,
-        Set<String>? installedApps, {
-        List<RuleGroupWithRules> ownRules = const [],
-      }) => _assemble(
+        Set<String>? installedApps,
+      ) => _assemble(
         engine: VpnEngine.xray,
         platform: RoutingPlatform.android,
-        ownRules: ownRules,
         providerRules: providerRules,
         preferences: preferences(catchAll: catchAll),
         installedApps: installedApps,
@@ -551,29 +547,9 @@ void main() {
         ],
       );
 
-      RuleGroupWithRules bypass(String app) => ruleGroupWithRules(
-        id: 1,
-        isDefault: true,
-        rules: [routingRule(1, RuleKind.app, app, RuleOutcome.direct)],
-      );
-
-      test('an `on` list of absent apps falls back to the blacklist', () {
-        final assembled = assembleWith(
-          CatchAll.proxyAll,
-          [
-            onList(['com.absent.one', 'com.absent.two']),
-          ],
-          {'com.bank'},
-          ownRules: [bypass('com.bank')],
-        );
-
-        expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
-        expect(assembled.splitTunnelingApps, ['com.bank']);
-      });
-
       test('a mixed list keeps the installed apps', () {
         final assembled = assembleWith(
-          CatchAll.proxyAll,
+          CatchAll.directAll,
           [
             onList(['com.absent', 'com.present']),
           ],
@@ -647,7 +623,7 @@ void main() {
         );
         expect(
           need(group(RuleOutcome.proxy), CatchAll.proxyAll),
-          InstalledAppsNeed.fallbackOnUnknown,
+          InstalledAppsNeed.none,
         );
         expect(
           need(group(RuleOutcome.proxy), CatchAll.directAll),
@@ -655,18 +631,13 @@ void main() {
         );
       });
 
-      test('an unknown installed list falls back like an empty one', () {
-        final assembled = assembleWith(
-          CatchAll.proxyAll,
-          [
-            onList(['com.present']),
-          ],
-          null,
-          ownRules: [bypass('com.bank')],
-        );
+      test('an unknown installed list gives no whitelist', () {
+        final assembled = assembleWith(CatchAll.directAll, [
+          onList(['com.present']),
+        ], null);
 
-        expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
-        expect(assembled.splitTunnelingApps, ['com.bank']);
+        expect(assembled.splitTunnelingType, isNull);
+        expect(assembled.splitTunnelingApps, isEmpty);
       });
     });
 
@@ -676,13 +647,11 @@ void main() {
         required List<RuleGroupWithRules> own,
         List<RuleGroupWithRules> providers = const [],
         bool overrideProviderRules = false,
-        bool spansProviders = false,
       }) => _assemble(
         engine: VpnEngine.mihomo,
         platform: RoutingPlatform.android,
         ownRules: own,
         providerRules: providers,
-        spansProviders: spansProviders,
         userGroupsFirst: overrideProviderRules,
         preferences: preferences(catchAll: catchAll),
         installedApps: _namedApps([...own, ...providers]),
@@ -713,21 +682,6 @@ void main() {
         isDefault: !provider && id == 1,
         rules: [
           routingRule(id, RuleKind.app, app, outcome, fromAppList: fromAppList),
-        ],
-      );
-
-      RuleGroupWithRules onList(List<String> apps) => ruleGroupWithRules(
-        id: 9,
-        provider: true,
-        rules: [
-          for (final (index, app) in apps.indexed)
-            routingRule(
-              90 + index,
-              RuleKind.app,
-              app,
-              RuleOutcome.proxy,
-              fromAppList: true,
-            ),
         ],
       );
 
@@ -831,221 +785,156 @@ void main() {
         );
       });
 
-      group("a provider's `on` list", () {
-        test('lets only the listed apps into the tunnel', () {
-          final assembled = splitOf(
-            CatchAll.proxyAll,
-            own: const [],
-            providers: [
-              onList(['com.a.one', 'com.b.two']),
-            ],
-          );
-
-          expect(assembled.splitTunnelingType, SplitTunnelingType.whitelist);
-          expect(assembled.splitTunnelingApps, ['com.a.one', 'com.b.two']);
-        });
-
-        test('loses to a user group read first', () {
-          final assembled = splitOf(
-            CatchAll.proxyAll,
-            own: [appGroup(1, RuleOutcome.direct, app: 'com.a.one')],
-            providers: [
-              onList(['com.a.one', 'com.b.two']),
-            ],
-            overrideProviderRules: true,
-          );
-
-          expect(assembled.splitTunnelingType, SplitTunnelingType.whitelist);
-          expect(assembled.splitTunnelingApps, ['com.b.two']);
-        });
-
-        test('wins over a user group read later', () {
-          final assembled = splitOf(
-            CatchAll.proxyAll,
-            own: [appGroup(1, RuleOutcome.direct, app: 'com.a.one')],
-            providers: [
-              onList(['com.a.one']),
-            ],
-          );
-
-          expect(assembled.splitTunnelingApps, ['com.a.one']);
-        });
-
-        test("falls back to the user's blacklist when no app is left", () {
-          final assembled = splitOf(
-            CatchAll.proxyAll,
-            own: [
-              appGroup(1, RuleOutcome.direct, app: 'com.a.one'),
-              appGroup(2, RuleOutcome.direct, app: 'com.c.three'),
-            ],
-            providers: [
-              onList(['com.a.one']),
-            ],
-            overrideProviderRules: true,
-          );
-
-          expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
-          expect(assembled.splitTunnelingApps, ['com.a.one', 'com.c.three']);
-        });
-
-        test("is the scope provider's own, not another provider's", () {
-          RuleGroupWithRules listOf(int id, int providerId, String app) =>
-              ruleGroupWithRules(
-                id: id,
-                provider: true,
-                providerId: providerId,
-                rules: [
+      group("a provider's app list", () {
+        RuleGroupWithRules listed(RuleOutcome outcome, {bool enabled = true}) =>
+            ruleGroupWithRules(
+              id: 9,
+              provider: true,
+              enabled: enabled,
+              rules: [
+                for (final (index, app) in ['com.a.one', 'com.b.two'].indexed)
                   routingRule(
-                    id * 10,
+                    90 + index,
                     RuleKind.app,
                     app,
-                    RuleOutcome.proxy,
+                    outcome,
                     fromAppList: true,
                   ),
-                ],
+              ],
+            );
+        final provider = listed(RuleOutcome.proxy).group.providerId!;
+        // An app the user keeps out in one mode and lets in in the other.
+        final mine = {
+          CatchAll.proxyAll: appGroup(1, RuleOutcome.direct, app: 'com.mine'),
+          CatchAll.directAll: appGroup(1, RuleOutcome.proxy, app: 'com.mine'),
+        };
+
+        for (final (where, scope) in [
+          ('its own Auto', ProviderServers(provider)),
+          (
+            'Auto or Favourites over it alone',
+            EveryProviderServers({provider}),
+          ),
+        ]) {
+          for (final (mode, catchAll, outcome, type, apps) in [
+            (
+              'on',
+              CatchAll.proxyAll,
+              RuleOutcome.proxy,
+              SplitTunnelingType.blacklist,
+              ['com.mine'],
+            ),
+            (
+              'bypass',
+              CatchAll.proxyAll,
+              RuleOutcome.direct,
+              SplitTunnelingType.blacklist,
+              ['com.mine', 'com.a.one', 'com.b.two'],
+            ),
+            (
+              'on',
+              CatchAll.directAll,
+              RuleOutcome.proxy,
+              SplitTunnelingType.whitelist,
+              ['com.mine', 'com.a.one', 'com.b.two'],
+            ),
+            (
+              'bypass',
+              CatchAll.directAll,
+              RuleOutcome.direct,
+              SplitTunnelingType.whitelist,
+              ['com.mine'],
+            ),
+          ]) {
+            test('`$mode` fits itself to ${catchAll.name} under $where', () {
+              final own = mine[catchAll]!;
+              final assembled = _assemble(
+                engine: VpnEngine.mihomo,
+                platform: RoutingPlatform.android,
+                ownRules: [own],
+                providerRules: [listed(outcome)],
+                scopeOverride: scope,
+                userGroupsFirst: true,
+                preferences: preferences(catchAll: catchAll),
+                installedApps: {'com.mine', 'com.a.one', 'com.b.two'},
               );
-          final mine = listOf(8, 100, 'com.a.one');
-          final other = listOf(9, 200, 'com.b.two');
 
-          final assembled = _assemble(
-            engine: VpnEngine.mihomo,
-            platform: RoutingPlatform.android,
-            providerRules: [other, mine],
-            scopeOverride: const ProviderServers(100),
-            preferences: preferences(),
-            installedApps: {'com.a.one', 'com.b.two'},
-          );
+              expect(assembled.splitTunnelingType, type);
+              expect(assembled.splitTunnelingApps, apps);
+            });
+          }
+        }
 
-          expect(assembled.splitTunnelingType, SplitTunnelingType.whitelist);
-          expect(assembled.splitTunnelingApps, ['com.a.one']);
-        });
-
-        test('is ignored in a pool that spans providers', () {
+        test('alone in proxy-all, `on` leaves every app in the tunnel', () {
           final assembled = splitOf(
             CatchAll.proxyAll,
             own: const [],
-            providers: [
-              onList(['com.a.one']),
-            ],
-            spansProviders: true,
+            providers: [listed(RuleOutcome.proxy)],
           );
 
           expect(assembled.splitTunnelingType, isNull);
-          expect(assembled.splitTunnelingApps, isEmpty);
+          expect(assembled.catchAll, CatchAll.proxyAll);
         });
 
         test(
-          'in direct-all lets the listed apps in, and is ignored in a pool',
+          'meets the user\'s rule for the same app by the groups\' order',
           () {
-            final sole = splitOf(
+            List<String> appsWhere({required bool userFirst}) => appsOf(
               CatchAll.directAll,
-              own: const [],
-              providers: [
-                onList(['com.a.one']),
-              ],
-            );
-            final pool = splitOf(
-              CatchAll.directAll,
-              own: const [],
-              providers: [
-                onList(['com.a.one']),
-              ],
-              spansProviders: true,
+              own: [appGroup(1, RuleOutcome.direct, app: 'com.a.one')],
+              providers: [listed(RuleOutcome.proxy)],
+              overrideProviderRules: userFirst,
             );
 
-            expect(sole.splitTunnelingType, SplitTunnelingType.whitelist);
-            expect(sole.splitTunnelingApps, ['com.a.one']);
-            expect(pool.splitTunnelingType, isNull);
-            expect(pool.splitTunnelingApps, isEmpty);
+            expect(appsWhere(userFirst: true), ['com.b.two']);
+            expect(appsWhere(userFirst: false), ['com.a.one', 'com.b.two']);
           },
         );
 
-        test('in direct-all with no app left sets no split tunnel', () {
-          final assembled = splitOf(
-            CatchAll.directAll,
-            own: [appGroup(1, RuleOutcome.direct, app: 'com.a.one')],
-            providers: [
-              onList(['com.a.one']),
-            ],
-            overrideProviderRules: true,
-          );
-
-          expect(assembled.splitTunnelingType, isNull);
-          expect(assembled.splitTunnelingApps, isEmpty);
-        });
-
-        test("never lets this app's own package in, from any rule", () {
-          for (final catchAll in CatchAll.values) {
-            final assembled = splitOf(
+        test('is out with its group', () {
+          for (final (catchAll, outcome) in [
+            (CatchAll.directAll, RuleOutcome.proxy),
+            (CatchAll.proxyAll, RuleOutcome.direct),
+          ]) {
+            final off = splitOf(
               catchAll,
-              own: [
-                appGroup(
-                  1,
-                  RuleOutcome.proxy,
-                  app: 'io.github.glitchvpn.glitch',
-                ),
-                appGroup(
-                  2,
-                  RuleOutcome.proxy,
-                  app: 'io.github.glitchvpn.glitch.debug',
-                ),
-              ],
-              providers: [
-                onList(['com.a.one']),
-              ],
+              own: const [],
+              providers: [listed(outcome, enabled: false)],
+            );
+            final amongOthers = _assemble(
+              engine: VpnEngine.mihomo,
+              platform: RoutingPlatform.android,
+              providerRules: [listed(outcome)],
+              scopeOverride: EveryProviderServers({provider, provider + 1}),
+              preferences: preferences(catchAll: catchAll),
+              installedApps: {'com.a.one', 'com.b.two'},
             );
 
-            expect(assembled.splitTunnelingApps, [
-              'com.a.one',
-            ], reason: '$catchAll');
+            expect(off.splitTunnelingApps, isEmpty, reason: '$catchAll');
+            expect(
+              amongOthers.splitTunnelingApps,
+              isEmpty,
+              reason: '$catchAll',
+            );
           }
-        });
-
-        test('does nothing once the provider group is switched off', () {
-          final assembled = splitOf(
-            CatchAll.proxyAll,
-            own: const [],
-            providers: [
-              ruleGroupWithRules(
-                id: 9,
-                provider: true,
-                enabled: false,
-                rules: [
-                  routingRule(
-                    90,
-                    RuleKind.app,
-                    'com.a.one',
-                    RuleOutcome.proxy,
-                    fromAppList: true,
-                  ),
-                ],
-              ),
-            ],
-          );
-
-          expect(assembled.splitTunnelingType, isNull);
         });
       });
 
-      test("a provider's `bypass` list takes its apps out of the tunnel", () {
-        final bypass = appGroup(
-          9,
-          RuleOutcome.direct,
-          provider: true,
-          app: 'com.a.one',
-          fromAppList: true,
-        );
-
-        for (final spansProviders in [false, true]) {
-          final assembled = splitOf(
-            CatchAll.proxyAll,
-            own: const [],
-            providers: [bypass],
-            spansProviders: spansProviders,
+      test("this app's own package is in neither list, from any rule", () {
+        for (final (catchAll, outcome) in [
+          (CatchAll.directAll, RuleOutcome.proxy),
+          (CatchAll.proxyAll, RuleOutcome.direct),
+        ]) {
+          final apps = appsOf(
+            catchAll,
+            own: [
+              appGroup(1, outcome, app: 'io.github.glitchvpn.glitch'),
+              appGroup(2, outcome, app: 'io.github.glitchvpn.glitch.debug'),
+              appGroup(3, outcome, app: 'com.a.one'),
+            ],
           );
 
-          expect(assembled.splitTunnelingType, SplitTunnelingType.blacklist);
-          expect(assembled.splitTunnelingApps, ['com.a.one']);
+          expect(apps, ['com.a.one'], reason: '$catchAll');
         }
       });
     });

@@ -498,7 +498,6 @@ void main() {
             preferences: preferences(),
             engine: engine,
           ),
-          scope: scope,
           preferences: preferences(),
           geoRuleIdsWithoutFile: session.ruleIdsWithoutFile,
         );
