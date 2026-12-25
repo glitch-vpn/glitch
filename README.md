@@ -30,6 +30,11 @@ Glitch is a VPN client.
 - Disguise as another app: its name and icon in the launcher
 - No telemetry
 
+## Documentation
+
+- [Guides](https://glitch-vpn.github.io/docs/guides/) ([на русском](https://glitch-vpn.github.io/docs/ru/guides/))
+- [For providers](https://glitch-vpn.github.io/docs/providers/)
+
 ## Download
 
 [GitHub releases](https://github.com/glitch-vpn/glitch/releases)
