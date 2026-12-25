@@ -13,9 +13,14 @@ import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/data/sources/share_link_server.dart';
 import 'package:glitch/data/sources/subscription_body.dart';
+import 'package:glitch/data/vpn/server_transport_names.dart';
 
 import '../../support/base64_text.dart';
 import '../../support/fixtures.dart';
+
+String _xhttpLink(String extra) =>
+    'vless://id@h.test:1?security=reality&type=xhttp&sni=site.example'
+    '&extra=${Uri.encodeComponent(extra)}';
 
 void main() {
   group('the certificate check', () {
@@ -639,6 +644,117 @@ proxies:
   });
 
   group('link security', () {
+    test('REALITY is said on a transport that has it', () {
+      for (final (link, security, plain, skipped) in [
+        ('vless://id@h.test:1?security=reality&type=ws', null, true, false),
+        (
+          'vless://id@h.test:1?security=reality&type=httpupgrade',
+          null,
+          true,
+          false,
+        ),
+        (
+          'vless://id@h.test:1?security=reality&type=h2',
+          'reality',
+          false,
+          false,
+        ),
+        ('vmess://id@h.test:1?security=reality&type=ws', null, false, false),
+        (
+          'trojan://p@h.test:1?security=reality&type=ws&insecure=1',
+          'tls',
+          false,
+          true,
+        ),
+      ]) {
+        final server = parsedServer('$link&sni=site.example');
+        expect(
+          (
+            server.security,
+            server.isUnencrypted,
+            skipsCertificateCheck(server.protocol, server.rawLink),
+          ),
+          (security, plain, skipped),
+          reason: link,
+        );
+        expect(
+          serverTransportNames(
+            server.rawLink,
+            address: server.host,
+          ).hosts.contains('site.example'),
+          security != 'reality',
+          reason: link,
+        );
+      }
+    });
+
+    group('an XHTTP download over its own connection', () {
+      const main =
+          '"security":"reality","realitySettings":{"publicKey":"k","serverName":"site.example"}';
+      for (final (download, security, plain, skipped, isHidden) in [
+        ('"address":"d.test"', null, true, false, true),
+        ('"security":"none"', null, true, false, true),
+        ('"security":"none","Security":"tls"', null, true, false, true),
+        ('"security":"tls"', 'reality', false, false, true),
+        (
+          '"security":"tls","tlsSettings":{"allowInsecure":true}',
+          'reality',
+          false,
+          true,
+          true,
+        ),
+        ('"security":"reality"', 'reality', false, false, false),
+      ]) {
+        final settings =
+            '{"downloadSettings":{"network":"xhttp",$download,'
+            '"xhttpSettings":{"host":"d.test"},'
+            '"realitySettings":{"serverName":"down.example"}}}';
+        String document(String xhttp) =>
+            'xray://${base64Url.encode(utf8.encode('[{"protocol":"vless",'
+            '"settings":{"address":"h.test","port":1,"encryption":"none"},'
+            '"streamSettings":{"network":"xhttp",$main,"xhttpSettings":${xhttp.replaceFirst('{', '{"host":"h.test",')}}}]')).replaceAll('=', '')}';
+        final links = {
+          'a link': _xhttpLink(settings),
+          'a link encoded twice': _xhttpLink(Uri.encodeComponent(settings)),
+          'a link with an extra inside': _xhttpLink(
+            settings.replaceFirst('{', '{"extra":{},'),
+          ),
+          if (!download.contains('Security')) ...{
+            'a document': document(settings),
+            'a document with extra': document('{"extra":$settings}'),
+            'a document whose extra counts': document(
+              '{"extra":$settings,'
+              '"downloadSettings":{"network":"xhttp","security":"tls"}}',
+            ),
+          },
+        };
+        for (final MapEntry(key: form, value: link) in links.entries) {
+          test('$form: $download', () {
+            final server = parsedServer(link);
+            expect(
+              (
+                server.security,
+                server.isUnencrypted,
+                skipsCertificateCheck(server.protocol, link),
+              ),
+              (security, plain, skipped),
+            );
+            final hosts =
+                serverTransportNames(link, address: server.host).hosts;
+            expect(hosts, isNot(contains('site.example')));
+            expect(hosts.contains('down.example'), isHidden);
+          });
+        }
+      }
+
+      test('is none on another transport', () {
+        final link = _xhttpLink(
+          '{"downloadSettings":{}}',
+        ).replaceFirst('type=xhttp', 'type=tcp');
+        expect(parsedServer(link).security, 'reality');
+      });
+    });
+
     test('VLESS warns only when both layers are absent', () {
       for (final (query, security, unencrypted) in [
         ('', null, true),

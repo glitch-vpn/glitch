@@ -6,7 +6,7 @@
 // `String.trim` do not: a link the core refuses is never saved here, and a
 // link it takes is never lost.
 
-import 'dart:convert' show utf8;
+import 'dart:convert' show jsonDecode, utf8;
 
 import '../../core/utils/untrusted_input.dart' show percentDecoded;
 
@@ -91,6 +91,21 @@ Iterable<(String, String)> _queryPairs(String rawQuery) sync* {
 }
 
 final _literalPercent = RegExp(r'%(?![0-9A-Fa-f]{2})');
+
+/// XHTTP's `extra` of a link. The core takes the JSON as it stands or
+/// percent-encoded once more. Null for any other text.
+Object? readXhttpExtra(String extra) =>
+    _decodedJson(extra) ??
+    _decodedJson(unescapeShareText(extra, plusIsSpace: true));
+
+Object? _decodedJson(String? text) {
+  if (text == null) return null;
+  try {
+    return jsonDecode(text);
+  } on FormatException {
+    return null;
+  }
+}
 
 /// [unescapeShareText] with a `%` that starts no escape read as a `%`.
 String unescapeKeepingPercent(String text, {required bool plusIsSpace}) =>

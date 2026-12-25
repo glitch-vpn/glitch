@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:convert';
 import 'dart:io' show InternetAddress;
 
 import '../sources/clash_yaml.dart' show ClashMap;
@@ -44,7 +43,8 @@ import 'host_spelling.dart';
   if (params.isEmpty) return (hosts: names.hosts, paths: names.paths);
 
   final isReality =
-      trimLikeGo(params['security'] ?? '').toLowerCase() == 'reality';
+      trimLikeGo(params['security'] ?? '').toLowerCase() == 'reality' &&
+      carriesReality(params['type'] ?? '');
   names
     ..addHosts(params['host'])
     ..addHosts(params['authority'])
@@ -121,14 +121,10 @@ class _TransportNames {
   }
 
   /// XHTTP's `extra` may name a second server for the download, with a host, a
-  /// path and TLS settings of its own. The core takes the JSON as it stands or
-  /// percent-encoded once more.
+  /// path and TLS settings of its own.
   void addXhttpExtra(String? extra) {
     if (extra == null || extra.isEmpty) return;
-    final document =
-        _decodedJson(extra) ??
-        _decodedJson(unescapeShareText(extra, plusIsSpace: true));
-    addDocument(document);
+    addDocument(readXhttpExtra(extra));
   }
 
   void addDocument(Object? document, {bool mihomo = false}) {
@@ -184,7 +180,7 @@ class _TransportNames {
   }
 
   /// With no host of its own, xray writes the download's REALITY server name as
-  /// the host it downloads from.
+  /// the host it downloads from. A stream that runs no REALITY borrows no name.
   void _addRealityName(Map<String, Object?> settings) {
     final reality = settings['realitysettings'];
     if (reality is! Map<String, Object?>) return;
@@ -196,7 +192,7 @@ class _TransportNames {
         transport is Map<String, Object?>
             ? _foldedKeys(transport)['host']
             : null;
-    if (host is String && host.isNotEmpty) {
+    if (settings.isRealityStream && host is String && host.isNotEmpty) {
       borrowed.add(name);
     } else {
       addHosts(name);
@@ -249,15 +245,6 @@ String? _registrableDomain(String host) {
   final ownedCount = hasSecondLevelZone ? 3 : 2;
   if (labels.length < ownedCount) return null;
   return labels.sublist(labels.length - ownedCount).join('.');
-}
-
-Object? _decodedJson(String? text) {
-  if (text == null) return null;
-  try {
-    return jsonDecode(text);
-  } on FormatException {
-    return null;
-  }
 }
 
 const _extraHostKeys = {
