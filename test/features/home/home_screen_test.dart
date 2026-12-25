@@ -1136,7 +1136,7 @@ void main() {
         reason: _labels.configImport.unsupportedScheme(scheme: 'ssr'),
       );
       final longEntry = _labels.addConfig.rejectedEntry(
-        entry: 'a…',
+        entry: 'a${'b' * (maximumDisplayedText - 2)}…',
         reason: _labels.configImport.unsupportedScheme(scheme: 'ssr'),
       );
       expect(
@@ -1229,7 +1229,7 @@ class _RefusingRefreshController extends HomeController {
         const UnsupportedScheme('ssr://…', 'ssr'),
         const UnsupportedScheme('vless://…', 'vless'),
         const UnsupportedScheme('Berlin\n\u202e2', 'ssr'),
-        UnsupportedScheme('a${'\u200b' * maximumDisplayedText}b', 'ssr'),
+        UnsupportedScheme('a\u200b${'b' * maximumDisplayedText}', 'ssr'),
         const UnsupportedScheme('Berlin\n\u202e2', 'ssr'),
         const UnsupportedScheme('Berlin\n\u202e2', 'ssr'),
         const UnsupportedScheme('Berlin\n\u202e2', 'ssr'),
