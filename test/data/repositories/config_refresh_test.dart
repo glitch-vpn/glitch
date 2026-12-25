@@ -490,8 +490,8 @@ void main() {
       );
     }
 
-    // The link an import that dropped the setting stored, and the answer that
-    // now brings a longer link or a document.
+    // A saved link without the setting, and an answer that brings a longer link
+    // or a document.
     for (final (what, earlier, answer) in [
       (
         'early data',
