@@ -217,13 +217,16 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   Disconnect, a reconnect, a quit, another VPN and a fallback to a selection nobody picked end it (`end()`); a pick
   does not, and is what the next attempt connects. `end()` also cancels an attempt still preparing: every connect
   takes the cancellation count before its first wait and checks it before `VpnService.connect`.
-- An installed release copy on Windows never raises the administrator prompt to connect. `VpnService` holds the
+- An installed release copy on Windows raises the administrator prompt to connect only for a disabled service. `VpnService` holds the
   presence source only there (`_coreRunsInInstalledService` in `lib/data/data_providers.dart`: not a debug build,
   which runs the core in its own process and needs the administrator whatever the service is, and not a portable
   copy, which reads `absent`). With `allowElevation` true, `connect` asks the runner for a running
   service (`WindowsServicePresenceSource.ensureRunning`, which starts a stopped one and waits for one still starting),
-  waits up to 15 seconds and asks `abandoned()` after, so a cancel while it starts leaves nothing running on. A refusal (access, or a
-  service an administrator disabled) or no answer in time is `ServiceNotRunning`. The plugin is then called with
+  waits up to 15 seconds and asks `abandoned()` after, so a cancel while it starts leaves nothing running on. A refusal or no
+  answer in time is `ServiceNotRunning`. A press on Connect, on Home, in the tray's menu or on the tray's notice after a sign-in, passes `enablesService`: for a service that
+  is disabled, and for no other, `enableDisabled` then raises Windows' question once (a press made while it stands waits for the same answer), for `sc.exe config GlitchVpnCore
+  start= auto`, and the service is started as any stopped one. Declined, it is `ServiceNotRunning`. Starts nobody pressed
+  for, a reconnect and a pick leave the flag out and answer `ServiceNotRunning` at once (the person, 2026-12-25). The plugin is then called with
   `allowElevation: false`. `allowElevation: false` starts nothing, which is `ServiceResume`'s.
 - Windows quit waits for `VpnService.stopForQuit`: it gives initialization a moment to replay a
   service-owned session, probes the active engine if replay stalls, and waits for the stop report

@@ -23,14 +23,19 @@ abstract interface class WindowsServicePresenceSource {
   /// Windows refuses the start or the service does not come up.
   Future<bool> ensureRunning();
 
+  /// Sets a disabled service to start automatically, after Windows' question
+  /// for administrator rights. False when that is declined or fails, and,
+  /// with nothing asked, for a service that is not disabled.
+  Future<bool> enableDisabled();
+
   /// Whether the kill switch's block holds the internet, asked of Windows and
   /// not of the service. Null when it is installed and nothing shows whether it
   /// is in force, as with no network.
   Future<bool?> blockHolds();
 }
 
-/// `presence`, `ensureRunning` and `blockHolds` on `io.github.glitchvpn/vpn_service`, answered by the
-/// Windows runner. Named also in `windows/runner/flutter_window.cpp`. Off Windows, and
+/// `presence`, `ensureRunning`, `enableDisabled` and `blockHolds` on
+/// `io.github.glitchvpn/vpn_service`, answered by the Windows runner. Named also in `windows/runner/flutter_window.cpp`. Off Windows, and
 /// where the runner is not there to answer, the service is absent.
 const vpnServiceChannel = MethodChannel('io.github.glitchvpn/vpn_service');
 
@@ -49,15 +54,15 @@ class PlatformWindowsServicePresence implements WindowsServicePresenceSource {
   }) : _isWindows = isWindows ?? Platform.isWindows,
        _readChannel = readChannel ?? _readFromChannel,
        _ensureRunningChannel =
-           ensureRunningChannel ?? _ensureRunningOverChannel;
+           ensureRunningChannel ?? (() => _askChannel('ensureRunning'));
 
   final bool _isWindows;
   final Future<String?> Function() _readChannel;
   final Future<bool?> Function() _ensureRunningChannel;
 
-  static Future<bool?> _ensureRunningOverChannel() async {
+  static Future<bool?> _askChannel(String method) async {
     try {
-      return await vpnServiceChannel.invokeMethod<bool>('ensureRunning');
+      return await vpnServiceChannel.invokeMethod<bool>(method);
     } on MissingPluginException {
       return null;
     } on PlatformException {
@@ -86,6 +91,10 @@ class PlatformWindowsServicePresence implements WindowsServicePresenceSource {
     if (!_isWindows) return false;
     return await _ensureRunningChannel() ?? false;
   }
+
+  @override
+  Future<bool> enableDisabled() async =>
+      _isWindows && (await _askChannel('enableDisabled') ?? false);
 
   @override
   Future<bool?> blockHolds() async {

@@ -1649,7 +1649,9 @@ class HomeController extends _$HomeController {
   /// [disconnect], which the press made on Connecting asks for.
   Future<Result<void, ConnectFailure>> connect() {
     final attempted = _resume.end();
-    return _bringingGeoFiles(_connectSelection(previousAttempt: attempted));
+    return _bringingGeoFiles(
+      _connectSelection(previousAttempt: attempted, enablesService: true),
+    );
   }
 
   /// [connect] for a press that found a proxy mode chosen, so no disclosure
@@ -1658,7 +1660,11 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> connectWithoutDisclosure() {
     final attempted = _resume.end();
     return _bringingGeoFiles(
-      _connectSelection(previousAttempt: attempted, disclosed: false),
+      _connectSelection(
+        previousAttempt: attempted,
+        enablesService: true,
+        disclosed: false,
+      ),
     );
   }
 
@@ -1685,6 +1691,7 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> _connectSelection({
     Future<bool>? previousAttempt,
     bool allowElevation = true,
+    bool enablesService = false,
     bool disclosed = true,
     ConnectFailure? proxyRefusal,
     ConnectFailure? vpnRefusal,
@@ -1717,6 +1724,7 @@ class HomeController extends _$HomeController {
         state.selection,
         cancelsAtStart: cancelsAtStart,
         allowElevation: allowElevation,
+        enablesService: enablesService,
         disclosed: disclosed,
         proxyRefusal: proxyRefusal,
         vpnRefusal: vpnRefusal,
@@ -1793,6 +1801,7 @@ class HomeController extends _$HomeController {
     ServerSelection? selection, {
     required int cancelsAtStart,
     bool allowElevation = true,
+    bool enablesService = false,
     bool replaces = false,
     bool disclosed = true,
     ConnectFailure? proxyRefusal,
@@ -1812,6 +1821,7 @@ class HomeController extends _$HomeController {
                 active,
                 cancelsAtStart: cancelsAtStart,
                 allowElevation: allowElevation,
+                enablesService: enablesService,
                 replaces: replaces,
                 disclosed: disclosed,
                 proxyRefusal: proxyRefusal,
@@ -1891,6 +1901,7 @@ class HomeController extends _$HomeController {
     ActiveConnection active, {
     required int cancelsAtStart,
     required bool allowElevation,
+    bool enablesService = false,
     required bool replaces,
     required bool disclosed,
     required ConnectFailure? proxyRefusal,
@@ -2011,6 +2022,7 @@ class HomeController extends _$HomeController {
         active,
         cancelsAtStart: cancelsAtStart,
         allowElevation: allowElevation,
+        enablesService: enablesService,
         replaces: replaces,
         disclosed: disclosed,
         proxyRefusal: proxyRefusal,
@@ -2106,6 +2118,7 @@ class HomeController extends _$HomeController {
             geoRuleIdsWithoutFile: geo.ruleIdsWithoutFile,
             providers: groups,
             allowElevation: allowElevation,
+            enablesService: enablesService,
             replace: replaces,
             inPlaceOf: inPlaceOf,
             mayLack:

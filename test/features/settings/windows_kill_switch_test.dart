@@ -83,6 +83,9 @@ class _MutablePresence implements WindowsServicePresenceSource {
   Future<bool> ensureRunning() async => false;
 
   @override
+  Future<bool> enableDisabled() async => false;
+
+  @override
   Future<bool?> blockHolds() async => answer ?? Future.value(holds);
 }
 
@@ -99,6 +102,9 @@ class _HeldPresence implements WindowsServicePresenceSource {
 
   @override
   Future<bool> ensureRunning() async => false;
+
+  @override
+  Future<bool> enableDisabled() async => false;
 
   @override
   Future<bool?> blockHolds() async => false;

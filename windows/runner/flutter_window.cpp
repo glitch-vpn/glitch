@@ -10,6 +10,8 @@
 #include <string>
 #include <thread>
 
+#include <objbase.h>
+#include <shellapi.h>
 #include <winsvc.h>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -109,6 +111,50 @@ bool EnsureVpnServiceRunning() {
   if (service != nullptr) ::CloseServiceHandle(service);
   ::CloseServiceHandle(scm);
   return running;
+}
+
+// Sets a disabled service to start automatically, as the installer does. Windows
+// asks for administrator rights; nothing is asked for a service that is not
+// disabled, or is marked for deletion, which nothing can configure. The command
+// is fixed, and sc.exe is named in Windows' own folder.
+bool EnableDisabledVpnService(HWND window) {
+  // Zero where the value is absent, which is SERVICE_BOOT_START for `Start`.
+  const auto recorded = [](const wchar_t* name) {
+    DWORD value = 0;
+    DWORD size = sizeof(value);
+    const LSTATUS read = ::RegGetValueW(
+        HKEY_LOCAL_MACHINE,
+        L"SYSTEM\\CurrentControlSet\\Services\\GlitchVpnCore", name,
+        RRF_RT_REG_DWORD, nullptr, &value, &size);
+    return read == ERROR_SUCCESS ? value : 0;
+  };
+  if (!PortableDataDirectory().empty() ||
+      recorded(L"Start") != SERVICE_DISABLED || recorded(L"DeleteFlag") != 0) {
+    return false;
+  }
+  wchar_t folder[MAX_PATH];
+  const UINT length = ::GetSystemDirectoryW(folder, MAX_PATH);
+  if (length == 0 || length >= MAX_PATH) return false;
+
+  const std::wstring tool = std::wstring(folder) + L"\\sc.exe";
+  SHELLEXECUTEINFOW command = {sizeof(command)};
+  command.fMask =
+      SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
+  command.hwnd = window;
+  command.lpVerb = L"runas";
+  command.lpFile = tool.c_str();
+  command.lpParameters = L"config GlitchVpnCore start= auto";
+  command.lpDirectory = folder;
+  command.nShow = SW_HIDE;
+  const HRESULT com = ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+  DWORD exit_code = ERROR_CANCELLED;
+  if (::ShellExecuteExW(&command) && command.hProcess != nullptr) {
+    ::WaitForSingleObject(command.hProcess, INFINITE);
+    ::GetExitCodeProcess(command.hProcess, &exit_code);
+    ::CloseHandle(command.hProcess);
+  }
+  if (SUCCEEDED(com)) ::CoUninitialize();
+  return exit_code == 0;
 }
 
 // The names are lib/data/vpn/system_proxy.dart's.
@@ -231,6 +277,10 @@ bool FlutterWindow::OnCreate() {
         std::function<flutter::EncodableValue()> ask;
         if (call.method_name() == "ensureRunning") {
           ask = [] { return flutter::EncodableValue(EnsureVpnServiceRunning()); };
+        } else if (call.method_name() == "enableDisabled") {
+          ask = [window = GetHandle()] {
+            return flutter::EncodableValue(EnableDisabledVpnService(window));
+          };
         } else if (call.method_name() == "blockHolds") {
           ask = [] {
             const std::optional<bool> holds = KillSwitchBlockHolds();

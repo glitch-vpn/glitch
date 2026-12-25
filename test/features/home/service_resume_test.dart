@@ -48,6 +48,9 @@ class _Presence implements WindowsServicePresenceSource {
   Future<bool> ensureRunning() async => false;
 
   @override
+  Future<bool> enableDisabled() async => false;
+
+  @override
   Future<bool?> blockHolds() async => false;
 }
 

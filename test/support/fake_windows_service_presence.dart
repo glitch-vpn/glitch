@@ -23,17 +23,26 @@ class FakeWindowsServicePresence implements WindowsServicePresenceSource {
   Future<bool> ensureRunning() async => value == WindowsServicePresence.running;
 
   @override
+  Future<bool> enableDisabled() async => false;
+
+  @override
   Future<bool?> blockHolds() async => false;
 }
 
 /// A stopped service that a test starts, refuses to start or keeps waiting.
 class FakeStartableServicePresence implements WindowsServicePresenceSource {
-  FakeStartableServicePresence({this.startAnswer});
+  FakeStartableServicePresence({this.startAnswer, this.enableAnswer});
 
   /// Completes the start; a null one answers true at once.
   final Completer<bool>? startAnswer;
 
+  /// The answer to Windows' question for a disabled service, which refuses
+  /// every start until it is true. Null for a service that is not disabled.
+  final Completer<bool>? enableAnswer;
+
   int starts = 0;
+  int enableRequests = 0;
+  var _enabled = false;
 
   @override
   Future<WindowsServicePresence> read() async => WindowsServicePresence.stopped;
@@ -41,7 +50,14 @@ class FakeStartableServicePresence implements WindowsServicePresenceSource {
   @override
   Future<bool> ensureRunning() async {
     starts++;
+    if (enableAnswer != null && !_enabled) return false;
     return await (startAnswer?.future ?? Future.value(true));
+  }
+
+  @override
+  Future<bool> enableDisabled() async {
+    enableRequests++;
+    return _enabled = await (enableAnswer?.future ?? Future.value(false));
   }
 
   @override
