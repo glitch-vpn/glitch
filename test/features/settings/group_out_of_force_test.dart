@@ -381,6 +381,83 @@ void main() {
       });
     }
 
+    group('with no engine named', () {
+      for (final (name, resolver, selection, mode, instead, reason) in [
+        (
+          'a resolver an engine may read says nothing',
+          'udp://9.9.9.9',
+          _ownAuto,
+          EngineMode.auto,
+          false,
+          null,
+        ),
+        (
+          'a resolver no engine reads is stood in for',
+          'h3://dns.example.com',
+          _ownAuto,
+          EngineMode.auto,
+          true,
+          null,
+        ),
+        (
+          'a resolver the pinned Xray does not read is stood in for',
+          'udp://9.9.9.9',
+          _ownAuto,
+          EngineMode.xray,
+          true,
+          null,
+        ),
+        (
+          'DoT on the pinned Xray is named',
+          'tls://dns.example.com',
+          _ownAuto,
+          EngineMode.xray,
+          true,
+          labels.dns.dotNote,
+        ),
+        (
+          'a refused address is named',
+          '10.0.0.1',
+          _ownAuto,
+          EngineMode.auto,
+          true,
+          refused,
+        ),
+        (
+          'the servers chosen are named',
+          'udp://9.9.9.9',
+          across,
+          EngineMode.auto,
+          true,
+          dns.outOfForce.everyProviderAuto,
+        ),
+      ]) {
+        testWidgets(name, (tester) async {
+          await pumpStandard(
+            tester,
+            selection: selection,
+            standardDns: StandardDns.provider,
+            providerDns: resolver,
+            sources: _sources(protocol: ServerProtocol.hysteria2),
+            engineMode: mode,
+            linksChecked: false,
+          );
+          await expectSaid(tester, instead: instead, reason: reason);
+        });
+      }
+
+      testWidgets('a group switched off is stood in for', (tester) async {
+        await pumpStandard(
+          tester,
+          selection: _ownAuto,
+          standardDns: StandardDns.provider,
+          enabled: false,
+          linksChecked: false,
+        );
+        await expectSaid(tester, instead: true, reason: null);
+      });
+    });
+
     testWidgets('another choice says nothing of it', (tester) async {
       await pumpStandard(tester, selection: across);
       await expectSaid(tester, instead: false, reason: null);
