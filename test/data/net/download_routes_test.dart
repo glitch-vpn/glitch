@@ -172,6 +172,20 @@ void main() {
       },
     );
 
+    test('tries the servers the core could not measure after those that '
+        'answered, and never a dead one', () async {
+      answerWith({'alpha-4.example.com': 80, 'alpha-3.example.com': 20});
+      vpn.unmeasuredLinks = {_linkOf('alpha-1.example.com')};
+
+      await tried(ProviderOwner(alphaId));
+
+      expect(hostsRelayed(), [
+        'alpha-3.example.com',
+        'alpha-4.example.com',
+        'alpha-1.example.com',
+      ]);
+    });
+
     test(
       'never lets a provider\'s address reach another provider\'s servers or the user\'s',
       () async {
