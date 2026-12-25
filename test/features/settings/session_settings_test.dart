@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -17,19 +18,23 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
+import '../../support/held_routing.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
-final _toast = _labels.settings.routing.appliesOnNextConnection;
 
 /// Every setting that only a session's start reads, which a change made while
-/// a session is up must say waits for the next connection.
+/// a session is up reconnects for by itself.
 void main() {
   setUpAll(loadAppFonts);
 
   late AppDatabase db;
+  late ReconnectsAsked asks;
 
-  setUp(() => db = AppDatabase.inMemory());
+  setUp(() {
+    db = AppDatabase.inMemory();
+    asks = ReconnectsAsked();
+  });
   tearDown(() => db.close());
 
   Future<void> pumpSettings(
@@ -45,6 +50,7 @@ void main() {
       ),
       appDatabaseProvider.overrideWithValue(db),
       vpnServiceProvider.overrideWithValue(FakeVpnService()..emit(status)),
+      ...asks.overrides,
     ];
     await pumpScreen(
       tester,
@@ -55,6 +61,13 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
+    await pumpFrames(tester);
+    if (status != VpnStatus.connected) return;
+    // On more than one server, where a balancer's strategy counts.
+    await startSession(
+      ProviderScope.containerOf(tester.element(find.byType(SettingsScreen))),
+      servers: const [1, 2],
+    );
     await pumpFrames(tester);
   }
 
@@ -79,8 +92,6 @@ void main() {
   );
 
   final changes = <String, Future<void> Function(WidgetTester tester)>{
-    'Advanced settings':
-        (tester) => tapRow(tester, _labels.settings.advancedSettings.title),
     'Disable IPv6': (tester) async {
       await openConnectionTab(tester);
       await tapRow(tester, _labels.settings.disableIpv6.title);
@@ -104,8 +115,9 @@ void main() {
   };
 
   for (final MapEntry(key: name, value: change) in changes.entries) {
-    testWidgets('$name says it waits for the next connection while a session '
-        'is up', (tester) async {
+    testWidgets('$name takes hold by itself while a session is up', (
+      tester,
+    ) async {
       await pumpSettings(
         tester,
         ShellMode.desktopAdvanced,
@@ -114,10 +126,10 @@ void main() {
 
       await change(tester);
 
-      expect(find.text(_toast), findsOneWidget);
+      expect(asks.count, 1);
     });
 
-    testWidgets('$name says nothing with no session', (tester) async {
+    testWidgets('$name starts nothing with no session', (tester) async {
       await pumpSettings(
         tester,
         ShellMode.desktopAdvanced,
@@ -126,7 +138,7 @@ void main() {
 
       await change(tester);
 
-      expect(find.text(_toast), findsNothing);
+      expect(asks.count, 0);
     });
   }
 
@@ -134,19 +146,17 @@ void main() {
     ('Disable IPv6', _labels.settings.disableIpv6.title),
     ('Disable UDP', _labels.settings.disableUdp.title),
   ]) {
-    testWidgets('$title on the phone says it waits for the next connection', (
-      tester,
-    ) async {
+    testWidgets('$title on the phone takes hold by itself', (tester) async {
       await pumpSettings(tester, ShellMode.mobile, status: VpnStatus.connected);
 
       await openConnectionTab(tester);
       await tapRow(tester, row);
 
-      expect(find.text(_toast), findsOneWidget);
+      expect(asks.count, 1);
     });
   }
 
-  testWidgets('a setting a live session reads at once says nothing', (
+  testWidgets('a setting a live session reads at once costs no reconnect', (
     tester,
   ) async {
     await pumpSettings(
@@ -158,6 +168,6 @@ void main() {
     await openConnectionTab(tester);
     await tapRow(tester, _labels.settings.hwid.title);
 
-    expect(find.text(_toast), findsNothing);
+    expect(asks.count, 0);
   });
 }

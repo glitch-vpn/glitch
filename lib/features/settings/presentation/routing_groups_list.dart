@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -22,7 +23,6 @@ import '../application/routing_notifier.dart';
 import '../application/selected_routing_group.dart';
 import '../application/server_group_choices.dart';
 import 'applies_to.dart';
-import 'routing_changes.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 
 /// K16's settings that belong to no group: Catch All and FakeIp. They sit at the
@@ -40,12 +40,12 @@ class UngroupedSettings extends ConsumerWidget {
     final outcomes = labels.ruleOutcome;
 
     Future<void> setCatchAll(CatchAll value) async {
-      final report = RoutingWriteReporter(context, ref);
+      final report = repositoryFailureReporter(context);
       report(await ref.read(settingsRepositoryProvider).setCatchAll(value));
     }
 
     Future<void> setFakeIp() async {
-      final report = RoutingWriteReporter(context, ref);
+      final report = repositoryFailureReporter(context);
       report(
         await ref
             .read(settingsRepositoryProvider)
@@ -162,7 +162,7 @@ class OrderedGroupsList extends ConsumerWidget {
     final ids = [for (final group in groups) group.id];
     final moved = ids.removeAt(oldIndex);
     ids.insert(newIndex > oldIndex ? newIndex - 1 : newIndex, moved);
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     report(await ref.read(ruleRepositoryProvider).reorderGroups(ids));
   }
 
@@ -224,7 +224,7 @@ class _GroupRow extends ConsumerWidget {
         group.isDefault ? t.settings.routing.userRules : (group.label ?? '');
 
     Future<void> toggle() async {
-      final report = RoutingWriteReporter(context, ref);
+      final report = repositoryFailureReporter(context);
       final result = await ref
           .read(routingControllerProvider.notifier)
           .setGroupEnabled(group.id, enabled: !group.enabled);

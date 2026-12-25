@@ -4,26 +4,32 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/result.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_toast.dart';
-import '../../../core/ui/reconnect_notice.dart';
-import '../../../data/data_providers.dart';
+import '../../../core/ui/tv_choice_level.dart';
 import '../../../data/repositories/repository_failure.dart';
+import '../../../data/vpn/vpn_service.dart' show ConnectFailure;
 import '../../../i18n/translations.g.dart';
 import '../application/held_routing_change.dart';
-import '../application/routing_reconnect.dart';
 
-/// Raises the notice of the changes that wait for the next connection
-/// ([HeldRoutingChange]) over whatever screen is open, and offers to start it
-/// again now. It stands with the shell, since a session can lack a rule nobody
-/// has just pressed.
+/// Keeps [HeldRoutingChange] reconnecting for as long as the shell stands, and
+/// tells it when the hand is off the settings. It stands in the shell's route,
+/// so whatever opens over that is a container.
 class HeldRoutingListener extends ConsumerStatefulWidget {
-  const HeldRoutingListener({required this.child, super.key});
+  const HeldRoutingListener({
+    required this.child,
+    this.routeObserver,
+    super.key,
+  });
 
+  final RouteObserver<ModalRoute<void>>? routeObserver;
   final Widget child;
 
   @override
@@ -32,91 +38,135 @@ class HeldRoutingListener extends ConsumerStatefulWidget {
 }
 
 class _HeldRoutingListenerState extends ConsumerState<HeldRoutingListener>
-    implements HeldRoutingNotice {
+    with RouteAware
+    implements HeldRoutingHost {
   late final HeldRoutingChange _held = ref.read(
     heldRoutingChangeProvider.notifier,
   );
 
+  late final AppLifecycleListener _lifecycle;
+  ModalRoute<void>? _route;
+
+  /// Runs on from the last touch, whichever window is in front: a container left
+  /// open holds no change back for longer.
+  Timer? _hand;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: _held.handLifted,
+      onStateChange: _onAppState,
+    );
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    HardwareKeyboard.instance.addHandler(_onKey);
     _held.attach(this);
   }
 
+  void _onAppState(AppLifecycleState state) {
+    if (_isLeft(state)) _held.appLeft();
+  }
+
+  void _onPointer(PointerEvent event) {
+    if (event is PointerHoverEvent ||
+        event is PointerAddedEvent ||
+        event is PointerRemovedEvent) {
+      return;
+    }
+    _touched();
+  }
+
+  bool _onKey(KeyEvent event) {
+    // A synthesized one only catches up on keys let go behind another window.
+    if (!event.synthesized) _touched();
+    return false;
+  }
+
+  void _touched() {
+    _hand?.cancel();
+    _hand = Timer(changeHeldAtMost, _held.handLifted);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (identical(route, _route)) return;
+    widget.routeObserver?.unsubscribe(this);
+    _route = route;
+    if (route != null) widget.routeObserver?.subscribe(this, route);
+  }
+
+  @override
+  void didPopNext() => _held.handLifted();
+
   @override
   void dispose() {
+    widget.routeObserver?.unsubscribe(this);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    _hand?.cancel();
+    _lifecycle.dispose();
     _held.detach(this);
     super.dispose();
   }
 
-  @override
-  void show({required bool late}) {
-    final active = ref.read(activeConnectionProvider);
-    final session = active.handedOver;
-    bool current() =>
-        mounted &&
-        sessionIsLive(ref.read(vpnServiceProvider)) &&
-        identical(active.handedOver, session);
-    final reconnect = ref.read(routingReconnectProvider);
-    final report = connectFailureReporter(context);
+  /// Whether a phone, a tablet or a television has turned to something else and
+  /// may stop the app's timers. `inactive` there is a system dialog of the app's
+  /// own. A desktop app runs on behind another window, minimised and in the tray.
+  static bool _isLeft(AppLifecycleState? state) =>
+      const {
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }.contains(defaultTargetPlatform) &&
+      const {
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.detached,
+      }.contains(state);
 
-    showReconnectNotice(
-      GlitchToastMessenger.maybeOf(context),
-      context.t,
-      unasked: late ? current : null,
-      onReconnect: () async => report(await reconnect()),
-    );
+  /// The television opens a choice in the settings' own column, not over it.
+  static bool get _inTvChoice =>
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<TvChoiceLevel>() !=
+      null;
+
+  @override
+  bool get handAtWork =>
+      (!(_route?.isCurrent ?? true) || _inTvChoice) &&
+      (_hand?.isActive ?? false) &&
+      !_isLeft(WidgetsBinding.instance.lifecycleState);
+
+  @override
+  void report(ConnectFailure failure) {
+    if (mounted) connectFailureReporter(context)(Err(failure));
   }
-
-  @override
-  void dismiss() =>
-      dismissReconnectNotice(GlitchToastMessenger.maybeOf(context));
 
   @override
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Says what a press on the routing wrote: why a write failed, and that a change
-/// waits for the next connection ([HeldRoutingChange]). It is taken before the
-/// first write is awaited, never after: a write lands also when the screen it
-/// was made on has closed.
-class RoutingWriteReporter {
-  RoutingWriteReporter(BuildContext context, WidgetRef ref)
+/// The toast of a rule taken away: K16 puts Undo in it, so removal takes one
+/// action. It is taken before the write is awaited, since the panel it was
+/// pressed in can be gone when it lands.
+class RemovedRuleToast {
+  RemovedRuleToast(BuildContext context)
     : _reportFailure = repositoryFailureReporter(context),
       _toasts = GlitchToastMessenger.maybeOf(context),
-      _translations = context.t,
-      _held = ref.read(heldRoutingChangeProvider.notifier);
+      _translations = context.t;
 
   final FailureReport<RepositoryFailure> _reportFailure;
   final GlitchToastMessenger? _toasts;
   final Translations _translations;
-  final HeldRoutingChange _held;
 
-  void call(Result<Object?, RepositoryFailure> write) => all([write]);
-
-  /// The [writes] of one press together. Those that landed are told beside one
-  /// that failed.
-  void all(Iterable<Result<Object?, RepositoryFailure>> writes) {
-    writes.forEach(_reportFailure);
-    unawaited(
-      writes.any((write) => write is Ok)
-          ? _held.changed()
-          : _held.writeFailed(),
-    );
-  }
-
-  /// K16 puts Undo in the confirmation toast so removal takes one action.
   /// [restore] takes back the removal.
-  void removed(
+  void show(
     Future<Result<Object?, RepositoryFailure>> Function() restore, {
     int ruleCount = 1,
-  }) {
-    _toasts?.show(
-      type: GlitchToastType.success,
-      message: _translations.settings.routing.removed(n: ruleCount),
-      actionLabel: _translations.common.undo,
-      onAction: () async => call(await restore()),
-    );
-    unawaited(_held.changed());
-  }
+  }) => _toasts?.show(
+    type: GlitchToastType.success,
+    message: _translations.settings.routing.removed(n: ruleCount),
+    actionLabel: _translations.common.undo,
+    onAction: () async => _reportFailure(await restore()),
+  );
 }

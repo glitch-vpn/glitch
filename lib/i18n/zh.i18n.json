@@ -616,8 +616,6 @@
       },
       "chooseApps": "选择应用",
       "chooseProcesses": "选择进程",
-      "appliesOnNextConnection": "下次连接时生效",
-      "reconnect": "重新连接",
       "mode": {
         "title": "路由模式",
         "proxy": "全部走 VPN",

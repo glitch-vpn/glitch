@@ -20,7 +20,6 @@ import '../../../data/geo/geo_downloads.dart' show GeoTransfer;
 import '../../../data/geo/geo_refresh_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/geo_settings_controller.dart';
-import 'routing_changes.dart';
 
 /// The Geo files row's value: «Downloading…» while either file is coming, «Not
 /// downloaded yet» while either is missing, else the older of the two fetch
@@ -82,7 +81,7 @@ class GeoSettingsSection extends ConsumerWidget {
     GeoTagKind kind,
     String value,
   ) async {
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     report(await _controller(ref).setUrl(kind, value));
   }
 

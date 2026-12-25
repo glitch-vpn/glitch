@@ -623,8 +623,6 @@
       },
       "chooseApps": "Apps auswählen",
       "chooseProcesses": "Prozesse auswählen",
-      "appliesOnNextConnection": "Gilt ab der nächsten Verbindung",
-      "reconnect": "Neu verbinden",
       "mode": {
         "title": "Routing-Modus",
         "proxy": "Alles über das VPN",

@@ -267,25 +267,6 @@ void main() {
       await _picture(tester, 'duplicate', 'mobile', variant.key);
     });
 
-    // Frame SM52 goldens/edit_config_reconnect_mobile
-    // Frame SS35 goldens/edit_config_reconnect_simple
-    // Frame SP27 goldens/edit_config_reconnect_advanced
-    for (final shell in goldenShells.entries) {
-      testWidgets('reconnect ${shell.key} ${variant.key}', (tester) async {
-        await _show(
-          tester,
-          mode: shell.value,
-          variant: variant.value,
-          record: _RecordedReplace()..next = Ok(ServerConfigReplaced(_server)),
-          live: LiveSavedServer(provider: manualProvider, server: _server),
-          back: shell.value != ShellMode.desktopAdvanced,
-        );
-        await _replaceField(tester, _moved);
-        await _save(tester);
-        await _picture(tester, 'reconnect', shell.key, variant.key);
-      });
-    }
-
     // Frame SM53 goldens/edit_config_discard_mobile
     testWidgets('discard mobile ${variant.key}', (tester) async {
       await _show(

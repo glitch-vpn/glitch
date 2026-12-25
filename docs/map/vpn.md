@@ -393,29 +393,68 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
 A session that takes a running one's place is one `VpnService.connect(replace: true)`, never a `disconnect()`
 and a connect. The plugin changes the engine session under the standing tunnel when it can. If the interface must
 change, it holds traffic from the old session's stop to the new one's start and reports `connecting` (its wiki,
-*Replacing a session*). Three things a person does reconnect, all
-in `HomeController` through `_replaceSession`: a pick of another server or Auto over a session that is up or being
-started, and `reconnect()`, which the «applies on the next connection» toasts offer (routing, DNS, split tunnelling,
-an edited config) and a change of mode calls. Settings reach it through `routingReconnectProvider`. Anything new that
-reconnects goes the same way. Each reads the chosen connection mode as it starts, so a session replaced after the mode
+*Replacing a session*). All of them go
+through `_replaceSession` in `HomeController`: a pick of another server or Auto over a session that is up or being
+started, a change of mode (`reconnect()`), and a change the running
+session has not taken (`reconnectForChange()`, below). Anything new that reconnects goes the same way. Each reads the chosen connection mode as it starts, so a session replaced after the mode
 changed comes up in the new one.
 
-**The app reconnects by itself in one case**: the geo files a session went without have come (`reconnectForGeoFiles`, reached
+**The app reconnects by itself for every change a session has not taken** (the person, 2026-12-24): no notice, nothing to
+press. One owner decides, `HeldRoutingChange` (`features/settings/application/held_routing_change.dart`), attached for as long as
+the shell stands. It watches the store, not the screens, so a write of any screen, of a subscription's update or of an
+import counts and no screen announces its own. It compares the `routingDigest` on the session's record with the one a connect
+would take now, and asks `routingReconnectProvider` where they differ.
+- In the digest: the rule groups in force with their DNS and targets, the routing mode, Advanced, the DNS choice, FakeIp, the
+  engine, the fingerprint (the provider's own before the global one), Disable IPv6, Disable UDP, the ping address, a balancer's
+  strategies where the session has more than one server, a proxy's port and login, and the links of the user's own servers it
+  carries or routes to. A new thing a connect reads goes in too. What the session does not use is left out: the other engine's DNS
+  and strategy, process rules on Android, app rules outside an Android tunnel and those its list of apps leaves without effect, a proxy's settings in a
+  tunnel. That list is taken as if every app in it were installed, which a check does not ask. Not in it either: a provider's links and the
+  members of an Auto. An update moves those with nobody asking, and the session goes on with the links it has. The mode has the
+  path above, since it can need the consent's question.
+- When: `changesRest` (2 s) after the last write, so several changes cost one reconnect and one taken back costs none. Not
+  while the hand is at work in a container over the shell (the ticks of split tunnelling, a rule's form, the proxy's panel, an
+  address typed on the television) or in a choice the television opens in place: it waits for that to close, or for
+  `changeHeldAtMost` (25 s) with no touch and no key, so a change is in force within half a minute of the last touch and a login
+  never reads «on» for longer over a listener without one. A geo file that arrives waits the same. On a phone, a tablet or a television leaving the app or the
+  screen going off takes the change up at once, since the system may stop the app's timers. On the desktop another window in front is not leaving,
+  and going there and back does not lengthen the wait. The digest is on the record, so a change the app closed over is taken up when it is opened.
+  While a start or a stop is under way or service recovery runs, it waits for that, and for a file of the session that is
+  coming, `changeHeldAtMost` at the longest.
+- Without the change in place (a proxy on either side, Disable IPv6, Android's list of apps), the plugin stops one session and
+  starts the next in one call. Android keeps the old interface until the new one stands and the Windows service holds the traffic
+  between them. Under a proxy, programs find the port closed for that moment.
+- A new session that does not come up: refused in place, the core goes back to the old one; refused before the core, a running
+  tunnel goes on. After a stop it ends as a failed connect does, with its words, and nothing is started again. A proxy ends on
+  any refusal: its port or its login may be the change, and the settings must not read «login on» over a listener that asks for none.
+- The person is told once. A change that left the old session running is on the record by its digest (`SessionRouting.refused`), so
+  no process tries it again by itself until what is stored has been anything else, for a moment too (the person took the change back
+  and made it again), or a new session starts. A failure that passes (the links could not be checked, the store not read or not
+  written) is not on the record, so the next launch tries again. Where the core has not said which
+  session runs, none is on record; the refusal waits with the one it may go back to (`ActiveConnection.changeRefused`), so a late
+  answer brings no second try.
+- `HeldRoutingChange`'s state, `ChangeStanding`, is the one answer to whether what the settings show is in force: `pending` while
+  the app is about to take a change up, `refused` where it did not come up or the session runs in another mode than the chosen one.
+  A screen that marks this reads it there.
+- It asks no question: a VPN chosen without the consent is `VpnConsentMissing`, told, and the proxy goes on.
+
+**Geo files a session went without** are first taken up in place (`reconnectForGeoFiles`, reached
 through `geoFilesReconnectProvider`). A session that starts while a rule in force waits for its file keeps
-`SessionRouting.awaited` on record, and `HeldRoutingChange` asks for the reconnect once nothing waits any more.
+`SessionRouting.awaited` on record, and `HeldRoutingChange` asks for it once nothing waits any more. What this path cannot do is left
+to the whole reconnect above.
 - It never costs the session. The core is asked to change the one session `VpnService.sessionMark` named when the attempt
   began (`inPlaceOf`), under its standing tunnel or not at all; a refusal or a throw before the core leaves everything as it
-  was, and `_endFailedStart` is not on its way. It asks for no administrator rights and raises no toast.
+  was, and `_endFailedStart` is not on its way. It asks for no administrator rights. Only the core's `SWAP_FAILED` is told.
 - It changes nothing but the rules. The new session must be the old one with more of the same rules
   (`AwaitedGeoFiles.isWidenedBy`): the same routing as written, the same links, strategies, probe address and route targets, the
-  same engine, and every geo and `route` rule that ran. Anything else is a change for the person's Reconnect. The link is looked at
+  same engine, and every geo and `route` rule that ran. The link is looked at
   and the store read again once the record below is stored, last before the core, and read over when a write lands during that,
   so a loss or a write made meanwhile ends the attempt and puts the record back.
 - It is asked of the core once. The record is stored without `awaited` (`SessionRouting.spent`) before the core hears of it, so
   no answer, a relaunch among them, brings a second attempt. An unanswered one keeps the old record, whose servers are the
   same, and a late «switched» puts the new one in its place. An attempt given up before that because the link went, a start
   or a stop took over or the store changed is made again when that is over, but one session never has more than
-  `HeldRoutingChange.attemptsPerSession` of them. Every other refusal is the last: a passing reason is one that something from
+  `HeldRoutingChange.attemptsPerChange` of them. Every other refusal is the last: a passing reason is one that something from
   outside ends, never one the next attempt would meet again.
 - A pick, a Reconnect, a change of mode or a Disconnect takes it over like any start. A status that ends the session during it
   is the session's own end (`dropped`), since this replace takes no tunnel down.
@@ -424,13 +463,13 @@ through `geoFilesReconnectProvider`). A session that starts while a rule in forc
   an endpoint. The mark goes into the record (`connected_server_ids`, `mark`) once the core has told it, while the session waits
   for files, and again after each change this app made; a start with no interface waits for it before it ends
   (`markRecorded`). A record without the running session's mark, a proxy and a core that names no session within
-  `sessionMarkWait` get the notice instead.
+  `sessionMarkWait` get the whole reconnect instead.
 
 `HomeShell` listens to the chosen mode and decides as it changes (`modeStartsSession`): with nothing running or being
 started, or with the session already in that mode and no start pending, the mode is only saved; otherwise it
 reconnects. While service recovery waits, the mode is only saved and the resume reads it; once the resume's start is
 under way, it reconnects as over any other start. A declined question leaves the new mode saved and the old session
-running, so the next Reconnect or pick asks again.
+running, so the next pick or change of mode asks again.
 
 A replacement with a proxy on either side has no standing tunnel to change under: the plugin stops the running
 session and starts the new one inside the same call, so there is no `SWAP_*` answer, and a start that fails after
@@ -490,12 +529,10 @@ use the proxy. When going the other way, the device has no tunnel until the new 
   refusal before it begins (`ReplaceRefused`), a switch that fell back to the previous session (`SwitchFailed`), a
   record that could not be saved, Android always-on refusing a proxy (`AlwaysOnRequiresTunnel`), the Windows
   traffic block refusing one (`KillSwitchBlocksProxy`), a VPN with no consent (`VpnConsentMissing`) and a rule
-  no engine takes (`RuleUnbuildable`). New settings of
-  the running proxy are the exception (`applyProxySettings`): refused for such a rule, they end it, since a login just
-  turned on must not be believed in force on the old listener. The running
+  no engine takes (`RuleUnbuildable`). The running
   session's record, its kind and the stored choice stand again, whichever of them answered; every one but
-  `ReplaceRefused` is told once. Any other ends as a connect that fails, and where the app refused it before the core
-  was asked, the controller stops the old session.
+  `ReplaceRefused` is told once, and that one too where the replace was for a changed setting. Any other ends a pick as a connect
+  that fails, and where the app refused it before the core was asked, the controller stops the old session.
 - While a tunnel and a proxy take each other's place, or a session of unknown kind is replaced,
   `ActiveConnection.heldSession` is unknown and `proxy` null, so nothing calls the device's traffic tunnelled until the
   answer names the session that runs. The words for the session keep the old one's mode (`replacedMode`) until the
@@ -808,17 +845,16 @@ what it is told and never decides support, or branches on engine or platform, it
 ### Routing reaches the engine only on connect
 
 The FFI surface is start and stop plus the env, inspector and verbosity setters, with no update
-path, so routing — split tunnelling included — reaches the engine only as `connect()` options. Every
-routing change applies on the next connection, and the UI says so (`docs/map/copy.md`, *Terms*)
-rather than implying it took effect.
+path, so routing — split tunnelling included — reaches the engine only as `connect()` options. A change
+takes effect because the app reconnects for it (*A reconnect is one replace*).
 
 What a session took is one value, `routingDigest` in `lib/data/vpn/session_routing.dart`: the connect puts it on
-record with the scope the groups were read for (`SessionRouting`), and the notice compares it with the value of what is
-stored now (`docs/map/app-ui.md`, *Applies on next connection*). Whatever a connect starts to read of the groups or the
-settings goes into the digest in the same change, or a change of it goes unsaid. Both sides call the one function with all
+record with the scope the groups were read for (`SessionRouting`), and `HeldRoutingChange` compares it with the value of what is
+stored now. Whatever a connect starts to read of the groups or the
+settings goes into the digest in the same change, or a change of it never takes hold. Both sides call the one function with all
 the stored groups; they differ only in how they know that a geo rule runs: the connect by what its build resolved, the
-notice by the category's verdict on the rule. What it leaves out on purpose: the servers of the pool, an edited server
-behind an unchanged target, and the ping address. `connectionDigest` holds those for a session that waits for geo files
+comparison by the category's verdict on the rule. The engine and the mode are the session's. What it leaves out on purpose: a provider's links, in the pool and
+behind a target. `connectionDigest` holds those for a session that waits for geo files
 (*A reconnect is one replace*).
 
 ### Tiers and matchers

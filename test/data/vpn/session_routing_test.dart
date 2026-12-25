@@ -5,17 +5,21 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch/data/db/app_database.dart' show RoutingRule;
+import 'package:glitch/data/db/app_database.dart' show RoutingRule, SavedServer;
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/config_repository.dart'
+    show ProviderWithServers;
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/vpn/engine_support.dart' show EngineMode;
 import 'package:glitch/data/vpn/route_targets.dart';
 import 'package:glitch/data/vpn/routing_plan.dart';
+import 'package:glitch/data/vpn/routing_rules_service.dart'
+    show RoutingPlatform;
 import 'package:glitch/data/vpn/session_routing.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
-    show VpnRouteServer, VpnRouteTargets;
+    show VpnEngine, VpnRouteServer, VpnRouteTargets;
 
 import '../../support/fixtures.dart';
 
@@ -26,10 +30,20 @@ String _digest(
   List<RuleGroupWithRules> groups, {
   AppPreferences? settings,
   ServerScope scope = _here,
+  List<ProviderWithServers> providers = const [],
+  List<int> serverIds = const [1, 2],
+  ConnectionMode mode = ConnectionMode.vpn,
+  VpnEngine? engine,
+  RoutingPlatform platform = RoutingPlatform.android,
 }) => routingDigest(
   groups: groups,
   scope: scope,
   preferences: settings ?? preferences(desktopAdvanced: true),
+  providers: providers,
+  serverIds: serverIds,
+  mode: mode,
+  engine: engine,
+  platform: platform,
   runs: reachesNextSession,
 );
 
@@ -70,6 +84,34 @@ void main() {
     expect(digests.toSet(), hasLength(digests.length));
   });
 
+  test('an app rule moves the digest of an Android tunnel alone', () {
+    final apps = [_withRule(RuleKind.app, 'app.example', RuleOutcome.direct)];
+    for (final (mode, platform, moves) in [
+      (ConnectionMode.vpn, RoutingPlatform.android, true),
+      (ConnectionMode.proxy, RoutingPlatform.android, false),
+      (ConnectionMode.vpn, RoutingPlatform.desktop, false),
+    ]) {
+      expect(
+        _digest(apps, mode: mode, platform: platform) !=
+            _digest(const [], mode: mode, platform: platform),
+        moves,
+        reason: '$mode on $platform',
+      );
+    }
+  });
+
+  test('a process rule moves the digest on the desktop alone', () {
+    final rules = [_withRule(RuleKind.process, 'game.exe', RuleOutcome.direct)];
+    for (final platform in RoutingPlatform.values) {
+      expect(
+        _digest(rules, platform: platform) !=
+            _digest(const [], platform: platform),
+        platform == RoutingPlatform.desktop,
+        reason: '$platform',
+      );
+    }
+  });
+
   test('a setting no session starts with leaves the digest', () {
     final group = ruleGroupWithRules();
 
@@ -78,6 +120,39 @@ void main() {
       _digest([group], settings: preferences()),
     );
   });
+
+  for (final (name, provider, moves) in [
+    ('a user\'s own server', manualProvider, true),
+    ('a provider\'s server', subscriptionProvider(1, 'Theirs'), false),
+  ]) {
+    test('the link of $name moves the digest: $moves, carried or behind a '
+        'target', () {
+      final server = savedServer(5, 'a', providerId: provider.id);
+      String digest(SavedServer server, {required bool carried}) => _digest(
+        [
+          if (!carried)
+            _withRule(
+              RuleKind.domain,
+              'example.org',
+              RuleOutcome.route,
+              target: const RouteTarget.server(serverId: 5, name: 'a'),
+            ),
+        ],
+        providers: [
+          ProviderWithServers(provider: provider, servers: [server]),
+        ],
+        serverIds: [if (carried) 5],
+      );
+      final edited = server.copyWith(rawLink: xrayCarriedLink('vless', 'b'));
+
+      for (final carried in [true, false]) {
+        expect(
+          digest(edited, carried: carried) == digest(server, carried: carried),
+          !moves,
+        );
+      }
+    });
+  }
 
   test('each DNS field moves the digest', () {
     final digests = [
@@ -137,7 +212,7 @@ void main() {
           RuleOutcome.direct,
           geositeUrl: 'https://mine.example/geosite.dat',
         ),
-        _withRule(RuleKind.app, 'org.example', RuleOutcome.proxy),
+        _withRule(RuleKind.app, 'org.example', RuleOutcome.direct),
       ])
         _digest([group]),
     ];
@@ -248,10 +323,30 @@ void main() {
     });
 
     test('tell the provider\'s list by itself', () {
-      // The list makes the tunnel hold the listed apps alone.
       expect(
         inProviderGroup([through, onList]),
         isNot(inProviderGroup([through])),
+      );
+    });
+
+    test('count where the tunnel acts on them alone', () {
+      final elsewhere = routingRule(
+        4,
+        RuleKind.app,
+        'org.other',
+        RuleOutcome.direct,
+      );
+      String underSelectedOnly(List<RoutingRule> rules) => _digest([
+        ruleGroupWithRules(rules: rules),
+      ], settings: preferences(catchAll: CatchAll.directAll));
+
+      expect(inProviderGroup([through]), inProviderGroup([]));
+      expect(underSelectedOnly([bypassed]), underSelectedOnly([]));
+      expect(underSelectedOnly([through]), isNot(underSelectedOnly([])));
+      expect(
+        inProviderGroup([onList, elsewhere]),
+        inProviderGroup([onList]),
+        reason: 'the list makes the tunnel hold the listed apps alone',
       );
     });
 

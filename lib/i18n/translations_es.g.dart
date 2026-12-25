@@ -1462,8 +1462,6 @@ class _Translations$settings$routing$es extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$preview$es preview = _Translations$settings$routing$preview$es._(_root);
 	@override String get chooseApps => 'Elegir apps';
 	@override String get chooseProcesses => 'Elegir procesos';
-	@override String get appliesOnNextConnection => 'Se aplica en la próxima conexión';
-	@override String get reconnect => 'Reconectar';
 	@override late final _Translations$settings$routing$mode$es mode = _Translations$settings$routing$mode$es._(_root);
 	@override late final _Translations$settings$routing$list$es list = _Translations$settings$routing$list$es._(_root);
 	@override late final _Translations$settings$routing$outcome$es outcome = _Translations$settings$routing$outcome$es._(_root);
@@ -3099,8 +3097,6 @@ extension on TranslationsEs {
 			'settings.routing.preview.everythingElse' => 'Todo lo demás',
 			'settings.routing.chooseApps' => 'Elegir apps',
 			'settings.routing.chooseProcesses' => 'Elegir procesos',
-			'settings.routing.appliesOnNextConnection' => 'Se aplica en la próxima conexión',
-			'settings.routing.reconnect' => 'Reconectar',
 			'settings.routing.mode.title' => 'Modo de enrutamiento',
 			'settings.routing.mode.proxy' => 'Todo por la VPN',
 			'settings.routing.mode.direct' => 'Solo lo seleccionado',
@@ -3162,10 +3158,10 @@ extension on TranslationsEs {
 			'settings.dns.serverFormats' => 'Formatos admitidos: ip (puerto opcional), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'Desactivar IPv6',
 			'settings.disableIpv6.description' => 'Evita fugas de IPv6',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.title' => 'Desactivar UDP',
 			'settings.disableUdp.warning' => 'QUIC, DoH y WebRTC dejan de funcionar',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.title' => 'Huella TLS',
 			'settings.tlsFingerprint.description' => 'Sustituye la huella del servidor',
 			'settings.tlsFingerprint.fromServer' => 'Del servidor',

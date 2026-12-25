@@ -1505,8 +1505,6 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$preview$ru preview = _Translations$settings$routing$preview$ru._(_root);
 	@override String get chooseApps => 'Выбор приложений';
 	@override String get chooseProcesses => 'Выбор процессов';
-	@override String get appliesOnNextConnection => 'Применится при следующем подключении';
-	@override String get reconnect => 'Переподключить';
 	@override late final _Translations$settings$routing$mode$ru mode = _Translations$settings$routing$mode$ru._(_root);
 	@override late final _Translations$settings$routing$list$ru list = _Translations$settings$routing$list$ru._(_root);
 	@override late final _Translations$settings$routing$outcome$ru outcome = _Translations$settings$routing$outcome$ru._(_root);
@@ -3162,8 +3160,6 @@ extension on TranslationsRu {
 			'settings.routing.preview.everythingElse' => 'Всё остальное',
 			'settings.routing.chooseApps' => 'Выбор приложений',
 			'settings.routing.chooseProcesses' => 'Выбор процессов',
-			'settings.routing.appliesOnNextConnection' => 'Применится при следующем подключении',
-			'settings.routing.reconnect' => 'Переподключить',
 			'settings.routing.mode.title' => 'Режим маршрутизации',
 			'settings.routing.mode.proxy' => 'Всё через VPN',
 			'settings.routing.mode.direct' => 'Только выбранное',
@@ -3225,10 +3221,10 @@ extension on TranslationsRu {
 			'settings.dns.serverFormats' => 'Поддерживаемые форматы: ip (порт опционально), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableIpv6.description' => 'Предотвращает утечки IPv6',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.title' => 'Отключить UDP',
 			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
 			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
 			'settings.tlsFingerprint.fromServer' => 'От сервера',

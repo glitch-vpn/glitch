@@ -616,8 +616,6 @@
       },
       "chooseApps": "Uygulama seç",
       "chooseProcesses": "İşlem seç",
-      "appliesOnNextConnection": "Sonraki bağlantıda uygulanır",
-      "reconnect": "Yeniden bağlan",
       "mode": {
         "title": "Yönlendirme modu",
         "proxy": "Tümü VPN üzerinden",

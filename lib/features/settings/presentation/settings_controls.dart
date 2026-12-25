@@ -25,7 +25,6 @@ import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
-import 'routing_changes.dart';
 import 'rule_labels.dart';
 import '../../../core/ui/standard_choice_row.dart';
 
@@ -61,7 +60,7 @@ class EngineControl extends ConsumerWidget {
       ],
       selected: mode,
       onSelected: (value) async {
-        final report = RoutingWriteReporter(context, ref);
+        final report = repositoryFailureReporter(context);
         final result = await ref
             .read(settingsRepositoryProvider)
             .setEngineMode(value);
@@ -112,7 +111,7 @@ Future<void> showEnginePanel(
                   onTap: () async {
                     closeGlitchPanel(panel);
                     if (value == current) return;
-                    final report = RoutingWriteReporter(context, ref);
+                    final report = repositoryFailureReporter(context);
                     final result = await ref
                         .read(settingsRepositoryProvider)
                         .setEngineMode(value);
@@ -166,7 +165,7 @@ Future<void> chooseBalancerStrategy(
   String? strategy,
 ) async {
   final repository = ref.read(settingsRepositoryProvider);
-  final report = RoutingWriteReporter(context, ref);
+  final report = repositoryFailureReporter(context);
   final result = await switch (engine) {
     VpnEngine.mihomo => repository.setMihomoBalancerStrategy(strategy),
     VpnEngine.xray => repository.setXrayBalancerStrategy(strategy),
@@ -214,7 +213,7 @@ Future<void> chooseTlsFingerprint(
   WidgetRef ref,
   String? name,
 ) async {
-  final report = RoutingWriteReporter(context, ref);
+  final report = repositoryFailureReporter(context);
   final result = await ref
       .read(settingsRepositoryProvider)
       .setTlsFingerprint(name);

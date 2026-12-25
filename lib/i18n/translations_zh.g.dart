@@ -1449,8 +1449,6 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$preview$zh preview = _Translations$settings$routing$preview$zh._(_root);
 	@override String get chooseApps => '选择应用';
 	@override String get chooseProcesses => '选择进程';
-	@override String get appliesOnNextConnection => '下次连接时生效';
-	@override String get reconnect => '重新连接';
 	@override late final _Translations$settings$routing$mode$zh mode = _Translations$settings$routing$mode$zh._(_root);
 	@override late final _Translations$settings$routing$list$zh list = _Translations$settings$routing$list$zh._(_root);
 	@override late final _Translations$settings$routing$outcome$zh outcome = _Translations$settings$routing$outcome$zh._(_root);
@@ -3079,8 +3077,6 @@ extension on TranslationsZh {
 			'settings.routing.preview.everythingElse' => '其余全部',
 			'settings.routing.chooseApps' => '选择应用',
 			'settings.routing.chooseProcesses' => '选择进程',
-			'settings.routing.appliesOnNextConnection' => '下次连接时生效',
-			'settings.routing.reconnect' => '重新连接',
 			'settings.routing.mode.title' => '路由模式',
 			'settings.routing.mode.proxy' => '全部走 VPN',
 			'settings.routing.mode.direct' => '仅所选',
@@ -3142,10 +3138,10 @@ extension on TranslationsZh {
 			'settings.dns.serverFormats' => '支持的格式：ip（端口可选）、https://、quic://、tls://、tcp://',
 			'settings.disableIpv6.title' => '禁用 IPv6',
 			'settings.disableIpv6.description' => '防止 IPv6 泄露',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会导致 QUIC、DoH 和 WebRTC 无法使用',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.title' => 'TLS 指纹',
 			'settings.tlsFingerprint.description' => '替换服务器的指纹',
 			'settings.tlsFingerprint.fromServer' => '来自服务器',

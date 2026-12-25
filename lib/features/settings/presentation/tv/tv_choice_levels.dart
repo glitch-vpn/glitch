@@ -18,7 +18,6 @@ import '../../../../i18n/translations.g.dart';
 import '../../application/announcement_switches.dart';
 import '../home_style_rows.dart' show connectLookName;
 import '../notifications_section.dart';
-import '../routing_changes.dart';
 import '../settings_controls.dart';
 import 'tv_choice_host.dart';
 
@@ -159,7 +158,7 @@ class TvTlsFingerprintLevel extends ConsumerWidget {
             selected: option.value == current,
             onSelect: () async {
               if (option.value != current) {
-                final report = RoutingWriteReporter(context, ref);
+                final report = repositoryFailureReporter(context);
                 report(await repository.setTlsFingerprint(option.value));
               }
               await host.close();

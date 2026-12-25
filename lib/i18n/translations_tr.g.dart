@@ -1449,8 +1449,6 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$preview$tr preview = _Translations$settings$routing$preview$tr._(_root);
 	@override String get chooseApps => 'Uygulama seç';
 	@override String get chooseProcesses => 'İşlem seç';
-	@override String get appliesOnNextConnection => 'Sonraki bağlantıda uygulanır';
-	@override String get reconnect => 'Yeniden bağlan';
 	@override late final _Translations$settings$routing$mode$tr mode = _Translations$settings$routing$mode$tr._(_root);
 	@override late final _Translations$settings$routing$list$tr list = _Translations$settings$routing$list$tr._(_root);
 	@override late final _Translations$settings$routing$outcome$tr outcome = _Translations$settings$routing$outcome$tr._(_root);
@@ -3080,8 +3078,6 @@ extension on TranslationsTr {
 			'settings.routing.preview.everythingElse' => 'Geri kalan her şey',
 			'settings.routing.chooseApps' => 'Uygulama seç',
 			'settings.routing.chooseProcesses' => 'İşlem seç',
-			'settings.routing.appliesOnNextConnection' => 'Sonraki bağlantıda uygulanır',
-			'settings.routing.reconnect' => 'Yeniden bağlan',
 			'settings.routing.mode.title' => 'Yönlendirme modu',
 			'settings.routing.mode.proxy' => 'Tümü VPN üzerinden',
 			'settings.routing.mode.direct' => 'Yalnızca seçilenler',
@@ -3143,10 +3139,10 @@ extension on TranslationsTr {
 			'settings.dns.serverFormats' => 'Desteklenen biçimler: ip (port isteğe bağlı), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'IPv6\'yı devre dışı bırak',
 			'settings.disableIpv6.description' => 'IPv6 sızıntılarını önler',
-			_ => null,
-		} ?? switch (path) {
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.title' => 'TLS parmak izi',
 			'settings.tlsFingerprint.description' => 'Sunucunun parmak izini değiştirir',
 			'settings.tlsFingerprint.fromServer' => 'Sunucudan',

@@ -48,7 +48,7 @@ final class VpnConsentQuestionProvider
 }
 
 String _$vpnConsentQuestionHash() =>
-    r'bf10b6a231f51323f4b63add74b7a1d3905961a0';
+    r'69e27a03a65024e21eca8020c92b1cfce4f907e4';
 
 /// The VPN consent's question, one at a time. Holds whether it has stood in
 /// this process.
