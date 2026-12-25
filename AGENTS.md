@@ -161,7 +161,14 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   IPv4, IPv6 and country, asked of Cloudflare's trace by address and of ipify only when the trace does
   not answer: one request per family when the session's exit is chosen, again when the server
   changes or the link comes back, and IPv6 only until its answer is known
-  (`docs/map/vpn.md`, *Reattach, and what the core owns*). At most once a day, unless the user turns it
+  (`docs/map/vpn.md`, *Reattach, and what the core owns*). While the Windows kill switch holds, one download of a
+  subscription goes past it, with the lookup of its name (by the device's DNS, then by the servers the person, the
+  provider or an imported profile chose, or by Cloudflare and Google over HTTPS where the DNS setting in use names
+  none), only when the person allows it for the address they are shown, one download for each press; where the service was not there
+  and nothing was sent, Try again keeps to the address shown before it (`docs/map/data.md`, *One download past the Windows kill switch*).
+  On Windows, while the VPN service is not running, a connection attempt to an address that belongs to nobody
+  (`192.0.2.1`, `2001:db8::1`), by the app where the Kill switch's filters are installed and by the core's ping, to
+  know whether they block. At most once a day, unless the user turns it
   off in Settings, the latest release's `release.json` from the public repository's GitHub releases, read
   by its download address with no identifier (B-0149). A diagnostics run the user starts for a
   provider's support reaches that provider's servers and, through them only, check addresses the user
