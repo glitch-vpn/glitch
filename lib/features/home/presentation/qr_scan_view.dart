@@ -20,15 +20,18 @@ import 'qr_camera_view.dart';
 
 /// F20's «Scan QR code» sheet (AM8): the camera, one reserved line under it and
 /// no buttons. [onBack] makes it a step deeper than the place it was opened
-/// from (AM34), with ← in the icon's place.
+/// from (AM34), with ← in the icon's place, and [holdsChoice] says whether that
+/// place holds something of the person's.
 GlitchPanelContent qrScanContent(
   BuildContext context,
   QrScanFlow scan, {
   VoidCallback? onBack,
+  bool? holdsChoice,
 }) => GlitchPanelContent(
   title: context.t.scanner.title,
   icon: onBack == null ? context.tokens.icons.scanQr : null,
   onBack: onBack,
+  holdsChoice: holdsChoice,
   focusesField: false,
   body: QrScanBody(scan: scan),
 );

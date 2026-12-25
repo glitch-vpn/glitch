@@ -33,6 +33,7 @@ class GlitchPanelContent {
     this.icon,
     this.iconColor,
     this.onBack,
+    this.holdsChoice,
     this.footer,
     this.footerWhenShort,
     this.bodyKey,
@@ -52,6 +53,7 @@ class GlitchPanelContent {
     this.icon,
     this.iconColor,
     this.onBack,
+    this.holdsChoice,
     this.footer,
     this.bodyKey,
     this.focusesField = true,
@@ -73,6 +75,13 @@ class GlitchPanelContent {
   final IconData? icon;
   final Color? iconColor;
   final VoidCallback? onBack;
+
+  /// Whether closing the panel now would lose an answer or a choice of the
+  /// person's: one typed, made on an earlier step, or picked and not applied yet.
+  /// A step that is only a place one walked to, such as one provider's servers,
+  /// says false. Null leaves it to the panel's close guard and the text of its
+  /// fields; under [onBack] null counts as holding one.
+  final bool? holdsChoice;
   final Widget? footer;
 
   /// What ends the body's scroll on a sheet too short to pin its header, and
@@ -119,6 +128,7 @@ class GlitchPanelContent {
             icon: icon,
             iconColor: iconColor,
             onBack: onBack,
+            holdsChoice: holdsChoice,
             footer: footer,
             footerWhenShort: footerWhenShort,
             bodyKey: bodyKey,
@@ -135,6 +145,7 @@ class GlitchPanelContent {
             icon: icon,
             iconColor: iconColor,
             onBack: onBack,
+            holdsChoice: holdsChoice,
             footer: footer,
             bodyKey: bodyKey,
             focusesField: focusesField,
@@ -482,17 +493,25 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T> {
   final GlitchPanelBuilder builder;
   final Listenable? rebuildOn;
 
-  /// Whether closing it would ask first or lose something: a guard holds it, a
-  /// field has text, or it stands on a further step.
+  GlitchPanelContent? _shown;
+
+  GlitchPanelContent _show(BuildContext context) => _shown = builder(context);
+
+  /// Whether closing it would ask first or lose something, by the panel's own
+  /// word. Where the panel does not say, its close guard, ← and a field with text
+  /// do.
   bool get holdsInput {
-    if (popDisposition == RoutePopDisposition.doNotPop) return true;
+    if (_shown?.holdsChoice case final holdsChoice?) return holdsChoice;
+    if (popDisposition == RoutePopDisposition.doNotPop ||
+        _shown?.onBack != null) {
+      return true;
+    }
     var holds = false;
     void visit(Element element) {
       if (holds) return;
       holds = switch (element.widget) {
         EditableText(:final readOnly, :final controller) =>
           !readOnly && controller.text.isNotEmpty,
-        GlitchContainerHeader(:final onBack) => onBack != null,
         _ => false,
       };
       element.visitChildElements(visit);
@@ -680,7 +699,7 @@ class _SheetRoute<T> extends _PanelRoute<T> {
   ) => _SheetPage(
     animation: animation,
     reducedMotion: reducedMotion,
-    builder: builder,
+    builder: _show,
     rebuildOn: rebuildOn,
     showClose: showClose,
   );
@@ -1014,7 +1033,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                       corners: corners,
                       builder:
                           (topLine, footLine) => _PanelContentBuilder(
-                            builder: builder,
+                            builder: _show,
                             rebuildOn: rebuildOn,
                             panel:
                                 (content) => GlitchDrawer(

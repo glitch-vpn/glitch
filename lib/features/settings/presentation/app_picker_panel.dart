@@ -24,14 +24,16 @@ import 'process_picker_parts.dart';
 
 /// The routing app/process picker as panel content: a tap on an app calls
 /// [onSelected]. A caller already inside a panel shows it as a step of that
-/// panel, with [onBack] returning to its own step. An `app` rule's picker is a
-/// fixed box under a search field; a `process` rule's, on the desktop, is lazy
-/// rows filling the drawer with «Browse…» pinned under them.
+/// panel, with [onBack] returning to its own step and [holdsChoice] saying
+/// whether that step holds a choice. An `app` rule's picker is a fixed box under
+/// a search field; a `process` rule's, on the desktop, is lazy rows filling the
+/// drawer with «Browse…» pinned under them.
 GlitchPanelContent appPickerContent(
   BuildContext context, {
   required RuleKind kind,
   required ValueChanged<PickableApp> onSelected,
   VoidCallback? onBack,
+  bool? holdsChoice,
 }) {
   final labels = context.t.settings.routing;
 
@@ -41,6 +43,7 @@ GlitchPanelContent appPickerContent(
       icon: context.tokens.icons.selectApp,
       bodyKey: 'picker',
       onBack: onBack,
+      holdsChoice: holdsChoice,
       slivers: [ProcessPickerSlivers(onSelected: onSelected)],
       footer: _BrowseFooter(onSelected: onSelected),
     ),
@@ -49,6 +52,7 @@ GlitchPanelContent appPickerContent(
       icon: context.tokens.icons.selectApp,
       bodyKey: 'picker',
       onBack: onBack,
+      holdsChoice: holdsChoice,
       body: AppPickerBody(onSelected: onSelected),
     ),
   };

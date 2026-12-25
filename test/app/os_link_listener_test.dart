@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show WidgetRef;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
@@ -31,6 +32,9 @@ import 'package:glitch/features/home/application/qr_scanner.dart';
 import 'package:glitch/features/home/application/send_to_tv_from_options.dart';
 import 'package:glitch/features/home/presentation/send_to_tv_from_options.dart';
 import 'package:glitch/features/home/presentation/send_to_tv_step.dart';
+import 'package:glitch/features/settings/application/standard_routing.dart';
+import 'package:glitch/features/settings/presentation/add_rule_wizard.dart';
+import 'package:glitch/features/settings/presentation/proxy_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/base64_text.dart';
@@ -430,7 +434,7 @@ void main() {
       expect(_fieldText(tester), 'My rules');
     });
 
-    testWidgets('leaves an address typed in the stepper', (tester) async {
+    testWidgets('opens over an address typed in the stepper', (tester) async {
       final source = FakeOsLinkSource();
       await _pump(tester, source);
       await tester.tap(find.byIcon(GlitchIcons.add).first);
@@ -441,8 +445,54 @@ void main() {
       source.controller.add(_routingLink);
       await _awaitWorkers(tester);
 
-      expect(find.text(_translations.routingImport.title), findsNothing);
-      expect(_fieldText(tester), 'typed by hand');
+      expect(find.text(_translations.routingImport.title), findsOneWidget);
+      expect(find.text('typed by hand'), findsNothing);
+    });
+
+    testWidgets('opens over the type picked for a new rule', (tester) async {
+      final source = FakeOsLinkSource();
+      await _pump(tester, source);
+      final shell = tester.element(find.byType(HomeShell));
+      unawaited(
+        showAddRuleWizard(
+          shell,
+          shell as WidgetRef,
+          projection: StandardProjection.read(
+            mode: CatchAll.proxyAll,
+            appKind: RuleKind.app,
+            groups: [ruleGroupWithRules()],
+          ),
+        ),
+      );
+      await pumpFrames(tester);
+      final routing = _translations.settings.routing;
+      await tester.tap(find.text(routing.entryKind.site).last);
+      await pumpFrames(tester);
+
+      source.controller.add(_routingLink);
+      await _awaitWorkers(tester);
+
+      expect(find.text(_translations.routingImport.title), findsOneWidget);
+      expect(find.text(routing.wizard.domain), findsNothing);
+    });
+
+    testWidgets('opens over the port the proxy panel shows', (tester) async {
+      final source = FakeOsLinkSource();
+      await _pump(tester, source);
+      unawaited(showProxyPanel(tester.element(find.byType(HomeShell))));
+      await pumpFrames(tester);
+      final stored = [
+        for (final field in tester.widgetList<TextField>(
+          find.byType(TextField),
+        ))
+          field.controller!.text,
+      ];
+      expect(stored, contains(isNotEmpty));
+
+      source.controller.add(_routingLink);
+      await _awaitWorkers(tester);
+
+      expect(find.text(_translations.routingImport.title), findsOneWidget);
     });
 
     testWidgets('pasted into the stepper opens the same drawer', (

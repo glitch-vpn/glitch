@@ -81,7 +81,12 @@ GlitchPanelContent sendToTvFromOptionsContent(
 }) {
   final flow = options.flow;
   if (flow.scan case final scan?) {
-    return qrScanContent(context, scan, onBack: flow.leaveScanner);
+    return qrScanContent(
+      context,
+      scan,
+      onBack: flow.leaveScanner,
+      holdsChoice: flow.holdsInput,
+    );
   }
   final title = context.t.deviceLink.sendToTv;
   final icon = onBack == null ? context.tokens.icons.sendToTv : null;
@@ -94,6 +99,7 @@ GlitchPanelContent sendToTvFromOptionsContent(
       title: title,
       icon: icon,
       onBack: onBack,
+      holdsChoice: flow.holdsInput,
       bodyKey: flow.phase,
       slivers: [
         SliverFillRemaining(
@@ -108,6 +114,7 @@ GlitchPanelContent sendToTvFromOptionsContent(
     title: title,
     icon: icon,
     onBack: onBack,
+    holdsChoice: flow.holdsInput,
     bodyKey: flow.phase,
     body: SendToTvBody(flow: flow),
     footer: footer,

@@ -1868,7 +1868,11 @@ and in the F12 right drawer on the tablet and the desktop. The bell stays live a
 (`noticeCentreOpenProvider`). A notice tapped in Android's shade opens it scrolled to that notice (`TappedNoticeListener` under
 `HomeShell`, `requestedNoticeProvider`), and so does one tapped on a toast; an open centre goes to it and drops a filter that hides it.
 Such a tap answers, stops and discards nothing (`waitForFirstPage`): a panel closes for it only where nothing of the
-person's is in it, by `_PanelRoute.holdsInput` and by `isTransferInUse`, the rule a link from outside follows too. A page,
+person's is in it, by `_PanelRoute.holdsInput` and by `isTransferInUse`. The rule is the notice's alone: a link from
+outside is the person's own press, and what it does over an open panel is `openIncomingLink`'s.
+A step under ← says itself whether it holds an answer or a choice (`GlitchPanelContent.holdsChoice`): the new rule's second
+step does, one provider's servers do not, and one that does not say counts as holding one.
+Where a panel says nothing, its close guard and a field with text decide. A page,
 a dialog or a panel in use is waited for, a minute at most, and the tap is dropped where something else opens in its
 place: the bell keeps its mark, and nothing is marked read until the centre is on screen. On a television the notice opens
 in Settings › Notifications.

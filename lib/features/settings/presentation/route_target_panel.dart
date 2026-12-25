@@ -52,7 +52,17 @@ class RouteToFlow {
             ]
             : const [null, null];
     _step.value = const _Home();
+    _initialMode = _mode.value;
+    _initialHops = _hops.value;
   }
+
+  late RuleTargetKind _initialMode;
+  late List<RouteHop?> _initialHops;
+
+  /// The mode or a hop of the chain was picked since [reset], and Done has not
+  /// handed it over.
+  bool get _holdsChoice =>
+      _mode.value != _initialMode || !identical(_hops.value, _initialHops);
 
   void dispose() {
     _mode.dispose();
@@ -61,12 +71,15 @@ class RouteToFlow {
   }
 
   /// The panel content of the current step. [onBack] is the home step's back
-  /// control; the other steps go back a step.
+  /// control; the other steps go back a step. [holdsChoice] says whether the
+  /// panel hosting the steps holds a choice of its own.
   GlitchPanelContent content(
     BuildContext panelContext, {
     required ValueChanged<RouteTarget> onChosen,
     VoidCallback? onBack,
+    bool holdsChoice = false,
   }) {
+    final holds = holdsChoice || _holdsChoice;
     final t = panelContext.t.settings.routing.route;
     final mode = _mode;
     final hops = _hops;
@@ -79,6 +92,7 @@ class RouteToFlow {
           bodyKey: 'home',
           focusesField: false,
           onBack: onBack,
+          holdsChoice: holds,
           slivers: [
             _RouteHome(mode: mode, hops: hops, step: step, onChosen: onChosen),
           ],
@@ -93,6 +107,7 @@ class RouteToFlow {
           bodyKey: 'providers:$hop',
           focusesField: false,
           onBack: () => step.value = const _Home(),
+          holdsChoice: holds,
           slivers: [
             ProviderPickBody(
               current: null,
@@ -125,6 +140,7 @@ class RouteToFlow {
           bodyKey: 'servers:$providerId:$hop',
           focusesField: false,
           onBack: () => step.value = _Providers(hop),
+          holdsChoice: holds,
           slivers: [
             ServerPickBody(
               providerId: providerId,

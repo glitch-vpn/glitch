@@ -72,7 +72,12 @@ GlitchPanelContent addConfigStepperContent(
 
   if (flow.sendToTv case final sendToTv?) {
     if (sendToTv.scan case final scan?) {
-      return qrScanContent(context, scan, onBack: sendToTv.leaveScanner);
+      return qrScanContent(
+        context,
+        scan,
+        onBack: sendToTv.leaveScanner,
+        holdsChoice: flow.holdsInput,
+      );
     }
     final footer = AddConfigStepperActions(
       flow: flow,
@@ -96,6 +101,7 @@ GlitchPanelContent addConfigStepperContent(
       return GlitchPanelContent.slivers(
         title: context.t.deviceLink.sendToTv,
         onBack: flow.leaveSendToTv,
+        holdsChoice: flow.holdsInput,
         bodyKey: sendToTv.phase,
         slivers: [
           SliverMainAxisGroup(
@@ -130,6 +136,7 @@ GlitchPanelContent addConfigStepperContent(
       return GlitchPanelContent.slivers(
         title: context.t.deviceLink.sendToTv,
         onBack: flow.leaveSendToTv,
+        holdsChoice: flow.holdsInput,
         bodyKey: sendToTv.phase,
         slivers: [
           SliverFillRemaining(
@@ -143,6 +150,7 @@ GlitchPanelContent addConfigStepperContent(
     return GlitchPanelContent(
       title: context.t.deviceLink.sendToTv,
       onBack: flow.leaveSendToTv,
+      holdsChoice: flow.holdsInput,
       bodyKey: sendToTv.phase,
       body: AddConfigStepperBody(
         flow: flow,
@@ -154,7 +162,12 @@ GlitchPanelContent addConfigStepperContent(
   }
 
   if (flow.scan case final scan? when step == AddConfigStep.scanner) {
-    return qrScanContent(context, scan, onBack: flow.leaveScanner);
+    return qrScanContent(
+      context,
+      scan,
+      onBack: flow.leaveScanner,
+      holdsChoice: flow.holdsInput,
+    );
   }
 
   final actions = AddConfigStepperActions(
@@ -174,6 +187,7 @@ GlitchPanelContent addConfigStepperContent(
             ? translations.addedTitle
             : context.t.subscriptionDetails.title,
     icon: context.tokens.icons.vpnLock,
+    holdsChoice: flow.holdsInput,
     bodyKey: step == AddConfigStep.added || step == AddConfigStep.linkConfirm,
     body: AddConfigStepperBody(
       flow: flow,

@@ -70,6 +70,7 @@ Future<void> showWhatApplies(BuildContext context) {
             bodyKey: 'providers',
             focusesField: false,
             onBack: () => step.value = const _Preview(),
+            holdsChoice: false,
             slivers: [
               ProviderPickBody(
                 current: pick.value,
@@ -87,6 +88,7 @@ Future<void> showWhatApplies(BuildContext context) {
             bodyKey: 'servers:$providerId',
             focusesField: false,
             onBack: () => step.value = const _Providers(),
+            holdsChoice: false,
             slivers: [
               ServerPickBody(
                 providerId: providerId,

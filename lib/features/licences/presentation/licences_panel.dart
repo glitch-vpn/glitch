@@ -52,6 +52,7 @@ Future<void> showLicencesPanel(BuildContext context) {
           bodyKey: 'text:${item.name}',
           focusesField: false,
           onBack: backToList,
+          holdsChoice: false,
           scrollController: textScroll,
           slivers: [
             // The system's back leaves the text for the list, as ← does.

@@ -166,6 +166,7 @@ GlitchPanelContent editConfigPanelContent(
         onBack == null
             ? null
             : () => unawaited(_leave(context, session, onBack)),
+    holdsChoice: session.holdsClose,
     body: _EditConfigBody(session: session),
     footer: _ExitGuard(session: session, child: _SaveButton(session: session)),
   );

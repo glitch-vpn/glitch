@@ -43,15 +43,15 @@ Future<void> showRuleForm(
   RoutingRule? rule,
   RouteTarget? target,
 }) {
-  final draft = ValueNotifier<RuleDraft>(
-    rule == null
-        ? const RuleDraft(
-          kind: RuleKind.domain,
-          value: '',
-          outcome: RuleOutcome.proxy,
-        )
-        : RuleDraft.forRule(rule, target: target),
-  );
+  final initial =
+      rule == null
+          ? const RuleDraft(
+            kind: RuleKind.domain,
+            value: '',
+            outcome: RuleOutcome.proxy,
+          )
+          : RuleDraft.forRule(rule, target: target);
+  final draft = ValueNotifier<RuleDraft>(initial);
   final labels = context.t.settings.routing;
   final routeFlow = RouteToFlow();
   final choosingTarget = ValueNotifier(false);
@@ -73,10 +73,12 @@ Future<void> showRuleForm(
         rule: rule,
         close: () => closeOwnRoute(panelContext),
       );
+      final holdsChoice = !identical(draft.value, initial);
       if (choosingTarget.value) {
         return routeFlow.content(
           panelContext,
           onBack: () => choosingTarget.value = false,
+          holdsChoice: holdsChoice,
           onChosen: (target) {
             draft.value = draft.value.copyWith(target: target);
             choosingTarget.value = false;
@@ -88,6 +90,7 @@ Future<void> showRuleForm(
           panelContext,
           kind: draft.value.kind,
           onBack: () => choosingEntity.value = false,
+          holdsChoice: holdsChoice,
           onSelected: (app) {
             draft.value = draft.value.copyWith(value: app.value);
             choosingEntity.value = false;
@@ -97,6 +100,7 @@ Future<void> showRuleForm(
       return GlitchPanelContent(
         title: rule == null ? labels.addRule : labels.form.editTitle,
         bodyKey: 'form',
+        holdsChoice: holdsChoice,
         body: _RuleFormBody(
           draft: draft,
           writer: writer,
