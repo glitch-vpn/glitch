@@ -482,6 +482,16 @@ void main() {
       expect(find.text(_t.theme.title), findsOneWidget);
     });
 
+    testWidgets('OK on another language stores it', (tester) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _select, _down]);
+      final picked = focusedSpot();
+      await pressKeys(tester, [_select]);
+
+      expect(picked, _t.language.de);
+      expect((await _stored(tester)).localeCode, 'de');
+    });
+
     testWidgets('right on a row with a chevron acts as OK', (tester) async {
       await pumpTvSettings(tester);
       await pressKeys(tester, [_right, _right]);

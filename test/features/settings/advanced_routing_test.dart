@@ -1284,6 +1284,67 @@ void main() {
     expect(find.text(labels.preview.groups.toUpperCase()), findsOneWidget);
   });
 
+  testWidgets('What applies names the group each part of its DNS is from', (
+    tester,
+  ) async {
+    const encrypted = 'https://dns.example.com/dns-query';
+    await pumpPage(
+      tester,
+      selection: const SelectedServer(101),
+      providers: [
+        ProviderWithServers(
+          provider: subscriptionProvider(42, 'Example VPN'),
+          servers: [savedServer(101, 'Amsterdam', providerId: 42)],
+        ),
+      ],
+      state: RoutingState(
+        groups: [
+          routingGroup(
+            id: 1,
+            position: 0,
+            label: 'Elsewhere',
+            serverGroupIds: {43},
+            dnsServers: '["9.9.9.9"]',
+            dnsDirectServers: '["https://other.example.com/dns-query"]',
+            domainStrategy: 'ipondemand',
+            rules: const [],
+          ),
+          routingGroup(
+            id: 2,
+            position: 1,
+            label: 'Work',
+            dnsServers: '["8.8.4.4"]',
+            domainStrategy: 'ipifnonmatch',
+            rules: const [],
+          ),
+          routingGroup(
+            id: 3,
+            position: 2,
+            label: 'Bank',
+            dnsDirectServers: '["$encrypted"]',
+            rules: const [],
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.text(labels.preview.action));
+    await pumpFrames(tester, frames: 12);
+
+    for (final (line, value, group) in [
+      (labels.preview.throughVpn, '8.8.4.4', 'Work'),
+      (labels.preview.bypassVpn, encrypted, 'Bank'),
+      (labels.domainStrategy.label, 'ipifnonmatch', 'Work'),
+    ]) {
+      final row = find.widgetWithText(Row, line);
+      for (final words in [value, labels.preview.from(group: group)]) {
+        expect(
+          find.descendant(of: row, matching: find.text(words)),
+          findsOneWidget,
+        );
+      }
+    }
+  });
+
   testWidgets(
     'What applies under Auto leaves out a provider the engine drops',
     (tester) async {
