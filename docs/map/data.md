@@ -608,6 +608,12 @@ break device counting when a provider moves domains.
   beside a route that failed, the failure is the result. A `402` is no refusal: it brings a list by any route. A proxy's
   `407` is the proxy's own failure. A body over the ceiling, a disk error and a redirect the policy refuses end the
   attempts.
+  A list with neither a length nor chunks (HTTP/1.0, a proxy with buffering off) ends when the connection closes, and a cut
+  one looks the same (`FetchResponse.mayBeCut`). It is taken: it adds and changes servers and clears no list, and its
+  validators are not kept, since a `304` would keep the rest of a cut one away. Where it lacks a server the
+  subscription holds, the page is asked once more within the same time, and what both answers lack is removed. A
+  download let past the kill switch is not asked again and removes nothing. A link that a cut shortened goes when the
+  whole one comes.
   One subscription refresh has five minutes, including route selection, connecting, redirects and reading; with a fallback
   address each of the two has half. At each address, once the second route has begun, no other begins after thirty
   seconds.

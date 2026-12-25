@@ -1234,6 +1234,27 @@ void main() {
         expect(await bodyOf(response), 'the whole list');
       });
 
+      test(
+        'takes a list delimited only by closing the connection, and says so',
+        () async {
+          final provider = await brokenDirectly((request) async {
+            final socket = await request.response.detachSocket(
+              writeHeaders: false,
+            );
+            socket.add(
+              ascii.encode('HTTP/1.1 200 OK\r\nConnection: close\r\n\r\npart'),
+            );
+            await socket.close();
+          });
+          final response = await transportFor(
+            provider.routes,
+          ).getForUser(provider.url);
+          expect(await bodyOf(response), 'part');
+          expect(response.mayBeCut, isTrue);
+          expect(provider.routes.offered, 1);
+        },
+      );
+
       test('leaves a whole refusal to the provider', () async {
         for (final status in [403, 404, 410, 503]) {
           final provider = await brokenDirectly((request) async {

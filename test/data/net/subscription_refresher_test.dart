@@ -197,7 +197,142 @@ void main() {
     return RelayedUpdates(valueOf(ProxyAddress.parse(pass.address)));
   }
 
+  /// A provider that answers with [status] and [body], then closes: HTTP/1.0,
+  /// with neither a length nor chunks.
+  Future<int> unframedHost(
+    String Function() body, {
+    String status = '200 OK',
+  }) async {
+    final host = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(host.close);
+    host.listen((socket) async {
+      await socket.first;
+      socket.add(
+        utf8.encode(
+          'HTTP/1.0 $status\r\nETag: "one"\r\n'
+          'Profile-Title: Provider\r\n\r\n${body()}',
+        ),
+      );
+      await socket.flush();
+      await socket.close();
+    });
+    return host.port;
+  }
+
   const secondLink = 'vless://uuid@two.example.com:443?sni=two.example.com#Two';
+
+  test('a provider that names no end of its answer is added, and adds and '
+      'changes servers later', () async {
+    var body = oneServerLink;
+    final port = await unframedHost(() => body);
+    final id = await create('http://127.0.0.1:$port/sub');
+
+    final added = valueOf(await overHttp().refresh(id));
+    expect(added.failure, isNull);
+    expect(await serversOf(id), hasLength(1));
+    final row = (await subscriptions.read(id))!;
+    expect(row.state, SubscriptionState.ok);
+    expect(row.etag, isNull, reason: 'a 304 would keep a cut list for good');
+
+    body = '${oneServerLink.split('#').first}#Renamed\n$secondLink';
+    await overHttp().refresh(id);
+    expect(
+      [for (final server in await serversOf(id)) server.name],
+      ['Renamed', 'Two'],
+    );
+  });
+
+  test('a body cut once takes no server away, and one that is always empty '
+      'clears no list', () async {
+    var bodies = <String>[];
+    var asked = 0;
+    final port = await unframedHost(
+      () => bodies[asked++ < bodies.length ? asked - 1 : bodies.length - 1],
+    );
+    final id = await create('http://127.0.0.1:$port/sub');
+    const whole = '$oneServerLink\n$secondLink';
+    await refresherWith([fetchResponse(200, body: whole)]).refresh(id);
+    final before = await serversOf(id);
+    expect(before, hasLength(2));
+
+    final nameCut = whole.substring(0, whole.length - 2);
+    final addressCut = whole.substring(0, whole.length - 12);
+    for (final (answers, requests) in [
+      ([''], 1),
+      (['$oneServerLink\n', whole], 2),
+      (['$oneServerLink\n', ''], 2),
+      ([nameCut], 1),
+      ([addressCut], 1),
+      ([addressCut, '$oneServerLink\n'], 1),
+      (['$oneServerLink\n', addressCut], 2),
+    ]) {
+      bodies = answers;
+      asked = 0;
+      await overHttp().refresh(id);
+      expect(await serversOf(id), before, reason: '$answers');
+      expect(asked, requests, reason: '$answers');
+    }
+  });
+
+  test('a server missing from the page twice in one update goes', () async {
+    var body = oneServerLink;
+    var asked = 0;
+    final port = await unframedHost(() {
+      asked++;
+      return body;
+    });
+    final id = await create('http://127.0.0.1:$port/sub');
+    await overHttp().refresh(id);
+    expect(asked, 1);
+
+    for (final key in ['first', 'second', 'third']) {
+      asked = 0;
+      body = 'vless://$key@one.example.com:443#One';
+      await overHttp().refresh(id);
+      expect(
+        [for (final server in await serversOf(id)) server.rawLink],
+        [body],
+      );
+      expect(asked, 2);
+    }
+  });
+
+  test('a link shortened by the first list goes when the whole one '
+      'comes, though the page is not heard twice', () async {
+    const whole = '$oneServerLink\n$secondLink';
+    String? body = whole.substring(0, whole.length - 12);
+    final later = [whole, ''];
+    final port = await unframedHost(() => body ?? later.removeAt(0));
+    final id = await create('http://127.0.0.1:$port/sub');
+    await overHttp().refresh(id);
+    expect(await serversOf(id), hasLength(2));
+
+    body = null;
+    await overHttp().refresh(id);
+    expect(
+      [for (final server in await serversOf(id)) server.rawLink],
+      [oneServerLink, secondLink],
+    );
+  });
+
+  test('a lapsed plan is told, and its list kept up, by a server and with '
+      'no end named', () async {
+    final port = await unframedHost(
+      () => '$oneServerLink\n$secondLink',
+      status: '402 Payment Required',
+    );
+    final id = await create('http://provider.test:$port/sub');
+    await refresherWith([fetchResponse(200, body: oneServerLink)]).refresh(id);
+
+    await overHttp(routes: FixedUpdateRoute(await relayTo(port))).refresh(id);
+
+    expect(
+      (await subscriptions.read(id))!.state,
+      SubscriptionState.paymentRequired,
+    );
+    expect(await serversOf(id), hasLength(2));
+  });
+
   test('a refusal by the only road there is ends the subscription as a '
       'direct one does', () async {
     final host = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);

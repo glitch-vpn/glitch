@@ -19,6 +19,7 @@ import '../repositories/store_failure.dart';
 import '../repositories/subscription_repository.dart';
 import '../sources/link_parser.dart' show unsupportedProxySchemes;
 import '../sources/parse_failure.dart';
+import '../sources/parsed_server.dart';
 import '../sources/payload_limit.dart';
 import '../sources/provider_app_list.dart';
 import '../sources/routing_delivery.dart';
@@ -155,6 +156,7 @@ class SubscriptionRefresher {
       final owner = ProviderOwner(providerId);
       var origin = Uri.parse(url);
       final fallbackUrl = row.fallbackUrl;
+      var asking = Stopwatch()..start();
       var response = await _transport.get(
         origin,
         owner: owner,
@@ -185,6 +187,7 @@ class SubscriptionRefresher {
         // The stored validators belong to the primary host, so the fallback is
         // fetched fresh: a 304 to headers it never set would read as an answer.
         origin = Uri.parse(fallbackUrl);
+        asking = Stopwatch()..start();
         final fallbackResponse = await _transport.get(
           origin,
           owner: owner,
@@ -218,6 +221,19 @@ class SubscriptionRefresher {
         everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
         anyHopHttps: response.anyHopHttps,
       );
+      final secondList =
+          isLetThrough || !await _missesServers(providerId, response, read)
+              ? null
+              : await _listAgain(
+                () => _transport.get(
+                  origin,
+                  owner: owner,
+                  sharesTime: fallbackUrl != null,
+                  spent: asking.elapsed,
+                  hwid: hwid,
+                ),
+                origin,
+              );
       final now = _nowUtc();
       final heldNext = _holdAfter(response, read.outcome, held, now);
       final applied = await _apply(
@@ -225,6 +241,7 @@ class SubscriptionRefresher {
         row,
         response,
         read,
+        secondList,
         source,
         now,
         heldNext,
@@ -253,6 +270,39 @@ class SubscriptionRefresher {
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
+  }
+
+  /// Whether a list that may be cut lacks a server the subscription holds. One
+  /// with no server at all is not asked about: something on the way may cut the
+  /// page at the same byte every time, and that must not clear the list.
+  Future<bool> _missesServers(
+    int providerId,
+    FetchResponse response,
+    _Read read,
+  ) async {
+    final listed = read.parsed?.servers ?? const [];
+    if (!response.mayBeCut || read.outcome is! ApplyBody || listed.isEmpty) {
+      return false;
+    }
+    final held = await _configs.loadProvider(providerId);
+    return held?.servers.any(
+          (server) =>
+              !server.pendingRemoval && !listsServer(listed, server.rawLink),
+        ) ??
+        false;
+  }
+
+  /// The page's list a second time, null where it brought none.
+  Future<_SecondList?> _listAgain(
+    Future<FetchResponse> Function() ask,
+    Uri origin,
+  ) async {
+    final response = await ask();
+    final read = await _interpret(response, origin);
+    final servers = read.parsed?.servers ?? const [];
+    return read.outcome is ApplyBody && servers.isNotEmpty
+        ? (servers: servers, mayBeCut: response.mayBeCut)
+        : null;
   }
 
   /// Whether the answer of a primary that failed counts rather than the one of
@@ -358,6 +408,7 @@ class SubscriptionRefresher {
     Subscription row,
     FetchResponse response,
     _Read read,
+    _SecondList? secondList,
     NamingSource source,
     DateTime now,
     RetryHold? held,
@@ -371,15 +422,26 @@ class SubscriptionRefresher {
 
     switch (outcome) {
       case ApplyBody(:final paymentRequired):
-        // The only body that parses to no servers and still applies is one the
-        // app cannot read; the contract keeps the previous list there.
+        // A body that parses to no servers and still applies is one the app
+        // cannot read or one that may be cut; the previous list stands there.
         if (parsed!.servers.isNotEmpty) {
           final written = await _configs.refreshServers(
             providerId,
             parsed.servers,
             isConnected: _active.carries,
+            mayBeCut: response.mayBeCut,
           );
           if (written case Err(:final failure)) return Err(failure);
+          if (secondList != null) {
+            final confirmed = await _configs.refreshServers(
+              providerId,
+              secondList.servers,
+              isConnected: _active.carries,
+              mayBeCut: secondList.mayBeCut,
+              askedBefore: parsed.servers,
+            );
+            if (confirmed case Err(:final failure)) return Err(failure);
+          }
         }
         return _then(
           await _applySuccess(
@@ -533,8 +595,10 @@ class SubscriptionRefresher {
 
     // Validators of an answer with no servers would bring a `304`, which says
     // nothing of why there were none, and those of an answer that was let
-    // through one that leaves its rules unread.
-    final forgetsValidators = noServers != null || isLetThrough;
+    // through one that leaves its rules unread. Those of a cut list would keep
+    // the rest of it away for good.
+    final forgetsValidators =
+        noServers != null || isLetThrough || response.mayBeCut;
     final written = await _subscriptions.applySuccess(
       providerId,
       at: now,
@@ -848,17 +912,23 @@ class SubscriptionRefresher {
         );
       }
       final parsed = answer.body;
-      return (
-        outcome: outcomeFor(
-          status: status,
-          body: _classify(
-            parsed,
-            signed: _signed(response.headers, parsed.metadata),
-            // No hop of an `https` address goes over anything else.
-            secure: origin.isScheme('https'),
-          ),
-          retryAfter: response.retryAfter,
+      final outcome = outcomeFor(
+        status: status,
+        body: _classify(
+          parsed,
+          signed: _signed(response.headers, parsed.metadata),
+          // No hop of an `https` address goes over anything else.
+          secure: origin.isScheme('https'),
         ),
+        retryAfter: response.retryAfter,
+      );
+      return (
+        outcome: switch (outcome) {
+          // The servers may have been in the part that did not come.
+          ClearServers(:final paymentRequired) when response.mayBeCut =>
+            ApplyBody(paymentRequired: paymentRequired),
+          _ => outcome,
+        },
         parsed: parsed,
         refusalText: answer.words,
         refusalPage: null,
@@ -984,6 +1054,8 @@ Result<RefreshOutcome, RepositoryFailure> _then<T>(
   Ok(:final value) => Ok(outcome(value)),
   Err(:final failure) => Err(failure),
 };
+
+typedef _SecondList = ({List<ParsedServer> servers, bool mayBeCut});
 
 typedef _Read =
     ({
