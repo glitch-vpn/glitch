@@ -336,7 +336,7 @@ function Dialog({ icon, title, body, scope, address, cancel = 'Cancel', verb, ve
           <Icon name={icon} size={24} color={look.ink} />
         </div>
       )}
-      <span style={CONTAINER_TITLE}>{title}</span>
+      <span style={{ ...CONTAINER_TITLE, flexShrink: 0 }}>{title}</span>
       {body && <span style={DIALOG_BODY}>{body}</span>}
       {scope && <DialogScope scope={scope} />}
       {address && <AddressScope {...address} />}
