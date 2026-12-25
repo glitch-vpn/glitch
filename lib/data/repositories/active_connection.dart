@@ -154,7 +154,7 @@ ConnectPool? connectPoolFor(
   LinkParseResult Function(String) parse = parseLink,
 }) {
   final chosen = storedServersOf(selection, groups);
-  final balances = selection is! SelectedServer;
+  final balances = selection.pinnedServerId == null;
 
   final providers = <ConfigProvider>[];
   final servers = <PooledServer>[];
