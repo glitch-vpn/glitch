@@ -37,7 +37,7 @@ Status: approved 2026-12-03 B-0610
   the numbers» gives a LOGO_STILL record for any step.
 - A step is a count of 16.67 ms steps from seed 3 in glitch-art.js (the frame attribute). The design's PRNG
   (mulberry32) does not match math.Random in Dart, and the app's logo preset cuts slices of a different height
-  (8–24 against 30–60 of 400), so that seed and step will not draw this frame in the app. The app draws the
+  (16–48 against 30–60 of 400), so that seed and step will not draw this frame in the app. The app draws the
   frame from numbers: a GlitchEffectState with its fields filled in — the slices (y and height as fractions of
   the art's height, the shift in logical px at a height of 16.4, growing with the wordmark as the interface
   scales), the aberration, dance, the glitch shift and the split, from LOGO_STILL in K40-reduce-motion.jsx —

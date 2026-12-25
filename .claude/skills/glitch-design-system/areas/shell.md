@@ -85,7 +85,7 @@ chosen by the Connect button setting (K43, `areas/settings.md`), not by the mode
     first 30 bursts with the least shift (slice shift plus channel offset) and a slider over all 60 000 steps, in dark and Light
     Neutral, in the header at 1× and 3×; its «Copy numbers» button gives the `LOGO_STILL` entry for any step.
   - The step counts 16.67 ms steps from seed 3 in `glitch-art.js` (the `frame` attribute). The design's PRNG (mulberry32) is not
-    Dart's `math.Random`, and the app's `logo` preset cuts slices of another height (8–24 against 30–60 of 400), so seed and step
+    Dart's `math.Random`, and the app's `logo` preset cuts slices of another height (16–48 against 30–60 of 400), so seed and step
     do not reproduce the frame in the app: the app draws it from the numbers — a `GlitchEffectState` with ready fields: the
     slices (y and height as parts of the art's height, the shift in logical px at the height 16.4, growing with the interface scale
     together with the logo), the aberration, dance, glitch offset and split from `LOGO_STILL` — by the same painter as the running
