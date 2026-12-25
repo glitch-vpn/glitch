@@ -2,15 +2,23 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/db/app_database.dart' show RuleGroup;
 import '../../../data/db/tables.dart';
+import '../../../data/repositories/rule_repository.dart';
+import '../../../data/sources/dns_editor_text.dart';
+import '../../../data/vpn/routing_plan.dart' show allowedResolvers;
 import '../../../i18n/translations.g.dart';
+import '../application/routing_notifier.dart';
+import '../application/rule_support.dart';
 import '../application/standard_routing.dart';
 import 'routing_changes.dart';
 import '../../../core/ui/standard_choice_row.dart';
@@ -39,6 +47,57 @@ String standardDnsName(Translations translations, StandardDns choice) {
     StandardDns.google =>
       standardDnsPresets.firstWhere((preset) => preset.$1 == choice).$2,
   };
+}
+
+/// Whether Standard's DNS is Provider and a session takes no server of a
+/// provider's, so Automatic's are asked; [why] stands at the end of Provider's
+/// row where the app has words for the cause.
+({bool leftOut, String? why}) watchProviderDns(WidgetRef ref) {
+  final reach = ref.watch(currentReachProvider);
+  final dns = ref.watch(reachPlanProvider(reach))?.dns;
+  final chosen = ref.watch(preferencesProvider).value?.standardDns;
+  // The core drops DoT on xray, which the plan hands it all the same.
+  bool dropped(String server) =>
+      reach?.engine == VpnEngine.xray && server.startsWith('tls://');
+  if (chosen != StandardDns.provider ||
+      reach == null ||
+      dns == null ||
+      !dns.servers.every(dropped)) {
+    return (leftOut: false, why: null);
+  }
+
+  // The provider of the session's servers answers for its own DNS; with none,
+  // one whose DNS another choice of servers would bring in force.
+  List<String> allowed(RuleGroupWithRules group) =>
+      allowedResolvers(group, group.group.dnsServers);
+  final setting = [
+    for (final view in ref.watch(routingControllerProvider).value!.groups)
+      if (view.isProvider && dnsResolvers(view.group.dnsServers).isNotEmpty)
+        view.source,
+  ];
+  final group =
+      setting.firstWhereOrNull(
+        (group) => group.group.providerId == reach.scope.soleProviderId,
+      ) ??
+      setting.firstWhereOrNull(
+        (group) => reach.leavesOut(group) && allowed(group).isNotEmpty,
+      ) ??
+      setting.firstOrNull;
+  final t = ref.context.t;
+  final why = t.settings.routing.dnsServer.outOfForce;
+  return (
+    leftOut: true,
+    why: switch (group) {
+      null || RuleGroupWithRules(group: RuleGroup(enabled: false)) => null,
+      final group when allowed(group).isEmpty =>
+        t.routingLink.refused.resolvers,
+      final group when reach.leavesOut(group) =>
+        reach.everyProviderAuto ? why.everyProviderAuto : why.chosenServers,
+      final group when allowed(group).any(dropped) =>
+        t.settings.routing.dns.dotNote,
+      _ => null,
+    },
+  );
 }
 
 /// Standard's DNS (K19, NS6, NM6): the last section of Routing, one list of
@@ -95,6 +154,7 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
       preferencesProvider.select((value) => value.value?.standardDns),
     );
     final providerSet = widget.projection.providerSetsDns;
+    final providerDns = watchProviderDns(ref);
 
     Future<void> choose(StandardDns choice) async {
       final report = RoutingWriteReporter(context, ref);
@@ -112,6 +172,7 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
             StandardChoiceRow(
               grouped: true,
               label: t.dnsServer.automatic,
+              hint: providerDns.leftOut ? t.dnsServer.outOfForce.instead : null,
               selected: selected == StandardDns.automatic,
               onTap: () => choose(StandardDns.automatic),
             ),
@@ -120,7 +181,8 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
               label: t.dnsServer.provider,
               selected: selected == StandardDns.provider,
               enabled: providerSet,
-              hint: providerSet ? null : t.dnsServer.notSetByProvider,
+              hint:
+                  providerSet ? providerDns.why : t.dnsServer.notSetByProvider,
               onTap: () => choose(StandardDns.provider),
             ),
             for (final (choice, name, address) in standardDnsPresets)

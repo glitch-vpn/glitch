@@ -2252,6 +2252,7 @@ class _Translations$settings$routing$dnsServer$de extends Translations$settings$
 	@override String get provider => 'Anbieter';
 	@override String get custom => 'Benutzerdefiniert';
 	@override String get notSetByProvider => 'Vom Anbieter nicht festgelegt';
+	@override late final _Translations$settings$routing$dnsServer$outOfForce$de outOfForce = _Translations$settings$routing$dnsServer$outOfForce$de._(_root);
 }
 
 // Path: settings.routing.group
@@ -2617,6 +2618,18 @@ class _Translations$settings$routing$dns$hosts$de extends Translations$settings$
 	@override String get title => 'Eigene DNS-Einträge';
 	@override String get add => 'Eintrag hinzufügen';
 	@override String get removed => 'Eintrag entfernt';
+}
+
+// Path: settings.routing.dnsServer.outOfForce
+class _Translations$settings$routing$dnsServer$outOfForce$de extends Translations$settings$routing$dnsServer$outOfForce$en {
+	_Translations$settings$routing$dnsServer$outOfForce$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get everyProviderAuto => _root.settings.routing.outOfForce.everyProviderAuto;
+	@override String get chosenServers => _root.settings.routing.outOfForce.chosenServers;
+	@override String get instead => 'Statt des Anbieters';
 }
 
 // Path: settings.routing.route.missing
@@ -3085,6 +3098,9 @@ extension on TranslationsDe {
 			'settings.routing.dnsServer.provider' => 'Anbieter',
 			'settings.routing.dnsServer.custom' => 'Benutzerdefiniert',
 			'settings.routing.dnsServer.notSetByProvider' => 'Vom Anbieter nicht festgelegt',
+			'settings.routing.dnsServer.outOfForce.everyProviderAuto' => _root.settings.routing.outOfForce.everyProviderAuto,
+			'settings.routing.dnsServer.outOfForce.chosenServers' => _root.settings.routing.outOfForce.chosenServers,
+			'settings.routing.dnsServer.outOfForce.instead' => 'Statt des Anbieters',
 			'settings.routing.group.kNew' => 'Neue Gruppe',
 			'settings.routing.group.rename' => 'Umbenennen',
 			'settings.routing.group.export' => 'Exportieren',
@@ -3172,11 +3188,11 @@ extension on TranslationsDe {
 			'settings.routing.form.editTitle' => 'Regel bearbeiten',
 			'settings.routing.selected' => ({required Object count}) => '${count} ausgewählt',
 			'settings.routing.filter.all' => 'Alle',
+			_ => null,
+		} ?? switch (path) {
 			'settings.routing.filter.errors' => 'Fehler',
 			'settings.routing.filter.unsupported' => 'Nicht unterstützt',
 			'settings.dns.serverPlaceholder' => '1.1.1.1',
-			_ => null,
-		} ?? switch (path) {
 			'settings.dns.serverFormats' => 'Unterstützte Formate: ip (Port optional), https://, quic://, tls://, tcp://',
 			'settings.disableIpv6.title' => 'IPv6 deaktivieren',
 			'settings.disableIpv6.description' => 'Verhindert IPv6-Lecks',

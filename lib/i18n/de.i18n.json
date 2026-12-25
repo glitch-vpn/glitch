@@ -583,7 +583,12 @@
         "automatic": "Automatisch",
         "provider": "Anbieter",
         "custom": "Benutzerdefiniert",
-        "notSetByProvider": "Vom Anbieter nicht festgelegt"
+        "notSetByProvider": "Vom Anbieter nicht festgelegt",
+        "outOfForce": {
+          "everyProviderAuto": "@:settings.routing.outOfForce.everyProviderAuto",
+          "chosenServers": "@:settings.routing.outOfForce.chosenServers",
+          "instead": "Statt des Anbieters"
+        }
       },
       "group": {
         "new": "Neue Gruppe",

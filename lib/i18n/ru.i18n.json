@@ -601,7 +601,12 @@
         "automatic": "Автоматически",
         "provider": "Провайдер",
         "custom": "Свой",
-        "notSetByProvider": "Не задан провайдером"
+        "notSetByProvider": "Не задан провайдером",
+        "outOfForce": {
+          "everyProviderAuto": "Не действует под общим Авто",
+          "chosenServers": "Не действует для выбранных серверов",
+          "instead": "Вместо провайдера"
+        }
       },
       "group": {
         "new": "Новая группа",

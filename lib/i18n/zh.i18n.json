@@ -577,7 +577,12 @@
         "automatic": "自动",
         "provider": "提供商",
         "custom": "自定义",
-        "notSetByProvider": "提供商未设置"
+        "notSetByProvider": "提供商未设置",
+        "outOfForce": {
+          "everyProviderAuto": "@:settings.routing.outOfForce.everyProviderAuto",
+          "chosenServers": "@:settings.routing.outOfForce.chosenServers",
+          "instead": "代替提供商"
+        }
       },
       "group": {
         "new": "新建分组",
