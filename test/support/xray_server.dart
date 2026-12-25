@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'scripted_server.dart';
@@ -30,29 +31,59 @@ List<String> sitesAsked(ScriptedServer exit) => [
     if (request.header('host')!.split(':') case [final site, _]) site,
 ];
 
-/// A real Xray as a VLESS server, whose every connection ends at an exit of its
-/// own. It listens on the exit's port at the next loopback address, where nobody
-/// else can take it.
-class XrayServer {
-  XrayServer._(this.name, this._exit);
+/// A certificate made for one run, as Xray's settings and a client's pin hold it.
+typedef TestCertificate = ({Map<String, Object?> settings, String pin});
 
+Future<TestCertificate> makeCertificate(String domain) async {
+  final made = await Process.run(xrayProgram!, [
+    ...['tls', 'cert', '-domain=$domain', '-json'],
+  ]);
+  final settings = jsonDecode('${made.stdout}') as Map<String, Object?>;
+  final lines = (settings['certificate']! as List).cast<String>();
+  final body = lines.where((line) => !line.startsWith('-----')).join();
+  return (settings: settings, pin: '${sha256.convert(base64.decode(body))}');
+}
+
+const _vlessInbound = <String, Object?>{
+  'protocol': 'vless',
+  'settings': {
+    'decryption': 'none',
+    'clients': [
+      {'id': madeUpUser},
+    ],
+  },
+};
+
+/// A real Xray as a server, a plain VLESS one unless the test names another
+/// inbound, whose every connection ends at an exit of its own. It listens on the
+/// exit's port at the next loopback address, where nobody else can take it.
+class XrayServer {
+  XrayServer._(this.name, this._exit, this._inbound, this._isRelay);
+
+  /// A relay dials what it is asked for, as the first of two servers does.
   static Future<XrayServer> start(
     String name, {
     Duration delay = Duration.zero,
+    Map<String, Object?> inbound = _vlessInbound,
+    bool isRelay = false,
   }) async {
     final exit = await startExit('from $name');
-    final server = XrayServer._(name, exit..delay = delay);
+    final server = XrayServer._(name, exit..delay = delay, inbound, isRelay);
     await server._run();
     return server;
   }
 
   final String name;
   final ScriptedServer _exit;
+  final Map<String, Object?> _inbound;
+  final bool _isRelay;
   final _accepted = <String>[];
 
   String get page => 'from $name';
+  String get host => '127.0.0.2';
+  int get port => _exit.port;
   String get link =>
-      'vless://$madeUpUser@127.0.0.2:${_exit.port}#${Uri.encodeComponent(name)}';
+      'vless://$madeUpUser@$host:$port#${Uri.encodeComponent(name)}';
 
   /// The sites it took a connection for, in order, the ones that came to
   /// nothing too. Its log may come behind the pages.
@@ -69,12 +100,23 @@ class XrayServer {
     });
     // Without the firewall's rule its own machine is out of a server's reach.
     xray.stdin.write(
-      '''
-{"log": {"loglevel": "warning"},
- "inbounds": [{"listen": "127.0.0.2", "port": ${_exit.port}, "protocol": "vless",
-  "settings": {"decryption": "none", "clients": [{"id": "$madeUpUser"}]}}],
- "outbounds": [{"protocol": "freedom",
-  "settings": {"redirect": "127.0.0.1:${_exit.port}", "firewall": [{"action": "allow"}]}}]}''',
+      jsonEncode({
+        'log': {'loglevel': 'warning'},
+        'inbounds': [
+          {'listen': host, 'port': port, ..._inbound},
+        ],
+        'outbounds': [
+          {
+            'protocol': 'freedom',
+            'settings': {
+              if (!_isRelay) 'redirect': '127.0.0.1:$port',
+              'firewall': [
+                {'action': 'allow'},
+              ],
+            },
+          },
+        ],
+      }),
     );
     await xray.stdin.close();
     var started = false;
