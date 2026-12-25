@@ -32,14 +32,18 @@ void outlives(
   patrolTest(description, timeout: const Timeout(Duration(minutes: 2)), (
     patrol,
   ) async {
-    // Reading the screen turns accessibility on in this app too, which Flutter
-    // would count as a handle the test had left.
-    patrol.tester.platformDispatcher.semanticsEnabledTestValue = false;
     await LocaleSettings.useDeviceLocale();
     final glitch = InstalledGlitch._(patrol.platform.android);
     await glitch._prepare();
     await body(glitch);
   });
+  // Reading the screen turns accessibility on in this app too, which Flutter
+  // would count as a handle the test had left. Off before any test starts: from
+  // then on Patrol keeps the binding from hearing of it.
+  TestWidgetsFlutterBinding
+      .instance
+      .platformDispatcher
+      .semanticsEnabledTestValue = false;
 }
 
 class InstalledGlitch {
