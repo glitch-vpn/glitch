@@ -7,7 +7,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_toggle.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
@@ -47,16 +46,17 @@ void main() {
   );
   final downloading = find.text(labels.geo.downloading);
   final refresh = find.byType(GeoFileRefresh);
-  final notice = find.text(labels.appliesOnNextConnection);
 
   late AppDatabase db;
   late HeldGeoDownloads files;
   late FakeVpnService vpn;
+  late ReconnectsAsked asks;
 
   setUp(() {
     db = inMemoryStore();
     files = HeldGeoDownloads(db);
     vpn = FakeVpnService()..emit(VpnStatus.connected);
+    asks = ReconnectsAsked();
   });
 
   /// Standard Routing over a running session that took what the store holds.
@@ -76,20 +76,18 @@ void main() {
                       StandardRoutingBody(onOpenMode: () {}),
                       TextButton(
                         onPressed: () async {
-                          final report = RoutingWriteReporter(context, ref);
                           final groupId = await files.rules.defaultGroupId();
-                          report.all([
-                            for (final kind in [
-                              RuleKind.geosite,
-                              RuleKind.geoip,
-                            ])
-                              await files.rules.addRule(
-                                groupId: groupId,
-                                kind: kind,
-                                value: 'ru',
-                                outcome: RuleOutcome.direct,
-                              ),
-                          ]);
+                          for (final kind in [
+                            RuleKind.geosite,
+                            RuleKind.geoip,
+                          ]) {
+                            await files.rules.addRule(
+                              groupId: groupId,
+                              kind: kind,
+                              value: 'ru',
+                              outcome: RuleOutcome.direct,
+                            );
+                          }
                         },
                         child: const Text('add Russia'),
                       ),
@@ -101,6 +99,7 @@ void main() {
       ),
       overrides: [
         ...files.overrides,
+        ...asks.overrides,
         vpnServiceProvider.overrideWithValue(vpn),
         preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
         offerableKindsProvider.overrideWithValue(const [RuleKind.app]),
@@ -117,7 +116,7 @@ void main() {
       scope: ProviderServers(providerId),
     );
     await pumpFrames(tester);
-    expect(notice, findsNothing);
+    asks.count = 0;
   }
 
   Future<void> pressAds(WidgetTester tester) async {
@@ -125,20 +124,20 @@ void main() {
     await pumpFrames(tester);
   }
 
-  testWidgets('Ads and trackers says its file is coming, and the notice stands '
-      'once it is there', (tester) async {
+  testWidgets('Ads and trackers says its file is coming, and takes hold once '
+      'it is there', (tester) async {
     await pumpBody(tester);
 
     await pressAds(tester);
     expect(downloading, findsOneWidget);
     expect(refresh, findsNothing);
-    expect(notice, findsNothing);
+    expect(asks.count, 0);
 
     files.land(typedGeositeUrl);
     await pumpFrames(tester);
 
     expect(downloading, findsNothing);
-    expect(notice, findsOneWidget);
+    expect(asks.count, 1);
   });
 
   testWidgets(
@@ -151,8 +150,7 @@ void main() {
       await pumpFrames(tester);
       expect(unreachable, findsOneWidget);
       expect(reason, findsOneWidget);
-      expect(find.text(labels.reconnect), findsNothing);
-      expect(notice, findsNothing);
+      expect(asks.count, 0);
 
       await tester.tap(refresh);
       await pumpFrames(tester);
@@ -162,7 +160,7 @@ void main() {
 
       files.land(typedGeositeUrl);
       await pumpFrames(tester);
-      expect(notice, findsOneWidget);
+      expect(asks.count, 1);
     },
   );
 
@@ -188,7 +186,8 @@ void main() {
 
     files.land(typedGeositeUrl);
     await pumpFrames(tester);
-    expect(notice, findsOneWidget);
+    // Russia's addresses at the failure, and both lists with the file.
+    expect(asks.count, 2);
   });
 
   testWidgets('a country with no addresses in its file shows the download of '
@@ -214,7 +213,7 @@ void main() {
   });
 
   testWidgets('a rule turned off while its file is coming loses its line, and '
-      'no notice follows', (tester) async {
+      'costs no reconnect', (tester) async {
     await pumpBody(tester);
     await pressAds(tester);
 
@@ -223,26 +222,7 @@ void main() {
     files.land(typedGeositeUrl);
     await pumpFrames(tester);
 
-    expect(notice, findsNothing);
-  });
-
-  testWidgets('the notice comes over another screen', (tester) async {
-    await pumpBody(tester);
-    await pressAds(tester);
-    unawaited(
-      Navigator.of(tester.element(find.byType(StandardRoutingBody))).push(
-        PageRouteBuilder<void>(
-          pageBuilder: (_, _, _) => const Material(child: Text('elsewhere')),
-        ),
-      ),
-    );
-    await pumpFrames(tester, frames: 30);
-
-    files.land(typedGeositeUrl);
-    await pumpFrames(tester);
-
-    expect(find.text('elsewhere'), findsOneWidget);
-    expect(notice, findsOneWidget);
+    expect(asks.count, 0);
   });
 
   testWidgets('Ads and trackers says that the file has no such list, and stays '
@@ -263,102 +243,94 @@ void main() {
     expect(find.text(labels.entryLeftOut.geoMissing), findsNothing);
   });
 
-  group(
-    'a press on what the session runs is told, and taking it back takes the '
-    'notice away:',
-    () {
-      Future<void> tap(WidgetTester tester, Finder target) async {
-        await tester.ensureVisible(target);
-        await pumpFrames(tester);
-        await tester.tap(target);
-        await pumpFrames(tester);
-      }
+  group('a press on what the session runs, taken back within the rest, costs '
+      'nothing:', () {
+    setUp(() => asks = ReconnectsAsked(rest: const Duration(seconds: 30)));
 
-      testWidgets('Ads and trackers', (tester) async {
-        await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, [
-          adsGeositeTag,
-        ]);
-        await files.rules.addRule(
-          groupId: await files.rules.defaultGroupId(),
-          kind: RuleKind.geosite,
-          value: adsGeositeTag,
-          outcome: RuleOutcome.reject,
-        );
-        await pumpBody(tester);
+    Future<void> tap(WidgetTester tester, Finder target) async {
+      await tester.ensureVisible(target);
+      await pumpFrames(tester);
+      await tester.tap(target);
+      await pumpFrames(tester);
+    }
 
-        await pressAds(tester);
-        expect(notice, findsOneWidget);
-        await pressAds(tester);
-        expect(notice, findsNothing);
-      });
+    testWidgets('Ads and trackers', (tester) async {
+      await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, [adsGeositeTag]);
+      await files.rules.addRule(
+        groupId: await files.rules.defaultGroupId(),
+        kind: RuleKind.geosite,
+        value: adsGeositeTag,
+        outcome: RuleOutcome.reject,
+      );
+      await pumpBody(tester);
 
-      testWidgets('a site removed, with its Undo', (tester) async {
-        await files.rules.addRule(
-          groupId: await files.rules.defaultGroupId(),
-          kind: RuleKind.domain,
-          value: 'example.org',
-          outcome: RuleOutcome.direct,
-        );
-        await pumpBody(tester);
+      await pressAds(tester);
+      await pressAds(tester);
+      await tester.pump(asks.rest);
+      await pumpFrames(tester);
+      expect(asks.count, 0);
+    });
 
-        await tap(tester, find.byType(RemoveSlot));
-        expect(notice, findsOneWidget);
-        // The removal's own toast stands behind the notice.
-        await tester.tap(
-          find
-              .byWidgetPredicate(
-                (widget) => widget is GlitchButton && widget.dismisses,
-              )
-              .last,
-        );
-        await pumpFrames(tester);
-        await tap(tester, find.text(t.common.undo));
-        expect(find.text('example.org'), findsOneWidget);
-        expect(notice, findsNothing);
-      });
+    testWidgets('a site removed, with its Undo', (tester) async {
+      await files.rules.addRule(
+        groupId: await files.rules.defaultGroupId(),
+        kind: RuleKind.domain,
+        value: 'example.org',
+        outcome: RuleOutcome.direct,
+      );
+      await pumpBody(tester);
 
-      testWidgets('a provider\'s group', (tester) async {
-        final provider = await db
-            .into(db.providers)
-            .insert(
-              ProvidersCompanion.insert(
-                name: 'Example VPN',
-                kind: ProviderKind.subscription,
-              ),
-            );
-        await files.rules.replaceProviderGroup(
-          provider,
-          const RuleGroupContent(
-            rules: [
-              RuleSpec(
-                kind: RuleKind.domain,
-                value: 'its.example',
-                outcome: RuleOutcome.direct,
-              ),
-            ],
-          ),
-        );
-        await pumpBody(tester, providerId: provider);
-        final toggle = find.byType(GlitchRowToggle).last;
+      await tap(tester, find.byType(RemoveSlot));
+      await tap(tester, find.text(t.common.undo));
+      expect(find.text('example.org'), findsOneWidget);
+      await tester.pump(asks.rest);
+      await pumpFrames(tester);
+      expect(asks.count, 0);
+    });
 
-        await tap(tester, toggle);
-        expect(notice, findsOneWidget);
-        await tap(tester, toggle);
-        expect(notice, findsNothing);
-      });
+    testWidgets('a provider\'s group', (tester) async {
+      final provider = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Example VPN',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      await files.rules.replaceProviderGroup(
+        provider,
+        const RuleGroupContent(
+          rules: [
+            RuleSpec(
+              kind: RuleKind.domain,
+              value: 'its.example',
+              outcome: RuleOutcome.direct,
+            ),
+          ],
+        ),
+      );
+      await pumpBody(tester, providerId: provider);
+      final toggle = find.byType(GlitchRowToggle).last;
 
-      testWidgets('the DNS server', (tester) async {
-        await pumpBody(tester);
+      await tap(tester, toggle);
+      await tap(tester, toggle);
+      await tester.pump(asks.rest);
+      await pumpFrames(tester);
+      expect(asks.count, 0);
+    });
 
-        await tap(tester, find.text('Quad9'));
-        expect(notice, findsOneWidget);
-        await tap(tester, find.text(labels.dnsServer.automatic));
-        expect(notice, findsNothing);
-      });
-    },
-  );
+    testWidgets('the DNS server', (tester) async {
+      await pumpBody(tester);
 
-  testWidgets('an imported profile is told', (tester) async {
+      await tap(tester, find.text('Quad9'));
+      await tap(tester, find.text(labels.dnsServer.automatic));
+      await tester.pump(asks.rest);
+      await pumpFrames(tester);
+      expect(asks.count, 0);
+    });
+  });
+
+  testWidgets('an imported profile takes hold', (tester) async {
     await pumpBody(tester);
     final body = tester.element(find.byType(StandardRoutingBody));
 
@@ -383,7 +355,7 @@ void main() {
     await pumpFrames(tester, frames: 12);
 
     expect((await files.rules.loadGroups()).last.group.name, 'Office');
-    expect(notice, findsOneWidget);
+    expect(asks.count, 1);
   });
 
   testWidgets('a file that comes with no session up brings no '
@@ -395,6 +367,6 @@ void main() {
     files.land(typedGeositeUrl);
     await pumpFrames(tester);
 
-    expect(notice, findsNothing);
+    expect(asks.count, 0);
   });
 }

@@ -4,6 +4,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/result.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -31,26 +32,36 @@ void main() {
   late HeldGeoDownloads files;
   late ProviderContainer container;
   late FakeVpnService vpn;
-  late SaidNotices notices;
+  late ReconnectsAsked asks;
   late int groupId;
   late InstalledAppsSource apps;
+
+  /// The servers the session on record was started for.
+  late ServerScope scope;
 
   /// The app over [db], with the core reporting a tunnel.
   Future<void> launch() async {
     vpn = FakeVpnService()..emit(VpnStatus.connected);
+    asks =
+        ReconnectsAsked()
+          ..answer = () async {
+            await startSession(container, scope: scope);
+            return const Ok(null);
+          };
     container = ProviderContainer(
       overrides: [
         ...files.overrides,
         vpnServiceProvider.overrideWithValue(vpn),
         installedAppsSourceProvider.overrideWithValue(apps),
+        ...asks.overrides,
       ],
     );
-    notices = SaidNotices();
-    container.read(heldRoutingChangeProvider.notifier).attach(notices);
+    container.read(heldRoutingChangeProvider.notifier).attach(asks);
     await pumpEventQueue();
   }
 
   setUp(() async {
+    scope = const ProviderServers(1);
     reads = HeldRuleReads();
     apps = DeviceWithApps({'com.held'});
     db = reads.database;
@@ -75,7 +86,6 @@ void main() {
   }
 
   Future<void> press() async {
-    await container.read(heldRoutingChangeProvider.notifier).changed();
     await pumpEventQueue();
   }
 
@@ -152,10 +162,13 @@ void main() {
     await pumpEventQueue();
   }
 
-  Future<void> start({ServerScope scope = const ProviderServers(1)}) async {
-    await startSession(container, scope: scope);
+  Future<void> start({ServerScope on = const ProviderServers(1)}) async {
+    scope = on;
     await pumpEventQueue();
-    expect(notices.said, isEmpty, reason: 'a session has just been told');
+    asks.count = 0;
+    await startSession(container, scope: on);
+    await pumpEventQueue();
+    expect(asks.count, 0, reason: 'a session has taken all there is');
   }
 
   /// A provider with one server, and its group with a rule on a category
@@ -192,62 +205,60 @@ void main() {
     return (providerId: providerId, groupId: group.group.id, url: url);
   }
 
-  test(
-    'a newer release of the app\'s own file that lands is not told, whatever '
-    'the session reads from it',
-    () async {
-      valueOf(
-        await files.rules.setUserGeoUrls(geoipUrl: null, geositeUrl: null),
-      );
-      await write(RuleKind.geosite, _ads);
-      await hold(builtInGeosite.url, GeoTagKind.site, [_ads]);
-      await start();
+  test('a newer release of the app\'s own file that lands reconnects nothing, '
+      'whatever the session reads from it', () async {
+    valueOf(await files.rules.setUserGeoUrls(geoipUrl: null, geositeUrl: null));
+    await write(RuleKind.geosite, _ads);
+    await hold(builtInGeosite.url, GeoTagKind.site, [_ads]);
+    await start();
 
-      await holdGeoFile(db, builtInGeosite.url, GeoTagKind.site, [
-        _ads,
-      ], sha256: 'newer');
-      await press();
+    await holdGeoFile(db, builtInGeosite.url, GeoTagKind.site, [
+      _ads,
+    ], sha256: 'newer');
+    await press();
 
-      expect(notices.said, isEmpty);
-    },
-  );
+    expect(asks.count, 0);
+  });
 
   for (final relaunched in [false, true]) {
     group(relaunched ? 'after a relaunch over the session,' : 'in one run,', () {
       Future<void> begin() async {
         await start();
         if (relaunched) await relaunch();
-        expect(notices.said, isEmpty);
+        expect(asks.count, 0);
       }
 
-      test('a live rule edited and then deleted is told both times', () async {
-        await write(RuleKind.domain, 'live.example.org');
-        await begin();
+      test(
+        'a live rule edited and then deleted is taken up both times',
+        () async {
+          await write(RuleKind.domain, 'live.example.org');
+          await begin();
 
-        valueOf(
-          await files.rules.updateRule(
-            (await ruleOf('live.example.org')).id,
-            outcome: RuleOutcome.direct,
-          ),
-        );
-        await press();
-        await remove('live.example.org');
+          valueOf(
+            await files.rules.updateRule(
+              (await ruleOf('live.example.org')).id,
+              outcome: RuleOutcome.direct,
+            ),
+          );
+          await press();
+          await remove('live.example.org');
 
-        expect(notices.said, [applies, applies]);
-      });
+          expect(asks.count, 2);
+        },
+      );
 
-      test('a rule added and deleted takes the notice away, and Undo brings it '
-          'back', () async {
+      test('a rule added and deleted is taken up both times, and so is '
+          'Undo', () async {
         await begin();
 
         await blockSite();
         final undo = await remove('example.org');
         await undo();
 
-        expect(notices.said, [applies, dismissed, applies]);
+        expect(asks.count, 3);
       });
 
-      test('what the session never reads is not told', () async {
+      test('what the session never reads costs nothing', () async {
         final elsewhere = await addProvider('elsewhere');
         await fail(elsewhere.url);
         valueOf(await files.rules.setGroupEnabled(groupId, false));
@@ -257,51 +268,51 @@ void main() {
         await switchGroup(elsewhere.groupId, on: false);
         await remove('off.example.org');
 
-        expect(notices.said, isEmpty);
+        expect(asks.count, 0);
       });
 
-      test('Ads and trackers is told once its file is there', () async {
+      test('Ads and trackers is taken up once its file is there', () async {
         await begin();
         await blockAds();
-        expect(notices.said, isEmpty);
+        expect(asks.count, 0);
 
         await land(typedGeositeUrl);
 
-        expect(notices.said, [appliesLate]);
+        expect(asks.count, 1);
       });
 
       test(
         'Ads and trackers whose file fails is left to its row, and the file a '
-        'Refresh brings is told',
+        'Refresh brings is taken up',
         () async {
           await begin();
           await blockAds();
           await fail(typedGeositeUrl);
-          expect(notices.said, isEmpty);
+          expect(asks.count, 0);
 
           final refreshed = files.fetcher.refreshAwaited({typedGeositeUrl});
           await pumpEventQueue();
           await land(typedGeositeUrl);
           await refreshed;
 
-          expect(notices.said, [appliesLate]);
+          expect(asks.count, 1);
         },
       );
 
       test('Ads and trackers switched off while its file is coming is never '
-          'told', () async {
+          'asked for', () async {
         await begin();
         await blockAds();
 
         await remove(_ads);
         await land(typedGeositeUrl);
 
-        expect(notices.said, isEmpty);
+        expect(asks.count, 0);
       });
     });
   }
 
-  group('the notice goes when the session runs what is set again:', () {
+  group('each change that has taken hold is taken back by another:', () {
     test('a live group off, on and off', () async {
       await write(RuleKind.domain, 'live.example.org');
       await start();
@@ -310,7 +321,7 @@ void main() {
       await switchGroup(groupId, on: true);
       await switchGroup(groupId, on: false);
 
-      expect(notices.said, [applies, dismissed, applies]);
+      expect(asks.count, 3);
     });
 
     test('live Ads and trackers off, on and off, with a download ending '
@@ -326,7 +337,7 @@ void main() {
       await fail(other.url);
       await remove(_ads);
 
-      expect(notices.said, [applies, dismissed, applies]);
+      expect(asks.count, 3);
     });
 
     test('live Ads and trackers off, on while its file is fetched anew, and '
@@ -341,12 +352,12 @@ void main() {
       await db.delete(db.geoTags).go();
       await blockAds();
       expect(files.asked, [typedGeositeUrl]);
-      expect(notices.said, [applies]);
+      expect(asks.count, 1);
       await land(typedGeositeUrl);
-      expect(notices.said, [applies, dismissed]);
+      expect(asks.count, 2);
       await remove(_ads);
 
-      expect(notices.said, [applies, dismissed, applies]);
+      expect(asks.count, 3);
     });
 
     test('DNS set back by hand', () async {
@@ -355,7 +366,7 @@ void main() {
       await chooseDns(StandardDns.quad9);
       await chooseDns(StandardDns.automatic);
 
-      expect(notices.said, [applies, dismissed]);
+      expect(asks.count, 2);
     });
 
     test('a rule deleted and typed again', () async {
@@ -366,12 +377,12 @@ void main() {
       await remove('live.example.org');
       await add(RuleKind.domain, 'Live.example.org');
 
-      expect(notices.said, [applies, dismissed]);
+      expect(asks.count, 2);
     });
   });
 
   group('a press', () {
-    test('is told while the change before it still waits', () async {
+    test('is taken up after the change before it', () async {
       await write(RuleKind.domain, 'live.example.org');
       await start();
 
@@ -379,10 +390,10 @@ void main() {
       final undo = await remove('live.example.org');
       await undo();
 
-      expect(notices.said, [applies, applies, applies]);
+      expect(asks.count, 3);
     });
 
-    test('that only changes the list a site stands in is told', () async {
+    test('that only changes the list a site stands in is taken up', () async {
       await write(RuleKind.domain, 'Example.org', outcome: RuleOutcome.direct);
       await start();
 
@@ -396,10 +407,10 @@ void main() {
       await press();
 
       expect((await ruleOf('Example.org')).outcome, RuleOutcome.reject);
-      expect(notices.said, [applies]);
+      expect(asks.count, 1);
     });
 
-    test('that turns Advanced on is told where a provider brings its own '
+    test('that turns Advanced on is taken up where a provider brings its own '
         'DNS', () async {
       final here = await addProvider('here');
       await fail(here.url);
@@ -409,7 +420,7 @@ void main() {
           const RuleGroupContent(rules: [], dnsServers: '["9.9.9.9"]'),
         ),
       );
-      await start(scope: ProviderServers(here.providerId));
+      await start(on: ProviderServers(here.providerId));
       final settings = container.read(settingsRepositoryProvider);
 
       valueOf(await settings.setDesktopAdvanced(true));
@@ -417,46 +428,49 @@ void main() {
       valueOf(await settings.setDesktopAdvanced(false));
       await press();
 
-      expect(notices.said, [applies, dismissed]);
+      expect(asks.count, 2);
     });
 
-    test('on the address another group reads its file from is told', () async {
-      final link = valueOf(
-        await files.rules.createEmptyGroup('Work', defaultGroupTitle: 'Mine'),
-      );
-      await hold(typedGeositeUrl, GeoTagKind.site, ['ru']);
-      await hold('https://mine.example/dlc.dat', GeoTagKind.site, ['ru']);
-      valueOf(
-        await files.rules.addRule(
-          groupId: link,
-          kind: RuleKind.geosite,
-          value: 'ru',
-          outcome: RuleOutcome.direct,
-        ),
-      );
-      await pumpEventQueue();
-      await start();
+    test(
+      'on the address another group reads its file from is taken up',
+      () async {
+        final link = valueOf(
+          await files.rules.createEmptyGroup('Work', defaultGroupTitle: 'Mine'),
+        );
+        await hold(typedGeositeUrl, GeoTagKind.site, ['ru']);
+        await hold('https://mine.example/dlc.dat', GeoTagKind.site, ['ru']);
+        valueOf(
+          await files.rules.addRule(
+            groupId: link,
+            kind: RuleKind.geosite,
+            value: 'ru',
+            outcome: RuleOutcome.direct,
+          ),
+        );
+        await pumpEventQueue();
+        await start();
 
-      valueOf(
-        await files.rules.setUserGeoUrls(
-          geoipUrl: null,
-          geositeUrl: 'https://mine.example/dlc.dat',
-        ),
-      );
-      await press();
+        valueOf(
+          await files.rules.setUserGeoUrls(
+            geoipUrl: null,
+            geositeUrl: 'https://mine.example/dlc.dat',
+          ),
+        );
+        await press();
 
-      expect(notices.said, [applies]);
-    });
+        expect(asks.count, 1);
+      },
+    );
 
-    test('is told though a file of another provider\'s servers is '
+    test('is taken up though a file of another provider\'s servers is '
         'coming', () async {
       final elsewhere = await addProvider('elsewhere');
       expect(files.asked, [elsewhere.url]);
-      await start(scope: ProviderServers(elsewhere.providerId + 1));
+      await start(on: ProviderServers(elsewhere.providerId + 1));
 
       await blockSite();
 
-      expect(notices.said, [applies]);
+      expect(asks.count, 1);
     });
 
     test('overtaken by a second before the first was read is answered once, '
@@ -482,53 +496,56 @@ void main() {
       await Future.wait([first, second]);
       await pumpEventQueue();
 
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
     });
   });
 
   group('beside a file that is coming', () {
-    test('a change waits, and one notice speaks for both', () async {
+    test('a change waits, and one reconnect takes both', () async {
       await start();
       await blockAds();
       await chooseDns(StandardDns.quad9);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
 
       await land(typedGeositeUrl);
 
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
     });
 
-    test('a change told before it is not told again when a blocking rule\'s '
-        'file fails', () async {
-      await start();
-      await chooseDns(StandardDns.quad9);
-      await blockAds();
-      expect(notices.said, [applies]);
+    test(
+      'a change taken up before it is not asked for again when a blocking rule\'s '
+      'file fails',
+      () async {
+        await start();
+        await chooseDns(StandardDns.quad9);
+        await blockAds();
+        expect(asks.count, 1);
 
-      await fail(typedGeositeUrl);
+        await fail(typedGeositeUrl);
 
-      expect(notices.said, [applies]);
-    });
+        expect(asks.count, 1);
+      },
+    );
 
     for (final (list, outcome) in [
       ('bypass', RuleOutcome.direct),
       ('block', RuleOutcome.reject),
       ('VPN', RuleOutcome.proxy),
     ]) {
-      test('a change is told once the file of a rule of the $list list '
+      test('a change is taken up once the file of a rule of the $list list '
           'fails', () async {
         await start();
         await add(RuleKind.geoip, 'ru', outcome: outcome);
         await chooseDns(StandardDns.quad9);
-        expect(notices.said, isEmpty);
+        expect(asks.count, 0);
 
         await fail(typedGeoipUrl);
 
-        expect(notices.said, [appliesLate]);
+        expect(asks.count, 1);
       });
     }
 
-    test('a change is told at once when the rule that waits is '
+    test('a change is taken up at once when the rule that waits is '
         'off', () async {
       await start();
       await blockAds();
@@ -536,7 +553,7 @@ void main() {
 
       await remove(_ads);
 
-      expect(notices.said, [applies]);
+      expect(asks.count, 1);
     });
 
     test('a country waits for both of its files', () async {
@@ -545,10 +562,10 @@ void main() {
       await add(RuleKind.geosite, 'ru', outcome: RuleOutcome.direct);
 
       await land(typedGeoipUrl);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
       await land(typedGeositeUrl);
 
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
     });
 
     test('one that failed for the bypass list does not hold back the one that '
@@ -558,10 +575,10 @@ void main() {
       await blockAds();
 
       await fail(typedGeoipUrl);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
       await land(typedGeositeUrl);
 
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
     });
 
     test('a list without the category leaves the row to explain', () async {
@@ -571,10 +588,10 @@ void main() {
       await holdGeoFile(db, typedGeositeUrl, GeoTagKind.site, ['other']);
       await fail(typedGeositeUrl);
 
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
     });
 
-    test('a waiting rule deleted and brought back is told once', () async {
+    test('a waiting rule deleted and brought back is asked for once', () async {
       await start();
       await blockAds();
       final undo = await remove(_ads);
@@ -583,7 +600,7 @@ void main() {
       await land(typedGeositeUrl);
       if (files.asked.length > 1) await land(typedGeositeUrl);
 
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
     });
   });
 
@@ -592,7 +609,7 @@ void main() {
     ('block', RuleOutcome.reject),
   ]) {
     test('a live site of the $list list made a category whose file fails is '
-        'told', () async {
+        'taken up', () async {
       await write(RuleKind.domain, 'live.example.org', outcome: outcome);
       await start();
 
@@ -604,10 +621,10 @@ void main() {
         ),
       );
       await press();
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
       await fail(typedGeositeUrl);
 
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
     });
   }
 
@@ -615,129 +632,146 @@ void main() {
     Future<void> bypass(String app) =>
         add(RuleKind.app, app, outcome: RuleOutcome.direct);
 
-    test('is told only for an app the device has', () async {
+    test('is taken up only for an app the device has', () async {
       await startSession(container);
 
       await bypass('com.missing');
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
 
       await bypass('com.held');
-      expect(notices.said, [applies]);
+      expect(asks.count, 1);
     });
 
-    test('is not told where the platform takes none', () async {
+    test(
+      'of a provider\'s list is taken up only for an app the device has',
+      () async {
+        final here = await addProvider('here');
+        await fail(here.url);
+        Future<void> listed(List<String> packages) async {
+          valueOf(
+            await files.rules.replaceProviderGroup(
+              here.providerId,
+              RuleGroupContent(
+                rules: [
+                  for (final package in packages)
+                    RuleSpec(
+                      kind: RuleKind.app,
+                      value: package,
+                      outcome: RuleOutcome.direct,
+                    ),
+                ],
+              ),
+            ),
+          );
+          await press();
+        }
+
+        await listed([]);
+        await start(on: ProviderServers(here.providerId));
+        await listed(['com.missing']);
+        expect(asks.count, 0);
+
+        await listed(['com.missing', 'com.held']);
+        expect(asks.count, 1);
+      },
+    );
+
+    test('is not taken up where the platform takes none', () async {
       container.dispose();
       apps = InstalledAppsSource(platform: RoutingPlatform.desktop);
       await launch();
       await startSession(container);
 
       await bypass('com.held');
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
     });
   });
 
-  test('a file that fails does not repeat a notice closed before, and the next '
-      'change is told', () async {
+  test('a file that fails asks for nothing, and the next '
+      'change is taken up', () async {
     await start();
 
     await chooseDns(StandardDns.quad9);
     await bypassRussia();
     await fail(typedGeoipUrl);
-    expect(notices.said, [applies]);
+    expect(asks.count, 1);
     await blockSite();
 
-    expect(notices.said, [applies, applies]);
-  });
-
-  test('a rule lacking its file when the session began is told once the file '
-      'lands after a press', () async {
-    await write(RuleKind.geoip, 'ru', outcome: RuleOutcome.direct);
-    await pumpEventQueue();
-    await start();
-
-    await press();
-    expect(notices.said, isEmpty);
-    await land(typedGeoipUrl);
-
-    expect(notices.said, [appliesLate]);
+    expect(asks.count, 2);
   });
 
   test(
-    'a provider\'s rule lacking its file when the session began is told once '
-    'the file lands, with no press',
+    'a rule lacking its file when the session began is taken up once the file '
+    'lands after a press',
     () async {
-      final here = await addProvider('here');
-      await start(scope: ProviderServers(here.providerId));
+      await write(RuleKind.geoip, 'ru', outcome: RuleOutcome.direct);
+      await pumpEventQueue();
+      await start();
 
-      await land(here.url);
+      await press();
+      expect(asks.count, 0);
+      await land(typedGeoipUrl);
 
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
     },
   );
 
-  test('a bypass rule the session began without is removed unsaid', () async {
-    await write(RuleKind.geoip, 'ru', outcome: RuleOutcome.direct);
-    await pumpEventQueue();
-    await start();
+  test(
+    'a provider\'s rule lacking its file when the session began is taken up once '
+    'the file lands, with no press',
+    () async {
+      final here = await addProvider('here');
+      await start(on: ProviderServers(here.providerId));
 
-    await remove('ru');
-    await land(typedGeoipUrl);
+      await land(here.url);
 
-    expect(notices.said, isEmpty);
-  });
+      expect(asks.count, 1);
+    },
+  );
+
+  test(
+    'a bypass rule the session began without is removed at no cost',
+    () async {
+      await write(RuleKind.geoip, 'ru', outcome: RuleOutcome.direct);
+      await pumpEventQueue();
+      await start();
+
+      await remove('ru');
+      await land(typedGeoipUrl);
+
+      expect(asks.count, 0);
+    },
+  );
 
   group('the session', () {
-    test('that ends takes the notice with it, also with nothing of its routing '
+    test('that ends asks for nothing more, also with nothing of its routing '
         'on record', () async {
       await chooseDns(StandardDns.quad9);
-      expect(notices.said, [applies]);
+      expect(asks.count, 1);
 
       vpn.emit(VpnStatus.disconnected);
       container.read(activeConnectionProvider).stoppedByUser();
       await pumpEventQueue();
 
-      expect(notices.said, [applies, dismissed]);
+      expect(asks.count, 1);
     });
 
-    test('with nothing of its routing on record says nothing by '
-        'itself', () async {
+    test('with nothing of its routing on record takes up a file that '
+        'lands', () async {
       await write(RuleKind.geoip, 'ru', outcome: RuleOutcome.direct);
       await pumpEventQueue();
 
       await land(typedGeoipUrl);
 
-      expect(notices.said, isEmpty);
+      expect(asks.count, 1);
     });
 
-    for (final switchEnds in ['rolled back', 'unconfirmed']) {
-      test('with nothing of its routing on record keeps a change it was told '
-          'of through a switch $switchEnds', () async {
-        await chooseDns(StandardDns.quad9);
-        expect(notices.said, [applies]);
-        final active = container.read(activeConnectionProvider);
-
-        await active.started(
-          [2],
-          routing: await routingNow(container),
-          replacing: true,
-        );
-        await pumpEventQueue();
-        expect(notices.said, [applies, dismissed]);
-        switchEnds == 'rolled back'
-            ? active.replaceRefused()
-            : active.switchUnconfirmed('1');
-        await pumpEventQueue();
-
-        expect(notices.said, [applies, dismissed, appliesLate]);
-      });
-    }
-
-    test('that has taken a change is not told of it once a later switch is '
+    test('that has taken a change is not asked for it once a later switch is '
         'left unconfirmed', () async {
       await chooseDns(StandardDns.quad9);
       await startSession(container);
       await pumpEventQueue();
-      notices.said.clear();
+      asks.count = 0;
       final active = container.read(activeConnectionProvider);
 
       await active.started(
@@ -748,26 +782,26 @@ void main() {
       active.switchUnconfirmed('1');
       await pumpEventQueue();
 
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
     });
 
-    test('is told of a press made while the core reconnects, also of a change '
-        'it was told before', () async {
+    test('takes up a change made while the core '
+        'reconnects', () async {
       await write(RuleKind.domain, 'live.example.org');
       await start();
       await chooseDns(StandardDns.quad9);
-      expect(notices.said, [applies]);
+      expect(asks.count, 1);
 
       vpn.emit(VpnStatus.connecting);
-      await press();
-      expect(notices.said, [applies]);
+      await remove('live.example.org');
+      expect(asks.count, 1);
       vpn.emit(VpnStatus.connected);
       await pumpEventQueue();
 
-      expect(notices.said, [applies, appliesLate]);
+      expect(asks.count, 2);
     });
 
-    test('takes the notice away for a change set back while the core '
+    test('takes up a change set back while the core '
         'reconnects', () async {
       await start();
       await chooseDns(StandardDns.quad9);
@@ -777,11 +811,11 @@ void main() {
       vpn.emit(VpnStatus.connected);
       await pumpEventQueue();
 
-      expect(notices.said, [applies, dismissed]);
+      expect(asks.count, 2);
     });
 
-    test('goes on when the core rolls a switch back, and is told '
-        'again', () async {
+    test('that the core goes back to asks for '
+        'nothing', () async {
       await start();
       await chooseDns(StandardDns.quad9);
       final active = container.read(activeConnectionProvider);
@@ -792,32 +826,32 @@ void main() {
         replacing: true,
       );
       await pumpEventQueue();
-      expect(notices.said, [applies, dismissed]);
+      expect(asks.count, 1);
       active.replaceRefused();
       await pumpEventQueue();
 
-      expect(notices.said, [applies, dismissed, appliesLate]);
+      expect(asks.count, 1);
     });
 
-    test('started again takes the change, and the Undo after it is '
-        'told', () async {
+    test('started again takes the change, and then the '
+        'Undo', () async {
       await write(RuleKind.domain, 'live.example.org');
       await start();
       final undo = await remove('live.example.org');
-      expect(notices.said, [applies]);
+      expect(asks.count, 1);
 
       await startSession(container);
       await pumpEventQueue();
-      expect(notices.said, [applies, dismissed]);
+      expect(asks.count, 1);
       await undo();
 
-      expect(notices.said, [applies, dismissed, applies]);
+      expect(asks.count, 2);
     });
 
-    test('is told only once the core has it up', () async {
+    test('is changed only once the core has it up', () async {
       final before = await routingNow(container);
       await blockSite();
-      notices.said.clear();
+      asks.count = 0;
       vpn.emit(VpnStatus.disconnected);
       await pumpEventQueue();
       final active = container.read(activeConnectionProvider);
@@ -828,12 +862,11 @@ void main() {
       active.settled();
       await pumpEventQueue();
       await chooseDns(StandardDns.quad9);
-      notices.said.remove(dismissed);
-      expect(notices.said, isEmpty);
+      expect(asks.count, 0);
       vpn.emit(VpnStatus.connected);
       await pumpEventQueue();
 
-      expect(notices.said, [appliesLate]);
+      expect(asks.count, 1);
     });
   });
 }

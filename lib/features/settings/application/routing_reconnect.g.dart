@@ -15,8 +15,7 @@ part of 'routing_reconnect.dart';
 /// stopped for the change, and otherwise ends it as a failed connect does.
 /// Settings never imports the home feature: the composition root wires this to
 /// the home's own (`lib/app/app_container.dart`), and where nothing is wired it
-/// does nothing. `keepsRules` is for a change nobody asked for: one that would cost
-/// the running session a geo rule is not made (`RulesWouldBeLost`).
+/// does nothing.
 
 @ProviderFor(routingReconnect)
 final routingReconnectProvider = RoutingReconnectProvider._();
@@ -28,20 +27,16 @@ final routingReconnectProvider = RoutingReconnectProvider._();
 /// stopped for the change, and otherwise ends it as a failed connect does.
 /// Settings never imports the home feature: the composition root wires this to
 /// the home's own (`lib/app/app_container.dart`), and where nothing is wired it
-/// does nothing. `keepsRules` is for a change nobody asked for: one that would cost
-/// the running session a geo rule is not made (`RulesWouldBeLost`).
+/// does nothing.
 
 final class RoutingReconnectProvider
     extends
         $FunctionalProvider<
-          Future<Result<void, ConnectFailure>?> Function({bool keepsRules}),
-          Future<Result<void, ConnectFailure>?> Function({bool keepsRules}),
-          Future<Result<void, ConnectFailure>?> Function({bool keepsRules})
+          Future<Result<void, ConnectFailure>?> Function(),
+          Future<Result<void, ConnectFailure>?> Function(),
+          Future<Result<void, ConnectFailure>?> Function()
         >
-    with
-        $Provider<
-          Future<Result<void, ConnectFailure>?> Function({bool keepsRules})
-        > {
+    with $Provider<Future<Result<void, ConnectFailure>?> Function()> {
   /// Starts the connection again on the current selection with nobody having
   /// pressed for it, so a change the running session has not taken takes hold.
   /// Null where it was not begun, since something else is under way whose end
@@ -49,8 +44,7 @@ final class RoutingReconnectProvider
   /// stopped for the change, and otherwise ends it as a failed connect does.
   /// Settings never imports the home feature: the composition root wires this to
   /// the home's own (`lib/app/app_container.dart`), and where nothing is wired it
-  /// does nothing. `keepsRules` is for a change nobody asked for: one that would cost
-  /// the running session a geo rule is not made (`RulesWouldBeLost`).
+  /// does nothing.
   RoutingReconnectProvider._()
     : super(
         from: null,
@@ -67,32 +61,29 @@ final class RoutingReconnectProvider
 
   @$internal
   @override
-  $ProviderElement<
-    Future<Result<void, ConnectFailure>?> Function({bool keepsRules})
-  >
+  $ProviderElement<Future<Result<void, ConnectFailure>?> Function()>
   $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
 
   @override
-  Future<Result<void, ConnectFailure>?> Function({bool keepsRules}) create(
-    Ref ref,
-  ) {
+  Future<Result<void, ConnectFailure>?> Function() create(Ref ref) {
     return routingReconnect(ref);
   }
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(
-    Future<Result<void, ConnectFailure>?> Function({bool keepsRules}) value,
+    Future<Result<void, ConnectFailure>?> Function() value,
   ) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<
-        Future<Result<void, ConnectFailure>?> Function({bool keepsRules})
-      >(value),
+      providerOverride:
+          $SyncValueProvider<Future<Result<void, ConnectFailure>?> Function()>(
+            value,
+          ),
     );
   }
 }
 
-String _$routingReconnectHash() => r'a0c2223ae487e36d62bef0c31c1dab63e1278933';
+String _$routingReconnectHash() => r'26ca7cbf893e766df3a4a2c1f2b09d3d5e475824';
 
 /// The home's own pick, with its VPN disclosure and its report of a failure.
 /// Wired as [routingReconnect] is.

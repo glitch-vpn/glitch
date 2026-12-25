@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -177,7 +178,7 @@ class _Toolbar extends ConsumerWidget {
       ],
       selected: projection.mode,
       onSelected: (mode) async {
-        final report = RoutingWriteReporter(context, ref);
+        final report = repositoryFailureReporter(context);
         final result = await ref
             .read(settingsRepositoryProvider)
             .setCatchAll(mode);
@@ -266,7 +267,7 @@ class _AdsPresetRow extends ConsumerWidget {
         color: tokens.colors.fg,
       ),
       onTap: () async {
-        final report = RoutingWriteReporter(context, ref);
+        final report = repositoryFailureReporter(context);
         final result = await ref
             .read(standardRoutingEditorProvider)
             .setAdsBlocked(projection, blocked: !projection.adsBlocked);
@@ -323,13 +324,14 @@ class _EntryRow extends ConsumerWidget {
   final StandardProjection projection;
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
+    final removedToast = RemovedRuleToast(context);
     final editor = ref.read(standardRoutingEditorProvider);
 
     final result = await editor.remove(entry);
     switch (result) {
       case Ok(value: final removed):
-        report.removed(() => editor.restore(removed));
+        removedToast.show(() => editor.restore(removed));
       case Err():
         report(result);
     }
@@ -489,7 +491,7 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
               semanticLabel: group.label ?? t.settings.routing.ownServers,
               toggled: group.group.enabled,
               onTap: () async {
-                final report = RoutingWriteReporter(context, ref);
+                final report = repositoryFailureReporter(context);
                 final result = await ref
                     .read(standardRoutingEditorProvider)
                     .setProviderEnabled(
@@ -616,7 +618,7 @@ class _PriorityRow extends ConsumerWidget {
       ],
       selected: projection.priority,
       onSelected: (priority) async {
-        final report = RoutingWriteReporter(context, ref);
+        final report = repositoryFailureReporter(context);
         final result = await ref
             .read(standardRoutingEditorProvider)
             .setPriority(projection, priority);

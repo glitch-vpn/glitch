@@ -78,7 +78,6 @@ class AdvancedSettingsRow extends StatelessWidget {
       description: labels.description,
       value: advanced,
       write: (repository) => repository.setDesktopAdvanced(!advanced),
-      appliesOnNextConnection: true,
     );
   }
 }
@@ -179,7 +178,6 @@ class ConnectionBlock extends ConsumerWidget {
                 SettingToggleRow(
                   icon: icons.disableIpv6,
                   label: labels.disableIpv6.title,
-                  appliesOnNextConnection: true,
                   // A proxy leaves the IPv6 of the programs outside it alone.
                   description:
                       preferences.connectionMode == ConnectionMode.vpn
@@ -193,7 +191,6 @@ class ConnectionBlock extends ConsumerWidget {
                 SettingToggleRow(
                   icon: icons.disableUdp,
                   label: labels.disableUdp.title,
-                  appliesOnNextConnection: true,
                   description: labels.disableUdp.warning,
                   descriptionColor: tokens.colors.dangerFg,
                   value: preferences.disableUdp,

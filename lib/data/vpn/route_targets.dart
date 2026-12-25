@@ -120,17 +120,19 @@ VpnEngine? sessionEngine({
   );
 }
 
+typedef RouteTargetLinks =
+    ({
+      List<ParsedServer> named,
+      List<ParsedServer> firstHops,
+      List<ParsedServer> laterHops,
+      List<ParsedServer> groupMembers,
+    });
+
 /// Links [sessionEngine] and [resolveRoutes] judge. A chain's first hop is
 /// kept apart from the servers a rule names one by one: on xray the first hop
 /// has to be chainable, and a named server does not. Group members are
 /// filtered on the engine those settle, not counted toward it.
-({
-  List<ParsedServer> named,
-  List<ParsedServer> firstHops,
-  List<ParsedServer> laterHops,
-  List<ParsedServer> groupMembers,
-})
-routeTargetLinks(
+RouteTargetLinks routeTargetLinks(
   List<RuleGroupWithRules> groups,
   List<ProviderWithServers> providers, {
   LinkParseResult Function(String) parse = parseLink,

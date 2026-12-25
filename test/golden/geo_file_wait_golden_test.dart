@@ -10,9 +10,7 @@ import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/tablet_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
-import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
-import 'package:glitch/core/ui/reconnect_notice.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_downloads.dart';
@@ -22,7 +20,6 @@ import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
 import 'package:glitch/features/settings/presentation/tablet_settings.dart';
-import 'package:glitch/features/settings/presentation/tv/tv_settings_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/advanced_routing_host.dart';
@@ -124,16 +121,6 @@ void main() {
     ];
   }
 
-  /// K16's toast over the page, as it comes with the file.
-  Future<void> raiseNotice(WidgetTester tester, Type page) async {
-    showReconnectNotice(
-      GlitchToastMessenger.maybeOf(tester.element(find.byType(page).first)),
-      _labels,
-      onReconnect: () {},
-    );
-    await pumpFrames(tester);
-  }
-
   /// The flags decode off the frame: gives them the event loop once.
   Future<void> decodeFlags(WidgetTester tester) async {
     await tester.runAsync(
@@ -191,7 +178,6 @@ void main() {
         await tester.tap(routing);
         await pumpFrames(tester);
         await decodeFlags(tester);
-        if (file == _File.there) await raiseNotice(tester, SettingsScreen);
 
         await expectFrame(tester, frame, name);
       });
@@ -222,7 +208,6 @@ void main() {
           await tester.tap(find.text(_labels.settings.routing.title));
           await pumpFrames(tester);
           await decodeFlags(tester);
-          if (file == _File.there) await raiseNotice(tester, TabletPage);
 
           await expectFrame(tester, frame, name);
         });
@@ -284,7 +269,6 @@ void main() {
           // As the television's Home does: its focus is always drawn.
           GlitchFocusVisibility.instance.showAlways();
           addTearDown(GlitchFocusVisibility.instance.reset);
-          if (file == _File.there) await raiseNotice(tester, TvSettingsScreen);
 
           await settleTv(tester);
           await expectFrame(tester, frame, name);

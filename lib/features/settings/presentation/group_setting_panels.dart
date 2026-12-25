@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -15,7 +16,6 @@ import '../application/routing_notifier.dart';
 import 'applies_to.dart';
 import 'geo_settings_section.dart';
 import 'group_dns_section.dart';
-import 'routing_changes.dart';
 
 /// K16's «Applies to» of a group of the user's own, NP33 and NM41: the choice in
 /// a drawer on the desktop and a sheet on the phone. A tap writes at once and
@@ -108,7 +108,7 @@ class _AppliesToBody extends ConsumerWidget {
     Future<void> report(
       Future<Result<Object?, RepositoryFailure>> write,
     ) async {
-      final report = RoutingWriteReporter(context, ref);
+      final report = repositoryFailureReporter(context);
       final result = await write;
       report(result);
     }

@@ -18,7 +18,6 @@ import 'package:glitch/data/repositories/rule_repository.dart' show RemovedRule;
 import 'package:glitch/data/vpn/installed_apps_source.dart';
 import 'package:glitch/data/vpn/routing_rules_service.dart'
     show RoutingPlatform;
-import 'package:glitch/data/vpn/vpn_service.dart' show ConnectFailure;
 import 'package:glitch/features/settings/application/routing_notifier.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart'
     show StandardProjection;
@@ -238,7 +237,6 @@ Future<LiveRuleRepository> openTvSplitTunneling(
   ThemeVariant variant = ThemeVariant.dark,
   CatchAll mode = CatchAll.proxyAll,
   bool sessionUp = false,
-  Future<Result<void, ConnectFailure>> Function()? reconnect,
   FakeInstalledApps? installedApps,
   List<RoutingRule>? rules,
 }) async {
@@ -251,7 +249,6 @@ Future<LiveRuleRepository> openTvSplitTunneling(
     routingProjection:
         () => repository.watching(() => repository.standardProjection(mode)),
     sessionUp: sessionUp,
-    reconnect: reconnect,
     extraOverrides: [
       ruleRepositoryProvider.overrideWithValue(repository),
       routingControllerProvider.overrideWith(() => _LiveRouting(repository)),

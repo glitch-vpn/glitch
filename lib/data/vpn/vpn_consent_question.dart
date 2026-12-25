@@ -17,6 +17,9 @@ bool vpnDisclosureDue({required bool asksConsent, required bool granted}) =>
 class VpnConsentQuestion extends _$VpnConsentQuestion {
   var _open = false;
 
+  /// Whether it stands now.
+  bool get stands => _open;
+
   @override
   bool build() => false;
 

@@ -1462,8 +1462,6 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$preview$de preview = _Translations$settings$routing$preview$de._(_root);
 	@override String get chooseApps => 'Apps auswählen';
 	@override String get chooseProcesses => 'Prozesse auswählen';
-	@override String get appliesOnNextConnection => 'Gilt ab der nächsten Verbindung';
-	@override String get reconnect => 'Neu verbinden';
 	@override late final _Translations$settings$routing$mode$de mode = _Translations$settings$routing$mode$de._(_root);
 	@override late final _Translations$settings$routing$list$de list = _Translations$settings$routing$list$de._(_root);
 	@override late final _Translations$settings$routing$outcome$de outcome = _Translations$settings$routing$outcome$de._(_root);
@@ -3128,8 +3126,6 @@ extension on TranslationsDe {
 			'settings.routing.preview.everythingElse' => 'Alles andere',
 			'settings.routing.chooseApps' => 'Apps auswählen',
 			'settings.routing.chooseProcesses' => 'Prozesse auswählen',
-			'settings.routing.appliesOnNextConnection' => 'Gilt ab der nächsten Verbindung',
-			'settings.routing.reconnect' => 'Neu verbinden',
 			'settings.routing.mode.title' => 'Routing-Modus',
 			'settings.routing.mode.proxy' => 'Alles über das VPN',
 			'settings.routing.mode.direct' => 'Nur Ausgewähltes',
@@ -3198,6 +3194,8 @@ extension on TranslationsDe {
 			'settings.disableIpv6.description' => 'Verhindert IPv6-Lecks',
 			'settings.disableUdp.title' => 'UDP deaktivieren',
 			'settings.disableUdp.warning' => 'QUIC, DoH und WebRTC funktionieren nicht mehr',
+			_ => null,
+		} ?? switch (path) {
 			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
 			'settings.tlsFingerprint.description' => 'Ersetzt den Fingerabdruck des Servers',
 			'settings.tlsFingerprint.fromServer' => 'Vom Server',

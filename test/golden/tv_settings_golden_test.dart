@@ -6,20 +6,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/db/tables.dart';
-import 'package:glitch/data/geo/geo_defaults.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
 import 'package:glitch/features/settings/application/announcement_switches.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart'
-    show adsGeositeTag, dnsServersStored;
+    show dnsServersStored;
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/fake_diagnostics_run.dart';
 
 import '../support/golden_frames.dart';
-import '../support/geo_downloads.dart' show holdGeoFile;
-import '../support/home_harness.dart' show inMemoryStore;
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
 import '../support/tv_settings_harness.dart';
@@ -171,16 +168,6 @@ void main() {
     await downTo(tester, 'Split tunneling');
   });
 
-  // TV44: Routing, the ads preset just changed with the tunnel up: K16's toast
-  // at the foot of the main column holds the D-pad on Reconnect.
-  // Design golden: TV44 goldens/tv_settings_tv44
-  _frames('tv44', 'the Reconnect toast', (tester, variant) async {
-    final db = inMemoryStore();
-    await holdGeoFile(db, builtInGeosite.url, GeoTagKind.site, [adsGeositeTag]);
-    await pumpTvSettings(tester, variant: variant, sessionUp: true, db: db);
-    await pressKeys(tester, [_down, _down, _right, _down, _select]);
-  });
-
   // TV60: split tunnelling in All through VPN, so it opens on Bypass VPN; the
   // D-pad on the first app.
   // Design golden: TV60 goldens/tv_settings_tv60
@@ -207,18 +194,6 @@ void main() {
   _frames('tv68', 'Through VPN chosen', (tester, variant) async {
     await openTvSplitTunneling(tester, variant: variant);
     await pressKeys(tester, [_left, _down, _select]);
-  });
-
-  // TV62: back on Routing after a tick with the tunnel up, the toast holding
-  // the D-pad on Reconnect.
-  // Design golden: TV62 goldens/tv_settings_tv62
-  _frames('tv62', 'the Reconnect toast after split tunneling', (
-    tester,
-    variant,
-  ) async {
-    await openTvSplitTunneling(tester, variant: variant, sessionUp: true);
-    await pressKeys(tester, [_select]);
-    await pressBack(tester);
   });
 
   // TV131: Notifications, the D-pad on Announcements.

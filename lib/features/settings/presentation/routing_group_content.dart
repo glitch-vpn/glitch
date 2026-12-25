@@ -25,7 +25,6 @@ import '../application/server_group_choices.dart';
 import 'applies_to.dart';
 import 'geo_settings_section.dart';
 import 'group_setting_panels.dart';
-import 'routing_changes.dart';
 import 'routing_rules_section.dart';
 import 'split_tunneling_panel.dart';
 import '../../../core/ui/glitch_focus_group.dart';
@@ -96,7 +95,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       mode: context.shellMode,
     );
     if (!confirmed || !mounted) return;
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     final result = await ref
         .read(routingControllerProvider.notifier)
         .deleteGroup(_group.id);

@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/failure_reporter.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -358,7 +359,7 @@ class _RuleWriter {
   final VoidCallback close;
 
   Future<void> save(BuildContext context, WidgetRef ref) async {
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
     final controller = ref.read(routingControllerProvider.notifier);
     final current = draft.value;
     final value = current.value.trim();
@@ -383,13 +384,14 @@ class _RuleWriter {
   }
 
   Future<void> delete(BuildContext context, WidgetRef ref) async {
-    final report = RoutingWriteReporter(context, ref);
+    final report = repositoryFailureReporter(context);
+    final removedToast = RemovedRuleToast(context);
     final repository = ref.read(ruleRepositoryProvider);
     final result = await repository.deleteRule(rule!.id);
     switch (result) {
       case Ok(:final value):
         close();
-        report.removed(() => repository.restoreRules([value]));
+        removedToast.show(() => repository.restoreRules([value]));
       case Err():
         report(result);
     }

@@ -628,8 +628,6 @@
       },
       "chooseApps": "Choose apps",
       "chooseProcesses": "Choose processes",
-      "appliesOnNextConnection": "Applies on next connection",
-      "reconnect": "Reconnect",
       "mode": {
         "title": "Routing mode",
         "proxy": "All through VPN",

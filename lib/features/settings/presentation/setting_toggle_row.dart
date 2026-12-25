@@ -12,7 +12,6 @@ import '../../../core/ui/glitch_toggle.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
-import 'routing_changes.dart';
 
 /// A row of a settings block for one boolean setting: the toggler at its end,
 /// and a tap anywhere on the row writes the opposite through [write].
@@ -25,7 +24,6 @@ class SettingToggleRow extends ConsumerWidget {
     this.focusNode,
     this.description,
     this.descriptionColor,
-    this.appliesOnNextConnection = false,
     super.key,
   });
 
@@ -40,10 +38,6 @@ class SettingToggleRow extends ConsumerWidget {
   /// A note's own colour, such as `danger`.
   final Color? descriptionColor;
 
-  /// The setting is read only when a session starts, so a change made while one
-  /// is up says it waits for the next connection and offers Reconnect.
-  final bool appliesOnNextConnection;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) => GlitchSettingsRow(
     focusNode: focusNode,
@@ -53,10 +47,7 @@ class SettingToggleRow extends ConsumerWidget {
     descriptionColor: descriptionColor,
     control: GlitchRowToggle(value: value),
     onTap: () async {
-      final report =
-          appliesOnNextConnection
-              ? RoutingWriteReporter(context, ref).call
-              : repositoryFailureReporter(context);
+      final report = repositoryFailureReporter(context);
       report(await write(ref.read(settingsRepositoryProvider)));
     },
   );
