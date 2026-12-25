@@ -29,6 +29,7 @@ import '../../support/advanced_routing_host.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart' show inMemoryStore;
+import '../../support/lazy_list_rows.dart' show tabKey;
 import '../../support/pump_screen.dart';
 import '../../support/standard_routing_host.dart';
 
@@ -105,8 +106,7 @@ void main() {
   Future<void> pressByKeyboard(WidgetTester tester, Finder label) async {
     final link = Focus.of(tester.element(label));
     for (var presses = 0; presses < 40 && !link.hasPrimaryFocus; presses++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
+      await tabKey(tester);
     }
     expect(link.hasPrimaryFocus, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -170,7 +170,7 @@ void main() {
         if (!linksChecked)
           linkVerdictsProvider.overrideWith((ref) async => LinkVerdicts.empty),
       ],
-      settle: false,
+      // Riverpod pauses what a widget watches while its tickers are muted.
       tickersEnabled: true,
     );
     await pumpFrames(tester);
@@ -544,7 +544,7 @@ void main() {
           ),
           serverPickProvider.overrideWithValue(pick),
         ],
-        settle: false,
+        // As in [pumpStandard].
         tickersEnabled: true,
       );
       await pumpFrames(tester, frames: 12);

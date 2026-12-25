@@ -74,19 +74,19 @@ String standardDnsName(Translations translations, StandardDns choice) {
   // one whose DNS another choice of servers would bring in force.
   List<String> allowed(RuleGroupWithRules group) =>
       allowedResolvers(group, group.group.dnsServers);
-  final setting = [
+  final groupsWithDns = [
     for (final view in ref.watch(routingControllerProvider).value!.groups)
       if (view.isProvider && dnsResolvers(view.group.dnsServers).isNotEmpty)
         view.source,
   ];
   final group =
-      setting.firstWhereOrNull(
+      groupsWithDns.firstWhereOrNull(
         (group) => group.group.providerId == reach.scope.soleProviderId,
       ) ??
-      setting.firstWhereOrNull(
+      groupsWithDns.firstWhereOrNull(
         (group) => reach.leavesOut(group) && allowed(group).isNotEmpty,
       ) ??
-      setting.firstOrNull;
+      groupsWithDns.firstOrNull;
   // The engine still to be named may read one of the provider's resolvers.
   if (engine == null &&
       group != null &&
