@@ -112,6 +112,22 @@ void main() {
     expect(body, contains('### Deutsch\n\nNotes de.'));
   });
 
+  test('a candidate says so in every language, above the notes', () {
+    final notes = ReleaseNotes.parse(_notes());
+    final body = notes.body(candidate: true);
+    expect(body, startsWith('This is a release candidate'));
+    for (final address in [
+      'https://t.me/glitch_vpn_client',
+      'https://github.com/glitch-vpn/glitch/issues',
+    ]) {
+      expect(
+        address.allMatches(body),
+        hasLength(playLocaleByNotesLocale.length),
+      );
+    }
+    expect(notes.body(), isNot(contains('candidate')));
+  });
+
   test('the source section links all three tags and names their commits', () {
     final section = releaseSourceSection(
       jsonEncode(_sources),
@@ -234,6 +250,7 @@ void main() {
     );
 
     final body = File('${out.path}/body.md').readAsStringSync();
+    expect(body, startsWith('This is a release candidate'));
     expect(body, contains('Notes de.\n\n### Corresponding source'));
     final release = ReleaseManifest.tryParse(
       File('${out.path}/release.json').readAsStringSync(),

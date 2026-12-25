@@ -24,7 +24,7 @@ per locale (`docs/map/release.md`, *Release notes*). A tag without its file fail
 ```
 
 - `version` is the semantic version of the tag, without the `v`; a pre-release tag (`v0.5.0-rc.1`) uses
-  the file of its base version; `-rc.<n>` and `-ci.<n>` are the only suffixes. A test tag needs one as well, on a
+  the file of its base version, and `tool/release_files.dart` adds that it is a candidate; `-rc.<n>` and `-ci.<n>` are the only suffixes. A test tag needs one as well, on a
   fork too: `v0.5.0-ci.1` reads `releases/0.5.0.json` from the commit it tags.
 - `security` is `true` for a version that fixes a security issue.
 - `play` is `false` when the file is committed for the tag, and `true` once Google Play's staged rollout
