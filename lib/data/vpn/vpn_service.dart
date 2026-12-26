@@ -21,6 +21,7 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import '../../core/result.dart';
 import '../db/tables.dart' show CatchAll, ConnectionMode;
 import '../net/check_addresses.dart' show defaultProbeAddress;
+import '../repositories/active_connection.dart' show poolLinkOf;
 import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/proxy_settings.dart' show ProxyCredentials;
 import '../repositories/rule_repository.dart';
@@ -1579,6 +1580,9 @@ class VpnService {
   /// through the server. With [checkCut] a server that answered fails when the
   /// network drops its connections after their first kilobytes. That takes some
   /// thirty times the traffic, so only a ping the user pressed asks for it.
+  ///
+  /// The core knows a server of the running session by its link alone, so each
+  /// goes to it as [poolLinkOf] gives it.
   Stream<PingResult> measurePings(
     List<String> links, {
     required String probeUrl,
@@ -1586,7 +1590,7 @@ class VpnService {
     bool checkCut = false,
   }) => _pingRunRefused(
     GlitchVpnCore.measurePings(
-      links,
+      [for (final link in links) poolLinkOf(link)],
       engine: engine,
       probeUrl: probeUrl,
       checkCut: checkCut,
