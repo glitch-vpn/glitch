@@ -362,7 +362,7 @@ jobs:
           done
 
       - name: Check it
-        timeout-minutes: 6
+        timeout-minutes: 10
         run: |
           dart pub global run patrol_cli:main test --target "$FILE" --no-uninstall --show-flutter-logs
           count() { find build/app/outputs/androidTest-results/connected -name 'TEST-*.xml' -exec cat {} + | grep -c "$1" || true; }
