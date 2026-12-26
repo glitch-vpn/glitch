@@ -66,11 +66,16 @@ String _clash(XrayServer server, Map<String, Object?> options) {
 }
 
 /// The subscription has to come in as one server, connect and open a site.
-Future<void> _opens(Glitch glitch, XrayServer server, String body) async {
+Future<void> _opens(
+  Glitch glitch,
+  XrayServer server,
+  String body, {
+  Duration patience = Glitch.pagePatience,
+}) async {
   expect(await glitch.addSubscription([body]), 1);
   await glitch.choose(server);
   await glitch.connect();
-  expect(await glitch.open('news.example'), server.page);
+  expect(await glitch.open('news.example', patience: patience), server.page);
 }
 
 void main() {
@@ -257,6 +262,9 @@ void main() {
           },
         }),
       ]),
+      // A REALITY server tries its target first, and until it has the answer
+      // holds a client for five seconds at a time.
+      patience: const Duration(seconds: 15),
     );
   });
 
