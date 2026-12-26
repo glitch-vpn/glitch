@@ -240,8 +240,8 @@ checks is the copy a person already uses, with a rule that sends the runner's ow
 job whose runner is out of reach for over a minute, so a check keeps the VPN off for less than that. `steps.ps1` holds the
 verbs, 80 lines at most. The workflow runs on a
 pull request that touches the paths it lists, and `release.yml` runs it over the installer of the release, whose draft
-waits for it. It never runs on a PC in use: it cuts the internet and changes the system proxy. Its limits, 20 minutes
-and 8 for the checks, are not raised: a check that does not fit replaces another. The first failure ends the checks. A
+waits for it. It never runs on a PC in use: it cuts the internet and changes the system proxy. Its limits, 25 minutes
+and 12 for the checks, are not raised: a check that does not fit replaces another. The first failure ends the checks. A
 release that GitHub's runner failed goes on by a re-run of the failed jobs of its own run: a run of the workflow by hand
 checks an installer it built itself, and lets no draft through. Its records are the `installed-records`
 artefact.
