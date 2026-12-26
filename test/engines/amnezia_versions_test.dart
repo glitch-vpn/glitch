@@ -93,14 +93,13 @@ void main() {
     expect(server.datagrams, isEmpty);
   });
 
-  _onAwg('sends nothing unprotected where a padding is too short for the '
+  _onAwg('does not start a config whose padding is too short for its header '
       'protection', (glitch) async {
     final server = await AwgServer.start('3.1');
     final short = withAwgLine(server.conf, 'S1', '8');
     await glitch.paste(short, ping: AwgServer.address);
     expect(await glitch.pings(), [isNull]);
-    await glitch.connect();
-    await glitch.linkIsLost();
+    expect(await glitch.refusal(), 'Server not supported');
     expect(server.datagrams, isEmpty);
   });
 }
