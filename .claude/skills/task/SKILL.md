@@ -263,7 +263,9 @@ built on this machine with mingw into `<core worktree>/build_output/ffi/windows`
 `glitch_vpn_core_service.exe` (`-tags service`) and Wintun's `wintun.dll`, with the Makefile's tags and
 ldflags — and the app built with `LIBGLITCHCORE_LOCAL=<core worktree>/build_output/ffi`; a plugin change
 through a `pubspec_overrides.yaml` naming its worktree, never committed. Releases and the pin bump come
-once the feature has passed the checks of section 9. A change of the core or the plugin, the plugin's release commit
+once the sets of section 9 have passed over that local build. What none of them holds is written as a check; a person or
+an agent looks only at what no check can (the person, 2026-12-24 and 2026-12-26).
+A change of the core or the plugin, the plugin's release commit
 included, reaches `main` through a pull request and the merge queue (`gh pr merge --rebase`;
 `docs/map/release.md`, *The core's and the plugin's `main`*), and a tag goes only on a commit whose CI is
 green: in those two the queue's `merge_group` run for that very commit
