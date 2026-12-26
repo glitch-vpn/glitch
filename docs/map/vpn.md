@@ -792,7 +792,7 @@ recording: the notification carries the tunnel's state alone (the person, 2026-1
   static pins, mainly to bootstrap a DoH resolver by name. On xray a proxied name is asked first of a resolver that is
   itself reached through the proxy. `quic://`, the `+local` forms and `localhost` have no way through it, so there they
   answer only lookups that leave direct. With no other resolver in `servers`, the core asks `1.1.1.1` for the proxied names and
-  says so in the log. A lookup those leave unanswered can still go on to a direct one. `tls://` (DoT) is mihomo's alone; xray
+  says so in the log, and `2606:4700:4700::1111` beside it where the session's WireGuard tunnel carries IPv6 only. A lookup those leave unanswered can still go on to a direct one. `tls://` (DoT) is mihomo's alone; xray
   drops it. Never drop DoT on the app's side: the plugin takes `plain`, `tls`, `https`, `quic` and
   `tcp`, and dropping one silently downgrades DNS to plaintext.
   A provider's entries are the one edit: the assembler strips their `#…` fragment, which mihomo reads
