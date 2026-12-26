@@ -2,10 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// An AmneziaWG server of the version named, with one page behind it that only its VPN opens. The devices are the
-// AmneziaWG project's own, over a network stack in this process: no adapter, no rights, no route changed.
+// An AmneziaWG server of the version named, or a plain WireGuard one, with one page behind it that only its VPN
+// opens. The devices are the AmneziaWG project's own, over a network stack in this process: no adapter, no rights,
+// no route changed.
 //
-//	awg_server [-address 127.0.0.1] [-port 0] [-datagrams] 1.0|1.5|2.0|3.0|3.1
+//	awg_server [-address 127.0.0.1] [-port 0] [-datagrams] 1.0|1.5|2.0|3.0|3.1|WireGuard
 //
 // It makes its keys as it starts, prints the client's config, and serves until it is stopped.
 //
@@ -77,6 +78,7 @@ var versions = map[string]version{
 		own:       join(junk, signature, timings),
 		protected: true,
 	},
+	"WireGuard": {start: startCurrent},
 }
 
 func join(parts ...[]string) (all []string) {
@@ -136,7 +138,7 @@ PersistentKeepalive = 25
 `, inBase64(client.Bytes()), clientAddress, tunnelMTU, strings.Join(join(kind.own, shared), "\n"),
 		inBase64(server.PublicKey().Bytes()), socket.LocalAddr(), pageAddress)
 	return http.Serve(listener, http.HandlerFunc(func(answer http.ResponseWriter, _ *http.Request) {
-		fmt.Fprint(answer, "from AmneziaWG "+flag.Arg(0))
+		fmt.Fprint(answer, "from the server of "+flag.Arg(0))
 	}))
 }
 

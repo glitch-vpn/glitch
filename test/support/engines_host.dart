@@ -6,12 +6,14 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/l10n/failure_text.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/app_folders.dart';
 import 'package:glitch/data/data_providers.dart';
+import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_file_waits.dart';
 import 'package:glitch/data/repositories/route_target.dart';
@@ -160,12 +162,40 @@ class Glitch {
     return [for (final row in saved) row.lastPingMs];
   }
 
+  /// Presses Ping on the servers at [places], in the order they were added, or
+  /// on all of them. Ends with the run, and answers the ping it gave each, null
+  /// where it gave none.
+  Future<List<int?>> ping([List<int>? places]) async {
+    const unmeasured = ServersCompanion(
+      lastPingMs: Value(null),
+      lastPingAt: Value(null),
+    );
+    await _db.update(_db.servers).write(unmeasured);
+    final added = await _db.select(_db.servers).get();
+    final pressed = [
+      for (final place in places ?? added.indexed.map((server) => server.$1))
+        added[place],
+    ];
+    valueOf(await _home.measureServersPings(pressed));
+    final shown = {
+      for (final row in await _db.select(_db.servers).get())
+        row.id: row.lastPingMs,
+    };
+    return [for (final server in pressed) shown[server.id]];
+  }
+
   /// What Home says of a press on Connect that starts nothing.
   Future<String> refusal() async =>
       failureOf(await _home.connect()).localized(AppLocale.en.buildSync());
 
   Future<void> choose(XrayServer server) async =>
       valueOf(await _home.selectServer(await _idOf(server)));
+
+  /// Chooses the server added at [place].
+  Future<void> chooseAdded(int place) async {
+    final added = await _db.select(_db.servers).get();
+    valueOf(await _home.selectServer(added[place].id));
+  }
 
   Future<int> _idOf(XrayServer server) async {
     final saved = await _db.select(_db.servers).get();

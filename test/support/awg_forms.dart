@@ -45,6 +45,28 @@ String pointedAt(String other, String conf) {
   }.entries.fold(conf, (text, e) => withAwgLine(text, e.key, e.value));
 }
 
+/// A plain WireGuard [conf] in Xray's own JSON.
+String xrayWireGuard(String conf) {
+  final interface = _section(conf, 'Interface');
+  final peer = _section(conf, 'Peer');
+  final outbound = {
+    'tag': 'proxy',
+    'protocol': 'wireguard',
+    'settings': {
+      'secretKey': interface['PrivateKey'],
+      'address': [interface['Address']],
+      'mtu': int.parse(interface['MTU']!),
+      'peers': [
+        {'publicKey': peer['PublicKey'], 'endpoint': peer['Endpoint']},
+      ],
+    },
+  };
+  return jsonEncode({
+    'remarks': 'Made up',
+    'outbounds': [outbound],
+  });
+}
+
 Map<String, String> _section(String conf, String name) {
   final lines = conf.split('\n').skipWhile((line) => line != '[$name]');
   return {

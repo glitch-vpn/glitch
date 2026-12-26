@@ -83,6 +83,31 @@ Describe 'The VPN on <_> with Kill switch on' -ForEach xray, mihomo {
     Wait-Until { (Open-Page) -eq $page } 15 | Should -BeTrue
   }
 
+  # A WireGuard server answers whoever greeted it last with a pair of keys: a greeting of the ping's own takes 15 seconds
+  # of pages. First, while the copy that presses Ping is the one that runs.
+  It 'loses no page of a WireGuard server while the app pings it' {
+    $kind = @{ xray = 'WireGuard'; mihomo = '3.1' }[$_]
+    $conf = "$records\server-in-use-$_.conf"
+    # mihomo's UDP goes out by the PC's own adapter, from which 127.0.0.1 is out of reach.
+    $own = (Get-NetIPAddress -InterfaceIndex $ethernet -AddressFamily IPv4).IPAddress
+    $server = Start-Process "$built\awg_server.exe" "-address $own $kind" -PassThru -WindowStyle Hidden -RedirectStandardOutput $conf
+    function Open-ServersPage { curl.exe --silent --max-time 4 --noproxy '*' http://203.0.113.1 }
+    try {
+      Wait-Until { (Get-Content $conf -Tail 1) -like '# Serving *' } 5 | Should -BeTrue
+      Copy-Item $conf "$seeded.new"; Move-Item "$seeded.new" "$seeded.server"
+      Wait-Until { Open-ServersPage } 20 | Should -BeTrue
+      New-Item "$seeded.ping"
+      # The last page is asked for after the pings.
+      $clock = [Diagnostics.Stopwatch]::StartNew()
+      $pages = do { $pinged = Test-Path "$seeded.pinged"; "$(Open-ServersPage)" } until ($pinged -or $clock.Elapsed.TotalSeconds -gt 60)
+      $pinged | Should -BeTrue -Because 'the app ends its pings within a minute'
+      $pages | Select-Object -Unique | Should -Be "from the server of $kind"
+      Get-Content "$seeded.pinged" | Should -Match '^\d+ \d+$'
+      Remove-Item "$seeded.server"
+      Wait-Until { -not (Test-Path "$seeded.ping") -and (Open-Page) -eq $page } 15 | Should -BeTrue
+    } finally { Stop-Process -InputObject $server }
+  }
+
   It 'comes back by itself after an update' {
     $longPage = Open-LongPage
     Install-Glitch Glitch-setup
