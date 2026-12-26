@@ -303,7 +303,7 @@ of the queue where one of them is red still merges, and a tag on its commit is r
 app's process. The app under test is a release build of the tree under an id of its own (`-P outlives=true`), and
 Patrol presses it from the scenarios' app beside it, while Android's own commands crash it, end it and install it
 again. It is not the APK a release offers: x86_64 alone, signed with the debug key, and its update is the same build.
-The step has 6 minutes, `installed_glitch.dart` 330 lines, and the ruleset does not require it. It is Android 13, as on
+The step has 10 minutes, `installed_glitch.dart` 330 lines, and the ruleset does not require it. It is Android 13, as on
 the phone where the tile's failures were seen, and what only a phone shows is asked of one (`docs/map/platform.md`, *Tests*).
 
 Nothing runs on `main` itself: the queue's run is the one on the commit it puts there. No job, a release's neither,
