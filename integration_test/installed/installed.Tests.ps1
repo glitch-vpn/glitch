@@ -165,7 +165,7 @@ Describe 'The VPN on <_> with Kill switch on' -ForEach xray, mihomo {
   }
 
   # A PC that sleeps stops every program at once, and its clock goes on. tool/devices/windows takes a machine to a sleep of its own.
-  # On one engine: the job's 8 minutes do not hold it twice.
+  # On one engine: it takes over a minute of the 12 that the checks have.
   It 'opens every page again within 20 seconds of a minute in which neither it nor its service ran, as after sleep' -Skip:($_ -eq 'mihomo') {
     Add-Type -Namespace Sleep -Name Native -MemberDefinition @'
 [DllImport("ntdll.dll")] public static extern int NtSuspendProcess(IntPtr process);
