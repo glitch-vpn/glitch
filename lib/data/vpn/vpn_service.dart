@@ -1646,8 +1646,9 @@ class VpnService {
 
 extension PingMeasured on PingResult {
   /// False where the core could not take the measurement: Windows let no
-  /// connection out, no resolver answered, the server's key is the session's,
-  /// or a connect ended the run.
+  /// connection out, no resolver answered, the link has the keys of the
+  /// session's tunnel and is not its server, or a start or a change of the Kill
+  /// switch ended the run.
   bool get wasMeasured => error != 'not_measured';
 }
 

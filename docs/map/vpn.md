@@ -256,15 +256,22 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   a changed address, a download choosing its server) and those of a diagnostics run never pass it, so they
   stay light on mobile data and such a server looks good to them. With an engine pinned in settings the ping
   carries it: the core measures every link on that engine alone, and a link it cannot carry comes back not alive with the core's reason.
-  Auto passes none.
+  Auto passes none. The next point has the one exception.
+- A WireGuard or AmneziaWG server answers whoever greeted it last with a pair of keys, so no ping greets one with the
+  session's: its answers would leave the session for some 15 seconds. On every platform a server of the session's pool
+  is measured through the tunnel the session has to it, on the session's engine whichever the request pins. Another link
+  with the same keys comes back `not_measured`, and so does every WireGuard or AmneziaWG link while a session starts or changes.
+  A connect first ends the pings that have such a tunnel, in the app's process and in the Windows service, and greets
+  the server once they have closed it.
 - On Windows a ping's time is of this computer's own way to the server, connected or not and with the Kill switch
-  on or off: the core's service measures it. With a tunnel up, a session starting or the switch on, its sockets are
+  on or off, but for the session's own WireGuard or AmneziaWG server (above): the core's service measures it.
+  With a tunnel up, a session starting or the switch on, its sockets are
   bound to the physical adapter, and a server's name is looked for in the `hosts` file, then asked of that adapter's
   resolvers. Otherwise nothing is bound and Windows finds the name. The app's process measures beside a session of its
   own, a proxy's, and where there is no service. A result with the error `not_measured` (`PingMeasured.wasMeasured`)
   says nothing about its server, and the row keeps the number it had: Windows let nothing out, the name was not found
-  this way, the WireGuard or AmneziaWG key is the running session's, whose replies a second greeting would take, or a
-  connect ended the run. A held Kill switch refuses no ping the user asks for; the app starts none by itself under it
+  this way, the link has the keys of the session's WireGuard or AmneziaWG tunnel and is not its server, or a
+  start or a change of the Kill switch ended the run. A held Kill switch refuses no ping the user asks for; the app starts none by itself under it
   (`windowsAutomaticTrafficAllowed`), and what it began over a VPN ends with the VPN (`whenTrafficPastTunnelEnds`): the
   pings of a new server or a changed address, a diagnostics run, and every download but the one let through, a pressed
   one too, which gets no further route, ping or relay (`DownloadRoutes`). A session that lost its link
