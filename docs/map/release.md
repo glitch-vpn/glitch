@@ -233,8 +233,9 @@ An update over the proprietary layout removes `glitch_vpn.exe`, `libxrayawg.dll`
 A change to the `.iss` is checked by installing it, and `.github/workflows/installed.yml` does that on GitHub's Windows.
 `integration_test/installed/installed.Tests.ps1` (Pester) asks the shipped app from outside, through `curl`, the registry
 and a packet capture: on each engine an update over a connected copy, the service and the app killed, a route and the
-adapter of the tunnel taken away, an uninstall; then the system proxy given back. The capture runs from before Kill switch
-goes on until after the uninstall, and `tool/qa/kill_switch/leaks.py` says what counts as a leak. `seed.dart` beside the
+adapter of the tunnel taken away, a ping of the WireGuard server in use, an uninstall; then the
+system proxy given back. The capture runs from before Kill switch goes on until after the uninstall, and
+`tool/qa/kill_switch/leaks.py` says what counts as a leak. `seed.dart` beside the
 checks is the copy a person already uses, with a rule that sends the runner's own way to GitHub directly: GitHub cancels a
 job whose runner is out of reach for over a minute, so a check keeps the VPN off for less than that. `steps.ps1` holds the
 verbs, 80 lines at most. The workflow runs on a

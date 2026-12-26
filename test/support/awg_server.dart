@@ -9,8 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'until.dart';
 
-/// A real AmneziaWG server of one version, `tool/awg_server`, whose page only
-/// its own VPN opens. `AWG_SERVER` names the program built from it.
+/// A real AmneziaWG server of one version, or a `WireGuard` one, of
+/// `tool/awg_server`, whose page only its own VPN opens. `AWG_SERVER` names the
+/// program built from it.
 class AwgServer {
   AwgServer._(this.version);
 
@@ -30,7 +31,7 @@ class AwgServer {
   /// Every datagram that came, in hex.
   final datagrams = <String>[];
 
-  String get page => 'from AmneziaWG $version';
+  String get page => 'from the server of $version';
 
   Future<void> _run() async {
     final program = await Process.start(Platform.environment['AWG_SERVER']!, [

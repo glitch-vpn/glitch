@@ -151,6 +151,7 @@ areas:
       - test/support/until.dart
       - test/support/xray_server.dart
       - test/support/awg_server.dart
+      - test/support/awg_forms.dart
       - tool/awg_server/**
       - test/support/no_internet.dart
     tests:

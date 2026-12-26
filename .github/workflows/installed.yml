@@ -22,6 +22,8 @@ on:
       - pubspec.yaml
       - pubspec.lock
       - integration_test/installed/**
+      - test/support/awg_forms.dart
+      - tool/awg_server/**
       - tool/fake_provider/**
       - tool/qa/kill_switch/**
       - .github/workflows/installed.yml
@@ -81,6 +83,14 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           Copy-Item build\windows\x64\runner\Release build\installed\seed -Recurse
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" -nologo -target:winexe -out:build\installed\client.exe tool\qa\kill_switch\client.cs
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tool/awg_server/go.mod
+          cache: false
+
+      - name: Build the WireGuard server
+        run: go build -C tool/awg_server -o "$PWD\build\installed\awg_server.exe" .
 
       - name: Build the installer to check
         if: ${{ !inputs.installer }}
