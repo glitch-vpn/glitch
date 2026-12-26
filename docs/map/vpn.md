@@ -261,6 +261,8 @@ once the app is gone is `docs/map/platform.md`, *The system proxy*.
   session's: its answers would leave the session for some 15 seconds. On every platform a server of the session's pool
   is measured through the tunnel the session has to it, on the session's engine whichever the request pins. Another link
   with the same keys comes back `not_measured`, and so does every WireGuard or AmneziaWG link while a session starts or changes.
+  The core knows the session's own by its text, so `VpnService.measurePings` sends every stored link, whichever ping asks,
+  as the session holds it: a pasted config as its `awg://` link (`poolLinkOf`).
   A connect first ends the pings that have such a tunnel, in the app's process and in the Windows service, and greets
   the server once they have closed it.
 - On Windows a ping's time is of this computer's own way to the server, connected or not and with the Kill switch

@@ -21,6 +21,9 @@ import 'package:glitch/data/data_providers.dart'
 import 'package:glitch/data/db/app_database.dart' show SavedServer;
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/check_addresses.dart';
+import 'package:glitch/data/repositories/active_connection.dart'
+    show connectPoolFor;
+import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart'
     show AppPreferences;
 import 'package:glitch/data/repositories/config_repository.dart'
@@ -888,6 +891,55 @@ void main() {
         jsonDecode(request!)['probeUrl'],
         'https://probe.example.com/generate_204',
       );
+    });
+
+    test('names each server by the link a session holds for it', () async {
+      String? request;
+      GlitchVpnCore.debugMeasurePingsJsonProvider = (json) async {
+        request = json;
+        return '[{"index":0,"engine":"xray","alive":false,"delayMs":-1},'
+            '{"index":1,"engine":"mihomo","alive":true,"delayMs":42},'
+            '{"index":2,"engine":"","alive":false,"delayMs":-1}]';
+      };
+      final stored = [
+        'vless://uuid@h.example.com:443',
+        '''
+[Interface]
+PrivateKey = $wireguardPrivateKey
+Address = 10.8.0.2/32
+[Peer]
+PublicKey = $wireguardPublicKey
+Endpoint = wg.example.com:51820
+AllowedIPs = 0.0.0.0/0
+''',
+        'not a link',
+      ];
+      final pool = connectPoolFor(
+        SelectedBalancer.ofProvider(manualProvider.id),
+        [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [
+              for (final (index, link) in stored.indexed)
+                savedServer(index, 's$index').copyWith(rawLink: link),
+            ],
+          ),
+        ],
+      );
+
+      final results =
+          await VpnService(core: core)
+              .measurePings(
+                stored,
+                probeUrl: 'https://probe.example.com/generate_204',
+              )
+              .toList();
+
+      expect(jsonDecode(request!)['links'], [
+        for (final server in pool!.servers) server.parsed.rawLink,
+        'not a link',
+      ]);
+      expect(results.singleWhere((ping) => ping.alive).index, 1);
     });
 
     test('answers a result per link', () async {

@@ -298,6 +298,16 @@ ParsedServer asPoolLink(ParsedServer server) {
   );
 }
 
+/// The link a session holds for a server stored as [storedLink]. One that does
+/// not parse is in no session and stays as it is.
+String poolLinkOf(String storedLink) {
+  if (!isRawWireguardConfig(storedLink)) return storedLink;
+  return switch (parseLink(storedLink)) {
+    LinkParsed(:final server) => asPoolLink(server).rawLink,
+    LinkFailed() => storedLink,
+  };
+}
+
 /// Builds the `(fingerprint -> links)` batches for every stored server across
 /// [groups] under the fingerprints in use: empty (the link's own, also needed
 /// for named route targets and for an engine that does not list a setting's

@@ -306,7 +306,7 @@ final class _Run implements DiagnosticsRun {
     for (final (index, server) in saved.indexed) {
       _gatheredLogs[index] = [];
       if (parseLink(server.rawLink) case LinkParsed(:final server)) {
-        links.add(asPoolLink(server).rawLink);
+        links.add(server.rawLink);
         serverOf.add(index);
       }
     }
