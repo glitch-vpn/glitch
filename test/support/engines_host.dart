@@ -302,8 +302,18 @@ class Glitch {
 
   /// The page another program on this machine gets, null where the engine took
   /// the connection and closed it (52). Any other failure is no rule's answer.
-  Future<String?> open(String site, {String? login, int? port}) async {
-    final read = await _read(site, login: login, port: port);
+  Future<String?> open(
+    String site, {
+    String? login,
+    int? port,
+    Duration patience = pagePatience,
+  }) async {
+    final read = await _read(
+      site,
+      login: login,
+      port: port,
+      patience: patience,
+    );
     if (read.exitCode == 52) return null;
     expect(read.exitCode, 0, reason: '$site: ${read.stderr}');
     return '${read.stdout}';
@@ -313,13 +323,21 @@ class Glitch {
   Future<bool> refuses(String site, {String? login}) async =>
       (await _read(site, login: login)).exitCode == 97;
 
-  Future<ProcessResult> _read(String site, {String? login, int? port}) =>
-      Process.run('curl', [
-        ...['-q', '-sS', '--max-time', '5', '--noproxy', ''],
-        ...['--proxy', 'socks5h://127.0.0.1:${this.port}'],
-        if (login != null) ...['--proxy-user', login],
-        'http://$site:${port ?? _internet.port}',
-      ]);
+  /// How long a page is waited for where the test names no time of its own.
+  static const pagePatience = Duration(seconds: 5);
+
+  Future<ProcessResult> _read(
+    String site, {
+    String? login,
+    int? port,
+    Duration patience = pagePatience,
+  }) => Process.run('curl', [
+    ...['-q', '-sS', '--noproxy', ''],
+    ...['--max-time', '${patience.inSeconds}'],
+    ...['--proxy', 'socks5h://127.0.0.1:${this.port}'],
+    if (login != null) ...['--proxy-user', login],
+    'http://$site:${port ?? _internet.port}',
+  ]);
 
   /// Ends once Home says «Reconnecting» in place of «Connected».
   Future<void> linkIsLost() async {
