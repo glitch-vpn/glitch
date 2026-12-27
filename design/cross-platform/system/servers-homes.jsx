@@ -59,18 +59,19 @@ function SimpleServerHome({ state = 'disconnected', drawer, dialog, unread = fal
 // F4 keeps under the dog is the room between them (K5).
 // favourites: the Favourites group's lines, after Auto. switchingTo: the server the
 // `switching` state goes to, which the details name. ipv6: the exit's address, where the frame's is not K5's sample. session: K5's.
-function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6, cause }) {
+function AdvancedServerHome({ connected = false, state = connected ? 'connected' : 'disconnected', groups, inUse = null, drawer, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS, killSwitch = false, switchingTo, session, ipv6, cause, tableBody, toTop }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
       <DesktopBody rail={<Rail active="home" />} drawer={drawer}>
         <div style={{ flex: 1, minWidth: 0, display: 'flex' }}>
-          <div style={{ width: SERVERS_TABLE, flexShrink: 0, boxSizing: 'border-box', padding: `${CONTENT_INSET} ${CONTENT_INSET} 0`, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', boxShadow: TABLE_RULE }}>
+          <div style={{ position: 'relative', width: SERVERS_TABLE, flexShrink: 0, boxSizing: 'border-box', padding: `${CONTENT_INSET} ${CONTENT_INSET} 0`, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', boxShadow: TABLE_RULE }}>
             <ServersToolbar placeholder={SEARCH_ALL} />
             <ServersTableHead />
             <div style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' }}>
-              <ServersTableBody groups={groups} inUse={inUse} autoSelected={autoSelected} favourites={favourites} />
+              {tableBody || <ServersTableBody groups={groups} inUse={inUse} autoSelected={autoSelected} favourites={favourites} />}
             </div>
+            {toTop}
           </div>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{ flex: 1, minHeight: 0, padding: 'var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
