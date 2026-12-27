@@ -17,6 +17,7 @@ import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'glyph_slot.dart';
+import 'measure_line_width.dart';
 import 'toast_in_front.dart';
 import 'tv_focus.dart';
 
@@ -194,7 +195,9 @@ class GlitchToast extends StatelessWidget {
         metrics.spacingMd;
   }
 
-  /// How far down the window a toast of [maxLines] with no action reaches.
+  /// How far down the window a press can meet a toast: one of [maxLines] with
+  /// an action, which stands under the text on the phone. The older cards that
+  /// peek out under it take no press.
   static double lowestFoot(BuildContext context) {
     final tokens = context.tokens;
     final label = tokens.typography.label;
@@ -204,7 +207,16 @@ class GlitchToast extends StatelessWidget {
     return _topIn(context, statusBar: statusBar) +
         maxLines * line +
         2 * tokens.metrics.spacingSm +
-        2 * tokens.metrics.scale;
+        2 * tokens.metrics.scale +
+        (tokens.metrics.isDesktopScope
+            ? 0
+            : tokens.metrics.spacingXs +
+                heightHoldingLine(
+                  context,
+                  tokens.typography.labelS,
+                  minimum: tokens.metrics.controlCompact,
+                  clearance: tokens.metrics.spacing2xs,
+                ));
   }
 
   /// The widest a push toast hugs its text on the desktop (K46's
