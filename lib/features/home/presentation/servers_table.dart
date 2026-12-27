@@ -52,6 +52,7 @@ import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
+import 'back_to_top.dart';
 import 'connect_press.dart';
 import '../application/live_node.dart';
 import '../application/no_servers_step.dart';
@@ -506,6 +507,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
               killSwitchHolds: ref.watch(windowsKillSwitchHoldsProvider),
             );
 
+    final backToTopBottom = BackToTop.overPanel(metrics);
     // The search and the body take explicit places: by position alone, rows
     // scrolled above the search field would come before it.
     final table = FocusTraversalGroup(
@@ -514,7 +516,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FocusTraversalOrder(
-            order: const NumericFocusOrder(0),
+            order: ServerListFocusOrder.head,
             child: Padding(
               padding: EdgeInsets.all(metrics.spacingMd),
               child: Column(
@@ -542,7 +544,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
           ),
           Expanded(
             child: FocusTraversalOrder(
-              order: const NumericFocusOrder(1),
+              order: ServerListFocusOrder.rows,
               child:
                   lines.isEmpty && serverCount == 0
                       ? Center(
@@ -554,43 +556,48 @@ class _ServersTableState extends ConsumerState<ServersTable>
                           onAction: () => showAddConfig(context, ref),
                         ),
                       )
-                      : GlitchRevealKeyboardFocus(
-                        child: CustomScrollView(
-                          controller: _scroll,
-                          slivers: [
-                            SliverHeldHeadRoom(extent: metrics.listRow),
-                            SliverPadding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: metrics.spacingMd,
+                      : BackToTop(
+                        bottom: backToTopBottom,
+                        child: GlitchRevealKeyboardFocus(
+                          child: CustomScrollView(
+                            controller: _scroll,
+                            slivers: [
+                              SliverHeldHeadRoom(extent: metrics.listRow),
+                              SliverPadding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: metrics.spacingMd,
+                                ),
+                                sliver: GlitchLazySliver(
+                                  itemCount: lines.length,
+                                  gap: 0,
+                                  itemExtentAt: (index) => lines[index].extent,
+                                  wrapsBeforeRows: false,
+                                  heads: lines.isEmpty ? const [] : _heads,
+                                  headRowsGap: metrics.spacingXs,
+                                  heldBackground: tokens.colors.bg,
+                                  itemKey: (index) => lines[index].key,
+                                  itemBuilder:
+                                      (context, index) =>
+                                          lines[index].build(context),
+                                ),
                               ),
-                              sliver: GlitchLazySliver(
-                                itemCount: lines.length,
-                                gap: 0,
-                                itemExtentAt: (index) => lines[index].extent,
-                                wrapsBeforeRows: false,
-                                heads: lines.isEmpty ? const [] : _heads,
-                                headRowsGap: metrics.spacingXs,
-                                heldBackground: tokens.colors.bg,
-                                itemKey: (index) => lines[index].key,
-                                itemBuilder:
-                                    (context, index) =>
-                                        lines[index].build(context),
-                              ),
-                            ),
-                            if (noticed?.provider case final provider?
-                                when !provider.folded)
-                              SliverFillRemaining(
-                                hasScrollBody: false,
-                                child: Padding(
-                                  padding: EdgeInsets.all(metrics.spacingMd),
-                                  child: Center(
-                                    child: NoServersNotice(
-                                      providerId: provider.id,
+                              if (noticed?.provider case final provider?
+                                  when !provider.folded)
+                                SliverFillRemaining(
+                                  hasScrollBody: false,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(metrics.spacingMd),
+                                    child: Center(
+                                      child: NoServersNotice(
+                                        providerId: provider.id,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
+                              if (noticed == null)
+                                BackToTopRoom(bottom: backToTopBottom),
+                            ],
+                          ),
                         ),
                       ),
             ),

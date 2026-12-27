@@ -16,6 +16,7 @@ import '../../../core/ui/selectable_button_semantics.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
+import 'back_to_top.dart';
 import 'country_server_list.dart';
 import 'group_focus.dart';
 import 'held_server_order.dart';
@@ -151,6 +152,7 @@ class PlayHomeDesktop extends ConsumerWidget {
                                           ),
                                 ),
                                 rankedByPing: rankedByPing,
+                                backToTopBottom: BackToTop.overPanel(metrics),
                               )
                               : _Pane(model: model, handlers: handlers),
                     ),
@@ -402,43 +404,63 @@ class _Pane extends ConsumerWidget {
     );
     final id = model.openId;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ProviderPaneHead(
-          model: model,
-          handlers: handlers,
-          actions: PaneActions.aside,
-        ),
-        if (handlers.failedUpdateId == id)
-          Padding(
-            padding: EdgeInsets.only(top: metrics.spacingSm),
-            child: GlitchContentWarning(
-              text: context.t.subscription.updateFailed,
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FocusTraversalOrder(
+            order: ServerListFocusOrder.head,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ProviderPaneHead(
+                  model: model,
+                  handlers: handlers,
+                  actions: PaneActions.aside,
+                ),
+                if (handlers.failedUpdateId == id)
+                  Padding(
+                    padding: EdgeInsets.only(top: metrics.spacingSm),
+                    child: GlitchContentWarning(
+                      text: context.t.subscription.updateFailed,
+                    ),
+                  ),
+                SizedBox(height: metrics.spacingMd),
+                Row(
+                  spacing: metrics.spacingXs,
+                  children: [
+                    Expanded(
+                      child:
+                          providerOffersAuto(model)
+                              ? ProviderAutoRow(
+                                model: model,
+                                handlers: handlers,
+                              )
+                              : const SizedBox.shrink(),
+                    ),
+                    ...providerActions(
+                      context,
+                      model,
+                      handlers,
+                      actions: PaneActions.aside,
+                      updating: updating,
+                    ),
+                  ],
+                ),
+                SizedBox(height: metrics.spacingXs),
+              ],
             ),
           ),
-        SizedBox(height: metrics.spacingMd),
-        Row(
-          spacing: metrics.spacingXs,
-          children: [
-            Expanded(
-              child:
-                  providerOffersAuto(model)
-                      ? ProviderAutoRow(model: model, handlers: handlers)
-                      : const SizedBox.shrink(),
+          Expanded(
+            child: ProviderListArea(
+              model: model,
+              handlers: handlers,
+              backToTopBottom: BackToTop.overPanel(metrics),
             ),
-            ...providerActions(
-              context,
-              model,
-              handlers,
-              actions: PaneActions.aside,
-              updating: updating,
-            ),
-          ],
-        ),
-        SizedBox(height: metrics.spacingXs),
-        Expanded(child: ProviderListArea(model: model, handlers: handlers)),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
+import 'back_to_top.dart';
 import 'country_server_list.dart';
 import 'held_server_order.dart';
 import 'provider_servers.dart';
@@ -33,6 +34,7 @@ class ProviderListArea extends ConsumerWidget {
   const ProviderListArea({
     required this.model,
     required this.handlers,
+    required this.backToTopBottom,
     this.countryWidth,
     this.bottomRoom = 0,
     this.found,
@@ -43,6 +45,9 @@ class ProviderListArea extends ConsumerWidget {
   final ProviderServersHandlers handlers;
   final double? countryWidth;
   final double bottomRoom;
+
+  /// See [BackToTop.bottom].
+  final double backToTopBottom;
 
   final List<SavedServer>? found;
 
@@ -103,22 +108,25 @@ class ProviderListArea extends ConsumerWidget {
       }
       final metrics = tokens.metrics;
       final serverExtent = serverRowExtent(context);
-      return CustomScrollView(
-        controller: handlers.listScroll,
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverFixedExtentList(
-            itemExtent: serverExtent + metrics.listGap,
-            delegate: SliverChildBuilderDelegate(
-              (context, index) => Padding(
-                padding: EdgeInsets.only(bottom: metrics.listGap),
-                child: rows.row(context, ref, matches[index]),
+      return BackToTop(
+        bottom: backToTopBottom,
+        child: CustomScrollView(
+          controller: handlers.listScroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverFixedExtentList(
+              itemExtent: serverExtent + metrics.listGap,
+              delegate: SliverChildBuilderDelegate(
+                (context, index) => Padding(
+                  padding: EdgeInsets.only(bottom: metrics.listGap),
+                  child: rows.row(context, ref, matches[index]),
+                ),
+                childCount: matches.length,
               ),
-              childCount: matches.length,
             ),
-          ),
-          SliverToBoxAdapter(child: room),
-        ],
+            BackToTopRoom(bottom: backToTopBottom, least: bottomRoom),
+          ],
+        ),
       );
     }
     return Row(
@@ -126,28 +134,38 @@ class ProviderListArea extends ConsumerWidget {
       spacing: TabletLayout.of(context).columnGap,
       children: [
         if (countryWidth case final width? when named.length > 1)
-          TabletCountryColumn(
-            countries: named,
-            inView: handlers.countryInView,
-            firstCode: named.first.code,
-            onTap: handlers.scrollToCountry,
-            width: width,
-            controller: handlers.countryScroll,
-            bottomRoom: bottomRoom,
+          FocusTraversalOrder(
+            order: ServerListFocusOrder.countries,
+            child: TabletCountryColumn(
+              countries: named,
+              inView: handlers.countryInView,
+              firstCode: named.first.code,
+              onTap: handlers.scrollToCountry,
+              width: width,
+              controller: handlers.countryScroll,
+              bottomRoom: bottomRoom,
+            ),
           ),
         Expanded(
-          child: NotificationListener<UserScrollNotification>(
-            onNotification: handlers.onUserScroll,
-            child: _PullToRefresh(
-              onRefresh: handlers.refreshEverySubscription,
-              child: CountryServerList(
-                layout: layout,
-                controller: handlers.listScroll,
-                rowBuilder: (context, server) => rows.row(context, ref, server),
-                room: 0,
-                physics: const AlwaysScrollableScrollPhysics(),
-                keysReachEveryRow: true,
-                trailing: [SliverToBoxAdapter(child: room)],
+          child: BackToTop(
+            bottom: backToTopBottom,
+            onPressed: handlers.letGoOfTappedCountry,
+            child: NotificationListener<UserScrollNotification>(
+              onNotification: handlers.onUserScroll,
+              child: _PullToRefresh(
+                onRefresh: handlers.refreshEverySubscription,
+                child: CountryServerList(
+                  layout: layout,
+                  controller: handlers.listScroll,
+                  rowBuilder:
+                      (context, server) => rows.row(context, ref, server),
+                  room: 0,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  keysReachEveryRow: true,
+                  trailing: [
+                    BackToTopRoom(bottom: backToTopBottom, least: bottomRoom),
+                  ],
+                ),
               ),
             ),
           ),
@@ -199,6 +217,7 @@ class EveryServerResults extends ConsumerWidget {
     required this.model,
     required this.handlers,
     required this.rankedByPing,
+    required this.backToTopBottom,
     this.bottomRoom = 0,
     super.key,
   });
@@ -211,6 +230,9 @@ class EveryServerResults extends ConsumerWidget {
 
   /// What covers the page's foot: a bar floating over it, or the keyboard.
   final double bottomRoom;
+
+  /// See [BackToTop.bottom].
+  final double backToTopBottom;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -243,20 +265,26 @@ class EveryServerResults extends ConsumerWidget {
         ),
     };
 
-    return CountryServerList(
-      layout: CountryListLayout(
-        countries: countriesOf(ranked, Localizations.localeOf(context)),
-        scale: metrics.scale,
-        rowHeight: serverRowExtent(context),
-        headHeight: CountryHead.listHeightIn(context),
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: BackToTop(
+        bottom: backToTopBottom,
+        child: CountryServerList(
+          layout: CountryListLayout(
+            countries: countriesOf(ranked, Localizations.localeOf(context)),
+            scale: metrics.scale,
+            rowHeight: serverRowExtent(context),
+            headHeight: CountryHead.listHeightIn(context),
+          ),
+          controller: handlers.listScroll,
+          rowBuilder:
+              (context, server) =>
+                  rowsOf[groupOf[server.id]!.key]!.row(context, ref, server),
+          room: 0,
+          physics: const AlwaysScrollableScrollPhysics(),
+          trailing: [BackToTopRoom(bottom: backToTopBottom, least: bottomRoom)],
+        ),
       ),
-      controller: handlers.listScroll,
-      rowBuilder:
-          (context, server) =>
-              rowsOf[groupOf[server.id]!.key]!.row(context, ref, server),
-      room: 0,
-      physics: const AlwaysScrollableScrollPhysics(),
-      trailing: [SliverToBoxAdapter(child: SizedBox(height: bottomRoom))],
     );
   }
 }

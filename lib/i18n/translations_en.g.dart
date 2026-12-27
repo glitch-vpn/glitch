@@ -1207,6 +1207,9 @@ class Translations$accessibility$en {
 	/// en: 'Back'
 	String get back => 'Back';
 
+	/// en: 'Back to top'
+	String get backToTop => 'Back to top';
+
 	/// en: 'Close'
 	String get close => 'Close';
 
@@ -5332,6 +5335,7 @@ extension on Translations {
 			'accessibility.scanQr' => 'Scan QR code',
 			'accessibility.notifications' => 'Notifications',
 			'accessibility.back' => 'Back',
+			'accessibility.backToTop' => 'Back to top',
 			'accessibility.close' => 'Close',
 			'accessibility.minimize' => 'Minimize',
 			'accessibility.paste' => 'Paste',
