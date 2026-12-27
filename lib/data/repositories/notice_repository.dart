@@ -228,29 +228,36 @@ class NoticeRepository {
     return subscription?.announceEnabled == true;
   }
 
-  /// A definitive refusal of an update (a 4xx other than 408 and 429): its
-  /// status and the response's text, plain and cut. One notice stands while the
-  /// subscription keeps failing; [clearUpdateRefused] ends the run.
+  /// The latest answer belongs to the same notice until [clearUpdateRefused].
   Future<void> recordUpdateRefused(
     int providerId, {
     required int statusCode,
     String? responseText,
     required DateTime at,
-  }) => _db.transaction(() {
-    final text = responseText == null ? '' : refusalNoticeText(responseText);
+  }) => _db.transaction(() async {
+    final text = refusalNoticeText(responseText ?? '');
+    final body = text.isEmpty ? null : text;
+    final updated = await _writeStandingRefusal(
+      providerId,
+      NoticesCompanion(body: Value(body), statusCode: Value(statusCode)),
+    );
+    if (updated != 0) return;
     return _insert(
       kind: NoticeKind.updateRefused,
       providerId: providerId,
       dedupeKey: _refusedKey,
       at: at,
-      text: text.isEmpty ? null : text,
+      text: body,
       statusCode: statusCode,
     );
   });
 
   /// A successful update: a later refusal is a new notice.
   Future<void> clearUpdateRefused(int providerId, {required DateTime at}) =>
-      _withdrawKey(providerId, NoticeKind.updateRefused, _refusedKey, at);
+      _writeStandingRefusal(
+        providerId,
+        NoticesCompanion(withdrawnAt: Value(at)),
+      );
 
   /// The subscription is asked at another provider's address: nothing the old
   /// one was noted for stands.
@@ -319,20 +326,14 @@ class NoticeRepository {
     )).write(NoticesCompanion(withdrawnAt: Value(at)));
   }
 
-  Future<void> _withdrawKey(
-    int providerId,
-    NoticeKind kind,
-    String dedupeKey,
-    DateTime at,
-  ) async {
-    await (_db.update(_db.notices)..where(
-      (n) =>
-          n.kind.equals(kind.name) &
-          n.providerId.equals(providerId) &
-          n.dedupeKey.equals(dedupeKey) &
-          n.withdrawnAt.isNull(),
-    )).write(NoticesCompanion(withdrawnAt: Value(at)));
-  }
+  Future<int> _writeStandingRefusal(int providerId, NoticesCompanion changes) =>
+      (_db.update(_db.notices)..where(
+        (n) =>
+            n.kind.equals(NoticeKind.updateRefused.name) &
+            n.providerId.equals(providerId) &
+            n.dedupeKey.equals(_refusedKey) &
+            n.withdrawnAt.isNull(),
+      )).write(changes);
 
   /// Insert or ignore: the unique index holds one standing notice per key, so
   /// a second writer adding the same notice adds nothing.

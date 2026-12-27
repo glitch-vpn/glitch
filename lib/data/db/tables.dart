@@ -465,13 +465,8 @@ class Subscriptions extends Table {
   Set<Column<Object>> get primaryKey => {providerId};
 }
 
-/// Everything the notification centre lists, in one order: a provider's
-/// announcement, a subscription's end, a refused update, a new release. A row
-/// is final: it is only read, dismissed or withdrawn, never edited, so the
-/// centre is a history.
-///
-/// [dedupeKey] says what makes two notices one: the announcement's text, the
-/// threshold with the expiry it was judged against, the version. The unique
+/// [dedupeKey] says what makes two notices one: the announcement's text,
+/// a run of refused updates, or the release version. The unique
 /// index holds one standing notice per key and every insert ignores a
 /// conflict, so a background run and the interface cannot add one twice.
 @DataClassName('Notice')
