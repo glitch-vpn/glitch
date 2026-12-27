@@ -161,6 +161,18 @@ void main() {
       expect(find.byKey(homeReached), findsNothing);
     });
 
+    testWidgets(
+      'choosing List then Button before the next frame keeps Button',
+      (tester) async {
+        final settings = await pumpFirstRun(tester);
+        await _tap(tester, _t.common.skip);
+        await tester.tap(find.text(_t.settings.homeStyle.list));
+        await tester.tap(find.text(_t.settings.homeStyle.button));
+        await pumpFrames(tester);
+        expect(settings.homeStyle, HomeStyle.button);
+      },
+    );
+
     testWidgets('offers Next once something is added, and the steps write '
         'their choices, Advanced on Done', (tester) async {
       final settings = await pumpFirstRun(tester, groups: _added);
