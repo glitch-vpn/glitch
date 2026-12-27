@@ -9,7 +9,8 @@ import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../vpn/diagnostics.dart';
 import '../vpn/server_relay.dart';
-import 'check_addresses.dart' show isValidCheckAddress;
+import 'address_policy.dart' show isFollowedRedirect;
+import 'check_addresses.dart' show defaultCheckAddresses, isValidCheckAddress;
 import 'routed_http_client.dart';
 import 'socks5_connector.dart';
 import 'update_route.dart';
@@ -125,11 +126,27 @@ class CheckClient {
       result: CheckResult(
         address: address,
         status: response.statusCode,
+        isSentOn: _isSentOn(url, response),
         milliseconds: stopwatch.elapsedMilliseconds,
       ),
       exitAddress: kept ? _literalOf(body) : null,
       connectMilliseconds: connectMilliseconds,
     );
+  }
+
+  /// Whether the site at [url], an address the user added, answered with a
+  /// redirect to one address that could itself be checked. That address is only
+  /// read, never requested.
+  bool _isSentOn(Uri url, HttpClientResponse response) {
+    if (!isFollowedRedirect(response.statusCode) ||
+        defaultCheckAddresses.map(Uri.parse).contains(url)) {
+      return false;
+    }
+    final locations = response.headers[HttpHeaders.locationHeader];
+    if (locations == null || locations.length != 1) return false;
+    final location = Uri.tryParse(locations.single);
+    return location != null &&
+        isValidCheckAddress(url.resolveUri(location).toString());
   }
 
   /// Ends every request in flight and the connections behind them.

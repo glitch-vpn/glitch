@@ -73,19 +73,27 @@ final class CheckResult {
   const CheckResult({
     required this.address,
     this.status,
+    this.isSentOn = false,
     this.milliseconds,
     this.failure,
   });
 
   final String address;
   final int? status;
+
+  /// The site of an address the user added answered with a redirect to a public
+  /// address, as `example.com` does to its `www`. Never set for one of the
+  /// default addresses, where a redirect is a captive portal or a rewrite.
+  final bool isSentOn;
   final int? milliseconds;
   final DiagnosticFailure? failure;
 
-  /// Answered with a success status. Redirects are not followed, so a `3xx`
-  /// (a captive portal, a rewrite) is not a pass.
+  /// The site answered through the server: with a success status, or by sending
+  /// the request on ([isSentOn]). Any other `3xx` is not a pass.
   bool get passed =>
-      failure == null && status != null && status! >= 200 && status! < 300;
+      failure == null &&
+      status != null &&
+      (isSentOn || (status! >= 200 && status! < 300));
 }
 
 sealed class ServerCheck {

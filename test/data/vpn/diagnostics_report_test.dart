@@ -289,6 +289,42 @@ void main() {
     ], json['checks']);
   });
 
+  test('a redirect that passed is written with the status it answered', () {
+    final json = _decode(
+      DiagnosticsReport.of(
+        DiagnosticsProgress(
+          servers: [
+            ServerAnswered(
+              server: _server(1, 'A', 'h.example.net'),
+              engine: VpnEngine.xray,
+              connectMilliseconds: 1,
+              checks: const [
+                CheckResult(
+                  address: 'https://example.com/',
+                  status: 301,
+                  isSentOn: true,
+                  milliseconds: 80,
+                ),
+              ],
+              log: const [],
+            ),
+          ],
+        ),
+        _context,
+      ),
+    );
+
+    final server = (json['servers']! as List).single as Map<String, Object?>;
+    expect(server['checks'], [
+      {
+        'address': 'https://example.com:443',
+        'status': 301,
+        'ms': 80,
+        'passed': true,
+      },
+    ]);
+  });
+
   test('a server is written as name, protocol, host and port only', () {
     final json = _decode(DiagnosticsReport.of(_run(), _context));
     for (final server in json['servers'] as List) {

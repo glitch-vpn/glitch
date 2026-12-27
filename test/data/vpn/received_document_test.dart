@@ -101,6 +101,37 @@ void main() {
       );
     });
 
+    test('counts a check as its run did, a redirect among them', () {
+      final document =
+          _readReport(
+                _withServer({
+                  'status': 'answered',
+                  'engine': 'xray',
+                  'connect': {'ms': 1},
+                  'checks': [
+                    for (final (status, passed) in [
+                      (301, true),
+                      (302, false),
+                      (200, true),
+                      (503, true),
+                    ])
+                      {
+                        'address': 'https://example.com:443',
+                        'status': status,
+                        'passed': passed,
+                      },
+                  ],
+                }),
+              )!
+              as ReceivedReport;
+
+      final read = document.run.servers.last as ServerAnswered;
+      expect(
+        [for (final check in read.checks) check.passed],
+        [true, false, true, false],
+      );
+    });
+
     test('keeps a run stopped part-way', () async {
       final document = await readReceivedBytes(
         writeLinkEnvelope(
