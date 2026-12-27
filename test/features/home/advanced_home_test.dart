@@ -12,6 +12,7 @@ import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/subscriptions_footer.dart';
 import 'package:glitch/core/ui/traffic_bar.dart';
+import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
@@ -270,7 +271,7 @@ void main() {
       expect(find.text('7'), findsOneWidget);
       expect(
         find.byType(TrafficBar),
-        findsNWidgets(SubscriptionsFooter.maxRows),
+        findsNWidgets(SubscriptionsFooterRows.most),
       );
       expect(find.text(statusBar.more(n: 4)), findsOneWidget);
       expect(find.text(statusBar.nothingRunningLow), findsOneWidget);
@@ -288,6 +289,45 @@ void main() {
 
       final names = tester.getTopLeft(find.text('Spent')).dy;
       expect(names, lessThan(tester.getTopLeft(find.text('Provider 2')).dy));
+    });
+
+    testWidgets('chooses its rows by the moment the rest of Home tells', (
+      tester,
+    ) async {
+      var now = moment;
+      final store = await storeWithGroups(names: ['Alpha']);
+      await pumpAdvancedHome(
+        tester,
+        db: store.db,
+        groups: store.groups,
+        subscriptions: {
+          for (final (index, name) in ['A', 'B', 'C'].indexed)
+            index + 2: subscriptionWithProvider(
+              providerId: index + 2,
+              providerName: name,
+            ),
+          5: subscriptionWithProvider(
+            providerId: 5,
+            providerName: 'D',
+            expiresAt: DateTime(2026, 8, 9, 12),
+          ),
+        },
+        extra: [clockProvider.overrideWithValue(() => now)],
+      );
+
+      // The clock jumps, and a refresh comes before the minute is read again.
+      now = DateTime(2026, 8, 10, 12);
+      advancedHomeContainer(tester).invalidate(subscriptionsProvider);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('C'), findsOneWidget);
+      expect(find.text('D'), findsNothing);
+
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+      expect(find.text('C'), findsNothing);
+      expect(find.text('D'), findsOneWidget);
+      expect(find.text(_labels.subscription.expired), findsOneWidget);
     });
 
     testWidgets('draws the payment line in place of the figures', (

@@ -161,6 +161,42 @@ final _refillTones = <({String name, int used, DeadlineTone tone})>[
   ),
 ];
 
+/// A moment kept since the device stood in another zone, whose day and hour it
+/// still tells: a local [DateTime] works its fields out once.
+class _KeptFromAnotherZone implements DateTime {
+  _KeptFromAnotherZone(this.at, {required Duration behind})
+    : _told = at.subtract(behind);
+
+  final DateTime at;
+  final DateTime _told;
+
+  @override
+  bool get isUtc => false;
+  @override
+  DateTime toLocal() => this;
+  @override
+  int get microsecondsSinceEpoch => at.microsecondsSinceEpoch;
+  @override
+  int get millisecondsSinceEpoch => at.millisecondsSinceEpoch;
+  @override
+  bool isAfter(DateTime other) => at.isAfter(other);
+  @override
+  Duration difference(DateTime other) => at.difference(other);
+  @override
+  int get year => _told.year;
+  @override
+  int get month => _told.month;
+  @override
+  int get day => _told.day;
+  @override
+  int get hour => _told.hour;
+  @override
+  int get minute => _told.minute;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late Translations russian;
 
@@ -187,6 +223,31 @@ void main() {
       expect(words(end, now), 'Истекает через 1\u00a0день');
       expect(words(end, now.toLocal()), 'Истекает через 1\u00a0день');
       expect(words(end.toLocal(), now), 'Истекает через 1\u00a0день');
+    });
+
+    test('is dated in the zone the device is in now', () {
+      // 24 August 23:30 where the row was first drawn, two hours behind.
+      final kept = _KeptFromAnotherZone(
+        DateTime(2026, 8, 25, 1, 30),
+        behind: const Duration(hours: 2),
+      );
+
+      expect(
+        _note(expiresAt: kept),
+        _onDate('25.08.2026', DeadlineKind.expiry, DeadlineTone.calm),
+      );
+      expect(
+        _note(expiresAt: null, resetsAt: kept),
+        _onDate('25.08', DeadlineKind.refill, DeadlineTone.calm),
+      );
+      expect(
+        _bar(expiresAt: null, resetsAt: kept),
+        _onDate('25.08.2026 01:30', DeadlineKind.refill, DeadlineTone.calm),
+      );
+      expect(
+        summaryRefill(resetsAt: kept, now: _now, usage: _spent),
+        _onDate('25.08', DeadlineKind.refill, DeadlineTone.warning),
+      );
     });
 
     test('is nothing without an end', () {

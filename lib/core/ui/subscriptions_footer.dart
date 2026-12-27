@@ -4,6 +4,7 @@
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../i18n/translations.g.dart';
@@ -13,40 +14,68 @@ import 'glitch_section.dart';
 import 'measure_line_width.dart';
 import 'subscription_status_bar.dart';
 
+/// What the footer says of the subscriptions at one moment: the rows it draws,
+/// the ones running low first, and what it counts of the rest.
+@immutable
+class SubscriptionsFooterRows {
+  const SubscriptionsFooterRows._({
+    required this.shown,
+    required this.total,
+    required this.nothingRunningLow,
+  });
+
+  factory SubscriptionsFooterRows.of(List<SubscriptionStatus> statuses) =>
+      SubscriptionsFooterRows._(
+        shown:
+            [
+              ...statuses.where((status) => status.runningLow),
+              ...statuses.where((status) => !status.runningLow),
+            ].take(most).toList(),
+        total: statuses.length,
+        nothingRunningLow:
+            statuses.isNotEmpty && !statuses.any((status) => status.runningLow),
+      );
+
+  /// How many rows the footer draws before it counts the rest.
+  static const most = 3;
+
+  final List<SubscriptionStatus> shown;
+  final int total;
+  final bool nothingRunningLow;
+
+  int get hidden => total - shown.length;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SubscriptionsFooterRows &&
+      listEquals(other.shown, shown) &&
+      other.total == total &&
+      other.nothingRunningLow == nothingRunningLow;
+
+  @override
+  int get hashCode =>
+      Object.hash(Object.hashAll(shown), total, nothingRunningLow);
+}
+
 /// K4's advanced footer under the details column: the subscriptions' traffic
 /// and dated fact, the ones running low first, then a line counting what did
 /// not fit and saying so when none is running low. Each status carries its
 /// deadline in the form of `DeadlineSlot.note`, and the widget reads no clock.
 class SubscriptionsFooter extends StatelessWidget {
   const SubscriptionsFooter({
-    required this.statuses,
+    required this.rows,
     required this.onManageAll,
     super.key,
   });
 
-  /// How many rows the footer draws before it counts the rest.
-  static const maxRows = 3;
   static const nameWidth = 80.0;
 
   /// The least of a name that still tells the provider: a row that leaves it
   /// less puts the name on a line of its own.
   static const minimumNameWidth = 40.0;
 
-  final List<SubscriptionStatus> statuses;
+  final SubscriptionsFooterRows rows;
   final VoidCallback onManageAll;
-
-  /// The order the rows stand in: what [runsLow] first.
-  static List<T> runningLowFirst<T>(
-    Iterable<T> all,
-    bool Function(T one) runsLow,
-  ) {
-    final low = <T>[];
-    final rest = <T>[];
-    for (final one in all) {
-      (runsLow(one) ? low : rest).add(one);
-    }
-    return [...low, ...rest];
-  }
 
   /// The deadline column every row shares: the design's width, or the widest
   /// deadline when that is wider, so a deadline is never cut.
@@ -76,12 +105,9 @@ class SubscriptionsFooter extends StatelessWidget {
     final metrics = tokens.metrics;
     final labels = context.t.statusBar;
 
-    final ordered = runningLowFirst(statuses, (status) => status.runningLow);
-    final shown = ordered.take(maxRows).toList();
+    final SubscriptionsFooterRows(:shown, :total, :hidden, :nothingRunningLow) =
+        rows;
     final noteWidth = _noteColumnWidth(context, shown);
-    final hidden = ordered.skip(maxRows).toList();
-    final nothingRunningLow =
-        statuses.isNotEmpty && !statuses.any((status) => status.runningLow);
 
     return Material(
       type: MaterialType.transparency,
@@ -102,12 +128,9 @@ class SubscriptionsFooter extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Flexible(
-                    child: _Heading(
-                      count:
-                          statuses.isEmpty ? labels.none : '${statuses.length}',
-                    ),
+                    child: _Heading(count: total == 0 ? labels.none : '$total'),
                   ),
-                  if (statuses.isNotEmpty)
+                  if (total > 0)
                     ChevronTextButton(
                       label: labels.manageAll,
                       icon: tokens.icons.expand,
@@ -123,14 +146,13 @@ class SubscriptionsFooter extends StatelessWidget {
                       _Row(status: status, noteWidth: noteWidth),
                   ],
                 ),
-              if (hidden.isNotEmpty || nothingRunningLow)
+              if (hidden > 0 || nothingRunningLow)
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: metrics.spacingXs),
                   child: Row(
                     spacing: metrics.spacing2xl,
                     children: [
-                      if (hidden.isNotEmpty)
-                        _Caption(text: labels.more(n: hidden.length)),
+                      if (hidden > 0) _Caption(text: labels.more(n: hidden)),
                       if (nothingRunningLow)
                         Flexible(
                           child: _Caption(text: labels.nothingRunningLow),

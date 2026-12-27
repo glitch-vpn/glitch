@@ -107,7 +107,7 @@ NoServersWords _ended(
     title: words.trafficUsed,
     detail:
         resetsAt != null && resetsAt.isAfter(now)
-            ? words.resets(date: formatDayAndMonth(resetsAt.toLocal()))
+            ? words.resets(date: formatDayAndMonth(inDeviceZone(resetsAt)))
             : null,
   );
 }
