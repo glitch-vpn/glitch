@@ -105,6 +105,7 @@ void _tvFrames(
     addTearDown(() => unawaited(stream.close()));
     final receiver = FakeConfigReceiver(
       remaining: const Duration(seconds: 102),
+      now: () => tvMoment,
     );
     await pumpFirstRun(
       tester,

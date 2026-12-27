@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch/app/route_observer.dart';
 import 'package:glitch/app/tv_settings_notifications.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
 import 'package:glitch/app/shell/shell_controller.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
@@ -222,6 +223,7 @@ Future<void> pumpTvDiagnostics(
     variant: variant,
     diagnosticsOpen: true,
     extraOverrides: [
+      clockProvider.overrideWithValue(() => tvMoment),
       fakeDiagnosticsStarter(
         initial:
             fakeRun ??
