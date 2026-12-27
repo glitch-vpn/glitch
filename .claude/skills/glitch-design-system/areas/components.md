@@ -373,8 +373,8 @@ and `compact` 40.
 - **Messages:** a warning in the content — `accent-bg-yellow` + ring and icon `accent-yellow`, words `warning-fg`, padding
   12, icon 16 (sheet D5); the specimen draws it at radius 12, gap 8, body-s. A note in the content —
   plain text, body `muted-fg`, with no fill, ring or icon. A copy is confirmed by the
-  button itself: the F1 «copied» state, no toast. Every other message is an F8 toast of three kinds:
-  success `accent-green`, warning `accent-yellow`, error `danger`.
+  button itself: the F1 «copied» state, no toast. Every other message is an F8 toast of four kinds:
+  info `accent-blue-fg`, success `accent-green`, warning `accent-yellow`, error `danger-fg`.
 
 ### F6 — Sheet
 
@@ -392,16 +392,18 @@ platforms in Containers.
 
 ### F8 — Notifications: components
 
-Replica: `Toast({ title, action, tone: success | warning | error, progress, width, remote })` — the app toast;
-`TOAST_TONE` holds those three kinds and no other.
+Replica: `Toast({ title, action, tone: info | success | warning | error, progress, width, remote })` — the
+app toast; `TOAST_TONE` holds those four kinds and no other.
 
-- **Push toast** (extension): `surface`, 1px `accent-yellow` ring, 8px `accent-yellow` left edge,
+- **Push toast** (extension): `surface`, 1px ring and 8px left edge in the colour of what it says (`info` for an
+  announcement and several notices at once, `error` for a refused update),
   radius 8, padding 12, gap 8, shadow `0 8px 20px overlay-inv`. Title label 14/20, body body-s
   `strong-muted`, cta an F1 secondary compact (32, label-s); × 12 `muted-fg` in a 24 zone. A 2px `divider` timer bar at
   the bottom shrinks over 5s; on hover the timer and the bar are paused. body and cta are nullable —
   their blocks are not rendered.
-- **App toast:** the same toast in the app, three kinds by the colour of the ring and the 8 left edge,
-  and no others: success `accent-green`, needs attention (warning) `accent-yellow`, error `danger`.
+- **App toast:** the same toast in the app, four kinds by the colour of the ring and the 8 left edge,
+  and no others: info `accent-blue-fg`, success `accent-green`, needs attention (warning) `accent-yellow`,
+  error `danger-fg`.
   Surface, 1px ring, radius 8, a 2px `divider` timer bar along the bottom; the title in label 14/20, the
   ×, a `dense` ghost icon-btn 24 with a 12 glyph in `muted-fg`; the action — an F1 secondary compact
   («Undo») — is what the toast offers and the × only dismisses it, so the × stays the
