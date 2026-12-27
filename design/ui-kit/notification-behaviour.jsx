@@ -10,7 +10,7 @@ UIKIT.cards.F10 = () => (
           <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>a new push</span>
           <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
-          <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--warning-mark)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--warning-fg)', whiteSpace: 'nowrap' }}>toast · 5s</span>
+          <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--accent-blue-fg)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-blue-fg)', whiteSpace: 'nowrap' }}>toast · 5s</span>
           <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>timer / drag up → stays unread in the panel</span>
