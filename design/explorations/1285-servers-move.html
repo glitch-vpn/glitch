@@ -150,6 +150,7 @@ li b,td b{font-weight:500;color:var(--fg)}
   <div class="set" data-pick="view"><button class="ctl" value="sheet">Phone, the sheet</button><button class="ctl" value="phone">Phone, the page</button><button class="ctl" value="drawer">Desktop, the drawer</button><button class="ctl" value="desktop">Desktop, List</button><button class="ctl" value="table">Desktop, Table</button><button class="ctl" value="tv">Television</button></div>
   <div class="set"><button class="ctl go" id="ping">Ping all</button><button class="ctl" id="middle">Scroll to the middle</button><button class="ctl" id="ring" aria-pressed="false">Keyboard focus on a server</button></div>
   <div class="set" data-pick="find"><span>The ping finds</span><button class="ctl" value="most">Most changed</button><button class="ctl" value="two">Two changed</button><button class="ctl" value="country">The last country fastest</button></div>
+  <div class="set" data-pick="way"><span>The way</span><button class="ctl" value="close">Held close</button><button class="ctl" value="stand">Leaving ones stand</button><button class="ctl" value="count">By count</button><button class="ctl" value="all">Each on its own</button></div>
   <div class="set" data-pick="speed"><span>Speed</span><button class="ctl" value="1">1</button><button class="ctl" value="0.25">1/4</button><button class="ctl" value="0.1">1/10</button></div>
   <div class="set"><span>Frames</span><button class="ctl" id="hold" aria-pressed="false">Hold</button><button class="ctl" id="back">−1</button><button class="ctl" id="next">+1</button></div>
   <div class="set"><button class="ctl" id="still" aria-pressed="false">Reduce motion</button></div>
@@ -163,17 +164,43 @@ li b,td b{font-weight:500;color:var(--fg)}
 <tr><th>What</th><th>Value</th><th>Token</th></tr>
 <tr><td>Time</td><td>300 ms, one for all rows, for 2 servers and for 30</td><td>300 ms, F1’s gauge (<span class="code">gaugeEase</span>) and F14’s sheet in</td></tr>
 <tr><td>Curve</td><td>ease: 22 % of the way at 50 ms, 58 % at 100, 80 % at 150, 98 % at 250</td><td><span class="code">stateCurve</span>, F1’s state change</td></tr>
-<tr><td>Longest way</td><td>one window and a row: a server from farther off starts that far from its new place, so outside the window, and one that goes farther ends that far from its old one</td><td>none</td></tr>
+<tr><td>Longest way</td><td>one window and a row: a server from farther off starts that far from its new place, so outside the window</td><td>none</td></tr>
+<tr><td>Neighbours on the way</td><td>never farther apart than one and a half of a server’s step, top to top: 96 px on the phone, 84 in the desktop’s List, 48 in the Table</td><td>none</td></tr>
+<tr><td>The longest empty stretch</td><td>at most one server’s step more than at rest, at any moment, in any order</td><td>none</td></tr>
 <tr><td>Most servers that move</td><td>30 in the list on the screen: the open provider’s, the favourites’ or the search’s, and in the Table every line of the groups that are open; 31 and more change places at once</td><td>the person, 27 Dec 2026</td></tr>
 <tr><td>A press chooses nothing</td><td>for the same 300 ms from the change, moving or at once</td><td>the same 300 ms</td></tr>
 <tr><td>Plate under a moving row</td><td>what the list lies on: <span class="code">bg</span> on a page, <span class="code">surface</span> in the sheet and the drawer; the chosen server keeps <span class="code">surface3</span></td><td><span class="code">bg</span>, <span class="code">surface</span>, <span class="code">surface3</span></td></tr>
 </table></div>
 
+<h2>The window never stands empty</h2>
+<p class="lead" style="margin-bottom:12px">Two rules keep it full. A server whose new place is outside the window stands where it was, under the others, until they cover it. And two rows next to each other are never farther apart than one and a half of a server’s step, top to top: where they would be, the rows around the hole close in. «The way» above plays this one, «Held close», beside the others. The table has the longest stretch of the window with no row in it, in pixels, at every 16 ms of the way: the middle value · the greatest, over a hundred random orders and four plain ones (the first country and the last change places, the first two do, the last comes first, the whole order turned round), from the top, the middle and the end of the list, with 30 servers in 8 countries and 5 in 3.</p>
+<div class="wide"><table id="holes">
+<thead><tr><th>List, servers</th><th>At rest</th><th>Each on its own</th><th>By count</th><th>Leaving ones stand</th><th>Held close</th><th>Held close, rows over rest</th></tr></thead>
+<tbody>
+<tr><td>Phone, the page, 30</td><td>16</td><td>254 · 488</td><td>86 · 191</td><td>16 · 233</td><td>16 · 64</td><td>0.75</td></tr>
+<tr><td>Phone, the page, 5</td><td>16</td><td>93 · 151</td><td>63 · 118</td><td>93 · 151</td><td>48 · 72</td><td>0.88</td></tr>
+<tr><td>Phone, the sheet, 30</td><td>12</td><td>179 · 309</td><td>91 · 166</td><td>72 · 192</td><td>40 · 40</td><td>0.50</td></tr>
+<tr><td>Phone, the sheet, 5</td><td>12</td><td>72 · 123</td><td>61 · 103</td><td>72 · 123</td><td>40 · 69</td><td>0.89</td></tr>
+<tr><td>Desktop, List, 30</td><td>16</td><td>205 · 418</td><td>69 · 165</td><td>17 · 169</td><td>17 · 52</td><td>0.64</td></tr>
+<tr><td>Desktop, List, 5</td><td>16</td><td>89 · 136</td><td>58 · 107</td><td>89 · 136</td><td>44 · 64</td><td>0.86</td></tr>
+<tr><td>Desktop, the drawer, 30</td><td>12</td><td>138 · 282</td><td>66 · 121</td><td>48 · 181</td><td>24 · 24</td><td>0.50</td></tr>
+<tr><td>Desktop, the drawer, 5</td><td>12</td><td>48 · 86</td><td>40 · 71</td><td>48 · 86</td><td>24 · 46</td><td>0.70</td></tr>
+<tr><td>Desktop, Table, 30</td><td>8</td><td>91 · 252</td><td>53 · 89</td><td>75 · 246</td><td>16 · 32</td><td>0.94</td></tr>
+<tr><td>Desktop, Table, 5</td><td>8</td><td>22 · 37</td><td>21 · 33</td><td>22 · 37</td><td>16 · 16</td><td>0.25</td></tr>
+<tr><td>Tablet on its side, 30</td><td>16</td><td>215 · 440</td><td>72 · 161</td><td>16 · 160</td><td>16 · 64</td><td>0.75</td></tr>
+<tr><td>Tablet on its side, 5</td><td>16</td><td>93 · 151</td><td>63 · 118</td><td>93 · 151</td><td>48 · 72</td><td>0.88</td></tr>
+<tr><td>Television, 30</td><td>16</td><td>194 · 384</td><td>74 · 133</td><td>16 · 154</td><td>16 · 56</td><td>0.63</td></tr>
+<tr><td>Television, 5</td><td>16</td><td>95 · 158</td><td>66 · 122</td><td>79 · 124</td><td>40 · 72</td><td>0.88</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px"><button class="ctl" id="measure">Measure again</button></p>
+
 <h2>What happens to</h2>
 <div class="wide"><table>
 <tr><th>Case</th><th>What is seen</th></tr>
-<tr><td><b>A server from far outside the window</b></td><td>It comes in over the edge it was beyond, and one that leaves goes out over the edge it is bound for. Servers that pass from above the window to below it are not drawn. So nothing crosses more than one window, and a list of 30 draws two windows of rows at most.</td></tr>
-<tr><td><b>Two servers that cross</b></td><td>Each row is a plate, and the faster server goes over the slower: what rises passes over what sinks. The chosen server and the one in focus go over all.</td></tr>
+<tr><td><b>A server from far outside the window</b></td><td>It comes in over the edge it was beyond. So nothing crosses more than one window, and a list of 30 draws two windows of rows at most. Servers that pass from above the window to below it are not drawn.</td></tr>
+<tr><td><b>A server that leaves the window</b></td><td>It stands where it was, under the others, and those that come cover it. The chosen one does the same.</td></tr>
+<tr><td><b>A server that keeps its place</b></td><td>It stands. Where a hole opens beside it, it gives way towards the hole, about half a step, and comes back.</td></tr>
+<tr><td><b>Two servers that cross</b></td><td>Each row is a plate, and the faster server goes over the slower: what rises passes over what sinks. The chosen server and the one in focus go over all, unless the chosen one leaves the window.</td></tr>
 <tr><td><b>A server that does not answer</b></td><td>It shows n/a at once in its place and sinks with the others to the end of its country, or of its group in the Table. Servers that do not answer keep the order they had among themselves.</td></tr>
 <tr><td><b>Countries</b></td><td>A country’s head and its servers move by the same rule, and the servers stay under their own head. The country’s tab on the phone, and its row in the column on the desktop, move with them.</td></tr>
 <tr><td><b>What is held at the top</b></td><td>The provider’s head, the search and the countries’ strip stay, and in the Table the group’s head; rows pass behind them. The groups of the Table never change places.</td></tr>
@@ -204,6 +231,11 @@ li b,td b{font-weight:500;color:var(--fg)}
 
 <h2>Not taken</h2>
 <ul>
+<li><b>Each on its own.</b> A country that gave its place to another went down whole while the new one came up whole: for up to five frames half to five sixths of the phone’s window was black, and it read as cleared, not sorted.</li>
+<li><b>Leaving ones stand, and no more.</b> A country that comes from far covers the old one with no hole. Rows that change places inside the window still leave up to three and a half of them empty on the phone, and 5 servers are no better off.</li>
+<li><b>By count: every row stands under as many as have passed it.</b> No hole over three rows, but a row hops: up to five of its own heights between two frames.</li>
+<li><b>Leaving ones go last, or those nearest the edge first.</b> Different curves for different rows: still holes of three rows and more, and somebody waits.</li>
+<li><b>Neighbours up to two steps apart.</b> A little calmer, and the servers beside a single hole stand still, but the holes are up to a row and a half.</li>
 <li><b>Each row the whole of its real way.</b> From the end of 30 to the top is four phone screens in 300 ms: a streak, not a server.</li>
 <li><b>Rows one after another.</b> It takes longer the more there are, and somebody waits for it.</li>
 <li><b>Rows fading out and in at their new places.</b> Nobody sees which went where, which is what the movement is for.</li>
@@ -221,15 +253,47 @@ const FLAGS = {"nl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAgBAMA
 const ICONS = {"home": "\ue03b", "settings": "\ue065", "star": "\ue06a", "pulse": "\ue058", "reset": "\ue05f", "more_vert": "\ue04a", "search": "\ue063", "keyboard_arrow_down": "\ue03f", "arrow_forward_ios": "\ue009", "public": "\ue057", "stop": "\ue06c", "mobiledata_arrows": "\ue049", "account_circle": "\ue000", "add": "\ue002", "arrow_back": "\ue005", "close": "\ue01c", "help_center": "\ue03a", "notifications": "\ue04b", "qr_scan": "\ue05a", "star_outline": "\ue06b", "vpn_lock": "\ue074"};
 const LOGO = 'M14.6122 37.2839C9.96684 37.2839 6.36151 35.7066 3.79617 32.5519C1.26551 29.3626 0.0001719 24.7172 0.0001719 18.6159C0.0001719 14.6639 0.693505 11.2839 2.08017 8.47591C3.50151 5.66791 5.39084 3.55324 7.74817 2.13191C10.1402 0.710574 12.7748 -9.27448e-05 15.6522 -9.27448e-05C17.9748 -9.27448e-05 19.9508 0.346575 21.5802 1.03991C23.2442 1.69858 24.8215 2.73858 26.3122 4.15991L22.9322 7.64391C21.8228 6.63858 20.6962 5.91058 19.5522 5.45991C18.4428 4.97457 17.1948 4.73191 15.8082 4.73191C13.0348 4.73191 10.7468 5.85857 8.94417 8.11191C7.17617 10.3306 6.29217 13.8319 6.29217 18.6159C6.29217 23.5386 6.98551 27.1092 8.37217 29.3279C9.79351 31.5119 11.9602 32.6039 14.8722 32.6039C17.0908 32.6039 19.0668 32.1012 20.8002 31.0959V21.2159H14.7162L14.0922 16.5879H26.6762V34.0079C24.8388 35.0479 22.9495 35.8626 21.0082 36.4519C19.1015 37.0066 16.9695 37.2839 14.6122 37.2839ZM35.4959 0.727907H41.4759V31.5639H57.5959L56.9199 36.6079H35.4959V0.727907ZM86.8515 5.30391H79.0515V31.9799H86.8515V36.6079H65.2195V31.9799H73.0195V5.30391H65.2195V0.727907H86.8515V5.30391ZM110.179 36.6079H104.147V5.61591H93.3312V0.727907H121.151L120.527 5.61591H110.179V36.6079ZM141.411 -9.27448e-05C143.768 -9.27448e-05 145.779 0.294574 147.443 0.883908C149.107 1.47324 150.702 2.39191 152.227 3.63991L149.107 7.38391C146.923 5.61591 144.444 4.73191 141.671 4.73191C138.759 4.73191 136.384 5.85857 134.547 8.11191C132.71 10.3306 131.791 13.8319 131.791 18.6159C131.791 23.3306 132.692 26.8146 134.495 29.0679C136.298 31.2866 138.707 32.3959 141.723 32.3959C143.456 32.3959 144.93 32.1359 146.143 31.6159C147.391 31.0612 148.622 30.2986 149.835 29.3279L152.747 33.0199C149.835 35.8626 146.091 37.2839 141.515 37.2839C138.43 37.2839 135.674 36.5732 133.247 35.1519C130.82 33.6959 128.914 31.5639 127.527 28.7559C126.175 25.9479 125.499 22.5679 125.499 18.6159C125.499 14.7332 126.192 11.3879 127.579 8.57991C129 5.77191 130.924 3.63991 133.351 2.18391C135.778 0.727907 138.464 -9.27448e-05 141.411 -9.27448e-05ZM175.451 20.2799H163.699V36.6079H157.667V0.727907H163.699V15.3399H175.451V0.727907H181.483V36.6079H175.451V20.2799Z';
 const DOG = '<path d="m260.53,153.28c0,8.7.03,8.5,8.52,8.9,4.08.19,5.4-.9,5.38-5.16-.15-36.45,1.56-111.24,0-116.51s-11.69-4.88-13.9-2.39,0,115.16,0,115.16Z"/><path d="m189.58,448.67c-5.26-2.36-14.86-8.4-16.33-7.32s3.41,60.03,3.41,85.15c1.64,15.83,8.02,29.86,16.38,43.87-4.62-41.36-3.07-84.11-3.47-121.7Z"/><path d="m72.34,380.78c.18-18.3-.05-36.6.09-54.9.42-12.23-8.18-22.3-8.15-34.62-.73-25.2-5.33-52.25,6.48-75.62,4.22-23.71.4-49.22,1.72-73.51-27.09,33.65-12.06,79.03-15.62,119.31-.17,33.91-.15,101.76-.15,101.76,0,0-1.12,16.02,1.68,23.18,10.68,13.58,21.32,27.19,31.98,40.79.47-8.55-6.62-23.54-6.62-23.54,0,0-12.54-12.91-11.42-22.85Z"/><path d="m465.86,303.94s-1.9,49.99-3.22,74.68c.89,8.53-4.16,13.83-8.47,20.34-2.44,8.76-7.4,17.31-8.52,26.16,9.48-15.18,27.19-28.28,31.94-44.9-.77-71.37,1.54-143.36-.76-214.43-1.87-3.94-11-22-16.19-21.92,5.39,23.21,2.94,75.2,2.94,75.2,11.32,26.91,7.43,73.7,2.29,84.87Z"/><path d="m375.72,67.86c.83,29.55-.77,59.28.06,88.84.25,11.97.25,11.84,12.18,12.68,7.85.33,2.14-21.92,3.95-28.14,2.61-28.14-5.72-59.94,3.43-86.3,9.58-13.46,24.12-26.24,31.81-39.48-21.25,8.23-50.07,26.15-51.42,52.39Z"/><path d="m143.67,169.04c4.25-.36,15.45,1.13,16.32-3.79-.07-31.79-.53-63.59.02-95.37.78-16.52-12.69-27.08-22.49-38.47-10.29-6.63-21.68-13.26-32.99-17.16,11.21,12.79,22.54,25.46,33.45,38.52,4.23,5.06,5.95,10.05,5.88,16.63-.24,33.17-.49,66.6-.19,99.64Z"/><path d="m108.73,391.14c-6.64-10.63-1.36-25.3-3.03-37.42.9-6.66-7.99-7.7-12.6-11.85,0,16.89,0,33.13,0,49.37,7.28,16.74,27.78,23.51,27.52,48.4,0,0-5.83,52.12,9.5,73.93,0,0,1.98-82.16.33-88.38s-13.75-23.09-21.73-34.04Z"/><path d="m441.75,344.06c.12-6.79-6.75,3.04-10.16,3.38-5.51,9.46-.52,22.99-2.46,33.76.69,12.38-14.43,19.97-20.83,29.56-7.21,14.42-1.38,33.41-3.45,49.41.69,17.67-.35,35.33-.08,53.01,24.28-31.57.49-77.22,19.67-98.05,1.24-1.75,2.6-3.41,4.02-5.03l-.03.06c20.39-18.38,12.52-41.47,13.33-66.1Z"/><path d="m224.12,591.41c0-25.09,0-48.71,0-72.33,0-18.63,0-37.27,0-55.9-5.71-2.6-11.43-5.2-17.14-7.8,3.96,45.57-11.94,96.36,17.13,136.03Z"/><path d="m328.28,163.22c.05-35.47.09-70.94.15-106.42.02-13.37.02-13.29-13.42-15.65-2.92-.51-3.65.08-3.64,3.05.13,39.63.14,79.27.18,118.9,5.58.03,11.15.07,16.73.1Z"/><path d="m324.73,538.4l.07-81.22c-11.92-1.81-12.4,1.16-17.36,6,2.18,42.46,2.09,84.78.28,127.95,10.23-16.2,16.9-34.72,17-52.74Z"/><path d="m218.11,156.32c-.18-34.11-.01-68.22-.09-102.32,2.28-13.94-.99-14.49-13.29-10.04-3.08.45-3.59,1.96-3.55,4.71.22,38.26.24,76.53.45,114.79,6.28-.64,17.67,2.67,16.49-7.14Z"/><path d="m242.21,162.71c10.11,2.8,2.53-52.71,4.76-62.04h.05c0-17.49.03-34.99-.01-52.48-.02-9.83-.06-9.62-9.6-9.26-3.61.14-4.28,1.39-4.27,4.7.12,36.82.07,73.64.11,110.46,0,8.96.08,8.73,8.95,8.63Z"/><path d="m292.61,468.18c-.51-3.02-11.35-.48-14.16,0,.51,46.85-.82,93.63.37,140.47,17.32-16.85,13.2-44.89,13.56-67.15.06-24.44.15-48.88.23-73.32Z"/><path d="m238.7,467.18c-1.12,1.06-12.99,101.79,14.09,141.76-4.99-20.44,3.97-138.28,2.76-139.78s-15.72-3.04-16.84-1.98Z"/><path d="m286.27,100.26h.02c0,17.98,0,35.95,0,53.93,0,8.7.03,8.5,8.52,8.9,4.08.19,5.4-.9,5.38-5.16-.15-36.45-.06-72.9-.08-109.35,0-9.22-.07-9.06-9.47-9.94-9.53-3.18-2.19,52.7-4.37,61.63Z"/><path d="m159.87,429.42c-5.26-2.36-14.86-8.4-16.33-7.32s0,50.96,0,76.08c1.64,15.83,8.02,29.86,16.38,43.87-.14-37.81.34-75.04-.05-112.63Z"/><path d="m391.86,427.19c.45-5.68-1.96-5.18-6.12-3.07-7.3,1.88-11.9,5.68-10.26,14.06.65,33.66.19,68.19-.25,101.48,23.97-32.61,14.62-74.66,16.63-112.48Z"/><path d="m173.72,162.23c6.95,4.95,12.01-.2,12.01-.2,0,0,2.93-112.14.42-115.01s-12.28-.34-13.23,2.8.81,112.41.81,112.41Z"/><path d="m361.72,438.19c.5-8.1-9.51.26-13.48.72-1.08,40.85,4.9,82.87-5.64,122.39,31.12-33.28,15.35-81.87,19.12-123.11Z"/><path d="m342.36,48.32s-.1,42.56-.07,63.83c0,16.03,0,32.06,0,48.08-.57,5.62,4.59,4.16,7.92,4.69.17.03.34.06.5.1,5.73.85,7.83,1.65,10.74,1.18.03-33.54.09-110.76.09-110.76-3.47-7.12-14.8-12.14-19.19-7.12Z"/><path d="m20.81,28.93h0c8.23-28.34,17.91-8.31,31.82,1.51t.01.01c13.29,15.28,41.63,47.21,41.63,47.21,0,0,21,21.25,22.43,25.19,5.85,20.57,1.11,45.59,1.16,68.46,0,1.86-.69,4.33,2.72,3.82l.4-.03c7.67-2.91,9.72-2.66,9.22-11.85-.42-24.74.44-68.89-.42-74.3-.31-20.75-46.44-78.27-66.04-83.41,0,0,44.38,44.28,54.12,84.54-17.02-20.38-33.99-44.78-52.09-62.87-5.57-8.16-21.21-20.72-25.4-23.95-10.64-8.42-22.48.91-28.88,11.41-.55.57-1.07,1.52-1.57,2.81-.05.09-.09.17-.13.26.04-.06.07-.12.1-.17C3.92,33.23,1.36,96.94.99,107.35c0,.09-.01.16-.01.24-2.09,26.71-1.06,53.21,5.26,79.47,4.22,17.3,16.88,28.92,14.3,45.57-1.86,28.81-7.47,58.37-3.7,87,2.87-8.09,5.57-15.72,8.28-23.35,5.62,24.16,9.91,47.25,19.43,70.04,3.71-11.73,1.96-29.24-2.3-41.96-14.97-35.72-4.75-101.86-9.14-113.55s-16.86-22.99-19.43-61.6,7.13-120.28,7.13-120.28Z"/><path d="m93.55,188.86c4.15-4.12,11.84-5.06,11.19-12.13-.18-20.79-.12-41.59.03-62.38-.09-9.03-39.03-33.85-48.22-39.04,11.76,22.33,30.58,44.07,36.25,68.77.74,14.84-1.4,30.36.75,44.79Z"/><path d="m430.36,113.89c.14,21.46.1,42.92.19,64.38-1.4,6.16,7.12,7.73,10.86,11.07,3.52-23.03-5.26-48.36,10.94-68.23v.02c7.94-15.04,17.23-29.88,26.25-43.88-1.74-3.5-51.06,32.35-48.23,36.64Z"/><path d="m528.09,27.22c-12.07-48.41-45.88-20.1-64.92,6.99-.1.1-.2.2-.29.31-16.23,16.93-29.34,37.58-45.48,53.91-5.54-32.01,38.13-57.56,51.75-82.36-24.97,10.83-42.98,31.6-59.82,52.1-5.07,7.04-4.68,29.08-4.68,29.08l.16,3.94.15,14.04s.66,34.36.26,59.36c.04,7.95.21,7.79,7.58,10.29,3.44,1.16,4.26.39,4.24-3.14l.31-58.99s.46-7.84,1.06-9.23c.61-1.39,4.68-5.57,4.68-5.57,0,0,38.81-42.5,57.26-65.35,5.63-3.74,8.88-10.16,14.97-13.59,0,0,4.74-2.45,8.33-2.14,3.59.32,5.77,2.37,5.77,2.37.64.77,2.08,3.01,2.08,3.01,4.69,5.43,9.06,62.2,9.06,62.2,2.24,10.49-.16,34.07-.16,34.07,0,0-3,37.64-7.08,56.04,0,0-10,29.44-13.77,44.25-1.28,37.99,5.07,77.5-10.08,113.4-2.28,11.39-.47,23.28-.76,34.87,10.5-22.37,15.47-46.28,18.71-70.68,5.32,4.65,5.96,15.8,10.02,23.9,3.03-32.49-2.25-62.44-3.96-94.4-.17-2.27-.42-4.53,1.27-6.64,17.75-25.97,20.45-89.66,20.45-89.66,2.75-62.6-7.11-102.38-7.11-102.38Z"/><path d="m232.48,332.99c-28.83,15.98-56.53,37.56-91.84,29.05,10.38,30.1,31.36,61.78,63.32,71.05,14.92,12.06,30.9,22.44,51.13,21.93,24.24,1.17,51.31.4,69.4-18.15,34.04-11.91,60.33-40.24,70.48-75.07-61.38,11.15-98.97-60.95-162.49-28.8h0Zm-37.45,90.61c22.18.89,43.25-5.85,66.51-8.44-38.93-12.77-74.21-63.72-13.41-72.62,76.71-9.25,100.53,35.37,25.99,72.69,24.69,3.31,43.35,9,68.47,8.12-77.38,25.29-69.44,27.99-147.56.26h0Z"/><path d="m237.34,356.37c-11.84,7.78-4.31,22.2,6.17,7.13,5.99-6.46,17.95-6.98,27.55-8.59,0,0-21.87-6.32-33.71,1.46Z"/>', VISOR = '<path d="m459.84,240.57c-7.88-51.36-67.19-64.24-112.06-65.35l-160.93.13c-44.87,1.11-104.18,13.99-112.06,65.35-3.45,12.49,2.09,59.79,23.04,90.72,5.07,7.49,12.46,13.13,20.99,16.15,42.36,14.97,57.95,5.27,103.77-18.38,13.78-7.11,29.07-10.85,44.58-10.9h0c15.7-.05,31.19,3.7,45.14,10.9,45.62,23.55,61.23,33.19,103.51,18.24,8.53-3.01,15.92-8.66,20.99-16.15,20.95-30.92,26.49-78.23,23.04-90.72Zm-29.5,86.75c-4.77,6.45-11.73,11.25-19.67,13.86-39.34,12.92-54.72.86-96.01-20.18-14.71-7.5-31-11.41-47.51-11.37h0c-16.2.05-32.17,3.86-46.61,11.2-41.73,21.22-57.07,33.46-96.6,20.48-7.94-2.61-14.9-7.4-19.67-13.86-20.21-27.35-25.15-75.36-21.85-86.47,7.5-45.45,63.97-56.84,106.69-57.82l156.38-.13c42.72.98,99.19,12.38,106.69,57.82,3.3,11.11-1.64,59.12-21.85,86.47Z"/>', LENS = '<path d="M345.652 196.81C378.578 197.565 419.671 204.512 440.216 228.461C446.177 235.621 450.365 244.263 452.058 254.664C454.352 262.493 452.665 288.382 444.644 312.765C441.151 323.027 436.495 332.975 430.492 341.1H430.501C425.731 347.55 418.772 352.35 410.832 354.96C371.492 367.88 356.112 355.82 314.822 334.78C300.112 327.28 283.822 323.37 267.312 323.41C251.112 323.46 235.142 327.27 220.702 334.61C178.972 355.83 163.632 368.07 124.102 355.09C116.162 352.48 109.202 347.69 104.432 341.23C84.2221 313.88 79.2815 265.87 82.5815 254.76C90.0817 209.31 146.552 197.92 189.272 196.94L345.652 196.81Z"/>';
-const MOVE_MS = 300, MOST_MOVING = 30, RUN_MS = 1200, FRAME = 1000 / 60;
+const MOVE_MS = 300, MOST_MOVING = 30, CLOSE = 1.5, RUN_MS = 1200, FRAME = 1000 / 60;
 const query = new URLSearchParams(location.search);
-const pick = { view: 'sheet', find: 'most', speed: '1', theme: 'dark' };
+const pick = { view: 'sheet', find: 'most', way: 'close', speed: '1', theme: 'dark' };
 for (const key in pick) if (query.has(key)) pick[key] = query.get(key);
 let still = query.has('still'), hold = query.has('t'), ringed = query.has('ring');
 
 /* ease, cubic-bezier(.25,.1,.25,1) */
 const bezier = (a, b, u) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
 const ease = (x) => { if (x <= 0) return 0; if (x >= 1) return 1; let low = 0, high = 1; for (let i = 0; i < 24; i++) { const u = (low + high) / 2; if (bezier(.25, .25, u) < x) low = u; else high = u; } return bezier(.1, 1, (low + high) / 2); };
+
+/* Where the rows of a list are at a share p of the way, by their tops in the window. A row has from, to and tall, whether it stays in sight at the end, and its run of the list.
+   A run is what lies between two places nobody passes: a group of the Table, everything under Auto, a country that keeps its place. */
+const seen = (top, tall, room) => top + tall > 0 && top < room;
+const straight = (row, p) => row.from + (row.to - row.from) * p;
+const standing = (row, p) => row.stays || p === 1 ? straight(row, p) : row.from;
+const WAYS = {
+  all: (rows, room, step, p) => rows.map((row) => straight(row, p)),
+  stand: (rows, room, step, p) => rows.map((row) => standing(row, p)),
+  /* Every row stands under as many as are over it on the straight way. */
+  count: (rows, room, step, p) => {
+    const at = rows.map((row) => straight(row, p)), first = (key) => { const sorted = [...rows].sort((a, b) => a[key] - b[key]), top = sorted.findIndex((row) => seen(row[key], row.tall, room)); return sorted[top][key] - sorted.slice(0, top).reduce((sum, row) => sum + row.step, 0); };
+    const start = first('from') + (first('to') - first('from')) * p;
+    return rows.map((row, i) => rows.reduce((top, other, k) => k === i ? top : top + other.step * clamp((at[i] - at[k] + row.step) / (row.step + other.step), 0, 1), start));
+  },
+  /* A row that leaves stands until it is covered, and two neighbours are never farther apart than CLOSE steps. */
+  close: (rows, room, step, p) => {
+    const at = rows.map((row) => standing(row, p));
+    for (const run of new Set(rows.map((row) => row.run))) {
+      const start = Math.max(0, run.top + run.shift * p) - step, end = Math.min(room, run.end + run.shift * p), most = CLOSE * step;
+      const inside = rows.map((_, i) => i).filter((i) => rows[i].run === run && at[i] > start && at[i] < end).sort((a, b) => at[a] - at[b]);
+      const apart = [...inside.map((i) => at[i]), end].map((top, k) => top - (k ? at[inside[k - 1]] : start));
+      if (run.still || end - start <= step || Math.max(...apart) <= most) continue;
+      /* The wide ones give what is over, and the others take it, each by its own share. */
+      const wide = [...apart].sort((a, b) => b - a), some = wide.filter((x) => x > .01).length; let left = end - start, rest = left, grow = Infinity;
+      for (const x of wide) { if (x <= .01 || left / rest * x <= most) { grow = left / rest; break; } left -= most; rest -= x; }
+      const fits = some * most > end - start; let top = start;
+      inside.forEach((i, k) => { top += fits ? Math.min(grow * apart[k], most) : apart[k] > .01 ? (end - start) / some : 0; at[i] = top; });
+    }
+    return at;
+  },
+};
 let seed = 7;
 const random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const el = (cls, html = '', css = '') => { const node = document.createElement('div'); node.className = cls; node.innerHTML = html; node.style.cssText = css; return node; };
@@ -260,8 +324,35 @@ const SURFACES = {
   desktop: { w: 744, h: 730, list: [208, 216, 464, 418], row: 48, pitch: 56, head: 32, bleed: 4, tail: 16, marks: [40, 256, 152, 300] },
   sheet: { w: 390, h: 844, list: [16, 237, 358, 607], row: 56, pitch: 64, bleed: 4, foot: 36 },
   drawer: { w: 744, h: 730, list: [224, 100, 504, 574], row: 48, pitch: 48, bleed: 0, foot: 36 },
+  tablet: { w: 520, h: 800, list: [0, 0, 480, 440], row: 56, pitch: 64, head: 32, bleed: 4, tail: 24 },
   table: { w: 736, h: 730, list: [72, 112, 648, 618], row: 32, pitch: 32, head: 40, bleed: 0, tail: 16 },
   tv: { w: 600, h: 540, list: [120, 128, 456, 384], row: 56, pitch: 64, head: 40, bleed: 4, tail: 24, foot: 40, marks: [24, 168, 56, 372], flags: true },
+};
+
+/* How far each row is from the next one's top. */
+const stepped = (rows, end) => { rows.forEach((row, i) => { row.step = (rows[i + 1]?.y ?? end) - row.y; }); return rows; };
+/* The way of every row that is in the window before or after, from the list's scroll to its new one. */
+const wayOf = (before, after, scroll, top, room) => {
+  const stood = new Map(before.map((item) => [item.key, item.y - scroll])), once = new Set(), rows = []; let run = null;
+  after.forEach((item, i) => {
+    run ??= { top: item.y - scroll, shift: scroll - top, still: true };
+    if (before[i].key !== item.key) { run.still = false; for (const key of [before[i].key, item.key]) if (!once.delete(key)) once.add(key); }
+    const old = stood.get(item.key), place = item.y - top, tall = item.h, stays = seen(place, tall, room);
+    if (stays || seen(old, tall, room)) { const most = room + tall + 8, way = clamp(place - old, -most, most); rows.push({ item, from: stays ? place - way : old, to: stays ? place : old + way, tall, step: item.step, stays, run }); }
+    if (!once.size) { run.end = item.y + item.step - scroll; run = null; }
+  });
+  return rows;
+};
+/* The longest stretch of the window with no row in it, at the times given or at every 16 ms of the way; what lies under the list's last row does not count. */
+const EVERY = [...Array(19).keys()].map((i) => i * 16).concat(MOVE_MS);
+const emptiest = (way, rows, g, layout, top, times = EVERY) => {
+  const room = g.list[3], last = layout.at(-1), end = Math.min(room, last.y + last.h - top); let most = 0;
+  for (const t of times) {
+    let at = 0; const tops = WAYS[way](rows, room, g.pitch, ease(t / MOVE_MS));
+    for (const [from, to] of tops.map((y, i) => [y, y + rows[i].tall]).filter(([from, to]) => to > 0 && from < end).sort((a, b) => a[0] - b[0])) { most = Math.max(most, from - at); at = Math.max(at, to); }
+    most = Math.max(most, end - at);
+  }
+  return most;
 };
 
 class Frame {
@@ -296,7 +387,7 @@ class Frame {
       for (const code of this.countries) { const servers = this.shown.order.filter((s) => s.code === code); out.push({ key: 'head-' + code, code, count: servers.length, y, h: g.head }); y += g.head; servers.forEach(row); y += 8; }
     } else for (const p of this.providers) { out.push({ key: 'group-' + p.name, group: p, y, h: g.head }); y += g.head; if (p.open) p.order.forEach(row); y += 8; }
     this.height = Math.max(y + g.tail, g.list[3]);
-    return out;
+    return stepped(out, y);
   }
   /* The window a moving row is drawn in: from under a held group's head to the list's foot. */
   build() {
@@ -446,33 +537,29 @@ class Frame {
   }
   /* The one change of order, at the ping's end. */
   sort() {
-    const before = new Map(this.now.map((i) => [i.key, i.y])), scroll = this.list.scrollTop, marks = this.marks && new Map([...this.markAt].map(([code, at]) => [code, at - this.markScroll]));
+    const stood = this.now, before = new Map(stood.map((i) => [i.key, i.y])), scroll = this.list.scrollTop, marks = this.marks && new Map([...this.markAt].map(([code, at]) => [code, at - this.markScroll]));
     for (const p of this.providers) p.order = byPing(p.order); this.rank?.();
     const layout = this.layout(), moves = this.listed <= MOST_MOVING && !this.still && !this.closed; this.place(layout);
     let top = scroll; const ringed = this.ring && layout.find((i) => i.key === this.ring);
     if (ringed) { const over = this.held ? 40 : 0; top = clamp(scroll, ringed.y + ringed.h + 8 - this.g.list[3] + (this.g.foot ?? 0), ringed.y - over - 8); }
     this.list.scrollTop = top; top = this.list.scrollTop; this.stood = top;
     if (this.marks) this.placeMarks(); this.onScroll();
-    const from = [], room = this.g.list[3];
-    let changed = 0;
-    for (const item of layout) {
-      const old = before.get(item.key) - scroll, now = item.y - top; if (before.get(item.key) !== item.y && item.server) changed++;
-      if ((old + item.h > 0 && old < room) || (now + item.h > 0 && now < room)) { const seen = now + item.h > 0 && now < room, most = room + item.h + 8, way = clamp(now - old, -most, most); from.push({ item, node: this.items.get(item.key), old: seen ? now - way : old, now: seen ? now : old + way }); }
-    }
+    const changed = layout.filter((item) => item.server && before.get(item.key) !== item.y).length, from = wayOf(stood, layout, scroll, top, this.g.list[3]);
+    for (const f of from) f.node = this.items.get(f.item.key);
     const count = this.listed; if (this.closed) { this.say('Ping all ended with the list closed: nothing to move, and it opens sorted.'); return; }
     if (!count) { this.say('The providers keep their order, by last use: only their best pings are new.'); return; }
     this.guard = MOVE_MS;
     if (!moves) { this.say(`${count} servers, ${changed} in a new place: changed at once${count > MOST_MOVING ? '' : ', Reduce motion'}.`); return; }
     this.move = { t: 0, from, marks, top }; this.list.classList.add('moving');
-    const drawn = new Set(from.map((f) => f.item.key));
+    const drawn = new Set(from.map((f) => f.item.key)), leaving = new Set(pick.way === 'close' || pick.way === 'stand' ? from.filter((f) => !f.stays).map((f) => f.item.key) : []);
     for (const [key, node] of this.items) node.style.visibility = drawn.has(key) ? '' : 'hidden';
-    layout.forEach((item, i) => { const node = this.items.get(item.key); node.style.zIndex = item.key === this.ring ? 900 : item.key === this.chosen ? 800 : 700 - i; });
-    this.say(`${count} servers, ${changed} in a new place, ${from.filter((f) => f.item.server).length} drawn: 300 ms.`); this.seek(0);
+    layout.forEach((item, i) => { const node = this.items.get(item.key); node.style.zIndex = leaving.has(item.key) ? 1 : item.key === this.ring ? 900 : item.key === this.chosen ? 800 : 700 - i; });
+    this.say(`${count} servers, ${changed} in a new place, ${from.filter((f) => f.item.server).length} drawn: 300 ms. The longest empty stretch of the window: ${Math.round(emptiest(pick.way, from, this.g, layout, top))} px on the way, ${Math.round(emptiest(pick.way, from, this.g, layout, top, [0, MOVE_MS]))} at rest.`); this.seek(0);
   }
   seek(t) {
     const move = this.move; if (!move) return; move.t = clamp(t, 0, MOVE_MS); if (move.t >= MOVE_MS && !hold) { this.settle(); return; }
-    const p = ease(move.t / MOVE_MS);
-    for (const f of move.from) f.node.style.transform = `translateY(${move.top + f.old + (f.now - f.old) * p}px)`;
+    const p = ease(move.t / MOVE_MS), tops = WAYS[pick.way](move.from, this.g.list[3], this.g.pitch, p);
+    move.from.forEach((f, i) => { f.node.style.transform = `translateY(${move.top + tops[i]}px)`; });
     this.drawMarks(p === 1 ? .9999 : p);
   }
   settle() { if (!this.move) return; this.move = null; this.list.classList.remove('moving'); this.place(this.now); this.drawMarks(1); }
@@ -551,9 +638,9 @@ class Panel extends Frame {
       for (const p of this.providers) entry(p.name, 'more_vert', ...p.fact, p.servers);
     }
     for (const s of rows) { out.push({ key: s.id, server: s, y, h: tall }); y += tall + gap; }
-    y += 16 - gap; this.long = y;
+    const foot = y; y += 16 - gap; this.long = y;
     this.height = Math.max(y, this.g.list[3]);
-    return out;
+    return stepped(out, foot);
   }
   summary() {
     const pulse = `<button class="act" data-ping="1" title="Ping all">${this.pulse()}</button>`, count = `${this.group.length} servers`;
@@ -664,6 +751,33 @@ press('hold', () => { hold = !hold; if (!hold) frames.forEach((f) => { f.guard =
 press('back', () => { hold = true; frames.forEach((f) => f.move && f.seek(f.move.t - FRAME)); }); press('next', () => { hold = true; frames.forEach((f) => f.move && f.seek(f.move.t + FRAME)); });
 press('still', () => { still = !still; });
 addEventListener('keydown', (event) => { if (event.key === 'Escape') for (const f of frames) f.close?.(); if (event.target.matches?.('input')) return; if (event.key.toLowerCase() === 'p' && !event.ctrlKey && !event.metaKey) pingAll(); });
+/* The numbers of «The window never stands empty»: every list with a hundred random orders and four plain ones, from its top, its middle and its end. */
+const shuffled = (list) => { const out = [...list]; for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; };
+const EIGHT = [['nl', 4], ['de', 4], ['fi', 4], ['gb', 4], ['fr', 4], ['pl', 4], ['us', 3], ['tr', 3]], FIVE = [['nl', 2], ['de', 2], ['fi', 1]];
+const LISTS = [['Phone, the page', 'phone'], ['Phone, the sheet', 'sheet'], ['Desktop, List', 'desktop'], ['Desktop, the drawer', 'drawer'], ['Desktop, Table', 'table'], ['Tablet on its side', 'tablet'], ['Television', 'tv']];
+const measureWays = () => {
+  const shown = seed, out = [];
+  for (const [name, surface] of LISTS) for (const plan of [EIGHT, FIVE]) {
+    seed = 7; const contained = surface === 'sheet' || surface === 'drawer', table = surface === 'table', whole = provider('SecureNet VPN', plan), first = plan === EIGHT ? 18 : 3;
+    const providers = table ? [{ ...whole, servers: whole.servers.slice(0, first) }, { ...whole, name: 'SpeedyVPN', servers: whole.servers.slice(first) }] : [Object.assign(whole, PLANS[1])];
+    const frame = new (contained ? Panel : Frame)(surface, '', '', providers, { chosen: 0 }), { g } = frame, codes = plan.map(([code]) => code);
+    const put = (order) => { frame.ranked = order; for (const p of providers) p.order = order.filter((s) => p.servers.includes(s)); return frame.layout(); };
+    const grouped = (codes, inside = (list) => list) => codes.flatMap((code) => inside(whole.servers.filter((s) => s.code === code))), any = () => contained || table ? shuffled(whole.servers) : grouped(shuffled(codes), shuffled);
+    const plain = grouped(codes), pairs = [[codes.at(-1), ...codes.slice(1, -1), codes[0]], [codes[1], codes[0], ...codes.slice(2)], [codes.at(-1), ...codes.slice(0, -1)]].map((order) => [plain, grouped(order)]).concat([[plain, grouped([...codes].reverse(), (list) => list.reverse())]], Array.from({ length: 100 }, () => [any(), any()]));
+    const holes = { rest: [], ...Object.fromEntries(Object.keys(WAYS).map((way) => [way, []])) };
+    for (const [one, other] of pairs) {
+      const before = put(one), after = put(other), far = Math.max(0, frame.height - g.list[3]);
+      for (const scroll of new Set([0, Math.round(far * .45), far])) {
+        const rows = wayOf(before, after, scroll, scroll, g.list[3]); holes.rest.push(emptiest('all', rows, g, after, scroll, [0, MOVE_MS]));
+        for (const way in WAYS) holes[way].push(emptiest(way, rows, g, after, scroll));
+      }
+    }
+    const over = Math.max(...holes.close.map((hole, i) => hole - holes.rest[i])) / g.pitch, cell = (list) => { const sorted = [...list].sort((a, b) => a - b); return `${Math.round(sorted[sorted.length >> 1])} · ${Math.round(sorted.at(-1))}`; };
+    out.push(`<tr><td>${name}, ${whole.servers.length}</td><td>${Math.round(Math.max(...holes.rest))}</td>${['all', 'count', 'stand', 'close'].map((way) => `<td>${cell(holes[way])}</td>`).join('')}<td>${over.toFixed(2)}</td></tr>`);
+  }
+  seed = shown; document.querySelector('#holes tbody').innerHTML = out.join('\n');
+};
+document.getElementById('measure').addEventListener('click', measureWays);
 let last = performance.now();
 const loop = (now) => { const ms = Math.min(50, now - last); last = now; for (const f of frames) f.tick(ms, ms * +pick.speed); requestAnimationFrame(loop); };
 paintDock();
@@ -672,6 +786,7 @@ const settled = () => new Promise((done) => setTimeout(done, 200));
 document.fonts.ready.then(async () => {
   show(); if (query.get('at') === 'mid') { middle(); if (ringed) frames.forEach((f) => f.ringInSight()); }
   if (query.has('t')) { await settled(); for (const f of frames) { f.ping(); f.scrolled = performance.now(); f.tick(RUN_MS + 1, 0); if (query.get('t') === 'before') { f.due = false; continue; } f.scrolled = -1e9; f.tick(0, 0); f.seek(+query.get('t')); } }
+  if (query.has('measure')) measureWays();
   requestAnimationFrame(loop);
 });
 }
