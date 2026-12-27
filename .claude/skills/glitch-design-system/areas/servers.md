@@ -338,7 +338,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   days «expires in 3 days» `danger`; under a week «expires in 6 days» `warning-fg`; then the
   traffic — 70–100 % «17 of 20 GB» `warning-fg`, otherwise «2.3 of 30 GB» `muted-fg`; without subscription
   data (My own servers) the server count, `muted-fg`. Nothing after «traffic ended»: the refill date
-  is in the K11 summary. No separators.
+  is in the K11 summary. No separators. A count to the end takes a second line in a list too narrow for it, its number with its unit;
+  the other facts keep one.
 - **K11 choose-server:** the F12 drawer with ← and the provider's name on desktop, the F6 sheet with ←
   on the phone (`ServerList`'s `summary` is null where a server is picked for something other than Home —
   the Route to choice of K16 — and `ProviderList`'s `auto` is false there: Auto across all providers is left
@@ -346,7 +347,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
   single-line Auto (K39) and the servers, 8 apart on the phone and none in the
   drawer; in simple the servers are always sorted by ping. **Summary** (rows 8 apart): the K4
   traffic scale (4, track `border` at 70 %) with «20 GB / 20 GB» code-s at the right, coloured by use as
-  in K4; under it the status at the left and the refill at the right, body-s; under that F1 ghost
+  in K4; under it the status at the left and the refill at the right, body-s, the right one on its own line 4 under, at the left edge,
+  where the two do not fit with 12 between them; under that F1 ghost
   icon-btns (32 on the phone, 28 in the drawer) — `account_circle` and `help_center` at the left, `reset`
   (refresh the subscription now) and `pulse` (measure ping) at the right, 16 apart so the 48 hit areas meet;
   while the request runs `reset` shows the loader; while the ping runs `pulse` is F1's stop, the ring gauge of the share measured, name and tip

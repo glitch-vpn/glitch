@@ -120,6 +120,10 @@
   an ellipsis), the bar takes the rest, then the amount, a note from 96 at the right edge — no narrower than its word, the word is not
   cut. The ones running low stand first, three rows at most. Top right, «Manage all» with a chevron 12; at the bottom
   «4 more», and «nothing running low» where no subscription is.
+- Where the bar at its least (24), the amount and the note leave the name less than 40 — the interface at 1.5 and the column at its narrowest — the name
+  stands on a line of its own over the row's facts, 4 above them: the bar and the amount, the note 24 after them at the right edge, or under
+  them where they do not fit one line. Each row decides for itself. Under 40 a cut name no longer tells the provider, and the
+  note is never cut: it holds the number the row is read for.
 
 ## Advanced: the mode chip (B-0030, #34, approved 2026-12-17)
 
