@@ -188,7 +188,7 @@ function MimicRow({ selected = 'glitch', pressed = null, column = false }) {
 }
 
 // App theme on a touch shell: the swatches 12 under the label, and between them the name of the theme in force. `wide`:
-// a column of 500 or more — the tablet, a phone on its side — has room for the swatches at the row's end, as the
+// a column of 500 or more — the tablet — has room for the swatches at the row's end, as the
 // desktop's.
 const themeName = (id) => THEMES.find((theme) => theme.id === id).name;
 

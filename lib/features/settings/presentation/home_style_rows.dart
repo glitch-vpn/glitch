@@ -10,7 +10,6 @@ import '../../../app/home_style.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_leaving_row.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/thumbnails/connect_look_thumbnail.dart';
@@ -19,6 +18,7 @@ import '../../../core/ui/thumbnails/thumbnail_tile.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
+import 'asked_choice.dart';
 
 String homeStyleName(Translations translations, HomeStyle style) {
   final labels = translations.settings.homeStyle;
@@ -65,15 +65,20 @@ class HomeStyleBlock extends ConsumerWidget {
 
 /// K43's Home style row of Settings › Interface and the desktop's General: the
 /// thumbnails under the label. A pick applies at once.
-class HomeStyleRow extends ConsumerWidget {
+class HomeStyleRow extends ConsumerStatefulWidget {
   const HomeStyleRow({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeStyleRow> createState() => _HomeStyleRowState();
+}
+
+class _HomeStyleRowState extends ConsumerState<HomeStyleRow>
+    with AskedChoice<HomeStyle, HomeStyleRow> {
+  @override
+  Widget build(BuildContext context) {
     final style = ref.watch(homeStyleProvider);
     final mode = context.shellMode;
     final repository = ref.read(settingsRepositoryProvider);
-    final report = repositoryFailureReporter(context);
 
     return GlitchSettingsRow(
       icon: context.tokens.icons.home,
@@ -88,10 +93,12 @@ class HomeStyleRow extends ConsumerWidget {
                   mode.isDesktopScope
                       ? HomeStyleThumbnail.window(style: option)
                       : HomeStyleThumbnail.phone(style: option),
-              onTap: () async {
-                if (option == style) return;
-                report(await repository.setHomeStyle(option));
-              },
+              onTap:
+                  () => ask(
+                    option,
+                    inForce: style,
+                    write: () => repository.setHomeStyle(option),
+                  ),
             ),
         ],
       ),
@@ -101,14 +108,19 @@ class HomeStyleRow extends ConsumerWidget {
 
 /// K43's Connect button row, beside Home style where the Home has the large
 /// button.
-class ConnectButtonRow extends ConsumerWidget {
+class ConnectButtonRow extends ConsumerStatefulWidget {
   const ConnectButtonRow({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ConnectButtonRow> createState() => _ConnectButtonRowState();
+}
+
+class _ConnectButtonRowState extends ConsumerState<ConnectButtonRow>
+    with AskedChoice<ConnectLookChoice, ConnectButtonRow> {
+  @override
+  Widget build(BuildContext context) {
     final look = ref.watch(connectLookChoiceProvider);
     final repository = ref.read(settingsRepositoryProvider);
-    final report = repositoryFailureReporter(context);
 
     return GlitchSettingsRow(
       icon: context.tokens.icons.power,
@@ -120,10 +132,12 @@ class ConnectButtonRow extends ConsumerWidget {
               label: connectLookName(context.t, option),
               selected: option == look,
               thumbnail: ConnectLookThumbnail(look: option),
-              onTap: () async {
-                if (option == look) return;
-                report(await repository.setConnectLook(option));
-              },
+              onTap:
+                  () => ask(
+                    option,
+                    inForce: look,
+                    write: () => repository.setConnectLook(option),
+                  ),
             ),
         ],
       ),

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -27,9 +29,13 @@ class _RecordingSettings extends SettingsRepository {
   final homeStyles = <HomeStyle>[];
   final connectLooks = <ConnectLookChoice>[];
 
+  /// While set, a Home style write waits for it.
+  Completer<void>? held;
+
   @override
-  Future<Result<void, RepositoryFailure>> setHomeStyle(HomeStyle style) {
+  Future<Result<void, RepositoryFailure>> setHomeStyle(HomeStyle style) async {
     homeStyles.add(style);
+    await held?.future;
     return super.setHomeStyle(style);
   }
 
@@ -161,6 +167,27 @@ void main() {
       );
       expect(find.text(homeStyle.list), findsOneWidget);
       expect(find.text(homeStyle.table), findsNothing);
+    });
+  });
+
+  group('presses while a choice is being written', () {
+    testWidgets('a press back writes, and a repeated one does not', (
+      tester,
+    ) async {
+      await pumpSettings(tester, ShellMode.mobile);
+      settings.held = Completer<void>();
+
+      await tester.tap(find.text(homeStyle.list));
+      await tester.tap(find.text(homeStyle.list));
+      await tester.tap(find.text(homeStyle.button));
+      settings.held!.complete();
+      await pumpFrames(tester);
+
+      expect(settings.homeStyles, [HomeStyle.list, HomeStyle.button]);
+      expect(
+        (await db.select(db.appSettings).getSingle()).homeStyle,
+        HomeStyle.button,
+      );
     });
   });
 

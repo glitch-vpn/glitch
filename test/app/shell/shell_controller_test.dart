@@ -75,7 +75,10 @@ void main() {
       final container = subscribedContainer();
       await container
           .read(settingsRepositoryProvider)
-          .setLightPalette(LightPalette.cyan);
+          .setLightTheme(LightPalette.cyan);
+      await container
+          .read(settingsRepositoryProvider)
+          .setThemeMode(AppThemeMode.dark);
       await pumpEventQueue();
 
       await toggleTheme(container);

@@ -167,7 +167,7 @@ Status: approved 2026-12-02 B-0628
   another. A press on the one in force does nothing. Under a finger a tile is surface3; the ring moves when it lifts (NM54, NM55).
 - App theme: the four swatches of 40, and under the label the name of the theme in force: a touch has no tip, so without the
   line three light swatches have no names. The page repaints where it stands and keeps its scroll (NM56). In a column of
-  500 or more — the tablet, a phone on its side — the swatches stand at the row's end, as on the desktop, and the row is 56 (TB11, NM86). Rejected: the sheet's four
+  500 or more — the tablet — the swatches stand at the row's end, as on the desktop, and the row is 56 (TB11). Rejected: the sheet's four
   choice rows on the page (216 instead of 40, for names nobody has to read before pressing a colour); tiles of 96 (four are 420 and break into 3 + 1).
 - Tiles of a picker (K43's too) are 96, 12 apart, less where three in a line need it, down to 8: at 360 the row is 304, exactly three tiles and two
   gaps of 8. In a narrower row (320, or 390 at the scale 1.25) the third goes onto a second line. Rejected: narrower tiles at 360 — at 93

@@ -38,6 +38,7 @@ class SettingsMimic extends ConsumerStatefulWidget {
 class _SettingsMimicState extends ConsumerState<SettingsMimic> {
   LauncherIdentity? _selected;
   bool _busy = true;
+  bool _asking = false;
   bool _failed = false;
 
   @override
@@ -82,7 +83,8 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
 
   /// The app in use does nothing; another asks first.
   Future<void> _choose(LauncherIdentity identity, String name) async {
-    if (_busy || identity == _selected) return;
+    if (_asking || _busy || identity == _selected) return;
+    _asking = true;
     // Taken before the question: the row can go from under it.
     final select = widget.selectIdentity;
     final labels = context.t.settings.mimic.confirm;
@@ -99,6 +101,7 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
       tone: GlitchDialogTone.neutral,
       mode: context.shellMode,
     );
+    _asking = false;
     if (!confirmed || _busy) return;
     await _apply(() => select(identity));
   }
@@ -123,8 +126,10 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
       description: _failed ? null : labels.description,
       detail:
           _failed
-              ? Row(
+              // A large text leaves no room for both on one line.
+              ? Wrap(
                 spacing: metrics.spacingXs,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     context.t.connectionInfo.state.error,
@@ -146,7 +151,7 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
             ThumbnailTile(
               label: names[identity]!,
               selected: identity == _selected,
-              onTap: () => _choose(identity, names[identity]!),
+              onTap: _busy ? null : () => _choose(identity, names[identity]!),
               // Rasterized from the adjacent SVG to preserve its filter effects.
               thumbnail: Image.asset(
                 'assets/images/mimic/${artwork[identity]}.png',

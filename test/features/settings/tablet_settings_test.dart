@@ -11,6 +11,8 @@ import 'package:glitch/app/shell/tablet_shell.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
+import 'package:glitch/core/launcher_identity.dart';
+import 'package:glitch/core/ui/glitch_sheet.dart';
 import 'package:glitch/features/settings/application/settings_section.dart';
 import 'package:glitch/features/settings/presentation/settings_blocks.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
@@ -21,6 +23,7 @@ import 'package:glitch/features/settings/presentation/about_tab.dart';
 import '../../support/fake_system_consents.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
+import '../../support/tab_order.dart';
 import '../../support/tablet_harness.dart';
 
 // K36: Settings is a list and its detail. A golden shows the frame, not what a
@@ -34,14 +37,12 @@ void main() {
   Future<void> pumpSettings(
     WidgetTester tester, {
     List<Override> extraOverrides = const [],
+    Widget detail = const TabletSettingsDetail(),
   }) => pumpTabletPage(
     tester,
     ThemeVariant.dark,
     ShellDestination.settings,
-    const TabletPage(
-      lead: TabletSettingsSections(),
-      main: TabletSettingsDetail(),
-    ),
+    TabletPage(lead: const TabletSettingsSections(), main: detail),
     extraOverrides: extraOverrides,
   );
 
@@ -158,5 +159,59 @@ void main() {
     await pumpFrames(tester, frames: 20);
 
     expect(find.byType(GlitchDrawer), findsOneWidget);
+  });
+
+  testWidgets('Tab finishes the sections before it enters the detail', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+
+    final stops = await tabRound(tester);
+
+    expectEachOwnerFinished([
+      for (final stop in stops)
+        stop.elementOf<TabletPage>() == null
+            ? 'band'
+            : stop.elementOf<TabletSettingsSections>() == null
+            ? 'detail'
+            : 'sections',
+    ]);
+  });
+
+  testWidgets('the detail fades at its foot while more remains', (
+    tester,
+  ) async {
+    await pumpSettings(
+      tester,
+      detail: TabletSettingsDetail(
+        readLauncherIdentity: () async => LauncherIdentity.glitch,
+        selectLauncherIdentity: (identity) async => identity,
+      ),
+    );
+    await pumpFrames(tester);
+    final fade = find.descendant(
+      of: find.byType(GlitchFadeOverMore),
+      matching: find.byType(IgnorePointer),
+    );
+    Finder foot() =>
+        find.descendant(of: fade, matching: find.byType(DecoratedBox));
+    final position =
+        tester
+            .state<ScrollableState>(
+              find
+                  .ancestor(
+                    of: find.byType(InterfaceBlock),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position;
+    expect(position.maxScrollExtent, greaterThan(0));
+    final faded = tester.widgetList(foot()).length;
+
+    position.jumpTo(position.maxScrollExtent);
+    await pumpFrames(tester);
+
+    expect(tester.widgetList(foot()).length, lessThan(faded));
   });
 }
