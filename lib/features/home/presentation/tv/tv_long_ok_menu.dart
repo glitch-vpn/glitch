@@ -40,8 +40,8 @@ class TvLongOkMenu extends StatefulWidget {
   /// Every other key, as the page that owns the D-pad's order answers it.
   final KeyEventResult Function(TvSpot spot, KeyEvent event) onKeyEvent;
 
-  /// The menu opened, with the way to close it, or closed, with none.
-  final void Function(TvSpot spot, VoidCallback? close) onMenuChanged;
+  /// The menu opened or closed.
+  final void Function(TvSpot spot, bool isOpen) onMenuChanged;
 
   /// The options; null for an element with none, where a long OK is a short.
   final List<GlitchMenuItem>? items;
@@ -71,7 +71,7 @@ class _TvLongOkMenuState extends State<TvLongOkMenu> {
       final spot = widget.spot;
       final onMenuChanged = widget.onMenuChanged;
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => onMenuChanged(spot, null),
+        (_) => onMenuChanged(spot, false),
       );
     }
     super.dispose();
@@ -106,7 +106,7 @@ class _TvLongOkMenuState extends State<TvLongOkMenu> {
       items: items,
       onOpenChanged: (open) {
         _open = open;
-        widget.onMenuChanged(widget.spot, open ? _menu.close : null);
+        widget.onMenuChanged(widget.spot, open);
       },
       child: element,
     );

@@ -647,6 +647,7 @@ areas:
     paths:
       - lib/core/ui/glitch_*.dart
       - lib/core/ui/own_route.dart
+      - lib/core/ui/overlay_back.dart
       - test/core/ui/whole_line_scale_test.dart
       - lib/core/ui/toast_in_front.dart
       - lib/core/ui/disposes_with.dart

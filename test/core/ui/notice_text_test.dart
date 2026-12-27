@@ -116,6 +116,26 @@ void main() {
     },
   );
 
+  testWidgets("the system's Back takes away the bubble a long press left, and "
+      'nothing behind it', (tester) async {
+    await pump(tester, '[status page]($_address) after');
+    var reached = 0;
+    final page = ModalRoute.of(tester.element(find.byType(NoticeText)))!;
+    final guard = _Guard(() => reached++);
+    page.registerPopEntry(guard);
+    addTearDown(() => page.unregisterPopEntry(guard));
+
+    await tester.longPressAt(linkPoint(tester));
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byType(LinkAddressBubble), findsNothing);
+    expect(reached, 0);
+
+    await tester.binding.handlePopRoute();
+    expect(reached, 1);
+  });
+
   testWidgets('a touch away from the link takes the bubble away and the next '
       'tap on the link still opens it', (tester) async {
     await pump(tester, '[status page]($_address) after');
@@ -275,4 +295,17 @@ void main() {
       );
     },
   );
+}
+
+/// A page that asks before it closes.
+class _Guard extends PopEntry<Object?> {
+  _Guard(this.onBack);
+
+  final VoidCallback onBack;
+
+  @override
+  final canPopNotifier = const AlwaysStoppedAnimation(false);
+
+  @override
+  void onPopInvokedWithResult(bool didPop, Object? result) => onBack();
 }

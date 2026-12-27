@@ -20,6 +20,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch_options_menu.dart';
 import 'keyboard_focus.dart';
 import 'link_address.dart';
+import 'overlay_back.dart';
 import 'tv_focus.dart';
 
 /// A provider's notice text with the marks it understands drawn: italic in
@@ -91,6 +92,9 @@ class _NoticeTextState extends State<NoticeText> {
   int? _hovered;
   Timer? _rest;
 
+  /// The bubble of a long press stands until something takes it away.
+  late final _back = OverlayBack(_hide);
+
   /// A touch that only removed the bubble must not also open the link.
   var _swallowTap = false;
 
@@ -150,6 +154,7 @@ class _NoticeTextState extends State<NoticeText> {
   @override
   void dispose() {
     _rest?.cancel();
+    _back.release();
     _stopWatchingTouches();
     for (final link in _links) {
       link.dispose();
@@ -186,11 +191,14 @@ class _NoticeTextState extends State<NoticeText> {
     });
     _measure();
     if (!_bubble.isShowing) _bubble.show();
-    if (reveal == _Reveal.longPress) _watchTouches();
+    if (reveal != _Reveal.longPress) return;
+    _watchTouches();
+    _back.hold(context);
   }
 
   void _hide({bool keepWatching = false}) {
     _rest?.cancel();
+    _back.release();
     if (!keepWatching) _stopWatchingTouches();
     if (_bubble.isShowing) _bubble.hide();
     if (_shown != null && mounted) {

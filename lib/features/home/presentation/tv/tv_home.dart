@@ -156,8 +156,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// one.
   final _longOk = TvLongPress();
 
-  /// The row or the tile whose options are open, and the way to close them.
-  ({TvSpot spot, VoidCallback close})? _openMenu;
+  /// The row or the tile whose options are open.
+  TvSpot? _openMenu;
 
   /// Whether a delete dialog is up, an own server's or a provider's.
   bool _deleting = false;
@@ -376,7 +376,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// focus is about to return to it.
   bool _liftsRow(int serverId) {
     final spot = TvSpot(TvZone.server, serverId);
-    return _openMenu?.spot == spot || _landing == spot;
+    return _openMenu == spot || _landing == spot;
   }
 
   /// Whether the focus is on a server row or about to be: a row's options are
@@ -386,7 +386,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   bool get _holdsServerRows {
     if (_hub.current?.onServerRow ?? false) return true;
     return [
-      _openMenu?.spot,
+      _openMenu,
       _landing,
     ].any((spot) => spot != null && spot.zone == TvZone.server);
   }
@@ -394,7 +394,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// The tile that stays raised with no ring: its options are open, or the
   /// focus is about to return to it.
   Object? get _liftedTileId {
-    for (final spot in [_openMenu?.spot, _landing]) {
+    for (final spot in [_openMenu, _landing]) {
       if (spot != null && spot.zone == TvZone.tile) return spot.key;
     }
     return null;
@@ -943,10 +943,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// the mascot to the exit dialog. The navigation is not a level of Home, so
   /// Back from it goes to the mascot.
   void _back() {
-    if (_openMenu case final open?) {
-      open.close();
-      return;
-    }
     final spot = _hub.current;
     switch (spot?.zone) {
       case null:
@@ -1018,12 +1014,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   /// The options of a row or a tile opened or closed. Closed with nothing else
   /// on top of Home (Back, Esc, a tap outside), the focus returns to it.
-  void _menuChanged(TvSpot spot, VoidCallback? close) {
+  void _menuChanged(TvSpot spot, bool isOpen) {
     if (!mounted) return;
-    if (close == null) _landing = spot;
-    setState(
-      () => _openMenu = close == null ? null : (spot: spot, close: close),
-    );
+    if (!isOpen) _landing = spot;
+    setState(() => _openMenu = isOpen ? spot : null);
   }
 
   /// Rename: the name is typed through the overlay and written as a phone's

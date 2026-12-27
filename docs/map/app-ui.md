@@ -555,8 +555,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   opened by `GlitchMenuController.open(focusFirst: true)`, since a remote's hold is no key the anchor reads as the
   keyboard, anchored on the row inside its right padding (`TvLongOkMenu`, with items on own rows only), with `ownServerMenu`,
   which has no favourite or ping item, the row carrying both. `safeInset` (`TvLayout.safeArea`) keeps the panel
-  inside the title-safe area, which is no `MediaQuery` padding. Back is Home's own `PopScope`, so `_back` closes
-  the open menu first (`_openMenu`), and the focus returns to the row (`_landing`, consumed by `_keepFocus`, which
+  inside the title-safe area, which is no `MediaQuery` padding. `OverlayBackHost` closes the
+  open menu on Back before Home's own `PopScope` hears of it, and the focus returns to the row (`_landing`, consumed by `_keepFocus`, which
   waits while a menu is open; the row stays lifted while its menu is open or the focus is about to return to it).
   `TvLongOkMenu` is the one wiring of the long OK for a row and a tile: the controller, the check that the focus is still on the element, `TvLongPress.handle` and the open and close report. An element that leaves under its open menu reports the close from its `dispose`. The list holds its order
   while a menu or the delete dialog is open (`_inHeldOrder`), so a ping landing then moves no row.
@@ -2153,7 +2153,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls and
   the balancer strategy rows, one per engine (wherever Advanced settings are on; Standard draws none).
 - `lib/core/ui/` — the kit: `glitch_surface`, `glitch_tap_target`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
-  `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares; the panel stays inside the safe area, clear of the system bars), `glitch_settings_group` (F19), `glitch_section` (the overline caption and a section of it),
+  `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares; the panel stays inside the safe area, clear of the system bars), `overlay_back` (the system's Back for what stands open in an overlay and not on a route: `OverlayBackHost` above `MaterialApp` closes the menu, or a long press's link bubble, before any `PopScope` hears of it, and is `MaterialApp`'s `onNavigationNotification`, so Android is told that the app takes Back while one is open, whatever the page says), `glitch_settings_group` (F19), `glitch_section` (the overline caption and a section of it),
   `glitch_segmented` (K14, K16's outbound selector; `glitch_segmented_form` holds the choice of one row, two rows or a column, from the labels measured at the text size), `glitch_step_bars`, `keyboard_focus`,
   `glitch_expandable_card`, `glitch_leaving_row` (a row that closes its height as it leaves a block), `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
   `glitch_dialog`, `glitch_container_route`), `connect_button` with its looks (`connect_look`, and `mascot_look` and `power_comet_look` in `connect_looks/`),
