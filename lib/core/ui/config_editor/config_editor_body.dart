@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../theme/glitch_tokens.dart';
@@ -161,6 +163,8 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
   /// line break gives it a gutter to stand beside and takes it away.
   final _editorKey = GlobalKey();
 
+  late TextEditingValue _lastValue;
+
   /// The lines drawn folded, by index; empty while the value is edited.
   final _folded = <int>{};
 
@@ -179,6 +183,8 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
   void initState() {
     super.initState();
     widget.focusNode.addListener(_onFocusChange);
+    _lastValue = widget.controller.value;
+    widget.controller.addListener(_onValueChange);
   }
 
   @override
@@ -188,11 +194,17 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
       oldWidget.focusNode.removeListener(_onFocusChange);
       widget.focusNode.addListener(_onFocusChange);
     }
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onValueChange);
+      _lastValue = widget.controller.value;
+      widget.controller.addListener(_onValueChange);
+    }
   }
 
   @override
   void dispose() {
     widget.focusNode.removeListener(_onFocusChange);
+    widget.controller.removeListener(_onValueChange);
     _scroll.dispose();
     super.dispose();
   }
@@ -202,6 +214,28 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
   void _onFocusChange() {
     if (widget.focusNode.hasFocus) _folded.clear();
     setState(() {});
+  }
+
+  /// A value that takes the place of the whole text shows from its first line;
+  /// an edit within the text leaves the scroll to the caret. A value set by
+  /// the app rather than entered arrives without a selection.
+  void _onValueChange() {
+    final previous = _lastValue;
+    final value = _lastValue = widget.controller.value;
+    if (value.text == previous.text) return;
+    final replacesAll =
+        previous.text.isEmpty ||
+        !value.selection.isValid ||
+        (previous.selection.start == 0 &&
+            previous.selection.end == previous.text.length);
+    if (replacesAll) unawaited(_showFirstLine());
+  }
+
+  /// The field scrolls to its caret in a callback after the frame, which the
+  /// end of the frame follows.
+  Future<void> _showFirstLine() async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
   }
 
   void _analyze(String text) {
@@ -409,13 +443,18 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
         if (!scrolls) {
           return Padding(padding: widget.padding, child: content);
         }
-        return ConfigEditorBody.scrollbar(
-          context,
-          controller: _scroll,
-          child: SingleChildScrollView(
+        // The editor keeps its scrolling to itself: a sheet reads the
+        // notifications that reach it as its own body's.
+        return NotificationListener<ViewportNotificationMixin>(
+          onNotification: (_) => true,
+          child: ConfigEditorBody.scrollbar(
+            context,
             controller: _scroll,
-            padding: widget.padding,
-            child: content,
+            child: SingleChildScrollView(
+              controller: _scroll,
+              padding: widget.padding,
+              child: content,
+            ),
           ),
         );
       },

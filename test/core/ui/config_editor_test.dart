@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/glitch_colors.dart';
 import 'package:glitch/core/theme/glitch_icons.g.dart';
@@ -31,6 +32,7 @@ void main() {
     double width = 358,
     double? budget,
     double fixedHeight = 0,
+    bool tickersEnabled = false,
   }) async {
     final controller = ConfigEditingController(text: text);
     addTearDown(controller.dispose);
@@ -56,6 +58,7 @@ void main() {
         ),
       ),
       size: const Size(600, 800),
+      tickersEnabled: tickersEnabled,
     );
     return controller;
   }
@@ -320,6 +323,149 @@ void main() {
         return true;
       });
       expect(colours, contains(light.syntaxSection.toARGB32()));
+    });
+  });
+
+  group('the scroll', () {
+    final config = List.generate(40, (line) => 'line $line').join('\n');
+
+    double offset(WidgetTester tester) =>
+        tester
+            .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+            .controller!
+            .offset;
+
+    void expectCaretInSight(WidgetTester tester) {
+      final editable =
+          tester
+              .state<EditableTextState>(find.byType(EditableText))
+              .renderEditable;
+      final caret = editable.getLocalRectForCaret(editable.selection!.extent);
+      final box = tester.getRect(find.byType(GlitchField));
+      expect(editable.localToGlobal(caret.topLeft).dy, greaterThan(box.top));
+      expect(editable.localToGlobal(caret.bottomLeft).dy, lessThan(box.bottom));
+    }
+
+    Future<void> paste(WidgetTester tester, String text) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async =>
+            call.method == 'Clipboard.getData' ? {'text': text} : null,
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final editable = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
+      await editable.pasteText(SelectionChangedCause.toolbar);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a config pasted into an empty field shows its first line', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(
+        tester,
+        '',
+        budget: 200,
+        tickersEnabled: true,
+      );
+      await tester.showKeyboard(find.byType(EditableText));
+      await paste(tester, config);
+
+      expect(controller.text, config);
+      expect(offset(tester), 0);
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+    });
+
+    testWidgets('a config pasted over the whole text shows its first line', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(
+        tester,
+        '$config\nold',
+        budget: 200,
+        tickersEnabled: true,
+      );
+      await tester.showKeyboard(find.byType(EditableText));
+      await tester.pumpAndSettle();
+      expect(offset(tester), greaterThan(0));
+      controller.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: controller.text.length,
+      );
+      await paste(tester, config);
+
+      expect(controller.text, config);
+      expect(offset(tester), 0);
+    });
+
+    testWidgets('a config the app puts in the field shows its first line', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(
+        tester,
+        '$config\nold',
+        budget: 200,
+        tickersEnabled: true,
+      );
+      await tester.showKeyboard(find.byType(EditableText));
+      await tester.pumpAndSettle();
+      expect(offset(tester), greaterThan(0));
+      controller.text = config;
+      await tester.pumpAndSettle();
+
+      expect(offset(tester), 0);
+    });
+
+    testWidgets('typing after a pasted config brings the caret in sight', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(
+        tester,
+        '',
+        budget: 200,
+        tickersEnabled: true,
+      );
+      await tester.showKeyboard(find.byType(EditableText));
+      await paste(tester, config);
+      final typed = '$config\nx';
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: typed,
+          selection: TextSelection.collapsed(offset: typed.length),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(controller.text, typed);
+      expectCaretInSight(tester);
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+    });
+
+    testWidgets('lines typed one by one keep the caret in sight', (
+      tester,
+    ) async {
+      await pumpEditor(tester, '', budget: 200, tickersEnabled: true);
+      await tester.showKeyboard(find.byType(EditableText));
+      var typed = '';
+      for (var line = 0; line < 20; line++) {
+        typed += line == 0 ? 'a' : '\na';
+        tester.testTextInput.updateEditingValue(
+          TextEditingValue(
+            text: typed,
+            selection: TextSelection.collapsed(offset: typed.length),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expectCaretInSight(tester);
+      }
+      expect(offset(tester), greaterThan(0));
+      expect(tester.testTextInput.hasAnyClients, isTrue);
     });
   });
 
