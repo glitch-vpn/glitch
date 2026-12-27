@@ -22,6 +22,7 @@ import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/glitch_refresh_indicator.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_sheet.dart';
+import '../../../core/ui/sliver_held_heads.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/text_row_extent.dart';
 import '../../../i18n/translations.g.dart';
@@ -612,7 +613,7 @@ class _PlayPage extends ConsumerWidget {
                     : () => handlers.update(model.openId),
             child: list!,
           ),
-      child: list,
+      child: StillAtListEnds(child: list),
     );
     return LayoutBuilder(
       builder:

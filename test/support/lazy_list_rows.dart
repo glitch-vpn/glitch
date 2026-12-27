@@ -146,3 +146,20 @@ Future<void> tabKey(WidgetTester tester) async {
   await tester.sendKeyEvent(LogicalKeyboardKey.tab);
   await tester.pump();
 }
+
+/// Pulls the list up under [at], lets it go, and expects what [held] measures
+/// to stay as it was in every frame.
+Future<void> expectHeldWhilePulledUp(
+  WidgetTester tester, {
+  required Offset at,
+  required Object? Function() held,
+}) async {
+  final before = held();
+  final finger = await tester.startGesture(at);
+  for (var frame = 0; frame < 30; frame++) {
+    if (frame < 6) await finger.moveBy(const Offset(0, -40));
+    if (frame == 6) await finger.up();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(held(), before, reason: 'frame $frame');
+  }
+}

@@ -22,6 +22,7 @@ import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
 import '../../support/small_phone.dart';
@@ -327,6 +328,42 @@ void main() {
       }
 
       expect(offsets, everyElement(end));
+    });
+  }
+
+  for (final (size, parts) in [
+    (_roomForFour, [_state, _block, _strip]),
+    (_roomForThree, [_block, _strip]),
+  ]) {
+    List<double> tops(WidgetTester tester) => [
+      for (final part in parts) tester.getTopLeft(part).dy,
+    ];
+
+    testWidgets('what stays does not move as the list is pulled past its end, '
+        '$size', (tester) async {
+      await _pump(tester, size);
+      await _scrollTo(tester, _list(tester).maxScrollExtent);
+      await expectHeldWhilePulledUp(
+        tester,
+        at: Offset(size.width / 2, _foot(tester) + 100),
+        held: () => tops(tester),
+      );
+    });
+
+    testWidgets('nor as it is flung there, $size', (tester) async {
+      await _pump(tester, size);
+      await _scrollTo(tester, _list(tester).maxScrollExtent - 100);
+      final before = tops(tester);
+      await tester.flingFrom(
+        Offset(size.width / 2, _foot(tester) + 100),
+        const Offset(0, -60),
+        4000,
+      );
+      for (var frame = 0; frame < 60; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(tops(tester), before);
+      }
+      expect(_list(tester).pixels, _list(tester).maxScrollExtent);
     });
   }
 
