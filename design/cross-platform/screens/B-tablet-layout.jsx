@@ -131,10 +131,17 @@ XP.screens.TB10 = () => (
   </TabletHome>
 );
 
-// TB11 Settings › Interface: the sections in the lead, the phone's INTERFACE block in the 640 column.
-XP.screens.TB11 = () => (
-  <TabletSettings section="interface">
-    <InterfaceGroup column={TABLET_SETTINGS_COLUMN} />
+// TB11 Settings › Interface: the sections in the lead, in the 640 column Advanced settings and the phone's Interface page
+// with Language, the theme's swatches at the row's end (K14, K43).
+const TabletInterface = ({ theme }) => (
+  <Sections>
+    <SettingsGroup><AdvancedSettingsRow /></SettingsGroup>
+    <PhoneInterfaceStyled theme={theme} language="English" wide />
+  </Sections>
+);
+XP.screens.TB11 = ({ theme }) => (
+  <TabletSettings section="interface" more>
+    <TabletInterface theme={theme} />
   </TabletSettings>
 );
 // TB12 Settings › Routing, Standard: the phone's Routing screen as a section, the column scrolling on its own.
@@ -145,16 +152,17 @@ XP.screens.TB12 = () => (
 );
 
 // TB13 Language: the choice opens in the right drawer at touch density — F18 items 48, the current one checked.
-XP.screens.TB13 = () => (
+XP.screens.TB13 = ({ theme }) => (
   <TabletSettings
     section="interface"
+    more
     overlay={
       <RightDrawer touch title="Language">
         <LanguageChoices />
       </RightDrawer>
     }
   >
-    <InterfaceGroup column={TABLET_SETTINGS_COLUMN} />
+    <TabletInterface theme={theme} />
   </TabletSettings>
 );
 
