@@ -507,6 +507,41 @@ void main() {
       );
     });
 
+    testWidgets('the search still shows what filters a replacement server', (
+      tester,
+    ) async {
+      final own = homeGroups().last;
+      final stream = StreamController<List<ProviderWithServers>>();
+      addTearDown(stream.close);
+      void showOnly(int index) => stream.add([
+        ProviderWithServers(
+          provider: own.provider,
+          servers: [own.servers[index]],
+        ),
+      ]);
+      showOnly(0);
+      await pumpHomeOver(
+        tester,
+        mode: ShellMode.desktopSimple,
+        groupsStream: stream.stream,
+        root: const HomeShell(animate: false),
+        extraOverrides: [homeStyleProvider.overrideWithValue(HomeStyle.list)],
+      );
+      await tester.enterText(searchField(), 'router');
+      await pumpFrames(tester);
+      expect(find.text('Home router'), findsOneWidget);
+      stream.add([]);
+      await pumpFrames(tester);
+      expect(searchField(), findsNothing);
+      showOnly(1);
+      await pumpFrames(tester);
+      expect(find.text('No servers found'), findsOneWidget);
+      expect(searchText(tester), 'router');
+      await tester.enterText(searchField(), '');
+      await pumpFrames(tester);
+      expect(find.text('No servers found'), findsNothing);
+    });
+
     testWidgets('a removed provider gives Auto the keyboard and the list', (
       tester,
     ) async {
