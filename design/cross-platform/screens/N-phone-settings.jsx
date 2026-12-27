@@ -1,38 +1,49 @@
-// Area: settings | NM1–NM46, NM48–NM79, NM81, NM82 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM46, NM48–NM79, NM81–NM86 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences, the Telegram group. The page and the pushed screen are
 // system/settings-pages.jsx.
+
+// Settings › Interface, its page standing as `page` says (PhoneInterfaceStyled).
+const PhoneInterface = ({ page, ...screen }) => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled {...page} />} {...screen} />;
+
+// A page repainted in a theme that is not the frame's own.
+const InTheme = ({ theme, children }) => <div data-theme={theme} style={FILL}>{children}</div>;
 
 Object.assign(XP.screens, {
   NM27: () => <MobileSettings sheet={<LanguageSheet />} />,
   NM34: () => <MobileSettings sheet={<ModeSheet />} />,
-  NM35: () => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled />} dialog={<MimicDialog />} />,
+  NM35: ({ theme }) => <PhoneInterface page={{ theme }} dialog={<MimicDialog />} />,
   NM1: () => <MobileSettings />,
   NM69: () => <MobileSettings advanced />,
-  // NM51 Reduce motion's switch on (K40, B-0579): INTERFACE's Reduce motion row after Interface scale.
-  NM51: () => <ReduceMotionOn><MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled reduceMotion />} /></ReduceMotionOn>,
+  // NM51 Reduce motion's switch on (K40, B-0579), the row after Interface scale.
+  NM51: ({ theme }) => <ReduceMotionOn><PhoneInterface page={{ theme, reduceMotion: true }} /></ReduceMotionOn>,
   NM2: () => <MobileSettings section="Connection" />,
-  // NM52 K43's layout (B-0618): Interface with Home style's value row
-  // (Button) and Connect button's (Glitch Dog, the default). NM53 List chosen: Play is the Connect, so Connect button's
-  // row is not shown. NM54 a tap on Home style: its thumbnails in the F6 sheet without ×; NM55 Connect button's.
-  // App theme, Interface scale and Mimic to app are value rows there too (B-0628), the theme the frame is drawn in.
-  NM52: ({ theme }) => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled theme={theme} />} />,
-  NM53: ({ theme }) => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled style="list" theme={theme} />} />,
-  NM54: ({ theme }) => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled theme={theme} />} sheet={<HomeStyleSheet />} />,
-  NM55: ({ theme }) => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled theme={theme} />} sheet={<ConnectButtonSheet />} />,
-  // B-0628: a tap on App theme, Interface scale or Mimic to app opens its control in the F6 sheet without ×, over K43's
-  // layout scrolled to the Interface section. NM56 App theme: the four themes, the one the frame is drawn in marked.
-  // NM57 Interface scale: the four scales, 1 in force. NM58 after a pick of 1.25: the sheet has closed and the app,
-  // under the system's status bar, is at 1.25. NM59 Mimic to app: its line and the three tiles, Glitch in use.
-  // NM60 a tap on Fast Weather: K14's dialog over the sheet, the ring still on Glitch.
-  NM56: ({ theme }) => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled theme={theme} />} sheet={<ThemeSheet selected={theme} />} />,
-  NM57: ({ theme }) => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled theme={theme} />} sheet={<ScaleSheet />} />,
+  // NM52 Interface (K14, K43): its choices stand on the page, in the desktop's blocks; App theme rings the theme the frame
+  // is drawn in. NM53 List chosen: Play is the Connect, so Connect button's row is not shown. NM54 a finger on List, before
+  // it lifts. NM55 Power Comet picked: only the ring has moved. NM56 Light Rose picked: the page repaints where it stands.
+  NM52: ({ theme }) => <PhoneInterface page={{ theme }} />,
+  NM53: ({ theme }) => <PhoneInterface page={{ theme, style: 'list' }} />,
+  NM54: ({ theme }) => <PhoneInterface page={{ theme, pressed: 'list' }} />,
+  NM55: ({ theme }) => <PhoneInterface page={{ theme, look: 'comet' }} />,
+  NM56: () => <InTheme theme="light-rose"><PhoneInterface page={{ theme: 'light-rose' }} /></InTheme>,
+  // Interface scale alone opens a sheet (B-0628). NM57 its four scales, 1 in force. NM58 after a pick of 1.25: the sheet has
+  // closed and the app, under the system's status bar, is at 1.25; Mimic's third tile goes
+  // onto a second line.
+  NM57: ({ theme }) => <PhoneInterface page={{ theme }} sheet={<ScaleSheet />} />,
   NM58: ({ theme }) => (
     <AtInterfaceScale scale={1.25}>
-      <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled theme={theme} scale="1.25" />} />
+      <PhoneInterface page={{ theme, scale: '1.25' }} />
     </AtInterfaceScale>
   ),
-  NM59: ({ theme }) => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled theme={theme} />} sheet={<MimicSheet />} />,
-  NM60: ({ theme }) => <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled theme={theme} />} sheet={<MimicSheet />} dialog={<MimicDialog />} />,
+  // NM59 the page at its end, clear of the bottom bar: Mimic to app's line and tiles, Glitch in use. NM60 a tap on Fast
+  // Weather: K14's dialog over the page, the ring still on Glitch.
+  NM59: ({ theme }) => <PhoneInterface page={{ theme }} scrolled />,
+  NM60: ({ theme }) => <PhoneInterface page={{ theme }} scrolled dialog={<MimicDialog />} />,
+  // The page on other screens: NM83 360 × 780, NM84 and NM85 360 × 640 at its start and its end, NM86 a phone on its side,
+  // where App theme's swatches stand at the row's end.
+  NM83: ({ theme }) => <PhoneInterface page={{ theme }} />,
+  NM84: ({ theme }) => <PhoneInterface page={{ theme }} />,
+  NM85: ({ theme }) => <PhoneInterface page={{ theme }} scrolled={28} />,
+  NM86: ({ theme }) => <PhoneInterface page={{ theme, wide: true }} />,
 
   // Open-source licences (K20): the list in the drawer over About, and one licence's text in its place with ←;
   // on the phone the sheet over the settings' end, the list scrolled into the Flutter packages, then the text.
@@ -121,14 +132,14 @@ Object.assign(XP.screens, {
 
   // A small phone at text size 2.0 (#909): NM66 the dialog's answers one above the other (F13), NM67 Mimic's tiles as a
   // column (K14), NM68 a geo file's download in two lines (K16).
-  NM66: () => (
+  NM66: ({ theme }) => (
     <SmallPhone>
-      <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled />} sheet={<MimicSheet column maxHeight={SMALL_PHONE_SHEET_MAX} />} dialog={<MimicDialog stacked />} />
+      <PhoneInterface page={{ theme, column: true }} scrolled dialog={<MimicDialog stacked />} />
     </SmallPhone>
   ),
-  NM67: () => (
+  NM67: ({ theme }) => (
     <SmallPhone>
-      <MobileSettings section="Interface" interfaceGroup={<PhoneInterfaceStyled />} sheet={<MimicSheet column maxHeight={SMALL_PHONE_SHEET_MAX} />} />
+      <PhoneInterface page={{ theme, column: true }} scrolled />
     </SmallPhone>
   ),
   NM68: () => (

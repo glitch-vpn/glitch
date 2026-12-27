@@ -426,13 +426,11 @@ XP.specs.K14 = () => (
     <Specimen caption="General · desktop advanced, Engine Mihomo — one row, Mihomo balancer">
       {desktopStageFor(STAGE_SIMPLE, <GeneralRows advanced engine="mihomo" />)}
     </Specimen>
-    <Specimen caption="phone · INTERFACE — one F19 group: Mode, Language, App theme, Interface scale, Reduce motion (off), Mimic to app; on the right, Mode with Advanced on a second line">
-      <Stage width={PHONE_COLUMN * 2 + 56} padding={16}>
-        <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
-          <div style={{ width: PHONE_COLUMN }}><Section title="Interface"><InterfaceGroup /></Section></div>
-          <div style={{ width: PHONE_COLUMN }}><Section title="Interface"><InterfaceGroup mode="advanced" scale="1.25" /></Section></div>
-        </div>
-      </Stage>
+    <Specimen caption="phone · Settings › Interface — Home style and Connect button (K43), App theme, Interface scale, Reduce motion, Disguise as app; on the right a 360 phone, its tiles 8 apart (NM52, NM83)">
+      <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+        {stageFor(PHONE_COLUMN + 32, <PhoneInterfaceStyled />)}
+        {stageFor(PHONE_COLUMN + 2, <PhoneInterfaceStyled look="comet" />)}
+      </div>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="Reduce motion · desktop — off, on, under the pointer (B-0579, approved 2026-11-30; NS16)">
@@ -444,7 +442,7 @@ XP.specs.K14 = () => (
           </div>
         ))}
       </Specimen>
-      <Specimen caption="Reduce motion · phone — a row of the INTERFACE group after Interface scale (NM51)">
+      <Specimen caption="Reduce motion · phone — the row after Interface scale (NM51)">
         {stageFor(PHONE_COLUMN + 32, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <SettingsGroup><ReduceMotionRow /></SettingsGroup>
@@ -454,23 +452,22 @@ XP.specs.K14 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="phone · B-0628 — App theme, Interface scale and Mimic to app as value rows with › (NM52)">
-        {stageFor(PHONE_COLUMN + 32, <SettingsGroup><ThemeValueRow /><ScaleValueRow /><MimicValueRow /></SettingsGroup>)}
+      <Specimen caption="App theme · phone — the swatches under the label, the theme in force named between them (NM52)">
+        {stageFor(PHONE_COLUMN + 32, <SettingsGroup><ThemeRow /></SettingsGroup>)}
       </Specimen>
-      <Specimen caption="App theme · F6, no × — K16 choice rows with a swatch; the choice closes the sheet (NM56)">
-        <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
-          <ThemeSheet />
-        </Stage>
+      <Specimen caption="App theme · a column of 500 or more — the swatches at the row's end (TB11, NM86)">
+        {stageFor(532, <SettingsGroup><ThemeRow wide /></SettingsGroup>)}
+      </Specimen>
+      <Specimen caption="Interface scale · phone and tablet — a value row with ›, its choice in the sheet beside">
+        {stageFor(PHONE_COLUMN + 32, <SettingsGroup><ScaleValueRow /></SettingsGroup>)}
       </Specimen>
       <Specimen caption="Interface scale · F6, no × — «Aa» at each scale's size; the choice closes the sheet, then the scale (NM57)">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
           <ScaleSheet />
         </Stage>
       </Specimen>
-      <Specimen caption="Mimic to app · F6, no × — the line and tiles of 96 (NM59)">
-        <Stage width={390} padding={0} style={{ position: 'relative', height: 220, overflow: 'hidden' }}>
-          <MimicSheet />
-        </Stage>
+      <Specimen caption="Disguise as app · phone and tablet — the line and the tiles in place; Fast Weather under a finger">
+        {stageFor(PHONE_COLUMN + 32, <SettingsGroup><MimicRow pressed="weather" /></SettingsGroup>)}
       </Specimen>
       <Specimen caption="Interface scale · desktop — a dropdown of 160; the choice closes the list, then the scale (NS17, NS21)">
         {desktopStageFor(STAGE_SIMPLE, (
@@ -480,7 +477,7 @@ XP.specs.K14 = () => (
         ))}
       </Specimen>
     </div>
-    <Specimen caption="Mimic to app · an F13 dialog before the look changes — the Fast Weather tile pressed (NM35)">
+    <Specimen caption="Disguise as app · an F13 dialog before the look changes — the Fast Weather tile pressed (NM35)">
       <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
         <MimicDialog />
       </Stage>

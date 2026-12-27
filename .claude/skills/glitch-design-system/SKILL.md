@@ -429,7 +429,9 @@ and every frame.
   2026-11-16, after asking more than once). A short choice whose control takes height — tiles, swatches,
   a slider (Home style, Connect button, App theme, Interface scale, Mimic to app) — opens in a sheet on a
   touch shell (the phone, the tablet), where a finger would scroll it and the list reads as an endless
-  sheet, and stands inline on the desktop, where one click beats opening a drawer and a mouse scrolls
+  sheet — except on Settings › Interface, a page of its own with room for them, where Home style, Connect button,
+  App theme and Mimic to app stand in place on every touch shell and only Interface scale keeps its sheet, since it would
+  rebuild the page under the finger (the person, 2026-12-27) — and stands inline on the desktop, where one click beats opening a drawer and a mouse scrolls
   cheaply, while its tiles fit one row; a list that outgrows the row (the Connect button's looks as they
   grow) opens in a drawer there too. The input decides, not the width. A choice among many options
   (Language, a balancer's strategy) opens in a sheet on a touch shell and a drawer on the desktop alike

@@ -138,7 +138,7 @@ Status: approved 2026-12-02 B-0628
   dots. Keyboard focus is on the dot, not on the column of the dot and its value: an F1 ring of 2px focus
   (strong-muted) with an inset of 2 around the dot itself, round. The value under it has no ring. The arrows move
   the choice from dot to dot, and the focus goes with it.
-- Mimic to app (the phone only): tiles 96 wide, radius 8, padding 8, gap 8. The app's icon is 32 — the app-icons
+- Mimic to app (the phone and the tablet; the app's words are «Disguise as app»): tiles 96 wide, radius 8, padding 8. The app's icon is 32 — the app-icons
   pictures from Figma (assets/images/mimic), and under it the name in label-s. The tiles have no fill and no ring.
   Only the selected one has an accent-green ring, as a selected theme does.
 - Changing the look asks (B-0378): a press on a tile, other than the selected one, opens a neutral F13 dialog over
@@ -147,41 +147,38 @@ Status: approved 2026-12-02 B-0628
   Cancel and Switch. While the dialog is open the ring stays on the previous tile. Cancel leaves the look. Switch
   applies it — the app's window closes, and the tunnel keeps running. In Proxy the text ends «The proxy stays on.» (#34,
   a proposal, not drawn apart). The lines are DRAFTS until the copywriter.
-- On the phone the themes, the scale and Mimic are tall rows of the INTERFACE group (F19): padding 12, a label
-  line of 24, the control 12 under it at the row's full width of 334. They have no card of their own. That is how
-  NM1 and NM51 are drawn (in the code). K43's layout on the phone (NM52 and on) replaces them with value rows —
-  the next section.
 
-## The row and the sheet on the phone (B-0628)
+## The page on the phone and the tablet
 
-- Proposal B-0628. The person, 2026-12-02: «Settings for Theme, Scale and Mimic to app should go into a sheet on
-  the phone too; on the desktop they can stay on the screen.» And, more precisely: «On a phone these have to be
-  scrolled with a finger, and the page reads as one long sheet. On the desktop they are short, so a click is
-  easier than a drawer, and scrolling with a mouse is cheaper than with a finger. Settings with many options are
-  different: a drawer is easier on the desktop and on the phone (Language, or a balancer).» The input decides, not
-  the width: the touch shells — the phone and the tablet — open such choices in a sheet. A desktop with a mouse
-  keeps them in place, while they fit on one row (the person, 2026-12-02).
-- The phone (and a tablet, which uses the phone's blocks): App theme, Interface scale and Mimic to app are value
-  rows, like Language: an icon, the label, under it the value in force (body-s muted-fg) and › 12. The values: the
-  theme's name (Dark, Light Neutral, Light Rose, Light Cyan), the scale as the choice writes it (0.75, 1, 1.25,
-  1.5), the name of the app the app mimics (Glitch, Fast Weather, Easy Cam). A press opens an F6 sheet with no ×.
-  The title and the icon are the row's. The frames: NM52, NM53 (the list), NM56 (the theme), NM57 (the scale),
-  NM58 (after choosing 1.25), NM59 (Mimic), NM60 (the Mimic dialog).
-- App theme: in the sheet, four K16 choice rows — a radio, a theme swatch of 24 (its own main-*-theme colour,
-  radius 4, a glyph of 12 from the opposite swatch), the theme's name. The current one is marked with the radio,
-  with no fill. A choice repaints the app at once and closes the sheet, as for Language. Choosing the current one
-  only closes it. Rejected: tiles of 96, as for Mimic (four of 96 with gaps of 12 are 420, and they do not fit a
-  column of 358; the row breaks into 3 + 1). Narrow tiles of 80 (the name «Light Neutral» in label-s does not fit
-  in 64). A row of swatches with no names, as in the row (the name only in a tip, and a touch has no tip). A sheet
-  that stays open after the choice, so the themes can be compared (every other value sheet closes on the choice,
-  the whole app repaints, and the result is visible at once behind the sheet).
-- Mimic to app: in the sheet, the line «Changes the app's name and icon» (body-s muted-fg) and 12 under it three
-  tiles — the same tiles of 96 as Home style and Connect button in K43 (PickerTile: fields of 8, radius 8, an icon
-  of 32 over the name in label-s, a picked ring on the selected one). The description left the row for the sheet:
-  the row's second line is now the value, and without this phrase it is not clear that the launcher's label
-  changes. A press on another tile opens the same neutral F13 dialog over the sheet (NM60), and the ring stays on
-  the previous one. Cancel returns to the sheet. Switch applies the look — the app's window closes. A press on the
-  current one closes the sheet.
+- Proposal #1239. The person, 2026-12-27: «The phone, the Interface settings: since the settings have a page of their
+  own now, I would take Home style, App theme, Connect button and the disguise out of the sheet, straight onto the page.
+  There is room for them here now, without a jumble.» It takes back the sheets of B-0628 (2026-12-02), asked for when every setting stood in
+  one long list. The rule «a touch shell opens a short choice in a sheet» holds elsewhere; this page is its exception.
+- The order and the blocks are the desktop's General: a block of what Home looks like — Home style and Connect button
+  (K43); 24 under it a block of what the app looks like — App theme, Interface scale, Reduce motion; 24 under it Mimic
+  to app, alone and last, since its pick closes the app. A row's icon and label are its heading. Rejected: an overline
+  over each block (it repeats the row's label); one block of six rows (720 with no pause, the tiles of
+  four choices run together); App theme first (the desktop starts with Home style, and Connect button must follow it).
+- A tall row (F19): padding 12, the label line, the control 12 under it. The heights in 358: Home style 188, Connect button 156,
+  App theme 116, Interface scale 56, Reduce motion 56 (72 where its line wraps, Russian at 360), Mimic to app 148. The page is
+  768, so at 390 × 844 Mimic to app is partly under the bottom bar until the page is scrolled, and at 360 × 640 the
+  first screen ends in App theme (NM52, NM83, NM84, NM85).
+- A choice applies at once and stays: no container opens or closes, so options are compared by pressing one after
+  another. A press on the one in force does nothing. Under a finger a tile is surface3; the ring moves when it lifts (NM54, NM55).
+- App theme: the four swatches of 40, and under the label the name of the theme in force: a touch has no tip, so without the
+  line three light swatches have no names. The page repaints where it stands and keeps its scroll (NM56). In a column of
+  500 or more — the tablet, a phone on its side — the swatches stand at the row's end, as on the desktop, and the row is 56 (TB11, NM86). Rejected: the sheet's four
+  choice rows on the page (216 instead of 40, for names nobody has to read before pressing a colour); tiles of 96 (four are 420 and break into 3 + 1).
+- Tiles of a picker (K43's too) are 96, 12 apart, less where three in a line need it, down to 8: at 360 the row is 304, exactly three tiles and two
+  gaps of 8. In a narrower row (320, or 390 at the scale 1.25) the third goes onto a second line. Rejected: narrower tiles at 360 — at 93
+  «Fast Weather» (79.3 in label-s) loses its end, and the set would become a column; tiles stretched to the row (K43).
+- Mimic to app keeps its line «Changes the app's name and icon» and its question: a press on another tile opens the
+  neutral F13 over the page (NM60), Cancel returns to the page with nothing changed. Where
+  the app in use cannot be read, the error and Refresh stand in the line's place, as they stood in the value's, and no tile has the ring.
+- Interface scale alone stays a value row with a sheet: on the page the scale would rebuild the row under the finger
+  (the next section). The value is the scale as the choice writes it (0.75, 1, 1.25, 1.5). NM57, NM58.
+- The tablet has the same page beside its list, under Advanced settings, with Language first in the second block (TB11). It scrolls there: 844 of
+  content in 688.
 
 ## Scale: a choice that does not move under the hand (B-0628)
 
@@ -210,8 +207,7 @@ Status: approved 2026-12-02 B-0628
   choice gives the same stillness in one press). Scaling around the pointer and scrolling to it (it holds only the
   vertical: the column is pinned to the left, and horizontally the control moves by (s′ − s) · x). Applying when
   the sheet closes, with the choice made blind (with no sample it is not clear what is being chosen).
-- The slider stays in the frames that are already in the code (NS1, NS16, NM1, NM51), and in the specimens above
-  on this card, until the code takes this choice. TV has no scale.
+- The slider stays in NS1 and NS16 and in the specimens above on this card. TV has no scale.
 
 ## Reduce motion (B-0579)
 
@@ -220,7 +216,7 @@ Status: approved 2026-12-02 B-0628
   K43 frames a draft stands, «Still logo and Connect button», until the copywriter.
 - Approved by the person on 2026-11-30 (q32): the row and its frames NS16, NM51, TV93.
 - A row with an F3 toggle turns on «Reduce motion» (K40): a still logo, and the power button instead of the
-  mascot. It stands after Interface scale: on the phone in the INTERFACE group, before Mimic to app; on the
+  mascot. It stands after Interface scale: on the phone last in the block of the app's look; on the
   desktop last in General; on TV after App theme (NS16, NM51, TV93).
 - The label is Reduce motion («Меньше анимации»), the person's term (2026-11-30, q33). The line is «Still logo,
   power button instead of the mascot», approved by the person (2026-11-30). The icon is speed. The line is needed:
