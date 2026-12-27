@@ -18,7 +18,6 @@ import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/features/home/application/config_receiver.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/home/application/subscription_status.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/first_run_host.dart';
@@ -124,7 +123,6 @@ void _tvFrames(
       noServersStore: noServersStore?.call(),
       home: const HomeShell(animate: false),
       overrides: [
-        statusBarMomentProvider.overrideWithValue(tvMoment),
         clockProvider.overrideWithValue(() => tvMoment),
         configReceiverOpenerProvider.overrideWithValue(receiver.opener),
         receivedConfigReaderProvider.overrideWithValue(readReceivedAtOnce),

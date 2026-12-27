@@ -405,7 +405,6 @@ class _Places extends ConsumerWidget {
                 trafficUp: 10 * gb,
                 trafficTotal: 20 * gb,
               ),
-              now: _now,
               serverCount: 12,
               onMeasurePings: _noop,
               refreshing: false,

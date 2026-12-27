@@ -3,12 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/deadline.dart';
 import '../../../core/format/subscription_usage.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/time/clock.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../core/ui/traffic_bar.dart';
@@ -24,13 +26,10 @@ import 'ping_all_button.dart';
 /// at the left, refresh and ping at the right), and when the subscription was
 /// last updated. A subscription that did not answer well
 /// draws its one danger line in place of the figures.
-///
-/// The widget reads no clock: [now] is what the dates are counted from.
 class SubscriptionSummary extends StatelessWidget {
   const SubscriptionSummary({
     required this.group,
     required this.subscription,
-    required this.now,
     required this.serverCount,
     required this.onMeasurePings,
     required this.refreshing,
@@ -42,7 +41,6 @@ class SubscriptionSummary extends StatelessWidget {
 
   final GroupKey group;
   final SubscriptionWithProvider subscription;
-  final DateTime now;
   final int serverCount;
   final VoidCallback onMeasurePings;
   final bool refreshing;
@@ -73,7 +71,7 @@ class SubscriptionSummary extends StatelessWidget {
         if (line != null)
           Text(line, style: body.copyWith(color: colors.dangerFg))
         else
-          _Figures(subscription: subscription, now: now),
+          _Figures(subscription: subscription),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -141,14 +139,13 @@ class SubscriptionSummary extends StatelessWidget {
 }
 
 /// The bar and the two dates. An unlimited plan has no bar: only its end.
-class _Figures extends StatelessWidget {
-  const _Figures({required this.subscription, required this.now});
+class _Figures extends ConsumerWidget {
+  const _Figures({required this.subscription});
 
   final SubscriptionWithProvider subscription;
-  final DateTime now;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final translations = context.t;
@@ -156,11 +153,15 @@ class _Figures extends StatelessWidget {
     final body = tokens.typography.bodyS;
 
     final usage = usageOf(subscription);
-    final expiry = summaryExpiry(expiresAt: subscription.expiresAt, now: now);
-    final refill = summaryRefill(
-      resetsAt: subscription.refillAt,
-      now: now,
-      usage: usage,
+    final SubscriptionWithProvider(:expiresAt, refillAt: resetsAt) =
+        subscription;
+    final (:expiry, :refill) = watchDated(
+      ref,
+      [expiresAt, resetsAt],
+      (now) => (
+        expiry: summaryExpiry(expiresAt: expiresAt, now: now),
+        refill: summaryRefill(resetsAt: resetsAt, now: now, usage: usage),
+      ),
     );
 
     // A limit that has come back with a date names that date in the right

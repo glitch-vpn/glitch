@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/format/deadline.dart';
 import 'package:glitch/core/layout/tv_layout.dart';
 import 'package:glitch/features/home/presentation/shelf_tiles.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -31,10 +32,9 @@ Future<void> _pumpTile(
           tile: ShelfTile(
             id: 1,
             name: 'Example VPN',
-            meta: _words,
-            metaColor: Colors.white,
+            factAt:
+                (_) => (text: _words, tone: DeadlineTone.danger, wraps: wraps),
             pingMilliseconds: ping,
-            wrapMeta: wraps,
           ),
         ),
       ),

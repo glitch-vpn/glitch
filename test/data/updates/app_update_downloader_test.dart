@@ -95,9 +95,7 @@ void main() {
             if (chunk > 0) {
               await Future<void>.delayed(const Duration(milliseconds: 15));
             }
-            request.response.add(
-              payload.sublist(offset, offset + chunkBytes),
-            );
+            request.response.add(payload.sublist(offset, offset + chunkBytes));
             await request.response.flush();
             offset += chunkBytes;
           }

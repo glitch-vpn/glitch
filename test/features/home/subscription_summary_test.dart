@@ -36,7 +36,6 @@ void main() {
           child: SubscriptionSummary(
             group: const ProviderGroupKey(1),
             subscription: subscription,
-            now: _now,
             serverCount: 30,
             onMeasurePings: () {},
             refreshing: false,
@@ -178,7 +177,6 @@ void main() {
           child: SubscriptionSummary(
             group: const ProviderGroupKey(1),
             subscription: subscriptionWithProvider(),
-            now: _now,
             serverCount: 30,
             onMeasurePings: () {},
             refreshing: false,

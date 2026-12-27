@@ -38,7 +38,6 @@ Future<void> _pumpPicker(WidgetTester tester) => pumpHome(
   root: CustomScrollView(
     slivers: [
       ProviderChoiceBody(
-        now: DateTime(2026, 8, 26),
         onOpen: (_) {},
         onDetails: (_) {},
         onShare: (_) {},

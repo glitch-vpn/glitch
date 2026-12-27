@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/format/deadline.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/layout/tv_layout.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
@@ -47,25 +48,31 @@ void main() {
               builder: (context, _) {
                 final strings = context.t.serverSelection;
                 final tokens = context.tokens;
-                final muted = tokens.colors.mutedFg;
                 return TvShelf(
                   tiles: [
                     ShelfTile(
                       id: 'auto',
                       name: strings.auto.title,
-                      meta: strings.auto.allProviders,
-                      metaColor: muted,
+                      factAt:
+                          (_) => (
+                            text: strings.auto.allProviders,
+                            tone: DeadlineTone.calm,
+                            wraps: true,
+                          ),
                       icon: tokens.icons.vpnLock,
                       pingMilliseconds: 9999,
                       chosen: true,
                       nameFromData: false,
-                      wrapMeta: true,
                     ),
                     ShelfTile(
                       id: 'favourites',
                       name: strings.favourites,
-                      meta: strings.serverCount(n: 4),
-                      metaColor: muted,
+                      factAt:
+                          (_) => (
+                            text: strings.serverCount(n: 4),
+                            tone: DeadlineTone.calm,
+                            wraps: false,
+                          ),
                       icon: tokens.icons.favourite,
                       chosen: true,
                       nameFromData: false,
@@ -73,16 +80,24 @@ void main() {
                     ShelfTile(
                       id: 'manual',
                       name: strings.myOwnServers,
-                      meta: strings.serverCount(n: 4),
-                      metaColor: muted,
+                      factAt:
+                          (_) => (
+                            text: strings.serverCount(n: 4),
+                            tone: DeadlineTone.calm,
+                            wraps: false,
+                          ),
                       chosen: true,
                       nameFromData: false,
                     ),
                     ShelfTile(
                       id: 'provider',
                       name: _provider,
-                      meta: strings.serverCount(n: 4),
-                      metaColor: muted,
+                      factAt:
+                          (_) => (
+                            text: strings.serverCount(n: 4),
+                            tone: DeadlineTone.calm,
+                            wraps: false,
+                          ),
                     ),
                   ],
                   hub: hub,

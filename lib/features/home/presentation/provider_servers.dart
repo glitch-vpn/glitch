@@ -15,7 +15,6 @@ import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/theme/theme_variant.dart';
-import '../../../core/time/clock.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_content_warning.dart';
@@ -37,7 +36,6 @@ import '../application/empty_subscription.dart';
 import '../application/home_notifier.dart';
 import '../application/link_lost.dart';
 import '../application/live_node.dart';
-import '../application/subscription_status.dart';
 import 'connect_press.dart';
 import 'country_server_list.dart';
 import 'held_server_order.dart';
@@ -141,7 +139,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   List<ServerGroup>? _cachedGroups;
   Map<Object?, List<int>>? _cachedHeld;
   Map<int, SubscriptionWithProvider>? _cachedSubscriptions;
-  DateTime? _cachedNow;
   ServerSelection? _cachedSelection;
   Object? _cachedStored;
   ThemeVariant? _cachedVariant;
@@ -305,11 +302,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       homeControllerProvider.select((home) => home.selection),
     );
     final home = HomeState(selection: selection);
-    final now = watchExpiryMoment(
-      ref,
-      ref.watch(statusBarMomentProvider),
-      subscriptions.values.map((subscription) => subscription.expiresAt),
-    );
     final requested = ref.watch(openProviderTileProvider);
     final previous = model?.openId;
     final stored =
@@ -329,7 +321,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         identical(heldServerOrder, _cachedHeld) &&
         identical(subscriptions, _cachedSubscriptions) &&
         cached.tiles.every((tile) => tile.pingMilliseconds == pings[tile.id]) &&
-        now == _cachedNow &&
         tokens.variant == _cachedVariant &&
         tokens.metrics.scale == _cachedScale &&
         tokens.metrics.density == _cachedDensity &&
@@ -361,7 +352,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
         next,
         ordered,
         subscriptions,
-        now,
         home.selection,
         stored,
         tokens,
@@ -376,7 +366,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       groups: ordered,
       subscriptions: subscriptions,
       home: home,
-      now: now,
       pings: pings,
       menuOf: (group, name) => _providerMenu(group, name, subscriptions),
     );
@@ -393,7 +382,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       next,
       ordered,
       subscriptions,
-      now,
       home.selection,
       stored,
       tokens,
@@ -412,7 +400,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     ProviderServersModel built,
     List<ServerGroup> ordered,
     Map<int, SubscriptionWithProvider> subscriptions,
-    DateTime now,
     ServerSelection? selection,
     Object? stored,
     GlitchTokens tokens,
@@ -427,7 +414,6 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     _cachedGroups = ordered;
     _cachedHeld = heldServerOrder;
     _cachedSubscriptions = subscriptions;
-    _cachedNow = now;
     _cachedSelection = selection;
     _cachedStored = stored;
     _cachedVariant = tokens.variant;
@@ -693,20 +679,17 @@ class ProviderPaneHead extends ConsumerWidget {
     final provider = group?.provider;
     final subscription =
         provider == null ? null : model.subscriptions[provider.id];
-    final now = watchExpiryMoment(ref, ref.watch(statusBarMomentProvider), [
-      subscription?.expiresAt,
-    ]);
     final emptyId = model.openEmptySubscription;
     final facts =
         emptyId != null
             ? _triedFacts(context, ref, emptyId)
-            : poolFacts(
+            : watchPoolFacts(
               context,
+              ref,
               id: id,
               group: group,
               subscription: subscription,
               everyServerCount: model.allServers.length,
-              now: now,
               updating: updating,
               geoFiles: watchHeadGeoFiles(
                 ref,
@@ -1032,11 +1015,6 @@ watchShelf(
     groups: groups,
     subscriptions: subscriptions,
     home: home,
-    now: watchExpiryMoment(
-      ref,
-      ref.watch(statusBarMomentProvider),
-      subscriptions.values.map((subscription) => subscription.expiresAt),
-    ),
     pings: watchShelfPings(ref, groups),
     menuOf: (group, name) => menuOf(group, name, subscriptions),
   );

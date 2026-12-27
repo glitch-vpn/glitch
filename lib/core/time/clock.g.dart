@@ -9,14 +9,14 @@ part of 'clock.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The app's clock: the one place the wall clock is read. Whatever counts a
-/// time reads this, directly or through [currentMoment], and a test overrides
+/// time reads this, directly or through [CurrentMoment], and a test overrides
 /// this provider alone.
 
 @ProviderFor(clock)
 final clockProvider = ClockProvider._();
 
 /// The app's clock: the one place the wall clock is read. Whatever counts a
-/// time reads this, directly or through [currentMoment], and a test overrides
+/// time reads this, directly or through [CurrentMoment], and a test overrides
 /// this provider alone.
 
 final class ClockProvider
@@ -28,7 +28,7 @@ final class ClockProvider
         >
     with $Provider<DateTime Function()> {
   /// The app's clock: the one place the wall clock is read. Whatever counts a
-  /// time reads this, directly or through [currentMoment], and a test overrides
+  /// time reads this, directly or through [CurrentMoment], and a test overrides
   /// this provider alone.
   ClockProvider._()
     : super(
@@ -67,31 +67,38 @@ final class ClockProvider
 String _$clockHash() => r'3f65ad34ac6fcd532de9004042bdf2ed2bd85b13';
 
 /// The moment the widgets count their times from, read from [clock] afresh every
-/// minute: a day turns, an hour comes and a time zone changes with no timer set
-/// for any of them. A tree nobody sees pauses its widgets' reads, and the timer
-/// stops with them. A resume reads afresh only where the minute has passed: a
-/// provider that watches this one resumes it by its own recomputation, and would
-/// otherwise set off the next without end.
+/// minute: a day turns, an hour comes, and the device's clock or its time zone
+/// changes with no timer set for any of them. A tree nobody sees pauses its
+/// widgets' reads, and the timer stops with them; seen again after a minute or
+/// more, it reads at once.
+///
+/// A widget reads it through [watchDated]: a new moment then reaches only those
+/// whose words it changes. It is set, not computed anew, since a provider that
+/// computes itself anew asks for a frame whatever comes of it.
 
-@ProviderFor(currentMoment)
+@ProviderFor(CurrentMoment)
 final currentMomentProvider = CurrentMomentProvider._();
 
 /// The moment the widgets count their times from, read from [clock] afresh every
-/// minute: a day turns, an hour comes and a time zone changes with no timer set
-/// for any of them. A tree nobody sees pauses its widgets' reads, and the timer
-/// stops with them. A resume reads afresh only where the minute has passed: a
-/// provider that watches this one resumes it by its own recomputation, and would
-/// otherwise set off the next without end.
-
+/// minute: a day turns, an hour comes, and the device's clock or its time zone
+/// changes with no timer set for any of them. A tree nobody sees pauses its
+/// widgets' reads, and the timer stops with them; seen again after a minute or
+/// more, it reads at once.
+///
+/// A widget reads it through [watchDated]: a new moment then reaches only those
+/// whose words it changes. It is set, not computed anew, since a provider that
+/// computes itself anew asks for a frame whatever comes of it.
 final class CurrentMomentProvider
-    extends $FunctionalProvider<DateTime, DateTime, DateTime>
-    with $Provider<DateTime> {
+    extends $NotifierProvider<CurrentMoment, DateTime> {
   /// The moment the widgets count their times from, read from [clock] afresh every
-  /// minute: a day turns, an hour comes and a time zone changes with no timer set
-  /// for any of them. A tree nobody sees pauses its widgets' reads, and the timer
-  /// stops with them. A resume reads afresh only where the minute has passed: a
-  /// provider that watches this one resumes it by its own recomputation, and would
-  /// otherwise set off the next without end.
+  /// minute: a day turns, an hour comes, and the device's clock or its time zone
+  /// changes with no timer set for any of them. A tree nobody sees pauses its
+  /// widgets' reads, and the timer stops with them; seen again after a minute or
+  /// more, it reads at once.
+  ///
+  /// A widget reads it through [watchDated]: a new moment then reaches only those
+  /// whose words it changes. It is set, not computed anew, since a provider that
+  /// computes itself anew asks for a frame whatever comes of it.
   CurrentMomentProvider._()
     : super(
         from: null,
@@ -108,13 +115,7 @@ final class CurrentMomentProvider
 
   @$internal
   @override
-  $ProviderElement<DateTime> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  DateTime create(Ref ref) {
-    return currentMoment(ref);
-  }
+  CurrentMoment create() => CurrentMoment();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(DateTime value) {
@@ -125,105 +126,32 @@ final class CurrentMomentProvider
   }
 }
 
-String _$currentMomentHash() => r'1e2641dff9055f8620e003c2f403a637c36a1262';
+String _$currentMomentHash() => r'0508bcbf21e4eabee1338b28f227f3aeadc06df1';
 
-/// The moment the words of a plan's end at [expiresAt] were last read: again at
-/// each moment they turn over ([nextExpiryTurn]) and at no other, so an end
-/// gone by sets no timer. A tree nobody sees cancels it, and reads afresh at
-/// once when a turn went by meanwhile.
+/// The moment the widgets count their times from, read from [clock] afresh every
+/// minute: a day turns, an hour comes, and the device's clock or its time zone
+/// changes with no timer set for any of them. A tree nobody sees pauses its
+/// widgets' reads, and the timer stops with them; seen again after a minute or
+/// more, it reads at once.
+///
+/// A widget reads it through [watchDated]: a new moment then reaches only those
+/// whose words it changes. It is set, not computed anew, since a provider that
+/// computes itself anew asks for a frame whatever comes of it.
 
-@ProviderFor(expiryMoment)
-final expiryMomentProvider = ExpiryMomentFamily._();
-
-/// The moment the words of a plan's end at [expiresAt] were last read: again at
-/// each moment they turn over ([nextExpiryTurn]) and at no other, so an end
-/// gone by sets no timer. A tree nobody sees cancels it, and reads afresh at
-/// once when a turn went by meanwhile.
-
-final class ExpiryMomentProvider
-    extends $FunctionalProvider<DateTime, DateTime, DateTime>
-    with $Provider<DateTime> {
-  /// The moment the words of a plan's end at [expiresAt] were last read: again at
-  /// each moment they turn over ([nextExpiryTurn]) and at no other, so an end
-  /// gone by sets no timer. A tree nobody sees cancels it, and reads afresh at
-  /// once when a turn went by meanwhile.
-  ExpiryMomentProvider._({
-    required ExpiryMomentFamily super.from,
-    required DateTime super.argument,
-  }) : super(
-         retry: null,
-         name: r'expiryMomentProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
+abstract class _$CurrentMoment extends $Notifier<DateTime> {
+  DateTime build();
+  @$mustCallSuper
   @override
-  String debugGetCreateSourceHash() => _$expiryMomentHash();
-
-  @override
-  String toString() {
-    return r'expiryMomentProvider'
-        ''
-        '($argument)';
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<DateTime, DateTime>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<DateTime, DateTime>,
+              DateTime,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
   }
-
-  @$internal
-  @override
-  $ProviderElement<DateTime> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  DateTime create(Ref ref) {
-    final argument = this.argument as DateTime;
-    return expiryMoment(ref, argument);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(DateTime value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<DateTime>(value),
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is ExpiryMomentProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$expiryMomentHash() => r'c56dad4ea83af29ad415ec25aa99e214ae55827c';
-
-/// The moment the words of a plan's end at [expiresAt] were last read: again at
-/// each moment they turn over ([nextExpiryTurn]) and at no other, so an end
-/// gone by sets no timer. A tree nobody sees cancels it, and reads afresh at
-/// once when a turn went by meanwhile.
-
-final class ExpiryMomentFamily extends $Family
-    with $FunctionalFamilyOverride<DateTime, DateTime> {
-  ExpiryMomentFamily._()
-    : super(
-        retry: null,
-        name: r'expiryMomentProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  /// The moment the words of a plan's end at [expiresAt] were last read: again at
-  /// each moment they turn over ([nextExpiryTurn]) and at no other, so an end
-  /// gone by sets no timer. A tree nobody sees cancels it, and reads afresh at
-  /// once when a turn went by meanwhile.
-
-  ExpiryMomentProvider call(DateTime expiresAt) =>
-      ExpiryMomentProvider._(argument: expiresAt, from: this);
-
-  @override
-  String toString() => r'expiryMomentProvider';
 }
