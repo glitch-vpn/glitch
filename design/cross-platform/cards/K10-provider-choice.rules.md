@@ -74,8 +74,8 @@ Status: approved 2026-12-23 #968
 
 - The meta is one fact, the most urgent, in the K4 colour, one form in the drawer 504 and in the sheet 358. The detail is in the subscription
   summary, K11.
-- By priority: «traffic ended» — danger; under 4 days left, «expires in 3 days» — danger; under a week left,
-  «expires in 6 days» — warning-fg.
+- By priority: «traffic ended» — danger; under 4 days left, «Expires in 3 days», in the last day «Expires in 5 hours», in the last
+  hour «Expires in 22 minutes» — danger; under a week left, «Expires in 6 days» — warning-fg.
 - Then the traffic: at 70–100% used, «17 of 20 GB» — warning-fg, otherwise «2.3 of 30 GB» — muted-fg. With no subscription data
   (My own servers) — the server count, muted-fg.
 - After «traffic ended» there is nothing: the reset date is in the K11 summary. No dividers: one fact in the row.

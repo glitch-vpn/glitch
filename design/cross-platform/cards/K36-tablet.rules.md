@@ -39,7 +39,7 @@ Status: approved 2026-12-01 B-0477
   and the country column each scroll on their own — a finger reaches the shelf from anywhere, so nothing is
   gained by hiding it (on TV it slid off to give the list height under the D-pad). At a height of 800 the list
   holds about six rows.
-- The shelf scrolls on a swipe. A tile is 152 × 72 (140 on TV): in a column of 888 five tiles sit whole and a
+- The shelf scrolls on a swipe. A tile is 152 × 72 (172 on TV), with the TV's insets, 12 and 8 (K33, Near a subscription's end; proposal #1237): in a column of 888 five tiles sit whole and a
   sixth is cut about in half, into the fade at the screen's edge — that is what says there are more. The
   scroller under the shelf shows only while the row moves under the finger, like the system scrollbar (TB8);
   at rest there is none. No «+» tile: Add and QR stand in the band, as in the phone's header, and at the end
