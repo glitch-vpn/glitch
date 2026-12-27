@@ -1203,7 +1203,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 - A provider's row of K12's table holds under the columns' names while its servers scroll: the table gives its lazy list the
   rows that are `heads`, and the list draws them over the blank room it leaves for them (`SliverHeldHeads`,
   `core/ui/sliver_held_heads.dart`). A head is one widget wherever it stands, so there is one stop for the keyboard and one
-  node for a screen reader, and its focus and a rename in it go on; the price is that every head is built, in view or not.
+  node for a screen reader, and its focus and a rename in it go on. Built are the heads near the view, the one that holds and
+  the one with the focus, so a scroll costs the same with one subscription as with fifty.
   A held head is painted and pressed over the rows, and the rows behind it are hidden from a screen reader.
   `SliverHeldHeadRoom`, first in the scroll view, makes every row asked into view stop below the head. A head whose rows leave
   the list while it holds, folded away, keeps its place: the list goes to the head's own offset in the same frame. By
