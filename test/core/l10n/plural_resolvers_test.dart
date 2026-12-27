@@ -22,7 +22,6 @@ void main() {
     final translations = await AppLocale.ru.build();
 
     expect(translations.serverSelection.serverCount(n: 0), '0 серверов');
-    expect(translations.subscription.expiresIn(n: 0), 'осталось 0 дней');
     expect(
       translations.routingImport.outsideVpn(n: 0),
       '0 правил пускают трафик мимо VPN',

@@ -1660,7 +1660,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   own slot's form and `state.line` in place of the figures when the subscription did not answer well.
   `statusBarMomentProvider` is the bar's clock: `currentMomentProvider` (`lib/core/time/clock.dart`) reads the wall
   clock again every minute and stops while the window is not seen. A subscription with no servers and the add-config
-  steps count from it too. Details gives each address an F1 icon button (`copy`,
+  steps count from it too. The words of a plan's end turn over at moments of their own, which
+  `expiryMomentProvider` waits for, one timer to the next turn and none for an end gone by: whatever draws them
+  counts from `watchExpiryMoment`, the later of the moment it was handed and that turn. Details gives each address an F1 icon button (`copy`,
   `confirmsCopy`), disabled until the core has reported one; it is an overlay entry anchored above the bar,
   because a `Stack` does not hit-test a child outside its own box and the controls would be dead.
 - **A subscription's details** (`subscription_details_body.dart`, B-0200's AS12, AP10, AM14, and under step 4 of
@@ -1677,9 +1679,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 - A row's Delete opens F13 and deletes nothing itself; a group deleted from K10 or a server from K11 is
   refused while the tunnel is on it, by the repository. K10's provider fact is one of
   `providerFact`'s four (`core/format/deadline.dart`), with the cap's unit chosen by
-  `formatBytesAgainst`. K11's summary draws a plan with no cap (`trafficTotal` null: the refresher stores
+  `formatBytesAgainst`. A shelf tile's meta takes one line while it fits beside the ping and, for a counted end and Auto's caption, else two, broken at its last ordinary space: the strings hold a number to its unit with a no-break space. The tile grows with the system's text (`TvLayout.tileSize`), its insets as they are. K11's summary draws a plan with no cap (`trafficTotal` null: the refresher stores
   a reported `total=0` as none) with no bar, only its end.
-- The widgets read no clock: the panel takes `now` from the call that opens it.
+- The widgets read no clock: the panel takes `now` from the call that opens it, moved on by
+  `watchExpiryMoment` where it says a plan's end.
 - **The advanced home** is `AdvancedHome` (`advanced_home.dart`): the servers table of K5 and K12 on the
   left (`servers_table.dart`), the mascot and K5's details on the right (`advanced_details.dart`). The
   table is the picker, so advanced opens none of its own. Its groups stand in the order they were added
@@ -1870,12 +1873,13 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
 
 - A widget never reads the clock; the caller passes the moment or a flag, so goldens do not expire
   (`docs/code-style.md` §3.4).
-- Days between two moments are counted between the UTC midnights of their local calendar days. A
-  local difference across a daylight-saving change is 23 or 25 hours and truncates to the wrong day.
-- The form of a refill or an expiry follows the slot, not the platform (`lib/core/format/deadline.dart`):
-  K5's desktop bar dates in full with the time, K5's phone bar and the advanced subscription rows take
-  the short note, K11's summary dates the expiry in full, always muted, and the refill short, and K10 counts days. A
-  refill is always dated, never counted.
+- A plan's end is a moment, and one rule says it everywhere (`expiryDeadline`, `lib/core/format/deadline.dart`):
+  «Expired» from that moment, under seven days of it whole days, under 24 hours whole hours, under an hour minutes
+  rounded up, and a date with no time further off. The difference is between instants, so no time zone or
+  daylight-saving night moves it.
+- A refill is always dated, never counted. K5's desktop bar dates it in full with the time, the phone's bar, the
+  advanced rows and K11 short. An end that is counted or past goes before the refill in both bars.
+- K11's summary keeps a counted end muted: K10 carries the urgency.
 
 ### The notification centre
 

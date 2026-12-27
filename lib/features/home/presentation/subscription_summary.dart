@@ -227,7 +227,7 @@ class _DeadlineText extends StatelessWidget {
     final tokens = context.tokens;
     final labels = context.t.subscription;
     final tone = deadlineToneColor(tokens.colors, deadline.tone);
-    final text = deadline.localized(labels, DeadlineSlot.summary);
+    final text = deadline.localized(labels, DeadlineSlot.note);
     return Text(text, style: tokens.typography.bodyS.copyWith(color: tone));
   }
 }

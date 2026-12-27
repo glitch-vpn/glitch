@@ -269,7 +269,11 @@ void main() {
     const SubscriptionStatus(
       providerName: 'Example VPN',
       usage: SubscriptionUsage(used: 17179869184, total: 21474836480),
-      deadline: DeadlineInDays(days: 5, tone: DeadlineTone.warning),
+      deadline: DeadlineCountdown(
+        unit: CountdownUnit.days,
+        count: 5,
+        tone: DeadlineTone.warning,
+      ),
     ),
     const SubscriptionStatus(
       providerName: 'Example VPN',
@@ -283,7 +287,11 @@ void main() {
     const SubscriptionStatus(
       providerName: 'Example VPN',
       usage: SubscriptionUsage(used: 0),
-      deadline: DeadlineInDays(days: 2, tone: DeadlineTone.danger),
+      deadline: DeadlineCountdown(
+        unit: CountdownUnit.days,
+        count: 2,
+        tone: DeadlineTone.danger,
+      ),
     ),
     const SubscriptionStatus(
       providerName: 'Example VPN',

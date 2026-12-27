@@ -294,9 +294,16 @@
     "updateRejected": "提供商拒绝了此次更新",
     "ended": "此订阅已结束",
     "expiresIn": {
-      "other": "$n 天后到期"
+      "days": {
+        "other": "$n 天后到期"
+      },
+      "hours": {
+        "other": "$n 小时后到期"
+      },
+      "minutes": {
+        "other": "$n 分钟后到期"
+      }
     },
-    "expiresOn": "$date 到期",
     "refill": "$date 重置",
     "resetsOn": "重置于：$date",
     "updatedAt": "更新于 $date",

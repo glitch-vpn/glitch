@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import '../utils/timestamp_format.dart';
 import 'subscription_usage.dart';
 
@@ -32,11 +34,8 @@ final class DeadlineOnDate extends SubscriptionDeadline {
 }
 
 final class DeadlineAtTime extends SubscriptionDeadline {
-  const DeadlineAtTime({
-    required this.timeLabel,
-    required super.kind,
-    required super.tone,
-  });
+  const DeadlineAtTime({required this.timeLabel, required super.tone})
+    : super(kind: DeadlineKind.refill);
 
   final String timeLabel;
 }
@@ -47,102 +46,148 @@ final class DeadlineLapsed extends SubscriptionDeadline {
     : super(kind: DeadlineKind.expiry, tone: DeadlineTone.danger);
 }
 
-/// Only an expiry is counted in days; a refill is always dated.
-final class DeadlineInDays extends SubscriptionDeadline {
-  const DeadlineInDays({required this.days, required super.tone})
-    : super(kind: DeadlineKind.expiry);
+enum CountdownUnit { days, hours, minutes }
 
-  final int days;
+/// How long a plan near its end still has: `Expires in 5 hours`. Only an expiry
+/// is counted; a refill is always dated.
+final class DeadlineCountdown extends SubscriptionDeadline {
+  const DeadlineCountdown({
+    required this.unit,
+    required this.count,
+    required super.tone,
+  }) : super(kind: DeadlineKind.expiry);
+
+  final CountdownUnit unit;
+  final int count;
 }
 
-const _expiryWarningDays = 7;
+/// An end nearer than this is counted; further off it is dated.
+const _countedWithin = Duration(days: 7);
 const _expiryDangerDays = 4;
+const _minutesWithin = Duration(minutes: 59);
 
-/// K5's desktop bar: `resets on: 12.08.2026 22:30`. «Expired» once the plan's
-/// end has gone by, otherwise the refill while the plan is metered and the
-/// expiry if not.
+bool hasEnded(DateTime expiresAt, DateTime now) => !expiresAt.isAfter(now);
+
+/// What is said of a plan's end at [now], the one rule every place reads:
+/// «Expired» from the moment of the end, counted within [_countedWithin] of it
+/// (whole days, then whole hours, then minutes rounded up), and dated further
+/// off. Null without an end.
+SubscriptionDeadline? expiryDeadline({
+  required DateTime? expiresAt,
+  required DateTime now,
+}) {
+  if (expiresAt == null) return null;
+  if (hasEnded(expiresAt, now)) return const DeadlineLapsed();
+  final left = expiresAt.difference(now);
+  if (left >= _countedWithin) {
+    return DeadlineOnDate(
+      dateLabel: formatDate(expiresAt.toLocal()),
+      kind: DeadlineKind.expiry,
+      tone: DeadlineTone.calm,
+    );
+  }
+  final (unit, count) = switch (left) {
+    _ when left <= _minutesWithin => (CountdownUnit.minutes, _minutesUp(left)),
+    _ when left.inHours < Duration.hoursPerDay => (
+      CountdownUnit.hours,
+      math.max(1, left.inHours),
+    ),
+    _ => (CountdownUnit.days, left.inDays),
+  };
+  return DeadlineCountdown(
+    unit: unit,
+    count: count,
+    tone:
+        left.inDays < _expiryDangerDays
+            ? DeadlineTone.danger
+            : DeadlineTone.warning,
+  );
+}
+
+/// The first moment after [now] at which [expiryDeadline] says something else
+/// of an end at [expiresAt], or null once it has ended.
+DateTime? nextExpiryTurn(DateTime expiresAt, DateTime now) {
+  if (hasEnded(expiresAt, now)) return null;
+  final left = expiresAt.difference(now);
+  // The first moment at which less than [boundary] is left.
+  DateTime below(Duration boundary) =>
+      expiresAt.subtract(boundary).add(const Duration(milliseconds: 1));
+  return switch (left) {
+    _ when left >= _countedWithin => below(_countedWithin),
+    _ when left.inDays >= 1 => below(Duration(days: left.inDays)),
+    _ when left.inHours >= 2 => below(Duration(hours: left.inHours)),
+    _ when left > _minutesWithin => expiresAt.subtract(_minutesWithin),
+    _ => expiresAt.subtract(Duration(minutes: _minutesUp(left) - 1)),
+  };
+}
+
+int _minutesUp(Duration left) =>
+    (left.inMicroseconds / Duration.microsecondsPerMinute).ceil();
+
+/// K5's desktop bar, its refill dated to the minute: `resets on: 12.08.2026
+/// 22:30`.
 SubscriptionDeadline? barDeadline({
   required DateTime? expiresAt,
   required DateTime? resetsAt,
   required DateTime now,
   required SubscriptionUsage usage,
-}) {
-  final localNow = now.toLocal();
-  final refill = resetsAt?.toLocal();
-
-  if (_hasLapsed(expiresAt, localNow)) return const DeadlineLapsed();
-  if (usage.metered && refill != null) {
-    return DeadlineOnDate(
+}) => _statusDeadline(
+  expiresAt: expiresAt,
+  refill: switch (resetsAt?.toLocal()) {
+    final refill? when usage.metered => DeadlineOnDate(
       dateLabel: formatTimestamp(refill),
       kind: DeadlineKind.refill,
       tone: _refillTone(usage),
-    );
-  }
-  if (_pendingExpiry(expiresAt, localNow) case (final at, final days)) {
-    return DeadlineOnDate(
-      dateLabel: formatTimestamp(at),
-      kind: DeadlineKind.expiry,
-      tone: _expiryTone(days),
-    );
-  }
-  return null;
-}
+    ),
+    _ => null,
+  },
+  now: now,
+);
 
-/// The note of K5's phone bar and of the advanced subscription rows: one fact
-/// where the desktop bar has room for more. An expiry under a week is counted
-/// in the refill's place, the refill is dated the rest of the time, and the
-/// expiry is dated when there is no refill to name. An unmetered plan has no
-/// allowance to refill and dates only its end. An end gone by says «Expired»
-/// over every other fact.
+/// The note of K5's phone bar and of the advanced subscription rows, its refill
+/// dated short: `refill 12.08`.
 SubscriptionDeadline? noteDeadline({
   required DateTime? expiresAt,
   required DateTime? resetsAt,
   required DateTime now,
   required SubscriptionUsage usage,
-}) {
-  final localNow = now.toLocal();
-  final refill = resetsAt?.toLocal();
-  final pending = _pendingExpiry(expiresAt, localNow);
-
-  if (_hasLapsed(expiresAt, localNow)) return const DeadlineLapsed();
-  if (pending case (final at, final days) when days < _expiryWarningDays) {
-    return days == 0
-        ? DeadlineAtTime(
-          timeLabel: formatTime(at),
-          kind: DeadlineKind.expiry,
-          tone: _expiryTone(days),
-        )
-        : DeadlineInDays(days: days, tone: _expiryTone(days));
-  }
-  if (usage.metered && refill != null) {
-    return _shortDate(
+}) => _statusDeadline(
+  expiresAt: expiresAt,
+  refill: switch (resetsAt?.toLocal()) {
+    final refill? when usage.metered => _shortDate(
       refill,
-      localNow,
-      DeadlineKind.refill,
+      now.toLocal(),
       _refillTone(usage),
-    );
-  }
-  if (pending case (final at, final days)) {
-    return _shortDate(at, localNow, DeadlineKind.expiry, _expiryTone(days));
-  }
-  return null;
-}
+    ),
+    _ => null,
+  },
+  now: now,
+);
 
-/// K11's summary expiry: `Expires: 01.08.2026`, the full date with no time and
-/// calm however near, or lapsed once it has gone by. K10 carries the urgency.
+/// The status bar's one fact: an end that is counted or past goes before the
+/// [refill] of a metered plan, and the refill before a dated end.
+SubscriptionDeadline? _statusDeadline({
+  required DateTime? expiresAt,
+  required SubscriptionDeadline? refill,
+  required DateTime now,
+}) => switch (expiryDeadline(expiresAt: expiresAt, now: now)) {
+  final expiry? && (DeadlineLapsed() || DeadlineCountdown()) => expiry,
+  final expiry => refill ?? expiry,
+};
+
+/// K11's summary expiry: the end in calm however near, or lapsed once it has
+/// come. K10 carries the urgency.
 SubscriptionDeadline? summaryExpiry({
   required DateTime? expiresAt,
   required DateTime now,
-}) {
-  final expiry = expiresAt?.toLocal();
-  if (expiry == null) return null;
-  if (_hasLapsed(expiry, now.toLocal())) return const DeadlineLapsed();
-  return DeadlineOnDate(
-    dateLabel: formatDate(expiry),
-    kind: DeadlineKind.expiry,
+}) => switch (expiryDeadline(expiresAt: expiresAt, now: now)) {
+  DeadlineCountdown(:final unit, :final count) => DeadlineCountdown(
+    unit: unit,
+    count: count,
     tone: DeadlineTone.calm,
-  );
-}
+  ),
+  final expiry => expiry,
+};
 
 /// K11's summary refill: `refill 12.08`, drawn only once the limit is reached.
 SubscriptionDeadline? summaryRefill({
@@ -152,12 +197,7 @@ SubscriptionDeadline? summaryRefill({
 }) {
   final refill = resetsAt?.toLocal();
   if (!usage.exhausted || refill == null) return null;
-  return _shortDate(
-    refill,
-    now.toLocal(),
-    DeadlineKind.refill,
-    _refillTone(usage),
-  );
+  return _shortDate(refill, now.toLocal(), _refillTone(usage));
 }
 
 /// K10's provider meta: the one most urgent fact about a provider.
@@ -170,11 +210,11 @@ final class ProviderTrafficEnded extends ProviderFact {
   const ProviderTrafficEnded();
 }
 
-/// `expires in 3 days`.
+/// The end of the plan, counted or past: `Expires in 3 days`, `Expired`.
 final class ProviderExpiry extends ProviderFact {
   const ProviderExpiry(this.deadline);
 
-  final DeadlineInDays deadline;
+  final SubscriptionDeadline deadline;
 }
 
 /// `5 of 20 GB`.
@@ -195,66 +235,35 @@ ProviderFact providerFact({
   required DateTime now,
   required SubscriptionUsage usage,
 }) {
+  final expiry = expiryDeadline(expiresAt: expiresAt, now: now);
+  if (expiry is DeadlineLapsed) return const ProviderExpiry(DeadlineLapsed());
   if (usage.exhausted) return const ProviderTrafficEnded();
-  if (_pendingExpiry(expiresAt, now.toLocal()) case (
-    _,
-    final days,
-  ) when days < _expiryWarningDays) {
-    return ProviderExpiry(DeadlineInDays(days: days, tone: _expiryTone(days)));
-  }
+  if (expiry is DeadlineCountdown) return ProviderExpiry(expiry);
   if (usage.metered) {
     return ProviderTraffic(usage: usage, tone: usageToneOf(usage));
   }
   return const ProviderServerCount();
 }
 
-/// Whether the day of the plan's end is behind, which is when it reads
-/// «Expired» rather than a date.
-bool _hasLapsed(DateTime? expiresAt, DateTime localNow) =>
-    expiresAt != null && _daysUntil(localNow, expiresAt.toLocal()) < 0;
-
-/// The expiry and its distance in days, or null when there is none or it has
-/// already gone by — a lapsed plan is named as expired rather than dated.
-(DateTime, int)? _pendingExpiry(DateTime? expiresAt, DateTime localNow) {
-  final expiry = expiresAt?.toLocal();
-  if (expiry == null) return null;
-  final days = _daysUntil(localNow, expiry);
-  return days < 0 ? null : (expiry, days);
-}
-
-/// `HH:MM` today, `DD.MM` this year, `MM.YYYY` beyond.
+/// A refill as `HH:MM` today, `DD.MM` this year, `MM.YYYY` beyond.
 SubscriptionDeadline _shortDate(
   DateTime at,
   DateTime localNow,
-  DeadlineKind kind,
   DeadlineTone tone,
 ) {
-  if (_daysUntil(localNow, at) == 0) {
-    return DeadlineAtTime(timeLabel: formatTime(at), kind: kind, tone: tone);
+  if (at.year == localNow.year &&
+      at.month == localNow.month &&
+      at.day == localNow.day) {
+    return DeadlineAtTime(timeLabel: formatTime(at), tone: tone);
   }
   return DeadlineOnDate(
     dateLabel:
         at.year == localNow.year
             ? formatDayAndMonth(at)
             : formatMonthAndYear(at),
-    kind: kind,
+    kind: DeadlineKind.refill,
     tone: tone,
   );
-}
-
-int _daysUntil(DateTime localNow, DateTime at) =>
-    _midnight(at).difference(_midnight(localNow)).inDays;
-
-/// UTC midnight of a local calendar day: a difference taken in local time
-/// crosses a daylight-saving change 23 or 25 hours wide, which truncates to the
-/// wrong number of days.
-DateTime _midnight(DateTime local) =>
-    DateTime.utc(local.year, local.month, local.day);
-
-DeadlineTone _expiryTone(int days) {
-  if (days < _expiryDangerDays) return DeadlineTone.danger;
-  if (days < _expiryWarningDays) return DeadlineTone.warning;
-  return DeadlineTone.calm;
 }
 
 DeadlineTone _refillTone(SubscriptionUsage usage) =>

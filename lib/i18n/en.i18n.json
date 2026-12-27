@@ -297,10 +297,19 @@
     "updateRejected": "The provider rejected the update",
     "ended": "This subscription has ended",
     "expiresIn": {
-      "one": "expires in $n day",
-      "other": "expires in $n days"
+      "days": {
+        "one": "Expires in $n day",
+        "other": "Expires in $n days"
+      },
+      "hours": {
+        "one": "Expires in $n hour",
+        "other": "Expires in $n hours"
+      },
+      "minutes": {
+        "one": "Expires in $n minute",
+        "other": "Expires in $n minutes"
+      }
     },
-    "expiresOn": "expires on $date",
     "refill": "refill $date",
     "resetsOn": "resets on: $date",
     "updatedAt": "Updated at $date",

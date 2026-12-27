@@ -2,8 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/animation.dart';
-import 'package:flutter/painting.dart';
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
 
 /// The grid of K32 and K33, in the pages' own pixels: a size is multiplied by
 /// the stage's scale (`ShellMode.televisionScale`) where it is drawn, as the
@@ -72,6 +73,33 @@ abstract final class TvLayout {
   static const tileHeight = 72.0;
   static const tileGap = 12.0;
 
+  /// What a tile keeps clear at its sides and above and below, and between its
+  /// name and its fact.
+  static const tileInsetX = 12.0;
+  static const tileInsetY = 8.0;
+  static const tileNameGap = 4.0;
+
+  /// A shelf tile of [width] at the ordinary text size, at [textSize] times it:
+  /// the insets stay and what they hold grows both ways, so the words break
+  /// where they do at the ordinary size.
+  static Size tileSize(double textSize, {double width = tileWidth}) {
+    const besideText = 2 * tileInsetX;
+    const overText = 2 * tileInsetY + tileNameGap;
+    return Size(
+      besideText + (width - besideText) * textSize,
+      overText + (tileHeight - overText) * textSize,
+    );
+  }
+
+  /// How many times the ordinary size the system draws a tile's fact; a smaller
+  /// one leaves the tile as it is.
+  static double tileTextSizeOf(BuildContext context) => math.max(
+    1,
+    MediaQuery.textScalerOf(context).scale(_factSize) / _factSize,
+  );
+
+  static const _factSize = 12.0;
+
   /// The row of tile names the shelf folds into.
   static const stripHeight = 32.0;
   static const stripGap = 8.0;
@@ -93,9 +121,9 @@ abstract final class TvLayout {
   /// the fade's box. Scaled where it is used.
   static const lazyClearBelow = moreBelowFade + focusRoom;
 
-  /// Where the focus stands still on a long shelf: a tile and a half from the
+  /// Where the focus stands still on a long shelf: this many tiles from the
   /// left edge.
-  static const shelfKeyline = 1.5 * (tileWidth + tileGap);
+  static const shelfKeylineTiles = 1.5;
 
   /// The countries column, unfolded and folded to its flags, and its rows.
   static const countryWidth = 148.0;

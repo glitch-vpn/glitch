@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/connection_status.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
@@ -58,6 +59,7 @@ Future<void> _pump(
         },
       ),
       statusBarMomentProvider.overrideWithValue(DateTime(2026, 8, 10, 12)),
+      clockProvider.overrideWithValue(() => DateTime(2026, 8, 10, 12)),
     ],
     size: _frame,
   );

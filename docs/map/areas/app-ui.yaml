@@ -809,12 +809,13 @@ areas:
       - test/app/window_shell_test.dart
       - test/core/ui/tablet_panel_test.dart
       - test/features/home/tablet/**
+      - test/features/home/shelf_tile_fact_test.dart
       - test/features/settings/tablet_settings_test.dart
       - test/support/tablet_harness.dart
       - test/golden/tablet_*
       - test/golden/goldens/tablet_*
     tests:
-      - flutter test test/app/window_shell_test.dart test/app/shell test/core/layout test/core/ui/tablet_panel_test.dart test/features/home/tablet test/features/settings/tablet_settings_test.dart test/features/connection_info/tablet_info_test.dart
+      - flutter test test/app/window_shell_test.dart test/app/shell test/core/layout test/core/ui/tablet_panel_test.dart test/features/home/tablet test/features/home/shelf_tile_fact_test.dart test/features/settings/tablet_settings_test.dart test/features/connection_info/tablet_info_test.dart
       - flutter test test/golden/tablet_home_golden_test.dart test/golden/tablet_pages_golden_test.dart
 
   - id: app-ui/connect-button
@@ -900,9 +901,9 @@ areas:
       - test/core/format/**
       - test/core/utils/secret_clipboard_test.dart
       - test/core/utils/timestamp_format_test.dart
-      - test/core/format/**
+      - test/core/time/**
     tests:
-      - flutter test test/core/format test/core/utils/secret_clipboard_test.dart test/core/utils/timestamp_format_test.dart
+      - flutter test test/core/format test/core/time test/core/utils/secret_clipboard_test.dart test/core/utils/timestamp_format_test.dart
 
   - id: app-ui/assets
     what: The brand fonts and the images the screens draw — shared ground

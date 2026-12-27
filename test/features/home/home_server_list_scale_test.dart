@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/play_home.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/server_group.dart';
@@ -284,6 +285,7 @@ Future<void> _measure(
         () => SelectedHomeController(const SelectedServer(2)),
       ),
       statusBarMomentProvider.overrideWithValue(_now),
+      clockProvider.overrideWithValue(() => _now),
     ],
   );
   await pumpFrames(tester);

@@ -17,6 +17,7 @@ import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
+import '../../../../core/time/clock.dart';
 import '../../../../data/repositories/server_selection.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
@@ -232,7 +233,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
       homeControllerProvider.select((home) => home.selection),
     );
     final home = HomeState(selection: selection);
-    final now = ref.watch(statusBarMomentProvider);
+    final now = watchExpiryMoment(
+      ref,
+      ref.watch(statusBarMomentProvider),
+      subscriptions.values.map((subscription) => subscription.expiresAt),
+    );
     final every = allServers(ordered);
     final tiles = shelfTiles(
       context,
@@ -1359,7 +1364,11 @@ class _MainColumn extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final metrics = TvShelfMetrics(scale: scale, width: width);
+        final metrics = TvShelfMetrics(
+          scale: scale,
+          width: width,
+          textSize: TvLayout.tileTextSizeOf(context),
+        );
         final openId = state._openTileId;
         final longShelf = metrics.length(model.tiles.length) > width;
         final focused = hub.current;
@@ -1437,12 +1446,14 @@ class _Pane extends ConsumerWidget {
             poolRunsOf(state, id: model.listId, group: model.group).updating,
       ),
     );
-    final now = ref.watch(statusBarMomentProvider);
     final id = model.listId;
     final group = model.group;
     final provider = group?.provider;
     final subscription =
         provider == null ? null : model.subscriptions[provider.id];
+    final now = watchExpiryMoment(ref, ref.watch(statusBarMomentProvider), [
+      subscription?.expiresAt,
+    ]);
     const updateSpot = TvSpot(TvZone.update);
     const pingSpot = TvSpot(TvZone.ping);
 

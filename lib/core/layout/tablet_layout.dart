@@ -16,7 +16,11 @@ import 'tv_layout.dart';
 /// tablet's own.
 @immutable
 class TabletLayout {
-  const TabletLayout._(this.metrics, {required this.compact});
+  const TabletLayout._(
+    this.metrics, {
+    required this.compact,
+    required this.textSize,
+  });
 
   /// The window's width under which the lead narrows and the mascot shrinks to
   /// the extension's D (TB17), in dp.
@@ -45,10 +49,14 @@ class TabletLayout {
   static TabletLayout of(BuildContext context) => TabletLayout._(
     context.tokens.metrics,
     compact: MediaQuery.sizeOf(context).width < compactBelow,
+    textSize: TvLayout.tileTextSizeOf(context),
   );
 
   final GlitchMetrics metrics;
   final bool compact;
+
+  /// [TvLayout.tileTextSizeOf] the window, which a shelf tile grows with.
+  final double textSize;
 
   double get scale => metrics.scale;
 
@@ -63,8 +71,9 @@ class TabletLayout {
   /// The band over both columns.
   double get band => TvLayout.band * scale;
 
-  double get tileWidth => _tileWidth * scale;
-  double get tileHeight => TvLayout.tileHeight * scale;
+  Size get _tile => TvLayout.tileSize(textSize, width: _tileWidth);
+  double get tileWidth => _tile.width * scale;
+  double get tileHeight => _tile.height * scale;
   double get tileGap => TvLayout.tileGap * scale;
   double get countryRow => _countryRow * scale;
   double get countryGap => metrics.spacingXs;

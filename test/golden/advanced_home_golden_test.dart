@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -262,6 +263,7 @@ void main() {
               subscriptions: _subscriptions,
             ),
             statusBarMomentProvider.overrideWithValue(_moment),
+            clockProvider.overrideWithValue(() => _moment),
             if (connected)
               homeControllerProvider.overrideWith(
                 () => SelectedHomeController(
@@ -370,6 +372,7 @@ void main() {
               },
             ),
             statusBarMomentProvider.overrideWithValue(_moment),
+            clockProvider.overrideWithValue(() => _moment),
             ...switch (name) {
               'favourites_auto' => [
                 homeControllerProvider.overrideWith(
