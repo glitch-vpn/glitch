@@ -21,6 +21,7 @@ import 'glitch_container_motion.dart';
 import 'glitch_dialog.dart';
 import 'glitch_drawer.dart';
 import 'glitch_sheet.dart';
+import 'held_key_filter.dart';
 import 'keyboard_settle_guard.dart';
 import '../../i18n/translations.g.dart';
 import 'own_route.dart';
@@ -111,7 +112,8 @@ class GlitchPanelContent {
   final Widget? actions;
 
   /// The panel takes no pointer or key input: what it shows arrived from
-  /// outside a moment ago (`ExternalInputHold`).
+  /// outside a moment ago (`ExternalInputHold`). A key still down when this ends
+  /// does nothing until it is pressed again.
   final bool inputHeld;
 
   /// Runs once the container's transition has ended while [inputHeld], or at
@@ -568,7 +570,10 @@ class _PanelContentBuilder extends StatelessWidget {
         excluding: content.inputHeld,
         child: GlitchInputHeldScope(
           held: content.inputHeld,
-          child: panel(content),
+          child: InputHoldKeyFilter(
+            inputHeld: content.inputHeld,
+            child: panel(content),
+          ),
         ),
       ),
     ),

@@ -207,12 +207,20 @@ Entries of an answer that did not read are told by the toast of Update, of one s
     busy (confirming, submitting, fetching, storing, a failure or an added subscription), asks before closing (a
     pasted subscription) or has its own scanner connecting (AM34), and a routing profile is ignored over one too,
     since its drawer would close the stepper and raise its Discard dialog.
+- Over the summary of what was added (step 4, TV84) a subscription, a server or several servers from outside close the
+  stepper and open in a container of their own, with a new flow (`AddConfigFlow.givesWayToLink`,
+  `OpenAddConfig.closeForLink`): never the same route with new contents, so a press begun on Done never becomes an Add.
+  The link is ignored, as over any stepper in use, while something stands over the summary, such as «Stop adding?», and
+  while the Stop chosen there is deleting the subscription. A routing profile and a device link are ignored over the
+  summary too: the routing import holds no input, so a press meant for Done could reach its Add.
 - A step opened or filled from outside takes no pointer or key input until its transition has ended and
   `GlitchContainerMotion.externalInputGuard` after it (`ExternalInputHold`, which the container's route releases
   through `GlitchPanelContent.onInputTransitionEnded`, and `GlitchPanelContent.inputHeld`). The transition is the
   route's and the body's own swap in a sheet (`GlitchBodySwaps`, reported by the body's switcher), whichever ends last;
   a drawer swaps at once, and stands from 99 % of its way (`GlitchContainerMotion.drawerStands`), before its spring has
-  run out. A tap meant for what stood there, Add, is not taken by what arrived, Connect. The
+  run out. A tap meant for what stood there, Add, is not taken by what arrived, Connect. A key held past the end of
+  the hold does nothing until it is pressed again (`InputHoldKeyFilter`; the television's `TvKeyMap` swallows every
+  repeat of OK), or its repeats would show and hide the address of the subscription that arrived. The
   add stepper holds for a Send to TV step, a confirmation and a field filled by a link (`holdInput`, from
   `showAddConfig`); each step holds for its own fill (`DeviceLinkInput`).
   The guard's timer fires late when the UI thread is busy, and an OK pressed before the screen was shown is then still
@@ -539,7 +547,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   hold rises (`_onFlowChanged`), but only while
   TV18 is the screen shown with no file being picked (`OpenAddConfig.takesLinkFromOutside`, set by TV18): over TV19, the typing overlay or TV21 the
   person is handing the flow something of their own, and the link is left out, as it is from a flow in use
-  (`AddConfigFlow.isInUse`). `confirmIncoming` itself refuses a field that holds text, as `fillIncomingServers` does, for the phone's stepper
+  (`AddConfigFlow.isInUse`); only the summary gives way. `confirmIncoming` itself refuses a field that holds text, as `fillIncomingServers` does, for the phone's stepper
   too, unless it takes `replacing`: a scan the person started replaces what the field held, a link from outside never
   does, since any app or web page can send one (B-0517).
 - **An own server's options on the television** (TV50 to TV54, TV58, TV162 to TV164): a long OK, or the remote's Menu key
@@ -638,7 +646,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   (`fillIncomingServers`' `replacing`, set by the scanner's `connectNow`). The same flag lets a scan's confirmation
   show over text in the field (`confirmIncoming`): a link from outside over a field holding text is left alone, and a
   scan the person started replaces it. Only an idle stepper takes either
-  (confirming, sending to a TV, fetching or showing a result leaves it as it is), or step 3.1 over a stored
+  (confirming, sending to a TV or fetching leaves it as it is; the summary closes for a link from outside), or step 3.1 over a stored
   subscription, its later tries included (`_standsOverStored`): the person may have just pressed «open in the app» on
   the provider's page. A subscription link at the same host does there what Paste link does; anything else opens as over an
   empty stepper, and the subscription with no servers stays on Home. A routing

@@ -18,7 +18,6 @@ import 'package:glitch/app/receive_from_tv/receiving_link_opener.dart';
 import 'package:glitch/core/theme/glitch_icons.g.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
-import 'package:glitch/core/ui/glitch_container_motion.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/utils/isolated_name.dart';
 import 'package:glitch/data/db/app_database.dart';
@@ -47,6 +46,7 @@ import '../support/fake_os_link_source.dart';
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
+import '../support/os_link_app.dart' show pumpPastLinkHold;
 import '../support/pump_screen.dart';
 import '../support/send_to_tv_options.dart';
 
@@ -126,15 +126,6 @@ Future<int> _subscriptionGroups(WidgetTester tester) async =>
       () => _db.select(_db.providers).get(),
     ))!.where((row) => row.kind == ProviderKind.subscription).length;
 
-/// A step opened or filled by a link takes no input until its transition has
-/// ended and the guard after it has run out.
-Future<void> _pastGuard(WidgetTester tester) async {
-  await tester.pump(GlitchContainerMotion.sheetIn);
-  await tester.pump(
-    GlitchContainerMotion.externalInputGuard + const Duration(milliseconds: 1),
-  );
-}
-
 String? _fieldText(WidgetTester tester) {
   final fields = find.byType(TextField);
   if (fields.evaluate().isEmpty) return null;
@@ -202,7 +193,7 @@ void main() {
       await _pump(tester, FakeOsLinkSource(_subscriptionLink));
       await pumpFrames(tester);
 
-      await _pastGuard(tester);
+      await pumpPastLinkHold(tester);
       await tester.tap(
         find.bySemanticsLabel(_translations.accessibility.showAddress),
       );
@@ -272,7 +263,7 @@ void main() {
       await _pump(tester, FakeOsLinkSource(_serverLink));
       await pumpFrames(tester);
 
-      await _pastGuard(tester);
+      await pumpPastLinkHold(tester);
       await tester.tap(find.text(_labels.submit));
       await tester.pump();
       await _awaitWorkers(tester);
@@ -286,7 +277,7 @@ void main() {
       await _pump(tester, FakeOsLinkSource(_serverLink));
       await pumpFrames(tester);
 
-      await _pastGuard(tester);
+      await pumpPastLinkHold(tester);
       await tester.tap(find.text(_labels.submit));
       await tester.pump();
       await _awaitWorkers(tester);
@@ -315,7 +306,7 @@ void main() {
       await _awaitWorkers(tester);
       expect(await _storedServers(tester), 0);
 
-      await _pastGuard(tester);
+      await pumpPastLinkHold(tester);
       await tester.tap(find.text(_labels.submit));
       await tester.pump();
       await _awaitWorkers(tester);
@@ -348,7 +339,7 @@ void main() {
       expect(_fieldText(tester), isNull);
       expect(await _storedServers(tester), 0);
 
-      await _pastGuard(tester);
+      await pumpPastLinkHold(tester);
       await pumpFrames(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.select);
       await _awaitWorkers(tester);
@@ -362,7 +353,7 @@ void main() {
       await _pump(tester, FakeOsLinkSource(link));
       await _awaitWorkers(tester);
 
-      await _pastGuard(tester);
+      await pumpPastLinkHold(tester);
       await tester.tap(find.text(_labels.submit));
       await tester.pump();
       await _awaitWorkers(tester);
@@ -673,7 +664,7 @@ void main() {
           expect(scanner.startCount, 0);
           expect(sending.opened, isEmpty);
 
-          await _pastGuard(tester);
+          await pumpPastLinkHold(tester);
           await connect(tester);
 
           expect(sending.opened, [
@@ -695,7 +686,7 @@ void main() {
           expect(scanner.startCount, 0);
           expect(receiving.opened, isEmpty);
 
-          await _pastGuard(tester);
+          await pumpPastLinkHold(tester);
           await connect(tester);
 
           expect(receiving.opened, [
@@ -752,7 +743,7 @@ void main() {
             expect(scanner.stopCount, greaterThan(0));
           }
           expect(receiving.opened, isEmpty);
-          await _pastGuard(tester);
+          await pumpPastLinkHold(tester);
         });
 
         testWidgets('a Send to TV step the person typed in is left as it is by '
@@ -869,7 +860,7 @@ void main() {
           await openReceiveByHand(tester);
 
           await deliver(tester, toListener);
-          await _pastGuard(tester);
+          await pumpPastLinkHold(tester);
 
           expect(fields(tester), [address, 'K7Q-M2X']);
           expect(
@@ -885,7 +876,7 @@ void main() {
           await openSendByHand(tester);
 
           await deliver(tester, fromListener);
-          await _pastGuard(tester);
+          await pumpPastLinkHold(tester);
 
           expect(fields(tester), [address, 'K7Q-M2X']);
           expect(
@@ -933,7 +924,7 @@ void main() {
             expect(step.presetChoice?.name, 'A');
             expect(sending.opened, isEmpty);
 
-            await _pastGuard(tester);
+            await pumpPastLinkHold(tester);
             await connect(tester);
 
             expect(sending.opened, hasLength(1));
@@ -1074,7 +1065,7 @@ void main() {
       expect(scanner.startCount, 0);
       expect(sending.opened, isEmpty);
 
-      await _pastGuard(tester);
+      await pumpPastLinkHold(tester);
       await connect(tester);
 
       expect(sending.opened, hasLength(1));
@@ -1094,7 +1085,7 @@ void main() {
 
       expect(sending.opened, isEmpty);
 
-      await _pastGuard(tester);
+      await pumpPastLinkHold(tester);
       await connect(tester);
 
       expect(sending.opened, hasLength(1));

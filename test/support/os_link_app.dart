@@ -9,6 +9,7 @@ import 'package:glitch/app/os_link_listener.dart';
 import 'package:glitch/app/os_link_source.dart';
 import 'package:glitch/app/receive_from_tv/receiving_link_opener.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/ui/glitch_container_motion.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/net/device_link/link_client.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -85,6 +86,15 @@ class OsLinkApp {
     );
     await pumpFrames(tester);
   }
+}
+
+/// A step opened or filled by a link takes no input until its transition has
+/// ended and the guard after it has run out.
+Future<void> pumpPastLinkHold(WidgetTester tester) async {
+  await tester.pump(GlitchContainerMotion.sheetIn);
+  await tester.pump(
+    GlitchContainerMotion.externalInputGuard + const Duration(milliseconds: 1),
+  );
 }
 
 /// Taps every [step] of fake time, from the call, until [taken] holds; the time

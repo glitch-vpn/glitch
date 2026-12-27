@@ -107,6 +107,10 @@ class _WaitingSubscription {
   final NoServers noServers;
 }
 
+/// The container a stepper is drawn in: whether nothing stands over it, and its
+/// close, which asks nothing.
+typedef AddConfigContainer = ({bool Function() isOnTop, VoidCallback close});
+
 /// How long typing must pause before text that does not read is called wrong.
 const unreadableErrorDelay = Duration(milliseconds: 600);
 
@@ -261,6 +265,10 @@ class AddConfigFlow extends ChangeNotifier {
   /// another address or delete. One that was saved before it stays as it is.
   int? _createdProviderId;
   bool _abandoned = false;
+
+  /// [stopFetching] is deleting the subscription, or has and the stepper is
+  /// about to close. A refused deletion ends it.
+  bool _stopping = false;
   bool _fetching = false;
   bool _storing = false;
 
@@ -497,6 +505,17 @@ class AddConfigFlow extends ChangeNotifier {
 
   bool get isDisposed => _disposed;
 
+  /// The container that draws this stepper, null until it does.
+  AddConfigContainer? container;
+
+  /// The summary of what was added is what the person sees and nothing is under
+  /// way in it, so a subscription or a server from outside takes its place.
+  bool get givesWayToLink =>
+      !_disposed &&
+      !_stopping &&
+      step == AddConfigStep.added &&
+      (container?.isOnTop() ?? false);
+
   /// Whether step 3.1 stands over [providerId], and so shows what the app's own
   /// tries of it bring.
   bool showsTriesOf(int providerId) =>
@@ -654,7 +673,10 @@ class AddConfigFlow extends ChangeNotifier {
     _leave?.cancel();
     final providerId = _createdProviderId;
     if (providerId == null) return const Ok(null);
-    return _deleteSubscription(providerId);
+    _stopping = true;
+    final deleted = await _deleteSubscription(providerId);
+    if (deleted is Err) _stopping = false;
+    return deleted;
   }
 
   void toggleFormats() {

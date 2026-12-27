@@ -47,6 +47,16 @@ class OpenAddConfig {
   /// outside is handed to a flow already open.
   bool Function()? takesLinkFromOutside;
   SendToTvFromOptions? sendToTvFromOptions;
+
+  /// Closes a stepper that gives way to a link from outside
+  /// ([AddConfigFlow.givesWayToLink]). What the link brings then opens in a
+  /// container of its own, so a press begun on Done ends with the summary.
+  void closeForLink() {
+    final open = flow;
+    if (open == null || !open.givesWayToLink) return;
+    flow = null;
+    open.container!.close();
+  }
 }
 
 final openAddConfigProvider = Provider<OpenAddConfig>((ref) => OpenAddConfig());
@@ -357,6 +367,10 @@ class _AddConfigExitGuardState extends ConsumerState<AddConfigExitGuard> {
   @override
   void initState() {
     super.initState();
+    widget.flow.container = (
+      isOnTop: () => mounted && isOwnRouteOnTop(context),
+      close: () => closeOwnRoute(context),
+    );
     _lifecycle = AppLifecycleListener(
       onResume: () {
         if (widget.flow.takeReturnFromPage()) widget.onTryAgain();
