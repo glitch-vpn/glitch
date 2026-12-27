@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/data_providers.dart';
@@ -119,6 +120,10 @@ double _viewTop(WidgetTester tester) => tester.getTopLeft(_scrollView).dy;
 double _placeOf(WidgetTester tester, String text) =>
     tester.getCenter(find.text(text, skipOffstage: false)).dy -
     _viewTop(tester);
+
+/// Where the middle of the control with the focus stands in the view.
+double _focusedPlace(WidgetTester tester) =>
+    FocusManager.instance.primaryFocus!.rect.center.dy - _viewTop(tester);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -297,6 +302,54 @@ void main() {
     expect(focused!.context!.mounted, isTrue);
     expect(_placeOf(tester, _name(3, 12)), closeTo(place, 0.01));
   });
+
+  for (final (what, order) in [
+    // The first in sight and the fifth change ranks, the third keeps its.
+    (
+      'a ping of all',
+      [..._thirty.take(10), 14, 11, 12, 13, 10, ..._thirty.skip(15)],
+    ),
+    (
+      'servers added after the first in sight',
+      [
+        ..._thirty.take(11),
+        for (var id = 40; id < 70; id++) id,
+        ..._thirty.skip(11),
+      ],
+    ),
+  ]) {
+    testWidgets('$what leaves the server the keyboard is on in the window', (
+      tester,
+    ) async {
+      final (:change, rescale: _) = await _pump(tester, three);
+      await _scrollTo(tester, _autoHeight + _groupHeight + 10 * _rowHeight);
+      final server = _name(3, 12);
+      await focusInside(tester, find.text(server), deepest: true);
+      // The keyboard is what spoke last.
+      for (final key in [
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowUp,
+      ]) {
+        await tester.sendKeyEvent(key);
+        await pumpFrames(tester);
+      }
+      final place = _placeOf(tester, server);
+      expect(_focusedPlace(tester), closeTo(place, 1));
+
+      await change([three[0], _provider(3, servers: order), three[2]]);
+
+      for (final move in [
+        () async {},
+        () => tabKey(tester),
+        () => shiftTab(tester),
+      ]) {
+        await move();
+        await pumpFrames(tester);
+        expect(_placeOf(tester, server), closeTo(place, 0.01));
+        expect(_focusedPlace(tester), closeTo(place, 1));
+      }
+    });
+  }
 
   testWidgets('another scale keeps the first server in sight first', (
     tester,

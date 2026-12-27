@@ -63,6 +63,18 @@ class ServersTableLayout implements ListedRows {
     return _offsets[index + 1] - (endsGroup ? groupGap : 0);
   }
 
+  @override
+  ListedPlace? placeOf(Key key, {required bool headsHold}) {
+    final index = keys.indexWhere((line) => line == key);
+    return index < 0
+        ? null
+        : (
+          top: _offsets[index],
+          height: _drawnEnd(index) - _offsets[index],
+          covered: _covered(index),
+        );
+  }
+
   /// The first line in sight, and the first server's. Without one, [row] is
   /// null; [last] is the line the look ended on.
   ({int first, int? row, int last}) _inSight(double offset, double viewport) {

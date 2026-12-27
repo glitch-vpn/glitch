@@ -8,6 +8,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../core/ui/keyboard_focus.dart';
+
+/// Where a line of a list stands: from [top], [height] tall, with [covered] of
+/// the view's top taken over it by the head of its group.
+typedef ListedPlace = ({double top, double height, double covered});
+
 /// The servers listed in a scroll, and where each stands.
 abstract interface class ListedRows {
   /// The height the list is drawn at.
@@ -26,6 +32,9 @@ abstract interface class ListedRows {
     required double viewport,
     required bool headsHold,
   });
+
+  /// Where the line whose widget has [key] stands, or null where none has.
+  ListedPlace? placeOf(Key key, {required bool headsHold});
 }
 
 /// The offset that has a row where it was against what covers it. [under] is
@@ -106,7 +115,8 @@ enum HeadPart { state, block, strip, auto }
 ///
 /// It also keeps the list's place, in the layout that would have moved it: the
 /// server first in sight stays through a change of the choice, of what stays
-/// and of the servers themselves.
+/// and of the servers themselves. The one with the keyboard's focus stays
+/// instead where it would leave the window.
 class HeldPageHead
     extends SlottedMultiChildRenderObjectWidget<HeadPart, RenderBox> {
   const HeldPageHead({
@@ -323,7 +333,8 @@ class RenderHeldPageHead extends RenderSliver
       now.head.onChanged?.call();
     }
     if (before != null) {
-      final correction = _place(before, now) - constraints.scrollOffset;
+      final place = _keepFocusInSight(before, now, _place(before, now));
+      final correction = place - constraints.scrollOffset;
       if (correction.abs() > precisionErrorTolerance) {
         geometry = SliverGeometry(scrollOffsetCorrection: correction);
         return;
@@ -433,6 +444,75 @@ class RenderHeldPageHead extends RenderSliver
     }
     if ((place - offset).abs() <= precisionErrorTolerance) return offset;
     return place.clamp(0.0, _endOf(now));
+  }
+
+  /// [place], or the offset that leaves the line with the keyboard's focus where
+  /// it was, where less of it would be in sight at [place]: Tab and Enter work on
+  /// it wherever it is.
+  double _keepFocusInSight(_Laid before, _Laid now, double place) {
+    final rowsBefore = before.head.rows;
+    final rows = now.head.rows;
+    if (rowsBefore == null ||
+        rows == null ||
+        identical(rowsBefore, rows) ||
+        before.head.provider != now.head.provider ||
+        before.head.query != now.head.query ||
+        !GlitchFocusVisibility.instance.visible) {
+      return place;
+    }
+    final headsHold = now.head.headsHold;
+    final focused = _focusedLine(rows);
+    if (focused == null) return place;
+    final line = rows.placeOf(focused, headsHold: headsHold)!;
+    final lineBefore = rowsBefore.placeOf(focused, headsHold: headsHold);
+    if (lineBefore == null) return place;
+
+    double topAt(_Laid laid, ListedPlace line, double offset) =>
+        laid.leading + laid.heldExtent + line.top - offset;
+    // What is kept clear under a list of nothing is what covers the page's foot.
+    double foot(_Laid laid) => laid.viewport - laid.head.foot(0, laid.viewport);
+    double shown(_Laid laid, ListedPlace line, double offset) {
+      final top = topAt(laid, line, offset);
+      return math.max(
+        0,
+        math.min(top + line.height, foot(laid)) -
+            math.max(top, laid.heldExtent + line.covered),
+      );
+    }
+
+    final shownBefore = shown(before, lineBefore, constraints.scrollOffset);
+    if (shownBefore - shown(now, line, place) < precisionErrorTolerance) {
+      return place;
+    }
+    final first = now.heldExtent + line.covered;
+    final last = math.max(first, foot(now) - line.height);
+    final double top = topAt(
+      before,
+      lineBefore,
+      constraints.scrollOffset,
+    ).clamp(first, last);
+    return topAt(now, line, top).clamp(0.0, _endOf(now));
+  }
+
+  /// The key of the one of [rows] that holds the focus.
+  Key? _focusedLine(ListedRows rows) {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused == null || !focused.mounted) return null;
+    final view = RenderAbstractViewport.maybeOf(this);
+    Key? line;
+    var isInView = false;
+    focused.visitAncestorElements((element) {
+      if (element is RenderObjectElement && element.renderObject == view) {
+        isInView = true;
+        return false;
+      }
+      if (element.widget.key case final key?
+          when rows.placeOf(key, headsHold: false) != null) {
+        line = key;
+      }
+      return true;
+    });
+    return isInView ? line : null;
   }
 
   /// The furthest the page scrolls.

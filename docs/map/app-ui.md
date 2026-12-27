@@ -1362,7 +1362,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`CountryListLayout.offsetFrom`), through a ping's new order too, and the search keeps its caret. A list that stands short of its first
   server, Auto still in sight, does not follow a server.
   A list whose head is outside its scroll keeps its place by the same sliver with nothing drawn, `HeldPageHead.outside`: the
-  desktop's List and its search, the tablet's lists (`ProviderListArea`, `EveryServerResults`) and K12's table. A row behind the
+  desktop's List and its search, the tablet's lists (`ProviderListArea`, `EveryServerResults`) and K12's table. The server
+  the keyboard's focus is on stays in place of the first one where the change would take it out of the window, at the list's top
+  too, so that no change leaves Tab and Enter working on one out of sight. A row behind the
   held head of its country or provider is not in sight there. The table's lines are placed by `ServersTableLayout`: a provider in
   sight that was folded or opened keeps its own row in place, at the top where it held, and otherwise the first server in sight
   stays. Another provider or search starts from the top, and a list at its top stays there. `listLeadingExtent` is what scrolls away
