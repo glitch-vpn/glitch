@@ -273,6 +273,42 @@ void main() {
     expect(find.text(labels.invalid.geoip), findsOneWidget);
   });
 
+  testWidgets('a provider country missing from its file says so when opened', (
+    tester,
+  ) async {
+    await holdGeoFile(db, typedGeoipUrl, GeoTagKind.ip, ['other']);
+    final provider = await db
+        .into(db.providers)
+        .insert(
+          ProvidersCompanion.insert(
+            name: 'Example VPN',
+            kind: ProviderKind.subscription,
+          ),
+        );
+    await files.rules.replaceProviderGroup(
+      provider,
+      const RuleGroupContent(
+        geoipUrl: typedGeoipUrl,
+        rules: [
+          RuleSpec(
+            kind: RuleKind.geoip,
+            value: 'ru',
+            outcome: RuleOutcome.reject,
+          ),
+        ],
+      ),
+    );
+    await pumpBody(tester, providerId: provider);
+    final header = find.text('Example VPN');
+    await tester.ensureVisible(header);
+    await tester.tap(header);
+    await pumpFrames(tester);
+
+    expect(find.text('Russia'), findsOneWidget);
+    expect(find.text(labels.invalid.geoip), findsOneWidget);
+    expect(refresh, findsNothing);
+  });
+
   group('a press on what the session runs, taken back within the rest, costs '
       'nothing:', () {
     setUp(() => asks = ReconnectsAsked(rest: const Duration(seconds: 30)));

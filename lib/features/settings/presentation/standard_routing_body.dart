@@ -548,9 +548,6 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
 GeoFileFailed? _failedGeoFile(GeoFileWait? wait) =>
     wait is GeoFileFailed ? wait : null;
 
-/// A provider's rule, read-only: the mark, the value and its tag, and the
-/// outcome in its outbound's accent at the end. A rule whose geo file failed says
-/// so under it.
 class _ProviderRuleLine extends ConsumerWidget {
   const _ProviderRuleLine({required this.entry});
 
@@ -575,10 +572,17 @@ class _ProviderRuleLine extends ConsumerWidget {
       RuleOutcome.direct => colors.accentBlueFg,
       RuleOutcome.reject => colors.accentPinkFg,
     };
-    final failed =
-        entry.kind == StandardEntryKind.country
-            ? _failedGeoFile(watchGeoFileWait(ref, entry.ruleIds))
+    final wait =
+        entry.kind == StandardEntryKind.country && !entry.geoTagMissing
+            ? watchGeoFileWait(ref, entry.ruleIds)
             : null;
+    final Widget? status = switch (wait) {
+      GeoFileFailed() => GeoFileWaitLine(wait: wait),
+      null when entry.geoTagMissing => StandardStatusText(
+        t.settings.routing.invalid.geoip,
+      ),
+      _ => null,
+    };
 
     final line = SizedBox(
       height: 32 * tokens.metrics.scale,
@@ -602,6 +606,7 @@ class _ProviderRuleLine extends ConsumerWidget {
             child: StandardValueLine(
               value: name,
               tag: entryKindLabel(t, entry.kind),
+              dimmed: entry.geoTagMissing,
             ),
           ),
           Text(
@@ -613,7 +618,7 @@ class _ProviderRuleLine extends ConsumerWidget {
         ],
       ),
     );
-    if (failed == null) return line;
+    if (status == null) return line;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -623,7 +628,7 @@ class _ProviderRuleLine extends ConsumerWidget {
             start: 24 * tokens.metrics.scale + tokens.metrics.spacingSm,
             bottom: tokens.metrics.spacing2xs,
           ),
-          child: GeoFileWaitLine(wait: failed),
+          child: status,
         ),
       ],
     );
