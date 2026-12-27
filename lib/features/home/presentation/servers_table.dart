@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/ping_runs.dart';
 import '../../../data/server_display_name.dart';
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/result.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -116,6 +117,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// Favourites' fold as last set here, drawn ahead of the store's answer;
   /// null while the stored one stands.
   bool? _favouritesFoldSet;
+  int _favouritesFoldWrites = 0;
 
   /// The groups folded among the results of [_query]. A search opens every
   /// group, and a fold there is the search's own: nothing is stored.
@@ -173,17 +175,25 @@ class _ServersTableState extends ConsumerState<ServersTable>
     _favouriteRows = null;
   }
 
+  /// A write that fails gives the stored fold back, unless a later one has
+  /// been asked for since.
   Future<void> _storeFavouritesFold(bool folded) async {
+    final write = ++_favouritesFoldWrites;
     _favouritesFoldSet = folded;
     final report = repositoryFailureReporter(context);
-    report(
-      await ref.read(settingsRepositoryProvider).setFavouritesFolded(folded),
-    );
+    final result = await ref
+        .read(settingsRepositoryProvider)
+        .setFavouritesFolded(folded);
+    if (result is Err && mounted && write == _favouritesFoldWrites) {
+      setState(() => _favouritesFoldSet = null);
+    }
+    report(result);
   }
 
   void _toggleBuiltIn({required bool folded}) => setState(() {
     _releaseUnmarked();
-    unawaited(_storeFavouritesFold(!folded));
+    // A second press can come before the frame that draws the first.
+    unawaited(_storeFavouritesFold(!(_favouritesFoldSet ?? folded)));
   });
 
   Future<void> _toggle(ConfigProvider provider) async {
@@ -212,6 +222,19 @@ class _ServersTableState extends ConsumerState<ServersTable>
 
   Future<void> _pick(ServerSelection selection) =>
       pickThroughDisclosure(context, ref, selection);
+
+  /// Whether [groups] bring Favourites in by a star given to a server the last
+  /// ones held. A server that comes back with its star, as Undo brings it,
+  /// leaves the fold as it was.
+  bool _givesFirstStar(List<ServerGroup> groups) {
+    final favourites = groupIn(groups, GroupKey.favourites);
+    final kept = _keptGroups;
+    if (favourites == null || kept == null) return false;
+    if (groupIn(kept, GroupKey.favourites) != null) return false;
+    return favourites.members.any(
+      (member) => _servers.any((server) => server.id == member.server.id),
+    );
+  }
 
   void _keepShown(List<ServerGroup> groups, List<String> words) {
     if (identical(_keptGroups, groups) && _keptQuery == _query) return;
@@ -494,9 +517,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
     final searching = words.isNotEmpty;
     // The first star adds a folded head, so the lines under it move by one
     // place only.
-    if (groupIn(groups, GroupKey.favourites)?.members.isNotEmpty == true &&
-        _keptGroups != null &&
-        groupIn(_keptGroups!, GroupKey.favourites) == null) {
+    if (_givesFirstStar(groups)) {
       unawaited(_storeFavouritesFold(true));
     }
     final favouritesFolded = _favouritesFoldSet ?? storedFold.value ?? false;
