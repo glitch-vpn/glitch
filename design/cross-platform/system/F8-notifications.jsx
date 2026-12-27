@@ -6,7 +6,7 @@
 // UI-kit F8 — the app toast: surface, a 1 px ring with an 8 left edge in the kind's colour, radius 8, a
 // 2 px timer in divider along the bottom; the title in label, the × a dense ghost icon-btn 24 with a 12
 // glyph in muted-fg — the action is what the toast offers, the × only dismisses it, so it stays the
-// smaller. tone: success | warning | error, and no other kind. On every platform the title wraps in full,
+// smaller. tone: info | success | warning | error, and no other kind: info is news that asks nothing. On every platform the title wraps in full,
 // up to TOAST_LINES lines, the last of them ending in «…» past that; it is never cut on one line.
 // `width` is the phone's column (358) and draws the phone's toast: padding 12 8 12 12, the × on the first
 // line, and the action under the text, 8 below it, an F1 secondary compact at the left; at least 48
@@ -27,7 +27,7 @@
 // keeps air inside the toast's edge. One with an action holds the D-pad on it (the F1 ring) and has no timer:
 // it stays until OK presses the action or Back dismisses it. One with no action runs the desktop's timer,
 // 3s plus 2s a further line, and leaves by itself.
-const TOAST_TONE = { success: 'var(--accent-green-fg)', warning: 'var(--warning-mark)', error: 'var(--danger-fg)' };
+const TOAST_TONE = { info: 'var(--accent-blue-fg)', success: 'var(--accent-green-fg)', warning: 'var(--warning-mark)', error: 'var(--danger-fg)' };
 const TOAST_HEIGHT = 'calc(var(--control) + 8px)';
 const TOAST_MIN_WIDTH = 328;
 // The desktop's cap keeps a line near 64 characters and K16's toast on one line in Russian; the TV's toast stands in
@@ -285,7 +285,9 @@ function InboxCard({ title, body, detail, time, action, unread = false, tone, ic
 // ── F8 push toast ──
 
 // UI-kit F8 — the push toast, as the app raises it for a notice that arrives while the app is on screen (K46,
-// approved 2026-12-04, B-0651): in place of a system notification. surface, a 1 px warning-mark ring with an 8 left edge, radius 8,
+// approved 2026-12-04, B-0651): in place of a system notification. surface, a 1 px ring with an 8 left edge in the colour of what it says (`tone`, the app
+// toast's kinds): info for a provider's announcement, a new version and several notices at once, warning for a security fix,
+// error for a refused update; radius 8,
 // the toasts' shadow, padding 12, gap 8; the head — the kind's 16 glyph where the notice is the app's own, the title in
 // label 14/20 on one line with an ellipsis, the × as the app toast's; the body in body-s strong-muted, at most two
 // lines, «…» past them, links as plain text; the action under it at the left, an F1 secondary compact; the timer along the bottom. `width` is the phone's column (358); left out it is the desktop's,
@@ -294,7 +296,7 @@ function InboxCard({ title, body, detail, time, action, unread = false, tone, ic
 const PUSH_TOAST_MAX = 400;
 const PUSH_TOAST_LINES = 2;
 
-function PushToast({ title, body, action, icon, iconColor = 'var(--muted-fg)', progress = 60, width, remote = false, style }) {
+function PushToast({ title, body, action, tone = 'info', icon, iconColor = 'var(--muted-fg)', progress = 60, width, remote = false, style }) {
   return (
     <div
       role="status"
@@ -305,7 +307,7 @@ function PushToast({ title, body, action, icon, iconColor = 'var(--muted-fg)', p
         minWidth: width ? undefined : TOAST_MIN_WIDTH,
         maxWidth: width ? '100%' : `min(100%, ${PUSH_TOAST_MAX}px)`,
         background: 'var(--surface)',
-        border: '1px solid var(--warning-mark)',
+        border: `1px solid ${TOAST_TONE[tone]}`,
         borderLeftWidth: 8,
         borderRadius: 8,
         padding: remote ? '12px 12px 14px' : '12px 8px 14px 12px',

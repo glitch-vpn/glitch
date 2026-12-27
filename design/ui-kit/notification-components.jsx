@@ -6,7 +6,7 @@ UIKIT.cards.F8 = () => (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>push toast · calm</span>
         <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div role="status" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--accent-yellow)', borderLeftWidth: 8, borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' }}>
+          <div role="status" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--accent-blue-fg)', borderLeftWidth: 8, borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
               <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)' }}>Maintenance on Sunday</span>
               <glitch-icon name="close" size="12" style={{ color: 'var(--muted-fg)' }} />
@@ -23,7 +23,7 @@ UIKIT.cards.F8 = () => (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>push toast · hover</span>
         <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div role="status" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--accent-yellow)', borderLeftWidth: 8, borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' }}>
+          <div role="status" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--accent-blue-fg)', borderLeftWidth: 8, borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
               <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)' }}>New server in Turkey</span>
               <glitch-icon name="close" size="12" style={{ color: 'var(--muted-fg)' }} />
@@ -39,7 +39,7 @@ UIKIT.cards.F8 = () => (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>push toast · title only</span>
         <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div role="status" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--accent-yellow)', borderLeftWidth: 8, borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' }}>
+          <div role="status" style={{ position: 'relative', background: 'var(--surface)', border: '1px solid var(--accent-blue-fg)', borderLeftWidth: 8, borderRadius: 8, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
               <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)' }}>Subscription updated</span>
               <glitch-icon name="close" size="12" style={{ color: 'var(--muted-fg)' }} />
@@ -310,7 +310,7 @@ UIKIT.cards.F8 = () => (
         <Toast title="Rule removed" action="Undo" tone="success" progress={30} />
         <Toast title="Rule removed" action="Undo" tone="success" remote />
       </div>
-      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>success accent-green · attention accent-yellow · error danger · 5s with an action, 3s without, on desktop and TV +2s a line · TV (third): the action is focused, no × and no timer</span>
+      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>info accent-blue-fg · success accent-green-fg · attention warning-mark · error danger-fg · 5s with an action, 3s without, on desktop and TV +2s a line · TV (third): the action is focused, no × and no timer</span>
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>approved 2026-12-01 B-0608 · desktop and TV: the text in full, wrap up to 6 lines</span>
       <div data-platform="desktop" style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
         <Toast title="The system key store did not answer, so the encrypted database stayed locked." tone="error" progress={40} />
@@ -340,7 +340,7 @@ UIKIT.cards.F8 = () => (
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>approved 2026-12-04 B-0651 · an app push toast: an item arrived while the app is on screen (K46)</span>
       <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 358px)', gap: '16px 24px', justifyContent: 'start', alignItems: 'start' }}>
         <PushToast title="SecureNet VPN" body="Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status." width={358} />
-        <PushToast title="Security update" icon="shield_lock" iconColor="var(--warning-mark)" body="Glitch 1.4.1 fixes a security issue" action="Update" progress={30} width={358} />
+        <PushToast title="Security update" tone="warning" icon="shield_lock" iconColor="var(--warning-mark)" body="Glitch 1.4.1 fixes a security issue" action="Update" progress={30} width={358} />
       </div>
       <div data-platform="desktop" style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexWrap: 'wrap', gap: '16px 24px', alignItems: 'flex-start' }}>
         <PushToast title="SecureNet VPN" body="Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: securenet.example/status." remote />
@@ -361,11 +361,11 @@ UIKIT.cards.F8 = () => (
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Fill surface, a 1px accent-yellow ring, 8px accent-yellow on the left, radius 8, an overlay-inv shadow. As PushCard in the web app.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Title — label 14/20, body — body-s strong-muted, cta — F1 secondary compact (32, label-s). A 12 close mark in muted-fg, in a 24 zone.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A 2px divider timer bar along the bottom, shrinking over 5s.</span>
-        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Approved 2026-12-04, B-0651: in the app a push toast raises a centre item that arrived while the app is on screen, in place of a system notification. A warning-mark edge (accent-yellow is under 3:1 on surface in the light themes); a kind icon 16 before the title, as on the card; text up to 2 lines; the item’s action is F1 secondary compact, and so is a security fix. A press opens the centre. Phone 358, desktop by the text from 328 to 400 under the bell, TV with no × and no action (K46).</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Approved 2026-12-04, B-0651: in the app a push toast raises a centre item that arrived while the app is on screen, in place of a system notification. The edge takes the colour of what the item says: info for a provider’s announcement, a new version and several items at once, attention for a security fix, error for a refused update (the person, 2026-12-27: an announcement in a warning’s frame teaches people to pass over real warnings); a kind icon 16 before the title, as on the card; text up to 2 lines; the item’s action is F1 secondary compact, and so is a security fix. A press opens the centre. Phone 358, desktop by the text from 328 to 400 under the bell, TV with no × and no action (K46).</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>App toast</span>
-        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Three kinds, by the colour of the ring and the 8 bar on the left, and no others: success — accent-green, needs attention — accent-yellow, error — danger.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Four kinds, by the colour of the ring and the 8 bar on the left, and no others: info, news that asks nothing — accent-blue-fg, success — accent-green-fg, needs attention — warning-mark, error — danger-fg.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>With no action it hides after 3s, with an action after 5s; on desktop and TV another 2s for each line after the first, on the phone 3s and 5s however many lines. The timer bar runs for that time. A copy shows no toast — F1 “copied”.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>The time counts only while the window is in front: a toast raised while the window is behind another one, minimised or in the tray waits, its timer still, until the person comes back (q175, 2026-12-10).</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Desktop — no toast lies on the window's header: it stands 16 under it, even where that covers a screen's tabs. A click on the toast is the toast's, a click beside its card is not; what it covers comes back with its × or its time (B-0717, 2026-12-14).</span>

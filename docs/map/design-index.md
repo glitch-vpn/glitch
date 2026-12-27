@@ -557,7 +557,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **US13** `design/cross-platform/screens/U-desktop-history.jsx:30` — U Notifications · Desktop · simple · The filter open — All providers and the providers by name, the list scrolls after ten; built test/golden/goldens/notification_centre_filter_open_simple_dark.png
 - **US9** `design/cross-platform/screens/U-desktop-history.jsx:19` — U Notifications · Desktop · simple · General — the Notifications section, Announcements ›; built test/golden/goldens/notifications_simple_dark.png
 - **US10** `design/cross-platform/screens/U-desktop-history.jsx:20` — U Notifications · Desktop · simple · Announcements — All providers off: the rows at 0.4, in Settings — Off; built test/golden/goldens/notifications_providers_simple_dark.png
-- **US11** `design/cross-platform/screens/U-desktop-history.jsx:21` — U Notifications · Desktop · simple · It arrived in the app — a push toast under the bell, a refused update; approved 2026-12-04 B-0651
+- **US11** `design/cross-platform/screens/U-desktop-history.jsx:21` — U Notifications · Desktop · simple · It arrived in the app — a push toast under the bell, a refused update, the edge error; proposal #1238
 - **US14** `design/cross-platform/screens/U-desktop-links.jsx:6` — U Notifications · Desktop · simple · The pointer on a link in the drawer — an underline of 2, a bubble with the host and the address under it; built test/golden/goldens/notice_links_hover_simple_dark.png
 - **US15** `design/cross-platform/screens/U-desktop-links.jsx:7` — U Notifications · Desktop · simple · The warning — the address fits on one line; approved 2026-12-04 B-0651
 - **US16** `design/cross-platform/screens/U-desktop-links.jsx:8` — U Notifications · Desktop · simple · The warning — a long address: 2.5 lines, a scroll down and a thumb; approved 2026-12-04 B-0651
@@ -578,8 +578,8 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **UM12** `design/cross-platform/screens/U-phone-history.jsx:39` — U Notifications · Mobile · The Android shade — the group expanded, a security fix on top with Update; approved 2026-12-04 B-0651
 - **UM13** `design/cross-platform/screens/U-phone-history.jsx:42` — U Notifications · Mobile · Could not update — 403 with a long response, 410 with no response; built test/golden/goldens/notification_centre_refusals_mobile_dark.png
 - **UM14** `design/cross-platform/screens/U-phone-history.jsx:43` — U Notifications · Mobile · Announcements — a sheet with the provider list; built test/golden/goldens/notifications_providers_mobile_dark.png
-- **UM15** `design/cross-platform/screens/U-phone-history.jsx:44` — U Notifications · Mobile · It arrived in the app — an announcement’s push toast over Home; approved 2026-12-04 B-0651
-- **UM16** `design/cross-platform/screens/U-phone-history.jsx:45` — U Notifications · Mobile · It arrived in the app — a security fix, Update as an ordinary button; approved 2026-12-04 B-0651
+- **UM15** `design/cross-platform/screens/U-phone-history.jsx:44` — U Notifications · Mobile · It arrived in the app — an announcement’s push toast over Home, the edge info; proposal #1238
+- **UM16** `design/cross-platform/screens/U-phone-history.jsx:45` — U Notifications · Mobile · It arrived in the app — a security fix, the edge warning, Update as an ordinary button; approved 2026-12-04 B-0651
 - **UM25** `design/cross-platform/screens/U-phone-history.jsx:41` — U Notifications · Mobile · The Android shade, a proxy running — the mode and the address as the title, the traffic and Disconnect; no VPN tile lit; approved 2026-12-17 #34
 - **UM20** `design/cross-platform/screens/U-phone-links.jsx:34` — U Notifications · Mobile · Markup in the centre — italic, bold, a link «status page»; a link pretending to be another site, and tg: as plain text; approved 2026-12-04 B-0651
 - **UM21** `design/cross-platform/screens/U-phone-links.jsx:35` — U Notifications · Mobile · A long press on the link «glitch-vpn.github.io» — a ground on it, the bubble above it shows the real host and the full address; built test/golden/goldens/notice_links_pressed_mobile_dark.png
@@ -599,7 +599,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **TV135** `design/cross-platform/screens/U-tv-history.jsx:19` — U Notifications · Android TV · Provider in place — All providers and the providers by name, the D-pad on Example VPN; OK — select and return to the history at the top; built test/golden/goldens/tv_notice_history_tv135_dark.png
 - **TV131** `design/cross-platform/screens/U-tv-history.jsx:12` — U Notifications · Android TV · Notification settings in place — the switches, Announcements › and Clear all on its own; built test/golden/goldens/tv_settings_tv131_dark.png
 - **TV132** `design/cross-platform/screens/U-tv-history.jsx:13` — U Notifications · Android TV · Announcements in place — All providers, the D-pad on it, the provider switches below; built test/golden/goldens/tv_settings_tv132_dark.png
-- **TV133** `design/cross-platform/screens/U-tv-history.jsx:20` — U Notifications · Android TV · It arrived in the app — a push toast at the bottom of the safe area, no action, a dot on Settings; built test/golden/goldens/tv_notice_history_tv133_dark.png
+- **TV133** `design/cross-platform/screens/U-tv-history.jsx:20` — U Notifications · Android TV · It arrived in the app — a push toast at the bottom of the safe area, the edge info, no action, a dot on Settings; built test/golden/goldens/tv_notice_history_tv133_dark.png
 - **TV136** `design/cross-platform/screens/U-tv-links.jsx:6` — U Notifications · Android TV · Settings › Notifications — D-pad focus on a link inside an item, a bubble with the address under it; built test/golden/goldens/notice_links_focus_television_dark.png
 - **TV137** `design/cross-platform/screens/U-tv-links.jsx:11` — U Notifications · Android TV · A link on TV — its own screen: a QR of the address, the warning line, the address at 2.5 lines, focus on Close; built test/golden/goldens/link_warning_television_dark.png
 - **TV138** `design/cross-platform/screens/U-tv-links.jsx:12` — U Notifications · Android TV · A link on TV — the D-pad on the address, ↓ scrolled it, the thumb at the middle; built test/golden/goldens/link_warning_television_scrolled_dark.png
@@ -2501,7 +2501,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `LinkPeek` :175 — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
 - `PeekLayer` :202 — The bubble placed over the card's link marked `peek`: measured once the text is laid out, the TV's zoom divided out. — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
 - `InboxCard` :242 — F8's inbox card. — used by K30, K46, K48, US1, US2, US8, US12, US13, US14, US15, US16, UP1 and 17 more (3 cards, 26 frames)
-- `PushToast` :297 — used by K46, US11, UM15, UM16, TV133
+- `PushToast` :299 — used by K46, US11, UM15, UM16, TV133
 
 ### `design/cross-platform/system/add-shared.jsx`
 
