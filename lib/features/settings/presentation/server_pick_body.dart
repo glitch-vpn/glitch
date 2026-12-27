@@ -19,7 +19,6 @@ import '../../../data/repositories/server_selection.dart';
 import '../../../data/server_choice.dart';
 import '../../../data/server_display_name.dart';
 import '../../../i18n/translations.g.dart';
-import '../../home/presentation/held_page_head.dart' show keepsOrder;
 
 /// K10 as the home draws it, without what the home does with a pick: the search
 /// across every server, Auto across providers, then the providers. A pick only

@@ -2,11 +2,24 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/glitch_motion.dart';
 import 'row_order_way.dart';
+
+/// Whether those of [before] that are still in [now] stand in the same order
+/// there, whatever came and went among them.
+bool keepsOrder<Line>(List<Line> before, List<Line> now) {
+  if (listEquals(before, now)) return true;
+  final linesBefore = before.toSet();
+  final lines = now.toSet();
+  return listEquals(
+    before.where(lines.contains).toList(),
+    now.where(linesBefore.contains).toList(),
+  );
+}
 
 /// The state that ranks the rows of the lists below it, and alone knows when
 /// their order is a new one.

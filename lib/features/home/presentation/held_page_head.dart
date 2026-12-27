@@ -44,18 +44,6 @@ abstract interface class ListedRows {
   ListedPlace? placeOf(Key key, {required bool headsHold});
 }
 
-/// Whether those of [before] that are still in [now] stand in the same order
-/// there, whatever came and went among them.
-bool keepsOrder<Line>(List<Line> before, List<Line> now) {
-  if (listEquals(before, now)) return true;
-  final linesBefore = before.toSet();
-  final lines = now.toSet();
-  return listEquals(
-    before.where(lines.contains).toList(),
-    now.where(linesBefore.contains).toList(),
-  );
-}
-
 /// The offset that has a row where it was against what covers it. [under] is
 /// where the row's start meets the foot of that, and [runBefore] how far it had
 /// run past there; the two scales are what the rows' and the heads' heights
