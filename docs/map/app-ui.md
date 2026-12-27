@@ -828,15 +828,17 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 - A panel whose title, body or footer follow state of the caller's own — a stepper — passes a
   `Listenable` as `rebuildOn`, and its builder runs again on each notification. The add stepper is
   `AddConfigFlow` (`features/home/application/add_config_flow.dart`) shown through `showAddConfigPanel`:
-  its actions are the container's footer, and the flow lives as long as the footer, because the body
-  crossfades between steps and a sheet unmounts the old one. Closing over a recognised subscription link
+  `onOpened` registers the flow for incoming links once the panel opens, so a request still waiting for
+  Discard leaves the next link free to open. `onClosed` clears it. The footer owns it across the body's
+  crossfades, and `onGone` disposes it if the footer never mounted. Closing over a recognised subscription link
   goes through `AddConfigExitGuard` to the F13 exit dialog, even with the scanner over the field.
 - A panel body's `bodyKey` crossfades the whole body to a new one, so it changes only on a step that
   leaves the body's editor behind: a key that follows what is typed replaces the field under the
   user's fingers and drops the keyboard. The add stepper keys only its summary step.
 - One sheet or drawer at a time: opening one while another is up asks the first to close through its own
-  guard and goes ahead only when it does. Add and Edit config use `GlitchPanelExitGuard` so the replacement waits
-  for the answer to the close dialog. A dialog opens over either, and a sheet opened with
+  guard and goes ahead only when it does. Add configuration, Edit config and unsaved diagnostics reports use
+  `GlitchPanelExitGuard` so the replacement waits for the answer to the close dialog. When several panels
+  wait for one answer, only the last requested can open. A dialog opens over either, and a sheet opened with
   `showGlitchSheet(overDrawer: true)` opens over a drawer (the notification centre's Provider filter, UM18);
   no other panel stacks. A panel's own work, such as a
   fetch, can outlast a close, so it closes itself with `closeOwnRoute` (`lib/core/ui/own_route.dart`), which leaves a panel that is

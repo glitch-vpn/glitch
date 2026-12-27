@@ -464,6 +464,55 @@ void main() {
   });
 
   group('a panel that frees what its content holds', () {
+    for (final waiting in [false, true]) {
+      testWidgets('only the last replacement opens when both arrive '
+          '${waiting ? "during" : "before"} the question', (tester) async {
+        await _pumpHome(tester);
+        await _openSheet(
+          tester,
+          builder:
+              (_) => GlitchPanelContent(
+                title: _title,
+                body: GlitchPanelExitGuard(
+                  canPop: false,
+                  confirm:
+                      (context) => showGlitchDialog(
+                        context,
+                        title: 'Discard changes?',
+                        cancel: 'Cancel',
+                        verb: 'Discard',
+                        mode: ShellMode.mobile,
+                      ),
+                  child: const Text(_bodyText),
+                ),
+              ),
+        );
+        final events = <String>[];
+        void request(String name) => unawaited(
+          showGlitchSheet<void>(
+            _homeContext(tester),
+            builder:
+                (_) => GlitchPanelContent(
+                  title: name,
+                  body: const Text(_bodyText),
+                ),
+            onClosed: () => events.add('closed $name'),
+            onGone: () => events.add('gone $name'),
+          ),
+        );
+        request('First');
+        if (waiting) await tester.pumpAndSettle();
+        request('Last');
+        await tester.pumpAndSettle();
+        expect(find.text('Last'), findsNothing);
+        await tester.tap(find.text('Discard'));
+        await tester.pumpAndSettle();
+        expect(find.text('Last'), findsOneWidget);
+        expect(find.text('First'), findsNothing);
+        expect(events, ['closed First', 'gone First']);
+      });
+    }
+
     for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
       testWidgets('closes at the pop and is gone after the exit on '
           '${mode.name}', (tester) async {

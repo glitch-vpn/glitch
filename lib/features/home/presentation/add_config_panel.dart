@@ -151,12 +151,7 @@ Future<void> showAddConfig(
   if (replacingSummary || incoming != null || incomingServers != null) {
     flow.holdInput();
   }
-  open.flow = flow;
-  try {
-    await showAddConfigPanel(context, flow: flow);
-  } finally {
-    if (identical(open.flow, flow)) open.flow = null;
-  }
+  await showAddConfigPanel(context, flow: flow);
 }
 
 /// A flow wired to the app: the home controller stores what it adds, the
@@ -208,11 +203,20 @@ Future<void> showAddConfigPanel(
   final mode = context.shellMode;
   final container = ProviderScope.containerOf(context, listen: false);
   final navigator = Navigator.of(context);
+  final open = container.read(openAddConfigProvider);
 
   return showGlitchPanel<void>(
     context,
     mode: mode,
     rebuildOn: flow,
+    onOpened: () => open.flow = flow,
+    onClosed: () {
+      if (identical(open.flow, flow)) open.flow = null;
+    },
+    onGone: () {
+      // A refused panel never mounts the footer that owns the flow.
+      if (flow.container == null) flow.dispose();
+    },
     builder: (panelContext) {
       void close() => closeOwnRoute(panelContext);
       final actions = AddConfigActions(
@@ -240,8 +244,7 @@ Future<void> showAddConfigPanel(
         onPasteLink: actions.pasteLink,
         fillSheet: !mode.isWide,
       );
-      // The footer outlives the body's crossfade between steps, so the flow
-      // is held there.
+      // The footer keeps one guard through the body's crossfade between steps.
       final footer = AddConfigExitGuard(
         flow: flow,
         onTryAgain: actions.tryAgain,
@@ -342,9 +345,8 @@ String? _outcomeMessage(Translations translations, AddConfigOutcome outcome) {
   return parts.isEmpty ? null : parts.join('\n');
 }
 
-/// Holds the stepper's [flow] for the life of its container, which is the life
-/// of the footer it wraps, and asks before a close throws away a recognised
-/// subscription link (F13, AS7 and AM7) or stops a running first fetch. Every
+/// Asks before a close throws away a recognised subscription link (F13, AS7
+/// and AM7) or stops a running first fetch. Every
 /// close — ×, Esc, the scrim, a swipe, the system back — reaches it through
 /// `maybePop`.
 ///

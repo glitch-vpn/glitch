@@ -240,31 +240,3 @@ Future<bool> confirmDiscardReport(BuildContext context) {
     mode: context.shellMode,
   );
 }
-
-/// Takes every way out of a report that was neither saved nor shared and asks
-/// whether to discard it first, since nothing else on this device keeps it.
-/// [onClose] closes the surface once Discard is chosen.
-class ReportDiscardGuard extends StatelessWidget {
-  const ReportDiscardGuard({
-    required this.handedOver,
-    required this.onClose,
-    required this.child,
-    super.key,
-  });
-
-  final bool handedOver;
-  final void Function(BuildContext context) onClose;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => PopScope<Object?>(
-    canPop: handedOver,
-    onPopInvokedWithResult: (didPop, _) async {
-      if (didPop) return;
-      if (await confirmDiscardReport(context) && context.mounted) {
-        onClose(context);
-      }
-    },
-    child: child,
-  );
-}
