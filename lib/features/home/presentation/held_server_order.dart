@@ -13,7 +13,6 @@ import '../../../data/db/app_database.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/server_choice.dart';
 import '../application/home_notifier.dart';
-import 'held_page_head.dart';
 
 /// How a list of servers is ranked: [HeldServerOrder.rankedByPing]'s shape,
 /// which a widget below the page takes.
