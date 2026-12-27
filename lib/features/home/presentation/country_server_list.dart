@@ -190,6 +190,16 @@ class CountryListLayout implements ListedRows {
         );
   }
 
+  @override
+  ListedPlace? placeOf(Key key, {required bool headsHold}) {
+    if (key is! ValueKey<int>) return null;
+    for (final (server, top, head) in _placed) {
+      if (server.id != key.value) continue;
+      return (top: top, height: rowHeight, covered: headsHold ? head : 0);
+    }
+    return null;
+  }
+
   double _headBlock(CountryServers country) =>
       hasHead(country) ? _headExtent : 0;
 

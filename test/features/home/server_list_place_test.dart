@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
@@ -34,6 +35,7 @@ ProviderWithServers _provider(
   List<int> ids, {
   int id = 2,
   String name = 'Example VPN',
+  bool oneCountry = false,
 }) => ProviderWithServers(
   provider: subscriptionProvider(id, name, lastUsedAt: DateTime(2026, 7, 19)),
   servers: [
@@ -42,7 +44,7 @@ ProviderWithServers _provider(
         id * 1000 + server,
         '$name $server',
         providerId: id,
-        countryCode: _countries[(server - 1) ~/ 10],
+        countryCode: _countries[oneCountry ? 0 : (server - 1) ~/ 10],
       ).copyWith(
         rawLink: xrayCarriedLink('vless', 'node-$id-$server'),
         lastPingMs: Value(40 + rank),
@@ -52,11 +54,16 @@ ProviderWithServers _provider(
 
 typedef _Change = Future<void> Function(List<int> ids);
 
-Future<_Change> _pump(WidgetTester tester, ShellMode mode, {Size? size}) async {
+Future<_Change> _pump(
+  WidgetTester tester,
+  ShellMode mode, {
+  Size? size,
+  bool oneCountry = false,
+}) async {
   final groups = StreamController<List<ProviderWithServers>>();
   addTearDown(groups.close);
   List<ProviderWithServers> stored(List<int> ids) => [
-    _provider(ids),
+    _provider(ids, oneCountry: oneCountry),
     _provider(_sixty, id: 3, name: 'Second VPN'),
   ];
   groups.add(stored(_sixty));
@@ -115,14 +122,31 @@ List<({String name, double top})> _inSight(WidgetTester tester) {
   ]..sort((a, b) => a.top.compareTo(b.top));
 }
 
+Finder _row(String server) => find.byWidgetPredicate(
+  (row) => row is ServerChoiceRow && row.name == server,
+);
+
 double _topOf(WidgetTester tester, String server) =>
-    tester
-        .getTopLeft(
-          find.byWidgetPredicate(
-            (row) => row is ServerChoiceRow && row.name == server,
-          ),
-        )
-        .dy;
+    tester.getTopLeft(_row(server)).dy;
+
+/// The server whose row holds the focus.
+String? _focused() =>
+    FocusManager.instance.primaryFocus?.context
+        ?.findAncestorWidgetOfExactType<ServerChoiceRow>()
+        ?.name;
+
+/// The sixty with two of them in each other's place.
+List<int> _swapped(int one, int other) => [
+  for (final id in _sixty)
+    if (id == one) other else if (id == other) one else id,
+];
+
+/// The sixty with the last twenty standing after the first [at].
+List<int> _lastTwentyAt(int at) => [
+  ..._sixty.take(at),
+  ..._sixty.skip(40),
+  ..._sixty.take(40).skip(at),
+];
 
 int _numberOf(String server) => int.parse(server.split(' ').last);
 
@@ -209,25 +233,76 @@ void main() {
         final change = await pump(tester);
         await _scrollTo(tester, 1500);
         final server = _inSight(tester)[2].name;
-        await focusInside(
-          tester,
-          find.byWidgetPredicate(
-            (row) => row is ServerChoiceRow && row.name == server,
-          ),
-        );
-
-        String? focused() =>
-            FocusManager.instance.primaryFocus?.context
-                ?.findAncestorWidgetOfExactType<ServerChoiceRow>()
-                ?.name;
-        expect(focused(), server);
+        await focusInside(tester, _row(server));
+        expect(_focused(), server);
         for (final ids in [_sixty.sublist(2), _sixty.reversed.toList()]) {
           await change(ids);
           await pumpFrames(tester);
-          expect(focused(), server);
+          expect(_focused(), server);
         }
       });
     });
+  }
+
+  for (final (name, mode, query) in [
+    ('the desktop', ShellMode.desktopSimple, null),
+    ("the desktop's search", ShellMode.desktopSimple, 'Example'),
+    ('the tablet', ShellMode.tablet, null),
+    ("the tablet's search", ShellMode.tablet, 'Example'),
+  ]) {
+    for (final (what, rowsAbove, order) in [
+      // The first in sight and the fifth change ranks, the third keeps its.
+      ('a ping of all', 10, _swapped(11, 15)),
+      ('servers added after the first in sight', 10, _lastTwentyAt(11)),
+      ('a ping of all at the top', 0, _lastTwentyAt(0)),
+    ]) {
+      testWidgets('$name: $what leaves the server the keyboard is on in the '
+          'window', (tester) async {
+        final change = await _pump(tester, mode, oneCountry: true);
+        if (query != null) {
+          await tester.enterText(find.byType(EditableText).first, query);
+          await pumpFrames(tester);
+        }
+        final rowExtent =
+            _topOf(tester, 'Example VPN 2') - _topOf(tester, 'Example VPN 1');
+        await _scrollTo(tester, rowsAbove * rowExtent);
+        final server = 'Example VPN ${rowsAbove + 3}';
+        await focusInside(tester, _row(server));
+        // The keyboard is what spoke last.
+        for (final key in [
+          LogicalKeyboardKey.arrowDown,
+          LogicalKeyboardKey.arrowUp,
+        ]) {
+          await tester.sendKeyEvent(key);
+          await pumpFrames(tester);
+        }
+        expect(_focused(), server);
+        final top = _topOf(tester, server);
+
+        await change(order);
+
+        final view = tester.getRect(
+          find
+              .ancestor(
+                of: _row(server),
+                matching: find.byType(CustomScrollView),
+              )
+              .first,
+        );
+        for (final move in [
+          () async {},
+          () => tabKey(tester),
+          () => shiftTab(tester),
+        ]) {
+          await move();
+          await pumpFrames(tester);
+          expect(_focused(), server);
+          final box = tester.getRect(_row(server));
+          expect(box.top, closeTo(top, 0.01));
+          expect(box.bottom, lessThanOrEqualTo(view.bottom));
+        }
+      });
+    }
   }
 
   for (final mode in [ShellMode.desktopSimple, ShellMode.tablet]) {
