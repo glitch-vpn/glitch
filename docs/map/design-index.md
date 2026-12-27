@@ -80,7 +80,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - **K38** `design/cross-platform/cards/K38-device-link.jsx:322` — The link with a TV on the phone and the computer — Send to TV and Receive from TV: address and code, a link into the scanner, what to send, sent, receiving, failures; rules `design/cross-platform/cards/K38-device-link.rules.md`; unmarked
 - **K39** `design/cross-platform/cards/K39-auto-choice.jsx:3` — Auto without the strategy’s caption; rules `design/cross-platform/cards/K39-auto-choice.rules.md`; approved 2026-11-27 B-0587
 - **K40** `design/cross-platform/cards/K40-reduce-motion.jsx:357` — Reduce motion — a still logo and a still mascot in every state on every shell; Power Comet, its own Connect look: states, sizes, focus on TV, the comet outside the mode (proposal B-0620); rules `design/cross-platform/cards/K40-reduce-motion.rules.md`; approved 2026-12-03 B-0610
-- **K42** `design/cross-platform/cards/K42-play-home.jsx:370` — Home with Play — a round Play button by the bottom bar, the state and the chosen server at the top, countries in a strip, server search, a row in Settings; rules `design/cross-platform/cards/K42-play-home.rules.md`; rules `design/cross-platform/cards/K42-to-top.rules.md`; approved 2026-12-01 B-0605
+- **K42** `design/cross-platform/cards/K42-play-home.jsx:371` — Home with Play — a round Play button by the bottom bar, the state and the chosen server at the top, countries in a strip, server search, a row in Settings; rules `design/cross-platform/cards/K42-play-home.rules.md`; rules `design/cross-platform/cards/K42-to-top.rules.md`; approved 2026-12-01 B-0605
 - **K43** `design/cross-platform/cards/K43-home-style.jsx:252` — Home style and connect button — Home style (Button, List, Table) and Connect button (Glitch Dog, Power Comet) as thumbnails, the Advanced settings switch on its own; rules `design/cross-platform/cards/K43-home-style.rules.md`; approved 2026-12-02 B-0628
 - **K44** `design/cross-platform/cards/K44-first-run.jsx:272` — First run — at most three steps, each one skippable: Add servers, Home style as K43 thumbnails, Settings mode; phone, tablet, desktop, TV; rules `design/cross-platform/cards/K44-first-run.rules.md`; approved 2026-12-03 B-0611
 - **K45** `design/cross-platform/cards/K45-permissions.jsx:512` — Permission screens — the VPN disclosure before the system consent, at Connect and at Kill switch’s row, the notification explanation before Android’s request, after a denial, and a row in Settings; the VPN refused or taken, Battery usage after a stop by the system, Xiaomi’s Autostart, and the system’s state at the head of Connection; rules `design/cross-platform/cards/K45-permissions.rules.md`; approved 2026-12-09 B-0151
@@ -1831,11 +1831,11 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 - `ProviderSearch` :259 — The search inside the open provider, the phone's field under the head (F2 search, 40). — used by K42, TB1, TB2, TB3, TB4, TB6, TB7, TB8, TB10, TB57, TB42, TB20 and 75 more (1 cards, 86 frames)
 - `SearchResults` :264 — The results: `rows` a flat list by ping (inside one provider), or `countries` under their heads (across every server). — used by K52, TB42, TB43, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7 and 63 more (1 cards, 74 frames)
 - `NoServersFound` :278 — No match: K3's empty state, its title alone, in the middle of the place the results would take. — used by K52, LM1, LM2, LM3, LM4, LM23, LM24, LM5, LM6, LM7, LM8, LM11 and 61 more (1 cards, 72 frames)
-- `ProviderTree` :299 — used by K42, K52, LS1, LS10, LS2, LS11, LS4, LS8, LS9, LS12, LS13, LS14 and 12 more (2 cards, 22 frames)
-- `playCell` :335 — used by K42
-- `PlayBarSpecimen` :341 — used by K42
-- `PointerCell` :354 — A desktop page's column at the remote's density in a mouse's hands, for the tree's specimen. — used by K42
-- `PhoneCell` :362 — used by K42
+- `ProviderTree` :300 — used by K42, K52, LS1, LS10, LS2, LS11, LS4, LS8, LS9, LS12, LS13, LS14 and 12 more (2 cards, 22 frames)
+- `playCell` :336 — used by K42
+- `PlayBarSpecimen` :342 — used by K42
+- `PointerCell` :355 — A desktop page's column at the remote's density in a mouse's hands, for the tree's specimen. — used by K42
+- `PhoneCell` :363 — used by K42
 
 ### `design/cross-platform/cards/K43-home-style.jsx`
 
@@ -2141,7 +2141,7 @@ that generator in `tool/design/cards/` and run `apply.py`, never the card's file
 
 ### `design/cross-platform/data/tv-samples.js`
 
-- `ruEnd` :32 — The shelf in Russian with three subscriptions near their end (#1237): the longest count beside a ping and an ordinary one, and one whose servers were never m… — used by K33, K36, TV208, TB57
+- `ruEnd` :33 — The shelf in Russian with three subscriptions near their end (#1237): the longest count beside a ping and an ordinary one, and one whose servers were never m… — used by K33, K36, TV208, TB57
 
 ### `design/cross-platform/screens/A-desktop-add.jsx`
 
