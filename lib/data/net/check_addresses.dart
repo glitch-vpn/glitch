@@ -39,6 +39,20 @@ bool isValidCheckAddress(String value) {
       !isLocalHost(address.host);
 }
 
+/// Whether a check of [url] sends the request of one of [defaultCheckAddresses].
+bool isDefaultCheck(Uri url) {
+  final requested = _requested(url);
+  return defaultCheckAddresses.any(
+    (address) => _requested(Uri.parse(address)) == requested,
+  );
+}
+
+/// [url] as an HTTP client asks for it: with no fragment, and an empty path as `/`.
+Uri _requested(Uri url) {
+  final whole = url.removeFragment();
+  return whole.path.isEmpty ? whole.replace(path: '/') : whole;
+}
+
 /// The list as stored. Null, and anything that is not a JSON list of strings,
 /// is the defaults; a stored address that no longer validates is dropped, and
 /// an empty list stays empty, which a run reads as nothing to check.

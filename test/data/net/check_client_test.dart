@@ -336,6 +336,56 @@ void main() {
       }
     });
 
+    /// Whether a check passes when the site sends [location] as these bytes.
+    Future<bool> passesWithField(String location) async {
+      final server = await upstream((request) async {
+        final socket = await request.response.detachSocket(writeHeaders: false);
+        socket.add(
+          utf8.encode(
+            'HTTP/1.1 302 Found\r\nLocation: $location\r\n'
+            'Content-Length: 0\r\n\r\n',
+          ),
+        );
+        await socket.close();
+      });
+      final relay = await relayTo(server);
+
+      final outcome = await newClient().get(
+        'http://example.com/',
+        through: relay.relay,
+      );
+
+      expect(outcome.result.status, 302);
+      expect(relay.requested, ['example.com:80']);
+      return outcome.result.passed;
+    }
+
+    for (final (what, location) in [
+      ('is blank', ''),
+      ('holds two addresses', 'https://www.example.com/, http://192.168.1.1/'),
+      ('names a port out of range', 'https://www.example.com:70000/'),
+      ('names port zero', 'https://www.example.com:0/'),
+      (
+        'names a host longer than the relay takes',
+        'https://${'a.' * 125}example.com/',
+      ),
+    ]) {
+      test('whose Location $what does not pass', () async {
+        expect(await passesWithField(location), isFalse);
+      });
+    }
+
+    for (final (what, location) in [
+      ('a comma in its path', 'https://www.example.com/a,b'),
+      ('a relative path', 'home'),
+      ('a path in unescaped UTF-8', '/страница'),
+      ('a port of its own', 'https://www.example.com:8443/'),
+    ]) {
+      test('whose Location has $what passes', () async {
+        expect(await passesWithField(location), isTrue);
+      });
+    }
+
     test('is not what a 304 is', () async {
       final result = await answeredWith(
         'http://example.com/',
@@ -346,9 +396,12 @@ void main() {
       expect(result.passed, isFalse);
     });
 
-    for (final address in defaultCheckAddresses.where(
-      (address) => address.startsWith('http://'),
-    )) {
+    for (final address in [
+      ...defaultCheckAddresses.where(
+        (address) => address.startsWith('http://'),
+      ),
+      'http://captive.apple.com/hotspot-detect.html#top',
+    ]) {
       test("of the app's own $address does not pass", () async {
         final result = await answeredWith(
           address,

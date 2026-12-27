@@ -105,6 +105,9 @@ Future<Socket> _bridgedTo(Socket carrier) async {
   }
 }
 
+/// Whether a SOCKS5 request can carry [host], whose length is one byte there.
+bool fitsSocks5Name(String host) => utf8.encode(host).length <= 255;
+
 const _version = 5;
 const _noAuthentication = 0;
 const _passwordAuthentication = 2;
@@ -143,8 +146,8 @@ Future<void> _negotiate(
   final literal = InternetAddress.tryParse(target.host);
   final destination = switch (literal) {
     null => () {
+      if (!fitsSocks5Name(target.host)) throw const Socks5Refused('name');
       final name = utf8.encode(target.host);
-      if (name.length > 255) throw const Socks5Refused('name');
       return [3, name.length, ...name];
     }(),
     final address => [

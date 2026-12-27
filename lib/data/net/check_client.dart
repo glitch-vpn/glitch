@@ -3,14 +3,16 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
+import '../sources/link_syntax.dart' show isValidPort;
 import '../vpn/diagnostics.dart';
 import '../vpn/server_relay.dart';
 import 'address_policy.dart' show isFollowedRedirect;
-import 'check_addresses.dart' show defaultCheckAddresses, isValidCheckAddress;
+import 'check_addresses.dart' show isDefaultCheck, isValidCheckAddress;
 import 'routed_http_client.dart';
 import 'socks5_connector.dart';
 import 'update_route.dart';
@@ -135,18 +137,27 @@ class CheckClient {
   }
 
   /// Whether the site at [url], an address the user added, answered with a
-  /// redirect to one address that could itself be checked. That address is only
+  /// redirect to one address the relay could be asked for. That address is only
   /// read, never requested.
   bool _isSentOn(Uri url, HttpClientResponse response) {
-    if (!isFollowedRedirect(response.statusCode) ||
-        defaultCheckAddresses.map(Uri.parse).contains(url)) {
+    if (!isFollowedRedirect(response.statusCode) || isDefaultCheck(url)) {
       return false;
     }
     final locations = response.headers[HttpHeaders.locationHeader];
     if (locations == null || locations.length != 1) return false;
-    final location = Uri.tryParse(locations.single);
-    return location != null &&
-        isValidCheckAddress(url.resolveUri(location).toString());
+    // `HttpClient` reads a header a byte to a character, and a site may write
+    // its path in UTF-8 unescaped.
+    final value =
+        utf8
+            .decode(latin1.encode(locations.single), allowMalformed: true)
+            .trim();
+    if (value.isEmpty || holdsUrlUnsafe(value)) return false;
+    final location = Uri.tryParse(value);
+    if (location == null) return false;
+    final target = url.resolveUri(location);
+    return isValidCheckAddress(target.toString()) &&
+        isValidPort(target.port) &&
+        fitsSocks5Name(target.host);
   }
 
   /// Ends every request in flight and the connections behind them.
