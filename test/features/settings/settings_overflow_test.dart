@@ -205,12 +205,10 @@ void main() {
         );
         await pumpFrames(tester);
         final labels = locale.buildSync().settings;
-        for (final title in [labels.language.title]) {
-          await tester.tap(find.text(title).first);
-          await pumpFrames(tester, frames: 12);
-          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-          await pumpFrames(tester, frames: 12);
-        }
+        await tester.tap(find.text(labels.language.title).first);
+        await pumpFrames(tester, frames: 12);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await pumpFrames(tester, frames: 12);
       });
 
       expect(collector.overflows, isEmpty);

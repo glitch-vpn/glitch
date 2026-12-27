@@ -457,7 +457,7 @@ class _FooterScroll extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => _FadeOverMore(
+  Widget build(BuildContext context) => GlitchFadeOverMore(
     child: GlitchRevealKeyboardFocus(
       child: SingleChildScrollView(
         primary: false,
@@ -468,19 +468,25 @@ class _FooterScroll extends StatelessWidget {
   );
 }
 
-/// A fade into `surface` over the bottom edge of the scrolling [child] while
-/// more of its content lies below and it is [shown].
-class _FadeOverMore extends StatefulWidget {
-  const _FadeOverMore({required this.child, this.shown = true});
+/// A fade into [ground], `surface` when null, over the bottom edge of the
+/// scrolling [child] while more of its content lies below and it is [shown].
+class GlitchFadeOverMore extends StatefulWidget {
+  const GlitchFadeOverMore({
+    required this.child,
+    this.shown = true,
+    this.ground,
+    super.key,
+  });
 
   final Widget child;
   final bool shown;
+  final Color? ground;
 
   @override
-  State<_FadeOverMore> createState() => _FadeOverMoreState();
+  State<GlitchFadeOverMore> createState() => _GlitchFadeOverMoreState();
 }
 
-class _FadeOverMoreState extends State<_FadeOverMore> {
+class _GlitchFadeOverMoreState extends State<GlitchFadeOverMore> {
   bool _moreBelow = false;
 
   /// What the last metrics said, which a rebuild waiting for the next frame
@@ -537,9 +543,9 @@ class _FadeOverMoreState extends State<_FadeOverMore> {
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      colors.surface,
-                      colors.surface,
-                      colors.surface.withValues(alpha: 0),
+                      widget.ground ?? colors.surface,
+                      widget.ground ?? colors.surface,
+                      (widget.ground ?? colors.surface).withValues(alpha: 0),
                     ],
                     stops: [0, ringReach / (fade + ringReach), 1],
                   ),
@@ -595,7 +601,7 @@ class _FadingBody extends StatelessWidget {
       physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
       slivers: slivers,
     );
-    return _FadeOverMore(
+    return GlitchFadeOverMore(
       shown: fades,
       child: _eased(
         reduced: reduced,

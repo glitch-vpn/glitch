@@ -84,7 +84,6 @@ const settings = {
       hwidFrame('NM79', 'not shared: the number stays, muted')] },
     { name: 'Mobile · Interface at 360 × 780', size: '360 × 780', note: 'K14, #1239: a row of 304 holds three tiles 8 apart.', w: '360px', h: '780px', r: '0px', frames: [pageFrame('NM83', 'the page from its start')] },
     { name: 'Mobile · Interface at 360 × 640', size: '360 × 640', note: 'K14, #1239.', w: '360px', h: '640px', r: '0px', frames: [pageFrame('NM84', 'the first screen ends in App theme'), pageFrame('NM85', 'scrolled: the last two blocks clear of the bottom bar')] },
-    { name: 'Mobile · Interface on its side', size: '780 × 360', note: 'K14, #1239: the page keeps the column’s left edge, as every page does; App theme’s swatches stand at the row’s end.', w: '780px', h: '360px', r: '0px', frames: [pageFrame('NM86', 'the first screen holds Home style')] },
     { name: 'Mobile · small phone, large text', size: '320 × 480', note: 'Text size 2.0, #909.', w: '320px', h: '480px', r: '24px', frames: [
       pageFrame('NM66', 'Disguise as app, the confirmation — «Cancel» does not fit half the card, so the answers stand one above the other, Switch on top'),
       pageFrame('NM67', 'the page at its end — «Fast Weather» does not fit its tile, so the tiles are a column, the name beside the icon; Home style and Connect button do the same'),

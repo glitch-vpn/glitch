@@ -3,12 +3,15 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/launcher_identity.dart';
+import 'package:glitch/core/ui/glitch_dialog.dart';
 import 'package:glitch/core/ui/glitch_settings_group.dart';
+import 'package:glitch/core/ui/thumbnails/thumbnail_tile.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectionMode;
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/settings/presentation/settings_mimic.dart';
@@ -84,9 +87,10 @@ void main() {
     expect(tops, hasLength(1));
   });
 
-  testWidgets('a tile does nothing while the app in use is being read', (
+  testWidgets('a tile is disabled while the app in use is being read', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     final loaded = Completer<LauncherIdentity>();
     await pumpControl(
       tester,
@@ -94,11 +98,39 @@ void main() {
       select: (identity) async => identity,
       settle: false,
     );
-    await tester.tap(find.text(labels.weather));
-    await tester.pump();
-    expect(find.text(labels.confirm.action), findsNothing);
+    final flags =
+        tester
+            .getSemantics(find.bySemanticsLabel(labels.weather))
+            .getSemanticsData()
+            .flagsCollection;
+    expect(flags.isEnabled, Tristate.isFalse);
     loaded.complete(LauncherIdentity.glitch);
     await tester.pumpAndSettle();
+    semantics.dispose();
+  });
+
+  testWidgets('two presses before the question is up ask once', (tester) async {
+    await pumpControl(
+      tester,
+      read: () async => LauncherIdentity.glitch,
+      select: (identity) async => identity,
+    );
+
+    // A key or a screen reader reaches the tiles twice before a frame; a second
+    // pointer is absorbed by the navigator.
+    for (final name in [labels.weather, labels.camera]) {
+      tester
+          .widget<ThumbnailTile>(find.widgetWithText(ThumbnailTile, name))
+          .onTap!();
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(GlitchDialog), findsOneWidget);
+
+    await tester.tap(find.text(t.common.cancel));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(labels.camera));
+    await tester.pumpAndSettle();
+    expect(find.byType(GlitchDialog), findsOneWidget, reason: 'asked again');
   });
 
   testWidgets('waits for Android and ignores the tiles during a switch', (
