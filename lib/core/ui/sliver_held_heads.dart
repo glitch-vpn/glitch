@@ -47,9 +47,10 @@ class HeldHeadPlace {
   int get hashCode => Object.hash(start, extent, rowsEnd);
 }
 
-/// The [list] with [heads] over the blank room it leaves for them. A head
-/// is one widget wherever it stands, so its focus, its hover and a rename in it
-/// go on while the list scrolls under it.
+/// The [list] with [heads], those of its heads that are needed where it is
+/// scrolled to, over the blank room it leaves for them. A head is one widget
+/// wherever it stands, so its focus, its hover and a rename in it go on while
+/// the list scrolls under it.
 class SliverHeldHeads extends MultiChildRenderObjectWidget {
   SliverHeldHeads({
     required Widget list,
@@ -219,12 +220,14 @@ class _RenderHeldHeads extends RenderSliver
       child == lastChild ? 0 : _topOf(child);
 
   /// A held head is in view where it is, whatever its own place: asked to show
-  /// it, the list stays, past the room [SliverHeldHeadRoom] keeps.
+  /// it, the list stays, past the room [SliverHeldHeadRoom] keeps. One the next
+  /// head is pushing out comes back whole.
   @override
   double? childScrollOffset(RenderObject child) {
     if (child == lastChild) return 0;
     return constraints.scrollOffset +
-        (child == _held ? _heldPlace!.extent : _topOf(child));
+        _topOf(child) +
+        (child == _held ? _heldPlace!.extent : 0);
   }
 
   @override
