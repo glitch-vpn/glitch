@@ -7,6 +7,27 @@
 - The list is the provider's one-line Auto (K39, no strategy label and no menu) and the servers: 8 apart on the phone, no gap in the
   drawer. In simple the servers stay sorted by ping.
 
+## The servers move in the sheet and the drawer (the person, 2026-12-27, #1285)
+
+- When Ping all ends, the servers move to their new places by K8's rule and numbers («The servers move to their places»): 300 ms, 30
+  servers at most, more at once. The same in Favourites and My own servers. The window is the container's body under its title row.
+- Ping all stands in the summary, or in the count's row, and scrolls away with it: somebody presses it at the top and scrolls on. The
+  order changes at the run's end wherever the list is by then, and the list stands. Rejected: scrolling back to the top — the fastest
+  would be in sight, and the server somebody was looking at would not.
+- Auto stays first, chosen or not: only its best ping changes, as the numbers land. It does not count towards the 30. The summary, the
+  search and Auto scroll with the list and do not move; a server that passes them goes behind.
+- There are no countries here: the servers go by ping through the whole list, and those that do not answer go to its end.
+- The search: what it finds is the list that counts, so ten found of 60 move. What is typed while the run goes shows in the order
+  that stands and is sorted at its end; the text and the caret stay.
+- The sheet dragged by its head: the servers go with it and keep moving inside. That finger is not on the list, so it neither holds the
+  change nor puts the servers in their places.
+- Closed, or left by ← or Back, while the servers move or the run goes: at once, waiting for nothing. The run goes on, and the list
+  opened next stands sorted, with no movement. Rejected: holding the close until the servers stand — who closes it is done with the list.
+- A press on a server in the 300 ms of the change chooses nothing, so the container does not close on a server nobody aimed at; the
+  next press chooses and closes it.
+- The container's height does not change: the list is as long as it was.
+- Live: `design/explorations/1285-servers-move.html`, «Phone, the sheet» and «Desktop, the drawer».
+
 ## Subscription summary
 
 - Rows 8 apart. The K4 traffic bar (4, a border track at 70%) and, on the right, the code-s value «20 GB / 20 GB»; the bar's colour follows
@@ -29,8 +50,7 @@
 - While the list's ping runs, pulse in the summary or the count head is F1's stop, the ring gauge of the share
   measured, accessibility name and tip «Stop ping, 2 of 5» with the run's own count, and a press ends the run; each row not measured yet keeps the loader in its ping slot until its own result
   lands, the order holds, and a stopped run leaves the rows it did not reach as they were (K8 «Ping all runs», a
-  proposal, #725; SM10, the summary's specimen «Ping all runs»). At its end the rows move to their new places (K8 «The servers move to
-  their places», a proposal, #1285).
+  proposal, #725; SM10, the summary's specimen «Ping all runs»). At its end the servers move to their places (above).
 - One's own server is pinged as a provider's server is: by the pulse button, and by itself, straight after the server is added. The reading
   runs with no connection; the result stands in the server row, on My own servers in K10 (the best), on Home's button (SM6) and in
   the K12 table.

@@ -153,8 +153,8 @@ Step rules:
     action; the tablet rejected the same); ⋮ only on one's own server on the phone (the person, 2026-11-17: its slot took 48 from every row of the list, and Auto's caption in SM10 was cut; one gesture for every server is simpler than two); a separate options sheet (two items are not worth a container).
 18. **Ping of one server** (SS11, SP8, SM16; B-0472). «Check ping» closes the menu and measures one server at
     once: the F1 loader (3 bars) stands in the ping slot of that row until the number comes, then the number
-    in the K8 colour. The list is not re-sorted, during or after: the row under the finger does not leave,
-    as with Ping all on the TV. The number also stands wherever that server is: in Favourites, on the home's
+    in the K8 colour. The list is not re-sorted, during or after: the row under the finger does not leave;
+    only Ping all changes the order (K8). The number also stands wherever that server is: in Favourites, on the home's
     button. No toast: the answer is the number. Rejected: a «Ping 320 ms» toast (repeats what lands in the
     row); a measure like Ping all, with loaders in every row (one measure must not blank the other numbers).
 19. **The last star removed** (SS12, SP9, SM17; B-0471). A star removed in the favourites themselves does not
@@ -292,6 +292,11 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
 `K1-window-header.jsx` to `K5-advanced-table.jsx` and `cards/K13-settings-page.jsx` to `cards/K21-phone-routing.jsx`):
 
 
+- **K8 the servers move to their places (the person, 2026-12-27, #1285):** when Ping all ends, by itself or stopped, every list of servers is sorted once, wherever it is scrolled to, and its rows move to their new places
+  together, 300 ms (`gaugeEase`) on ease (`stateCurve`): on the page, in the sheet and the drawer, in the Table inside each group, on the TV. More than 30 servers listed, or Reduce motion — at once. The scroll does not change; no row goes
+  farther than one window and its own row; a crossing row is a plate (`bg`, in a container `surface`), the chosen one `surface3` over the others, the one in focus over all; countries move with their servers, tabs and column too. For those 300 ms
+  a press chooses nothing and puts the rows in their places; a finger already down, or a scroll, holds the change. The ring goes with its server and the list with the ring. In the containers (K11) Auto, the search and the summary stay and scroll with the
+  list, a drag of the sheet holds nothing, a close waits for nothing; the providers of K10 keep their order by last use. Check ping of one server moves nothing. Live: `design/explorations/1285-servers-move.html`.
 - **K10 choose-provider:** a column: the F2 search «Search by name, protocol or country» — no count: the
   list shows how many servers there are — 12 under it the Auto row and the providers, always by last use;
   in the F12 drawer (body 504) on desktop, in the F6 sheet (body 358) on the phone. A two-line row
@@ -536,7 +541,7 @@ LS8 search over all servers (Ctrl+F put the caret in it, «United»); LS9 nothin
 
 ### The bar and the page
 
-- **Reduce motion and what moves.** Under Reduce motion nothing moves in the button (LM11); outside it the glyph morphs (above); only the logo in the header changes — still. On the page only these move: scrolling under a finger, the pill's move between tabs (F17) and
+- **Reduce motion and what moves.** Under Reduce motion nothing moves in the button (LM11); outside it the glyph morphs (above); only the logo in the header changes — still. On the page only these move: scrolling under a finger, the pill's move between tabs (F17), the servers to their places when Ping all ends (K8; at once in the mode) and
   F1's loaders in Update and in a row's ping (Ping all's own button is the ring gauge while it runs, K8, whose arc turns and, in the mode, stands from the top and grows in steps) — they stay smooth in the mode, as K40 decided. The dots of «Collecting information» stand in the mode (K9).
 - **Bottom bar.** The F5 pill and Play 12 apart, centred together, in the phone's 120 container. Play stands on every tab: the row does not rearrange between Home, Info and Settings (only the active item's width changes, as without Play), and the person can connect from Settings after changing a setting (LM10).
   Rejected: Play on Home only (the pill would jump by half a button between tabs, or a hole would gape where the button was).

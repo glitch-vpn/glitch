@@ -168,7 +168,7 @@
   measured, named «Stop ping, 1,800 of 4,241», and a loader stands in the ping slot of those not yet measured until each one's result lands. OK on the stop (or
   Play/Pause) ends the run and the focus stays on the button; the servers not reached keep what they showed before
   (K8 «Ping all runs», a proposal, #725; TV15). The order holds while the run goes.
-- Proposal, #1285: at the run's end the list is sorted, and up to 30 servers move to their places as on every other list (K8 «The
+- At the run's end the list is sorted (the person, 2026-12-27, #1285), and up to 30 servers move to their places as on every other list (K8 «The
   servers move to their places»); the countries' column moves with them. With the focus on the button nothing else changes. With the ring on a server
   (Play/Pause from the list) the ring goes with its server and the list goes with the ring, so OK always chooses the server it is on. A weak stick
   has Reduce motion on by itself (under 1.5 GiB of memory, K40), and there the order changes at once. Rejected: holding the old order while the

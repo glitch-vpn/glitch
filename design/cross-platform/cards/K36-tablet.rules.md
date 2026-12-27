@@ -74,8 +74,8 @@ Status: approved 2026-12-01 B-0477
   to the names. A tap on the row chooses the server (tunnel up — it reconnects); a tap on ★ puts it in
   Favourites and back at once, no toast; a tap on pulse puts a loader in the button, and the number lands in
   the ping slot.
-- Proposal, #1285: when Ping all ends, the servers move to their new places, and the countries' column with them (K8 «The
-  servers move to their places»).
+- When Ping all ends, the servers move to their new places, and the countries' column with them (K8 «The
+  servers move to their places»; the person, 2026-12-27, #1285).
 - A long press on a row opens an F18 menu under the row, on the right edge above the buttons: the same in
   words («Add to favourites» or «Remove from favourites», «Check ping»), and on a server of your own also
   Rename, Edit config, Share, Send to TV and Delete (K11). The menu is there for TalkBack and for anyone who does not know

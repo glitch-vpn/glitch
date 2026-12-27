@@ -68,7 +68,7 @@ Status: approved 2026-12-23 #968
   and nothing here but the bar and the toasts casts a shadow.
 - Back to top is K42's button, over the foot of the table (SP50; K42-to-top.rules.md).
 
-## The servers move to their places · proposal, #1285
+## The servers move to their places (the person, 2026-12-27, #1285)
 
 - When a ping of a group or of the whole table ends, the lines move to their new places inside their own group, 300 ms on ease (K8 «The servers move to their places»). The groups, Auto and the column heads stay, the table's scroll does not change, and lines pass
   behind a held head.
