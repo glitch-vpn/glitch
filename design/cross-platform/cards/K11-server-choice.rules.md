@@ -15,6 +15,8 @@
   account_circle and help_center on the left, reset (update the subscription now) and pulse (ping) on the right, 16 apart — the hit
   targets of 48 meet. While a request runs, reset shows a loader.
 - The last row, body-s muted-fg: the provider's server count on the left («30 servers»), «Updated at 13:04 26.08» on the right.
+- Where the two texts of the status row do not fit one line with 12 between them — a spent plan at a large text size, «Limit (reached)» beside
+  «Expires in 22 minutes» — the right one goes onto a line of its own, 4 under, at the left edge, whole. The last row does the same.
 - reset updates the subscription here and in its details (the UPDATES section: AS12, AP10, AM14, and Interval there): the same result
   toasts.
 - Phone: the server list pulls down — every subscription updates, as with the reset on the provider list's header (K10);

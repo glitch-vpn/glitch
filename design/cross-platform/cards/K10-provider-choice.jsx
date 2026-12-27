@@ -15,7 +15,7 @@ const WARNING_SHARE = 0.7;
 // under 4 days (danger) or under a week (warning-fg); the traffic, warning-fg at 70–100 %;
 // with no subscription data, the count. The rest lives in K11's summary. `expiresIn` counts days, or the hours or
 // minutes `expiresUnit` names in the last day. A no-break space keeps the number with its unit, so a place too narrow
-// for the line (`wraps`: Home's tile, K33) breaks it before the number. `fact` is a fact in another language's words.
+// for the line (`wraps`: this row, and Home's tile, K33) breaks it before the number. `fact` is a fact in another language's words.
 function providerFact({ count, used, limit, ended, expiresIn, expiresUnit = 'day', fact }) {
   if (fact) return fact;
   if (ended) return { text: 'traffic ended', tone: 'danger' };
