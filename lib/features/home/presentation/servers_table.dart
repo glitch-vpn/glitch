@@ -115,6 +115,12 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// Favourites is folded in memory only: it has no row of its own to store it.
   bool _favouritesFolded = false;
 
+  /// The groups folded among the results of [_query]. A search opens every
+  /// group, and a fold there is the search's own: nothing is stored.
+  Set<GroupKey> _foldedResults = const {};
+
+  final _scroll = ScrollController();
+
   final _unmarkedIds = <int>{};
   List<GroupMember>? _favouriteRows;
 
@@ -135,6 +141,30 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// The groups' heads among [_keptLines].
   List<LazyRowHead> _heads = const [];
   List<Object?>? _lineStamp;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Another query is another list, read from its first result.
+  void _search(String query) {
+    setState(() {
+      _query = query;
+      _foldedResults = const {};
+      releaseHeldOrder();
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _toggleResult(GroupKey key) => setState(
+    () =>
+        _foldedResults =
+            _foldedResults.contains(key)
+                ? _foldedResults.difference({key})
+                : {..._foldedResults, key},
+  );
 
   /// With no members left the head is inert and cannot be unfolded, so a fold
   /// is not taken then.
@@ -246,6 +276,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
       _renamingServerId,
       _renamingProviderId,
       _favouritesFolded,
+      _foldedResults,
       metrics.scale,
       metrics.density,
       heldServerOrder,
@@ -286,7 +317,9 @@ class _ServersTableState extends ConsumerState<ServersTable>
               ? _favouriteRows ?? group.members
               : group.members;
       final folded =
-          !searching && (group.provider?.folded ?? _favouritesFolded);
+          searching
+              ? _foldedResults.contains(group.key)
+              : group.provider?.folded ?? _favouritesFolded;
       final ranked =
           folded ? const <GroupMember>[] : _rankedOf(group.key, members);
       final provider = group.provider;
@@ -315,6 +348,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                   provider != null && _renamingProviderId == provider.id,
               onToggle:
                   () => switch (provider) {
+                    _ when searching => _toggleResult(group.key),
                     final provider? => _toggle(provider),
                     null => _toggleBuiltIn(group),
                   },
@@ -494,11 +528,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                         child: GlitchSearchField(
                           controller: groupSearch,
                           placeholder: translations.serverSelection.search.all,
-                          onChanged:
-                              (query) => setState(() {
-                                _query = query;
-                                releaseHeldOrder();
-                              }),
+                          onChanged: _search,
                         ),
                       ),
                       if (serverCount > 0)
@@ -526,6 +556,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                       )
                       : GlitchRevealKeyboardFocus(
                         child: CustomScrollView(
+                          controller: _scroll,
                           slivers: [
                             SliverHeldHeadRoom(extent: metrics.listRow),
                             SliverPadding(
@@ -1046,11 +1077,16 @@ class _GroupHeader extends StatelessWidget {
                             child:
                                 inert
                                     ? label
-                                    : GlitchTapTarget(
-                                      focus: GlitchSurfaceFocus.outside,
-                                      radius: metrics.roundControl,
-                                      onTap: onToggle,
-                                      child: label,
+                                    : Semantics(
+                                      container: true,
+                                      button: true,
+                                      expanded: !folded,
+                                      child: GlitchTapTarget(
+                                        focus: GlitchSurfaceFocus.outside,
+                                        radius: metrics.roundControl,
+                                        onTap: onToggle,
+                                        child: label,
+                                      ),
                                     ),
                           ),
                           Expanded(
@@ -1107,28 +1143,33 @@ class _AutoChip extends StatelessWidget {
     final metrics = tokens.metrics;
     final picked = GlitchPicked(colors);
 
-    return GlitchSurface(
-      calm: selected ? picked.fill : colors.bg,
-      hovered: selected ? picked.fill : colors.surface,
-      pressed: picked.fill,
-      onTap: onTap,
-      ring: selected ? picked.ring : colors.strongMuted,
-      decoration:
-          (fill, _) => BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(metrics.roundControl),
-          ),
-      child: SizedBox(
-        height: height * metrics.scale,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: metrics.spacingXs),
-          child: Center(
-            widthFactor: 1,
-            child: Text(
-              context.t.serverSelection.auto.chip,
-              maxLines: 1,
-              style: tokens.typography.labelS.copyWith(
-                color: selected ? picked.text : colors.strongMuted,
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      child: GlitchSurface(
+        calm: selected ? picked.fill : colors.bg,
+        hovered: selected ? picked.fill : colors.surface,
+        pressed: picked.fill,
+        onTap: onTap,
+        ring: selected ? picked.ring : colors.strongMuted,
+        decoration:
+            (fill, _) => BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(metrics.roundControl),
+            ),
+        child: SizedBox(
+          height: height * metrics.scale,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: metrics.spacingXs),
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                context.t.serverSelection.auto.chip,
+                maxLines: 1,
+                style: tokens.typography.labelS.copyWith(
+                  color: selected ? picked.text : colors.strongMuted,
+                ),
               ),
             ),
           ),
