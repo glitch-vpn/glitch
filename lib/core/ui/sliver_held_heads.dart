@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../layout/shell_mode.dart';
+
 /// Where a head stands in its list: from [start], [extent] tall. It holds at
 /// the top of the view until the last of its rows, which ends at [rowsEnd],
 /// has gone up behind it. A head whose [rowsEnd] is its own end never holds.
@@ -47,23 +49,18 @@ class HeldHeadPlace {
   int get hashCode => Object.hash(start, extent, rowsEnd);
 }
 
-/// The list in [child] with no indicator at its ends: Android's stretches the
-/// whole view, and the heads held over the rows would move with it.
-class StillAtListEnds extends StatelessWidget {
-  const StillAtListEnds({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      NotificationListener<OverscrollIndicatorNotification>(
-        onNotification: (notification) {
-          // A list inside this one, across it, keeps its own.
-          if (notification.depth == 0) notification.disallowIndicator();
-          return false;
-        },
-        child: child,
-      );
+/// The scroll behaviour of a list with heads held over its rows: no indicator
+/// at its ends, since Android's stretches the whole view and the heads would
+/// move with it. The list takes it as its own, so a list inside it, across it,
+/// keeps its indicator. An indicator told no by its notification still
+/// stretches as a finger is lifted at speed, so the list has none.
+ScrollBehavior stillAtListEnds(BuildContext context) {
+  final behavior = ScrollConfiguration.of(context);
+  final mode = context.shellMode;
+  // The desktop has no indicator, and its content panel draws a list's fades
+  // where one would stand.
+  final inContentPanel = mode.isDesktopScope && !mode.isTelevision;
+  return inContentPanel ? behavior : behavior.copyWith(overscroll: false);
 }
 
 /// The [list] with [heads], those of its heads that are needed where it is

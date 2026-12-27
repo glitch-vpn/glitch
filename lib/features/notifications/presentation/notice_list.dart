@@ -192,76 +192,67 @@ class _NoticeListState extends State<NoticeList> {
             child: GlitchRevealKeyboardFocus(
               child: Scrollbar(
                 controller: _scroll,
-                child: StillAtListEnds(
-                  child: ScrollConfiguration(
-                    behavior: ScrollConfiguration.of(
-                      context,
-                    ).copyWith(scrollbars: false),
-                    child: CustomScrollView(
-                      controller: _scroll,
-                      slivers: [
-                        SliverPadding(
-                          padding: EdgeInsets.symmetric(horizontal: reach),
-                          sliver: SliverMainAxisGroup(
-                            slivers: [
-                              for (final (index, group)
-                                  in widget.groups.indexed)
-                                SliverMainAxisGroup(
-                                  slivers: [
-                                    SliverPersistentHeader(
-                                      pinned: true,
-                                      delegate: NoticeDateHead(
-                                        label: noticeGroupLabel(
-                                          group,
-                                          translations,
-                                          widget.now,
-                                        ),
-                                        fill: tokens.colors.surface,
-                                        extent: noticeDateHeadExtent(tokens),
-                                      ),
+                child: CustomScrollView(
+                  controller: _scroll,
+                  scrollBehavior: stillAtListEnds(
+                    context,
+                  ).copyWith(scrollbars: false),
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.symmetric(horizontal: reach),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          for (final (index, group) in widget.groups.indexed)
+                            SliverMainAxisGroup(
+                              slivers: [
+                                SliverPersistentHeader(
+                                  pinned: true,
+                                  delegate: NoticeDateHead(
+                                    label: noticeGroupLabel(
+                                      group,
+                                      translations,
+                                      widget.now,
                                     ),
-                                    SliverList.separated(
-                                      itemCount: group.entries.length,
-                                      separatorBuilder:
-                                          (_, _) => SizedBox(
-                                            height: metrics.spacingSm,
-                                          ),
-                                      itemBuilder: (_, i) {
-                                        final entry = group.entries[i];
-                                        return KeyedSubtree(
-                                          key: _cardKeys.putIfAbsent(
-                                            entry.noticeId,
-                                            GlobalKey.new,
-                                          ),
-                                          child: NoticeCard(
-                                            key: ValueKey(entry.noticeId),
-                                            entry: entry,
-                                            onUpdate:
-                                                entry.canUpdate &&
-                                                        widget.onUpdate != null
-                                                    ? () =>
-                                                        widget.onUpdate!(entry)
-                                                    : null,
-                                            pulses: _built.add(entry.noticeId),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                    if (index < widget.groups.length - 1)
-                                      SliverToBoxAdapter(
-                                        child: SizedBox(
-                                          height: metrics.spacingLg,
-                                        ),
-                                      ),
-                                  ],
+                                    fill: tokens.colors.surface,
+                                    extent: noticeDateHeadExtent(tokens),
+                                  ),
                                 ),
-                            ],
-                          ),
-                        ),
-                        SliverToBoxAdapter(child: SizedBox(height: reach)),
-                      ],
+                                SliverList.separated(
+                                  itemCount: group.entries.length,
+                                  separatorBuilder:
+                                      (_, _) =>
+                                          SizedBox(height: metrics.spacingSm),
+                                  itemBuilder: (_, i) {
+                                    final entry = group.entries[i];
+                                    return KeyedSubtree(
+                                      key: _cardKeys.putIfAbsent(
+                                        entry.noticeId,
+                                        GlobalKey.new,
+                                      ),
+                                      child: NoticeCard(
+                                        key: ValueKey(entry.noticeId),
+                                        entry: entry,
+                                        onUpdate:
+                                            entry.canUpdate &&
+                                                    widget.onUpdate != null
+                                                ? () => widget.onUpdate!(entry)
+                                                : null,
+                                        pulses: _built.add(entry.noticeId),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                if (index < widget.groups.length - 1)
+                                  SliverToBoxAdapter(
+                                    child: SizedBox(height: metrics.spacingLg),
+                                  ),
+                              ],
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
+                    SliverToBoxAdapter(child: SizedBox(height: reach)),
+                  ],
                 ),
               ),
             ),

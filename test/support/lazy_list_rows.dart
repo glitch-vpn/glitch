@@ -163,3 +163,19 @@ Future<void> expectHeldWhilePulledUp(
     expect(held(), before, reason: 'frame $frame');
   }
 }
+
+/// Flings the list by [offset] from [at], a finger lifted at speed, and expects
+/// what [held] measures to stay as it was in every frame after it.
+Future<void> expectHeldWhileFlung(
+  WidgetTester tester, {
+  required Offset at,
+  required Offset offset,
+  required Object? Function() held,
+}) async {
+  final before = held();
+  await tester.flingFrom(at, offset, 4000);
+  for (var frame = 0; frame < 60; frame++) {
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(held(), before, reason: 'frame $frame');
+  }
+}
