@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -12,8 +14,10 @@ import 'package:glitch/core/theme/glitch_colors.dart';
 import 'package:glitch/core/theme/glitch_metrics.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_options_menu.dart';
 import 'package:glitch/core/ui/keyboard_focus.dart';
+import 'package:glitch/core/ui/overlay_back.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/captured_pixels.dart';
@@ -262,6 +266,207 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GlitchMenuPanel), findsNothing);
+  });
+
+  group("the system's Back", () {
+    Future<void> press(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    /// What Android is told, in order: whether the app takes the next Back.
+    List<Object?> listenForHandledBack(WidgetTester tester) {
+      final handled = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+            handled.add(call.arguments);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      return handled;
+    }
+
+    /// Opens the menu by a tap over a page with a [PopScope] of its own, and
+    /// answers how often a Back reached that one.
+    Future<int Function()> openOverGuardedPage(
+      WidgetTester tester, {
+      ShellMode mode = ShellMode.mobile,
+    }) async {
+      var reached = 0;
+      await pumpScreen(
+        tester,
+        PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (_, _) => reached++,
+          child: at(Alignment.topLeft),
+        ),
+        mode: mode,
+        tickersEnabled: true,
+      );
+      await tester.tap(find.byType(GlitchOptionsMenu));
+      await tester.pumpAndSettle();
+      expect(find.text('Rename'), findsOneWidget);
+      return () => reached;
+    }
+
+    for (final mode in [ShellMode.mobile, ShellMode.tablet]) {
+      testWidgets('closes the menu and nothing behind it on ${mode.name}', (
+        tester,
+      ) async {
+        final reached = await openOverGuardedPage(tester, mode: mode);
+
+        await press(tester);
+        expect(find.text('Rename'), findsNothing);
+        expect(reached(), 0);
+        final focus = FocusManager.instance.primaryFocus!;
+        expect(
+          find.descendant(
+            of: find.byType(GlitchOptionsMenu),
+            matching: find.byElementPredicate((e) => e == focus.context),
+          ),
+          findsOneWidget,
+          reason: 'the focus is back on the trigger',
+        );
+
+        await press(tester);
+        expect(reached(), 1);
+      });
+    }
+
+    for (final (name, show) in [
+      ('sheet', showGlitchSheet<void>),
+      ('drawer', showGlitchDrawer<void>),
+    ]) {
+      testWidgets('closes the menu and then the $name it is in', (
+        tester,
+      ) async {
+        await pumpScreen(
+          tester,
+          Builder(
+            builder:
+                (context) => GestureDetector(
+                  onTap:
+                      () => show(
+                        context,
+                        builder:
+                            (_) => GlitchPanelContent(
+                              title: 'Container',
+                              body: at(Alignment.topLeft),
+                            ),
+                      ),
+                  child: const Text('open'),
+                ),
+          ),
+          tickersEnabled: true,
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(GlitchOptionsMenu));
+        await tester.pumpAndSettle();
+        expect(find.text('Rename'), findsOneWidget);
+
+        await press(tester);
+        expect(find.text('Rename'), findsNothing);
+        expect(find.text('Container'), findsOneWidget);
+
+        await press(tester);
+        expect(find.text('Container'), findsNothing);
+      });
+    }
+
+    testWidgets('goes to a page that came over the open menu', (tester) async {
+      await openOverGuardedPage(tester);
+      unawaited(
+        Navigator.of(tester.element(find.byType(GlitchOptionsMenu))).push(
+          PageRouteBuilder<void>(pageBuilder: (_, _, _) => const Text('over')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('over'), findsOneWidget);
+
+      await press(tester);
+      expect(find.text('over'), findsNothing);
+      expect(find.text('Rename'), findsOneWidget);
+    });
+
+    testWidgets('comes to the app while the menu is open, as the predictive '
+        'gesture too', (tester) async {
+      final handled = listenForHandledBack(tester);
+      Future<void> gesture(String method, [Object? arguments]) async {
+        await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          SystemChannels.backGesture.name,
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall(method, arguments),
+          ),
+          (_) {},
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await open(tester, Alignment.topLeft);
+      expect(handled.last, isTrue);
+
+      await gesture('startBackGesture', <String, Object?>{
+        'touchOffset': <double>[5, 300],
+        'progress': 0.0,
+        'swipeEdge': 0,
+      });
+      await gesture('commitBackGesture');
+
+      expect(find.text('Rename'), findsNothing);
+      expect(handled.last, isFalse);
+    });
+
+    testWidgets('comes to the app still, once a page over the open menu is '
+        'gone', (tester) async {
+      final handled = listenForHandledBack(tester);
+      await open(tester, Alignment.topLeft);
+      unawaited(
+        Navigator.of(tester.element(find.byType(GlitchOptionsMenu))).push(
+          PageRouteBuilder<void>(pageBuilder: (_, _, _) => const Text('over')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await press(tester);
+      expect(find.text('over'), findsNothing);
+      expect(find.text('Rename'), findsOneWidget);
+      expect(handled.last, isTrue);
+
+      await press(tester);
+      expect(find.text('Rename'), findsNothing);
+      expect(handled.last, isFalse);
+    });
+
+    testWidgets('comes to the app until the last of two is closed', (
+      tester,
+    ) async {
+      final handled = listenForHandledBack(tester);
+      await pumpScreen(tester, const Text('page'), tickersEnabled: true);
+      final page = tester.element(find.text('page'));
+      final first = OverlayBack(() {})..hold(page);
+      final second = OverlayBack(() {})..hold(page);
+      addTearDown(first.release);
+      addTearDown(second.release);
+      await tester.pump();
+
+      second.release();
+      await tester.pump();
+      expect(handled.last, isTrue);
+
+      first.release();
+      await tester.pump();
+      expect(handled.last, isFalse);
+    });
   });
 
   testWidgets('a menu opened with the mouse after Tab holds the focus', (

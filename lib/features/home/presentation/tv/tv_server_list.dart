@@ -61,9 +61,8 @@ class TvListActions {
   final ValueChanged<SavedServer> onShare;
   final ValueChanged<SavedServer> onDelete;
 
-  /// The options of the row or the tile at a spot opened, with the way to
-  /// close them, or closed, with none.
-  final void Function(TvSpot spot, VoidCallback? close) onMenuChanged;
+  /// The options of the row or the tile at a spot opened or closed.
+  final void Function(TvSpot spot, bool isOpen) onMenuChanged;
 }
 
 /// A server row of K33, a K11 row at the desktop's 48: the flag, the name over

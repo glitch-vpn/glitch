@@ -16,6 +16,7 @@ import 'glyph_slot.dart';
 import 'selectable_button_semantics.dart';
 import 'keyboard_focus.dart';
 import 'measure_line_width.dart';
+import 'overlay_back.dart';
 
 /// One entry of an F18 menu.
 class GlitchMenuItem {
@@ -477,14 +478,11 @@ class GlitchMenuController {
   /// anchor could read as the activation.
   void open({bool focusFirst = false, bool endAligned = true}) =>
       _anchor?._open(endAligned: endAligned, focusFirst: focusFirst);
-
-  /// Closes the panel, as Esc does.
-  Future<void> close() async => _anchor?._close();
 }
 
 /// A trigger and the F18 panel it opens: placed 4 under the trigger, or above
 /// it when there is no room below, revealed from the trigger's corner and
-/// closed by a choice, a tap outside or Esc. The ⋮ menu and the select are
+/// closed by a choice, a tap outside, Esc or the system's Back. The ⋮ menu and the select are
 /// both this.
 class GlitchMenuAnchor extends StatefulWidget {
   const GlitchMenuAnchor({
@@ -533,6 +531,8 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
   /// Sits over the trigger so closing can put the focus back on its button.
   final _trigger = FocusNode(skipTraversal: true, canRequestFocus: false);
 
+  late final _back = OverlayBack(_close);
+
   late final AnimationController _controller;
   late final CurvedAnimation _reveal;
 
@@ -576,6 +576,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
   @override
   void dispose() {
     widget.controller?._anchor = null;
+    _back.release();
     _reveal.dispose();
     _controller.dispose();
     _menuScope.dispose();
@@ -586,6 +587,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
   Future<void> _close() async {
     if (!_portal.isShowing || _closing) return;
     _closing = true;
+    _back.release();
     _returnToTrigger();
     // A muted ticker never advances, so there is nothing to wait for.
     if (TickerMode.valuesOf(context).enabled) {
@@ -626,6 +628,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
         _activationKeys.any(HardwareKeyboard.instance.isLogicalKeyPressed);
     _endAligned = endAligned || widget.endAligned;
     _portal.show();
+    _back.hold(context);
     if (TickerMode.valuesOf(context).enabled) {
       _controller.forward(from: 0);
     } else {

@@ -14,6 +14,7 @@ import '../core/layout/container_regions.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_theme.dart';
 import '../core/ui/glitch_toast.dart';
+import '../core/ui/overlay_back.dart';
 import '../data/data_providers.dart';
 import '../data/live_session.dart';
 import '../data/exit_country_learning.dart';
@@ -121,34 +122,38 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
               child: ContainerRegions(
                 child: WindowInFrontScope(
                   child: GlitchToastHost(
-                    child: MaterialApp(
-                      title: context.t.appName,
-                      theme: glitchTheme(
-                        themeVariant,
-                        scale: shellMode.scaleFor(interfaceScale),
-                        density: shellMode.density,
-                      ),
-                      locale: flutterLocale,
-                      supportedLocales: AppLocaleUtils.supportedLocales,
-                      localizationsDelegates:
-                          GlobalMaterialLocalizations.delegates,
-                      navigatorObservers: [navigatorObserver],
+                    child: OverlayBackHost(
                       builder:
-                          (context, navigator) => GlitchNavigationBar(
-                            child: GlitchToastLayer(
-                              child: TvKeyMap(
-                                enabled: shellMode.isTelevision,
-                                child: navigator!,
+                          (context, onNavigationNotification) => MaterialApp(
+                            onNavigationNotification: onNavigationNotification,
+                            title: context.t.appName,
+                            theme: glitchTheme(
+                              themeVariant,
+                              scale: shellMode.scaleFor(interfaceScale),
+                              density: shellMode.density,
+                            ),
+                            locale: flutterLocale,
+                            supportedLocales: AppLocaleUtils.supportedLocales,
+                            localizationsDelegates:
+                                GlobalMaterialLocalizations.delegates,
+                            navigatorObservers: [navigatorObserver],
+                            builder:
+                                (context, navigator) => GlitchNavigationBar(
+                                  child: GlitchToastLayer(
+                                    child: TvKeyMap(
+                                      enabled: shellMode.isTelevision,
+                                      child: navigator!,
+                                    ),
+                                  ),
+                                ),
+                            home: const OsLinkListener(
+                              child: UpdateRouteResetListener(
+                                child: KillSwitchNotKeptListener(
+                                  child: FirstRunGate(child: HomeShell()),
+                                ),
                               ),
                             ),
                           ),
-                      home: const OsLinkListener(
-                        child: UpdateRouteResetListener(
-                          child: KillSwitchNotKeptListener(
-                            child: FirstRunGate(child: HomeShell()),
-                          ),
-                        ),
-                      ),
                     ),
                   ),
                 ),

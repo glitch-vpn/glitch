@@ -100,8 +100,8 @@ class TvShelf extends StatelessWidget {
   final KeyEventResult Function(TvSpot spot, KeyEvent event) onKeyEvent;
   final ValueChanged<TvSpot> onSelect;
 
-  /// A tile's options opened, with the way to close them, or closed, with none.
-  final void Function(TvSpot spot, VoidCallback? close) onMenuChanged;
+  /// A tile's options opened or closed.
+  final void Function(TvSpot spot, bool isOpen) onMenuChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +218,7 @@ class _Tile extends StatefulWidget {
   final TvLongPress longOk;
   final KeyEventResult Function(TvSpot spot, KeyEvent event) onKeyEvent;
   final ValueChanged<TvSpot> onSelect;
-  final void Function(TvSpot spot, VoidCallback? close) onMenuChanged;
+  final void Function(TvSpot spot, bool isOpen) onMenuChanged;
 
   @override
   State<_Tile> createState() => _TileState();

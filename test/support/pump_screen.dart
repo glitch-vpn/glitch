@@ -28,6 +28,7 @@ import 'package:glitch/core/ui/external_input_hold.dart';
 import 'package:glitch/core/ui/glitch/glitch_animator.dart';
 import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
+import 'package:glitch/core/ui/overlay_back.dart';
 import 'package:glitch/core/ui/svg_raster.dart';
 import 'package:glitch/core/utils/off_ui_thread.dart';
 import 'package:glitch/data/db/tables.dart' show ConnectLookChoice;
@@ -351,41 +352,49 @@ Future<void> pumpScreen(
                     child: ContainerRegions(
                       child: WindowInFrontScope(
                         child: GlitchToastHost(
-                          child: Consumer(
+                          child: OverlayBackHost(
                             builder:
-                                (context, ref, _) => MaterialApp(
-                                  navigatorObservers: [
-                                    ref.watch(appRouteObserverProvider),
-                                  ],
-                                  debugShowCheckedModeBanner: false,
-                                  // A desktop shell runs on a desktop platform: a text field
-                                  // there draws no touch selection handle under its caret.
-                                  // The television runs on Android, where the scroll
-                                  // behaviour adds no scrollbar.
-                                  theme: glitchTheme(
-                                    variant,
-                                    scale: shellMode.scaleFor(scale),
-                                    density: shellMode.density,
-                                  ).copyWith(
-                                    platform:
-                                        shellMode.isDesktopScope &&
-                                                !shellMode.isTelevision
-                                            ? TargetPlatform.windows
-                                            : TargetPlatform.android,
-                                  ),
-                                  locale: locale.flutterLocale,
+                                (context, onNavigationNotification) => Consumer(
                                   builder:
-                                      (context, navigator) => GlitchToastLayer(
-                                        child: TvKeyMap(
-                                          enabled: shellMode.isTelevision,
-                                          child: navigator!,
+                                      (context, ref, _) => MaterialApp(
+                                        onNavigationNotification:
+                                            onNavigationNotification,
+
+                                        navigatorObservers: [
+                                          ref.watch(appRouteObserverProvider),
+                                        ],
+                                        debugShowCheckedModeBanner: false,
+                                        // A desktop shell runs on a desktop platform: a text field
+                                        // there draws no touch selection handle under its caret.
+                                        // The television runs on Android, where the scroll
+                                        // behaviour adds no scrollbar.
+                                        theme: glitchTheme(
+                                          variant,
+                                          scale: shellMode.scaleFor(scale),
+                                          density: shellMode.density,
+                                        ).copyWith(
+                                          platform:
+                                              shellMode.isDesktopScope &&
+                                                      !shellMode.isTelevision
+                                                  ? TargetPlatform.windows
+                                                  : TargetPlatform.android,
+                                        ),
+                                        locale: locale.flutterLocale,
+                                        builder:
+                                            (context, navigator) =>
+                                                GlitchToastLayer(
+                                                  child: TvKeyMap(
+                                                    enabled:
+                                                        shellMode.isTelevision,
+                                                    child: navigator!,
+                                                  ),
+                                                ),
+                                        // Muting motion holds seeded artwork at a reproducible frame.
+                                        home: TickerMode(
+                                          enabled: tickersEnabled,
+                                          child: child,
                                         ),
                                       ),
-                                  // Muting motion holds seeded artwork at a reproducible frame.
-                                  home: TickerMode(
-                                    enabled: tickersEnabled,
-                                    child: child,
-                                  ),
                                 ),
                           ),
                         ),
