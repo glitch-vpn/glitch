@@ -122,6 +122,7 @@ class PlayHomeDesktop extends ConsumerWidget {
                             placeholder:
                                 context.t.serverSelection.search.allServers,
                             controller: searchController,
+                            initialText: query,
                             onChanged: onSearch,
                           ),
                           Expanded(
