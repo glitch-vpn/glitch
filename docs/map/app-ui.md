@@ -208,9 +208,9 @@ Entries of an answer that did not read are told by the toast of Update, of one s
     busy (confirming, submitting, fetching, storing, a failure or an added subscription), asks before closing (a
     pasted subscription) or has its own scanner connecting (AM34), and a routing profile is ignored over one too,
     since its drawer would close the stepper and raise its Discard dialog.
-- Over the summary of what was added (step 4, TV84) a subscription, a server or several servers from outside close the
-  stepper and open in a container of their own, with a new flow (`AddConfigFlow.givesWayToLink`,
-  `OpenAddConfig.closeForLink`): never the same route with new contents, so a press begun on Done never becomes an Add.
+- Over the summary of what was added (step 4, TV84), the desktop's + and a subscription, a server or several servers
+  from outside close the stepper and open a new one (`AddConfigFlow.canCloseSummary`, `OpenAddConfig.closeSummary`).
+  The new container holds input so a press begun on Done never becomes an Add.
   The link is ignored, as over any stepper in use, while something stands over the summary, such as «Stop adding?», and
   while the Stop chosen there is deleting the subscription. A routing profile and a device link are ignored over the
   summary too: the routing import holds no input, so a press meant for Done could reach its Add.

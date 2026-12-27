@@ -38,7 +38,7 @@ import 'receive_from_tv/receive_from_tv_panel.dart';
 ///
 /// Over the summary of what was added a subscription, a server or several
 /// servers from outside close the stepper and open in a container of their own
-/// ([OpenAddConfig.closeForLink]).
+/// ([OpenAddConfig.closeSummary]).
 ///
 /// A link from outside of any kind is ignored while an open device-link step
 /// is connecting, holds a link or has typed fields, and while the top bar's
@@ -58,14 +58,14 @@ Future<void> openIncomingLink(
 
   switch (incoming) {
     case final IncomingImport link:
-      if (!fromScanner) openAddConfig.closeForLink();
+      if (!fromScanner) openAddConfig.closeSummary();
       if (context.shellMode.isTelevision) {
         await pushTvIncomingConfig(context, ref, incoming: link);
         break;
       }
       await showAddConfig(context, ref, incoming: link, replacing: fromScanner);
     case final IncomingConfigs servers:
-      if (!fromScanner) openAddConfig.closeForLink();
+      if (!fromScanner) openAddConfig.closeSummary();
       if (context.shellMode.isTelevision) {
         await pushTvIncomingConfig(context, ref, incoming: servers);
         break;
