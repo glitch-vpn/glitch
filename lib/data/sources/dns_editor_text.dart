@@ -25,27 +25,39 @@ StandardDns standardDnsOf(List<String> servers) {
   );
 }
 
-/// The resolvers written in [text], separated by commas or line breaks, neither
-/// of which a resolver carries: trimmed, blanks dropped.
-List<String> splitResolvers(String text) => [
-  for (final part in text.split(RegExp(r'[,\r\n]')))
+/// The resolvers typed into a field, separated by commas or line breaks:
+/// trimmed, blanks dropped.
+List<String> splitResolvers(String text) =>
+    _resolversOf(text, RegExp(r'[,\r\n]'));
+
+List<String> _resolversOf(String text, Pattern separator) => [
+  for (final part in text.split(separator))
     if (part.trim().isNotEmpty) part.trim(),
 ];
 
-/// Decodes a stored DNS resolver list — a JSON array of strings — into its
-/// resolvers, an entry holding several being that many. A null, blank,
-/// malformed, or non-array value yields none, so the field opens empty rather
-/// than surfacing raw JSON.
-List<String> dnsResolvers(String? stored) {
-  if (stored == null || stored.trim().isEmpty) return const [];
+/// The entries of a resolver list as the store keeps it, a JSON array of
+/// strings. A null, malformed or non-array value yields none.
+List<String> storedResolvers(String? encoded) {
+  if (encoded == null) return const [];
   try {
-    final decoded = jsonDecode(stored);
+    final decoded = jsonDecode(encoded);
     if (decoded is! List) return const [];
-    return [for (final entry in decoded) ...splitResolvers('$entry')];
+    return [
+      for (final entry in decoded)
+        if (entry is String && entry.trim().isNotEmpty) entry.trim(),
+    ];
   } on FormatException {
     return const [];
   }
 }
+
+/// The resolvers of a stored list. An entry is one resolver, whatever it
+/// carries, a comma in a query included; only a line break, which none holds,
+/// ends one.
+List<String> dnsResolvers(String? stored) => [
+  for (final entry in storedResolvers(stored))
+    ..._resolversOf(entry, RegExp(r'[\r\n]')),
+];
 
 /// Encodes a resolver field's text as the JSON array the store holds. An empty
 /// result is `null`, so the column clears rather than persisting an empty array.

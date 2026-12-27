@@ -206,7 +206,7 @@ class TvDnsServerLevel extends ConsumerWidget {
         initialText: customServers,
         placeholder: context.t.settings.dns.serverPlaceholder,
         message: context.t.settings.dns.serverFormats,
-        multiline: customServers.contains('\n'),
+        multiline: true,
         commit: (text) async {
           if (!dnsServersRead(text)) return RemoteTypingRefused(failure);
           final stored = await editor.setCustomDnsServers(

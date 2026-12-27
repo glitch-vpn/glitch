@@ -916,6 +916,23 @@ void main() {
         },
       );
 
+      testWidgets('two addresses on lines of their own are stored as two', (
+        tester,
+      ) async {
+        await underAndroid(() async {
+          await openCustom(tester);
+          await typeOnKeyboard(tester, '1.1.1.1\n8.8.8.8');
+
+          await pressKeyboardDone(tester);
+          await pumpFrames(tester, frames: 5);
+
+          expect(dnsResolvers(await _storedDnsServers(tester)), [
+            '1.1.1.1',
+            '8.8.8.8',
+          ]);
+        });
+      });
+
       testWidgets('an emptied address saved clears the stored one and its '
           'second line, and keeps the choice', (tester) async {
         await underAndroid(() async {
