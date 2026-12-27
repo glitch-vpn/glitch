@@ -35,14 +35,14 @@ class TelevisionPlugin : FlutterPlugin {
         channel = null
     }
 
-    private fun isTelevision(context: Context): Boolean {
-        val uiMode = context.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
-        return uiMode.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
-            context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-    }
-
-    private companion object {
+    companion object {
         // The same name is `deviceKindChannel` in `television.dart`.
-        const val CHANNEL = "io.github.glitchvpn/device_kind"
+        private const val CHANNEL = "io.github.glitchvpn/device_kind"
+
+        fun isTelevision(context: Context): Boolean {
+            val uiMode = context.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
+            return uiMode.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+                context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+        }
     }
 }
