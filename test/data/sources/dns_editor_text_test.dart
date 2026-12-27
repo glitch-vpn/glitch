@@ -22,11 +22,22 @@ void main() {
     });
   });
 
+  test('a stored entry holding two lines reads as two resolvers', () {
+    expect(dnsResolvers(r'["1.1.1.1\n8.8.8.8"]'), ['1.1.1.1', '8.8.8.8']);
+  });
+
   group('encodeDnsResolvers', () {
     test('splits on commas, trims, drops blanks and encodes a JSON array', () {
       expect(
         encodeDnsResolvers('  1.1.1.1 , , tls://8.8.8.8 ,'),
         '["1.1.1.1","tls://8.8.8.8"]',
+      );
+    });
+
+    test('takes a line break as the end of a resolver', () {
+      expect(
+        encodeDnsResolvers('1.1.1.1\n8.8.8.8\r\n\n9.9.9.9, 94.140.14.14'),
+        '["1.1.1.1","8.8.8.8","9.9.9.9","94.140.14.14"]',
       );
     });
 
