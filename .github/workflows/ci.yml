@@ -23,9 +23,7 @@ env:
 jobs:
   # A change of the design pages and documents alone cannot break the code, so what
   # builds and tests it is held to `code` (tool/ci_scope.py lists the paths). Such a
-  # change skips the scenarios whole; the other jobs still run and report under their
-  # names, two of which `main` requires. All run also where this job failed: a job
-  # skipped with it would read as passed.
+  # change skips the scenarios and the feature tests. A missing answer runs everything.
   scope:
     name: Tell whether the change touches code
     runs-on: ubuntu-latest
@@ -41,23 +39,26 @@ jobs:
       - id: scope
         run: python3 -I tool/ci_scope.py >> "$GITHUB_OUTPUT"
 
-  checks:
-    name: Analyze and test
+  analysis:
+    name: Analyze and run the remaining tests
     needs: scope
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Check shared agent roles and private usage accounting
+      - name: Check agent roles, usage accounting and CI scripts
         run: |
           python3 .claude/skills/agent-clis/sync_roles.py --check
           python3 -B -m unittest discover -s .claude/skills/usage
           python3 -B tool/test_ci_scope.py
+          python3 -B tool/test_ci_tests.py
 
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      - &flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -87,17 +88,37 @@ jobs:
       - name: The design pages draw every card and frame
         run: python3 -I tool/design/probe_page.py
 
-      # Every directory under test/ that holds tests is run by exactly one job:
-      # test/golden here is skipped and runs in the goldens job, because the
-      # images are drawn on Windows, and test/engines runs in the engines job. The goldens job also runs the two tests of
-      # test/data/db that ask Windows for its data protection. Add a new
-      # top-level test directory to one of the lists. test/fixtures and
-      # test/support hold no tests.
       - name: Test
         if: needs.scope.outputs.code != 'false'
-        run: flutter test --concurrency=4 test/app test/conformance test/core test/data test/features test/i18n test/tool
+        run: python3 -I tool/ci_tests.py other
 
-  # Beside the job above rather than in it: that one is the longest.
+  features:
+    name: Test features
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *flutter
+      - run: flutter pub get
+      - run: python3 -I tool/ci_tests.py features
+
+  # A skipped required job would let the change merge.
+  checks:
+    name: Analyze and test
+    needs: [scope, analysis, features]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every scheduled check to pass
+        if: always()
+        env:
+          EXPECTED_FEATURES: ${{ needs.scope.outputs.code == 'false' && 'skipped' || 'success' }}
+        run: |
+          test "${{ needs.scope.result }}" = success
+          test "${{ needs.analysis.result }}" = success
+          test "${{ needs.features.result }}" = "$EXPECTED_FEATURES"
+
   engines:
     name: Engines
     needs: scope
@@ -186,10 +207,9 @@ jobs:
         if: needs.scope.outputs.code != 'false'
         run: flutter test --concurrency=4 test/golden
 
-      # They seal with Windows' own DPAPI and skip those cases on Linux.
       - name: Test the database's key on Windows
         if: needs.scope.outputs.code != 'false'
-        run: flutter test test/data/db/key_protection_test.dart test/data/db/database_key_test.dart
+        run: python -I tool/ci_tests.py keys
 
       # The runner's decisions, over a fake of Windows' settings.
       - name: Test the Windows runner
@@ -219,10 +239,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/swift
           df -h /
 
-      - &checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      - *checkout
 
       - &java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -259,11 +276,7 @@ jobs:
           nohup "${ANDROID_HOME}/emulator/emulator" -avd scenarios -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -no-metrics -memory 3072 -cores 2 > emulator.log 2>&1 &
 
-      - &flutter
-        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
+      - *flutter
 
       # patrol_cli goes with the version of patrol in pubspec.yaml.
       - &packages

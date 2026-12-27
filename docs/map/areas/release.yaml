@@ -11,8 +11,11 @@ areas:
       - tool/release_sources.py
       - tool/ci_scope.py
       - tool/test_ci_scope.py
+      - tool/ci_tests.py
+      - tool/test_ci_tests.py
     tests:
       - python -B tool/test_ci_scope.py
+      - python -B tool/test_ci_tests.py
     risk: high
 
   - id: release/issue-templates
