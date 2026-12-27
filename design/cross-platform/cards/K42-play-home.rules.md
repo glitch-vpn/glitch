@@ -30,7 +30,14 @@ Status: approved 2026-12-01 B-0605
 - Under the header, 12 above and 12 below, margins of 16: the K9 status line (body-s; Error in danger-fg; when connected, the session's time in code-s and in green, and on the right the traffic ↓ ↑ in code-s strong-muted) and, under it, the chosen server — a flag of 24 × 16 and the name in headline, one line with an ellipsis (F7). Under 340 the traffic leaves the status line — it would run into the margin; it is there in Info (LM25).
 - Unlike K9, the name stands in every state, rest included: there is no button for choosing a server, and Play has to say what it will connect to. Under Auto, until the core names the node, a vpn_lock of 16 stands where the flag would, and the pool reads «Balancing across 30 servers».
 - Where the status, the time and the traffic do not fit one line — a large text size — the traffic leaves first, at any width; then what does not fit goes onto a further line, at the left edge, 4 under, whole, as K27's time does. A status longer than the line wraps. Approved 2026-12-22, #909 (LM31). Rejected: an ellipsis on the status or the address — each is the one fact the line is for; a smaller size — it undoes the size the person chose.
-- The block is part of the page, on bg, not a card: the choice is already marked by the selected row of the list (surface3). The block stays put while the list scrolls.
+- Proposal #1241: on the phone and the tablet in portrait the block is a band under the header: `surface`, the page's whole width, 72 high at
+  the ordinary text size, with a 1 `border` line under it; the header keeps its own line, so the band reads as a row apart from the header's buttons
+  too (LM1, LM3, LB1). On `bg` it read as the first line of the provider's block, which stands on `bg` right under it. The band adds no
+  height. It has no hue: the state's colour is on Play and on the word. The desktop's block has Play at its left and stays on the page.
+- Weighed against the band for #1241: B, a card on `surface`, radius 12, 16 from the edges — 24 higher, so the state stays pinned only from 684, and beside the search
+  and the selected row it reads as one more thing to press (played beside the band in `design/explorations/1241-state-band.html`); a
+  larger gap or a line alone — both blocks stay on one ground; a fill in the state's colour — a green or red band on a page whose Play already says it.
+- What stays while the list scrolls: «What stays while the servers scroll».
 - In a proxy mode the status line takes K9's words and the proxy's address as a link (LM27, LM30, LS13, LS14, #34, approved 2026-12-17); the phone's traffic gives its room to the address.
 - While the port is not known — Android has started the app again and the session's record is not read yet — the status on every Home is the mode's word alone, «Proxy», with no address and never «Proxy Connected» (#34, approved 2026-12-22). The address comes into its place when it is read.
 - In a proxy mode the live server's row says the mode's word, «Proxy» or «System proxy», in «Connected»'s place, the green
@@ -66,9 +73,36 @@ Status: approved 2026-12-01 B-0605
 - A provider's Auto sits under the search, as on TV and on the tablet; one row, with no line for the strategy (K39).
 - A column of countries (200 on the tablet) would, at 358, leave the servers 142 — a server's name would get about 10 characters. So the column turns into a strip of tabs above the servers (CountryStrip): the flag and the country's name in body, at 32, 8 apart; the country in view is surface3 and fg, the rest are surface and strong-muted — the language of the TV's strip of names. A tap scrolls the list to that country, and scrolling moves the mark. This is the only departure from the parts of K33.
 - A server's row on the phone is the K36 row without the pulse: 56, the flag, the name over the protocol, and the ★ — a ghost of 32 inside a zone of 48; one server's ping lives in the F18 menu of a long press, as in the K11 sheet (LM8; the person, q43: «the ★ only»). The name keeps 214 at 390, 184 at 360 and 124 at 300 (a long name takes an ellipsis).
-- Deep in the list, the head, the search and Auto leave upward, and under the status only the country strip stands, with a fade of 16 under it (LM7): the choice is named in the state block, and the strip says where in the list the person is. Rejected: pinning the head, and the provider's name with it (another 40 above the list, and the provider is already named on the selected row and in the sheet).
 - The open provider's geo files still coming, or not here: K4's note after the traffic, the dates giving way (LM32, LM33, LS15,
   LS16); narrower, the bar goes, then the traffic (LM34, LM35); in Auto's head and Favourites', led by the provider's name (LM40–LM43, LS20, LS21; K4 «Geo files of the provider», #1012).
+
+## What stays while the servers scroll
+
+- Proposal #1240, the person's rule (27 Dec 2026): what stays follows the room left for servers. Three cases, from the free height — the window without the
+  system's bars — at the ordinary text and interface size, for a provider with a strip of countries:
+  from 660, the state and the provider's block (LM7, LM54); from 524 to 659, the provider's block alone (LM56); under 524, nothing (LM58).
+  A phone of 360 × 780 is the first with either system bar, 360 × 640 the second, any phone on its side and 320 × 568 the third.
+- Each number is what has to fit: the header 56, what stays, a country's heading 32, the servers — four rows, 248, or three, 184 — and 88 from the
+  foot of the page to the top of the bottom bar. The state is 72, the provider's block 164: 56 + 72 + 164 + 32 + 248 + 88 = 660 and 56 + 164 + 32 + 184 + 88 = 524.
+- The servers are counted under what would really stay: four under both, or else three under the block alone. Counted under both blocks
+  every time, the middle case would be 64 high (596–659) and a phone of 360 × 640 would keep nothing.
+- The app measures; the numbers are for the ordinary size. A larger text or interface grows the rows and the blocks, so 360 × 780 at text size 1.5 keeps
+  the provider's block alone (LM59). A provider in one country has no strip: its block is 124, and both numbers are 40 lower.
+- The provider's block is its head, the search and the countries' strip, 12 between them, on `bg`. Auto does not stay: it is a choice in the
+  list, like a server, and it would cost a server's row (60) for a row pressed once; it goes up under the search, and the strip stops
+  under the search in its place. Rejected: Auto pinned too — 720 and 584, which a phone of 360 × 780 with the system's three buttons (708) misses.
+- The edge: a line of 1 `border` under the lowest thing that stays, as under the header, over the servers and not between them. It comes when the first row
+  passes under and goes at the list's top. Where nothing stays, the header's own line is the edge. Rejected: the fade of 16 the strip had — under a block of
+  164 it reads as a row half drawn, and it takes 16 of the room the count has just given to servers.
+- At the top of the list the three cases are one picture (LM55 is LM14's page on a shorter phone): only a scroll tells them apart. The case is chosen anew when the room
+  changes — a turn, a split screen, the text, the interface size or the language — and when another provider opens. A line that comes into a block by itself (a cause,
+  the kill switch, an update that failed) changes the count only once the list is at its top, so nothing leaves or arrives under a finger.
+- The keyboard does not count (LM60): the case stays as it was without it, so the field being typed into never leaves by itself. The bar is away while it is up. Where nothing
+  stays, the page scrolls the field into view, as it does any field.
+- With the state gone up (LM56, LM58) Play keeps its colour and sign in the bar, and the selected server's row says «Connected».
+- A tap on a country brings its heading under what stays, not under the header.
+- The tablet in portrait keeps everything, as before (LB1): the state, the head, the search and Auto stand, and the two columns scroll. That takes 684 of free height for four
+  servers; a lower window — half of a split screen, a large text — takes the phone's page, with the strip and these three cases.
 
 ## Desktop Standard, and the tablet
 
@@ -79,7 +113,7 @@ Status: approved 2026-12-01 B-0605
   which have no countries. A press on another provider opens that one, countries and servers, and folds this. It stays folded while the list scrolls, a server is picked or the connection changes, until it is pressed
   or another provider is opened. A search folds the branch by itself and gives it back as it was. Enter and Space do what the press does. Rejected: closing the servers with it — the right side would stand empty; several providers open at once — the countries' marks would be of a list that is not shown.
 - On the right, the parts of K33 at a pointer's density: a head with a ⋮, Auto with Update and Ping all beside it, and the servers; 464 is left for them. The pointer lights a row, as focus does on TV: surface2, and the ★ and the ping show (LS2); at rest, only a favourite's filled ★.
-- The tablet in portrait, 800 × 1280 (LB1; approved 2026-12-01, q60), takes the full width, not the phone's column of 500 (the person, q57: «the margins on the left and the right are far too big»). The margins are the tablet's 24 (K36: portrait had no margins of its own, only the column), the page is 752, and the density is the touch of K36. From the top: the K42 status, in margins of 24; the provider's head — the name with an arrow opens the providers' sheet, as on the phone (an F6 sheet up to 500, centred, like everything of the phone's in K36's portrait), every fact (the traffic, the expiry, «Updated at»), Update and Ping all as words, as in landscape, and the ⋮; then 12, and a search inside the provider; Auto at the full width; under it the countries in a column of 200 beside the servers at 536, as in landscape and on TV. The row is K36's row: the ★ and the pulse. The head, the search and Auto stay put, and the column and the list each scroll on their own, as in landscape; the rows run under the bar, with Play centred, as on the phone.
+- The tablet in portrait, 800 × 1280 (LB1; approved 2026-12-01, q60), takes the full width, not the phone's column of 500 (the person, q57: «the margins on the left and the right are far too big»). The margins are the tablet's 24 (K36: portrait had no margins of its own, only the column), the page is 752, and the density is the touch of K36. From the top: the K42 status, a band across the screen with its lines in margins of 24 (#1241); the provider's head — the name with an arrow opens the providers' sheet, as on the phone (an F6 sheet up to 500, centred, like everything of the phone's in K36's portrait), every fact (the traffic, the expiry, «Updated at»), Update and Ping all as words, as in landscape, and the ⋮; then 12, and a search inside the provider; Auto at the full width; under it the countries in a column of 200 beside the servers at 536, as in landscape and on TV. The row is K36's row: the ★ and the pulse. The head, the search and Auto stay put, and the column and the list each scroll on their own, as in landscape; the rows run under the bar, with Play centred, as on the phone.
 - Why a column, and not the phone's strip: at 752 a strip leaves a row the full width, and about 480 of empty space falls between the server's name and the ping — the eye loses the row; a column turns that width into a table of contents of the countries, in view, a country in one tap and with no strip to scroll, and the servers keep 536 — a phone and a half. The form is the same as in landscape and on TV: turning the tablet changes the shelf and the hero, not the list. Rejected: the phone's country strip above the servers, across the whole 752 (it was drawn for the comparison, and the person chose the column, q60) — for the reason above; the desktop's tree of providers (a column of 176 plus another column of countries leaves the servers about 340, and a provider in the head is already approved for a finger); a column of 500, centred — the person rejected it (q57).
 
 ## The row in Settings
