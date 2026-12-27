@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
@@ -187,6 +188,7 @@ void main() {
         );
         showNoticeToast(
           tester.element(find.byKey(const Key('toast-body'))),
+          type: GlitchToastType.info,
           title: 'SecureNet VPN',
           text: _markedText,
           openCentre: () {},
@@ -213,6 +215,7 @@ void main() {
       );
       showNoticeToast(
         tester.element(find.byKey(const Key('toast-body'))),
+        type: GlitchToastType.info,
         title: 'SecureNet VPN',
         text: _markedText,
         openCentre: () {},

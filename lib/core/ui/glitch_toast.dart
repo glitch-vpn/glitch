@@ -20,11 +20,12 @@ import 'glyph_slot.dart';
 import 'toast_in_front.dart';
 import 'tv_focus.dart';
 
-/// F8 colour-codes a toast by its ring and its left edge, in three kinds and no
-/// others: a success is `accent-green`, something that needs attention
-/// `accent-yellow`, an error `danger`. A copy is no kind: the button that
-/// copied says so itself (F1 «copied»).
-enum GlitchToastType { success, warning, error }
+/// F8 colour-codes a toast by its ring and its left edge, in four kinds and no
+/// others: a success is `accent-green`, news that asks for nothing
+/// `accent-blue`, something that needs attention `accent-yellow`, an error
+/// `danger`. A copy is no kind: the button that copied says so itself (F1
+/// «copied»).
+enum GlitchToastType { success, info, warning, error }
 
 /// One transient message with an accent stripe eight pixels wide down its left
 /// edge and a bar along its bottom that drains as the toast times out.
@@ -111,6 +112,7 @@ class GlitchToast extends StatelessWidget {
   /// television's: no close button, no tap and no action. [actionLabel] is the
   /// notice's action (Renew), a compact secondary under the text.
   const GlitchToast.pushed({
+    required this.type,
     required String this.title,
     required List<NoticeSpan> this.body,
     this.icon,
@@ -123,8 +125,7 @@ class GlitchToast extends StatelessWidget {
     this.textKey,
     this.remote = false,
     super.key,
-  }) : type = GlitchToastType.warning,
-       message = null,
+  }) : message = null,
        actionFocusNode = null,
        assert(
          !remote || (onDismiss == null && onTap == null && onAction == null),
@@ -250,6 +251,7 @@ class GlitchToast extends StatelessWidget {
 
     final accent = switch (type) {
       GlitchToastType.success => colors.accentGreenFg,
+      GlitchToastType.info => colors.accentBlueFg,
       GlitchToastType.warning => colors.warningMark,
       GlitchToastType.error => colors.danger,
     };
@@ -465,6 +467,7 @@ class GlitchToastBehind extends StatelessWidget {
     final colors = context.tokens.colors;
     final accent = switch (type) {
       GlitchToastType.success => colors.accentGreenFg,
+      GlitchToastType.info => colors.accentBlueFg,
       GlitchToastType.warning => colors.warningMark,
       GlitchToastType.error => colors.danger,
     };
@@ -590,6 +593,7 @@ class GlitchToastMessenger {
   /// app is on screen. A press runs [onTap] and closes it; on the television it
   /// takes no press and no focus.
   void showPushed({
+    required GlitchToastType type,
     required String title,
     required List<NoticeSpan> body,
     required VoidCallback onTap,
@@ -600,7 +604,7 @@ class GlitchToastMessenger {
   }) {
     _host.add(
       _ToastMessage(
-        type: GlitchToastType.warning,
+        type: type,
         title: title,
         message: null,
         actionLabel: onTelevision ? null : actionLabel,
@@ -1300,6 +1304,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                 final progress = 1 - _countdown.value;
                 if (message.pushed) {
                   return GlitchToast.pushed(
+                    type: message.type,
                     title: message.title!,
                     body: message.body!,
                     icon: message.icon,
