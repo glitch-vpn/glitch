@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_icons.g.dart';
 import 'package:glitch/core/ui/tv_screen.dart';
 import 'package:glitch/core/utils/picked_text_file.dart';
 import 'package:glitch/core/result.dart';
@@ -172,6 +173,27 @@ void main() {
       });
     }
   }
+
+  testWidgets('the desktop plus opens a fresh stepper over the summary', (
+    tester,
+  ) async {
+    await openSummary(tester, ShellMode.desktopSimple);
+    final summary = flowOf(tester)!;
+    final held = await tester.startGesture(
+      tester.getCenter(find.text(_labels.done)),
+    );
+    await tester.tap(find.byIcon(GlitchIcons.add).first);
+    await tester.pump();
+    expect(flowOf(tester)?.inputHeld, isTrue);
+    await settle(tester);
+    await held.up();
+    await pumpFrames(tester);
+
+    expect(flowOf(tester)?.step, AddConfigStep.empty);
+    expect(flowOf(tester)?.inputHeld, isFalse);
+    expect(summary.isDisposed, isTrue);
+    expect(RecordingAddController.subscribed, [_firstUrl]);
+  });
 
   group('a link over «Subscription added»', () {
     modeTest(

@@ -513,9 +513,8 @@ class AddConfigFlow extends ChangeNotifier {
   /// The container that draws this stepper, null until it does.
   AddConfigContainer? container;
 
-  /// The summary of what was added is what the person sees and nothing is under
-  /// way in it, so a subscription or a server from outside takes its place.
-  bool get givesWayToLink =>
+  /// The summary is on top and nothing is under way in it.
+  bool get canCloseSummary =>
       !_disposed &&
       !_stopping &&
       step == AddConfigStep.added &&

@@ -48,14 +48,14 @@ class OpenAddConfig {
   bool Function()? takesLinkFromOutside;
   SendToTvFromOptions? sendToTvFromOptions;
 
-  /// Closes a stepper that gives way to a link from outside
-  /// ([AddConfigFlow.givesWayToLink]). What the link brings then opens in a
-  /// container of its own, so a press begun on Done ends with the summary.
-  void closeForLink() {
+  /// A new add opens in its own container so a press begun on Done ends
+  /// with the summary.
+  bool closeSummary() {
     final open = flow;
-    if (open == null || !open.givesWayToLink) return;
+    if (open == null || !open.canCloseSummary) return false;
     flow = null;
     open.container!.close();
+    return true;
   }
 }
 
@@ -73,7 +73,7 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 );
 
 /// Opens the add stepper: a drawer on the desktop, a sheet on the phone; when
-/// one is already open no second one opens. With [incomingServers], several
+/// one is already open only a finished summary gives way to Add. With [incomingServers], several
 /// servers a link from outside carried, the stepper's field holds their text as
 /// a paste would, and an open stepper that shows an empty field takes it. With
 /// [replacing], marking what the person's own scan carried, an open stepper
@@ -99,6 +99,12 @@ Future<void> showAddConfig(
   int? replacedProviderId,
 }) async {
   final open = ref.read(openAddConfigProvider);
+  final plainAdd =
+      incoming == null &&
+      incomingServers == null &&
+      sendToTvInvitation == null &&
+      connectedSendToTv == null;
+  final replacingSummary = plainAdd && open.closeSummary();
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) {
     if (incomingServers != null &&
@@ -121,10 +127,7 @@ Future<void> showAddConfig(
 
   final kept = open.keptLink;
   open.keptLink = null;
-  if (incoming == null &&
-      incomingServers == null &&
-      sendToTvInvitation == null &&
-      connectedSendToTv == null) {
+  if (plainAdd) {
     switch (kept) {
       case IncomingConfigs():
         incomingServers = kept;
@@ -145,7 +148,9 @@ Future<void> showAddConfig(
   );
   if (sendToTvInvitation != null) flow.openSendToTvFor(sendToTvInvitation);
   if (connectedSendToTv != null) flow.adoptSendToTv(connectedSendToTv);
-  if (incoming != null || incomingServers != null) flow.holdInput();
+  if (replacingSummary || incoming != null || incomingServers != null) {
+    flow.holdInput();
+  }
   open.flow = flow;
   try {
     await showAddConfigPanel(context, flow: flow);
