@@ -7,6 +7,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show MissingPluginException;
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/utils/platform_channels.dart';
@@ -17,8 +18,9 @@ import '../i18n/translations.g.dart';
 part 'background_refresh_host.g.dart';
 
 /// The interface's side of the notices' push, on every platform: every notice
-/// a refresh here records is pushed as it arrives, which on a desktop is only
-/// the toast the window raises for it (`PlatformNoticePusher.postsToSystem`).
+/// a refresh here records is pushed as it arrives, or as the update the person
+/// asked for ends, which on a desktop is only the toast the window raises for it
+/// (`PlatformNoticePusher.postsToSystem`).
 ///
 /// On Android it is also the interface's side of the background job, in the
 /// engine the activity owns: the job is enqueued while a subscription exists
@@ -37,7 +39,17 @@ void refreshAndPushHost(Ref ref) {
         ),
       )
       .listen((_) => unawaited(_push(ref)), onError: (_) {});
-  ref.onDispose(unpushed.cancel);
+  final released = ref
+      .watch(noticeHoldsProvider)
+      .released
+      .listen((_) => unawaited(_push(ref)));
+  // A notice that came while the app was away and had no shade to go to.
+  final lifecycle = AppLifecycleListener(onResume: () => unawaited(_push(ref)));
+  ref.onDispose(() {
+    unpushed.cancel();
+    released.cancel();
+    lifecycle.dispose();
+  });
 
   if (!Platform.isAndroid) return;
   final subscriptions = ref.watch(subscriptionRepositoryProvider);

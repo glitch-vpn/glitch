@@ -61,6 +61,7 @@ class _Controller extends HomeController {
   Future<_Refreshed> refreshSubscription(
     int providerId, {
     FetchLeave? letThrough,
+    bool Function()? isToldOnPage,
   }) async {
     asked.add((providerId, letThrough));
     if (letThrough == null && refuses) return const Err(KillSwitchHolding());
@@ -72,8 +73,9 @@ class _Controller extends HomeController {
   }
 
   @override
-  Future<Result<EveryRefresh, RepositoryFailure>>
-  refreshEverySubscription() async => const Err(KillSwitchHolding());
+  Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
+    bool Function()? isToldOnPage,
+  }) async => const Err(KillSwitchHolding());
 }
 
 void main() {

@@ -2,9 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/db/app_database.dart';
+import 'package:glitch/data/notices/notice_holds.dart';
 import 'package:glitch/data/notices/platform_notice_pusher.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
@@ -54,6 +57,7 @@ void main() {
   });
 
   PlatformNoticePusher pusher() => PlatformNoticePusher(
+    holds: NoticeHolds(),
     notices: notices,
     texts: FakeNoticePushTexts(),
     appOnScreen: () => onScreen,
@@ -61,6 +65,60 @@ void main() {
   );
 
   Iterable<MethodCall> posts() => calls.where((c) => c.method == 'post');
+
+  test('leaves a held provider\'s notices until its update ends', () async {
+    final holds = NoticeHolds();
+    addTearDown(holds.dispose);
+    final other =
+        valueOf(
+          await SubscriptionRepository(
+            db,
+          ).createSubscription('https://other.example.com/sub'),
+        ).providerId;
+    final holding = PlatformNoticePusher(
+      notices: notices,
+      texts: FakeNoticePushTexts(),
+      appOnScreen: () => onScreen,
+      holds: holds,
+      channel: channel,
+    );
+    final update = Completer<void>();
+    final held = holds.during({providerId}, () => update.future);
+    for (final id in [providerId, other]) {
+      await notices.recordUpdateRefused(
+        id,
+        statusCode: 404,
+        at: DateTime(2026, 8, 1),
+      );
+    }
+
+    await holding.push();
+    expect(posts(), hasLength(1));
+
+    final released = holds.released.first;
+    update.complete();
+    await held;
+    await released;
+    await holding.push();
+    expect(posts(), hasLength(2));
+  });
+
+  test('a notice told again is counted once in the shade', () async {
+    await notices.recordUpdateRefused(
+      providerId,
+      statusCode: 404,
+      at: DateTime(2026, 8, 1),
+    );
+    await pusher().push();
+    active = [(await notices.watchVisible().first).single.id];
+    await notices.tellRefusalAgain(providerId);
+    await pusher().push();
+
+    expect(
+      [for (final post in posts()) (post.arguments as Map)['summary']],
+      ['1 notices', '1 notices'],
+    );
+  });
 
   test('posts each unpushed notice once and records it as pushed', () async {
     await notices.recordAnnouncement(
@@ -121,6 +179,7 @@ void main() {
       final arrived = <List<NoticeItem>>[];
 
       await PlatformNoticePusher(
+        holds: NoticeHolds(),
         notices: notices,
         texts: FakeNoticePushTexts(),
         appOnScreen: () => onScreen,
@@ -142,6 +201,7 @@ void main() {
     final arrived = <List<NoticeItem>>[];
 
     await PlatformNoticePusher(
+      holds: NoticeHolds(),
       notices: notices,
       texts: FakeNoticePushTexts(),
       appOnScreen: () => onScreen,
@@ -155,6 +215,7 @@ void main() {
   group('where the system has no shade', () {
     PlatformNoticePusher desktop(List<List<NoticeItem>> arrived) =>
         PlatformNoticePusher(
+          holds: NoticeHolds(),
           notices: notices,
           texts: FakeNoticePushTexts(),
           appOnScreen: () => onScreen,

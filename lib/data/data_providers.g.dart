@@ -973,6 +973,47 @@ final class NoticeArrivalsProvider
 
 String _$noticeArrivalsHash() => r'3852561f70234ab865de75dad5d9c2e5ba275986';
 
+@ProviderFor(noticeHolds)
+final noticeHoldsProvider = NoticeHoldsProvider._();
+
+final class NoticeHoldsProvider
+    extends $FunctionalProvider<NoticeHolds, NoticeHolds, NoticeHolds>
+    with $Provider<NoticeHolds> {
+  NoticeHoldsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'noticeHoldsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$noticeHoldsHash();
+
+  @$internal
+  @override
+  $ProviderElement<NoticeHolds> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  NoticeHolds create(Ref ref) {
+    return noticeHolds(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NoticeHolds value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NoticeHolds>(value),
+    );
+  }
+}
+
+String _$noticeHoldsHash() => r'31af61a1584a8c566a1e0d8fc8528e38410ce152';
+
 /// Whether the platform has a system shade to post notices to, which is
 /// Android's. Elsewhere the pusher only hands the interface what arrives.
 
@@ -1070,7 +1111,7 @@ final class NoticePusherProvider
   }
 }
 
-String _$noticePusherHash() => r'0f1f7f7525431290117c11eb3dc6d123e336f0b8';
+String _$noticePusherHash() => r'c56bdb85cc4606520d4731e1428b06956e07630d';
 
 @ProviderFor(appVersion)
 final appVersionProvider = AppVersionProvider._();

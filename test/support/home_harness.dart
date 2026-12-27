@@ -198,6 +198,7 @@ class CountingRefresh extends HomeController {
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId, {
     FetchLeave? letThrough,
+    bool Function()? isToldOnPage,
   }) async {
     refreshed.add(providerId);
     return Ok(
@@ -216,10 +217,11 @@ class CountingRefresh extends HomeController {
   }
 
   @override
-  Future<Result<EveryRefresh, RepositoryFailure>>
-  refreshEverySubscription() async {
+  Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
+    bool Function()? isToldOnPage,
+  }) async {
     refreshedEvery++;
-    return Ok((failed: failedToUpdate, refusals: refusals));
+    return Ok((failed: failedToUpdate, toldByNotice: 0, refusals: refusals));
   }
 
   @override

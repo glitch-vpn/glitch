@@ -9,8 +9,9 @@ part of 'background_refresh_host.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The interface's side of the notices' push, on every platform: every notice
-/// a refresh here records is pushed as it arrives, which on a desktop is only
-/// the toast the window raises for it (`PlatformNoticePusher.postsToSystem`).
+/// a refresh here records is pushed as it arrives, or as the update the person
+/// asked for ends, which on a desktop is only the toast the window raises for it
+/// (`PlatformNoticePusher.postsToSystem`).
 ///
 /// On Android it is also the interface's side of the background job, in the
 /// engine the activity owns: the job is enqueued while a subscription exists
@@ -23,8 +24,9 @@ part of 'background_refresh_host.dart';
 final refreshAndPushHostProvider = RefreshAndPushHostProvider._();
 
 /// The interface's side of the notices' push, on every platform: every notice
-/// a refresh here records is pushed as it arrives, which on a desktop is only
-/// the toast the window raises for it (`PlatformNoticePusher.postsToSystem`).
+/// a refresh here records is pushed as it arrives, or as the update the person
+/// asked for ends, which on a desktop is only the toast the window raises for it
+/// (`PlatformNoticePusher.postsToSystem`).
 ///
 /// On Android it is also the interface's side of the background job, in the
 /// engine the activity owns: the job is enqueued while a subscription exists
@@ -37,8 +39,9 @@ final class RefreshAndPushHostProvider
     extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
   /// The interface's side of the notices' push, on every platform: every notice
-  /// a refresh here records is pushed as it arrives, which on a desktop is only
-  /// the toast the window raises for it (`PlatformNoticePusher.postsToSystem`).
+  /// a refresh here records is pushed as it arrives, or as the update the person
+  /// asked for ends, which on a desktop is only the toast the window raises for it
+  /// (`PlatformNoticePusher.postsToSystem`).
   ///
   /// On Android it is also the interface's side of the background job, in the
   /// engine the activity owns: the job is enqueued while a subscription exists
@@ -80,4 +83,4 @@ final class RefreshAndPushHostProvider
 }
 
 String _$refreshAndPushHostHash() =>
-    r'a32c92f8c228324cb97ba75958f46801ae2e2779';
+    r'cb96b763b94c3dcfe56bc1d6da59d8d07ab37060';

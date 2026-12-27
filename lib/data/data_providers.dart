@@ -37,6 +37,7 @@ import 'net/subscription_client.dart';
 import 'net/subscription_move.dart';
 import 'net/subscription_refresher.dart';
 import 'net/update_routes.dart';
+import 'notices/notice_holds.dart';
 import 'notices/notice_push_texts.dart';
 import 'notices/platform_notice_pusher.dart';
 import 'repositories/automatic_start_repository.dart';
@@ -264,6 +265,13 @@ StreamController<List<NoticeItem>> noticeArrivals(Ref ref) {
   return controller;
 }
 
+@Riverpod(keepAlive: true)
+NoticeHolds noticeHolds(Ref ref) {
+  final holds = NoticeHolds();
+  ref.onDispose(holds.dispose);
+  return holds;
+}
+
 /// Whether the platform has a system shade to post notices to, which is
 /// Android's. Elsewhere the pusher only hands the interface what arrives.
 @Riverpod(keepAlive: true)
@@ -277,6 +285,7 @@ NoticePusher noticePusher(Ref ref) {
   return PlatformNoticePusher(
     notices: ref.watch(noticeRepositoryProvider),
     texts: ref.watch(noticePushTextsProvider),
+    holds: ref.watch(noticeHoldsProvider),
     appOnScreen: ref.watch(appOnScreenProvider),
     postsToSystem: ref.watch(postsNoticesToSystemProvider),
     onArrivedOnScreen: (arrived) {

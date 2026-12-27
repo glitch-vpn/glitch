@@ -248,6 +248,37 @@ class NoticeRepository {
     );
   });
 
+  /// The person asked for an update and it was refused again: the standing
+  /// notice of the run is unread and to be pushed once more. False where none
+  /// stands.
+  Future<Result<bool, RepositoryFailure>> tellRefusalAgain(int providerId) =>
+      guardedWrite(() async {
+        final told = await (_db.update(_db.notices)
+          ..where((n) => _isStandingRefusal(n, providerId))).write(
+          const NoticesCompanion(
+            pushedAt: Value(null),
+            readAt: Value(null),
+            dismissedAt: Value(null),
+          ),
+        );
+        return Ok(told > 0);
+      });
+
+  /// The page the person asked on says the refusal, so its notice is listed and
+  /// no push of it is due.
+  Future<Result<void, RepositoryFailure>> refusalToldOnPage(int providerId) =>
+      guardedWrite(() async {
+        await (_db.update(_db.notices)..where(
+          (n) => _isStandingRefusal(n, providerId) & n.pushedAt.isNull(),
+        )).write(NoticesCompanion(pushedAt: Value(_clock())));
+        return const Ok(null);
+      });
+
+  Expression<bool> _isStandingRefusal($NoticesTable n, int providerId) =>
+      n.kind.equals(NoticeKind.updateRefused.name) &
+      n.providerId.equals(providerId) &
+      n.withdrawnAt.isNull();
+
   /// A successful update: a later refusal is a new notice.
   Future<void> clearUpdateRefused(int providerId, {required DateTime at}) =>
       _withdrawKey(providerId, NoticeKind.updateRefused, _refusedKey, at);

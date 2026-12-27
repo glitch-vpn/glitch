@@ -215,6 +215,33 @@ void main() {
       expect(notice.body, 'Forbidden for you');
     });
 
+    test('is told again where the person asked again, as one notice', () async {
+      final id = await provider();
+      expect(valueOf(await notices.tellRefusalAgain(id)), isFalse);
+
+      await notices.recordUpdateRefused(id, statusCode: 403, at: now);
+      final [first] = await notices.unpushed();
+      await notices.markPushed([first.id]);
+      await notices.dismiss([first.id]);
+      expect(await notices.unpushed(), isEmpty);
+
+      expect(valueOf(await notices.tellRefusalAgain(id)), isTrue);
+      expect((await notices.unpushed()).single.id, first.id);
+      expect((await notices.watchVisible().first).single.unread, isTrue);
+
+      await notices.clearUpdateRefused(id, at: now);
+      expect(valueOf(await notices.tellRefusalAgain(id)), isFalse);
+    });
+
+    test('that the page told is listed unread and not pushed', () async {
+      final id = await provider();
+      await notices.recordUpdateRefused(id, statusCode: 403, at: now);
+      await notices.refusalToldOnPage(id);
+
+      expect(await notices.unpushed(), isEmpty);
+      expect((await notices.watchVisible().first).single.unread, isTrue);
+    });
+
     test('reads an error page as its text', () async {
       final id = await provider();
       await notices.recordUpdateRefused(

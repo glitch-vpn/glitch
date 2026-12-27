@@ -9,6 +9,7 @@ import '../../core/utils/platform_channels.dart';
 import '../db/tables.dart';
 import '../repositories/notice_pusher.dart';
 import '../repositories/notice_repository.dart';
+import 'notice_holds.dart';
 import 'notice_push_texts.dart';
 
 /// Posts notices to Android's shade through `MainActivity`'s channel
@@ -22,18 +23,21 @@ class PlatformNoticePusher implements NoticePusher {
     required NoticeRepository notices,
     required NoticePushTexts texts,
     required bool Function() appOnScreen,
+    required NoticeHolds holds,
     this.postsToSystem = true,
     void Function(List<NoticeItem> arrived)? onArrivedOnScreen,
     MethodChannel channel = noticesChannel,
   }) : _notices = notices,
        _texts = texts,
        _appOnScreen = appOnScreen,
+       _holds = holds,
        _onArrivedOnScreen = onArrivedOnScreen,
        _channel = channel;
 
   final NoticeRepository _notices;
   final NoticePushTexts _texts;
   final bool Function() _appOnScreen;
+  final NoticeHolds _holds;
   final void Function(List<NoticeItem> arrived)? _onArrivedOnScreen;
   final MethodChannel _channel;
 
@@ -63,7 +67,10 @@ class PlatformNoticePusher implements NoticePusher {
 
   Future<void> _push() async {
     if (postsToSystem) await _cancelStale();
-    final pending = await _notices.unpushed();
+    final pending = [
+      for (final notice in await _notices.unpushed())
+        if (!_holds.holds(notice.providerId)) notice,
+    ];
     if (pending.isEmpty) return;
     if (_appOnScreen()) {
       await _notices.markPushed([for (final notice in pending) notice.id]);
@@ -73,7 +80,7 @@ class PlatformNoticePusher implements NoticePusher {
     // Left undecided: the interface shows it when it is next on screen.
     if (!postsToSystem) return;
     await syncChannels();
-    var shown = (await _activeIds()).length;
+    final shown = {...await _activeIds()};
     for (final notice in pending) {
       final texts = _texts.of(notice);
       final body = styledPlainNoticeText(texts.body);
@@ -84,12 +91,12 @@ class PlatformNoticePusher implements NoticePusher {
         'text': body.text,
         'spans': [for (final range in body.ranges) range.toMap()],
         'publicTitle': _texts.lockScreenTitle,
-        'summary': _texts.summary(shown + 1),
+        'summary': _texts.summary({...shown, notice.id}.length),
         'sound': notice.security,
       });
       // A channel that is missing leaves the notice undecided for the next push.
       if (answer == 'noChannel') continue;
-      if (answer == 'posted') shown++;
+      if (answer == 'posted') shown.add(notice.id);
       await _notices.markPushed([notice.id]);
     }
   }

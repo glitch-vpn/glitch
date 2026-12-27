@@ -24,6 +24,7 @@ import '../../../data/net/fetch_leave.dart';
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/no_servers.dart';
 import '../../../data/net/response_policy.dart';
+import '../../../data/net/subscription_refresher.dart' show RefreshOutcome;
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -32,6 +33,8 @@ import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
+import '../../../data/repositories/subscription_repository.dart'
+    show SubscriptionRepository;
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../data/vpn/autostart_permissions.dart';
@@ -175,6 +178,7 @@ class RefreshRefusals {
     this.refused = const [],
     this.routingRefused,
     this.fetchFailed = false,
+    this.toldByNotice = false,
     this.unanswered = false,
     this.chosenRoute,
   });
@@ -184,6 +188,10 @@ class RefreshRefusals {
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? routingRefused;
   final bool fetchFailed;
+
+  /// The provider refused the update, and the notice of that, or the page that
+  /// asked, says so: the toast of the press leaves it out.
+  final bool toldByNotice;
 
   /// The fetch failed with no answer from the address, while there was a network
   /// to ask over.
@@ -197,9 +205,10 @@ class RefreshRefusals {
 }
 
 /// What an update of every subscription came to: how many could not be fetched,
-/// and what the others' answers refused. It holds a route only where every
-/// failure shares it.
-typedef EveryRefresh = ({int failed, RefreshRefusals refusals});
+/// how many of these are [RefreshRefusals.toldByNotice], and what the others'
+/// answers refused. It holds a route only where every failure shares it.
+typedef EveryRefresh =
+    ({int failed, int toldByNotice, RefreshRefusals refusals});
 
 /// What a server picked from the list of [group] records as its origin: the
 /// built-in group's key, and null for a provider's, whose list is the server's
@@ -1149,21 +1158,34 @@ class HomeController extends _$HomeController {
   ///
   /// [letThrough] is the person's leave to pass the kill switch, as in
   /// [addSubscription]; nothing but the subscription is fetched under it.
+  ///
+  /// A refusal is told by its notice, once: by the toast that opens the centre,
+  /// or by the system's shade where the person has left the app. Where
+  /// [isToldOnPage] is true by then, the page that asked says it instead.
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId, {
     FetchLeave? letThrough,
+    bool Function()? isToldOnPage,
   }) {
     if (letThrough == null &&
         !_windowsKillSwitchHolds &&
         !state.refreshing.contains(providerId)) {
       _fetchAwaitedGeoFiles({providerId});
     }
-    return _refreshSubscription(providerId, letThrough: letThrough);
+    return ref.read(noticeHoldsProvider).during(
+      {providerId},
+      () => _refreshSubscription(
+        providerId,
+        letThrough: letThrough,
+        isToldOnPage: isToldOnPage,
+      ),
+    );
   }
 
   Future<Result<RefreshRefusals, RepositoryFailure>> _refreshSubscription(
     int providerId, {
     FetchLeave? letThrough,
+    bool Function()? isToldOnPage,
   }) async {
     if (letThrough == null && _windowsKillSwitchHolds) {
       return const Err(KillSwitchHolding());
@@ -1175,16 +1197,33 @@ class HomeController extends _$HomeController {
     }
 
     state = state.copyWith(refreshing: {...state.refreshing, providerId});
+    final notices = ref.read(noticeRepositoryProvider);
+    final appOnScreen = ref.read(appOnScreenProvider);
     try {
       final refreshed = await ref
           .read(refreshSchedulerProvider)
           .refreshNow(providerId, letThrough: letThrough);
+      var toldByNotice = false;
+      if (refreshed case Ok(
+        value: RefreshOutcome(failure: FetchFailure(:final status?)),
+      ) when SubscriptionRepository.isDefinitiveRefusal(status)) {
+        if ((isToldOnPage?.call() ?? false) && appOnScreen()) {
+          await notices.refusalToldOnPage(providerId);
+          toldByNotice = true;
+        } else {
+          toldByNotice = switch (await notices.tellRefusalAgain(providerId)) {
+            Ok(:final value) => value,
+            Err() => false,
+          };
+        }
+      }
       return switch (refreshed) {
         Ok(:final value) => Ok(
           RefreshRefusals(
             refused: value.refused,
             routingRefused: value.routingRefused,
             fetchFailed: value.failure != null,
+            toldByNotice: toldByNotice,
             unanswered: value.noServers?.reason == NoServersReason.unreachable,
             chosenRoute:
                 value.noServers?.reason == NoServersReason.unreachable
@@ -1206,9 +1245,11 @@ class HomeController extends _$HomeController {
   /// Fetches every subscription now, all together: they are different hosts,
   /// so one slow provider does not hold up the rest. Answers how many could
   /// not be updated, and what the answers refused, taken together. A
-  /// subscription already being refreshed is not dialled again.
-  Future<Result<EveryRefresh, RepositoryFailure>>
-  refreshEverySubscription() async {
+  /// subscription already being refreshed is not dialled again. Refusals are
+  /// told as after [refreshSubscription], all by one toast.
+  Future<Result<EveryRefresh, RepositoryFailure>> refreshEverySubscription({
+    bool Function()? isToldOnPage,
+  }) async {
     if (_windowsKillSwitchHolds) return const Err(KillSwitchHolding());
     final List<ProviderWithServers> groups;
     try {
@@ -1222,9 +1263,15 @@ class HomeController extends _$HomeController {
         if (group.provider.kind == ProviderKind.subscription) group.provider.id,
     };
     _fetchAwaitedGeoFiles(providerIds);
-    final results = await Future.wait([
-      for (final providerId in providerIds) _refreshSubscription(providerId),
-    ]);
+    final results = await ref
+        .read(noticeHoldsProvider)
+        .during(
+          providerIds,
+          () => Future.wait([
+            for (final providerId in providerIds)
+              _refreshSubscription(providerId, isToldOnPage: isToldOnPage),
+          ]),
+        );
     final failures = <UpdateRouteChoice?>[];
     for (final result in results) {
       switch (result) {
@@ -1242,6 +1289,7 @@ class HomeController extends _$HomeController {
     ];
     return Ok((
       failed: failures.length,
+      toldByNotice: answers.where((answer) => answer.toldByNotice).length,
       refusals: RefreshRefusals(
         refused: [for (final answer in answers) ...answer.refused],
         routingRefused:

@@ -430,7 +430,7 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
 Everything the notification centre lists is one table, `notices` (`NoticeRepository`): a provider's
 announcement, a refused update, a release of the app
 (`NoticeKind`). A row is final: it is read, dismissed or withdrawn (`withdrawn_at`: the source stopped
-standing behind it), never edited, so the centre is a history, and a dismissed text is hidden but kept, which
+standing behind it), its words never edited, so the centre is a history, and a dismissed text is hidden but kept, which
 is why the same text is not new again. `dedupe_key` says what makes two notices one (the announcement's text;
 `refused`; the version), and a unique partial index
 holds one standing notice per (kind, provider, key); every insert ignores a conflict, so the interface and a
@@ -448,6 +448,10 @@ app's own `newVersion`.
   `Notices.refusedTextLimit`, one notice per subscription while it keeps
   failing; a success (`applySuccess`, `touchFetched`) clears the run, so a later failure is new. A
   network error or a temporary code notes nothing.
+- A press on Update that is refused is told by that notice and by nothing else: the toast on screen, the shade off
+  it. `HomeController` holds the notices of the providers it updates (`NoticeHolds`) until the press has all its answers, so
+  several make one toast, and `PlatformNoticePusher` passes over what is held. Refused again, the standing notice
+  is unread and unpushed once more (`tellRefusalAgain`); its words stay the first refusal's.
 - `recordNewVersion` keeps one standing release notice, replaced by a newer version, and
   `clearNewVersion` deletes it once installed.
 - The record methods `applySuccess` calls take the time they are given and join its transaction, and throw;

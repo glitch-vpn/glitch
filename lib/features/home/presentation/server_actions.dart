@@ -213,8 +213,10 @@ void refreshOwnGeoFiles(BuildContext context, WidgetRef ref) =>
 
 /// Updates one subscription and answers whether its address could not be
 /// reached. [toastsFetchFailure] false leaves that toast to the caller, which
-/// says it in its own place. [letThrough] is the person's leave to pass the kill
-/// switch once; where the kill switch is why nothing came, the toast is
+/// says it in its own place while [context] is there. A provider's refusal is
+/// told by its notice, but on a television whose page says it: a toast there
+/// opens nothing. [letThrough] is the person's leave to pass the kill switch
+/// once; where the kill switch is why nothing came, the toast is
 /// [HeldDownload]'s in every place.
 Future<bool> refreshProvider(
   BuildContext context,
@@ -245,11 +247,16 @@ Future<bool> _updateSubscription(
   final toasts = GlitchToastMessenger.maybeOf(context);
   final report = repositoryFailureReporter(context);
   final showHeld = _heldToast(context);
+  final pageTells = !toastsFetchFailure && context.shellMode.isTelevision;
 
   Future<bool> update(FetchLeave? leave) async {
     final result = await container
         .read(homeControllerProvider.notifier)
-        .refreshSubscription(providerId, letThrough: leave);
+        .refreshSubscription(
+          providerId,
+          letThrough: leave,
+          isToldOnPage: () => pageTells && context.mounted,
+        );
     final (:refused, :failed, :unanswered) = switch (result) {
       Err(failure: KillSwitchHolding()) => (
         refused: true,
@@ -284,7 +291,12 @@ Future<bool> _updateSubscription(
         toasts,
         translations,
         value,
-        failed: failed && toastsFetchFailure ? 1 : 0,
+        failed:
+            failed &&
+                    !value.toldByNotice &&
+                    (toastsFetchFailure || !context.mounted)
+                ? 1
+                : 0,
       );
       if (!failed) onUpdated?.call();
     }
@@ -358,7 +370,8 @@ void toastRefusals(
 }
 
 /// The reset of the lists' head and the pull of the phone's lists. The number of
-/// subscriptions that could not be updated is said when there is one, and what
+/// subscriptions that could not be updated is said when there is one, without
+/// those whose notice tells of the refusal, and what
 /// the answers refused as after an update of one. The Windows kill switch lets
 /// one download past at a press, so the only subscription there is updated as
 /// from its own button, which offers that, and over several the toast leads to
@@ -392,8 +405,13 @@ Future<void> refreshEverySubscription(
       );
     case Err():
       report(result);
-    case Ok(value: (:final failed, :final refusals)):
-      toastRefusals(toasts, translations, refusals, failed: failed);
+    case Ok(value: (:final failed, :final toldByNotice, :final refusals)):
+      toastRefusals(
+        toasts,
+        translations,
+        refusals,
+        failed: failed - toldByNotice,
+      );
   }
 }
 

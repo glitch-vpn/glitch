@@ -69,6 +69,7 @@ class _Controller extends RecordingAddController {
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId, {
     FetchLeave? letThrough,
+    bool Function()? isToldOnPage,
   }) async {
     updated.add(providerId);
     if (gate case final held?) await held.future;

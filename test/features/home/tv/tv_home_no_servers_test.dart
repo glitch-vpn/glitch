@@ -79,6 +79,7 @@ class _Controller extends HomeController {
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId, {
     FetchLeave? letThrough,
+    bool Function()? isToldOnPage,
   }) async {
     refreshed.add(providerId);
     return const Ok(RefreshRefusals(fetchFailed: true));

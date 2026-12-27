@@ -1142,28 +1142,43 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final report = repositoryFailureReporter(context);
     final toasts = GlitchToastMessenger.maybeOf(context);
     final translations = context.t;
-    var failed = false;
+    bool isToldOnPage() => mounted;
+    var failed = 0;
+    var toldByNotice = 0;
     var refusals = RefreshRefusals.empty;
     switch (id) {
       case autoTileId:
-        final result = await _controller.refreshEverySubscription();
+        final result = await _controller.refreshEverySubscription(
+          isToldOnPage: isToldOnPage,
+        );
         report(result);
         if (result case Ok(:final value)) {
-          failed = value.failed > 0;
+          failed = value.failed;
+          toldByNotice = value.toldByNotice;
           refusals = value.refusals;
         }
       case ProviderGroupKey(:final providerId):
-        final result = await _controller.refreshSubscription(providerId);
+        final result = await _controller.refreshSubscription(
+          providerId,
+          isToldOnPage: isToldOnPage,
+        );
         report(result);
         if (result case Ok(:final value)) {
-          failed = value.fetchFailed;
+          failed = value.fetchFailed ? 1 : 0;
+          toldByNotice = value.toldByNotice ? 1 : 0;
           refusals = value;
         }
       case FavouritesGroupKey():
         return;
     }
-    toastRefusals(toasts, translations, refusals);
-    if (mounted) setState(() => _failedUpdateId = failed ? id : null);
+    toastRefusals(
+      toasts,
+      translations,
+      refusals,
+      // The warning under the head says it while the page is there.
+      failed: mounted ? 0 : failed - toldByNotice,
+    );
+    if (mounted) setState(() => _failedUpdateId = failed > 0 ? id : null);
   }
 
   Future<void> _fetchServers(int providerId) async {

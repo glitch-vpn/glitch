@@ -6631,7 +6631,7 @@ void main() {
           final subscriptions = other.read(subscriptionRepositoryProvider);
           await subscriptions.createSubscription('https://one.example.com/sub');
           await subscriptions.createSubscription('https://two.example.com/sub');
-          final (:failed, :refusals) = valueOf(
+          final (:failed, toldByNotice: _, :refusals) = valueOf(
             await other
                 .read(homeControllerProvider.notifier)
                 .refreshEverySubscription(),
@@ -6657,7 +6657,7 @@ void main() {
           .addConfigs('vless://uuid@a.example.com:443#A');
       transport.calls.clear();
 
-      final (:failed, :refusals) = valueOf(
+      final (:failed, toldByNotice: _, :refusals) = valueOf(
         await other
             .read(homeControllerProvider.notifier)
             .refreshEverySubscription(),

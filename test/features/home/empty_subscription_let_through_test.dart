@@ -57,6 +57,7 @@ class _Controller extends HomeController {
   Future<_Refreshed> refreshSubscription(
     int providerId, {
     FetchLeave? letThrough,
+    bool Function()? isToldOnPage,
   }) async {
     leaves.add(letThrough);
     if (letThrough == null && refuses) return const Err(KillSwitchHolding());

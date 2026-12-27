@@ -117,7 +117,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   under the pointer, and on the desktop its place under the bell. The frame is `info` for an announcement and for several notices at once, `error` for a refused update. `NoticeToastListener` (wrapped round `HomeShell`)
   raises it for what `PlatformNoticePusher` hands over through `noticeArrivals`: a notice a refresh recorded while
   the app is on screen, on every platform (a desktop has no system shade, so `postsToSystem` is false there and the
-  pusher only hands over); a new version carries no action
+  pusher only hands over, on the way back where the window was left); a new version carries no action
   (its own window tells of it). While the centre is on screen the notice stands at the top of the history.
   The drawer reports this through `noticeCentreOpenProvider` and the TV centre reports through
   `tvNoticeHistoryPresenceProvider` while its history is on screen (neither a sub-level nor a pushed screen over it).
@@ -1622,7 +1622,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   passes no star and no options.
   A subscription is refreshed by the reset beside it: in K11's summary and in the header of its K12 group
   (`refreshProvider`; an own group has none), and a fetch that fails says «1 subscription couldn't be
-  updated». `EveryProviderActions` is the pair over every provider —
+  updated», unless the provider refused it: that is told by its notice alone (`docs/map/data.md`, *Notices*), and on
+  the television by the page that asked while it is there (`isToldOnPage`). `EveryProviderActions` is the pair over every provider —
   K5's toolbar beside the search, and the provider choice's header (`GlitchPanelContent.actions`, drawn by
   `GlitchContainerHeader` between the title and the close button, in the sheet and the drawer alike) — reset runs `refreshEverySubscription` (the subscriptions
   together, a toast when some could not be updated, with their count, and one for the entries that did not read) and pulse

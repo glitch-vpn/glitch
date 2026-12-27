@@ -6,7 +6,8 @@
 /// the interface or in the background, records notices and then asks this to
 /// post what it made; the platform supplies the implementation.
 abstract interface class NoticePusher {
-  /// Posts each notice no push has been decided for and records that it was
+  /// Posts each notice no push has been decided for, but those an open update
+  /// holds (`NoticeHolds`), and records that it was
   /// decided (`NoticeRepository.markPushed`). A notice is recorded without a
   /// post while the app is on screen, while its provider's switch is off, and
   /// while the launcher is disguised.

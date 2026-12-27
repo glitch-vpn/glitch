@@ -616,3 +616,14 @@ Override connectLookOverride(ConnectLookChoice choice) =>
 final powerCometChoice = connectLookChoiceProvider.overrideWithValue(
   ConnectLookChoice.powerComet,
 );
+
+/// Pumps while work on an isolate comes back, such as a subscription's answer
+/// being read: the test's own clock does not run it.
+Future<void> pumpThroughWorkers(WidgetTester tester) async {
+  for (var turn = 0; turn < 10; turn++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await pumpFrames(tester, frames: 3);
+  }
+}

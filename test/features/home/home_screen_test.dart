@@ -1225,6 +1225,7 @@ class _RefusingRefreshController extends HomeController {
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId, {
     FetchLeave? letThrough,
+    bool Function()? isToldOnPage,
   }) async => Ok(
     RefreshRefusals(
       refused: [

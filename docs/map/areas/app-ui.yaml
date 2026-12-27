@@ -589,10 +589,11 @@ areas:
       - test/golden/goldens/notice_toast_*
       - test/support/fake_notice_push_texts.dart
       - test/app/notice_push_host_test.dart
+      - test/app/refused_update_told_once_test.dart
       - test/golden/tv_notice_history_golden_test.dart
       - test/golden/goldens/tv_notice_history_*
     tests:
-      - flutter test test/features/notifications test/core/ui/notice_text_test.dart test/core/ui/link_warning_test.dart test/core/format/notice_markup_test.dart test/features/notifications/notice_toast_test.dart test/app/notice_push_host_test.dart test/golden/notification_centre_golden_test.dart test/golden/notice_links_golden_test.dart
+      - flutter test test/features/notifications test/core/ui/notice_text_test.dart test/core/ui/link_warning_test.dart test/core/format/notice_markup_test.dart test/features/notifications/notice_toast_test.dart test/app/notice_push_host_test.dart test/app/refused_update_told_once_test.dart test/golden/notification_centre_golden_test.dart test/golden/notice_links_golden_test.dart
       - flutter test test/golden/tv_notice_history_golden_test.dart
 
   - id: app-ui/app-update
