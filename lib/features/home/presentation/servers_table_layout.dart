@@ -90,8 +90,9 @@ class ServersTableLayout implements ListedRows {
   }
 
   /// A provider in sight that was folded or opened keeps its row in place, at
-  /// the top where the row held. Otherwise the first server in sight does, and
-  /// where no provider in sight is open, the first line.
+  /// the top where the row held. Otherwise the first server in sight does, or
+  /// its place where its provider has a new order, and where no provider in
+  /// sight is open, the first line.
   @override
   double offsetFrom(
     ServersTableLayout before,
@@ -118,7 +119,7 @@ class ServersTableLayout implements ListedRows {
           for (var line = from - 1; line >= 0; line--) line,
         ].where((line) => indexOf.containsKey(before.keys[line])).firstOrNull;
     if (nearest == null) return offset;
-    final index = indexOf[before.keys[nearest]]!;
+    final index = _inPlaceOf(nearest, before, indexOf[before.keys[nearest]]!);
     return placeUnderHead(
       _offsets[index] - _covered(index),
       runBefore: offset - (before._offsets[nearest] - before._covered(nearest)),
@@ -126,4 +127,24 @@ class ServersTableLayout implements ListedRows {
       headScale: headHeight / before.headHeight,
     );
   }
+
+  /// The line to show where the line at [lineBefore] stood: itself, at [line]
+  /// now, or the one at its place in its provider where that has a new order.
+  int _inPlaceOf(int lineBefore, ServersTableLayout before, int line) {
+    if (!before._isRow(lineBefore) || !_isRow(line)) return line;
+    final groupBefore = before._groupOf(lineBefore);
+    final group = _groupOf(line);
+    final first = group.index + 1;
+    final firstBefore = groupBefore.index + 1;
+    return keepsOrder(
+          before.keys.sublist(firstBefore, groupBefore.end),
+          keys.sublist(first, group.end),
+        )
+        ? line
+        : math.min(first + lineBefore - firstBefore, group.end - 1);
+  }
+
+  /// The provider of the row at [index].
+  LazyRowHead _groupOf(int index) =>
+      heads.lastWhere((head) => head.index < index);
 }

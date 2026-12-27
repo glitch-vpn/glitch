@@ -188,7 +188,13 @@ void main() {
 
           await holds('two removed above', _sixty.sublist(2));
           await holds('and added again', _sixty);
-          await holds('a new order', _sixty.reversed.toList());
+
+          await change(_sixty.reversed.toList());
+          expect(
+            _topOf(tester, 'Example VPN ${61 - _numberOf(first)}'),
+            closeTo(top, 0.01),
+            reason: 'a new order is seen in place',
+          );
           await holds('and the old one', _sixty);
         });
 
@@ -347,6 +353,31 @@ void main() {
     ]);
     await pumpFrames(tester);
     expect(lit(), country);
+  });
+
+  testWidgets('a country that ranks last in a ping leaves the list where it '
+      'stands, and the one there now is lit', (tester) async {
+    final change = await _pump(tester, ShellMode.tablet);
+    await _scrollTo(tester, 1500);
+    final offset = _list(tester).pixels;
+    final first = _numberOf(_inSight(tester).first.name);
+    final country = (first - 1) ~/ 10;
+    await change([
+      for (final id in _sixty)
+        if ((id - 1) ~/ 10 != country) id,
+      for (final id in _sixty)
+        if ((id - 1) ~/ 10 == country) id,
+    ]);
+    await pumpFrames(tester);
+    expect(_list(tester).pixels, offset);
+    expect(_numberOf(_inSight(tester).first.name), first + 10);
+    expect(
+      tester
+          .widget<TabletCountryColumn>(find.byType(TabletCountryColumn))
+          .inView
+          .value,
+      _countries[country + 1],
+    );
   });
 
   testWidgets('another scale keeps the first server in sight first', (

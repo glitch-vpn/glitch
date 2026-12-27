@@ -6,6 +6,7 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/layout/tv_layout.dart';
 import 'package:glitch/features/home/presentation/country_server_list.dart';
 
 import '../../support/fixtures.dart';
@@ -85,6 +86,78 @@ void main() {
     expect(layout.countryAt(-1), isNull);
     expect(layout.countryAt(95), 'c0');
     expect(layout.countryAt(96), 'c1');
+  });
+
+  group('where the list stands after a change', () {
+    const codes = ['nl', 'de', 'fi', 'pl', 'se', 'fr'];
+
+    /// The offset after [before], ranked by ping, has become [now].
+    double placeAfter(
+      List<int> before,
+      List<int> now,
+      double offset, {
+      required String Function(int id) countryOf,
+    }) {
+      CountryListLayout layout(List<int> ids) => CountryListLayout(
+        countries: countriesOf([
+          for (final id in ids)
+            savedServer(id, 'S$id', countryCode: countryOf(id)),
+        ], const Locale('en')),
+        scale: 1,
+        rowHeight: 48,
+        headHeight: 32,
+      );
+      return layout(
+        now,
+      ).offsetFrom(layout(before), offset, viewport: 600, headsHold: true);
+    }
+
+    test('the first in sight, alone in its country, ranks last', () {
+      final ids = [for (var id = 0; id < 30; id++) id];
+      expect(
+        placeAfter(
+          ids,
+          [
+            for (final id in ids)
+              if (id != 10) id,
+            10,
+          ],
+          920,
+          countryOf: (id) => 'c$id',
+        ),
+        920,
+      );
+    });
+
+    test('its country ranks last', () {
+      final ids = [for (var id = 0; id < 60; id++) id];
+      expect(
+        placeAfter(
+          ids,
+          [...ids.skip(10), ...ids.take(10)],
+          100,
+          countryOf: (id) => codes[id ~/ 10],
+        ),
+        100,
+      );
+    });
+
+    test('a country above ranks lower as its best server goes, and the first '
+        'in sight stays', () {
+      // Ten of the Netherlands stand over Germany until their best one goes.
+      const before = [0, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14];
+      final rowExtent = 48 + TvLayout.rowGap;
+      final headExtent = 32 + TvLayout.rowGap;
+      expect(
+        placeAfter(
+          before,
+          before.sublist(1),
+          headExtent + 10 * rowExtent + 2 * rowExtent,
+          countryOf: (id) => codes[id ~/ 10],
+        ),
+        2 * rowExtent,
+      );
+    });
   });
 }
 

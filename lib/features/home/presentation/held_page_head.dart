@@ -22,7 +22,9 @@ abstract interface class ListedRows {
   /// The offset at which this list shows what [before] showed first at
   /// [offset] of a view [viewport] high, in the same place. Where that is gone
   /// the next line that is not stands for it, or the last one above where none
-  /// is left below; where all are gone, [offset] is kept.
+  /// is left below; where all are gone, [offset] is kept. Where its provider's
+  /// servers have a new order ([keepsOrder]), the one that has its place among
+  /// them stands for it.
   ///
   /// [headsHold] says that the head of the group in view stays over its rows, so
   /// that a row behind it is not in sight.
@@ -35,6 +37,18 @@ abstract interface class ListedRows {
 
   /// Where the line whose widget has [key] stands, or null where none has.
   ListedPlace? placeOf(Key key, {required bool headsHold});
+}
+
+/// Whether those of [before] that are still in [now] stand in the same order
+/// there, whatever came and went among them.
+bool keepsOrder<Line>(List<Line> before, List<Line> now) {
+  if (listEquals(before, now)) return true;
+  final linesBefore = before.toSet();
+  final lines = now.toSet();
+  return listEquals(
+    before.where(lines.contains).toList(),
+    now.where(linesBefore.contains).toList(),
+  );
 }
 
 /// The offset that has a row where it was against what covers it. [under] is
