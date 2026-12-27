@@ -19,6 +19,7 @@ import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toast.dart';
+import '../../../../core/ui/own_route.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_lazy_list.dart';
 import '../../../../core/ui/tv_link_screen.dart';
@@ -400,10 +401,25 @@ class _TvAddConfigReadStepState extends ConsumerState<_TvAddConfigReadStep> {
   AddConfigActions get actions => widget.actions;
 
   @override
+  void initState() {
+    super.initState();
+    flow.container = (
+      isOnTop: () => mounted && isOwnRouteOnTop(context),
+      close: actions.close,
+    );
+  }
+
+  @override
   void dispose() {
     _home.dispose();
     _add.dispose();
     super.dispose();
+  }
+
+  /// Closes from the summary's Done, which can still be pressed after a link
+  /// from outside has opened a screen over it: that screen stays.
+  void _finish() {
+    if (mounted && isOwnRouteOnTop(context)) actions.close();
   }
 
   Future<void> _leave(BuildContext context, bool didPop) async {
@@ -457,7 +473,7 @@ class _TvAddConfigReadStepState extends ConsumerState<_TvAddConfigReadStep> {
                     backLabel: wayBack,
                     added: flow.added!,
                     isNew: flow.addedIsNew,
-                    onDone: actions.close,
+                    onDone: _finish,
                   ),
                   AddConfigStep.linkConfirm => TvScreen(
                     key: const ValueKey('confirm'),

@@ -36,6 +36,10 @@ import 'receive_from_tv/receive_from_tv_panel.dart';
 /// marks the link as the person's own scan, so servers and a confirmation
 /// replace what the open stepper's field holds.
 ///
+/// Over the summary of what was added a subscription, a server or several
+/// servers from outside close the stepper and open in a container of their own
+/// ([OpenAddConfig.closeForLink]).
+///
 /// A link from outside of any kind is ignored while an open device-link step
 /// is connecting, holds a link or has typed fields, and while the top bar's
 /// scanner is opening a TV's link: opening its panel would close the container
@@ -50,15 +54,18 @@ Future<void> openIncomingLink(
   final translations = context.t;
   final fromScanner = connectNow != null;
   if (!fromScanner && _linksHeldOff(ref)) return;
+  final openAddConfig = ref.read(openAddConfigProvider);
 
   switch (incoming) {
     case final IncomingImport link:
+      if (!fromScanner) openAddConfig.closeForLink();
       if (context.shellMode.isTelevision) {
         await pushTvIncomingConfig(context, ref, incoming: link);
         break;
       }
       await showAddConfig(context, ref, incoming: link, replacing: fromScanner);
     case final IncomingConfigs servers:
+      if (!fromScanner) openAddConfig.closeForLink();
       if (context.shellMode.isTelevision) {
         await pushTvIncomingConfig(context, ref, incoming: servers);
         break;

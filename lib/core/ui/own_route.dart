@@ -12,12 +12,12 @@ import 'package:flutter/widgets.dart';
 /// the focus before the first frame of the way out, as Android's dialog makes it,
 /// the animations stand and it stays whole.
 void closeOwnRoute(BuildContext context, [Object? result]) {
-  if (_isOnTop(context)) Navigator.of(context).pop(result);
+  if (isOwnRouteOnTop(context)) Navigator.of(context).pop(result);
 }
 
 /// [closeOwnRoute] through the route's own guard, a `PopScope` that can hold it.
 Future<void> askOwnRouteToClose(BuildContext context) async {
-  if (_isOnTop(context)) await Navigator.of(context).maybePop();
+  if (isOwnRouteOnTop(context)) await Navigator.of(context).maybePop();
 }
 
 /// [closeOwnRoute] for a window whose work is done: with something open over it,
@@ -33,5 +33,5 @@ void endOwnRoute(BuildContext context) {
   }
 }
 
-bool _isOnTop(BuildContext context) =>
+bool isOwnRouteOnTop(BuildContext context) =>
     context.mounted && (ModalRoute.of(context)?.isCurrent ?? false);
