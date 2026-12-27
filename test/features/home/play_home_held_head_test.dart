@@ -608,11 +608,11 @@ void main() {
     testWidgets('when the window grows at the list end', (tester) async {
       await _pump(tester, _roomForFour);
       await _scrollTo(tester, _list(tester).maxScrollExtent);
-      expect((_list(tester).pixels, lit(tester)), (1076, 'se'));
+      expect((_list(tester).pixels, lit(tester)), (1108, 'se'));
 
-      await _resize(tester, const Size(360, 920));
+      await _resize(tester, const Size(360, 960));
 
-      expect((_list(tester).pixels, lit(tester)), (936, 'pl'));
+      expect((_list(tester).pixels, lit(tester)), (928, 'pl'));
     });
 
     testWidgets('when the keyboard goes at the list end', (tester) async {
@@ -623,7 +623,7 @@ void main() {
 
       await _setKeyboard(tester, 0);
 
-      expect((_list(tester).pixels, lit(tester)), (1076, 'se'));
+      expect((_list(tester).pixels, lit(tester)), (1108, 'se'));
     });
 
     testWidgets('when only a blank is typed', (tester) async {
@@ -810,6 +810,21 @@ void main() {
     },
   );
 
+  testWidgets('servers that go while the list is at its end leave it there, '
+      'over the way to the top', (tester) async {
+    final change = await _pumpChanging(tester, _roomForFour);
+    final list = _list(tester);
+    await _scrollTo(tester, list.maxScrollExtent);
+
+    await change([1, ..._sixty.sublist(6)]);
+
+    expect(list.pixels, list.maxScrollExtent);
+    expect(
+      _lastRow(tester).bottom,
+      lessThan(tester.getRect(find.byTooltip('Back to top')).top),
+    );
+  });
+
   testWidgets('the focus brings back the Auto it lands on', (tester) async {
     await _pump(tester, _roomForFour);
     await _scrollTo(tester, 420);
@@ -829,6 +844,11 @@ void main() {
 }
 
 const _longName = 'Northern Lights Secure Network of the Long Winter';
+
+Rect _lastRow(WidgetTester tester) => [
+  for (final row in find.byType(ServerChoiceRow).evaluate())
+    tester.getRect(find.byWidget(row.widget)),
+].reduce((a, b) => a.bottom > b.bottom ? a : b);
 
 /// The first of [_provider]'s servers with anything of its row under [foot].
 String _firstOf(WidgetTester tester, double foot) {

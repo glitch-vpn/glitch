@@ -29,9 +29,18 @@ import '../../../i18n/translations.g.dart';
 /// by comparing the two.
 abstract final class ServerListFocusOrder {
   static const head = NumericFocusOrder(0);
+  static const auto = NumericFocusOrder(0.1);
   static const countries = NumericFocusOrder(0.25);
   static const backToTop = NumericFocusOrder(0.5);
+
+  /// The parts of a page's head that have scrolled out of sight, to which the
+  /// focus takes the list back.
+  static const headOutOfSight = NumericFocusOrder(0.6);
+  static const autoOutOfSight = NumericFocusOrder(0.75);
   static const rows = NumericFocusOrder(1);
+
+  /// The lines of a list, the first of which takes the focus at its top.
+  static const lines = {auto, autoOutOfSight, rows};
 }
 
 /// K42's Back to top over the foot of [child], a list of servers: a round
@@ -41,6 +50,7 @@ class BackToTop extends ConsumerStatefulWidget {
   const BackToTop({
     required this.child,
     required this.bottom,
+    this.heldExtent,
     this.onPressed,
     super.key,
   });
@@ -49,6 +59,9 @@ class BackToTop extends ConsumerStatefulWidget {
 
   /// How far over the foot of [child] the button stands.
   final double bottom;
+
+  /// How much of [child]'s top is held over its list now.
+  final ValueGetter<double>? heldExtent;
 
   /// Runs before the list goes.
   final VoidCallback? onPressed;
@@ -93,6 +106,23 @@ class _BackToTopState extends ConsumerState<BackToTop>
     );
   }
 
+  /// The text's size and the bars of the system move what the button has to
+  /// stand clear of.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _placeAfterLayout();
+  }
+
+  @override
+  void didUpdateWidget(BackToTop oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _placeAfterLayout();
+  }
+
+  void _placeAfterLayout() =>
+      SchedulerBinding.instance.addPostFrameCallback((_) => _showWhereDeep());
+
   @override
   void dispose() {
     _fade.dispose();
@@ -121,7 +151,7 @@ class _BackToTopState extends ConsumerState<BackToTop>
     // A list that changes its length moves while it is being laid out.
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) => _showWhereDeep());
+      _placeAfterLayout();
     } else {
       _showWhereDeep();
     }
@@ -132,10 +162,12 @@ class _BackToTopState extends ConsumerState<BackToTop>
     final position = _position;
     if (!mounted || position == null || !position.hasContentDimensions) return;
     final deep = position.pixels > position.viewportDimension;
-    final shown = _running || deep && _clearOfToasts;
+    final wanted = _running || deep;
+    final shown = wanted && _hasRoom;
     if (shown == _shown) return;
     setState(() => _shown = shown);
-    if (_still) {
+    final covered = wanted && !shown;
+    if (_still || covered) {
       _fade.value = shown ? 1 : 0;
     } else if (shown) {
       _fade.forward();
@@ -144,16 +176,19 @@ class _BackToTopState extends ConsumerState<BackToTop>
     }
   }
 
-  /// Whether the button stands lower on the screen than a toast reaches: in a
-  /// short window a toast would cover it.
-  bool get _clearOfToasts {
+  /// Whether all that takes the button's press stands under what is held over
+  /// the list and lower on the screen than a toast reaches, which in a short
+  /// window would cover it.
+  bool get _hasRoom {
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return false;
-    final metrics = context.tokens.metrics;
-    final top = box.localToGlobal(
-      Offset(0, box.size.height - widget.bottom - metrics.control),
-    );
-    return top.dy >= GlitchToast.lowestFoot(context);
+    final top =
+        box.size.height -
+        widget.bottom -
+        context.tokens.metrics.control -
+        _BackToTopButton.hitRoom(context);
+    return top >= (widget.heldExtent?.call() ?? 0) &&
+        box.localToGlobal(Offset(0, top)).dy >= GlitchToast.lowestFoot(context);
   }
 
   Future<void> _goToTop() async {
@@ -197,10 +232,14 @@ class _BackToTopState extends ConsumerState<BackToTop>
     return focused != origin && focused is! FocusScopeNode && focused != null;
   }
 
+  /// The list's own first line, not the head of a page that scrolls with it.
   void _focusFirstLine() {
     final stops = [
       for (final node in _list.traversalDescendants)
-        if (node.context?.findAncestorWidgetOfExactType<EditableText>() == null)
+        if (node.context case final context?
+            when ServerListFocusOrder.lines.contains(
+              FocusTraversalOrder.maybeOf(context),
+            ))
           node,
     ];
     if (stops.isEmpty) return;
@@ -348,18 +387,31 @@ class BackToTopRoom extends StatelessWidget {
   final double bottom;
   final double least;
 
+  /// The room after [listed] of a scroll [viewport] high.
+  double extentAfter(
+    double listed, {
+    required double viewport,
+    required GlitchMetrics metrics,
+  }) =>
+      listed + least > 2 * viewport
+          ? math.max(least, bottom + metrics.control + metrics.spacingXs)
+          : least;
+
   @override
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
-    final room = math.max(least, bottom + metrics.control + metrics.spacingXs);
 
     return SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final deep =
-            constraints.precedingScrollExtent + least >
-            2 * constraints.viewportMainAxisExtent;
-        return SliverToBoxAdapter(child: SizedBox(height: deep ? room : least));
-      },
+      builder:
+          (context, constraints) => SliverToBoxAdapter(
+            child: SizedBox(
+              height: extentAfter(
+                constraints.precedingScrollExtent,
+                viewport: constraints.viewportMainAxisExtent,
+                metrics: metrics,
+              ),
+            ),
+          ),
     );
   }
 }
