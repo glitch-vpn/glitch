@@ -333,12 +333,14 @@ void toastRefusals(
   RefreshRefusals refusals, {
   int failed = 0,
 }) {
-  if (refusals.isEmpty && failed == 0) return;
+  final showCount =
+      failed > 1 || (failed == 1 && !refusals.createdRefusalNotice);
+  if (refusals.isEmpty && !showCount) return;
   toasts?.show(
-    type: failed > 0 ? GlitchToastType.error : GlitchToastType.warning,
+    type: showCount ? GlitchToastType.error : GlitchToastType.warning,
     // The toast is cut at its last line, so what matters most comes first.
     message: [
-      if (failed > 0) ...[
+      if (showCount) ...[
         translations.serverSelection.updateAllFailed(n: failed),
         if (chosenUpdateRouteLabel(translations, refusals.chosenRoute)
             case final route?)

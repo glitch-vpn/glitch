@@ -53,6 +53,7 @@ class RefreshOutcome {
     this.retryAfter,
     this.held,
     this.failure,
+    this.createdRefusalNotice = false,
     this.noServers,
     this.refused = const [],
     this.routingRefused,
@@ -63,6 +64,7 @@ class RefreshOutcome {
   final Duration? retryAfter;
   final RetryHold? held;
   final FetchFailure? failure;
+  final bool createdRefusalNotice;
   final NoServers? noServers;
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? routingRefused;
@@ -558,7 +560,8 @@ class SubscriptionRefresher {
             webPageUrl: metadata.webPageUrl,
             noServers: noServers,
           ),
-          (_) => RefreshOutcome(
+          (createdRefusalNotice) => RefreshOutcome(
+            createdRefusalNotice: createdRefusalNotice,
             retryAfter: retryAfter,
             held: held,
             failure: fetchFailureOf(response.status),
@@ -583,7 +586,8 @@ class SubscriptionRefresher {
             webPageUrl: metadata.webPageUrl,
             noServers: noServers,
           ),
-          (_) => RefreshOutcome(
+          (createdRefusalNotice) => RefreshOutcome(
+            createdRefusalNotice: createdRefusalNotice,
             failure: fetchFailureOf(response.status),
             noServers: noServers,
           ),

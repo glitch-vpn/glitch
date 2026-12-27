@@ -2,23 +2,36 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/app/background_refresh_host.dart';
+import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/select_server_button.dart';
+import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/tables.dart' show UpdateRouteChoice;
+import 'package:glitch/data/net/response_policy.dart';
+import 'package:glitch/data/net/subscription_client.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/sources/parse_failure.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
+import 'package:glitch/features/home/presentation/server_actions.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/copy_button.dart';
+import '../../support/fake_notice_push_texts.dart';
+import '../../support/fake_transport.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/play_home_harness.dart';
 import '../../support/pump_screen.dart';
+import '../../support/tv_harness.dart' show homeSubscriptions;
 
 final _labels = AppLocale.en.translations;
 
@@ -28,6 +41,125 @@ bool _loading(WidgetTester tester, String label) =>
 void main() {
   setUpAll(loadAppFonts);
   setUp(CountingRefresh.reset);
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
+    group('refused updates on ${mode.name}', () {
+      late ProviderContainer container;
+      late BuildContext context;
+      final count = _labels.serverSelection.updateAllFailed;
+
+      Future<void> open(
+        WidgetTester tester,
+        List<FetchResponse> answers,
+      ) async {
+        final store = inMemoryStore();
+        for (final subscription in homeSubscriptions().values) {
+          await seedSubscription(
+            store,
+            id: subscription.providerId,
+            name: subscription.providerName,
+            url: 'https://panel.example/${subscription.providerId}',
+          );
+        }
+        await pumpPlayHome(
+          tester,
+          mode: mode,
+          db: store,
+          extraOverrides: [
+            subscriptionTransportProvider.overrideWithValue(
+              FakeSubscriptionTransport(answers),
+            ),
+            noticePushTextsProvider.overrideWithValue(FakeNoticePushTexts()),
+            postsNoticesToSystemProvider.overrideWithValue(false),
+            appOnScreenProvider.overrideWithValue(() => true),
+          ],
+        );
+        context = tester.element(find.byType(HomeShell));
+        container = ProviderScope.containerOf(context)
+          ..read(refreshAndPushHostProvider);
+        await pumpFrames(tester);
+      }
+
+      Future<void> close(WidgetTester tester) async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      Future<List<String?>> takeToasts(WidgetTester tester) async {
+        for (var turn = 0; turn < 10; turn++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await pumpFrames(tester, frames: 3);
+        }
+        // On the phone only the front toast has text until it is dismissed.
+        final messages = <String?>[];
+        final toasts = find.byType(GlitchToast);
+        while (toasts.evaluate().isNotEmpty) {
+          final toast = tester.widget<GlitchToast>(toasts.first);
+          messages.add(toast.title ?? toast.message);
+          toast.onDismiss!();
+          await pumpFrames(tester);
+        }
+        return messages;
+      }
+
+      testWidgets(
+        'only a new notice replaces the count, even after dismissal',
+        (tester) async {
+          await open(tester, [fetchResponse(404)]);
+          final notices = container.read(noticeRepositoryProvider);
+          Future<void> press(String expected) async {
+            await tester.tap(
+              findIconButton(
+                mode == ShellMode.mobile
+                    ? _labels.serverSelection.update
+                    : _labels.accessibility.update,
+              ).first,
+            );
+            expect(await takeToasts(tester), [expected]);
+          }
+
+          await press('Example VPN');
+          await press(count(n: 1));
+          final visible = await tester.runAsync(
+            () => notices.watchVisible().first,
+          );
+          await notices.dismiss([visible!.single.id]);
+          await press(count(n: 1));
+          expect(
+            await tester.runAsync(() => notices.watchVisible().first),
+            isEmpty,
+          );
+          await close(tester);
+        },
+      );
+
+      for (final (other, answer, failures) in [
+        (
+          'a timeout',
+          FetchResponse.failed(const TransportFailed(TransportFailure.timeout)),
+          2,
+        ),
+        ('another refusal', fetchResponse(403), 2),
+        ('a success', fetchResponse(304), 1),
+      ]) {
+        testWidgets('Update all with one refusal and $other', (tester) async {
+          await open(tester, [fetchResponse(404), answer]);
+          refreshEverySubscription(
+            context,
+            container.read(homeControllerProvider.notifier),
+          ).ignore();
+          final messages = await takeToasts(tester);
+          expect(
+            messages,
+            failures == 1 ? equals(['Example VPN']) : contains(count(n: 2)),
+          );
+          await close(tester);
+        });
+      }
+    });
+  }
 
   group('on the advanced servers table', () {
     Future<int> pumpTable(

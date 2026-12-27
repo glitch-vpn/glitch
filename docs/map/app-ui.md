@@ -1628,11 +1628,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   passes no star and no options. In a chain's list the server of another place is dimmed under «Already in the chain»
   (`ServerChoiceRow.unavailable`) and takes no press; the place's own server is the selected row.
   A subscription is refreshed by the reset beside it: in K11's summary and in the header of its K12 group
-  (`refreshProvider`; an own group has none), and a fetch that fails says «1 subscription couldn't be
-  updated». `EveryProviderActions` is the pair over every provider —
+  (`refreshProvider`; an own group has none). Update and Update all say how many subscriptions failed,
+  except when the only failure created a refusal notice. Its toast says it then. A repeat refusal,
+  even after dismissal, creates no notice, so the count stays. `EveryProviderActions` is the pair over every provider —
   K5's toolbar beside the search, and the provider choice's header (`GlitchPanelContent.actions`, drawn by
   `GlitchContainerHeader` between the title and the close button, in the sheet and the drawer alike) — reset runs `refreshEverySubscription` (the subscriptions
-  together, a toast when some could not be updated, with their count, and one for the entries that did not read) and pulse
+  together, with any entries that did not read in the same toast) and pulse
   `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
   Update shows the loader while its refresh runs. Ping all, while a run is open, is the stop face:
   `PingAllButton` draws `PingGauge` (F1), a 16 ring whose arc is the share of links measured, and a press
