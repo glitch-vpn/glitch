@@ -126,7 +126,7 @@ class GlitchSheet extends StatelessWidget {
   /// See `GlitchPanelContent.onRefresh`.
   final Future<void> Function()? onRefresh;
 
-  /// See `GlitchPanelContent.scrollController`.
+  /// The body's scroll; null leaves the sheet's own.
   final ScrollController? scrollController;
 
   /// See `GlitchPanelContent.actions`.

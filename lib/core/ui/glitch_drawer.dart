@@ -57,7 +57,7 @@ class GlitchDrawer extends StatefulWidget {
   /// See `GlitchPanelContent.focusesField`.
   final bool focusesField;
 
-  /// See `GlitchPanelContent.scrollController`.
+  /// The body's scroll; null leaves the drawer's own.
   final ScrollController? scrollController;
 
   /// See `GlitchPanelContent.bodyKey`.

@@ -16,8 +16,25 @@ void closeOwnRoute(BuildContext context, [Object? result]) {
 }
 
 /// [closeOwnRoute] through the route's own guard, a `PopScope` that can hold it.
+/// One with steps closes whole, from any of them.
 Future<void> askOwnRouteToClose(BuildContext context) async {
-  if (isOwnRouteOnTop(context)) await Navigator.of(context).maybePop();
+  if (!isOwnRouteOnTop(context)) return;
+  if (ModalRoute.of(context) case final SteppedRoute stepped) {
+    await stepped.askToClose();
+  } else {
+    await Navigator.of(context).maybePop();
+  }
+}
+
+/// A route whose content goes through steps: the system's Back, which is
+/// `Navigator.maybePop`, returns to the step before.
+abstract interface class SteppedRoute {
+  /// Closes the route from any step, through its guard.
+  Future<void> askToClose();
+
+  /// Whether the guard would hold [askToClose]. `Route.popDisposition` answers
+  /// for Back, which a later step holds too.
+  bool get asksBeforeClosing;
 }
 
 /// [closeOwnRoute] for a window whose work is done: with something open over it,

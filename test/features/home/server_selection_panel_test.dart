@@ -17,7 +17,6 @@ import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
-import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
@@ -764,15 +763,88 @@ void main() {
       );
     });
 
-    testWidgets('goes back to the providers by the back arrow', (tester) async {
-      await openRemote(tester, servers: [savedServer(1, 'A', providerId: 2)]);
+    for (final bySystem in [false, true]) {
+      testWidgets(
+        "goes back to the providers by ${bySystem ? "the system's "
+                "back, and closes by the next" : 'the back arrow'}",
+        (tester) async {
+          await openRemote(
+            tester,
+            servers: [savedServer(1, 'A', providerId: 2)],
+          );
 
-      await tester.tap(
-        find.byIcon(tester.element(find.byType(HomeScreen)).tokens.icons.back),
+          if (bySystem) {
+            await tester.binding.handlePopRoute();
+          } else {
+            await tester.tap(find.byIcon(const AppIcons().back));
+          }
+          await pumpFrames(tester);
+
+          expect(find.text(_labels.serverSelection.chooseProvider), findsOne);
+
+          await tester.binding.handlePopRoute();
+          await pumpFrames(tester);
+          expect(find.byType(GlitchSheet), findsNothing);
+        },
       );
-      await pumpFrames(tester);
+    }
+
+    testWidgets('the providers stand where they were left', (tester) async {
+      await _openPickerFromHome(
+        tester,
+        groups: [
+          for (var id = 2; id < 42; id++)
+            ProviderWithServers(
+              provider: subscriptionProvider(id, 'Provider $id'),
+              servers: [savedServer(id, 'S$id', providerId: id)],
+            ),
+        ],
+      );
+      await tester.drag(
+        find.textContaining('Provider ').hitTestable().last,
+        const Offset(0, -900),
+      );
+      await tester.pumpAndSettle();
+      final row = find.textContaining('Provider ').hitTestable().at(2);
+      final name = tester.widget<Text>(row).data!;
+      final before = _top(tester, name);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text(_labels.serverSelection.chooseProvider), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
 
       expect(find.text(_labels.serverSelection.chooseProvider), findsOne);
+      expect(name, isNot('Provider 4'));
+      expect(_top(tester, name), before);
+    });
+
+    testWidgets('back from Share returns to the servers, not past them', (
+      tester,
+    ) async {
+      await _openPickerFromHome(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'Own')],
+          ),
+        ],
+      );
+      await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+      await pumpFrames(tester);
+      await tester.longPress(find.text('Own'));
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.serverSelection.share));
+      await pumpFrames(tester);
+
+      await tester.binding.handlePopRoute();
+      await pumpFrames(tester);
+
+      expect(find.byType(ShareServerBody), findsNothing);
+      expect(find.text('Own'), findsOneWidget);
+      expect(find.text(_labels.serverSelection.chooseProvider), findsNothing);
     });
   });
 }

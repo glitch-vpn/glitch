@@ -23,6 +23,8 @@ import 'package:glitch/i18n/translations.g.dart' show AppLocale;
 
 import '../../support/pump_screen.dart';
 
+final _t = AppLocale.en.translations;
+
 const _title = 'Container title';
 const _bodyText = 'Container body';
 
@@ -206,6 +208,259 @@ void main() {
         expect(find.text('Title first'), findsNothing);
       });
     }
+  });
+
+  group('a panel with steps', () {
+    late ValueNotifier<int?> step;
+
+    /// A long list of rows, each of which opens a step of its own under ←.
+    Future<void> openSteps(
+      WidgetTester tester,
+      ShellMode mode, {
+      Widget? footer,
+    }) async {
+      step = ValueNotifier(null);
+      addTearDown(step.dispose);
+      await _pumpHome(tester, mode: mode);
+      await _open(
+        tester,
+        () => showGlitchPanel<void>(
+          _homeContext(tester),
+          mode: mode,
+          rebuildOn: step,
+          builder:
+              (_) => switch (step.value) {
+                null => GlitchPanelContent.slivers(
+                  title: 'List',
+                  bodyKey: 'list',
+                  footer: footer,
+                  slivers: [
+                    SliverList.builder(
+                      itemCount: _rowCount,
+                      itemBuilder:
+                          (_, index) => SizedBox(
+                            height: _rowHeight,
+                            child: GestureDetector(
+                              onTap: () => step.value = index,
+                              child: Text('Row $index'),
+                            ),
+                          ),
+                    ),
+                  ],
+                ),
+                final row => GlitchPanelContent(
+                  title: 'Step $row',
+                  bodyKey: 'step:$row',
+                  onBack: () => step.value = null,
+                  footer: footer,
+                  body: const Text(_bodyText),
+                ),
+              },
+        ),
+      );
+    }
+
+    Finder panel(ShellMode mode) =>
+        find.byType(mode.isWide ? GlitchDrawer : GlitchSheet);
+
+    Future<void> systemBack(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> arrow(WidgetTester tester) async {
+      final back = tester.element(find.text(_bodyText)).tokens.icons.back;
+      await tester.tap(find.byIcon(back));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> scrim(WidgetTester tester) async {
+      await tester.tapAt(const Offset(8, 200));
+      await tester.pumpAndSettle();
+    }
+
+    for (final mode in [
+      ShellMode.mobile,
+      ShellMode.tablet,
+      ShellMode.desktopSimple,
+    ]) {
+      for (final (name, goBack) in [
+        ("the system's back", systemBack),
+        ('←', arrow),
+      ]) {
+        testWidgets('$name returns to the list where it was left, on '
+            '${mode.name}', (tester) async {
+          await openSteps(tester, mode);
+          await tester.drag(find.text('Row 5'), const Offset(0, -900));
+          await tester.pumpAndSettle();
+          final row = find.textContaining('Row ').hitTestable().at(3);
+          final label = tester.widget<Text>(row).data!;
+          final before = tester.getTopLeft(find.text(label));
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+          expect(find.text(_bodyText), findsOneWidget);
+
+          await goBack(tester);
+
+          expect(find.text('List'), findsOneWidget);
+          expect(find.text(_bodyText), findsNothing);
+          expect(tester.getTopLeft(find.text(label)), before);
+
+          await systemBack(tester);
+          expect(panel(mode), findsNothing);
+        });
+      }
+
+      final closes = <(String, Future<void> Function(WidgetTester))>[
+        ('a tap on the scrim', scrim),
+        (
+          'Esc',
+          (tester) async {
+            await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+            await tester.pumpAndSettle();
+          },
+        ),
+        if (mode.isWide)
+          (
+            '×',
+            (tester) async {
+              await tester.tap(
+                find.bySemanticsLabel(_t.accessibility.close).last,
+              );
+              await tester.pumpAndSettle();
+            },
+          )
+        else
+          (
+            'a swipe',
+            (tester) async {
+              await tester.fling(
+                find.textContaining('Step'),
+                const Offset(0, 300),
+                2000,
+              );
+              await tester.pumpAndSettle();
+            },
+          ),
+        (
+          'what closes it from outside',
+          (tester) async {
+            unawaited(closeOpenPanel(_homeContext(tester)));
+            await tester.pumpAndSettle();
+          },
+        ),
+      ];
+      for (final (name, close) in closes) {
+        testWidgets('$name closes the whole from a step on ${mode.name}', (
+          tester,
+        ) async {
+          await openSteps(tester, mode);
+          await tester.tap(find.text('Row 1'));
+          await tester.pumpAndSettle();
+
+          await close(tester);
+
+          expect(panel(mode), findsNothing);
+          expect(step.value, 1);
+        });
+
+        testWidgets('$name asks a guard of the whole from a step on '
+            '${mode.name}, and back does not', (tester) async {
+          var asked = 0;
+          await openSteps(
+            tester,
+            mode,
+            footer: PopScope<Object?>(
+              canPop: false,
+              onPopInvokedWithResult: (_, _) => asked++,
+              child: const Text('Guard'),
+            ),
+          );
+          await tester.tap(find.text('Row 1'));
+          await tester.pumpAndSettle();
+
+          await close(tester);
+
+          expect(asked, 1);
+          expect(find.text(_bodyText), findsOneWidget);
+
+          await systemBack(tester);
+          expect(asked, 1);
+          expect(find.text('List'), findsOneWidget);
+
+          await systemBack(tester);
+          expect(asked, 2);
+        });
+      }
+    }
+
+    testWidgets('a step opened again starts at its top', (tester) async {
+      final step = ValueNotifier('list');
+      addTearDown(step.dispose);
+      await _pumpHome(tester);
+      await _open(
+        tester,
+        () => showGlitchSheet<void>(
+          _homeContext(tester),
+          rebuildOn: step,
+          builder:
+              (_) => GlitchPanelContent(
+                title: step.value,
+                bodyKey: step.value,
+                onBack: step.value == 'list' ? null : () => step.value = 'list',
+                body: SizedBox(
+                  height: 3000,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Text('Top of ${step.value}'),
+                  ),
+                ),
+              ),
+        ),
+      );
+      step.value = 'deeper';
+      await tester.pumpAndSettle();
+      final top = tester.getTopLeft(find.text('Top of deeper'));
+      await tester.drag(find.text('Top of deeper'), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('Top of deeper')), isNot(top));
+
+      await systemBack(tester);
+      step.value = 'deeper';
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(find.text('Top of deeper')), top);
+    });
+
+    testWidgets('tells Android beforehand that a step takes back', (
+      tester,
+    ) async {
+      await openSteps(tester, ShellMode.mobile);
+      final route = ModalRoute.of(tester.element(find.text('List')))!;
+      expect(route.popDisposition, RoutePopDisposition.pop);
+      final told = <bool>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemNavigator.setFrameworkHandlesBack') {
+            told.add(call.arguments as bool);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await tester.tap(find.text('Row 1'));
+      await tester.pumpAndSettle();
+
+      expect(route.popDisposition, RoutePopDisposition.doNotPop);
+      expect(told, isNot(contains(false)));
+    });
   });
 
   group('a panel that frees what its content holds', () {

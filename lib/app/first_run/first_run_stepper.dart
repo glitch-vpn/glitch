@@ -109,50 +109,59 @@ class _FirstRunStepperState extends ConsumerState<FirstRunStepper> {
     );
     final backEnabled = index > 0;
 
-    return Scaffold(
-      backgroundColor: context.tokens.colors.bg,
-      body: switch (mode) {
-        ShellMode.mobile => _PhonePage(
-          step: step,
-          stepBars: stepBars,
-          advanced: advanced,
-          onAdvancedChosen: (value) => setState(() => _advancedChoice = value),
-          onBack: backEnabled ? back : null,
-          action: _ActionButton(
-            label: label,
-            primary: !skips,
-            block: true,
-            onPressed: advance,
-          ),
-        ),
-        ShellMode.tablet => _TabletPage(
-          step: step,
-          stepBars: stepBars,
-          advanced: advanced,
-          onAdvancedChosen: (value) => setState(() => _advancedChoice = value),
-          onBack: backEnabled ? back : null,
-          action: _ActionButton(
-            label: label,
-            primary: !skips,
-            block: true,
-            onPressed: advance,
-          ),
-        ),
-        ShellMode.desktopSimple || ShellMode.desktopAdvanced => _DesktopPage(
-          step: step,
-          stepBars: stepBars,
-          advanced: advanced,
-          onAdvancedChosen: (value) => setState(() => _advancedChoice = value),
-          onBack: backEnabled ? back : null,
-          action: _ActionButton(
-            label: label,
-            primary: !skips,
-            block: false,
-            onPressed: advance,
-          ),
-        ),
-        ShellMode.television => const SizedBox.shrink(),
+    return PopScope<Object?>(
+      canPop: !backEnabled,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) back();
       },
+      child: Scaffold(
+        backgroundColor: context.tokens.colors.bg,
+        body: switch (mode) {
+          ShellMode.mobile => _PhonePage(
+            step: step,
+            stepBars: stepBars,
+            advanced: advanced,
+            onAdvancedChosen:
+                (value) => setState(() => _advancedChoice = value),
+            onBack: backEnabled ? back : null,
+            action: _ActionButton(
+              label: label,
+              primary: !skips,
+              block: true,
+              onPressed: advance,
+            ),
+          ),
+          ShellMode.tablet => _TabletPage(
+            step: step,
+            stepBars: stepBars,
+            advanced: advanced,
+            onAdvancedChosen:
+                (value) => setState(() => _advancedChoice = value),
+            onBack: backEnabled ? back : null,
+            action: _ActionButton(
+              label: label,
+              primary: !skips,
+              block: true,
+              onPressed: advance,
+            ),
+          ),
+          ShellMode.desktopSimple || ShellMode.desktopAdvanced => _DesktopPage(
+            step: step,
+            stepBars: stepBars,
+            advanced: advanced,
+            onAdvancedChosen:
+                (value) => setState(() => _advancedChoice = value),
+            onBack: backEnabled ? back : null,
+            action: _ActionButton(
+              label: label,
+              primary: !skips,
+              block: false,
+              onPressed: advance,
+            ),
+          ),
+          ShellMode.television => const SizedBox.shrink(),
+        },
+      ),
     );
   }
 }

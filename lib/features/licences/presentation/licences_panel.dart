@@ -29,15 +29,6 @@ Future<void> showLicencesPanel(BuildContext context) {
     context,
   ).listen(licenceCatalogueProvider, (_, _) {});
   final open = ValueNotifier<LicenceItem?>(null);
-  final listScroll = _PlacedScrollController();
-  final textScroll = _PlacedScrollController();
-
-  void openText(LicenceItem item) {
-    if (listScroll.hasClients) listScroll.placeNext = listScroll.offset;
-    open.value = item;
-  }
-
-  void backToList() => open.value = null;
 
   return showGlitchPanel<void>(
     context,
@@ -51,19 +42,9 @@ Future<void> showLicencesPanel(BuildContext context) {
           title: item.displayName(panel.t),
           bodyKey: 'text:${item.name}',
           focusesField: false,
-          onBack: backToList,
+          onBack: () => open.value = null,
           holdsChoice: false,
-          scrollController: textScroll,
-          slivers: [
-            // The system's back leaves the text for the list, as ← does.
-            PopScope<Object?>(
-              canPop: false,
-              onPopInvokedWithResult: (didPop, _) {
-                if (!didPop) backToList();
-              },
-              child: LicenceTextSliver(texts: item.texts),
-            ),
-          ],
+          slivers: [LicenceTextSliver(texts: item.texts)],
         );
       }
       return GlitchPanelContent.slivers(
@@ -71,33 +52,13 @@ Future<void> showLicencesPanel(BuildContext context) {
         icon: panel.tokens.icons.description,
         bodyKey: 'list',
         focusesField: false,
-        scrollController: listScroll,
-        slivers: [LicencesSlivers(onOpen: openText)],
+        slivers: [LicencesSlivers(onOpen: (item) => open.value = item)],
       );
     },
   ).whenComplete(() {
     catalogue.close();
     open.dispose();
-    listScroll.dispose();
-    textScroll.dispose();
   });
-}
-
-/// A scroll controller whose next scroll view starts at [placeNext], so that a
-/// list can come back where it was left.
-class _PlacedScrollController extends ScrollController {
-  double placeNext = 0;
-
-  @override
-  ScrollPosition createScrollPosition(
-    ScrollPhysics physics,
-    ScrollContext context,
-    ScrollPosition? oldPosition,
-  ) => ScrollPositionWithSingleContext(
-    physics: physics,
-    context: context,
-    initialPixels: placeNext,
-  );
 }
 
 /// The list: the note, then one block per group, its rows built as they come

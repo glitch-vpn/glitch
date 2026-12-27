@@ -313,6 +313,41 @@ void main() {
       expect(find.text('Home router'), findsOneWidget);
     });
 
+    testWidgets('back from the scanner and from the step leaves the list '
+        'where it was', (tester) async {
+      final store = Stream.value([
+        ProviderWithServers(
+          provider: manualProvider,
+          servers: [
+            for (var id = 10; id < 50; id++) savedServer(id, 'Own $id'),
+          ],
+        ),
+      ]);
+      await openPicker(tester, live: store);
+      await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+      await pumpFrames(tester);
+      await tester.drag(find.text('Own 13'), const Offset(0, -700));
+      await tester.pumpAndSettle();
+      final row = find.textContaining('Own ').hitTestable().at(3);
+      final name = tester.widget<Text>(row).data!;
+      expect(name, isNot('Own 13'));
+      final before = tester.getTopLeft(find.text(name));
+      await tester.longPress(find.text(name));
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.deviceLink.sendToTv));
+      await pumpFrames(tester);
+      await tester.tap(find.text(_labels.scanner.title));
+      await pumpFrames(tester);
+
+      await tester.binding.handlePopRoute();
+      await pumpFrames(tester);
+      expect(find.text(_labels.deviceLink.address), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await pumpFrames(tester);
+
+      expect(tester.getTopLeft(find.text(name)), before);
+    });
+
     testWidgets('a config the store answers without leaves nothing chosen and '
         'Send disabled', (tester) async {
       final store = StreamController<List<ProviderWithServers>>()..add(_groups);
@@ -335,7 +370,7 @@ void main() {
       await connect(tester);
       expect(tv.closed, isFalse);
 
-      await tester.binding.handlePopRoute();
+      await tester.tapAt(const Offset(8, 60));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 

@@ -197,6 +197,27 @@ void main() {
       expect(find.text(_t.onboarding.addServers.title), findsOneWidget);
     });
 
+    for (final mode in [ShellMode.mobile, ShellMode.tablet]) {
+      testWidgets("the system's back returns to the step before, and leaves "
+          'the first one to the system, on ${mode.name}', (tester) async {
+        await pumpFirstRun(tester, groups: _added, mode: mode);
+        final page =
+            ModalRoute.of(
+              tester.element(find.text(_t.onboarding.addServers.title)),
+            )!;
+        final first = page.popDisposition;
+
+        await _tap(tester, _t.common.next);
+        expect(page.popDisposition, RoutePopDisposition.doNotPop);
+        await tester.binding.handlePopRoute();
+        await pumpFrames(tester);
+
+        expect(find.text(_t.onboarding.addServers.title), findsOneWidget);
+        expect(page.popDisposition, first);
+        expect(first, RoutePopDisposition.bubble);
+      });
+    }
+
     // The first-run frame cannot show whether closing a confirmation disposes
     // its flow or starts a new listener.
     testWidgets('TV confirms a transfer and starts fresh after Add and Back', (
