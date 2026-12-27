@@ -59,7 +59,13 @@ Status: approved 2026-12-04 B-0651
 - The time: 5 s, and on the desktop and on TV another 2 s for each line after the first (as an app toast that has an action, B-0608); under the pointer the timer stands still (the F8 push toast, on hover). On the phone it is 5 s however many lines there are.
 - Where: on the phone, the place of the app's toasts, 16 under the status line, in an F8 stack; on the desktop, under the bell, 16 under the header at the right edge — it points at where the item went, and it does not take the place of the app's toasts in the centre; on TV, at the bottom of the safe area (TvToastLayer), with no × and no action — the toast does not take the D-pad away from what the person is doing, and a dot on Settings leads into the centre.
 - Several notices in one update become one toast, «3 new notifications», with the providers' names in the text; a press opens the centre. If the centre is open there is no toast, and the item lands on top with its dot pulsing. There is no notification of the system at that moment (pushed_at is set, and nothing is shown).
-- The toast's edge is warning-mark, as on the UI kit's push toast (there it is accent-yellow; in the light themes, on surface, that falls under 3:1, and the edges of the app's toasts already take warning-mark). Rejected: an F8 app toast, «New announcement», with View — the provider's text cannot be seen, and a look of «attention» speaks of a problem that is not there; only the dot on the bell — a notice about a security fix is easy to miss while the person is in the app; an edge in the item's own tone (danger, for a refusal) — a push toast has the one edge, and the glyph carries the tone.
+- The toast's edge takes the colour of what the item says, in the four kinds of the app's toasts (F8): info, accent-blue-fg, for a provider's
+  announcement, a new version and several notices at once; warning, warning-mark, for a security fix; error, danger-fg, for a refused update.
+  The glyph says the same as before. Several at once stay info whatever is among them: the toast says that there is news, and the centre says which of it is
+  trouble. Replaced (the person, 2026-12-27: «the frame has the colour of a warning, and it should be info»): one warning-mark edge for every push toast — a
+  warning's colour on ordinary news teaches people to pass over real warnings. Rejected: a neutral edge in border — on the page it
+  reads as a card of the list, not as something that came; an F8 app toast, «New announcement», with View — the provider's text cannot be seen, and a look of
+  «attention» speaks of a problem that is not there; only the dot on the bell — a notice about a security fix is easy to miss while the person is in the app.
 
 ## Settings
 
