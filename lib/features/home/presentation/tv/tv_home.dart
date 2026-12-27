@@ -1450,22 +1450,6 @@ class _Pane extends ConsumerWidget {
       autoTileId => translations.serverSelection.auto.title,
       _ => serverGroupTitle(translations, group!),
     };
-    final facts = watchPoolFacts(
-      context,
-      ref,
-      id: id,
-      group: group,
-      subscription: subscription,
-      everyServerCount: model.allServers.length,
-      updating: updating,
-      geoFiles: watchHeadGeoFiles(
-        ref,
-        context,
-        subscription: subscription,
-        offersRefresh: false,
-      ),
-    );
-
     if (model.emptySubscription case final empty?) {
       final tried = watchEmptySubscription(
         ref,
@@ -1505,6 +1489,22 @@ class _Pane extends ConsumerWidget {
         ],
       );
     }
+
+    final facts = watchPoolFacts(
+      context,
+      ref,
+      id: id,
+      group: group,
+      subscription: subscription,
+      everyServerCount: model.allServers.length,
+      updating: updating,
+      geoFiles: watchHeadGeoFiles(
+        ref,
+        context,
+        subscription: subscription,
+        offersRefresh: false,
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
