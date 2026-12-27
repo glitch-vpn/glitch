@@ -15,6 +15,13 @@ Status: approved 2026-12-23 #968
   on surface2, while the request runs. The result is a toast only on failure: «N subscriptions couldn’t be updated».
 - Inside drawer F12 (body 504) on the desktop, inside sheet F6 (body 358) on the phone.
 
+## The order holds through Ping all (the person, 2026-12-27, #1285)
+
+- Ping all here measures every provider, and the providers stay where they are, by last use: only the best pings change, Auto's among
+  them. Rejected: sorting the providers by their best ping — the one used every day would stand in another place each time.
+- What the search finds is a list of servers, by ping, and it moves as one: 30 found or fewer move to their places at the run's end,
+  more change at once (K8 «The servers move to their places»). Ping all stays in sight there, in the container's title row.
+
 ## Rows
 
 - A two-line row: 56 on the phone, 48 in the drawer (LIST_ROW_TALL), padding 0 12, radius 12, gap 12; the name is row-title

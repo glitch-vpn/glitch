@@ -233,8 +233,8 @@ named in the rules of K32–K35.
   provider's pinned Auto is the tablet's too (TB3). **Ping all** (and Play/Pause) measures every server of
   the tile: the button becomes F1's stop, the ring gauge of the share measured, named «Stop ping, 1,800 of 4,241», and a loader stands in the ping slot of
   those not yet measured until each one's result lands. OK on the stop (or Play/Pause) ends the run and the focus stays on the button; the servers not
-  reached keep what they showed before (K8 «Ping all runs», a proposal, #725; TV15). The list is not
-  re-sorted during or after: the row under focus does not move. **Update** — a loader in the button,
+  reached keep what they showed before (K8 «Ping all runs», a proposal, #725; TV15). The order holds while
+  the run goes; at its end the servers move to their places, up to 30, more at once, and the ring goes with its server (K8 «The servers move to their places», #1285). **Update** — a loader in the button,
   «Updating…» in the head's second line; an error is a permanent F5 warning under the head (a toast without an action has nothing to press, and
   would go while the person looks for it; a toast with an action on a TV takes the focus and stays until OK or Back, K35), focus stays on Update. An empty provider is K3's empty state with no
   button of its own: the refresh icon button stands above it and holds the focus (TV17). **Where am I in a long list.**
