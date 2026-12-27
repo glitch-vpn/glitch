@@ -54,6 +54,20 @@ Status: approved 2026-12-23 #968
 - The provider's geo files still coming, or not here: K4's note in the count's place, a long name giving way to it (SP35,
   SP36; K4 «Geo files of the provider», #1012).
 
+## The head holds while its servers scroll (a proposal, #1235)
+
+- While a group's lines scroll, its header stands at the top of the table, right under the columns' names (SP50; the person, 2026-12-27: «scrolled down, and it is not clear whose servers these are, and it cannot be folded»). It is the header itself,
+  with everything it does there: fold, Update, Ping, the chip, ⋮. Its band is bg, so the lines pass behind it unseen; it has no shadow and no line of its own, since the rule after the name and the columns' border already part it.
+- The next group's header pushes it out: when it comes up to 8 under the held one, the two go up together, and it takes the place (SP52). Every group holds, Favourites and My own servers too; the Auto line does not, being
+  one line and not a group. A folded group has no lines to scroll, so it never holds.
+- Folding from there leaves the person at that provider (SP53): its header stays on the same line under the pointer, folded, and the next groups come up under it. The table's offset becomes the header's own place in it; a table too short to stand there
+  goes to its end. A second press on the same spot opens it again, from its first line.
+- The keyboard: a line that takes the focus is never left behind the held header; the table scrolls 40 further. The header is one stop of the keyboard, before its lines, held or not.
+- In the search's results the headers hold the same way. The column heads' width drag is over it, as over any line.
+- Rejected: the provider's name on every line, as in Favourites — it takes room from the servers' names and folds nothing; the name alone in the columns' heads — the second thing asked for, folding, is not there; holding the header under a shadow or a fade — it dims the first line,
+  and nothing here but the bar and the toasts casts a shadow.
+- Back to top is K42's button, over the foot of the table (SP50; K42-to-top.rules.md).
+
 ## Favourites (B-0471)
 
 - The group sits straight after Auto, before the provider groups — the TV and tablet order. The header is a group's, without what

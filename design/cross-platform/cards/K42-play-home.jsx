@@ -126,6 +126,7 @@ const COUNTRY_TAB = { height: 32, gap: 8 };
 
 function CountryStrip({ countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES], inView = 'Netherlands', offset = 0, density }) {
   const d = useDensity(density);
+  const toTop = React.useContext(ToTopInHead);
   return (
     <div style={{ position: 'relative', flexShrink: 0, marginRight: -d.bleed, overflow: 'hidden' }}>
       <div style={{ display: 'flex', gap: COUNTRY_TAB.gap, transform: `translateX(${-offset}px)` }}>
@@ -154,7 +155,12 @@ function CountryStrip({ countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES], inV
         })}
       </div>
       {offset > 0 && <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: SHELF_FADE, background: 'linear-gradient(to left, transparent, var(--bg))' }} />}
-      <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: SHELF_FADE, background: 'linear-gradient(to right, transparent, var(--bg))' }} />
+      <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, right: toTop ? d.bleed + 32 + 8 : 0, width: SHELF_FADE, background: 'linear-gradient(to right, transparent, var(--bg))' }} />
+      {toTop && (
+        <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: d.bleed + 32 + 8, paddingLeft: 8, boxSizing: 'border-box', background: 'var(--bg)' }}>
+          <IconBtn icon="arrow_upward" tonal />
+        </div>
+      )}
     </div>
   );
 }
@@ -285,14 +291,16 @@ function NoServersFound() {
 // no countries; the name in row-title, fg while open and strong-muted closed; the check 16 of the choice in force at its
 // end. The countries stand under the open provider as the countries column does (K33 at the remote's density): 32, 4
 // apart, the flag in line with the providers' names, the country in view surface3; a provider in one country lists none.
-// ↑↓ walk the whole column, → enters the servers; the pointer lights a row surface2.
+// ↑↓ walk the whole column, → enters the servers; the pointer lights a row surface2. A press on the open provider folds its
+// countries away (`folded`) and the next brings them back; its servers stay at the right, so its name stays fg.
 const TREE_WIDTH = 176;
 const TREE_INDENT = 16 + 8;
 
-function ProviderTree({ tiles = TV_TILES, open = 'Example VPN', selected = 'Example VPN', inView = 'Netherlands', hover = null, countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES] }) {
+function ProviderTree({ tiles = TV_TILES, open = 'Example VPN', selected = 'Example VPN', inView = 'Netherlands', hover = null, folded = false, countries = [...TV_COUNTRIES, ...TV_MORE_COUNTRIES] }) {
   const row = (t) => {
     const isOpen = t.id === open;
-    const lead = t.icon ? <Icon name={t.icon} size={16} /> : <Icon name={isOpen ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={isOpen ? 16 : 12} />;
+    const unfolded = isOpen && !folded;
+    const lead = t.icon ? <Icon name={t.icon} size={16} /> : <Icon name={unfolded ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={unfolded ? 16 : 12} />;
     return (
       <div key={t.id} style={{ height: LIST_ROW, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, background: hover === t.id ? 'var(--surface2)' : 'transparent', color: isOpen ? 'var(--fg)' : 'var(--strong-muted)' }}>
         <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>{lead}</span>
@@ -306,7 +314,7 @@ function ProviderTree({ tiles = TV_TILES, open = 'Example VPN', selected = 'Exam
       {tiles.map((t) => (
         <React.Fragment key={t.id}>
           {row(t)}
-          {t.id === open && !t.icon && (
+          {t.id === open && !t.icon && !folded && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: `0 0 8px ${TREE_INDENT}px` }}>
               {countries.map((c) => (
                 <div key={c.name} style={{ height: 32, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 8, background: inView === c.name ? SELECTED_ROW : 'transparent' }}>
@@ -423,14 +431,21 @@ XP.specs.K42 = () => (
       </Specimen>
     </div>
     <span style={SPEC_HEAD}>Desktop providers — tree in left column, countries of open one under it, search all servers up top (q45, A) — LS1, LS4, LS8</span>
-    <Specimen caption="cursor on SecureNet VPN">
-      <PointerCell width={176}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
-          <Field type="search" placeholder="Search all servers" style={{ width: 176 }} />
-          <ProviderTree hover="SecureNet VPN" />
-        </div>
-      </PointerCell>
-    </Specimen>
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+      <Specimen caption="cursor on SecureNet VPN">
+        <PointerCell width={176}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+            <Field type="search" placeholder="Search all servers" style={{ width: 176 }} />
+            <ProviderTree hover="SecureNet VPN" />
+          </div>
+        </PointerCell>
+      </Specimen>
+      <Specimen caption="open provider folded, its servers still at the right">
+        <PointerCell width={176}>
+          <ProviderTree folded />
+        </PointerCell>
+      </Specimen>
+    </div>
     <span style={SPEC_HEAD}>Row in Settings › Interface — placeholder words until copy</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="phone · off">
@@ -448,7 +463,24 @@ XP.specs.K42 = () => (
         </Stage>
       </Specimen>
     </div>
+    <span style={SPEC_HEAD}>Back to top — over the foot of a list scrolled deep (A), or in the head that stands over it (B)</span>
+    <SpecGrid
+      columns={['phone, tablet · 40', 'desktop · 32']}
+      labelWidth={128}
+      gap="12px 24px"
+      rows={['calm', 'hover', 'pressed', 'focus'].map((state) => ({ label: state, cells: [playCell(<ToTopBtn state={state} />), playCell(<ToTopBtn state={state} />, 'desktop')] }))}
+    />
+    <Specimen caption="B · phone, the strip's end">
+      <PhoneCell width={360}>
+        <div style={{ padding: 16 }}>
+          <ToTopInHead.Provider value>
+            <CountryStrip inView="Germany" />
+          </ToTopInHead.Provider>
+        </div>
+      </PhoneCell>
+    </Specimen>
     <SpecRules columns={3} rules={rulesFrom('cards/K42-play-home.rules.md')} />
+    <SpecRules columns={3} rules={rulesFrom('cards/K42-to-top.rules.md')} />
   </Spec>
 );
 

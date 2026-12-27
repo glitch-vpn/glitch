@@ -205,6 +205,25 @@ function ServersTableBody({ groups = TABLE_GROUPS, inUse = null, collapsed = [],
   );
 }
 
+// K12 — the body scrolled into a group: the group's head holds at the top on bg, right under the columns' names, and its lines
+// run under it, `from` being the first one in sight. `pushed` is how far the next group's head has pushed it up, the
+// groups' gap between the two. `folded`: the group folded from there — its head stays where it was, and what follows comes
+// up to it. Auto and the groups before it are above, out of sight.
+function PinnedTableBody({ groups, pinned, from = 0, pushed = 0, folded = false, inUse = null }) {
+  const at = groups.findIndex((g) => g.name === pinned);
+  const chip = (g) => (inUse === g.name ? 'selected' : 'default');
+  const { rows, waiting, ...head } = groups[at];
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_GAP, minWidth: 0, marginTop: -pushed }}>
+      <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <div style={{ background: 'var(--bg)' }}><GroupHeader {...head} expanded={!folded} chip={chip(groups[at])} /></div>
+        {!folded && rows.slice(from).map((r) => <TableRow key={r.name} {...r} />)}
+      </div>
+      {groups.slice(at + 1).map((g) => <TableGroup key={g.name} {...g} chip={chip(g)} />)}
+    </div>
+  );
+}
+
 const TABLE_STATES = ['default', 'hover', 'pressed'];
 const SAMPLE_ROW = { name: 'Amsterdam 1', ping: 1200, protocol: { transport: 'vless', network: 'xhttp' }, updated: '12.08.2026' };
 
@@ -286,4 +305,5 @@ Object.assign(window, {
   FavouritesGroup,
   TableGroup,
   ServersTableBody,
+  PinnedTableBody,
 });

@@ -83,6 +83,24 @@ const TV_LAST_COUNTRY = { code: 'tr', name: 'Türkiye', count: 12, rows: [
   { name: 'Ankara 2', ping: 312, protocol: { transport: 'hysteria2' } },
 ] };
 
+// Example VPN's list from Germany down, as a list scrolled deep shows it (K42 «Back to top»).
+const DEEP_COUNTRIES = [
+  { ...TV_COUNTRIES[1], rows: [...TV_COUNTRIES[1].rows, { name: 'Dusseldorf 2 for streaming in 4K', ping: 470, protocol: { transport: 'trojan', network: 'ws' } }] },
+  TV_COUNTRIES[2],
+  { ...TV_MORE_COUNTRIES[0], rows: [
+    { name: 'London 1', ping: 231, protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'London 4', ping: 238, protocol: { transport: 'vless', network: 'xhttp' }, favourite: true },
+    { name: 'Manchester 1', ping: 252, protocol: { transport: 'hysteria2' } },
+    { name: 'Manchester 2', ping: 266, protocol: { transport: 'hysteria2' } },
+  ] },
+  { ...TV_MORE_COUNTRIES[1], rows: [
+    { name: 'New York 1', ping: 301, protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'New York 2', ping: 309, protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'Seattle 1', ping: 344, protocol: { transport: 'trojan', network: 'ws' } },
+    { name: 'Dallas 1', ping: 352, protocol: { transport: 'hysteria2' } },
+  ] },
+];
+
 // My own servers on the TV: a config each, two with no country, one list with no countries column (K33: a provider
 // in one country has none, and a user's own servers are not split by country).
 const TV_OWN_SERVERS = [
@@ -201,6 +219,7 @@ Object.assign(window, {
   TV_FIRST_OWN,
   TV_FIRST_OWN_TILES,
   TV_MORE_COUNTRIES,
+  DEEP_COUNTRIES,
   TV_LAST_COUNTRY,
   TV_LINK,
   TV_RECEIVED_AWG,
