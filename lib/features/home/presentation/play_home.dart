@@ -14,7 +14,6 @@ import '../../../app/shell/play_bar.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tablet_layout.dart';
 import '../../../core/layout/tv_layout.dart';
-import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/centred_scroll.dart';
 import '../../../core/ui/choice_rows.dart';
@@ -189,7 +188,7 @@ class _PlayHomeState extends ConsumerState<PlayHome>
       PlayHomeLayout.phone => FocusTraversalGroup(
         policy: OrderedTraversalPolicy(),
         child: BackToTop(
-          bottom: _PlayPage.backToTopBottom(context.tokens.metrics),
+          bottom: _PlayPage.backToTopBottom(context),
           onPressed: letGoOfTappedCountry,
           child: _PlayPage(
             model: model,
@@ -401,8 +400,8 @@ class _PlayPage extends ConsumerWidget {
   final bool pickOpen;
   final VoidCallback onPick;
 
-  static double backToTopBottom(GlitchMetrics metrics) =>
-      BackToTop.overBottomBar(metrics, gap: metrics.spacingMd);
+  static double backToTopBottom(BuildContext context) =>
+      BackToTop.overBottomBar(context, gap: context.tokens.metrics.spacingMd);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -567,7 +566,7 @@ class _PlayPage extends ConsumerWidget {
           else if (group != null)
             _InListPlace(child: EmptyListBody(model: model)),
           if (group == null || layout != null)
-            BackToTopRoom(bottom: backToTopBottom(metrics), least: foot),
+            BackToTopRoom(bottom: backToTopBottom(context), least: foot),
         ],
       ),
     );
