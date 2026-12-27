@@ -32,6 +32,13 @@ void main() {
         variant: variant.value,
         tickersEnabled: true,
       );
+      // The tiles' pictures decode off the frame.
+      await tester.runAsync(() async {
+        for (final picture in find.byType(Image).evaluate()) {
+          await precacheImage((picture.widget as Image).image, picture);
+        }
+      });
+      await tester.pumpAndSettle();
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile('goldens/settings_mimic_${variant.key}.png'),

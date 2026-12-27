@@ -132,8 +132,7 @@ void main() {
     final before = await runInAndroid(_vpnNetwork);
     await glitch.open();
     await glitch.openSettings(t.settings.interfaceSection);
-    await glitch.pressRowBelow(t.settings.mimic.title);
-    await glitch.press(t.settings.mimic.weather);
+    await glitch.pressRowBelow(t.settings.mimic.weather);
     await glitch.press(t.settings.mimic.confirm.action);
     await glitch.tileSays(t.settings.mimic.weather);
     // Android's word for a tile that cannot be pressed.

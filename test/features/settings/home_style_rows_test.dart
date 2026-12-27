@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
+import 'package:glitch/core/ui/glitch_sheet.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
@@ -84,24 +85,16 @@ void main() {
     }
   }
 
-  Future<void> open(WidgetTester tester, String row) async {
-    await tester.tap(find.text(row));
-    await pumpFrames(tester);
-  }
-
   final homeStyle = _labels.settings.homeStyle;
   final connectButton = _labels.settings.connectButton;
 
   group('Home style', () {
-    testWidgets('the phone offers Button and List and no Table', (
+    testWidgets('the phone stands Button and List on the page and no Table', (
       tester,
     ) async {
       await pumpSettings(tester, ShellMode.mobile);
-      expect(find.text(homeStyle.button), findsOneWidget, reason: 'the value');
 
-      await open(tester, homeStyle.title);
-
-      expect(find.text(homeStyle.button), findsNWidgets(2));
+      expect(find.text(homeStyle.button), findsOneWidget);
       expect(find.text(homeStyle.list), findsOneWidget);
       expect(find.text(homeStyle.table), findsNothing);
     });
@@ -118,20 +111,10 @@ void main() {
       expect(find.text(homeStyle.table), findsOneWidget);
     });
 
-    testWidgets('a stored Table reads as Button off the desktop', (
-      tester,
-    ) async {
-      await pumpSettings(tester, ShellMode.mobile, homeStyle: HomeStyle.table);
-
-      expect(find.text(homeStyle.table), findsNothing);
-      expect(find.text(homeStyle.button), findsOneWidget);
-    });
-
-    testWidgets('a pick applies the style and closes the container', (
+    testWidgets('a pick on the phone applies and opens nothing', (
       tester,
     ) async {
       await pumpSettings(tester, ShellMode.mobile);
-      await open(tester, homeStyle.title);
 
       await tester.tap(find.text(homeStyle.list));
       await pumpFrames(tester);
@@ -141,18 +124,7 @@ void main() {
         (await db.select(db.appSettings).getSingle()).homeStyle,
         HomeStyle.list,
       );
-      expect(find.text(homeStyle.list), findsNothing);
-    });
-
-    testWidgets('the style in force only closes the container', (tester) async {
-      await pumpSettings(tester, ShellMode.mobile);
-      await open(tester, homeStyle.title);
-
-      await tester.tap(find.text(homeStyle.button).last);
-      await pumpFrames(tester);
-
-      expect(settings.homeStyles, isEmpty);
-      expect(find.text(homeStyle.list), findsNothing);
+      expect(find.byType(GlitchSheet), findsNothing);
     });
 
     testWidgets('the desktop stands the Homes inline and a pick applies', (
@@ -187,41 +159,26 @@ void main() {
         find.text(_labels.settings.advancedSettings.title),
         findsOneWidget,
       );
-      await open(tester, homeStyle.title);
+      expect(find.text(homeStyle.list), findsOneWidget);
       expect(find.text(homeStyle.table), findsNothing);
     });
   });
 
   group('Connect button', () {
-    testWidgets('the row names the look in force', (tester) async {
-      await pumpSettings(tester, ShellMode.mobile);
-
-      expect(find.text(connectButton.title), findsOneWidget);
-      expect(find.text(connectButton.glitchDog), findsOneWidget);
-    });
-
-    testWidgets('the row names a stored look', (tester) async {
-      await pumpSettings(
-        tester,
-        ShellMode.mobile,
-        connectLook: ConnectLookChoice.powerComet,
-      );
-
-      expect(find.text(connectButton.powerComet), findsOneWidget);
-    });
-
-    testWidgets('a pick applies the look and closes the container', (
+    testWidgets('a pick on the phone applies and opens nothing', (
       tester,
     ) async {
       await pumpSettings(tester, ShellMode.mobile);
-      await open(tester, connectButton.title);
 
-      expect(find.text(connectButton.glitchDog), findsNWidgets(2));
+      await tester.tap(find.text(connectButton.glitchDog));
+      await pumpFrames(tester);
+      expect(settings.connectLooks, isEmpty, reason: 'the look in force');
+
       await tester.tap(find.text(connectButton.powerComet));
       await pumpFrames(tester);
 
       expect(settings.connectLooks, [ConnectLookChoice.powerComet]);
-      expect(find.text(connectButton.powerComet), findsNothing);
+      expect(find.byType(GlitchSheet), findsNothing);
     });
 
     testWidgets('the desktop stands the looks inline and a pick applies', (

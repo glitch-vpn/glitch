@@ -12,14 +12,13 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_settings_group.dart';
-import '../../../core/ui/own_route.dart';
 import '../../../core/ui/thumbnails/thumbnail_tile.dart';
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
 
-/// K14's Mimic to app, a value row on the phone and the tablet naming the app in
-/// use; its tiles open in a sheet (NM59), and a tile other than the one in use
-/// asks first in a dialog over the sheet (NM60).
+/// K14's Mimic to app on the phone and the tablet: the app's identities as
+/// tiles under the row's label. A tile other than the one in use asks first in a
+/// dialog over the page (NM60).
 class SettingsMimic extends ConsumerStatefulWidget {
   const SettingsMimic({
     required this.readIdentity,
@@ -81,99 +80,26 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
     };
   }
 
-  Future<void> _open() {
-    final current = _selected;
-    // Taken before the sheet: the row can go from under it.
+  /// The app in use does nothing; another asks first.
+  Future<void> _choose(LauncherIdentity identity, String name) async {
+    if (_busy || identity == _selected) return;
+    // Taken before the question: the row can go from under it.
     final select = widget.selectIdentity;
-    return showGlitchSheet<void>(
-      context,
-      builder: (panel) {
-        final tokens = panel.tokens;
-        final labels = panel.t.settings.mimic;
-        final names = _names(panel.t);
-        const artwork = {
-          LauncherIdentity.glitch: 'glitch-vpn',
-          LauncherIdentity.weather: 'fast-weather',
-          LauncherIdentity.camera: 'easy-cam',
-        };
-        final size = SettingsMimic.artworkSize * tokens.metrics.scale;
-
-        return GlitchPanelContent(
-          title: labels.title,
-          icon: tokens.icons.disguise,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            spacing: tokens.metrics.spacingSm,
-            children: [
-              Text(
-                labels.description,
-                style: tokens.typography.bodyS.copyWith(
-                  color: tokens.colors.mutedFg,
-                ),
-              ),
-              ThumbnailTiles(
-                children: [
-                  for (final identity in LauncherIdentity.values)
-                    ThumbnailTile(
-                      label: names[identity]!,
-                      selected: identity == current,
-                      onTap:
-                          () => _choose(
-                            panel,
-                            select,
-                            identity,
-                            names[identity]!,
-                          ),
-                      // Rasterized from the adjacent SVG to preserve its filter effects.
-                      thumbnail: Image.asset(
-                        'assets/images/mimic/${artwork[identity]}.png',
-                        width: size,
-                        height: size,
-                        excludeFromSemantics: true,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  /// The app in use only closes the sheet; another asks first, and a Cancel
-  /// leaves the sheet open on the app in use.
-  Future<void> _choose(
-    BuildContext panel,
-    Future<LauncherIdentity> Function(LauncherIdentity) select,
-    LauncherIdentity identity,
-    String name,
-  ) async {
-    if (identity == _selected) {
-      closeOwnRoute(panel);
-      return;
-    }
-    final labels = panel.t.settings.mimic.confirm;
+    final labels = context.t.settings.mimic.confirm;
     final confirmed = await showGlitchDialog(
-      panel,
+      context,
       title: labels.title(identity: name),
       body:
-          ProviderScope.containerOf(
-                panel,
-                listen: false,
-              ).read(sessionReadsAsProxyProvider)
+          ref.read(sessionReadsAsProxyProvider)
               ? labels.proxyBody
               : labels.body,
-      cancel: panel.t.common.cancel,
+      cancel: context.t.common.cancel,
       verb: labels.action,
-      icon: panel.tokens.icons.disguise,
+      icon: context.tokens.icons.disguise,
       tone: GlitchDialogTone.neutral,
-      mode: panel.shellMode,
+      mode: context.shellMode,
     );
-    if (!confirmed || !panel.mounted) return;
-    closeOwnRoute(panel);
-    if (_busy) return;
+    if (!confirmed || _busy) return;
     await _apply(() => select(identity));
   }
 
@@ -182,16 +108,19 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final labels = context.t.settings.mimic;
-    final selected = _selected;
+    final names = _names(context.t);
+    final artworkSide = SettingsMimic.artworkSize * metrics.scale;
+    const artwork = {
+      LauncherIdentity.glitch: 'glitch-vpn',
+      LauncherIdentity.weather: 'fast-weather',
+      LauncherIdentity.camera: 'easy-cam',
+    };
 
     return GlitchSettingsRow(
       icon: tokens.icons.disguise,
       label: labels.title,
-      // A row has a value or a line of its own: a failed read puts its error
-      // and Refresh where the value stands.
-      value: selected == null || _failed ? null : _names(context.t)[selected],
-      trail: GlitchRowTrail.link,
-      onTap: _busy ? null : _open,
+      // A failed read puts its error and Refresh where the line stands.
+      description: _failed ? null : labels.description,
       detail:
           _failed
               ? Row(
@@ -211,6 +140,23 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
                 ],
               )
               : null,
+      child: ThumbnailTiles(
+        children: [
+          for (final identity in LauncherIdentity.values)
+            ThumbnailTile(
+              label: names[identity]!,
+              selected: identity == _selected,
+              onTap: () => _choose(identity, names[identity]!),
+              // Rasterized from the adjacent SVG to preserve its filter effects.
+              thumbnail: Image.asset(
+                'assets/images/mimic/${artwork[identity]}.png',
+                width: artworkSide,
+                height: artworkSide,
+                excludeFromSemantics: true,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

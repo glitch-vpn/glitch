@@ -7,12 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/connect_look_provider.dart';
 import '../../../app/home_style.dart';
+import '../../../app/reduce_motion.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
-import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_leaving_row.dart';
 import '../../../core/ui/glitch_settings_group.dart';
-import '../../../core/ui/own_route.dart';
 import '../../../core/ui/thumbnails/connect_look_thumbnail.dart';
 import '../../../core/ui/thumbnails/home_style_thumbnail.dart';
 import '../../../core/ui/thumbnails/thumbnail_tile.dart';
@@ -42,17 +42,29 @@ List<HomeStyle> homeStylesFor(ShellMode mode) => [
     if (homeStyleOffered(style, mode)) style,
 ];
 
-/// The two rows of one settings group: Home style, and the Connect button
-/// under it where the Home has the large button. Under List, Play in the bottom
-/// bar is the Connect, so there is no look to choose.
-List<Widget> homeStyleRows(HomeStyle style) => [
-  const HomeStyleRow(),
-  if (style != HomeStyle.list) const ConnectButtonRow(),
-];
+/// The settings block of what Home looks like: Home style, and the Connect
+/// button under it where the Home has the large button. Under List, Play in the
+/// bottom bar is the Connect, so there is no look to choose and its row closes.
+class HomeStyleBlock extends ConsumerWidget {
+  const HomeStyleBlock({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => GlitchLeavingRow(
+    shown: ref.watch(homeStyleProvider) != HomeStyle.list,
+    still: ref.watch(reduceMotionProvider),
+    row: const ConnectButtonRow(),
+    builder:
+        (context, connectButton) => GlitchSettingsGroup(
+          children: [
+            const HomeStyleRow(),
+            if (connectButton != null) connectButton,
+          ],
+        ),
+  );
+}
 
 /// K43's Home style row of Settings › Interface and the desktop's General: the
-/// Home in force under the label and its thumbnails in a sheet on a touch
-/// shell, the thumbnails themselves in the row on the desktop.
+/// thumbnails under the label. A pick applies at once.
 class HomeStyleRow extends ConsumerWidget {
   const HomeStyleRow({super.key});
 
@@ -60,38 +72,29 @@ class HomeStyleRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final style = ref.watch(homeStyleProvider);
     final mode = context.shellMode;
-    final label = context.t.settings.homeStyle.title;
-    final icon = context.tokens.icons.home;
-
-    if (mode.isDesktopScope) {
-      final repository = ref.read(settingsRepositoryProvider);
-      final report = repositoryFailureReporter(context);
-      return GlitchSettingsRow(
-        icon: icon,
-        label: label,
-        child: ThumbnailTiles(
-          children: [
-            for (final option in homeStylesFor(mode))
-              ThumbnailTile(
-                label: homeStyleName(context.t, option),
-                selected: option == style,
-                thumbnail: HomeStyleThumbnail.window(style: option),
-                onTap: () async {
-                  if (option == style) return;
-                  report(await repository.setHomeStyle(option));
-                },
-              ),
-          ],
-        ),
-      );
-    }
+    final repository = ref.read(settingsRepositoryProvider);
+    final report = repositoryFailureReporter(context);
 
     return GlitchSettingsRow(
-      icon: icon,
-      label: label,
-      value: homeStyleName(context.t, style),
-      trail: GlitchRowTrail.link,
-      onTap: () => showHomeStylePanel(context, ref, current: style),
+      icon: context.tokens.icons.home,
+      label: context.t.settings.homeStyle.title,
+      child: ThumbnailTiles(
+        children: [
+          for (final option in homeStylesFor(mode))
+            ThumbnailTile(
+              label: homeStyleName(context.t, option),
+              selected: option == style,
+              thumbnail:
+                  mode.isDesktopScope
+                      ? HomeStyleThumbnail.window(style: option)
+                      : HomeStyleThumbnail.phone(style: option),
+              onTap: () async {
+                if (option == style) return;
+                report(await repository.setHomeStyle(option));
+              },
+            ),
+        ],
+      ),
     );
   }
 }
@@ -104,108 +107,26 @@ class ConnectButtonRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final look = ref.watch(connectLookChoiceProvider);
-    final label = context.t.settings.connectButton.title;
-    final icon = context.tokens.icons.power;
-
-    if (context.shellMode.isDesktopScope) {
-      final repository = ref.read(settingsRepositoryProvider);
-      final report = repositoryFailureReporter(context);
-      return GlitchSettingsRow(
-        icon: icon,
-        label: label,
-        child: ThumbnailTiles(
-          children: [
-            for (final option in ConnectLookChoice.values)
-              ThumbnailTile(
-                label: connectLookName(context.t, option),
-                selected: option == look,
-                thumbnail: ConnectLookThumbnail(look: option),
-                onTap: () async {
-                  if (option == look) return;
-                  report(await repository.setConnectLook(option));
-                },
-              ),
-          ],
-        ),
-      );
-    }
+    final repository = ref.read(settingsRepositoryProvider);
+    final report = repositoryFailureReporter(context);
 
     return GlitchSettingsRow(
-      icon: icon,
-      label: label,
-      value: connectLookName(context.t, look),
-      trail: GlitchRowTrail.link,
-      onTap: () => showConnectLookPanel(context, ref, current: look),
+      icon: context.tokens.icons.power,
+      label: context.t.settings.connectButton.title,
+      child: ThumbnailTiles(
+        children: [
+          for (final option in ConnectLookChoice.values)
+            ThumbnailTile(
+              label: connectLookName(context.t, option),
+              selected: option == look,
+              thumbnail: ConnectLookThumbnail(look: option),
+              onTap: () async {
+                if (option == look) return;
+                report(await repository.setConnectLook(option));
+              },
+            ),
+        ],
+      ),
     );
   }
-}
-
-/// NM54: the Homes as thumbnails in a sheet on a touch shell. A pick applies
-/// and closes; the current one only closes.
-Future<void> showHomeStylePanel(
-  BuildContext context,
-  WidgetRef ref, {
-  required HomeStyle current,
-}) {
-  final repository = ref.read(settingsRepositoryProvider);
-  final report = repositoryFailureReporter(context);
-  final mode = context.shellMode;
-
-  return showGlitchSheet<void>(
-    context,
-    builder:
-        (panel) => GlitchPanelContent(
-          title: panel.t.settings.homeStyle.title,
-          icon: panel.tokens.icons.home,
-          body: ThumbnailTiles(
-            children: [
-              for (final style in homeStylesFor(mode))
-                ThumbnailTile(
-                  label: homeStyleName(panel.t, style),
-                  selected: style == current,
-                  thumbnail: HomeStyleThumbnail.phone(style: style),
-                  onTap: () async {
-                    closeOwnRoute(panel);
-                    if (style == current) return;
-                    report(await repository.setHomeStyle(style));
-                  },
-                ),
-            ],
-          ),
-        ),
-  );
-}
-
-/// NM55: the Connect looks as thumbnails, in the same sheet.
-Future<void> showConnectLookPanel(
-  BuildContext context,
-  WidgetRef ref, {
-  required ConnectLookChoice current,
-}) {
-  final repository = ref.read(settingsRepositoryProvider);
-  final report = repositoryFailureReporter(context);
-
-  return showGlitchSheet<void>(
-    context,
-    builder:
-        (panel) => GlitchPanelContent(
-          title: panel.t.settings.connectButton.title,
-          icon: panel.tokens.icons.power,
-          body: ThumbnailTiles(
-            children: [
-              for (final look in ConnectLookChoice.values)
-                ThumbnailTile(
-                  label: connectLookName(panel.t, look),
-                  selected: look == current,
-                  thumbnail: ConnectLookThumbnail(look: look),
-                  onTap: () async {
-                    closeOwnRoute(panel);
-                    if (look == current) return;
-                    report(await repository.setConnectLook(look));
-                  },
-                ),
-            ],
-          ),
-        ),
-  );
 }

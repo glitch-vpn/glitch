@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/home_style.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/l10n/update_route_text.dart';
@@ -83,8 +82,9 @@ class AdvancedSettingsRow extends StatelessWidget {
   }
 }
 
-/// K13's Interface block of F19 rows as the phone draws it, which the tablet
-/// draws in its detail column as it is.
+/// K14's Interface page as the phone draws it, which the tablet draws in its
+/// detail column as it is: what Home looks like, what the app looks like, and
+/// the disguise last, since its pick closes the app.
 class InterfaceBlock extends ConsumerWidget {
   const InterfaceBlock({
     required this.preferences,
@@ -105,41 +105,41 @@ class InterfaceBlock extends ConsumerWidget {
     final labels = translations.settings;
     final icons = tokens.icons;
 
-    return GlitchSettingsGroup(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingLg,
       children: [
-        ...homeStyleRows(ref.watch(homeStyleProvider)),
-        if (context.shellMode != ShellMode.mobile) _languageRow(context, ref),
-        GlitchSettingsRow(
-          icon: icons.themeDark,
-          label: labels.theme.title,
-          value: ThemePicker.name(translations, preferences.themeVariant),
-          trail: GlitchRowTrail.link,
-          onTap:
-              () => showThemePanel(
-                context,
-                ref,
-                current: preferences.themeVariant,
+        const HomeStyleBlock(),
+        GlitchSettingsGroup(
+          children: [
+            if (context.shellMode != ShellMode.mobile)
+              _languageRow(context, ref),
+            ThemeRow(selected: preferences.themeVariant),
+            GlitchSettingsRow(
+              icon: icons.interfaceScale,
+              label: labels.scale.title,
+              value: interfaceScaleName(
+                nearestInterfaceScale(preferences.interfaceScale),
               ),
+              trail: GlitchRowTrail.link,
+              onTap:
+                  () => showScalePanel(
+                    context,
+                    ref,
+                    current: nearestInterfaceScale(preferences.interfaceScale),
+                  ),
+            ),
+            const ReduceMotionRow(),
+          ],
         ),
-        GlitchSettingsRow(
-          icon: icons.interfaceScale,
-          label: labels.scale.title,
-          value: interfaceScaleName(
-            nearestInterfaceScale(preferences.interfaceScale),
-          ),
-          trail: GlitchRowTrail.link,
-          onTap:
-              () => showScalePanel(
-                context,
-                ref,
-                current: nearestInterfaceScale(preferences.interfaceScale),
-              ),
-        ),
-        const ReduceMotionRow(),
         if (readLauncherIdentity != null && selectLauncherIdentity != null)
-          SettingsMimic(
-            readIdentity: readLauncherIdentity!,
-            selectIdentity: selectLauncherIdentity!,
+          GlitchSettingsGroup(
+            children: [
+              SettingsMimic(
+                readIdentity: readLauncherIdentity!,
+                selectIdentity: selectLauncherIdentity!,
+              ),
+            ],
           ),
       ],
     );

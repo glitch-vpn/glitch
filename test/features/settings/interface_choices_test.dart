@@ -9,10 +9,12 @@ import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/glitch_select.dart';
+import 'package:glitch/core/ui/glitch_sheet.dart';
 import 'package:glitch/data/db/app_database.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/features/settings/presentation/settings_screen.dart';
+import 'package:glitch/features/settings/presentation/tablet_settings.dart';
 import 'package:glitch/core/ui/standard_choice_row.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
@@ -84,7 +86,9 @@ void main() {
     currentTester = tester;
     await pumpScreen(
       tester,
-      const SettingsScreen(),
+      mode == ShellMode.tablet
+          ? const TabletSettingsDetail()
+          : const SettingsScreen(),
       mode: mode,
       overrides: settingsOverrides(
         db,
@@ -131,54 +135,58 @@ void main() {
   }
 
   group('on the phone', () {
-    testWidgets('App theme and Interface scale are rows naming their value', (
+    testWidgets('App theme stands its swatches on the page and names one', (
       tester,
     ) async {
       await pumpSettings(tester, ShellMode.mobile);
 
-      expect(find.text(_labels.settings.theme.title), findsOneWidget);
-      expect(find.text(_labels.settings.theme.dark), findsOneWidget);
-      expect(find.text(_labels.settings.scale.title), findsOneWidget);
+      final names = _labels.settings.theme;
+      expect(find.text(names.dark), findsOneWidget, reason: 'the one in force');
+      for (final name in [
+        names.dark,
+        names.lightNeutral,
+        names.lightRose,
+        names.lightCyan,
+      ]) {
+        expect(find.byTooltip(name), findsOneWidget);
+      }
+      expect(
+        tester.getTopLeft(find.byTooltip(names.dark)).dy,
+        greaterThan(tester.getBottomLeft(find.text(names.title)).dy),
+        reason: 'under the label on a phone',
+      );
       expect(find.text('1'), findsOneWidget);
-      expect(find.text(_labels.settings.theme.lightRose), findsNothing);
       expect(find.text('1.25'), findsNothing);
     });
 
-    testWidgets('the theme sheet lists four themes with the one in force', (
+    testWidgets('a swatch applies at once and the one in force does nothing', (
       tester,
     ) async {
-      final handle = tester.ensureSemantics();
       await pumpSettings(tester, ShellMode.mobile);
-      await open(tester, _labels.settings.theme.title);
 
-      final names = _labels.settings.theme;
-      expect(inForce(tester, names.dark), isTrue);
-      expect(inForce(tester, names.lightNeutral), isFalse);
-      expect(inForce(tester, names.lightRose), isFalse);
-      expect(inForce(tester, names.lightCyan), isFalse);
-      handle.dispose();
+      await tester.tap(find.byTooltip(_labels.settings.theme.dark));
+      await pumpFrames(tester);
+      expect(settings.themeModes, isEmpty);
+
+      await tester.tap(find.byTooltip(_labels.settings.theme.lightRose));
+      await pumpFrames(tester);
+
+      expect(settings.palettes, [LightPalette.rose]);
+      expect(settings.themeModes, [AppThemeMode.light]);
+      expect(find.byType(GlitchSheet), findsNothing);
     });
 
-    testWidgets(
-      'a theme pick applies and closes; the one in force only closes',
-      (tester) async {
-        await pumpSettings(tester, ShellMode.mobile);
-        await open(tester, _labels.settings.theme.title);
+    testWidgets('the tablet stands the swatches at the row\'s end', (
+      tester,
+    ) async {
+      await pumpSettings(tester, ShellMode.tablet);
 
-        await tester.tap(find.text(_labels.settings.theme.dark).last);
-        await pumpFrames(tester);
-        expect(settings.themeModes, isEmpty);
-        expect(find.text(_labels.settings.theme.lightRose), findsNothing);
-
-        await open(tester, _labels.settings.theme.title);
-        await tester.tap(find.text(_labels.settings.theme.lightRose));
-        await pumpFrames(tester);
-
-        expect(settings.palettes, [LightPalette.rose]);
-        expect(settings.themeModes, [AppThemeMode.light]);
-        expect(find.text(_labels.settings.theme.lightCyan), findsNothing);
-      },
-    );
+      final names = _labels.settings.theme;
+      expect(
+        tester.getTopLeft(find.byTooltip(names.dark)).dx,
+        greaterThan(tester.getTopRight(find.text(names.title)).dx),
+      );
+    });
 
     testWidgets('the scale sheet lists four scales, each led by Aa', (
       tester,
