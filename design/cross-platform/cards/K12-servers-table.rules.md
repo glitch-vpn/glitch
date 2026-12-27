@@ -54,7 +54,7 @@ Status: approved 2026-12-23 #968
 - The provider's geo files still coming, or not here: K4's note in the count's place, a long name giving way to it (SP35,
   SP36; K4 «Geo files of the provider», #1012).
 
-## The head holds while its servers scroll (a proposal, #1235)
+## The head holds while its servers scroll (approved 2026-12-27, #1235)
 
 - While a group's lines scroll, its header stands at the top of the table, right under the columns' names (SP50; the person, 2026-12-27: «scrolled down, and it is not clear whose servers these are, and it cannot be folded»). It is the header itself,
   with everything it does there: fold, Update, Ping, the chip, ⋮. Its band is bg, so the lines pass behind it unseen; it has no shadow and no line of its own, since the rule after the name and the columns' border already part it.

@@ -1200,6 +1200,14 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   brought into view, and its `wrapsBeforeRows` is off so Shift+Tab from the search leaves toward the page's
   order. The tablet's and the desktop's provider list (`CountryServerList.keysReachEveryRow`) is such a list too;
   the television's takes its D-pad from the page and is not.
+- A provider's row of K12's table holds under the columns' names while its servers scroll: the table gives its lazy list the
+  rows that are `heads`, and the list draws them over the blank room it leaves for them (`SliverHeldHeads`,
+  `core/ui/sliver_held_heads.dart`). A head is one widget wherever it stands, so there is one stop for the keyboard and one
+  node for a screen reader, and its focus and a rename in it go on; the price is that every head is built, in view or not.
+  A held head is painted and pressed over the rows, and the rows behind it are hidden from a screen reader.
+  `SliverHeldHeadRoom`, first in the scroll view, makes every row asked into view stop below the head. A head whose rows leave
+  the list while it holds, folded away, keeps its place: the list goes to the head's own offset in the same frame. By
+  position a held head stands among the rows behind it, so in such a list a row's own controls decide where Tab leaves it.
 - Tab finishes a group before it leaves it. Flutter orders a screen's controls by position alone, so
   beside each other two columns interleave. Every card, section, table, list and row that holds
   controls is a `GlitchFocusGroup` (`glitch_focus_group.dart`); `GlitchSection`, `GlitchSettingsGroup`,

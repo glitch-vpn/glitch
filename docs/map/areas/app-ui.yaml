@@ -192,12 +192,16 @@ areas:
       - test/golden/ping_all_running_golden_test.dart
       - test/golden/goldens/ping_all_running_*
       - test/features/home/servers_table_long_list_test.dart
+      - test/features/home/servers_table_held_head_test.dart
+      - test/golden/long_table_golden_test.dart
+      - test/golden/goldens/long_table_*
       - test/features/home/servers_table_columns_test.dart
       - test/features/home/servers_table_text_scale_test.dart
       - test/features/home/home_server_list_scale_test.dart
       - lib/core/ui/table_column_layout.dart
       - lib/core/ui/glitch_table_head.dart
       - lib/core/ui/resizable_table.dart
+      - lib/core/ui/sliver_held_heads.dart
       - test/core/ui/resizable_table_test.dart
       - test/features/home/scanner_preview_test.dart
       - test/features/home/qr_camera_test.dart
