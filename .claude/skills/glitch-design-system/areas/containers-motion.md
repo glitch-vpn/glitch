@@ -59,9 +59,11 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   focus ring of a field at the column's edge; beyond the max it scrolls inside under a 36 fade into `surface`; the header
   stays. **footer** — the actions, last in the content, pinned at the bottom while scrolling, the
   panel's inner width; a stepper keeps its actions inside the body.
-- **close:** scrim tap, Esc, swipe down by the handle past 30 % of the height. × by platform: in a
-  browser and on desktop always (so the extension popup keeps it); on a phone never — swipe, back or
-  scrim. Mobile UI running on a desktop also gets ×.
+- **close:** scrim tap, Esc, swipe down by the handle past 30 % of the height; they and × close the whole from any step. × by platform: in a
+  browser and on desktop always (so the extension popup keeps it); on a phone never — swipe,
+  scrim, or Back from the first step. Mobile UI running on a desktop also gets ×.
+- **back:** on a later step the system's Back returns to the step before, where it was left, as ← does; from the first step it closes the
+  sheet (the person, 2026-12-27, #1287). A sheet opened at a later step has no ←, and Back closes it.
 - **stacking:** one sheet at a time; a new one replaces the current. A stepper changes content inside
   the same sheet; the height animates. A step deeper (provider → its servers, K11) also replaces the
   content: ← (F1 icon-btn `arrow_back`, as in F12) stands before the title in the icon's place and
@@ -86,7 +88,7 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
 - **touch:** a tablet in landscape (window from 840 wide and 480 high, K36): the drawer replaces every
   F6 sheet, in the phone's scope of the tokens: controls 40, ← and × F1 icon-btn 32 with a 48 hit area,
   rows 48. Width 536, from the system's status bar to the bottom of the screen; closes by ×, a tap on the
-  scrim, the system back. With the keyboard up the drawer ends over it (K36, TB15).
+  scrim, the system's Back from the first step. With the keyboard up the drawer ends over it (K36, TB15).
 - **body** fills the rest and scrolls inside; header and footer stay; thin scrollbar, visible on hover
   and while scrolling. **footer** only for actions other than closing; in a stepper — a full-width
   secondary at the body's bottom.
@@ -96,8 +98,8 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
 - **advanced:** the same drawer, no separate kind: it slides over the body right of the rail,
   full height as above; the scrim lies over the servers table and a click on
   it closes. After Done the drawer closes and the advanced home returns.
-- **close:** ×, Esc, scrim click. **back:** in replaced content ← returns to the previous; no «Cancel»
-  button.
+- **close:** ×, Esc, scrim click, the whole from any step. **back:** in replaced content ← returns to the previous step, where it was
+  left, and so does the system's Back where there is one; from the first step Back closes the drawer (#1287). No «Cancel» button.
 - **stacking:** one drawer stands at a time: one opened from another comes over it and takes its place
   (F14). A dialog may open over it; the drawer stays under the dialog's scrim.
 - **Kinds:** form / stepper (Cross-platform AS1–AS5); info / reading (AS6 Subscription Added); replaced

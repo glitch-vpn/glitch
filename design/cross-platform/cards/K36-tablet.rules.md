@@ -140,7 +140,8 @@ Status: approved 2026-12-01 B-0477
   to the bottom of the screen, in the phone token scope (RightDrawer touch): controls 40, ← and × at 32 with a
   target of 48, rows of 48. That covers adding a config (K7, TB15), a choice in Settings, a subscription's
   detail and a record's, Share, the Add rule flow, diagnostics (K26–K28) — one rule, as on the desktop.
-  Closing is ×, a tap on the scrim, or the system back; «Stop adding?» after useful work — as everywhere (F13).
+  Closing is ×, a tap on the scrim, or the system's Back from the first step; on a later step Back returns to the one
+  before, as ← does (F12; the person, 2026-12-27, #1287). «Stop adding?» after useful work — as everywhere (F13).
 - Why: a sheet of 500 in the middle of a landscape screen is a phone panel floating at the centre, and its
   handle and downward swipe sit far from either hand; with the keyboard up (≈ 320 of 800) about 430 is left
   for the sheet, and the field fights the keyboard — the B-0476 trap. A drawer starts at the top, so the

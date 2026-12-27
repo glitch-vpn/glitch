@@ -6,6 +6,8 @@
   «Search in Example VPN», the list.
 - The list is the provider's one-line Auto (K39, no strategy label and no menu) and the servers: 8 apart on the phone, no gap in the
   drawer. In simple the servers stay sorted by ping.
+- ← and the system's Back return to the providers (K10), the list there where it was left; × and Esc on the desktop, a swipe
+  on the phone and the scrim close the whole (F6, F12; the person, 2026-12-27, #1287).
 
 ## The servers move in the sheet and the drawer (the person, 2026-12-27, #1285)
 

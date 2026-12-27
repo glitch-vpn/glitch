@@ -129,7 +129,8 @@ rejected options are in K36's rules. K36 and its frames TB1–TB17, TB24 and TB2
   status bar to the bottom of the screen, in the mobile scope of the tokens (`RightDrawer` `touch`):
   controls 40, ← and × 32 with a 48 area, rows 48. That is adding a config (K7, TB15), a choice in
   settings, the details of a subscription and of a record, Share, the Add rule wizard, the diagnostics
-  (K26–K28) — one rule, as on the desktop. Closing: ×, a tap on the scrim, the system back; «Stop adding?»
+  (K26–K28) — one rule, as on the desktop. Closing: ×, a tap on the scrim, the system's Back from the first step; on a later
+  step Back returns to the one before, as ← does (#1287); «Stop adding?»
   after useful work as everywhere (F13). Why: a 500 sheet in the middle of a landscape screen is the
   phone's panel floating in the centre, its handle and the swipe down far from both hands; with the
   keyboard up (≈ 320 of 800) the sheet is left ≈ 430 and the field fights the keyboard — the B-0476 trap.
