@@ -552,6 +552,26 @@ void main() {
       expect(settings.favouritesFolded, isFalse);
     });
 
+    for (final searching in [false, true]) {
+      testWidgets('the last star leaves its row without Ping all, searching '
+          '$searching', (tester) async {
+        final store = await _store(favourites: ['Beta']);
+        final live = await _pumpLive(tester, store);
+        if (searching) {
+          await tester.enterText(find.byType(EditableText), 'Beta');
+          await pumpFrames(tester);
+        }
+        final ping = find.byTooltip(_labels.serverSelection.pingAll);
+        final before = ping.evaluate().length;
+        expect(before, greaterThan(0));
+        await tester.tap(favouriteStarIn(_line('Beta').first));
+        await pumpFrames(tester);
+        await live.push(tester);
+        expect(_line('Beta'), findsNWidgets(2));
+        expect(ping, findsNWidgets(before - 1));
+      });
+    }
+
     testWidgets('folded among the results, it lets go of a line unmarked '
         'there', (tester) async {
       final store = await _store(favourites: ['Beta', 'Gamma']);
