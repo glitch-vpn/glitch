@@ -42,11 +42,9 @@ class _RecordingSettings extends SettingsRepository {
   }
 
   @override
-  Future<Result<void, RepositoryFailure>> setLightPalette(
-    LightPalette palette,
-  ) {
+  Future<Result<void, RepositoryFailure>> setLightTheme(LightPalette palette) {
     palettes.add(palette);
-    return super.setLightPalette(palette);
+    return super.setLightTheme(palette);
   }
 
   @override
@@ -172,8 +170,40 @@ void main() {
       await pumpFrames(tester);
 
       expect(settings.palettes, [LightPalette.rose]);
-      expect(settings.themeModes, [AppThemeMode.light]);
+      expect(settings.themeModes, isEmpty, reason: 'one write');
+      expect((await settings.read()).themeMode, AppThemeMode.light);
       expect(find.byType(GlitchSheet), findsNothing);
+    });
+
+    testWidgets('quick picks of a theme end in the last one pressed', (
+      tester,
+    ) async {
+      await pumpSettings(tester, ShellMode.mobile);
+
+      // Both before the first is written, and the screen still shows Dark.
+      await tester.tap(find.byTooltip(_labels.settings.theme.lightRose));
+      await tester.tap(find.byTooltip(_labels.settings.theme.dark));
+      await pumpFrames(tester);
+
+      expect((await settings.read()).themeMode, AppThemeMode.dark);
+    });
+
+    testWidgets('a refused theme pick leaves the stored theme whole', (
+      tester,
+    ) async {
+      await db.customStatement(
+        'CREATE TRIGGER refuse_light BEFORE UPDATE ON app_settings '
+        "WHEN NEW.theme_mode != OLD.theme_mode BEGIN SELECT RAISE(ABORT, 'no'); END",
+      );
+      await pumpSettings(tester, ShellMode.mobile);
+      final before = await settings.read();
+
+      await tester.tap(find.byTooltip(_labels.settings.theme.lightRose));
+      await pumpFrames(tester);
+
+      final after = await settings.read();
+      expect(after.themeMode, before.themeMode);
+      expect(after.lightPalette, before.lightPalette);
     });
 
     testWidgets('the tablet stands the swatches at the row\'s end', (

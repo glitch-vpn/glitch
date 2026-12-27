@@ -266,4 +266,40 @@ void main() {
       }
     });
   });
+
+  testWidgets('a page that brings Play keeps its scroll and its state', (
+    tester,
+  ) async {
+    final playing = ValueNotifier(false);
+    addTearDown(playing.dispose);
+    final page = ScrollController();
+    addTearDown(page.dispose);
+    await pumpScreen(
+      tester,
+      underStatusBar(
+        ValueListenableBuilder(
+          valueListenable: playing,
+          builder:
+              (context, play, _) => GlitchShell(
+                selected: ShellDestination.settings,
+                onSelected: (_) {},
+                onToggleTheme: () {},
+                onAdd: () {},
+                play: play ? const SizedBox.square(dimension: 48) : null,
+                body: SingleChildScrollView(
+                  controller: page,
+                  child: const SizedBox(height: 2000),
+                ),
+              ),
+        ),
+      ),
+    );
+    page.jumpTo(200);
+
+    playing.value = true;
+    await tester.pump();
+
+    expect(page.positions, hasLength(1));
+    expect(page.offset, 200);
+  });
 }

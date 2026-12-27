@@ -241,7 +241,8 @@ void main() {
   });
 
   test('switching to light keeps the chosen palette', () async {
-    await repository.setLightPalette(LightPalette.cyan);
+    await repository.setLightTheme(LightPalette.cyan);
+    await repository.setThemeMode(AppThemeMode.dark);
     await repository.setThemeMode(AppThemeMode.light);
 
     final preferences = await repository.watch().first;
@@ -249,12 +250,8 @@ void main() {
     expect(preferences.themeVariant, ThemeVariant.lightCyan);
   });
 
-  test('a palette chosen while dark applies on the next switch', () async {
-    await repository.setLightPalette(LightPalette.rose);
-
-    expect((await repository.watch().first).themeVariant, ThemeVariant.dark);
-
-    await repository.setThemeMode(AppThemeMode.light);
+  test('a light theme is written with its palette', () async {
+    await repository.setLightTheme(LightPalette.rose);
 
     expect(
       (await repository.watch().first).themeVariant,
@@ -909,7 +906,7 @@ void main() {
         isA<Err<void, RepositoryFailure>>(),
       );
       expect(
-        await repository.setLightPalette(LightPalette.rose),
+        await repository.setLightTheme(LightPalette.rose),
         isA<Err<void, RepositoryFailure>>(),
       );
       expect(

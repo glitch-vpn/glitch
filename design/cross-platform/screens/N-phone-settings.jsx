@@ -1,4 +1,4 @@
-// Area: settings | NM1–NM46, NM48–NM79, NM81–NM86 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
+// Area: settings | NM1–NM46, NM48–NM79, NM81–NM85 · Settings on the phone: Settings main and its sheets, the Routing screen in Standard and Advanced,
 // a rule's sheet, the connection mode and the proxy, the licences, the Telegram group. The page and the pushed screen are
 // system/settings-pages.jsx.
 
@@ -38,12 +38,10 @@ Object.assign(XP.screens, {
   // Weather: K14's dialog over the page, the ring still on Glitch.
   NM59: ({ theme }) => <PhoneInterface page={{ theme }} scrolled />,
   NM60: ({ theme }) => <PhoneInterface page={{ theme }} scrolled dialog={<MimicDialog />} />,
-  // The page on other screens: NM83 360 × 780, NM84 and NM85 360 × 640 at its start and its end, NM86 a phone on its side,
-  // where App theme's swatches stand at the row's end.
+  // The page on other screens: NM83 360 × 780, NM84 and NM85 360 × 640 at its start and its end.
   NM83: ({ theme }) => <PhoneInterface page={{ theme }} />,
   NM84: ({ theme }) => <PhoneInterface page={{ theme }} />,
   NM85: ({ theme }) => <PhoneInterface page={{ theme }} scrolled={28} />,
-  NM86: ({ theme }) => <PhoneInterface page={{ theme, wide: true }} />,
 
   // Open-source licences (K20): the list in the drawer over About, and one licence's text in its place with ←;
   // on the phone the sheet over the settings' end, the list scrolled into the Flutter packages, then the text.

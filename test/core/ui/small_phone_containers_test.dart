@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart' show StateProvider;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/launcher_identity.dart';
 import 'package:glitch/core/result.dart';
@@ -172,17 +173,27 @@ void _expectWholeLines(WidgetTester tester, Type container) {
   }
 }
 
-Future<void> _pumpMimic(WidgetTester tester, AppLocale locale) async {
+Future<void> _pumpMimic(
+  WidgetTester tester,
+  AppLocale locale, {
+  bool readable = true,
+}) async {
   useSmallPhone(tester);
   await pumpScreen(
     tester,
     Material(
       child: SafeArea(
         child: SingleChildScrollView(
+          // The phone page's own inset.
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: GlitchSettingsGroup(
             children: [
               SettingsMimic(
-                readIdentity: () async => LauncherIdentity.glitch,
+                readIdentity:
+                    () async =>
+                        readable
+                            ? LauncherIdentity.glitch
+                            : throw PlatformException(code: 'unavailable'),
                 selectIdentity: (identity) async => identity,
               ),
             ],
@@ -427,6 +438,14 @@ void main() {
         isFalse,
         reason: 'two routes would hold one controller',
       );
+    });
+
+    testWidgets('a failed read of the disguise fits its page, $name', (
+      tester,
+    ) async {
+      await _pumpMimic(tester, locale, readable: false);
+      expectNothingCut(tester, find.byType(GlitchButton));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('Mimic keeps its apps and the question in reach, $name', (

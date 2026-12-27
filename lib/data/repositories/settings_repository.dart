@@ -548,9 +548,14 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setThemeMode(AppThemeMode mode) =>
       _write(AppSettingsCompanion(themeMode: Value(mode)));
 
-  Future<Result<void, RepositoryFailure>> setLightPalette(
-    LightPalette palette,
-  ) => _write(AppSettingsCompanion(lightPalette: Value(palette)));
+  /// The light theme in [palette]: one write, so it is never half in force.
+  Future<Result<void, RepositoryFailure>> setLightTheme(LightPalette palette) =>
+      _write(
+        AppSettingsCompanion(
+          themeMode: const Value(AppThemeMode.light),
+          lightPalette: Value(palette),
+        ),
+      );
 
   Future<Result<void, RepositoryFailure>> setInterfaceScale(double scale) =>
       _write(

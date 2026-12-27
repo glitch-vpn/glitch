@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/device_shell.dart';
+import 'package:glitch/app/shell/glitch_shell.dart';
+import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/shell_mode_provider.dart';
 import 'package:glitch/app/update_route_reset_listener.dart';
 import 'package:glitch/app/windows_tray_settings.dart';
@@ -190,6 +192,9 @@ void main() {
     WindowsKillSwitchState? windowsKillSwitch,
     bool portTaken = false,
     Size? size,
+
+    /// Under the phone's shell, whose floating bar covers the page's foot.
+    bool inShell = false,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -198,14 +203,26 @@ void main() {
     // captured frame is stable.
     await pumpScreen(
       tester,
-      framed(
+      framed(switch ((
         resets == null
             ? SettingsScreen(
               readLauncherIdentity: mimic ? _readIdentity : null,
               selectLauncherIdentity: mimic ? _selectIdentity : null,
             )
             : const UpdateRouteResetListener(child: SettingsScreen()),
-      ),
+        inShell && mode == ShellMode.mobile,
+      )) {
+        (final screen, false) => screen,
+        (final screen, true) => GlitchShell(
+          selected: ShellDestination.settings,
+          onSelected: (_) {},
+          onToggleTheme: () {},
+          onAdd: () {},
+          onScanQr: () {},
+          onNotifications: () {},
+          body: screen,
+        ),
+      }),
       mode: mode,
       size: size,
       variant: variant,
@@ -326,6 +343,7 @@ void main() {
           homeStyle: advanced ? HomeStyle.table : HomeStyle.button,
           connectLook: advanced ? ConnectLookChoice.powerComet : null,
           mimic: shell.value == ShellMode.mobile,
+          inShell: true,
         );
 
         if (shell.value == ShellMode.mobile) {
@@ -348,6 +366,7 @@ void main() {
             variant.value,
             homeStyle: HomeStyle.list,
             mimic: shell.value == ShellMode.mobile,
+            inShell: true,
           );
 
           if (shell.value == ShellMode.mobile) {
@@ -370,6 +389,8 @@ void main() {
             shell.value,
             variant.value,
             reduceMotionChoice: true,
+            mimic: shell.value == ShellMode.mobile,
+            inShell: true,
           );
           if (shell.value == ShellMode.mobile) {
             await tap(tester, _labels.settings.interfaceSection);
@@ -444,7 +465,7 @@ void main() {
       // Design golden: NM55 goldens/settings_connect_button_mobile
       // Design golden: NM56 goldens/settings_theme_mobile
       // Design golden: NM57 goldens/settings_scale_mobile
-      // Design golden: NM59 goldens/settings_mimic_sheet_mobile
+      // Design golden: NM59 goldens/settings_interface_end_mobile
       // Design golden: NM60 goldens/settings_mimic_confirm_mobile
       if (shell.value == ShellMode.mobile) {
         Future<void> openInterface(
@@ -458,8 +479,25 @@ void main() {
             theme ?? variant.value,
             connectLook: connectLook,
             mimic: true,
+            inShell: true,
           );
           await tap(tester, _labels.settings.interfaceSection);
+        }
+
+        Future<void> scrollToEnd(WidgetTester tester) async {
+          final position =
+              tester
+                  .state<ScrollableState>(
+                    find
+                        .ancestor(
+                          of: find.text(_labels.settings.mimic.weather),
+                          matching: find.byType(Scrollable),
+                        )
+                        .first,
+                  )
+                  .position;
+          position.jumpTo(position.maxScrollExtent);
+          await pumpFrames(tester);
         }
 
         Future<void> expectPage(WidgetTester tester, String name) async {
@@ -509,29 +547,24 @@ void main() {
         });
 
         for (final (name, tile) in [
-          ('mimic_sheet', null),
+          ('interface_end', null),
           ('mimic_confirm', _labels.settings.mimic.weather),
         ]) {
           testWidgets('settings $name ${shell.key} ${variant.key}', (
             tester,
           ) async {
             await openInterface(tester);
-            await tester.ensureVisible(
-              find.text(_labels.settings.mimic.weather),
-            );
-            await pumpFrames(tester);
+            await scrollToEnd(tester);
             if (tile != null) await tap(tester, tile);
             await expectPage(tester, name);
           });
         }
 
-        // The page on the smaller phones: NM83, NM84 with NM85 its end, and
-        // NM86, a phone on its side.
+        // The page on the smaller phones: NM83, and NM84 with NM85 its end.
         for (final (name, size, atEnd) in [
           ('interface_360', const Size(360, 780), false),
           ('interface_small', const Size(360, 640), false),
           ('interface_small_end', const Size(360, 640), true),
-          ('interface_wide', const Size(780, 360), false),
         ]) {
           testWidgets('settings $name ${shell.key} ${variant.key}', (
             tester,
@@ -542,14 +575,10 @@ void main() {
               variant.value,
               mimic: true,
               size: size,
+              inShell: true,
             );
             await tap(tester, _labels.settings.interfaceSection);
-            if (atEnd) {
-              await tester.ensureVisible(
-                find.text(_labels.settings.mimic.weather),
-              );
-              await pumpFrames(tester);
-            }
+            if (atEnd) await scrollToEnd(tester);
             await expectPage(tester, name);
           });
         }

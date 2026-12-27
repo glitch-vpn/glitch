@@ -163,8 +163,8 @@ class TabletPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: tablet.gutter,
       children: [
-        SizedBox(width: tablet.lead, child: lead),
-        Expanded(child: main),
+        SizedBox(width: tablet.lead, child: GlitchFocusGroup(child: lead)),
+        Expanded(child: GlitchFocusGroup(child: main)),
       ],
     );
   }

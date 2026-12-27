@@ -455,7 +455,7 @@ XP.specs.K14 = () => (
       <Specimen caption="App theme · phone — the swatches under the label, the theme in force named between them (NM52)">
         {stageFor(PHONE_COLUMN + 32, <SettingsGroup><ThemeRow /></SettingsGroup>)}
       </Specimen>
-      <Specimen caption="App theme · a column of 500 or more — the swatches at the row's end (TB11, NM86)">
+      <Specimen caption="App theme · a column of 500 or more — the swatches at the row's end (TB11)">
         {stageFor(532, <SettingsGroup><ThemeRow wide /></SettingsGroup>)}
       </Specimen>
       <Specimen caption="Interface scale · phone and tablet — a value row with ›, its choice in the sheet beside">

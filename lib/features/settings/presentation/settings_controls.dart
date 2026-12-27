@@ -28,6 +28,7 @@ import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
+import 'asked_choice.dart';
 import 'rule_labels.dart';
 import '../../../core/ui/standard_choice_row.dart';
 
@@ -301,24 +302,15 @@ Future<void> showLanguagePanel(BuildContext context, WidgetRef ref) {
   );
 }
 
-/// Applies [variant]: dark is the theme mode alone, a light one also picks its
+/// Applies [variant]: dark is the theme mode alone, a light one also names its
 /// palette.
-Future<void> selectThemeVariant(
+Future<Result<void, RepositoryFailure>> selectThemeVariant(
   SettingsRepository repository,
-  FailureReport<RepositoryFailure> report,
   ThemeVariant variant,
-) async {
-  if (variant == ThemeVariant.dark) {
-    report(await repository.setThemeMode(AppThemeMode.dark));
-    return;
-  }
-  final result = await repository.setLightPalette(variant.palette);
-  if (result case Err()) {
-    report(result);
-    return;
-  }
-  report(await repository.setThemeMode(AppThemeMode.light));
-}
+) =>
+    variant == ThemeVariant.dark
+        ? repository.setThemeMode(AppThemeMode.dark)
+        : repository.setLightTheme(variant.palette);
 
 /// K14's App theme row. The desktop's swatches are the row's control. A touch
 /// shell has no tooltip, so there the row names the theme in force under its
@@ -365,7 +357,7 @@ class ThemeRow extends StatelessWidget {
 /// K14's theme swatches: four, `--control` tall, each its own colour with no
 /// ring at rest; the one in use is ringed `accent-green`, the one under the
 /// pointer `fg`.
-class ThemePicker extends ConsumerWidget {
+class ThemePicker extends ConsumerStatefulWidget {
   const ThemePicker({required this.selected, super.key});
 
   final ThemeVariant selected;
@@ -395,7 +387,13 @@ class ThemePicker extends ConsumerWidget {
       };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ThemePicker> createState() => _ThemePickerState();
+}
+
+class _ThemePickerState extends ConsumerState<ThemePicker>
+    with AskedChoice<ThemeVariant, ThemePicker> {
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t;
 
@@ -404,10 +402,10 @@ class ThemePicker extends ConsumerWidget {
       spacing: tokens.metrics.spacingSm,
       runSpacing: tokens.metrics.spacingSm,
       children: [
-        for (final variant in variants)
+        for (final variant in ThemePicker.variants)
           _ThemeSwatch(
-            name: name(translations, variant),
-            fill: swatch(variant),
+            name: ThemePicker.name(translations, variant),
+            fill: ThemePicker.swatch(variant),
             glyph:
                 variant.isDark
                     ? tokens.icons.themeDark
@@ -416,15 +414,17 @@ class ThemePicker extends ConsumerWidget {
                 variant.isDark
                     ? GlitchColors.themeSwatchLight
                     : GlitchColors.themeSwatchDark,
-            selected: variant == selected,
-            onTap: () {
-              if (variant == selected) return;
-              selectThemeVariant(
-                ref.read(settingsRepositoryProvider),
-                repositoryFailureReporter(context),
-                variant,
-              );
-            },
+            selected: variant == widget.selected,
+            onTap:
+                () => ask(
+                  variant,
+                  inForce: widget.selected,
+                  write:
+                      () => selectThemeVariant(
+                        ref.read(settingsRepositoryProvider),
+                        variant,
+                      ),
+                ),
           ),
       ],
     );
