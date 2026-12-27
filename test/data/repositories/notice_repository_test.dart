@@ -194,7 +194,7 @@ void main() {
   });
 
   group('a refused update', () {
-    test('is one notice while the subscription keeps failing', () async {
+    test('keeps the latest answer in the same unread notice', () async {
       final id = await provider();
       await notices.recordUpdateRefused(
         id,
@@ -202,17 +202,49 @@ void main() {
         responseText: 'Forbidden for you',
         at: now,
       );
+      final first = (await stored()).single;
+      await notices.markPushed([first.id]);
       await notices.recordUpdateRefused(
         id,
         statusCode: 404,
-        responseText: 'Other',
+        responseText: '<b>Missing</b>',
         at: now.add(const Duration(hours: 1)),
       );
 
       final notice = (await stored()).single;
       expect(notice.kind, NoticeKind.updateRefused);
-      expect(notice.statusCode, 403);
-      expect(notice.body, 'Forbidden for you');
+      expect(notice.statusCode, 404);
+      expect(notice.body, 'Missing');
+      expect(notice.id, first.id);
+      expect(notice.arrivedAt, first.arrivedAt);
+      expect(notice.readAt, isNull);
+      expect(await notices.unpushed(), isEmpty);
+    });
+
+    test('stays read or dismissed when the answer changes', () async {
+      final id = await provider();
+      await notices.recordUpdateRefused(id, statusCode: 403, at: now);
+      final first = (await stored()).single;
+      await notices.read(first.id);
+      now = now.add(const Duration(hours: 1));
+      await notices.recordUpdateRefused(
+        id,
+        statusCode: 410,
+        responseText: 'Gone',
+        at: now,
+      );
+      final read = (await notices.watchVisible().first).single;
+      expect(read.text, 'Gone');
+      expect(read.readAt, _start);
+
+      await notices.dismiss([first.id]);
+      await notices.recordUpdateRefused(id, statusCode: 404, at: now);
+      expect(await notices.watchVisible().first, isEmpty);
+      expect(await notices.unpushed(), isEmpty);
+      final dismissed = (await stored()).single;
+      expect(dismissed.statusCode, 404);
+      expect(dismissed.body, isNull);
+      expect(dismissed.readAt, _start);
     });
 
     test('reads an error page as its text', () async {
