@@ -4,6 +4,7 @@
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/subscription_details.dart';
 
 import 'fixtures.dart';
@@ -39,23 +40,31 @@ SubscriptionDetails securenetDetails({
 );
 
 /// The details of the subscription the add stepper's step 4 draws (AS10).
-SubscriptionDetails spellboxDetails({int providerId = 1}) =>
-    SubscriptionDetails(
-      subscription: subscriptionWithProvider(
-        providerId: providerId,
-        providerName: 'Spellbox VPN',
-        subscriptionHost: 'spellbox.io',
-        lastSuccessAt: DateTime(2026, 8, 26, 13, 4),
-        autoroutingUrl: 'https://spellbox.io/routing/default.json',
-      ),
-      serverCount: 15,
-      geoipUrl: 'https://cdn.spellbox.io/geo/geoip.dat',
-      geositeUrl: 'https://cdn.spellbox.io/geo/geosite.dat',
-      throughVpnResolvers: const ['https://dns.spellbox.io/dns-query'],
-      bypassVpnResolvers: const ['77.88.8.8'],
-      fingerprint: null,
-      fingerprintChoices: securenetDetails().fingerprintChoices,
-    );
+SubscriptionDetails spellboxDetails({
+  int providerId = 1,
+  AddedSubscription? added,
+  bool hideTraffic = false,
+}) => SubscriptionDetails(
+  subscription: subscriptionWithProvider(
+    providerId: added?.providerId ?? providerId,
+    providerName: added?.name ?? 'Spellbox VPN',
+    trafficTotal: added?.trafficTotal,
+    hideTraffic: hideTraffic,
+    refillAt: added?.refillAt,
+    expiresAt: added?.expiresAt,
+    subscriptionHost: 'spellbox.io',
+    lastSuccessAt: DateTime(2026, 8, 26, 13, 4),
+    autoroutingUrl: 'https://spellbox.io/routing/default.json',
+  ),
+  serverCount: added?.serverCount ?? 15,
+  refused: added?.refused ?? const [],
+  geoipUrl: 'https://cdn.spellbox.io/geo/geoip.dat',
+  geositeUrl: 'https://cdn.spellbox.io/geo/geosite.dat',
+  throughVpnResolvers: const ['https://dns.spellbox.io/dns-query'],
+  bypassVpnResolvers: const ['77.88.8.8'],
+  fingerprint: null,
+  fingerprintChoices: securenetDetails().fingerprintChoices,
+);
 
 /// Hands [details] to the body of [providerId] without the stores behind it.
 Override detailsOverride(SubscriptionDetails details) =>

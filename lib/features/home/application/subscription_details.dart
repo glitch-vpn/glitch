@@ -14,6 +14,7 @@ import '../../../data/repositories/rule_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/sources/dns_editor_text.dart';
+import '../../../data/sources/parse_failure.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/link_verdicts.dart';
 
@@ -27,6 +28,7 @@ class SubscriptionDetails {
   const SubscriptionDetails({
     required this.subscription,
     required this.serverCount,
+    this.refused = const [],
     required this.geoipUrl,
     required this.geositeUrl,
     required this.throughVpnResolvers,
@@ -37,6 +39,7 @@ class SubscriptionDetails {
 
   final SubscriptionWithProvider subscription;
   final int serverCount;
+  final List<ParseFailure> refused;
   final String? geoipUrl;
   final String? geositeUrl;
   final List<String> throughVpnResolvers;
@@ -81,7 +84,8 @@ SubscriptionDetails? subscriptionDetails(Ref ref, int providerId) {
       return group == null
           ? null
           : (
-            count: group.servers.length,
+            count:
+                group.servers.where((server) => !server.pendingRemoval).length,
             fingerprint: group.provider.fingerprint,
           );
     }),
@@ -95,10 +99,16 @@ SubscriptionDetails? subscriptionDetails(Ref ref, int providerId) {
           .firstOrNull
           ?.group;
   final engine = ref.watch(subscriptionPoolEngineProvider(providerId));
+  final scheduler = ref.watch(refreshSchedulerProvider);
 
   return SubscriptionDetails(
     subscription: subscription,
     serverCount: group.count,
+    refused: ref.watch(
+      fetchingSubscriptionsProvider.select(
+        (_) => scheduler.refusedOf(providerId),
+      ),
+    ),
     geoipUrl: profile?.geoipUrl,
     geositeUrl: profile?.geositeUrl,
     throughVpnResolvers: dnsResolvers(profile?.dnsServers),

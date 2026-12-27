@@ -37,6 +37,7 @@ import '../application/home_notifier.dart';
 import '../application/let_through_offer.dart';
 import '../application/no_servers_step.dart';
 import '../application/send_to_tv_flow.dart';
+import '../application/subscription_details.dart';
 import 'add_config_typing.dart';
 import 'held_download.dart';
 import 'link_confirm.dart';
@@ -479,7 +480,7 @@ class _FetchingKind extends StatelessWidget {
 }
 
 /// Step 4's name and facts of the subscription just added.
-class AddedSummary extends StatelessWidget {
+class AddedSummary extends ConsumerWidget {
   const AddedSummary({required this.added, this.nameMaxLines, super.key});
 
   final AddedSubscription added;
@@ -488,19 +489,28 @@ class AddedSummary extends StatelessWidget {
   final int? nameMaxLines;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final facts = context.t.addConfig.facts;
+    final details = ref.watch(subscriptionDetailsProvider(added.providerId));
+    final summary =
+        details == null
+            ? added
+            : AddedSubscription.fromSubscription(
+              details.subscription,
+              serverCount: details.serverCount,
+              refused: details.refused,
+            );
 
     final entries = [
-      (facts.servers, '${added.serverCount}'),
-      if (added.trafficTotal case final total?)
+      (facts.servers, '${summary.serverCount}'),
+      if (summary.trafficTotal case final total?)
         (facts.trafficLimit, formatBytes(total, context.t.notification.units)),
-      if (added.refillAt case final refill?)
+      if (summary.refillAt case final refill?)
         (facts.trafficReset, formatDate(refill)),
-      if (added.expiresAt case final expires?)
+      if (summary.expiresAt case final expires?)
         (facts.expires, formatDate(expires)),
     ];
 
@@ -509,7 +519,7 @@ class AddedSummary extends StatelessWidget {
       spacing: metrics.spacingMd,
       children: [
         Text(
-          added.name,
+          summary.name,
           maxLines: nameMaxLines,
           overflow: nameMaxLines == null ? null : TextOverflow.ellipsis,
           style: tokens.typography.title.copyWith(color: colors.fg),
@@ -536,9 +546,9 @@ class AddedSummary extends StatelessWidget {
             ],
           ),
         ),
-        if (added.refused.isNotEmpty)
+        if (summary.refused.isNotEmpty)
           Text(
-            configRejectionLines(added.refused, context.t).join('\n'),
+            configRejectionLines(summary.refused, context.t).join('\n'),
             style: tokens.typography.label.copyWith(color: colors.mutedFg),
           ),
       ],

@@ -188,7 +188,7 @@ Future<void> _pumpEmptyHome(
   overrides: [
     ...?store?.overrides,
     ...?hold?.overrides,
-    detailsOverride(spellboxDetails()),
+    detailsOverride(spellboxDetails(added: _summary)),
     configGroupsProvider.overrideWith((ref) => Stream.value(const [])),
   ],
   // The loader of the fetching step never settles; a frame is pumped by hand.

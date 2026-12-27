@@ -19,9 +19,11 @@ import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/sources/import_link.dart';
 import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
+import 'package:glitch/features/home/application/subscription_details.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
+import '../../support/home_harness.dart' show CountingRefresh;
 import '../../support/no_servers_store.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
@@ -38,13 +40,22 @@ final _summary = AddedSubscription(
   expiresAt: DateTime(2026, 9, 28),
 );
 
-/// Opens the desktop drawer on the stepper's `added` step, as a pasted
-/// subscription link lands it.
-Future<void> _openAddedStep(WidgetTester tester) async {
+Future<void> _openAddedStep(
+  WidgetTester tester, {
+  ShellMode mode = ShellMode.desktopSimple,
+  ValueNotifier<SubscriptionDetails?>? details,
+}) async {
   await pumpPanelHost(
     tester,
-    mode: ShellMode.desktopSimple,
-    overrides: [detailsOverride(spellboxDetails())],
+    mode: mode,
+    overrides: [
+      if (details == null)
+        detailsOverride(spellboxDetails())
+      else ...[
+        lateDetailsOverride(_summary.providerId, details),
+        homeControllerProvider.overrideWith(CountingRefresh.new),
+      ],
+    ],
   );
   final flow = AddConfigFlow(
     replaceSubscriptionLink:
@@ -158,6 +169,66 @@ Future<Color> _paintedAt(WidgetTester tester, Offset at) async {
 
 void main() {
   setUpAll(loadAppFonts);
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    testWidgets(
+      'Update changes the added summary with the addresses on ${mode.name}',
+      (tester) async {
+        CountingRefresh.reset();
+        final details = ValueNotifier<SubscriptionDetails?>(
+          spellboxDetails(added: _summary),
+        );
+        await _openAddedStep(tester, mode: mode, details: details);
+        expect(find.text('Spellbox VPN'), findsOneWidget);
+        expect(find.text('15'), findsOneWidget);
+        expect(find.text('100 GB'), findsOneWidget);
+        expect(find.text('28.09.2026'), findsOneWidget);
+
+        final update = find.bySemanticsLabel(
+          AppLocale.en.translations.accessibility.update,
+        );
+        await tester.ensureVisible(update);
+        await tester.pumpAndSettle();
+        await tester.tap(update);
+        await tester.pumpAndSettle();
+        expect(CountingRefresh.refreshed, [1]);
+        details.value = securenetDetails();
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('https://sub.securenet.io/routing/profile.json'),
+          findsOneWidget,
+        );
+        expect(find.text('https://sub.securenet.io/********'), findsOneWidget);
+        expect(
+          find.text('https://sub.securenet.io/geo/geoip.dat'),
+          findsOneWidget,
+        );
+        expect(find.text('tls://dns.securenet.io'), findsOneWidget);
+        expect(find.text('SecureNet VPN'), findsOneWidget);
+        expect(find.text('30'), findsOneWidget);
+        expect(find.text(_labels.facts.trafficLimit), findsNothing);
+        expect(find.text(_labels.facts.trafficReset), findsNothing);
+        expect(find.text(_labels.facts.expires), findsNothing);
+
+        details.value = spellboxDetails(
+          added: AddedSubscription(
+            providerId: 1,
+            name: 'Spellbox VPN',
+            serverCount: 20,
+            trafficTotal: _summary.trafficTotal,
+            refillAt: DateTime(2027, 1, 2),
+            expiresAt: DateTime(2027, 2, 3),
+          ),
+          hideTraffic: true,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('02.01.2027'), findsOneWidget);
+        expect(find.text('03.02.2027'), findsOneWidget);
+        expect(find.text(_labels.facts.trafficLimit), findsNothing);
+      },
+    );
+  }
 
   group('the keyboard after Add on the phone', () {
     testWidgets('stays down for a pasted link', (tester) async {

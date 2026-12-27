@@ -75,6 +75,7 @@ void main() {
     final servers = [
       savedServer(1, 'Amsterdam 1').copyWith(providerId: _providerId),
       savedServer(2, 'Amsterdam 2').copyWith(providerId: _providerId),
+      savedServer(3, 'Retired', providerId: _providerId, pendingRemoval: true),
     ];
     return [
       ...homeOverrides(

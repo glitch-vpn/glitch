@@ -670,7 +670,8 @@ void main() {
         expect(_focused(), _t.addConfig.done);
         expect(find.byType(GlitchFocusRing), findsOneWidget);
         expect(tester.getTopLeft(find.byType(GlitchFocusRing)), doneAt);
-        _expectInLead(tester, find.text('Example'));
+        _expectInLead(tester, find.text('Spellbox VPN'));
+        _expectInLead(tester, find.text('15'));
         _expectInLead(tester, find.textContaining('spellbox.io').first);
         expect(
           find.bySemanticsLabel(_t.accessibility.showAddress),
