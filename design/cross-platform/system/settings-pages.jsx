@@ -210,7 +210,7 @@ function MobileSettings({ section = null, past = 0, scrolled = false, sheet, dia
 // A pushed screen: the iOS status bar and the back header, its body scrolling, the bottom nav with
 // settings active. `scrolled` shows the body at its end, or a number of px short of it so the top cut
 // falls between rows; `section` instead starts the body at that section. `sheet` and `dialog` stand over
-// it at MOBILE_OVERLAY_BOX.
+// it at MOBILE_OVERLAY_BOX. The body is a layer of its own, so a block's divider stays under the bottom nav.
 function MobileScreen({ title, scrolled = false, section = null, sheet, dialog, toast, nav, children }) {
   const toEnd = useScrollToEnd(scrolled !== false, typeof scrolled === 'number' ? scrolled : 0);
   const toSection = useScrollToSection(section);
@@ -218,7 +218,7 @@ function MobileScreen({ title, scrolled = false, section = null, sheet, dialog, 
   return (
     <div style={FILL}>
       <ScreenHeader title={title} />
-      <div ref={scroller} style={{ flex: 1, minHeight: 0, ...PAGE_SCROLL }}>
+      <div ref={scroller} style={{ flex: 1, minHeight: 0, isolation: 'isolate', ...PAGE_SCROLL }}>
         <div style={PHONE_BODY}>{children}</div>
       </div>
       {nav || <MobileNav active="settings" floating />}

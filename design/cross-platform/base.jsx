@@ -153,7 +153,7 @@ function XpSpec({ spec, theme }) {
 const platformOf = (screen) => (/^[A-Z][SP]\d/.test(screen) ? 'desktop' : 'phone');
 
 // A frame is drawn with `{ theme }`, the theme it stands in, for a frame whose content names the theme in force (the
-// App theme row and its sheet: NM52–NM60, NS17, NS18, NS21, NP37).
+// App theme row: NM51–NM60, NM83–NM86, TB11, NS17, NS18, NS21, NP37).
 function XpScreen({ screen, theme }) {
   const render = XP.screens[screen];
   return (
