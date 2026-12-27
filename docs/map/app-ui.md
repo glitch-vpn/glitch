@@ -803,8 +803,9 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 - The drawer's panel and its dimming run on springs of their own (F14, `GlitchContainerMotion`), started from the place
   and speed the controller has, so a press midway turns them. The route's own animation is the dimming's, which
   outlives the panel. A drawer opened from another closes it at once (`onClosed`) and comes over it: the first stays
-  drawn, and dims the page for both, until it is covered (`onGone`). One opened while another leaves starts from where
-  that one is.
+  drawn, and dims the page for both, until it is covered (`onGone`). The same holds where the caller closes it first,
+  as the bell and a tapped notice do: a closed drawer that has not moved yet stands under the next
+  (`_openOverClosed`). One opened while another is on its way out starts from where that one is.
 - A closing container ignores pointers and its barrier is empty, so the route raises a tap shield when it
   pops (`_ContainerRoute.didPop`): an overlay entry over the region its scrim covered (the drawer's and the
   dialog's own, the window for a sheet) that takes every pointer for a double tap's time

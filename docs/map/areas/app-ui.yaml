@@ -712,6 +712,7 @@ areas:
       - test/core/ui/subscription_status_bar_test.dart
       - test/features/home/subscription_expiry_fit_test.dart
       - test/core/ui/glitch_*_test.dart
+      - test/support/drawer_motion.dart
       - test/core/ui/own_route_test.dart
       - test/core/ui/nested_keyboard_focus_test.dart
       - test/core/ui/control_semantics_test.dart

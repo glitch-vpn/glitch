@@ -364,7 +364,8 @@ Route<dynamic>? _topRoute(NavigatorState navigator) {
 
 /// One sheet or drawer at a time: opening one while another is up asks the
 /// first to close, through its own guard, and goes ahead only when it does. A
-/// drawer that closes for another one stays drawn until that one covers it.
+/// drawer that closes for another one stays drawn until that one covers it,
+/// whether it closes here or the caller has just closed it.
 /// Resolves null when the first one stays, after [onClosed] and [onGone] have
 /// run for a panel that never opened.
 Future<T?> _pushPanel<T>(
@@ -387,9 +388,7 @@ Future<T?> _pushPanel<T>(
       return null;
     }
   }
-  if (route is _DrawerRoute<T> && top is _DrawerRoute<dynamic>) {
-    route._under = top;
-  }
+  if (route is _DrawerRoute<T>) route._openOverClosed(navigator);
   final closed = navigator.push<T>(route).whenComplete(() => onClosed?.call());
   if (onGone != null) {
     unawaited(Future.wait<T?>([closed, route.completed]).whenComplete(onGone));
@@ -1045,6 +1044,21 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
   void didComplete(T? result) {
     super.didComplete(result);
     _leave();
+  }
+
+  /// Comes over the drawer that has closed and not moved yet, so closed for this
+  /// one: a press of the person's own finds it already on its way.
+  void _openOverClosed(NavigatorState navigator) {
+    _under =
+        _openContainers
+            .whereType<_DrawerRoute<dynamic>>()
+            .where(
+              (drawer) =>
+                  drawer._leaving &&
+                  drawer.navigator == navigator &&
+                  drawer._panel.lastElapsedDuration == Duration.zero,
+            )
+            .lastOrNull;
   }
 
   /// Starts from where the drawers on their way out are, and takes them away:
