@@ -38,10 +38,24 @@ function PlayList({ width, selected, connected, switching = null, rows = {}, bus
   );
 }
 
-// The phone's page. The top bar, then the status block, which stays; under it the page scrolls: the open provider's head,
+// What stays over the servers while they scroll, from the free height (K42 «What stays while the servers scroll»): `both` the
+// state and the provider's block, `provider` the block alone, `none`. The block is the open provider's head, its search and
+// the countries; Auto is a row of the list and goes up with it. The block's plate is bg with the top bar's line under it, drawn
+// once servers run beneath. `underHeader`: the state has gone up, and the top bar's own line is over the block.
+function StuckProviderBlock({ width, inView = 'Germany', underHeader = false }) {
+  return (
+    <div style={{ position: 'relative', zIndex: 1, background: 'var(--bg)', boxShadow: `${underHeader ? 'inset 0 1px 0 0 var(--border), ' : ''}inset 0 -1px 0 0 var(--border)`, padding: '4px var(--spacing-md) 8px', display: 'flex', flexDirection: 'column', gap: 12, flexShrink: 0 }}>
+      <TvPaneHead name={<ProviderPickName />} options facts={<PhoneFacts width={width} />} />
+      <ProviderSearch />
+      <CountryStrip inView={inView} />
+    </div>
+  );
+}
+
+// The phone's page. The top bar, then the status block; under it the page scrolls: the open provider's head,
 // the search inside it, Auto, the countries strip and the servers, ending under the bar, which floats over it.
-// `scrolled` is the list deep in a country: the head, the search and Auto have gone up, and the countries strip holds
-// pinned under the status with a fade below it — the status names the choice, the strip says where in the list one is.
+// `scrolled` is the list deep in a country, and `sticks` what stays over it. `keyboard`: the system's keyboard is up, and the bar is away.
+// A larger text: `rowGrowth` is what a server's two lines add to its row, `factsWidth` a column the head's facts fit as if it were.
 // `empty` is Home with no servers: no status, K3 in the page's centre, Play disabled. `collecting` is the start before the
 // core's first status. `sheet` is the providers' sheet up, `sheetSearch` its search across every server holding text.
 // `search` is the search inside the open provider holding text: the head, the field and the results (or, `search`
@@ -51,13 +65,13 @@ function PlayList({ width, selected, connected, switching = null, rows = {}, bus
 // rows. `balancing`: the status names the pool. `cause`, `word`: PlayStatusHead's. `waiting`, with `empty`: a subscription is in and has no servers: `page` is its head
 // and `waiting` K3's state in the list's place; on the desktop too. A `narrow` bar then leaves Play out: it would float over the
 // state's own button, with nothing to connect.
-function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn', wraps = false, killSwitch = false, geoFiles, geoFit, page, balancing, flag, waiting, cause, word }) {
+function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amsterdam 1', connected = null, scrolled = false, empty = false, narrow = false, rows, busy, unread = false, sheet = false, sheetSearch = false, search = null, playPressed = false, mode = 'vpn', wraps = false, killSwitch = false, geoFiles, geoFit, page, balancing, flag, waiting, cause, word, sticks = 'both', keyboard = false, statusLook, factsWidth = width, rowGrowth = 0 }) {
   const collecting = state === 'collecting';
   const density = { name: 'phone', main: width - 32, lead: 0, mascot: 0 };
   return (
     <div style={FILL}>
       <MobileHeader unread={unread} />
-      {!empty && <PlayStatusHead state={state} name={state === 'switching' ? selected : connected || selected} flag={flag} balancing={balancing} traffic={width >= 340} mode={mode} wraps={wraps} killSwitch={killSwitch} cause={cause} word={word} />}
+      {!empty && !(scrolled && sticks !== 'both') && <PlayStatusHead look={statusLook} state={state} name={state === 'switching' ? selected : connected || selected} flag={flag} balancing={balancing} traffic={width >= 340} mode={mode} wraps={wraps} killSwitch={killSwitch} cause={cause} word={word} />}
       <div style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden' }}>
         <LiveRowMode.Provider value={mode}>
           <TvDensity.Provider value={density}>
@@ -75,12 +89,12 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
                 {waiting && <span style={{ flex: '1 0 0' }} />}
               </div>
             ) : scrolled ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '4px var(--spacing-md) 0' }}>
-                <div style={{ paddingBottom: 4 }}>
-                  <CountryStrip inView="Germany" offset={0} />
+              <>
+                {sticks !== 'none' && <StuckProviderBlock width={factsWidth} underHeader={sticks === 'provider'} />}
+                <div style={{ padding: `${sticks === 'none' ? 8 : 0}px var(--spacing-md) 0`, boxShadow: sticks === 'none' ? 'inset 0 1px 0 0 var(--border)' : undefined, '--control': `${40 + rowGrowth}px` }}>
+                  <TvServerList countries={TV_COUNTRIES.slice(1)} selected={selected} connected={connected} />
                 </div>
-                <TvServerList countries={TV_COUNTRIES.slice(1)} selected={selected} connected={connected} />
-              </div>
+              </>
             ) : (
               <div style={{ padding: '4px var(--spacing-md) 0' }}>
                 {page || <PlayList width={width} selected={selected} connected={connected} switching={state === 'switching' ? selected : null} rows={rows} busy={busy} sheetOpen={sheet} geoFiles={geoFiles} geoFit={geoFit} />}
@@ -88,9 +102,8 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
             )}
           </TvDensity.Provider>
         </LiveRowMode.Provider>
-        {scrolled && <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 4 + 32 + 4, height: 16, background: 'linear-gradient(to top, transparent, var(--bg))', pointerEvents: 'none' }} />}
       </div>
-      {waiting && narrow ? <MobileNav active="home" floating /> : <PlayBar floating play={collecting ? 'disconnected' : state} disabled={collecting || empty} narrow={narrow} pressed={playPressed} />}
+      {keyboard ? null : waiting && narrow ? <MobileNav active="home" floating /> : <PlayBar floating play={collecting ? 'disconnected' : state} disabled={collecting || empty} narrow={narrow} pressed={playPressed} />}
       {sheet && <ProviderChoiceSheet query={sheetSearch ? ALL_RESULTS_QUERY : null} />}
     </div>
   );
@@ -184,7 +197,7 @@ function PlayHomePortrait({ state = 'connected', selected = 'Amsterdam 1', conne
     <TabletPortraitStage>
       <TabletPortraitBand />
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <PlayStatusHead state={state} name={connected || selected} padding={`16px ${TABLET_SIDE}px 12px`} killSwitch={killSwitch} />
+        <PlayStatusHead state={state} name={connected || selected} padding={`12px ${TABLET_SIDE}px`} killSwitch={killSwitch} />
         <TvDensity.Provider value={{ name: 'touch', main: PORTRAIT_PAGE, lead: 0, mascot: 0 }}>
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12, padding: `4px ${TABLET_SIDE}px 0` }}>
             <TvPaneHead name={<ProviderPickName />} options facts={facts} />
