@@ -5,6 +5,7 @@
 package io.github.glitchvpn.glitch
 
 import android.content.pm.ActivityInfo
+import kotlin.math.min
 
 /**
  * The smallest width of a tablet's screen, in dp. `ShellMode.tabletMinimum.height` in
@@ -17,8 +18,8 @@ private const val TABLET_SMALLEST_WIDTH_DP = 480
  * tablet, an unfolded foldable among them, and a television turn it as the system says. In split
  * screen and in a freeform window Android shapes the window whatever is asked.
  */
-fun orientationFor(smallestScreenWidthDp: Float, television: Boolean): Int =
-    if (!television && smallestScreenWidthDp < TABLET_SMALLEST_WIDTH_DP) {
+fun orientationFor(displayWidth: Int, displayHeight: Int, density: Float, television: Boolean): Int =
+    if (!television && min(displayWidth, displayHeight) / density < TABLET_SMALLEST_WIDTH_DP) {
         ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     } else {
         ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
