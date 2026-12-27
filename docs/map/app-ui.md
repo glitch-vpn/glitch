@@ -1681,7 +1681,9 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   `formatBytesAgainst`. A shelf tile's meta takes one line while it fits beside the ping and, for a counted end and Auto's caption, else two, broken at its last ordinary space: the strings hold a number to its unit with a no-break space. The tile grows with the system's text (`TvLayout.tileSize`), its insets as they are. K11's summary draws a plan with no cap (`trafficTotal` null: the refresher stores
   a reported `total=0` as none) with no bar, only its end.
 - No panel keeps the moment it was opened at: K10's rows, a shelf tile (`ShelfTile.factAt`) and K11's summary each
-  watch their own fact through `watchDated`, so a list or a search that hides them does not follow it.
+  watch their own fact through `watchDated`, so a list or a search that hides them does not follow it. In a place too
+  narrow for a counted end it takes a second line, never an ellipsis over its number: K10's row, K11's summary, and
+  the Table's footer, whose row then puts the provider's name over its facts (`SubscriptionsFooter.minimumNameWidth`).
 - **The advanced home** is `AdvancedHome` (`advanced_home.dart`): the servers table of K5 and K12 on the
   left (`servers_table.dart`), the mascot and K5's details on the right (`advanced_details.dart`). The
   table is the picker, so advanced opens none of its own. Its groups stand in the order they were added

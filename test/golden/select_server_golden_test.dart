@@ -261,7 +261,7 @@ void main() {
       providerName: 'Example VPN',
       usage: SubscriptionUsage(used: 7730941133, total: 21474836480),
       deadline: DeadlineOnDate(
-        dateLabel: '24.08',
+        dateLabel: '24.08.2026',
         kind: DeadlineKind.expiry,
         tone: DeadlineTone.calm,
       ),
