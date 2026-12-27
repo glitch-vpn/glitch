@@ -1325,9 +1325,10 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   under test or not at all, so no check address sees the user's own address.
 - No redirect is followed, whatever a site answers. For an address the user added, a redirect that names one public
   http or https address passes, over plain HTTP or to the site itself too: the site answered through the server
-  (`https://example.com` sending on to `www`). For one of the default addresses it does not, since those answer 200 or
-  204 and a redirect there is a captive portal or a rewrite. The report holds both the status and `passed`, so a
-  provider sees a `301` that passed for what it is.
+  (`https://example.com` sending on to `www`). One the relay could not be asked for (a port out of range, a name too
+  long) does not. For one of the default addresses, however it is spelled (`isDefaultCheck`), no redirect passes: those
+  answer 200 or 204, and a redirect there is a captive portal or a rewrite. The report holds both the status and
+  `passed`, so a provider sees a `301` that passed for what it is.
 - `DiagnosticsProgress.timeLeft` is the run's estimate (`DiagnosticsTimeLeft`): nothing before the pings end,
   then the servers still to come at what their kind takes (a silent one the check's timeout, a living one the
   average of the living ones finished, a second before there is one). It takes a shorter estimate at once,

@@ -6,6 +6,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/data/net/check_addresses.dart';
 
 void main() {
+  test('an address is a default check when it sends the same request', () {
+    for (final address in [
+      ...defaultCheckAddresses,
+      'https://api.ipify.org/',
+      'https://API.ipify.org:443/#top',
+      'https://www.google.com/generate_204#top',
+    ]) {
+      expect(isDefaultCheck(Uri.parse(address)), isTrue, reason: address);
+    }
+    for (final address in [
+      'https://api.ipify.org/?format=json',
+      'https://www.google.com/',
+      'https://example.com/',
+    ]) {
+      expect(isDefaultCheck(Uri.parse(address)), isFalse, reason: address);
+    }
+  });
+
   group('the default check addresses', () {
     test('are six, each one an address a user could type', () {
       expect(defaultCheckAddresses, hasLength(6));

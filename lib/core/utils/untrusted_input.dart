@@ -11,12 +11,16 @@
 /// pasted config — key material — into the dialled address.
 bool isFetchableUrl(String value) {
   final address = value.trim();
-  if (_urlUnsafe.hasMatch(address)) return false;
+  if (holdsUrlUnsafe(address)) return false;
   final url = Uri.tryParse(address);
   return url != null &&
       (url.scheme == 'http' || url.scheme == 'https') &&
       url.host.isNotEmpty;
 }
+
+/// Whether [value] holds whitespace, a control character or an invisible one,
+/// which a URL never does and `Uri.parse` hides by escaping it.
+bool holdsUrlUnsafe(String value) => _urlUnsafe.hasMatch(value);
 
 final _urlUnsafe = RegExp(
   r'[\u0000-\u0020\u007f-\u00a0\u061c\u1680\u2000-\u200f\u2028-\u202f\u205f-\u2064\u2066-\u2069\u3000\ufeff]',
@@ -247,7 +251,7 @@ const _hexDigits = '0123456789abcdef';
 /// resolved.
 bool? resolverIsLocal(String entry) {
   var rest = entry.trim();
-  if (rest.isEmpty || _urlUnsafe.hasMatch(rest)) return null;
+  if (rest.isEmpty || holdsUrlUnsafe(rest)) return null;
   if (_networkOwned(rest)) return true;
 
   if (rest.contains('://')) {
