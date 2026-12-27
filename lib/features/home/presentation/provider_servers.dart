@@ -167,7 +167,10 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   void rename(int? serverId) => setState(() => renamingServerId = serverId);
 
   void search(String query) => setState(() {
+    final searchesAnew = query.trim() != searchQuery.trim();
     searchQuery = query;
+    // Blanks alone find nothing new.
+    if (!searchesAnew) return;
     // The list starts over, for what is found and for all of it again.
     _tappedCountry = null;
     countryInView.value = null;
@@ -215,18 +218,22 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     final layout = model?.layout;
     if (layout == null || !listScroll.hasClients) return;
     _tappedCountry = code;
-    final reduced = MediaQuery.disableAnimationsOf(context);
+    countryInView.value = code;
+    final offset = _offsetOfCountry(code, layout);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      listScroll.jumpTo(offset);
+      return;
+    }
     unawaited(
       listScroll
           .animateTo(
-            _offsetOfCountry(code, layout),
-            duration: reduced ? Duration.zero : TvLayout.focusScroll,
+            offset,
+            duration: TvLayout.focusScroll,
             curve: TvLayout.focusScrollCurve,
           )
           // The list may have changed on the way.
           .then((_) => mounted ? followChangedList() : null),
     );
-    countryInView.value = code;
   }
 
   /// A finger moving the list hands the mark back to what the list shows.

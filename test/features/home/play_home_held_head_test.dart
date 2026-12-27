@@ -67,6 +67,14 @@ Future<void> _pump(
   );
 }
 
+/// The keyboard over the page's foot, or gone at 0, as Android reports it.
+Future<void> _setKeyboard(WidgetTester tester, double height) async {
+  tester.view
+    ..viewInsets = FakeViewPadding(bottom: height)
+    ..padding = height == 0 ? _bars : FakeViewPadding(top: _bars.top);
+  await pumpFrames(tester);
+}
+
 Future<void> _scrollTo(WidgetTester tester, double offset) async {
   _list(tester).jumpTo(offset);
   await pumpFrames(tester);
@@ -300,6 +308,28 @@ void main() {
     );
   });
 
+  for (final (keyboard, end) in [(0.0, 0.0), (216.0, 32.0)]) {
+    testWidgets('one result stands still, the keyboard at $keyboard', (
+      tester,
+    ) async {
+      await _pump(tester, _roomForThree);
+      await _setKeyboard(tester, keyboard);
+      await _scrollTo(tester, 420);
+      final offsets = <double>[];
+
+      await tester.enterText(find.byType(EditableText), 'Rotterdam');
+      for (var frame = 0; frame < 20; frame++) {
+        tester.binding.addPostFrameCallback(
+          (_) => offsets.add(_list(tester).pixels),
+        );
+        tester.binding.scheduleFrame();
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+
+      expect(offsets, everyElement(end));
+    });
+  }
+
   testWidgets('another provider opens at its top', (tester) async {
     await _pump(tester, _roomForThree);
     await _scrollTo(tester, 700);
@@ -504,6 +534,42 @@ void main() {
     });
   }
 
+  for (final (size, offset, gone, next) in [
+    (_roomForFour, 296.0, 'Rotterdam 1', ['Frankfurt 1', 'Frankfurt 2']),
+    (_roomForThree, 420.0, 'Frankfurt 1', ['Frankfurt 2', 'Berlin 1']),
+  ]) {
+    testWidgets('$gone goes and the rows in sight stay, $size', (tester) async {
+      useSystemBars(tester, _bars);
+      final groups = StreamController<List<ProviderWithServers>>();
+      addTearDown(groups.close);
+      final before = homeGroups(long: true);
+      groups.add(before);
+      await pumpPlayHome(
+        tester,
+        size: size,
+        groups: before,
+        groupsStream: groups.stream,
+      );
+      await _scrollTo(tester, offset);
+      final tops = [for (final server in next) _topOf(tester, server)];
+
+      groups.add([
+        ProviderWithServers(
+          provider: before.first.provider,
+          servers: [
+            for (final server in before.first.servers)
+              if (server.name != gone) server,
+          ],
+        ),
+        ...before.skip(1),
+      ]);
+      await pumpFrames(tester);
+
+      expect(find.text(gone), findsNothing);
+      expect([for (final server in next) _topOf(tester, server)], tops);
+    });
+  }
+
   group('the country lit is the one in sight', () {
     String? lit(WidgetTester tester) =>
         tester.widget<CountryStrip>(_strip).inView.value;
@@ -537,6 +603,53 @@ void main() {
       final first = _firstOf(tester, _foot(tester));
       final number = int.parse(first.split(' ').last);
       expect(lit(tester), _countries[(number - 1) ~/ 10]);
+    });
+
+    testWidgets('when the window grows at the list end', (tester) async {
+      await _pump(tester, _roomForFour);
+      await _scrollTo(tester, _list(tester).maxScrollExtent);
+      expect((_list(tester).pixels, lit(tester)), (1076, 'se'));
+
+      await _resize(tester, const Size(360, 920));
+
+      expect((_list(tester).pixels, lit(tester)), (936, 'pl'));
+    });
+
+    testWidgets('when the keyboard goes at the list end', (tester) async {
+      await _pump(tester, _roomForFour);
+      await _setKeyboard(tester, 216);
+      await _scrollTo(tester, _list(tester).maxScrollExtent);
+      expect((_list(tester).pixels, lit(tester)), (1268, 'fr'));
+
+      await _setKeyboard(tester, 0);
+
+      expect((_list(tester).pixels, lit(tester)), (1076, 'se'));
+    });
+
+    testWidgets('when only a blank is typed', (tester) async {
+      await _pump(tester, _roomForFour);
+      await tester.tap(find.text('Germany'));
+      await pumpFrames(tester, frames: 12);
+
+      await tester.enterText(find.byType(EditableText), ' ');
+      await pumpFrames(tester);
+
+      expect((_list(tester).pixels, lit(tester)), (348, 'de'));
+    });
+
+    testWidgets('where motion is reduced', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pump(tester, _roomForFour);
+
+      await tester.tap(find.text('Germany'));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect((_list(tester).pixels, lit(tester)), (348, 'de'));
     });
 
     testWidgets('but a country pressed near the end stays lit', (tester) async {
