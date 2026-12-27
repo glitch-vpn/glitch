@@ -50,18 +50,21 @@ SubscriptionDeadline? deadlineOf(
   );
 }
 
-/// [said] of a subscription's deadline in [slot], watched as the time goes.
-T watchDeadline<T>(
+/// The moments [deadlineOf] is said of.
+List<DateTime?> deadlineMoments(SubscriptionWithProvider subscription) =>
+    subscription.state == SubscriptionState.ok
+        ? [subscription.expiresAt, subscription.refillAt]
+        : const [];
+
+/// A subscription's deadline in [slot], watched as the time goes.
+SubscriptionDeadline? watchDeadline(
   WidgetRef ref,
   SubscriptionWithProvider subscription,
   DeadlineSlot slot,
-  T Function(SubscriptionDeadline? deadline) said,
 ) => watchDated(
   ref,
-  subscription.state == SubscriptionState.ok
-      ? [subscription.expiresAt, subscription.refillAt]
-      : const [],
-  (now) => said(deadlineOf(subscription, slot, now)),
+  deadlineMoments(subscription),
+  (now) => deadlineOf(subscription, slot, now),
 );
 
 /// The subscription K4's bar speaks for: the one of the selection's provider,
