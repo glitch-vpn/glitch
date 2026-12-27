@@ -62,11 +62,9 @@ class PlayHomePortrait extends ConsumerWidget {
       children: [
         PlayStatusHead(
           offlineSaidOnPage: watchOfflineSaidOnPage(ref, model),
-          padding: EdgeInsets.fromLTRB(
-            tablet.side,
-            metrics.spacingMd,
-            tablet.side,
-            metrics.spacingSm,
+          padding: EdgeInsets.symmetric(
+            horizontal: tablet.side,
+            vertical: metrics.spacingSm,
           ),
         ),
         Expanded(

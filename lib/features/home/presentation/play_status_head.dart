@@ -37,9 +37,13 @@ import 'home_status_line.dart';
 /// it. Where the time does not fit beside the status either, it goes under it,
 /// and a status longer than the line wraps.
 ///
+/// On the phone and the tablet it is a band under the top bar, `surface` with a
+/// line at its foot, apart from the provider under it.
+///
 /// With [play] the desktop's Standard window draws it: the button stands at the
 /// start of the two lines, there is no bottom bar, and the session's time and
-/// the traffic are left to the window's status bar (K42, LS1).
+/// the traffic are left to the window's status bar (K42, LS1). There it stands
+/// on the page.
 ///
 /// While no session runs and the kill switch holds traffic (K15), its line
 /// stands after the status, and goes under it where the two do not fit (LS17).
@@ -157,9 +161,9 @@ class PlayStatusHead extends ConsumerWidget {
         );
 
     if (cause != null) {
-      return Material(
-        type: MaterialType.transparency,
-        child: Padding(
+      return _ground(
+        tokens,
+        Padding(
           padding: blockPadding,
           child: _withPlay(
             metrics.spacingMd,
@@ -217,9 +221,9 @@ class PlayStatusHead extends ConsumerWidget {
           ),
         );
 
-        return Material(
-          type: MaterialType.transparency,
-          child: GlitchTapReach(
+        return _ground(
+          tokens,
+          GlitchTapReach(
             child: Padding(
               padding: blockPadding,
               child: _withPlay(
@@ -329,6 +333,26 @@ class PlayStatusHead extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _ground(GlitchTokens tokens, Widget lines) {
+    if (_desktop) {
+      return Material(type: MaterialType.transparency, child: lines);
+    }
+    return Material(
+      color: tokens.colors.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: tokens.colors.border,
+              width: tokens.metrics.scale,
+            ),
+          ),
+        ),
+        child: lines,
+      ),
     );
   }
 
