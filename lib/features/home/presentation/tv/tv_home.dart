@@ -17,7 +17,6 @@ import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
-import '../../../../core/time/clock.dart';
 import '../../../../data/repositories/server_selection.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
@@ -49,7 +48,6 @@ import '../../application/home_notifier.dart';
 import '../connect_press.dart';
 import '../../application/link_lost.dart';
 import '../../application/live_node.dart';
-import '../../application/subscription_status.dart';
 import '../held_server_order.dart';
 import '../ping_all_button.dart';
 import '../pool_pane.dart';
@@ -233,18 +231,12 @@ class _TvHomeState extends ConsumerState<TvHome> {
       homeControllerProvider.select((home) => home.selection),
     );
     final home = HomeState(selection: selection);
-    final now = watchExpiryMoment(
-      ref,
-      ref.watch(statusBarMomentProvider),
-      subscriptions.values.map((subscription) => subscription.expiresAt),
-    );
     final every = allServers(ordered);
     final tiles = shelfTiles(
       context,
       groups: ordered,
       subscriptions: subscriptions,
       home: home,
-      now: now,
       pings: watchShelfPings(ref, ordered),
       menuOf:
           (group, name) => providerMenu(
@@ -1451,9 +1443,6 @@ class _Pane extends ConsumerWidget {
     final provider = group?.provider;
     final subscription =
         provider == null ? null : model.subscriptions[provider.id];
-    final now = watchExpiryMoment(ref, ref.watch(statusBarMomentProvider), [
-      subscription?.expiresAt,
-    ]);
     const updateSpot = TvSpot(TvZone.update);
     const pingSpot = TvSpot(TvZone.ping);
 
@@ -1461,13 +1450,13 @@ class _Pane extends ConsumerWidget {
       autoTileId => translations.serverSelection.auto.title,
       _ => serverGroupTitle(translations, group!),
     };
-    final facts = poolFacts(
+    final facts = watchPoolFacts(
       context,
+      ref,
       id: id,
       group: group,
       subscription: subscription,
       everyServerCount: model.allServers.length,
-      now: now,
       updating: updating,
       geoFiles: watchHeadGeoFiles(
         ref,

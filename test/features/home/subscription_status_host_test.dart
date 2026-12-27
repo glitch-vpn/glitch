@@ -18,7 +18,6 @@ import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/home/application/subscription_status.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
 import 'package:glitch/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -40,6 +39,7 @@ final _example = subscriptionProvider(
   'Example VPN',
   lastUsedAt: DateTime(2026),
 );
+const _minute = Duration(minutes: 1);
 final _eazy = subscriptionProvider(3, 'Eazy VPN');
 
 SubscriptionWithProvider _subscription(
@@ -86,7 +86,6 @@ Future<void> _pump(
         groups: _groups(),
         subscriptions: subscriptions,
       ),
-      statusBarMomentProvider.overrideWithValue(_now),
       clockProvider.overrideWithValue(() => _now),
       if (live != null) liveConnectionProvider.overrideWithValue(live),
     ],
@@ -232,12 +231,17 @@ void main() {
       Future<void> pumpExpiring(
         WidgetTester tester, {
         DateTime? expiresAt,
+        bool dated = true,
+        ShellMode mode = ShellMode.mobile,
       }) async {
         clock = DateTime(2026, 8, 10, 23, 30);
         looks = 0;
         await pumpHome(
           tester,
           root: const WindowSeenTickers(child: HomeScreen()),
+          // Connect's own motion would draw on its own.
+          reduceMotion: true,
+          mode: mode,
           overrides: [
             ...homeOverrides(
               vpn: FakeVpnService(),
@@ -246,7 +250,10 @@ void main() {
                 2: _subscription(
                   2,
                   'Example VPN',
-                  expiresAt: expiresAt ?? DateTime(2026, 8, 12, 12),
+                  used: 3 * gb,
+                  total: 20 * gb,
+                  expiresAt:
+                      dated ? expiresAt ?? DateTime(2026, 8, 12, 12) : null,
                 ),
               },
             ),
@@ -259,9 +266,20 @@ void main() {
         await _select(tester, (controller) => controller.selectServer(1));
       }
 
+      /// Both clocks go on by [time], the device's and the timers'.
       Future<void> pass(WidgetTester tester, Duration time) async {
-        clock = clock.add(time);
-        await tester.pump(const Duration(minutes: 1));
+        for (var gone = Duration.zero; gone < time; gone += _minute) {
+          clock = clock.add(_minute);
+          await tester.binding.delayed(_minute);
+        }
+        await tester.pump();
+      }
+
+      /// The device's clock is found [by] further on, or back, with no more
+      /// than a minute awake to see it.
+      Future<void> jump(WidgetTester tester, Duration by) async {
+        clock = clock.add(by);
+        await tester.binding.delayed(_minute);
         await tester.pump();
       }
 
@@ -274,14 +292,70 @@ void main() {
           findsOneWidget,
         );
 
-        await pass(tester, const Duration(hours: 13));
+        await jump(tester, const Duration(hours: 13));
         expect(
           find.text(_labels.subscription.expiresIn.hours(n: 23)),
           findsOneWidget,
         );
 
-        await pass(tester, const Duration(days: 2));
+        await jump(tester, const Duration(days: 2));
         expect(find.text(_labels.subscription.expired), findsOneWidget);
+      });
+
+      testWidgets('takes «Expired» back when the clock is set back', (
+        tester,
+      ) async {
+        await pumpExpiring(tester, expiresAt: DateTime(2026, 8, 10, 23));
+        expect(find.text(_labels.subscription.expired), findsOneWidget);
+
+        await jump(tester, const Duration(hours: -2));
+        expect(find.text(_labels.subscription.expiresIn.hours(n: 1)), findsOne);
+      });
+
+      for (final mode in [
+        ShellMode.mobile,
+        ShellMode.tablet,
+        ShellMode.desktopAdvanced,
+      ]) {
+        testWidgets('draws nothing in a minute that changes no word on '
+            '${mode.name}', (tester) async {
+          await pumpExpiring(
+            tester,
+            expiresAt: DateTime(2026, 8, 11, 1, 1),
+            mode: mode,
+          );
+          await tester.pump(const Duration(seconds: 5));
+          bool redraws() =>
+              find
+                  .descendant(
+                    of: find.byType(HomeScreen),
+                    matching: find.byElementPredicate(
+                      (element) => element.dirty,
+                    ),
+                  )
+                  .evaluate()
+                  .isNotEmpty;
+          expect(redraws(), isFalse);
+          looks = 0;
+
+          clock = clock.add(_minute);
+          await tester.binding.delayed(_minute);
+          expect(looks, isPositive, reason: 'the minute was read');
+          expect(redraws(), isFalse);
+
+          // Ninety minutes are left: thirty-one on, the hours turn to minutes.
+          clock = clock.add(const Duration(minutes: 31));
+          await tester.binding.delayed(_minute);
+          expect(redraws(), isTrue);
+        });
+      }
+
+      testWidgets('runs no clock for a plan with no date', (tester) async {
+        await pumpExpiring(tester, dated: false);
+        looks = 0;
+
+        await pass(tester, const Duration(minutes: 5));
+        expect(looks, 0);
       });
 
       testWidgets('turns over by the hour and the minute to Expired', (
@@ -290,7 +364,10 @@ void main() {
         await pumpExpiring(tester, expiresAt: DateTime(2026, 8, 11, 1));
         expect(find.text(_labels.subscription.expiresIn.hours(n: 1)), findsOne);
 
-        await pass(tester, const Duration(minutes: 31));
+        await pass(tester, const Duration(minutes: 30));
+        expect(find.text(_labels.subscription.expiresIn.hours(n: 1)), findsOne);
+
+        await pass(tester, _minute);
         expect(
           find.text(_labels.subscription.expiresIn.minutes(n: 59)),
           findsOne,
@@ -307,7 +384,7 @@ void main() {
 
         goToBackground(tester);
         looks = 0;
-        await pass(tester, const Duration(days: 3));
+        await jump(tester, const Duration(days: 3));
         expect(looks, 0);
 
         returnFromBackground(tester);

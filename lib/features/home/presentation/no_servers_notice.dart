@@ -40,8 +40,8 @@ class EmptySubscriptionStatus {
     required this.subscription,
     required this.fetching,
     required this.held,
-    required this.now,
-  });
+    required SaidOfNoServers? said,
+  }) : _said = said;
 
   final SubscriptionWithProvider subscription;
   final bool fetching;
@@ -51,8 +51,7 @@ class EmptySubscriptionStatus {
   /// where it holds nothing.
   final HeldDownload? held;
 
-  /// When it was read, so that no time already past is told as the next.
-  final DateTime now;
+  final SaidOfNoServers? _said;
 
   NoServers? get noServers => held == null ? subscription.noServers : null;
 
@@ -62,17 +61,9 @@ class EmptySubscriptionStatus {
   /// What stops it, the kill switch before any reason of its own. No reason is
   /// known until a try since the app started has answered, and once the person
   /// has deleted the last of its servers.
-  NoServersWords why(Translations t) => switch (noServers) {
-    final noServers? => noServersWords(
-      t,
-      noServers,
-      subscription: subscription,
-      now: now,
-    ),
-    null => switch (held) {
-      final held? => (title: held.title, detail: held.detail),
-      null => (title: t.home.empty.title, detail: null),
-    },
+  NoServersWords why(Translations t) => switch (held) {
+    final held? => (title: held.title, detail: held.detail),
+    null => _said?.why ?? (title: t.home.empty.title, detail: null),
   };
 
   /// What it says of itself: that it loads, or [why] it does not.
@@ -83,20 +74,15 @@ class EmptySubscriptionStatus {
   String inCountPlace(Translations t) =>
       fetching || held != null
           ? words(t).title
-          : noServersInCountPlace(
-            t,
-            noServers,
-            subscription: subscription,
-            now: now,
-          );
+          : _said?.inCountPlace ?? t.serverSelection.serverCount(n: 0);
 
   /// When it was last tried and is tried next, or that it is being tried.
   String? triedText(Translations t) {
     if (fetching) return t.subscription.updating;
     final last = subscription.lastTryAt?.toLocal();
     if (last == null) return null;
-    final next = noServers?.nextTryAt;
-    return next == null || next.isBefore(now)
+    final next = held == null ? _said?.nextTryAt : null;
+    return next == null
         ? t.subscription.triedAt(time: formatTime(last))
         : t.subscription.triedAtNext(
           time: formatTime(last),
@@ -104,6 +90,31 @@ class EmptySubscriptionStatus {
         );
   }
 }
+
+/// What the time changes of [EmptySubscriptionStatus.noServers]: a plan ends, a
+/// date the traffic comes back passes, and so does [nextTryAt], which is null
+/// then, so that no time already past is told as the next.
+typedef SaidOfNoServers =
+    ({NoServersWords why, String inCountPlace, DateTime? nextTryAt});
+
+SaidOfNoServers _saidOf(
+  Translations t,
+  NoServers noServers,
+  SubscriptionWithProvider subscription,
+  DateTime now,
+) => (
+  why: noServersWords(t, noServers, subscription: subscription, now: now),
+  inCountPlace: noServersInCountPlace(
+    t,
+    noServers,
+    subscription: subscription,
+    now: now,
+  ),
+  nextTryAt: switch (noServers.nextTryAt) {
+    final next? when !next.isBefore(now) => next,
+    _ => null,
+  },
+);
 
 /// Null until the row of [providerId] has been read.
 EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
@@ -136,7 +147,14 @@ EmptySubscriptionStatus? watchEmptySubscription(WidgetRef ref, int providerId) {
               holds: holds,
             )
             : null,
-    now: ref.watch(currentMomentProvider),
+    said: switch (subscription.noServers) {
+      null => null,
+      final noServers => watchDated(ref, [
+        subscription.expiresAt,
+        subscription.refillAt,
+        noServers.nextTryAt,
+      ], (now) => _saidOf(ref.context.t, noServers, subscription, now)),
+    },
   );
 }
 

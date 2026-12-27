@@ -13,6 +13,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/time/clock.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/geo_files_note.dart';
 import '../../../core/ui/measure_line_width.dart';
@@ -48,13 +49,13 @@ import 'subscription_status_host.dart' show geoFilesInUseNote;
 
 /// The facts under the open tile's name: the provider's subscription, else how
 /// many servers the pool holds.
-List<Widget> poolFacts(
-  BuildContext context, {
+List<Widget> watchPoolFacts(
+  BuildContext context,
+  WidgetRef ref, {
   required Object id,
   required ServerGroup? group,
   required SubscriptionWithProvider? subscription,
   required int everyServerCount,
-  required DateTime now,
   required bool updating,
   required GeoFilesNote? geoFiles,
 }) {
@@ -67,8 +68,8 @@ List<Widget> poolFacts(
     ],
     _ when subscription != null => _subscriptionFacts(
       context,
+      ref,
       subscription,
-      now: now,
       updating: updating,
       geoFiles: geoFiles,
     ),
@@ -112,8 +113,8 @@ GeoFilesNote? watchHeadGeoFiles(
 /// takes the dates' place; Update beside it is its Refresh.
 List<Widget> _subscriptionFacts(
   BuildContext context,
+  WidgetRef ref,
   SubscriptionWithProvider subscription, {
-  required DateTime now,
   required bool updating,
   required GeoFilesNote? geoFiles,
 }) {
@@ -123,7 +124,13 @@ List<Widget> _subscriptionFacts(
   final labels = translations.subscription;
   final units = translations.notification.units;
   final usage = usageOf(subscription);
-  final expiry = expiryDeadline(expiresAt: subscription.expiresAt, now: now);
+  final expiresAt = subscription.expiresAt;
+  final expiry =
+      geoFiles != null
+          ? null
+          : watchDated(ref, [
+            expiresAt,
+          ], (now) => expiryDeadline(expiresAt: expiresAt, now: now));
   final updatedAt = subscription.lastSuccessAt?.toLocal();
   final muted = tokens.typography.bodyS.copyWith(color: colors.mutedFg);
 

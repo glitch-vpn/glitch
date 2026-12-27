@@ -15,7 +15,6 @@ import 'package:glitch/core/ui/traffic_bar.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
-import 'package:glitch/features/home/application/subscription_status.dart';
 import 'package:glitch/core/ui/connect_button.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/features/home/presentation/advanced_home.dart';
@@ -221,10 +220,7 @@ void main() {
         db: store.db,
         groups: store.groups,
         subscriptions: {for (final sub in subscriptions) sub.providerId: sub},
-        extra: [
-          statusBarMomentProvider.overrideWithValue(moment),
-          clockProvider.overrideWithValue(() => moment),
-        ],
+        extra: [clockProvider.overrideWithValue(() => moment)],
       );
     }
 

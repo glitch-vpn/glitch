@@ -52,9 +52,6 @@ class _TvDiagnosticsScreen extends ConsumerStatefulWidget {
 }
 
 class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
-  /// The moment the providers' facts are read against.
-  final _now = DateTime.now();
-
   final _walk = TvLazyWalk();
 
   @override
@@ -87,7 +84,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
               spacing: metrics.spacingSm,
               children: [
                 const DiagnosticsStepBars(step: 1),
-                DiagnosticsProviderStep(now: _now, remote: _remote),
+                DiagnosticsProviderStep(remote: _remote),
                 DiagnosticsRunFooter(
                   remote: _remote,
                   onRun:

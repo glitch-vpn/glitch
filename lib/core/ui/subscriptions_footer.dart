@@ -31,6 +31,19 @@ class SubscriptionsFooter extends StatelessWidget {
   final List<SubscriptionStatus> statuses;
   final VoidCallback onManageAll;
 
+  /// The order the rows stand in: what [runsLow] first.
+  static List<T> runningLowFirst<T>(
+    Iterable<T> all,
+    bool Function(T one) runsLow,
+  ) {
+    final low = <T>[];
+    final rest = <T>[];
+    for (final one in all) {
+      (runsLow(one) ? low : rest).add(one);
+    }
+    return [...low, ...rest];
+  }
+
   /// The deadline column every row shares: the design's width, or the widest
   /// deadline when that is wider, so a deadline is never cut.
   static double _noteColumnWidth(
@@ -59,10 +72,7 @@ class SubscriptionsFooter extends StatelessWidget {
     final metrics = tokens.metrics;
     final labels = context.t.statusBar;
 
-    final ordered = [
-      ...statuses.where((status) => status.runningLow),
-      ...statuses.where((status) => !status.runningLow),
-    ];
+    final ordered = runningLowFirst(statuses, (status) => status.runningLow);
     final shown = ordered.take(maxRows).toList();
     final noteWidth = _noteColumnWidth(context, shown);
     final hidden = ordered.skip(maxRows).toList();

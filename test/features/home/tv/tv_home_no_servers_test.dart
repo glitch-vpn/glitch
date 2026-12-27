@@ -476,7 +476,7 @@ void main() {
         .widgetList<ShelfTileContent>(find.byType(ShelfTileContent))
         .map((content) => content.tile)
         .singleWhere((tile) => tile.id == const ProviderGroupKey(7));
-    expect(tile.meta, _t.subscription.noServers.unreachable);
+    expect(tile.factAt(tvMoment).text, _t.subscription.noServers.unreachable);
 
     await focusTile(tester, _tile);
     await settleTv(tester);

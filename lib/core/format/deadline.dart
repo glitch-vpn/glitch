@@ -21,6 +21,16 @@ sealed class SubscriptionDeadline {
 
   final DeadlineKind kind;
   final DeadlineTone tone;
+
+  /// All that is drawn of it: two deadlines that read the same are equal.
+  Object get _drawn;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SubscriptionDeadline && other._drawn == _drawn;
+
+  @override
+  int get hashCode => _drawn.hashCode;
 }
 
 final class DeadlineOnDate extends SubscriptionDeadline {
@@ -31,6 +41,9 @@ final class DeadlineOnDate extends SubscriptionDeadline {
   });
 
   final String dateLabel;
+
+  @override
+  Object get _drawn => (kind, tone, dateLabel);
 }
 
 final class DeadlineAtTime extends SubscriptionDeadline {
@@ -38,12 +51,18 @@ final class DeadlineAtTime extends SubscriptionDeadline {
     : super(kind: DeadlineKind.refill);
 
   final String timeLabel;
+
+  @override
+  Object get _drawn => (tone, timeLabel);
 }
 
 /// A plan whose end has gone by: `Expired`.
 final class DeadlineLapsed extends SubscriptionDeadline {
   const DeadlineLapsed()
     : super(kind: DeadlineKind.expiry, tone: DeadlineTone.danger);
+
+  @override
+  Object get _drawn => DeadlineLapsed;
 }
 
 enum CountdownUnit { days, hours, minutes }
@@ -59,6 +78,9 @@ final class DeadlineCountdown extends SubscriptionDeadline {
 
   final CountdownUnit unit;
   final int count;
+
+  @override
+  Object get _drawn => (tone, unit, count);
 }
 
 /// An end nearer than this is counted; further off it is dated.
@@ -102,23 +124,6 @@ SubscriptionDeadline? expiryDeadline({
             ? DeadlineTone.danger
             : DeadlineTone.warning,
   );
-}
-
-/// The first moment after [now] at which [expiryDeadline] says something else
-/// of an end at [expiresAt], or null once it has ended.
-DateTime? nextExpiryTurn(DateTime expiresAt, DateTime now) {
-  if (hasEnded(expiresAt, now)) return null;
-  final left = expiresAt.difference(now);
-  // The first moment at which less than [boundary] is left.
-  DateTime below(Duration boundary) =>
-      expiresAt.subtract(boundary).add(const Duration(milliseconds: 1));
-  return switch (left) {
-    _ when left >= _countedWithin => below(_countedWithin),
-    _ when left.inDays >= 1 => below(Duration(days: left.inDays)),
-    _ when left.inHours >= 2 => below(Duration(hours: left.inHours)),
-    _ when left > _minutesWithin => expiresAt.subtract(_minutesWithin),
-    _ => expiresAt.subtract(Duration(minutes: _minutesUp(left) - 1)),
-  };
 }
 
 int _minutesUp(Duration left) =>

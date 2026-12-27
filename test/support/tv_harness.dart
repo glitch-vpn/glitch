@@ -32,7 +32,6 @@ import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/settings_repository.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/home/application/subscription_status.dart';
 import 'package:glitch/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch/features/home/presentation/tv/tv_home.dart';
 
@@ -261,7 +260,6 @@ Future<FakeVpnService> pumpHomeOver(
         preferences: preferences,
         geoFileWaits: geoFileWaits,
       ),
-      statusBarMomentProvider.overrideWithValue(tvMoment),
       clockProvider.overrideWithValue(clock ?? () => tvMoment),
       if (selection != null)
         homeControllerProvider.overrideWith(

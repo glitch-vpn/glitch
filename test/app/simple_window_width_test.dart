@@ -28,7 +28,7 @@ import 'package:glitch/features/diagnostics/application/report_files.dart';
 import 'package:glitch/features/diagnostics/presentation/diagnostics_panel.dart';
 import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/home/application/subscription_status.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/features/home/presentation/subscription_details_body.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
@@ -135,7 +135,7 @@ Future<void> _pumpHome(
           3: meteredSubscription(3, 'SecureNet VPN', 2),
         },
       ),
-      statusBarMomentProvider.overrideWithValue(_now),
+      clockProvider.overrideWithValue(() => _now),
     ],
     locale: run.locale,
   );

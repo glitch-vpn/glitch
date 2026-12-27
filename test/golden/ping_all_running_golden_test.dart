@@ -135,7 +135,6 @@ void main() {
               slivers: [
                 ServerChoiceBody(
                   group: _ownKey,
-                  now: DateTime.utc(2026, 8, 26),
                   onShare: (_) {},
                   onSendToTv: (_) {},
                   onPicked: () {},

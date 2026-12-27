@@ -115,8 +115,10 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
                         for (final entry in providers)
                           ProviderChoiceRow(
                             name: providerDisplayName(t, entry.provider),
-                            fact: t.serverSelection.serverCount(
-                              n: entry.servers.length,
+                            fact: ChoiceCaption(
+                              text: t.serverSelection.serverCount(
+                                n: entry.servers.length,
+                              ),
                             ),
                             pingMilliseconds: bestPingOf(entry.servers),
                             menuItems: const [],

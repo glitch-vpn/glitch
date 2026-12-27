@@ -23,7 +23,6 @@ import 'package:glitch/data/repositories/proxy_settings.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/vpn/session_records.dart';
 import 'package:glitch/data/vpn/windows_kill_switch.dart';
-import 'package:glitch/features/home/application/subscription_status.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:glitch/features/connection_info/application/connection_info.dart';
@@ -115,7 +114,6 @@ void main() {
           ),
           preferences: preferences,
         ),
-        statusBarMomentProvider.overrideWithValue(tvMoment),
         clockProvider.overrideWithValue(() => tvMoment),
         homeControllerProvider.overrideWith(
           () => SelectedHomeController(const SelectedServer(11)),

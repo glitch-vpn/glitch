@@ -12,7 +12,6 @@ import 'package:glitch/core/ui/select_server_button.dart';
 import 'package:glitch/core/ui/subscription_status_bar.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
-import 'package:glitch/features/home/application/subscription_status.dart';
 import 'package:glitch/features/home/presentation/home_screen.dart';
 
 import '../../support/fake_vpn_service.dart';
@@ -58,7 +57,6 @@ Future<void> _pump(
             ),
         },
       ),
-      statusBarMomentProvider.overrideWithValue(DateTime(2026, 8, 10, 12)),
       clockProvider.overrideWithValue(() => DateTime(2026, 8, 10, 12)),
     ],
     size: _frame,
