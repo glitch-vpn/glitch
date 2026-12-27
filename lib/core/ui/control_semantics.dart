@@ -20,6 +20,7 @@ class ControlSemantics extends StatefulWidget {
     this.checked,
     this.toggled,
     this.oneOfGroup,
+    this.expanded,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class ControlSemantics extends StatefulWidget {
   /// Set when the control is a switch.
   final bool? toggled;
   final bool? oneOfGroup;
+
+  /// Set when the control opens and closes what stands under it.
+  final bool? expanded;
 
   @override
   State<ControlSemantics> createState() => _ControlSemanticsState();
@@ -73,6 +77,7 @@ class _ControlSemanticsState extends State<ControlSemantics> {
       checked: widget.checked,
       toggled: widget.toggled,
       inMutuallyExclusiveGroup: widget.oneOfGroup,
+      expanded: widget.expanded,
       label: widget.label,
       hint: widget.hint,
       enabled: enabled,

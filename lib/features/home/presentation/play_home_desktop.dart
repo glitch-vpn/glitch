@@ -188,9 +188,15 @@ class _ProviderTree extends StatefulWidget {
 
 class _ProviderTreeState extends State<_ProviderTree>
     with GroupFocus<_ProviderTree> {
+  /// The open provider's countries are put away; its servers stay listed.
+  bool _folded = false;
+
   @override
   void didUpdateWidget(_ProviderTree oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.model.openId != widget.model.openId || widget.collapsed) {
+      _folded = false;
+    }
     final open = oldWidget.model.openId;
     final keys = widget.model.groups.keys;
     if (lostGroup(
@@ -214,10 +220,15 @@ class _ProviderTreeState extends State<_ProviderTree>
     final handlers = widget.handlers;
     final collapsed = widget.collapsed;
     Widget row(ShelfTile tile) {
+      final open = !collapsed && tile.id == model.openId;
       final child = _TreeRow(
         tile: tile,
-        open: !collapsed && tile.id == model.openId,
-        onTap: () => widget.onOpen(tile.id),
+        open: open,
+        folded: open && _folded,
+        onTap:
+            open && tile.icon == null
+                ? () => setState(() => _folded = !_folded)
+                : () => widget.onOpen(tile.id),
       );
       return switch (tile.id) {
         final GroupKey key => groupRow(key, child),
@@ -237,7 +248,10 @@ class _ProviderTreeState extends State<_ProviderTree>
         children: [
           for (final tile in model.tiles) ...[
             row(tile),
-            if (!collapsed && tile.id == model.openId && named.length > 1)
+            if (!collapsed &&
+                !_folded &&
+                tile.id == model.openId &&
+                named.length > 1)
               Padding(
                 padding: EdgeInsets.only(
                   left: _TreeRow.leadSlot * metrics.scale + metrics.spacingXs,
@@ -272,17 +286,23 @@ class _ProviderTreeState extends State<_ProviderTree>
   }
 }
 
-/// A provider in the tree: the expander, or the sign of Auto and Favourites,
-/// which open no countries; its name, `fg` while it is open; and the check of
-/// the choice in force at the end.
+/// A provider in the tree: the expander, down while its countries show, or the
+/// sign of Auto and Favourites, which open no countries; its name, `fg` while
+/// it is open; and the check of the choice in force at the end.
 class _TreeRow extends StatelessWidget {
-  const _TreeRow({required this.tile, required this.open, required this.onTap});
+  const _TreeRow({
+    required this.tile,
+    required this.open,
+    required this.folded,
+    required this.onTap,
+  });
 
   /// The glyph slot a row leads with.
   static const leadSlot = 16.0;
 
   final ShelfTile tile;
   final bool open;
+  final bool folded;
   final VoidCallback onTap;
 
   @override
@@ -291,10 +311,12 @@ class _TreeRow extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final tone = open ? colors.fg : colors.strongMuted;
+    final expanded = open && !folded;
 
     return SelectableButtonSemantics(
       label: tile.name,
       selected: open,
+      expanded: tile.icon == null ? expanded : null,
       onTap: onTap,
       child: GlitchSurface(
         calm: colors.bg,
@@ -317,8 +339,11 @@ class _TreeRow extends StatelessWidget {
                   GlyphSlot(icon: icon, size: leadSlot, color: tone)
                 else
                   GlyphSlot(
-                    icon: open ? tokens.icons.chevronDown : tokens.icons.expand,
-                    size: open ? leadSlot : GlitchMetrics.chevronGlyphSize,
+                    icon:
+                        expanded
+                            ? tokens.icons.chevronDown
+                            : tokens.icons.expand,
+                    size: expanded ? leadSlot : GlitchMetrics.chevronGlyphSize,
                     box: leadSlot,
                     color: tone,
                   ),

@@ -14,11 +14,15 @@ class SelectableButtonSemantics extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.child,
+    this.expanded,
     super.key,
   });
 
   final String label;
   final bool selected;
+
+  /// Set when the button opens and closes what stands under it.
+  final bool? expanded;
   final Widget child;
   final VoidCallback? onTap;
 
@@ -26,6 +30,7 @@ class SelectableButtonSemantics extends StatelessWidget {
   Widget build(BuildContext context) => ControlSemantics(
     button: true,
     selected: selected,
+    expanded: expanded,
     label: label,
     onTap: onTap,
     child: child,
