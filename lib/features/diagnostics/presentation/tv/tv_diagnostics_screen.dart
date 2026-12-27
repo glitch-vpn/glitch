@@ -214,9 +214,14 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
     ];
     _walk.update([for (final check in checked) check.server.id]);
 
-    return ReportDiscardGuard(
-      handedOver: handedOver,
-      onClose: (context) => closeOwnRoute(context),
+    return PopScope<Object?>(
+      canPop: handedOver,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop || handedOver) return;
+        if (await confirmDiscardReport(context) && mounted) {
+          closeOwnRoute(context);
+        }
+      },
       child: TvScreen(
         key: const ValueKey('result'),
         main: false,

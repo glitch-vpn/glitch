@@ -58,17 +58,22 @@ void main() {
     }
   }
 
-  testWidgets('a subscription opens only after the server edit is discarded', (
-    tester,
-  ) async {
+  const address = 'https://sub.example.invalid/token';
+  final link = 'glitch://import/${base64Text(address)}';
+
+  Future<void> editServer(WidgetTester tester) async {
     await app.pump(tester, ShellMode.mobile);
     final shell = tester.element(find.byIcon(GlitchIcons.add).first);
     unawaited(showEditConfig(shell, savedServer(1, 'A')));
     await pumpFrames(tester);
     await tester.enterText(find.byType(EditableText).last, 'unfinished');
     await tester.pump();
-    const address = 'https://sub.example.invalid/token';
-    final link = 'glitch://import/${base64Text(address)}';
+  }
+
+  testWidgets('a subscription opens only after the server edit is discarded', (
+    tester,
+  ) async {
+    await editServer(tester);
     await app.deliver(tester, link);
     await tester.tap(find.text(_labels.common.cancel));
     await pumpFrames(tester);
@@ -91,6 +96,20 @@ void main() {
     expect(openAddConfigOf(tester).flow?.step, AddConfigStep.linkConfirm);
     expect(find.text(address), findsNothing);
     expect(find.text('https://sub.example.invalid/********'), findsOneWidget);
+  });
+
+  testWidgets('a routing link takes the place of a subscription waiting for '
+      'Discard on an edit', (tester) async {
+    await editServer(tester);
+    await app.deliver(tester, link);
+    const profile = '{"proxy":["example.org"]}';
+    await app.deliver(tester, 'glitch://routing/add/${base64Text(profile)}');
+    expect(find.text(_labels.routingImport.title), findsNothing);
+
+    await tester.tap(find.text(_labels.editConfig.discard.verb));
+    await pumpFrames(tester);
+    expect(find.text(_labels.routingImport.title), findsOneWidget);
+    expect(openAddConfigOf(tester).flow, isNull);
   });
 
   group('a step a link from outside swapped into an open sheet', () {

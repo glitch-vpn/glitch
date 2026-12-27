@@ -166,6 +166,8 @@ typedef GlitchPanelBuilder = GlitchPanelContent Function(BuildContext context);
 /// a stepper, passes it as [rebuildOn]: the builder runs again whenever it
 /// notifies.
 ///
+/// [onOpened] runs only once the panel has replaced its predecessor, before
+/// the first frame. A request waiting for Discard may never get that far.
 /// A panel's content stays on screen while the route animates out, so what it
 /// holds goes in two steps. [onClosed] runs when the panel closes, or at once
 /// when it never opened: it ends what must not outlast the close, such as an
@@ -176,6 +178,7 @@ Future<T?> showGlitchPanel<T>(
   required ShellMode mode,
   required GlitchPanelBuilder builder,
   Listenable? rebuildOn,
+  VoidCallback? onOpened,
   VoidCallback? onClosed,
   VoidCallback? onGone,
 }) =>
@@ -184,6 +187,7 @@ Future<T?> showGlitchPanel<T>(
           context,
           builder: builder,
           rebuildOn: rebuildOn,
+          onOpened: onOpened,
           onClosed: onClosed,
           onGone: onGone,
         )
@@ -191,6 +195,7 @@ Future<T?> showGlitchPanel<T>(
           context,
           builder: builder,
           rebuildOn: rebuildOn,
+          onOpened: onOpened,
           onClosed: onClosed,
           onGone: onGone,
         );
@@ -205,6 +210,7 @@ Future<T?> showGlitchSheet<T>(
   bool showClose = false,
   bool overDrawer = false,
   Listenable? rebuildOn,
+  VoidCallback? onOpened,
   VoidCallback? onClosed,
   VoidCallback? onGone,
 }) => _pushPanel(
@@ -215,6 +221,7 @@ Future<T?> showGlitchSheet<T>(
     showClose: showClose,
     reducedMotion: MediaQuery.disableAnimationsOf(context),
   ),
+  onOpened: onOpened,
   onClosed: onClosed,
   onGone: onGone,
   keepsDrawerOpen: overDrawer,
@@ -227,6 +234,7 @@ Future<T?> showGlitchDrawer<T>(
   required GlitchPanelBuilder builder,
   bool fullWidth = false,
   Listenable? rebuildOn,
+  VoidCallback? onOpened,
   VoidCallback? onClosed,
   VoidCallback? onGone,
 }) => _pushPanel(
@@ -238,6 +246,7 @@ Future<T?> showGlitchDrawer<T>(
     reducedMotion: MediaQuery.disableAnimationsOf(context),
     regions: ContainerRegions.maybeOf(context),
   ),
+  onOpened: onOpened,
   onClosed: onClosed,
   onGone: onGone,
 );
@@ -298,9 +307,20 @@ Future<T?> showGlitchDialogWidget<T>(
 /// Asks an open sheet or drawer to close, through its own guard, and answers
 /// whether none is left.
 Future<bool> closeOpenPanel(BuildContext context) async {
-  final top = _topRoute(Navigator.of(context));
-  if (top is! _PanelRoute<dynamic>) return true;
-  return top.closeForReplacement();
+  final panel = _openPanel(Navigator.of(context));
+  if (panel == null) return true;
+  return panel.closeForReplacement();
+}
+
+_PanelRoute<dynamic>? _openPanel(NavigatorState navigator) {
+  final top = _topRoute(navigator);
+  if (top is _PanelRoute<dynamic>) return top;
+  // A close question covers the panel while more requests can arrive.
+  if (top is! _DialogRoute<dynamic>) return null;
+  return _openContainers
+      .whereType<_PanelRoute<dynamic>>()
+      .where((panel) => panel.navigator == navigator && panel._closing != null)
+      .lastOrNull;
 }
 
 /// Answers whether the app's first page is what the person sees, for something
@@ -367,14 +387,14 @@ Route<dynamic>? _topRoute(NavigatorState navigator) {
 Future<T?> _pushPanel<T>(
   BuildContext context,
   _PanelRoute<T> route, {
+  VoidCallback? onOpened,
   VoidCallback? onClosed,
   VoidCallback? onGone,
   bool keepsDrawerOpen = false,
 }) async {
   final navigator = Navigator.of(context);
-  final top = _topRoute(navigator);
-  if (top case final _PanelRoute<dynamic> open
-      when !(keepsDrawerOpen && open is _DrawerRoute<dynamic>)) {
+  final open = _openPanel(navigator);
+  if (open != null && !(keepsDrawerOpen && open is _DrawerRoute<dynamic>)) {
     if (!await open.closeForReplacement() || !navigator.mounted) {
       onClosed?.call();
       onGone?.call();
@@ -383,6 +403,7 @@ Future<T?> _pushPanel<T>(
   }
   if (route is _DrawerRoute<T>) route._openOverClosed(navigator);
   final closed = navigator.push<T>(route).whenComplete(() => onClosed?.call());
+  onOpened?.call();
   if (onGone != null) {
     unawaited(Future.wait<T?>([closed, route.completed]).whenComplete(onGone));
   }
@@ -525,6 +546,7 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T>
   final _stepScrolls = _StepScrolls();
   bool _closesWhole = false;
   Future<void>? _closing;
+  int _replacement = 0;
 
   /// Whether the panel is where a tap would look for its buttons: false while it
   /// is still on its way there, and once it leaves.
@@ -611,10 +633,11 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T>
   }
 
   Future<bool> closeForReplacement() async {
-    await askToClose();
+    final request = ++_replacement;
+    if (_closing == null) await askToClose();
     // maybePop reports the veto before the person answers the guard.
     if (_closing case final closing?) await closing;
-    return !isActive;
+    return request == _replacement && !isActive;
   }
 
   /// Whether closing it would ask first or lose something, by the panel's own

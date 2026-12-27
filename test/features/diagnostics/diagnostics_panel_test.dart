@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
+import 'package:glitch/core/ui/glitch_container_route.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/data_providers.dart' hide preferences;
 import 'package:glitch/data/db/app_database.dart';
@@ -177,6 +178,41 @@ void main() {
         await pumpFrames(tester);
 
         expect(title, findsNothing);
+      });
+
+      testWidgets('a replacement opens only after Discard on the report', (
+        tester,
+      ) async {
+        await open(tester);
+        await startRun(tester);
+        await pop(tester);
+        await pumpFrames(tester);
+
+        for (final answer in [
+          _labels.common.cancel,
+          _labels.diagnostics.discard.verb,
+        ]) {
+          await showPanelOverHost(
+            tester,
+            builder:
+                (_) => GlitchPanelContent(
+                  title: _labels.addConfig.title,
+                  body: const SizedBox.shrink(),
+                ),
+            settle: false,
+          );
+          await pumpFrames(tester);
+          expect(find.text(_labels.diagnostics.discard.title), findsOneWidget);
+          expect(find.text(_labels.addConfig.title), findsNothing);
+          await tester.tap(find.text(answer));
+          await pumpFrames(tester);
+          if (answer == _labels.common.cancel) {
+            expect(title, findsOneWidget);
+            expect(find.text(_labels.addConfig.title), findsNothing);
+          }
+        }
+        expect(title, findsNothing);
+        expect(find.text(_labels.addConfig.title), findsOneWidget);
       });
 
       Future<void> escape(WidgetTester tester) async {
