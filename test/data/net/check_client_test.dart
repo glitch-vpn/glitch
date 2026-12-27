@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/data/net/check_addresses.dart';
 import 'package:glitch/data/net/check_client.dart';
 import 'package:glitch/data/vpn/diagnostics.dart';
 import 'package:glitch/data/vpn/server_relay.dart';
@@ -190,28 +191,6 @@ void main() {
       expect(seen!.value(HttpHeaders.authorizationHeader), isNull);
     });
 
-    test('does not follow a redirect', () async {
-      var requests = 0;
-      final server = await upstream((request) {
-        requests++;
-        request.response
-          ..statusCode = 302
-          ..headers.set(HttpHeaders.locationHeader, 'http://other.example.com/')
-          ..close();
-      });
-      final relay = await relayTo(server);
-
-      final outcome = await newClient().get(
-        'http://check.example.com/',
-        through: relay.relay,
-      );
-
-      expect(outcome.result.status, 302);
-      expect(outcome.result.passed, isFalse);
-      expect(requests, 1);
-      expect(relay.requested, ['check.example.com:80']);
-    });
-
     test('keeps the body of an IP literal and nothing else', () async {
       final server = await upstream((request) {
         request.response
@@ -276,6 +255,110 @@ void main() {
 
       expect(outcome.exitAddress, isNull);
     });
+  });
+
+  group('a redirect', () {
+    /// What a check of [address] comes to when the site answers [status] with
+    /// [location], having been asked once and nothing else asked.
+    Future<CheckResult> answeredWith(
+      String address, {
+      int status = 301,
+      List<String> location = const [],
+    }) async {
+      var requests = 0;
+      final server = await upstream((request) {
+        requests++;
+        request.response.statusCode = status;
+        request.response.headers.noFolding(HttpHeaders.locationHeader);
+        for (final value in location) {
+          request.response.headers.add(HttpHeaders.locationHeader, value);
+        }
+        request.response.close();
+      });
+      final relay = await relayTo(server);
+
+      final outcome = await newClient().get(address, through: relay.relay);
+
+      expect(requests, 1);
+      expect(relay.requested, ['${Uri.parse(address).host}:80']);
+      expect(outcome.result.failure, isNull);
+      expect(outcome.result.status, status);
+      return outcome.result;
+    }
+
+    for (final (where, location) in [
+      ('its full name', 'https://www.example.com/'),
+      ('a path of its own', '/home'),
+      ('another site', 'https://other.example.net/'),
+      ('plain HTTP', 'http://www.example.com/'),
+      ('itself', 'http://example.com/'),
+    ]) {
+      test('of an added site to $where passes and is not followed', () async {
+        final result = await answeredWith(
+          'http://example.com/',
+          location: [location],
+        );
+
+        expect(result.passed, isTrue);
+      });
+    }
+
+    for (final location in [
+      'http://192.168.1.1/login',
+      'http://127.0.0.1/',
+      'http://[::1]/',
+      'http://router/',
+      '//10.0.0.1/',
+      'intent://example.com/',
+    ]) {
+      test('of an added site to $location does not pass', () async {
+        final result = await answeredWith(
+          'http://example.com/',
+          location: [location],
+        );
+
+        expect(result.passed, isFalse);
+      });
+    }
+
+    test('that names no single address does not pass', () async {
+      for (final location in [
+        <String>[],
+        ['http://[x'],
+        ['https://www.example.com/', 'http://192.168.1.1/'],
+      ]) {
+        final result = await answeredWith(
+          'http://example.com/',
+          location: location,
+        );
+
+        expect(result.passed, isFalse, reason: '$location');
+      }
+    });
+
+    test('is not what a 304 is', () async {
+      final result = await answeredWith(
+        'http://example.com/',
+        status: 304,
+        location: ['https://www.example.com/'],
+      );
+
+      expect(result.passed, isFalse);
+    });
+
+    for (final address in defaultCheckAddresses.where(
+      (address) => address.startsWith('http://'),
+    )) {
+      test("of the app's own $address does not pass", () async {
+        final result = await answeredWith(
+          address,
+          status: 302,
+          location: ['https://www.example.com/'],
+        );
+
+        expect(result.passed, isFalse);
+      });
+    }
   });
 
   group('an address the user typed', () {

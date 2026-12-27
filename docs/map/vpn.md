@@ -1323,6 +1323,11 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   Google, Cloudflare, Microsoft and Apple and the echo of the exit's IPv4 and IPv6. The list is shown
   and can be changed, as the geo addresses can. A check never goes out directly: through the server
   under test or not at all, so no check address sees the user's own address.
+- No redirect is followed, whatever a site answers. For an address the user added, a redirect that names one public
+  http or https address passes, over plain HTTP or to the site itself too: the site answered through the server
+  (`https://example.com` sending on to `www`). For one of the default addresses it does not, since those answer 200 or
+  204 and a redirect there is a captive portal or a rewrite. The report holds both the status and `passed`, so a
+  provider sees a `301` that passed for what it is.
 - `DiagnosticsProgress.timeLeft` is the run's estimate (`DiagnosticsTimeLeft`): nothing before the pings end,
   then the servers still to come at what their kind takes (a silent one the check's timeout, a living one the
   average of the living ones finished, a second before there is one). It takes a shorter estimate at once,
@@ -1465,9 +1470,8 @@ Areas: `docs/map/areas/vpn.yaml`.
   in the final progress.
 - `lib/data/net/check_client.dart` — `CheckClient.get`: one check address through a server's relay, timed
   to its response headers (`CheckOutcome.connectMilliseconds`: the first connection through the server, its
-  handshake included), no
-  redirect, the body kept only as an IP literal of 64 bytes or less, an address on the user's own
-  network refused unrequested.
+  handshake included), no redirect followed, its `Location` only judged (`CheckResult.isSentOn`), the body kept
+  only as an IP literal of 64 bytes or less, an address on the user's own network refused unrequested.
 - `lib/app/system_start.dart` — `onVpnSystemStart`, the connect Android's system start asks for.
   `lib/app/ui_launch.dart` connects when the interface starts. `lib/app/start_with_system.dart` applies
   the stored Start automatically switch. `lib/app/system_start_readiness.dart` is what the update window

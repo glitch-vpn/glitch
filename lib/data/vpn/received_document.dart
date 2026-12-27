@@ -9,6 +9,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_logs_channel.dart' show VpnLogLevel;
 
 import '../../core/utils/untrusted_input.dart';
+import '../net/address_policy.dart' show isFollowedRedirect;
 import '../net/check_addresses.dart' show maxCheckAddresses;
 import '../net/device_link/link_envelope.dart';
 import '../sources/payload_limit.dart';
@@ -408,6 +409,12 @@ List<CheckResult>? _readChecks(Object? value) {
       CheckResult(
         address: address,
         status: status as int?,
+        // The report's address has no path and its redirect no target, so only
+        // the run that wrote it can tell.
+        isSentOn:
+            status != null &&
+            isFollowedRedirect(status) &&
+            entry['passed'] == true,
         milliseconds: milliseconds as int?,
         failure: failure,
       ),
