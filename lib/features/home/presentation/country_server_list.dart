@@ -150,28 +150,20 @@ class CountryListLayout {
   }
 
   /// The offset at which this list shows the server that [before] showed first
-  /// at [offset], in the same place. Where the server is gone its nearest
-  /// neighbour that is not stands for it, and where all are, [offset] is kept.
+  /// at [offset], in the same place. Where the server is gone the next one that
+  /// is not stands for it, or the last one above where none is left below; where
+  /// all are gone, [offset] is kept.
   double offsetFrom(CountryListLayout before, double offset) {
     final tops = {for (final (server, top) in _placed) server.id: top};
-    (int, double)? above;
+    (int, double)? kept;
     for (final (server, top) in before._placed) {
       if (!tops.containsKey(server.id)) continue;
-      final seen = top + before.rowHeight > offset;
-      if (!seen) {
-        above = (server.id, top);
-        continue;
-      }
-      // Of two neighbours of a server that is gone, the nearer.
-      final nearest =
-          above != null && offset - above.$2 < top - offset
-              ? above
-              : (server.id, top);
-      return _placedAs(before, tops[nearest.$1]!, offset - nearest.$2);
+      kept = (server.id, top);
+      if (top + before.rowHeight > offset) break;
     }
-    return above == null
+    return kept == null
         ? offset
-        : _placedAs(before, tops[above.$1]!, offset - above.$2);
+        : _placedAs(before, tops[kept.$1]!, offset - kept.$2);
   }
 
   /// The offset [past] a row's top of [before], from a row at [top] here.
