@@ -32,6 +32,7 @@ import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
+import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../data/vpn/autostart_permissions.dart';
@@ -128,6 +129,20 @@ class AddedSubscription {
     this.refillAt,
     this.expiresAt,
   });
+
+  factory AddedSubscription.fromSubscription(
+    SubscriptionWithProvider subscription, {
+    required int serverCount,
+    required List<ParseFailure> refused,
+  }) => AddedSubscription(
+    providerId: subscription.providerId,
+    name: subscription.providerName,
+    serverCount: serverCount,
+    refused: refused,
+    trafficTotal: subscription.hideTraffic ? null : subscription.trafficTotal,
+    refillAt: subscription.refillAt,
+    expiresAt: subscription.expiresAt,
+  );
 
   final int providerId;
   final String name;
@@ -1048,15 +1063,11 @@ class HomeController extends _$HomeController {
         groups.where((group) => group.provider.id == providerId).firstOrNull;
     if (subscription == null || group == null) return null;
 
-    return AddedSubscription(
-      providerId: providerId,
-      name: subscription.providerName,
+    return AddedSubscription.fromSubscription(
+      subscription,
       serverCount:
           group.servers.where((server) => !server.pendingRemoval).length,
       refused: ref.read(refreshSchedulerProvider).refusedOf(providerId),
-      trafficTotal: subscription.hideTraffic ? null : subscription.trafficTotal,
-      refillAt: subscription.refillAt,
-      expiresAt: subscription.expiresAt,
     );
   }
 

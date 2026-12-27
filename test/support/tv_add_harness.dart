@@ -204,6 +204,16 @@ Future<void> pumpTvAdd(
   RecordingAddController.subscribed.clear();
   RecordingAddController.deleted.clear();
   RecordingAddController.firstFetch = Completer();
+  final details = lateDetails ?? ValueNotifier<SubscriptionDetails?>(null);
+  if (lateDetails == null) {
+    unawaited(
+      RecordingAddController.firstFetch.future.then((result) {
+        if (result case Ok(value: FirstFetchLanded(:final added))) {
+          details.value = spellboxDetails(added: added);
+        }
+      }),
+    );
+  }
   RecordingAddController.addConfigsOutcome = RecordingAddController._addedOne;
   routingProfilesHandedOn.clear();
   await pumpHome(
@@ -238,10 +248,7 @@ Future<void> pumpTvAdd(
         preferences: preferences(firstRunDone: true),
         noServersStore: store,
       ),
-      if (lateDetails == null)
-        detailsOverride(spellboxDetails(providerId: 7))
-      else
-        lateDetailsOverride(7, lateDetails),
+      lateDetailsOverride(7, details),
       homeControllerProvider.overrideWith(RecordingAddController.new),
       configFilePickerProvider.overrideWithValue(
         FakeConfigFilePicker(picked, available: canPickFile),

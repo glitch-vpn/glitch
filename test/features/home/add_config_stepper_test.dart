@@ -32,6 +32,7 @@ import 'package:glitch/features/home/application/add_config_flow.dart';
 import 'package:glitch/features/home/application/home_notifier.dart';
 import 'package:glitch/features/home/application/qr_scan_flow.dart';
 import 'package:glitch/features/home/application/qr_scanner.dart';
+import 'package:glitch/features/home/application/subscription_details.dart';
 import 'package:glitch/features/home/presentation/add_config_panel.dart';
 import 'package:glitch/features/home/presentation/add_config_stepper.dart';
 import 'package:glitch/i18n/translations.g.dart';
@@ -160,7 +161,9 @@ class _Run {
       locale: locale,
       scale: interfaceScale,
       overrides: [
-        detailsOverride(spellboxDetails()),
+        subscriptionDetailsProvider(
+          7,
+        ).overrideWith((_) => spellboxDetails(added: flow.added)),
         clockProvider.overrideWithValue(clock),
         ...store.overrides,
         ...?hold?.overrides,
@@ -343,7 +346,7 @@ void main() {
           (_) async => const Ok(
             FirstFetchLanded(
               AddedSubscription(
-                providerId: 1,
+                providerId: 7,
                 name: 'Spellbox VPN',
                 serverCount: 3,
                 refused: [MalformedLink('ss://…', 'unreadable link')],
