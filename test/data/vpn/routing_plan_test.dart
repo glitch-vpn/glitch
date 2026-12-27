@@ -328,6 +328,14 @@ void main() {
       expect(plan.dns.domainStrategyFrom, isNull);
     });
 
+    test('a stored entry holding two lines hands the engine two', () {
+      final plan = _plan([
+        _user(dnsServers: _json(['1.1.1.1\n8.8.8.8'])),
+      ]);
+
+      expect(plan.dns.servers, ['1.1.1.1', '8.8.8.8']);
+    });
+
     test('a list the engine cannot read falls through', () {
       final first = _user(id: 1, dnsServers: _json(['dhcp://eth0']));
       final second = _provider(

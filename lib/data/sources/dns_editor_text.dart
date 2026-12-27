@@ -25,8 +25,15 @@ StandardDns standardDnsOf(List<String> servers) {
   );
 }
 
-/// Decodes a stored DNS resolver list — a JSON array of strings — into the
-/// resolvers the editor shows, comma-separated on one line. A null, blank,
+/// The resolvers written in [text], separated by commas or line breaks, neither
+/// of which a resolver carries: trimmed, blanks dropped.
+List<String> splitResolvers(String text) => [
+  for (final part in text.split(RegExp(r'[,\r\n]')))
+    if (part.trim().isNotEmpty) part.trim(),
+];
+
+/// Decodes a stored DNS resolver list — a JSON array of strings — into its
+/// resolvers, an entry holding several being that many. A null, blank,
 /// malformed, or non-array value yields none, so the field opens empty rather
 /// than surfacing raw JSON.
 List<String> dnsResolvers(String? stored) {
@@ -34,21 +41,16 @@ List<String> dnsResolvers(String? stored) {
   try {
     final decoded = jsonDecode(stored);
     if (decoded is! List) return const [];
-    return [for (final entry in decoded) '$entry'];
+    return [for (final entry in decoded) ...splitResolvers('$entry')];
   } on FormatException {
     return const [];
   }
 }
 
-/// Encodes the editor's single line back to a JSON array of strings: it splits on
-/// commas — a resolver never carries one — trims each entry and drops blanks. An
-/// empty result is `null`, so the column clears rather than persisting an empty
-/// array.
+/// Encodes a resolver field's text as the JSON array the store holds. An empty
+/// result is `null`, so the column clears rather than persisting an empty array.
 String? encodeDnsResolvers(String text) {
-  final entries = [
-    for (final entry in text.split(','))
-      if (entry.trim().isNotEmpty) entry.trim(),
-  ];
+  final entries = splitResolvers(text);
   return entries.isEmpty ? null : jsonEncode(entries);
 }
 

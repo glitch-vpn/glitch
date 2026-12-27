@@ -11,7 +11,7 @@ import '../db/tables.dart';
 import '../net/address_policy.dart';
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
-import '../sources/dns_editor_text.dart' show standardDnsPresets;
+import '../sources/dns_editor_text.dart' show dnsResolvers, standardDnsPresets;
 import '../sources/rule_values.dart';
 import 'engine_support.dart';
 
@@ -357,7 +357,7 @@ List<String> _cleanResolvers(
 /// whatever the group applies to. Those of the user's own groups stand as
 /// typed: what a routing link brings is judged before it is stored.
 List<String> allowedResolvers(RuleGroupWithRules group, String? stored) {
-  final entries = _stringList(stored);
+  final entries = dnsResolvers(stored);
   if (group.group.providerId == null) return entries;
   return [
     for (final entry in entries)
@@ -503,19 +503,5 @@ List<String> _addresses(Object? value) {
         if (entry is String && entry.trim().isNotEmpty) entry.trim(),
     ];
   }
-  return const [];
-}
-
-List<String> _stringList(String? json) {
-  if (json == null) return const [];
-  try {
-    final decoded = jsonDecode(json);
-    if (decoded is List) {
-      return [
-        for (final entry in decoded)
-          if (entry is String && entry.trim().isNotEmpty) entry.trim(),
-      ];
-    }
-  } on FormatException catch (_) {}
   return const [];
 }

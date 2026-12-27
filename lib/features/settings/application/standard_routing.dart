@@ -550,17 +550,11 @@ bool isDnsServerAddress(String entry) {
 }
 
 /// The entries of a custom resolver field that do not read, or none.
-bool dnsServersRead(String text) => [
-  for (final line in text.split(RegExp(r'[,\n]')))
-    if (line.trim().isNotEmpty) line,
-].every(isDnsServerAddress);
+bool dnsServersRead(String text) =>
+    splitResolvers(text).every(isDnsServerAddress);
 
 /// The resolver field's text, one resolver a line.
 String dnsServersText(String? stored) => dnsResolvers(stored).join('\n');
-
-/// The stored form of the field's text.
-String? dnsServersStored(String text) =>
-    encodeDnsResolvers(text.replaceAll('\n', ','));
 
 /// Standard, read from the groups and the preferences.
 @riverpod
@@ -703,5 +697,5 @@ class StandardRoutingEditor {
   Future<Result<void, RepositoryFailure>> setCustomDnsServers(
     int groupId,
     String text,
-  ) => _rules.setGroupDnsServers(groupId, dnsServersStored(text));
+  ) => _rules.setGroupDnsServers(groupId, encodeDnsResolvers(text));
 }

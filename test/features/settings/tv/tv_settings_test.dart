@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/reduce_motion.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/features/settings/application/standard_routing.dart'
-    show StandardProjection, adsGeositeTag, dnsServersStored;
+    show StandardProjection, adsGeositeTag;
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/geo/geo_defaults.dart';
@@ -938,7 +938,7 @@ void main() {
           expect(dnsResolvers(await _storedDnsServers(tester)), ['1.1.1.1']);
           projection.add(
             tvRoutingProjectionWith(
-              customDnsServers: dnsServersStored('1.1.1.1'),
+              customDnsServers: encodeDnsResolvers('1.1.1.1'),
             ),
           );
 
