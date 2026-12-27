@@ -157,6 +157,10 @@ class ConfigEditorBody extends StatefulWidget {
 class _ConfigEditorBodyState extends State<ConfigEditorBody> {
   final _scroll = ScrollController();
 
+  /// The editor keeps its state, and with it the keyboard's connection, as a
+  /// line break gives it a gutter to stand beside and takes it away.
+  final _editorKey = GlobalKey();
+
   /// The lines drawn folded, by index; empty while the value is edited.
   final _folded = <int>{};
 
@@ -278,6 +282,7 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
     final textScaler = MediaQuery.textScalerOf(context);
     final numberStyle = tokens.typography.codeS.copyWith(color: colors.mutedFg);
     final lineHeight = widget.textStyle.fontSize! * widget.textStyle.height!;
+    final editor = KeyedSubtree(key: _editorKey, child: widget.editor);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -289,7 +294,7 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
             final text = widget.controller.text;
             if (!text.contains('\n') || !isHighlightable(text)) {
               _clearAnalysis();
-              return widget.editor;
+              return editor;
             }
             _analyze(text);
 
@@ -368,7 +373,7 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
 
             final body =
                 folded == null
-                    ? widget.editor
+                    ? editor
                     : _FoldedView(
                       folded: folded,
                       counts: counts,
