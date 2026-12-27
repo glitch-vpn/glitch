@@ -179,7 +179,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   to Send to TV's choice or Receive from TV's wait, an expired code or a TV not reached stands in the scanner's camera
   place, anything else is `scanner.notGlitchCode`. A stepper whose Send to TV step only shows its scanner over
   untouched fields is idle for `AddConfigFlow`, so a scanned subscription, server or several servers replace that
-  step; typed fields make it busy. The camera exists where Add
+  step. Typed fields make it busy, but its own scanner's TV connection replaces the typed address and code.
+  The camera exists where Add
   configuration's QR has one (`hasCamera`, the one `qrScannerProvider`); the desktop shells get no link and no scanner.
   There is one `QrCamera` (`features/home/application/qr_camera.dart`), drawn by one `QrCameraView`
   (`presentation/qr_camera_view.dart`): it makes one opening at a time and hands a text on only while it reads.

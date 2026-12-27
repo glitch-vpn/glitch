@@ -332,6 +332,28 @@ void main() {
       return (flow: flow, scanner: scanner);
     }
 
+    test(
+      'a TV scan replaces a partly typed address and keeps the link open',
+      () async {
+        final (:flow, :scanner) = addFlow();
+        flow.openSendToTv();
+        final sendToTv = flow.sendToTv!;
+        sendToTv.form.address.text = '192.168.';
+        sendToTv.openScanner();
+        await _flush();
+        scanner.scan(_toListener);
+        await _flush();
+        expect(sending.opened.single.host, '192.168.1.24');
+        final link = FakeSendingLink();
+        sending.pending.single.complete(Ok(link));
+        await _flush();
+
+        expect(flow.sendToTv!.phase, SendToTvPhase.choose);
+        expect(flow.sendToTv!.scan, isNull);
+        expect(link.closed, isFalse);
+      },
+    );
+
     test('a cancelled scan hands nothing over and closes the link', () async {
       final host = deferredHost();
       final handedOver = <DeviceLinkStep>[];

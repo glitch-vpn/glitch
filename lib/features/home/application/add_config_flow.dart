@@ -310,7 +310,7 @@ class AddConfigFlow extends ChangeNotifier {
       (_sendToTv == null ||
           (_sendToTv!.scan != null &&
               (sendToTvScanConnecting
-                  ? _sendToTv!.scanConnecting && _sendToTv!.form.isUntouched
+                  ? _sendToTv!.scanConnecting
                   : _sendToTv!.isUntouched)));
 
   /// The stepper itself is at work or showing a result. Its Send to TV step is
