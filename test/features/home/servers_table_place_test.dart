@@ -135,7 +135,7 @@ void main() {
     final before = paintedTop(tester, second);
 
     await table.change([
-      _provider(1, servers: [..._thirty.skip(1), 1]),
+      _provider(1, servers: [..._thirty.skip(1), _thirty.first]),
     ]);
     expect(paintedTop(tester, second), before);
     await tester.pump();

@@ -1625,7 +1625,8 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   (`rankAnew`). Every list of servers is one `GlitchLazySliver`, the countries' too (`CountryServerSlivers`), and it and the countries'
   tabs and column (`CountryOnItsWay`) find that clock above them (`RowOrderOwner`), so no list has to be told; one that does not say
   which row is chosen (`isChosen`) fails an assertion. The rows are laid out at their new places in the first frame, so a scroll, the
-  focus and a screen reader have them, and `RenderPrefixExtentList` paints them on their way, which `rowOnItsWay` alone knows: no layout runs
+  focus and a screen reader have them, and `RenderPrefixExtentList` paints them on their way, which `rowsOnTheirWay` alone knows (no stretch
+  of the window is empty for more than a server's step over what it is at rest): no layout runs
   in a frame of it, the rows that leave the window, which were built already, are kept until it ends, and those about the window are
   built after it. Over 30 servers, or with Reduce motion (the system's or
   `reduceMotionProvider`), nothing is painted on a way, but a press in the 300 ms chooses nothing all the same and ends them. The row

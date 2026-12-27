@@ -213,9 +213,11 @@ areas:
       - lib/core/ui/resizable_table.dart
       - lib/core/ui/row_order_hold.dart
       - lib/core/ui/row_order_move.dart
+      - lib/core/ui/row_order_way.dart
       - lib/core/ui/sliver_held_heads.dart
       - test/core/ui/resizable_table_test.dart
       - test/core/ui/row_order_move_test.dart
+      - test/core/ui/row_order_way_test.dart
       - test/features/home/scanner_preview_test.dart
       - test/features/home/qr_camera_test.dart
       - test/features/home/qr_scan_flow_test.dart
