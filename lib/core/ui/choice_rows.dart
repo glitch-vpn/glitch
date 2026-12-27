@@ -311,10 +311,16 @@ class ChoiceTitle extends StatelessWidget {
 }
 
 class ChoiceCaption extends StatelessWidget {
-  const ChoiceCaption({required this.text, this.color, super.key});
+  const ChoiceCaption({
+    required this.text,
+    this.color,
+    this.maxLines = 1,
+    super.key,
+  });
 
   final String text;
   final Color? color;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -322,7 +328,7 @@ class ChoiceCaption extends StatelessWidget {
 
     return Text(
       text,
-      maxLines: 1,
+      maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
       style: tokens.typography.bodyS.copyWith(
         color: color ?? tokens.colors.mutedFg,
@@ -331,7 +337,8 @@ class ChoiceCaption extends StatelessWidget {
   }
 }
 
-/// K10's fact about a provider under its name, in its tone.
+/// K10's fact about a provider under its name, in its tone. A count to the end
+/// takes a second line in a list too narrow for it, its number with its unit.
 class ProviderFactCaption extends StatelessWidget {
   const ProviderFactCaption({required this.fact, super.key});
 
@@ -341,6 +348,7 @@ class ProviderFactCaption extends StatelessWidget {
   Widget build(BuildContext context) => ChoiceCaption(
     text: fact.text,
     color: deadlineToneColor(context.tokens.colors, fact.tone),
+    maxLines: fact.wraps ? 2 : 1,
   );
 }
 

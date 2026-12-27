@@ -137,7 +137,7 @@ class ShelfTileContent extends StatelessWidget {
 /// A tile's fact with its best ping at the end of its line. A fact that wraps
 /// takes one line while the whole of it fits beside the ping, else two, broken
 /// at its last ordinary space: the first has the tile's whole width and the
-/// second stands beside the ping.
+/// second stands beside the ping, closer to it where it would be cut.
 class _TileFact extends ConsumerWidget {
   const _TileFact({required this.tile});
 
@@ -155,9 +155,9 @@ class _TileFact extends ConsumerWidget {
 
     Widget words(String text) =>
         Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
-    Widget besidePing(String text) => Row(
+    Widget besidePing(String text, {double? gap}) => Row(
       crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: metrics.spacingXs,
+      spacing: gap ?? metrics.spacingXs,
       children: [
         Expanded(child: words(text)),
         if (ping != null) PingBadge(milliseconds: ping),
@@ -182,12 +182,14 @@ class _TileFact extends ConsumerWidget {
         if (measureLineWidth(context, fact.text, style) <= room) {
           return besidePing(fact.text);
         }
+        final rest = fact.text.substring(breakAt + 1);
+        final fits = measureLineWidth(context, rest, style) <= room;
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             words(fact.text.substring(0, breakAt)),
-            besidePing(fact.text.substring(breakAt + 1)),
+            besidePing(rest, gap: fits ? null : metrics.spacing2xs),
           ],
         );
       },

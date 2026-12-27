@@ -248,7 +248,8 @@ enum SubscriptionInfoForm {
   /// [SubscriptionInfo.minimumBarWidth].
   bar,
 
-  /// The phone's line: the bar takes what the deadline leaves.
+  /// The phone's line, and a footer's row too narrow for its name: the bar
+  /// takes what the deadline leaves.
   line,
 
   /// A row of the advanced footer: the bar takes the rest and the deadline
@@ -366,7 +367,7 @@ class SubscriptionInfo extends StatelessWidget {
             ? null
             : Text(
               deadlineLabel(context, status, form)!,
-              maxLines: 1,
+              maxLines: form == SubscriptionInfoForm.line ? 2 : 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
               style: bodyS.copyWith(
@@ -417,7 +418,7 @@ class SubscriptionInfo extends StatelessWidget {
                       deadlineLabel(context, status, form)!,
                       bodyS,
                     ),
-                    math.max(0.0, constraints.maxWidth - metrics.spacingLg),
+                    constraints.maxWidth,
                   );
           if (figures != null &&
               deadlineText != null &&
