@@ -243,8 +243,16 @@ class _ServersTableState extends ConsumerState<ServersTable>
     _servers = allServers(groups);
     _shownGroups = [
       for (final group in groups)
-        if (words.isEmpty || anyServerMatches(group.servers, words)) group,
+        if (words.isEmpty || _matches(group, words)) group,
     ];
+  }
+
+  bool _matches(ServerGroup group, List<String> words) {
+    final rows = _favouriteRows;
+    if (group.key == GroupKey.favourites && rows != null) {
+      return rows.any((row) => serverMatchesQuery(row.server, words));
+    }
+    return anyServerMatches(group.servers, words);
   }
 
   /// Keep the list open only while a row can still be starred again.
@@ -818,7 +826,9 @@ class _GroupTable extends ConsumerWidget {
                 ? translations.serverSelection.pingAll
                 : translations.serverSelection.summary.checkPing,
         onMeasurePings:
-            empty ? null : () => measureGroupPings(context, ref, group.key),
+            group.members.isEmpty
+                ? null
+                : () => measureGroupPings(context, ref, group.key),
         refreshing: refreshing,
         onRefresh:
             provider != null &&
