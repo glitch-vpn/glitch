@@ -53,7 +53,7 @@ def constraints():
         ('close', ['×, Esc, a click on the scrim. × and ← are ghost icon-btn 28: no fill until hover, no ring.',
                    'After useful unfinished work — the link is in and checked, the servers are in, “Add” was not pressed — any close opens F13 “Stop adding?”. With no such work the drawer closes at once.']),
         ('back', ['In replaced content ← returns to the previous step. Do not add a Cancel button.']),
-        ('stacking', ['A drawer never opens another drawer.',
+        ('stacking', ['One drawer stands at a time: one opened from another comes over it and takes its place (F14).',
                       'A dialog (F13) can open over it; the drawer stays under its scrim.',
                       'The window chrome — top-bar, rail, status bar — sits outside the drawer’s scrim, which the rounded corners of the content’s panel cut (Cross-platform K2). The chrome is the drawer’s own surface, so the drawer’s border goes on from its left edge along the top-bar and the status bar.']),
         ('body', ['Scrolls inside; the scrollbar is thin, visible on hover and while scrolling. The header and the footer stay put.']),

@@ -411,7 +411,7 @@ UIKIT.cards.F12 = () => (
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>stacking</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A drawer never opens another drawer.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>One drawer stands at a time: one opened from another comes over it and takes its place (F14).</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A dialog (F13) can open over it; the drawer stays under its scrim.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>The window chrome — top-bar, rail, status bar — sits outside the drawer’s scrim, which the rounded corners of the content’s panel cut (Cross-platform K2). The chrome is the drawer’s own surface, so the drawer’s border goes on from its left edge along the top-bar and the status bar.</span>
             </div>
