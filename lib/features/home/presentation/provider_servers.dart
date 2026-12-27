@@ -239,9 +239,14 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   /// A finger moving the list hands the mark back to what the list shows.
   bool onUserScroll(UserScrollNotification notification) {
     if (notification.direction == ScrollDirection.idle) return false;
+    letGoOfTappedCountry();
+    return false;
+  }
+
+  /// The mark goes back to what the list shows.
+  void letGoOfTappedCountry() {
     _tappedCountry = null;
     followList();
-    return false;
   }
 
   Future<void> pickServer(
@@ -310,6 +315,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     failedUpdateId: failedUpdateId,
     scrollToCountry: scrollToCountry,
     onUserScroll: onUserScroll,
+    letGoOfTappedCountry: letGoOfTappedCountry,
     listScroll: listScroll,
     countryScroll: countryScroll,
     countryInView: countryInView,
@@ -550,6 +556,7 @@ class ProviderServersHandlers {
     required this.failedUpdateId,
     required this.scrollToCountry,
     required this.onUserScroll,
+    required this.letGoOfTappedCountry,
     required this.listScroll,
     required this.countryScroll,
     required this.countryInView,
@@ -569,6 +576,7 @@ class ProviderServersHandlers {
   final Object? failedUpdateId;
   final ValueChanged<String> scrollToCountry;
   final bool Function(UserScrollNotification notification) onUserScroll;
+  final VoidCallback letGoOfTappedCountry;
   final ScrollController listScroll;
   final ScrollController countryScroll;
   final ValueListenable<String?> countryInView;
@@ -585,6 +593,7 @@ class ProviderServersHandlers {
         failedUpdateId: failedUpdateId,
         scrollToCountry: scrollToCountry,
         onUserScroll: onUserScroll,
+        letGoOfTappedCountry: letGoOfTappedCountry,
         listScroll: listScroll,
         countryScroll: countryScroll,
         countryInView: countryInView,

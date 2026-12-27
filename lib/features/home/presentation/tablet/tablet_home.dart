@@ -17,6 +17,7 @@ import '../../../../core/ui/store_failure_card.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/empty_subscription.dart';
 import '../../application/live_node.dart';
+import '../back_to_top.dart';
 import '../held_server_order.dart';
 import '../home_hero.dart';
 import '../open_provider_tile.dart';
@@ -229,80 +230,100 @@ class _Pane extends ConsumerWidget {
     final group = model.openGroup;
     final searching = query.trim().isNotEmpty;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Offstage(
-          offstage: typing,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ProviderPaneHead(
-                model: model,
-                handlers: handlers,
-                actions: PaneActions.labelled,
-              ),
-              SizedBox(height: tokens.metrics.spacingSm),
-              if (handlers.failedUpdateId == id) ...[
-                GlitchContentWarning(
-                  text: translations.subscription.updateFailed,
+    final backToTopBottom = covered + tokens.metrics.spacingLg;
+
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FocusTraversalOrder(
+            order: ServerListFocusOrder.head,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Offstage(
+                  offstage: typing,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ProviderPaneHead(
+                        model: model,
+                        handlers: handlers,
+                        actions: PaneActions.labelled,
+                      ),
+                      SizedBox(height: tokens.metrics.spacingSm),
+                      if (handlers.failedUpdateId == id) ...[
+                        GlitchContentWarning(
+                          text: translations.subscription.updateFailed,
+                        ),
+                        SizedBox(height: tokens.metrics.spacingSm),
+                      ],
+                    ],
+                  ),
                 ),
-                SizedBox(height: tokens.metrics.spacingSm),
-              ],
-            ],
-          ),
-        ),
-        if (model.openServers.isNotEmpty) ...[
-          Focus(
-            key: ValueKey(id),
-            canRequestFocus: false,
-            skipTraversal: true,
-            onFocusChange: onSearchFocus,
-            child: OpenTileSearchField(model: model, onChanged: onSearch),
-          ),
-          SizedBox(height: tokens.metrics.spacingSm),
-        ],
-        if (!searching && providerOffersAuto(model)) ...[
-          ProviderAutoRow(
-            model: model,
-            handlers: handlers,
-            trailingWidth: ServerChoiceRow.touchActionsWidth(tokens.metrics),
-          ),
-          SizedBox(height: tokens.metrics.listGap),
-        ],
-        Expanded(
-          child:
-              searching && group == null
-                  ? EveryServerResults(
-                    groups: model.groups.values.toList(),
-                    query: query,
-                    model: model,
-                    handlers: handlers.copyWith(
-                      pickServer:
-                          (server, listed, {onPicked}) => handlers.pickServer(
-                            server,
-                            listed,
-                            onPicked:
-                                () => ref
-                                    .read(openProviderTileProvider.notifier)
-                                    .open(listed),
-                          ),
+                if (model.openServers.isNotEmpty) ...[
+                  Focus(
+                    key: ValueKey(id),
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    onFocusChange: onSearchFocus,
+                    child: OpenTileSearchField(
+                      model: model,
+                      onChanged: onSearch,
                     ),
-                    rankedByPing: rankedByPing,
-                    bottomRoom: covered,
-                  )
-                  : ProviderListArea(
+                  ),
+                  SizedBox(height: tokens.metrics.spacingSm),
+                ],
+                if (!searching && providerOffersAuto(model)) ...[
+                  ProviderAutoRow(
                     model: model,
                     handlers: handlers,
-                    countryWidth: countryWidth,
-                    bottomRoom: covered,
-                    found:
-                        searching && group != null
-                            ? serversMatchingIn(group, query, rankedByPing)
-                            : null,
+                    trailingWidth: ServerChoiceRow.touchActionsWidth(
+                      tokens.metrics,
+                    ),
                   ),
-        ),
-      ],
+                  SizedBox(height: tokens.metrics.listGap),
+                ],
+              ],
+            ),
+          ),
+          Expanded(
+            child:
+                searching && group == null
+                    ? EveryServerResults(
+                      groups: model.groups.values.toList(),
+                      query: query,
+                      model: model,
+                      handlers: handlers.copyWith(
+                        pickServer:
+                            (server, listed, {onPicked}) => handlers.pickServer(
+                              server,
+                              listed,
+                              onPicked:
+                                  () => ref
+                                      .read(openProviderTileProvider.notifier)
+                                      .open(listed),
+                            ),
+                      ),
+                      rankedByPing: rankedByPing,
+                      bottomRoom: covered,
+                      backToTopBottom: backToTopBottom,
+                    )
+                    : ProviderListArea(
+                      model: model,
+                      handlers: handlers,
+                      countryWidth: countryWidth,
+                      bottomRoom: covered,
+                      backToTopBottom: backToTopBottom,
+                      found:
+                          searching && group != null
+                              ? serversMatchingIn(group, query, rankedByPing)
+                              : null,
+                    ),
+          ),
+        ],
+      ),
     );
   }
 }

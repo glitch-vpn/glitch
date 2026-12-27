@@ -716,6 +716,7 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get scanQr => 'Сканировать QR-код';
 	@override String get notifications => 'Уведомления';
 	@override String get back => 'Назад';
+	@override String get backToTop => 'Наверх';
 	@override String get close => 'Закрыть';
 	@override String get minimize => 'Свернуть';
 	@override String get paste => 'Вставить';
@@ -3471,6 +3472,7 @@ extension on TranslationsRu {
 			'accessibility.scanQr' => 'Сканировать QR-код',
 			'accessibility.notifications' => 'Уведомления',
 			'accessibility.back' => 'Назад',
+			'accessibility.backToTop' => 'Наверх',
 			'accessibility.close' => 'Закрыть',
 			'accessibility.minimize' => 'Свернуть',
 			'accessibility.paste' => 'Вставить',

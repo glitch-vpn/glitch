@@ -676,6 +676,7 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get scanQr => '扫描二维码';
 	@override String get notifications => '通知';
 	@override String get back => '返回';
+	@override String get backToTop => '返回顶部';
 	@override String get close => '关闭';
 	@override String get minimize => '最小化';
 	@override String get paste => '粘贴';
@@ -3388,6 +3389,7 @@ extension on TranslationsZh {
 			'accessibility.scanQr' => '扫描二维码',
 			'accessibility.notifications' => '通知',
 			'accessibility.back' => '返回',
+			'accessibility.backToTop' => '返回顶部',
 			'accessibility.close' => '关闭',
 			'accessibility.minimize' => '最小化',
 			'accessibility.paste' => '粘贴',

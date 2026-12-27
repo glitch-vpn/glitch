@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/glitch_shell.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
+import 'package:glitch/core/theme/glitch_motion.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/sources/parsed_server.dart';
 import 'package:glitch/features/home/presentation/advanced_home.dart';
@@ -27,7 +28,7 @@ const _streamGuard = 2;
 
 List<ProviderWithServers> _groups({bool folded = false}) => [
   for (final (id, name, servers) in [
-    (_streamGuard, 'StreamGuard VPN', 17),
+    (_streamGuard, 'StreamGuard VPN', 50),
     (3, 'PrivacyLink', 9),
     (4, 'SpeedyVPN', 18),
   ])
@@ -60,8 +61,10 @@ void main() {
 
   for (final variant in goldenVariants.entries) {
     for (final (name, scrolled, folds) in [
+      // Design golden: SP50 goldens/long_table_held
+      ('held', 30 * 32.0, false),
       // Design golden: SP52 goldens/long_table_pushed
-      ('pushed', 17 * 32.0 + 16, false),
+      ('pushed', 50 * 32.0 + 16, false),
       // Design golden: SP53 goldens/long_table_folded
       ('folded', 300.0, true),
     ]) {
@@ -108,6 +111,7 @@ void main() {
             .position
             .jumpTo(place + scrolled);
         await pumpFrames(tester);
+        await tester.pump(GlitchMotion.stateDuration);
         if (folds) {
           groups.add(_groups(folded: true));
           await pumpFrames(tester);

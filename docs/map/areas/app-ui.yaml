@@ -195,6 +195,10 @@ areas:
       - test/features/home/servers_table_held_head_test.dart
       - test/golden/long_table_golden_test.dart
       - test/golden/goldens/long_table_*
+      - test/features/home/back_to_top_test.dart
+      - test/support/long_list_groups.dart
+      - test/golden/long_list_golden_test.dart
+      - test/golden/goldens/long_list_*
       - test/features/home/servers_table_columns_test.dart
       - test/features/home/servers_table_text_scale_test.dart
       - test/features/home/home_server_list_scale_test.dart

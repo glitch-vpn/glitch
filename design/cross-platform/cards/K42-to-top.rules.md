@@ -1,12 +1,12 @@
 # K42 · Back to top — the rules, for the List and the Table styles
-Status: proposal #1234
+Status: approved 2026-12-27 #1234
 
 ## What it is
 
 - A long list has a button that takes it back to its top (the person, 2026-12-27: «for long lists of servers a button up is badly missing»): Home in the List style on
   the phone, the desktop and the tablet, and Home in the Table style (K12). A subscription of hundreds of servers is dozens of screens, and nothing else goes back
   in one press.
-- Two ways are drawn. A, proposed: it floats over the list's foot (LM70, LS30, SP50). B: it stands in the head over the list (LM71, LS31, SP51). They play in
+- Two ways are drawn. A, the one the person chose (2026-12-27): it floats over the list's foot (LM70, LS30, SP50). B: it stands in the head over the list (LM71, LS31, SP51). They play in
   design/explorations/1234-back-to-top.html.
 - A is proposed because it is seen the moment it comes, is under the thumb on a phone, and is one button in one place on every list. Its cost is the middle of one row at the list's
   foot: in the List that is the empty room between the name and the ping, in the Table a line's protocol, until the wheel moves the line.

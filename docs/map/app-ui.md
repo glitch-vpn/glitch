@@ -1359,6 +1359,12 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   server, Auto still in sight, does not follow a server. `listLeadingExtent` is what scrolls away
   before a country's heading is under what stays, so a tap and the strip's mark agree.
   The traffic leaves the status line under 340.
+- **Back to top** (`BackToTop`, `back_to_top.dart`; K42) stands over the foot of every long list of servers on Home: the phone's
+  page, `ProviderListArea` and `EveryServerResults` (the upright tablet, the tablet's own shell, the desktop's Standard window) and K12's
+  table; the television has Back for it. It wraps the scroll view and reads its place from the scroll's own notifications, so what
+  stands or holds above a list does not concern it; the caller says how far over the foot it stands. The list ends in a
+  `BackToTopRoom`, which takes the room for its last row only where the list is long enough to show the button. The keyboard
+  takes the parts in `ServerListFocusOrder`, the button before the rows, under an `OrderedTraversalPolicy` the page sets.
 - **The tablet held upright** (`PlayHomePortrait`, LB1): the status and, in the tablet's 24 side insets at touch density, the
   provider's head with the sheet, every fact and Update and Ping all as labelled buttons (`PaneActions.labelled`), the search
   inside the provider, Auto across the width and under it `ProviderListArea` with the countries as a 200 column
