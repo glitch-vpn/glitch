@@ -2937,6 +2937,27 @@
         "light": "test/golden/goldens/routing_advanced_selection_mobile_light.png"
       }
     },
+    "NM83": {
+      "status": "built test/golden/goldens/settings_interface_360_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_interface_360_mobile_dark.png",
+        "light": "test/golden/goldens/settings_interface_360_mobile_light.png"
+      }
+    },
+    "NM84": {
+      "status": "built test/golden/goldens/settings_interface_small_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_interface_small_mobile_dark.png",
+        "light": "test/golden/goldens/settings_interface_small_mobile_light.png"
+      }
+    },
+    "NM85": {
+      "status": "built test/golden/goldens/settings_interface_small_end_mobile_dark.png",
+      "images": {
+        "dark": "test/golden/goldens/settings_interface_small_end_mobile_dark.png",
+        "light": "test/golden/goldens/settings_interface_small_end_mobile_light.png"
+      }
+    },
     "NM9": {
       "status": "built test/golden/goldens/routing_advanced_provider_mobile_dark.png",
       "images": {
