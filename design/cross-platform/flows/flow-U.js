@@ -66,10 +66,9 @@ const linkLabels = {
   TV138: 'A link on TV — the D-pad on the address, ↓ scrolled it, the thumb at the middle',
 };
 const linkFrames = (ids) => ids.map((id) => ({ id, label: linkLabels[id], status: 'approved 2026-12-04 B-0651' }));
-// A push toast whose edge says what the item is (F8's info, warning and error). TV133 takes the same edge and has a golden, so
-// it stands as approved: a frame the app is held to is never a proposal.
+// The push toasts whose edge says what the item is (F8's info and error).
 const TOAST_KIND_FRAMES = ['UM15', 'US11'];
-const historyFrames = (ids) => ids.map((id) => ({ id, label: historyLabels[id], status: TOAST_KIND_FRAMES.includes(id) ? 'proposal #1238' : 'approved 2026-12-04 B-0651' }));
+const historyFrames = (ids) => ids.map((id) => ({ id, label: historyLabels[id], status: TOAST_KIND_FRAMES.includes(id) ? 'approved 2026-12-27 #1238' : 'approved 2026-12-04 B-0651' }));
 const noticeFrames = (prefix, pairs) => pairs.map(([frame, step]) => ({ id: prefix + frame, label: noticeLabels[step] }));
 // Step 5's frames (B-0608), each with a label of its own and a status; a frame not listed is unmarked.
 const toastLabels = {
