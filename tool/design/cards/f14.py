@@ -7,7 +7,6 @@ from desk import SCRIM
 from f6 import PANEL
 
 TILE = 'position:relative;width:240px;height:152px;border-radius:8px;background:var(--bg);overflow:hidden;'
-EASE = 'cubic-bezier(0.32,0.72,0,1)'
 
 
 def tile(caption, scene):
@@ -108,7 +107,7 @@ def drawer_layer(scrim_animation='', panel_animation=''):
 
 
 def t_drawer():
-    return window_bg() + window_home() + drawer_layer(f'animation:ct-d-drawer-scrim 4s {EASE} infinite;', f'ct-d-drawer 4s {EASE} infinite')
+    return window_bg() + window_home() + drawer_layer('animation:ct-d-drawer-scrim 4s linear infinite;', 'ct-d-drawer 4s linear infinite')
 
 
 def mini_dialog_card(icon_name, width, animation=''):
@@ -151,33 +150,25 @@ ROWS = [
     ('sheet · out', 'translateY → 100%, scrim → 0', '200ms', 'ease-in', '×, scrim, Esc', 'new'),
     ('sheet · swipe', 'follows the finger 1:1; release past 30% or a fast flick → out, else back', 'back 200ms', 'ease-out', 'drag on the handle', 'F6 + new'),
     ('sheet · step', 'content crossfades by opacity, height eases to the new content', '200ms', 'ease-out', 'the stepper’s next step', 'new'),
-    ('drawer · in', 'translateX 100% → 0, scrim 0 → 1', '200ms', 'cubic-bezier(.32,.72,0,1)', 'the drawer opened', 'extension: PANEL_MOTION_MS = 200'),
-    ('drawer · out', 'translateX → 100%, scrim → 0', '200ms', 'cubic-bezier(.32,.72,0,1)', '×, Esc, a click on the scrim', 'extension: PANEL_MOTION_MS = 200'),
+    ('drawer · in', 'translateX 100% → 0', '90% at 245ms', 'spring, ω 16, no bounce', 'the drawer opened; at rest within 1 px', '#1254 · stiffness 256, damping 32'),
+    ('drawer · out', 'translateX → 100%, aimed 10% past the edge', '180ms', 'spring, ω 22, no bounce', '×, Esc, a click on the scrim; over once it crosses the edge', '#1254 · stiffness 484, damping 44'),
+    ('drawer · scrim', 'opacity on a spring of its own, not the panel’s', '90% at 280, out 215ms', 'springs, ω 14 in, ω 18 out', 'with the panel, and a little after it', '#1254 · stiffness 196 and 324, damping 28 and 36'),
+    ('page beside a drawer', 'the panel’s share of its own shift', 'as the panel', 'as the panel', 'Standard’s Home (K3)', 'K3'),
+    ('drawer · turned midway', 'the panel and the scrim go on from their place and speed', '—', 'as above', '× before it rests; a drawer opened while one leaves takes over from it', '#1254'),
+    ('drawer · from another', 'the new one comes over the first, which stays until covered; the scrim and the page stand still', 'as drawer · in', 'as drawer · in', 'the bell or + over an open drawer', '#1254'),
     ('dialog · in', 'scrim opacity 0 → 1, card scale .96 → 1 + opacity', '200ms', 'ease-out', 'a destructive action; the same over a sheet or a drawer', 'F11 banner · BANNER_MOTION_MS = 200'),
     ('dialog · out', 'scrim → 0, card opacity → 0', '150ms', 'ease-in', 'Cancel, the verb, Esc', 'new'),
-    ('scrim', 'opacity only, no blur', 'as the container', 'as the container', 'any sheet, drawer, dialog', 'blur is costly on the CPU'),
-    ('reduced motion', 'any shift and any scale becomes opacity', '150ms', '—', 'prefers-reduced-motion', 'F11'),
+    ('scrim', 'opacity only, no blur', 'as the container', 'as the container', 'any sheet, dialog; the drawer’s has its own', 'blur is costly on the CPU'),
+    ('reduced motion', 'any shift and any scale becomes opacity; the page beside a drawer changes place at the press', '150ms', '—', 'prefers-reduced-motion', 'F11'),
 ]
 
 
-# A proposal: takes the place of the drawer's rows above once approved.
-DRAWER_PROPOSED = [
-    ('drawer · in', 'translateX 100% → 0', '90% at 245ms', 'spring, ω 16, no bounce', 'the drawer opened; at rest within 1 px', 'stiffness 256, damping 32'),
-    ('drawer · out', 'translateX → 100%, aimed 10% past the edge', '180ms', 'spring, ω 22, no bounce', '×, Esc, a click on the scrim; over once it crosses the edge', 'new'),
-    ('scrim', 'opacity on a spring of its own, not the panel’s', '90% at 280, out 215ms', 'springs, ω 14 in, ω 18 out', 'with the panel, and a little after it', 'new'),
-    ('page beside', 'the panel’s share of its own shift', 'as the panel', 'as the panel', 'Standard’s Home (K3)', 'K3'),
-    ('turned midway', 'the panel and the scrim go on from their place and speed', '—', 'as above', '× before it rests; a drawer opened while one leaves takes over from it', 'new'),
-    ('from another', 'the new one comes over the first, which stays until covered; the scrim and the page stand still', 'as drawer · in', 'as drawer · in', 'the bell or + over an open drawer', 'new'),
-    ('reduced motion', 'opacity only; the page changes place at the press', '150ms', 'ease', 'prefers-reduced-motion', 'F11'),
-]
-
-
-def timing_table(rows=ROWS):
+def timing_table():
     hcell = (f'padding:8px 8px 8px 0;border-bottom:1px solid var(--surface3);font:500 12px/16px {TEK};letter-spacing:0.08em;'
              f'color:var(--muted-fg);text-transform:uppercase;padding-top:16px;')
     cell = 'padding:8px 8px 8px 0;border-bottom:1px solid var(--surface3);'
     out = ''.join(f'<span style="{hcell}">{h}</span>' for h in ('element', 'what changes', 'time', 'curve', 'when', 'source'))
-    for element, what, time, curve, when, source in rows:
+    for element, what, time, curve, when, source in ROWS:
         out += (f'<span style="{cell}font:400 12px/16px {MONO};color:var(--fg);">{element}</span>'
                 f'<span style="{cell}font:400 12px/16px {FIRA};color:var(--strong-muted);">{what}</span>'
                 f'<span style="{cell}font:400 12px/16px {MONO};color:var(--strong-muted);">{time}</span>'
@@ -193,19 +184,19 @@ def build():
         tile('sheet · open / close', t_sheet()),
         tile('sheet · swipe down', t_swipe()),
         tile('sheet · step change', t_step()),
-        tile('drawer · 200 / 200ms', t_drawer()),
+        tile('drawer · springs in and out', t_drawer()),
         tile('dialog over a drawer', t_dialog_over_drawer()),
         tile('dialog · open / close', t_dialog()),
         tile('scrim · opacity only', t_scrim()),
         tile('reduced motion · opacity only', t_reduced()),
     ])
     grid = f'<div style="display:grid;grid-template-columns:repeat(4,240px);gap:16px 24px;">{tiles}</div>'
-    body = grid + '\n' + timing_table() + '\n' + head('drawer · proposal #1254') + timing_table(DRAWER_PROPOSED) + '\n' + notes([
+    body = grid + '\n' + timing_table() + '\n' + notes([
         ('Demo', 'The loops run in a circle so the motion stays visible. In the product each motion is one pass on an event. '
                  'The “Glitch: pause” pill does not stop these CSS loops — the same as the F11 loops.'),
         ('New', 'A source of “new” is motion that is in neither F6 nor F11: the sheet leaving, the swipe, the step change, the dialog leaving.'),
-        ('Proposal #1254', 'For every F12 drawer, the tablet’s and the notification centre too; the sheet, the dialog, the menu and the shared curve of F16 and F17 stay. '
-                           'Rejected: today’s 200ms, 78% of the way in 50ms and still for 100ms on closing; the panel fading in 48 beside its place, its words over the page’s. '
+        ('Drawer', 'Approved 2026-12-27, #1254, for every F12 drawer, the tablet’s and the notification centre too. '
+                           'Rejected: 200ms on the shared curve, 78% of the way in 50ms and still for 100ms on closing; the panel fading in 48 beside its place, its words over the page’s. '
                            'Live: design/explorations/1254-drawer-motion.html.'),
         ('Scrim', 'A flat overlay; only opacity changes. There is no blur anywhere — not on the scrim, not on the containers.'),
     ])

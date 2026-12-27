@@ -14,8 +14,6 @@ CSS = """
 @keyframes ct-d-step-h{0%,40%{height:80px;animation-timing-function:ease-out}45%,90%{height:112px;animation-timing-function:ease-out}95%,100%{height:80px}}
 @keyframes ct-d-step-a{0%,40%{opacity:1;animation-timing-function:ease-out}45%,90%{opacity:0;animation-timing-function:ease-out}95%,100%{opacity:1}}
 @keyframes ct-d-step-b{0%,40%{opacity:0;animation-timing-function:ease-out}45%,90%{opacity:1;animation-timing-function:ease-out}95%,100%{opacity:0}}
-@keyframes ct-d-drawer{0%{transform:translateX(100%)}5%,70%{transform:translateX(0)}75%,100%{transform:translateX(100%)}}
-@keyframes ct-d-drawer-scrim{0%{opacity:0}5%,70%{opacity:1}75%,100%{opacity:0}}
 @keyframes ct-d-dialog{0%{opacity:0;transform:scale(.96);animation-timing-function:ease-out}5%,75%{opacity:1;transform:scale(1);animation-timing-function:ease-in}78.75%,100%{opacity:0;transform:scale(1)}}
 @keyframes ct-d-dialog-scrim{0%{opacity:0;animation-timing-function:ease-out}5%,75%{opacity:1;animation-timing-function:ease-in}78.75%,100%{opacity:0}}
 @keyframes ct-d-scrim{0%{opacity:0;animation-timing-function:ease-out}10%,70%{opacity:1;animation-timing-function:ease-in}76.67%,100%{opacity:0}}
@@ -142,6 +140,21 @@ def emit(name, duration, props, render):
 def emit_at(name, duration, times, render_at):
     times = sorted({0.0, duration, *(round(t, 6) for t in times)})
     return keyframe_rule(name, duration, [(t, render_at(t)) for t in times])
+
+
+def settling(omega, span, past=0.0):
+    """F14's drawer springs: no bounce, `past` the share of the way aimed beyond the end."""
+    def progress(share):
+        t = share * span * omega
+        return 1.0 if share >= 1 else min(1.0, (1 + past) * (1 - (1 + t) * math.exp(-t)))
+    return Curve(progress, 16)
+
+
+DRAWER_S, DRAWER_OUT = 4, 2.8
+DRAWER = Prop(0, (0, 0.53, settling(16, 0.53), 0, 1), (DRAWER_OUT, DRAWER_OUT + 0.18, settling(22, 0.18, 0.1), 1, 0))
+DRAWER_SCRIM = Prop(0, (0, 0.47, settling(14, 0.47), 0, 1), (DRAWER_OUT, DRAWER_OUT + 0.37, settling(18, 0.37), 1, 0))
+CSS += emit('ct-d-drawer', DRAWER_S, {'x': DRAWER}, lambda v: f"transform:translateX({num(100 - 100 * v['x'])}%)")
+CSS += emit('ct-d-drawer-scrim', DRAWER_S, {'o': DRAWER_SCRIM}, lambda v: f"opacity:{num(v['o'])}")
 
 
 # The F3 toggler, in its track's coordinates: the knob's edges run between the insets, and a press widens

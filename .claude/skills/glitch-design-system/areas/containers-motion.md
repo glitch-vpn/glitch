@@ -98,8 +98,8 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   it closes. After Done the drawer closes and the advanced home returns.
 - **close:** ×, Esc, scrim click. **back:** in replaced content ← returns to the previous; no «Cancel»
   button.
-- **stacking:** a drawer never opens another drawer. A dialog may open over it; the drawer stays under
-  the dialog's scrim.
+- **stacking:** one drawer stands at a time: one opened from another comes over it and takes its place
+  (F14). A dialog may open over it; the drawer stays under the dialog's scrim.
 - **Kinds:** form / stepper (Cross-platform AS1–AS5); info / reading (AS6 Subscription Added); replaced
   content with ← (the card calls it «new, not on the screens yet, a sketch only»; SS4, SS5 and AS12 draw
   it); the same drawer in advanced (AP1–AP6, scrim over the table).
@@ -180,12 +180,16 @@ scale .96 → 1 from the anchor's corner), out 100ms ease-in (opacity).
 | sheet out | translateY → 100%, scrim → 0 | 200ms | ease-in | ×, scrim, Esc |
 | sheet swipe | follows the finger 1:1; released past 30 % or a fast flick → out, else back | back 200ms | ease-out | drag by the handle |
 | sheet step | content crossfades by opacity, height eases to the new content | 200ms | ease-out | next stepper step |
-| drawer in | translateX 100% → 0, scrim 0 → 1 | 200ms | `cubic-bezier(.32,.72,0,1)` | drawer opened (PANEL_MOTION_MS = 200) |
-| drawer out | translateX → 100%, scrim → 0 | 200ms | `cubic-bezier(.32,.72,0,1)` | ×, Esc, scrim click |
+| drawer in | translateX 100% → 0 | 90 % at 245ms, at rest by 535 | spring ω 16, no bounce (stiffness 256, damping 32) | drawer opened |
+| drawer out | translateX → 100%, aimed 10 % past the edge | 180ms | spring ω 22, no bounce (484, 44) | ×, Esc, scrim click |
+| drawer scrim | opacity on springs of its own | 90 % at 280ms, out 215 | ω 14 in (196, 28), ω 18 out (324, 36) | with the panel, a little after it |
+| page beside a drawer | the panel's share of its shift | as the panel | as the panel | Standard's Home (K3) |
+| drawer turned midway | panel and scrim go on from their place and speed | — | as above | × before it rests; one opened while another leaves takes over from it |
+| drawer from another | the new one comes over the first, which stays until covered; scrim and page stand still | as drawer in | as drawer in | the bell or + over an open drawer |
 | dialog in | scrim opacity 0 → 1, card scale .96 → 1 + opacity | 200ms | ease-out | destructive action; the same over a sheet or drawer |
 | dialog out | scrim → 0, card opacity → 0 | 150ms | ease-in | «Cancel», verb, Esc |
-| scrim | opacity only, no blur | as its container | as its container | any sheet, drawer, dialog |
-| reduced motion | every shift and scale becomes opacity | 150ms | — | prefers-reduced-motion |
+| scrim | opacity only, no blur | as its container | as its container | any sheet, dialog |
+| reduced motion | every shift and scale becomes opacity; the page beside a drawer changes place at the press | 150ms | — | prefers-reduced-motion |
 
 ### F16 — Toggler
 
