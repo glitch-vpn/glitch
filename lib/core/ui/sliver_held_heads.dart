@@ -47,6 +47,25 @@ class HeldHeadPlace {
   int get hashCode => Object.hash(start, extent, rowsEnd);
 }
 
+/// The list in [child] with no indicator at its ends: Android's stretches the
+/// whole view, and the heads held over the rows would move with it.
+class StillAtListEnds extends StatelessWidget {
+  const StillAtListEnds({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<OverscrollIndicatorNotification>(
+        onNotification: (notification) {
+          // A list inside this one, across it, keeps its own.
+          if (notification.depth == 0) notification.disallowIndicator();
+          return false;
+        },
+        child: child,
+      );
+}
+
 /// The [list] with [heads], those of its heads that are needed where it is
 /// scrolled to, over the blank room it leaves for them. A head is one widget
 /// wherever it stands, so its focus, its hover and a rename in it go on while

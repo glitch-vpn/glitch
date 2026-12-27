@@ -11,6 +11,7 @@ import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/measure_line_width.dart';
+import '../../../core/ui/sliver_held_heads.dart';
 import '../../../core/ui/text_row_extent.dart';
 import '../../../data/db/app_database.dart';
 import 'held_page_head.dart';
@@ -354,19 +355,21 @@ class CountryServerList extends StatelessWidget {
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
 
   @override
-  Widget build(BuildContext context) => CustomScrollView(
-    controller: controller,
-    physics: physics,
-    slivers: [
-      if (place case final place?) place,
-      CountryServerSlivers(
-        layout: layout,
-        rowBuilder: rowBuilder,
-        padding: EdgeInsets.all(room ?? TvLayout.focusRoom * layout.scale),
-        keysReachEveryRow: keysReachEveryRow,
-      ),
-      ...trailing,
-    ],
+  Widget build(BuildContext context) => StillAtListEnds(
+    child: CustomScrollView(
+      controller: controller,
+      physics: physics,
+      slivers: [
+        if (place case final place?) place,
+        CountryServerSlivers(
+          layout: layout,
+          rowBuilder: rowBuilder,
+          padding: EdgeInsets.all(room ?? TvLayout.focusRoom * layout.scale),
+          keysReachEveryRow: keysReachEveryRow,
+        ),
+        ...trailing,
+      ],
+    ),
   );
 }
 

@@ -32,6 +32,7 @@ import 'package:glitch/i18n/translations.g.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
+import '../../support/lazy_list_rows.dart';
 import '../../support/pump_screen.dart';
 import '../../support/results.dart';
 import '../../support/stored_notices.dart';
@@ -281,6 +282,32 @@ void main() {
       final heads = find.byType(GlitchSectionTitle);
       expect(heads, findsWidgets);
       expect(tester.getTopLeft(heads.first).dy, closeTo(list, 2));
+    });
+
+    testWidgets('a date head holds as the list is pulled past its end', (
+      tester,
+    ) async {
+      await _pumpShellWithBell(tester, items: long);
+      await _openFromBell(tester);
+      final list = find.byType(NoticeList);
+      await tester.drag(list, const Offset(0, -20000));
+      await tester.pumpAndSettle();
+      final position =
+          tester
+              .state<ScrollableState>(
+                find.descendant(of: list, matching: find.byType(Scrollable)),
+              )
+              .position;
+      expect(position.pixels, position.maxScrollExtent);
+      double headTop() =>
+          tester.getTopLeft(find.byType(GlitchSectionTitle).first).dy;
+      expect(headTop(), closeTo(tester.getTopLeft(list).dy, 2));
+
+      await expectHeldWhilePulledUp(
+        tester,
+        at: tester.getCenter(list),
+        held: headTop,
+      );
     });
 
     testWidgets('pulses a dot once, not again when scrolling builds its card '

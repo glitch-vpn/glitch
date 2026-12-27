@@ -229,6 +229,25 @@ void main() {
         expect(list.pixels, closeTo(list.maxScrollExtent, 0.01));
       });
 
+      // What a search finds has no heads.
+      if (mode == ShellMode.tablet && query == null) {
+        testWidgets("a country's head holds as the list is pulled past its "
+            'end', (tester) async {
+          await pump(tester);
+          await _scrollTo(tester, _list(tester).maxScrollExtent);
+          double headTop() =>
+              tester.getTopLeft(find.byType(CountryHead).first).dy;
+          expect(headTop(), closeTo(_viewTop(tester), 0.01));
+          await expectHeldWhilePulledUp(
+            tester,
+            at: tester.getCenter(
+              find.byType(ServerChoiceRow).hitTestable().last,
+            ),
+            held: headTop,
+          );
+        });
+      }
+
       testWidgets('the focus stays on its server', (tester) async {
         final change = await pump(tester);
         await _scrollTo(tester, 1500);
