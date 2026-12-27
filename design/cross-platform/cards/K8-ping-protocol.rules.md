@@ -39,8 +39,8 @@ Status: approved 2026-12-07 B-0675
   button is Ping all again; the faces swap in F1's 200 ms state change, at once under Reduce motion. A press of Ping
   all after a stop starts a new run from nothing.
 - The rows: each one not measured yet keeps the F1 loader in its ping slot until its own result lands, then shows
-  its number or n/a; the order holds as it does now (by ping at the list's opening; no re-sort under the finger or the
-  focus). A stopped run leaves the rows it did not reach as they were before it, their old number or none; the
+  its number or n/a; the order holds while the run goes and changes once, at its end («The servers move to
+  their places», below). A stopped run leaves the rows it did not reach as they were before it, their old number or none; the
   measured ones keep their new number. Update cannot be stopped and keeps F1's loading.
 - On the TV the focus stays on the button through the start, the stop and a run that ends by itself (TV15); Back does
   not stop the measurement.
@@ -55,6 +55,41 @@ Status: approved 2026-12-07 B-0675
   where the gauge stays in the 16 slot; the count in words beside the button — a second status where the rows show
   it; a label «Stop ping» on the tablet — longer than «Ping all» in most locales and it would widen the button; the
   app's other running jobs say «Stop» (Diagnostics, Start recording).
+
+## The servers move to their places · proposal, #1285
+
+- When Ping all ends, by itself or by a press on Stop, the list is sorted by the new ping, wherever it is scrolled to, and the
+  servers move to their new places all at once (the person, 2026-12-27: «If somebody has scrolled and pressed ping, the servers
+  have to be sorted by it, but not with a jerk: let them simply move to their places»). Check ping of one server still moves nothing.
+- 300 ms (`gaugeEase`, F14's sheet in) on ease (`stateCurve`), the same for 2 servers and for 30: 22 % of the way at 50 ms, 80 % at
+  150. Nothing goes in turns.
+- A list of more than 30 servers changes its order at once (the person, 2026-12-27: «better a jerk than waiting for the whole
+  animation»). Counted is the list on the screen: the open provider's, Favourites' or the search's servers; in the Table every line of
+  the groups that are open. Auto and the heads do not count.
+- The window stands: the list is as long as it was, so its scroll does not change and the same provider stays in sight (#1277).
+- No server goes farther than one window and its own row. One from farther off starts that far from its new place, outside the
+  window, and comes in over that edge; one that goes farther leaves the same way. One that passes from above the window to below it is
+  not drawn. So at most two windows of rows are drawn.
+- Where two cross, each is a plate of `bg` over its whole step of the list, and the faster goes over the slower. The chosen server
+  keeps its `surface3` and goes over them; the one in focus goes over all.
+- A server that does not answer shows n/a in its place when the result lands, and at the end sinks with the others to the end of its
+  country, or of its group in the Table. Those that do not answer keep their order among themselves.
+- Countries change their order by the same movement, each head with its servers; so do their tabs on the phone and their rows in the
+  column. What is held at the top stays, and the rows pass behind it.
+- For the same 300 ms from the change, moving or at once, a press on a row chooses nothing: it puts every row in its place, as a
+  touch stops a list that still scrolls, and the next press chooses. So nobody who aimed at one server is connected to
+  another. A press that began before the change keeps the server it began on: a finger that is down, or a list that still scrolls,
+  holds the change until it ends. A scroll that starts while the rows move puts them in their places first.
+- The pointer lights no row while they move; when they stand, the one under it lights up.
+- The ring of a keyboard or a remote goes with its server, and Enter or OK chooses that server at any moment. Where its new place is
+  outside the window, the list goes with it by as little as shows it whole. The chosen server is not followed: the status names it.
+- Reduce motion: the order changes at once, with no fade.
+- Live: `design/explorations/1285-servers-move.html`, a list of 30 beside one of 60, on the phone, the desktop, in the Table and on
+  the TV. Rejected: each row the whole of its real way — from the end of 30 to the top is four phone screens, a streak and not a
+  server; rows one after another — somebody waits for the last; fading out and in — nobody sees which went where; the drawer's spring —
+  the same start, but rows still creep at 500 ms; a press that takes the row passing under the finger — a row crosses the window in
+  some ten frames, and nobody aims at one; countries that stay while their servers move — the fastest server would not be under the
+  first head.
 
 ## Protocol
 

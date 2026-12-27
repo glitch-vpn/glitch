@@ -17,6 +17,8 @@ Status: approved 2026-12-01 B-0605
 
 - Nothing in the button moves, in any state and in any mode: connecting is a yellow contour and the glyph, with no loader, no spin and no pulse. Under Reduce motion (K40) Play is the same (LM11); the only thing that changes is the wordmark in the header — it stands still.
 - On the page, only these move: the scroll under a finger, the pill's passage between tabs (F17), and the F1 loaders in Update and in a row's ping (Ping all's own button is the ring gauge while it runs, K8, whose arc turns and, in the mode, stands from the top and grows in steps) — they stay smooth inside the mode too, as K40 decided. The dots of «Collecting information» stand still in the mode (K9).
+- Proposal, #1285: when Ping all ends, the servers move to their new places, 300 ms on ease, in a list of 30 or fewer; a longer one, and any list in the mode, changes its order at once (K8 «The servers move to their places»). The provider's head, the search, the countries' strip and Auto stay, and the page's scroll does not change.
+  The countries' heads move with their servers, their tabs in the strip sideways and their rows in the desktop's and the tablet's column up and down, with them. The strip keeps the tab of the country in view in sight. The mark goes to the country now at the list's top.
 
 ## The bottom bar
 

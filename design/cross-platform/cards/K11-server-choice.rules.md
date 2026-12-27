@@ -29,7 +29,8 @@
 - While the list's ping runs, pulse in the summary or the count head is F1's stop, the ring gauge of the share
   measured, accessibility name and tip «Stop ping, 2 of 5» with the run's own count, and a press ends the run; each row not measured yet keeps the loader in its ping slot until its own result
   lands, the order holds, and a stopped run leaves the rows it did not reach as they were (K8 «Ping all runs», a
-  proposal, #725; SM10, the summary's specimen «Ping all runs»).
+  proposal, #725; SM10, the summary's specimen «Ping all runs»). At its end the rows move to their new places (K8 «The servers move to
+  their places», a proposal, #1285).
 - One's own server is pinged as a provider's server is: by the pulse button, and by itself, straight after the server is added. The reading
   runs with no connection; the result stands in the server row, on My own servers in K10 (the best), on Home's button (SM6) and in
   the K12 table.
