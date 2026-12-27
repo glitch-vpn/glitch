@@ -29,7 +29,9 @@ enum ShellMode {
   /// minimum size on desktop.
   final Size frame;
 
-  /// The smallest window the tablet's layout takes (K36).
+  /// The smallest window the tablet's layout takes (K36). Its height is also the
+  /// smallest width of a tablet's screen, under which Android holds the app
+  /// upright (`TABLET_SMALLEST_WIDTH_DP` in `PhoneUpright.kt`).
   static const tabletMinimum = Size(840, 480);
 
   /// The shell a window of [window] holds where [chosen] is the device's own:
