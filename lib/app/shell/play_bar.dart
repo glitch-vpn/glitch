@@ -127,6 +127,7 @@ class PlayBar extends StatelessWidget {
 class BottomBarPlayScope extends InheritedWidget {
   const BottomBarPlayScope({
     required this.floats,
+    required this.barShown,
     required super.child,
     super.key,
   });
@@ -137,6 +138,20 @@ class BottomBarPlayScope extends InheritedWidget {
       metrics.pillHeight + metrics.spacingMd;
 
   final bool floats;
+
+  /// False while the keyboard has the bar away.
+  final bool barShown;
+
+  /// How far the pill's top stands over the page's foot, for a control that
+  /// floats over it: none while the bar is away.
+  static double pillTopOf(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<BottomBarPlayScope>();
+    return scope?.barShown ?? true
+        ? GlitchBottomBar.clearance * metrics.scale - metrics.spacingXl
+        : 0;
+  }
 
   /// What a scrolling body keeps clear of the bottom: the bar's
   /// [GlitchBottomBar.clearance], and over it the room the floating button
@@ -155,5 +170,5 @@ class BottomBarPlayScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(BottomBarPlayScope oldWidget) =>
-      floats != oldWidget.floats;
+      floats != oldWidget.floats || barShown != oldWidget.barShown;
 }

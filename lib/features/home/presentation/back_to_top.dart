@@ -5,17 +5,19 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/reduce_motion.dart';
-import '../../../app/shell/bottom_bar.dart';
+import '../../../app/shell/play_bar.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_hit_area.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../i18n/translations.g.dart';
@@ -54,15 +56,17 @@ class BackToTop extends ConsumerStatefulWidget {
   /// Over the foot of a panel that nothing covers.
   static double overPanel(GlitchMetrics metrics) => metrics.spacingMd;
 
-  /// Over the pill of the bottom bar, [gap] clear of it.
-  static double overBottomBar(GlitchMetrics metrics, {required double gap}) =>
-      GlitchBottomBar.clearance * metrics.scale - metrics.spacingXl + gap;
+  /// Over the pill of the bottom bar, [gap] clear of it, or as far over the
+  /// page's foot while the keyboard has the bar away.
+  static double overBottomBar(BuildContext context, {required double gap}) =>
+      BottomBarPlayScope.pillTopOf(context) + gap;
 
   @override
   ConsumerState<BackToTop> createState() => _BackToTopState();
 }
 
-class _BackToTopState extends ConsumerState<BackToTop> {
+class _BackToTopState extends ConsumerState<BackToTop>
+    with SingleTickerProviderStateMixin {
   static const _run = Duration(milliseconds: 300);
 
   /// The longest way the list is seen to run, in its own heights: from
@@ -70,8 +74,9 @@ class _BackToTopState extends ConsumerState<BackToTop> {
   static const _longestRun = 3;
 
   final _list = FocusNode(canRequestFocus: false, skipTraversal: true);
+  late final AnimationController _fade;
   ScrollPosition? _position;
-  bool _deep = false;
+  bool _shown = false;
 
   /// The button holds the keyboard's focus until the list is at its top.
   bool _running = false;
@@ -80,7 +85,17 @@ class _BackToTopState extends ConsumerState<BackToTop> {
       ref.read(reduceMotionProvider) || MediaQuery.disableAnimationsOf(context);
 
   @override
+  void initState() {
+    super.initState();
+    _fade = AnimationController(
+      vsync: this,
+      duration: GlitchMotion.stateDuration,
+    );
+  }
+
+  @override
   void dispose() {
+    _fade.dispose();
     _list.dispose();
     super.dispose();
   }
@@ -103,28 +118,56 @@ class _BackToTopState extends ConsumerState<BackToTop> {
       return false;
     }
     _position = Scrollable.maybeOf(scrollContext)?.position;
-    final deep = metrics.pixels > metrics.viewportDimension;
-    if (deep == _deep) return false;
-    _deep = deep;
     // A list that changes its length moves while it is being laid out.
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() {});
-      });
+      SchedulerBinding.instance.addPostFrameCallback((_) => _showWhereDeep());
     } else {
-      setState(() {});
+      _showWhereDeep();
     }
     return false;
+  }
+
+  void _showWhereDeep() {
+    final position = _position;
+    if (!mounted || position == null || !position.hasContentDimensions) return;
+    final deep = position.pixels > position.viewportDimension;
+    final shown = _running || deep && _clearOfToasts;
+    if (shown == _shown) return;
+    setState(() => _shown = shown);
+    if (_still) {
+      _fade.value = shown ? 1 : 0;
+    } else if (shown) {
+      _fade.forward();
+    } else {
+      _fade.reverse();
+    }
+  }
+
+  /// Whether the button stands lower on the screen than a toast reaches: in a
+  /// short window a toast would cover it.
+  bool get _clearOfToasts {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return false;
+    final metrics = context.tokens.metrics;
+    final top = box.localToGlobal(
+      Offset(0, box.size.height - widget.bottom - metrics.control),
+    );
+    return top.dy >= GlitchToast.lowestFoot(context);
   }
 
   Future<void> _goToTop() async {
     final position = _position;
     if (position == null) return;
-    final byKeyboard = GlitchFocusVisibility.instance.visible;
+    final origin = FocusManager.instance.primaryFocus;
+    // Focus that stands outside the list is left there.
+    final handsFocusOn =
+        GlitchFocusVisibility.instance.visible ||
+        MediaQuery.accessibleNavigationOf(context) ||
+        (origin?.ancestors.contains(_list) ?? false);
     widget.onPressed?.call();
     final top = position.minScrollExtent;
-    if (byKeyboard) setState(() => _running = true);
+    _running = handsFocusOn;
     if (_still) {
       position.jumpTo(top);
     } else {
@@ -137,13 +180,21 @@ class _BackToTopState extends ConsumerState<BackToTop> {
       );
     }
     if (!mounted) return;
-    if (byKeyboard && position.pixels <= top) {
+    if (handsFocusOn && position.pixels <= top) {
       // The rows at the top are built by the frame that shows them.
       await SchedulerBinding.instance.endOfFrame;
       if (!mounted) return;
-      _focusFirstLine();
+      if (!_focusMovedFrom(origin)) _focusFirstLine();
     }
-    if (_running) setState(() => _running = false);
+    _running = false;
+    _showWhereDeep();
+  }
+
+  /// Whether the person took the focus to another control. A row that held it
+  /// and has left the list leaves it with no control.
+  static bool _focusMovedFrom(FocusNode? origin) {
+    final focused = FocusManager.instance.primaryFocus;
+    return focused != origin && focused is! FocusScopeNode && focused != null;
   }
 
   void _focusFirstLine() {
@@ -161,9 +212,6 @@ class _BackToTopState extends ConsumerState<BackToTop> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(reduceMotionProvider);
-    final shown = _deep || _running;
-
     return Stack(
       children: [
         Positioned.fill(
@@ -181,34 +229,119 @@ class _BackToTopState extends ConsumerState<BackToTop> {
             ),
           ),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: widget.bottom - _BackToTopButton.hitRoom(context),
-          child: Center(
-            heightFactor: 1,
-            child: FocusTraversalOrder(
-              order: ServerListFocusOrder.backToTop,
-              child: AnimatedSwitcher(
-                duration: _still ? Duration.zero : GlitchMotion.stateDuration,
-                child:
-                    shown
-                        ? _BackToTopButton(
-                          onPressed: () => unawaited(_goToTop()),
-                        )
-                        : const SizedBox.shrink(),
-              ),
-            ),
+        Positioned.fill(
+          child: FocusTraversalOrder(
+            order: ServerListFocusOrder.backToTop,
+            child: LayoutBuilder(builder: _placed),
           ),
         ),
       ],
     );
   }
+
+  /// The button in its place, or nothing where the list is too short to hold
+  /// the whole of it.
+  Widget _placed(BuildContext context, BoxConstraints constraints) {
+    final pressed =
+        context.tokens.metrics.control + 2 * _BackToTopButton.hitRoom(context);
+    final foot = widget.bottom - _BackToTopButton.hitRoom(context);
+    if (foot + pressed > constraints.maxHeight) return const SizedBox.shrink();
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: foot),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: _ScrollsListBelow(
+          position: () => _position,
+          child: AnimatedBuilder(
+            animation: _fade,
+            builder:
+                (context, button) =>
+                    _fade.isDismissed ? const SizedBox.shrink() : button!,
+            // One going away is only seen.
+            child: IgnorePointer(
+              ignoring: !_shown,
+              child: ExcludeFocus(
+                excluding: !_shown,
+                child: ExcludeSemantics(
+                  excluding: !_shown,
+                  child: FadeTransition(
+                    opacity: _fade,
+                    child: _BackToTopButton(
+                      onPressed: () => unawaited(_goToTop()),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Hands the wheel and a finger's drag over [child] to the list under it, which
+/// a control standing over the list would keep from it.
+class _ScrollsListBelow extends StatefulWidget {
+  const _ScrollsListBelow({required this.position, required this.child});
+
+  final ScrollPosition? Function() position;
+  final Widget child;
+
+  @override
+  State<_ScrollsListBelow> createState() => _ScrollsListBelowState();
+}
+
+class _ScrollsListBelowState extends State<_ScrollsListBelow> {
+  ScrollHoldController? _hold;
+  Drag? _drag;
+
+  @override
+  void dispose() {
+    _letGo();
+    super.dispose();
+  }
+
+  void _letGo() {
+    _hold?.cancel();
+    _drag?.cancel();
+  }
+
+  void _onSignal(PointerSignalEvent event) {
+    switch (event) {
+      case PointerScrollEvent(:final scrollDelta):
+        GestureBinding.instance.pointerSignalResolver.register(
+          event,
+          (_) => widget.position()?.pointerScroll(scrollDelta.dy),
+        );
+      case PointerScrollInertiaCancelEvent():
+        widget.position()?.pointerScroll(0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerSignal: _onSignal,
+    child: GestureDetector(
+      supportedDevices: ScrollConfiguration.of(context).dragDevices,
+      excludeFromSemantics: true,
+      onVerticalDragDown:
+          (_) => _hold = widget.position()?.hold(() => _hold = null),
+      onVerticalDragStart:
+          (details) =>
+              _drag = widget.position()?.drag(details, () => _drag = null),
+      onVerticalDragUpdate: (details) => _drag?.update(details),
+      onVerticalDragEnd: (details) => _drag?.end(details),
+      onVerticalDragCancel: _letGo,
+      child: widget.child,
+    ),
+  );
 }
 
 /// The room at a list's end that lets its last row be read whole above the
 /// button standing [bottom] over the foot, and never less than [least]. A list
-/// too short to ever show the button keeps [least].
+/// that with [least] is too short to ever show the button keeps [least].
 class BackToTopRoom extends StatelessWidget {
   const BackToTopRoom({required this.bottom, this.least = 0, super.key});
 
@@ -223,7 +356,7 @@ class BackToTopRoom extends StatelessWidget {
     return SliverLayoutBuilder(
       builder: (context, constraints) {
         final deep =
-            constraints.precedingScrollExtent + room >
+            constraints.precedingScrollExtent + least >
             2 * constraints.viewportMainAxisExtent;
         return SliverToBoxAdapter(child: SizedBox(height: deep ? room : least));
       },

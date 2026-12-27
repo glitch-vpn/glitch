@@ -197,6 +197,29 @@ class GlitchToast extends StatelessWidget {
   /// under a quarter of the phone's height (F8, `TOAST_LINES`).
   static const maxLines = 6;
 
+  /// Where the app's own toasts start, down from the window's top: under the
+  /// window header on the desktop (F8). On a phone the layer sits above every
+  /// route, so the [statusBar] is only in the window's own view padding, and
+  /// the toast stands under that.
+  static double _topIn(BuildContext context, {required double statusBar}) {
+    final metrics = context.tokens.metrics;
+    return (metrics.isDesktopScope ? metrics.windowHeader : statusBar) +
+        metrics.spacingMd;
+  }
+
+  /// How far down the window a toast of [maxLines] with no action reaches.
+  static double lowestFoot(BuildContext context) {
+    final tokens = context.tokens;
+    final label = tokens.typography.label;
+    final line =
+        MediaQuery.textScalerOf(context).scale(label.fontSize!) * label.height!;
+    final statusBar = MediaQueryData.fromView(View.of(context)).viewPadding.top;
+    return _topIn(context, statusBar: statusBar) +
+        maxLines * line +
+        2 * tokens.metrics.spacingSm +
+        2 * tokens.metrics.scale;
+  }
+
   /// The widest a push toast hugs its text on the desktop (K46's
   /// `PUSH_TOAST_MAX`).
   static const pushedMaxWidth = 400.0;
@@ -858,16 +881,10 @@ class _ToastLayer extends StatelessWidget {
                 Positioned(
                   left: 0,
                   right: 0,
-                  // On the desktop the toast stands spacing-md under the window
-                  // header (F8). On a phone the layer sits above every route,
-                  // so the status bar is only in the window's own view padding
-                  // and the toast stands spacing-md under that.
-                  top:
-                      desktopScope
-                          ? tokens.metrics.windowHeader +
-                              tokens.metrics.spacingMd
-                          : MediaQuery.viewPaddingOf(context).top +
-                              tokens.metrics.spacingMd,
+                  top: GlitchToast._topIn(
+                    context,
+                    statusBar: MediaQuery.viewPaddingOf(context).top,
+                  ),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: tokens.metrics.spacingMd,
