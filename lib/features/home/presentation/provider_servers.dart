@@ -205,6 +205,12 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     followList();
   }
 
+  /// The list tells of a change while it is laid out.
+  void _followOnceLaidOut() =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) followChangedList();
+      });
+
   /// Where the list stands with [code]'s head at its top, or as near as the
   /// list's end lets it.
   double _offsetOfCountry(String code, CountryListLayout layout) =>
@@ -315,6 +321,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
     failedUpdateId: failedUpdateId,
     scrollToCountry: scrollToCountry,
     onUserScroll: onUserScroll,
+    onListChanged: _followOnceLaidOut,
     letGoOfTappedCountry: letGoOfTappedCountry,
     listScroll: listScroll,
     countryScroll: countryScroll,
@@ -444,9 +451,7 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
   ) {
     if (built.openId != model?.openId) _tappedCountry = null;
     if (!identical(built.layout, model?.layout)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) followChangedList();
-      });
+      _followOnceLaidOut();
     }
     // The field goes with the servers it searches, and comes back empty.
     if (built.openId != model?.openId || built.openServers.isEmpty) {
@@ -549,6 +554,7 @@ class ProviderServersHandlers {
     required this.failedUpdateId,
     required this.scrollToCountry,
     required this.onUserScroll,
+    required this.onListChanged,
     required this.letGoOfTappedCountry,
     required this.listScroll,
     required this.countryScroll,
@@ -569,6 +575,9 @@ class ProviderServersHandlers {
   final Object? failedUpdateId;
   final ValueChanged<String> scrollToCountry;
   final bool Function(UserScrollNotification notification) onUserScroll;
+
+  /// Told during layout that the list, or the room it has, changed.
+  final VoidCallback onListChanged;
   final VoidCallback letGoOfTappedCountry;
   final ScrollController listScroll;
   final ScrollController countryScroll;
@@ -586,6 +595,7 @@ class ProviderServersHandlers {
         failedUpdateId: failedUpdateId,
         scrollToCountry: scrollToCountry,
         onUserScroll: onUserScroll,
+        onListChanged: onListChanged,
         letGoOfTappedCountry: letGoOfTappedCountry,
         listScroll: listScroll,
         countryScroll: countryScroll,

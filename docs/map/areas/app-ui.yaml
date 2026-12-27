@@ -173,6 +173,7 @@ areas:
       - test/golden/goldens/proxy_session_*
       - test/features/home/play_home_scroll_test.dart
       - test/features/home/play_home_held_head_test.dart
+      - test/features/home/server_list_place_test.dart
       - test/support/play_home_harness.dart
       - test/golden/play_home_golden_test.dart
       - test/golden/goldens/play_home_*
@@ -193,6 +194,7 @@ areas:
       - test/golden/goldens/ping_all_running_*
       - test/features/home/servers_table_long_list_test.dart
       - test/features/home/servers_table_held_head_test.dart
+      - test/features/home/servers_table_place_test.dart
       - test/golden/long_table_golden_test.dart
       - test/golden/goldens/long_table_*
       - test/features/home/back_to_top_test.dart

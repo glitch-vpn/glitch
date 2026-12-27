@@ -320,6 +320,7 @@ class _Pane extends ConsumerWidget {
                           searching && group != null
                               ? serversMatchingIn(group, query, rankedByPing)
                               : null,
+                      query: query,
                     ),
           ),
         ],

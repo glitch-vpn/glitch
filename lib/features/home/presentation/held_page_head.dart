@@ -8,7 +8,36 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'country_server_list.dart';
+/// The servers listed in a scroll, and where each stands.
+abstract interface class ListedRows {
+  /// The height the list is drawn at.
+  double get drawnExtent;
+
+  /// The offset at which this list shows what [before] showed first at
+  /// [offset] of a view [viewport] high, in the same place. Where that is gone
+  /// the next line that is not stands for it, or the last one above where none
+  /// is left below; where all are gone, [offset] is kept.
+  ///
+  /// [headsHold] says that the head of the group in view stays over its rows, so
+  /// that a row behind it is not in sight.
+  double offsetFrom(
+    covariant ListedRows before,
+    double offset, {
+    required double viewport,
+    required bool headsHold,
+  });
+}
+
+/// The offset that has a row where it was against what covers it. [under] is
+/// where the row's start meets the foot of that, and [runBefore] how far it had
+/// run past there; the two scales are what the rows' and the heads' heights
+/// changed by.
+double placeUnderHead(
+  double under, {
+  required double runBefore,
+  required double rowScale,
+  required double headScale,
+}) => under + runBefore * (runBefore < 0 ? headScale : rowScale);
 
 /// What stays over the servers of Home with Play while they scroll on the
 /// phone (K42): the connection's state, and the provider's block, which is its
@@ -31,6 +60,14 @@ class HeadRoom {
     required this.sizes,
     required this.keyboard,
   });
+
+  const HeadRoom._none()
+    : underBoth = 0,
+      underProvider = 0,
+      sizes = 0,
+      keyboard = _noKeyboard;
+
+  static double _noKeyboard() => 0;
 
   /// The room four servers need under the state and the provider's block, and
   /// three under the block alone, with the countries and the bar.
@@ -73,9 +110,9 @@ enum HeadPart { state, block, strip, auto }
 class HeldPageHead
     extends SlottedMultiChildRenderObjectWidget<HeadPart, RenderBox> {
   const HeldPageHead({
-    required this.state,
-    required this.block,
-    required this.auto,
+    required Widget this.state,
+    required Widget this.block,
+    required Widget this.auto,
     required this.strip,
     required this.room,
     required this.provider,
@@ -85,11 +122,28 @@ class HeldPageHead
     required this.edge,
     required this.onChanged,
     super.key,
-  });
+  }) : headsHold = false;
 
-  final Widget state;
-  final Widget block;
-  final Widget auto;
+  /// The first sliver of a list whose head is outside its scroll. Nothing of it
+  /// is drawn: it keeps the list's place, under the head of the group in view.
+  const HeldPageHead.outside({
+    required this.provider,
+    required this.query,
+    required this.rows,
+    required this.foot,
+    this.onChanged,
+    super.key,
+  }) : state = null,
+       block = null,
+       auto = null,
+       strip = null,
+       room = const HeadRoom._none(),
+       edge = BorderSide.none,
+       headsHold = true;
+
+  final Widget? state;
+  final Widget? block;
+  final Widget? auto;
 
   /// Null where there is one country to list, or a search.
   final Widget? strip;
@@ -101,7 +155,10 @@ class HeldPageHead
   final String query;
 
   /// The servers listed under the head, or null where none are.
-  final CountryListLayout? rows;
+  final ListedRows? rows;
+
+  /// See [ListedRows.offsetFrom].
+  final bool headsHold;
 
   /// What the page keeps clear under the servers, after [listed] of a scroll
   /// [viewport] high.
@@ -112,7 +169,7 @@ class HeldPageHead
 
   /// Told during layout that the head, what of it is in sight or the servers
   /// under it have changed.
-  final VoidCallback onChanged;
+  final VoidCallback? onChanged;
 
   @override
   Iterable<HeadPart> get slots => HeadPart.values;
@@ -263,7 +320,7 @@ class RenderHeldPageHead extends RenderSliver
         // The list's end moves with it, and the list off its end.
         before.viewport != now.viewport ||
         !identical(before.head.rows, now.head.rows)) {
-      now.head.onChanged();
+      now.head.onChanged?.call();
     }
     if (before != null) {
       final correction = _place(before, now) - constraints.scrollOffset;
@@ -279,7 +336,7 @@ class RenderHeldPageHead extends RenderSliver
     ];
     if (!listEquals(inSight, _inSight)) {
       markNeedsSemanticsUpdate();
-      now.head.onChanged();
+      now.head.onChanged?.call();
       _inSight = inSight;
     }
 
@@ -296,7 +353,7 @@ class RenderHeldPageHead extends RenderSliver
       maxPaintExtent: total,
       maxScrollObstructionExtent: now.heldExtent,
       cacheExtent: calculateCacheOffset(constraints, from: 0, to: total),
-      hasVisualOverflow: true,
+      hasVisualOverflow: total > 0,
     );
   }
 
@@ -352,7 +409,15 @@ class RenderHeldPageHead extends RenderSliver
         rows != null &&
         rowsBefore != null &&
         !identical(rows, rowsBefore);
-    final kept = rowsChanged ? rows.offsetFrom(rowsBefore, run) : run;
+    final kept =
+        rowsChanged
+            ? rows.offsetFrom(
+              rowsBefore,
+              run,
+              viewport: now.viewport,
+              headsHold: now.head.headsHold,
+            )
+            : run;
     final roomChanged =
         before.room != now.room ||
         before.width != now.width ||

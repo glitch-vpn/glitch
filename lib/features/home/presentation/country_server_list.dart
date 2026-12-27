@@ -13,6 +13,7 @@ import '../../../core/ui/glitch_lazy_sliver.dart';
 import '../../../core/ui/measure_line_width.dart';
 import '../../../core/ui/text_row_extent.dart';
 import '../../../data/db/app_database.dart';
+import 'held_page_head.dart';
 
 /// A provider's servers of one country, by best ping like the list is.
 @immutable
@@ -69,7 +70,7 @@ bool spanCountries(List<SavedServer> servers) =>
 /// Where each head and row of the list stands, so the page can bring a row
 /// into view before it takes the focus: a lazy list builds only what is on
 /// screen, and a node of a row that is not built cannot take it.
-class CountryListLayout {
+class CountryListLayout implements ListedRows {
   CountryListLayout({
     required this.countries,
     required this.scale,
@@ -146,43 +147,48 @@ class CountryListLayout {
     headHeight: _headExtent - TvLayout.rowGap * scale,
   );
 
-  /// Every server with the offset of its row.
-  Iterable<(SavedServer, double)> get _placed sync* {
+  /// Every server with the offset of its row and the height of the head its
+  /// country has.
+  Iterable<(SavedServer, double, double)> get _placed sync* {
     var start = 0.0;
     for (final country in countries) {
-      var top = start + _headBlock(country);
+      final head = _headBlock(country);
+      var top = start + head;
       for (final server in country.servers) {
-        yield (server, top);
+        yield (server, top, head);
         top += _rowExtent;
       }
       start += _groupExtent(country);
     }
   }
 
-  /// The offset at which this list shows the server that [before] showed first
-  /// at [offset], in the same place. Where the server is gone the next one that
-  /// is not stands for it, or the last one above where none is left below; where
-  /// all are gone, [offset] is kept.
-  double offsetFrom(CountryListLayout before, double offset) {
-    final tops = {for (final (server, top) in _placed) server.id: top};
+  @override
+  double offsetFrom(
+    CountryListLayout before,
+    double offset, {
+    required double viewport,
+    required bool headsHold,
+  }) {
+    double under(double top, double head) => headsHold ? top - head : top;
+    final places = {
+      for (final (server, top, head) in _placed) server.id: under(top, head),
+    };
     (int, double)? kept;
-    for (final (server, top) in before._placed) {
-      if (!tops.containsKey(server.id)) continue;
-      kept = (server.id, top);
-      if (top + before.rowHeight > offset) break;
+    for (final (server, top, head) in before._placed) {
+      if (!places.containsKey(server.id)) continue;
+      final place = under(top, head);
+      kept = (server.id, place);
+      if (place + before.rowHeight > offset) break;
     }
     return kept == null
         ? offset
-        : _placedAs(before, tops[kept.$1]!, offset - kept.$2);
+        : placeUnderHead(
+          places[kept.$1]!,
+          runBefore: offset - kept.$2,
+          rowScale: _rowExtent / before._rowExtent,
+          headScale: _headExtent / before._headExtent,
+        );
   }
-
-  /// The offset [past] a row's top of [before], from a row at [top] here.
-  double _placedAs(CountryListLayout before, double top, double past) =>
-      top +
-      past *
-          (past < 0
-              ? _headExtent / before._headExtent
-              : _rowExtent / before._rowExtent);
 
   double _headBlock(CountryServers country) =>
       hasHead(country) ? _headExtent : 0;
@@ -190,7 +196,8 @@ class CountryListLayout {
   double _groupExtent(CountryServers country) =>
       _headBlock(country) + country.servers.length * _rowExtent;
 
-  /// The height the list is drawn at: its last row carries no gap below it.
+  /// The last row carries no gap below it.
+  @override
   double get drawnExtent => totalExtent - TvLayout.rowGap * scale;
 
   double get totalExtent => [
@@ -306,6 +313,7 @@ class CountryServerList extends StatelessWidget {
     required this.controller,
     required this.rowBuilder,
     this.room,
+    this.place,
     this.trailing = const [],
     this.physics,
     this.keysReachEveryRow = false,
@@ -323,6 +331,10 @@ class CountryServerList extends StatelessWidget {
   /// a focus ring: the tablet has no ring and asks for none.
   final double? room;
 
+  /// Keeps the list's place as its servers change. The television's page scrolls
+  /// its list itself and has none.
+  final HeldPageHead? place;
+
   /// What stands in the same scroll after the last row.
   final List<Widget> trailing;
 
@@ -336,6 +348,7 @@ class CountryServerList extends StatelessWidget {
     controller: controller,
     physics: physics,
     slivers: [
+      if (place case final place?) place,
       CountryServerSlivers(
         layout: layout,
         rowBuilder: rowBuilder,
@@ -373,32 +386,53 @@ class CountryServerSlivers extends StatelessWidget {
 
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
 
-  /// A country's rows, but for the list's very last, which carries no gap and
-  /// stands apart.
-  Widget _rows(CountryServers country, {required bool last}) {
-    final count = country.servers.length - (last ? 1 : 0);
+  /// A country's rows. The list's very last carries no gap: it ends on the
+  /// area's foot, as the pages draw it.
+  List<Widget> _rows(
+    BuildContext context,
+    CountryServers country, {
+    required bool last,
+  }) {
+    final servers = country.servers;
+    bool endsList(int index) => last && index == servers.length - 1;
     Widget row(BuildContext context, int index) => Padding(
-      padding: EdgeInsets.only(bottom: TvLayout.rowGap * layout.scale),
-      child: rowBuilder(context, country.servers[index]),
+      padding: EdgeInsets.only(
+        bottom: endsList(index) ? 0 : TvLayout.rowGap * layout.scale,
+      ),
+      child: rowBuilder(context, servers[index]),
     );
     if (keysReachEveryRow) {
-      return GlitchLazySliver(
-        itemCount: count,
-        gap: 0,
-        itemExtent: layout.rowExtent,
-        itemBuilder: row,
-      );
+      return [
+        GlitchLazySliver(
+          itemCount: servers.length,
+          gap: 0,
+          itemExtentAt:
+              (index) => endsList(index) ? layout.rowHeight : layout.rowExtent,
+          itemKey: (index) => ValueKey(servers[index].id),
+          itemBuilder: row,
+        ),
+      ];
     }
-    return SliverFixedExtentList(
-      itemExtent: layout.rowExtent,
-      delegate: SliverChildBuilderDelegate(row, childCount: count),
-    );
+    return [
+      SliverFixedExtentList(
+        itemExtent: layout.rowExtent,
+        delegate: SliverChildBuilderDelegate(
+          row,
+          childCount: servers.length - (last ? 1 : 0),
+        ),
+      ),
+      if (last)
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: layout.rowHeight,
+            child: rowBuilder(context, servers.last),
+          ),
+        ),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
-    // The list's last row carries no gap below it: it ends on the area's foot,
-    // as the pages draw it.
     final lastIndex = layout.countries.length - 1;
 
     return SliverPadding(
@@ -407,6 +441,7 @@ class CountryServerSlivers extends StatelessWidget {
         slivers: [
           for (final (groupIndex, country) in layout.countries.indexed)
             SliverMainAxisGroup(
+              key: ValueKey(country.code),
               slivers: [
                 if (layout.hasHead(country))
                   SliverPersistentHeader(
@@ -416,14 +451,7 @@ class CountryServerSlivers extends StatelessWidget {
                       country: country,
                     ),
                   ),
-                _rows(country, last: groupIndex == lastIndex),
-                if (groupIndex == lastIndex)
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: layout.rowHeight,
-                      child: rowBuilder(context, country.servers.last),
-                    ),
-                  ),
+                ..._rows(context, country, last: groupIndex == lastIndex),
               ],
             ),
         ],

@@ -119,6 +119,7 @@ class PlayHomePortrait extends ConsumerWidget {
                         gap: metrics.spacingLg,
                       ),
                       found: found,
+                      query: query,
                     ),
                   ),
                 ],
