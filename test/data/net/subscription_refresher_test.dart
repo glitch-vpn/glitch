@@ -2260,6 +2260,23 @@ Endpoint = awg.example.invalid:51820
       expect((await rulesOf(id)).map((r) => r.value), ['example.com']);
     });
 
+    test('a resolver with a comma in its address is stored whole', () async {
+      final id = await create();
+      final profile = routingProfile(
+        '{"name": "comma-dns", "proxy": ["example.com"], '
+        '"dns": {"servers": ["https://dns.example.com/q?tags=a,b"]}}',
+      );
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: {'routing': profile}),
+      ]).refresh(id);
+
+      expect(
+        (await groupOf(id))!.dnsServers,
+        '["https://dns.example.com/q?tags=a,b"]',
+      );
+    });
+
     test(
       'a local resolver is dropped and the public one beside it kept',
       () async {

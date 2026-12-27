@@ -2,14 +2,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:convert';
-
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 
 import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../db/tables.dart';
 import '../net/address_policy.dart';
+import 'dns_editor_text.dart';
 import 'payload_limit.dart';
 import 'routing_profile.dart';
 import 'rule_content.dart';
@@ -279,21 +278,6 @@ bool linkGeoAddressAllowed(String url) {
 /// Only what the engine that reads a strategy lists.
 bool linkDomainStrategyAllowed(String strategy) =>
     domainStrategiesFor(VpnEngine.xray).contains(strategy.trim().toLowerCase());
-
-/// A resolver list as the store keeps it: a JSON array of strings.
-List<String> storedResolvers(String? encoded) {
-  if (encoded == null) return const [];
-  try {
-    final decoded = jsonDecode(encoded);
-    if (decoded is! List) return const [];
-    return [
-      for (final entry in decoded)
-        if (entry is String && entry.trim().isNotEmpty) entry.trim(),
-    ];
-  } on FormatException {
-    return const [];
-  }
-}
 
 /// The host an address names, without scheme, port or path, for a summary that
 /// must not show a key riding in the rest. A bare host or IP is its own host.

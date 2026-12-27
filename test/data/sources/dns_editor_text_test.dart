@@ -26,6 +26,12 @@ void main() {
     expect(dnsResolvers(r'["1.1.1.1\n8.8.8.8"]'), ['1.1.1.1', '8.8.8.8']);
   });
 
+  test('a stored address keeps its commas, and only strings are read', () {
+    expect(dnsResolvers('["https://dns.example/q?tags=a,b", null, 42]'), [
+      'https://dns.example/q?tags=a,b',
+    ]);
+  });
+
   group('encodeDnsResolvers', () {
     test('splits on commas, trims, drops blanks and encodes a JSON array', () {
       expect(

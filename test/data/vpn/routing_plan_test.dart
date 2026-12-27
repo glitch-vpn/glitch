@@ -336,6 +336,16 @@ void main() {
       expect(plan.dns.servers, ['1.1.1.1', '8.8.8.8']);
     });
 
+    test('an address with a comma is handed over whole', () {
+      const address = 'https://dns.example/q?tags=a,b';
+      for (final group in [
+        _user(dnsServers: _json([address])),
+        _provider(id: 2, providerId: _example, dnsServers: _json([address])),
+      ]) {
+        expect(_plan([group]).dns.servers, [address]);
+      }
+    });
+
     test('a list the engine cannot read falls through', () {
       final first = _user(id: 1, dnsServers: _json(['dhcp://eth0']));
       final second = _provider(

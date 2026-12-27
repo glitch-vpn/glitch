@@ -8,6 +8,7 @@ import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/net/address_policy.dart';
 import 'package:glitch/data/repositories/repository_failure.dart';
 import 'package:glitch/data/repositories/rule_repository.dart';
+import 'package:glitch/data/sources/routing_link_import.dart';
 import 'package:glitch/data/sources/routing_profile.dart';
 
 import '../../support/results.dart';
@@ -101,6 +102,22 @@ void main() {
           (RuleKind.geoip, 'ru', RuleOutcome.direct),
         ]),
       );
+    });
+
+    test('writes a list stored with a line break as its resolvers', () async {
+      const broken = r'["1.1.1.1\n8.8.8.8"]';
+      const mended = '["1.1.1.1","8.8.8.8"]';
+      valueOf(await repository.setGroupDnsServers(userGroup, broken));
+      valueOf(await repository.setGroupDnsDirectServers(userGroup, broken));
+
+      final document = valueOf(await repository.exportGroup(userGroup));
+      final read = valueOf(parseRoutingProfile(document));
+
+      expect(read.dnsServers, mended);
+      expect(read.dnsDirectServers, mended);
+      final imported = valueOf(readRoutingLink(document));
+      expect(imported.dnsServers, ['1.1.1.1', '8.8.8.8']);
+      expect(imported.dnsDirectServers, ['1.1.1.1', '8.8.8.8']);
     });
 
     test('leaves the default group unnamed and carries its records', () async {

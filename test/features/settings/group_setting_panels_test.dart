@@ -171,6 +171,26 @@ void main() {
         expect(repository.dnsDirectServersWritten, isEmpty);
       });
 
+      testWidgets('two servers on lines of their own are stored as two', (
+        tester,
+      ) async {
+        await pumpPage(tester, mode);
+        await tapText(tester, labels.dns.title);
+
+        for (final field in [0, 1]) {
+          await tester.enterText(
+            inPanel(mode, find.byType(EditableText)).at(field),
+            '1.1.1.1\n8.8.8.8',
+          );
+          FocusManager.instance.primaryFocus?.unfocus();
+          await pumpFrames(tester, frames: 12);
+        }
+
+        const stored = [(1, '["1.1.1.1","8.8.8.8"]')];
+        expect(repository.dnsServersWritten, stored);
+        expect(repository.dnsDirectServersWritten, stored);
+      });
+
       testWidgets('closing the panel with a DNS field focused keeps its edit', (
         tester,
       ) async {

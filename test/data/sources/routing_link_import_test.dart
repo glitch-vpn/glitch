@@ -173,6 +173,17 @@ void main() {
   });
 
   group('resolvers', () {
+    test('keep an address with a comma whole', () {
+      final import = _import({
+        'direct': ['a.example'],
+        'dns': {
+          'servers': ['https://dns.example/q?tags=a,b'],
+        },
+      });
+
+      expect(import.dnsServers, ['https://dns.example/q?tags=a,b']);
+    });
+
     test('lose their fragment, and a local one is dropped by name', () {
       final import = _import({
         'direct': ['a.example'],
