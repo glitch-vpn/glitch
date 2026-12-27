@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' show Tooltip;
 import 'package:flutter/services.dart';
@@ -39,7 +40,20 @@ final _circle = find.descendant(
 void main() {
   setUpAll(() async {
     await loadAppFonts();
-    await preloadFlags(const ['nl', 'de', 'fi', 'gb']);
+    await preloadFlags(const [
+      'nl',
+      'de',
+      'fi',
+      'gb',
+      'pl',
+      'se',
+      'fr',
+      'us',
+      'jp',
+      'sg',
+      'es',
+      'it',
+    ]);
   });
 
   for (final (name, pump) in [
@@ -423,6 +437,34 @@ void main() {
     );
   });
 
+  for (final reduceMotion in [false, true]) {
+    testWidgets('a strip whose first country has gone far comes back to it, '
+        'Reduce motion $reduceMotion', (tester) async {
+      await pumpPlayHome(
+        tester,
+        groups: [_twelveCountries()],
+        size: playPhoneNarrow,
+        reduceMotion: reduceMotion,
+      );
+      final list = longListPosition(tester);
+      final strip = _stripPosition(tester);
+      await scrollLongList(tester, list, list.maxScrollExtent);
+      strip.jumpTo(strip.maxScrollExtent);
+      await pumpFrames(tester);
+      expect(
+        find.descendant(
+          of: find.byType(CountryStrip),
+          matching: find.text('Netherlands'),
+        ),
+        findsNothing,
+      );
+      await tester.tap(_circle);
+      await _settle(tester);
+      expect(list.pixels, 0);
+      expect(strip.pixels, 0);
+    });
+  }
+
   testWidgets('with Reduce motion the strip of countries is at the first at '
       'once', (tester) async {
     await pumpPlayHome(
@@ -554,6 +596,34 @@ ScrollPosition _stripPosition(WidgetTester tester) =>
           ),
         )
         .position;
+
+ProviderWithServers _twelveCountries() => ProviderWithServers(
+  provider: subscriptionProvider(2, 'Example VPN'),
+  servers: [
+    for (final (at, code)
+        in const [
+          'nl',
+          'de',
+          'fi',
+          'gb',
+          'pl',
+          'se',
+          'fr',
+          'us',
+          'jp',
+          'sg',
+          'es',
+          'it',
+        ].indexed)
+      for (var index = 0; index < 5; index++)
+        savedServer(
+          11 + at * 5 + index,
+          '$code $index',
+          providerId: 2,
+          countryCode: code,
+        ).copyWith(lastPingMs: Value(40 + at * 10 + index)),
+  ],
+);
 
 Future<void> _narrowPhone(WidgetTester tester) =>
     pumpPlayHome(tester, groups: longListGroups(), size: playPhoneNarrow);
