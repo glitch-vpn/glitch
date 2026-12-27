@@ -103,13 +103,15 @@ class HeldPageHead
   /// The servers listed under the head, or null where none are.
   final CountryListLayout? rows;
 
-  /// What the page keeps clear under the servers.
-  final double foot;
+  /// What the page keeps clear under the servers, after [listed] of a scroll
+  /// [viewport] high.
+  final double Function(double listed, double viewport) foot;
 
   /// The line along the foot of what stays, once a server has run under it.
   final BorderSide edge;
 
-  /// Told during layout that the head or the servers under it have changed.
+  /// Told during layout that the head, what of it is in sight or the servers
+  /// under it have changed.
   final VoidCallback onChanged;
 
   @override
@@ -233,6 +235,11 @@ class RenderHeldPageHead extends RenderSliver
 
   bool isInSight(HeadPart part) => _inSight.contains(part);
 
+  List<HeadPart> get inSight => _inSight;
+
+  /// How much of the page's top stays over the servers.
+  double get heldExtent => _laid?.heldExtent ?? 0;
+
   @override
   void setupParentData(RenderObject child) {
     if (child.parentData is! SliverPhysicalParentData) {
@@ -270,8 +277,11 @@ class RenderHeldPageHead extends RenderSliver
       for (final part in HeadPart.values)
         if (childForSlot(part) != null && _shows(part)) part,
     ];
-    if (!listEquals(inSight, _inSight)) markNeedsSemanticsUpdate();
-    _inSight = inSight;
+    if (!listEquals(inSight, _inSight)) {
+      markNeedsSemanticsUpdate();
+      now.head.onChanged();
+      _inSight = inSight;
+    }
 
     final total = _total;
     final left = math.max(0.0, total - constraints.scrollOffset);
@@ -361,10 +371,13 @@ class RenderHeldPageHead extends RenderSliver
   }
 
   /// The furthest the page scrolls.
-  double _endOf(_Laid now) => math.max(
-    0,
-    _total + (now.head.rows?.drawnExtent ?? 0) + now.head.foot - now.viewport,
-  );
+  double _endOf(_Laid now) {
+    final listed = _total + (now.head.rows?.drawnExtent ?? 0);
+    return math.max(
+      0,
+      listed + now.head.foot(listed, now.viewport) - now.viewport,
+    );
+  }
 
   /// The least offset with the servers at their start and the search in sight.
   double _listTop(_Laid now) {

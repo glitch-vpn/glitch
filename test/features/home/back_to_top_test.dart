@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' show Tooltip;
 import 'package:flutter/services.dart';
@@ -11,8 +13,10 @@ import 'package:glitch/app/shell/bottom_bar.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/glitch_surface.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/play_button.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
+import 'package:glitch/features/home/presentation/country_server_list.dart';
 import 'package:glitch/features/home/presentation/country_strip.dart';
 import 'package:glitch/features/home/presentation/provider_servers.dart';
 import 'package:glitch/features/home/presentation/servers_table.dart';
@@ -182,9 +186,13 @@ void main() {
       'not there', (tester) async {
     for (final (size, keyboard, there) in const [
       (Size(360, 780), 300.0, true),
-      (Size(360, 780), 480.0, true),
+      // The head that stays over the servers leaves it no room.
+      (Size(360, 780), 480.0, false),
       (Size(360, 780), 620.0, false),
       (Size(780, 360), 0.0, true),
+      // The touch over the circle would start at 200, under a toast to 202.
+      (Size(780, 348), 0.0, false),
+      (Size(780, 308), 0.0, false),
       (Size(780, 360), 200.0, false),
       (Size(360, 280), 0.0, false),
       (Size(800, 1280), 500.0, true),
@@ -209,13 +217,115 @@ void main() {
         final circle = tester.getRect(_circle);
         final foot = keyboard == 0 ? size.height - 88 : size.height - keyboard;
         expect(foot - circle.bottom, size.width == 800 ? 24 : 16);
-        // Six lines of a toast, 16 under the window's top.
-        expect(circle.top, greaterThan(162), reason: reason);
+        // Six lines of a toast and its action, 16 under the window's top.
+        expect(circle.top - 4, greaterThanOrEqualTo(202), reason: reason);
       } else {
         expect(_button, findsNothing, reason: reason);
       }
       await tester.pumpWidget(const SizedBox.shrink());
     }
+  });
+
+  testWidgets('the tallest toast leaves it the whole of its press', (
+    tester,
+  ) async {
+    await pumpPlayHome(
+      tester,
+      groups: longListGroups(),
+      size: const Size(780, 360),
+    );
+    final list = longListPosition(tester);
+    await scrollLongList(tester, list, list.maxScrollExtent / 2);
+    GlitchToastMessenger.maybeOf(
+      tester.element(find.byType(GlitchBottomBar)),
+    )!.show(
+      type: GlitchToastType.warning,
+      message: 'Long words of a toast ' * 60,
+      actionLabel: 'Retry',
+      onAction: () {},
+    );
+    await pumpFrames(tester);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final press = tester.getRect(_circle).top - 4;
+    expect(tester.getRect(find.byType(GlitchToast)).bottom, 202);
+    expect(press, greaterThanOrEqualTo(202));
+    await tester.tapAt(Offset(tester.getCenter(_circle).dx, press + 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(list.pixels, 0);
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('it goes at once where its room does, on its way too', (
+    tester,
+  ) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpPlayHome(
+      tester,
+      groups: longListGroups(),
+      size: const Size(780, 360),
+    );
+    final list = longListPosition(tester);
+    await scrollLongList(tester, list, list.maxScrollExtent / 2);
+    expect(_button.hitTestable(), findsOneWidget);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    await tester.pump();
+    await tester.pump();
+    expect(list.pixels, greaterThan(list.viewportDimension));
+    expect(_button, findsNothing);
+
+    tester.platformDispatcher.textScaleFactorTestValue = 1;
+    await pumpFrames(tester);
+    await tester.pump(const Duration(milliseconds: 300));
+    await focusInside(tester, _circle);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(list.pixels, greaterThan(0));
+    tester.view.physicalSize =
+        const Size(780, 308) * tester.view.devicePixelRatio;
+    await tester.pump();
+    await tester.pump();
+    expect(_button, findsNothing);
+    await _settle(tester);
+  });
+
+  testWidgets('a deep list that gets short loses it', (tester) async {
+    final groups = StreamController<List<ProviderWithServers>>();
+    addTearDown(groups.close);
+    groups.add(longListGroups());
+    await pumpPlayHome(
+      tester,
+      groups: longListGroups(),
+      groupsStream: groups.stream,
+      size: playPhone360,
+    );
+    final list = longListPosition(tester);
+    await scrollLongList(tester, list, list.maxScrollExtent);
+    expect(_button, findsOneWidget);
+
+    groups.add(longListGroups(perCountry: 3));
+    await pumpFrames(tester);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(list.pixels, lessThan(list.viewportDimension));
+    expect(_button, findsNothing);
+  });
+
+  testWidgets('it leaves the search and its text as they are', (tester) async {
+    await _phone(tester);
+    await tester.enterText(find.byType(EditableText), 'a');
+    await pumpFrames(tester);
+    final list = longListPosition(tester);
+    await scrollLongList(tester, list, list.maxScrollExtent);
+    await tester.tap(_circle);
+    await _settle(tester);
+    expect(list.pixels, 0);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'a',
+    );
+    expect(find.text('Amsterdam 1').hitTestable(), findsWidgets);
   });
 
   testWidgets('it is one button as it comes and goes, and one going away takes '
@@ -263,25 +373,54 @@ void main() {
     );
   }
 
-  testWidgets('the mark of the country goes to the first with the list', (
-    tester,
-  ) async {
-    await _desktop(tester);
-    final state =
-        tester.state(
-              find.byWidgetPredicate(
-                (widget) => '${widget.runtimeType}' == 'PlayHome',
-              ),
-            )
-            as ProviderServersState;
-    state.scrollToCountry('gb');
-    await pumpFrames(tester);
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(state.countryInView.value, 'gb');
-    await tester.tap(_circle);
+  for (final (name, pump, keyboard) in [
+    ('the desktop List', _desktop, 0.0),
+    ('the phone', _phone, 0.0),
+    ('the phone over the keyboard', _phone, 300.0),
+  ]) {
+    testWidgets('the mark of the country goes to the first with the list, on '
+        '$name', (tester) async {
+      await pump(tester);
+      tester.view.viewInsets = FakeViewPadding(
+        bottom: keyboard * tester.view.devicePixelRatio,
+      );
+      addTearDown(tester.view.resetViewInsets);
+      await pumpFrames(tester);
+      final state = _page(tester);
+      state.scrollToCountry('gb');
+      await pumpFrames(tester);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(state.countryInView.value, 'gb');
+      await tester.tap(_circle);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(longListPosition(tester).pixels, 0);
+      // Over the first country the phone names none, and its strip lights the
+      // first.
+      expect(state.countryInView.value, pump == _desktop ? 'nl' : null);
+    });
+  }
+
+  testWidgets("with the app's Reduce motion a country pressed is there at once "
+      'and marked', (tester) async {
+    await pumpPlayHome(
+      tester,
+      groups: longListGroups(),
+      size: playPhone360,
+      reduceMotion: true,
+    );
+    await tester.tap(find.text('Finland'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(state.countryInView.value, 'nl');
+    await tester.pump();
+    expect(_page(tester).countryInView.value, 'fi');
+    final head = find.byWidgetPredicate(
+      (widget) => widget is CountryHead && widget.country.code == 'fi',
+    );
+    expect(
+      tester.getTopLeft(head).dy,
+      closeTo(tester.getBottomLeft(find.byType(CountryStrip)).dy + 4, 1),
+    );
   });
 
   testWidgets('with Reduce motion the strip of countries is at the first at '
@@ -293,15 +432,7 @@ void main() {
       reduceMotion: true,
     );
     final list = longListPosition(tester);
-    final strip =
-        tester
-            .state<ScrollableState>(
-              find.descendant(
-                of: find.byType(CountryStrip),
-                matching: find.byType(Scrollable),
-              ),
-            )
-            .position;
+    final strip = _stripPosition(tester);
     list.jumpTo(list.maxScrollExtent);
     await tester.pump();
     await tester.pump();
@@ -348,6 +479,8 @@ void main() {
   });
 
   for (final (name, pump, first) in [
+    ('the phone', _phone, _auto),
+    ('a phone on its side', _phoneSideways, _auto),
     ('the desktop List', _desktop, 'Amsterdam 1'),
     ('the Table', _table, _auto),
   ]) {
@@ -400,6 +533,27 @@ void main() {
 
 Future<void> _phone(WidgetTester tester) =>
     pumpPlayHome(tester, groups: longListGroups(), size: playPhone360);
+
+Future<void> _phoneSideways(WidgetTester tester) =>
+    pumpPlayHome(tester, groups: longListGroups(), size: const Size(780, 360));
+
+ProviderServersState _page(WidgetTester tester) =>
+    tester.state(
+          find.byWidgetPredicate(
+            (widget) => '${widget.runtimeType}' == 'PlayHome',
+          ),
+        )
+        as ProviderServersState;
+
+ScrollPosition _stripPosition(WidgetTester tester) =>
+    tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(CountryStrip),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
 
 Future<void> _narrowPhone(WidgetTester tester) =>
     pumpPlayHome(tester, groups: longListGroups(), size: playPhoneNarrow);

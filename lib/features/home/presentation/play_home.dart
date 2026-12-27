@@ -76,6 +76,10 @@ class _PlayHomeState extends ConsumerState<PlayHome>
   /// Where a pull to refresh brings its indicator out: under what stays.
   final _refreshEdge = ValueNotifier(0.0);
 
+  /// The parts of the phone's head the keyboard takes before the way back to
+  /// the top.
+  final _partsInSight = ValueNotifier(HeadPart.values);
+
   RenderHeldPageHead? get _head =>
       _headKey.currentContext?.findRenderObject() as RenderHeldPageHead?;
 
@@ -85,12 +89,14 @@ class _PlayHomeState extends ConsumerState<PlayHome>
   @override
   void dispose() {
     _refreshEdge.dispose();
+    _partsInSight.dispose();
     super.dispose();
   }
 
   void _followHead() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
     _refreshEdge.value = _head?.restingFoot ?? 0;
+    _partsInSight.value = _head?.inSight ?? HeadPart.values;
     followChangedList();
   });
 
@@ -189,12 +195,14 @@ class _PlayHomeState extends ConsumerState<PlayHome>
         policy: OrderedTraversalPolicy(),
         child: BackToTop(
           bottom: _PlayPage.backToTopBottom(context),
+          heldExtent: () => _head?.heldExtent ?? 0,
           onPressed: letGoOfTappedCountry,
           child: _PlayPage(
             model: model,
             handlers: handlers,
             headKey: _headKey,
             refreshEdge: _refreshEdge,
+            partsInSight: _partsInSight,
             onHeadChanged: _followHead,
             onFocusedPart: _revealPart,
             onSearch: search,
@@ -373,6 +381,7 @@ class _PlayPage extends ConsumerWidget {
     required this.handlers,
     required this.headKey,
     required this.refreshEdge,
+    required this.partsInSight,
     required this.onHeadChanged,
     required this.onFocusedPart,
     required this.onSearch,
@@ -386,6 +395,7 @@ class _PlayPage extends ConsumerWidget {
   final ProviderServersHandlers handlers;
   final GlobalKey headKey;
   final ValueListenable<double> refreshEdge;
+  final ValueListenable<List<HeadPart>> partsInSight;
   final VoidCallback onHeadChanged;
 
   /// Told when the focus lands in a part of the head that scrolls away.
@@ -415,7 +425,10 @@ class _PlayPage extends ConsumerWidget {
     final countries = _stripCountries(layout);
     final hasStrip = !searching && countries.isNotEmpty;
     final offline = watchOfflineSaidOnPage(ref, model);
-    final foot = BottomBarPlayScope.clearanceOf(context);
+    final foot = BackToTopRoom(
+      bottom: backToTopBottom(context),
+      least: BottomBarPlayScope.clearanceOf(context),
+    );
     final rows =
         group == null || layout == null
             ? null
@@ -448,90 +461,108 @@ class _PlayPage extends ConsumerWidget {
             provider: model.openId,
             query: query.trim(),
             rows: rows,
-            foot: foot,
+            foot:
+                (listed, viewport) => foot.extentAfter(
+                  listed,
+                  viewport: viewport,
+                  metrics: metrics,
+                ),
             edge: BorderSide(color: tokens.colors.border, width: metrics.scale),
             onChanged: onHeadChanged,
-            state: RepaintBoundary(
-              child: Focus(
-                canRequestFocus: false,
-                skipTraversal: true,
-                includeSemantics: false,
-                onFocusChange:
-                    (focused) => focused ? onFocusedPart(HeadPart.state) : null,
-                child: Builder(
-                  builder:
-                      (context) => PlayStatusHead(
-                        offlineSaidOnPage: offline,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: _PageSides.of(
-                            context,
-                            inner: metrics.spacingMd,
+            state: _ordered(
+              HeadPart.state,
+              RepaintBoundary(
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  includeSemantics: false,
+                  onFocusChange:
+                      (focused) =>
+                          focused ? onFocusedPart(HeadPart.state) : null,
+                  child: Builder(
+                    builder:
+                        (context) => PlayStatusHead(
+                          offlineSaidOnPage: offline,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: _PageSides.of(
+                              context,
+                              inner: metrics.spacingMd,
+                            ),
+                            vertical: metrics.spacingSm,
                           ),
-                          vertical: metrics.spacingSm,
                         ),
-                      ),
+                  ),
                 ),
               ),
             ),
-            block: RepaintBoundary(
-              child: ColoredBox(
-                color: background,
-                child: _InSides(
-                  inner: metrics.spacingMd,
-                  top: metrics.spacing2xs,
-                  bottom: metrics.spacingXs,
-                  child: ProviderTopBlock(
-                    model: model,
-                    handlers: handlers,
-                    onSearch: onSearch,
-                    onPick: onPick,
-                    pickOpen: pickOpen,
+            block: _ordered(
+              HeadPart.block,
+              RepaintBoundary(
+                child: ColoredBox(
+                  color: background,
+                  child: _InSides(
+                    inner: metrics.spacingMd,
+                    top: metrics.spacing2xs,
+                    bottom: metrics.spacingXs,
+                    child: ProviderTopBlock(
+                      model: model,
+                      handlers: handlers,
+                      onSearch: onSearch,
+                      onPick: onPick,
+                      pickOpen: pickOpen,
+                    ),
                   ),
                 ),
               ),
             ),
             // K42 draws 12 between the search, Auto, the strip and the servers.
             // The block over this and the strip under it hold the rest of it.
-            auto: _InSides(
-              inner: metrics.spacingMd,
-              top: offersAuto || !hasStrip ? metrics.spacing2xs : 0,
-              bottom:
-                  !offersAuto
-                      ? 0
-                      : hasStrip
-                      ? metrics.spacingXs
-                      : metrics.spacingSm,
-              child:
-                  offersAuto
-                      ? Focus(
-                        canRequestFocus: false,
-                        skipTraversal: true,
-                        includeSemantics: false,
-                        onFocusChange:
-                            (focused) =>
-                                focused ? onFocusedPart(HeadPart.auto) : null,
-                        child: ProviderAutoRow(
-                          model: model,
-                          handlers: handlers,
-                        ),
-                      )
-                      : null,
+            auto: _ordered(
+              HeadPart.auto,
+              _InSides(
+                inner: metrics.spacingMd,
+                top: offersAuto || !hasStrip ? metrics.spacing2xs : 0,
+                bottom:
+                    !offersAuto
+                        ? 0
+                        : hasStrip
+                        ? metrics.spacingXs
+                        : metrics.spacingSm,
+                child:
+                    offersAuto
+                        ? Focus(
+                          canRequestFocus: false,
+                          skipTraversal: true,
+                          includeSemantics: false,
+                          onFocusChange:
+                              (focused) =>
+                                  focused ? onFocusedPart(HeadPart.auto) : null,
+                          child: ProviderAutoRow(
+                            model: model,
+                            handlers: handlers,
+                          ),
+                        )
+                        : null,
+              ),
             ),
             strip:
                 hasStrip
-                    ? ColoredBox(
-                      color: background,
-                      // The tabs run to the column's sides.
-                      child: _InSides(
-                        inner: 0,
-                        top: metrics.spacing2xs,
-                        bottom: metrics.spacing2xs,
-                        child: CountryStrip(
-                          key: ValueKey(model.openId),
-                          countries: countries,
-                          inView: handlers.countryInView,
-                          firstCode: countries.first.code,
-                          onTap: handlers.scrollToCountry,
+                    ? _ordered(
+                      HeadPart.strip,
+                      ColoredBox(
+                        color: background,
+                        // The tabs run to the column's sides.
+                        child: _InSides(
+                          inner: 0,
+                          top: metrics.spacing2xs,
+                          bottom: metrics.spacing2xs,
+                          child: CountryStrip(
+                            key: ValueKey(model.openId),
+                            countries: countries,
+                            inView: handlers.countryInView,
+                            firstCode: countries.first.code,
+                            onTap: handlers.scrollToCountry,
+                          ),
                         ),
                       ),
                     )
@@ -565,8 +596,7 @@ class _PlayPage extends ConsumerWidget {
             )
           else if (group != null)
             _InListPlace(child: EmptyListBody(model: model)),
-          if (group == null || layout != null)
-            BackToTopRoom(bottom: backToTopBottom(context), least: foot),
+          if (group == null || layout != null) foot,
         ],
       ),
     );
@@ -595,6 +625,24 @@ class _PlayPage extends ConsumerWidget {
           ),
     );
   }
+
+  /// [child] in the keyboard's order: [part] of the head before the way back to
+  /// the top while it is in sight, and after it once it has gone.
+  Widget _ordered(HeadPart part, Widget child) => ValueListenableBuilder(
+    valueListenable: partsInSight,
+    builder:
+        (context, inSight, child) => FocusTraversalOrder(
+          order: switch ((part, inSight.contains(part))) {
+            (HeadPart.auto, true) => ServerListFocusOrder.auto,
+            (HeadPart.auto, false) => ServerListFocusOrder.autoOutOfSight,
+            (HeadPart.strip, true) => ServerListFocusOrder.countries,
+            (_, true) => ServerListFocusOrder.head,
+            (_, false) => ServerListFocusOrder.headOutOfSight,
+          },
+          child: child!,
+        ),
+    child: child,
+  );
 
   /// The countries the strip names: none where one would stand alone.
   static List<CountryServers> _stripCountries(CountryListLayout? layout) {
