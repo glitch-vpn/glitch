@@ -760,6 +760,11 @@ class RuleRepository {
     }),
   );
 
+  String? _exportedResolvers(String? stored) {
+    final resolvers = dnsResolvers(stored);
+    return resolvers.isEmpty ? null : jsonEncode(resolvers);
+  }
+
   /// The group as the routing profile document `routing.md` defines, the one a
   /// provider serves, so it comes back in by a link or a file.
   Future<Result<String, RepositoryFailure>> exportGroup(int groupId) =>
@@ -777,8 +782,8 @@ class RuleRepository {
               geoipUrl: group.geoipUrl,
               geositeUrl: group.geositeUrl,
               domainStrategy: group.domainStrategy,
-              dnsServers: group.dnsServers,
-              dnsDirectServers: group.dnsDirectServers,
+              dnsServers: _exportedResolvers(group.dnsServers),
+              dnsDirectServers: _exportedResolvers(group.dnsDirectServers),
               rules: [
                 for (final rule in entry.rules)
                   RuleSpec(
