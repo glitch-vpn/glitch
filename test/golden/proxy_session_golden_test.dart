@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/cause_notice.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
@@ -115,6 +116,7 @@ void main() {
           preferences: preferences,
         ),
         statusBarMomentProvider.overrideWithValue(tvMoment),
+        clockProvider.overrideWithValue(() => tvMoment),
         homeControllerProvider.overrideWith(
           () => SelectedHomeController(const SelectedServer(11)),
         ),

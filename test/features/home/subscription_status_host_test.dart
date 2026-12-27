@@ -58,18 +58,6 @@ SubscriptionWithProvider _subscription(
   expiresAt: expiresAt,
 );
 
-/// An instant whose local time follows the device to another time zone, which a
-/// test cannot change for the process.
-class _MovingInstant extends Fake implements DateTime {
-  _MovingInstant(this._local);
-
-  final DateTime _local;
-  Duration zoneShift = Duration.zero;
-
-  @override
-  DateTime toLocal() => _local.add(zoneShift);
-}
-
 List<ProviderWithServers> _groups() => [
   ProviderWithServers(
     provider: _example,
@@ -99,6 +87,7 @@ Future<void> _pump(
         subscriptions: subscriptions,
       ),
       statusBarMomentProvider.overrideWithValue(_now),
+      clockProvider.overrideWithValue(() => _now),
       if (live != null) liveConnectionProvider.overrideWithValue(live),
     ],
     mode: mode,
@@ -230,7 +219,10 @@ void main() {
       });
 
       expect(find.text('16 GB / 20 GB'), findsOneWidget);
-      expect(find.text('expires in 3 days'), findsOneWidget);
+      expect(
+        find.text(_labels.subscription.expiresIn.days(n: 3)),
+        findsOneWidget,
+      );
     });
 
     group('left open for days', () {
@@ -265,7 +257,6 @@ void main() {
           ],
         );
         await _select(tester, (controller) => controller.selectServer(1));
-        expect(find.text('expires in 2 days'), findsOneWidget);
       }
 
       Future<void> pass(WidgetTester tester, Duration time) async {
@@ -278,24 +269,35 @@ void main() {
         tester,
       ) async {
         await pumpExpiring(tester);
+        expect(
+          find.text(_labels.subscription.expiresIn.days(n: 1)),
+          findsOneWidget,
+        );
 
-        await pass(tester, const Duration(hours: 1));
-        expect(find.text('expires in 1 day'), findsOneWidget);
+        await pass(tester, const Duration(hours: 13));
+        expect(
+          find.text(_labels.subscription.expiresIn.hours(n: 23)),
+          findsOneWidget,
+        );
 
         await pass(tester, const Duration(days: 2));
         expect(find.text(_labels.subscription.expired), findsOneWidget);
       });
 
-      testWidgets('counts in the time zone the device has moved to', (
+      testWidgets('turns over by the hour and the minute to Expired', (
         tester,
       ) async {
-        final expiresAt = _MovingInstant(DateTime(2026, 8, 12, 23, 30));
-        await pumpExpiring(tester, expiresAt: expiresAt);
-        expect(find.text('expires in 2 days'), findsOneWidget);
+        await pumpExpiring(tester, expiresAt: DateTime(2026, 8, 11, 1));
+        expect(find.text(_labels.subscription.expiresIn.hours(n: 1)), findsOne);
 
-        expiresAt.zoneShift = const Duration(hours: 1);
-        await pass(tester, const Duration(minutes: 1));
-        expect(find.text('expires in 3 days'), findsOneWidget);
+        await pass(tester, const Duration(minutes: 31));
+        expect(
+          find.text(_labels.subscription.expiresIn.minutes(n: 59)),
+          findsOne,
+        );
+
+        await pass(tester, const Duration(minutes: 59));
+        expect(find.text(_labels.subscription.expired), findsOneWidget);
       });
 
       testWidgets('looks at the clock again once it is seen, and not before', (

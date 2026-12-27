@@ -208,7 +208,7 @@ class _TabletTileState extends State<TabletTile> {
       child: SizedBox(
         width: tablet.tileWidth,
         height: tablet.tileHeight,
-        child: ShelfTileContent(tile: tile, touch: true),
+        child: ShelfTileContent(tile: tile),
       ),
     );
 

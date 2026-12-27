@@ -5,6 +5,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/format/deadline.dart';
 import 'package:glitch/core/format/subscription_usage.dart';
+import 'package:glitch/core/l10n/subscription_text.dart';
+import 'package:glitch/i18n/translations.g.dart';
 
 /// Local, so the output does not depend on the machine's zone. The UTC group
 /// below is the one that crosses zones on purpose.
@@ -28,10 +30,15 @@ Matcher _atTime(String time, DeadlineKind kind, DeadlineTone tone) =>
         .having((deadline) => deadline.kind, 'kind', kind)
         .having((deadline) => deadline.tone, 'tone', tone);
 
-Matcher _inDays(int days, DeadlineTone tone) => isA<DeadlineInDays>()
-    .having((deadline) => deadline.days, 'days', days)
-    .having((deadline) => deadline.kind, 'kind', DeadlineKind.expiry)
-    .having((deadline) => deadline.tone, 'tone', tone);
+Matcher _inDays(int days, DeadlineTone tone) =>
+    _counted(CountdownUnit.days, days, tone);
+
+Matcher _counted(CountdownUnit unit, int count, DeadlineTone tone) =>
+    isA<DeadlineCountdown>()
+        .having((deadline) => deadline.unit, 'unit', unit)
+        .having((deadline) => deadline.count, 'count', count)
+        .having((deadline) => deadline.kind, 'kind', DeadlineKind.expiry)
+        .having((deadline) => deadline.tone, 'tone', tone);
 
 SubscriptionDeadline? _note({
   DateTime? expiresAt,
@@ -60,38 +67,83 @@ ProviderFact _fact({
   SubscriptionUsage usage = _halfSpent,
 }) => providerFact(expiresAt: expiresAt, now: _now, usage: usage);
 
-typedef _Case = ({String name, DateTime at, Matcher form});
-
-final _expiryBands = <_Case>[
+/// The end's moment and what is said of it in Russian, the language of three
+/// plural forms. [left] is what is left of the plan.
+final _moments = <({String name, Duration left, String words})>[
   (
-    name: 'a fortnight out is a date, calm',
-    at: DateTime(2026, 8, 15),
-    form: _onDate('15.08', DeadlineKind.expiry, DeadlineTone.calm),
+    name: 'a week and more is dated',
+    left: const Duration(days: 7),
+    words: 'Истекает: 08.08.2026',
   ),
   (
-    name: 'exactly a week out is still a date, calm',
-    at: DateTime(2026, 8, 8),
-    form: _onDate('08.08', DeadlineKind.expiry, DeadlineTone.calm),
+    name: 'just under a week counts six days',
+    left: const Duration(days: 7) - const Duration(milliseconds: 1),
+    words: 'Истекает через 6\u00a0дней',
   ),
   (
-    name: 'six days out counts down and warns',
-    at: DateTime(2026, 8, 7),
-    form: _inDays(6, DeadlineTone.warning),
+    name: 'whole days are rounded down',
+    left: const Duration(days: 2, hours: 23),
+    words: 'Истекает через 2\u00a0дня',
   ),
   (
-    name: 'four days out counts down and warns',
-    at: DateTime(2026, 8, 5),
-    form: _inDays(4, DeadlineTone.warning),
+    name: 'a day is a day from 24 hours up',
+    left: const Duration(hours: 24),
+    words: 'Истекает через 1\u00a0день',
   ),
   (
-    name: 'three days out counts down in danger',
-    at: DateTime(2026, 8, 4),
-    form: _inDays(3, DeadlineTone.danger),
+    name: 'under 24 hours counts hours',
+    left: const Duration(hours: 24) - const Duration(milliseconds: 1),
+    words: 'Истекает через 23\u00a0часа',
   ),
   (
-    name: 'ending today is a time, in danger',
-    at: DateTime(2026, 8, 1, 22, 30),
-    form: _atTime('22:30', DeadlineKind.expiry, DeadlineTone.danger),
+    name: 'twenty-one hours take the singular',
+    left: const Duration(hours: 21, minutes: 59),
+    words: 'Истекает через 21\u00a0час',
+  ),
+  (
+    name: 'five hours take the genitive plural',
+    left: const Duration(hours: 5),
+    words: 'Истекает через 5\u00a0часов',
+  ),
+  (
+    name: 'the last hour and a bit is one hour',
+    left: const Duration(minutes: 60),
+    words: 'Истекает через 1\u00a0час',
+  ),
+  (
+    name: 'minutes rounded up to sixty are one hour',
+    left: const Duration(minutes: 59, milliseconds: 1),
+    words: 'Истекает через 1\u00a0час',
+  ),
+  (
+    name: 'under an hour counts minutes',
+    left: const Duration(minutes: 59),
+    words: 'Истекает через 59\u00a0минут',
+  ),
+  (
+    name: 'twenty-two minutes take the few form',
+    left: const Duration(minutes: 22),
+    words: 'Истекает через 22\u00a0минуты',
+  ),
+  (
+    name: 'minutes are rounded up',
+    left: const Duration(minutes: 20, seconds: 1),
+    words: 'Истекает через 21\u00a0минуту',
+  ),
+  (
+    name: 'the last moment is one minute',
+    left: const Duration(milliseconds: 1),
+    words: 'Истекает через 1\u00a0минуту',
+  ),
+  (
+    name: 'the moment of the end is past',
+    left: Duration.zero,
+    words: 'Истекла',
+  ),
+  (
+    name: 'a moment after the end is past',
+    left: const Duration(milliseconds: -1),
+    words: 'Истекла',
   ),
 ];
 
@@ -110,23 +162,102 @@ final _refillTones = <({String name, int used, DeadlineTone tone})>[
 ];
 
 void main() {
-  group('the note, with no refill to fall back on', () {
-    for (final row in _expiryBands) {
-      test(row.name, () => expect(_note(expiresAt: row.at), row.form));
+  late Translations russian;
+
+  setUpAll(() async => russian = await AppLocale.ru.build());
+
+  String words(DateTime expiresAt, DateTime now) => expiryDeadline(
+    expiresAt: expiresAt,
+    now: now,
+  )!.localized(russian.subscription, DeadlineSlot.note);
+
+  group('what is said of an end', () {
+    for (final row in _moments) {
+      test(row.name, () {
+        expect(words(_now.add(row.left), _now), row.words);
+      });
     }
+
+    test('is told by the instant, whatever zone either moment is in', () {
+      // The night the clocks of Europe go back, and an end named from fourteen
+      // hours east of Greenwich.
+      final now = DateTime.utc(2026, 10, 24, 23, 30);
+      final end = DateTime.parse('2026-10-26T13:30:00+14:00');
+
+      expect(words(end, now), 'Истекает через 1\u00a0день');
+      expect(words(end, now.toLocal()), 'Истекает через 1\u00a0день');
+      expect(words(end.toLocal(), now), 'Истекает через 1\u00a0день');
+    });
+
+    test('is nothing without an end', () {
+      expect(expiryDeadline(expiresAt: null, now: _now), isNull);
+    });
+
+    test(
+      'turns over at the moment named for the next turn, and not before',
+      () {
+        final end = _now.add(const Duration(days: 8, minutes: 7, seconds: 9));
+        const tick = Duration(milliseconds: 1);
+        var now = _now;
+        var turns = 0;
+
+        for (
+          var turn = nextExpiryTurn(end, now);
+          turn != null;
+          turn = nextExpiryTurn(end, now)
+        ) {
+          expect(words(end, turn.subtract(tick)), words(end, now));
+          expect(words(end, turn), isNot(words(end, now)));
+          now = turn;
+          turns++;
+        }
+
+        // Into the count, six turns of days, 22 of hours, one into the minutes,
+        // 58 of them, and the end.
+        expect(turns, 89);
+        expect(words(end, now), 'Истекла');
+      },
+    );
+  });
+
+  group('the note with no refill', () {
+    test('counts an end inside four days in danger', () {
+      expect(
+        _note(expiresAt: DateTime(2026, 8, 4, 22)),
+        _inDays(3, DeadlineTone.danger),
+      );
+    });
+
+    test('counts one further off as a warning', () {
+      expect(
+        _note(expiresAt: DateTime(2026, 8, 7, 12)),
+        _inDays(6, DeadlineTone.warning),
+      );
+    });
+
+    test('counts an end today in hours, in danger', () {
+      expect(
+        _note(expiresAt: DateTime(2026, 8, 1, 22, 30)),
+        _counted(CountdownUnit.hours, 12, DeadlineTone.danger),
+      );
+    });
+
+    test('says an end earlier today has gone by', () {
+      expect(_note(expiresAt: DateTime(2026, 8, 1, 10)), isA<DeadlineLapsed>());
+    });
   });
 
   group('the note, choosing between refill and expiry', () {
     test('leaves the line to the refill while the end is a week away', () {
       expect(
-        _note(expiresAt: DateTime(2026, 8, 8), resetsAt: _refill),
+        _note(expiresAt: DateTime(2026, 8, 8, 12), resetsAt: _refill),
         _onDate('12.08', DeadlineKind.refill, DeadlineTone.calm),
       );
     });
 
     test('gives the refill\'s place up once the end is inside a week', () {
       expect(
-        _note(expiresAt: DateTime(2026, 8, 4), resetsAt: _refill),
+        _note(expiresAt: DateTime(2026, 8, 4, 12), resetsAt: _refill),
         _inDays(3, DeadlineTone.danger),
       );
     });
@@ -145,7 +276,7 @@ void main() {
     test('brings the end back when no refill is dated', () {
       expect(
         _note(expiresAt: DateTime(2026, 8, 20)),
-        _onDate('20.08', DeadlineKind.expiry, DeadlineTone.calm),
+        _onDate('20.08.2026', DeadlineKind.expiry, DeadlineTone.calm),
       );
     });
 
@@ -156,7 +287,7 @@ void main() {
           resetsAt: _refill,
           usage: _unmetered,
         ),
-        _onDate('20.08', DeadlineKind.expiry, DeadlineTone.calm),
+        _onDate('20.08.2026', DeadlineKind.expiry, DeadlineTone.calm),
       );
     });
 
@@ -204,13 +335,6 @@ void main() {
         _onDate('02.2027', DeadlineKind.refill, DeadlineTone.calm),
       );
     });
-
-    test('an end in the next year is a month and a year', () {
-      expect(
-        _note(expiresAt: DateTime(2027, 2, 3, 9, 15)),
-        _onDate('02.2027', DeadlineKind.expiry, DeadlineTone.calm),
-      );
-    });
   });
 
   group('the refill tone', () {
@@ -227,25 +351,6 @@ void main() {
     }
   });
 
-  group('a UTC instant', () {
-    test('is compared in the caller\'s own zone', () {
-      final local = DateTime(2026, 8, 4, 12);
-      final expected = _inDays(3, DeadlineTone.danger);
-
-      expect(_note(expiresAt: local), expected);
-      expect(_note(expiresAt: local.toUtc()), expected);
-    });
-
-    test('lands on the local calendar day, not the UTC one', () {
-      final local = DateTime(2026, 8, 1, 22, 30);
-
-      expect(
-        _note(expiresAt: local.toUtc()),
-        _atTime('22:30', DeadlineKind.expiry, DeadlineTone.danger),
-      );
-    });
-  });
-
   group('the desktop bar', () {
     test('dates a refill in full', () {
       expect(
@@ -254,17 +359,17 @@ void main() {
       );
     });
 
-    test('dates the end in full when no refill is known', () {
+    test('dates the end with no time when no refill is known', () {
       expect(
         _bar(expiresAt: DateTime(2026, 8, 20, 9, 5)),
-        _onDate('20.08.2026 09:05', DeadlineKind.expiry, DeadlineTone.calm),
+        _onDate('20.08.2026', DeadlineKind.expiry, DeadlineTone.calm),
       );
     });
 
-    test('keeps the expiry bands rather than counting down', () {
+    test('counts a near end over the refill', () {
       expect(
-        _bar(expiresAt: DateTime(2026, 8, 4, 9, 5)),
-        _onDate('04.08.2026 09:05', DeadlineKind.expiry, DeadlineTone.danger),
+        _bar(expiresAt: DateTime(2026, 8, 4, 12), resetsAt: _refill),
+        _inDays(3, DeadlineTone.danger),
       );
     });
 
@@ -297,8 +402,8 @@ void main() {
 
     test('keeps a near end calm', () {
       expect(
-        summaryExpiry(expiresAt: DateTime(2026, 8, 2), now: _now),
-        _onDate('02.08.2026', DeadlineKind.expiry, DeadlineTone.calm),
+        summaryExpiry(expiresAt: DateTime(2026, 8, 2, 12), now: _now),
+        _inDays(1, DeadlineTone.calm),
       );
     });
 
@@ -340,7 +445,7 @@ void main() {
 
     test('counts an end under four days in danger', () {
       expect(
-        _fact(expiresAt: DateTime(2026, 8, 4)),
+        _fact(expiresAt: DateTime(2026, 8, 4, 12)),
         isA<ProviderExpiry>().having(
           (fact) => fact.deadline,
           'deadline',
@@ -351,7 +456,7 @@ void main() {
 
     test('counts an end under a week as a warning', () {
       expect(
-        _fact(expiresAt: DateTime(2026, 8, 7)),
+        _fact(expiresAt: DateTime(2026, 8, 7, 12)),
         isA<ProviderExpiry>().having(
           (fact) => fact.deadline,
           'deadline',
@@ -363,7 +468,7 @@ void main() {
     test('gives the traffic once the end is a week or more away', () {
       expect(
         _fact(
-          expiresAt: DateTime(2026, 8, 8),
+          expiresAt: DateTime(2026, 8, 8, 12),
           usage: const SubscriptionUsage(used: 17, total: 20),
         ),
         isA<ProviderTraffic>().having(
@@ -389,10 +494,14 @@ void main() {
       expect(_fact(usage: _unmetered), isA<ProviderServerCount>());
     });
 
-    test('ignores an end that has already gone by', () {
+    test('says an end that has gone by before the traffic that ended', () {
       expect(
-        _fact(expiresAt: DateTime(2026, 7, 31), usage: _unmetered),
-        isA<ProviderServerCount>(),
+        _fact(expiresAt: DateTime(2026, 7, 31), usage: _spent),
+        isA<ProviderExpiry>().having(
+          (fact) => fact.deadline,
+          'deadline',
+          isA<DeadlineLapsed>(),
+        ),
       );
     });
   });

@@ -7,6 +7,7 @@ import '../../data/net/response_policy.dart';
 import '../../data/repositories/subscription_repository.dart';
 import '../../data/server_choice.dart';
 import '../../i18n/translations.g.dart';
+import '../format/deadline.dart';
 import '../utils/timestamp_format.dart';
 import 'failure_text.dart';
 import 'update_route_text.dart';
@@ -97,7 +98,7 @@ NoServersWords _ended(
 ) {
   final words = t.subscription.noServers;
   final expiresAt = subscription?.expiresAt;
-  final expired = expiresAt != null && !expiresAt.isAfter(now);
+  final expired = expiresAt != null && hasEnded(expiresAt, now);
   if (subscription == null || expired || !usageOf(subscription).exhausted) {
     return (title: words.expired, detail: null);
   }

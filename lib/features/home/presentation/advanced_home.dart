@@ -11,6 +11,7 @@ import 'home_cause.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/time/clock.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/subscriptions_footer.dart';
 import '../../../data/data_providers.dart';
@@ -169,7 +170,12 @@ class _SubscriptionsFooterHost extends ConsumerWidget {
       onManageAll: () => showServerSelection(context, now: now),
       statuses: [
         for (final subscription in subscriptions.values)
-          statusOf(subscription, labels, now, DeadlineSlot.note),
+          statusOf(
+            subscription,
+            labels,
+            watchExpiryMoment(ref, now, [subscription.expiresAt]),
+            DeadlineSlot.note,
+          ),
       ],
     );
   }

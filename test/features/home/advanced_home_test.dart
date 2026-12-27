@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/format/units.dart';
 import 'package:glitch/core/format/breakable_address.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/subscriptions_footer.dart';
 import 'package:glitch/core/ui/traffic_bar.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -220,7 +221,10 @@ void main() {
         db: store.db,
         groups: store.groups,
         subscriptions: {for (final sub in subscriptions) sub.providerId: sub},
-        extra: [statusBarMomentProvider.overrideWithValue(moment)],
+        extra: [
+          statusBarMomentProvider.overrideWithValue(moment),
+          clockProvider.overrideWithValue(() => moment),
+        ],
       );
     }
 

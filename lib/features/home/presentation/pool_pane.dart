@@ -123,7 +123,7 @@ List<Widget> _subscriptionFacts(
   final labels = translations.subscription;
   final units = translations.notification.units;
   final usage = usageOf(subscription);
-  final expiry = summaryExpiry(expiresAt: subscription.expiresAt, now: now);
+  final expiry = expiryDeadline(expiresAt: subscription.expiresAt, now: now);
   final updatedAt = subscription.lastSuccessAt?.toLocal();
   final muted = tokens.typography.bodyS.copyWith(color: colors.mutedFg);
 
@@ -144,7 +144,7 @@ List<Widget> _subscriptionFacts(
     else ...[
       if (expiry != null)
         Text(
-          expiry.localized(labels, DeadlineSlot.summary),
+          expiry.localized(labels, DeadlineSlot.note),
           maxLines: 1,
           style: muted.copyWith(color: deadlineToneColor(colors, expiry.tone)),
         ),

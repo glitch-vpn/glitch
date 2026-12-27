@@ -412,10 +412,7 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	@override String get updateFailed => 'Güncellenemedi, yeniden denenecek';
 	@override String get updateRejected => 'Sağlayıcı güncellemeyi reddetti';
 	@override String get ended => 'Bu abonelik sona erdi';
-	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
-		other: '${n} gün kaldı',
-	);
-	@override String expiresOn({required Object date}) => '${date} tarihinde bitiyor';
+	@override late final _Translations$subscription$expiresIn$tr expiresIn = _Translations$subscription$expiresIn$tr._(_root);
 	@override String refill({required Object date}) => 'sıfırlanma: ${date}';
 	@override String resetsOn({required Object date}) => 'sıfırlanma: ${date}';
 	@override String updatedAt({required Object date}) => '${date} tarihinde güncellendi';
@@ -1203,6 +1200,24 @@ class _Translations$editConfig$discard$tr extends Translations$editConfig$discar
 	@override String get title => 'Değişiklikler silinsin mi?';
 	@override String get body => 'Sunucu mevcut yapılandırmasını korur.';
 	@override String get verb => 'Sil';
+}
+
+// Path: subscription.expiresIn
+class _Translations$subscription$expiresIn$tr extends Translations$subscription$expiresIn$en {
+	_Translations$subscription$expiresIn$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} gün sonra bitiyor',
+	);
+	@override String hours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} saat sonra bitiyor',
+	);
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} dakika sonra bitiyor',
+	);
 }
 
 // Path: subscription.noServers
@@ -2937,8 +2952,9 @@ extension on TranslationsTr {
 			'subscription.updateFailed' => 'Güncellenemedi, yeniden denenecek',
 			'subscription.updateRejected' => 'Sağlayıcı güncellemeyi reddetti',
 			'subscription.ended' => 'Bu abonelik sona erdi',
-			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} gün kaldı', ), 
-			'subscription.expiresOn' => ({required Object date}) => '${date} tarihinde bitiyor',
+			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} gün sonra bitiyor', ), 
+			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} saat sonra bitiyor', ), 
+			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} dakika sonra bitiyor', ), 
 			'subscription.refill' => ({required Object date}) => 'sıfırlanma: ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'sıfırlanma: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
@@ -3225,9 +3241,9 @@ extension on TranslationsTr {
 			'settings.routing.outOfForce.providerAuto' => 'Bu sağlayıcının Otomatik\'i',
 			'settings.routing.priority' => 'Öncelik',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
-			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} uygulama', other: '${n} uygulama', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Adım ${step} / ${steps}',
 			'settings.routing.wizard.domain' => 'Alan adı',
