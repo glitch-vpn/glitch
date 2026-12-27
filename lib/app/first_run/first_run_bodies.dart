@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/provider_name.dart';
 import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
-import '../../core/ui/failure_reporter.dart';
 import '../../core/ui/glitch_button.dart';
 import '../../core/ui/glitch_settings_group.dart';
 import '../../core/ui/glyph_slot.dart';
@@ -26,6 +25,7 @@ import '../../features/home/presentation/add_config_panel.dart';
 import '../../features/home/presentation/home_connect.dart';
 import '../../features/home/presentation/no_servers_notice.dart';
 import '../../features/home/presentation/server_actions.dart';
+import '../../features/settings/presentation/asked_choice.dart';
 import '../../features/settings/presentation/home_style_rows.dart';
 import '../../core/ui/standard_choice_row.dart';
 import '../../i18n/translations.g.dart';
@@ -254,16 +254,22 @@ Widget _emptySubscriptionRow(
 /// Home style: K43's thumbnails drawn larger in tiles that share the column,
 /// each with a line telling what the picture does not. The choice is written
 /// as it is made.
-class _HomeLookBody extends ConsumerWidget {
+class _HomeLookBody extends ConsumerStatefulWidget {
   const _HomeLookBody();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_HomeLookBody> createState() => _HomeLookBodyState();
+}
+
+class _HomeLookBodyState extends ConsumerState<_HomeLookBody>
+    with AskedChoice<HomeStyle, _HomeLookBody> {
+  @override
+  Widget build(BuildContext context) {
     final t = context.t;
     final mode = context.shellMode;
     final chosen = ref.watch(homeStyleProvider);
+    shown(chosen);
     final repository = ref.read(settingsRepositoryProvider);
-    final report = repositoryFailureReporter(context);
     final magnification = _thumbnailMagnification(mode);
 
     String caption(HomeStyle style) => switch (style) {
@@ -289,10 +295,12 @@ class _HomeLookBody extends ConsumerWidget {
                       style: style,
                       magnification: magnification,
                     ),
-            onTap: () async {
-              if (style == chosen) return;
-              report(await repository.setHomeStyle(style));
-            },
+            onTap:
+                () => ask(
+                  style,
+                  inForce: chosen,
+                  write: () => repository.setHomeStyle(style),
+                ),
           ),
       ],
     );
