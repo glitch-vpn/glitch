@@ -5,10 +5,13 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/reduce_motion.dart';
+import 'package:glitch/app/window_shell.dart';
+import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/utils/platform_channels.dart';
 import 'package:glitch/data/data_providers.dart';
 
@@ -156,6 +159,37 @@ void main() {
       await push(false);
       expect(container.read(systemAnimationsDisabledProvider), isFalse);
     });
+
+    testWidgets(
+      'routes follow Animation effects from the first frame',
+      (tester) async {
+        answer(() => true);
+        final container = await start();
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: WindowShell(
+              device: ShellMode.desktopSimple,
+              builder:
+                  (_, _) => const MaterialApp(
+                    home: SizedBox.shrink(key: Key('home')),
+                  ),
+            ),
+          ),
+        );
+        bool disabled() => MediaQuery.disableAnimationsOf(
+          tester.element(find.byKey(const Key('home'))),
+        );
+        expect(disabled(), isTrue);
+        await push(false);
+        await tester.pump();
+        expect(disabled(), isFalse);
+        await push(true);
+        await tester.pump();
+        expect(disabled(), isTrue);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
 
     test('keeps a change pushed before the first answer arrives', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;

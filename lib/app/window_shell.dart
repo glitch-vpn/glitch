@@ -2,9 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/layout/shell_mode.dart';
+import 'reduce_motion.dart';
 
 /// Hands [builder] the shell the window holds: the device's own [device], or
 /// the tablet's where a touch window is wide and high enough
@@ -66,8 +69,23 @@ class _WindowShellState extends State<WindowShell> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => MediaQuery.fromView(
-    view: View.of(context),
-    child: Builder(builder: (context) => widget.builder(context, _shell)),
-  );
+  Widget build(BuildContext context) {
+    Widget shell = Builder(
+      builder: (context) => widget.builder(context, _shell),
+    );
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
+      // The Windows embedder leaves Animation effects out of the view.
+      shell = Consumer(
+        builder:
+            (context, ref, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                disableAnimations: ref.watch(systemAnimationsDisabledProvider),
+              ),
+              child: child!,
+            ),
+        child: shell,
+      );
+    }
+    return MediaQuery.fromView(view: View.of(context), child: shell);
+  }
 }
