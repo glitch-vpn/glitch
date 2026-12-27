@@ -37,6 +37,7 @@ void main() {
 
     showNoticeToast(
       context,
+      type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'We move **Frankfurt** to [new hardware](https://a.example/x)',
       openCentre: () {},
@@ -53,6 +54,7 @@ void main() {
 
     showNoticeToast(
       context,
+      type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'Maintenance on Friday',
       openCentre: () => opened++,
@@ -73,6 +75,7 @@ void main() {
 
     showNoticeToast(
       context,
+      type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'Maintenance on Friday',
       openCentre: () => opened++,
@@ -94,6 +97,7 @@ void main() {
 
     showNoticeToast(
       context,
+      type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: List.filled(40, 'plenty').join(' '),
       openCentre: () {},
@@ -129,6 +133,7 @@ void main() {
 
     showNoticeToast(
       context,
+      type: GlitchToastType.warning,
       title: 'New version',
       text: 'Glitch 1.4.0 is available',
       icon: context.tokens.icons.download,
@@ -146,6 +151,7 @@ void main() {
 
     showNoticeToast(
       context,
+      type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'Maintenance on Friday',
       openCentre: () {},
@@ -164,6 +170,7 @@ void main() {
     final context = await pump(tester, mode: ShellMode.desktopSimple);
     showNoticeToast(
       context,
+      type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'Maintenance on Friday',
       openCentre: () {},
@@ -192,6 +199,7 @@ void main() {
 
     showNoticeToast(
       context,
+      type: GlitchToastType.info,
       title: 'SecureNet VPN',
       text: 'a **b** _c_ [d](https://x.example/y)',
       openCentre: () {},
@@ -233,6 +241,7 @@ void main() {
 
       showNoticeToast(
         context,
+        type: GlitchToastType.info,
         title: 'Example VPN',
         text: 'This subscription has ended',
         actionLabel: 'Renew',

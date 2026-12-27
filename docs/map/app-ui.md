@@ -114,7 +114,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 - The in-app toast is `GlitchToast.pushed` (raised through the messenger's `showPushed`) over `showNoticeToast` and
   `showSeveralNoticesToast` (`features/notifications/presentation/notice_toast.dart`): the title, the kind's glyph
   where the notice is the app's own, the text with its bold and italic and a link as its text, the timer standing
-  under the pointer, and on the desktop its place under the bell. `NoticeToastListener` (wrapped round `HomeShell`)
+  under the pointer, and on the desktop its place under the bell. The frame is `info` for an announcement and for several notices at once, `error` for a refused update. `NoticeToastListener` (wrapped round `HomeShell`)
   raises it for what `PlatformNoticePusher` hands over through `noticeArrivals`: a notice a refresh recorded while
   the app is on screen, on every platform (a desktop has no system shade, so `postsToSystem` is false there and the
   pusher only hands over); a new version carries no action
@@ -1248,7 +1248,7 @@ Entries of an answer that did not read are told by the toast of Update, of one s
 - `OverlayEntry` fights `Dismissible`.
 - **Toasts are one layer above the app's `Navigator`**, not an overlay entry: `GlitchToastLayer` wraps what
   `MaterialApp.builder` hands over, so a sheet, drawer or dialog pushed after a toast never covers it
-  (F9). A toast is one of three kinds — success, warning, error — and a copy is no toast: the button
+  (F9). A toast is one of four kinds — success, info, warning, error — and a copy is no toast: the button
   that copied says so (`confirmsCopy`, F1). On the desktop a toast hugs its text from `GlitchToast.minWidth`
   (328) to `desktopMaxWidth` (512) and past that wraps by words up to `maxLines` (6), never cut on one line:
   40 for one line, 20 more for each further one (58, 78), with the F1 secondary compact action and

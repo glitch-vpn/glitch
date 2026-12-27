@@ -5,6 +5,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
@@ -70,6 +71,43 @@ void main() {
     expect(find.text('2 new notifications'), findsOneWidget);
     expect(find.text('Alpha, Beta'), findsOneWidget);
   });
+
+  final refused = NoticeItem(
+    id: 4,
+    kind: NoticeKind.updateRefused,
+    providerName: 'Gamma',
+    text: 'Refused',
+    arrivedAt: DateTime(2026, 8, 1),
+  );
+
+  for (final (name, arrivals, frame) in [
+    (
+      'an announcement',
+      [_announcement(1, 'Alpha', 'One')],
+      GlitchToastType.info,
+    ),
+    (
+      'several announcements',
+      [_announcement(1, 'Alpha', 'One'), _announcement(2, 'Beta', 'Two')],
+      GlitchToastType.info,
+    ),
+    ('a refused update', [refused], GlitchToastType.error),
+    (
+      'an announcement with a refused update',
+      [_announcement(1, 'Alpha', 'One'), refused],
+      GlitchToastType.info,
+    ),
+  ]) {
+    testWidgets('$name is framed as ${frame.name}', (tester) async {
+      final container = await pump(tester);
+
+      container.read(noticeArrivalsProvider).add(arrivals);
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.widget<GlitchToast>(find.byType(GlitchToast)).type, frame);
+    });
+  }
 
   testWidgets('no toast while the centre is open', (tester) async {
     final container = await pump(tester);
