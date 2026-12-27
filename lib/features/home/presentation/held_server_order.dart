@@ -85,7 +85,7 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
           _checked.clear();
           setState(() => _ranking++);
         }
-        _finishSearch();
+        _finishAcrossProviders();
       },
     );
     // The last provider's write can reach the list after the run ends.
@@ -94,7 +94,7 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
       empty,
     ) {
       if (empty) {
-        _finishSearch();
+        _finishAcrossProviders();
       } else {
         // A check queued during Ping all has now produced its own answer.
         _noteChecks(ref.read(homeControllerProvider).pingingServers);
@@ -109,7 +109,7 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
     }
   }
 
-  void _finishSearch() {
+  void _finishAcrossProviders() {
     if (!_waitingForProviders ||
         ref.read(homeControllerProvider).pingingEveryProvider ||
         !ref.read(unstoredPingsProvider).isEmpty) {
@@ -163,7 +163,7 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T>
       return ranked;
     }
 
-    if (key == _acrossProviders &&
+    if ((key == _acrossProviders || key == GroupKey.favourites) &&
         (_waitingForProviders ||
             ref.read(homeControllerProvider).pingingEveryProvider)) {
       _waitingForProviders = true;

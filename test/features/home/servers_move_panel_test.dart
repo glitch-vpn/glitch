@@ -32,14 +32,16 @@ import '../../support/pump_screen.dart';
 /// The bodies that list servers over a shell.
 enum _List {
   servers,
+  favourites,
   search,
   providerPick;
 
-  bool get isSearched => this != servers;
+  bool get isSearched => this == search || this == providerPick;
 
   Widget body(ValueChanged<SavedServer?> onPicked) => switch (this) {
-    servers => ServerChoiceBody(
-      group: const ProviderGroupKey(2),
+    servers || favourites => ServerChoiceBody(
+      group:
+          this == favourites ? GroupKey.favourites : const ProviderGroupKey(2),
       onShare: (_) {},
       onSendToTv: (_) {},
       onPicked: () => onPicked(null),
@@ -93,7 +95,20 @@ Future<_Panel> _pump(
 }) async {
   final updates = StreamController<List<ProviderWithServers>>();
   addTearDown(updates.close);
-  updates.add(groups);
+  void show(List<ProviderWithServers> providers) => updates.add([
+    for (final provider in providers)
+      if (list == _List.favourites)
+        ProviderWithServers(
+          provider: provider.provider,
+          servers: [
+            for (final server in provider.servers)
+              server.copyWith(favourite: true),
+          ],
+        )
+      else
+        provider,
+  ]);
+  show(groups);
   final host = await pumpPanelHost(
     tester,
     mode: mode,
@@ -122,7 +137,7 @@ Future<_Panel> _pump(
   }
   return (
     change: (List<ProviderWithServers> groups) async {
-      updates.add(groups);
+      show(groups);
       await tester.pump();
       await tester.pump();
     },
@@ -189,7 +204,7 @@ void main() {
     );
   }
 
-  for (final list in [_List.search, _List.providerPick]) {
+  for (final list in [_List.search, _List.providerPick, _List.favourites]) {
     testWidgets('${list.name} ranks once after the last provider', (
       tester,
     ) async {
