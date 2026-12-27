@@ -3403,6 +3403,39 @@ final class FirstRunDoneProvider
 
 String _$firstRunDoneHash() => r'ba8d86a62a47f713a35a1e599db23a03a724dd70';
 
+@ProviderFor(favouritesFolded)
+final favouritesFoldedProvider = FavouritesFoldedProvider._();
+
+final class FavouritesFoldedProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, Stream<bool>>
+    with $FutureModifier<bool>, $StreamProvider<bool> {
+  FavouritesFoldedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'favouritesFoldedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$favouritesFoldedHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<bool> create(Ref ref) {
+    return favouritesFolded(ref);
+  }
+}
+
+String _$favouritesFoldedHash() => r'9b21f8cee306848a089a6d08e57efaf3e34f3783';
+
 @ProviderFor(tableColumnWidths)
 final tableColumnWidthsProvider = TableColumnWidthsFamily._();
 

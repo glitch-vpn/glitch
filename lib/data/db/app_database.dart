@@ -80,7 +80,7 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
 
-  static const latestSchemaVersion = 53;
+  static const latestSchemaVersion = 54;
 
   /// SQLite's count of commits made by other connections: it moves for none of
   /// this connection's own.
@@ -739,6 +739,11 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             'UPDATE subscriptions SET etag = NULL, last_modified = NULL',
           );
+        });
+      }
+      if (from < 54) {
+        await _step('upgrade-to-54', () async {
+          await _addColumnOnce(m, appSettings, appSettings.favouritesFolded);
         });
       }
       if (from < 52) {

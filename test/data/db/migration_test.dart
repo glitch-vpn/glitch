@@ -75,6 +75,7 @@ import 'schema/schema_v49.dart';
 import 'schema/schema_v50.dart';
 import 'schema/schema_v51.dart';
 import 'schema/schema_v52.dart';
+import 'schema/schema_v53.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -3660,4 +3661,24 @@ void main() {
     expect(row.lastModified, isNull);
     expect(row.url, 'https://p.test/sub');
   });
+
+  test(
+    'v54 opens Favourites, over a database that already has the column',
+    () async {
+      final schema = await verifier.schemaAt(53);
+      final old = DatabaseAtV53(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (1)');
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN favourites_folded '
+        'INTEGER NOT NULL DEFAULT 0',
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      final row = await db.select(db.appSettings).getSingle();
+      expect(row.favouritesFolded, isFalse);
+    },
+  );
 }
