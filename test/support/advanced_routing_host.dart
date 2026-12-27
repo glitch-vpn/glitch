@@ -707,13 +707,14 @@ RecordingRuleRepository recordingRuleRepository() =>
     RecordingRuleRepository(inMemoryStore());
 
 /// The Routing page in [mode], on [state] (the groups that route to servers
-/// unless given), offering [kinds] of rule, with [overrides] after the page's
-/// own. Returns the repository it records into.
+/// unless given), offering [kinds] of rule and [providers], with [overrides]
+/// after the page's own. Returns the repository it records into.
 Future<RecordingRuleRepository> pumpRouteFixturePage(
   WidgetTester tester,
   ShellMode mode, {
   RoutingState? state,
   List<RuleKind> kinds = const [RuleKind.domain],
+  List<ProviderWithServers>? providers,
   List<Override> overrides = const [],
 }) async {
   final repository = recordingRuleRepository();
@@ -726,7 +727,7 @@ Future<RecordingRuleRepository> pumpRouteFixturePage(
       ...advancedRoutingOverrides(
         repository: repository,
         state: state ?? routeRoutingState(),
-        providers: routeProviders(),
+        providers: providers ?? routeProviders(),
       ),
       offerableKindsProvider.overrideWithValue(kinds),
       ...overrides,

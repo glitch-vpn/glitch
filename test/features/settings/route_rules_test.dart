@@ -6,10 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/glitch_metrics.dart';
+import 'package:glitch/core/ui/app_icons.dart';
 import 'package:glitch/core/ui/choice_rows.dart';
 import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/data/db/tables.dart';
+import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/data/repositories/route_target.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
 import 'package:glitch/features/settings/application/routing_notifier.dart';
@@ -17,6 +19,7 @@ import 'package:glitch/features/settings/presentation/routing_settings_body.dart
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../../support/advanced_routing_host.dart';
+import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
 void main() {
@@ -384,6 +387,99 @@ void main() {
 
         expect(find.text(labels.form.action), findsOneWidget);
         expect(find.text('example.org'), findsOneWidget);
+      });
+
+      for (final bySystem in [false, true]) {
+        final way = bySystem ? "the system's back" : 'the back arrow';
+
+        Future<void> back(WidgetTester tester) async {
+          if (bySystem) {
+            await tester.binding.handlePopRoute();
+          } else {
+            await tester.tap(find.byIcon(const AppIcons().back));
+          }
+          await pumpFrames(tester, frames: 12);
+        }
+
+        testWidgets("$way from a provider's servers returns to Route to, and "
+            'then to the form', (tester) async {
+          await openForm(tester);
+          await tester.tap(find.text(labels.route.chooseServer));
+          await pumpFrames(tester, frames: 12);
+          await tester.tap(find.text('Example VPN').last);
+          await pumpFrames(tester, frames: 12);
+          expect(find.text(labels.route.title), findsNothing);
+
+          await back(tester);
+          expect(find.text(labels.route.title), findsOneWidget);
+          expect(find.text(labels.route.chain), findsOneWidget);
+
+          await back(tester);
+          expect(find.text(labels.form.action), findsOneWidget);
+        });
+
+        testWidgets("$way from the servers of a chain's hop returns to the "
+            'providers, and then to the chain', (tester) async {
+          await openForm(tester);
+          await tester.tap(find.text(labels.route.chooseServer));
+          await pumpFrames(tester, frames: 12);
+          await tester.tap(find.text(labels.route.chain));
+          await pumpFrames(tester, frames: 12);
+          await tester.tap(
+            mode.isDesktopScope
+                ? find.widgetWithText(GlitchButton, 'Change').first
+                : find.text(labels.route.chooseServer).first,
+          );
+          await pumpFrames(tester, frames: 12);
+          await tester.tap(find.text('Example VPN').last);
+          await pumpFrames(tester, frames: 12);
+
+          await back(tester);
+          expect(
+            find.text(AppLocale.en.translations.serverSelection.chooseProvider),
+            findsOneWidget,
+          );
+          expect(find.text(labels.route.title), findsNothing);
+
+          await back(tester);
+          expect(find.text(labels.route.exitNote), findsOneWidget);
+        });
+      }
+
+      testWidgets('Route to stands where it was left', (tester) async {
+        repository = await pumpRouteFixturePage(
+          tester,
+          mode,
+          providers: [
+            for (var id = 2; id < 82; id++)
+              ProviderWithServers(
+                provider: subscriptionProvider(id, 'Provider $id'),
+                servers: [savedServer(id, 'S$id', providerId: id)],
+              ),
+          ],
+        );
+        await openRuleForm(tester);
+        await tester.tap(find.text(labels.ruleOutcome.route).last);
+        await pumpFrames(tester);
+        await tester.tap(find.text(labels.route.chooseServer));
+        await pumpFrames(tester, frames: 12);
+        await tester.drag(
+          find.textContaining('Provider ').hitTestable().last,
+          const Offset(0, -900),
+        );
+        await pumpFrames(tester, frames: 12);
+        final row = find.textContaining('Provider ').hitTestable().at(2);
+        final name = tester.widget<Text>(row).data!;
+        final top = tester.getTopLeft(row).dy;
+        expect(name, isNot('Provider 4'));
+        await tester.tap(row);
+        await pumpFrames(tester, frames: 12);
+
+        await tester.binding.handlePopRoute();
+        await pumpFrames(tester, frames: 12);
+
+        expect(find.text(labels.route.title), findsOneWidget);
+        expect(tester.getTopLeft(find.text(name)).dy, top);
       });
     });
   }
