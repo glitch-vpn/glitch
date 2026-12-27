@@ -1,17 +1,15 @@
 // Area: servers | LM70–LM75, LS30–LS32, LB10, SP50–SP53 · A long list scrolled: Back to top on Home in the List and the Table styles
-// (K42, K12), floating over the list's foot or standing in its head; the table's provider holding at the top while its
+// (K42, K12), floating over the list's foot; the table's provider holding at the top while its
 // servers scroll, pushed out by the next one and folded from there (K12); the tree's open provider folded (K42).
 
 // What the bottom bar leaves over the button: its container without the padding above the pill.
 const OVER_BAR = MOBILE_NAV_AREA - 32;
 
 // A phone's Home scrolled deep with the button over its bar.
-const PhoneDeep = ({ head = false, ...page }) => (
+const PhoneDeep = (page) => (
   <div style={FILL}>
-    <ToTopInHead.Provider value={head}>
-      <PlayHomePhone state="connected" connected="Amsterdam 1" scrolled {...page} />
-    </ToTopInHead.Provider>
-    {!head && <ToTopFloat over={OVER_BAR} />}
+    <PlayHomePhone state="connected" connected="Amsterdam 1" scrolled {...page} />
+    <ToTopFloat over={OVER_BAR} />
   </div>
 );
 
@@ -41,31 +39,24 @@ const TabletDeep = () => (
   </div>
 );
 
-const ListDeep = ({ head = false, ...page }) => (
-  <ToTopInHead.Provider value={head}>
-    <PlayHomeDesktop state="connected" connected="Amsterdam 1" scrolled={DEEP_COUNTRIES} toTop={head ? null : <ToTopFloat />} {...page} />
-  </ToTopInHead.Provider>
+const ListDeep = () => (
+  <PlayHomeDesktop state="connected" connected="Amsterdam 1" scrolled={DEEP_COUNTRIES} toTop={<ToTopFloat />} />
 );
 
-const TableDeep = ({ head = false, toTop = !head && <ToTopFloat />, ...body }) => (
-  <ToTopInHead.Provider value={head}>
-    <AdvancedServerHome connected tableBody={<PinnedTableBody groups={DEEP_TABLE_GROUPS} pinned="StreamGuard VPN" inUse="StreamGuard VPN" {...body} />} toTop={toTop} />
-  </ToTopInHead.Provider>
+const TableDeep = (body) => (
+  <AdvancedServerHome connected tableBody={<PinnedTableBody groups={DEEP_TABLE_GROUPS} pinned="StreamGuard VPN" inUse="StreamGuard VPN" {...body} />} toTop={<ToTopFloat />} />
 );
 
 Object.assign(XP.screens, {
   LM70: () => <PhoneDeep width={360} />,
-  LM71: () => <PhoneDeep width={360} head />,
   LM72: () => <SmallPhone textSize={1}><PhoneDeep width={360} sticks="provider" /></SmallPhone>,
   LM73: () => <PhoneDeep width={300} narrow />,
   LM74: () => <SmallPhone textSize={1}><PhoneSideways /></SmallPhone>,
   LM75: () => <SmallPhone textSize={1.5}><PhoneDeep width={320} narrow wraps sticks="provider" /></SmallPhone>,
   LS30: () => <ListDeep />,
-  LS31: () => <ListDeep head />,
   LS32: () => <PlayHomeDesktop state="connected" connected="Amsterdam 1" folded tileHover="Example VPN" />,
   LB10: () => <TabletDeep />,
   SP50: () => <TableDeep from={3} />,
-  SP51: () => <TableDeep from={3} head />,
   SP52: () => <TableDeep from={DEEP_TABLE_GROUPS[1].rows.length} pushed={16} />,
   SP53: () => <TableDeep folded />,
 });

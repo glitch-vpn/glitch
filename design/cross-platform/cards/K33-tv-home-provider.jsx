@@ -9,7 +9,6 @@
 // run (K8, proposal #725).
 function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', busy = null, options = false, menu = null, density }) {
   const d = useDensity(density);
-  const toTop = React.useContext(ToTopInHead) && !d.phone;
   const stop = (id) => busy === id && id === 'ping';
   const state = (id) => (busy === id && !stop(id) ? 'loading' : 'calm');
   const action = (label, icon, id) =>
@@ -20,7 +19,6 @@ function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', busy = 
         <span style={{ ...T.title, flex: 1, minWidth: 0, paddingTop: 'calc((var(--control) - 24px) / 2)', overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' }}>{name}</span>
         {d.touch && update && <span style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>{action(update, 'reset', 'update')}</span>}
         {d.touch && ping && <span style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>{action(ping, 'pulse', 'ping')}</span>}
-        {toTop && <span style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', flexShrink: 0 }}><IconBtn icon="arrow_upward" /></span>}
         {options && (
           <span style={{ position: 'relative', height: 'var(--control)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
             <IconBtn icon="more_vert" style={menu ? { color: 'var(--muted-fg)' } : undefined} />
