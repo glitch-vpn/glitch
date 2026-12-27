@@ -16,6 +16,7 @@ import 'keyboard_focus.dart';
 import 'glitch_prefix_extent_list.dart';
 import 'row_order_hold.dart';
 import 'row_order_move.dart';
+import 'row_order_way.dart';
 import 'sliver_held_heads.dart';
 
 /// The row at [index] heads the rows after it, up to [end], the index past the
@@ -247,10 +248,12 @@ class _GlitchLazySliverState extends State<GlitchLazySliver>
 
     final chosen = <int>[];
     var ranked = 0;
+    var serverExtent = 0.0;
     for (var index = 0; index < count; index++) {
       final isChosen = widget.isChosen!(index);
       if (isChosen == null) continue;
       ranked++;
+      serverExtent = math.max(serverExtent, _extentAt(index)!);
       if (isChosen) chosen.add(index);
     }
     _leavingHeads = const {};
@@ -263,10 +266,9 @@ class _GlitchLazySliverState extends State<GlitchLazySliver>
 
     final from = <int, double>{};
     for (final (index, key) in keys.indexed) {
-      final (:top, :extent) = placeBefore(key);
+      final (:top, extent: _) = placeBefore(key);
       // One on its way goes on from where it is.
-      from[index * step] =
-          move.topBefore(indexBefore[key]! * step, top, extent) ?? top;
+      from[index * step] = move.topBefore(indexBefore[key]! * step) ?? top;
     }
     final viewport = constraints.viewportMainAxisExtent;
     _leavingHeads = {
@@ -275,8 +277,15 @@ class _GlitchLazySliverState extends State<GlitchLazySliver>
             from[head.index]! + placeBefore(keys[head.index]).extent > 0)
           place,
     };
+    final last = offsets.length - 1;
     move.start(
       from: from,
+      runs: [
+        for (final (:first, :end, :still) in runsOfRows(keysBefore, keys))
+          (first: first * step, end: math.min(end * step, last), still: still),
+      ],
+      listFrom: origin - constraints.scrollOffset,
+      step: serverExtent + widget.gap,
       viewport: viewport,
       gap: widget.gap,
       foremost: [

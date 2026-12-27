@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import 'row_order_hold.dart';
 import 'row_order_move.dart';
+import 'row_order_way.dart';
 
 /// A [SliverVariedExtentList] that holds where each child starts.
 ///
@@ -197,32 +198,26 @@ class RenderPrefixExtentList extends RenderSliverVariedExtentList {
   void _paintOnTheWay(PaintingContext context, Offset offset) {
     final move = _orderMove!;
     final start = startInView(constraints);
-    final rows = <({int index, RenderBox box, double top, double over})>[];
-    void add(int index, RenderBox box) {
-      if (index >= _offsets.length - 1) return;
-      final extent = _extentAt(index);
-      final place = move.of(index, start + _offsets[index], extent);
-      if (place == null) return;
-      rows.add((
-        index: index,
-        box: box,
-        top: place.top - start - constraints.scrollOffset,
-        over: place.over,
-      ));
-    }
-
-    visitChildren((child) => add(_dataOf(child as RenderBox).index!, child));
-    headsOnTheWay.forEach(add);
-    int rank(int index) => move.foremost.indexOf(index);
-    rows.sort((one, other) {
-      final byRank = rank(one.index).compareTo(rank(other.index));
+    final boxes = {...headsOnTheWay};
+    visitChildren((child) {
+      child as RenderBox;
+      boxes[_dataOf(child).index!] = child;
+    });
+    // Those that leave go under all, then the slower under the faster, then the
+    // chosen row and the one in focus.
+    int rank(RowOnItsWay row) =>
+        row.leaves ? -2 : move.foremost.indexOf(row.index);
+    final rows = move.rowsNow(_offsets, start)..sort((one, other) {
+      final byRank = rank(one).compareTo(rank(other));
       return byRank != 0 ? byRank : one.over.compareTo(other.over);
     });
 
     final plate = Paint()..color = _ground!;
-    for (final (:index, :box, :top, :over) in rows) {
-      final place = offset + Offset(0, top);
-      if (over > 0) {
+    for (final (:index, :top, :over, :leaves) in rows) {
+      final box = boxes[index];
+      if (box == null) continue;
+      final place = offset + Offset(0, top - start - constraints.scrollOffset);
+      if (over > 0 || leaves) {
         context.canvas.drawRect(
           place &
               Size(constraints.crossAxisExtent, _extentAt(index) + move.gap),

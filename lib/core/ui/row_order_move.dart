@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/glitch_motion.dart';
+import 'row_order_way.dart';
 
 /// The state that ranks the rows of the lists below it, and alone knows when
 /// their order is a new one.
@@ -58,12 +59,12 @@ class RowOrderClock extends ChangeNotifier {
   bool get moves => _runs && _moves;
   bool _moves = false;
 
+  /// The rows were still on their way to the order before.
+  bool get cutShort => _cutShort;
+  bool _cutShort = false;
+
   /// How far the rows are on their way.
   double get share => _runs ? _shareAt(_progress.value) : 1;
-
-  /// How far they were on the one before when this one came.
-  double get shareBefore => _shareBefore;
-  double _shareBefore = 1;
 
   /// The frame that brings the new order is not over.
   bool _begins = false;
@@ -76,7 +77,7 @@ class RowOrderClock extends ChangeNotifier {
   void begin({required bool moves}) {
     if (_begins) return;
     _begins = true;
-    _shareBefore = share;
+    _cutShort = _runs;
     _progress.value = 0;
     _turn++;
     _runs = true;
@@ -112,30 +113,6 @@ class _Vsync implements TickerProvider {
   Ticker createTicker(TickerCallback onTick) => Ticker(onTick);
 }
 
-/// How a row [extent] tall goes from [from] to [place], both tops in a view
-/// [viewport] high, once [share] of the time curve is over: its top now, and by
-/// [over] which of the rows it meets it goes over. Null for one that is not
-/// drawn. The whole of how the movement looks is here, and nothing else knows.
-///
-/// None goes farther than a view and itself: a row from farther off comes in
-/// over the view's edge, and one that goes farther leaves over it. The one that
-/// goes farther goes over.
-({double top, double over})? rowOnItsWay({
-  required double from,
-  required double place,
-  required double extent,
-  required double viewport,
-  required double share,
-}) {
-  bool inSight(double top) => top + extent > 0 && top < viewport;
-  final arrives = inSight(place);
-  if (!arrives && !inSight(from)) return null;
-  final reach = viewport + extent;
-  final way = (place - from).clamp(-reach, reach);
-  final start = arrives ? place - way : from;
-  return (top: start + way * share, over: way.abs());
-}
-
 /// Where the rows of one list come from as they go to a new order by [clock].
 class RowOrderMove {
   RowOrderMove(this.clock) : _turn = clock.turn;
@@ -148,7 +125,13 @@ class RowOrderMove {
   int _turn;
   bool _changed = false;
   Map<int, double> _from = const {};
+  List<RowRun> _runs = const [];
+  double _listFrom = 0;
+  double _step = 0;
   double _viewport = 0;
+
+  /// Where the rows were painted last, by their index.
+  Map<int, double> _tops = const {};
 
   /// The room after a row that belongs to its step of the list.
   double get gap => _gap;
@@ -167,30 +150,41 @@ class RowOrderMove {
   /// Whether a new order has come since the last call.
   bool takeTurn() {
     if (_turn == clock.turn) return false;
-    final onTheWay = _changed && _turn == clock.turn - 1;
-    if (!onTheWay || clock.shareBefore == 1) _from = const {};
+    final onTheWay = _changed && _turn == clock.turn - 1 && clock.cutShort;
+    if (!onTheWay) _tops = const {};
     _turn = clock.turn;
     _changed = false;
+    _from = const {};
     return true;
   }
 
   /// [from] is where in a view [viewport] high the row now at each index stood,
-  /// empty where the order changes at once.
+  /// empty where the order changes at once. See [rowsOnTheirWay] for the rest.
   void start({
     Map<int, double> from = const {},
+    List<RowRun> runs = const [],
+    double listFrom = 0,
+    double step = 0,
     double viewport = 0,
     double gap = 0,
     List<int> foremost = const [],
   }) {
     _changed = true;
     _from = from;
+    _runs = runs;
+    _listFrom = listFrom;
+    _step = step;
+    _tops = const {};
     _viewport = viewport;
     _gap = gap;
     _foremost = foremost;
   }
 
   /// The list has other rows now: each stands in its place.
-  void forgetPlaces() => _from = const {};
+  void forgetPlaces() {
+    _from = const {};
+    _tops = const {};
+  }
 
   /// Whether the row at [index], [extent] tall, was in sight before.
   bool wasInSight(int index, double extent) => switch (_from[index]) {
@@ -198,30 +192,26 @@ class RowOrderMove {
     null => false,
   };
 
-  /// The row at [index] on its way to [place], by [rowOnItsWay].
-  ({double top, double over})? of(int index, double place, double extent) =>
-      _of(index, place, extent, clock.share);
-
-  /// Where it was on its way when [clock] began the turn just taken, or null for
-  /// one that stood in its place.
-  double? topBefore(int index, double place, double extent) =>
-      _of(index, place, extent, clock.shareBefore)?.top;
-
-  ({double top, double over})? _of(
-    int index,
-    double place,
-    double extent,
-    double share,
-  ) => switch (_from[index]) {
-    final from? => rowOnItsWay(
-      from: from,
-      place: place,
-      extent: extent,
+  /// The rows in a list whose rows start at [offsets] and which starts at
+  /// [listTop] in the view, by [rowsOnTheirWay].
+  List<RowOnItsWay> rowsNow(List<double> offsets, double listTop) {
+    final rows = rowsOnTheirWay(
+      from: _from,
+      offsets: offsets,
+      runs: _runs,
+      listFrom: _listFrom,
+      listTo: listTop,
       viewport: _viewport,
-      share: share,
-    ),
-    null => null,
-  };
+      step: _step,
+      share: clock.share,
+    );
+    _tops = {for (final row in rows) row.index: row.top};
+    return rows;
+  }
+
+  /// Where the row that was at [index] was painted last on its way, before the
+  /// turn just taken, or null for one that stood in its place.
+  double? topBefore(int index) => _tops[index];
 }
 
 /// The part of a scroll that keeps the place of the list after it as its rows

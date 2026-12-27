@@ -147,9 +147,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     final share = Curves.ease.transform(1 / 3);
     expect(_painted(tester)[2], closeTo(50 - 50 * share, 0.5));
-    // From far off a row goes a view and itself, and over the slower ones.
-    expect(_painted(tester)[1], closeTo((_view + _extent) * share, 0.5));
-    expect(_painted(tester).keys.last, 1);
+    // One that leaves the view stands under the others until they cover it.
+    expect(_painted(tester)[1], 0);
+    expect(_painted(tester).keys.first, 1);
 
     await tester.pump(const Duration(milliseconds: 201));
     expect(_painted(tester)[2], 0);
@@ -213,7 +213,7 @@ void main() {
     await tester.pumpWidget(_list(_firstLast, turn: 1, chosen: 5));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(_painted(tester).keys.toList().sublist(6), [1, 5, 3]);
+    expect(_painted(tester).keys.toList().sublist(7), [5, 3]);
     expect(Focus.of(tester.element(find.text('3'))).hasFocus, isTrue);
   });
 
