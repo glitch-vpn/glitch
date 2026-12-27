@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
@@ -535,6 +536,75 @@ void main() {
         ),
         findsOne,
       );
+    });
+
+    testWidgets('a second press folds the open provider, a third opens it', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpDesktop(tester);
+      final row = find.descendant(
+        of: find.byType(SelectableButtonSemantics),
+        matching: find.text('Example VPN'),
+      );
+      Finder countries() => find.byType(CountryColumnItem);
+      SemanticsData spoken() =>
+          tester.getSemantics(row.first).getSemanticsData();
+
+      expect(countries(), findsWidgets);
+      expect(spoken().flagsCollection.isExpanded, Tristate.isTrue);
+
+      for (final press in [
+        () => tester.tap(row.first),
+        () async {
+          Focus.of(tester.element(row.first)).requestFocus();
+          await tester.pump();
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        },
+        () async {
+          tester.semantics.tap(
+            find.semantics.byPredicate(
+              (node) =>
+                  node.label == 'Example VPN' &&
+                  node.flagsCollection.isExpanded != Tristate.none,
+            ),
+          );
+        },
+      ]) {
+        await press();
+        await pumpFrames(tester);
+        expect(countries(), findsNothing);
+        expect(spoken().flagsCollection.isExpanded, Tristate.isFalse);
+        expect(spoken().flagsCollection.isSelected, Tristate.isTrue);
+        expect(inHead('Example VPN'), findsOne);
+
+        await press();
+        await pumpFrames(tester);
+        expect(countries(), findsWidgets);
+        expect(spoken().flagsCollection.isExpanded, Tristate.isTrue);
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('a folded provider shows its countries when opened again '
+        'after another', (tester) async {
+      await pumpDesktop(tester);
+      Finder row(String name) =>
+          find
+              .descendant(
+                of: find.byType(SelectableButtonSemantics),
+                matching: find.text(name),
+              )
+              .first;
+
+      await tester.tap(row('Example VPN'));
+      await pumpFrames(tester);
+      await tester.tap(row('SpeedyVPN'));
+      await pumpFrames(tester);
+      await tester.tap(row('Example VPN'));
+      await pumpFrames(tester);
+
+      expect(find.byType(CountryColumnItem), findsWidgets);
     });
 
     testWidgets('Ctrl+F puts the caret in the search and Esc clears it', (
