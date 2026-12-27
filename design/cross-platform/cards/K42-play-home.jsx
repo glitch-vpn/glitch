@@ -290,7 +290,8 @@ function NoServersFound() {
 // disclosure — keyboard_arrow_down while open, arrow_forward_ios 12 closed — or Auto's and Favourites' glyph, which open
 // no countries; the name in row-title, fg while open and strong-muted closed; the check 16 of the choice in force at its
 // end. The countries stand under the open provider as the countries column does (K33 at the remote's density): 32, 4
-// apart, the flag in line with the providers' names, the country in view surface3; a provider in one country lists none.
+// apart, the flag in line with the providers' names, the country in view surface3. A provider with no servers or with all of
+// them in one country (`oneCountry` on its tile) lists none and leaves the disclosure's slot empty.
 // ↑↓ walk the whole column, → enters the servers; the pointer lights a row surface2. A press on the open provider folds its
 // countries away (`folded`) and the next brings them back; its servers stay at the right, so its name stays fg.
 const TREE_WIDTH = 176;
@@ -300,7 +301,7 @@ function ProviderTree({ tiles = TV_TILES, open = 'Example VPN', selected = 'Exam
   const row = (t) => {
     const isOpen = t.id === open;
     const unfolded = isOpen && !folded;
-    const lead = t.icon ? <Icon name={t.icon} size={16} /> : <Icon name={unfolded ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={unfolded ? 16 : 12} />;
+    const lead = t.icon ? <Icon name={t.icon} size={16} /> : !t.oneCountry && <Icon name={unfolded ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={unfolded ? 16 : 12} />;
     return (
       <div key={t.id} style={{ height: LIST_ROW, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, background: hover === t.id ? 'var(--surface2)' : 'transparent', color: isOpen ? 'var(--fg)' : 'var(--strong-muted)' }}>
         <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>{lead}</span>
@@ -314,7 +315,7 @@ function ProviderTree({ tiles = TV_TILES, open = 'Example VPN', selected = 'Exam
       {tiles.map((t) => (
         <React.Fragment key={t.id}>
           {row(t)}
-          {t.id === open && !t.icon && !folded && (
+          {t.id === open && !t.icon && !t.oneCountry && !folded && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: `0 0 8px ${TREE_INDENT}px` }}>
               {countries.map((c) => (
                 <div key={c.name} style={{ height: 32, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 8, background: inView === c.name ? SELECTED_ROW : 'transparent' }}>
@@ -457,6 +458,11 @@ XP.specs.K42 = () => (
       <Specimen caption="open provider folded, its servers still at the right">
         <PointerCell width={176}>
           <ProviderTree folded />
+        </PointerCell>
+      </Specimen>
+      <Specimen caption="SpeedyVPN open, its servers in one country — no arrow, nothing to fold">
+        <PointerCell width={176}>
+          <ProviderTree open="SpeedyVPN" selected="SpeedyVPN" />
         </PointerCell>
       </Specimen>
     </div>

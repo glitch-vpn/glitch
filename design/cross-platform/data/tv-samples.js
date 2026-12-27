@@ -2,12 +2,13 @@
 // servers, a subscription, the device link's address and code, the apps. Made up; no key here is real.
 
 // The providers on Home's shelf (K33): Auto, Favourites, then the providers by last use.
+// `oneCountry`: its servers stand in one country, so the desktop's tree has no countries to fold under it (K42).
 const TV_TILES = [
   { id: 'auto', icon: 'vpn_lock', name: 'Auto', appNamed: true, count: 'All providers', ping: 87 },
   { id: 'favourites', icon: 'star', name: 'Favourites', appNamed: true, count: '4 servers', ping: 87 },
   { id: 'Example VPN', name: 'Example VPN', used: 12.5, limit: 20, ping: 87 },
   { id: 'SecureNet VPN', name: 'SecureNet VPN', used: 2.3, limit: 30, ping: 112 },
-  { id: 'SpeedyVPN', name: 'SpeedyVPN', ended: true, ping: 87 },
+  { id: 'SpeedyVPN', name: 'SpeedyVPN', ended: true, ping: 87, oneCountry: true },
   { id: 'My own servers', name: 'My own servers', appNamed: true, count: '5 servers', ping: 61 },
 ];
 
