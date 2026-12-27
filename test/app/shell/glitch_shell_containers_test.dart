@@ -125,7 +125,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 20));
       final shortlyAfter = tester.getRect(find.byKey(_bodyKey));
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 600));
       final settled = tester.getRect(find.byKey(_bodyKey));
 
       expect(settled.width, whole.width, reason: 'the body is never narrowed');
@@ -161,6 +161,41 @@ void main() {
       final room = (whole.width - SelectServerButton.maxWidth) / 2 - spacing;
       final centring = GlitchDrawer.width / 2;
       expect(settled.left, closeTo(whole.left - min(centring, room), 0.01));
+    });
+
+    testWidgets('stays aside as one drawer opens over another', (tester) async {
+      await pumpScreen(
+        tester,
+        _shell(log: []),
+        mode: ShellMode.desktopSimple,
+        tickersEnabled: true,
+        settle: false,
+      );
+      final whole = tester.getRect(find.byKey(_bodyKey));
+      Future<void> settle() async {
+        for (var frame = 0; frame < 60; frame++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+      }
+
+      unawaited(
+        showGlitchDrawer<void>(_bodyContext(tester), builder: _content),
+      );
+      await settle();
+      final aside = tester.getRect(find.byKey(_bodyKey));
+      expect(aside.left, lessThan(whole.left));
+
+      unawaited(
+        showGlitchDrawer<void>(_bodyContext(tester), builder: _content),
+      );
+      for (var frame = 0; frame < 60; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(tester.getRect(find.byKey(_bodyKey)), aside);
+      }
+
+      Navigator.of(_bodyContext(tester)).pop();
+      await settle();
+      expect(tester.getRect(find.byKey(_bodyKey)), whole);
     });
 
     testWidgets('moves without easing under reduced motion', (tester) async {

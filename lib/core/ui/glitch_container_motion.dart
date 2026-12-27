@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-/// F14's numbers. The scrim moves with whichever container it belongs to.
+import 'package:flutter/physics.dart';
+
+/// F14's numbers. The scrim moves with whichever container it belongs to; the
+/// drawer's has springs of its own.
 abstract final class GlitchContainerMotion {
   static const sheetIn = Duration(milliseconds: 300);
   static const sheetOut = Duration(milliseconds: 200);
@@ -22,7 +25,40 @@ abstract final class GlitchContainerMotion {
 
   /// A step of a stepper: the body crossfades and the height follows.
   static const step = Duration(milliseconds: 200);
-  static const drawer = Duration(milliseconds: 200);
+
+  /// The drawer's springs, none of which bounces: damping is 2√stiffness.
+  static const drawerIn = SpringDescription(
+    mass: 1,
+    stiffness: 256,
+    damping: 32,
+  );
+  static const drawerOut = SpringDescription(
+    mass: 1,
+    stiffness: 484,
+    damping: 44,
+  );
+  static const drawerScrimIn = SpringDescription(
+    mass: 1,
+    stiffness: 196,
+    damping: 28,
+  );
+  static const drawerScrimOut = SpringDescription(
+    mass: 1,
+    stiffness: 324,
+    damping: 36,
+  );
+
+  /// How far past the edge a leaving drawer aims, as a share of its width, so
+  /// that it crosses the edge at speed instead of creeping up to it.
+  static const drawerPastEdge = 0.1;
+
+  /// What is left of the way when a drawer's dimming counts as arrived.
+  static const drawerScrimRest = 0.01;
+
+  /// The share of the way from which a drawer's buttons are where a tap looks
+  /// for them, though its spring still has pixels to go.
+  static const drawerStands = 0.99;
+
   static const dialogIn = Duration(milliseconds: 200);
   static const dialogOut = Duration(milliseconds: 150);
 

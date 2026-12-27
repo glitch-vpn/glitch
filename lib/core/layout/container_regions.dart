@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -60,6 +62,10 @@ class ContainerRegionsState extends State<ContainerRegions> {
   /// The inset whose numbers each region holds.
   final _insetBy = <ContainerRegion, Object>{};
   final _drawerProgress = ValueNotifier<double>(0);
+
+  /// How far each drawer that is drawn has come. Two are while one opens over
+  /// another or in its place.
+  final _progressBy = <Object, double>{};
   bool _disposed = false;
 
   ValueListenable<EdgeInsets?> insetsOf(ContainerRegion region) =>
@@ -74,13 +80,22 @@ class ContainerRegionsState extends State<ContainerRegions> {
   /// out beside a drawer.
   ValueListenable<bool> isOpen(ContainerKind kind) => _open[kind]!;
 
-  /// How far the open drawer has come, 0 to 1 along its own motion: the strip
-  /// the simple desktop lays its body out in follows it.
+  /// How far the drawer that is farthest in has come, 0 to 1 along its own
+  /// motion: the strip the simple desktop lays its body out in follows it.
   ValueListenable<double> get drawerProgress => _drawerProgress;
 
-  void drawerMoved(double progress) => _drawerProgress.value = progress;
+  void drawerMoved(Object drawer, double progress) {
+    _progressBy[drawer] = progress;
+    _showFarthest();
+  }
 
-  void drawerGone() => _afterFrame(() => _drawerProgress.value = 0);
+  void drawerGone(Object drawer) {
+    _progressBy.remove(drawer);
+    _afterFrame(_showFarthest);
+  }
+
+  void _showFarthest() =>
+      _drawerProgress.value = _progressBy.values.fold(0, math.max);
 
   void opened(ContainerKind kind) => _countOpen(kind, 1);
 

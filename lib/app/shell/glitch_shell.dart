@@ -417,7 +417,8 @@ class _DrawerStrip extends StatelessWidget {
                 offset: Offset(-slide * value, 0),
                 child: child,
               ),
-          child: child,
+          // The page is moved with the drawer, not painted again.
+          child: RepaintBoundary(child: child),
         );
       },
     );
