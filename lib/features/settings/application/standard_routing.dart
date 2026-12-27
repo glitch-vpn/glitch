@@ -509,6 +509,7 @@ String? readSite(String text) {
   var host = text.trim().toLowerCase();
   host = host.replaceFirst(RegExp(r'^[a-z][a-z0-9+.-]*://'), '');
   host = host.split(RegExp(r'[/?#]')).first;
+  host = host.replaceFirst(RegExp(r':\d+$'), '');
   if (host.startsWith('www.')) host = host.substring(4);
   host = host.replaceAll(RegExp(r'^\.+|\.+$'), '');
   final labels = host.split('.');

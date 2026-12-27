@@ -703,6 +703,15 @@ void main() {
       expect(readSite('sber bank.ru'), isNull);
     });
 
+    test('a site copied with its port is its host', () {
+      expect(
+        readSite('https://work.example.com:8443/login'),
+        'work.example.com',
+      );
+      expect(readSite('example.com:443'), 'example.com');
+      expect(readSite('example.com:port'), isNull);
+    });
+
     test('an address is a range the core takes', () {
       expect(readAddress('192.168.0.0/16'), '192.168.0.0/16');
       expect(readAddress('not an ip'), isNull);
