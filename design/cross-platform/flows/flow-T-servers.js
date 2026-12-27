@@ -67,7 +67,7 @@ XP.flows.T.rows.push(
       { id: 'TV81', label: 'Shelf in Russian, focus on the mascot. On the selected Favourites Auto, only Ping all is on the right. D-pad: → onto the shelf, ↑ into navigation.', status: 'approved 2026-12-03 B-0646' },
       { id: 'TV82', label: 'A long subscription name in focus. Mid-marquee in the tile, the full name in the title. Update and Ping all to the right of Авто. D-pad: ←→ between the tiles, ↓ or OK into the list.', status: 'approved 2026-11-27 B-0587' },
       { id: 'TV83', label: 'Ping all in focus. The subscription’s Auto stays selected, the ring takes only the button, with a pulse. D-pad: ← to Update, another ← to Авто; ↑ onto the open tile, ↓ into the list. OK starts the measurement and leaves focus on the button, which becomes the stop while it runs (TV15).', status: 'approved 2026-11-27 B-0587' },
-      { id: 'TV208', label: 'A subscription with 22 minutes left, D-pad on its tile: the count in two lines beside the ping, the tile’s size as it was; the head says the same words. D-pad: ←→ between the tiles, ↓ or OK into the list.', status: 'proposal #1237' },
+      { id: 'TV208', label: 'A subscription with 22 minutes left, D-pad on its tile: the count in two lines beside the ping, the tile’s size as it was; the head says the same words. D-pad: ←→ between the tiles, ↓ or OK into the list.', status: 'approved 2026-12-27 #1237' },
     ],
   },
 );
