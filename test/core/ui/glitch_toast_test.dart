@@ -859,6 +859,7 @@ void main() {
     final colors = GlitchColors.of(variant.value);
     final accents = <GlitchToastType, Color>{
       GlitchToastType.success: colors.accentGreenFg,
+      GlitchToastType.info: colors.accentBlueFg,
       GlitchToastType.warning: colors.warningMark,
       GlitchToastType.error: colors.danger,
     };

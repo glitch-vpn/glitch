@@ -15,10 +15,11 @@ import '../../../i18n/translations.g.dart';
 /// ellipsis after two lines, since the links live in the centre; a press opens
 /// the centre through [openCentre]. An app notice carries its kind's [icon]; an
 /// announcement none; [actionLabel] and [onAction] are its action, Renew where
-/// there is a page to go to. The toast reads nothing: the notice stays unread until
+/// there is a page to go to. [type] is the frame. The toast reads nothing: the notice stays unread until
 /// the centre is open.
 void showNoticeToast(
   BuildContext context, {
+  required GlitchToastType type,
   required String title,
   required String text,
   required VoidCallback openCentre,
@@ -27,6 +28,7 @@ void showNoticeToast(
   String? actionLabel,
   VoidCallback? onAction,
 }) => GlitchToastMessenger.maybeOf(context)?.showPushed(
+  type: type,
   title: title,
   body: parseNoticeMarkup(text),
   icon: icon,
@@ -47,6 +49,9 @@ void showSeveralNoticesToast(
 }) {
   final names = providerNames.map(displayedText).toSet().join(', ');
   GlitchToastMessenger.maybeOf(context)?.showPushed(
+    // Several at once say that there is news; the centre says which of it is
+    // trouble.
+    type: GlitchToastType.info,
     title: context.t.notificationCentre.several(n: count),
     body: [if (names.isNotEmpty) NoticeSpan(names)],
     onTap: openCentre,
