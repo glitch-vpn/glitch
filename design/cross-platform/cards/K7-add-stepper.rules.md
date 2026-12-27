@@ -151,8 +151,9 @@
   «Already in My own servers» (another own server holds that config). The line goes once the text changes; Save stays on.
 - The edited server is the one connected: the container closes and the new config takes hold by itself, with no toast (K16; the
   person, 2026-12-24).
-- Closing with a changed text not saved (×, Esc, the scrim, a swipe, Back) opens F13 «Discard changes?» — «The server keeps
-  its config.», Cancel · Discard (danger), icon edit_note (SM53). With the text unchanged it closes at once.
+- Leaving a changed text not saved (←, ×, Esc, the scrim, a swipe, Back) opens F13 «Discard changes?» — «The server keeps
+  its config.», Cancel · Discard (danger), icon edit_note (SM53). After Discard, ← and Back return to the list where there is one,
+  and the others close the container (F6, F12; #1287). With the text unchanged they do so at once.
 - The TV has no editor: a room sees the screen, so no key stands on it (B-0648, as TV152 confirms a sent config
   without its text), and a D-pad cannot type a config of sixteen lines. Edit config there is a screen under Home that waits
   for the new config from another device, as TV19 does, naming the server (TV162); what arrives is confirmed without its

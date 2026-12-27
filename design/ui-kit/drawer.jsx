@@ -402,12 +402,12 @@ UIKIT.cards.F12 = () => (
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>close</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>×, Esc, a click on the scrim. × and ← are ghost icon-btn 28: no fill until hover, no ring.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>×, Esc, a click on the scrim: they close the whole from any step. × and ← are ghost icon-btn 28: no fill until hover, no ring.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>After useful unfinished work — the link is in and checked, the servers are in, “Add” was not pressed — any close opens F13 “Stop adding?”. With no such work the drawer closes at once.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>back</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>In replaced content ← returns to the previous step. Do not add a Cancel button.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>In replaced content ← returns to the previous step, where it was left, and so does the system’s Back where there is one; from the first step Back closes the drawer (the person, 2026-12-27, #1287). Do not add a Cancel button.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>stacking</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -421,7 +421,7 @@ UIKIT.cards.F12 = () => (
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>touch</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A tablet in landscape (width from 840 and height from 480, Cross-platform K36): the drawer replaces every F6 sheet — on the mobile token reach: controls 40, ← and × are icon-btn 32 with a 48 hit area, rows 48. Width 536, from the system status bar to the bottom of the screen; close with ×, a tap on the scrim, or system back.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>A tablet in landscape (width from 840 and height from 480, Cross-platform K36): the drawer replaces every F6 sheet — on the mobile token reach: controls 40, ← and × are icon-btn 32 with a 48 hit area, rows 48. Width 536, from the system status bar to the bottom of the screen; close with ×, a tap on the scrim, or the system’s Back from the first step.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>advanced</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>

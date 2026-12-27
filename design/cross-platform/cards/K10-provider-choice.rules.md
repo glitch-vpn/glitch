@@ -14,6 +14,8 @@ Status: approved 2026-12-23 #968
 - Phone: the list pulls down from the top — every subscription updates, as with the header's reset; the gesture's indicator is a ring, fg
   on surface2, while the request runs. The result is a toast only on failure: «N subscriptions couldn’t be updated».
 - Inside drawer F12 (body 504) on the desktop, inside sheet F6 (body 358) on the phone.
+- It is the first step: the system's Back closes the container here, and from a provider's servers (K11) returns here, as ← does,
+  the list where it was left (F6, F12; the person, 2026-12-27, #1287).
 
 ## The order holds through Ping all (the person, 2026-12-27, #1285)
 

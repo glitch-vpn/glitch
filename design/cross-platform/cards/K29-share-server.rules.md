@@ -15,4 +15,4 @@
 ## The link
 
 - The link or the config is the one the server was added from, with the name the user gave it. It holds the server's key: the text leaves the device only by copy, share, or another camera on the screen.
-- There is no «Done»: ×, Esc and the scrim close the drawer; a swipe, Back and the scrim close the sheet; ← returns to the list.
+- There is no «Done»: ×, Esc and the scrim close the drawer; a swipe and the scrim close the sheet; ← and the system's Back return to the list (F6, F12; the person, 2026-12-27, #1287).
