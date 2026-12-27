@@ -39,12 +39,25 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
   LauncherIdentity? _selected;
   bool _busy = true;
   bool _asking = false;
+  final _row = FocusNode(
+    debugLabel: 'disguise row',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+  final _refresh = FocusNode(debugLabel: 'disguise refresh');
   bool _failed = false;
 
   @override
   void initState() {
     super.initState();
     _apply(widget.readIdentity);
+  }
+
+  @override
+  void dispose() {
+    _row.dispose();
+    _refresh.dispose();
+    super.dispose();
   }
 
   Future<void> _apply(Future<LauncherIdentity> Function() action) async {
@@ -85,6 +98,7 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
   Future<void> _choose(LauncherIdentity identity, String name) async {
     if (_asking || _busy || identity == _selected) return;
     _asking = true;
+    final focused = _row.hasFocus;
     // Taken before the question: the row can go from under it.
     final select = widget.selectIdentity;
     final labels = context.t.settings.mimic.confirm;
@@ -103,7 +117,17 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
     );
     _asking = false;
     if (!confirmed || _busy) return;
-    await _apply(() => select(identity));
+    final switching = _apply(() => select(identity));
+    // The disabled tiles let go of the keyboard's focus. A failed switch puts
+    // it on Refresh, unless the person has moved it since.
+    await WidgetsBinding.instance.endOfFrame;
+    final leftOn = FocusManager.instance.primaryFocus;
+    await switching;
+    if (!focused || !mounted || !_failed) return;
+    if (FocusManager.instance.primaryFocus != leftOn) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _refresh.requestFocus();
+    });
   }
 
   @override
@@ -119,7 +143,7 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
       LauncherIdentity.camera: 'easy-cam',
     };
 
-    return GlitchSettingsRow(
+    final row = GlitchSettingsRow(
       icon: tokens.icons.disguise,
       label: labels.title,
       // A failed read puts its error and Refresh where the line stands.
@@ -137,10 +161,17 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
                       color: tokens.colors.dangerFg,
                     ),
                   ),
-                  GlitchButton.secondary(
-                    size: GlitchButtonSize.compact,
-                    label: context.t.common.refresh,
-                    onPressed: _busy ? null : () => _apply(widget.readIdentity),
+                  // At the largest sizes the word is wider than the row, and
+                  // is drawn smaller rather than cut.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: GlitchButton.secondary(
+                      size: GlitchButtonSize.compact,
+                      label: context.t.common.refresh,
+                      focusNode: _refresh,
+                      onPressed:
+                          _busy ? null : () => _apply(widget.readIdentity),
+                    ),
                   ),
                 ],
               )
@@ -163,5 +194,6 @@ class _SettingsMimicState extends ConsumerState<SettingsMimic> {
         ],
       ),
     );
+    return Focus(focusNode: _row, includeSemantics: false, child: row);
   }
 }
