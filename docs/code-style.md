@@ -251,7 +251,7 @@ holds where it lies.
   `GlitchMotion.stateDuration` and `GlitchMotion.stateCurve` in `lib/core/theme/glitch_motion.dart`.
 - **180 ms, `Curves.easeOut`** — a layout change: a card opening, a chevron rotating.
 - **The motion F14 to F17 share** — `GlitchMotion.sharedCurve` (`cubic-bezier(.32,.72,0,1)`: the
-  drawer, the toggler's press, the bottom bar's flow), `GlitchMotion.reducedDuration` (150 ms: under
+  toggler's press, the bottom bar's flow), `GlitchMotion.reducedDuration` (150 ms: under
   reduced motion every shift becomes an opacity change of this length) and `GlitchMotion.spring`
   (ζ 0.6, ω 16: the toggler's switch, the bottom bar's opening). A widget that moves on one of them
   reads it from `GlitchMotion`; a second `Cubic(0.32, 0.72, 0, 1)`, a second reduced-motion `150` or a second

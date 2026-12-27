@@ -26,6 +26,7 @@ import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/core/ui/country_flag.dart';
 import 'package:glitch/core/ui/external_input_hold.dart';
 import 'package:glitch/core/ui/glitch/glitch_animator.dart';
+import 'package:glitch/core/ui/glitch_drawer.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/core/ui/svg_raster.dart';
 import 'package:glitch/core/utils/off_ui_thread.dart';
@@ -198,16 +199,30 @@ Color? surfaceFillAround(WidgetTester tester, Finder finder) =>
 
 /// Advances a screen pumped with live tickers. Riverpod schedules a widget's
 /// rebuild on a ticker, so an async provider needs frames rather than a
-/// `pumpAndSettle` the mascot and the sheet would never let finish.
+/// `pumpAndSettle` the mascot and the sheet would never let finish. A drawer
+/// on its way after them gets the frames it needs to stand.
 Future<void> pumpFrames(WidgetTester tester, {int frames = 8}) async {
-  for (var frame = 0; frame < frames; frame++) {
-    await tester.pump(const Duration(milliseconds: 50));
+  const frame = Duration(milliseconds: 50);
+  for (var pumped = 0; pumped < frames; pumped++) {
+    await tester.pump(frame);
+  }
+  for (var more = 0; more < 8 && _drawerMoves(tester); more++) {
+    await tester.pump(frame);
   }
   // A frame pumped above can ask for a raster at the size layout just
   // settled on. Left in flight, it lands during whatever real time is left
   // before the capture, which is not the same on every machine.
   await finishPendingPaints(tester);
 }
+
+bool _drawerMoves(WidgetTester tester) => tester
+    .widgetList<SlideTransition>(
+      find.ancestor(
+        of: find.byType(GlitchDrawer),
+        matching: find.byType(SlideTransition),
+      ),
+    )
+    .any((slide) => slide.position.value != Offset.zero);
 
 /// Done on the system keyboard.
 Future<void> pressKeyboardDone(WidgetTester tester) async {

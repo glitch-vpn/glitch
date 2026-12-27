@@ -20,7 +20,7 @@ abstract final class GlitchMotion {
   /// this length (F11, F14, F16, F17).
   static const reducedDuration = Duration(milliseconds: 150);
 
-  /// The curve of F14's drawer, F16's press and F17's flow.
+  /// The curve of F16's press and F17's flow.
   static const sharedCurve = Cubic(0.32, 0.72, 0, 1);
 
   /// F1's stop gauge (Ping all): the arc eases to the share measured as a

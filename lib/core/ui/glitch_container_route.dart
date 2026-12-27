@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
 import '../layout/container_regions.dart';
@@ -362,7 +363,8 @@ Route<dynamic>? _topRoute(NavigatorState navigator) {
 }
 
 /// One sheet or drawer at a time: opening one while another is up asks the
-/// first to close, through its own guard, and goes ahead only when it does.
+/// first to close, through its own guard, and goes ahead only when it does. A
+/// drawer that closes for another one stays drawn until that one covers it.
 /// Resolves null when the first one stays, after [onClosed] and [onGone] have
 /// run for a panel that never opened.
 Future<T?> _pushPanel<T>(
@@ -373,7 +375,8 @@ Future<T?> _pushPanel<T>(
   bool keepsDrawerOpen = false,
 }) async {
   final navigator = Navigator.of(context);
-  if (_topRoute(navigator) case final _PanelRoute<dynamic> open
+  final top = _topRoute(navigator);
+  if (top case final _PanelRoute<dynamic> open
       when !(keepsDrawerOpen && open is _DrawerRoute<dynamic>)) {
     // `maybePop` answers true for a close a `PopScope` took over, so the route
     // having left is what says whether it went.
@@ -383,6 +386,9 @@ Future<T?> _pushPanel<T>(
       onGone?.call();
       return null;
     }
+  }
+  if (route is _DrawerRoute<T> && top is _DrawerRoute<dynamic>) {
+    route._under = top;
   }
   final closed = navigator.push<T>(route).whenComplete(() => onClosed?.call());
   if (onGone != null) {
@@ -494,6 +500,27 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T> {
   final Listenable? rebuildOn;
 
   GlitchPanelContent? _shown;
+
+  /// Whether the panel is where a tap would look for its buttons: false while it
+  /// is still on its way there, and once it leaves.
+  final _stands = ValueNotifier<bool>(false);
+
+  @override
+  void install() {
+    super.install();
+    watchStanding();
+  }
+
+  @protected
+  void watchStanding() => animation!.addStatusListener(
+    (status) => _stands.value = status == AnimationStatus.completed,
+  );
+
+  @override
+  void dispose() {
+    _stands.dispose();
+    super.dispose();
+  }
 
   GlitchPanelContent _show(BuildContext context) => _shown = builder(context);
 
@@ -951,40 +978,208 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
   @override
   ContainerRegion get region => ContainerRegion.drawer;
 
+  /// Where the panel is, 0 beyond the edge to 1 in its place; its opacity with
+  /// reduced motion. The route's own animation is the dimming's, which outlives
+  /// the panel on the way out, so the route is there until both are gone.
+  late final AnimationController _panel;
+
+  /// The dimming as drawn: none while the drawer under this one still dims the
+  /// page for both.
+  final _dimming = ProxyAnimation(kAlwaysDismissedAnimation);
+
+  /// The drawer this one was opened from. It has closed, and stays drawn until
+  /// this one has covered it.
+  _DrawerRoute<dynamic>? _under;
+
+  /// The speeds this drawer takes over from one that was leaving.
+  double _panelSpeed = 0;
+  double _scrimSpeed = 0;
+
+  bool _leaving = false;
+
+  bool get _isDrawn => _openContainers.contains(this);
+
   @override
   void install() {
+    _panel = AnimationController(vsync: navigator!);
     super.install();
     regions?.opened(ContainerKind.drawer);
-    animation!.addListener(_reportProgress);
+    _panel
+      ..addListener(_reportProgress)
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed) _cover();
+      });
   }
+
+  @override
+  void watchStanding() => _panel.addListener(
+    () =>
+        _stands.value =
+            !_leaving && _panel.value >= GlitchContainerMotion.drawerStands,
+  );
 
   @override
   void dispose() {
-    animation!.removeListener(_reportProgress);
+    _panel.dispose();
     regions?.closed(ContainerKind.drawer);
-    regions?.drawerGone();
+    regions?.drawerGone(this);
     super.dispose();
   }
 
-  // The panel slides along the shared curve; with reduced motion it fades in
-  // place and what stands beside it takes its room at once.
-  void _reportProgress() {
-    final value = animation!.value;
-    regions?.drawerMoved(
-      reducedMotion
-          ? (value > 0 ? 1 : 0)
-          : GlitchMotion.sharedCurve.transform(value),
-    );
+  @override
+  TickerFuture didPush() {
+    if (_under case final under?) {
+      under._standUnder();
+    } else {
+      _takeOver();
+      _dimming.parent = controller;
+    }
+    final opening = super.didPush();
+    _panel.animateWith(_panelMotion(to: 1, speed: _panelSpeed));
+    _reportProgress();
+    return opening;
   }
 
+  // Runs for a pop and for a route removed from the middle of the stack alike.
   @override
-  Duration get transitionDuration =>
+  void didComplete(T? result) {
+    super.didComplete(result);
+    _leave();
+  }
+
+  /// Starts from where the drawers on their way out are, and takes them away:
+  /// the panel from the farthest in, the dimming from the one that dims.
+  void _takeOver() {
+    final leaving =
+        _openContainers
+            .whereType<_DrawerRoute<dynamic>>()
+            .where((drawer) => drawer._leaving && drawer.navigator == navigator)
+            .toList();
+    if (leaving.isEmpty) return;
+
+    final panel = leaving.reduce(
+      (one, other) => other._panel.value > one._panel.value ? other : one,
+    );
+    final scrim = leaving.reduce(
+      (one, other) => other._dimming.value > one._dimming.value ? other : one,
+    );
+    _panelSpeed = panel._panel.velocity;
+    _panel.value = panel._panel.value;
+    _scrimSpeed = scrim.controller!.velocity;
+    controller!.value = scrim._dimming.value;
+    for (final drawer in leaving) {
+      drawer._drop();
+    }
+  }
+
+  /// Keeps this closed drawer drawn, going on to its place, under one that opens
+  /// over it.
+  void _standUnder() {
+    if (!_isDrawn) return;
+    _under?._standUnder();
+    _leaving = false;
+    // Backwards by its status alone, so that the route takes no input.
+    controller!.animateBackWith(
+      _Unending(_scrimMotion(to: 1, speed: controller!.velocity)),
+    );
+    _panel.animateWith(_panelMotion(to: 1, speed: _panel.velocity));
+    _reportProgress();
+  }
+
+  void _leave() {
+    if (_leaving || !_isDrawn) return;
+    _leaving = true;
+    _panel.animateBackWith(_panelMotion(to: 0, speed: _panel.velocity));
+    _reportProgress();
+    _under?._leaveFromUnder();
+  }
+
+  void _leaveFromUnder() {
+    if (!_isDrawn) return;
+    controller!.animateBackWith(
+      _scrimMotion(to: 0, speed: controller!.velocity),
+    );
+    _leave();
+  }
+
+  /// This drawer has come: the one under it goes, and the dimming is its own.
+  void _cover() {
+    final under = _under;
+    if (under == null) return;
+    _under = null;
+    _dimming.parent = controller;
+    under._drop();
+  }
+
+  /// Ends the route at once: its controller at nothing finishes it.
+  void _drop() {
+    if (!_isDrawn) return;
+    _under?._drop();
+    _leaving = false;
+    regions?.drawerGone(this);
+    _panel
+      ..removeListener(_reportProgress)
+      ..stop();
+    controller!.value = 0;
+  }
+
+  // With reduced motion what stands beside the panel takes its room at once.
+  void _reportProgress() => regions?.drawerMoved(
+    this,
+    reducedMotion ? (_leaving ? 0 : 1) : _panel.value,
+  );
+
+  Simulation _panelMotion({required double to, double speed = 0}) =>
       reducedMotion
-          ? GlitchMotion.reducedDuration
-          : GlitchContainerMotion.drawer;
+          ? _Fade(from: _panel.value, to: to)
+          : to == 0
+          ? _PastTheEdge(from: _panel.value, speed: speed)
+          : _settling(
+            GlitchContainerMotion.drawerIn,
+            from: _panel.value,
+            to: to,
+            speed: speed,
+            // Within a pixel of its place.
+            rest: 1 / GlitchDrawer.width,
+          );
+
+  Simulation _scrimMotion({required double to, double speed = 0}) =>
+      reducedMotion
+          ? _Fade(from: controller!.value, to: to)
+          : _settling(
+            to == 0
+                ? GlitchContainerMotion.drawerScrimOut
+                : GlitchContainerMotion.drawerScrimIn,
+            from: controller!.value,
+            to: to,
+            speed: speed,
+            rest: GlitchContainerMotion.drawerScrimRest,
+          );
+
+  static Simulation _settling(
+    SpringDescription spring, {
+    required double from,
+    required double to,
+    required double speed,
+    required double rest,
+  }) => SpringSimulation(
+    spring,
+    from,
+    to,
+    speed,
+    snapToEnd: true,
+    tolerance: Tolerance(distance: rest, velocity: double.infinity),
+  );
 
   @override
-  Duration get reverseTransitionDuration => transitionDuration;
+  Simulation createSimulation({required bool forward}) => _scrimMotion(
+    to: forward ? 1 : 0,
+    speed: forward ? _scrimSpeed : controller!.velocity,
+  );
+
+  // Nothing reads it: the simulations end by themselves.
+  @override
+  Duration get transitionDuration => Duration.zero;
 
   @override
   Widget buildPage(
@@ -992,11 +1187,6 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: GlitchMotion.sharedCurve,
-      reverseCurve: GlitchMotion.sharedCurve,
-    );
     final metrics = context.tokens.metrics;
     final corners = regions?.cornersOf(ContainerRegion.drawer);
 
@@ -1008,7 +1198,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
           children: [
             Positioned.fill(
               child: FadeTransition(
-                opacity: curved,
+                opacity: _dimming,
                 child: _Scrim(onTap: () => askOwnRouteToClose(context)),
               ),
             ),
@@ -1024,7 +1214,6 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                           : GlitchDrawer.width * metrics.scale,
                 ),
                 child: _slide(
-                  curved,
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     excludeFromSemantics: true,
@@ -1061,16 +1250,75 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
     );
   }
 
-  Widget _slide(Animation<double> curved, Widget child) =>
-      reducedMotion
-          ? FadeTransition(opacity: curved, child: child)
-          : SlideTransition(
-            position: Tween(
-              begin: const Offset(1, 0),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          );
+  // The panel is painted once and moved.
+  Widget _slide(Widget panel) {
+    final child = RepaintBoundary(child: panel);
+    return reducedMotion
+        ? FadeTransition(opacity: _panel, child: child)
+        : SlideTransition(
+          position: Tween(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).animate(_panel),
+          child: child,
+        );
+  }
+}
+
+/// A drawer's way out: a spring aimed beyond the edge, over as it crosses it.
+class _PastTheEdge extends SpringSimulation {
+  _PastTheEdge({required double from, required double speed})
+    : super(
+        GlitchContainerMotion.drawerOut,
+        from,
+        -GlitchContainerMotion.drawerPastEdge,
+        speed,
+      );
+
+  @override
+  bool isDone(double time) => x(time) <= 0;
+}
+
+/// Reduced motion's fade; one that starts midway takes a shorter time.
+class _Fade extends Simulation {
+  _Fade({required this.from, required this.to});
+
+  static const _shortestShare = 0.4;
+
+  final double from;
+  final double to;
+
+  late final double _seconds =
+      GlitchMotion.reducedDuration.inMicroseconds /
+      Duration.microsecondsPerSecond *
+      math.max(_shortestShare, (to - from).abs());
+
+  @override
+  double x(double time) =>
+      from +
+      (to - from) * Curves.ease.transform((time / _seconds).clamp(0.0, 1.0));
+
+  @override
+  double dx(double time) => 0;
+
+  @override
+  bool isDone(double time) => time >= _seconds;
+}
+
+/// [motion], held at its end until something else takes the controller.
+class _Unending extends Simulation {
+  _Unending(this.motion);
+
+  final Simulation motion;
+
+  @override
+  double x(double time) => motion.x(time);
+
+  @override
+  double dx(double time) => motion.dx(time);
+
+  @override
+  bool isDone(double time) => false;
 }
 
 /// Says which of its edges a drawer shares with the window's chrome, read off
@@ -1273,7 +1521,7 @@ class _InputTransitionWatch extends StatefulWidget {
 
 class _InputTransitionWatchState extends State<_InputTransitionWatch> {
   final _swaps = GlitchBodySwaps();
-  Animation<double>? _animation;
+  ValueListenable<bool>? _stands;
 
   @override
   void initState() {
@@ -1295,22 +1543,16 @@ class _InputTransitionWatchState extends State<_InputTransitionWatch> {
 
   void _watch() {
     if (!widget.active || widget.onTransitionEnded == null) return;
-    final animation = ModalRoute.of(context)?.animation;
-    if (animation != null &&
-        animation.status != AnimationStatus.completed &&
-        !identical(animation, _animation)) {
-      _animation?.removeStatusListener(_onStatus);
-      _animation = animation..addStatusListener(_onStatus);
+    if (ModalRoute.of(context) case final _PanelRoute<dynamic> route
+        when !identical(route._stands, _stands)) {
+      _stands?.removeListener(_checkAfterFrame);
+      _stands = route._stands..addListener(_checkAfterFrame);
     }
     _checkAfterFrame();
   }
 
-  void _onStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed) _checkAfterFrame();
-  }
-
-  /// The body reports its swap while it builds, and a status arrives in the
-  /// middle of a frame, so the answer is read once the frame is done.
+  /// The body reports its swap while it builds, and the route's word arrives in
+  /// the middle of a frame, so the answer is read once the frame is done.
   void _checkAfterFrame() {
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
@@ -1321,15 +1563,13 @@ class _InputTransitionWatchState extends State<_InputTransitionWatch> {
 
   void _reportIfSettled() {
     if (!widget.active) return;
-    final routeMoving =
-        ModalRoute.of(context)?.animation?.status.isAnimating ?? false;
-    if (routeMoving || _swaps.moving) return;
+    if (_stands?.value == false || _swaps.moving) return;
     widget.onTransitionEnded?.call();
   }
 
   @override
   void dispose() {
-    _animation?.removeStatusListener(_onStatus);
+    _stands?.removeListener(_checkAfterFrame);
     _swaps.dispose();
     super.dispose();
   }

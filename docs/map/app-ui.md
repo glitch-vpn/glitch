@@ -211,7 +211,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   `GlitchContainerMotion.externalInputGuard` after it (`ExternalInputHold`, which the container's route releases
   through `GlitchPanelContent.onInputTransitionEnded`, and `GlitchPanelContent.inputHeld`). The transition is the
   route's and the body's own swap in a sheet (`GlitchBodySwaps`, reported by the body's switcher), whichever ends last;
-  a drawer swaps at once. A tap meant for what stood there, Add, is not taken by what arrived, Connect. The
+  a drawer swaps at once, and stands from 99 % of its way (`GlitchContainerMotion.drawerStands`), before its spring has
+  run out. A tap meant for what stood there, Add, is not taken by what arrived, Connect. The
   add stepper holds for a Send to TV step, a confirmation and a field filled by a link (`holdInput`, from
   `showAddConfig`); each step holds for its own fill (`DeviceLinkInput`).
   The guard's timer fires late when the UI thread is busy, and an OK pressed before the screen was shown is then still
@@ -793,12 +794,17 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   the scrim. `ContainerOpenBuilder` says whether a dialog or a drawer is up, for the top bar and the
   body alike. With a drawer up, the simple desktop's home body (only the home: every other page stays whole,
   the drawer lying over it) keeps its width and slides left (`_DrawerStrip`) along the drawer's own
-  progress (`drawerProgress`, which the route reports), and under reduced motion jumps as the panel
-  fades. It slides by what centres its content, the select button's 361, in the strip the drawer leaves,
+  progress (`drawerProgress`, the farthest in of the drawers that are drawn, each of which reports its own), and under
+  reduced motion jumps at the press as the panel fades. It slides by what centres its content, the select button's 361, in the strip the drawer leaves,
   at most half the panel and never closer than the page padding to the body's edge; what does not fit lies
   under the drawer, and nothing in the body is laid out narrower. Home as List fills its place and has nothing to
   centre, so it does not slide (`GlitchShell.homeFillsItsPlace`): the drawer lies over it, as over every other page. The advanced desktop's tables stay whole
   under the scrim.
+- The drawer's panel and its dimming run on springs of their own (F14, `GlitchContainerMotion`), started from the place
+  and speed the controller has, so a press midway turns them. The route's own animation is the dimming's, which
+  outlives the panel. A drawer opened from another closes it at once (`onClosed`) and comes over it: the first stays
+  drawn, and dims the page for both, until it is covered (`onGone`). One opened while another leaves starts from where
+  that one is.
 - A closing container ignores pointers and its barrier is empty, so the route raises a tap shield when it
   pops (`_ContainerRoute.didPop`): an overlay entry over the region its scrim covered (the drawer's and the
   dialog's own, the window for a sheet) that takes every pointer for a double tap's time

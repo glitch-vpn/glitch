@@ -824,23 +824,6 @@ void main() {
       expect(backed, isTrue);
     });
 
-    testWidgets('slides in from the right over 200 ms', (tester) async {
-      await _pumpHome(tester, mode: ShellMode.desktopSimple);
-      unawaited(
-        showGlitchDrawer<void>(_homeContext(tester), builder: _content),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-      final midway = tester.getRect(find.byType(GlitchDrawer)).left;
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.pump();
-
-      expect(
-        midway,
-        greaterThan(tester.getRect(find.byType(GlitchDrawer)).left),
-      );
-    });
-
     testWidgets('never opens another drawer: the new one replaces it', (
       tester,
     ) async {
