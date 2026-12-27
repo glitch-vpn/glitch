@@ -300,8 +300,7 @@ Future<T?> showGlitchDialogWidget<T>(
 Future<bool> closeOpenPanel(BuildContext context) async {
   final top = _topRoute(Navigator.of(context));
   if (top is! _PanelRoute<dynamic>) return true;
-  await top.askToClose();
-  return !top.isActive;
+  return top.closeForReplacement();
 }
 
 /// Answers whether the app's first page is what the person sees, for something
@@ -376,10 +375,7 @@ Future<T?> _pushPanel<T>(
   final top = _topRoute(navigator);
   if (top case final _PanelRoute<dynamic> open
       when !(keepsDrawerOpen && open is _DrawerRoute<dynamic>)) {
-    // A `PopScope` may take the close over, so the route having left is what
-    // says whether it went.
-    await open.askToClose();
-    if (open.isActive) {
+    if (!await open.closeForReplacement() || !navigator.mounted) {
       onClosed?.call();
       onGone?.call();
       return null;
@@ -485,6 +481,33 @@ abstract class _ContainerRoute<T> extends PopupRoute<T> {
   ) => child;
 }
 
+/// A replacement panel waits for the answer. A swipe can spring back as
+/// soon as the question opens. Without [confirm] a held close is refused.
+class GlitchPanelExitGuard extends StatelessWidget {
+  const GlitchPanelExitGuard({
+    required this.canPop,
+    required this.confirm,
+    required this.child,
+    super.key,
+  });
+
+  final bool canPop;
+  final Future<bool> Function(BuildContext)? confirm;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => PopScope<Object?>(
+    canPop: canPop,
+    onPopInvokedWithResult: (didPop, _) {
+      final ask = confirm;
+      if (didPop || canPop || ask == null) return;
+      final panel = ModalRoute.of(context) as _PanelRoute<dynamic>;
+      panel._confirmClose(context, ask);
+    },
+    child: child,
+  );
+}
+
 abstract class _PanelRoute<T> extends _ContainerRoute<T>
     implements SteppedRoute {
   _PanelRoute({
@@ -501,6 +524,7 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T>
   final _guards = <PopEntry<Object?>>{};
   final _stepScrolls = _StepScrolls();
   bool _closesWhole = false;
+  Future<void>? _closing;
 
   /// Whether the panel is where a tap would look for its buttons: false while it
   /// is still on its way there, and once it leaves.
@@ -573,6 +597,24 @@ abstract class _PanelRoute<T> extends _ContainerRoute<T>
       _closesWhole = false;
       if (isActive) _holdBackForStep();
     }
+  }
+
+  void _confirmClose(
+    BuildContext context,
+    Future<bool> Function(BuildContext) ask,
+  ) {
+    _closing ??= ask(context)
+        .then((confirmed) {
+          if (confirmed && context.mounted) closeOwnRoute(context);
+        })
+        .whenComplete(() => _closing = null);
+  }
+
+  Future<bool> closeForReplacement() async {
+    await askToClose();
+    // maybePop reports the veto before the person answers the guard.
+    if (_closing case final closing?) await closing;
+    return !isActive;
   }
 
   /// Whether closing it would ask first or lose something, by the panel's own

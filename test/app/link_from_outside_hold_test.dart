@@ -2,7 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
@@ -10,11 +13,13 @@ import 'package:glitch/core/theme/glitch_icons.g.dart';
 import 'package:glitch/core/ui/glitch_container_motion.dart';
 import 'package:glitch/data/net/device_link/link_client.dart';
 import 'package:glitch/features/home/application/add_config_flow.dart';
+import 'package:glitch/features/home/presentation/edit_config_panel.dart';
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/base64_text.dart';
 import '../support/fake_link_opener.dart';
 import '../support/fake_sending_link.dart';
+import '../support/fixtures.dart';
 import '../support/os_link_app.dart';
 import '../support/pump_screen.dart';
 import '../support/send_to_tv_options.dart';
@@ -52,6 +57,41 @@ void main() {
       await tester.tap(connect.first, warnIfMissed: false);
     }
   }
+
+  testWidgets('a subscription opens only after the server edit is discarded', (
+    tester,
+  ) async {
+    await app.pump(tester, ShellMode.mobile);
+    final shell = tester.element(find.byIcon(GlitchIcons.add).first);
+    unawaited(showEditConfig(shell, savedServer(1, 'A')));
+    await pumpFrames(tester);
+    await tester.enterText(find.byType(EditableText).last, 'unfinished');
+    await tester.pump();
+    const address = 'https://sub.example.invalid/token';
+    final link = 'glitch://import/${base64Text(address)}';
+    await app.deliver(tester, link);
+    await tester.tap(find.text(_labels.common.cancel));
+    await pumpFrames(tester);
+    expect(find.text('unfinished'), findsOneWidget);
+    expect(openAddConfigOf(tester).flow, isNull);
+
+    await app.deliver(tester, link);
+    final discard = find.text(_labels.editConfig.discard.verb);
+    Focus.of(tester.element(discard)).requestFocus();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(openAddConfigOf(tester).flow?.inputHeld, isTrue);
+    await pumpFrames(tester);
+    await pumpPastLinkHold(tester);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(find.text(_labels.editConfig.title), findsNothing);
+    expect(openAddConfigOf(tester).flow?.step, AddConfigStep.linkConfirm);
+    expect(find.text(address), findsNothing);
+    expect(find.text('https://sub.example.invalid/********'), findsOneWidget);
+  });
 
   group('a step a link from outside swapped into an open sheet', () {
     testWidgets('takes no tap until its own transition and the guard have '
