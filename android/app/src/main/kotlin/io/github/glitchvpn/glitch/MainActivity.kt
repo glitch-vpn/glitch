@@ -10,27 +10,31 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Point
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.Process
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
-import android.os.Process
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.github.glitchvpn.television.TelevisionPlugin
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import kotlin.concurrent.thread
+import kotlin.math.min
 
 /**
  * Hands the `glitch://` link an intent carries to Dart, once each ([PressHandover]).
@@ -49,6 +53,7 @@ import kotlin.concurrent.thread
  * takes the keyboard's first Back before the keyboard does while that keyboard is up for the
  * app. Dart saying it is handled, stopping the watch, and leaving the app all end that wait. Hands over the
  * notice a tap on the shade opened, and lends the background refresh its engine while it is attached.
+ * Holds a phone upright.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -177,6 +182,7 @@ class MainActivity : FlutterActivity() {
             saved = savedInstanceState?.getString(WAITING_LINK),
         )
         notices.activityStarted(intent, savedInstanceState)
+        holdUpright()
         super.onCreate(savedInstanceState)
         val content = findViewById<ViewGroup>(android.R.id.content)
         val flutterView = content.getChildAt(0) ?: return
@@ -189,6 +195,30 @@ class MainActivity : FlutterActivity() {
         ))
         content.addView(watcher, params)
         flutterView.requestFocus()
+    }
+
+    /** A foldable opened or closed is another screen: it is asked for again. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        holdUpright()
+    }
+
+    /**
+     * Asks for [orientationFor] the display this activity stands on. The display is measured, not
+     * the window, which split screen narrows under a phone's width on a tablet.
+     */
+    @Suppress("DEPRECATION")
+    private fun holdUpright() {
+        val density = resources.displayMetrics.density
+        val size = Point()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = windowManager.maximumWindowMetrics.bounds
+            size.set(bounds.width(), bounds.height())
+        } else {
+            windowManager.defaultDisplay.getRealSize(size)
+        }
+        val wanted = orientationFor(min(size.x, size.y) / density, TelevisionPlugin.isTelevision(this))
+        if (requestedOrientation != wanted) requestedOrientation = wanted
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

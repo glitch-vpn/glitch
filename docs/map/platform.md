@@ -65,6 +65,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - **Two copies of the Windows app** run side by side only where Open under «App already running» asks for it: the installed copy, found beside the
   `GlitchVpnCore` service (`installedCopyPath`), is started with `--beside-another-copy`, which passes over the instance mutex another copy holds. Where
   that copy runs already, its window comes to the front. Whether it connects as it opens is its own Connect on launch.
+- **A phone holds the app upright.** `MainActivity` asks for portrait where the display's smallest width is under
+  480 dp (`orientationFor`, `PhoneUpright.kt`) and the device is no television, when it is created and again when a
+  foldable is opened or closed; a tablet and a television are asked nothing. The request is made in code, by the size of the
+  screen at hand. So the window Android draws before the activity runs, the splash,
+  takes the way the screen already stands, and on a phone started sideways it turns once. Android ignores the request
+  in split screen and in a freeform window, and, for an app that targets API 36, on any display of 600 dp and more.
 - **Whether the network carries a limit** is `DeviceNetwork.kt`'s channel `io.github.glitchvpn/network`:
   `isOffline` answers whether the device has no network but a VPN's: one without internet is a network, and one Android
   would not describe counts as one; `io.github.glitchvpn/network_changes` tells, while the app listens, when the last one goes and when the first
@@ -631,6 +637,7 @@ Areas: `docs/map/areas/platform.yaml`.
 ### Where it is
 
 - `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/kotlin/**/MainActivity.kt`,
+  `android/app/src/main/kotlin/**/PhoneUpright.kt`,
   `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
 - `packages/database_key/` — the Android keystore side of the database's key (`docs/map/data.md`, *The encrypted database*).
 - `packages/hand_disconnect/` — process memory of a disconnect the user asked for, and the notification of a failed connect.
