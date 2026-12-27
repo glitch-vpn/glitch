@@ -116,33 +116,80 @@ class CountryListLayout {
     return null;
   }
 
-  /// Where [offset] of [before] stands here: [before] holds the same servers
-  /// at another size of text, and the row at the offset is the same.
-  double offsetFrom(CountryListLayout before, double offset) {
+  /// The country at [offset], or null before the first head.
+  String? countryAt(double offset) {
+    String? found;
     var start = 0.0;
-    for (final country in before.countries) {
-      final within = offset - start;
-      final extent = before._groupExtent(country);
-      if (within >= extent) {
-        start += extent;
+    for (final country in countries) {
+      if (start > offset) break;
+      if (hasHead(country)) found = country.code;
+      start += _groupExtent(country);
+    }
+    return found;
+  }
+
+  /// This list with [found] alone, under no head.
+  CountryListLayout searched(List<SavedServer> found) => CountryListLayout(
+    countries: [CountryServers(code: '', name: '', servers: found)],
+    scale: scale,
+    rowHeight: rowHeight,
+    headHeight: _headExtent - TvLayout.rowGap * scale,
+  );
+
+  /// Every server with the offset of its row.
+  Iterable<(SavedServer, double)> get _placed sync* {
+    var start = 0.0;
+    for (final country in countries) {
+      var top = start + _headBlock(country);
+      for (final server in country.servers) {
+        yield (server, top);
+        top += _rowExtent;
+      }
+      start += _groupExtent(country);
+    }
+  }
+
+  /// The offset at which this list shows the server that [before] showed first
+  /// at [offset], in the same place. Where the server is gone its nearest
+  /// neighbour that is not stands for it, and where all are, [offset] is kept.
+  double offsetFrom(CountryListLayout before, double offset) {
+    final tops = {for (final (server, top) in _placed) server.id: top};
+    (int, double)? above;
+    for (final (server, top) in before._placed) {
+      if (!tops.containsKey(server.id)) continue;
+      final seen = top + before.rowHeight > offset;
+      if (!seen) {
+        above = (server.id, top);
         continue;
       }
-      final head = before._headBlock(country);
-      if (within < head) {
-        return offsetOfCountry(country.code) + within / head * _headExtent;
-      }
-      final rows = (within - head) / before._rowExtent;
-      return offsetOfServer(country.servers[rows.floor()].id) +
-          (rows - rows.floor()) * _rowExtent;
+      // Of two neighbours of a server that is gone, the nearer.
+      final nearest =
+          above != null && offset - above.$2 < top - offset
+              ? above
+              : (server.id, top);
+      return _placedAs(before, tops[nearest.$1]!, offset - nearest.$2);
     }
-    return totalExtent + offset - start;
+    return above == null
+        ? offset
+        : _placedAs(before, tops[above.$1]!, offset - above.$2);
   }
+
+  /// The offset [past] a row's top of [before], from a row at [top] here.
+  double _placedAs(CountryListLayout before, double top, double past) =>
+      top +
+      past *
+          (past < 0
+              ? _headExtent / before._headExtent
+              : _rowExtent / before._rowExtent);
 
   double _headBlock(CountryServers country) =>
       hasHead(country) ? _headExtent : 0;
 
   double _groupExtent(CountryServers country) =>
       _headBlock(country) + country.servers.length * _rowExtent;
+
+  /// The height the list is drawn at: its last row carries no gap below it.
+  double get drawnExtent => totalExtent - TvLayout.rowGap * scale;
 
   double get totalExtent => [
     for (final country in countries) _groupExtent(country),
@@ -252,16 +299,11 @@ class _HeadDelegate extends SliverPersistentHeaderDelegate {
 /// The servers, each country under its head. The list scrolls under a pinned
 /// head, so the country in view is always named at the top.
 class CountryServerList extends StatelessWidget {
-  // The slivers are keyed, so a [leading] sliver that comes or goes does not
-  // hand the countries' state to its neighbour.
-  static const _countriesKey = ValueKey('countries');
-
   const CountryServerList({
     required this.layout,
     required this.controller,
     required this.rowBuilder,
     this.room,
-    this.leading = const [],
     this.trailing = const [],
     this.physics,
     this.keysReachEveryRow = false,
@@ -279,9 +321,7 @@ class CountryServerList extends StatelessWidget {
   /// a focus ring: the tablet has no ring and asks for none.
   final double? room;
 
-  /// What stands in the same scroll before the first head and after the last
-  /// row.
-  final List<Widget> leading;
+  /// What stands in the same scroll after the last row.
   final List<Widget> trailing;
 
   /// See [CountryServerSlivers.keysReachEveryRow].
@@ -294,9 +334,7 @@ class CountryServerList extends StatelessWidget {
     controller: controller,
     physics: physics,
     slivers: [
-      ...leading,
       CountryServerSlivers(
-        key: _countriesKey,
         layout: layout,
         rowBuilder: rowBuilder,
         padding: EdgeInsets.all(room ?? TvLayout.focusRoom * layout.scale),

@@ -1339,13 +1339,16 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   inside the provider; Auto; the countries strip (`CountryStrip`); and the servers. The rows show
   the ping and the star, with no pulse (`ProviderServerRows.pingButton` false); the one-server ping is behind the long press.
   While the link is down and the tunnel reconnects (`linkLostProvider`) no row reads «Connected» (LM24).
-- **What stays over the phone's servers** is `HeldPageHead`'s choice (`held_page_head.dart`), counted from the parts as laid out:
-  the status and the provider's block over four servers, the block alone over three, or nothing. Each part is a `HeldSliver`, whose place in
-  the scroll is the same held or not: a change of the choice moves no row and the search keeps its caret. The choice is made at
-  the list's top, and away from it only for another room, text, interface size, language or provider; the room is the page's with the
-  keyboard's inset added back, read off the view, since the scaffold hides it. `listLeadingExtent` is what scrolls away
-  before a country's heading is under what stays, so a tap and the strip's mark agree. A part that comes into the page goes
-  through these slivers: one pinned outside the scroll would move the rows when it leaves.
+  In a phone's window wider than the sheet's 500 the head's grounds run to both sides and the content keeps to the column.
+- **What stays over the phone's servers** is `HeldPageHead` (`held_page_head.dart`), the first sliver of that scroll: the status, the
+  provider's block, Auto and the strip are its children, and it draws at the top those that stay over the servers. It chooses from the parts as laid
+  out (the status and the block over four servers, the block alone over three, or nothing) at the list's top, and away
+  from it only for another room, text, interface size, language or provider; the room is the page's with the keyboard's inset added
+  back, read off the view, since the scaffold hides it. Nothing is chosen or put right after a frame: whatever changes the
+  head or the servers corrects the offset in the layout that changes them, so the server first in sight stays where it was
+  (`CountryListLayout.offsetFrom`), through a ping's new order too, and the search keeps its caret. A list that stands short of its first
+  server, Auto still in sight, does not follow a server. `listLeadingExtent` is what scrolls away
+  before a country's heading is under what stays, so a tap and the strip's mark agree.
   The traffic leaves the status line under 340.
 - **The tablet held upright** (`PlayHomePortrait`, LB1): the status and, in the tablet's 24 side insets at touch density, the
   provider's head with the sheet, every fact and Update and Ping all as labelled buttons (`PaneActions.labelled`), the search
