@@ -494,7 +494,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/cards/K8-ping
 What each frame shows: LM1 not connected (a tap on Play connects to Amsterdam 1, selected `surface3`; a tap on the provider's name in the head opens the sheet; a tap on a row selects the server;
 a tap on a country scrolls the list); LM2 connecting; LM3 connected (status, time and traffic at the top; «Connected» in place of the protocol on Amsterdam 1, in a proxy mode the mode's word, LM30); LM4 error;
 LM5 start before the core's first status («Collecting information»; Play 0.4, not pressable); LM6 no servers (no status block, K3's empty state with «Add configuration» in the
-centre; Play 0.4); LM7 scrolled to Germany (the head, search and Auto gone, the countries strip stands under the status); LM8 a long press on Amsterdam 2 (row pressed, F18 menu
+centre; Play 0.4); LM7 scrolled to Germany (the state and the provider's block stay with a line under the countries, Auto gone); LM8 a long press on Amsterdam 2 (row pressed, F18 menu
 «Remove from favourites», «Check ping»); LM9 narrow, 300 (a 360 phone at the largest screen size): Play over the bar at the right edge, rows keep ★; LM10 Settings › Interface with the row on,
 Play in the bar on the Settings tab too; LM11 Reduce motion, connecting (the header's logo still, Play the same as without the mode); LM14 the head's name with its arrow, the search
 under it; LM15 the sheet «Choose a provider»; LM20 search inside the provider («Amst»); LM21 nothing found («Tokyo»); LM22 the sheet's search over all servers («United»); LM23 disconnecting;
