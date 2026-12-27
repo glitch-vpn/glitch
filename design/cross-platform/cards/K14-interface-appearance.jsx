@@ -1,6 +1,5 @@
-// Area: settings | K14 · Interface, the appearance: the theme swatches, the scale slider, the Reduce motion switch (K40), Mimic to app and its dialog, the
-// picture picker's tile, the INTERFACE group of the phone, and the phone's value rows for App theme, Interface scale and Mimic to app
-// with their sheets (B-0628).
+// Area: settings | K14 · Interface, the appearance: the theme swatches, the scale slider and its sheet, the Reduce motion switch (K40), Mimic to app
+// and its dialog, the picture picker's tile, and the rows of App theme, Interface scale and Mimic to app.
 
 // Each swatch is the theme's own colour, the same in every theme (the main-*-theme tokens), with its
 // glyph in the opposite swatch colour so it reads on all four.
@@ -15,7 +14,8 @@ const THEMES = [
 // radius 8, the glyph 16. The swatch is its own colour and carries no ring at rest: only the selected one
 // is ringed, accent-green, and the one under the pointer fg. The name is the swatch's accessible label and
 // its tooltip. They stand together, 12 apart, on every shell: on the phone from the start of the row under its label,
-// never spread across it.
+// never spread across it. A finger has no tooltip, so on a touch shell the row names the theme in force under its label
+// (ThemeRow).
 function ThemePicker({ selected = 'dark', hover = null }) {
   return (
     <div role="radiogroup" style={{ display: 'flex', gap: 12 }}>
@@ -105,8 +105,9 @@ function ScaleSlider({ selected = '1', focus = null, width = CONTROL_COLUMN }) {
 
 // A tile of a picture picker, Mimic to app's and K43's Home style and Connect button: 96 wide, padding 8, radius 8,
 // the picture over its name in label-s; bare at rest, surface2 under the pointer, and only the chosen one carries a
-// cue — the picked ring, as the selected theme swatch does. The tiles stand from the column's left edge, 12 apart, and
-// wrap onto further lines.
+// cue — the picked ring, as the selected theme swatch does; under a finger it is surface3. The tiles stand from the
+// column's left edge and wrap onto further lines, 12 apart, or less, down to 8, where a line of three needs it: a 360 phone's
+// row is 304, three tiles and two gaps of 8 exactly.
 // The first run's Home style (K44) takes the large tile: `grow` shares the column's width among a fixed set of tiles,
 // padding 12, and `caption` puts one line under the name in body-s muted-fg, where a newcomer cannot yet read the
 // picture alone.
@@ -114,7 +115,7 @@ function ScaleSlider({ selected = '1', focus = null, width = CONTROL_COLUMN }) {
 // picture at the left, the name beside it on as many lines as it takes (K14, «Tiles whose names do not fit»).
 const PICKER_TILE = 96;
 
-function PickerTile({ label, caption, selected = false, hover = false, grow = false, row = false, children }) {
+function PickerTile({ label, caption, selected = false, hover = false, pressed = false, grow = false, row = false, children }) {
   return (
     <div
       role="radio"
@@ -126,7 +127,7 @@ function PickerTile({ label, caption, selected = false, hover = false, grow = fa
         boxSizing: 'border-box',
         padding: grow && !row ? 12 : 8,
         borderRadius: 8,
-        background: hover && !selected ? 'var(--surface2)' : 'transparent',
+        background: pressed && !selected ? 'var(--surface3)' : hover && !selected ? 'var(--surface2)' : 'transparent',
         boxShadow: selected ? ring(PICKED.ring) : 'none',
         display: 'flex',
         flexDirection: row ? 'row' : 'column',
@@ -146,14 +147,15 @@ function PickerTile({ label, caption, selected = false, hover = false, grow = fa
 }
 
 function PickerTiles({ column = false, children }) {
+  const gap = column ? 8 : `12px clamp(8px, (100% - ${3 * PICKER_TILE}px) / 2, 12px)`;
   return (
-    <div role="radiogroup" style={{ display: 'flex', flexWrap: 'wrap', gap: column ? 8 : 12 }}>
+    <div role="radiogroup" style={{ display: 'flex', flexWrap: 'wrap', gap }}>
       {children}
     </div>
   );
 }
 
-// Mimic to app (phone): the launcher identity the app takes — its icon (Figma's app-icons artwork, 32) over its name,
+// Mimic to app (the phone and the tablet): the launcher identity the app takes — its icon (Figma's app-icons artwork, 32) over its name,
 // on the picker's tiles.
 const MIMIC_ART = './assets/images/mimic/';
 const MIMICS = [
@@ -161,13 +163,13 @@ const MIMICS = [
   { id: 'weather', name: 'Fast Weather', art: 'fast-weather.svg' },
   { id: 'camera', name: 'Easy Cam', art: 'easy-cam.svg' },
 ];
-const MIMIC = { icon: 'visibility_off', label: 'Mimic to app', description: "Changes the app's name and icon" };
+const MIMIC = { icon: 'visibility_off', label: 'Disguise as app', description: "Changes the app's name and icon" };
 
-function MimicChoices({ selected = 'glitch', column = false }) {
+function MimicChoices({ selected = 'glitch', pressed = null, column = false }) {
   return (
     <PickerTiles column={column}>
       {MIMICS.map((app) => (
-        <PickerTile key={app.id} label={app.name} selected={app.id === selected} row={column}>
+        <PickerTile key={app.id} label={app.name} selected={app.id === selected} pressed={app.id === pressed} row={column}>
           <img src={MIMIC_ART + app.art} alt="" width={32} height={32} style={{ display: 'block', flexShrink: 0 }} />
         </PickerTile>
       ))}
@@ -175,18 +177,26 @@ function MimicChoices({ selected = 'glitch', column = false }) {
   );
 }
 
-// The inline row: the label line with its description, the tiles 12 under it.
-function MimicRow({ selected = 'glitch' }) {
+// The row: the label line with its description, the tiles 12 under it. A tap on another app asks first (MimicDialog); a
+// tap on the one in use does nothing.
+function MimicRow({ selected = 'glitch', pressed = null, column = false }) {
   return (
     <SettingsGroupRow icon={MIMIC.icon} label={MIMIC.label} description={MIMIC.description}>
-      <MimicChoices selected={selected} />
+      <MimicChoices selected={selected} pressed={pressed} column={column} />
     </SettingsGroupRow>
   );
 }
 
-function ThemeRow({ selected = 'dark' }) {
+// App theme on a touch shell: the swatches 12 under the label, and between them the name of the theme in force. `wide`:
+// a column of 500 or more — the tablet, a phone on its side — has room for the swatches at the row's end, as the
+// desktop's.
+const themeName = (id) => THEMES.find((theme) => theme.id === id).name;
+
+function ThemeRow({ selected = 'dark', wide = false }) {
+  const row = { icon: 'dark_mode', label: 'App theme', value: themeName(selected) };
+  if (wide) return <SettingsGroupRow {...row} control={<ThemePicker selected={selected} />} />;
   return (
-    <SettingsGroupRow icon="dark_mode" label="App theme">
+    <SettingsGroupRow {...row}>
       <ThemePicker selected={selected} />
     </SettingsGroupRow>
   );
@@ -204,10 +214,7 @@ function MimicDialog({ to = 'weather', stacked = false }) {
   return <Dialog tone="neutral" icon="visibility_off" title={`Switch to ${app.name}?`} body="The app closes. The VPN stays on." verb="Switch" stacked={stacked} />;
 }
 
-// A taller row's control spans the block's width less the row's padding 12 at each side.
-const PHONE_ROW_INNER = PHONE_COLUMN - 24;
-
-function ScaleRow({ selected = '1', density, width = density === 'desktop' ? SETTINGS_COLUMN - 24 : PHONE_ROW_INNER }) {
+function ScaleRow({ selected = '1', density, width = SETTINGS_COLUMN - 24 }) {
   return (
     <SettingsGroupRow icon="design_services" label="Interface scale" density={density}>
       <ScaleSlider selected={selected} width={width} />
@@ -234,61 +241,10 @@ function PlayHomeRow({ on = false, density, state }) {
   return <SettingsGroupRow icon={PLAY_HOME.icon} label={PLAY_HOME.label} control={<Toggle on={on} />} density={density} state={state} />;
 }
 
-// `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). The swatches are then
-// the App theme row's control at its end, as on the desktop, rather than under its label, and the scale's slider
-// fills the row. `reduceMotion`: the Reduce motion row's toggle, after the scale, off unless the frame shows it on.
-// `playHome`: Home with Play's toggle (K42) after it; null leaves the row out of a frame that is not about it.
-function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null, reduceMotion = false, playHome = null }) {
-  return (
-    <SettingsGroup>
-      <ModeRow selected={mode} />
-      <LanguageRow value={language} />
-      {column ? <SettingsGroupRow icon="dark_mode" label="App theme" control={<ThemePicker selected={theme} />} /> : <ThemeRow selected={theme} />}
-      <ScaleRow selected={scale} width={column ? column - 24 : undefined} />
-      <ReduceMotionRow on={reduceMotion} />
-      {playHome != null && <PlayHomeRow on={playHome} />}
-      <MimicRow selected={mimic} />
-    </SettingsGroup>
-  );
-}
-
-// ── The phone: App theme, Interface scale and Mimic to app as value rows, each opening its control in an F6 sheet ──
-// (B-0628, the person, 2026-12-02). The row shows the value in force under its label and › at its end, as Language
-// does. The input decides, not the width: the touch shells, the phone and the tablet, open these choices in a sheet;
-// the desktop, with a mouse, keeps the swatches inline (ThemeDesktopRow), and its Interface scale is a select
-// (ScaleSelectRow). Mimic to app is the phone's alone.
-const themeName = (id) => THEMES.find((theme) => theme.id === id).name;
-const mimicName = (id) => MIMICS.find((app) => app.id === id).name;
-
-function ThemeValueRow({ selected = 'dark', state }) {
-  return <SettingsGroupRow icon="dark_mode" label="App theme" value={themeName(selected)} trail="link" state={state} />;
-}
-
+// Interface scale on a touch shell: the value in force and ›, its choice in a sheet. It alone of the page's choices stays
+// in one, since on the page the scale would rebuild the row under the finger.
 function ScaleValueRow({ selected = '1', state }) {
   return <SettingsGroupRow icon="design_services" label="Interface scale" value={selected} trail="link" state={state} />;
-}
-
-function MimicValueRow({ selected = 'glitch', state }) {
-  return <SettingsGroupRow icon={MIMIC.icon} label={MIMIC.label} value={mimicName(selected)} trail="link" state={state} />;
-}
-
-// The theme's swatch at a choice row's 24 lead: its own colour, radius 4, its glyph 12 in the opposite swatch colour.
-function ThemeSwatchMark({ theme }) {
-  return (
-    <span style={{ width: 24, height: 24, boxSizing: 'border-box', borderRadius: 4, background: theme.swatch, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={theme.icon} size={12} color={theme.glyph} />
-    </span>
-  );
-}
-
-// App theme's sheet: the four themes as K16 choice rows — the radio, the swatch, the name — the one in force marked by
-// the radio. A pick repaints the app at once and closes the sheet, as Language's does.
-function ThemeChoices({ selected = 'dark' }) {
-  return <ChoiceList selected={selected} options={THEMES.map((theme) => ({ id: theme.id, label: theme.name, lead: <ThemeSwatchMark theme={theme} /> }))} />;
-}
-
-function ThemeSheet({ selected = 'dark' }) {
-  return <Sheet title="App theme" icon="dark_mode" close={false} maxHeight={PHONE_SHEET_MAX}><ThemeChoices selected={selected} /></Sheet>;
 }
 
 // Interface scale is chosen in a container that closes before the app rescales, so nothing reflows under the finger or
@@ -316,17 +272,6 @@ const SCALE_SELECT_WIDTH = 160;
 
 function ScaleSelectRow({ selected = '1', state = 'calm', up = false }) {
   return <SettingsGroupRow density="desktop" icon="design_services" label="Interface scale" control={<SettingsSelect value={selected} options={SCALES} state={state} up={up} width={SCALE_SELECT_WIDTH} />} />;
-}
-
-// Mimic to app's sheet: its one line, then the tiles. A tap on another app asks first (MimicDialog, over the sheet); a
-// tap on the one in use closes the sheet. `maxHeight`: the cap on a screen that is not the pages' 844.
-function MimicSheet({ selected = 'glitch', column = false, maxHeight = PHONE_SHEET_MAX }) {
-  return (
-    <Sheet title={MIMIC.label} icon={MIMIC.icon} close={false} maxHeight={maxHeight}>
-      <span style={SET_DESCRIPTION}>{MIMIC.description}</span>
-      <MimicChoices selected={selected} column={column} />
-    </Sheet>
-  );
 }
 
 // The phone's whole frame at an interface scale other than 1: the system's status bar keeps its size, and what the app
@@ -359,15 +304,10 @@ Object.assign(window, {
   MIMIC,
   MimicChoices,
   themeName,
-  ThemeValueRow,
   ScaleValueRow,
-  MimicValueRow,
-  ThemeChoices,
-  ThemeSheet,
   ScaleChoices,
   ScaleSheet,
   ScaleSelectRow,
-  MimicSheet,
   PHONE_SCREEN,
   AtInterfaceScale,
   ScaleSlider,
@@ -380,5 +320,4 @@ Object.assign(window, {
   ReduceMotionRow,
   PLAY_HOME,
   PlayHomeRow,
-  InterfaceGroup,
 });
