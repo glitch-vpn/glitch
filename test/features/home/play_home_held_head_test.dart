@@ -554,9 +554,13 @@ void main() {
       ]);
       expect(_topOf(tester, first), closeTo(top, 0.01));
 
-      // A ping ranks its country the other way.
+      // A ping ranks the servers, and their countries, the other way.
       await change(_sixty.reversed.toList());
-      expect(_topOf(tester, first), closeTo(top, 0.01));
+      expect(
+        _topOf(tester, 'Example VPN ${61 - number}'),
+        closeTo(top, 0.01),
+        reason: 'the list stands where it stood, in the new order',
+      );
 
       await change(_sixty);
       expect(_topOf(tester, first), closeTo(top, 0.01));
@@ -570,6 +574,26 @@ void main() {
       expect(_topOf(tester, next), closeTo(nextTop, 0.01));
     });
   }
+
+  testWidgets('a server in sight that did not answer takes nobody along', (
+    tester,
+  ) async {
+    final change = await _pumpChanging(tester, _roomForFour);
+    await _scrollTo(tester, 1500);
+    final first = _firstOf(tester, _foot(tester));
+    final number = int.parse(first.split(' ').last);
+    final next = 'Example VPN ${number + 1}';
+    final top = _topOf(tester, first);
+
+    await change([
+      for (final id in _sixty)
+        if (id != number) id,
+      number,
+    ]);
+
+    expect(_list(tester).pixels, 1500);
+    expect(_topOf(tester, next), closeTo(top, 0.01));
+  });
 
   for (final (size, offset, gone, next) in [
     (_roomForFour, 296.0, 'Rotterdam 1', ['Frankfurt 1', 'Frankfurt 2']),

@@ -176,11 +176,50 @@ void main() {
         _provider(3, servers: [30, ..._thirty]),
         three[2],
       ]);
-      await holds('the order after a ping', [
+    });
+
+    testWidgets('$into into a provider, the server in sight that did not '
+        'answer goes to the end alone', (tester) async {
+      final (:change, rescale: _) = await _pump(tester, three);
+      final lastFirst = [
+        for (final id in _thirty)
+          if (id != 10) id,
+        10,
+      ];
+      await _scrollTo(tester, second + into);
+      final place = _placeOf(tester, _name(3, 10));
+
+      Future<void> stands(String what, int inPlace, List<int> servers) async {
+        await change([three[0], _provider(3, servers: servers), three[2]]);
+        expect(
+          _placeOf(tester, _name(3, inPlace)),
+          closeTo(place, 0.01),
+          reason: what,
+        );
+        expect(_position(tester).pixels, second + into, reason: what);
+        expect(_placeOf(tester, 'Provider 3'), _headHeight / 2, reason: what);
+      }
+
+      await stands('a ping of all', 11, lastFirst);
+      await stands('and back', 10, _thirty);
+      await stands('with servers added', 5, [
+        for (var id = 40; id < 45; id++) id,
+        ...lastFirst,
+      ]);
+    });
+
+    testWidgets('$into into a provider that a refresh and a ping leave short, '
+        'its last server stands there', (tester) async {
+      final (:change, rescale: _) = await _pump(tester, three);
+      await _scrollTo(tester, second + into);
+      final place = _placeOf(tester, _name(3, 10));
+      await change([
         three[0],
-        _provider(3, servers: _thirty.reversed.toList()),
+        _provider(3, servers: const [12, 11, 10]),
         three[2],
       ]);
+      expect(_placeOf(tester, _name(3, 10)), closeTo(place, 0.01));
+      expect(_placeOf(tester, 'Provider 3'), _headHeight / 2);
     });
 
     testWidgets('$into into a provider, its server goes and the next stays', (
@@ -215,17 +254,18 @@ void main() {
     expect(_placeOf(tester, _name(4, 2)), closeTo(place, 0.01));
   });
 
-  testWidgets("a ping's order leaves the first server in sight under its "
-      'provider in its own place', (tester) async {
+  testWidgets("a ping's order leaves a provider in its own place there", (
+    tester,
+  ) async {
     final (:change, rescale: _) = await _pump(tester, three);
     await _scrollTo(tester, _autoHeight + _groupHeight - 20);
-    final place = _placeOf(tester, _name(3, 0));
+    final place = _placeOf(tester, 'Provider 3');
     await change([
       three[0],
       _provider(3, servers: [5, 6, 0, ..._thirty.where((id) => id > 6)]),
       three[2],
     ]);
-    expect(_placeOf(tester, _name(3, 0)), closeTo(place, 0.01));
+    expect(_placeOf(tester, 'Provider 3'), closeTo(place, 0.01));
   });
 
   testWidgets('a provider folded or opened in its own place stays', (

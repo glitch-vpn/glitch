@@ -1367,7 +1367,10 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   from it only for another room, text, interface size, language or provider; the room is the page's with the keyboard's inset added
   back, read off the view, since the scaffold hides it. Nothing is chosen or put right after a frame: whatever changes the
   head or the servers corrects the offset in the layout that changes them, so the server first in sight stays where it was
-  (`CountryListLayout.offsetFrom`), through a ping's new order too, and the search keeps its caret. A list that stands short of its first
+  (`CountryListLayout.offsetFrom`), and the search keeps its caret. A new order, a ping's or a sort's, is seen in place
+  (`keepsOrder`): the window stands at the same place of the provider's whole list, though another country may be there now, and
+  no server or country takes it along, servers that came or went with the same update or not. A country that takes another rank
+  because its best server came or went is no new order. A list that stands short of its first
   server, Auto still in sight, does not follow a server.
   A list whose head is outside its scroll keeps its place by the same sliver with nothing drawn, `HeldPageHead.outside`: the
   desktop's List and its search, the tablet's lists (`ProviderListArea`, `EveryServerResults`) and K12's table. The server
@@ -1375,7 +1378,7 @@ television and the tablet's own shell (a window of 840 × 480 and over, which li
   too, so that no change leaves Tab and Enter working on one out of sight. A row behind the
   held head of its country or provider is not in sight there. The table's lines are placed by `ServersTableLayout`: a provider in
   sight that was folded or opened keeps its own row in place, at the top where it held, and otherwise the first server in sight
-  stays. Another provider or search starts from the top, and a list at its top stays there. `listLeadingExtent` is what scrolls away
+  stays, or its place in a new order. Another provider or search starts from the top, and a list at its top stays there. `listLeadingExtent` is what scrolls away
   before a country's heading is under what stays, so a tap and the strip's mark agree.
   A list with heads that hold is wrapped in `StillAtListEnds`: Android's stretch at a list's end would move them with the rows.
   The traffic leaves the status line under 340.

@@ -184,12 +184,38 @@ class CountryListLayout implements ListedRows {
     return kept == null
         ? offset
         : placeUnderHead(
-          places[kept.$1]!,
+          places[_inPlaceOf(kept.$1, before)]!,
           runBefore: offset - kept.$2,
           rowScale: _rowExtent / before._rowExtent,
           headScale: _headExtent / before._headExtent,
         );
   }
+
+  /// The server to show where [serverId] stood: itself, or the one at its place
+  /// in the whole list where that has a new order.
+  int _inPlaceOf(int serverId, CountryListLayout before) {
+    if (keepsOrder(before._bestOfCountries, _bestOfCountries) &&
+        keepsOrder(before._idsByCountryCode, _idsByCountryCode)) {
+      return serverId;
+    }
+    final index = before.servers.indexWhere((server) => server.id == serverId);
+    final now = servers;
+    return now[math.min(index, now.length - 1)].id;
+  }
+
+  /// The server each country has its rank by. A country whose best one came or
+  /// went takes another rank with no server in a new order.
+  List<int> get _bestOfCountries => [
+    for (final country in countries)
+      for (final server in country.servers.take(1)) server.id,
+  ];
+
+  /// The servers of each country in their order, whatever the countries' own is.
+  List<int> get _idsByCountryCode => [
+    for (final country in [...countries]
+      ..sort((one, other) => one.code.compareTo(other.code)))
+      for (final server in country.servers) server.id,
+  ];
 
   @override
   ListedPlace? placeOf(Key key, {required bool headsHold}) {
