@@ -96,11 +96,27 @@ class _CountryStripState extends ConsumerState<CountryStrip> {
 
   void _bringMarkedIntoView() {
     final code = widget.inView.value ?? widget.firstCode;
+    if (!_scroll.hasClients) return;
     final marked = _keys[code]?.currentContext?.findRenderObject();
-    if (marked == null || !_scroll.hasClients) return;
     final reduced =
         ref.read(reduceMotionProvider) ||
         MediaQuery.disableAnimationsOf(context);
+    if (marked == null) {
+      // A strip scrolled far has not built its first tab, whose place is known.
+      if (code != widget.countries.first.code) return;
+      if (reduced) {
+        _scroll.jumpTo(0);
+      } else {
+        unawaited(
+          _scroll.animateTo(
+            0,
+            duration: TvLayout.focusScroll,
+            curve: TvLayout.focusScrollCurve,
+          ),
+        );
+      }
+      return;
+    }
     // The strip's own scroll alone: the page that holds the strip scrolls
     // under a finger, and an ancestor-wide ensureVisible would pull it back.
     unawaited(
