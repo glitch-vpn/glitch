@@ -56,6 +56,16 @@ List<CountryServers> countriesOf(List<SavedServer> servers, Locale locale) {
   ];
 }
 
+/// Whether [servers] stand in more than one country, so that there are
+/// countries to tell apart.
+bool spanCountries(List<SavedServer> servers) =>
+    {
+      for (final server in servers)
+        if (server.countryCode case final code? when code.isNotEmpty)
+          code.toLowerCase(),
+    }.length >
+    1;
+
 /// Where each head and row of the list stands, so the page can bring a row
 /// into view before it takes the focus: a lazy list builds only what is on
 /// screen, and a node of a row that is not built cannot take it.
