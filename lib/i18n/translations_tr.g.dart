@@ -673,6 +673,7 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get scanQr => 'QR kodunu tara';
 	@override String get notifications => 'Bildirimler';
 	@override String get back => 'Geri';
+	@override String get backToTop => 'Başa dön';
 	@override String get close => 'Kapat';
 	@override String get minimize => 'Küçült';
 	@override String get paste => 'Yapıştır';
@@ -3405,6 +3406,7 @@ extension on TranslationsTr {
 			'accessibility.scanQr' => 'QR kodunu tara',
 			'accessibility.notifications' => 'Bildirimler',
 			'accessibility.back' => 'Geri',
+			'accessibility.backToTop' => 'Başa dön',
 			'accessibility.close' => 'Kapat',
 			'accessibility.minimize' => 'Küçült',
 			'accessibility.paste' => 'Yapıştır',

@@ -9,6 +9,7 @@ import '../../../app/shell/play_bar.dart';
 import '../../../core/layout/tablet_layout.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
+import 'back_to_top.dart';
 import 'held_server_order.dart';
 import 'play_status_head.dart';
 import 'provider_list_area.dart';
@@ -75,42 +76,53 @@ class PlayHomePortrait extends ConsumerWidget {
               tablet.side,
               0,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: metrics.listGap,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: metrics.spacingSm,
-                  children: [
-                    ProviderTopBlock(
+            child: FocusTraversalGroup(
+              policy: OrderedTraversalPolicy(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: metrics.listGap,
+                children: [
+                  FocusTraversalOrder(
+                    order: ServerListFocusOrder.head,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: metrics.spacingSm,
+                      children: [
+                        ProviderTopBlock(
+                          model: model,
+                          handlers: handlers,
+                          onSearch: onSearch,
+                          onPick: onPick,
+                          pickOpen: pickOpen,
+                          actions: PaneActions.labelled,
+                        ),
+                        if (!searching && providerOffersAuto(model))
+                          ProviderAutoRow(
+                            model: model,
+                            handlers: handlers,
+                            trailingWidth: ServerChoiceRow.touchActionsWidth(
+                              metrics,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: ProviderListArea(
                       model: model,
                       handlers: handlers,
-                      onSearch: onSearch,
-                      onPick: onPick,
-                      pickOpen: pickOpen,
-                      actions: PaneActions.labelled,
-                    ),
-                    if (!searching && providerOffersAuto(model))
-                      ProviderAutoRow(
-                        model: model,
-                        handlers: handlers,
-                        trailingWidth: ServerChoiceRow.touchActionsWidth(
-                          metrics,
-                        ),
+                      countryWidth:
+                          TabletLayout.countriesRegular * metrics.scale,
+                      bottomRoom: BottomBarPlayScope.clearanceOf(context),
+                      backToTopBottom: BackToTop.overBottomBar(
+                        metrics,
+                        gap: metrics.spacingLg,
                       ),
-                  ],
-                ),
-                Expanded(
-                  child: ProviderListArea(
-                    model: model,
-                    handlers: handlers,
-                    countryWidth: TabletLayout.countriesRegular * metrics.scale,
-                    bottomRoom: BottomBarPlayScope.clearanceOf(context),
-                    found: found,
+                      found: found,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

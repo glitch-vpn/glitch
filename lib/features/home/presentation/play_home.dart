@@ -14,6 +14,7 @@ import '../../../app/shell/play_bar.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/layout/tablet_layout.dart';
 import '../../../core/layout/tv_layout.dart';
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/centred_scroll.dart';
 import '../../../core/ui/choice_rows.dart';
@@ -29,6 +30,7 @@ import '../application/every_server_search.dart';
 import '../application/empty_subscription.dart';
 import '../application/live_node.dart';
 import 'add_config_panel.dart';
+import 'back_to_top.dart';
 import 'connect_press.dart';
 import 'country_server_list.dart';
 import 'country_strip.dart';
@@ -184,18 +186,25 @@ class _PlayHomeState extends ConsumerState<PlayHome>
 
     final model = buildModel(context, loaded);
     return switch (layout) {
-      PlayHomeLayout.phone => _PlayPage(
-        model: model,
-        handlers: handlers,
-        headKey: _headKey,
-        refreshEdge: _refreshEdge,
-        onHeadChanged: _followHead,
-        onFocusedPart: _revealPart,
-        onSearch: search,
-        query: searchQuery,
-        rankedByPing: rankedByPing,
-        pickOpen: _pickOpen,
-        onPick: () => unawaited(_pick()),
+      PlayHomeLayout.phone => FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(),
+        child: BackToTop(
+          bottom: _PlayPage.backToTopBottom(context.tokens.metrics),
+          onPressed: letGoOfTappedCountry,
+          child: _PlayPage(
+            model: model,
+            handlers: handlers,
+            headKey: _headKey,
+            refreshEdge: _refreshEdge,
+            onHeadChanged: _followHead,
+            onFocusedPart: _revealPart,
+            onSearch: search,
+            query: searchQuery,
+            rankedByPing: rankedByPing,
+            pickOpen: _pickOpen,
+            onPick: () => unawaited(_pick()),
+          ),
+        ),
       ),
       PlayHomeLayout.portrait => PlayHomePortrait(
         model: model,
@@ -392,6 +401,9 @@ class _PlayPage extends ConsumerWidget {
   final bool pickOpen;
   final VoidCallback onPick;
 
+  static double backToTopBottom(GlitchMetrics metrics) =>
+      BackToTop.overBottomBar(metrics, gap: metrics.spacingMd);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
@@ -555,7 +567,7 @@ class _PlayPage extends ConsumerWidget {
           else if (group != null)
             _InListPlace(child: EmptyListBody(model: model)),
           if (group == null || layout != null)
-            SliverToBoxAdapter(child: SizedBox(height: foot)),
+            BackToTopRoom(bottom: backToTopBottom(metrics), least: foot),
         ],
       ),
     );
