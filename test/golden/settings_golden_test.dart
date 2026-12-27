@@ -561,6 +561,9 @@ void main() {
         }
 
         // The page on the smaller phones: NM83, and NM84 with NM85 its end.
+        // Design golden: NM83 goldens/settings_interface_360_mobile
+        // Design golden: NM84 goldens/settings_interface_small_mobile
+        // Design golden: NM85 goldens/settings_interface_small_end_mobile
         for (final (name, size, atEnd) in [
           ('interface_360', const Size(360, 780), false),
           ('interface_small', const Size(360, 640), false),
