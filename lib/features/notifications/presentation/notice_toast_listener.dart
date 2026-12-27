@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/notice_repository.dart';
@@ -85,6 +86,10 @@ class _NoticeToastListenerState extends ConsumerState<NoticeToastListener> {
 
     showNoticeToast(
       context,
+      type:
+          notice.kind == NoticeKind.updateRefused
+              ? GlitchToastType.error
+              : GlitchToastType.info,
       title: texts.title,
       text: texts.body,
       icon: icon,
