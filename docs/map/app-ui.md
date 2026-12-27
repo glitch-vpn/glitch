@@ -178,8 +178,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   where a scan from the top bar goes and the destination replaces the form: a TV's code of either direction hands over
   to Send to TV's choice or Receive from TV's wait, an expired code or a TV not reached stands in the scanner's camera
   place, anything else is `scanner.notGlitchCode`. A stepper whose Send to TV step only shows its scanner over
-  untouched fields is idle for `AddConfigFlow`, so a scanned subscription, server or several servers replace that
-  step. Typed fields make it busy, but its own scanner's TV connection replaces the typed address and code.
+  untouched fields is idle for `AddConfigFlow`. Typed fields make it busy for a link from outside only: whatever
+  its scanner reads replaces the step with the typed address and code.
   The camera exists where Add
   configuration's QR has one (`hasCamera`, the one `qrScannerProvider`); the desktop shells get no link and no scanner.
   There is one `QrCamera` (`features/home/application/qr_camera.dart`), drawn by one `QrCameraView`
@@ -678,7 +678,8 @@ Entries of an answer that did not read are told by the toast of Update, of one s
   or a subscription address opens the confirmation (AM16, AM10) and a routing profile its import; only a link
   carrying several servers puts their text in the field, replacing what it held where a link from outside would fill it only when empty. Anything that reads as
   none of these is `scanner.notGlitchCode` under the camera, which keeps reading; an encrypted link is the toast a
-  link from outside shows.
+  link from outside shows. If the scanner stays open after a refusal or Cancel, the camera reads again:
+  another code at once, the same one only after «Scan again» or once the scanner is opened anew. Receive from TV need not finish waiting for a document first.
 - A TV's code connects in the scanner: `QrScanFlow` makes the step of its direction (`DeviceLinkStep`: Send to TV for
   `to-listener`, Receive from TV for `from-listener`), fills it from the invitation, and shows the loader, the host and
   `scanner.connecting` in the camera's place (AM33). When the step has a link (`isLinked`) the scanner hands it over

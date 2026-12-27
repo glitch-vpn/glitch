@@ -301,17 +301,14 @@ class AddConfigFlow extends ChangeNotifier {
   /// Nothing stands that a link from outside must not interrupt. A Send to TV
   /// step that only shows its scanner over untouched fields holds nothing of
   /// the person's.
-  bool get _idle => !scanConnecting && _isIdle(sendToTvScanConnecting: false);
+  bool get _idle => !scanConnecting && _isIdle(ownScan: false);
 
-  /// [_idle], where [sendToTvScanConnecting] allows only a Send to TV step whose
-  /// own scanner is opening a link: that link is the one being handed over.
-  bool _isIdle({required bool sendToTvScanConnecting}) =>
+  /// [_idle], where [ownScan] says that the person scanned what is to be shown:
+  /// it replaces a Send to TV step at its scanner, typed fields included.
+  bool _isIdle({required bool ownScan}) =>
       !isBusy &&
       (_sendToTv == null ||
-          (_sendToTv!.scan != null &&
-              (sendToTvScanConnecting
-                  ? _sendToTv!.scanConnecting
-                  : _sendToTv!.isUntouched)));
+          (_sendToTv!.scan != null && (ownScan || _sendToTv!.isUntouched)));
 
   /// The stepper itself is at work or showing a result. Its Send to TV step is
   /// not counted.
@@ -371,7 +368,7 @@ class AddConfigFlow extends ChangeNotifier {
       }
       _leaveStored();
     }
-    if (!_idle) return false;
+    if (scanConnecting || !_isIdle(ownScan: replacing)) return false;
     if (!replacing && input.text.isNotEmpty) return false;
     _closeScanner();
     _leaveScanningSendToTv();
@@ -406,7 +403,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// result is left as it is. Step 3.1 over a stored subscription gives way.
   bool fillIncomingServers(String text, {required bool replacing}) {
     if (!replacing && _standsOverStored) _leaveStored();
-    if (!_idle) return false;
+    if (scanConnecting || !_isIdle(ownScan: replacing)) return false;
     if (!replacing && (step != AddConfigStep.empty || input.text.isNotEmpty)) {
       return false;
     }
@@ -588,7 +585,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// scanner. A stepper that is not idle refuses, and the step ends: its link
   /// closes and nothing of it stays.
   void adoptSendToTv(SendToTvFlow step) {
-    if (!_isIdle(sendToTvScanConnecting: true)) {
+    if (!_isIdle(ownScan: true)) {
       endUnshownStep(step);
       return;
     }

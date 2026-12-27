@@ -21,6 +21,7 @@ import 'package:glitch/core/result.dart';
 import 'package:glitch/core/theme/glitch_icons.g.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/glitch_field.dart';
+import 'package:glitch/core/ui/link_form.dart';
 import 'package:glitch/data/net/device_link/link_client.dart';
 import 'package:glitch/data/net/device_link/link_failure.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -59,6 +60,7 @@ Future<void> _pump(
   WidgetTester tester, {
   FakeLinkOpener<SendingLink>? sending,
   FakeLinkOpener<ReceivingLink>? receiving,
+  ShellMode mode = ShellMode.mobile,
 }) async {
   _scanner = FakeQrScanner([const ScannerReady()]);
   _links = FakeOsLinkSource();
@@ -68,7 +70,7 @@ Future<void> _pump(
       readLink: (raw) async => incomingLinkFrom(raw),
       child: const HomeShell(),
     ),
-    mode: ShellMode.mobile,
+    mode: mode,
     overrides: <Override>[
       ...homeOverrides(
         db: inMemoryStore(),
@@ -123,6 +125,52 @@ void main() {
     expect(_scanner.startCount, 1);
     expect(find.text(_translations.addConfig.title), findsNothing);
   });
+
+  final routing =
+      'glitch://routing/add/${base64Text(jsonEncode({
+        'Name': 'Rules',
+        'DirectSites': ['domain:example.invalid'],
+      }))}';
+  for (final mode in [ShellMode.mobile, ShellMode.tablet]) {
+    for (final (name, code) in [
+      ('Receive from TV', _fromListener),
+      ('routing', routing),
+    ]) {
+      testWidgets('${mode.name}: a $name code cancelled over a pasted '
+          'subscription asks once until the scanner is opened anew', (
+        tester,
+      ) async {
+        await _pump(tester, mode: mode);
+        await tester.tap(find.byIcon(GlitchIcons.add).first);
+        await pumpFrames(tester);
+        await tester.enterText(find.byType(EditableText).last, _subscription);
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
+        await pumpFrames(tester);
+        await tester.tap(find.byIcon(GlitchIcons.qrScan).last);
+        await pumpFrames(tester);
+        await _scan(tester, code);
+        expect(find.text(_translations.addConfig.exit.title), findsOneWidget);
+
+        await tester.tap(find.text(_translations.common.cancel).last);
+        await pumpFrames(tester);
+        expect(find.text(_translations.scanner.connecting), findsNothing);
+        await _scan(tester, code);
+        expect(find.text(_translations.addConfig.exit.title), findsNothing);
+
+        await _scan(tester, 'hello');
+        expect(find.text(_translations.scanner.notGlitchCode), findsOneWidget);
+
+        await tester.tap(find.byIcon(GlitchIcons.arrowBack).first);
+        await pumpFrames(tester);
+        await tester.tap(find.byIcon(GlitchIcons.qrScan).last);
+        await pumpFrames(tester);
+        await _scan(tester, code);
+        expect(find.text(_translations.addConfig.exit.title), findsOneWidget);
+      });
+    }
+  }
 
   for (final typed in [
     'abc',
@@ -470,6 +518,80 @@ void main() {
 
         expect(find.text(_translations.scanner.notGlitchCode), findsOneWidget);
         expect(_scanner.stopCount, 0);
+      });
+    }
+
+    for (final (name, open) in <(String, Future<void> Function(WidgetTester))>[
+      ('the bar', _openFromTopBar),
+      (
+        'Add',
+        (tester) async {
+          await tester.tap(find.byIcon(GlitchIcons.add).first);
+          await pumpFrames(tester);
+          await tester.tap(find.byIcon(GlitchIcons.qrScan).last);
+          await pumpFrames(tester);
+        },
+      ),
+      (
+        'Send to TV',
+        (tester) async {
+          await openSendForm(tester);
+          await openScanner(tester);
+        },
+      ),
+      (
+        'Receive from TV',
+        (tester) async {
+          await openReceiveForm(tester);
+          await openScanner(tester);
+        },
+      ),
+    ]) {
+      testWidgets('$name: a refused routing profile is told once and another '
+          'code is read at once', (tester) async {
+        await _pump(tester);
+        await open(tester);
+        final refused = 'glitch://routing/add/${base64Text('{}')}';
+
+        await _scan(tester, refused);
+        expect(
+          find.text(_translations.routingLink.refused.profile),
+          findsOneWidget,
+        );
+        final starts = _scanner.startCount;
+        await _scan(tester, refused);
+        expect(_scanner.startCount, starts);
+
+        await _scan(tester, _vless);
+        expect(find.text(_translations.scanner.title), findsNothing);
+        expect(find.text('Amsterdam 1'), findsWidgets);
+      });
+    }
+
+    for (final mode in [ShellMode.mobile, ShellMode.tablet]) {
+      testWidgets('${mode.name}: a subscription scanned from Send to TV with a '
+          'typed address opens its confirmation', (tester) async {
+        await _pump(tester, mode: mode);
+        await openSendForm(tester);
+        await tester.enterText(
+          find
+              .descendant(
+                of: find.byType(LinkForm),
+                matching: find.byType(TextField),
+              )
+              .first,
+          '192.168',
+        );
+        await tester.pump();
+        await openScanner(tester);
+
+        await _scan(tester, _subscription);
+
+        expect(
+          find.text('https://sub.example.invalid/********'),
+          findsOneWidget,
+        );
+        expect(find.text(_translations.scanner.title), findsNothing);
       });
     }
 

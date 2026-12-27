@@ -148,9 +148,11 @@ class QrScanFlow extends ChangeNotifier {
   LinkScanFailure? _failure;
   bool _notGlitchCode = false;
   bool _reading = false;
-  bool _handedOver = false;
   bool _disposed = false;
   bool _cancelled = false;
+
+  /// What was read last. While the scanner stays open the same code is not
+  /// acted on again: it is still before the lens once it is refused.
   String? _ignoredText;
 
   QrScanPhase get phase {
@@ -165,8 +167,14 @@ class QrScanFlow extends ChangeNotifier {
 
   Future<void> start() => camera.start(_onScanned);
 
-  /// «Scan again»: the camera returns and the failure goes.
-  Future<void> scanAgain() async {
+  /// «Scan again»: the camera returns and the failure goes. The press asks for
+  /// the same code too, since a TV that was not reached may answer now.
+  Future<void> scanAgain() {
+    _ignoredText = null;
+    return _resume();
+  }
+
+  Future<void> _resume() async {
     _failure = null;
     _dropStep();
     notifyListeners();
@@ -186,16 +194,15 @@ class QrScanFlow extends ChangeNotifier {
       final incoming = await read(text);
       if (_disposed || _cancelled || _connectingHost != null) return;
 
+      _ignoredText = text;
       switch (incoming) {
         case IncomingRefused(encryptedFor: null, rejected: []):
-          _ignoredText = text;
           if (!_notGlitchCode) {
             _notGlitchCode = true;
             notifyListeners();
           }
         case IncomingRefused():
           // The same toast a link from outside shows; the camera reads on.
-          _ignoredText = text;
           _notGlitchCode = false;
           notifyListeners();
           await open(incoming, connectNow: _connect);
@@ -203,11 +210,14 @@ class QrScanFlow extends ChangeNotifier {
             IncomingConfigs() ||
             IncomingRoutingProfile() ||
             IncomingDeviceLink():
-          _ignoredText = null;
           _notGlitchCode = false;
           camera.close();
           notifyListeners();
           await open(incoming, connectNow: _connect);
+          // A destination can be refused, leaving this scanner in place.
+          if (!_cancelled && phase is ScanReading && camera.state == null) {
+            await start();
+          }
       }
     } finally {
       _reading = false;
@@ -225,22 +235,22 @@ class QrScanFlow extends ChangeNotifier {
     step
       ..addListener(_onStepChanged)
       ..fillFromLink(invitation);
-    await step.connect();
+    // Receive from TV can wait for a document long after the handover was
+    // refused. The step listener settles the scan as soon as the link opens.
+    unawaited(step.connect());
   }
 
-  void _onStepChanged() {
+  Future<void> _onStepChanged() async {
     final step = _step;
-    if (step == null || _disposed || _handedOver) return;
+    if (step == null || _disposed) return;
     if (step.isLinked) {
       final handOver = _host.handOver;
-      if (handOver == null) {
-        _dropStep();
-        notifyListeners();
-        return;
+      if (handOver != null) {
+        _step = null;
+        step.removeListener(_onStepChanged);
+        await handOver(step);
       }
-      _handedOver = true;
-      step.removeListener(_onStepChanged);
-      unawaited(handOver(step));
+      if (!_cancelled) await _resume();
       return;
     }
     // A code that came from a QR cannot be mistyped, so a wrong code is as
@@ -280,14 +290,14 @@ class QrScanFlow extends ChangeNotifier {
     if (_cancelled) return;
     _cancelled = true;
     camera.close();
-    if (!_handedOver) _releaseStep();
+    _releaseStep();
   }
 
   @override
   void dispose() {
     _disposed = true;
     _cancelled = true;
-    if (!_handedOver) _releaseStep();
+    _releaseStep();
     camera
       ..removeListener(notifyListeners)
       ..dispose();
