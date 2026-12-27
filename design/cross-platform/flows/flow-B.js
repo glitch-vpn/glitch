@@ -60,7 +60,7 @@ const tabletLabels = {
 // The frames' status (design/cross-platform/README.md, *Status*), by id; a frame not listed is unmarked.
 const status = {
   TB1: 'approved 2026-12-01 B-0477', TB2: 'approved 2026-12-01 B-0477', TB3: 'approved 2026-12-01 B-0477', TB4: 'approved 2026-12-03 B-0646',
-  TB5: 'approved 2026-12-15 #735', TB6: 'approved 2026-12-01 B-0477', TB7: 'approved 2026-12-15 #725', TB8: 'proposal #1237',
+  TB5: 'approved 2026-12-15 #735', TB6: 'approved 2026-12-01 B-0477', TB7: 'approved 2026-12-15 #725', TB8: 'approved 2026-12-27 #1237',
   TB9: 'approved 2026-12-01 B-0477', TB10: 'approved 2026-12-01 B-0477', TB11: 'approved 2026-12-01 B-0477', TB12: 'approved 2026-12-01 B-0477',
   TB13: 'approved 2026-12-01 B-0477', TB14: 'approved 2026-12-01 B-0477', TB15: 'approved 2026-12-01 B-0477', TB16: 'approved 2026-12-01 B-0477',
   TB17: 'approved 2026-12-01 B-0477',
@@ -70,7 +70,7 @@ const status = {
   TB30: 'approved 2026-12-02 B-0630', TB31: 'approved 2026-12-02 B-0630', TB32: 'approved 2026-12-02 B-0630', TB33: 'approved 2026-12-02 B-0630',
   TB34: 'approved 2026-12-09 B-0691', TB35: 'approved 2026-12-09 B-0691',
   TB41: 'approved 2026-12-23 #933',
-  TB57: 'proposal #1237',
+  TB57: 'approved 2026-12-27 #1237',
   TB42: 'approved 2026-12-23 #69', TB43: 'approved 2026-12-23 #69',
   TB47: 'approved 2026-12-23 #1012', TB48: 'approved 2026-12-23 #1012', TB49: 'approved 2026-12-23 #1012',
   TB50: 'approved 2026-12-24 #1012', TB51: 'approved 2026-12-24 #1012',
@@ -89,7 +89,7 @@ XP.flows.B = {
   steps: tabletSteps,
   rows: [
     { name: 'Tablet · Home, landscape', size: '1280 × 800', note: 'K36; Home\'s parts are K33 at touch density.', w: '1280px', h: '800px', r: '16px', frames: tabletRange(1, 10).map(tabletFrame) },
-    { name: 'Tablet · Home, subscriptions near their end', size: '1280 × 800', note: 'K33 «Near a subscription\'s end», #1237, a proposal.', w: '1280px', h: '800px', r: '16px', frames: [tabletFrame(57)] },
+    { name: 'Tablet · Home, subscriptions near their end', size: '1280 × 800', note: 'K33 «Near a subscription\'s end», #1237.', w: '1280px', h: '800px', r: '16px', frames: [tabletFrame(57)] },
     { name: 'Tablet · Home, search', size: '1280 × 800', note: 'K36, K42’s search on the tablet, #69.', w: '1280px', h: '800px', r: '16px', frames: [42, 43].map(tabletFrame) },
     { name: 'Tablet · Home, Power Comet and Reduce motion', size: '1280 × 800', note: 'K40: the still logo and Power Comet at 160 (Connect\'s own look; the mode no longer puts it in place of the mascot, B-0618), B-0579; approved 2026-11-30 (q32), the button redrawn flat at the person\'s note the same day (B-0599).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(20, 23).map(tabletFrame) },
     { name: 'Tablet · Home, Reduce motion', size: '1280 × 800', note: 'K40: the still logo and the still mascot, F4 still at D 217, B-0618; approved 2026-12-02 (q66).', w: '1280px', h: '800px', r: '16px', frames: tabletRange(26, 29).map(tabletFrame) },
