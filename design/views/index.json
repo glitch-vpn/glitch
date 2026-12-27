@@ -2833,10 +2833,10 @@
       }
     },
     "NM59": {
-      "status": "built test/golden/goldens/settings_mimic_sheet_mobile_dark.png",
+      "status": "built test/golden/goldens/settings_interface_end_mobile_dark.png",
       "images": {
-        "dark": "test/golden/goldens/settings_mimic_sheet_mobile_dark.png",
-        "light": "test/golden/goldens/settings_mimic_sheet_mobile_light.png"
+        "dark": "test/golden/goldens/settings_interface_end_mobile_dark.png",
+        "light": "test/golden/goldens/settings_interface_end_mobile_light.png"
       }
     },
     "NM60": {

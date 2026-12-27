@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/app/shell/tablet_shell.dart';
+import 'package:glitch/core/launcher_identity.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/result.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -47,6 +48,25 @@ Future<void> _pumpSteps(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 500));
 }
 
+/// The tablet's Settings as Android has it, with the disguise at its end.
+final _androidSettings = TabletPage(
+  lead: const TabletSettingsSections(),
+  main: TabletSettingsDetail(
+    readLauncherIdentity: () async => LauncherIdentity.glitch,
+    selectLauncherIdentity: (identity) async => identity,
+  ),
+);
+
+/// The disguise's tiles decode off the frame.
+Future<void> _drawPictures(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final picture in find.byType(Image).evaluate()) {
+      await precacheImage((picture.widget as Image).image, picture);
+    }
+  });
+  await pumpFrames(tester);
+}
+
 void main() {
   setUpAll(() async {
     await loadAppFonts();
@@ -76,11 +96,9 @@ void main() {
           tester,
           variant.value,
           ShellDestination.settings,
-          const TabletPage(
-            lead: TabletSettingsSections(),
-            main: TabletSettingsDetail(),
-          ),
+          _androidSettings,
         );
+        await _drawPictures(tester);
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('goldens/tablet_settings_tb11_${variant.key}.png'),
@@ -95,13 +113,11 @@ void main() {
           tester,
           variant.value,
           ShellDestination.settings,
-          const TabletPage(
-            lead: TabletSettingsSections(),
-            main: TabletSettingsDetail(),
-          ),
+          _androidSettings,
         );
         await tester.tap(find.text(_labels.settings.language.title));
         await pumpFrames(tester, frames: 20);
+        await _drawPictures(tester);
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('goldens/tablet_settings_tb13_${variant.key}.png'),

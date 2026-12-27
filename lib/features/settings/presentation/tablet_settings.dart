@@ -9,6 +9,7 @@ import '../../../core/launcher_identity.dart';
 import '../../../core/layout/settings_column.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_section.dart';
+import '../../../core/ui/glitch_sheet.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../data/data_providers.dart';
@@ -124,56 +125,61 @@ class TabletSettingsDetail extends ConsumerWidget {
           child:
               shown == SettingsSection.routing && preferences.desktopAdvanced
                   ? RoutingSettingsBody(onOpenMode: openMode)
-                  : GlitchRevealKeyboardFocus(
-                    child: SingleChildScrollView(
-                      // Each section is its own scroll, from its start.
-                      key: ValueKey(shown),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: metrics.spacingLg,
-                        children: switch (shown) {
-                          SettingsSection.interface => [
-                            GeneralBlock(advanced: preferences.desktopAdvanced),
-                            InterfaceBlock(
-                              preferences: preferences,
-                              readLauncherIdentity: readLauncherIdentity,
-                              selectLauncherIdentity: selectLauncherIdentity,
-                            ),
-                          ],
-                          SettingsSection.notifications => [
-                            const NotificationsBlock(),
-                            if (ref
-                                .watch(systemConsentsProvider)
-                                .offersStatusNotification)
-                              GlitchSection(
-                                title:
-                                    context
-                                        .t
-                                        .settings
-                                        .notifications
-                                        .systemSection,
-                                children: const [SystemNotificationsBlock()],
+                  : GlitchFadeOverMore(
+                    ground: context.tokens.colors.bg,
+                    child: GlitchRevealKeyboardFocus(
+                      child: SingleChildScrollView(
+                        // Each section is its own scroll, from its start.
+                        key: ValueKey(shown),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: metrics.spacingLg,
+                          children: switch (shown) {
+                            SettingsSection.interface => [
+                              GeneralBlock(
+                                advanced: preferences.desktopAdvanced,
                               ),
-                          ],
-                          SettingsSection.connection => [
-                            if (ref
-                                .watch(systemConsentsProvider)
-                                .offersStatusNotification)
-                              const SystemStateRows(),
-                            const ConnectionModeBlock(),
-                            const AutostartBlock(),
-                            ConnectionBlock(preferences: preferences),
-                          ],
-                          SettingsSection.routing => [
-                            RoutingSettingsBody(onOpenMode: openMode),
-                          ],
-                          SettingsSection.about => [
-                            AboutTab(
-                              onCollectDiagnostics: onCollectDiagnostics,
-                              onReceiveFromTv: onReceiveFromTv,
-                            ),
-                          ],
-                        },
+                              InterfaceBlock(
+                                preferences: preferences,
+                                readLauncherIdentity: readLauncherIdentity,
+                                selectLauncherIdentity: selectLauncherIdentity,
+                              ),
+                            ],
+                            SettingsSection.notifications => [
+                              const NotificationsBlock(),
+                              if (ref
+                                  .watch(systemConsentsProvider)
+                                  .offersStatusNotification)
+                                GlitchSection(
+                                  title:
+                                      context
+                                          .t
+                                          .settings
+                                          .notifications
+                                          .systemSection,
+                                  children: const [SystemNotificationsBlock()],
+                                ),
+                            ],
+                            SettingsSection.connection => [
+                              if (ref
+                                  .watch(systemConsentsProvider)
+                                  .offersStatusNotification)
+                                const SystemStateRows(),
+                              const ConnectionModeBlock(),
+                              const AutostartBlock(),
+                              ConnectionBlock(preferences: preferences),
+                            ],
+                            SettingsSection.routing => [
+                              RoutingSettingsBody(onOpenMode: openMode),
+                            ],
+                            SettingsSection.about => [
+                              AboutTab(
+                                onCollectDiagnostics: onCollectDiagnostics,
+                                onReceiveFromTv: onReceiveFromTv,
+                              ),
+                            ],
+                          },
+                        ),
                       ),
                     ),
                   ),

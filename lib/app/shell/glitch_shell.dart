@@ -332,11 +332,13 @@ class _PhonePage extends StatelessWidget {
       ),
     );
 
-    if (play == null) return stack(floats: false);
+    // The page stands under the same widgets with Play and without it, so one
+    // that brings Play keeps its scroll, focus and motion.
     return LayoutBuilder(
       builder:
           (context, constraints) => stack(
             floats:
+                play != null &&
                 !PlayBar.fits(
                   context,
                   width: constraints.maxWidth,

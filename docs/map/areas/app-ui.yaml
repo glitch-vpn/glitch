@@ -449,6 +449,7 @@ areas:
       - test/golden/goldens/settings_hwid_*
       - test/features/settings/reduce_motion_row_test.dart
       - lib/features/settings/presentation/home_style_rows.dart
+      - lib/features/settings/presentation/asked_choice.dart
       - test/features/settings/home_style_rows_test.dart
       - test/support/stored_toggle_settings.dart
       - test/golden/goldens/settings_reduce_motion_*
@@ -505,6 +506,7 @@ areas:
       - test/golden/goldens/settings_theme_*
       - test/golden/goldens/settings_scale_*
       - test/golden/goldens/settings_list_*
+      - test/golden/goldens/settings_interface_*
       - test/golden/goldens/settings_routing_screen_*
       - test/golden/goldens/settings_kill_switch_*
       - test/golden/goldens/settings_fingerprint_*
