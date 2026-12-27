@@ -12,6 +12,7 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/time/clock.dart';
 import '../../../core/ui/geo_files_note.dart';
 import '../../../core/ui/subscription_status_bar.dart';
 import '../../../data/data_providers.dart';
@@ -47,7 +48,9 @@ SubscriptionStatus? watchSubscriptionStatus(
   return statusOf(
     subscription,
     context.t.subscription,
-    ref.watch(statusBarMomentProvider),
+    watchExpiryMoment(ref, ref.watch(statusBarMomentProvider), [
+      subscription.expiresAt,
+    ]),
     mode.isDesktopScope ? DeadlineSlot.bar : DeadlineSlot.note,
   );
 }

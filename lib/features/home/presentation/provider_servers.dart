@@ -15,6 +15,7 @@ import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/theme/theme_variant.dart';
+import '../../../core/time/clock.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_content_warning.dart';
@@ -304,7 +305,11 @@ mixin ProviderServersState<T extends ConsumerStatefulWidget>
       homeControllerProvider.select((home) => home.selection),
     );
     final home = HomeState(selection: selection);
-    final now = ref.watch(statusBarMomentProvider);
+    final now = watchExpiryMoment(
+      ref,
+      ref.watch(statusBarMomentProvider),
+      subscriptions.values.map((subscription) => subscription.expiresAt),
+    );
     final requested = ref.watch(openProviderTileProvider);
     final previous = model?.openId;
     final stored =
@@ -683,12 +688,14 @@ class ProviderPaneHead extends ConsumerWidget {
             poolRunsOf(home, id: model.openId, group: model.openGroup).updating,
       ),
     );
-    final now = ref.watch(statusBarMomentProvider);
     final id = model.openId;
     final group = model.openGroup;
     final provider = group?.provider;
     final subscription =
         provider == null ? null : model.subscriptions[provider.id];
+    final now = watchExpiryMoment(ref, ref.watch(statusBarMomentProvider), [
+      subscription?.expiresAt,
+    ]);
     final emptyId = model.openEmptySubscription;
     final facts =
         emptyId != null
@@ -1025,7 +1032,11 @@ watchShelf(
     groups: groups,
     subscriptions: subscriptions,
     home: home,
-    now: ref.watch(statusBarMomentProvider),
+    now: watchExpiryMoment(
+      ref,
+      ref.watch(statusBarMomentProvider),
+      subscriptions.values.map((subscription) => subscription.expiresAt),
+    ),
     pings: watchShelfPings(ref, groups),
     menuOf: (group, name) => menuOf(group, name, subscriptions),
   );

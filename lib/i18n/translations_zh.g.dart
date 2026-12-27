@@ -412,10 +412,7 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	@override String get updateFailed => '更新失败，将重试';
 	@override String get updateRejected => '提供商拒绝了此次更新';
 	@override String get ended => '此订阅已结束';
-	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
-		other: '${n} 天后到期',
-	);
-	@override String expiresOn({required Object date}) => '${date} 到期';
+	@override late final _Translations$subscription$expiresIn$zh expiresIn = _Translations$subscription$expiresIn$zh._(_root);
 	@override String refill({required Object date}) => '${date} 重置';
 	@override String resetsOn({required Object date}) => '重置于：${date}';
 	@override String updatedAt({required Object date}) => '更新于 ${date}';
@@ -1203,6 +1200,24 @@ class _Translations$editConfig$discard$zh extends Translations$editConfig$discar
 	@override String get title => '放弃更改？';
 	@override String get body => '服务器将保留原有配置。';
 	@override String get verb => '放弃';
+}
+
+// Path: subscription.expiresIn
+class _Translations$subscription$expiresIn$zh extends Translations$subscription$expiresIn$en {
+	_Translations$subscription$expiresIn$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 天后到期',
+	);
+	@override String hours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 小时后到期',
+	);
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 分钟后到期',
+	);
 }
 
 // Path: subscription.noServers
@@ -2936,8 +2951,9 @@ extension on TranslationsZh {
 			'subscription.updateFailed' => '更新失败，将重试',
 			'subscription.updateRejected' => '提供商拒绝了此次更新',
 			'subscription.ended' => '此订阅已结束',
-			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 天后到期', ), 
-			'subscription.expiresOn' => ({required Object date}) => '${date} 到期',
+			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 天后到期', ), 
+			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 小时后到期', ), 
+			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 分钟后到期', ), 
 			'subscription.refill' => ({required Object date}) => '${date} 重置',
 			'subscription.resetsOn' => ({required Object date}) => '重置于：${date}',
 			'subscription.updatedAt' => ({required Object date}) => '更新于 ${date}',
@@ -3224,9 +3240,9 @@ extension on TranslationsZh {
 			'settings.routing.outOfForce.providerAuto' => '此提供商的自动',
 			'settings.routing.priority' => '优先级',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
-			'settings.routing.splitTunneling' => '分流',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.splitTunneling' => '分流',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个应用', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => '第 ${step} 步，共 ${steps} 步',
 			'settings.routing.wizard.domain' => '域名',

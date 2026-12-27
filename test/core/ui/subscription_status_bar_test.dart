@@ -84,22 +84,36 @@ void main() {
         const SubscriptionStatus(
           providerName: 'Example VPN',
           usage: SubscriptionUsage(used: 16 * gb, total: 20 * gb),
-          deadline: DeadlineInDays(days: 5, tone: DeadlineTone.warning),
+          deadline: DeadlineCountdown(
+            unit: CountdownUnit.days,
+            count: 5,
+            tone: DeadlineTone.warning,
+          ),
         ),
       );
       expect(_colorOf(tester, '16 GB / 20 GB'), _colors(tester).warningFg);
-      expect(_colorOf(tester, 'expires in 5 days'), _colors(tester).warningFg);
+      expect(
+        _colorOf(tester, _labels.subscription.expiresIn.days(n: 5)),
+        _colors(tester).warningFg,
+      );
 
       await _pump(
         tester,
         const SubscriptionStatus(
           providerName: 'Example VPN',
           usage: SubscriptionUsage(used: 20 * gb, total: 20 * gb),
-          deadline: DeadlineInDays(days: 3, tone: DeadlineTone.danger),
+          deadline: DeadlineCountdown(
+            unit: CountdownUnit.days,
+            count: 3,
+            tone: DeadlineTone.danger,
+          ),
         ),
       );
       expect(_colorOf(tester, '20 GB / 20 GB'), _colors(tester).dangerFg);
-      expect(_colorOf(tester, 'expires in 3 days'), _colors(tester).dangerFg);
+      expect(
+        _colorOf(tester, _labels.subscription.expiresIn.days(n: 3)),
+        _colors(tester).dangerFg,
+      );
     });
 
     testWidgets('has no bar for an unlimited plan, only its end', (
@@ -111,7 +125,7 @@ void main() {
           providerName: 'Example VPN',
           usage: SubscriptionUsage(used: 0),
           deadline: DeadlineOnDate(
-            dateLabel: '24.08',
+            dateLabel: '24.08.2026',
             kind: DeadlineKind.expiry,
             tone: DeadlineTone.calm,
           ),
@@ -119,7 +133,7 @@ void main() {
       );
 
       expect(find.byType(TrafficBar), findsNothing);
-      expect(find.text('expires on 24.08'), findsOneWidget);
+      expect(find.text('Expires: 24.08.2026'), findsOneWidget);
     });
 
     testWidgets('says payment is required in place of the figures', (

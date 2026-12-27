@@ -297,10 +297,19 @@
     "updateRejected": "Der Anbieter hat die Aktualisierung abgelehnt",
     "ended": "Dieses Abo ist abgelaufen",
     "expiresIn": {
-      "one": "noch $n Tag",
-      "other": "noch $n Tage"
+      "days": {
+        "one": "Läuft in $n Tag ab",
+        "other": "Läuft in $n Tagen ab"
+      },
+      "hours": {
+        "one": "Läuft in $n Stunde ab",
+        "other": "Läuft in $n Stunden ab"
+      },
+      "minutes": {
+        "one": "Läuft in $n Minute ab",
+        "other": "Läuft in $n Minuten ab"
+      }
     },
-    "expiresOn": "läuft am $date ab",
     "refill": "Reset $date",
     "resetsOn": "Reset am: $date",
     "updatedAt": "Aktualisiert am $date",

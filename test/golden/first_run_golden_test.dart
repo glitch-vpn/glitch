@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
 import 'package:glitch/core/layout/shell_mode.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/net/no_servers.dart';
 import 'package:glitch/data/net/response_policy.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -124,6 +125,7 @@ void _tvFrames(
       home: const HomeShell(animate: false),
       overrides: [
         statusBarMomentProvider.overrideWithValue(tvMoment),
+        clockProvider.overrideWithValue(() => tvMoment),
         configReceiverOpenerProvider.overrideWithValue(receiver.opener),
         receivedConfigReaderProvider.overrideWithValue(readReceivedAtOnce),
         homeControllerProvider.overrideWith(

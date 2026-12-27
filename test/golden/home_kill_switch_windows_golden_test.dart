@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/home_shell.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/glitch_toast.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
@@ -75,6 +76,7 @@ void main() {
               ],
             ),
             statusBarMomentProvider.overrideWithValue(DateTime(2026, 8, 10)),
+            clockProvider.overrideWithValue(() => DateTime(2026, 8, 10)),
             subscriptionRepositoryProvider.overrideWith(
               (ref) => OneAddressStore(
                 ref.watch(appDatabaseProvider),

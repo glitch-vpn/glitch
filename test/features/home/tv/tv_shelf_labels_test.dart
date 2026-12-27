@@ -140,21 +140,30 @@ void main() {
         );
       }
 
-      final caption = find.text(
-        locale.translations.serverSelection.auto.allProviders,
-      );
-      final captionParagraph = find.descendant(
-        of: caption,
-        matching: find.byType(RichText),
-      );
+      // Auto's caption takes a second line where it does not fit beside the
+      // ping, broken at its last space, and stands on the ping's baseline.
+      final words = locale.translations.serverSelection.auto.allProviders;
+      final breakAt = words.lastIndexOf(' ');
+      final whole = find.text(words);
+      final lines =
+          whole.evaluate().isNotEmpty
+              ? [whole]
+              : [
+                find.text(words.substring(0, breakAt)),
+                find.text(words.substring(breakAt + 1)),
+              ];
+      for (final line in lines) {
+        final paragraph = find.descendant(
+          of: line,
+          matching: find.byType(RichText),
+        );
+        expect(
+          tester.renderObject<RenderParagraph>(paragraph).didExceedMaxLines,
+          isFalse,
+        );
+      }
       expect(
-        tester
-            .renderObject<RenderParagraph>(captionParagraph)
-            .didExceedMaxLines,
-        isFalse,
-      );
-      expect(
-        tester.getRect(caption).bottom,
+        tester.getRect(lines.last).bottom,
         closeTo(tester.getRect(find.byType(PingBadge)).bottom, 0.01),
       );
       expect(tester.takeException(), isNull);

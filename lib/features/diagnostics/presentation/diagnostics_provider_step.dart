@@ -9,6 +9,7 @@ import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/time/clock.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_loader.dart';
@@ -73,6 +74,11 @@ class DiagnosticsProviderList extends ConsumerWidget {
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
     final chosen = ref.watch(pickedDiagnosticsProviderProvider);
+    final moment = watchExpiryMoment(
+      ref,
+      now,
+      subscriptions.values.map((subscription) => subscription.expiresAt),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -82,7 +88,7 @@ class DiagnosticsProviderList extends ConsumerWidget {
           _ProviderChoice(
             group: group,
             subscription: subscriptions[group.provider.id],
-            now: now,
+            now: moment,
             remote: remote,
             picked: chosen == group.provider.id,
             onPicked:

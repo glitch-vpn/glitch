@@ -414,11 +414,7 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	@override String get updateFailed => 'Aktualisierung fehlgeschlagen, wird wiederholt';
 	@override String get updateRejected => 'Der Anbieter hat die Aktualisierung abgelehnt';
 	@override String get ended => 'Dieses Abo ist abgelaufen';
-	@override String expiresIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
-		one: 'noch ${n} Tag',
-		other: 'noch ${n} Tage',
-	);
-	@override String expiresOn({required Object date}) => 'läuft am ${date} ab';
+	@override late final _Translations$subscription$expiresIn$de expiresIn = _Translations$subscription$expiresIn$de._(_root);
 	@override String refill({required Object date}) => 'Reset ${date}';
 	@override String resetsOn({required Object date}) => 'Reset am: ${date}';
 	@override String updatedAt({required Object date}) => 'Aktualisiert am ${date}';
@@ -1216,6 +1212,27 @@ class _Translations$editConfig$discard$de extends Translations$editConfig$discar
 	@override String get title => 'Änderungen verwerfen?';
 	@override String get body => 'Der Server behält seine Konfiguration.';
 	@override String get verb => 'Verwerfen';
+}
+
+// Path: subscription.expiresIn
+class _Translations$subscription$expiresIn$de extends Translations$subscription$expiresIn$en {
+	_Translations$subscription$expiresIn$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String days({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: 'Läuft in ${n} Tag ab',
+		other: 'Läuft in ${n} Tagen ab',
+	);
+	@override String hours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: 'Läuft in ${n} Stunde ab',
+		other: 'Läuft in ${n} Stunden ab',
+	);
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: 'Läuft in ${n} Minute ab',
+		other: 'Läuft in ${n} Minuten ab',
+	);
 }
 
 // Path: subscription.noServers
@@ -2956,8 +2973,9 @@ extension on TranslationsDe {
 			'subscription.updateFailed' => 'Aktualisierung fehlgeschlagen, wird wiederholt',
 			'subscription.updateRejected' => 'Der Anbieter hat die Aktualisierung abgelehnt',
 			'subscription.ended' => 'Dieses Abo ist abgelaufen',
-			'subscription.expiresIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'noch ${n} Tag', other: 'noch ${n} Tage', ), 
-			'subscription.expiresOn' => ({required Object date}) => 'läuft am ${date} ab',
+			'subscription.expiresIn.days' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Läuft in ${n} Tag ab', other: 'Läuft in ${n} Tagen ab', ), 
+			'subscription.expiresIn.hours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Läuft in ${n} Stunde ab', other: 'Läuft in ${n} Stunden ab', ), 
+			'subscription.expiresIn.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Läuft in ${n} Minute ab', other: 'Läuft in ${n} Minuten ab', ), 
 			'subscription.refill' => ({required Object date}) => 'Reset ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'Reset am: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Aktualisiert am ${date}',
@@ -3244,9 +3262,9 @@ extension on TranslationsDe {
 			'settings.routing.outOfForce.providerAuto' => 'Auto dieses Anbieters',
 			'settings.routing.priority' => 'Priorität',
 			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Regel entfernt', other: '${n} Regeln entfernt', ), 
-			'settings.routing.splitTunneling' => 'Split-Tunneling',
 			_ => null,
 		} ?? switch (path) {
+			'settings.routing.splitTunneling' => 'Split-Tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} App', other: '${n} Apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Schritt ${step} von ${steps}',
 			'settings.routing.wizard.domain' => 'Domain',

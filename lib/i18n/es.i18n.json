@@ -297,10 +297,19 @@
     "updateRejected": "El proveedor rechazó la actualización",
     "ended": "Esta suscripción ha finalizado",
     "expiresIn": {
-      "one": "vence en $n día",
-      "other": "vence en $n días"
+      "days": {
+        "one": "Vence en $n día",
+        "other": "Vence en $n días"
+      },
+      "hours": {
+        "one": "Vence en $n hora",
+        "other": "Vence en $n horas"
+      },
+      "minutes": {
+        "one": "Vence en $n minuto",
+        "other": "Vence en $n minutos"
+      }
     },
-    "expiresOn": "vence el $date",
     "refill": "recarga $date",
     "resetsOn": "se restablece: $date",
     "updatedAt": "Actualizado el $date",

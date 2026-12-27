@@ -294,9 +294,16 @@
     "updateRejected": "Sağlayıcı güncellemeyi reddetti",
     "ended": "Bu abonelik sona erdi",
     "expiresIn": {
-      "other": "$n gün kaldı"
+      "days": {
+        "other": "$n gün sonra bitiyor"
+      },
+      "hours": {
+        "other": "$n saat sonra bitiyor"
+      },
+      "minutes": {
+        "other": "$n dakika sonra bitiyor"
+      }
     },
-    "expiresOn": "$date tarihinde bitiyor",
     "refill": "sıfırlanma: $date",
     "resetsOn": "sıfırlanma: $date",
     "updatedAt": "$date tarihinde güncellendi",

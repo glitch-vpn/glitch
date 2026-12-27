@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/time/clock.dart';
 import '../../../core/ui/own_route.dart';
 import '../../../data/server_display_name.dart';
 import '../../../core/l10n/provider_fact_text.dart';
@@ -363,6 +364,11 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
+    final now = watchExpiryMoment(
+      ref,
+      widget.now,
+      subscriptions.values.map((subscription) => subscription.expiresAt),
+    );
     final selection = ref.watch(
       homeControllerProvider.select((home) => home.selection),
     );
@@ -431,7 +437,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
                         group: group,
                         provider: provider,
                         subscription: subscriptions[provider.id],
-                        now: widget.now,
+                        now: now,
                         selected: home.choiceIsIn(group),
                         renaming: _renamingProviderId == provider.id,
                         onOpen: widget.onOpen,
@@ -667,7 +673,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
             ? SubscriptionSummary(
               group: group.key,
               subscription: subscription,
-              now: widget.now,
+              now: watchExpiryMoment(ref, widget.now, [subscription.expiresAt]),
               serverCount: group.servers.length,
               onMeasurePings: () => measureGroupPings(context, ref, group.key),
               refreshing: refreshing,

@@ -126,3 +126,104 @@ final class CurrentMomentProvider
 }
 
 String _$currentMomentHash() => r'1e2641dff9055f8620e003c2f403a637c36a1262';
+
+/// The moment the words of a plan's end at [expiresAt] were last read: again at
+/// each moment they turn over ([nextExpiryTurn]) and at no other, so an end
+/// gone by sets no timer. A tree nobody sees cancels it, and reads afresh at
+/// once when a turn went by meanwhile.
+
+@ProviderFor(expiryMoment)
+final expiryMomentProvider = ExpiryMomentFamily._();
+
+/// The moment the words of a plan's end at [expiresAt] were last read: again at
+/// each moment they turn over ([nextExpiryTurn]) and at no other, so an end
+/// gone by sets no timer. A tree nobody sees cancels it, and reads afresh at
+/// once when a turn went by meanwhile.
+
+final class ExpiryMomentProvider
+    extends $FunctionalProvider<DateTime, DateTime, DateTime>
+    with $Provider<DateTime> {
+  /// The moment the words of a plan's end at [expiresAt] were last read: again at
+  /// each moment they turn over ([nextExpiryTurn]) and at no other, so an end
+  /// gone by sets no timer. A tree nobody sees cancels it, and reads afresh at
+  /// once when a turn went by meanwhile.
+  ExpiryMomentProvider._({
+    required ExpiryMomentFamily super.from,
+    required DateTime super.argument,
+  }) : super(
+         retry: null,
+         name: r'expiryMomentProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$expiryMomentHash();
+
+  @override
+  String toString() {
+    return r'expiryMomentProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<DateTime> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DateTime create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return expiryMoment(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DateTime value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DateTime>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ExpiryMomentProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$expiryMomentHash() => r'c56dad4ea83af29ad415ec25aa99e214ae55827c';
+
+/// The moment the words of a plan's end at [expiresAt] were last read: again at
+/// each moment they turn over ([nextExpiryTurn]) and at no other, so an end
+/// gone by sets no timer. A tree nobody sees cancels it, and reads afresh at
+/// once when a turn went by meanwhile.
+
+final class ExpiryMomentFamily extends $Family
+    with $FunctionalFamilyOverride<DateTime, DateTime> {
+  ExpiryMomentFamily._()
+    : super(
+        retry: null,
+        name: r'expiryMomentProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The moment the words of a plan's end at [expiresAt] were last read: again at
+  /// each moment they turn over ([nextExpiryTurn]) and at no other, so an end
+  /// gone by sets no timer. A tree nobody sees cancels it, and reads afresh at
+  /// once when a turn went by meanwhile.
+
+  ExpiryMomentProvider call(DateTime expiresAt) =>
+      ExpiryMomentProvider._(argument: expiresAt, from: this);
+
+  @override
+  String toString() => r'expiryMomentProvider';
+}

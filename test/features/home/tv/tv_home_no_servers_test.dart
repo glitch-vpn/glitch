@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/app/shell/shell_destination.dart';
 import 'package:glitch/core/result.dart';
-import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/connect_cause.dart';
 import 'package:glitch/data/live_session.dart';
 import 'package:glitch/data/net/fetch_leave.dart';
@@ -133,10 +132,8 @@ Future<_Home> _pump(
           ref.onDispose(() => phase.removeListener(ref.invalidateSelf));
           return phase.value;
         }),
-      clockProvider.overrideWithValue(
-        () => now ?? DateTime(2026, 7, 20, 13, 5),
-      ),
     ],
+    clock: () => now ?? DateTime(2026, 7, 20, 13, 5),
   );
   await settleTv(tester);
   return _Home(store, stream);

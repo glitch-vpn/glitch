@@ -18,6 +18,7 @@ import 'package:glitch/data/repositories/server_group.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/config_repository.dart';
 import 'package:glitch/core/theme/glitch_tokens.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/data/data_providers.dart';
 import 'package:glitch/data/repositories/server_selection.dart';
 import 'package:glitch/data/repositories/subscription_repository.dart';
@@ -45,6 +46,7 @@ Future<void> _pumpProviders(
   Map<int, SubscriptionWithProvider> subscriptions = const {},
   ValueChanged<ChosenGroup>? onOpen,
   VoidCallback? onPicked,
+  DateTime Function()? clock,
 }) async {
   await pumpHome(
     tester,
@@ -60,11 +62,14 @@ Future<void> _pumpProviders(
         ),
       ],
     ),
-    overrides: homeOverrides(
-      vpn: FakeVpnService(),
-      groups: groups,
-      subscriptions: subscriptions,
-    ),
+    overrides: [
+      ...homeOverrides(
+        vpn: FakeVpnService(),
+        groups: groups,
+        subscriptions: subscriptions,
+      ),
+      clockProvider.overrideWithValue(clock ?? () => _now),
+    ],
   );
 }
 
@@ -78,12 +83,15 @@ Future<void> _openPickerFromHome(
   await pumpHome(
     tester,
     root: const HomeScreen(),
-    overrides: homeOverrides(
-      vpn: FakeVpnService(),
-      db: db,
-      groups: groups,
-      subscriptions: subscriptions,
-    ),
+    overrides: [
+      ...homeOverrides(
+        vpn: FakeVpnService(),
+        db: db,
+        groups: groups,
+        subscriptions: subscriptions,
+      ),
+      clockProvider.overrideWithValue(() => _now),
+    ],
   );
   await tester.tap(find.byType(SelectServerButton));
   await pumpFrames(tester);
@@ -124,6 +132,39 @@ void main() {
         _top(tester, _labels.serverSelection.myOwnServers),
         lessThan(_top(tester, 'Old')),
       );
+    });
+
+    testWidgets('turns an end over while the list is left open', (
+      tester,
+    ) async {
+      var now = _now;
+      await _pumpProviders(
+        tester,
+        clock: () => now,
+        groups: [
+          ProviderWithServers(
+            provider: subscriptionProvider(2, 'Near'),
+            servers: [savedServer(2, 'B', providerId: 2)],
+          ),
+        ],
+        subscriptions: {
+          2: subscriptionWithProvider(
+            providerId: 2,
+            expiresAt: _now.add(const Duration(minutes: 2)),
+          ),
+        },
+      );
+      expect(find.text(_labels.subscription.expiresIn.minutes(n: 2)), findsOne);
+
+      now = now.add(const Duration(minutes: 1));
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+      expect(find.text(_labels.subscription.expiresIn.minutes(n: 1)), findsOne);
+
+      now = now.add(const Duration(minutes: 1));
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pump();
+      expect(find.text(_labels.subscription.expired), findsOne);
     });
 
     testWidgets('names the group of own configs as the design does', (
@@ -188,7 +229,7 @@ void main() {
       );
 
       expect(find.text(_labels.serverSelection.meta.trafficEnded), findsOne);
-      expect(find.text(_labels.subscription.expiresIn(n: 3)), findsOne);
+      expect(find.text(_labels.subscription.expiresIn.days(n: 2)), findsOne);
       expect(
         find.text(
           _labels.serverSelection.meta.traffic(

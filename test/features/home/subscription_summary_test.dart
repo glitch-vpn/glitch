@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch/core/time/clock.dart';
 import 'package:glitch/core/ui/glitch_button.dart';
 import 'package:glitch/core/ui/traffic_bar.dart';
 import 'package:glitch/data/db/tables.dart';
@@ -42,7 +43,7 @@ void main() {
             onRefresh: () {},
           ),
         ),
-        overrides: const [],
+        overrides: [clockProvider.overrideWithValue(() => _now)],
       );
     }
 
@@ -186,7 +187,7 @@ void main() {
             onOpenSupport: () {},
           ),
         ),
-        overrides: const [],
+        overrides: [clockProvider.overrideWithValue(() => _now)],
       );
 
       final buttons = tester.widgetList<GlitchButton>(
