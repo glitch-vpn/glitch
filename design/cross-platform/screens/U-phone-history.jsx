@@ -42,7 +42,6 @@ Object.assign(XP.screens, {
   UM13: () => <CentreOverHome><HistoryDrawer items={[REFUSALS[0], REFUSALS[1], UPDATE_PAIR[0]]} /></CentreOverHome>,
   UM14: () => <MobileSettings section="Notifications" notices={PHONE_NOTICES} sheet={<AnnouncementSheet />} />,
   UM15: () => <ToastOverPhoneHome toast={ARRIVING_TOASTS.announcement} />,
-  UM16: () => <ToastOverPhoneHome toast={ARRIVING_TOASTS.security} />,
   UM17: () => <CentreOverHome><HistoryDrawer items={HISTORY} menuOpen /></CentreOverHome>,
   UM18: () => (
     <div style={FILL}>

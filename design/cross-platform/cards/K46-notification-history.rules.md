@@ -10,7 +10,7 @@ Status: approved 2026-12-04 B-0651
 
 ## A security fix
 
-- It is set apart by more than the glyph: the card has an accent-bg-yellow ground and a warning-mark ring (as a warning inside content, F5) (UM7, UM13, UM16). Update is F1 secondary compact, the same button the other items' actions use: the ground already sets the item apart, so a second mark is not needed. It stays that way whether or not it has been read, until the version is installed: reading it does not make the fix less needed, and installing removes the item (there is one version, a new one replaces it, and it goes after the install). On screen it raises no toast; in the shade it comes with sound (below, the channels).
+- It is set apart by more than the glyph: the card has an accent-bg-yellow ground and a warning-mark ring (as a warning inside content, F5) (UM7, UM13). Update is F1 secondary compact, the same button the other items' actions use: the ground already sets the item apart, so a second mark is not needed. It stays that way whether or not it has been read, until the version is installed: reading it does not make the fix less needed, and installing removes the item (there is one version, a new one replaces it, and it goes after the install). On screen it raises no toast; in the shade it comes with sound (below, the channels).
 - Rejected: Update as an F1 primary button — it does not belong with the card (q102), and the primary button itself is its own round, B-0654; pinning it to the top of the list breaks the single order by time, and the item is not lost as it is: there is the one of them, and the ground shows it; a red danger ground — a fix is not an incident, it is an urgent action; the highlight only while it is unread — a fix that was read and not installed would look like an ordinary version.
 
 ## The actions
@@ -54,7 +54,7 @@ Status: approved 2026-12-04 B-0651
 
 ## It arrived while the app is on screen
 
-- Not a notification of the system, but an F8 push toast (q99): the same form as in the UI kit, with a title, a text and an action. The title and the glyph are as on the item in the centre; the text is the item's text, up to two lines and then «…», and the links are plain text (the live ones are in the centre); an announcement and a refusal have no action (UM15, US11, TV133). A new version raises no toast, a security fix's neither: while the app is on screen its own window tells of it.
+- Not a notification of the system, but an F8 push toast (q99): the same form as in the UI kit, with a title and a text, and no action. The title and the glyph are as on the item in the centre; the text is the item's text, up to two lines and then «…», and the links are plain text (the live ones are in the centre) (UM15, US11, TV133). A new version raises no toast, a security fix's neither: while the app is on screen its own window tells of it.
 - A press on the toast opens the centre, with the item at the top; the × and the timer only close the toast. The toast marks nothing as read: the item stays unread, and the bell keeps its dot, until the centre is opened — the toast cuts the text short, and it could vanish unread.
 - The time: 5 s, and on the desktop and on TV another 2 s for each line after the first (as an app toast that has an action, B-0608); under the pointer the timer stands still (the F8 push toast, on hover). On the phone it is 5 s however many lines there are.
 - Where: on the phone, the place of the app's toasts, 16 under the status line, in an F8 stack; on the desktop, under the bell, 16 under the header at the right edge — it points at where the item went, and it does not take the place of the app's toasts in the centre; on TV, at the bottom of the safe area (TvToastLayer), with no × and no action — the toast does not take the D-pad away from what the person is doing, and a dot on Settings leads into the centre.
@@ -65,7 +65,7 @@ Status: approved 2026-12-04 B-0651
   trouble. Replaced (the person, 2026-12-27: «the frame has the colour of a warning, and it should be info»): one warning-mark edge for every push toast — a
   warning's colour on ordinary news teaches people to pass over real warnings. Rejected: a neutral edge in border — on the page it
   reads as a card of the list, not as something that came; an F8 app toast, «New announcement», with View — the provider's text cannot be seen, and a look of
-  «attention» speaks of a problem that is not there; only the dot on the bell — a notice about a security fix is easy to miss while the person is in the app.
+  «attention» speaks of a problem that is not there; only the dot on the bell — an announcement is easy to miss while the person is in the app.
 
 ## Settings
 

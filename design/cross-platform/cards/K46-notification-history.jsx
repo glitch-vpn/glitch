@@ -566,7 +566,6 @@ XP.specs.K46 = () => (
     <span style={SPEC_HEAD}>Arrives while the app is on screen — F8 push toast instead of a system notice</span>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
       <Specimen caption="phone · announcement, tap opens the centre">{noticeStage(<PushToast {...ARRIVING_TOASTS.announcement} width={PHONE_COLUMN} />)}</Specimen>
-      <Specimen caption="phone · security fix, Update — normal button">{noticeStage(<PushToast {...ARRIVING_TOASTS.security} width={PHONE_COLUMN} />)}</Specimen>
       <Specimen caption="phone · several at once — one toast">{noticeStage(<PushToast {...ARRIVING_TOASTS.several} width={PHONE_COLUMN} />)}</Specimen>
     </div>
     <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>

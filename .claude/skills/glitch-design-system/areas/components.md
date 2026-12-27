@@ -396,7 +396,7 @@ Replica: `Toast({ title, action, tone: info | success | warning | error, progres
 app toast; `TOAST_TONE` holds those four kinds and no other.
 
 - **Push toast** (extension): `surface`, 1px ring and 8px left edge in the colour of what it says (`info` for an
-  announcement and several notices at once, `error` for a refused update),
+  announcement and several notices at once, `error` for a refused update; in the app a new version raises none and no push toast has an action, K46),
   radius 8, padding 12, gap 8, shadow `0 8px 20px overlay-inv`. Title label 14/20, body body-s
   `strong-muted`, cta an F1 secondary compact (32, label-s); × 12 `muted-fg` in a 24 zone. A 2px `divider` timer bar at
   the bottom shrinks over 5s; on hover the timer and the bar are paused. body and cta are nullable —
