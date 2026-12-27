@@ -301,7 +301,7 @@ void main() {
     expect(
       find
           .descendant(
-            of: find.byType(SliverFixedExtentList),
+            of: find.byType(CountryServerSlivers),
             matching: find.text('Amsterdam 1'),
           )
           .hitTestable(),

@@ -318,30 +318,6 @@ class CountryHead extends StatelessWidget {
   }
 }
 
-class _HeadDelegate extends SliverPersistentHeaderDelegate {
-  const _HeadDelegate({required this.extent, required this.country});
-
-  final double extent;
-  final CountryServers country;
-
-  @override
-  double get minExtent => extent;
-
-  @override
-  double get maxExtent => extent;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) => CountryHead(country: country);
-
-  @override
-  bool shouldRebuild(_HeadDelegate oldDelegate) =>
-      oldDelegate.country != country || oldDelegate.extent != extent;
-}
-
 /// The servers, each country under its head. The list scrolls under a pinned
 /// head, so the country in view is always named at the top.
 class CountryServerList extends StatelessWidget {
@@ -387,6 +363,8 @@ class CountryServerList extends StatelessWidget {
     physics: physics,
     slivers: [
       if (place case final place?) place,
+      if (layout.countries.any(layout.hasHead))
+        SliverHeldHeadRoom(extent: layout.headExtent),
       CountryServerSlivers(
         layout: layout,
         rowBuilder: rowBuilder,
@@ -424,75 +402,57 @@ class CountryServerSlivers extends StatelessWidget {
 
   final Widget Function(BuildContext context, SavedServer server) rowBuilder;
 
-  /// A country's rows. The list's very last carries no gap: it ends on the
-  /// area's foot, as the pages draw it.
-  List<Widget> _rows(
-    BuildContext context,
-    CountryServers country, {
-    required bool last,
-  }) {
-    final servers = country.servers;
-    bool endsList(int index) => last && index == servers.length - 1;
-    Widget row(BuildContext context, int index) => Padding(
-      padding: EdgeInsets.only(
-        bottom: endsList(index) ? 0 : TvLayout.rowGap * layout.scale,
-      ),
-      child: rowBuilder(context, servers[index]),
-    );
-    if (keysReachEveryRow) {
-      return [
-        GlitchLazySliver(
-          itemCount: servers.length,
-          gap: 0,
-          itemExtentAt:
-              (index) => endsList(index) ? layout.rowHeight : layout.rowExtent,
-          itemKey: (index) => ValueKey(servers[index].id),
-          itemBuilder: row,
-        ),
-      ];
-    }
-    return [
-      SliverFixedExtentList(
-        itemExtent: layout.rowExtent,
-        delegate: SliverChildBuilderDelegate(
-          row,
-          childCount: servers.length - (last ? 1 : 0),
-        ),
-      ),
-      if (last)
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: layout.rowHeight,
-            child: rowBuilder(context, servers.last),
-          ),
-        ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
-    final lastIndex = layout.countries.length - 1;
+    final lines = <({CountryServers country, SavedServer? server})>[];
+    final heads = <LazyRowHead>[];
+    for (final country in layout.countries) {
+      final start = lines.length;
+      if (layout.hasHead(country)) lines.add((country: country, server: null));
+      for (final server in country.servers) {
+        lines.add((country: country, server: server));
+      }
+      if (layout.hasHead(country)) heads.add((index: start, end: lines.length));
+    }
+    // The last row carries no gap: the list ends on the area's foot, as the
+    // pages draw it.
+    bool endsList(int index) => index == lines.length - 1;
 
     return SliverPadding(
       padding: padding,
-      sliver: SliverMainAxisGroup(
-        slivers: [
-          for (final (groupIndex, country) in layout.countries.indexed)
-            SliverMainAxisGroup(
-              key: ValueKey(country.code),
-              slivers: [
-                if (layout.hasHead(country))
-                  SliverPersistentHeader(
-                    pinned: pinnedHeads,
-                    delegate: _HeadDelegate(
-                      extent: layout.headExtent,
-                      country: country,
-                    ),
-                  ),
-                ..._rows(context, country, last: groupIndex == lastIndex),
-              ],
+      sliver: GlitchLazySliver(
+        itemCount: lines.length,
+        gap: 0,
+        itemExtentAt:
+            (index) =>
+                lines[index].server == null
+                    ? layout.headExtent
+                    : endsList(index)
+                    ? layout.rowHeight
+                    : layout.rowExtent,
+        itemKey: (index) {
+          final (:country, :server) = lines[index];
+          return server == null ? ValueKey(country.code) : ValueKey(server.id);
+        },
+        heads: pinnedHeads ? heads : const [],
+        heldBackground: context.tokens.colors.bg,
+        takesKeys: keysReachEveryRow,
+        itemBuilder: (context, index) {
+          final (:country, :server) = lines[index];
+          if (server == null) {
+            return CountryHead(
+              country: country,
+              // A held head has the list's ground under it already.
+              background: pinnedHeads ? Colors.transparent : null,
+            );
+          }
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: endsList(index) ? 0 : TvLayout.rowGap * layout.scale,
             ),
-        ],
+            child: rowBuilder(context, server),
+          );
+        },
       ),
     );
   }
