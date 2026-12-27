@@ -126,7 +126,7 @@ class RouteToFlow {
             ProviderPickBody(
               current: _serverAt(hop),
               allowsAllProviders: false,
-              allowsProviderAuto: hop == null,
+              allowsProviderAuto: false,
               serversInOtherPlaces: _serversInOtherPlaces(hop),
               onPicked: (selection) {
                 if (selection is SelectedServer) {
@@ -154,7 +154,8 @@ class RouteToFlow {
                   : providerDisplayName(panelContext.t, provider.provider),
           bodyKey: 'servers:$providerId:$hop',
           focusesField: false,
-          onBack: () => step.value = _Providers(hop),
+          onBack:
+              () => step.value = hop == null ? const _Home() : _Providers(hop),
           holdsChoice: holds,
           slivers: [
             ServerPickBody(
@@ -242,14 +243,17 @@ final class _Home extends _Step {
 final class _Providers extends _Step {
   const _Providers(this.hop);
 
-  /// The chain's hop being chosen; null for a plain server.
-  final int? hop;
+  /// The chain's hop being chosen.
+  final int hop;
 }
 
 final class _Servers extends _Step {
   const _Servers(this.providerId, this.hop);
 
   final int providerId;
+
+  /// The chain's hop being chosen; null for a plain server, whose providers
+  /// stand on the home step.
   final int? hop;
 }
 
