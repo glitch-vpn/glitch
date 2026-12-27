@@ -63,7 +63,7 @@ Status: approved 2026-12-23 #968
 - Folding from there leaves the person at that provider (SP53): its header stays on the same line under the pointer, folded, and the next groups come up under it. The table's offset becomes the header's own place in it; a table too short to stand there
   goes to its end. A second press on the same spot opens it again, from its first line.
 - The keyboard: a line that takes the focus is never left behind the held header; the table scrolls 40 further. The header is one stop of the keyboard, before its lines, held or not.
-- In the search's results the headers hold the same way. The column heads' width drag is over it, as over any line.
+- In the search's results the headers hold the same way. Folding one there folds that result only: nothing is stored, another query opens every result again and starts at the first, and with the search cleared each group is as it was before it. The column heads' width drag is over it, as over any line.
 - Rejected: the provider's name on every line, as in Favourites — it takes room from the servers' names and folds nothing; the name alone in the columns' heads — the second thing asked for, folding, is not there; holding the header under a shadow or a fade — it dims the first line,
   and nothing here but the bar and the toasts casts a shadow.
 - Back to top is K42's button, over the foot of the table (SP50; K42-to-top.rules.md).
