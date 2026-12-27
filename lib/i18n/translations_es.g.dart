@@ -681,6 +681,7 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get scanQr => 'Escanear código QR';
 	@override String get notifications => 'Notificaciones';
 	@override String get back => 'Atrás';
+	@override String get backToTop => 'Volver arriba';
 	@override String get close => 'Cerrar';
 	@override String get minimize => 'Minimizar';
 	@override String get paste => 'Pegar';
@@ -3426,6 +3427,7 @@ extension on TranslationsEs {
 			'accessibility.scanQr' => 'Escanear código QR',
 			'accessibility.notifications' => 'Notificaciones',
 			'accessibility.back' => 'Atrás',
+			'accessibility.backToTop' => 'Volver arriba',
 			'accessibility.close' => 'Cerrar',
 			'accessibility.minimize' => 'Minimizar',
 			'accessibility.paste' => 'Pegar',
