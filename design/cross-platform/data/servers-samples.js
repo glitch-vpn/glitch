@@ -56,6 +56,22 @@ const TABLE_GROUPS = [
   },
 ];
 
+// The table scrolled deep: StreamGuard VPN's fifty servers, the stretch of them a frame shows, and the groups after it.
+const DEEP_ROWS = [
+  ['nl', 'BrightWave', 1800, 'vmess', 'ws', '15.03.2026'], ['nl', 'SecureWeb', 1700, 'trojan', 'h2', '20.06.2026', true], ['nl', 'DataShield', 2100, 'vless', 'ws', '10.09.2027'],
+  ['de', 'Frankfurt 1', 112, 'vless', 'xhttp', '02.12.2026'], ['de', 'Frankfurt 2', 130, 'vless', 'xhttp', '02.12.2026', true], ['de', 'Berlin 1', 341, 'vless', 'xhttp', '02.12.2026'],
+  ['fi', 'Helsinki 1', 220, 'vless', 'xhttp', '02.12.2026'], ['fi', 'Helsinki 2', 245, 'vless', 'xhttp', '02.12.2026'], ['gb', 'London 1', 231, 'trojan', 'ws', '28.11.2026'],
+  ['gb', 'London 4', 238, 'trojan', 'ws', '28.11.2026', true], ['gb', 'Manchester 1', 252, 'vmess', 'ws', '28.11.2026'], ['us', 'New York 1', 301, 'vless', 'xhttp', '28.11.2026'],
+  ['us', 'New York 2', 309, 'vless', 'xhttp', '28.11.2026'], ['us', 'Seattle 1', 344, 'trojan', 'ws', '28.11.2026'], ['tr', 'Istanbul 4', 251, 'vless', 'xhttp', '28.11.2026'],
+  ['tr', 'Izmir 1', 281, 'trojan', 'ws', '28.11.2026'], ['tr', 'Ankara 1', 296, 'vless', 'xhttp', '28.11.2026'],
+].map(([flag, name, ping, transport, network, updated, favourite]) => ({ flag, name, ping, protocol: { transport, network }, updated, favourite }));
+const DEEP_TABLE_GROUPS = [
+  TABLE_GROUPS[0],
+  { ...TABLE_GROUPS[1], rows: DEEP_ROWS },
+  { ...TABLE_GROUPS[2], rows: [...TABLE_GROUPS[2].rows, ...DEEP_ROWS.slice(3, 9)] },
+  { name: 'SpeedyVPN', count: '18 servers', rows: DEEP_ROWS.slice(6, 14) },
+];
+
 // My own servers in the table, at the top: the user added a server to them, and that lifts their group
 // over the providers'. Updated is the day each server was added.
 const OWN_TABLE_GROUP = {
@@ -139,6 +155,7 @@ Object.assign(window, {
   FAVOURITE_SERVERS,
   TABLE_GROUPS,
   OWN_TABLE_GROUP,
+  DEEP_TABLE_GROUPS,
   FAVOURITE_TABLE_ROWS,
   SHARED_SERVER,
   SHARED_CONFIG_SERVER,

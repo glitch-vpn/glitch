@@ -106,10 +106,11 @@ function PlayHomePhone({ width = 390, state = 'disconnected', selected = 'Amster
 // `playHover` the pointer. `provider`, `tiles`, `facts` and `allowance` put another sample in the tree, the open provider's
 // head and K4's bar, where a frame's sample is not the page's own (K52). `empty` is Home with no servers: K3 alone in the page's
 // centre and, while the kill switch holds, the status line over it. `page` and `balancing`: as on the phone, `provider` then the
-// open row of the tree, 'auto' or 'favourites'.
+// open row of the tree, 'auto' or 'favourites'. `folded`: the open provider's countries folded away in the tree. `scrolled`: the
+// countries from the one the list has been scrolled to; `toTop` what floats over the list then (ToTopFloat).
 const STANDARD_COLUMN = SIMPLE_WINDOW - 56 - 32;
 
-function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn', killSwitch = false, empty = false, page, balancing, flag, waiting, cause }) {
+function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', connected = null, hover = null, tileHover = null, search = null, playFocus = false, playHover = false, provider = 'Example VPN', tiles, facts = <SubscriptionFacts />, allowance, mode = 'vpn', killSwitch = false, empty = false, page, balancing, flag, waiting, cause, folded = false, scrolled = null, toTop }) {
   const lit = hover ? { row: hover, part: 'menu' } : null;
   if (empty) {
     return (
@@ -143,9 +144,10 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
             <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 'var(--spacing-md)' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
                 <Field type="search" state={search ? 'focused' : 'default'} value={search ? (search === 'none' ? NO_RESULTS_QUERY : ALL_RESULTS_QUERY) : undefined} placeholder="Search all servers" style={{ width: TREE_WIDTH }} />
-                <ProviderTree tiles={tiles} hover={tileHover} open={search ? null : provider} selected={provider} />
+                <ProviderTree tiles={tiles} hover={tileHover} open={search ? null : provider} selected={provider} folded={folded} inView={scrolled ? scrolled[0].name : undefined} />
               </div>
-              <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+              <div style={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+                {toTop}
                 {search === 'none' ? (
                   <NoServersFound />
                 ) : search ? (
@@ -157,7 +159,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
                     <TvPaneHead name={provider} options facts={facts} />
                     <TvListArea columns={false} auto={{ selected: selected === 'Auto' }} actions={{ update: 'Update', ping: true }}>
                       <LiveRowMode.Provider value={mode}>
-                        <TvServerList selected={selected} connected={connected} focus={lit} />
+                        <TvServerList countries={scrolled || undefined} selected={selected} connected={connected} focus={lit} />
                       </LiveRowMode.Provider>
                     </TvListArea>
                   </>
@@ -179,7 +181,7 @@ function PlayHomeDesktop({ state = 'disconnected', selected = 'Amsterdam 1', con
 // stand; the column and the list scroll each on its own, as in landscape. The bar with Play is centred across the screen.
 const PORTRAIT_PAGE = 800 - 2 * TABLET_SIDE;
 
-function PlayHomePortrait({ state = 'connected', selected = 'Amsterdam 1', connected = 'Amsterdam 1', facts = <SubscriptionFacts />, killSwitch = false }) {
+function PlayHomePortrait({ state = 'connected', selected = 'Amsterdam 1', connected = 'Amsterdam 1', facts = <SubscriptionFacts />, killSwitch = false, scrolled = null }) {
   return (
     <TabletPortraitStage>
       <TabletPortraitBand />
@@ -189,8 +191,8 @@ function PlayHomePortrait({ state = 'connected', selected = 'Amsterdam 1', conne
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12, padding: `4px ${TABLET_SIDE}px 0` }}>
             <TvPaneHead name={<ProviderPickName />} options facts={facts} />
             <ProviderSearch />
-            <TvListArea auto={{ selected: selected === 'Auto' }}>
-              <TvServerList selected={selected} connected={connected} />
+            <TvListArea auto={{ selected: selected === 'Auto' }} inView={scrolled ? scrolled[0].name : undefined}>
+              <TvServerList countries={scrolled || undefined} selected={selected} connected={connected} />
             </TvListArea>
           </div>
         </TvDensity.Provider>
