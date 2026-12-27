@@ -1,0 +1,40 @@
+name: Redraw goldens
+
+# Temporary, on a scratch branch only: draws every golden where CI compares them, and hands out those that moved.
+on:
+  push:
+    branches: ['redraw-goldens/**']
+
+permissions:
+  contents: read
+
+jobs:
+  redraw:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.44.6'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: tzutil /s "Central Europe Standard Time"
+      - run: flutter test --concurrency=4 --update-goldens test/golden
+      - name: Collect the images that moved
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p moved
+          git status --porcelain -- test/golden | cut -c4- > moved/list.txt
+          wc -l < moved/list.txt
+          while IFS= read -r file; do cp --parents "$file" moved/; done < moved/list.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: moved-goldens
+          path: moved/
+          retention-days: 3
