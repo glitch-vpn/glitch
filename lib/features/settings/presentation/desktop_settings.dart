@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/home_style.dart';
 import '../../../app/open_kill_switch_setting.dart';
 import '../../../app/reduce_motion.dart';
 import '../../../app/windows_tray_settings.dart';
@@ -275,9 +274,7 @@ class _GeneralTab extends ConsumerWidget {
             ],
           ],
         ),
-        GlitchSettingsGroup(
-          children: homeStyleRows(ref.watch(homeStyleProvider)),
-        ),
+        const HomeStyleBlock(),
         GlitchSettingsGroup(
           children: [
             GlitchSettingsRow(
@@ -287,11 +284,7 @@ class _GeneralTab extends ConsumerWidget {
               trail: GlitchRowTrail.link,
               onTap: () => showLanguagePanel(context, ref),
             ),
-            GlitchSettingsRow(
-              icon: icons.themeDark,
-              label: labels.theme.title,
-              control: ThemePicker(selected: preferences.themeVariant),
-            ),
+            ThemeRow(selected: preferences.themeVariant),
             GlitchSettingsRow(
               icon: icons.interfaceScale,
               label: labels.scale.title,

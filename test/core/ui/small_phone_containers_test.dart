@@ -172,7 +172,7 @@ void _expectWholeLines(WidgetTester tester, Type container) {
   }
 }
 
-Future<void> _openMimic(WidgetTester tester, AppLocale locale) async {
+Future<void> _pumpMimic(WidgetTester tester, AppLocale locale) async {
   useSmallPhone(tester);
   await pumpScreen(
     tester,
@@ -192,10 +192,9 @@ Future<void> _openMimic(WidgetTester tester, AppLocale locale) async {
     ),
     size: smallPhoneSize,
     locale: locale,
-    // The row reads the app in use before it opens the sheet.
+    // The row reads the app in use before it rings a tile.
     tickersEnabled: true,
   );
-  await tester.tap(find.text(locale.translations.settings.mimic.title));
   await tester.pumpAndSettle();
 }
 
@@ -433,7 +432,7 @@ void main() {
     testWidgets('Mimic keeps its apps and the question in reach, $name', (
       tester,
     ) async {
-      await _openMimic(tester, locale);
+      await _pumpMimic(tester, locale);
       expectNothingCut(tester, find.byType(ThumbnailTile));
       final app = find.text(locale.translations.settings.mimic.camera);
       await expectInReach(tester, app);

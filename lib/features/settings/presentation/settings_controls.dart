@@ -16,6 +16,7 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_choice_item.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_segmented.dart';
+import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
@@ -319,6 +320,48 @@ Future<void> selectThemeVariant(
   report(await repository.setThemeMode(AppThemeMode.light));
 }
 
+/// K14's App theme row. The desktop's swatches are the row's control. A touch
+/// shell has no tooltip, so there the row names the theme in force under its
+/// label, and the swatches stand under it until the column is wide enough to
+/// hold them at the row's end.
+class ThemeRow extends StatelessWidget {
+  const ThemeRow({required this.selected, super.key});
+
+  static const _swatchesAtRowEndWidth = 500.0;
+
+  final ThemeVariant selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final label = context.t.settings.theme.title;
+    final picker = ThemePicker(selected: selected);
+
+    if (context.shellMode.isDesktopScope) {
+      return GlitchSettingsRow(
+        icon: tokens.icons.themeDark,
+        label: label,
+        control: picker,
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final atRowEnd =
+            constraints.maxWidth >=
+            _swatchesAtRowEndWidth * tokens.metrics.scale;
+        return GlitchSettingsRow(
+          icon: tokens.icons.themeDark,
+          label: label,
+          value: ThemePicker.name(context.t, selected),
+          control: atRowEnd ? picker : null,
+          child: atRowEnd ? null : picker,
+        );
+      },
+    );
+  }
+}
+
 /// K14's theme swatches: four, `--control` tall, each its own colour with no
 /// ring at rest; the one in use is ringed `accent-green`, the one under the
 /// pointer `fg`.
@@ -374,12 +417,14 @@ class ThemePicker extends ConsumerWidget {
                     ? GlitchColors.themeSwatchLight
                     : GlitchColors.themeSwatchDark,
             selected: variant == selected,
-            onTap:
-                () => selectThemeVariant(
-                  ref.read(settingsRepositoryProvider),
-                  repositoryFailureReporter(context),
-                  variant,
-                ),
+            onTap: () {
+              if (variant == selected) return;
+              selectThemeVariant(
+                ref.read(settingsRepositoryProvider),
+                repositoryFailureReporter(context),
+                variant,
+              );
+            },
           ),
       ],
     );
@@ -499,79 +544,6 @@ class ScaleSelect extends ConsumerWidget {
             await ref.read(settingsRepositoryProvider).setInterfaceScale(stop),
           );
         },
-      ),
-    );
-  }
-}
-
-/// NM56: the four themes as choice rows, each led by its swatch, in a sheet. A
-/// pick repaints the app at once and closes; the one in force only closes.
-Future<void> showThemePanel(
-  BuildContext context,
-  WidgetRef ref, {
-  required ThemeVariant current,
-}) {
-  final repository = ref.read(settingsRepositoryProvider);
-  final report = repositoryFailureReporter(context);
-
-  return showGlitchSheet<void>(
-    context,
-    builder:
-        (panel) => GlitchPanelContent(
-          title: panel.t.settings.theme.title,
-          icon: panel.tokens.icons.themeDark,
-          body: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: panel.tokens.metrics.listGap,
-            children: [
-              for (final variant in ThemePicker.variants)
-                StandardChoiceRow(
-                  label: ThemePicker.name(panel.t, variant),
-                  selected: variant == current,
-                  lead: _ThemeSwatchMark(variant: variant),
-                  onTap: () {
-                    closeOwnRoute(panel);
-                    if (variant == current) return;
-                    selectThemeVariant(repository, report, variant);
-                  },
-                ),
-            ],
-          ),
-        ),
-  );
-}
-
-class _ThemeSwatchMark extends StatelessWidget {
-  const _ThemeSwatchMark({required this.variant});
-
-  static const _size = 24.0;
-  static const _glyphSize = 12.0;
-
-  final ThemeVariant variant;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ThemePicker.swatch(variant),
-        borderRadius: BorderRadius.circular(tokens.metrics.roundXs),
-      ),
-      child: SizedBox.square(
-        dimension: _size * scale,
-        child: Center(
-          child: Icon(
-            variant.isDark ? tokens.icons.themeDark : tokens.icons.themeLight,
-            size: tokens.metrics.icon(_glyphSize),
-            color:
-                variant.isDark
-                    ? GlitchColors.themeSwatchLight
-                    : GlitchColors.themeSwatchDark,
-          ),
-        ),
       ),
     );
   }
