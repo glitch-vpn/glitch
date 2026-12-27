@@ -146,7 +146,7 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
     final reads = dnsServersRead(text);
     if (_invalid == reads) setState(() => _invalid = !reads);
     if (!reads) return;
-    if (dnsServersStored(text) == widget.projection.customDnsServers) return;
+    if (encodeDnsResolvers(text) == widget.projection.customDnsServers) return;
 
     final report = repositoryFailureReporter(context);
     final result = await ref

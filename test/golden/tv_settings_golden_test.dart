@@ -7,10 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch/core/theme/theme_variant.dart';
 import 'package:glitch/data/db/tables.dart';
 import 'package:glitch/data/repositories/notice_repository.dart';
+import 'package:glitch/data/sources/dns_editor_text.dart';
 import 'package:glitch/features/notifications/application/notices.dart';
 import 'package:glitch/features/settings/application/announcement_switches.dart';
-import 'package:glitch/features/settings/application/standard_routing.dart'
-    show dnsServersStored;
 import 'package:glitch/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
@@ -268,7 +267,7 @@ void main() {
     await _openDnsServer(
       tester,
       variant,
-      customDnsServers: dnsServersStored(_ownDns),
+      customDnsServers: encodeDnsResolvers(_ownDns),
     );
     await pressKeys(tester, [_down]);
   });
